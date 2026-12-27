@@ -115,14 +115,19 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
   };
   const summary = idle.length ? `${idle.length} idle · ${openDesks} open desk${openDesks === 1 ? '' : 's'}` : openDesks ? `${openDesks} open desk${openDesks === 1 ? '' : 's'}` : 'Every desk staffed';
   return <>
-    {variant === 'inline' ? <Toggle title="Staffing plan" line={summary} open={open} data="staffing" onToggle={() => { setNote(null); setOpen(!open); }} />
+    {variant === 'inline' ? <div className="mx-togglerow"><Toggle title="Staffing plan" line={summary} open={open} data="staffing" onToggle={() => { setNote(null); setOpen(!open); }} />
+      {/* v1.0 S3 (nav depth: Town → Mixer → Arrange, 2 taps): the board straight from the section's row */}
+      {!(open && arrange) && <button type="button" className="v4-secondary mx-arrange" data-arrange-quick onClick={() => { setNote(null); setOpen(true); setArrange(true); }}>Arrange</button>}</div>
       : variant === 'none' ? null : variant === 'chip'
       ? <button type="button" className="v72-staff-chip" data-staffing-chip onClick={() => { setNote(null); setOpen(true); }}><span className="v6-label">Staffing plan</span><b>{summary}</b></button>
       : <button type="button" className="v4-secondary v72-tool" data-staffing-open onClick={() => { setNote(null); setOpen(true); }}>Staffing plan <small>{summary}</small></button>}
     <Panel inline={variant === 'inline'} open={open} onClose={() => setOpen(false)} title="Staffing plan">
       <p className="v4-muted">Posts the strongest monsters from the break room at the most important open desks: the newest dungeon first, its Dungeon Heart first, then the mid and mini boss rooms, then the minion rooms along the route.</p>
       {ECON.liteR6 && <StaffEveryDesk company={company} act={act} onNotice={m => setNote(m)} />}
-      <button type="button" className="v4-secondary v72-tool" data-arrange-open onClick={() => setArrange(true)}>Arrange posts by drag<small>Drag monsters onto posts, swap guards, bench them</small></button>
+      {variant === 'inline'
+        ? <button type="button" className="v4-secondary v72-tool" data-arrange-open aria-expanded={arrange} onClick={() => setArrange(!arrange)}>{arrange ? 'Close the board' : 'Arrange posts by drag'}<small>{arrange ? 'The board stays as you left it' : 'Drag monsters onto posts, swap guards, bench them'}</small></button>
+        : <button type="button" className="v4-secondary v72-tool" data-arrange-open onClick={() => setArrange(true)}>Arrange posts by drag<small>Drag monsters onto posts, swap guards, bench them</small></button>}
+      {variant === 'inline' && arrange ? <Suspense fallback={<p className="v4-muted" role="status">Opening the board…</p>}><staffBoard.Component company={company} act={act} /></Suspense> : <>{/* v1.0 S3: inline, the board takes the plan's place under its button */}
       <section className="v72-dungeons" aria-label="Dungeons">
         {dungeons.map(d => {
           const total = deskCount(d, company), filled = stationedIn(d).length, temps = tempCount(d, company);
@@ -154,9 +159,10 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
         <p className="v4-muted v72-temps-note">Desks still empty and nobody left to post. The Temp Agency can cover them (<Term word="Temp">temps</Term> fight at 70% and draw a salary each raid).</p>
         {tempable.slice(0, 3).map(d => <button key={d.n} type="button" className="v4-secondary" onClick={() => act(c => hireTemps(c, d.n), 'tap')}>Temps for D{d.n} · {emptyDesks(d, company)} desk{emptyDesks(d, company) === 1 ? '' : 's'}</button>)}
       </div>}
+      </>}
     </Panel>
-    {/* the drag board stays one full-screen detail (its drag layer and the page's sticky footer don't mix yet) */}
-    <Panel inline={false} open={open && arrange} onClose={() => setArrange(false)} title="Arrange posts">
+    {/* the chip and button variants keep the board as one full-screen detail; inline it sits in the plan (above) */}
+    <Panel inline={false} open={variant !== 'inline' && open && arrange} onClose={() => setArrange(false)} title="Arrange posts">
       {open && arrange && <Suspense fallback={<p className="v4-muted" role="status">Opening the board…</p>}><staffBoard.Component company={company} act={act} /></Suspense>}
     </Panel>
   </>;
@@ -175,13 +181,13 @@ const signed = (n: number) => `${n > 0 ? '+' : ''}${n}%`;
  * (docs/proposals/pkg-B §7) puts the cost on top: who leaves, desks that go empty and crew power before and after,
  * then one row per Merger. Pinned monsters and raid defenders are left out; it stops at the first fee gold can't cover.
  */
-export function AutoMergeButton({ company, act, onNotice, initialOpen = false, open: openProp, onClose, hideButton = false, inline = false, closedLine, onOpen }: { company: CompanyState; act: Act; onNotice: (message: string) => void; initialOpen?: boolean; /** v1.0 S3: the Monster Mixer's Mergers section (expands in place) */ inline?: boolean; /** the closed toggle's line (the ledger is only worked out while open) */ closedLine?: string; /** controlled and inline: asked to open */ onOpen?: () => void;
+export function AutoMergeButton({ company, act, onNotice, initialOpen = false, open: openProp, onClose, hideButton = false, inline = false, closedLine, onOpen, order = 'cheap' }: { /** v1.0 S3: 'best' runs the rarest, strongest merges first (the Mixer) */ order?: 'cheap' | 'best'; company: CompanyState; act: Act; onNotice: (message: string) => void; initialOpen?: boolean; /** v1.0 S3: the Monster Mixer's Mergers section (expands in place) */ inline?: boolean; /** the closed toggle's line (the ledger is only worked out while open) */ closedLine?: string; /** controlled and inline: asked to open */ onOpen?: () => void;
   /** Package B prototype 02: opened from the Crew actions menu, with no button of its own (the plan is only worked out while open). */ open?: boolean; onClose?: () => void; hideButton?: boolean }) {
   const [openState, setOpenState] = useState(initialOpen);
   const open = openProp ?? openState;
   const setOpen = (v: boolean) => { if (openProp === undefined) setOpenState(v); else if (!v) onClose?.(); else onOpen?.(); };
   const live = inline ? open : !hideButton || open;
-  const ledger = useMemo(() => mergeLedger(live ? company : { ...company, monsters: [] }), [company, live]);
+  const ledger = useMemo(() => mergeLedger(live ? company : { ...company, monsters: [] }, { order }), [company, live, order]);
   const preview = ledger, fee = ledger.fees, n = ledger.merges.length;
   const reason = n ? '' : preview.stopped ? `Short of gold: ${preview.stopped}` : 'Nothing to merge: no three of a kind.';
   const why = n ? undefined : `${reason} Pinned monsters, raid defenders and the Item Audit crew are left out.`;
@@ -216,7 +222,7 @@ export function AutoMergeButton({ company, act, onNotice, initialOpen = false, o
       {preview.stopped && <p className="v61-note">Stops here. {preview.stopped}</p>}
       <p className="v72-total"><span>Total fee</span><b><UiIcon name="gold" />{abbreviate(fee)}</b></p>
       <button type="button" className="v4-primary v72-fill" data-merge-confirm onClick={() => {
-        act(withReward(c => autoMergeMonsters(c).company, autoMergerMoment), 'rankup'); // v1 juice R-028: the merge moment
+        act(withReward(c => autoMergeMonsters(c, { order }).company, autoMergerMoment), 'rankup'); // v1 juice R-028: the merge moment
         onNotice(`Auto-merge: ${n} promotion${n === 1 ? '' : 's'} filed for ${abbreviate(fee)} gold. ${ledger.leave} left the payroll.`);
         setOpen(false);
       }}>Confirm · {n} merger{n === 1 ? '' : 's'}<small>{ledger.leave} leave · {ledger.emptied ? `${ledger.emptied} desk${ledger.emptied === 1 ? '' : 's'} go empty` : 'no desk goes empty'} · {abbreviate(fee)} gold</small></button>

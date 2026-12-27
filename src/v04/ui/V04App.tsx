@@ -1,5 +1,5 @@
 import { Suspense, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { setDefendHandler } from './help/runStep'; // H1 h1-021, h1-022
+import { setDefendHandler, setNavHandler } from './help/runStep'; // H1 h1-021, h1-022, h1-025
 import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { newCompany, type CompanyState } from '../engine/company';
 import { newPlayerCompany } from '../engine/newPlayer'; // v0.8 WP-03
@@ -36,6 +36,7 @@ import { WalletSheet } from './CurrencySheet'; // v1.0 S4: the five-currency wal
 import { HelpMenu } from './help/HelpMenu'; // v1.0 S6: the Menu as the help hub
 import type { PageId } from './help/handbookCore';
 import { TownScreen } from './town/TownScreen';
+import { requestCrew } from './town/requests'; // v1.0 S3: { room: 'hire' } opens the Mixer's Recruit
 import { FirstPaycheck } from './hq/FirstPaycheck'; // Package D §6
 import { defendState, frontierOf, previewRaid, runDefend, runFix } from './defend';
 import { Drawer, OverlayTurn, Stamp } from './paper';
@@ -83,7 +84,7 @@ import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
 import type { Act } from './act';
-import { CompanyScreen, CrewScreen, GearScreen, BranchOfficesScreen, CompetitorScreen, HqDeskScreen, NoticeBoardScreen, TavernPageScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
+import { CompanyScreen, CrewScreen, GearScreen, BranchOfficesScreen, CompetitorScreen, HqDeskScreen, NoticeBoardScreen, TavernPageScreen, prefetchScreens, screenReady, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { MUSIC_DEFAULT_VOLUME, setMusicSettings, useMusic, useStinger } from './music'; // doc 77: background music (the synths are a lazy chunk)
@@ -210,6 +211,8 @@ export function V04App() {
   setExplainerVisit(`${room}:${visit.current.n}`);
   const tab = TAB_OF[room]; // the v0.9 tab name of this room (null on Company HQ)
   const [companySection, setCompanySection] = useState<{ id: CompanySection; key: number; from: Room } | null>(null);
+  /** A building page's section to land on (NavTarget.section): scrolled to once its `data-section` element is drawn. */
+  const [pageSection, setPageSection] = useState<{ id: string; key: number } | null>(null);
   const [shellSheet, setShellSheet] = useState<'briefing' | 'everything' | 'handbook' | null>(null);
   const [bookPage, setBookPage] = useState<PageId | undefined>(undefined); // v1.0 S6: the Menu's search opens a Handbook page
   const [raidOpen, setRaidOpen] = useState(() => !featureOn('goBar'));
@@ -238,6 +241,18 @@ export function V04App() {
   if (typeof document !== 'undefined' && document.documentElement.dataset.motion !== motionMode()) setMotionChoice(settings.motion);
   useEffect(() => { setMotionChoice(settings.motion); }, [settings.motion]);
   useEffect(() => { installPress(); }, []);
+  // NavTarget.section: the page may be a lazy chunk, so look for its section for up to 3 s, then scroll it into view once
+  useEffect(() => {
+    if (!pageSection || typeof document === 'undefined') return;
+    let tries = 0, timer = 0;
+    const find = () => {
+      const el = document.querySelector(`[data-section="${pageSection.id}"]`);
+      if (el) { el.scrollIntoView?.({ block: 'start' }); return; }
+      if (++tries < 30) timer = window.setTimeout(find, 100);
+    };
+    find();
+    return () => window.clearTimeout(timer);
+  }, [pageSection, room]);
   useEffect(() => { setSoundEnabled(settings.sound); setHapticsEnabled(settings.haptics); setMusicSettings({ sound: settings.sound, music: settings.music, volume: settings.musicVolume }); try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage full: settings stay in memory */ } }, [settings]);
   // perf audit: coalesced saves (one write after a quiet moment; flushed when the page is hidden or closed).
   const saver = useRef<SaveScheduler<CompanyState> | null>(null);
@@ -400,12 +415,16 @@ export function V04App() {
    */
   const roomRef = useRef(room); roomRef.current = room;
   const go = useCallback((target: NavTarget) => {
-    const t = { ...target, room: roomOf(target.room) }; // { room: 'headoffice' } is Head Office, the hq room
+    // { room: 'headoffice' } is Head Office, the hq room. v1.0 S3: { room: 'hire' } (old links, the help, goals) is the
+    // Monster Mixer's Recruit section; the Tavern is S5's `tavern` room.
+    if (target.room === 'hire') requestCrew('recruit');
+    const t = { ...target, room: target.room === 'hire' ? 'crew' as const : roomOf(target.room) };
     play('tap'); setRaidOpen(false);
     // A drill-in remembers where it was opened from (Crew's Hire, HQ's Gear, the Town's Forge); a tab root forgets.
     setBack(isTabRoot(t.room) ? null : roomRef.current !== t.room ? roomRef.current : PARENT[t.room]);
     if (t.gear) setGearSection(g => ({ tab: t.gear!, key: g.key + 1 }));
     setCompanySection(cur => (t.company ? { id: t.company, key: (cur?.key ?? 0) + 1, from: roomRef.current } : null));
+    setPageSection(cur => (t.section ? { id: t.section, key: (cur?.key ?? 0) + 1 } : null));
     setRoom(t.room);
     if (t.sheet === 'settings') setSettingsOpen(true);
     else if (t.sheet) setShellSheet(t.sheet);
@@ -531,10 +550,11 @@ export function V04App() {
   }, [act, awayOpen, closeAway]);
   // H1 h1-021: the Now card's and the Menu's "Resume the raid" rows go back in through Defend's Resume.
   useEffect(() => { setDefendHandler(defend); return () => setDefendHandler(null); }, [defend]); // H1 h1-022: nextTask's Defend row
+  useEffect(() => { setNavHandler(go); return () => setNavHandler(null); }, [go]); // H1 h1-025: the Now card's place rows
   const fix = () => {
     const f = defendNow.fix;
     if (!f) return;
-    if (f.kind === 'hire') { go({ room: 'hire' }); return; }
+    if (f.kind === 'hire') { go({ room: 'crew' }); return; } // v1.0 S3: hiring is the Monster Mixer's Recruit section
     act(c => runFix(c, f, Date.now()), 'level');
   };
   const today = localDateKey(new Date(clock));
@@ -604,7 +624,6 @@ export function V04App() {
       {room === 'notices' && <NoticeBoardScreen company={company} act={act} today={today} onShow={showMe} onHandbook={page => { setBookPage(page); setShellSheet('handbook'); }} />}{/* S6: the Notice Board (six buildings) */}
       {room === 'tavern' && <TavernPageScreen company={company} act={act} />}{/* S5: the Tavern (six buildings), a lazy chunk like HQ */}
       {room === 'gear' && <GearScreen key={gearSection.key} initialTab={gearSection.tab} company={company} act={act} onNotice={setToast} />}
-      {room === 'hire' && <TavernScreen company={company} act={act} />}
       </Suspense>
     </div>
     {/* v0.10: frequent free jobs sit right above Defend. HQ lists them all under "To do now"; on Dungeons the goals

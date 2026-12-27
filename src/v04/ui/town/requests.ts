@@ -28,7 +28,7 @@ export const tempAgencyRequested = (): boolean => tempPending;
 export function takeTempAgencyRequest(): boolean { const p = tempPending; tempPending = false; return p; }
 
 // Crew (HR, Careers): the Crew room opens on the merger review, or filtered to who has something to do.
-export type CrewRequest = 'merge' | 'careers';
+export type CrewRequest = 'merge' | 'careers' | 'recruit'; // 'recruit' (S3 with S7's OK): the Mixer's Recruit section
 let crewPending: CrewRequest | null = null;
 /** Open Crew on the merger review ('merge', HR) or filtered to career-ready ('careers', Careers). */
 export function requestCrew(kind: CrewRequest): void { crewPending = kind; }

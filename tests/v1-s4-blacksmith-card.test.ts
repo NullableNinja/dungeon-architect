@@ -5,6 +5,7 @@ import { equip, grantItem } from '../src/v04/engine/actions';
 import { newCompany } from '../src/v04/engine/company';
 import { CONTENT } from '../src/v04/engine/content';
 import { autoEquip } from '../src/v04/engine/equip';
+import { setFeature } from '../src/v04/engine/features';
 import { blacksmithCard } from '../src/v04/ui/blacksmithCard';
 
 const weapon = CONTENT.gear.find(g => g.slot === 'weapon')!.id;
@@ -22,6 +23,20 @@ describe('S4 blacksmithCard', () => {
     expect(card.action?.label).toMatch(/^Upgrade \+\d+ · /);
     expect(card.action!.apply(c).inventory[0]!.level).toBeGreaterThan(4);
     expect(blacksmithCard({ ...c, gold: 0, bones: 0 }).action).toBeNull();
+  });
+  it('the upgrade button names one currency (gold) and fits a phone card; never "bones" with the merge on (S7, LANGUAGE §2)', () => {
+    let c = grantItem(newCompany('bc-3'), weapon, 'rare', 4);
+    c = { ...equip(c, c.monsters[0]!.uid, c.inventory[0]!.uid), gold: 5000, bones: 400 };
+    const off = blacksmithCard(c);
+    expect(off.action!.label).toMatch(/^Upgrade \+\d+ · [\d.,KM]+ gold$/);
+    expect(off.action!.label).not.toMatch(/bones/i);
+    expect(off.action!.label.length).toBeLessThanOrEqual(28);
+    try {
+      setFeature('currencyMerge', true);
+      const on = blacksmithCard(c);
+      expect(`${on.status} ${on.action?.label ?? ''}`).not.toMatch(/bones/i);
+      expect(on.action!.label).toMatch(/^Upgrade \+\d+ · [\d.,KM]+ gold$/);
+    } finally { setFeature('currencyMerge', null); }
   });
 });
 

@@ -120,7 +120,8 @@ describe('v0.9.1 item 5: the "While you were away" sheet counts as a drawer', ()
   });
   it('the Auto-continue countdown holds under the away sheet and runs once it closes', () => {
     vi.useFakeTimers();
-    const done = finishRaid(startRaid(newCompany('v091-auto'), 1), true);
+    const c0 = newCompany('v091-auto'); // Tommy (auto only after a clear): a cleared dungeon, so Auto-continue runs
+    const done = finishRaid(startRaid({ ...c0, dungeons: [{ ...c0.dungeons[0]!, cleared: true }] }, 1), true);
     const act = vi.fn<Act>();
     /** Calls that start the next raid (Home also files coach marks through act). */
     const raidStarts = () => act.mock.calls.filter(([fn]) => !!fn(done).raid).length;

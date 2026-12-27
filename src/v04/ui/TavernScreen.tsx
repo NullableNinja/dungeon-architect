@@ -14,16 +14,17 @@ import { monsterRarity } from '../engine/recruit';
 import { TUNING } from '../engine/data'; // v0.9.2 R-012
 import { introActive, introAllows } from '../engine/intro/progress'; // E6: the Dungeon 1 walkthrough
 import { whyCapped } from './crew/caps'; // E8's names (stubs until engine/caps.ts lands)
-import { HiringContractCard, RarityBadge, rarityFrameClass } from './RosterUi';
-import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
-import { LockedChip, Preview } from './Unlocks';
+import { RarityBadge, rarityFrameClass } from './RosterUi';
 import { abbreviate } from '../engine/format';
-import { SceneBanner, UiIcon } from './art';
+import { UiIcon } from './art';
 import { MonsterSprite } from './art05';
-import { StaffCameo } from './StaffCameo';
 
 import { ROLE_NAMES, specialFlavorFor } from './describe';
 import type { Act } from './act';
+import { featureOn } from '../engine/features';
+import { hireTier, RECRUIT_TIERS, tierQuote, type TierQuote } from '../engine/recruitTiers'; // v1.0 S3: Recruit tiers (switch)
+import { keepTrial, sendHome, startTrial, trialsOf, TRIAL_MAX } from '../engine/trials'; // v1.0 S3: free trial shifts
+import { postOf } from '../engine/dungeon';
 import { WelcomeAboard, welcomeFor, type Welcome } from './juice/WelcomeAboard'; // v1 juice R-014
 
 /** Playtest audit: how long a hired candidate's button rests, so a double-tap can't also hire their unseen replacement. */
@@ -100,7 +101,36 @@ function BulkHire({ company, act, onBatch }: { company: CompanyState; act: Act; 
  * the welcome and reveal), shared by the Tavern and the Monster Mixer's Recruit section (the six-buildings plan moves
  * monster hiring to the Mixer). `heading` names the section in the room that holds it.
  */
-export function HiringBoard({ company, act, heading = 'Tonight’s candidates' }: { company: CompanyState; act: Act; heading?: string }) {
+const TIER_NAME: Record<string, string> = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic', absurd: 'Absurd' };
+/** v1.0 S3: what each tier costs and how it arrives, one line each (the table is engine/recruitTiers.ts). */
+function TierStrip() {
+  return <ul className="mx-tiers" data-recruit-tiers aria-label="Recruit tiers">
+    {RECRUIT_TIERS.map(t => <li key={t.id} data-tier={t.id} className={t.gold ? '' : 'is-locked'}><b>{TIER_NAME[t.id]}</b>
+      <span>{t.way === 'trial' ? 'Free trial shift for one raid, then a small fee to keep · Lv 1' : t.way === 'buy' ? `Hire${t.souls ? ' · gold and souls' : ''}${typeof t.level === 'number' && t.level > 0 ? ` · +${t.level} levels` : ''}` : t.line}</span></li>)}
+  </ul>;
+}
+const tierLabel = (q: TierQuote) => (q.tier === 'common' ? `Lv 1 · keep for ${q.gold ? `${abbreviate(q.gold)} gold` : 'free'}` : `Arrives at Lv ${q.level}`); // the rarity badge names the tier
+
+/** v1.0 S3: the recruits on a free trial shift: keep for the fee fixed at the start, or send home. */
+function OnTrial({ company, act }: { company: CompanyState; act: Act }) {
+  const trials = trialsOf(company);
+  if (!trials.length) return null;
+  return <div className="mx-ontrial" data-on-trial><h4 className="tv-head">On trial <small>{trials.length} of {TRIAL_MAX} · one raid each</small></h4>
+    {trials.map(t => {
+      const m = company.monsters.find(x => x.uid === t.uid)!;
+      const post = postOf(company, t.uid);
+      return <div key={t.uid} className="mx-trial" data-trial={t.uid}>
+        <span className="v5-portrait"><MonsterSprite look={m.look} type={m.type} /></span>
+        <span className="mx-trial-copy"><b>{m.name ?? monsterText(m.type).name}</b><small>{t.ended ? 'Trial over · in the break room' : post ? `On shift · Dungeon ${post.n}` : 'Waiting for a desk'}</small></span>
+        <button type="button" className="v4-buy" data-trial-keep={t.uid} disabled={company.gold < t.fee} onClick={() => act(c => keepTrial(c, t.uid), 'coin')}>Keep · {t.fee === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(t.fee)}</>}</button>
+        <button type="button" className="v4-secondary" data-trial-home={t.uid} onClick={() => act(c => sendHome(c, t.uid), 'tap')}>Send home</button>
+      </div>;
+    })}
+  </div>;
+}
+
+export function HiringBoard({ company, act, heading = 'Tonight’s candidates', onMergers }: { company: CompanyState; act: Act; heading?: string; /** v1.0 S3: a legendary's "merge up" */ onMergers?: () => void }) {
+  const tiers = featureOn('recruitTiers');
   const rarities = tavernRarities(company);
   // QA 61 #3: the rest is keyed by the recruit (slot + identity), not by the card's index: the hired recruit's card says
   // "Hired ✓"; the replacement who takes the seat shows its own action, resting (disabled) only through the double-tap window.
@@ -111,10 +141,12 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates' }
   const vouchers = exitVouchers(company); // v0.8 recruiting D2
   const [welcome, setWelcome] = useState<Welcome | null>(null); // v1 juice R-014: the "Welcome aboard" polaroid
   const [batch, setBatch] = useState<MonsterInstance[] | null>(null); // Package B: one reveal per ×N hire
+  const trialsFull = tiers && trialsOf(company).length >= TRIAL_MAX;
+  const tryOut = (i: number) => { if (hired?.slot === i) return; setHired({ slot: i, who: whoAt(i) }); act(c => startTrial(c, i, { place: !introActive(c) }), 'coin'); };
   const take = (i: number, voucher: boolean) => {
     if (hired?.slot === i) return; setHired({ slot: i, who: whoAt(i) });
     // E6: while the Dungeon 1 walkthrough runs, the hire waits in the break room so its "Tap the empty room to post X" beat can play
-    act(c => { const next = introActive(c) ? hireUnplaced(c, i, { voucher }) : hire(c, i, { voucher }); const w = welcomeFor(c, next, voucher); if (w) window.setTimeout(() => setWelcome(w), 0); return next; }, 'coin');
+    act(c => { const next = tiers && !voucher ? hireTier(c, i, { place: !introActive(c) }) : introActive(c) ? hireUnplaced(c, i, { voucher }) : hire(c, i, { voucher }); const w = welcomeFor(c, next, voucher); if (w) window.setTimeout(() => setWelcome(w), 0); return next; }, 'coin');
   };
   // QA 61 #2 (supersedes the v0.9.2 R-012 label): a card that is free right now says "Hire · Free", since tapping it
   // spends a free hire. When the free hires would run out before the board does, it also says what hiring costs next.
@@ -128,7 +160,8 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates' }
       {company.tavern.candidates.map((type, i) => {
         const text = monsterText(type), spec = MONSTERS[type];
         const who = offers[i]!, rarity = rarities[i]!;
-        const cost = hireCostFor(company, type, rarity);
+        const q = tiers ? tierQuote(company, i) : null;
+        const cost = q ? q.gold : hireCostFor(company, type, rarity);
         const resting = hired?.slot === i, done = resting && hired.who === whoAt(i); // QA 61 #3
         const quirk = CONTENT.adventurers.personalities.find(p => p.id === who.personality);
         return <article key={`${type}-${i}`} data-candidate={type} data-rarity={rarity} className={`v4-candidate tv-card ${rarityFrameClass({ type, rarity })}`}>
@@ -138,30 +171,22 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates' }
             <p className="ds-sr"><b>{text.specialName}:</b> {specialFlavorFor(company, type)}</p>
             <q>{text.hireLines[(company.tavern.refresh + company.tavern.candidates.slice(0, i).filter(t => t === type).length) % Math.max(1, text.hireLines.length)]}</q>{/* v1.0 UX pass 2 (#13): same-type candidates never share a line on one screen */}
           </div>
-          <button type="button" className="v4-buy" disabled={company.gold < cost || resting} onClick={() => take(i, false)}>{done ? 'Hired ✓' : <>Hire · {cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}{cost === 0 && nextFrom !== null && <small className="v92-after-free">{freeLeft === 1 ? 'Your last free hire' : `${freeLeft} free hires left`} · next from <UiIcon name="gold" /> {abbreviate(nextFrom)}</small>}</>}</button>
+          {q && <small className="mx-tier" data-tier-of={q.tier}>{tierLabel(q)}{q.souls ? ` · ${abbreviate(q.souls)} souls` : ''}</small>}
+          {q && !q.forSale ? <span className="mx-tier-locked" data-tier-locked={q.tier}><small>{RECRUIT_TIERS.find(t => t.id === q.tier)?.line}</small>
+            {q.tier === 'legendary' && onMergers && <button type="button" className="v4-secondary" data-tier-mergers onClick={onMergers}>Open Mergers</button>}</span>
+          : q?.tier === 'common' ? <button type="button" className="v4-buy" data-trial-start={i} disabled={trialsFull || resting} onClick={() => tryOut(i)}>{done ? 'On trial ✓' : trialsFull ? `${TRIAL_MAX} on trial` : 'Try free · one raid'}</button>
+          : <button type="button" className="v4-buy" disabled={company.gold < cost || (q ? company.souls < q.souls : false) || resting} onClick={() => take(i, false)}>{done ? 'Hired ✓' : <>Hire · {cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}{cost === 0 && nextFrom !== null && <small className="v92-after-free">{freeLeft === 1 ? 'Your last free hire' : `${freeLeft} free hires left`} · next from <UiIcon name="gold" /> {abbreviate(nextFrom)}</small>}</>}</button>}
           {vouchers > 0 && !done && <button type="button" className="v4-secondary v8-voucher-hire" data-voucher-hire={i} disabled={cost === 0 || resting} onClick={() => take(i, true)}>{cost === 0 ? 'Already free (keep the voucher)' : 'Hire free (voucher)'}</button>}{/* v0.8 recruiting D2 */}
         </article>;
       })}
     </div>
     {/* v0.8 recruiting D2; v0.9.2 R-036 (JUN-14): the box waits for the first voucher */}{vouchers > 0 && <p className="v8-vouchers has" data-vouchers={vouchers}><b>Exit Interview vouchers: {vouchers}/{EXIT_INTERVIEW.cap}</b>
         <span>Each one makes a hire free. The recruit still counts toward head count.</span></p>}
-    {ECON.liteR6 && introAllows(company, 'tavern_bulk') && <BulkHire company={company} act={act} onBatch={(h, vouchers) => { if (h.length > 1) { setBatch(h); return; } const w = welcomeFor(company, { ...company, monsters: [...company.monsters, ...h] }, vouchers > 0); if (w) setWelcome(w); }} />}
-    {ECON.liteR6 && <RateCard company={company} />}
+    {tiers && <OnTrial company={company} act={act} />}
+    {tiers && <TierStrip />}
+    {ECON.liteR6 && !tiers && introAllows(company, 'tavern_bulk') && <BulkHire company={company} act={act} onBatch={(h, vouchers) => { if (h.length > 1) { setBatch(h); return; } const w = welcomeFor(company, { ...company, monsters: [...company.monsters, ...h] }, vouchers > 0); if (w) setWelcome(w); }} />}
+    {ECON.liteR6 && !tiers && <RateCard company={company} />}{/* the flat back-office rate is not the tier price */}
     {welcome && <WelcomeAboard company={company} welcome={welcome} onDone={() => setWelcome(null)} />}
     {batch && <HireReveal company={company} hired={batch} onClose={() => setBatch(null)} />}
   </>;
-}
-
-export function TavernScreen({ company, act }: { company: CompanyState; act: Act }) {
-  const tavern = CONTENT.floors.tavern;
-  const line = tavern.barkeepLines[company.tavern.refresh % tavern.barkeepLines.length];
-  return <div className="v4-screen v4-tavern tv-room">
-    <SceneBanner id="bg_tavern" />
-    <HiringBoard company={company} act={act} />
-    <div className="v4-tavern-board"><h2>{tavern.boardTitle}</h2><p>“{line}”</p>
-      <small>{company.monsters.length} on staff · new hires report to the first open post · new faces after every real raid (a Leave before any fight doesn’t count)</small>
-      </div>
-    <StaffCameo roles={['hr recruiter', 'recruiter']} staffKey="recruiter#" fallbackLine="Every hire reports to the first open post. I do the paperwork." className="compact" />
-    {isUnlocked(company, 'contracts') ? <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview> : <LockedChip company={company} ids={['contracts']} />}{/* v0.8 rollout; v0.9.2 R-051 */}
-  </div>;
 }

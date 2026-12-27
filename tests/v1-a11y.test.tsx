@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 // @ts-ignore -- Node built-ins for reading the stylesheets and fixtures; the browser project has no Node types.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import axe from 'axe-core';
+import { goButton, goTo, goTown } from './goNav';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { partiesToClear } from '../src/v04/engine/data05';
@@ -192,24 +193,22 @@ describe('V04App in jsdom', () => {
     await settle(10);
     await calm();
   };
-  const bar = (id: string) => document.querySelector<HTMLButtonElement>(`nav[aria-label="Main"] [data-bar="${id}"]`)!;
-
+  
   it('axe (names, roles, ARIA) finds nothing on the Town, Dungeons, Crew, Gear, the Tavern, HQ and Company of the 3-hour save', async () => {
     await mount(fixture('3h'));
     const found: string[] = [];
-    for (const go of [null, 'town', 'crew', 'hq']) {
-      if (go) { await click(bar(go)); await calm(); }
-      found.push(...(await axeRun(document.body)).map(v => `${go ?? 'dungeons'} ${v}`));
+    // v0.34 (the GO bar): the app opens on the Town; each room is a Town card away (tests/goNav.ts).
+    for (const go of [null, 'dungeons', 'crew', 'hq'] as const) {
+      if (go) { await goTo(go, click); await calm(); }
+      found.push(...(await axeRun(document.body)).map(v => `${go ?? 'town'} ${v}`));
     }
-    await click(bar('crew')); await calm();
-    await click(document.querySelector('[data-crew-hire]')); // Package B: the Tavern is a drill-in (Town or Crew; S5 retired HQ's chip)
+    await goTo('hire', click); // the six buildings: the Tavern is a Town card
     await calm();
     found.push(...(await axeRun(document.body)).map(v => `tavern ${v}`));
-    await click(document.querySelector('[data-hq="gear"]') ?? (await click(bar('hq')), document.querySelector('[data-hq="gear"]')));
+    await goTo('gear', click);
     await calm();
     found.push(...(await axeRun(document.body)).map(v => `gear ${v}`));
-    await click(bar('hq'));
-    await click(document.querySelector('[data-hq="company"]'));
+    await goTo('company', click);
     await calm();
     found.push(...(await axeRun(document.body)).map(v => `company ${v}`));
     expect(found).toEqual([]);
@@ -224,11 +223,13 @@ describe('V04App in jsdom', () => {
     expect(rank.getAttribute('aria-label')).toContain(`rank ${rank.querySelector('.ds-rank-n')!.textContent}`);
     const gold = document.querySelector('[data-currency="gold"]')!;
     expect(gold.getAttribute('aria-label')).toBe(`Gold ${gold.querySelector('.v8-odo')!.textContent}`);
-    const defend = document.querySelector('.v10-defend')!;
-    expect(defend.getAttribute('aria-label')).toBeNull();
-    expect(defend.querySelector('small')!.getAttribute('aria-hidden')).toBe('true');
-    expect(document.getElementById(defend.getAttribute('aria-describedby')!)).toBe(defend.querySelector('small'));
-    await click(bar('hq'));
+    // v0.34: GO (the bar's centre) is named by its visible word; its task line is the description, not the name.
+    const go = goButton()!;
+    expect(go.getAttribute('aria-label')).toBeNull();
+    expect(go.querySelector('b')!.textContent).toBe('GO');
+    expect(document.getElementById(go.getAttribute('aria-describedby')!)).toBe(go.querySelector('small'));
+    expect(goTown()!.textContent).toMatch(/^Town/);
+    await goTo('hq', click);
     expect([...document.querySelectorAll('button.v10-hq-row')].every(b => !b.hasAttribute('aria-label'))).toBe(true);
   }, 30_000);
 

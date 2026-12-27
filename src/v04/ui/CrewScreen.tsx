@@ -58,9 +58,19 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
   const [file, setFile] = useState<string | null>(null);
   const [fileTab, setFileTab] = useState<FileTab>('gear');
   const [mergersOpen, setMergersOpen] = useState(() => takeCrewRequest('merge')); // S7's HR place: the Mergers section, open
+  const [toRecruit] = useState(() => takeCrewRequest('recruit')); // S7's hiring actions: land on the Recruit section
+  useEffect(() => { if (!toRecruit) return; const id = requestAnimationFrame(() => jump('mx-recruit')); return () => cancelAnimationFrame(id); }, [toRecruit]);
   const [sheet, setSheet] = useState<'filter' | 'post' | 'merge' | 'fill' | 'help' | null>(null);
   const [pop, setPop] = useState<'sort' | 'actions' | null>(null);
   const sortBtn = useRef<HTMLButtonElement>(null), actionsBtn = useRef<HTMLButtonElement>(null);
+  // v1.0 S3: the sticky footer's height, so a sticky tray on the page (Arrange's break room) sits just above it
+  const roomRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = roomRef.current, foot = root?.querySelector<HTMLElement>(':scope > .k-footbar');
+    if (!root || !foot || typeof ResizeObserver === 'undefined') return;
+    const set = () => root.style.setProperty('--mx-foot', `${foot.offsetHeight}px`);
+    set(); const ro = new ResizeObserver(set); ro.observe(foot); return () => ro.disconnect();
+  }, []);
 
   const power = useMemo(() => new Map(company.monsters.map(m => [m.uid, monsterPower(company, m)])), [company]); // once per company
   const rows = useMemo(() => rosterRows(company, power), [company, power]);
@@ -121,7 +131,7 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
     onNotice(`Posted ${res.moves.length} monster${res.moves.length === 1 ? '' : 's'}: the strongest to the most important desks.`);
   };
   const quote = useStaffQuote(company);
-  return <div className="v4-screen v4-crew cr-room mx-room" data-crew data-mixer>
+  return <div ref={roomRef} className="v4-screen v4-crew cr-room mx-room" data-crew data-mixer>
     <header className="cr-head">
       <div className="cr-id"><h2 className="cr-title">Monster Mixer</h2><p className="cr-sum">{summary}</p></div>
       {<button type="button" className="ds-btn ds-btn--secondary ds-press cr-hire" data-crew-hire onClick={() => jump('mx-recruit')} aria-label={`Hire${freeHire ? ', a free hire waiting' : ''}: the Recruit section`}>
@@ -129,17 +139,21 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
       <button ref={actionsBtn} type="button" className="ds-btn ds-btn--icon ds-press cr-more" data-crew-actions aria-label="Crew actions" aria-haspopup="menu" aria-expanded={pop === 'actions'}
         onClick={() => setPop(p => (p === 'actions' ? null : 'actions'))}><CrewIcon name="menu" /></button>
     </header>
+    {/* v1.0 S3 (the lead's merge UX: volume and turnover feed legendary-by-merge): every ready merger in one go, the
+        rarest and strongest first, after the Mergers section's confirm that lists who leaves */}
+    {isUnlocked(company, 'merging') && ready > 0 && <KitButton variant="secondary" wide data-merge-all sub={`${ready} ready · rarest first`}
+      onClick={() => { setMergersOpen(true); requestAnimationFrame(() => jump('mx-mergers')); }}>Merge all ready</KitButton>}
     {/* the six-buildings plan: one scrolling page, its jobs as sections (in-page anchors, not navigation) */}
     <nav className="mx-jump" aria-label="Sections">
       {SECTIONS.map(([id, label]) => <button key={id} type="button" className="cr-chip ds-press" data-mx-jump={id} onClick={() => jump(`mx-${id}`)}>{label}{id === 'careers' && careerReady ? <span className="cr-count">{careerReady}</span> : null}</button>)}
     </nav>
-    <section id="mx-recruit" className="mx-sec" aria-labelledby="mx-recruit-h">
+    <section id="mx-recruit" data-section="recruit" className="mx-sec" aria-labelledby="mx-recruit-h">
       <h3 className="mx-h" id="mx-recruit-h">Recruit</h3>
-      <div className="tv-room mx-recruit"><HiringBoard company={company} act={act} heading="Candidates" /></div>
+      <div className="tv-room mx-recruit"><HiringBoard company={company} act={act} heading="Candidates" onMergers={() => { setMergersOpen(true); requestAnimationFrame(() => jump('mx-mergers')); }} /></div>
       <TrialShifts company={company} act={act} onNotice={onNotice} />
       {isUnlocked(company, 'contracts') ? <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview> : <LockedChip company={company} ids={['contracts']} />}
     </section>
-    <section id="mx-crew" className="mx-sec" aria-labelledby="mx-crew-h">
+    <section id="mx-crew" data-section="crew" className="mx-sec" aria-labelledby="mx-crew-h">
     <h3 className="mx-h" id="mx-crew-h">Your crew</h3>
     <div className="cr-tools" role="toolbar" aria-label="Filter, sort and select">
       <button type="button" className="cr-mode ds-press cr-filter" data-crew-filter aria-haspopup="dialog" onClick={() => setSheet('filter')}>
@@ -159,16 +173,16 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
     {!shown.length && <div className="cr-empty"><UiIcon name="crew" /><p>{rows.length ? 'No monster matches.' : 'Nobody on the payroll yet.'}</p>
       {isFiltered(filter) && <button type="button" className="ds-btn ds-btn--secondary ds-press" onClick={() => setFilter(NO_FILTER)}>Clear the filter</button>}</div>}
     </section>
-    <section id="mx-staffing" className="mx-sec" aria-label="Staffing"><StaffingPlan company={company} act={act} variant="inline" /></section>
-    <section id="mx-careers" className="mx-sec" aria-labelledby="mx-careers-h">
+    <section id="mx-staffing" data-section="staffing" className="mx-sec" aria-label="Staffing"><StaffingPlan company={company} act={act} variant="inline" /></section>
+    <section id="mx-careers" data-section="careers" className="mx-sec" aria-labelledby="mx-careers-h">
       <h3 className="mx-h" id="mx-careers-h">Careers <small>{careerReady ? `${careerReady} ready to choose` : 'Lv 10 opens a career'}</small></h3>
       {!isUnlocked(company, 'careers') ? <p className="cr-note">Careers open later: a monster at Lv 10 picks a path, free.</p>
         : careerReady ? <div className="cr-grid" role="list" aria-label="Career-ready monsters">{rows.filter(r => r.todo === 'career').slice(0, 9).map(r => <div key={r.uid} role="listitem" className="cr-cell"><MonsterTile row={r} onTap={openCareer} /></div>)}</div>
         : <p className="cr-note">Nobody is waiting on a career. Each monster picks a path, free, at Lv 10.</p>}
       {careerReady > 9 && <button type="button" className="ds-btn ds-btn--secondary ds-press mx-more" onClick={() => { setFilter({ ...NO_FILTER, todo: 'career' }); jump('mx-crew'); }}>All {careerReady} in Your crew</button>}
     </section>
-    {isUnlocked(company, 'merging') && <section id="mx-mergers" className="mx-sec" aria-label="Mergers">
-      <AutoMergeButton company={company} act={act} onNotice={onNotice} inline open={mergersOpen} onClose={() => setMergersOpen(false)} onOpen={() => setMergersOpen(true)}
+    {isUnlocked(company, 'merging') && <section id="mx-mergers" data-section="mergers" className="mx-sec" aria-label="Mergers">
+      <AutoMergeButton company={company} act={act} onNotice={onNotice} inline order="best" open={mergersOpen} onClose={() => setMergersOpen(false)} onOpen={() => setMergersOpen(true)}
         closedLine={ready ? `${ready} three-of-a-kind ready · open to review` : 'No three of a kind yet'} />
     </section>}
 
@@ -194,7 +208,7 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
       ]}
       onPick={id => {
         if (id === 'equip') { let n = 0; try { n = autoEquip(company).changes.length; } catch { /* paused */ } act(c => autoEquip(c).company, 'level'); onNotice(n ? `Auto-equip: ${n} upgrade${n === 1 ? '' : 's'} issued.` : 'Everyone already has their best gear.'); }
-        if (id === 'merge') { setMergersOpen(true); jump('mx-mergers'); }
+        if (id === 'merge') { setMergersOpen(true); requestAnimationFrame(() => jump('mx-mergers')); }
         if (id === 'fill') setSheet('fill');
         if (id === 'help') setSheet('help');
         if (id === 'auto') { const on = !company.prefs.autoEquip; act(c => ({ ...c, prefs: { ...c.prefs, autoEquip: on } })); onNotice(`Auto-equip after each raid: ${on ? 'on' : 'off'}.`); }
@@ -256,7 +270,7 @@ function TrialShifts({ company, act, onNotice }: { company: CompanyState; act: A
   const rows = [...company.dungeons].reverse().map(d => ({ d, empty: emptyDesks(d, company), temps: tempCount(d, company) })).filter(r => r.empty || r.temps).slice(0, 4);
   if (!rows.length) return null;
   const run = (f: (c: CompanyState) => CompanyState, line: string) => { act(f, 'tap'); onNotice(line); };
-  return <div className="mx-trials" data-trial-shifts>
+  return <div className="mx-trials" data-section="trials" data-trial-shifts>
     <h4 className="mx-h4">Trial shifts <small>cover crew at {Math.round(TEMPS.strength * 100)}% for a salary each raid; a real hire takes their desk</small></h4>
     {rows.map(({ d, empty, temps }) => {
       const raiding = company.raid?.dungeon === d.n;

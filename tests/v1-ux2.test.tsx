@@ -35,7 +35,7 @@ import { STOP_AFTER_MIN, StopCue, resetStopCues, stopReason } from '../src/v04/u
 import { FightPanel } from '../src/v04/ui/BattleView';
 import { groupBeats } from '../src/v04/ui/beats';
 import { defendState, STATUS_FIT } from '../src/v04/ui/defend';
-import { TavernScreen } from '../src/v04/ui/TavernScreen';
+import { HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hiring is the HiringBoard (the Mixer's Recruit; the Tavern is adventurers)
 import { monsterText } from '../src/v04/engine/content';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -192,7 +192,7 @@ describe('Readiness #13: copy', () => {
     const t = newCompany('ux2-tavern', 0);
     const type = t.tavern.candidates[0]!;
     const same = { ...t, tavern: { ...t.tavern, candidates: t.tavern.candidates.map(() => type) } };
-    const html = renderToStaticMarkup(<TavernScreen company={same} act={noop} />);
+    const html = renderToStaticMarkup(<HiringBoard company={same} act={noop} />);
     const quotes = html.split('data-candidate=').slice(1).map(part => /<q>([^<]+)<\/q>/.exec(part)?.[1]);
     expect(new Set(quotes).size).toBe(Math.min(quotes.length, monsterText(type).hireLines.length));
   });

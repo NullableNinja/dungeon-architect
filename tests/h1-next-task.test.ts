@@ -6,10 +6,13 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { lossFix } from '../src/v04/engine/advice';
 import { nextTask, type TaskTier } from '../src/v04/engine/nextTask';
+import { setOddsBudget } from '../src/v04/engine/odds';
 import { dismissOutcome } from '../src/v04/engine/raid';
 import { decodeSave } from '../src/v04/engine/save';
 import { staffAll } from '../src/v04/engine/staffing';
 import { uxNextTask } from '../src/v04/ui/ux2/nowSteps';
+import { stepTarget } from '../src/v04/ui/help/runStep';
+import { visitReadyToFile } from '../src/v04/engine/siteVisitSave';
 import type { CompanyState } from '../src/v04/engine/company';
 
 const NOW = Date.UTC(2026, 11, 26, 12), TODAY = '2026-12-26';
@@ -63,6 +66,28 @@ describe('the rules', () => {
     expect(list[0]!.id).toMatch(/^boss-desk:|^free-hire|^post-idle/);
     const big = nextTask(load('fresh'), NOW, TODAY, 6);
     expect(big.at(-1)!.tier === 'raid' || big.length === 6).toBe(true);
+  });
+  it('the Director\'s Chair is a chore, never the Risky pick (the lead\'s ruling; 20 h used to lead with it)', () => {
+    // The rule does not depend on the odds, so the sweep reads them as the browser does (deferred: no scratch raids),
+    // which keeps it fast as fixtures grow (DEMO-1: 5.4 s with E9's roster when every save played full odds).
+    setOddsBudget(0);
+    try {
+      for (const f of SAVES) {
+        const list = nextTask(load(f), NOW, TODAY, 6);
+        for (const t of list) if (t.id.startsWith('chair:')) expect(t.tier, f).toBe('claim');
+      }
+    } finally { setOddsBudget(null); }
+    const h20 = nextTask(load('20h'), NOW, TODAY); // 20 h with its full odds read: Risky, and still not the Chair
+    expect(h20[0]!.id.startsWith('chair:'), `20 h leads with ${h20[0]!.id}`).toBe(false);
+  });
+  it('a Competitor Analysis Field Report waiting: File the report is claimable, and goes to the Tavern (S5, the lead)', () => {
+    const c = load('v022-visit-over');
+    expect(visitReadyToFile(c), 'the fixture has a report to file').toBe(true);
+    const list = nextTask(c, NOW, TODAY, 6);
+    const file = list.find(t => t.id === 'file-report');
+    expect(file, list.map(t => t.id).join(', ')).toMatchObject({ title: 'File the report', tier: 'claim', free: true, go: { place: 'tavern' } });
+    expect(stepTarget(file!)).toEqual({ room: 'tavern' });
+    for (const f of ['8h', '20h']) expect(nextTask(load(f), NOW, TODAY, 6).some(t => t.id === 'file-report'), f).toBe(visitReadyToFile(load(f)));
   });
   it('nothing urgent: Defend is still a task (GO never goes blank)', () => {
     for (const f of ['v022-40h', 'state-buyout']) {

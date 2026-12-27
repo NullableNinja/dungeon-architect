@@ -13,6 +13,8 @@ import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { V04_SAVE_KEY } from '../src/v04/engine/save';
 import { defendState } from '../src/v04/ui/defend';
 import { GO_MORE, GoBar, goList, goTaskOf, runGoTask } from '../src/v04/ui/shell/GoBar';
+import { pushToast, resetToasts, ToastHost } from '../src/v04/ui/shell/Toast';
+import { announcer } from '../src/v04/ui/a11y/announce';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const TODAY = '2026-12-27';
@@ -23,8 +25,8 @@ describe('the GO bar', () => {
   beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
   afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; });
 
-  it('is off in the live game (a switch until Tommy approves the case study)', () => {
-    expect(featureOn('goBar')).toBe(false);
+  it('is on in the live game (v0.34, Tommy approved the case study and asked for it live)', () => {
+    expect(featureOn('goBar')).toBe(true);
   });
 
   it('three buttons in a Main landmark over the sheets: Back, GO with its task, Town (marked when it is the page)', () => {
@@ -178,4 +180,23 @@ describe('the app with the GO bar on', () => {
     }
     expect(document.querySelector('.k-gobar-town')!.getAttribute('aria-current')).toBe('page');
   }, 30_000);
+});
+
+describe('a toast is said once, app-wide (the raid view mounts its own ToastHost)', () => {
+  afterEach(() => { resetToasts(); announcer.reset(); document.body.innerHTML = ''; });
+  it('a toast said on the Town is not said again when GO opens the raid, so the raid keeps its own line', async () => {
+    let now = 0;
+    announcer.reset(() => now); // the announcer's own clock: past its gap, a second line is said at once
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    reactAct(() => root.render(<ToastHost />));
+    reactAct(() => pushToast('Percival reached level 4'));
+    await reactAct(async () => { await new Promise(r => setTimeout(r, 0)); });
+    // GO opens the raid: the app swaps its tree and the raid's own ToastHost mounts with the same toast showing.
+    now = 10_000;
+    reactAct(() => root.render(<div><ToastHost /></div>));
+    await reactAct(async () => { await new Promise(r => setTimeout(r, 0)); });
+    expect(announcer.said().filter(t => t === 'Percival reached level 4')).toHaveLength(1);
+    reactAct(() => root.unmount());
+  });
 });

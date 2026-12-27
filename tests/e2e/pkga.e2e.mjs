@@ -3,7 +3,7 @@
 // Takeover from the Projects chip to the filed report. axe and the 12 px floor on each new screen.
 import { readFileSync } from 'node:fs';
 import { runAxe, tinyText } from './a11y-probe.mjs';
-import { button, checkScreen, dismissAway, dismissTip, expect, readCompany, SAVE_KEY, selectRoom, test } from './session.mjs';
+import { button, checkScreen, dismissAway, dismissTip, expect, readCompany, SAVE_KEY, selectRoom, test, backToWhereItWas } from './session.mjs';
 
 const golden = name => JSON.parse(readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8'));
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
@@ -14,6 +14,7 @@ async function seed(page, env) {
   await page.goto('./');
   await dismissAway(page);
   await dismissTip(page);
+  await backToWhereItWas(page); // GO bar (K1): the game opens to the Town; GO resumes the raid, Dungeons shows the statement
 }
 async function closeExplainers(page) {
   const okay = button(page, /^(got it|no thanks)$/i);
