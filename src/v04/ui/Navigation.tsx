@@ -35,7 +35,7 @@ export function RoomHeader({ room, up, onUp }: { room: Room; up: Room | null; on
   const info = ROOM[room];
   if (isTabRoot(room) || !up) return <div className="ds-titlebar is-root v10-room" data-room={room}><h1 className="ds-sr">{info.name}</h1></div>;
   return <div className="ds-titlebar v10-room" data-room={room}>
-    <button type="button" className="ds-back ds-press v10-room-back" onClick={() => onUp(up)} aria-label={`Back to ${ROOM[up].name}`}><Icon name="back" /><span>{up === 'hq' ? 'HQ' : ROOM[up].name}</span></button>
+    <button type="button" className="ds-back ds-press v10-room-back" onClick={() => onUp(up)} aria-label={`Back to ${up === 'hq' ? 'HQ' : ROOM[up].name}`}><Icon name="back" /><span>{up === 'hq' ? 'HQ' : ROOM[up].name}</span></button>{/* the name carries the chip's own word (WCAG 2.5.3): Head Office answers to HQ, as the bar says */}
     <h1>{info.name}</h1>
     <HelpButton topic={info.help} className="ds-info ds-press v10-room-help" />
   </div>;

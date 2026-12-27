@@ -39,7 +39,7 @@ export const ROOM: Record<Room, RoomInfo> = {
   dungeons: { name: 'Dungeons', icon: 'floor', line: 'Floor plans, staff and traps', help: 'raids', explainer: 'home' },
   crew: { name: 'Crew', icon: 'crew', line: 'Monsters, gear and careers', help: 'crew', explainer: 'crew' },
   hire: { name: 'Tavern', icon: 'tavern', line: 'Hire monsters and contracts', help: 'tavern', explainer: 'hire' },
-  hq: { name: 'Company HQ', icon: 'company', line: 'Every department in one place', help: 'promotion', explainer: null },
+  hq: { name: 'Head Office', icon: 'company', line: 'Rank, branches, board, investors', help: 'promotion', explainer: null }, // the six buildings (Tommy, 2026-12-26)
   gear: { name: 'Gear', icon: 'blacksmith', line: 'Inventory, Forge and Treasury', help: 'blacksmith', explainer: 'gear' },
   company: { name: 'Company', icon: 'promotion', line: 'Rank, promotion and training', help: 'promotion', explainer: 'company' },
   // S5 (Tommy, 2026-12-26: "That should be its own damn menu"): Branch Offices is a room of its own, under HQ.
@@ -73,7 +73,11 @@ export type CompanySection = 'strategy_board' | 'directors' | 'case_files' | 'bu
 /** Sheets the app shell owns. */
 export type ShellSheet = 'settings' | 'briefing' | 'everything' | 'handbook';
 /** Where a link goes: a room, optionally a Gear section, a Company drawer or a shell sheet over it. */
-export interface NavTarget { room: Room; gear?: GearSection; company?: CompanySection; sheet?: ShellSheet }
+/** Names a building also answers to: Head Office is the `hq` room (the six buildings, 2026-12-26). */
+export type RoomAlias = 'headoffice';
+export const ROOM_ALIAS: Readonly<Record<RoomAlias, Room>> = { headoffice: 'hq' };
+export const roomOf = (r: Room | RoomAlias): Room => (r in ROOM_ALIAS ? ROOM_ALIAS[r as RoomAlias] : (r as Room));
+export interface NavTarget { room: Room | RoomAlias; gear?: GearSection; company?: CompanySection; sheet?: ShellSheet }
 
 /** The v0.9 five tabs and where each now lives (WalletTab, GoalTab and FeatureWhere still speak in tabs). */
 export type LegacyTab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
