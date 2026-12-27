@@ -10319,3 +10319,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The HQ hub row "Competitor Analysis" (data-hq="site_visit") opens the room.
 - New tests: v1-competitor-room (4). site-visit.e2e enters through the room.
 - Gates for -031 to -033: tsc 0; vitest 3,705 passed and 227 skipped; phone 78 passed, then the 5 site-visit failures fixed (spec 6/6 on phone and small); small tabs, a11y and site-visit passed. [Work log](worklogs/claude/20261226-claude-v1-s5-033.md).
+
+<!-- change: 20261227-claude-demo1-036 -->
+### 20261227-claude-demo1-036 — demo refresh: S5's Competitor Analysis room; S7's Town place opens it
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ 616419d4 (`{ room: 'competitor' }`). The Town place `competitor` now targets that room (the lead's instruction), and the v1-town test expectation follows. Skipped: none.
+- Evidence: tsc 0; vitest 3709 passed, 0 failed; preview build OK; smoke clean; Town and HQ both open the Competitor Analysis room ("Start a Site Visit"); board share stays 0.62–0.656. [Work log](worklogs/claude/20261227-claude-demo1-036.md).
