@@ -3,7 +3,7 @@
 // Directory walks to any place; Go in opens it and Back returns to the same place; during Dungeon 1 closed places are
 // hidden. The frame-time probe with CPU throttling is tests/e2e/town-perf-probe.mjs (a measurement, not a gate).
 import { readFileSync } from 'node:fs';
-import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, mainNav, roomTitle, SAVE_KEY, selectRoom, test } from './session.mjs';
+import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, GO_BAR, mainNav, roomTitle, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 /**
@@ -34,7 +34,9 @@ test('the Town: swipe, arrows, keys, Directory and Back on the 8-hour save', asy
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
   await dismissTip(page);
-  // The 8-hour save was closed on a raid statement, so it opens on Dungeons where the statement is read.
+  // The 8-hour save was closed on a raid statement, so it opens on Dungeons where the statement is read. Under the GO bar
+  // (K1, rule 1) the game opens to the Town; the statement waits on Dungeons.
+  if (GO_BAR) { await expect(roomTitle(page)).toHaveText('Town'); await selectRoom(page, 'Dungeons'); }
   await expect(roomTitle(page)).toHaveText('Dungeons');
   await button(page, /^back to the dungeon$/i).tap();
   await gotIt(page, 'Appoint a supervisor');
@@ -140,9 +142,9 @@ test('the Town during Dungeon 1: only open places, the free hire first, nothing 
   await expect(dir).toContainText('More places open as you clear dungeons');
   await page.keyboard.press('Escape');
   await expect(dir).toBeHidden();
-  // Hiring is at the Tavern and stays one tap from Crew.
-  await barItem(page, 'Crew').tap();
+  // Hiring is at the Tavern and stays one tap from Crew (under the GO bar Crew is a Town place; K1).
+  if (GO_BAR) await selectRoom(page, 'Crew'); else await barItem(page, 'Crew').tap();
   await page.locator('[data-crew-hire]').tap();
   await expect(roomTitle(page)).toHaveText('Tavern');
-  await expect(barItem(page, 'Crew')).toHaveAttribute('aria-current', 'true');
+  if (!GO_BAR) await expect(barItem(page, 'Crew')).toHaveAttribute('aria-current', 'true');
 });

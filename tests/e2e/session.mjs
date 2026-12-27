@@ -86,10 +86,42 @@ export async function readCompany(page) {
 export const BAR_ROOMS = ['Town', 'Dungeons', 'Crew', 'HQ'];
 /** Package B: the buildings on the Town's street that open a room, by the room's name. */
 const TOWN_ROOMS = { Tavern: ['tavern', 'Tavern'] };
-/** A bar item; its name gains ", <what is waiting>" while it has a red dot. */
-export const barItem = (page, name) => button(mainNav(page), new RegExp(`^${name}(?:, .+)?$`, 'i'));
-/** The red Defend button in the bar (its status line is its description, not its name). */
-export const defendButton = page => mainNav(page).getByRole('button', { name: /^(?:defend|resume)$/i });
+/**
+ * K1, the navigation case study (Tommy approved 2026-12-27): with the `goBar` switch (on in the preview build) the bar is
+ * ‹ Back · GO · Town. The specs keep one vocabulary: `barItem(page, 'Town')` is the Town button, `defendButton` is GO,
+ * `selectRoom` walks the Town's street to a room, and `tapDefend` / `resumeRaid` start or reopen a raid as a player would.
+ */
+export const GO_BAR = featureOn('goBar');
+/** GO, the bar's centre button; `data-go` names its task (defend, resume-raid, in-raid, defend-fix or an engine row). */
+export const goButton = page => mainNav(page).locator('.k-gobar-go');
+/** A bar item; its name gains ", <what is waiting>" while it has a red dot. Under the GO bar only Town is an item. */
+export const barItem = (page, name) => (GO_BAR && /^town$/i.test(name)
+  ? mainNav(page).locator('.k-gobar-town')
+  : button(mainNav(page), new RegExp(`^${name}(?:, .+)?$`, 'i')));
+/** The red Defend button in the bar (its status line is its description, not its name); GO under the GO bar. */
+export const defendButton = page => (GO_BAR ? goButton(page) : mainNav(page).getByRole('button', { name: /^(?:defend|resume)$/i }));
+/** GO-bar mode: a saved raid opens on the Town (rule 1) and GO resumes it. A no-op with the tab bar (the raid opens itself). */
+export async function resumeRaid(page) {
+  if (!GO_BAR) return;
+  await dismissTip(page);
+  const go = goButton(page);
+  await expect(go).toBeVisible();
+  if (await go.getAttribute('data-go') !== 'resume-raid') return; // no raid in progress (e.g. it ended on a statement)
+  await go.tap();
+  await expect(go).toHaveAttribute('data-go', 'in-raid');
+}
+/** Start (or reopen) a raid: the bar's Defend, or GO, which is Defend on the Dungeons page under the GO bar. */
+export async function tapDefend(page) {
+  await dismissTip(page);
+  if (!GO_BAR) { await defendButton(page).tap(); return; }
+  const go = goButton(page);
+  if (!/^(defend|resume-raid)$/.test(await go.getAttribute('data-go') ?? '')) await selectRoom(page, 'Dungeons');
+  await expect(go).toHaveAttribute('data-go', /^(defend|resume-raid)$/);
+  await go.tap();
+}
+/** GO-bar mode: the Town's street place that opens each room until the six building cards land (S7, phase 2). Gear and
+ * Company open from Head Office's desk (the Forge place opens only after Dungeon 1). */
+const GO_ROOMS = { Dungeons: ['elevator', 'Dungeons'], HQ: ['headoffice', 'Head Office'], Tavern: ['tavern', 'Tavern'] };
 /** The room header's h1 ("where am I"). */
 export const roomTitle = page => page.locator('.v10-room h1');
 
@@ -110,6 +142,26 @@ export async function enterBuilding(page, id, sign) { // eslint-disable-line no-
  */
 export async function selectRoom(page, name) {
   await dismissTip(page); // v1.0 W4: a tip may sit over the bar
+  if (GO_BAR) {
+    if (name === 'Town') {
+      await barItem(page, 'Town').tap();
+      await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'page');
+    } else if (name === 'Crew') {
+      // Crew has no plain street place until the Monster Mixer card (S7, phase 2); HR opens it once mergers open, and
+      // the Menu's A to Z ("Personnel files") always does.
+      await openMenuItem(page, 'Everything, A to Z');
+      const index = page.getByRole('dialog', { name: 'Everything, A to Z' });
+      await index.locator('.v10-index-row', { hasText: 'Personnel files' }).tap();
+      await expect(index).toBeHidden();
+    } else if (GO_ROOMS[name]) {
+      await enterBuilding(page, ...GO_ROOMS[name]);
+    } else {
+      await selectRoom(page, 'HQ');
+      await page.locator(`.v10-hq [data-hq="${name.toLowerCase()}"]`).tap();
+    }
+    await expect(roomTitle(page)).toHaveText(name === 'HQ' ? 'Company HQ' : name);
+    return;
+  }
   if (BAR_ROOMS.includes(name)) {
     const item = barItem(page, name);
     await item.tap();

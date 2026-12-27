@@ -176,7 +176,7 @@ export function GoBar({ task, onGo, list, onPick, canBack, onBack, onTown, atTow
     hold.current = h;
   };
   const endHold = () => { if (hold.current && !hold.current.fired) { window.clearTimeout(hold.current.t); hold.current = null; } };
-  const bar: ReactNode = <nav ref={navRef} className="k-gobar" aria-label="Main" data-gobar>
+  const bar: ReactNode = <nav ref={navRef} className="k-gobar" aria-label="Main" data-gobar data-focus-keep>
     <button type="button" className="k-gobar-btn k-gobar-back ds-press" aria-disabled={!canBack || undefined}
       onClick={e => { if (!canBack) { nope(e.currentTarget); return; } onBack(); }}>
       <Icon name="back" /><span>Back</span>
