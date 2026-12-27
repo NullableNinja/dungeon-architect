@@ -11909,3 +11909,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-row2-pr97-sync-001 -->
 ### 20261227-codex-row2-pr97-sync-001 — Reconcile art PR #97
 - Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr97-sync-001.md).
+
+<!-- change: 20261227-codex-row2-crypt-001 -->
+### 20261227-codex-row2-crypt-001 — Row 2 Crypt Archive battles and Dungeon Heart
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-crypt-backgrounds` into `codex/row2-basement-backgrounds`. Tommy's approved papercraft production rollout.
+- Repainted four Crypt battle-room backdrops and the D2 final gate with archive scenes for expired contracts, bone inventory, shift handover, overflow paperwork and the jade Heart over the director's desk. A dedicated Crypt source now feeds the existing `crypt-battle` runtime asset.
+- Both native 390 × 844 screenshot pairs matched outside the arena. The Crypt asset validator passed all 16 slots and the processor emitted five changed backdrops. [Work log](worklogs/codex/20261227-codex-row2-crypt-001.md).
+
+<!-- change: 20261227-codex-row2-pr101-sync-001 -->
+### 20261227-codex-row2-pr101-sync-001 — Reconcile art PR #101
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr101-sync-001.md).

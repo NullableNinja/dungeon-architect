@@ -249,14 +249,14 @@
       "biome": "crypt",
       "kind": "battle",
       "variant": 1,
-      "file": "../../v04/backgrounds/battle_crypt.webp",
-      "existing": true,
-      "place": "The Vestry",
+      "file": "crypt-battle-v1.webp",
+      "existing": false,
+      "place": "Expired Contracts",
       "camera": "straight",
       "floorBand": {
-        "y": 604,
-        "height": 420,
-        "estimated": true
+        "y": 647,
+        "height": 377,
+        "estimated": false
       }
     },
     {
@@ -266,11 +266,11 @@
       "variant": 2,
       "file": "crypt-battle-v2.webp",
       "existing": false,
-      "place": "The Urn Store",
+      "place": "Bone Inventory",
       "camera": "straight",
       "floorBand": {
-        "y": 598,
-        "height": 426,
+        "y": 644,
+        "height": 380,
         "estimated": false
       }
     },
@@ -281,11 +281,11 @@
       "variant": 3,
       "file": "crypt-battle-v3.webp",
       "existing": false,
-      "place": "The Filing Catacomb",
+      "place": "Shift Handover",
       "camera": "three_quarter",
       "floorBand": {
-        "y": 671,
-        "height": 353,
+        "y": 634,
+        "height": 390,
         "estimated": false
       }
     },
@@ -299,8 +299,8 @@
       "place": "The Overflow Ossuary",
       "camera": "deep",
       "floorBand": {
-        "y": 634,
-        "height": 390,
+        "y": 668,
+        "height": 356,
         "estimated": false
       }
     },
@@ -446,11 +446,11 @@
       "variant": 2,
       "file": "crypt-boss_final-v2.webp",
       "existing": false,
-      "place": "The Great Filing Sarcophagus",
+      "place": "The Director's Archive",
       "camera": "straight",
       "floorBand": {
-        "y": 582,
-        "height": 442,
+        "y": 649,
+        "height": 375,
         "estimated": false
       }
     },

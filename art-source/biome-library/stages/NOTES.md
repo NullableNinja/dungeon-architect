@@ -28,6 +28,20 @@ The normal room route can draw any of the four battle slots because it selects s
 - Inspected 16 decoded scenes at 390 px with two dark silhouette stand-ins. The filing banks and lost-and-found counter are angled, with a gentler turn in the boardroom and window compositions. The ossuary, notary, embalming office and archive have separate deep room views. The final scene references the approved filing sarcophagus landmark.
 - The earlier Mini and Final references retain their documented floor estimates and emit horizon diagnostic notes. Their existing foregrounds meet the open-floor limit.
 
+### Row 2 · Crypt Annex repaint
+
+| Slot | Scene | Floor row | Strongest band |
+|---|---|---:|---:|
+| Battle v1 | Expired Contracts, with a seal press above a stack of overdue forms | 647 | 649 |
+| Battle v2 | Bone Inventory, with an inventory scale and shelves of urns | 644 | 652 |
+| Battle v3 | Shift Handover, with empty badge pegs, keys and a paper tray | 634 | 629 |
+| Battle v4 | The Overflow Ossuary, with overfilled drawers deep inside the arch | 668 | 667 |
+| Final v2 | The Director's Archive, with a jade Heart over the sarcophagus desk | 649 | 649 |
+
+The five opaque 1536 × 1024 masters put the office details above a clear actor lane. The strongest floor-edge share across the five is 0.0005%. The closest pair of ordinary room thumbnails differs by 23.05/255. The phone crop keeps the main prop and its paper work in frame.
+
+The ordinary v1 slot uses the dedicated `crypt-battle-v1.webp` source and still compiles to `crypt-battle`. The v0.4 artwork remains available as a separate fallback. Dungeon 2's final gate selects v2. See the [updated Crypt contact sheet](contact_crypt.webp).
+
 ## SC-3 · Vault Division
 
 - New floor starts run from y582 to y687. The largest distance from a measured horizon to the dominant band is 10 px, and the greatest strong-edge share on the foreground is 0.66%. The closest same-kind thumbnails differ by 22.05/255 in mean RGB distance.
