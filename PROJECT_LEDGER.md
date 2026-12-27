@@ -12062,10 +12062,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e9-050 -->
 ### 20261227-claude-v1-e9-050 — leapfrogGo(c): the eager, light GO row for nextTask (Market Research / ladder trip), about +292 B in the entry when H1 imports it
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; H1's contract, with `level` in place of `why`). Full vitest 4001 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-050.md).
-<!-- change: 20261227-claude-v1-s3-050 -->
-### 20261227-claude-v1-s3-050 — trials: keep fee 1.5× the cheapest hire (the lead's pre-ruling after Q2's 3.02×)
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Data only; `max` 2 never bound. Next, only if still over 2.5×: at most 2 new commons per refresh (pre-ruled). Gates: tsc 0; vitest 3,999 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-050.md).
-
 <!-- change: 20261227-claude-h1-027 -->
 ### 20261227-claude-h1-027 — nextTask: a lazily registered task source (for leapfrog's Market Research clearance, behind its switch)
 - Date: 2026-12-27 UTC. Actor: Claude (H1). The lead via E9: GO offers "Market Research: rival level N" while the frontier gate holds the next dungeon.
