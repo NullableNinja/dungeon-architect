@@ -269,7 +269,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
     <div className="sv-app">
       <header className="sv-hud">
         <div className="sv-topline">
-          <button type="button" className="sv-icon-btn" aria-label="Menu: reduced motion, clock out, back to HQ" aria-haspopup="dialog" onClick={() => setMenu(m => !m)} data-menu>
+          <button type="button" className="sv-icon-btn" aria-label="Menu: reduced motion, clock out, back to the Tavern" aria-haspopup="dialog" onClick={() => setMenu(m => !m)} data-menu>
             <svg viewBox="0 0 24 24" fill="none" stroke="#F8F1E3" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           </button>
           <DayTrack v={v} phase={phase} />

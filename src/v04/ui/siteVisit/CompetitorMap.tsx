@@ -116,7 +116,7 @@ export function MapTopBar({ dept, onMenu }: { dept: SiteVisitDept | null; onMenu
   return <header className="sv-topbar">
     <h1>Competitor Analysis<small>Chapter {ch} of {CHAPTERS} &middot; pick a rival to visit</small></h1>
     <span className="sv-chip-intel" role="img" aria-label={`Intel: ${intel}`}><IntelIcon /><b>{abbreviate(intel)}</b></span>
-    <button type="button" className="sv-icon-btn" aria-label="Menu: reduced motion, back to HQ" aria-haspopup="dialog" onClick={onMenu} data-menu>
+    <button type="button" className="sv-icon-btn" aria-label="Menu: reduced motion, back to the Tavern" aria-haspopup="dialog" onClick={onMenu} data-menu>
       <svg viewBox="0 0 24 24" fill="none" stroke="#F8F1E3" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
     </button>
   </header>;
