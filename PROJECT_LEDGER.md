@@ -11068,3 +11068,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the v0.34 blocker.
 - ToastHost's said-once guard is now app-wide, because the raid view mounts its own host. New k1-gobar test. offline.e2e uses `tapDefend`; raid-room Classic records every announcement.
 - **Gates:** tsc 0; vitest 3908 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-037.md).
+
+<!-- change: 20261227-claude-v1-k1-038 -->
+### 20261227-claude-v1-k1-038 — K1: v0.34 gates, live build (goBar on) phone and small e2e 0 failed; preview 1 failure left (S2's board framing)
+- Date: 2026-12-27 UTC. Actor: Claude (K1).
+- Under the bar on short phones the raid board's floor is 232 px. a11y scrolls the Mixer clear of its footer and board tiles clear of anything over them before axe.
+- **Gates:** tsc 0; vitest 3909 passed, 0 failed.
+  - Live build: phone 89 passed, 1 skipped, 0 failed; small 89 passed, 1 skipped, 0 failed.
+  - Preview build: everything passes except phone a11y "Big Call" (a board tile half outside the board viewport; reported to S2). [Work log](worklogs/claude/20261227-claude-v1-k1-038.md).
