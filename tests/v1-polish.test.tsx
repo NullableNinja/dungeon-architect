@@ -37,7 +37,7 @@ import {
   shiftEnded, startShift, trackShift, worthReporting, writeShiftStore, type ShiftStore,
 } from '../src/v04/ui/polish/shift';
 import { ShiftReportCard } from '../src/v04/ui/polish/ShiftReport';
-import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
+import { uxNextTask } from '../src/v04/ui/ux2/nowSteps';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const fixture = (name: string) => readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8');
@@ -141,7 +141,7 @@ describe('R-026 the shift report card', () => {
   beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
   afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; });
   it('shows raids won and lost, gold earned, the best moment and the next step', () => {
-    const c = load('3h');
+    const c = load('20h'); // H1 h1-028: the save where the old ranking (the Chair) and nextTask (equip) differ
     const report = { company: c.seed, startedAt: 0, endedAt: 42 * MIN, won: 6, lost: 2, gold: 18_450, downed: 23, best: { kind: 'clear' as const, text: 'Cleared Crypt Annex' } };
     reactAct(() => root.render(<ShiftReportCard report={report} company={c} open onClose={() => {}} />));
     const d = document.querySelector('[role="dialog"][aria-label="Shift report"]')!;
@@ -151,8 +151,9 @@ describe('R-026 the shift report card', () => {
     expect(d.textContent).toMatch(/Raids lost\s*2/);
     expect(d.textContent).toContain('+18.4K');
     expect(d.querySelector('[data-moment="clear"]')!.textContent).toContain('Cleared Crypt Annex');
-    const next = uxNextSteps(c, Date.now(), localDateKey(new Date()), 1)[0]!; // v1.0 UX pass 2: the batched wording
-    expect(d.querySelector('[data-next]')!.textContent).toContain(next.text);
+    const next = uxNextTask(c, Date.now(), localDateKey(new Date()), 1)[0]!; // H1 h1-028: nextTask, the one ranking (batched as Now)
+    expect(d.querySelector('[data-next]')!.textContent).toContain(next.title);
+    expect(d.querySelector('[data-next]')!.textContent).not.toContain('Director in the Chair'); // a chore, never the next step here
     expect(d.contains(document.activeElement)).toBe(true); // the shared Drawer takes focus
   });
 });

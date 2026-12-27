@@ -5,6 +5,7 @@
 // Choose an agent. A second test jumps a visit to day 30 and crosses the CEO's phase change.
 import { readFileSync } from 'node:fs';
 import { SAVE_KEY, dismissAway, dismissTip, expect, readCompany, selectRoom, test } from './session.mjs';
+import { runAxe } from './a11y-probe.mjs';
 
 const save = readFileSync(new URL('../fixtures/saves/8h.json', import.meta.url), 'utf8');
 const PREFS = 'dungeon-architect:site-visit:prefs';
@@ -318,6 +319,8 @@ test('Competitor Analysis (P9–P10): buy a Division node, file a report with it
   await page.locator('[data-tab="intel"]').tap();
   await expect(page.locator('[data-node]')).toHaveCount(24);
   await checkSizes(page, 'intelligence division');
+  // Q3's sweep (the lead, 2026-12-27): no axe violations on the Division (each node's name starts with its visible name and cost)
+  expect(await runAxe(page, { include: '[data-intel-division]' }), 'axe: intelligence division').toEqual([]);
   await page.locator('[data-node="fo_1"]').tap();
   await checkSizes(page, 'division node');
   await page.locator('[data-buy-node="fo_1"]').tap();
@@ -326,6 +329,7 @@ test('Competitor Analysis (P9–P10): buy a Division node, file a report with it
   await page.locator('[data-tab="briefs"]').tap();
   await expect(page.locator('[data-market-research]')).toBeVisible();
   await checkSizes(page, 'market research');
+  expect(await runAxe(page, { include: '[data-market-research]' }), 'axe: market research (fine print contrast on the plum page)').toEqual([]);
   await page.locator('[data-tab="records"]').tap();
   await expect(page.locator('[data-hall-of-records]')).toContainText('Your best day');
   await checkSizes(page, 'hall of records');

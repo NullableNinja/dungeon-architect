@@ -17,10 +17,14 @@ import { AUTO_LOCKED_LINE, autoAllowed } from '../../engine/autoplay'; // Tommy:
 import { readyForNext } from '../../engine/progression';
 import { NextCard } from '../kit';
 import { bestFix } from '../raid/BestFix'; // S2 / R2: the fix is the primary (Q1-001)
-import { nextSteps } from '../../engine/nextStep';
+import { uxNextTask } from '../ux2/nowSteps'; // H1: one ranking (K1 Phase 3.3)
 import { localDateKey } from '../../engine/daily';
 import { strengthNote } from '../../engine/strengthNote';
-import { startTransition, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, lazy, startTransition, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { featureOn } from '../../engine/features';
+import { navigateTo } from '../help/runStep';
+/** E9 leapfrog (preview): the Market Research clearance line, its own chunk. */
+const ClearanceLine = lazy(() => import('../system/ClearanceLine'));
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
 import { dungeonName } from '../../engine/data05';
@@ -128,14 +132,16 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   // The lead (Q1 report 02): when the loss read gives no fix to apply (a herding tip), the best fix still leads if there is
   // one (raid/BestFix: the same advice ranking as the Menu's answer and the first-raid card).
   const altFix = useMemo(() => (!o.won && !o.abandoned && lossRead && lossRead.fix.kind !== 'apply' ? bestFix(company, o.dungeon) : null), [o, company, lossRead, oddsV]);
-  // H1-010 (the lead's ruling): after a loss the engine's first next step is the odds fix (`advice:<kind>`); the dock
-  // takes exactly that row, so the statement, Now and the Defend chip name one fix. The loss read is the fallback.
+  // H1-010 (the lead's ruling): after a loss the first next task is the odds fix (nextTask's loss tier, `lossFix`); the
+  // dock takes exactly that task, so the statement, GO, Now and What-next name one fix (h1-029: read from nextTask). The
+  // loss read is the fallback.
   const adviceRow = useMemo(() => {
     if (o.won || o.abandoned) return null;
-    try { const r = nextSteps(company, Date.now(), localDateKey(new Date()), 1)[0]; return r && r.id.startsWith('advice:') && 'apply' in r.go && r.apply ? r : null; } catch { return null; }
+    // K1 Phase 3.3 (one ranking): H1's next-task engine, its first loss or Risky fix (tiers 2 and 3), as GO and the fix dock read it.
+    try { const r = uxNextTask(company, Date.now(), localDateKey(new Date()), 3).find(t => (t.tier === 'loss' || t.tier === 'risky') && 'apply' in t.go && !!t.apply); return r ?? null; } catch { return null; }
   }, [o, company, oddsV]);
   const dockFix: { title: string; cost: string; apply: (c: CompanyState) => CompanyState } | null = adviceRow
-    ? { title: adviceRow.text, cost: adviceRow.cost ?? 'Free', apply: adviceRow.apply! }
+    ? { title: adviceRow.title, cost: adviceRow.cost ?? 'Free', apply: adviceRow.apply! }
     : lossRead?.fix.kind === 'apply' ? lossRead.fix : altFix;
   // H1-013: when no fix lifts Long odds, the honest priced path under the Why. Read after paint (15–80 ms the first time).
   const [note, setNote] = useState<string | null>(null);
@@ -210,6 +216,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
       </header>
       <Numbers o={o} skip={revealed} />
       {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} inDock={fixFirst} dockTitle={fixFirst ? dockFix?.title : undefined} note={note} />}
+      {featureOn('leapfrog') && <Suspense fallback={null}><ClearanceLine company={company} onOpen={() => navigateTo({ room: 'tavern', section: 'competitor' })} /></Suspense>}{/* E9 leapfrog: the Dungeons room shows this page while a statement is up, so the held-expansion line is here too */}
       {ready && ready.next === nextN && <NextCard ready kicker="Ready" title={ready.text} go={`Go to D${ready.next}`} onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} />}
       {o.cleared && <p className="v4-unlock pa-unlock">Dungeon cleared. {o.newDungeon ? `${nameOf(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {nameOf(d)} for passive income.</p>}
       {!o.won && !o.abandoned && <SoClose company={company} o={o} hideWhy />}{/* v1 juice R-015: the so-close line; the why is above */}

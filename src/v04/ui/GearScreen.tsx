@@ -32,6 +32,7 @@ import { StoreEntryRow, StoreScreen } from './store/StoreScreen'; // v1 E5: the 
 import { featureOn } from '../engine/features';
 import { forgeHeroGear, heroForgeCost, heroGear, heroItemPct, heroUpgradeCost, upgradeHeroGear, wornByHero } from '../engine/heroRoster'; // v1 E9: hero gear (rival ladder)
 import { SLOTS } from '../engine/types';
+import { useBack } from './nav';
 import './gear.css';
 
 /**
@@ -502,6 +503,9 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
   company: CompanyState; act: Act; onNotice?: (message: string) => void; initialTab?: GearTab; initialItem?: string | null;
 }) {
   const [storeOpen, setStoreOpen] = useState(false); // E5: the Store drill-in inside the Treasury
+  // K1 Phase 3.1 (one back): the Store drill-in is on the back stack, so the GO bar's ‹ Back (and the phone's) closes it;
+  // its own "‹ Treasury" is the kit TitleBar, which K1 hides under the GO bar.
+  useBack(storeOpen, () => setStoreOpen(false));
   // The one sheet: an item's file, or its audit running inside the same sheet (never a sheet on a sheet).
   const [sheet, setSheet] = useState<{ uid: string; mode: 'item' | 'audit' | 'hero' } | null>(initialItem ? { uid: initialItem, mode: 'item' } : null);
   const [reveal, setReveal] = useState<{ chest: ChestId; items: ItemInstance[] } | null>(null);

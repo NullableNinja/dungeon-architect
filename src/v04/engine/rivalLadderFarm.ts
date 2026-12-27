@@ -14,7 +14,7 @@
 import type { CompanyState } from './company';
 import { featureOn } from './features';
 import { awaySummary } from './away';
-import { ladderGold, ladderIntel } from './rivalLadderGold';
+import { ladderGold, ladderIntel } from './rivalLadderPay';
 
 export const FARM = { maxHours: 8, tripsPerHour: 6 } as const;
 const HOUR = 3_600_000;

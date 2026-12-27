@@ -21,7 +21,7 @@ export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | '
     { target: '.g6-btn.primary.compact', line: 'Spend bones to upgrade gear. Start with the crew taking the hits.' },
   ],
   incidents: [ // v1.0 integration: battle controls (docs/40) arrived after the tours were written
-    { target: '.v10-defend', line: 'Watch for an Incident card. It gives you a turn to plan your response.' },
+    { target: '.k-gobar-go', line: 'Watch for an Incident card. It gives you a turn to plan your response.' }, // K1: GO is Defend (the tab bar's Defend is gone)
   ],
   stances: [
     { target: '.v5-tile-minion_room.manageable', line: 'Tap a staffed room to set its battle stance. Hold the line, go all-out, or protect the boss.' },

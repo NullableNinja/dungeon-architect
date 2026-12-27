@@ -17,7 +17,7 @@ import { startRaid } from '../../engine/raid';
 import type { Act } from '../act';
 import { Drawer } from '../paper';
 import { play } from '../sound';
-import { StaffingPlan } from '../StaffingPlan';
+import { StaffingPlanLazy as StaffingPlan } from '../lazyScreens'; // S3: the plan's own chunk (it renders nothing until opened)
 import { TempAgency } from '../TempAgency';
 import { DirectorChair } from '../Directors';
 import { DivisionSwitcher } from '../Divisions';

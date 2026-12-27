@@ -24,7 +24,6 @@ import { v05File } from '../artFiles';
 import { frontierOf } from '../defend';
 import { DEFAULT_WINDOW, levelAllPlan, totalTakings } from '../../engine/branches';
 import { TOWN_EXTRAS } from './extras';
-import { requestCrew, requestTempAgency } from './requests';
 import { vouchersHeld } from '../../engine/siteVisitSave';
 import { todaysJobLine } from '../../engine/liveEvents/summary';
 import type { NavTarget } from '../rooms';
@@ -34,6 +33,8 @@ export type TownArtId = 'elevator' | 'tavern' | 'headoffice' | 'noticeboard' | '
   | 'boardroom' | 'training' | 'archive' | 'shareholders' | 'branches'
   /** v1.0 features, places since Tommy's ruling (art: A1 batches S4/S5; a stand-in until then) */
   | 'events' | 'store' | 'bestiary' | 'endless'
+  /** the Monster Mixer (the six buildings; A1 batch S7, Codex #93) */
+  | 'mixer'
   /** Competitor Analysis (Site Visits), a place since Tommy's "why can't I do competitor analysis?" (a stand-in until art) */
   | 'competitor';
 export type DistrictId = 'main' | 'industrial' | 'uptown';
@@ -64,10 +65,18 @@ export type TownPieceArt = TownPiece & { door?: TownBox; emblem?: TownBox };
 
 /** A doc 59 runtime file (town/<stem>.webp), or undefined while it is not in the build. */
 export const townFile = (stem: string): string | undefined => v05File('town', stem);
-/** doc 59 runtime files for a building, or undefined while the file is not in the build (nothing draws). */
-export const townArtUrl = (id: string, layer: 'base' | 'lit' = 'base'): string | undefined => townFile(`${id}-${layer}`);
+/** doc 59 runtime files for a building, or undefined while the file is not in the build (nothing draws). A repaint batch
+ * that ships under town/repaint/ (Codex #91: the Store, Bestiary, Endless) is read from there until it is moved up. */
+export const townArtUrl = (id: string, layer: 'base' | 'lit' = 'base'): string | undefined => townFile(`${id}-${layer}`) ?? townFile(`repaint/${id}-${layer}`);
+/**
+ * The S repaint's canvas (600×900, a full painted lit layer, door and emblem), for a facade whose files are in the build
+ * but whose boxes the art processor has not written to artLibrary.json yet (the Mixer, the S5 batch). The library's
+ * own entry wins as soon as it exists.
+ */
+const REPAINT_CANVAS: TownPieceArt = { w: 600, h: 900, top: 25, lit: { x: 0, y: 0, w: 600, h: 900 }, door: { x: 250, y: 680, w: 110, h: 190 } } as TownPieceArt;
 /** A piece's processed boxes (artLibrary.json `town`): its 2× canvas, lit overlay and animated parts. */
-export const townPiece = (id: string): TownPieceArt | undefined => ART_LIBRARY.town?.[id];
+export const townPiece = (id: string): TownPieceArt | undefined =>
+  ART_LIBRARY.town?.[id] ?? (id !== 'lot' && townArtUrl(id) ? REPAINT_CANVAS : undefined);
 /** The art a place draws: the S repaint's single `memo` facade replaces the Notice Board (and the Archive) when it lands. */
 export const artIdOf = (id: TownArtId | 'lot'): string => (id === 'noticeboard' && townPiece('memo') ? 'memo' : townPiece(id) ? id : 'lot');
 /** A place whose own facade has not landed yet draws the lot as a neutral stand-in, its name on the blank board. */
@@ -138,7 +147,7 @@ export const BUILDINGS: readonly Building[] = [
     state: () => ({ status: 'Adventurers, rivals and Case Files' }) },
   // Tommy (2026-12-26): "you still make it next to impossible to access even the Branch Offices". Third on the street, one
   // tap to its room; the card is the supervisors and takings per hour, a to-do only when a level-up is affordable.
-  { id: 'branches', name: 'Branch Offices', district: 'main', target: { room: 'branches' }, // S5: its own room (Tommy)
+  { id: 'branches', name: 'Branch Offices', district: 'main', target: { room: 'hq', section: 'branches' }, // S5: the Head Office page's Branch Offices section
     state: (c, now) => {
       const cleared = c.dungeons.filter(d => d.cleared).length, supervised = c.dungeons.filter(d => d.manager).length;
       if (!cleared) return { locked: 'Opens after Dungeon 1', status: 'Opens after Dungeon 1' };
@@ -150,7 +159,7 @@ export const BUILDINGS: readonly Building[] = [
   { id: 'endless', name: 'Endless Dungeon', district: 'main', target: null, extra: 'endless', state: extraState('endless') },
   // Tommy (2026-12-26): "Why can't I do competitor analysis?" It lived only in HQ › Company. Its own place, near the
   // start; the card is the visit (day, report to file) or the travel vouchers, a to-do when a report waits or a visit can start.
-  { id: 'competitor', name: 'Competitor Analysis', district: 'main', target: { room: 'competitor' }, feature: 'site_visits',
+  { id: 'competitor', name: 'Competitor Analysis', district: 'main', target: { room: 'tavern', section: 'competitor' }, feature: 'site_visits',
     state: (c, now) => {
       const v = c.siteVisit; const n = !v && !previewOnly(c, 'site_visits') ? vouchersHeld(c, now) : 0;
       if (v) return v.stage === 'over'
@@ -179,35 +188,35 @@ export const BUILDINGS: readonly Building[] = [
         sub: ready ? 'Claim it before the day ends' : (() => { const j = todaysJobLine(c); return j && !j.done ? `Today’s Job: ${j.text} · ${j.progress} of ${j.target}` : undefined; })(),
         meter: { label: `${claimed} of ${all} jobs claimed`, value: all ? claimed / all : 0 }, frames: { notes: Math.min(3, Math.max(0, all - claimed)) } };
     } },
-  { id: 'mergers', name: 'Mergers', district: 'main', target: { room: 'crew' }, prepare: () => requestCrew('merge'), feature: 'merging', // opens the merger review
+  { id: 'mergers', name: 'Mergers', district: 'main', target: { room: 'crew', section: 'mergers' }, feature: 'merging', // S3: the Monster Mixer's Mergers section
     state: c => {
       const ready = c.raid ? 0 : autoMergeMonsters(c).merges.length;
       return { status: ready ? `${plural(ready, 'merger')} ready` : 'No mergers ready', count: ready ? `${ready} ready` : undefined, sub: ready ? 'Three of a kind make one stronger' : undefined };
     } },
-  { id: 'forge', name: 'Forge', district: 'industrial', target: { room: 'gear', gear: 'forge' }, feature: 'forge',
+  { id: 'forge', name: 'Forge', district: 'industrial', target: { room: 'blacksmith', section: 'forge' }, feature: 'forge', // S4: the Blacksmith page's Forge section
     state: c => { const equip = gearBadge(c);
       return { status: equip ? 'Better gear to equip' : 'Upgrade and merge your gear', count: equip ? 'Gear to equip' : undefined,
         sub: `${plural(c.inventory.length, 'item')} in the stockroom` }; } },
-  { id: 'treasury', name: 'Treasury', district: 'industrial', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury',
+  { id: 'treasury', name: 'Treasury', district: 'industrial', target: { room: 'blacksmith', section: 'treasury' }, feature: 'treasury', // S4: its Treasury section
     state: c => { const price = chestPrice(c, 'supply');
       return { status: `Supply Crate · ${abbreviate(price)} gold`, frames: { crates: price > 0 ? Math.min(3, Math.floor(c.gold / price)) : 3 } }; } },
   { id: 'store', name: 'Store', district: 'industrial', target: null, extra: 'store', state: extraState('store') },
-  { id: 'tempagency', name: 'Trial shifts', district: 'industrial', target: { room: 'dungeons' }, prepare: requestTempAgency, feature: 'temp_agency', // opens the Temp Agency
+  { id: 'tempagency', name: 'Trial shifts', district: 'industrial', target: { room: 'crew', section: 'trials' }, feature: 'temp_agency', // S3: the Monster Mixer's Trial shifts
     state: c => { const f = frontierOf(c); const empty = c.raid?.dungeon === f.n ? 0 : emptyDesks(dungeonOf(c, f.n), c);
       return { status: empty ? `${plural(empty, 'empty post')} at Dungeon ${f.n}` : 'Every post is filled', sub: empty ? 'A temp fills a post for one raid' : undefined }; } },
   { id: 'clinic', name: 'Occupational Health', district: 'industrial', target: null,
     state: () => ({ locked: 'Plans filed · not open yet', status: 'Plans filed · not open yet', frames: { cots: 1 } }) },
   { id: 'bestiary', name: 'Bestiary', district: 'uptown', target: null, extra: 'bestiary', state: extraState('bestiary') },
-  { id: 'boardroom', name: 'Boardroom', district: 'uptown', target: { room: 'company', company: 'strategy_board' }, feature: 'strategy_board',
+  { id: 'boardroom', name: 'Boardroom', district: 'uptown', target: { room: 'hq', section: 'boardroom' }, feature: 'strategy_board', // S5: the Head Office page's Boardroom
     state: (c, now) => {
       // Sealed envelopes open at the Board Meeting (the Directory's row, which badges them); the façade still shows one waiting.
       const env = isUnlocked(c, 'board_meetings') && !previewOnly(c, 'board_meetings') ? envelopesHeld(c, now) : 0;
       return { status: `${abbreviate(c.souls)} souls for the Strategy Board`, frames: { envelope: env ? 1 : 2 } };
     } },
-  { id: 'training', name: 'Careers', district: 'uptown', target: { room: 'crew' }, prepare: () => requestCrew('careers'), feature: 'careers', // Crew, filtered to career-ready
+  { id: 'training', name: 'Careers', district: 'uptown', target: { room: 'crew', section: 'careers' }, feature: 'careers', // S3: the Monster Mixer's Careers section
     state: c => { const n = c.monsters.filter(m => !m.career && m.level >= CAREER_UNLOCK_LEVEL).length;
       return { status: n ? `${plural(n, 'career')} to choose` : 'No careers to choose', count: n ? `${n} ready` : undefined, frames: { desks: n ? 2 : 1 } }; } },
-  { id: 'shareholders', name: 'Investor Buyout', district: 'uptown', target: { room: 'company', company: 'buyout' }, feature: 'buyout',
+  { id: 'shareholders', name: 'Investor Buyout', district: 'uptown', target: { room: 'hq', section: 'investors' }, feature: 'buyout', // S5: the Head Office page's Investors
     state: c => { const s = buyoutShares(c);
       return { status: s > 0 ? `Offer: ${plural(s, 'partner')}` : 'No offer yet', frames: { frames: 1 + Math.min(2, c.buyouts ?? 0) } }; } }, // a portrait per buyout
 ];
