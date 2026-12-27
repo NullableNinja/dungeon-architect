@@ -10801,6 +10801,56 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-070 -->
+### 20261227-claude-demo1-070 — v0.35.1: I1 v1-ui 0e3735fc (K1 a8bec80d liveJs/allJs budget, S2 c9f21f06 ClearanceLine target, S2 6d7a620c preview raid board share)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base f975c97c (v0.35.0), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: v1-ui @ 0e3735fc (ledger auto-resolved). `leapfrog: P`. Version 0.35.1 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4127 passed, 0 failed.
+  - Entry JS 550,191 / 575,000; liveJs 818,099 / 950,000; allJs 923,194 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-070.md).
+
+<!-- change: 20261227-claude-demo1-069 -->
+### 20261227-claude-demo1-069 — v0.35.0 additions: the lead's ticker fix (v1-lead-ticker 9f00f09b), K1's bundle pass 3c19db31, E9's gauge a11y d0c18af6; the v0.34.9 release merged back
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-068 (I1 d4176ced). The e2e run on d01a8718 was stopped to take these additions in the same round.
+- Merged: focused-ptolemy (latest, the v0.34.9 live record), then 9f00f09b, 3c19db31 and d0c18af6. Only the ledger conflicted.
+- Evidence:
+  - tsc 0; vitest 4127 passed, 0 failed.
+  - Entry JS 550,172 / 575,000; allJs 923,197 / 950,000 (K1's pass).
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-069.md).
+
+<!-- change: 20261227-claude-demo1-068 -->
+### 20261227-claude-demo1-068 — v0.35.0: I1 v1-ui d4176ced (S7 90dac07e and S2 5769e4aa: E9's ClearanceLine on the Town and the Dungeons page, preview-only under leapfrog)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base cff5ca8e (the v0.34.9 release with the v0.34.7 live record), whose content 5fc8538a passed full live e2e: 178 passed, 2 skipped, 0 failed.
+- Merged: v1-ui @ d4176ced (ledger auto-resolved). `leapfrog: P`. Version 0.35.0 (the lead: "merge back for v0.35.0"). Not taken: Q3 95607584 on its own, per I1's warning (the ticker name bug).
+- Evidence:
+  - tsc 0; vitest 4123 passed, 0 failed.
+  - Entry JS 555,703 / 575,000; allJs 938,201 / 950,000 (the lead's new gate).
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-068.md).
+
+<!-- change: 20261227-claude-demo1-067 -->
+### 20261227-claude-demo1-067 — v0.34.9: I1 v1-ui ef08fee1 (S5 6c1a7ec4: Site Visit backs as useBack steps, exit "Back to the Tavern", E9's SideGauge on Head Office, lazy and preview-only)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 3c21537b (v0.34.8), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: v1-ui @ ef08fee1 (clean). `leapfrog: P`. Version 0.34.9 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4120 passed, 0 failed.
+  - Entry JS 555,568 / 575,000. allJs 937,655 / 950,000: I1 warns that only about 12 KB is left there.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-067.md).
+
+<!-- change: 20261227-claude-demo1-066 -->
+### 20261227-claude-demo1-066 — v0.34.8: I1 v1-ui 26e74010 (S5 205c9525: Head Office "Next up" and the Site Visit's steps on the back stack, still a takeover with labelled backs)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base d4cd792f (v0.34.7), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: the release branch focused-ptolemy (latest) and v1-ui @ 26e74010. Clean apart from the ledger (deduped). `leapfrog: P`. Version 0.34.8 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4119 passed, 0 failed.
+  - Entry JS 555,533 / 575,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-066.md).
+
 <!-- change: 20261227-claude-demo1-065 -->
 ### 20261227-claude-demo1-065 — v0.34.7 (the lead: release this, not d0eb14ab, as v0.34.7): I1 v1-ui 193c95d8 (S2 and S7 StaffingPlanLazy −4.9 KB, S3, H1 Board Meeting claimables, K1 .sv-root), then K1 aac69cab (reverts k1-052: the Site Visit stays a full takeover)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base d0eb14ab (v0.34.7), whose full live e2e was 178 passed, 2 skipped, 0 failed.
@@ -11274,6 +11324,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 
 
+
 <!-- change: 20261227-claude-two-sides-001 -->
 ### 20261227-claude-two-sides-001 — Doc 43: two sides (the corporation runs both), auto only after a clear, rival-ladder tuning rulings
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Three decision rows in docs/43_V1_PLAN.md: Tommy's two-games-in-one direction (the corporation builds dungeons and recruits heroes, and wins either way; sides feed and leapfrog each other); auto-play only after a clear, on both sides; the lead's rival-ladder tuning rulings from Q2's sims. Spec: the "Two sides" section of the navigation case study. Docs only. [Work log](worklogs/claude/20261227-claude-two-sides-001.md).
@@ -11510,6 +11561,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
 - 3.3: `uxNextTask(c, now, today, 3)` rows on Head Office under `goBar`; the in-tray remains with the bar off.
 - 3.1: the dossier, Field Agents and applicants sheets use `useBack`. The in-mode backs stay visible until the Site Visit stops above the GO bar, which is K1's call. [Work log](worklogs/claude/20261227-claude-v1-s5-054.md).
+
+<!-- change: 20261227-claude-v1-s5-055 -->
+### 20261227-claude-v1-s5-055 — S5, K1 Phase 3.1 done: under the GO bar the Site Visit's in-page backs hide (the bar's ‹ Back pops each step); K1's "Site Visit stops above the bar" merged with it
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
+- "Back to the map" (dossier), "Back to the dossier" (agents and applicants) and "Back to the visit" (diary) hide under `goBar`. The report's file button and Back to HQ / work stay. [Work log](worklogs/claude/20261227-claude-v1-s5-055.md).
+
+<!-- change: 20261227-claude-v1-s5-056 -->
+### 20261227-claude-v1-s5-056 — S5: the lead's ruling (docs/43): the Site Visit stays a full takeover; its labelled in-page backs show again under the GO bar (still useBack steps); K1's revert aac69cab merged
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
+- -055's goBar gates on "Back to the map / dossier / visit" are removed. Escape and the phone's Back still pop one step each. [Work log](worklogs/claude/20261227-claude-v1-s5-056.md).
+
+<!-- change: 20261227-claude-v1-s5-057 -->
+### 20261227-claude-v1-s5-057 — S5: the Site Visit's exit reads "Back to the Tavern" (labelled by destination); E9's Villains ↔ Heroes gauge on Head Office
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The menu's exit and the menu buttons' labels name the Tavern, where the visit returns. `SideGauge` (lazy, behind leapfrog plus the ladder) sits under Rank. [Work log](worklogs/claude/20261227-claude-v1-s5-057.md).
 
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
@@ -12428,6 +12494,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0343-live-001 — v0.34.3 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.3 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages cd49913a (bundle index-C2viAX0-.js) after 70 s. Live phone smoke: 178 passed .
+
+<!-- change: 20261227-claude-v1-k1-053 -->
+### 20261227-claude-v1-k1-053 — Reverts k1-052: the Site Visit stays a full takeover (lead's ruling, logged in doc 43)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). **Gates:** the CSS is identical to b859d205's (e2e 178 passed, 2 skipped). [Work log](worklogs/claude/20261227-claude-v1-k1-053.md).
 <!-- change: 20261227-claude-h1-029 -->
 ### 20261227-claude-h1-029 — the statement's loss dock reads nextTask: every next-step screen now has one ranking source
 - Date: 2026-12-27 UTC. Actor: Claude (H1). The lead: "one source, even where they agree today".
@@ -12470,10 +12540,66 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged S2 3575f5b5, S7 87b2db84, S3 da7fa368, H1 a0676550, K1 fb43f4d8 and v1-build dfffb615 (leapfrog: P). Entry JS gzip -9 555,542 / 575,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,118 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-044.md).
 
+<!-- change: 20261227-claude-v0346-live-001 -->
+### 20261227-claude-v0346-live-001 — v0.34.6 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.6 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 292dd763 (bundle index-DgesL_WO.js) after 70 s. Live phone smoke: 2 failed 176 passed 2 passed .
+<!-- change: 20261227-claude-v1-i1-045 -->
+### 20261227-claude-v1-i1-045 — I1: K1 aac69cab merged (the Site Visit stays a full takeover, per the lead); S5 abb92396 held
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged K1 aac69cab (reverts fb43f4d8). S5 abb92396 is held because it hides the Site Visit backs against the ruling. Entry JS gzip -9 555,529 / 575,000.
+- Gates (live build, goBar on): tsc 0; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-045.md).
+
+
+<!-- change: 20261227-claude-v1-i1-046 -->
+### 20261227-claude-v1-i1-046 — I1: S5 205c9525 merged (Head Office "Next up", Site Visit steps on the back stack, Site Visit kept a takeover with its labelled backs)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged S5 205c9525: it contains aac69cab, its v2-gobar.css matches, and there are no GO-bar hides in siteVisit. Entry JS gzip -9 555,529 / 575,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,119 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-046.md).
+
+
+<!-- change: 20261227-claude-v1-i1-047 -->
+### 20261227-claude-v1-i1-047 — I1: S5 6c1a7ec4 merged (Site Visit backs kept, exit labelled "Back to the Tavern", E9 SideGauge on Head Office); allJs 937,647 / 950,000
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged S5 6c1a7ec4 in place of abb92396. Entry JS gzip -9 555,553 / 575,000; all JS 937,647 / 950,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-047.md).
+
+<!-- change: 20261227-claude-v0347-live-001 -->
+### 20261227-claude-v0347-live-001 — v0.34.7 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.7 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 954401ac (bundle index-Csak1swQ.js) after 70 s. Live phone smoke: 178 passed .
+<!-- change: 20261227-claude-v1-i1-048 -->
+### 20261227-claude-v1-i1-048 — I1: v1-build 3c21537b merged; Q3 95607584 dropped (its load-wait exposes an intermittent .v6-ticker label-content-name-mismatch in the phone fight-panel axe check)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged v1-build 3c21537b. Q3 was dropped before push after an A/B (2/6 failures with it, 6/6 passes without); routed to Q3 and the ticker's owner. Entry JS gzip -9 555,554 / 575,000; all JS 937,772 / 950,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-048.md).
+
+<!-- change: 20261226-claude-v1-town-056 -->
+### 20261226-claude-v1-town-056 — Town: E9's clearance line over the building cards (preview, `leapfrog`)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), via I1.
+- While the frontier gate holds the next dungeon, the Town shows E9's `ClearanceLine` ("Expansion on hold: clear rival level N for Market Research") across the cards, with "Go to the Tavern" opening its Competitor Analysis section.
+- It is lazy, and appears only while `leapfrog` is on. It sits on the Town, not on the Dungeons page, so it never repeats S2's line on one screen.
+- Bundle: entry +108 B, all JS +648 B (937,491 / 950,000).
+- Gates: tsc 0; vitest 4,120 passed; town and a11y e2e 20/20; town 6/6 in preview. [Work log](worklogs/claude/20261226-claude-v1-town-056.md).
+
+<!-- change: 20261227-claude-v1-s2-035 -->
+### 20261227-claude-v1-s2-035 — S2 × E9 leapfrog (preview): the Market Research clearance line under the Dungeons page header (lazy; nothing when the gate isn't holding)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on E9's request via I1. HomeScreen (S7's file): one lazy line. [Work log](worklogs/claude/20261227-claude-v1-s2-035.md).
+
+<!-- change: 20261227-claude-v1-i1-049 -->
+### 20261227-claude-v1-i1-049 — I1: E9's ClearanceLine on the Town (S7 90dac07e) and the Dungeons page (S2 5769e4aa), preview-only; entry +142 B, allJs +457 B
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged S7 90dac07e and S2 5769e4aa. allJs is now gated like the entry. S2 was told its line targets 'hire' (now the Mixer); the RaidTicker fix went to the lead for R6. Entry JS 555,696; all JS 938,229 / 950,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,123 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-049.md).
+
+<!-- change: 20261227-claude-v0349-live-001 -->
+### 20261227-claude-v0349-live-001 — v0.34.9 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.9 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages a7375d04 (bundle index-DkJ-m-yJ.js) after 70 s. Live phone smoke: 178 passed .
+
 <!-- change: 20261227-claude-v1-k1-053 -->
 ### 20261227-claude-v1-k1-053 — Reverts k1-052: the Site Visit stays a full takeover (lead's ruling, logged in doc 43)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). **Gates:** the CSS is identical to b859d205's (e2e 178 passed, 2 skipped). [Work log](worklogs/claude/20261227-claude-v1-k1-053.md).
-
 <!-- change: 20261227-claude-v1-q3-014 -->
 ### 20261227-claude-v1-q3-014 — a11y e2e: measure only once the screen has loaded (live first-run flake); not reproduced
 - Date: 2026-12-27 UTC. Actor: Claude, stream Q3. The lead's report: two phone a11y tests failed on the live site's first
@@ -12484,4 +12610,42 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates:** a11y.e2e 14/14 against live and 14/14 locally.
 - **Open:** the failure text from the lead's log, to rule out a cold-CDN chunk 404.
 - [Work log](worklogs/claude/20261227-claude-v1-q3-014.md).
+
+
+<!-- change: 20261227-claude-ticker-name-001 -->
+### 20261227-claude-ticker-name-001 — raid ticker: accessible name contains its visible text
+- Date: 2026-12-27 UTC. Actor: Claude (lead; owns system/RaidTicker.tsx from Package D). The ticker button's aria-label ("Headline. Why Tap for the next.") didn't contain its visible text ("Headline" + "Why" with no space), so axe's label-content-name-mismatch (WCAG 2.5.3) fired whenever the a11y check caught a ticker card on screen. That's I1's finding, exposed by Q3's settled() waits (-014). Fix: no aria-label; the name is the visible text with a space between headline and why, plus a hidden "Tap for the next." (.a11y-sr). Test: pkgD-ticker asserts there's no aria-label and the name contains "headline why" and ends with the hint (failed before the fix). Evidence: phone a11y.e2e ×6 with Q3's waits, 42/42 passed; tsc 0. [Work log](worklogs/claude/20261227-claude-ticker-name-001.md).
+
+<!-- change: 20261227-claude-v1-k1-054 -->
+### 20261227-claude-v1-k1-054 — Bundle total-size pass: allJs −14,971 (937,647 → 922,676), entry −5,471, no behaviour change
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's bundle job. Raw content JSON ships minified (build plugin); lootPools stops being bundled twice; the Bestiary drops unused JSON keys; four live-events chunks become one; the game screens join the hub; a ladder trip loads the engine with the Site Visit screen.
+- **Gates:** tsc 0; vitest 4123 passed, 0 failed; e2e live 178 passed, 2 skipped; e2e preview 174 passed, 4 failed. The 4 preview failures are already on ef08fee1 (HQ axe on the SideGauge; raid board share 0.539). The rest of the −25 KB needs a lead decision (the work log lists it). [Work log](worklogs/claude/20261227-claude-v1-k1-054.md).
+<!-- change: 20261227-claude-v1-e9-055 -->
+### 20261227-claude-v1-e9-055 — SideGauge: the meter is named ("Hero lead") so axe passes on Head Office; an axe test covers the gauge and the clearance line
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead). Full vitest 4033 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-055.md).
+
+<!-- change: 20261227-claude-v1-k1-055 -->
+### 20261227-claude-v1-k1-055 — Bundle budget split (lead's ruling): `liveJs` ≤ 950,000, `allJs` ≤ 1,100,000
+- Date: 2026-12-27 UTC. Actor: Claude (K1). **Measured:** liveJs 816,930 · allJs 922,676 · 13 of 59 chunks preview-only. Logged in docs/43 and in the baseline doc's §9. [Work log](worklogs/claude/20261227-claude-v1-k1-055.md).
+
+<!-- change: 20261227-claude-v1-s2-036 -->
+### 20261227-claude-v1-s2-036 — S2 fix (preview): the clearance line goes to the Tavern's Competitor Analysis, not the Mixer
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on I1's report. navigateTo({ room: 'tavern', section: 'competitor' }), as S7's Town card. [Work log](worklogs/claude/20261227-claude-v1-s2-036.md).
+
+<!-- change: 20261227-claude-v1-i1-050 -->
+### 20261227-claude-v1-i1-050 — I1: lead's ticker fix with Q3's a11y waits, K1's total-size pass (−15 KB allJs; liveJs/allJs budgets), S2 ClearanceLine target, E9 SideGauge name
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged claude/v1-lead-ticker 9f00f09b, K1 a8bec80d, S2 c9f21f06 and E9 d0c18af6. Entry JS 550,198 / 575,000; liveJs 818,129 / 950,000; allJs 923,221 / 1,100,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,127 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-050.md).
+
+<!-- change: 20261227-claude-v1-s2-037 -->
+### 20261227-claude-v1-s2-037 — S2 raid chrome (preview): with E3's live-event strip up, the raid's rows close up so the board keeps ≥ 0.55; the duplicate GO-bar min-height rule goes (K1's stays)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's item via I1. Preview raid-room phone + small 10 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-037.md).
+
+<!-- change: 20261227-claude-v1-i1-051 -->
+### 20261227-claude-v1-i1-051 — I1: S2 6d7a620c merged (preview raid board share); preview raid-room + a11y 24/24
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged S2 6d7a620c. Entry JS 550,195; liveJs 818,116 / 950,000; allJs 923,214 / 1,100,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,127 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. Preview raid-room + a11y: 24 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-051.md).
+
 

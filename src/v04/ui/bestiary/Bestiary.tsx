@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties, type ReactElement } from 'react';
 import type { CompanyState } from '../../engine/company';
-import B from '../../engine/bestiary/content.json';
+import * as B from '../../engine/bestiary/content.json'; // a namespace, so the build keeps only the keys read here (K1 bundle pass)
 import {
   bestiaryLayers, bestiaryPages, isEntryId, claimAllBestiary, claimBestiaryPage, crewOfPage, markBestiaryViewed, syncBestiary, typeStats,
   type BestiaryPageProgress, type EntryId, type Layer,

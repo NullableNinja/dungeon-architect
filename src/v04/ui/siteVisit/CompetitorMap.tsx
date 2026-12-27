@@ -103,7 +103,7 @@ export function DossierSheet({ dept, chapter, onChoose, onClose, terms = [], onT
     </fieldset>}
     <div className="sv-fine" data-dossier-best>{p.best ? `Personal best here: day ${p.best}.` : !p.open ? `Opens when you beat chapter ${r.chapter - 1}'s CEO.` : 'No visit filed yet.'}{p.open && p.cleared ? ' Visit again any time.' : ''}</div>
     <div className="sv-row">
-      <button type="button" className="sv-btn" data-dossier-close onClick={onClose}>Back to the map</button>
+      <button type="button" className="sv-btn" data-dossier-close onClick={onClose}>Back to the map</button>{/* the lead's ruling (docs/43): the Site Visit is a takeover with its own exits; this back is also a useBack step (Escape, the phone's Back) */}
       <button type="button" className="sv-btn" data-primary data-choose-agent disabled={!p.open} onClick={onChoose}>Choose an agent</button>
     </div>
   </Sheet>;
@@ -116,7 +116,7 @@ export function MapTopBar({ dept, onMenu }: { dept: SiteVisitDept | null; onMenu
   return <header className="sv-topbar">
     <h1>Competitor Analysis<small>Chapter {ch} of {CHAPTERS} &middot; pick a rival to visit</small></h1>
     <span className="sv-chip-intel" role="img" aria-label={`Intel: ${intel}`}><IntelIcon /><b>{abbreviate(intel)}</b></span>
-    <button type="button" className="sv-icon-btn" aria-label="Menu: reduced motion, back to HQ" aria-haspopup="dialog" onClick={onMenu} data-menu>
+    <button type="button" className="sv-icon-btn" aria-label="Menu: reduced motion, back to the Tavern" aria-haspopup="dialog" onClick={onMenu} data-menu>
       <svg viewBox="0 0 24 24" fill="none" stroke="#F8F1E3" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
     </button>
   </header>;

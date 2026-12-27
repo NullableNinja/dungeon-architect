@@ -20,7 +20,8 @@ import type { ManageTarget } from './ManageDrawer';
 import { ManageDrawerLazy as ManageDrawer } from './lazyScreens'; // K1 (bundle budget): the manage sheet is a chunk, opened on a tap
 import { Drawer } from './paper';
 import { TempAgency } from './TempAgency';
-import { GoalsStrip, type HomeLink } from './AwayGoals'; // v0.8 WP-05 / WP-11
+import { GoalsStrip, type HomeLink } from './AwayGoals';
+import { navigateTo } from './help/runStep'; // E9: the clearance line goes to the Tavern's Competitor Analysis // v0.8 WP-05 / WP-11
 import { tourWantsDesk, useDeskFold } from './polish/desk'; // v1.0 polish (R-063)
 import { useTour } from './guide/Spotlight';
 import { useBoardStaff } from './dungeons/BoardStaff'; // Package A 03/04: staffing on the board
@@ -28,6 +29,7 @@ import { takeRemodelRequest, takeTempAgencyRequest, useRemodelRequest } from './
 import { introAllows } from '../engine/intro/progress'; // E6: one banner at a time
 import { readyForNext, type ReadyForNext } from '../engine/progression'; // E1b: Ready for Dungeon N
 import { ECON_V2 } from '../engine/econV2';
+import { featureOn } from '../engine/features'; // E9 leapfrog (preview)
 import { NextCard } from './kit'; // E1b: the Ready card
 import { BestFix, needsFix } from './raid/BestFix'; // S2: Risky leads with the one best fix
 import { previewRaid } from './defend'; // the frontier's threat read, for the best fix
@@ -55,6 +57,7 @@ import { DungeonChips } from './dungeons/DungeonChips';
 import { Later } from './dungeons/Later'; // Q3 perf: the chips and Now mount a task after the board // S2 (six buildings): the Office's tools as chips under the board
 import { EndlessCard } from './endless/EndlessCard'; // E2: the Endless Dungeon's entry (doc 71 §0)
 const EndlessOverlay = lazy(() => import('./endless/EndlessScreen').then(m => ({ default: m.EndlessOverlay }))); // E2: its own chunk
+const ClearanceLine = lazy(() => import('./system/ClearanceLine')); // E9 leapfrog (preview): Market Research clearance, its own chunk
 
 /** Every department the rollout opens over time, for Home's one "coming up" chip. */
 const TIERED = FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always').map(f => f.id);
@@ -203,6 +206,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         </button>
         <button type="button" className="df-step" aria-label={index >= company.dungeons.length - 1 ? `Next dungeon. ${nextDungeonReason(d)}` : 'Next dungeon'} title={index >= company.dungeons.length - 1 ? nextDungeonReason(d) : undefined} disabled={index >= company.dungeons.length - 1} onClick={() => go(1)}>›</button>
       </header>
+      {featureOn('leapfrog') && <Suspense fallback={null}><ClearanceLine company={company} onOpen={() => navigateTo({ room: 'tavern', section: 'competitor' })} /></Suspense>}{/* E9: only while the gate holds the next dungeon */}
       <div className="v6-home-plan df-board">
         <BoardStage company={company} d={d} follow={false} scrollTail={24} {...crew.board}
           onTile={crew.onTile(raidHere ? undefined : setManage)} onBossRoom={crew.onBossRoom(raidHere ? undefined : g => setManage({ gate: g }))} />

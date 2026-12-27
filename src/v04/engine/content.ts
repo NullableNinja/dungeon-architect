@@ -123,7 +123,7 @@ export const PLACEHOLDER: Omit<Content, 'source'> = {
 };
 
 /** Content files are read as text and parsed here, so a malformed delivery falls back instead of breaking the build. */
-const files = import.meta.glob('../content/*.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+const files = import.meta.glob(['../content/*.json', '!../content/lootPools.json' /* heroes.ts imports it as JSON (K1 bundle pass) */], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
 export function parseContentFile(text: string | undefined): unknown {
   if (typeof text !== 'string') return undefined;
   try { return JSON.parse(text) as unknown; } catch { return undefined; }

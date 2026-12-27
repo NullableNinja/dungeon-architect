@@ -206,6 +206,7 @@
    24 px target on a small phone (axe target-size; the stops still read over the plates) */
 .v5-raid .bs-room { min-height: 48px; }
 
-/* K1's GO bar (preview): the raid fits above it, so the page never scrolls the board's last row under the dock */
-html[data-gobar] .v6-raid-mode .v5-raid { min-height: calc(100dvh - 20px - var(--gobar-h)); }
+/* E3's live-event strip adds a row (preview): the rows close up so the board keeps its share (K1's v2-gobar.css owns the min-height above the bar) */
+.v6-raid-mode .v5-raid:has(> .le-strip) { row-gap: var(--s1); }
+/* K1's GO bar (preview): on short screens the board may shrink so the raid never scrolls a row under the dock */
 @media (max-height: 700px) { html[data-gobar] .v6-raid-mode .v5-board-wrap { min-height: 200px; } }
