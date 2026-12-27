@@ -3,7 +3,7 @@ import { decodeSave, encodeSave } from '../src/v04/engine/save'; // first: the e
 import type { CompanyState } from '../src/v04/engine/company';
 import { setFeature } from '../src/v04/engine/features';
 import {
-  HEROES, heroInvestBonus, equipHero, forgeHeroGear, heroForgeCost, heroGear, heroItemPct, heroLevel, heroPowerMult, heroTrainCost, heroUpgradeCost, isHero, trainHero, tripLevel, upgradeHeroGear, wornByHero,
+  HEROES, heroCapped, heroInvestBonus, equipHero, forgeHeroGear, heroForgeCost, heroGear, heroItemPct, heroLevel, heroPowerMult, heroTrainCost, heroUpgradeCost, isHero, trainHero, tripLevel, upgradeHeroGear, wornByHero,
 } from '../src/v04/engine/heroRoster';
 import { ladderPowerOf } from '../src/v04/engine/rivalLadder';
 import { beginVisit } from '../src/v04/engine/siteVisit';
@@ -92,7 +92,8 @@ describe('hero roster: diminishing returns (lead 2026-12-27)', () => {
     // v0.36.1: leapfrog (live) holds hero levels past 25 until the next clear; this curve is checked without that cap.
     setFeature('leapfrog', false);
     let c = withHero();
-    for (let i = 0; i < 60; i += 1) c = trainHero({ ...c, gold: 1e15 }, hero.card);
+    // H1 (v0.36.1): with leapfrog on, training stops at the hero level cap (10 + 5 a dungeon cleared); the +30% bound holds either way.
+    for (let i = 0; i < 60 && !heroCapped(c, hero.card); i += 1) c = trainHero({ ...c, gold: 1e15 }, hero.card);
     expect(heroPowerMult(c, hero.card)).toBeLessThan(1 + HEROES.investCap);
   });
 });

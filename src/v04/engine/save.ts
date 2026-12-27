@@ -35,6 +35,7 @@ import { isDirectiveId, repairBoardMeeting } from './boardMeeting'; // v1.0 R-06
 import { repairIntro } from './intro/state';
 import { repairActs } from './acts/state'; // C3 docs/90
 import { quietVeterans } from './intro/progress'; // v1.0 E6: established companies never see the orientation offer (intro on only) // v1.0 E6 docs/74
+import { repairBuildings } from './buildings'; // H1 h1-035 docs/92
 import { repairSiteVisit, repairSiteVisits } from './siteVisitSave'; // v1 docs/54 (v2: the light repair; the mode itself is a lazy chunk)
 import { repairPackageA } from './outcomeHooks'; // Package A seam
 import { withBestiary } from './bestiary/bestiary'; // v1 E4: the Bestiary slice (absent stays absent with the switch off)
@@ -225,7 +226,7 @@ export function repair(loaded: CompanyState): CompanyState {
   const directors = repairDirectors(c.directors);
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
-  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, intro: rawIntro, acts: rawActs, liveEvents: rawEvents, redTape: rawWalletTape, careerNotice: rawCareerNotice, rivalLadder: rawLadder, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, intro: rawIntro, acts: rawActs, liveEvents: rawEvents, redTape: rawWalletTape, careerNotice: rawCareerNotice, rivalLadder: rawLadder, buildings: rawBuildings, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
   const nemesis = repairNemesis(rawNemesis), boardMeeting = repairBoardMeeting(rawBoard); // v1.0 docs/50, R-061
   const siteVisit = repairSiteVisit(rawVisit), siteVisits = repairSiteVisits(rawVisits); // v1 docs/54
   const acts = repairActs(rawActs); // C3: absent stays absent (migrated on first sync, acts on)
@@ -238,6 +239,7 @@ export function repair(loaded: CompanyState): CompanyState {
   const milestones = repairMilestones(rawMilestones);
   const walletTape = repairWalletRedTape(rawWalletTape); // v1.0 E9: absent stays absent
   const careerNotice = repairCareerNotice(rawCareerNotice); // v1.0 automatic careers: the notice not yet shown
+  const buildings = repairBuildings(rawBuildings); // H1 h1-035: absent stays absent
   const rivalLadder = repairRivalLadder(rawLadder); // Tommy 2026-12-27: the rival ladder (absent stays absent)
   // v0.8 recruiting D2: Exit Interview vouchers, a whole number 0–3 (absent on older saves stays absent).
   const exitVouchers = rawVouchers === undefined ? undefined : Math.min(EXIT_INTERVIEW.cap, Math.max(0, Math.floor(count(rawVouchers))));
@@ -256,6 +258,7 @@ export function repair(loaded: CompanyState): CompanyState {
     ...(walletTape !== undefined ? { redTape: walletTape } : {}), // v1.0 E9 wallet Red Tape
     ...(careerNotice ? { careerNotice } : {}), // v1.0 automatic careers
     ...(rivalLadder ? { rivalLadder } : {}), // the rival ladder
+    ...(buildings ? { buildings } : {}), // H1 h1-035 docs/92
     ...(lossStreak > 0 ? { lossStreak } : {}), // v0.9.2 R-071
     ...(lastActive !== undefined ? { lastActive } : {}), // v1.0 readiness #1
     ...(activeStreak ? { activeStreak } : {}), // v1.0 W2 R-074
