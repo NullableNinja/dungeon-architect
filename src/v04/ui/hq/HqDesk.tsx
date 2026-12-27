@@ -49,7 +49,7 @@ import { frontierOf } from '../defend'; // K1's kit: one lock style (L1), the pa
 import { EndlessCard } from '../endless/EndlessCard'; // E2: tiny and eager-safe; hides itself while the switch is off
 import { divisionsUnlocked } from '../../engine/divisions';
 import { featureOn } from '../../engine/features';
-import { competitorStatus } from './competitor';
+import { competitorStatus } from './competitorStatus';
 import { CareerSheet } from './CareerSheet';
 import { BranchOfficesRoom } from './BranchOfficesRoom';
 import { Boardroom, type BoardroomSection } from './Boardroom';
