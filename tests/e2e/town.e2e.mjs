@@ -126,8 +126,8 @@ test('a card’s action works on the card: Equip best on the Blacksmith', async 
   await expect(equip).toHaveText(/^Equip best · \d+$/);
   await equip.tap();
   await expect(roomTitle(page)).toHaveText('Town'); // done right here
-  await expect(equip).toHaveText('Open'); // the lead: never a blank card; with nothing to do, Open
-  await expect(page.locator('.tw-card[data-hub="blacksmith"] .tw-st')).toHaveText(/items in the stockroom/);
+  await expect(equip).not.toHaveText(/^Equip best/); // done; S4's card then offers the Forge's upgrade, or Open (never blank)
+  await expect(page.locator('.tw-card[data-hub="blacksmith"] .tw-st')).toHaveText(/\d+ \/ 200 items/);
 });
 
 test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, nothing closed', async ({ app }, info) => {
@@ -149,7 +149,6 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   await dismissTip(page);
   await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'page'); // a new company's home is the Town
   await expect(roomTitle(page)).toHaveText('Town');
-  await expect(page.locator('.tw-card[data-hub="tavern"] .tw-act')).toHaveText('Hire · Free'); // the free hire, on the card
   await expect(page.locator('.tw-slot.is-lot')).toHaveCount(0);
   await expect(page.locator('.tw-card[data-hub="noticeboard"]')).toHaveCount(0); // closed during Dungeon 1: hidden
   await checkScreen(app, info, 'town-fresh');
@@ -159,9 +158,10 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   await expect(dir).toContainText('More buildings open as you clear dungeons');
   await page.keyboard.press('Escape');
   await expect(dir).toBeHidden();
-  // v1.0 S3 (the six-buildings plan): monster hiring is the Monster Mixer's Recruit section; the Mixer card opens it
-  // (K1's GO bar, in preview, has no Crew tab to go through).
-  await page.locator('.tw-card[data-hub="mixer"]').tap();
+  // The six buildings: monster hiring is the Monster Mixer's Recruit section. The free hire is one tap from the Mixer
+  // card (K1's GO bar, in preview, has no Crew tab to go through).
+  await expect(page.locator('.tw-card[data-hub="mixer"] .tw-act')).toHaveText('Hire · Free');
+  await page.locator('.tw-card[data-hub="mixer"] .tw-act').tap();
   await expect(roomTitle(page)).toHaveText('Monster Mixer');
   await expect(page.locator('[data-mixer] #mx-recruit')).toBeAttached();
 });

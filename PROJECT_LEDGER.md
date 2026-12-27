@@ -10738,6 +10738,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - [Work log](worklogs/claude/20261227-claude-v1-q3-013.md).
 
 
+
+
+
 <!-- change: 20261226-claude-v1-town-038 -->
 ### 20261226-claude-v1-town-038 — merge `claude/v1-build` (Q3's route table, S5's Board Meeting tab) into `claude/v1-town`
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Only the ledger conflicted, and both sides are kept. Gates: tsc 0; nav-depth and town tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-038.md).
@@ -10877,6 +10880,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `ea5b243` (K1 GO bar, lazy rooms for the budget) and E6 `61abeaf` (b4 follows hiring into the Monster Mixer: town-mixer target, town_mixer gate, mixer-recruit target; town.e2e no longer reloads under the walkthrough). Gates: tsc 0; vitest 278 files / 3842 passed / 228 skipped / 49 todo / 0 failed; LONG_GUARDS 69 passed. E6 reports two town.e2e failures on clean ea5b243 (hub spec line 32 expects Dungeons first on the 8h save, S7; the D1 spec taps a Crew tab the GO bar no longer has, K1/S7). [Work log](worklogs/claude/20261226-claude-v1-i2-047.md).
 
+
 <!-- change: 20261226-claude-v1-town-042 -->
 ### 20261226-claude-v1-town-042 — merge `claude/v1-build` (K1's GO bar, S6's one-name sweep, S4/S5 pages) into `claude/v1-town`
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. `routes.ts`: my Post idle row is kept, and theirs is taken for Trial shifts (its new alias). Gates: tsc 0; nav-depth and town tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-042.md).
@@ -10990,3 +10994,29 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-030 -->
 ### 20261227-claude-v1-s3-030 — merge `claude/v1-build` (3f28e771) into `claude/v1-s3` (rooms.ts and routes.ts resolved: each side's own rows kept)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-030.md).
+
+<!-- change: 20261226-claude-v1-town-045 -->
+### 20261226-claude-v1-town-045 — merge `claude/v1-build` (S3's Monster Mixer push 1, H1 nextTask, S4's Blacksmith) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept.
+- town.e2e: v1-build's Forge step (`#bs-forge`, no tabs) is taken. My Dungeon 1 step is kept: it reaches the free hire from the Tavern card, because the preview's GO bar has no Crew tab.
+- Gates: tsc 0; town and nav-depth tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-045.md).
+
+<!-- change: 20261226-claude-v1-town-046 -->
+### 20261226-claude-v1-town-046 — Town hub: the Blacksmith and Notice Board cards read S4's and S6's own reads; Head Office stops double-counting the in-tray
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7).
+- **Blacksmith card:** it opens `{ room: 'blacksmith' }`, S4's page. Its status and action come from S4's `blacksmithCard`: Equip best · N, else the Forge's Upgrade, else Open.
+- **Notice Board card:** its line, badge (`waiting`) and Claim come from S6's leaf `notices/summary.ts`.
+- **Head Office:** its own to-do is the performance review. It no longer carries the HQ in-tray count, which double-counted the takings, Briefing and free-hire badges shown on other buildings. Dropping the `inTray` import also keeps the entry bundle under 575 KB.
+- Gates: tsc 0; vitest 3,898 passed; town, a11y and nav-depth e2e pass. [Work log](worklogs/claude/20261226-claude-v1-town-046.md).
+
+<!-- change: 20261226-claude-v1-town-047 -->
+### 20261226-claude-v1-town-047 — merge `claude/v1-build` (S5's Tavern room, E6's `town_mixer` gate) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. town.e2e's Dungeon 1 step: the free hire is the Mixer card's "Hire · Free", reaching the Recruit section (v1-build's Mixer step, done through the card). Gates: tsc 0. [Work log](worklogs/claude/20261226-claude-v1-town-047.md).
+
+<!-- change: 20261226-claude-v1-town-048 -->
+### 20261226-claude-v1-town-048 — Town hub: the Tavern card opens S5's Tavern page; hiring is the Monster Mixer card's (the lead's ruling)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7).
+- **Tavern card:** it opens `{ room: 'tavern' }`, the adventurers. Its action is Competitor Analysis's (File report, Continue or Send), with no Hire.
+- **Monster Mixer card:** Post idle, then Hire (Free or its price) into the Recruit section (`requestCrew('recruit')`), then Merge, Careers and the Temp Agency. The free hire badges here.
+- **E6:** the Mixer card carries `data-intro="town-mixer"` and opens at b4 (`town_mixer`). The Tavern carries `town-heroes` and waits for the end until E6's `town_heroes` lands.
+- Gates: tsc 0; vitest 3,903 passed; town, a11y, nav-depth and first-session e2e 32/32; town 6/6 with VITE_PREVIEW=1. [Work log](worklogs/claude/20261226-claude-v1-town-048.md).
