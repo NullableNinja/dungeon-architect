@@ -13405,3 +13405,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor.
 - Moved the review image with identical bytes and ran the full UI kit validator on the resulting tree. Validation passed.
 - [Work log](worklogs/codex/20261227-codex-row2-ui-w1-proof-001.md).
+
+<!-- change: 20261227-codex-row2-ui-w2-001 -->
+### 20261227-codex-row2-ui-w2-001 — Row 2 material on ranks, class emblems and reward chests
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-ui-kit-w2`.
+- Repainted 32 active art IDs using the current atlas, dimensions, and placements. Verified runtime registration and unchanged ground anchors for chests.
+- Evidence: stock UI writer regenerated 32 runtime outputs. UI kit validator passed.
+- [Work log](worklogs/codex/20261227-codex-row2-ui-w2-001.md).
+
+<!-- change: 20261227-codex-row2-ui-w2-sync-001 -->
+### 20261227-codex-row2-ui-w2-sync-001 — Merge the current HUD batch into ranks and rewards
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Preserved both histories, source and runtime art, and cache records.
+- [Work log](worklogs/codex/20261227-codex-row2-ui-w2-sync-001.md).
