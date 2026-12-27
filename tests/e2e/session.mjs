@@ -159,6 +159,8 @@ export async function selectRoom(page, name) {
       await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'page');
     } else if (GO_ROOMS[name]) {
       await enterBuilding(page, GO_ROOMS[name]);
+    } else if (name === 'Company') {
+      await page.locator('.ds-hud button.ds-rank').tap(); // the HUD's rank ring opens Rank (Head Office's Rank card scrolls its own page)
     } else {
       await selectRoom(page, 'HQ');
       await page.locator(`.v10-hq [data-hq="${HQ_ROW[name] ?? name.toLowerCase()}"]`).tap();
