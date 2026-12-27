@@ -13873,3 +13873,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-076 — GO owns the only red: the Blacksmith's Equip best (and Forge upgrade) and the Bestiary's Claim / Claim all are gold
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's request from A1's captures. GearScreen Equip best uses `buy`; gear.css `[data-red] .g6-btn.primary` and bestiary.css `.b-primary` use the kit's gold tokens. v1-s4-gear's one-call check follows the colour. k1-one-primary adds both screens; the new checks fail on the old code.
 - **Gates:** tsc 0; vitest 4414 passed, 0 failed; e2e live (k1-one-primary, a11y, tabs, town) 90 passed; preview k1-one-primary 8/8. [Work log](worklogs/claude/20261227-claude-v1-k1-076.md).
+
+<!-- change: 20261227-claude-v1-k1-077 -->
+### 20261227-claude-v1-k1-077 — The memo's Got it secondary (GO inert behind it); k1-one-primary's Statement repointed to a loss (S5's won banner); the loss fix is gold
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's notes and S5's change. The memo carries no red and always shows Got it. The Statement's `.pa-fix-primary` takes the kit's gold (tokens only, statementFix.css).
+- **Gates:** tsc 0; vitest 4414 passed, 0 failed; e2e (k1-one-primary, k1-unlock-memo, results, a11y, first-session) 28 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-077.md).
