@@ -1,7 +1,8 @@
 // Raid event cards move to the ticker (Package D §7, prototype 05 and the 06 board's ticker; D2-09 "the info lane to
 // the ticker"). The board's floating event cards covered the tiles the player was watching; now each event (icon,
 // headline, the one line of why, a stamp for big moments) takes the yellow ticker strip under the board for its
-// moment, one at a time, timed by speed as before, and the strip falls back to the narration line between events.
+// moment, one at a time (at least 1.2 s each, changing only while the board is still; minor cards merge at 2× and up),
+// and the strip falls back to the narration line between events.
 // Tap the strip to move on. Presentation only: the same eventCards.ts mapping and queue, no new state.
 //
 // Cheap: the ticker reads the raid it is given (no store subscription); a card change re-renders this strip only.
@@ -10,7 +11,7 @@ import type { CompanyState } from '../../engine/company';
 import type { Landing, RaidState } from '../../engine/raid';
 import { announce } from '../a11y/announce';
 import { EventIconArt } from '../events/EventLayer';
-import { EMPTY_QUEUE, cardDurationMs, cardsForChange, cardsForEntry, queueReducer, type EventCard } from '../events/eventCards';
+import { EMPTY_QUEUE, cardDurationMs, cardsForChange, cardsForEntry, queueReducer, readableAtSpeed, type EventCard } from '../events/eventCards';
 import './ticker.css';
 
 const LEAVE_MS = 160;
@@ -42,18 +43,22 @@ export function RaidTicker({ raid: r, speed, autopilot, ready, blocked, children
   }, [r]);
   useEffect(() => {
     if (!ready || blocked || !pending.current.length) return;
-    dispatch({ type: 'push', cards: pending.current }); pending.current = [];
-  }, [ready, blocked, waiting]);
+    dispatch({ type: 'push', cards: readableAtSpeed(pending.current, speed) }); pending.current = [];
+  }, [ready, blocked, waiting]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (blocked) { dispatch({ type: 'flush' }); setLeaving(false); } }, [blocked]);
 
   const current = blocked ? null : q.current;
   const ms = current ? cardDurationMs(current, speed, autopilot, q.queue.length) : 0;
   useEffect(() => { if (current) announce(`${current.headline}. ${current.why}`); }, [current?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  // S5 (the lead's readability rule): a card holds its time, then waits for the board to be still: no headline change
+  // while the die tumbles or the token hops (`ready` is false). A tap still moves on at once.
+  const [expired, setExpired] = useState<string | null>(null);
   useEffect(() => {
     if (!current) return;
-    const t = window.setTimeout(() => setLeaving(true), ms);
+    const t = window.setTimeout(() => setExpired(current.key), ms);
     return () => window.clearTimeout(t);
   }, [current?.key, ms]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (current && expired === current.key && ready) setLeaving(true); }, [expired, ready, current?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!leaving) return;
     const t = window.setTimeout(() => { setLeaving(false); dispatch({ type: 'next' }); }, LEAVE_MS);

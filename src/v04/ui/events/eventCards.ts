@@ -186,11 +186,42 @@ const heroesLeft = (r: RaidState) => r.heroes.some(h => h.hp > 0);
 
 // ---------- timing and queue ----------
 export const CARD_BASE_MS = 1200;
-/** On-screen time for a card: ~1.2 s at 1×, scaled by speed with a floor; shorter under autopilot and when a backlog waits. */
+/** S5 (the lead's readability ruling, 2026-12-27): every headline holds at least this long, at any speed. */
+export const HEADLINE_MIN_MS = 1200;
+/** On-screen time for a card: ~1.2 s at 1×, longer for a stamped moment, never under HEADLINE_MIN_MS. Autopilot and a
+ *  backlog used to shorten it; now a backlog merges at 2× and up (readableAtSpeed) and the oldest plain cards skip. */
 export function cardDurationMs(card: Pick<EventCard, 'stamp'>, speed: number, autopilot: boolean, backlog = 0): number {
   const base = CARD_BASE_MS * (card.stamp ? 1.3 : 1) * (autopilot ? 0.7 : 1) * (backlog >= 2 ? 0.7 : 1) / Math.max(1, speed);
-  const floor = autopilot ? 600 : 700;
-  return Math.max(floor, Math.round(base));
+  return Math.max(HEADLINE_MIN_MS, Math.round(base));
+}
+
+const FIGHT_TILES: readonly string[] = ['minion_room', 'mini', 'mid', 'final'];
+/** At 2× and up only room fights (an ambush, a boss room) and the Heart keep their stamp, the strip's flash. */
+export const keepsFlash = (c: EventCard): boolean => !!c.stamp && c.icon.type === 'tile' && FIGHT_TILES.includes(c.icon.id);
+/**
+ * S5, readability at speed (the lead's ruling for Tommy, "a lot of things lit up at once"): at 1× every card plays as
+ * before. At 2× and up the other stamps drop (the headline still says it), and a run of two or more plain cards from one
+ * batch merges into one headline ("Trap hall: 3 traps fired", "Shrine · Campfire"), so the strip changes less often.
+ */
+export function readableAtSpeed(cards: EventCard[], speed: number): EventCard[] {
+  if (speed < 2 || !cards.length) return cards;
+  const out: EventCard[] = [];
+  let run: EventCard[] = [];
+  const close = () => { if (run.length) out.push(run.length === 1 ? run[0]! : mergeCards(run)); run = []; };
+  for (const c0 of cards) {
+    const c = c0.stamp && !keepsFlash(c0) ? { ...c0, stamp: undefined } : c0;
+    if (c.stamp) { close(); out.push(c); } else run.push(c);
+  }
+  close();
+  return out;
+}
+function mergeCards(run: EventCard[]): EventCard {
+  const n = run.length, first = run[0]!;
+  const good = run.filter(c => c.tone === 'good').length, bad = run.filter(c => c.tone === 'bad').length;
+  const tone: EventTone = good > bad ? 'good' : bad > good ? 'bad' : first.tone;
+  const traps = run.every(c => c.icon.type === 'trap');
+  const headline = traps ? `Trap hall: ${n} traps fired` : n === 2 ? `${first.headline} · ${run[1]!.headline}` : `${first.headline} · +${n - 1} more`;
+  return { key: run.map(c => c.key).join('+'), tone, icon: first.icon, tile: null, headline, why: run.map(c => c.headline.replace(/[.!]$/, '')).join('; ') + '.' };
 }
 export const MAX_QUEUE = 4;
 export const FEED_SIZE = 3;
