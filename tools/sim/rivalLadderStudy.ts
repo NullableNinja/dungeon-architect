@@ -20,7 +20,8 @@ export const TRIP_SECONDS = 240; // lead: about 4 min of player time a trip at 4
 const AGENT = 'ladder-mage';
 
 export interface LadderCheckpoint {
-  h: number; best: number; matched: number; attempted: number; share: number; ledger: number; fieldwork: number;
+  /** power: the agent's ladder power (E9's agentPower, the same units as rivalPower). */
+  h: number; best: number; matched: number; power: number; attempted: number; share: number; ledger: number; fieldwork: number;
   intel: number; intelEarned: number; cheapest: number; trips: number; wins: number;
 }
 /** vsRaid: the trip's gold per minute (TRIP_SECONDS) over a frontier raid's at 4× (doc 54 §8: slot 4, 70% wins, 1.25 min). */
@@ -58,7 +59,7 @@ export function ladderStudy(seed: string, hours: number, everyMin = 30, player: 
     const L = c.rivalLadder ?? { best: 0, current: 1 };
     const s = intelSinks(c);
     checkpoints.push({
-      h, best: L.best, matched: matchedLevel(c, days(c)), attempted, share: L.marketShare ?? 0, ledger: L.hq?.ledger ?? 0,
+      h, best: L.best, matched: matchedLevel(c, days(c)), power: agentPower(c, days(c)), attempted, share: L.marketShare ?? 0, ledger: L.hq?.ledger ?? 0,
       fieldwork: L.hq?.fieldwork ?? 0, intel: intelHeld(c), intelEarned, cheapest: Math.min(s.headOffice, s.mixer, s.blacksmith),
       trips: trips.length, wins,
     });
