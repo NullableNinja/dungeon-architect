@@ -26,7 +26,7 @@ import { nextRaidOdds, oddsDeferrals } from './odds';
 import { relocateSource, relocateTeam } from './staffing';
 import { stationedIn } from './dungeon';
 import { visitReadyToFile } from './siteVisitSave';
-import { envelopesHeld, letterAwaiting } from './boardMeeting';
+import { envelopesHeld, letterAwaiting, openBlock, openEnvelope } from './boardMeeting';
 import { BOSS_GATES } from './types';
 
 export type TaskTier = 'resume' | 'loss' | 'risky' | 'claim' | 'upgrade' | 'raid';
@@ -110,7 +110,9 @@ function build(c: CompanyState, now: number, today: string, max: number): Task[]
   // The Board Meeting (h1-030, from Head Office's old in-tray): a letter to answer, else sealed envelopes to open.
   const env = envelopesHeld(c, now);
   if (letterAwaiting(c, now)) add({ id: 'board-letter', text: 'Answer the Board\'s letter', title: 'Answer the Board\'s letter', why: 'Choose a directive for your next 3 raids, or decline them all.', cost: 'Free', free: true, go: { place: 'notices' }, sub: 'Board Meeting', tier: 'claim' });
-  else if (env > 0) { const t = `Open ${env === 1 ? 'a sealed envelope' : `${env} sealed envelopes`}`; add({ id: 'board-envelope', text: t, title: t, why: 'A directive for your next 3 raids. It never expires.', cost: 'Free', free: true, go: { place: 'notices' }, sub: 'Board Meeting', tier: 'claim' }); }
+  // h1-031 (Q3's B1): GO breaks the seal itself (the Board Meeting's own action), and never offers an envelope that
+  // cannot be opened yet (a directive still in force), so it can never loop on it.
+  else if (env > 0 && !openBlock(c, now)) { const t = `Open ${env === 1 ? 'a sealed envelope' : `${env} sealed envelopes`}`; add({ id: 'board-envelope', text: t, title: t, why: 'A directive for your next 3 raids. It never expires.', cost: 'Free', free: true, go: { apply: true }, apply: x => { try { return openEnvelope(x, Date.now()); } catch { return x; } }, sub: 'Board Meeting', tier: 'claim' }); }
   for (const s of rows) if (CLAIM.test(s.id)) add(task(s, 'claim'));
   // 5. Upgrades: a registered source's task first (h1-027), free power, the Branch buy that pays back soonest, then the
   // best affordable paid fix.

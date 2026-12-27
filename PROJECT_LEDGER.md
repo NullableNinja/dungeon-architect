@@ -12665,6 +12665,28 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 8293f2d3 (bundle index-DuD6HaoY.js) after 70 s. Live phone smoke: 178 passed .
 
+<!-- change: 20261227-claude-h1-031 -->
+### 20261227-claude-h1-031 — GO never dead-loops or acts behind the away sheet (Q3's B1 and B2, from the C1 playthrough of v0.35.1)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). Q3's triage (docs/qa/v1/c1-triage on claude/v1-q3 9b2d883a). The lead is copied.
+- **B1, the loop:** "Open a sealed envelope" only went to the Notice Board, so every GO tap re-offered it (300 taps, no progress on 8 h, 20 h and 40 h).
+  - `engine/nextTask.ts`: the envelope task opens the envelope (`openEnvelope`, go `{ apply: true }`), and is not offered while it cannot be opened (`openBlock`: a directive still in force).
+  - `ui/shell/GoBar.tsx` (K1's): a go-there task whose place is already on screen is not offered again; "Answer the Board's letter" is the player's choice, so on the Notice Board GO moves on.
+- **B2, GO behind the away sheet:** 4 GO taps equipped gear and spent 368K gold with "While you were away" still up.
+  - GoBar: while Defend reads 'collect' (the away sheet is up), GO's task is "Collect all" and nothing else. V04App passes `onCollect`, which banks the haul and closes the sheet (as the sheet's own button does).
+  - The aria-modal part is R4's, via I1.
+- Evidence: tests/h1-go-loops.test.ts (4 cases) failed before. Browser walk on the 20 h save at 390×844 (normal build):
+  - the first tap read "Collect all" (702,748 → 911,891 gold, sheet closed);
+  - then Equip, Strategy Board, training, "Open a sealed envelope" (opened), training, "Answer the Board's letter" (to the Notice Board), "Seat a Director in the Chair", Defend, the raid: no repeat, no page errors.
+  - perf-budget.e2e's runner now presses GO's `away-collect` too (it only pressed Defend or Resume, so it stuck behind the sheet).
+  - Gates: tsc 0; vitest 4131 passed; e2e both sizes 178 passed (with the perf runner fixed), 2 skipped; perf-budget 20 h median 96 / 84 ms. [Work log](worklogs/claude/20261227-claude-h1-031.md).
+
+<!-- change: 20261227-claude-h1-032 -->
+### 20261227-claude-h1-032 — the away sheet is modal under every bar; GO on it reads "Collect all" or "Close" (the lead's B2 follow-up)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). **Cross-file edit authorised by the lead** (R4 has no live session): the "While you were away" sheet's modality.
+  - `ui/paper.tsx` Drawer: a `modal` prop keeps `aria-modal="true"` under the GO bar, where sheets are otherwise modeless (K1). The Drawer already has the dialog role and traps focus, keeping the GO bar one Tab away.
+  - `ui/AwayGoals.tsx`: the away sheet passes `modal`.
+  - `ui/shell/GoBar.tsx`: the lead's B2 ruling, the sheet's primary action. GO reads "Collect all" when there is something to collect, else "Close" (`away-close`); both run `onCollect`, which banks (a no-op when empty) and closes the sheet.
+- Evidence: tests/v08-away-goals.test.tsx (the away sheet is aria-modal="true" with the GO bar on) and a new "Close" case in tests/h1-go-loops.test.ts both failed before; tsc 0; vitest 4132 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-032.md).
 <!-- change: 20261227-claude-v1-k1-056 -->
 ### 20261227-claude-v1-k1-056 — The legacy tab bar and the `goBar` switch are deleted (lead's ruling; includes lead-owned files)
 - Date: 2026-12-27 UTC. Actor: Claude (K1), routed through I1 for v0.35.0.
