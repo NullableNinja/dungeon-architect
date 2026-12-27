@@ -10444,3 +10444,34 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ cdf407e5, v1-ui @ 39fe1f46, q2 @ 9b48491c and q3 @ c248e6af; ledger only.
 - **Held back: v1-e9 @ 956eeeda.** v04-battle and v04-economy-curves fail to load (TDZ at stats.ts coreMultiplier/CORES), on E9's branch too; with it, the entry JS goes over budget (582,350).
 - Evidence: tsc 0; vitest 3798 passed, 0 failed; preview build OK; smoke clean; the Board Meeting tab opens. [Work log](worklogs/claude/20261227-claude-demo1-041.md).
+<!-- change: 20261227-claude-v1-e9-017 -->
+### 20261227-claude-v1-e9-017 — rival ladder: the `rivalLadder` switch and `CompanyState.rivalLadder` (lead-owned files, separate commit)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's request via the lead).
+- Adds `FEATURES.rivalLadder` (on in the preview) and the optional `rivalLadder` state, which survives a Buyout.
+- tsc 0. [Work log](worklogs/claude/20261227-claude-v1-e9-017.md).
+
+<!-- change: 20261227-claude-v1-e9-018 -->
+### 20261227-claude-v1-e9-018 — Competitor Analysis becomes a 1,000-level rival ladder (engine, behind `rivalLadder`)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Tommy, 2026-12-27).
+- **New `engine/rivalLadder.ts`:**
+  - the ladder: 10 classes × 100 levels, with the 8 firms rotating as themes;
+  - difficulty: ×1.015 a level, ×1.15 every 10th level, ×1.6 and one tier up at each class;
+  - agent power: company power^0.6 × an uncapped agent level × Field Training, fixed at the trip's start;
+  - pay for a completed trip: gold = max(expense claim, raidPot × (1 + L/100)), Intel by level, plus crates;
+  - first-clear milestones: +1 Market Share (+1% all gold) every 10th level, and a legendary ticket every 100th;
+  - Intel sinks: Head Office bonuses, the legendary forge, rare and epic recruits.
+- **Hooks:** Site Visit start, scale, tier, fight, report and filing, and the visit repair. Raid, Collect and away gold include Market Share.
+- With the switch off, nothing changes.
+- **Gates:** tsc 0; rival-ladder 16 passed. The probe shows unlock companies at 25–38% completion on L1–L5; rank 5 reaches about L30, rank 9 about L50. [Work log](worklogs/claude/20261227-claude-v1-e9-018.md).
+
+<!-- change: 20261227-claude-v1-e9-019 -->
+### 20261227-claude-v1-e9-019 — rival ladder: save.ts repairs `c.rivalLadder` (lead-owned file, separate commit)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- `repairRivalLadder` in `repair()`: absent stays absent; values whole and in range. tsc 0; the ladder tests' save cases pass. [Work log](worklogs/claude/20261227-claude-v1-e9-019.md).
+
+<!-- change: 20261227-claude-v1-e9-020 -->
+### 20261227-claude-v1-e9-020 — rival ladder: the gold multiplier and repair in a leaf module (bundle, import cycle); Q2's guard API
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **The fix:** `ladderGoldMult` and `repairRivalLadder` move to `rivalLadderGold.ts`, so raid, Collect, away and save.ts no longer pull the lazy Site Visit chunk into the entry. The reference power is computed lazily, which fixes a load-order cycle.
+- **For Q2:** `rivalPower`, `agentPower`, `classOf`, `matchedLevel`, `marketSharePct`, `milestonePct` and `intelSinks`; plus `tripPay` and `playTrip` (deterministic, seeded, files the trip) in `rivalLadderPlay.ts`.
+- **Gates:** tsc 0; full vitest 3727 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-020.md).
