@@ -11910,3 +11910,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-row2-pr98-sync-001 -->
 ### 20261227-codex-row2-pr98-sync-001 — Reconcile art PR #98
 - Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr98-sync-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs1-002 -->
+### 20261227-codex-character-scale-cs1-002 — Restore three CS1 identities
+- Date: 2026-12-27 UTC. Actor: Codex. PR #98 on `codex/character-scale-cs1` for review on `claude/v1-a1`.
+- Restored the female Paladin's gold sun halo, hammer and red cross shield, the Knight's blue fleur-de-lis shield, and the Cleric's navy, teal and cream palette. Kept the six visible alpha boxes and all true-scale measurements. The eight other CS1 master and runtime pairs match the previous revision.
+- The official CS1 source check passed 11 looks. A scratch union with the open CS2–CS6 stack passed 31 looks with all later lookup keys and outline digests intact. [Work log](worklogs/codex/20261227-codex-character-scale-cs1-002.md).
