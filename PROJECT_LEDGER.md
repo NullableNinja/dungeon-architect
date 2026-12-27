@@ -13140,3 +13140,4 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-062 — v0.36.1 demo set live (intro, names2, recruitTiers, trueScale, leapfrog, rivalLadder); nav tests fixed; liveJs 829,933 fits
 - Date: 2026-12-27 UTC. Actor: Claude (K1), for the lead and DEMO-1. features.ts is lead-owned (its own commit). There is no `acts` switch. The nav suite is 22/22. The budget follows the switches (8 preview-only chunks).
 - **Gates:** tsc 0. Full vitest with the switches on: 58 failed in 24 other streams' files (list in the work log), 4077 passed; K1's files pass. [Work log](worklogs/claude/20261227-claude-v1-k1-062.md).
+- Two commits: features.ts (lead-owned) first, then the nav and feature tests (v10-navigation opens an established save; v1-features expects the six live).
