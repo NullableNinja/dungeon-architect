@@ -322,12 +322,15 @@ describe('JUN-12 / R-063 the Dungeons header folds into one desk row on a short 
   afterEach(() => { endTour(); reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; window.matchMedia = realMatch; });
   const render = (c: CompanyState) => reactAct(() => root.render(<HomeScreen company={c} act={() => {}} />));
 
-  it('a tall screen keeps every card as before (no desk row)', () => {
+  // The lead (2026-12-26, Tommy's v0.33 shot of a tall phone: the old stack above a 20% board): board-first on every
+  // screen. A tall screen now gets the same desk row as a short one; the cards live in the Office sheet.
+  it('a tall screen is board-first too: the desk row, no stacked cards', () => {
     shortScreen(false);
     render(load('3h'));
-    expect(document.querySelector('.v1p-desk')).toBeNull();
-    expect(document.querySelector('[data-staffing-chip]')).toBeTruthy();
-    expect(document.querySelectorAll('.v8-goal').length).toBeGreaterThanOrEqual(2);
+    expect(document.querySelector('[data-board-first]')).toBeTruthy();
+    expect(document.querySelector('.v1p-desk')).toBeTruthy();
+    expect(document.querySelector('.v6-home-chips, .v7-home-row')).toBeNull(); // no stacked cards
+    expect(document.querySelector('[data-dungeon-chips] [data-staffing-chip]')).toBeTruthy(); // S2: Staffing is a chip under the board
   });
   // S2 (Tommy's six buildings): the Office sheet is gone. Under the board, every tool is a chip that opens its own sheet
   // (Chair, Supervisor, Staffing, Remodel, Projects, Replay, Investor Buyout, Goals), and Now is the one best action.

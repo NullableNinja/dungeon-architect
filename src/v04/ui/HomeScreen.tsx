@@ -23,7 +23,7 @@ import { GoalsStrip, type HomeLink } from './AwayGoals'; // v0.8 WP-05 / WP-11
 import { tourWantsDesk, useDeskFold } from './polish/desk'; // v1.0 polish (R-063)
 import { useTour } from './guide/Spotlight';
 import { useBoardStaff } from './dungeons/BoardStaff'; // Package A 03/04: staffing on the board
-import { takeRemodelRequest, useRemodelRequest } from './town/requests'; // Tommy: the Town's Remodel row
+import { takeRemodelRequest, takeTempAgencyRequest, useRemodelRequest } from './town/requests'; // Tommy: the Town's Remodel row; the case study's Temp Agency (its chip, under the board, takes the request)
 import { introAllows } from '../engine/intro/progress'; // E6: one banner at a time
 import { readyForNext, type ReadyForNext } from '../engine/progression'; // E1b: Ready for Dungeon N
 import { ECON_V2 } from '../engine/econV2';
@@ -109,15 +109,21 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const hasDirectors = (company.directors ?? []).length > 0 && isUnlocked(company, 'directors'); // v0.8 WP-11; rollout: the chair shows once the Board opens
   const isFrontier = d.n === frontier.n; // v0.10: Defend's target
   const desk = useDeskFold(); // v1.0 polish (R-063)
+  // The lead (Tommy's v0.33 shot: the board at the bottom ~20% under seven stacked blocks): the Dungeons room is board-first
+  // on every real screen, whatever its height. The fold used to apply only up to 900 px tall, so taller phones got the old
+  // stack. The stack now renders only where matchMedia is missing (jsdom unit tests written against it).
+  const boardFirst = desk.fold || (typeof window !== 'undefined' && typeof window.matchMedia === 'function');
   // Package A prototype 03 (board first, change 20261225-claude-dungeons-first-001): on a phone the board is the screen;
   // the cards fold into the Office sheet and staffing happens on the board (the Break room tray).
+  // A Temp Agency request the chip never took (no empty post here: it renders nothing) must not fire on a later visit.
+  useEffect(() => { const t = window.setTimeout(() => { takeTempAgencyRequest(); }, 1500); return () => window.clearTimeout(t); }, []);
   const [staffing, setStaffing] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const run = useTour();
   const tourTarget = run?.tour.steps[run.index]?.target;
-  const touring = desk.fold && tourWantsDesk(tourTarget) && !/data-remodel-open/.test(tourTarget ?? '');
+  const touring = boardFirst && tourWantsDesk(tourTarget) && !/data-remodel-open/.test(tourTarget ?? '');
   const raidHere = company.raid?.dungeon === d.n;
-  const crew = useBoardStaff({ company, act, d, open: desk.fold && staffing && !raidHere });
+  const crew = useBoardStaff({ company, act, d, open: boardFirst && staffing && !raidHere });
   const openSupervisor = () => setOffice(true);
   const go = (delta: number) => { const t = company.dungeons[index + delta]; if (t) { play('tap'); setN(t.n); onFocus?.(t.n); } };
   /* v0.8 WP-11: with Directors on the board, the chair takes the "Next party" chip's place (the PLAY button names the party). */
@@ -180,7 +186,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   // walkthrough hides it). Edit and Office are controls, not banners.
   const nowShown = !crew.open && introAllows(company, 'goals_strip');
   const banner: 'now' | 'boardNote' | 'orientation' = nowShown ? 'now' : company.boardNote ? 'boardNote' : 'orientation';
-  if (desk.fold) {
+  if (boardFirst) {
     // ---------- Package A prototype 03: board first (change 20261225-claude-dungeons-first-001) ----------
     const relocateFrom = relocateSource(company, d.n);
     const carrying = !!crew.carry;
