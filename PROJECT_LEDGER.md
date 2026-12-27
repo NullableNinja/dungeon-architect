@@ -13852,3 +13852,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Measured at 360×740 in both mobile and desktop browser contexts: every action fits (146 of 146 px) and every name fits (108 of 108 px). Q3's 98 px measurement for "Monster Mixer" did not reproduce here; the step-down covers it either way.
 - No copy, balance or engine change.
 - Gates: tsc 0; vitest 4,344 passed, 0 failed; v1-system-lint 43/43; town, a11y and nav-depth e2e 32/32. [Work log](worklogs/claude/20261226-claude-v1-town-071.md).
+
+<!-- change: 20261227-claude-v1-s2-049 -->
+### 20261227-claude-v1-s2-049 — S2 (A1 / the lead): battle plates in a four-hero room fight; the back row's plates go over its heads, and a plate's HP is the HP left
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on A1's v022-raid-lord report. No fighter position, size or art changes. [Work log](worklogs/claude/20261227-claude-v1-s2-049.md).
