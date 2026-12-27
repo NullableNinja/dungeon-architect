@@ -969,14 +969,14 @@
       "biome": "foundry",
       "kind": "battle",
       "variant": 1,
-      "file": "../foundry/battle.webp",
-      "existing": true,
+      "file": "foundry-battle-v1.webp",
+      "existing": false,
       "place": "the forge floor",
       "camera": "straight",
       "floorBand": {
-        "y": 596,
-        "height": 428,
-        "estimated": true
+        "y": 637,
+        "height": 387,
+        "estimated": false
       }
     },
     {
@@ -989,8 +989,8 @@
       "place": "The Casting Line",
       "camera": "straight",
       "floorBand": {
-        "y": 663,
-        "height": 361,
+        "y": 638,
+        "height": 386,
         "estimated": false
       }
     },
@@ -1004,8 +1004,8 @@
       "place": "The Slag Yard",
       "camera": "three_quarter",
       "floorBand": {
-        "y": 656,
-        "height": 368,
+        "y": 647,
+        "height": 377,
         "estimated": false
       }
     },
@@ -1019,8 +1019,8 @@
       "place": "The Tool Crib",
       "camera": "deep",
       "floorBand": {
-        "y": 597,
-        "height": 427,
+        "y": 632,
+        "height": 392,
         "estimated": false
       }
     },
@@ -1184,8 +1184,8 @@
       "place": "The Crucible Pour",
       "camera": "three_quarter",
       "floorBand": {
-        "y": 622,
-        "height": 402,
+        "y": 636,
+        "height": 388,
         "estimated": false
       }
     },

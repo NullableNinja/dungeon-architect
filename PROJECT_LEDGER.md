@@ -11497,3 +11497,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-sewer-backgrounds` into `codex/row2-vault-backgrounds`. Tommy's approved papercraft production rollout.
 - Repainted the four ordinary Sewer stages and Dungeon 4's active final gate with shift dispatch, a wastewater sampling desk, grate screenings, Lost Ducks Office and the Treatment Plant. The dedicated ordinary v1 and established final v4 sources keep their runtime IDs. Legacy and portrait artwork remain intact.
 - The official processor emitted five backdrops and checked 32 unique Sewer output slots. The scene validator passed all 16 slots. Both native 390 × 844 comparisons matched outside the arena. [Work log](worklogs/codex/20261227-codex-row2-sewer-001.md).
+
+<!-- change: 20261227-codex-row2-foundry-001 -->
+### 20261227-codex-row2-foundry-001 — Row 2 Foundry Works battles and Dungeon Heart
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-foundry-backgrounds` into `codex/row2-sewer-backgrounds`. Tommy's approved papercraft production rollout.
+- Repainted the four ordinary Foundry stages and Dungeon 5's active final gate with shift transfer, mold approval, slag sorting, tool returns and the Crucible Pour. The dedicated ordinary v1 and established final v3 sources keep their runtime IDs. Legacy and portrait artwork remain intact.
+- The official processor emitted five backdrops and checked 32 unique Foundry output slots. The scene validator passed all 16 slots. Both native 390 × 844 comparisons matched outside the arena. [Work log](worklogs/codex/20261227-codex-row2-foundry-001.md).
