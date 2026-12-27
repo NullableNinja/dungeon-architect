@@ -11774,6 +11774,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-a1-024 — ChatGPT queue: 39 PS1 merged; 40–43 portrait stages PS2–PS5 (GO) after 37 and 35, ahead of 31's pixel fixes
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-024.md).
 
+<!-- change: 20261227-codex-portrait-stages-ps2-001 -->
+### 20261227-codex-portrait-stages-ps2-001 — PS2: Sewer, Crypt and Vault portrait rooms
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/portrait-stages-ps2` into `claude/v1-a1`. Queue item 40, ready for review.
+- Delivered six opaque 1170 × 1560 rooms for each of three biomes with shared walk structure, measured walk and CEO plates, processor WebPs, and scroll and phone proofs. All floors are at y=1370.
+- The strict gate printed `PASS: 18 portrait stages`. Highest runtime edge difference was 1.210 against the 18 limit. PS1 still passes. [Work log](worklogs/codex/20261227-codex-portrait-stages-ps2-001.md).
+
 <!-- change: 20261227-claude-v1-a1-025 -->
 ### 20261227-claude-v1-a1-025 — A1: trueScale, characters at true relative heights (size table, look metrics, sprite mode) and the CS character spec
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`.
