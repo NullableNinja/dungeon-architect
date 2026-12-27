@@ -3,7 +3,6 @@
 // rating), the perk, Seniority and Training Records; today's applicants to recruit; the roster grid of 16; the Agent
 // Album; and the one primary action, "Send <name> to <rival>". Sheets take their turn in the one overlay queue
 // (BuildSheets.tsx QueuedSurface). The look is the v2 prototype's (docs/proposals/adventurer-mode-v2, the Agents tab).
-import { featureOn } from '../../engine/features';
 import { useBack } from '../nav';
 import { useState } from 'react';
 import type { CompanyState } from '../../engine/company';
@@ -118,7 +117,7 @@ export function AgentsSheet({ company, dept, chapter, list, block, onSend, onSen
     {block && <p className="sv-fine" role="status">{block}</p>}
     <div className="sv-row">
       <button type="button" className="sv-btn" data-album onClick={() => setSheet({ kind: 'album' })}>Agent Album {roster.length}/{FIELD.rosterMax}</button>
-      {!featureOn('goBar') && <button type="button" className="sv-btn" data-applicants-back onClick={onClose}>Back to the dossier</button>}{/* K1 Phase 3.1: under the GO bar its ‹ Back pops this step (useBack); the in-page back hides */}
+      <button type="button" className="sv-btn" data-applicants-back onClick={onClose}>Back to the dossier</button>{/* the lead's ruling (docs/43): the Site Visit is a takeover with its own exits; this back is also a useBack step (Escape, the phone's Back) */}
     </div>
     <div className="sv-row"><button type="button" className="sv-btn" data-primary data-start-visit disabled={!!block || (!agent && !app)}
       onClick={() => { if (agent) onSend(agent.card); else if (sel.kind === 'applicant') onSendApplicant(sel.i); }}>Send {first} to {r.short}</button></div>

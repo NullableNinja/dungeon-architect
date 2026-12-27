@@ -28,13 +28,13 @@ describe('Site Visit steps on the back stack', () => {
     const fs = await import('node:fs');
     for (const f of ['FieldAgents.tsx', 'VisitSheets.tsx']) expect(fs.readFileSync(`src/v04/ui/siteVisit/${f}`, 'utf8')).toMatch(/useBack\(true, onClose\); \/\/ K1 Phase 3\.1/);
   });
-  it('the in-page "Back to the map" shows only without the GO bar (its ‹ Back pops the step)', async () => {
+  it('the lead\'s ruling (docs/43): the in-page backs stay under the GO bar too, labelled by where they go', async () => {
     for (const goBar of [false, true]) {
       setFeature('goBar', goBar);
       const host = document.createElement('div'); document.body.appendChild(host);
       const root = createRoot(host);
       await rAct(async () => root.render(<DossierSheet dept={null} chapter={1} onChoose={() => {}} onClose={() => {}} />));
-      expect(!!host.querySelector('[data-dossier-close]'), String(goBar)).toBe(!goBar);
+      expect(host.querySelector('[data-dossier-close]')?.textContent, String(goBar)).toBe('Back to the map');
       await rAct(async () => root.unmount()); host.remove();
     }
     setFeature('goBar', true);

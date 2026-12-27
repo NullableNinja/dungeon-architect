@@ -18,7 +18,6 @@ import { VISIT_CARD_SIZE, layoutVisitCard } from '../src/v04/ui/siteVisit/visitS
 import { momentLine, shareInput } from '../src/v04/ui/siteVisit/FieldReport';
 import type { Act } from '../src/v04/ui/act';
 import type { ClassId } from '../src/v04/engine/types';
-import { backStack } from '../src/v04/ui/nav';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const AXE_RULES = ['aria-allowed-attr', 'aria-allowed-role', 'aria-prohibited-attr', 'aria-required-children', 'aria-required-parent', 'aria-valid-attr-value',
@@ -98,8 +97,7 @@ describe('the department\u2019s tabs (docs/58 §9, §11.2, §12, §13.1)', () =>
     const h = screen(at('ui-terms', { chapters: 2, stars: { 1: 1 } }), { auto: false, speed: 1 });
     click('[data-pin="2"]');
     expect(q('[data-contract-terms]')).toBeNull(); // not beaten yet
-    expect(q('[data-dossier-close]')).toBeNull(); // K1 Phase 3.1: under the GO bar its ‹ Back closes the step (the in-page back hides)
-    reactAct(() => { backStack.pop(); });
+    click('[data-dossier-close]'); // the lead's ruling (docs/43): the visit keeps its own labelled backs
     click('[data-pin="1"]');
     expect(qa('[data-term]')).toHaveLength(5);
     click('[data-term="foes"]'); click('[data-term="toll"]');
@@ -146,8 +144,7 @@ describe('the Site Visit screen, P10 (docs/58 §13)', () => {
     expect(q('[data-sheet="diary"]')).toBeTruthy();
     expect(qa('[data-diary-list] li').length).toBeGreaterThan(0);
     expect(await axeNow()).toEqual([]);
-    expect(q('[data-diary-close]')).toBeNull(); // K1 Phase 3.1: under the GO bar its ‹ Back closes the step (the in-page back hides)
-    reactAct(() => { backStack.pop(); });
+    click('[data-diary-close]');
     expect(q('[data-sheet="diary"]')).toBeNull();
   });
   it('Second Opinion: with Auto off and the node, a landed roll offers it once', () => {

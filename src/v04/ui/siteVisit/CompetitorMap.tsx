@@ -2,7 +2,6 @@
 // dossier. Eight paper pins on the game's own company map, each with the chapter, the rival, the CEO's stand-in, three
 // dossier stars, a lock or the CLEARED stamp, and a pulsing outline on the current pin; a strip under the map shows the
 // campaign's progress. Tapping a pin opens the dossier, whose one primary action is Choose an agent. Copy is draft.
-import { featureOn } from '../../engine/features';
 import { useBack } from '../nav';
 import type { CSSProperties } from 'react';
 import type { SiteVisitDept } from '../../engine/siteVisit';
@@ -104,7 +103,7 @@ export function DossierSheet({ dept, chapter, onChoose, onClose, terms = [], onT
     </fieldset>}
     <div className="sv-fine" data-dossier-best>{p.best ? `Personal best here: day ${p.best}.` : !p.open ? `Opens when you beat chapter ${r.chapter - 1}'s CEO.` : 'No visit filed yet.'}{p.open && p.cleared ? ' Visit again any time.' : ''}</div>
     <div className="sv-row">
-      {!featureOn('goBar') && <button type="button" className="sv-btn" data-dossier-close onClick={onClose}>Back to the map</button>}{/* K1 Phase 3.1: under the GO bar its ‹ Back pops this step (useBack); the in-page back hides */}
+      <button type="button" className="sv-btn" data-dossier-close onClick={onClose}>Back to the map</button>{/* the lead's ruling (docs/43): the Site Visit is a takeover with its own exits; this back is also a useBack step (Escape, the phone's Back) */}
       <button type="button" className="sv-btn" data-primary data-choose-agent disabled={!p.open} onClick={onChoose}>Choose an agent</button>
     </div>
   </Sheet>;
