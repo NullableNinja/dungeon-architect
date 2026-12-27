@@ -1,5 +1,4 @@
 import { startTransition, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { BuildingExpand } from './kit/expand/BuildingExpand'; // K1: building levels' Expand section
 import type { CompanyState } from '../engine/company';
 import { itemValue, levelItem, levelItemCost, mergeCandidates, mergeItems, sellItem, toggleLock } from '../engine/actions';
 import { CONTENT, gearDef, monsterText, rankTitle } from '../engine/content';
@@ -583,7 +582,6 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
   if (storeOpen) return <div className="v4-screen g6-screen gx" data-page="store"><StoreScreen company={company} onBack={() => setStoreOpen(false)} /></div>;
   // The six-buildings plan (Tommy, 2026-12-27): the Blacksmith is everything gear on one scrolling page, in sections.
   return <div className="v4-screen g6-screen gx" data-page="blacksmith">
-    <BuildingExpand company={company} act={act} building="blacksmith" name="Blacksmith" />{/* K1, building levels (docs/92): renders nothing until the engine is registered (buildingLevels) */}
     <section id="bs-inventory" data-section="stockroom" aria-labelledby="bs-h-stockroom" data-red={red === 'stockroom' || undefined}>
       <h2 className="gx-h" id="bs-h-stockroom">Stockroom</h2>
       <Inventory company={company} items={items} filter={filter} setFilter={setFilter} equipChanges={equipChanges} worn={worn} act={act} selected={null} onPick={pick} onEquipBest={equipBest} onMergeAll={mergeAll} onNotice={onNotice} />

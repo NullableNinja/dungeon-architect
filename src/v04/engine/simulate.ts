@@ -1,5 +1,4 @@
 import { autoCareers } from './careerAuto'; // v1.0 automatic careers
-import { bestExpansion, buildingsOn, finishBuildingUpgrades, startBuildingUpgrade } from './buildings'; // H1 h1-035
 import { currencyMerged } from './currency'; // v1.0 E9: rank gear by its gold part with the merge on
 import { RARITY_MULT, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
@@ -122,16 +121,6 @@ export function boardMeetingStep(c: CompanyState, now: number, policy: SimOption
   const offer = c.boardMeeting!.offer!;
   const want = policy === 'first' ? offer[0] : policy === 'greedy' ? GREEDY_DIRECTIVES.find(id => offer.includes(id)) : offer.includes(policy) ? policy : offer[0];
   return chooseDirective(c, Math.max(0, offer.indexOf(want!)));
-}
-/** H1 h1-035 (docs/92): the simulated player finishes due expansions and starts the cheapest one ready (switch on only). */
-export function buildingStep(c: CompanyState, now: number, book: Book = () => {}): CompanyState {
-  if (!buildingsOn() || !c.buildings) return c;
-  c = finishBuildingUpgrades(c, now);
-  const grow = bestExpansion(c, now);
-  if (!grow) return c;
-  const next = startBuildingUpgrade(c, grow.id, now);
-  book('build', c.gold - next.gold);
-  return next;
 }
 /** v0.10 R-078: the realistic player the balance pass is measured on (docs/44): the rollout respected, Directors seated. */
 export const REAL_PLAYER: Readonly<SimOptions> = { rollout: true, directors: true };
@@ -272,7 +261,6 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
   const ctx: PolicyContext = { n, seconds: now / 1000, book };
   const open = (id: FeatureId) => !opts.rollout || isEarned(c, id); // v0.10 R-078
   c = boardMeetingStep(c, now, opts.envelopes); // v1.0 R-061
-  c = buildingStep(c, now, book); // H1 h1-035 docs/92: identity with `buildingLevels` off
   c = settleStars(c); // Package A 05: take every due performance review (the default perk pick) and open ready star chests
   c = settleProjects(c, now); // Package A 07: spend every Special Projects ticket on a whole run
   const branchPlayer = opts.branchSpender || EMPIRE_RULES.branches; // under the branch rules every simulated player levels branches this way
