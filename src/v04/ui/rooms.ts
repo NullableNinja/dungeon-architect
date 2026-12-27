@@ -74,6 +74,15 @@ export type ShellSheet = 'settings' | 'briefing' | 'everything' | 'handbook';
 /** Where a link goes: a room, optionally a Gear section, a Company drawer or a shell sheet over it. */
 export interface NavTarget { room: Room; gear?: GearSection; company?: CompanySection; sheet?: ShellSheet }
 
+/**
+ * The six-buildings plan (Tommy, 2026-12-27): the Blacksmith is the gear building. `blacksmith` is an alias of the
+ * `gear` room (S4), so links can say { room: roomOf('blacksmith') } or use BLACKSMITH; every existing `gear` link works.
+ */
+export const ROOM_ALIAS = { blacksmith: 'gear' } as const satisfies Record<string, Room>;
+export type RoomAlias = keyof typeof ROOM_ALIAS;
+export const roomOf = (id: Room | RoomAlias): Room => (id in ROOM_ALIAS ? ROOM_ALIAS[id as RoomAlias] : id as Room);
+export const BLACKSMITH: NavTarget = { room: ROOM_ALIAS.blacksmith };
+
 /** The v0.9 five tabs and where each now lives (WalletTab, GoalTab and FeatureWhere still speak in tabs). */
 export type LegacyTab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
 export const LEGACY_TAB: Record<LegacyTab, Room> = { home: 'dungeons', crew: 'crew', gear: 'gear', hire: 'hire', company: 'company' };

@@ -24,3 +24,12 @@ describe('S4 blacksmithCard', () => {
     expect(blacksmithCard({ ...c, gold: 0, bones: 0 }).action).toBeNull();
   });
 });
+
+describe('S4: the blacksmith room alias (rooms.ts)', () => {
+  it('roomOf("blacksmith") is the gear room, and BLACKSMITH links there; plain rooms pass through', async () => {
+    const { BLACKSMITH, roomOf } = await import('../src/v04/ui/rooms');
+    expect(roomOf('blacksmith')).toBe('gear');
+    expect(roomOf('crew')).toBe('crew');
+    expect(BLACKSMITH).toEqual({ room: 'gear' });
+  });
+});
