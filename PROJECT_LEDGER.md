@@ -13639,6 +13639,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Kept both ledger histories and compiled asset cache changes.
 - [Work log](worklogs/codex/20261227-codex-row2-company-icons-sync-001.md).
 
+<!-- change: 20261227-codex-row2-company-scenery-001 -->
+### 20261227-codex-row2-company-scenery-001 — Row 2 Company scenery and frames
+- Date: 2026-12-27 UTC. Actor: Codex. Repainted fourteen Company scenes, stamps and frames on `codex/row2-company-scenery` above Company icons #145.
+- The stock library validator and processor passed. The final scope includes fourteen existing source and runtime pairs and their fourteen cache keys. [Work log](worklogs/codex/20261227-codex-row2-company-scenery-001.md).
+
 <!-- change: 20261227-codex-row2-town-w3-001 -->
 ### 20261227-codex-row2-town-w3-001 — Repaint the eight remaining occupied Town facades
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-town-street-w3`.
