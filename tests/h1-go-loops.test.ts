@@ -68,3 +68,18 @@ describe('B2 ruling: the sheet\'s primary action', () => {
     expect(h.onCollect).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('B2 gap (the lead, live preview 970ae882): the away sheet outranks a raid in progress', () => {
+  it('raid-battle.json with the away sheet open: GO is the sheet\'s action, not "Resume raid"', () => {
+    const c = load('raid-battle');
+    expect(c.raid).toBeTruthy();
+    const d = defendState(c, { awayPending: true });
+    const pick = goTaskOf(c, d, NOW, TODAY, { room: 'town', awayOpen: true });
+    expect(pick.task.id).toMatch(/^away-(collect|close)$/);
+    const h = { act: vi.fn(), go: vi.fn(), onDefend: vi.fn(), onFix: vi.fn(), onCollect: vi.fn() };
+    runGoTask(c, pick.task, pick.step, h);
+    expect(h.onCollect).toHaveBeenCalledTimes(1);
+    expect(h.onDefend, 'never resumes the raid behind the sheet').not.toHaveBeenCalled();
+    expect(goTaskOf(c, defendState(c), NOW, TODAY, { room: 'town' }).task.id, 'sheet closed: Resume as before').toBe('resume-raid');
+  });
+});
