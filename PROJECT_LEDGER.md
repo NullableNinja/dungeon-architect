@@ -11052,3 +11052,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e9-038 -->
 ### 20261227-claude-v1-e9-038 — Q2's latest rival-ladder guard and study (-050, quiet trips per the lead's option (a)) taken unchanged
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead). Full vitest 3929 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-038.md).
+
+<!-- change: 20261227-claude-v1-e9-039 -->
+### 20261227-claude-v1-e9-039 — features.ts and company.ts (lead-owned): the `leapfrog` switch (off everywhere) and `rivalLadder.lfBase`
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's item 3). Three lines. [Work log](worklogs/claude/20261227-claude-v1-e9-039.md).

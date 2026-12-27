@@ -98,6 +98,8 @@ export interface CompanyState {
   rivalLadder?: { best: number; current: number; farm?: { level: number; since: number }; farmLast?: { at: number; hours: number; trips: number; gold: number; intel: number };
     /** The hero roster (heroRoster.ts): gold-trained levels and worn gear per hero card, and the forged hero gear. */
     heroes?: Record<string, { trained?: number; gear?: Partial<Record<import('./types').Slot, string>> }>; heroGear?: ItemInstance[];
+    /** Leapfrog (leapfrog.ts): the villains' step when the first ladder trip was filed; absent = no leapfrog cap yet. */
+    lfBase?: number;
     marketShare?: number; tickets?: number; forged?: number; recruited?: number; hq?: Partial<Record<'ledger' | 'fieldwork', number>> };
   /** v0.9.2 R-071 (REX-08): raids lost in a row, for Auto-continue's three-loss pause (absent = 0; a win clears it). */
   lossStreak?: number;

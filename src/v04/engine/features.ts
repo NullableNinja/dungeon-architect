@@ -33,6 +33,8 @@ export const FEATURES = {
   currencyMerge: P,
   /** Competitor Analysis as a 1,000-level rival ladder of 30-day trips (Tommy, 2026-12-27; engine/rivalLadder.ts). */
   rivalLadder: P,
+  /** E9, the lead's item 3: leapfrog caps between the two sides (engine/leapfrog.ts). Off everywhere until Q2's guards pass. */
+  leapfrog: false,
   /** K1, the navigation case study Phase 1: the ‹ Back · GO · Town bar in place of the tab bar (pending Tommy's approval). */
   goBar: P,
 };
