@@ -11083,3 +11083,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-074 — Q2: v0.36.1 demo-set gate config (tools/sim/vitest.demo.config.ts, Q2_DEMO=1); runs on claude/v1-demo 970ae882 in progress
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On a35ba21a.
 - [Work log](worklogs/claude/20261227-claude-v1-q2-074.md).
+
+<!-- change: 20261227-claude-v1-q2-075 -->
+### 20261227-claude-v1-q2-075 — Q2: v0.36.1 demo-set gate: ladder 21/21, two-sides+tiers green after an explicit switch-off fix; full-suite failures triaged as pinned
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-075.md).
