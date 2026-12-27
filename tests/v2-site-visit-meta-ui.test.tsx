@@ -97,7 +97,7 @@ describe('the department\u2019s tabs (docs/58 §9, §11.2, §12, §13.1)', () =>
     const h = screen(at('ui-terms', { chapters: 2, stars: { 1: 1 } }), { auto: false, speed: 1 });
     click('[data-pin="2"]');
     expect(q('[data-contract-terms]')).toBeNull(); // not beaten yet
-    click('[data-dossier-close]');
+    click('[data-dossier-close]'); // the lead's ruling (docs/43): the visit keeps its own labelled backs
     click('[data-pin="1"]');
     expect(qa('[data-term]')).toHaveLength(5);
     click('[data-term="foes"]'); click('[data-term="toll"]');

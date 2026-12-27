@@ -1,4 +1,10 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
+import { Suspense, lazy, memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
+import { featureOn } from '../engine/features';
+// A1 trueScale (preview switch): fighters at true relative heights. Lazy, so the entry carries none of it.
+const TrueMonster = lazy(() => import('./trueScaleSprite'));
+const TrueCharacter = lazy(() => import('./trueScaleSprite').then(m => ({ default: m.TrueScaleCharacter })));
+/** The fighter box is the container: a human adventurer stands about 70% of its width tall. */
+const TRUE_BODY = { containerType: 'inline-size', ['--true-human' as string]: '70cqi' } as CSSProperties;
 import type { BattleEvent, BattleResult } from '../engine/battle';
 import { abbreviate } from '../engine/format';
 import { classText, monsterText } from '../engine/content';
@@ -245,18 +251,21 @@ const Fighter = memo(function Fighter({ u, i, count, hp, acting, hit, crit, heal
   u: BattleUnit; i: number; count: number; hp: number; acting: boolean; hit: boolean; crit: boolean; healed: boolean; beatKey: string; floats: Float[]; onFloatEnd: (key: string) => void;
 }) {
   const alive = hp > 0;
+  const trueScale = featureOn('trueScale'); // A1 (preview)
   const lord = u.side === 'crew' ? directorOfUnit(u.id) : null; // v0.7 directors: their own art once it exists
   const ranged = u.side === 'enemy' ? CLASSES[u.kind as ClassId]?.attack === 'magic' || u.kind === 'ranger' : MONSTERS[u.kind as MonsterId]?.attack === 'magic';
   const classes = ['v4-fighter', `v4-${u.side}`, slot(u.side, u.slot, count).back ? 'v5-back' : 'v5-front', u.boss ? 'v4-boss' : '', isDirectorUnit(u.id) ? 'v7-director' : '', !alive ? 'v4-ko v5-ko' : '', acting ? (ranged ? 'v5-cast' : 'v5-lunge') : '',
     hit ? (crit ? 'v5-hit v5-crit-hit' : 'v5-hit') : '', healed ? 'v5-healed' : ''].filter(Boolean).join(' ');
   return <div data-fighter={u.id} data-kind={u.kind} className={classes} style={{ ...slotStyle(u.side, u.slot, count), ['--idle-delay' as string]: `${(i * 173) % 900}ms` }}>
-    <div key={beatKey} className="v4-fighter-body">
+    <div key={beatKey} className="v4-fighter-body" style={trueScale ? TRUE_BODY : undefined}>
       {isDirectorUnit(u.id) && !(lord && hasDirectorArt(lord)) && <span className="v7-crown" aria-hidden="true" />}
       <div className="v5-breathe">
         {u.side === 'enemy' && u.look
-          ? <CharacterSprite look={u.look} classId={(CLASSES[u.kind as ClassId] ? u.kind : 'knight') as ClassId} pose={acting && alive ? 'action' : 'idle'} />
+          ? (() => { const props = { look: u.look, classId: (CLASSES[u.kind as ClassId] ? u.kind : 'knight') as ClassId, pose: acting && alive ? 'action' as const : 'idle' as const };
+            return trueScale ? <Suspense fallback={<CharacterSprite {...props} />}><TrueCharacter {...props} /></Suspense> : <CharacterSprite {...props} />; })()
           : lord ? <DirectorSprite theme={lord} crown={false} pose={acting && alive ? 'action' : 'idle'} />
-          : u.side === 'crew' ? <MonsterSprite look={u.look} type={u.kind as MonsterId} pose={acting && alive ? 'action' : 'idle'} />
+          : u.side === 'crew' ? (() => { const props = { look: u.look, type: u.kind as MonsterId, pose: acting && alive ? 'action' as const : 'idle' as const };
+            return trueScale ? <Suspense fallback={<MonsterSprite {...props} />}><TrueMonster {...props} /></Suspense> : <MonsterSprite {...props} />; })()
           : <Sprite kind="adventurer" id={u.kind} />}
       </div>
       {healed && <span className="v5-heal-sparkles" aria-hidden="true"><i /><i /><i /></span>}

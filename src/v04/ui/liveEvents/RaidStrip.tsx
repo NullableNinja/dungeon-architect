@@ -15,6 +15,7 @@ import type { Act } from '../act';
 import { BpIcon, TapeIcon } from './icons';
 import { nowClock, openEvents, useClock } from './store';
 import { eventRaidOn } from './RaidLayer';
+import { useBack } from '../nav';
 import './liveEvents.css';
 
 const headlineOf = (instance: string): HeadlineId => (instance.split('@')[0] as HeadlineId) ?? 'shred_week';
@@ -31,7 +32,7 @@ export default function EventRaidStripImpl({ company, act }: { company: CompanyS
   const faces = stickers ? hotFaces(company, stickers, drill) : null;
   const choose = useCallback((m: MultiplierChoice) => { act(c => (c.liveEvents ? setMultiplier(c, m, casualOn(c, nowClock().clock)) : c), 'tap'); setOpen(false); }, [act]);
   const pop = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (!open) return; const f = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [open]);
+  useBack(open, () => setOpen(false)); // the shared back: Escape closes the pop-over, not the raid
   if (!on || !ev || !stickers) return null;
   const text = EVENT_TEXT[headlineOf(ev.instance)];
   const step = stepsReached(ev), hits = hitCount(faces), exp = expectedBp(faces, ev);

@@ -4,6 +4,7 @@
 // through the bulk kit, staffAll / unstation, promoteAndPlace, the career actions); nothing here changes a rule.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { onTrial } from '../../engine/trialState'; // v1.0 S3
+import { useBack } from '../nav';
 import type { CompanyState } from '../../engine/company';
 import { equip, levelItemCost, renameFee, renameMonster, NAME_MAX, unequip, xpToNext } from '../../engine/actions';
 import { applyForge, gearOptionsFor, planForge, type BulkSize, type GearOption } from '../../engine/bulk';
@@ -242,9 +243,12 @@ const mOf = (c: CompanyState, uid: string) => c.monsters.find(x => x.uid === uid
 
 // ---------------------------------------------------------------- Post: a sheet of desks
 function StepHead({ title, onBack }: { title: string; onBack: () => void }) {
-  const back = useRef<HTMLButtonElement>(null);
-  useEffect(() => { back.current?.focus(); }, []);
-  return <div className="fl-stephead"><button ref={back} type="button" className="fl-icon ds-press" data-file-back aria-label="Back to the file" onClick={onBack}><CrewIcon name="back" /></button><h4>{title}</h4></div>;
+  // K1 Phase 3.1 (one back pattern): the step is on the back stack, so Back (the GO bar's, the phone's, Escape) closes it
+  // first; it has no button of its own, and focus starts on the step's heading.
+  useBack(true, onBack);
+  const head = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { head.current?.focus(); }, []);
+  return <div className="fl-stephead"><h4 ref={head} tabIndex={-1}>{title}</h4></div>;
 }
 
 /** v1.0 S3: posting happens inside the monster sheet (no sheet on a sheet) */

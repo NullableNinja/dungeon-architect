@@ -3,7 +3,7 @@
 // Runs with the phone smoke (playwright.config.mjs). The measuring helpers are shared with the manual a11y-probe.mjs.
 import { readFileSync } from 'node:fs';
 import { clearOfFooter, runAxe, tinyText } from './a11y-probe.mjs';
-import { barItem, button, defendButton, dismissAway, dismissTip, expect, GO_BAR, mainNav, openMenuItem, resumeRaid, SAVE_KEY, selectRoom, test } from './session.mjs';
+import { barItem, button, defendButton, dismissAway, dismissTip, expect, mainNav, openMenuItem, resumeRaid, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
@@ -69,7 +69,24 @@ async function clearOfMixerFooter(page) {
   }
 }
 
+/**
+ * Q3 (20261227-claude-v1-q3-014): the screen has finished loading before it is measured. On a cold cache (the live
+ * site's first run after a deploy) fonts, lazy chunks and art can still be arriving when axe runs, so contrast or text
+ * size would be read mid-load. Waits for the web fonts, for the network to go quiet (lazy chunks; capped, since the
+ * art keeps loading on use) and for every image on screen to decode. It changes when we measure, never what passes.
+ */
+async function settled(page) {
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => { /* art streams on use: quiet enough */ });
+  await page.evaluate(() => Promise.race([
+    Promise.all([...document.images].filter(i => !i.complete && i.getClientRects().length).map(i => i.decode().catch(() => undefined))),
+    new Promise(r => setTimeout(r, 5_000)),
+  ]).then(() => undefined));
+  await page.evaluate(() => document.fonts.ready.then(() => undefined)); // a lazy chunk can bring a new face
+}
+
 async function checkHere(page, where) {
+  await settled(page);
   await clearOfFooter(page); // v1.0 S3: nothing half under a sticky footer (the Mixer's)
   expect(serious(await runAxe(page)), `${where}: axe serious/critical`).toEqual([]);
   expect(await page.evaluate(tinyText), `${where}: text under 12 px`).toEqual([]);
@@ -196,7 +213,7 @@ test('dialog focus is taken, trapped and returned (Settings), and the readable-t
   // Still usable at the large size: no sideways scrolling, the bar and Defend in view.
   expect(await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(defendButton(page)).toBeInViewport();
-  await expect(barItem(page, GO_BAR ? 'Town' : 'Crew')).toBeInViewport();
+  await expect(barItem(page, 'Town')).toBeInViewport();
 });
 
 // v1.0 UX pass 2 (20261225-claude-v1-ux-001): the Big Call card (focus taken and kept inside), the fight panel in the
@@ -250,8 +267,8 @@ test('UX pass 2: the 2-loss autopilot pause passes axe; its buttons are 44 px', 
   await seedUx2(page, JSON.stringify(lost), JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'continue' }));
   await page.goto('./');
   await dismissAway(page);
-  await resumeRaid(page); // GO bar: a saved raid opens on the Town and GO resumes it (a no-op with the tab bar)
-  if (GO_BAR) await selectRoom(page, 'Dungeons'); // the paused statement is read on Dungeons; the GO bar opens on the Town
+  await resumeRaid(page); // a saved raid opens on the Town and GO resumes it
+  await selectRoom(page, 'Dungeons'); // the paused statement is read on Dungeons; the game opens on the Town
   const pause = page.locator('[data-auto-paused="losses"]');
   await expect(pause).toBeVisible();
   await closeExplainers(page);

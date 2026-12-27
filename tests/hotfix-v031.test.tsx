@@ -209,7 +209,8 @@ describe('hotfix-003: an opened, unanswered Board Meeting letter stays pending u
     const root = createRoot(host);
     await reactAct(async () => root.render(<HqDesk company={open} act={() => {}} now={T0} today={TODAY} groups={hqGroups(open, T0, TODAY)} onGo={() => {}} onAtoZ={() => {}} />));
     expect(host.querySelector('[data-hq="board_meeting"]')).not.toBeNull(); // Head Office: a chip until the Notice Board takes it
-    expect(host.querySelector('.hq-tray')!.textContent).toMatch(LETTER);
+    // the in-tray's own list is retired (K1 Phase 3.3): Head Office shows GO's Next up, and the letter is the Notice Board's
+    expect(host.querySelector('.hq-tray[data-next-up]')).not.toBeNull();
     await reactAct(async () => root.unmount()); host.remove();
   });
 });

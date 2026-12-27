@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties, type ReactElement } from 'react';
 import type { CompanyState } from '../../engine/company';
-import B from '../../engine/bestiary/content.json';
+import * as B from '../../engine/bestiary/content.json'; // a namespace, so the build keeps only the keys read here (K1 bundle pass)
 import {
   bestiaryLayers, bestiaryPages, isEntryId, claimAllBestiary, claimBestiaryPage, crewOfPage, markBestiaryViewed, syncBestiary, typeStats,
   type BestiaryPageProgress, type EntryId, type Layer,
@@ -16,6 +16,7 @@ import { EntryFile } from './dossier/EntryFile'; // E4b: every entry's file (dos
 import { PageComplete } from './dossier/PageComplete'; // E4b: one page's ceremony
 import { useMusicRoute } from '../music/cues'; // E7 (doc 77 §6): the room's theme (the page_complete and secret stingers play in E4b's cues, at the moment itself)
 import type { Act } from '../act';
+import { useBack } from '../nav'; // the navigation case study: the bar's Back
 import './bestiary.css';
 
 /**
@@ -167,9 +168,10 @@ interface WingProps {
 function WingView({ c, act, wing, page, prog, layers, fresh, onPage, onOpen, onBack, onClaim }: WingProps) {
   const w = WINGS.find(x => x.id === wing)!, ids = pagesOf(wing), p = prog(page), def = pageDef(page);
   const flavour = (B.pages.list.find(x => x.id === page) as { flavour?: string } | undefined)?.flavour;
+  // Navigation case study Phase 3: under the ‹ Back · GO · Town bar, the bar's Back returns to the Bestiary home.
+  useBack(true, onBack); // the GO bar's ‹ Back, the phone's Back and Escape close the page (one back pattern)
   return <>
-    <div className="b-head" style={{ gridTemplateColumns: 'auto 1fr' }}>
-      <button type="button" className="b-outline" onClick={onBack} aria-label="Back to the Bestiary">‹ Bestiary</button>
+    <div className="b-head">
       <h3>{w.name}</h3>
     </div>
     <div className="b-tabs" role="tablist" aria-label={`${w.name} pages`}>

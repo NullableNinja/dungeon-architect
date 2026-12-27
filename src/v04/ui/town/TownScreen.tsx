@@ -3,9 +3,9 @@
 // buildings as cards in a fixed order, each with its status, a badge only when something waits, and its one-tap action
 // with the price. The card body opens the building's page (1 tap). The Directory lists the six, and under each the old
 // places it took in, each opening directly. Presentation only: every action is an existing engine call or a navigation.
-import { memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { CompanyState } from '../../engine/company';
-import { Drawer } from '../paper';
+import { Drawer, useDrawerHold } from '../paper';
 import { play, setTownAmbience } from '../sound';
 import { haptic, nope, reducedMotion } from '../system/feel';
 import { KitButton, StreetArrow, StreetHead } from '../kit';
@@ -18,6 +18,7 @@ import { TOWN_EXTRAS, type TownExtra } from './extras';
 import { PREVIEW_ENTRIES } from '../preview/PreviewHub';
 import type { PreviewEntry } from '../preview/types';
 import { useBack } from '../nav';
+import { featureOn } from '../../engine/features'; // S7 ClearanceLine (leapfrog)
 import { dismissOutcome } from '../../engine/raid';
 import { settlePettyCash } from '../../engine/pettyCash';
 import { useCue, useMusicRoute } from '../music/cues';
@@ -56,6 +57,8 @@ const img = (src: string | undefined, className: string, style?: CSSProperties) 
   src ? <img className={className} src={src} style={style} alt="" loading="lazy" decoding="async" draggable={false} /> : null;
 
 const LIT_LAMP = lampLit();
+/** E9 leapfrog (preview): "Expansion on hold: clear rival level N", while the frontier gate holds the next dungeon. Its own chunk. */
+const ClearanceLine = lazy(() => import('../system/ClearanceLine'));
 
 /** One animated part: every frame stacked; town.css runs the swap (or the state shows one frame). */
 function Part({ id, piece, name, frame, busy }: { id: string; piece: TownPiece; name: string; frame?: number; busy: boolean }) {
@@ -225,6 +228,7 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
   const closeStatement = () => { if (company.lastOutcome && act) act(c => settlePettyCash(dismissOutcome(c)), 'tap'); };
   const [feature, setFeature] = useState<{ label: string; entry: PreviewEntry } | null>(null);
   useBack(!!feature, () => setFeature(null));
+  useDrawerHold(!!feature); // E4b: counts as an open sheet, so the GO bar's ‹ Back is live over it in the Town (and battle playback waits)
   const openExtra = (x: TownExtra) => {
     setDirectory(false); play('town_bell');
     if (x.open.kind === 'nav') {
@@ -311,6 +315,8 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
       <StreetArrow dir="next" disabled={cur === shown.length - 1} count={right} onClick={() => walk(1)} label={`Next building${right ? `, ${right} waiting` : ''}`} />
     </div>
     <div className="tw-hub" aria-label="Buildings">
+      {featureOn('leapfrog') && <div className="tw-clearance"><Suspense fallback={null}>
+        <ClearanceLine company={company} onOpen={() => navigate({ room: 'tavern', section: 'competitor' })} /></Suspense></div>}
       {shown.map(h => <HubCardView key={h.id} h={h} here={h.id === here.id} ready={h.id === 'dungeons' && !company.raid ? ready : null} onOpen={onOpen} onAct={onAct} />)}
       {intro && <p className="tw-why tw-more">More buildings open as you clear dungeons.</p>}
     </div>
@@ -331,7 +337,8 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
       {intro && <p className="tw-why">More buildings open as you clear dungeons.</p>}
     </Drawer>
     {feature && act && <div className="tw-feature" role="dialog" aria-modal="true" aria-label={feature.label}>
-      <div className="tw-feature-bar"><button type="button" className="ds-back ds-press" onClick={() => setFeature(null)} aria-label="Back to Town">‹ Town</button><b>{feature.label}</b></div>
+      <div className="tw-feature-bar">{/* K1's phase 3 (one back pattern): under the GO bar its ‹ Back closes this (useBack above) */}
+        <b>{feature.label}</b></div>
       <div className="tw-feature-body"><Suspense fallback={<p className="tw-why">Opening…</p>}>{feature.entry.render({ company, act, onClose: () => setFeature(null) })}</Suspense></div>
     </div>}
   </section>;

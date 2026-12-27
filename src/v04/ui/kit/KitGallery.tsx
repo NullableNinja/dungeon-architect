@@ -5,9 +5,9 @@ import { useState, type ReactNode } from 'react';
 import { v05File } from '../artFiles';
 import { Icon } from '../system/primitives';
 import {
-  Chip, ChipRow, DetailPanel, DisplayHeading, FootBar, IconButton, ItemTile, KitBar, KitButton, KitDefend, KitHeader, LockChip, MenuButton, NextCard, Panel,
+  Chip, ChipRow, DetailPanel, DisplayHeading, FootBar, IconButton, ItemTile, KitButton, KitHeader, LockChip, MenuButton, NextCard, Panel,
   Num, PaperTabs, PartnerChip, PlaceCard, PortraitCard, PortraitGrid, RankRing, RarityWord, ReadyCard, RoomHead, Section, SoftWallLine, StreetArrow, StreetHead, TileGrid, TitleBar,
-  ToolRow, WalletPill, type BarSlot, type KitBarTab, type KitRarity,
+  ToolRow, WalletPill, type KitRarity,
 } from './index';
 
 const ui = (id: string) => v05File('ui', id);
@@ -17,16 +17,11 @@ const mon = (id: string) => v05File('monsters', id);
 export const KIT_SCREENS = ['parts', 'gear', 'crew', 'town'] as const;
 export type KitScreen = typeof KIT_SCREENS[number];
 
-const TABS: KitBarTab[] = [
-  { id: 'town', label: 'Town', icon: v05File('town', 'tavern-base') ?? ui('ui-company') },
-  { id: 'dungeons', label: 'Dungeons', icon: ui('ui-dungeons') },
-  { id: 'crew', label: 'Crew', icon: ui('ui-crew') },
-  { id: 'hq', label: 'HQ', icon: ui('ui-company'), dot: true },
-];
+type BarSlot = 'town' | 'dungeons' | 'crew' | 'hq';
 
-/** The live shell's frame: header, the inset paper panel, the dark bar (same classes as V04App, so the same skin). */
+/** The live shell's frame: header and the inset paper panel (same classes as V04App, so the same skin). The bar is the
+ * app's GO bar (shell/GoBar.tsx); the kit's old five-slot bar is gone (K1, lead 2026-12-27). */
 function Shell({ active, gold, second, children, title }: { active?: BarSlot; gold: string; second: [string, string, string]; children: ReactNode; title?: ReactNode }) {
-  const [tab, setTab] = useState<BarSlot | undefined>(active);
   return <main className="v4-app ds-app k-gallery-app" data-kit-shell>
     <KitHeader
       rank={<RankRing rank={7} progress={0.62} pin={ui('rank-rank_7')} label="Rank 7. Open Company" onOpen={() => {}} />}
@@ -36,7 +31,6 @@ function Shell({ active, gold, second, children, title }: { active?: BarSlot; go
       </>}
       menu={<MenuButton onOpen={() => {}} />} />
     <div className={`v4-content k-gallery-body${active === 'town' ? ' is-town' : ''}`}>{title}{children}</div>
-    <KitBar tabs={TABS} active={tab} onGo={setTab} defend={<KitDefend status="Risky" onDefend={() => {}} />} />
   </main>;
 }
 

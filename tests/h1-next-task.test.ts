@@ -120,3 +120,32 @@ describe('a registered task source (leapfrog)', () => {
     expect(nextTask(c, NOW, TODAY, 10).map(t => t.id)).toEqual(before.map(t => t.id));
   });
 });
+
+// H1 (20261227-claude-h1-029, the lead: "one source, even where they agree today"): every next-step surface reads
+// nextTask. The engine's nextSteps is nextTask's input, never a screen's.
+describe('nextTask is the one ranking source for the screens', () => {
+  it('no UI file ranks with nextSteps / uxNextSteps (Statement\'s loss dock, the Shift report, the Now card, What-next)', () => {
+    const files: string[] = [];
+    const walk = (d: string) => { for (const e of readdirSync(d, { withFileTypes: true }) as { name: string; isDirectory(): boolean }[]) { const p = `${d}/${e.name}`; if (e.isDirectory()) walk(p); else if (/\.tsx?$/.test(e.name)) files.push(p); } };
+    walk('src/v04/ui');
+    const offenders = files.filter(f => f !== 'src/v04/ui/ux2/nowSteps.ts' && /\b(uxNextSteps|nextSteps)\s*\(/.test(readFileSync(f, 'utf8')));
+    expect(offenders).toEqual([]);
+  });
+});
+
+// H1 (20261227-claude-h1-030, S5 for K1's Phase 3.3): the Board Meeting's rows from the old in-tray are claimables in
+// nextTask, so Head Office's tray (now uxNextTask) and GO keep them: a letter awaiting an answer, sealed envelopes.
+describe('the Board Meeting in the claim tier', () => {
+  it('sealed envelopes (opened in place) and a letter awaiting an answer (the Notice Board) are claimable', () => {
+    const base = load('20h');
+    const held: CompanyState = { ...base, boardMeeting: { held: 2, nextAt: null, opened: 0, offer: null, active: null } };
+    const env = nextTask(held, NOW, TODAY, 8).find(t => t.id === 'board-envelope');
+    // h1-031 (Q3's B1): GO opens the envelope in place (go-there only looped on the Notice Board)
+    expect(env, nextTask(held, NOW, TODAY, 8).map(t => t.id).join(', ')).toMatchObject({ title: 'Open 2 sealed envelopes', tier: 'claim', free: true, go: { apply: true } });
+    const letter: CompanyState = { ...base, boardMeeting: { held: 0, nextAt: null, opened: 1, offer: ['overtime', 'lean_quarter', 'soul_audit'], active: null } };
+    const ans = nextTask(letter, NOW, TODAY, 8).find(t => t.id === 'board-letter');
+    expect(ans).toMatchObject({ title: 'Answer the Board\'s letter', tier: 'claim', go: { place: 'notices' } });
+    expect(stepTarget(ans!)).toEqual({ room: 'notices' });
+    expect(nextTask(letter, NOW, TODAY, 8).some(t => t.id === 'board-envelope')).toBe(false);
+  });
+});
