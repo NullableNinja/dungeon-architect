@@ -38,7 +38,7 @@ describe('the place table (town-d, LANGUAGE §2)', () => {
     expect(BUILDINGS.map(b => `${b.district}:${b.name}`)).toEqual([
       'main:Dungeons', 'main:Tavern', 'main:Branch Offices', 'main:Endless Dungeon', 'main:Competitor Analysis', 'main:Head Office', 'main:Events', 'main:Notice Board', 'main:HR',
       'industrial:Forge', 'industrial:Treasury', 'industrial:Store', 'industrial:Temp Agency', 'industrial:Occupational Health',
-      'uptown:Bestiary', 'uptown:Boardroom', 'uptown:Careers', 'uptown:Buyout',
+      'uptown:Bestiary', 'uptown:Boardroom', 'uptown:Careers', 'uptown:Investor Buyout',
     ]);
   });
   it('every place opens an existing screen (the planned clinic has none yet)', () => {

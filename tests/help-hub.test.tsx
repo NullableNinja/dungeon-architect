@@ -208,7 +208,7 @@ describe('the Menu as the help hub', () => {
   it('one search finds rooms and rules ("brief" finds the Briefing in both)', () => {
     const html = renderToStaticMarkup(<SearchResults company={fixture('20h')} q="brief" onGo={noop} onRule={noop} />);
     expect(html).toContain('Rooms'); expect(html).toContain('Briefing (today’s three jobs)');
-    expect(html).toContain('Rules'); expect(html).toContain('What is the Daily Briefing?');
+    expect(html).toContain('Rules'); expect(html).toContain('What is the Briefing on the Notice Board?');
     expect(renderToStaticMarkup(<SearchResults company={fixture('20h')} q="qqqzz" onGo={noop} onRule={noop} />)).toContain('data-search-empty');
     // a closed department says when it opens instead of linking
     const fresh = renderToStaticMarkup(<SearchResults company={newCompany('s6-search', 0)} q="treasury" onGo={noop} onRule={noop} />);
@@ -267,14 +267,22 @@ describe('Where did it go?', () => {
     for (const m of rows) expect(html).toContain(`data-moved="${m.id}"`);
     for (const m of MOVES.filter(x => !moveLive(x))) expect(html).not.toContain(`data-moved="${m.id}"`); // the merge map waits for its streams
   });
+  it('names each move by the one approved name (six buildings), and the Notice Board rows open the page', () => {
+    const c = fixture('20h');
+    const now = movesFor(c).map(m => m.now).join(' | ');
+    for (const name of ['Monster Mixer', 'Blacksmith', 'Head Office', 'Notice Board', 'Investor Buyout', 'Competitor Analysis']) expect(now, name).toContain(name);
+    for (const retired of ['Memo from the Board', 'Company HQ', 'HQ ›', 'Crew ›']) expect(now, retired).not.toContain(retired);
+    expect(MOVES.find(m => m.id === 'daily-briefing')?.target).toEqual({ room: 'notices' });
+  });
   it('a merge-map row appears when its v1.0 switch is turned on', () => {
     const c = fixture('20h');
     expect(movesFor(c).some(m => m.id === 'overtime')).toBe(false);
     setFeature('endless', true); setFeature('currencyMerge', true);
     try {
       const ids = movesFor(c).map(m => m.id);
-      for (const id of ['overtime', 'hostile-takeover', 'nemesis', 'competitor-analysis', 'bones']) expect(ids, id).toContain(id);
-      expect(ids).not.toContain('daily-briefing'); // waits for the Memo from the Board
+      for (const id of ['overtime', 'hostile-takeover', 'nemesis', 'bones']) expect(ids, id).toContain(id);
+      // S6 (six buildings): Competitor Analysis stays at the Tavern, so no row sends it to the Endless Dungeon.
+      expect(MOVES.some(m => m.was === 'Competitor Analysis')).toBe(false);
     } finally { setFeature('endless', null); setFeature('currencyMerge', null); }
   });
 });
