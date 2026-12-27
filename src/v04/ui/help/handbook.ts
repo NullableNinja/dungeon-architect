@@ -213,7 +213,7 @@ const remodelOpens = opensAtLabel('remodel').replace(/^Opens/, 'opens');
 const d2Shape = shapeFor(2), firstNode = DIVISION_NODES[0]!;
 PH_PAGES.push(
   { id: 'town', title: 'The Town',
-    body: 'Home is the Town: one street in three districts, Main Street, Industrial Park and Uptown, one place at a time. Swipe or tap the arrows to walk; each arrow counts the to-dos that way. The card under the street says what is waiting there, and Go in opens it. The Directory lists every place and jumps to any of them. An empty lot at the end of the street says what opens next. Dungeons is where raids start.',
+    body: 'Home is the Town: six buildings, one job each. Dungeons runs raids; the Monster Mixer is your staff; the Tavern is heroes and Competitor Analysis; the Blacksmith is gear; Head Office is rank, Branch Offices and the Boardroom; the Notice Board is today’s jobs. Swipe the street to walk it. Tap a card to go in, or its button to do the job right there, price on the button. A badge means something waits.',
     example: 'The Tavern’s card reads “next hire free”. Go in, sign the candidate, walk back to Dungeons. Commute: none.' },
   { id: 'branch_offices', title: 'Branch Offices',
     body: `Every cleared dungeon is a branch. Branch Offices, in HQ › Company, lists each supervisor’s gold an hour, its shift bar and its next ×2 (every ${nextMilestone(1)}th level). Buy ×1, ×10, Next or Max at once. Level all spends inside a payback window (${PAYBACK_WINDOWS.map(windowLabel).join(', ')}) on the best value first. While you are away pay is full for ${Math.round(OFFLINE.fullHours * 60)} minutes, then tapers.`,
