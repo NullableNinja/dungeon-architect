@@ -53,14 +53,9 @@ describe('S2: hook points', () => {
     mount(mid());
     for (const id of [RAID_COACH.menu, RAID_COACH.party, RAID_COACH.alarm, RAID_COACH.board, RAID_COACH.roll, RAID_COACH.autopilot, RAID_COACH.speed]) expect(coachTarget(id), id).toBeTruthy();
   });
-  it('the in-page ‹ Dungeons (raid.back) shows only without the GO bar; under it the bar’s ‹ Back leaves the raid (K1 Phase 3.1)', () => {
-    setFeature('goBar', true);
+  it('there is no in-page ‹ Dungeons (raid.back): the GO bar’s ‹ Back leaves the raid (K1 Phase 3.1; the bar is permanent)', () => {
     mount(mid());
     expect(coachTarget(RAID_COACH.back)).toBeFalsy();
-    setFeature('goBar', false);
-    mount(mid());
-    expect(coachTarget(RAID_COACH.back)).toBeTruthy();
-    setFeature('goBar', null);
   });
   it('the walkthrough can hide the Autopilot and Speed chips (E6)', () => {
     setRaidChromeHidden(() => ({ autopilot: true, speed: true }));

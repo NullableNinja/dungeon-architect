@@ -12682,3 +12682,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-038 -->
 ### 20261227-claude-v1-s2-038 — S2 raid HUD (C1 triage): the gold wallet is a 44 px target; the party name wraps instead of clipping; the in-page back goes under the GO bar
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on Q3's C1 report. Q3's phone-findings for both items pass at phone and small (preview). [Work log](worklogs/claude/20261227-claude-v1-s2-038.md).
+
+<!-- change: 20261227-claude-v1-s2-039 -->
+### 20261227-claude-v1-s2-039 — S2/R2 (preview): the clearance line shows on the statement too (the Dungeons room shows it while a raid result is up); the Big Call stamp stays on one line; the raid's in-page back goes (the GO bar is permanent)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on the lead's items from Q3's sweep. [Work log](worklogs/claude/20261227-claude-v1-s2-039.md).
