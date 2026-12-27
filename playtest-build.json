@@ -1,12 +1,12 @@
 {
-  "version": "0.36.0",
-  "milestone": "Demo: all ChatGPT art and code, Town facades, GO fixes, fresh saves",
+  "version": "0.36.1",
+  "milestone": "All six features live: three acts, rival firms, true scale, recruit tiers, new names, leapfrog",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "c505f4533135b77df7de5081fedaa584805d2087",
-  "sourceTree": "f67112b3abead5faf561b67980ff6a940a9f69e7",
+  "sourceCommit": "7b5ab8a6d48c093585fea03ce403e2573365e765",
+  "sourceTree": "5817ddb4cd4b852db620c459b5bd90e63a79ff5a",
   "automatedTests": { "passed": , "total": , "skipped": , "phoneSmoke": "/" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "ab61adfa"
+  "previousDeployment": "0d0f97bd"
 }
