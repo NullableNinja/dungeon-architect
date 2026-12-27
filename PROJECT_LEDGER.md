@@ -11027,3 +11027,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-060 — Q2: two-sides baseline sweep (no gate): at levelsPerStep 6 the lead shares pass (villains 27%, heroes 52%), the gap is 4–6; the stall measure starts at the first trip
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 35dadcec.
 - [Work log](worklogs/claude/20261227-claude-v1-q2-060.md).
+<!-- change: 20261227-claude-v1-q2-061 -->
+### 20261227-claude-v1-q2-061 — Q2: two-sides lead-change guard (≥ 6 in 40 h); on E9's d6f0ae64 villains lead 0–4% and heroes 54–81%, with gap, stall and wait passing
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 0960efc6.
+- The gate goes first, then the step rates (the lead). [Work log](worklogs/claude/20261227-claude-v1-q2-061.md).

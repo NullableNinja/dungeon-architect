@@ -44,6 +44,8 @@ export interface LeapStudy {
    * the cap, or the next frontier gated because hero < villain) wait for the next hero step.
    */
   maxWaitH: number;
+  /** How many times the side ahead changed (villains ↔ heroes; stretches of 'even' in between don't count), from the first trip. */
+  leadChanges: number;
   /** The largest |villain − hero| at any sample after the first trip. */
   maxGap: number;
   heroLevelEnd: number; trained: number; forged: number; upgrades: number;
@@ -135,10 +137,12 @@ export function leapfrogStudy(seed: string, hours = 40, everyMin = 10): LeapStud
       if (x.monstersCapped || x.hero < x.villain) whileMonstersCapped = Math.max(whileMonstersCapped, nextAfter(heroSteps, x.h) - x.h);
     }
     maxWaitH = Math.max(whileHeroesCapped, whileMonstersCapped);
+    let leadChanges = 0, ahead: Leader | null = null;
+    for (const x of live) if (x.leading !== 'even') { if (ahead && x.leading !== ahead) leadChanges += 1; ahead = x.leading; }
     return {
       seed, hours, ladder, samples,
       leadShare: { villains: share.villains / span, heroes: share.heroes / span, even: share.even / span },
-      maxStallH: { any, whileHeroesCapped, whileMonstersCapped }, maxWaitH,
+      maxStallH: { any, whileHeroesCapped, whileMonstersCapped }, maxWaitH, leadChanges,
       maxGap: Math.max(0, ...live.map(x => Math.abs(x.villain - x.hero))),
       heroLevelEnd, ...counts,
       clearsH, minutesBetweenClears: clearsH.slice(1).map((t, i) => Math.round((t - clearsH[i]!) * 600) / 10),
