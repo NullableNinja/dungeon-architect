@@ -93,6 +93,10 @@ export interface SiteVisitState {
   seed: string; no: number; agent: Agent; chapter: number;
   /** Seniority level at the start (+3% stats a level). */
   seniority: number;
+  /** Rival ladder (engine/rivalLadder.ts): the ladder level this trip runs, absent on a chapter visit. */
+  ladder?: number;
+  /** Rival ladder: the agent's company-power multiplier, fixed when the trip starts (so a replay plays the same). */
+  ladderPower?: number;
   day: number; stage: Stage;
   hp: number; level: number; xp: number;
   /** Cards held: copies of a passive, the level of an active (insertion order is the build row's). */
@@ -235,6 +239,8 @@ export interface FieldAgent {
 export interface Chaperone { key: string; type: MonsterId; name: string; level: number; skill: ChapSkill }
 export interface FieldReport {
   agent: Agent; chapter: number; day: number; home: boolean; level: number;
+  /** Rival ladder (rivalLadder.ts): the level, whether the trip completed it, and what the ladder added (already in gold, intelPoints and crates). */
+  ladder?: import('./rivalLadder').LadderPay;
   fights: number; kills: number; elites: number; bosses: number;
   /** The expense claim earned (RE) and what it pays: `gold` is capped at VISIT.reCap RE (`capped` when the cap bit). */
   re: number; gold: number; souls: number; capped: boolean;
@@ -283,7 +289,7 @@ export const AUTO_PRESETS: readonly AutoPreset[] = ['balanced', 'damage', 'survi
  * The contractor's stats, battle mods, after-fight heal % and petty-cash bonus %, from the build. `rules` is the build
  * rules a fight was played under: 1 for fights saved before P7 (no policy sets), 2 (the default) since (docs/58 §6).
  */
-export type BuildView = Pick<SiteVisitState, 'agent' | 'level' | 'owned' | 'revive' | 'seniority'> & { buffs?: Buff[]; rules?: number };
+export type BuildView = Pick<SiteVisitState, 'agent' | 'level' | 'owned' | 'revive' | 'seniority'> & Partial<Pick<SiteVisitState, 'ladderPower'>> & { buffs?: Buff[]; rules?: number };
 /**
  * The build rules this version plays (HeroSnap.rules). 3 (CA rest): the Mergers play doc 58 §6.3's own hooks, and the
  * Chaperone fires no run skills (§5.5: one species skill). Fights saved under 1 or 2 replay under their own rules.
@@ -329,7 +335,8 @@ export function agentStats(v: BuildView, opts: { noDepts?: boolean } = {}): { st
   const spec = CLASSES[cls];
   const rules = v.rules ?? BUILD_RULES;
   const hpScale = VISIT.heroBase * RAID.heroHpMult * RAID.sizeMult[1]!, hitScale = VISIT.heroBase * Math.sqrt(RAID.sizeMult[1]!);
-  const lvl = 1 + VISIT.levelGrowthPct / 100 * (v.level - 1), sen = 1 + VISIT.seniorityPct / 100 * v.seniority;
+  // Rival ladder (rivalLadder.ts): the agent's company power, fixed at the trip's start, multiplies like Seniority.
+  const lvl = 1 + VISIT.levelGrowthPct / 100 * (v.level - 1), sen = (1 + VISIT.seniorityPct / 100 * v.seniority) * (v.ladderPower ?? 1);
   const s = { ...spec.base };
   const [kitHp, kitHit] = (rules >= 2 ? VISIT.classKit2 : VISIT.classKit)[cls];
   for (const k of ['hp', 'def', 'res'] as const) s[k] *= hpScale * lvl * sen * (k === 'hp' ? kitHp : 1);

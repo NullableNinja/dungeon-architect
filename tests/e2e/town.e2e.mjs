@@ -1,7 +1,8 @@
-// Home is the Town (Redesign v2, town-d): one place per screen. On a phone a swipe snaps one place at a time (native
-// scroll-snap) and never opens a place; ‹ › step one place and carry the to-dos that way; the arrow keys walk; the
-// Directory walks to any place; Go in opens it and Back returns to the same place; during Dungeon 1 closed places are
-// hidden. The frame-time probe with CPU throttling is tests/e2e/town-perf-probe.mjs (a measurement, not a gate).
+// Home is the Town hub (the navigation case study, Tommy 2026-12-27): the painted street at the top and six building
+// cards under it. On a phone a swipe snaps one building at a time (native scroll-snap) and never opens one; ‹ › step
+// one building and carry what waits that way; a card body opens its building in one tap and Back returns to the Town on
+// that building; a card's action works on the card; the Directory lists the six and the places inside each; during
+// Dungeon 1 closed buildings are hidden. The frame-time probe is tests/e2e/town-perf-probe.mjs (a measurement, not a gate).
 import { readFileSync } from 'node:fs';
 import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, mainNav, roomTitle, SAVE_KEY, selectRoom, test } from './session.mjs';
 
@@ -15,7 +16,8 @@ async function gotIt(page, title) {
   if (title) await page.getByRole('dialog', { name: title }).waitFor({ timeout: 5_000 }).catch(() => {});
   for (let i = 0; i < 4 && await button(page, /^got it$/i).first().isVisible().catch(() => false); i++) { await button(page, /^got it$/i).first().tap(); await page.waitForTimeout(150); }
 }
-const card = page => page.locator('.tw-ticket b');
+const here = page => page.locator('.tw-slot.is-here .tw-b');
+const body = (page, id) => page.locator(`.tw-card[data-hub="${id}"] .tw-card-body`);
 /** A finger swipe across the street, right to left by `px` (raw touch events, so the browser scrolls and snaps natively). */
 async function swipe(page, px) {
   const box = await page.locator('.tw-street').boundingBox();
@@ -27,7 +29,7 @@ async function swipe(page, px) {
   await cdp.detach();
 }
 
-test('the Town: swipe, arrows, keys, Directory and Back on the 8-hour save', async ({ app }, info) => {
+test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour save', async ({ app }, info) => {
   const { page } = app;
   await page.addInitScript(({ key, raw }) => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); localStorage.setItem(key, raw); } }, { key: SAVE_KEY, raw: save('8h') });
   await page.goto('./');
@@ -41,70 +43,91 @@ test('the Town: swipe, arrows, keys, Directory and Back on the 8-hour save', asy
   await selectRoom(page, 'Town');
   await expect(roomTitle(page)).toHaveText('Town');
   await expect(page.getByRole('region', { name: 'Town' })).toBeVisible();
-  const slots = await page.locator('.tw-slot').count();
-  expect(slots).toBeGreaterThan(5);
-  await expect(page.locator('.tw-line')).toContainText(` of ${slots} · `);
+  // Six buildings in the fixed order, on the street and as cards; the street is about a third of the screen.
+  const order = ['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard'];
+  await expect(page.locator('.tw-card')).toHaveCount(6);
+  expect(await page.locator('.tw-card').evaluateAll(els => els.map(e => e.dataset.hub))).toEqual(order);
+  expect(await page.locator('.tw-b').evaluateAll(els => els.map(e => e.dataset.b))).toEqual(order);
+  const vh = page.viewportSize().height; const scene = await page.locator('.tw-scene').boundingBox();
+  expect(scene.height / vh).toBeGreaterThan(0.22); expect(scene.height / vh).toBeLessThan(0.42);
   await checkScreen(app, info, 'town-8h');
 
-  // The arrows step one place; the head and the card follow. Home goes to the first place.
+  // The arrows step one building; Home goes to the first.
   await page.locator('.tw-b[tabindex="0"]').focus();
   await page.keyboard.press('Home');
-  await expect(card(page)).toHaveText('Dungeons');
-  await expect(page.locator('.tw-line')).toHaveText(new RegExp(`^1 of ${slots} · `));
+  await expect(here(page)).toHaveAttribute('data-b', 'dungeons');
   await expect(page.locator('.k-arrow[data-dir="prev"]')).toHaveAttribute('aria-disabled', 'true');
   await page.locator('.k-arrow[data-dir="next"]').tap();
-  await expect(card(page)).toHaveText('Tavern');
+  await expect(here(page)).toHaveAttribute('data-b', 'mixer');
   await page.keyboard.press('ArrowRight');
-  await expect(card(page)).toHaveText('Branch Offices');
+  await expect(here(page)).toHaveAttribute('data-b', 'tavern');
   await page.locator('.k-arrow[data-dir="prev"]').tap();
-  await expect(card(page)).toHaveText('Tavern');
+  await expect(here(page)).toHaveAttribute('data-b', 'mixer');
 
-  // A swipe snaps to the next place (the strip scrolls; nothing lays the scene out) and opens nothing.
+  // A swipe snaps to the next building (the strip scrolls; nothing lays the scene out) and opens nothing.
   const at = () => page.locator('.tw-street').evaluate(el => el.scrollLeft);
   const before = await at();
   await swipe(page, 260);
   await expect(roomTitle(page)).toHaveText('Town'); // the swipe opened nothing
   await expect.poll(at).toBeGreaterThan(before + 100);
-  await expect(card(page)).toHaveText('Branch Offices');
+  await expect(here(page)).toHaveAttribute('data-b', 'tavern');
   const w = await page.locator('.tw-slot').first().evaluate(el => el.offsetWidth);
-  await expect.poll(async () => Math.abs((await at()) % w)).toBeLessThan(3); // snapped on a place
+  await expect.poll(async () => Math.abs((await at()) % w)).toBeLessThan(3); // snapped on a building
 
-  // The case study, Phase 1: a Directory row opens its place in one tap; Back returns to the Town on that place.
+  // A card body opens its building in one tap; Back returns to the Town on that building.
+  await body(page, 'blacksmith').tap();
+  await expect(roomTitle(page)).toHaveText('Gear');
+  await gotIt(page);
+  await dismissTip(page);
+  await page.goBack(); // the phone's Back: Gear goes back to where it was opened
+  await expect(roomTitle(page)).toHaveText('Town');
+  await expect(here(page)).toHaveAttribute('data-b', 'blacksmith');
+
+  // The Directory: the six, and the places inside each open directly (Forge, inside the Blacksmith).
   await page.locator('.tw-district').tap();
   const dir = page.getByRole('dialog', { name: 'Town directory' });
   await expect(dir).toBeVisible();
+  expect(await dir.locator('.tw-dir-row').evaluateAll(els => els.map(e => e.dataset.go))).toEqual(order);
   await dir.locator('[data-go="forge"]').tap();
   await expect(dir).toBeHidden();
   await expect(roomTitle(page)).toHaveText('Gear');
   await expect(page.getByRole('tab', { name: 'Forge' })).toHaveAttribute('aria-selected', 'true');
-  await expect(button(page, 'Back to Town')).toBeVisible();
   await gotIt(page, 'New jobs at the Forge');
   await dismissTip(page);
-  await page.goBack(); // the phone's Back: Gear goes back to where it was opened
-  await expect(roomTitle(page)).toHaveText('Town');
-  await expect(card(page)).toHaveText('Forge');
-
-  // A tap on the place in the middle opens it (the Tavern), and its title bar goes back to the Town.
-  await page.locator('.tw-district').tap();
-  await page.getByRole('dialog', { name: 'Town directory' }).locator('[data-go="tavern"]').tap();
-  await expect(roomTitle(page)).toHaveText('Tavern');
-  await gotIt(page);
   await button(page, 'Back to Town').tap();
   await expect(roomTitle(page)).toHaveText('Town');
-  await expect(card(page)).toHaveText('Tavern');
-  await page.locator('.tw-b[data-b="tavern"]').tap();
+
+  // The Tavern's card opens today's Tavern room; its title bar goes back to the Town.
+  await body(page, 'tavern').tap();
   await expect(roomTitle(page)).toHaveText('Tavern');
+  await gotIt(page);
   await checkScreen(app, info, 'town-tavern');
   await button(page, 'Back to Town').tap();
   await expect(roomTitle(page)).toHaveText('Town');
 
-  // Tommy: the Town is the front door. Branch Offices (third on the street) opens its room (S5) straight from its row.
+  // Head Office takes in Branch Offices: its link opens the room (S5) straight from the Directory.
   await page.locator('.tw-district').tap();
   await page.getByRole('dialog', { name: 'Town directory' }).locator('[data-go="branches"]').tap();
   await expect(roomTitle(page)).toHaveText('Branch Offices');
 });
 
-test('the Town during Dungeon 1: only open places, the free hire first, nothing closed in the Directory', async ({ app }, info) => {
+test('a card’s action works on the card: Equip best on the Blacksmith', async ({ app }) => {
+  const { page } = app;
+  await page.addInitScript(({ key, raw }) => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); localStorage.setItem(key, raw); } }, { key: SAVE_KEY, raw: save('20h') });
+  await page.goto('./');
+  await expect(mainNav(page)).toBeVisible();
+  await dismissAway(page);
+  await dismissTip(page);
+  await selectRoom(page, 'Town');
+  const equip = page.locator('.tw-card[data-hub="blacksmith"] .tw-act');
+  await expect(equip).toHaveText(/^Equip best · \d+$/);
+  await equip.tap();
+  await expect(roomTitle(page)).toHaveText('Town'); // done right here
+  await expect(equip).toHaveCount(0);
+  await expect(page.locator('.tw-card[data-hub="blacksmith"] .tw-st')).toHaveText(/items in the stockroom/);
+});
+
+test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, nothing closed', async ({ app }, info) => {
   const { page } = app;
   await page.goto('./');
   await expect(mainNav(page)).toBeVisible();
@@ -129,15 +152,14 @@ test('the Town during Dungeon 1: only open places, the free hire first, nothing 
   await dismissTip(page);
   await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'page'); // a new company's home is the Town
   await expect(roomTitle(page)).toHaveText('Town');
-  await expect(card(page)).toHaveText('Tavern'); // it opens on the free hire
+  await expect(page.locator('.tw-card[data-hub="tavern"] .tw-act')).toHaveText('Hire · Free'); // the free hire, on the card
   await expect(page.locator('.tw-slot.is-lot')).toHaveCount(0);
-  await expect(page.locator('.tw-b[data-b="forge"]')).toHaveCount(0);
-  await expect(page.locator('.tw-b[data-b="tavern"]')).toHaveAttribute('aria-label', /^Tavern\. .+\. Free hire$/);
+  await expect(page.locator('.tw-card[data-hub="noticeboard"]')).toHaveCount(0); // closed during Dungeon 1: hidden
   await checkScreen(app, info, 'town-fresh');
   await page.locator('.tw-district').tap();
   const dir = page.getByRole('dialog', { name: 'Town directory' });
-  await expect(dir.locator('[data-closed]')).toHaveCount(0);
-  await expect(dir).toContainText('More places open as you clear dungeons');
+  await expect(dir.locator('.tw-dir-row.is-locked')).toHaveCount(0);
+  await expect(dir).toContainText('More buildings open as you clear dungeons');
   await page.keyboard.press('Escape');
   await expect(dir).toBeHidden();
   // v1.0 S3 (the six-buildings plan): monster hiring is the Monster Mixer's Recruit section; Crew's Hire scrolls to it.

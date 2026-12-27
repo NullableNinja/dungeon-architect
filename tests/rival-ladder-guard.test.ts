@@ -12,7 +12,7 @@ import { mainRaid } from '../tools/sim/siteVisit';
 
 /** Q2's proposed contract for E9's `src/v04/engine/rivalLadder.ts`. */
 interface RivalLadder {
-  LADDER: { levels: number; perLevel: number; tenth: number; classJump: number };
+  LADDER: { top: number; tenth: number; classJump: number }; // E9's engine shape (DEMO-1 on merge: `levels` is `top`)
   rivalPower(level: number): number;
   milestonePct(level: number): number;
   classOf(level: number): number;
@@ -34,7 +34,7 @@ describe('the raid yardstick for guard 1 (doc 54 §8: a frontier raid, slot 4, 7
 describe.runIf(L)('the rival ladder: formula guards (fast)', () => {
   const lad = L!;
   it('has 10 classifications of 100 levels', () => {
-    expect(lad.LADDER.levels).toBe(1000);
+    expect(lad.LADDER.top).toBe(1000); // E9's engine names the top level `top` (DEMO-1 on merge; was `levels`)
     expect(new Set(levels(1000).map(lad.classOf)).size).toBe(10);
     expect(lad.classOf(1)).toBe(0);
     expect(lad.classOf(1000)).toBe(9);

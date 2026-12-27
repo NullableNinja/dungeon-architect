@@ -16,6 +16,7 @@ import { rollIdentity } from './names';
 import { tavernOffers, tavernRarities } from './actions';
 import { careerPath } from './careers';
 import { autoCareers, repairCareerChanges, repairCareerNotice } from './careerAuto'; // v1.0 automatic careers
+import { repairRivalLadder } from './rivalLadderGold'; // the rival ladder (the leaf module: no Site Visit code in the entry)
 import { monsterRarity } from './recruit';
 import { repairChairs, repairDirectors } from './directors';
 import { repairAudit } from './audit';
@@ -207,7 +208,7 @@ export function repair(loaded: CompanyState): CompanyState {
   const directors = repairDirectors(c.directors);
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
-  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, intro: rawIntro, liveEvents: rawEvents, redTape: rawWalletTape, careerNotice: rawCareerNotice, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, intro: rawIntro, liveEvents: rawEvents, redTape: rawWalletTape, careerNotice: rawCareerNotice, rivalLadder: rawLadder, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
   const nemesis = repairNemesis(rawNemesis), boardMeeting = repairBoardMeeting(rawBoard); // v1.0 docs/50, R-061
   const siteVisit = repairSiteVisit(rawVisit), siteVisits = repairSiteVisits(rawVisits); // v1 docs/54
   const intro = repairIntro(rawIntro); // v1.0 E6 docs/74: absent stays absent (an old save never sees the walkthrough)
@@ -219,6 +220,7 @@ export function repair(loaded: CompanyState): CompanyState {
   const milestones = repairMilestones(rawMilestones);
   const walletTape = repairWalletRedTape(rawWalletTape); // v1.0 E9: absent stays absent
   const careerNotice = repairCareerNotice(rawCareerNotice); // v1.0 automatic careers: the notice not yet shown
+  const rivalLadder = repairRivalLadder(rawLadder); // Tommy 2026-12-27: the rival ladder (absent stays absent)
   // v0.8 recruiting D2: Exit Interview vouchers, a whole number 0–3 (absent on older saves stays absent).
   const exitVouchers = rawVouchers === undefined ? undefined : Math.min(EXIT_INTERVIEW.cap, Math.max(0, Math.floor(count(rawVouchers))));
   const out = repairDivisions({ // v0.7b divisions: parked division tracks and division raid fields
@@ -235,6 +237,7 @@ export function repair(loaded: CompanyState): CompanyState {
     ...(exitVouchers !== undefined ? { exitVouchers } : {}), // v0.8 recruiting D2
     ...(walletTape !== undefined ? { redTape: walletTape } : {}), // v1.0 E9 wallet Red Tape
     ...(careerNotice ? { careerNotice } : {}), // v1.0 automatic careers
+    ...(rivalLadder ? { rivalLadder } : {}), // the rival ladder
     ...(lossStreak > 0 ? { lossStreak } : {}), // v0.9.2 R-071
     ...(lastActive !== undefined ? { lastActive } : {}), // v1.0 readiness #1
     ...(activeStreak ? { activeStreak } : {}), // v1.0 W2 R-074
