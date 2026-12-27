@@ -4,13 +4,14 @@
  */
 import type { CompanyState } from '../../engine/company';
 import { ladderClassesOpen } from '../../engine/buildings'; // H1, building levels: the Tavern opens the ladder's classifications
-import { CLASSIFICATIONS, LADDER, isClassTop, ladderClass, ladderClassName, ladderGold, ladderIntel, ladderName, ladderOf, ladderOn, marketSharePct, nextLadderLevel } from '../../engine/rivalLadder';
+import { CLASSIFICATIONS, LADDER, isClassTop, ladderClassName, ladderGold, ladderIntel, ladderName, ladderOf, ladderOn, marketSharePct, nextLadderLevel } from '../../engine/rivalLadder';
 import { rosterOf } from '../../engine/siteVisitAgents';
 import { seniorityLevel } from '../../engine/siteVisitCore';
 import { FARM, farmPay, type FarmPay } from '../../engine/rivalLadderFarm';
 
 export { VISIT_DAYS, competitorStatus, type CompetitorStatus } from './competitorStatus'; // the entry-light leaf (the Town's card)
 import { deptAt } from '../../engine/siteVisitSave';
+import { ladderGateLine } from '../../engine/ladderGate';
 
 export interface LadderRead {
   level: number; best: number; className: string; name: string;
@@ -24,17 +25,16 @@ export interface LadderRead {
   /** Why the next level can't be run yet ("Opens at Tavern Lv 3"), or null. */
   gate: string | null;
 }
-/** The Tavern level that opens ladder classification `k` (0-based): Lv 2 opens 1–2, Lv 3 3–5, Lv 4 6–8, Lv 5 9–10. */
-export const tavernLevelFor = (k: number): number => (k < 2 ? 2 : k < 5 ? 3 : k < 8 ? 4 : 5);
+export { tavernLevelFor } from '../../engine/ladderGate';
 /** The ladder's readout for the Tavern's Competitor Analysis section; null while the `rivalLadder` switch is off. */
 export function ladderRead(c: CompanyState): LadderRead | null {
   if (!ladderOn()) return null;
   const level = nextLadderLevel(c), best = ladderOf(c).best;
   const m = Math.ceil(level / 10) * 10;
   const frontier = c.dungeons.filter(d => d.cleared).reduce((n, d) => Math.max(n, d.n), 1);
-  const open = ladderClassesOpen(c), k = ladderClass(level);
+  const open = ladderClassesOpen(c);
   return {
-    open, gate: k < open ? null : `Opens at Tavern Lv ${tavernLevelFor(k)}`,
+    open, gate: ladderGateLine(c, level),
     level, best, className: ladderClassName(level), name: ladderName(level),
     milestone: `Level ${m}: CEO trip · +${LADDER.marketSharePct}% Market Share${isClassTop(m) ? ' · a legendary recruit ticket' : ''}`,
     strip: CLASSIFICATIONS.map((name, i) => ({ name, done: Math.max(0, Math.min(1, (best - i * LADDER.perClass) / LADDER.perClass)), ...(i >= open ? { locked: true } : {}) })),

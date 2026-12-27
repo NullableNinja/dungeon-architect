@@ -13,6 +13,7 @@
 // Priya's rules (audits/2026-12-24-priya-retention.md §6): no energy; Travel Vouchers never expire and their clock
 // stops while the tray is full; a visit in progress waits on its day; losing costs nothing; the Field Report is a hard
 // stop and the next visit is never started for you; Auto never spends Red Tape or signs the Non-compete Clause.
+import { ladderGateLine } from './ladderGate'; // S5, building levels: the Tavern gates the ladder
 import { createRng, type SeededRng } from '../../engine/rng';
 import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
 import { CLASSES, MONSTERS, TUNING } from './data';
@@ -148,6 +149,8 @@ export function beginVisit(c: CompanyState, agent: Agent, now: number, opts: Sta
   const dept = deptAt(c, now) ?? { vouchers: 0, nextAt: null, started: 0, filed: 0, chapters: 1, best: {}, agents: {}, intel: 0 };
   // Rival ladder: a trip at a ladder level plays that level's rival firm as its chapter.
   const ladder = ladderOn() && (opts.ladder !== undefined || opts.chapter === undefined) ? Math.max(1, Math.floor(opts.ladder ?? nextLadderLevel(c))) : undefined;
+  // building levels (docs/92): a level in a classification the Tavern has not opened can't be played (GO, Auto, old saves too)
+  { const gate = ladder !== undefined ? ladderGateLine(c, ladder) : null; if (gate) fail(gate); }
   const chapter = ladder !== undefined ? ladderChapter(ladder) : Math.max(1, Math.min(dept.chapters, CHAPTERS, Math.floor(opts.chapter ?? dept.chapters)));
   const no = dept.started;
   const seed = `sv${createRng(c.seed, `sv-visit:${no}`).nextUint32().toString(36)}`;

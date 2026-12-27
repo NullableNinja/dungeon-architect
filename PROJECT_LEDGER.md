@@ -11693,6 +11693,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I2, I1, E9, H1. On H1's engine (claude/v1-h1 4651e346).
 - Unopened classifications are locked on the strip, and Run Level N and Run it again wait for the Tavern. The roster cap is 16 plus heroRosterBonus, and reloads keep it. [Work log](worklogs/claude/20261227-claude-v1-s5-062.md).
 
+<!-- change: 20261227-claude-v1-s5-063 -->
+### 20261227-claude-v1-s5-063 — S5, building levels: the engine enforces the Tavern's ladder gate (beginVisit, setFarm; farmPay pays nothing past it) through a leaf, engine/ladderGate.ts
+- Date: 2026-12-27 UTC. Actor: Claude (S5), at E9's request. Branch: claude/v1-s5 → I1, E9 (review on v1-build).
+- GO, Auto and old saves can't step past "Opens at Tavern Lv N"; identity while buildingLevels is off. E9's migration flag (Tavern Lv 1 locks existing ladder players) goes to the lead and H1. [Work log](worklogs/claude/20261227-claude-v1-s5-063.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).

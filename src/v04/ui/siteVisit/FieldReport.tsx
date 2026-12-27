@@ -2,8 +2,7 @@
 // or WRITTEN OFF stamp; the finding; the timeline (a chip a day, an elite in tomato, a secret room in sky); the best
 // moment; the rewards, counting up (still under reduced motion); the stop cue; Share card · Back to the map · Spend
 // Intel. It is a hard stop: nothing here starts another visit. Copy is draft for the narrative owner.
-import { ladderClass } from '../../engine/rivalLadder';
-import { ladderClassesOpen } from '../../engine/buildings';
+import { ladderLevelOpen } from '../../engine/ladderGate';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { VISIT, foeLabel, nextVoucherIn, type FieldReport } from '../../engine/siteVisit';
@@ -123,7 +122,7 @@ export function FieldReportV2({ r, company, reduced, onFile }: { r: FieldReport;
   // the rival ladder (S5): file, then send the same agent on the next level (a cleared trip moves on; a miss runs it again)
   const next = r.ladder ? (r.ladder.completed ? Math.min(1000, r.ladder.level + 1) : r.ladder.level) : null;
   // building levels (docs/92): a level in a classification the Tavern has not opened is not offered
-  const again = next !== null && ladderClass(next) < ladderClassesOpen(company) ? next : null;
+  const again = next !== null && ladderLevelOpen(company, next) ? next : null;
   return <Sheet label="Field Report" data="report">
     <div className="sv-report-head" style={plate ? { backgroundImage: `url("${plate}")` } : undefined}>
       <span className="sv-report-logo"><RivalLogo rival={rival} size={56} /></span>
