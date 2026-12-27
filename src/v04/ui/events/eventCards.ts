@@ -4,6 +4,8 @@ import { CAMPFIRE_ASHES, type Landing, type RaidState } from '../../engine/raid'
 import { SKILL_MAX_LEVEL } from '../../engine/skills';
 import type { BossGate, SkillId, StatusId, TileId, TrapId } from '../../engine/types';
 import { cardText } from '../describe';
+import { RAID } from '../../engine/data05';
+import { floorLine, floorText } from './floor';
 
 /**
  * v0.8 board events (Tommy: "events on the board need to be EVENTS"). Pure mapping from raid log entries and raid
@@ -39,17 +41,21 @@ const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss'
 const STAT_NAME: Record<string, string> = { attack: 'attack', defence: 'defence', speed: 'speed', luck: 'luck' };
 const STATUS_VERB: Partial<Record<StatusId, string>> = { burn: 'set burning', freeze: 'frozen', shock: 'shocked', poison: 'poisoned', bleed: 'bleeding' };
 
-/** Lap bonus card (ticket booth gold) for an entry that passed the booth. */
-function lapCard(e: Landing, key: string): EventCard | null {
+/** Where an entry happened, for the cards that need it (the floor change). */
+export interface EntryCtx { floor?: number; name?: string }
+/** The floor change (a lap: the lift back to the lobby): floorLine's words, then the ticket gold and the heroes' lap power. */
+function lapCard(e: Landing, key: string, ctx: EntryCtx): EventCard | null {
   if (!e.lap || !e.gold) return null;
+  const floor = ctx.floor ?? 2;
   return { key: `${key}:lap`, tone: 'good', icon: { type: 'tile', id: 'start' }, fx: { id: 'coin_shower' }, tile: 0,
-    headline: `Lap bonus +${e.gold} gold`, why: 'They passed the ticket booth again and paid for another lap.' };
+    headline: floorText(floorLine(floor, ctx.name)),
+    why: `They took the lift back to the lobby and paid for another lap: +${e.gold} ticket gold. Heroes hit ${Math.round(RAID.lapPower * (floor - 1) * 100)}% harder down here.` };
 }
 
-/** The cards one log entry produces (0–2: a lap bonus, then the landing itself). */
-export function cardsForEntry(e: Landing, key: string): EventCard[] {
+/** The cards one log entry produces (0–2: the floor change, then the landing itself). */
+export function cardsForEntry(e: Landing, key: string, ctx: EntryCtx = {}): EventCard[] {
   const out: EventCard[] = [];
-  const lap = lapCard(e, key); if (lap) out.push(lap);
+  const lap = lapCard(e, key, ctx); if (lap) out.push(lap);
   const card = landingCard(e, key);
   if (card) out.push(card);
   return out;

@@ -82,8 +82,8 @@ describe('v0.8 events: mapping', () => {
     expect(vault.fx).toEqual({ id: 'vault_door_states', state: 'open_glowing' });
     expect(vault.why).toMatch(/50% interest/);
     const lap = cardsForEntry(land({ kind: 'campfire', lap: true, gold: 40, ev: { heroes: 1, hp: 5, pct: 15 } }), 'k');
-    expect(lap.map(c => c.headline)).toEqual(['Lap bonus +40 gold', 'Campfire: heroes heal +15%']);
-    expect(cardsForEntry(land({ kind: 'start', lap: true, gold: 40 }), 'k').map(c => c.headline)).toEqual(['Lap bonus +40 gold']);
+    expect(lap.map(c => c.headline)).toEqual(['Floor 2 · Deeper in', 'Campfire: heroes heal +15%']);
+    expect(cardsForEntry(land({ kind: 'start', lap: true, gold: 40 }), 'k').map(c => c.headline)).toEqual(['Floor 2 · Deeper in']);
     expect(cardsForEntry(land({ kind: 'memo', roll: null, text: 'Pizza Party: Monsters only.', ev: { memo: 'monster_heal', monsters: 2, monsterHp: 33 } }), 'k')[0]!.headline).toBe('Memo: your crew heals +33 HP');
     expect(cardsForEntry(land({ kind: 'memo', text: 'Memo: Pizza Party' }), 'k')).toEqual([]);
   });

@@ -10,18 +10,21 @@ import { useEffect, useReducer, useRef, useState, type CSSProperties, type React
 import type { CompanyState } from '../../engine/company';
 import type { Landing, RaidState } from '../../engine/raid';
 import { announce } from '../a11y/announce';
+import { dname } from '../../engine/nextStep';
 import { EventIconArt } from '../events/EventLayer';
 import { EMPTY_QUEUE, cardDurationMs, cardsForChange, cardsForEntry, queueReducer, readableAtSpeed, type EventCard } from '../events/eventCards';
 import './ticker.css';
 
 const LEAVE_MS = 160;
 
-export function RaidTicker({ raid: r, speed, autopilot, ready, blocked, children }: {
+export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked, children }: {
   company?: CompanyState; raid: RaidState; speed: number; autopilot: boolean;
   /** the token has landed (cards wait while the die tumbles and the token hops) */ ready: boolean;
   /** a battle or a pick holds the screen: whatever is showing is filed */ blocked: boolean;
   /** the narration strip, shown between events */ children: ReactNode;
 }) {
+  const d = company?.dungeons.find(x => x.n === r.dungeon);
+  const name = d ? dname(d) : undefined; // the floor line names the dungeon when the raid screen passes the company
   const seen = useRef<WeakSet<Landing> | null>(null);
   if (!seen.current) seen.current = new WeakSet(r.log);
   const prev = useRef(r);
@@ -34,10 +37,12 @@ export function RaidTicker({ raid: r, speed, autopilot, ready, blocked, children
   useEffect(() => {
     const before = prev.current; prev.current = r;
     const cards = before === r ? [] : cardsForChange(before, r, `c${++serial.current}`);
+    let floor = 1; // S5: the floor an entry ends on (each lap is a floor; floor.ts)
     for (const e of r.log) {
+      if (e.lap) floor++;
       if (seen.current!.has(e)) continue;
       seen.current!.add(e);
-      cards.push(...cardsForEntry(e, `e${++serial.current}`));
+      cards.push(...cardsForEntry(e, `e${++serial.current}`, { floor, name }));
     }
     if (cards.length) { pending.current.push(...cards); setWaiting(w => w + 1); }
   }, [r]);
