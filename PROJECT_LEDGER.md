@@ -10810,6 +10810,20 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-099 -->
+### 20261227-claude-demo1-099 — v0.36.4: the release record (312ec4b9), A1 e6a67bdb (R2G fixes), I1 8e8fa7bf (small740 e2e project), version 0.36.4
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-098. The bump was the lead's order.
+- Evidence for the earlier heads:
+  - 20650929: vitest 4408/0; live e2e 198/1/3. The one failure was the a11y.e2e.mjs:251 phone flake: target-size on button[data-boss-room="mini"], obscured to 20.5 px. It passed 3/3 alone and 10/10 at 2 workers; sent to S2 to make deterministic.
+  - 48c2507a (+ release 312ec4b9): live e2e 199 passed, 3 skipped, 0 failed; LONG two-sides 36 passed.
+- Merged:
+  - A1 e6a67bdb: Tommy approved the R2G fixes, #173–#178, a fast-forward on 6119da1b. Art data is identical to A1's side, and bake --check exits 0. #169–#172 are not included (separate sign-off).
+  - I1 8e8fa7bf (round 62): the third e2e project `small740` (360×740, the raid-loop size) and S6 04ca6ad8 (locked A–Z rows at 4.5:1).
+  - Only the ledger conflicted.
+- Held: H1 b1dc2c36 (the h1-038 re-land) for v0.36.5 with Q3's recheck. H1 has the revert hash 640d8213.
+- Version 0.36.3 → 0.36.4. Ledger: no id lost against any parent.
+- Evidence: tsc 0; bake 0. Full gates, including small740, are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-099.md).
+
 <!-- change: 20261227-claude-demo1-098 -->
 ### 20261227-claude-demo1-098 — v0.36.4 round: A1 6119da1b (Row 2 remainder), I1 165242c4 and I2 894edf15 on v0.36.3 (0d20bc10)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Local branch v0364-wip on 0d20bc10. 0d20bc10 is v0.36.3: vitest 4402/0, live e2e 197/3/0, and Q3 GO with 0 flips/s.
