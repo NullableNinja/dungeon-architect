@@ -11475,3 +11475,62 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-leapfrog-gate-001 -->
 ### 20261227-claude-leapfrog-gate-001 — Doc 43: the leapfrog villain gate, character scale, names v2, three acts
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Four decision rows: the Market Research clearance for the next frontier dungeon under leapfrog (lead ruling from E9 and Q2's sims, pending Tommy's confirmation), true character scale, names v2, and Tommy's three-act structure. Docs only. [Work log](worklogs/claude/20261227-claude-leapfrog-gate-001.md).
+<!-- change: 20261227-claude-v1-s3-032 -->
+### 20261227-claude-v1-s3-032 — merge `claude/v1-build` (2c8ac234) into `claude/v1-s3` (S5's Tavern room arrives; rooms.ts and routes.ts resolved as I1 did on v1-ui)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. Code conflicts in rooms.ts (both A-to-Z Tavern rows kept) and routes.ts (S3 trial_shifts and exit_interviews, S5 tavern hub, S3 row 23 kept as id hire, as I1 did on v1-ui). [Work log](worklogs/claude/20261227-claude-v1-s3-032.md).
+
+<!-- change: 20261227-claude-v1-s3-033 -->
+### 20261227-claude-v1-s3-033 — retire the Tavern stopgap: `{ room: 'hire' }` opens the Mixer's Recruit; the Tavern is S5's room
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Small lead-file commit: V04App, rooms.ts and lazyScreens.ts, plus routes.ts and TavernScreen.tsx. The Town's Tavern card and building now target `tavern` (a one-line change each in S7's files). Gates: tsc 0; vitest green; a11y, crew, town and staffing-drag e2e 30/30. [Work log](worklogs/claude/20261227-claude-v1-s3-033.md).
+
+<!-- change: 20261227-claude-v1-s3-034 -->
+### 20261227-claude-v1-s3-034 — e2e: a shared `clearOfFooter` before axe, so no control is half under the Mixer's sticky footer
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Test helper only: moved from crew.e2e into a11y-probe.mjs and used by a11y.e2e `checkHere`. This answers K1's preview finding on `button[data-bulk-size="max"]`. a11y, crew, town and staffing-drag e2e 30/30. [Work log](worklogs/claude/20261227-claude-v1-s3-034.md).
+
+<!-- change: 20261227-claude-v1-s3-035 -->
+### 20261227-claude-v1-s3-035 — features.ts: the `recruitTiers` switch (on in preview, off live)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Small lead-file commit, as the lead asked. [Work log](worklogs/claude/20261227-claude-v1-s3-035.md).
+
+<!-- change: 20261227-claude-v1-s3-036 -->
+### 20261227-claude-v1-s3-036 — Recruit tiers at the Monster Mixer behind `recruitTiers` (tier table as data in engine/recruitTiers.ts)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The tier table and `tierQuote`/`hireTier` are pure, and prices start from today's Tavern prices. With the switch on, HiringBoard shows tier prices and levels, legendary is locked with Open Mergers, mythic and absurd read "Events only", and a seven-tier strip appears. Live is unchanged. The free common trial (a save field) is not built yet, and Q2 needs to add its guard. Gates: tsc 0; vitest 3,909 passed, 0 failures; crew and a11y e2e 4/4. [Work log](worklogs/claude/20261227-claude-v1-s3-036.md).
+
+<!-- change: 20261227-claude-v1-s3-037 -->
+### 20261227-claude-v1-s3-037 — company.ts: optional `trials` (free trial shifts), type only
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Lead-approved, separate type-only commit. Old saves load with none. [Work log](worklogs/claude/20261227-claude-v1-s3-037.md).
+
+<!-- change: 20261227-claude-v1-s3-038 -->
+### 20261227-claude-v1-s3-038 — trial shifts, eager half: trialState.ts, and `finishRaid` ends trials (one line in S2's raid.ts)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). A tiny separate commit for S2's file, as the lead allowed. A save with no trials passes through unchanged. [Work log](worklogs/claude/20261227-claude-v1-s3-038.md).
+
+<!-- change: 20261227-claude-v1-s3-039 -->
+### 20261227-claude-v1-s3-039 — free trial shifts for commons (trials.ts): Try free, Keep for the fee, Send home; no merge or gear until kept
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Behind `recruitTiers`. At most 3 at once; a trial isn't a hire until kept. Guard lines in roster.ts, equip.ts and actions.ts. The Mixer sections also get `data-section`. Gates: tsc 0; vitest 3,916 passed, 0 failures (bundle budget green). [Work log](worklogs/claude/20261227-claude-v1-s3-039.md).
+
+<!-- change: 20261227-claude-v1-s3-040 -->
+### 20261227-claude-v1-s3-040 — Arrange inline: the drag board opens in place in the Mixer's Staffing section (no sheet)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The break room sticks above the measured footer (`--mx-foot`), and StaffingBoard falls back to the nearest scroller. The Mixer page gets `scroll-margin-bottom` so focus is never hidden under the footer. Gates: tsc 0; vitest 3,916 passed, 0 failures; staffing-drag 6/6; crew, a11y and town 24/24. [Work log](worklogs/claude/20261227-claude-v1-s3-040.md).
+
+<!-- change: 20261227-claude-v1-s3-041 -->
+### 20261227-claude-v1-s3-041 — trials: the seat stays empty until the normal refresh (the lead's backstop), and Optimise skips trial recruits
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Fixes Q2's first-seed hires/h at 5.9× and the sim's gear crash. Gates: tsc 0; vitest 3,917 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-041.md).
+
+<!-- change: 20261227-claude-v1-s3-042 -->
+### 20261227-claude-v1-s3-042 — merge `claude/v1-build` (4d4da099) into `claude/v1-s3`
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-042.md).
+
+<!-- change: 20261227-claude-v1-s3-043 -->
+### 20261227-claude-v1-s3-043 — nav depth: S3's rows flipped (Arrange, Rename, Post are 2 taps from Town)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Adds the Arrange button on the Staffing plan row and the Rename pen in the monster sheet header. Post was already a step in the same sheet. Gates: tsc 0; vitest 3,919 passed, 0 failures, 3 todos fewer. [Work log](worklogs/claude/20261227-claude-v1-s3-043.md).
+
+<!-- change: 20261227-claude-v1-s3-044 -->
+### 20261227-claude-v1-s3-044 — Merge all ready on the Mixer (best first, confirm lists who leaves); auto-merge skips trial recruits; preview e2e checked
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). `autoMergeMonsters` gains an opt-in `order: 'best'`; the default is unchanged. Fixes a throw when a trial recruit could become the keeper. Preview runs (GO bar) of crew, staffing-drag and a11y:23 pass 12/12 once v1-build/v1-ui restore `ROOM_TITLE` in session.mjs (DEMO-1 and I1 told). Gates: tsc 0; vitest 3,922 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-044.md).
+
+<!-- change: 20261227-claude-v1-s3-045 -->
+### 20261227-claude-v1-s3-045 — merge `claude/v1-build` (8665e93d) into `claude/v1-s3` (GO bar live)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-045.md).
+
+<!-- change: 20261227-claude-v1-s3-046 -->
+### 20261227-claude-v1-s3-046 — v0.34 blocker: the Mixer's sticky footer sits above the GO bar (`--gobar-h`), not under it
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). CSS only, under `html[data-gobar]`: the footer, the Arrange tray, the scroll margins and the page's bottom padding are all offset by the bar. With the GO bar on: a11y "every room" passes at 360×640, and crew, staffing-drag and town pass; only a11y:71 (the raid's focus, not the Mixer) fails. With it off: 30/30. [Work log](worklogs/claude/20261227-claude-v1-s3-046.md).

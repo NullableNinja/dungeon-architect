@@ -172,6 +172,7 @@ export async function enterBuilding(page, id, sign) { // eslint-disable-line no-
  * Go to a room the way a player would: the Town, Dungeons, Crew and HQ from the bar; the Tavern through the Town's
  * street; the Blacksmith and Rank through Head Office. Checks the room by its data-room id and that the bar marks the right item.
  */
+export const ROOM_TITLE = { HQ: 'Head Office', Crew: 'Monster Mixer', Gear: 'Blacksmith', Company: 'Rank' }; // S3: restored (dropped in the K1 merge e52fbf0e)
 export async function selectRoom(page, name) {
   await dismissTip(page); // v1.0 W4: a tip may sit over the bar
   if (GO_BAR) {
