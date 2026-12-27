@@ -11396,3 +11396,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-041 — art-table plugin: 5-character content hashes (−6,072 B entry gzip) (lead-owned, approved)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). The art table is about 26.6 KB gzip, and its hashes are the incompressible part. [Work log](worklogs/claude/20261227-claude-v1-k1-041.md).
 
+<!-- change: 20261227-claude-v1-k1-042 -->
+### 20261227-claude-v1-k1-042 — K1: the wallet sheets become a chunk; one wallet app-wide (S4's); the HUD's legacy sheet and Menu removed
+- Date: 2026-12-27 UTC. Actor: Claude (K1), assigned by I1. −969 B entry gzip. [Work log](worklogs/claude/20261227-claude-v1-k1-042.md).
+

@@ -71,6 +71,8 @@ it('useWallet + WalletPills (for the raid HUD): a pill opens the sheet; without 
   rAct(() => createRoot(host).render(<RaidHud />));
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   rAct(() => { (host.querySelector('[data-currency="souls"]') as HTMLElement).click(); });
+  // K1 (bundle budget): the sheet is a chunk of its own, loaded on the first tap.
+  await vi.waitFor(async () => { await rAct(async () => { await new Promise(r => setTimeout(r, 10)); }); expect(document.querySelector('[role="dialog"]')).not.toBeNull(); }, { timeout: 5000 });
   const sheet = document.querySelector('[role="dialog"]')!;
   expect(sheet.getAttribute('aria-label')).toBe('Wallet');
   expect(sheet.querySelector('[data-wallet-row="souls"]')!.getAttribute('aria-pressed')).toBe('true');
