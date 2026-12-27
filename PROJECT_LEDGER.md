@@ -10801,6 +10801,17 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-065 -->
+### 20261227-claude-demo1-065 — v0.34.7 (the lead: release this, not d0eb14ab, as v0.34.7): I1 v1-ui 193c95d8 (S2 and S7 StaffingPlanLazy −4.9 KB, S3, H1 Board Meeting claimables, K1 .sv-root), then K1 aac69cab (reverts k1-052: the Site Visit stays a full takeover)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base d0eb14ab (v0.34.7), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: v1-ui @ 193c95d8 and k1 @ aac69cab. rooms.ts keeps the one alias table. `leapfrog: P`. Version stays 0.34.7: the lead folds this into v0.34.7, since d0eb14ab never shipped.
+- Evidence:
+  - tsc 0; vitest 4118 passed, 0 failed.
+  - Two-sides LONG_GUARDS 36/36.
+  - Entry JS 555,533 / 575,000.
+  - Full live e2e, goBar on (phone + small): 178 passed, 2 skipped, 0 failed (15.3 min).
+  - [Work log](worklogs/claude/20261227-claude-demo1-065.md).
+
 <!-- change: 20261227-claude-demo1-064 -->
 ### 20261227-claude-demo1-064 — v0.34.7: the release branch merged back, I1 v1-ui e924c546 (K1 sheet crumb, H1 nextTask contract, S2 Phase 3.1/3.3, S5 Head Office "Next up")
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 64be9ea9 (v0.34.6), whose full live e2e was 178 passed, 2 skipped, 0 failed.
