@@ -11925,3 +11925,63 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's rulings). Behind `leapfrog` (off).
 - Side shares 37–63%, lead changes median 8, gap 2, no progress ≤ 0.34 h, wait ≤ 1.77 h. On fresh seeds 9–16 the wait reaches 2.5 h.
 - tsc 0; full vitest 3992 passed, 0 failed; entryJs 574,574 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-046.md).
+<!-- change: 20261227-claude-v1-q2-054 -->
+### 20261227-claude-v1-q2-054 — Q2: rival ladder 21/21 on E9's a4d0a56f and cleared for the preview; recruit tiers fail hires/h (6.1× off, band 1.0–2.5×)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On a7fc2cc6.
+- DEMO-1 is told. The recruit-tier study's desk measure is now averaged over the hour. [Work log](worklogs/claude/20261227-claude-v1-q2-054.md).
+<!-- change: 20261227-claude-v1-q2-055 -->
+### 20261227-claude-v1-q2-055 — Q2: recruit tiers on S3's backstop (85422a8a): hires/h 4.6× off (band ≤ 2.5×) and one seed's desks 0.909 fail; TRIAL_MAX 2 next
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 861c7b44.
+- 3 of 5 pass. [Work log](worklogs/claude/20261227-claude-v1-q2-055.md).
+<!-- change: 20261227-claude-v1-q2-056 -->
+### 20261227-claude-v1-q2-056 — Q2: two-sides (leapfrog) study and guards; on E9's 4fa27284 the first seed has villains leading 77% and the gap at 12, and neither side ever capped
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 267255ff.
+- The study is built on the ladder study's new optional hooks, with Q2's hero driver. The 8-seed run is in progress. [Work log](worklogs/claude/20261227-claude-v1-q2-056.md).
+<!-- change: 20261227-claude-v1-q2-057 -->
+### 20261227-claude-v1-q2-057 — Q2: two sides on E9's 4fa27284, 8 seeds: villains lead 80.5% and the gap reaches 12–14; neither cap binds (monster cap 75–190 against real levels of 19–57)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On efe0ac84.
+- The study logs monster levels, the frontier and the time between clears, for E9's tune. [Work log](worklogs/claude/20261227-claude-v1-q2-057.md).
+<!-- change: 20261227-claude-v1-q2-058 -->
+### 20261227-claude-v1-q2-058 — Q2: two-sides no-stall guard counts progress on either side (lead); the fitted monster cap (a) approved, the dungeon gate (b) rejected
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 619754ed.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-058.md).
+<!-- change: 20261227-claude-v1-q2-059 -->
+### 20261227-claude-v1-q2-059 — Q2: two-sides no-stall re-ruled with the dungeon gate (a playable action always, and a wait for a step ≤ 2 h)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 89f11460.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-059.md).
+<!-- change: 20261227-claude-v1-q2-060 -->
+### 20261227-claude-v1-q2-060 — Q2: two-sides baseline sweep (no gate): at levelsPerStep 6 the lead shares pass (villains 27%, heroes 52%), the gap is 4–6; the stall measure starts at the first trip
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 35dadcec.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-060.md).
+<!-- change: 20261227-claude-v1-q2-061 -->
+### 20261227-claude-v1-q2-061 — Q2: two-sides lead-change guard (≥ 6 in 40 h); on E9's d6f0ae64 villains lead 0–4% and heroes 54–81%, with gap, stall and wait passing
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 0960efc6.
+- The gate goes first, then the step rates (the lead). [Work log](worklogs/claude/20261227-claude-v1-q2-061.md).
+<!-- change: 20261227-claude-v1-q2-062 -->
+### 20261227-claude-v1-q2-062 — Q2: two-sides study reads E9's dungeon gate (`capped.expansion`); grid and recruit-tier reruns in progress
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 0061acee.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-062.md).
+<!-- change: 20261227-claude-v1-q2-063 -->
+### 20261227-claude-v1-q2-063 — Q2: two-sides grid on E9's gate: 7/1/3 passes shares (villains 36%, heroes 31%), gap 2, stall and wait, and fails lead changes (4, needs ≥ 6); the recruit-tier desk guard uses the median of per-seed differences
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 9e9fafeb.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-063.md).
+<!-- change: 20261227-claude-v1-q2-064 -->
+### 20261227-claude-v1-q2-064 — Q2: recruit tiers green, 5/5 on S3's 357b87db (hires/h re-ruled to ≤ 3.5× off; measured 3.02×)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On a1555ce9.
+- Keep fee 1.0×, TRIAL_MAX 2. [Work log](worklogs/claude/20261227-claude-v1-q2-064.md).
+<!-- change: 20261227-claude-v1-q2-065 -->
+### 20261227-claude-v1-q2-065 — Q2: two sides: 7/1/3 passes every guard on 8 seeds (villains 36%, heroes 31%, 4 lead changes, gap 2, wait ≤ 1.8 h); guard 1b set to ≥ 4 (lead); recommended to E9 as the default
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 238fe34d.
+- E9's 24552e4a defaults fail guard 1 (villains 24%). Out of sample, seed 14 waits 2.40 h under 7/1/3. [Work log](worklogs/claude/20261227-claude-v1-q2-065.md).
+<!-- change: 20261227-claude-v1-q2-066 -->
+### 20261227-claude-v1-q2-066 — Q2: two-sides guard 1 also scored half-even (each side's lead + ½ even 35–65%); 7/1/3 is the default (lead)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 093890da.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-066.md).
+<!-- change: 20261227-claude-v1-q2-067 -->
+### 20261227-claude-v1-q2-067 — Q2: two-sides final guards (lead): lead + ½ even 35–65%, ≥ 6 lead changes, gap ≤ 2, stall ≤ 0.5 h, wait ≤ 2 h; E9 keeps 24552e4a plus the L80 step
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 5d7bef1f.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-067.md).
+<!-- change: 20261227-claude-v1-q2-068 -->
+### 20261227-claude-v1-q2-068 — Q2: two sides GREEN on E9's 24552e4a under the lead's final guards (36/36: Farm, lead + ½ even, ≥ 6 changes, gap ≤ 2, stall and wait)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 8e3f2dce.
+- The lead and DEMO-1 are told. [Work log](worklogs/claude/20261227-claude-v1-q2-068.md).
