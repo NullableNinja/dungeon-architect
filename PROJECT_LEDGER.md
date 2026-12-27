@@ -10810,6 +10810,20 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-060 -->
+### 20261227-claude-demo1-060 — v0.34.3: the v0.34.2 release merged back, E9 18e9220c (two sides, switch off), H1 task source, Q2 guards, S7 section links, S2 Projects lazy
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base bdbf7566. The lead shipped v0.34.2 from I1's 15a4f1f8, so this round is 0.34.3 (bumped on the lead's instruction).
+- Merged: focused-ptolemy @ ff50390f (the v0.34.2 release), E9 @ 18e9220c (Q2-verified), h1 @ 47a78af0, q2 @ 94987f1f, v1-town @ 82af4c53 and s2 @ 6f945c96.
+- Resolutions: v1-demo's side, except S7's route rows and in-tray line.
+- Held:
+  - K1 86228c4d: its scripts/art-table.mjs `LAZY_GROUPS` (competitor art → lazy chunk) clashes with S5's (portrait stages excluded from the glob). K1 has been asked to merge the release branch and unify. E9's head includes 86228c4d, hence 18e9220c.
+  - `leapfrog` stays false: on this tree LONG_GUARDS two-sides guard 2 reads a 2.06 h wait (≤ 2 h). Q2 has been asked to re-run.
+- Evidence:
+  - tsc 0; vitest 4091 passed, 0 failed.
+  - Entry JS 560,045 / 575,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-060.md).
+
 <!-- change: 20261227-claude-demo1-059 -->
 ### 20261227-claude-demo1-059 — v0.34.2, corrected: S3 039786e2 (keep fee 1.0×), K1's −9 KB pass, E9 two sides (`leapfrog: P`), Q2 guards, release branch merged back
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 110cefa9 (demo1-058). That head carried S3 9c38dd51, the keep-fee change; the lead was told not to release it.
