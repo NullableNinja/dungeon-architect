@@ -5,7 +5,7 @@
 import type { CompanyState } from '../../engine/company';
 import { abbreviate } from '../../engine/format';
 import { featureUnlock } from '../../engine/unlocks';
-import { countdownText, requirementText, type BuildingLevelsApi } from '../kit/expand/api';
+import { countdownText, requirementText, type BuildingId, type BuildingLevelsApi } from '../kit/expand/api';
 import type { HubAction, HubCard } from './hub';
 
 export interface HubLevel {
@@ -23,15 +23,16 @@ const unlockName = (ids: readonly string[]): string => {
 export function withLevels(cards: readonly HubCard[], c: CompanyState, now: number, api: BuildingLevelsApi): HubCard[] {
   return cards.map(h => {
     if (h.id === 'store' || h.locked || h.hidden) return h;
-    let level = 1, next = null as ReturnType<BuildingLevelsApi['nextBuildingLevel']>, up: { to: number; doneAt: number } | undefined, check: ReturnType<BuildingLevelsApi['canUpgradeBuilding']> = { ok: false, reason: '' };
-    try { level = api.buildingLevel(c, h.id); next = api.nextBuildingLevel(c, h.id); up = api.buildingUpgrade?.(c, h.id); check = api.canUpgradeBuilding(c, h.id, now); } catch { return h; }
+    const id = h.id as BuildingId; // 'store' returned above
+    let level = 1, next = null as ReturnType<BuildingLevelsApi['nextBuildingLevel']>, up: { to: number; doneAt: number } | undefined, check: ReturnType<BuildingLevelsApi['canUpgradeBuilding']> = { ok: false, reason: 'off', line: '' };
+    try { level = api.buildingLevel(c, id); next = api.nextBuildingLevel(c, id); up = api.buildingUpgrading(c, id) ?? undefined; check = api.canUpgradeBuilding(c, id, now); } catch { return h; }
     const line = up ? `Lv ${up.to} in ${countdownText(up.doneAt - now)}`
       : !next ? 'Top level'
       : check.ok ? `Lv ${next.level} opens ${unlockName(next.unlocks)}`
       // Not ready: short of gold says the price; otherwise the requirement is what's missing (another upgrade running included).
       : c.gold < next.cost ? `Lv ${next.level} opens ${unlockName(next.unlocks)} · ${abbreviate(next.cost)}`
-      : `Lv ${next.level} needs ${requirementText(next.requires) ?? check.reason ?? 'more progress'}`;
-    const expand: HubAction | null = !up && next && check.ok ? { kind: 'run', label: 'Expand', price: abbreviate(next.cost), run: (x, t) => api.startBuildingUpgrade(x, h.id, t), sound: 'rankup' } : null;
+      : `Lv ${next.level} needs ${requirementText(next.requires) ?? ((!check.ok && check.line) || 'more progress')}`;
+    const expand: HubAction | null = !up && next && check.ok ? { kind: 'run', label: 'Expand', price: abbreviate(next.cost), run: (x, t) => api.startBuildingUpgrade(x, id, t), sound: 'rankup' } : null;
     const keep = h.action?.kind === 'defend' && h.action.label === 'Resume';
     return { ...h, lv: { level, line }, action: expand && !keep ? expand : h.action };
   });

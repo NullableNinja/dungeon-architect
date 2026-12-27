@@ -207,7 +207,8 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
   it('during Dungeon 1 a closed building is hidden; after it, every building shows (closed ones fenced)', () => {
     const c = newPlayerCompany('town-d1');
     expect(duringFirstDungeon(c)).toBe(true);
-    expect(ids(c)).toEqual(['dungeons']); // v0.36.1: the walkthrough (`intro`) is live; a new company's Town is Dungeons alone until b4
+    setFeature('intro', true); // I2: pinned both ways, so the test holds whichever switch set ships (v1-build's or the v0.36.1 demo set)
+    try { expect(ids(newPlayerCompany('town-d1'))).toEqual(['dungeons']); } finally { setFeature('intro', null); } // the walkthrough on: Dungeons alone until b4
     setFeature('intro', false);
     try { expect(ids(c)).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice']); } // without it: the open ones (the Notice Board opens later)
     finally { setFeature('intro', null); }
@@ -364,7 +365,7 @@ describe('the Town screen', () => {
       canUpgradeBuilding: (_c: CompanyState, id: string) => (id === 'mixer' ? { ok: true as const } : { ok: false as const, reason: 'Needs Dungeon 3' }),
       startBuildingUpgrade: (x: CompanyState, id: string) => { started.push(id); return x; },
       buildingLevels: () => [],
-      buildingUpgrade: (_c: CompanyState, id: string) => (id === 'blacksmith' ? { to: 3, doneAt: now + 90_000 } : undefined),
+      buildingUpgrading: (_c: CompanyState, id: string) => (id === 'blacksmith' ? { to: 3, doneAt: now + 90_000 } : null),
     };
     const acts: ((x: CompanyState) => CompanyState)[] = [];
     try {
