@@ -38,7 +38,7 @@ export const FEATURES = {
   /** v1.0 S3 (doc 43, Tommy's model): Recruit tiers at the Monster Mixer (engine/recruitTiers.ts); no economy change until Q2 signs off. */
   recruitTiers: P,
   /** A1 (Tommy, 2026-12-27): characters at true relative heights (content/looks/sizes.json) where a caller asks for `trueScale`. */
-  trueScale: P,
+  trueScale: true, // v0.36.1 (lead, 2026-12-27): live
   /** names2 (lead, from Tommy 2026-12-27): new name pools, tagged hero names and titles that match them (engine/names2.ts). New names only. */
   names2: P,
 };
