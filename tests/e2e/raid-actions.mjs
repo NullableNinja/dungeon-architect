@@ -1,4 +1,4 @@
-import { button, expect, readCompany } from './session.mjs';
+import { button, dismissSpeaker, expect, readCompany } from './session.mjs';
 
 /** v1.0 UX pass 2: the Big Call card (once per raid, a modal choice at one fork; its corridors are the same "Choose a corridor" group). */
 export const bigCallCard = page => page.locator('[data-big-call]');
@@ -22,6 +22,7 @@ function raidProgress(company) {
 }
 
 export async function advanceRaid(page, company, action) {
+  await dismissSpeaker(page); // S5: a party's line can hold the screen (a player taps Continue)
   const stage = company.raid.stage;
   const before = raidProgress(company);
   const progressed = async () => raidProgress(await readCompany(page)) !== before;

@@ -6,7 +6,7 @@
  *
  * Small and eager (the host mounts once in the app); the card itself is a lazy chunk, fetched when a line is queued.
  */
-import { Suspense, lazy, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useSyncExternalStore, type ReactNode } from 'react';
 
 export interface SpeakerLine {
   /** Stable id ('pip', a hero or champion id): "once per speaker" keys on it. */
@@ -15,14 +15,16 @@ export interface SpeakerLine {
   name: string;
   /** "Your narrator", "Champion · Paladin" */
   role?: string;
-  /** Image URL, cropped to a round frame (fitCrop); initials when absent. */
+  /** A rendered portrait (a CharacterSprite or MonsterSprite: A1's crop data via fitStripStyle), in the round frame. */
+  art?: ReactNode;
+  /** Or an image URL without crop data (Pip's bust), cropped by fitCrop(focus). Initials when neither is given. */
   portrait?: string;
   /** Where the face sits in the portrait, 0–100 (fitCrop's focal point). Default 50 / 30. */
   focus?: { x: number; y: number };
   /** The full line, shown whole. */
   line: string;
 }
-export interface QueuedSpeaker extends SpeakerLine { seq: number; autoDismissMs: number | null }
+export interface QueuedSpeaker extends SpeakerLine { seq: number; autoDismissMs: number | null; scope?: string }
 
 let queue: QueuedSpeaker[] = [];
 let seq = 0;
@@ -37,7 +39,7 @@ export function showSpeaker(line: SpeakerLine, opts: { onceKey?: string; autoDis
     if (said.has(k)) return false;
     said.add(k);
   }
-  queue = [...queue, { ...line, seq: ++seq, autoDismissMs: opts.autoDismissMs ?? null }];
+  queue = [...queue, { ...line, seq: ++seq, autoDismissMs: opts.autoDismissMs ?? null, scope: opts.onceKey }];
   emit();
   return true;
 }
@@ -45,6 +47,8 @@ export function showSpeaker(line: SpeakerLine, opts: { onceKey?: string; autoDis
 export function speakerDone(n: number): void { queue = queue.filter(q => q.seq !== n); emit(); }
 export const speakers = {
   current: (): QueuedSpeaker | null => queue[0] ?? null,
+  /** Lines waiting or showing for this scope (e.g. the raid screen closed): gone, unread. */
+  drop(scope: string): void { const next = queue.filter(q => q.scope !== scope); if (next.length !== queue.length) { queue = next; emit(); } },
   /** Tests: forget everything. */
   reset(): void { queue = []; seq = 0; said.clear(); emit(); },
   subscribe(l: () => void): () => void { listeners.add(l); return () => { listeners.delete(l); }; },

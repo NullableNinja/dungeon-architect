@@ -1,6 +1,7 @@
 /* S5: the speaker dialogue card (SpeakerDialog.tsx), inside the shared .ds-popup. Tokens only. */
 .sp-card .ds-popup-art { display: grid; place-items: center; }
 .sp-face { width: 72px; height: 72px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--edge), var(--lift-1); background: var(--surface-card); }
+.sp-art { display: block; overflow: hidden; }
 .sp-initials { display: grid; place-items: center; color: var(--ds-text); font: 400 var(--t-h1)/1 var(--f-brush); }
 .sp-role { display: block; margin-top: var(--s1); color: var(--ds-text-2); font: 700 var(--t-caption)/1.2 var(--f-body); }
 .sp-line { margin: 0; color: var(--ds-text); font: 600 var(--t-body)/1.45 var(--f-body); text-align: left; overflow-wrap: anywhere; }

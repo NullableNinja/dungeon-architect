@@ -14,6 +14,8 @@ import { dname } from '../../engine/nextStep';
 import { EventIconArt } from '../events/EventLayer';
 import { EMPTY_QUEUE, cardDurationMs, cardsForChange, cardsForEntry, queueReducer, readableAtSpeed, type EventCard } from '../events/eventCards';
 import { floorLine, floorText, type FloorLine } from '../events/floor';
+import { raidSpeakerLine, speakerDismissMs } from '../events/raidSpeakers';
+import { showSpeaker, speakers } from './speakerQueue';
 import './ticker.css';
 
 const LEAVE_MS = 160;
@@ -29,6 +31,9 @@ export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked,
   const seen = useRef<WeakSet<Landing> | null>(null);
   if (!seen.current) seen.current = new WeakSet(r.log);
   const prev = useRef(r);
+  // S5: a line with a speaker (the party's intro and mid-boss line) is also the speaker pop-up, once per speaker per raid.
+  const speak = (e: Landing) => { const l = raidSpeakerLine(r, e); if (l) showSpeaker(l, { onceKey: r.seed, autoDismissMs: speakerDismissMs(autopilot, speed) }); };
+  useEffect(() => { const intro = r.log[0]; if (r.turn === 0 && intro) speak(intro); const seed = r.seed; return () => speakers.drop(seed); }, [r.seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const pending = useRef<EventCard[]>([]);
   const serial = useRef(0);
   const [waiting, setWaiting] = useState(0);
@@ -62,6 +67,7 @@ export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked,
       if (seen.current!.has(e)) continue;
       seen.current!.add(e);
       cards.push(...cardsForEntry(e, `e${++serial.current}`, { floor, name }));
+      speak(e);
     }
     if (cards.length) { pending.current.push(...cards); setWaiting(w => w + 1); }
   }, [r]);
