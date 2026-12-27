@@ -1,3 +1,5 @@
+// @ts-ignore -- Node built-in test fixture; the browser app deliberately has no Node type dependency.
+import { readFileSync } from 'node:fs';
 // @vitest-environment jsdom
 // K1, building levels (docs/92): H1's engine, in its own names (src/v04/engine/buildings.ts), drives the Expand section
 // through `registerBuildingsEngine` (kit/expand/fromEngine.ts), with the section's interface unchanged for the page
@@ -93,5 +95,14 @@ describe('H1’s engine through the adapter', () => {
     expect(chestCap(c)).toBeNull();
     registerBuildingsEngine(null);
     expect(chestCap(c)).toBeNull();
+  });
+});
+
+describe('k1-071: the adapter keeps the building table out of the entry (h1-040)', () => {
+  it('fromEngine.ts imports engine/buildings as a type at most, never as a value', () => {
+    const src = readFileSync('src/v04/ui/kit/expand/fromEngine.ts', 'utf8');
+    const valueImports = [...src.matchAll(/^\s*import\s+(?!type\b)[^;]*from\s+['"]([^'"]+)['"]/gm)].map(m => m[1]);
+    expect(valueImports.filter(m => /engine\/buildings|content\/buildings/.test(m))).toEqual([]);
+    expect(src).not.toMatch(/^\s*import\s*\(\s*['"][^'"]*buildings['"]\s*\)/m);
   });
 });

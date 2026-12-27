@@ -13856,3 +13856,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-049 -->
 ### 20261227-claude-v1-s2-049 — S2 (A1 / the lead): battle plates in a four-hero room fight; the back row's plates go over its heads, and a plate's HP is the HP left
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on A1's v022-raid-lord report. No fighter position, size or art changes. [Work log](worklogs/claude/20261227-claude-v1-s2-049.md).
+
+<!-- change: 20261227-claude-v1-k1-071 -->
+### 20261227-claude-v1-k1-071 — The Expand adapter stays lazy-safe for h1-040: the doc shows lazy registration, and a guard test bars a value import of the building table
+- Date: 2026-12-27 UTC. Actor: Claude (K1). No runtime change; tsc 0; 21/21 in the kit's Expand and chest tests. [Work log](worklogs/claude/20261227-claude-v1-k1-071.md).
