@@ -11149,3 +11149,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-053 — Q2: recruit-tier guards built (sim hook `SimPolicy.hire`, trial-safe gear loop, 4-player study); one seed shows hires/h at 5.9× off (band 1.0–2.5×)
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 2f9840ce.
 - Full suite 3,900 passed / 0 failed. The 8-seed run with S3's branch is in progress. [Work log](worklogs/claude/20261227-claude-v1-q2-053.md).
+
+<!-- change: 20261226-claude-v1-i2-053 -->
+### 20261226-claude-v1-i2-053 — I2 wiring: merge E9 038, v1-build and Q2 a7fc2cc
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E9 `c77bbea` (E9 038: takes Q2's ladder guard and study), the latest `claude/v1-build`, and Q2 `claude/v1-q2` `a7fc2cc` (recruit-tier guards, sim hire hook, trial-safe gear loop, study). The E9 conflict in tests/rival-ladder-guard.test.ts and tools/sim/rivalLadderStudy.ts was resolved to Q2's branch head a7fc2cc (Q2 owns both). Gates: tsc 0; vitest 286 files / 3961 passed / 242 skipped / 51 todo / 0 failed; LONG_GUARDS 69 passed; perf-budget-bundle passes. [Work log](worklogs/claude/20261226-claude-v1-i2-053.md).
