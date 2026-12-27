@@ -32,13 +32,21 @@ export const CLASSIC_POOL: string[] = (() => {
   const list = Array.isArray(data?.monsterFirstNames) ? (data!.monsterFirstNames as unknown[]).filter((n): n is string => typeof n === 'string' && n.length > 0 && n.length <= 16) : [];
   return [...new Set(list)];
 })();
-/** A1's look → presentation tags, when that file exists (absent file or untagged look: anything goes). */
+/**
+ * A1's look → presentation tags (`content/lookPresentation.json`, `{ schemaVersion, note, looks: { [lookId]: f|m|n } }`;
+ * a flat `{ [lookId]: f|m|n }` is read too). Absent file or untagged look: anything goes.
+ */
+export function parseLookPresentation(data: unknown): Record<string, Presentation> {
+  const out: Record<string, Presentation> = {};
+  if (!data || typeof data !== 'object') return out;
+  const looks = (data as { looks?: unknown }).looks;
+  const table = looks && typeof looks === 'object' ? looks as Record<string, unknown> : data as Record<string, unknown>;
+  for (const [look, p] of Object.entries(table)) if (PRESENTATIONS.includes(p as Presentation)) out[look] = p as Presentation;
+  return out;
+}
 export const LOOK_PRESENTATION: Record<string, Presentation> = (() => {
   const raw = files['../content/lookPresentation.json'];
-  const data = raw ? parseContentFile(raw) as Record<string, unknown> | undefined : undefined;
-  const out: Record<string, Presentation> = {};
-  if (data && typeof data === 'object') for (const [look, p] of Object.entries(data)) if (PRESENTATIONS.includes(p as Presentation)) out[look] = p as Presentation;
-  return out;
+  return parseLookPresentation(raw ? parseContentFile(raw) : undefined);
 })();
 export const lookPresentation = (look: string | undefined): Presentation | undefined => (look ? LOOK_PRESENTATION[look] : undefined);
 
@@ -76,12 +84,13 @@ export function heroName2(key: string, classId: ClassId | string, personalityId:
     const look = lookFor ? lookPresentation(lookFor(full)) : undefined;
     if (!look || fits(look, first.p, classId, title)) return out;
   }
-  // No agreeing draw in 12 tries: pick straight from the look's own lists (always possible: every class has n titles).
-  const look = lookFor ? lookPresentation(lookFor(best!.full)) : undefined;
-  if (!look) return best!;
-  const first = pick(firstNamesFor(look));
-  const title = pick(titlesFor(classId, look === 'n' ? 'n' : look).filter(t => fits(look, first.p, classId, t)));
-  return { first: first.n, p: first.p, title, surname: best!.surname, full: `${title} ${first.n}`.trim(), short: first.n };
+  // No agreeing draw in 12 tries. The look is keyed by the name, so a new name can bring a new look: a neutral name with a
+  // neutral title fits every look, whatever it turns out to be (every class has neutral titles).
+  if (!lookFor) return best!;
+  const first = pick(NAMES2.heroFirst.filter(h => h.p === 'n'));
+  const neutral = NAMES2.titles[classId]?.n ?? [];
+  const title = neutral.length ? pick(neutral) : '';
+  return { first: first.n, p: 'n', title, surname: best!.surname, full: `${title} ${first.n}`.trim(), short: first.n };
 }
 /** Whether a name of presentation `p` with `title` fits a look tagged `look`. */
 export function fits(look: Presentation, p: Presentation, classId: ClassId | string, title: string): boolean {

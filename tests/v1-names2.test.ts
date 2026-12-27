@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { CLASS_IDS, MONSTER_IDS } from '../src/v04/engine/types';
 import { CONTENT } from '../src/v04/engine/content';
-import { CLASSIC_POOL, LOOK_PRESENTATION, NAMES2, PRESENTATIONS, fits, heroName2, monsterName2, speciesPool, titlesFor, type Presentation } from '../src/v04/engine/names2';
+import { CLASSIC_POOL, LOOK_PRESENTATION, NAMES2, parseLookPresentation, PRESENTATIONS, fits, heroName2, monsterName2, speciesPool, titlesFor, type Presentation } from '../src/v04/engine/names2';
 
 const dupes = (list: readonly string[]) => list.filter((x, i) => list.indexOf(x) !== i);
 const OLD = { heroFirst: 60, surnames: 6, monster: 300 };
@@ -95,5 +95,27 @@ describe('names2 picks', () => {
     }
     expect(epithets / 3000).toBeGreaterThan(0.04); expect(epithets / 3000).toBeLessThan(0.14);
     expect(classic / 3000).toBeGreaterThan(0.12); expect(classic / 3000).toBeLessThan(0.28);
+  });
+});
+
+describe('A1’s look tags', () => {
+  it('reads the { schemaVersion, looks } file and a flat table; ignores anything but f/m/n', () => {
+    expect(parseLookPresentation({ schemaVersion: 1, note: 'x', looks: { a: 'f', b: 'm', c: 'n', d: 'x' } })).toEqual({ a: 'f', b: 'm', c: 'n' });
+    expect(parseLookPresentation({ a: 'm' })).toEqual({ a: 'm' });
+    expect(parseLookPresentation(undefined)).toEqual({});
+  });
+});
+
+describe('a look keyed by the name (heroes.ts) still ends up agreeing', () => {
+  it('when every candidate name brings its own tagged look, the final name and title fit the final look', () => {
+    const looks = ['x-f', 'x-m', 'x-n'] as const;
+    LOOK_PRESENTATION['x-f'] = 'f'; LOOK_PRESENTATION['x-m'] = 'm'; LOOK_PRESENTATION['x-n'] = 'n';
+    const lookOf = (full: string) => looks[[...full].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 3]!;
+    for (let i = 0; i < 3000; i++) {
+      const classId = CLASS_IDS[i % CLASS_IDS.length]!;
+      const h = heroName2(`keyed:${i}`, classId, 'HYPER', lookOf);
+      expect(fits(LOOK_PRESENTATION[lookOf(h.full)]!, h.p, classId, h.title), `${h.full} → ${lookOf(h.full)}`).toBe(true);
+    }
+    for (const l of looks) delete LOOK_PRESENTATION[l];
   });
 });
