@@ -11454,3 +11454,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-052 -->
 ### 20261227-claude-v1-s3-052 — bundle split 1/2: the Temp Agency's `idleLine` moves to a leaf module (staffingLines.ts)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). StaffingPlan re-exports it. Part of K1 and S7's ~5.7 KB entry split. [Work log](worklogs/claude/20261227-claude-v1-s3-052.md).
+
+<!-- change: 20261227-claude-v1-s3-053 -->
+### 20261227-claude-v1-s3-053 — bundle split 2/2: `StaffingPlanLazy` in lazyScreens.ts (K1's ManageDrawerLazy pattern)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Lead file, its own commit. A closed `none` plan renders nothing; S2 and S7 switch their call sites next. Gates: tsc 0; vitest 4,001 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-053.md).

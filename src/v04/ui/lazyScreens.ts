@@ -1,4 +1,4 @@
-import { createElement, lazy, useSyncExternalStore, type ComponentType } from 'react';
+import { createElement, lazy, Suspense, useSyncExternalStore, type ComponentType } from 'react';
 
 /**
  * Performance audit (docs/32): the Crew, Gear, Company and Hire tabs load as separate chunks, so a phone parses only
@@ -95,6 +95,14 @@ const branches = screen(() => import('./hq/BranchOfficesRoom'), m => m.BranchOff
 export const BranchOfficesScreen = branches.Component;
 const competitor = screen(() => import('./hq/CompetitorRoom'), m => m.CompetitorRoom);
 export const CompetitorScreen = competitor.Component;
+// v1.0 S3 (bundle split, K1 and S7's proposal; I1 scheduled it): the Staffing plan is a chunk, K1's ManageDrawerLazy
+// pattern. DungeonChips (S2) and HomeScreen (S7) import `StaffingPlanLazy as StaffingPlan` (the props are the same). A
+// closed plan with no button of its own (`variant="none"`) renders nothing and loads nothing; the others load on idle.
+const staffingPlan = screen(() => import('./StaffingPlan'), m => m.StaffingPlan);
+const StaffingPlanScreen = staffingPlan.Component;
+export function StaffingPlanLazy(p: Parameters<typeof StaffingPlanScreen>[0]) {
+  return p.variant === 'none' && !p.open ? null : createElement(Suspense, { fallback: null }, createElement(StaffingPlanScreen, p));
+}
 const BY_TAB = { crew, gear, company, hq, tavern } as const; // v1.0 S3: the `hire` stopgap retired; hiring is the Mixer’s
 /** v0.9.2 R-099: has this tab's chunk loaded (so its screen, not a Retry button, is on show)? */
 export const screenReady = (tab: string) => (tab in BY_TAB ? BY_TAB[tab as keyof typeof BY_TAB].ready() : true);
@@ -110,7 +118,7 @@ let prefetched = false;
 export function prefetchScreens(schedule: (run: () => void) => void = defaultSchedule): void {
   if (prefetched) return;
   prefetched = true;
-  schedule(() => { for (const s of [crew, gear, company, hq, tavern, notices, branches, competitor, remodel, reward, handbook, handbookPageSheet]) s.fetch().catch(() => { /* retried on first use */ }); });
+  schedule(() => { for (const s of [crew, gear, company, hq, tavern, notices, branches, competitor, remodel, reward, handbook, handbookPageSheet, staffingPlan]) s.fetch().catch(() => { /* retried on first use */ }); });
 }
 function defaultSchedule(run: () => void): void {
   if (typeof window === 'undefined') return;
