@@ -115,20 +115,7 @@ describe('the desk', () => {
     expect(calls.length + went.length).toBeGreaterThan(0);
     await done();
   });
-  it('GO bar off: Claim all is the one primary when there are two or more claims; a row’s button claims just that row', async () => {
-    const { setFeature } = await import('../src/v04/engine/features');
-    setFeature('goBar', false);
-    try {
-      const c = load('8h'), now = Date.now();
-      const calls: ((c: CompanyState) => CompanyState)[] = [];
-      const items = inTray(c, now, TODAY);
-      const { host, done } = await render(c, now, fn => calls.push(fn));
-      const all = host.querySelector<HTMLButtonElement>('[data-claim-all]');
-      expect(!!all).toBe(claimable(items) > 1);
-      expect(host.querySelectorAll('[data-tray-item]')).toHaveLength(items.length);
-      await done();
-    } finally { setFeature('goBar', true); }
-  });
+  // K1 (lead, 2026-12-27): the in-tray's own list and its Claim all went with the old tab bar; Next up (above) is GO's.
 });
 
 describe('search replaces Everything A to Z (and A to Z stays one tap away)', () => {

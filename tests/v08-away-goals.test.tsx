@@ -1,4 +1,3 @@
-import { featureOn } from '../src/v04/engine/features';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { addXp, hire, hirePrice } from '../src/v04/engine/actions';

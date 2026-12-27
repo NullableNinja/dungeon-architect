@@ -1,4 +1,4 @@
-import { barItem, button, checkScreen, defendButton, dismissTip, expect, GO_BAR, mainNav, readCompany, roomTitle, selectRoom, test, dismissAway, expectRoom } from './session.mjs';
+import { barItem, button, checkScreen, defendButton, dismissTip, expect, mainNav, readCompany, roomTitle, selectRoom, test, dismissAway, expectRoom } from './session.mjs';
 import { advanceRaid, firstOffer } from './raid-actions.mjs';
 
 const MAX_ROLLS = 80;
@@ -16,9 +16,8 @@ test('a fresh phone session finishes a raid and returns Home', async ({ app }, i
   await page.goto('./');
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
-  // v0.10 navigation (docs/42): the red Defend button in the bar opens the frontier's next raid. Under the GO bar (K1,
-  // case study) GO is Defend on the Dungeons page, one Town place away.
-  if (GO_BAR) await selectRoom(page, 'Dungeons');
+  // v0.10 navigation (docs/42) and K1's GO bar: GO is Defend on the Dungeons page, one Town place away.
+  await selectRoom(page, 'Dungeons');
   const start = defendButton(page);
   await expect(start).toBeVisible();
   await expect(start).not.toHaveAttribute('aria-disabled', 'true');
@@ -70,7 +69,6 @@ test('a fresh phone session finishes a raid and returns Home', async ({ app }, i
   expect(rolls).toBeGreaterThan(0);
   await checkScreen(app, info, 'first-outcome');
   await home.tap();
-  if (!GO_BAR) await expect(barItem(page, 'Dungeons')).toHaveAttribute('aria-current', 'page'); // the GO bar has no room tabs
   await expectRoom(page, 'dungeons');
   await expect(start).not.toHaveAttribute('aria-disabled', 'true');
   await checkScreen(app, info, 'first-home-return');

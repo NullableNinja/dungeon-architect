@@ -8,7 +8,7 @@ import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { featureOn, setFeature } from '../src/v04/engine/features';
+import { FEATURES } from '../src/v04/engine/features';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { V04_SAVE_KEY } from '../src/v04/engine/save';
 import { defendState } from '../src/v04/ui/defend';
@@ -25,8 +25,8 @@ describe('the GO bar', () => {
   beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
   afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; });
 
-  it('is on in the live game (v0.34, Tommy approved the case study and asked for it live)', () => {
-    expect(featureOn('goBar')).toBe(true);
+  it('is the only bar: the switch is gone (lead, 2026-12-27, after v0.34 shipped it to everyone)', () => {
+    expect('goBar' in FEATURES).toBe(false);
   });
 
   it('three buttons in a Main landmark over the sheets: Back, GO with its task, Town (marked when it is the page)', () => {
@@ -139,10 +139,10 @@ describe('long-press GO and the Defend fix', () => {
   });
 });
 
-describe('the app with the GO bar on', () => {
+describe('the app with the GO bar', () => {
   let host: HTMLDivElement; let root: Root;
-  beforeEach(() => { setFeature('goBar', true); localStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
-  afterEach(() => { reactAct(() => root.unmount()); host.remove(); localStorage.clear(); document.body.innerHTML = ''; setFeature('goBar', null); });
+  beforeEach(() => { localStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+  afterEach(() => { reactAct(() => root.unmount()); host.remove(); localStorage.clear(); document.body.innerHTML = ''; });
   const settle = async (ms = 0) => { for (let i = 0; i < 4; i++) await reactAct(async () => { await new Promise(r => setTimeout(r, ms)); }); };
   const click = async (el: Element | null | undefined) => { expect(el).toBeTruthy(); reactAct(() => { (el as HTMLElement).click(); }); await settle(); };
   const title = () => document.querySelector('.v10-room h1')?.textContent;
