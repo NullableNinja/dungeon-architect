@@ -2493,6 +2493,223 @@
       "id": "wisp_consultant",
       "file": "wisp_consultant_06.png",
       "batch": "CS16"
+    },
+    {
+      "look": "knight_b_10",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "knight_b_11",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "knight_b_12",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "special_a_01",
+      "kind": "hero",
+      "id": "knight",
+      "file": "special_a_01.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "mage_b_10",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "mage_b_11",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "mage_b_12",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "special_a_02",
+      "kind": "hero",
+      "id": "mage",
+      "file": "special_a_02.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "cleric_b_10",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "cleric_b_11",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "cleric_b_12",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "special_a_07",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "special_a_07.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "rogue_b_10",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "rogue_b_11",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "rogue_b_12",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "special_a_03",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "special_a_03.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "ranger_b_10",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "ranger_b_11",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "ranger_b_12",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "special_a_05",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "special_a_05.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "barbarian_b_10",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "barbarian_b_11",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "barbarian_b_12",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "special_a_04",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "special_a_04.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "bard_b_10",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "bard_b_11",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "bard_b_12",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "special_a_06",
+      "kind": "hero",
+      "id": "bard",
+      "file": "special_a_06.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "paladin_b_10",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "paladin_b_11",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "paladin_b_12",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_12.png",
+      "batch": "CS17"
     }
   ]
 }
