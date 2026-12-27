@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { layoutOf, newDungeon, station, stationedIn, type DungeonState } from '../src/v04/engine/dungeon';
 import { walk } from '../src/v04/engine/board';
@@ -13,6 +13,11 @@ import {
   divisionTabs, hqDungeons, newDivisionDungeon, parcelsFor, switchDivision, type DivisionId,
 } from '../src/v04/engine/divisions';
 import { BOSS_GATES, DIVISION_TILE_IDS, type TileId } from '../src/v04/engine/types';
+import { setFeature as pinIntro } from '../src/v04/engine/features';
+// v0.36.1 put the docs/74 walkthrough (`intro`) live. It replaces the v0.8 first session for new companies and files the
+// orientation as seen on loading an established save; these tests cover the switch-off path, so they pin it off.
+beforeAll(() => pinIntro('intro', false));
+afterAll(() => pinIntro('intro', null));
 
 const unlocked = (seed = 'div'): CompanyState => ({ ...newCompany(seed), buyouts: 1 });
 const count = (d: DungeonState, kind: TileId) => d.tiles.filter(t => t.kind === kind).length;

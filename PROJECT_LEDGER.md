@@ -12921,3 +12921,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
 - Now true: intro, rivalLadder, recruitTiers, trueScale, names2, leapfrog. caps, econV2, currencyMerge, endless, liveEvents, bestiary and store stay P.
 - There is no `acts` switch. Tests are in e9-060. [Work log](worklogs/claude/20261227-claude-v1-e9-059.md).
+
+<!-- change: 20261227-claude-v1-e9-060 -->
+### 20261227-claude-v1-e9-060 — tests for the v0.36.1 demo set: what each switch changes is intended; off-path tests pin it off
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- 71 failures, traced switch by switch: intro 45, recruitTiers 10, rivalLadder 9, leapfrog 4, every switch 1 (v1-features). None is an engine bug.
+- audit-invariants now runs introSync after each action, as the app does. The other off-path tests pin their switch off.
+- The hero cap and the lfBase/lfAt stamps are intended; the tests now assert them.
+- Full vitest 4247/0. LONG guards 62/0 (all 19 LONG-only ran). [Work log](worklogs/claude/20261227-claude-v1-e9-060.md).

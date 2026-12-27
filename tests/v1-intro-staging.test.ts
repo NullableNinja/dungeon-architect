@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
 import { FEATURES } from '../src/v04/engine/features';
+/** The shipped value (on live since v0.36.1, the lead); each block sets the switch it tests and restores this. */
+const SHIPPED = FEATURES.intro;
 import { startRaid } from '../src/v04/engine/raid';
 import { layoutOf } from '../src/v04/engine/dungeon';
 import {
@@ -12,6 +14,8 @@ import {
 const withD1 = (c: CompanyState, patch: object): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === 1 ? { ...d, ...patch } : d)) });
 
 describe('staging off: no change for anyone', () => {
+  beforeEach(() => { FEATURES.intro = false; });
+  afterEach(() => { FEATURES.intro = SHIPPED; });
   it('with the switch off, a new player company is not staged', () => {
     const c = startRaid(newPlayerCompany('stage-off'), 1);
     expect(introStaged(c, 1)).toBe(false);
@@ -28,7 +32,7 @@ describe('staging off: no change for anyone', () => {
 
 describe('staging on', () => {
   beforeEach(() => { FEATURES.intro = true; });
-  afterEach(() => { FEATURES.intro = false; });
+  afterEach(() => { FEATURES.intro = SHIPPED; });
 
   it('applies only to Dungeon 1 of a walkthrough company, before the clear, outside replays', () => {
     const c = newPlayerCompany('stage-on');

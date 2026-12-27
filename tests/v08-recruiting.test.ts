@@ -27,6 +27,10 @@ beforeAll(async () => { await prefetchStatement(); }); // loaded once, it render
  */
 const load = (name: string) => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
 import { V2_ACTIVE } from './econGate';
+import { setFeature as pinRecruitTiers } from '../src/v04/engine/features';
+// v0.36.1 put Recruit Tiers (`recruitTiers`) live: they replace these Hire cards and the bulk order; these tests cover the switch-off path, so they pin it off.
+beforeAll(() => pinRecruitTiers('recruitTiers', false));
+afterAll(() => pinRecruitTiers('recruitTiers', null));
 /** 8 h golden company: rank 4, dungeons 1–5 cleared, frontier dungeon 6, plenty of staff (hires cost gold). */
 const mid = (): CompanyState => { const c = load('8h'); return { ...c, prefs: { ...c.prefs, autoEquip: false } }; }; // auto-equip off: speed only
 const withRaids = (c: CompanyState, raids: number): CompanyState => ({ ...c, counters: { ...c.counters, raids } });

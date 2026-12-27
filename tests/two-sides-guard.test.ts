@@ -76,7 +76,8 @@ describe.runIf(FM)('guard 4: Farm mode (formula, every golden save, absences 30 
   });
   it('the switch off: Farm mode pays nothing', () => {
     const { c, t0 } = farming('20h');
-    expect(farm.farmPay(c, t0 + 8 * H)).toEqual({ hours: 0, trips: 0, gold: 0, intel: 0 });
+    setFeature(LADDER_ID, false); // ships on since v0.36.1
+    try { expect(farm.farmPay(c, t0 + 8 * H)).toEqual({ hours: 0, trips: 0, gold: 0, intel: 0 }); } finally { setFeature(LADDER_ID, null); }
   });
 });
 

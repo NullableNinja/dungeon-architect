@@ -6,7 +6,7 @@
 import { act as reactAct, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import axe from 'axe-core';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, afterAll, beforeAll } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { newDungeon } from '../src/v04/engine/dungeon';
 import { pickAppearance } from '../src/v04/engine/appearances';
@@ -18,6 +18,10 @@ import { VISIT_CARD_SIZE, layoutVisitCard } from '../src/v04/ui/siteVisit/visitS
 import { momentLine, shareInput } from '../src/v04/ui/siteVisit/FieldReport';
 import type { Act } from '../src/v04/ui/act';
 import type { ClassId } from '../src/v04/engine/types';
+import { setFeature as pinRivalLadder } from '../src/v04/engine/features';
+// v0.36.1 put the rival ladder live: a visit is then a ladder trip and its card names the C2 firm. These tests cover the classic campaign's card (Brimstone et al.), so they pin it off.
+beforeAll(() => pinRivalLadder('rivalLadder', false));
+afterAll(() => pinRivalLadder('rivalLadder', null));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const AXE_RULES = ['aria-allowed-attr', 'aria-allowed-role', 'aria-prohibited-attr', 'aria-required-children', 'aria-required-parent', 'aria-valid-attr-value',

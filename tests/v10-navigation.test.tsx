@@ -5,7 +5,7 @@ import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi, afterAll } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { awaySummary } from '../src/v04/engine/away';
 import { stationedIn } from '../src/v04/engine/dungeon';
@@ -21,6 +21,10 @@ import {
   EVERYTHING, isTabRoot, hqGroups, LEGACY_TAB, PARENT, ROOM, ROOMS, targetOfTab, targetOfWhere, trail,
   type CompanySection, type GearSection, type NavTarget, type Room, type ShellSheet,
 } from '../src/v04/ui/rooms';
+import { setFeature as pinIntro } from '../src/v04/engine/features';
+// v0.36.1 put the docs/74 walkthrough (`intro`) live: a fresh app starts in it. These navigation tests cover the classic shell, so they pin it off.
+beforeAll(() => pinIntro('intro', false));
+afterAll(() => pinIntro('intro', null));
 
 const fixture = (name: string) => readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8');
 const load = (name: string) => decodeSave(fixture(name));

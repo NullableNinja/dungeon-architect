@@ -4,7 +4,7 @@ import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-ins for fixtures and the source scan; the browser project has no Node types.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { V04_SAVE_KEY, decodeSave, encodeSave } from '../src/v04/engine/save';
 import { resetGuide } from '../src/v04/ui/guide/queue';
 import { BUILD } from '../src/v04/ui/buildInfo';
@@ -34,6 +34,11 @@ import { createRng } from '../src/engine/rng';
 import { claimIncome, pendingIncome } from '../src/v04/engine/dungeon';
 import { addXp } from '../src/v04/engine/actions';
 import { V2_ACTIVE } from './econGate';
+import { setFeature as pinIntro } from '../src/v04/engine/features';
+// v0.36.1 put the docs/74 walkthrough (`intro`) live. It replaces the v0.8 first session for new companies and files the
+// orientation as seen on loading an established save; these tests cover the switch-off path, so they pin it off.
+beforeAll(() => pinIntro('intro', false));
+afterAll(() => pinIntro('intro', null));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

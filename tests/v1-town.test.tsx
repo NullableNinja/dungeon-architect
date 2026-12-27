@@ -203,10 +203,12 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
     }
   });
   it('during Dungeon 1 a closed building is hidden; after it, every building shows (closed ones fenced)', () => {
+    setFeature('intro', false); // the classic Town; the walkthrough's gating is the next block (intro live since v0.36.1)
     const c = newPlayerCompany('town-d1');
     expect(duringFirstDungeon(c)).toBe(true);
     expect(ids(c)).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice']); // the Notice Board opens later
     expect(ids(load('3h'))).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard']);
+    setFeature('intro', null);
   });
 });
 

@@ -3,13 +3,17 @@
 // and what the next hire costs; the "Hired ✓" rest belongs to the recruit who was hired, not to the card's slot.
 import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, afterAll, beforeAll } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { hireCostFor } from '../src/v04/engine/roster';
 import { TUNING } from '../src/v04/engine/data';
 import { abbreviate } from '../src/v04/engine/format';
 import type { Act } from '../src/v04/ui/act';
 import { HIRE_COOLDOWN_MS, HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hiring is the HiringBoard (the Mixer's Recruit; the Tavern is adventurers)
+import { setFeature as pinRecruitTiers } from '../src/v04/engine/features';
+// v0.36.1 put Recruit Tiers (`recruitTiers`) live: they replace these Hire cards and the bulk order; these tests cover the switch-off path, so they pin it off.
+beforeAll(() => pinRecruitTiers('recruitTiers', false));
+afterAll(() => pinRecruitTiers('recruitTiers', null));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;

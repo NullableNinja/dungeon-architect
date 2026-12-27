@@ -1,7 +1,7 @@
 // v0.8 pre-publish review fixes (20261223-claude-v08-review-fixes-001): one regression per finding.
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Suspense } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { prerender } from 'react-dom/static';
@@ -22,6 +22,11 @@ import { announceUnlocks, baselineUnlocks, isEarned, isUnlocked, pendingAnnounce
 import { HomeScreen } from '../src/v04/ui/HomeScreen';
 import { lazyScreen } from '../src/v04/ui/lazyScreens';
 import type { Act } from '../src/v04/ui/act';
+import { setFeature as pinIntro } from '../src/v04/engine/features';
+// v0.36.1 put the docs/74 walkthrough (`intro`) live. It replaces the v0.8 first session for new companies and files the
+// orientation as seen on loading an established save; these tests cover the switch-off path, so they pin it off.
+beforeAll(() => pinIntro('intro', false));
+afterAll(() => pinIntro('intro', null));
 
 const act: Act = () => {};
 const H = 3_600_000;

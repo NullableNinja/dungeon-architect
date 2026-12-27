@@ -4,7 +4,7 @@
 // unlock (3rd win in Dungeon 4), save repair and golden-save round trips, and the doc 54 numbers on this engine.
 // @ts-ignore -- Node built-ins; the browser project has no Node types.
 import { readdirSync, readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterAll, beforeAll } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { newDungeon } from '../src/v04/engine/dungeon';
 import { raidPot, soulsPerHour } from '../src/v04/engine/data05';
@@ -24,6 +24,10 @@ import { handbookPage } from '../src/v04/ui/help/handbook';
 import { pickAppearance } from '../src/v04/engine/appearances';
 import { CLASS_IDS, type ClassId } from '../src/v04/engine/types';
 import { mainRaid, study } from '../tools/sim/siteVisit';
+import { setFeature as pinRivalLadder } from '../src/v04/engine/features';
+// v0.36.1 put the rival ladder (`rivalLadder`) live: every Site Visit is then a ladder trip (firm CEOs, ladder pay; Q2's guards). These tests cover the classic doc 54 campaign, the switch-off path, so they pin it off.
+beforeAll(() => pinRivalLadder('rivalLadder', false));
+afterAll(() => pinRivalLadder('rivalLadder', null));
 
 const HOUR = 3_600_000;
 /** A company at Dungeon 4 with `wins` wins, D1–D3 cleared, and a few Case Files cards. */

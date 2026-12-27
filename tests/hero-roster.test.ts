@@ -3,16 +3,17 @@ import { decodeSave, encodeSave } from '../src/v04/engine/save'; // first: the e
 import type { CompanyState } from '../src/v04/engine/company';
 import { setFeature } from '../src/v04/engine/features';
 import {
-  HEROES, heroInvestBonus, equipHero, forgeHeroGear, heroForgeCost, heroGear, heroItemPct, heroLevel, heroPowerMult, heroTrainCost, heroUpgradeCost, isHero, trainHero, tripLevel, upgradeHeroGear, wornByHero,
+  HEROES, heroCapped, heroInvestBonus, equipHero, forgeHeroGear, heroForgeCost, heroGear, heroItemPct, heroLevel, heroPowerMult, heroTrainCost, heroUpgradeCost, isHero, trainHero, tripLevel, upgradeHeroGear, wornByHero,
 } from '../src/v04/engine/heroRoster';
 import { ladderPowerOf } from '../src/v04/engine/rivalLadder';
+import { heroLevelCap } from '../src/v04/engine/leapfrogHeroes';
 import { beginVisit } from '../src/v04/engine/siteVisit';
 import { recruitHero } from '../src/v04/engine/siteVisitAgents';
 import { siteCompany } from '../tools/sim/siteVisit';
 import { CONTENT, gearDef } from '../src/v04/engine/content';
 
 beforeEach(() => { setFeature('rivalLadder', true); });
-afterEach(() => { setFeature('rivalLadder', null); });
+afterEach(() => { setFeature('rivalLadder', null); setFeature('leapfrog', null); });
 const hero = { card: 'card-hero', cls: 'mage' as const, name: 'Mei', look: 'a' };
 /** An unlock-point company with one hero on the roster and gold to spend. */
 const withHero = (): CompanyState => ({ ...recruitHero(siteCompany('hero-roster'), hero, 0).company, gold: 1e9 });
@@ -89,9 +90,21 @@ describe('hero roster: diminishing returns (lead 2026-12-27)', () => {
     expect(heroInvestBonus(100)).toBeLessThanOrEqual(HEROES.investCap);
     const steps = [0, 0.1, 0.2, 0.3].map(heroInvestBonus);
     expect(steps[1]! - steps[0]!).toBeGreaterThan(steps[2]! - steps[1]!);
+    setFeature('leapfrog', false); // the uncapped path: only the diminishing returns bound it
     let c = withHero();
     for (let i = 0; i < 60; i += 1) c = trainHero({ ...c, gold: 1e15 }, hero.card);
     expect(heroPowerMult(c, hero.card)).toBeLessThan(1 + HEROES.investCap);
+    setFeature('leapfrog', null);
+  });
+  it('leapfrog on (live since v0.36.1): training stops at the hero level cap, 10 + 5 a dungeon cleared', () => {
+    setFeature('leapfrog', true);
+    let c = withHero();
+    expect(heroCapped(c, hero.card)).toBe(false);
+    for (let i = 0; i < 60 && !heroCapped(c, hero.card); i += 1) c = trainHero({ ...c, gold: 1e15 }, hero.card);
+    expect(heroCapped(c, hero.card)).toBe(true);
+    expect(heroLevel(c, hero.card)).toBe(heroLevelCap(c));
+    expect(() => trainHero({ ...c, gold: 1e15 }, hero.card)).toThrow(/Hero levels past \d+ open with the next dungeon cleared/);
+    setFeature('leapfrog', null);
   });
 });
 

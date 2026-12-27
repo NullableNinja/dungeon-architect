@@ -3,7 +3,7 @@
 import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi, afterAll } from 'vitest';
 import { featureOn, setFeature } from '../src/v04/engine/features'; // v1.0 E9
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { CONTENT } from '../src/v04/engine/content';
@@ -42,6 +42,10 @@ import { objectiveText } from '../src/v04/ui/DailyBriefing';
 import { TrayItem } from '../src/v04/ui/FranchiseEditor';
 import { COMPONENTS } from '../src/v04/engine/franchise';
 import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
+import { setFeature as pinRecruitTiers } from '../src/v04/engine/features';
+// v0.36.1 put Recruit Tiers (`recruitTiers`) live: they replace these Hire cards and the bulk order; these tests cover the switch-off path, so they pin it off.
+beforeAll(() => pinRecruitTiers('recruitTiers', false));
+afterAll(() => pinRecruitTiers('recruitTiers', null));
 beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

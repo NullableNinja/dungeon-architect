@@ -10,6 +10,10 @@ import { HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hi
 import { StaffingPlan } from '../src/v04/ui/StaffingPlan';
 import type { Act } from '../src/v04/ui/act';
 import { V2_ACTIVE } from './econGate';
+import { setFeature as pinRecruitTiers } from '../src/v04/engine/features';
+// v0.36.1 put Recruit Tiers (`recruitTiers`) live: they replace these Hire cards and the bulk order; these tests cover the switch-off path, so they pin it off.
+beforeAll(() => pinRecruitTiers('recruitTiers', false));
+afterAll(() => pinRecruitTiers('recruitTiers', null));
 
 /**
  * Package B step 4 (docs/proposals/pkg-B §3, §5, §6): Tavern bulk hiring ×1 / ×10 / Max with one reveal and the rate

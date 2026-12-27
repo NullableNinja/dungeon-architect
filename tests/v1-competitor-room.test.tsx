@@ -32,25 +32,30 @@ describe('Competitor Analysis, its own room', () => {
     expect(EVERYTHING.find(e => e.feature === 'site_visits')?.target).toEqual({ room: 'competitor' });
   });
   it('one red primary per stage: Start a Site Visit, Continue · Day N, File the report; locked says when it opens', async () => {
-    const cases: [string, RegExp, string][] = [['v022-40h', /^Start a Site Visit/, 'none'], ['v022-visit-roll', /^Continue · Day \d+/, 'visit'], ['v022-visit-over', /^File the report/, 'report']];
-    for (const [name, label, stage] of cases) {
-      const c = load(name);
-      expect(siteVisitsOpen(c), name).toBe(true);
-      const s = competitorStatus(c, Date.now());
-      expect(s.stage, name).toBe(stage);
-      const r = await mount(<CompetitorRoom company={c} act={() => {}} />);
-      const primaries = r.host.querySelectorAll('.k-btn--primary');
-      expect(primaries, name).toHaveLength(1);
-      expect(primaries[0]!.querySelector('.k-btn-label')!.textContent, name).toMatch(label);
-      expect(r.host.querySelector('[data-ca-title]')!.textContent).toBe(s.title);
+    // classic layout: the rival ladder (live since v0.36.1) adds its own section, tested where it is switched on
+    const { setFeature: pinLadder } = await import('../src/v04/engine/features');
+    pinLadder('rivalLadder', false);
+    try {
+      const cases: [string, RegExp, string][] = [['v022-40h', /^Start a Site Visit/, 'none'], ['v022-visit-roll', /^Continue · Day \d+/, 'visit'], ['v022-visit-over', /^File the report/, 'report']];
+      for (const [name, label, stage] of cases) {
+        const c = load(name);
+        expect(siteVisitsOpen(c), name).toBe(true);
+        const s = competitorStatus(c, Date.now());
+        expect(s.stage, name).toBe(stage);
+        const r = await mount(<CompetitorRoom company={c} act={() => {}} />);
+        const primaries = r.host.querySelectorAll('.k-btn--primary');
+        expect(primaries, name).toHaveLength(1);
+        expect(primaries[0]!.querySelector('.k-btn-label')!.textContent, name).toMatch(label);
+        expect(r.host.querySelector('[data-ca-title]')!.textContent).toBe(s.title);
+        await r.done();
+      }
+      const fresh = load('fresh');
+      expect(competitorStatus(fresh, Date.now()).stage).toBe('locked');
+      const r = await mount(<CompetitorRoom company={fresh} act={() => {}} />);
+      expect(r.host.querySelector('.k-btn--primary')).toBeNull();
+      expect(r.host.textContent).toContain('Opens after 3 wins in Dungeon 4');
       await r.done();
-    }
-    const fresh = load('fresh');
-    expect(competitorStatus(fresh, Date.now()).stage).toBe('locked');
-    const r = await mount(<CompetitorRoom company={fresh} act={() => {}} />);
-    expect(r.host.querySelector('.k-btn--primary')).toBeNull();
-    expect(r.host.textContent).toContain('Opens after 3 wins in Dungeon 4');
-    await r.done();
+    } finally { pinLadder('rivalLadder', null); }
   });
   it('a raid in progress does not block a visit (lead, Tommy\'s greyed "Send Yara to Brimstone"): the engine starts it and the room\'s primary stays live', async () => {
     const { applicants, startBlock, startVisit } = await import('../src/v04/engine/siteVisit');

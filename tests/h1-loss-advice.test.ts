@@ -3,13 +3,18 @@
 // and four hires never moved the odds. A fix that leaves the odds where they are never outranks one that moves them.
 // @ts-ignore -- Node built-ins for the fixtures; the browser project has no Node types.
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getStronger, nextRaidOdds, oddsBand } from '../src/v04/engine/advice';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
 import { dismissOutcome } from '../src/v04/engine/raid';
 import { decodeSave } from '../src/v04/engine/save';
 import { playRaid } from '../src/v04/engine/simulate';
 import type { CompanyState } from '../src/v04/engine/company';
+import { setFeature as pinIntro } from '../src/v04/engine/features';
+// v0.36.1 put the docs/74 walkthrough (`intro`) live. It replaces the v0.8 first session for new companies and files the
+// orientation as seen on loading an established save; these tests cover the switch-off path, so they pin it off.
+pinIntro('intro', false); // at load: the loss states below are built while the file is collected
+afterAll(() => pinIntro('intro', null));
 
 const value = (o: { win: number; worn: number } | null | undefined) => (o ? o.win + o.worn / 100 : -1);
 /** Loss states: the first losses of a fresh company that takes each top fix, and the golden saves waiting on a loss. */
@@ -120,6 +125,7 @@ describe('strengthNote', () => {
   it('a normal-build D1 loss with Long odds gets a concrete line; a state that is not Long gets none', async () => {
     const { nextRaidOdds, oddsBand } = await import('../src/v04/engine/advice');
     const { strengthNote } = await import('../src/v04/engine/strengthNote');
+    pinIntro('intro', false); // a normal build (the D2 helper above resets every switch to its default)
     let c = newPlayerCompany('h1-e'), seen = 0;
     for (let k = 0; k < 8 && !c.dungeons[0]!.cleared; k++) {
       const r = playRaid(c, 1); c = r.company;

@@ -14,12 +14,12 @@ import type { Act } from '../src/v04/ui/act';
 import { HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hiring is the HiringBoard (the Mixer's Recruit; the Tavern is adventurers)
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-afterEach(() => { setFeature('intro', null); setEconLiteR6(true); document.body.innerHTML = ''; });
+afterEach(() => { setFeature('intro', null); setFeature('recruitTiers', null); setEconLiteR6(true); document.body.innerHTML = ''; });
 const walking = (c: CompanyState): CompanyState => ({ ...c, intro: { beat: 'b1' } as unknown as CompanyState['intro'] });
 
 describe('S3 × E6: the Tavern in the walkthrough', () => {
   it('walkthrough off: the bulk order shows', () => {
-    setFeature('intro', false); setEconLiteR6(true);
+    setFeature('intro', false); setFeature('recruitTiers', false); setEconLiteR6(true); // the bulk order is the pre-Recruit-Tiers board
     expect(renderToStaticMarkup(<HiringBoard company={newCompany('s3-intro-off')} act={() => {}} />)).toContain('data-bulk="tavern"');
   });
   it('walkthrough on: no bulk order, and a single hire stays unposted', () => {

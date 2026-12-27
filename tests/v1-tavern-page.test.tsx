@@ -29,20 +29,25 @@ describe('the Tavern page', () => {
     expect(EVERYTHING.some(e => e.target.room === 'tavern')).toBe(true);
   });
   it('three sections with jump chips; Competitor Analysis has its one red primary; adventurers listed with Seniority', async () => {
-    for (const name of ['v022-40h', 'v022-visit-roll']) {
-      const c = load(name);
-      const r = await mount(c);
-      expect([...r.host.querySelectorAll('[data-ho-jump]')].map(b => b.textContent)).toEqual(['Competitor Analysis', 'Adventurers', 'Case Files']);
-      expect(r.host.querySelectorAll('#tv-rivals .k-btn--primary')).toHaveLength(1);
-      const team = adventurers(c, Date.now());
-      const rows = [...r.host.querySelectorAll('[data-adventurer]')];
-      expect(rows.map(e => e.getAttribute('data-adventurer'))).toEqual(team.map(a => a.card));
-      for (const [i, a] of team.entries()) expect(rows[i]!.textContent).toContain(`Seniority ${a.seniority}`);
-      if (c.siteVisit) expect(rows[0]?.getAttribute('data-away')).toBe('true'); // the agent on the visit leads
-      if (!team.length) expect(r.host.querySelector('[data-no-adventurers]')).toBeTruthy();
-      expect(!!r.host.querySelector('#tv-files .k-lockchip'), name).toBe(!isUnlocked(c, 'case_files'));
-      await r.done();
-    }
+    // classic layout: the rival ladder (live since v0.36.1) adds its own section, tested where it is switched on
+    const { setFeature: pinLadder } = await import('../src/v04/engine/features');
+    pinLadder('rivalLadder', false);
+    try {
+      for (const name of ['v022-40h', 'v022-visit-roll']) {
+        const c = load(name);
+        const r = await mount(c);
+        expect([...r.host.querySelectorAll('[data-ho-jump]')].map(b => b.textContent)).toEqual(['Competitor Analysis', 'Adventurers', 'Case Files']);
+        expect(r.host.querySelectorAll('#tv-rivals .k-btn--primary')).toHaveLength(1);
+        const team = adventurers(c, Date.now());
+        const rows = [...r.host.querySelectorAll('[data-adventurer]')];
+        expect(rows.map(e => e.getAttribute('data-adventurer'))).toEqual(team.map(a => a.card));
+        for (const [i, a] of team.entries()) expect(rows[i]!.textContent).toContain(`Seniority ${a.seniority}`);
+        if (c.siteVisit) expect(rows[0]?.getAttribute('data-away')).toBe('true'); // the agent on the visit leads
+        if (!team.length) expect(r.host.querySelector('[data-no-adventurers]')).toBeTruthy();
+        expect(!!r.host.querySelector('#tv-files .k-lockchip'), name).toBe(!isUnlocked(c, 'case_files'));
+        await r.done();
+      }
+    } finally { pinLadder('rivalLadder', null); }
   });
   it('before Competitor Analysis opens, each section says when, and there is no primary', async () => {
     const r = await mount(load('fresh'));

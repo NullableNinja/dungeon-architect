@@ -95,7 +95,8 @@ describe('rival ladder: a trip', () => {
     const filed = fileReport(c, 0);
     if (r.ladder!.completed) {
       expect(r.gold).toBeGreaterThanOrEqual(ladderGold(4, 1));
-      expect(filed.rivalLadder).toEqual({ best: 1, current: 2 });
+      // Leapfrog (live since v0.36.1) also stamps its start (lfBase) and held frontier (lfAt) on the first ladder trip.
+      expect(filed.rivalLadder).toEqual({ best: 1, current: 2, lfBase: expect.any(Number), lfAt: expect.any(Number) });
       expect(filed.siteVisits!.intelPoints).toBeGreaterThanOrEqual(ladderIntel(1));
     } else {
       expect(filed.rivalLadder?.best ?? 0).toBe(0);
@@ -126,7 +127,7 @@ describe('rival ladder: pay and milestones', () => {
     const at10 = ladderPay(c, 4, 10, true);
     expect([at10.first, at10.marketShare, at10.crates, at10.tickets]).toEqual([true, 1, 1, 0]);
     c = recordLadder(c, at10);
-    expect(c.rivalLadder).toEqual({ best: 10, current: 11, marketShare: 1 });
+    expect(c.rivalLadder).toEqual({ best: 10, current: 11, marketShare: 1, lfBase: expect.any(Number), lfAt: expect.any(Number) }); // + leapfrog's stamps
     const again = ladderPay(c, 4, 10, true);
     expect([again.first, again.marketShare, again.crates, again.gold > 0]).toEqual([false, 0, 0, true]);
     const top = ladderPay(c, 4, 100, true);

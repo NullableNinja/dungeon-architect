@@ -1,6 +1,6 @@
 // v0.8 WP-03 (the first session hooks) and WP-04 (the coach and explainers get out of the way).
 import { synergyIncomeMult } from '../src/v04/engine/franchise';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { FIRST_SESSION, afterFirstSessionRaid, firstRoomTile, isInterim, stampInterim } from '../src/v04/engine/firstSession';
@@ -17,6 +17,11 @@ import { FORKS_AUTO, EXPLAINERS, COACH_IDS } from '../src/v04/ui/help/handbook';
 import { coachMarks, coachMoment, coachStep, explainerDue, markAllSeen, markSeen, orientationOfferDue } from '../src/v04/ui/help/seen';
 import { V2_ACTIVE } from './econGate';
 import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
+import { setFeature as pinIntro } from '../src/v04/engine/features';
+// v0.36.1 put the docs/74 walkthrough (`intro`) live. It replaces the v0.8 first session for new companies and files the
+// orientation as seen on loading an established save; these tests cover the switch-off path, so they pin it off.
+beforeAll(() => pinIntro('intro', false));
+afterAll(() => pinIntro('intro', null));
 
 const noop = () => {};
 const MIN = 60_000;

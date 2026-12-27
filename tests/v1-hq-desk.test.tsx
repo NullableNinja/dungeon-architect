@@ -58,30 +58,35 @@ describe('the in-tray', () => {
 
 describe('the desk', () => {
   it('four department tiles (merge map); the nine departments stay one tap away; every HQ destination keeps its data-hq id', async () => {
-    const c = load('state-buyout'), now = Date.now();
-    const tiles = deskTiles(c, rowsOf(c, now), now);
-    expect(tiles).toHaveLength(9);
-    for (const t of tiles) expect(t.value).toBeTruthy();
-    const hub = hubTiles(c, rowsOf(c, now), now, inTray(c, now, TODAY));
-    expect(hub.map(t => t.id)).toEqual(['boardroom', 'partners', 'memo']); // Branch Offices is its own card and room (Tommy)
-    for (const t of hub) { expect(t.why).toBeTruthy(); expect(t.locked ?? t.status).toBeTruthy(); }
-    const { host, done } = await render(c, now);
-    for (const id of ['gear', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'board_meeting', 'site_visit', 'buyout', 'everything'])
-      expect(host.querySelector(`[data-hq="${id}"]`), id).not.toBeNull();
-    // Head Office (six buildings, 2026-12-26): one page of four sections with jump chips; no tile grid, no 13-block stack
-    for (const id of ['ho-rank', 'ho-branches', 'ho-board', 'ho-investors']) expect(host.querySelector(`#${id}`), id).not.toBeNull();
-    expect([...host.querySelectorAll('[data-ho-jump]')].map(b => b.textContent)).toEqual(['Rank', 'Branch Offices', 'Boardroom', 'Investors']);
-    expect(host.querySelector('.hq-tiles--hub')).toBeNull();
-    expect(host.querySelector('#ho-board [data-boardroom]')).not.toBeNull();
-    expect(host.querySelector('#ho-rank [data-career-sheet]')).not.toBeNull();
-    // no data-hq id appears twice (the e2e taps them by id)
-    const ids = [...host.querySelectorAll('[data-hq]')].map(e => e.getAttribute('data-hq'));
-    expect(ids.length).toBe(new Set(ids).size);
-    expect(host.querySelector('[data-clock-out]')).toBeNull(); // Clock out is retired
-    // the quick-link chips are retired (I1 note 2): Dungeons and Crew are in the bar, the Tavern and Forge in the Town,
-    // the Handbook and Settings in the Menu (S6); Gear keeps its HQ row (help hub: "Gear tab → HQ › Gear")
-    for (const id of ['dungeons', 'crew', 'hire', 'forge', 'handbook', 'settings']) expect(host.querySelector(`[data-hq="${id}"]`), id).toBeNull();
-    await done();
+    // classic layout: the rival ladder (live since v0.36.1) adds its own section, tested where it is switched on
+    const { setFeature: pinLadder } = await import('../src/v04/engine/features');
+    pinLadder('rivalLadder', false);
+    try {
+      const c = load('state-buyout'), now = Date.now();
+      const tiles = deskTiles(c, rowsOf(c, now), now);
+      expect(tiles).toHaveLength(9);
+      for (const t of tiles) expect(t.value).toBeTruthy();
+      const hub = hubTiles(c, rowsOf(c, now), now, inTray(c, now, TODAY));
+      expect(hub.map(t => t.id)).toEqual(['boardroom', 'partners', 'memo']); // Branch Offices is its own card and room (Tommy)
+      for (const t of hub) { expect(t.why).toBeTruthy(); expect(t.locked ?? t.status).toBeTruthy(); }
+      const { host, done } = await render(c, now);
+      for (const id of ['gear', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'board_meeting', 'site_visit', 'buyout', 'everything'])
+        expect(host.querySelector(`[data-hq="${id}"]`), id).not.toBeNull();
+      // Head Office (six buildings, 2026-12-26): one page of four sections with jump chips; no tile grid, no 13-block stack
+      for (const id of ['ho-rank', 'ho-branches', 'ho-board', 'ho-investors']) expect(host.querySelector(`#${id}`), id).not.toBeNull();
+      expect([...host.querySelectorAll('[data-ho-jump]')].map(b => b.textContent)).toEqual(['Rank', 'Branch Offices', 'Boardroom', 'Investors']);
+      expect(host.querySelector('.hq-tiles--hub')).toBeNull();
+      expect(host.querySelector('#ho-board [data-boardroom]')).not.toBeNull();
+      expect(host.querySelector('#ho-rank [data-career-sheet]')).not.toBeNull();
+      // no data-hq id appears twice (the e2e taps them by id)
+      const ids = [...host.querySelectorAll('[data-hq]')].map(e => e.getAttribute('data-hq'));
+      expect(ids.length).toBe(new Set(ids).size);
+      expect(host.querySelector('[data-clock-out]')).toBeNull(); // Clock out is retired
+      // the quick-link chips are retired (I1 note 2): Dungeons and Crew are in the bar, the Tavern and Forge in the Town,
+      // the Handbook and Settings in the Menu (S6); Gear keeps its HQ row (help hub: "Gear tab → HQ › Gear")
+      for (const id of ['dungeons', 'crew', 'hire', 'forge', 'handbook', 'settings']) expect(host.querySelector(`[data-hq="${id}"]`), id).toBeNull();
+      await done();
+    } finally { pinLadder('rivalLadder', null); }
   });
   it('a fresh company: locked tiles say why, the tray tells you it is a good place to stop when it is empty', async () => {
     const c = load('fresh'), now = Date.now();

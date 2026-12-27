@@ -1,5 +1,5 @@
 /** Regression tests for the mechanics audit fixes (docs/27_MECHANICS_AUDIT.md). Each test failed before its fix. */
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { claimIncome, dungeonOf, hireManager, pendingIncome } from '../src/v04/engine/dungeon';
 import { addXp, grantItem, itemValue } from '../src/v04/engine/actions';
@@ -8,6 +8,11 @@ import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { monsterStats } from '../src/v04/engine/stats';
 import { CONTENT } from '../src/v04/engine/content';
 import { MAX_RANK } from '../src/v04/engine/data';
+import { setFeature as pinIntro } from '../src/v04/engine/features';
+// v0.36.1 put the docs/74 walkthrough (`intro`) live. It replaces the v0.8 first session for new companies and files the
+// orientation as seen on loading an established save; these tests cover the switch-off path, so they pin it off.
+beforeAll(() => pinIntro('intro', false));
+afterAll(() => pinIntro('intro', null));
 
 const H = 3_600_000;
 const reload = (c: CompanyState) => decodeSave(encodeSave(c));
