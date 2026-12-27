@@ -8425,7 +8425,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261226-claude-v1-s3-010 -->
 ### 20261226-claude-v1-s3-010 — merge `claude/v1-ui` (4dc220f) into `claude/v1-s3`
-- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-010.md).
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict (a clean merge). [Work log](worklogs/claude/20261226-claude-v1-s3-010.md).
 
 <!-- change: 20261226-claude-v1-s3-011 -->
 ### 20261226-claude-v1-s3-011 — S3 shots refreshed on the merged head; two upstream art test failures recorded
@@ -8476,7 +8476,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261226-claude-v1-s3-013 -->
 ### 20261226-claude-v1-s3-013 — merge `claude/v1-ui` (3a21ea0) into `claude/v1-s3`
-- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-013.md).
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict (a clean merge). [Work log](worklogs/claude/20261226-claude-v1-s3-013.md).
 
 <!-- change: 20261226-claude-v1-s4-005 -->
 ### 20261226-claude-v1-s4-005 — S4: E8 cap chips (stubbed), the diagnosed fix as the primary, the grid above the panel, the away sheet in the Sheet grammar
@@ -9347,7 +9347,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261226-claude-v1-s3-018 -->
 ### 20261226-claude-v1-s3-018 — merge `claude/v1-ui` (318267cc: v1-features via v1-build c670829) into `claude/v1-s3`
-- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-018.md).
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict (a clean merge). [Work log](worklogs/claude/20261226-claude-v1-s3-018.md).
 
 <!-- change: 20261226-claude-v1-s3-019 -->
 ### 20261226-claude-v1-s3-019 — S3: E8's promotionTarget(rarity, c), E5's contract terms and E6's Tavern gating wired
@@ -10577,7 +10577,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: tests/h1-next-task.test.ts (all 31 golden saves: tier order, unique, every apply runs, cached; plus the rules); tsc 0; vitest 3845 passed; LONG 62 passed; e2e both sizes 176 passed, 2 skipped. [Work log](worklogs/claude/20261227-claude-h1-022.md).
 <!-- change: 20261227-claude-v1-s3-022 -->
 ### 20261227-claude-v1-s3-022 — merge `claude/v1-town` (b8a19491: S7's Town open requests, over current v1-build) into `claude/v1-s3`
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3). S7 asked for this so S3 can read `takeCrewRequest` and `takeTempAgencyRequest`. The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-022.md).
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). S7 asked for this so S3 can read `takeCrewRequest` and `takeTempAgencyRequest`. The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict (a clean merge). [Work log](worklogs/claude/20261227-claude-v1-s3-022.md).
 
 <!-- change: 20261227-claude-v1-s3-023 -->
 ### 20261227-claude-v1-s3-023 — S3: the Town's Careers, HR and Temp Agency places open their own sheet (S7's requests)
@@ -11365,7 +11365,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's brief (six buildings approved). HomeScreen's board-first branch (S7's file) via I1. Board share 0.606 at 390×844 and 0.480 at 360×640. Gates: tsc 0; vitest 3,704 passed; phone e2e 83 passed; small dungeons-first and pkga 9 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-024.md).
 <!-- change: 20261227-claude-v1-s3-024 -->
 ### 20261227-claude-v1-s3-024 — merge `claude/v1-build` (79a7443c) into `claude/v1-s3`
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-024.md).
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict (a clean merge). [Work log](worklogs/claude/20261227-claude-v1-s3-024.md).
 
 <!-- change: 20261227-claude-v1-s3-025 -->
 ### 20261227-claude-v1-s3-025 — S3: the Monster Mixer, push 1 (one page: Recruit, Your crew, Staffing, Careers, Mergers)
@@ -11546,7 +11546,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261227-claude-v1-s3-026 -->
 ### 20261227-claude-v1-s3-026 — merge `claude/v1-build` (ea5b243d) into `claude/v1-s3`
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-026.md).
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict (a clean merge). [Work log](worklogs/claude/20261227-claude-v1-s3-026.md).
 
 <!-- change: 20261227-claude-v1-s3-027 -->
 ### 20261227-claude-v1-s3-027 — rooms.ts: the mixer alias; hiring links go to the Monster Mixer; routes rows flipped (lead-owned, small)
@@ -11706,7 +11706,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261227-claude-v1-s3-030 -->
 ### 20261227-claude-v1-s3-030 — merge `claude/v1-build` (3f28e771) into `claude/v1-s3` (rooms.ts and routes.ts resolved: each side's own rows kept)
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-030.md).
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict (a clean merge). [Work log](worklogs/claude/20261227-claude-v1-s3-030.md).
 
 <!-- change: 20261226-claude-v1-town-045 -->
 ### 20261226-claude-v1-town-045 — merge `claude/v1-build` (S3's Monster Mixer push 1, H1 nextTask, S4's Blacksmith) into `claude/v1-town`
@@ -12066,7 +12066,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261227-claude-v1-s3-042 -->
 ### 20261227-claude-v1-s3-042 — merge `claude/v1-build` (4d4da099) into `claude/v1-s3`
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-042.md).
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict (a clean merge). [Work log](worklogs/claude/20261227-claude-v1-s3-042.md).
 
 <!-- change: 20261227-claude-v1-s3-043 -->
 ### 20261227-claude-v1-s3-043 — nav depth: S3's rows flipped (Arrange, Rename, Post are 2 taps from Town)
@@ -12091,7 +12091,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261227-claude-v1-s3-045 -->
 ### 20261227-claude-v1-s3-045 — merge `claude/v1-build` (8665e93d) into `claude/v1-s3` (GO bar live)
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-045.md).
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict (a clean merge). [Work log](worklogs/claude/20261227-claude-v1-s3-045.md).
 
 <!-- change: 20261227-claude-v1-s3-046 -->
 ### 20261227-claude-v1-s3-046 — v0.34 blocker: the Mixer's sticky footer sits above the GO bar (`--gobar-h`), not under it
@@ -12621,7 +12621,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261227-claude-v1-s3-055 -->
 ### 20261227-claude-v1-s3-055 — merge `claude/v1-build` (bdbf7566, goBar on for everyone) into `claude/v1-s3`
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-055.md).
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict (a clean merge). [Work log](worklogs/claude/20261227-claude-v1-s3-055.md).
 
 <!-- change: 20261227-claude-h1-030 -->
 ### 20261227-claude-h1-030 — nextTask: the Board Meeting's letter and sealed envelopes in the claim tier (S5, for K1's Phase 3.3)
@@ -12872,3 +12872,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.35.4.
 - Merged H1 e94c46c0, S5 cf29e3b2, S6 8c26ca7c and S2 4a160207. TownScreen's featureOn import restored at v1-build's position. Entry JS 549,207; liveJs 816,774; allJs 921,717.
 - Gates: tsc 0; typecheck 0; vitest 4,128 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-055.md).
+
+<!-- change: 20261227-claude-v1-s3-056 -->
+### 20261227-claude-v1-s3-056 — merge `claude/v1-build` (7f462a89) into `claude/v1-s3`
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict (a clean merge). [Work log](worklogs/claude/20261227-claude-v1-s3-056.md).
