@@ -10631,3 +10631,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e6-019 -->
 ### 20261227-claude-v1-e6-019 — E6: b4 follows hiring into the Monster Mixer; town.e2e drops the reload
 - Date: 2026-12-27 UTC. Actor: Claude, build stream E6. b4 reads "The Monster Mixer is where monsters apply." on `town-mixer`, with the old `town-tavern` anchor still matched. New `mixer-recruit` target and `town_mixer` gate (b4). With S7's street fix on v1-build, E6's town.e2e block only skips the tour. Evidence: tsc 0; vitest 3842 passed / 228 skipped / 49 todo. town.e2e has two failures outside E6: the Crew bar step (K1's GO bar has no Crew tab) and the hub spec, which also fails on clean v1-build. [Work log](worklogs/claude/20261227-claude-v1-e6-019.md).
+
+<!-- change: 20261227-claude-v1-e6-020 -->
+### 20261227-claude-v1-e6-020 — E6: "two sides" framing: the firm bills both; the hero side arrives at b11
+- Date: 2026-12-27 UTC. Actor: Claude, build stream E6. Tommy's framing via the lead. The premise now ends "We bill both." The adventurers' Tavern opens at the Ready beat (`town_heroes`, b11), with the coach mark "The Tavern hires heroes: the other half of the business." on `town-heroes`. Prototype copy (DEC-026). Evidence: tsc 0; vitest 3842 passed / 228 skipped / 49 todo. [Work log](worklogs/claude/20261227-claude-v1-e6-020.md).
