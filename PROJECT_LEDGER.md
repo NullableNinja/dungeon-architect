@@ -13403,3 +13403,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-080 — Q2: demo-set setup adds acts (missed in Q2-074); gate rerun on v1-demo 3b9b5d1b in progress; E6 778ef09e OK'd
 - Date/Actor: 2026-12-27 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261227-claude-v1-q2-080.md).
+
+<!-- change: 20261227-claude-v1-q2-081 -->
+### 20261227-claude-v1-q2-081 — Q2: v0.36.1 gate rerun with acts on (v1-demo 3b9b5d1b): econ 175/175, ladder 21/21, two-sides+tiers 41/41
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-081.md).
