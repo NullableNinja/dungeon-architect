@@ -10293,3 +10293,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - The board-first layout applied only up to 900 px tall. It now applies on every real screen.
 - `dungeons-first.e2e` tests 412×915 and 430×932, where the board share is above 55%.
 - Gates: tsc 0; vitest green; full phone e2e 84 passed and 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-town-031.md).
+
+<!-- change: 20261227-claude-v1-i1-028 -->
+### 20261227-claude-v1-i1-028 — I1: v1-build 03f02ab2 (S2 20h perf fix, S6 final order) and S7's cleared fixes (Competitor Analysis place, board-first on tall phones); navigation freeze relayed
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (03f02ab2) and S7 (63be486, with 53de5c9). Relayed the lead's navigation freeze to every room builder.
+- Gates: tsc 0; vitest 3,705 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped (perf-budget 20h green in the full run); a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-028.md).
