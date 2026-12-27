@@ -8,7 +8,8 @@
  * - **Gear:** hero gear is the main game's item model (`ItemInstance`), forged at the Blacksmith (`forgeHeroGear`),
  *   upgraded (`upgradeHeroGear`) and worn in the three slots (`equipHero`). It is kept in its own list
  *   (`rivalLadder.heroGear`), so no monster equip, theft, salvage or merge ever touches it.
- * - **Power:** `heroPowerMult(c, card)` = (1 + 3% × levels past Seniority's cap of 10, plus trained levels) × (1 + gear %).
+ * - **Power:** `heroPowerMult(c, card)` = (1 + 3% × trip levels past Seniority's cap of 10) × (1 + training and gear's
+ *   bonus, soft-capped at +30%: `heroInvestBonus`).
  *   rivalLadder.ts `ladderPowerOf` multiplies it with the company term and Field Training.
  *
  * Numbers are starting points for Q2's guards.
@@ -31,7 +32,15 @@ export const HEROES = {
   /** Power % a worn hero item adds at level 1, by rarity; +5% of that a level. */
   gearPct: { common: 2, uncommon: 3, rare: 5, epic: 8, legendary: 12, mythic: 16, absurd: 20 } as Record<Rarity, number>,
   gearLevelPct: 5,
+  /**
+   * Lead's ruling (2026-12-27): hero spending must keep agent power on the ladder curve. Training and gear add a raw
+   * bonus (3% a trained level + the worn items' %) that is soft-capped: bonus = cap × (1 − e^(−raw / cap)), so the first
+   * spend counts nearly in full and the total never passes +30% (the win-rate bands' room).
+   */
+  investCap: 0.3,
 } as const;
+/** Training and gear's combined bonus after the soft cap (0 with nothing spent; below HEROES.investCap always). */
+export const heroInvestBonus = (raw: number): number => raw <= 0 ? 0 : HEROES.investCap * (1 - Math.exp(-raw / HEROES.investCap));
 const RARITY_STEP: Record<Rarity, number> = { common: 1, uncommon: 1.5, rare: 2.5, epic: 4, legendary: 7, mythic: 12, absurd: 20 };
 
 type Ladder = NonNullable<CompanyState['rivalLadder']>;
@@ -128,14 +137,14 @@ export function equipHero(c: CompanyState, card: string, slot: Slot, uid: string
 // ---------- power ----------
 /** Power % a worn hero item adds. */
 export const heroItemPct = (item: Pick<ItemInstance, 'rarity' | 'level'>): number => HEROES.gearPct[item.rarity] * (1 + HEROES.gearLevelPct / 100 * (Math.max(1, item.level) - 1));
-/** The hero's power multiplier on the ladder: levels past Seniority's cap and trained levels, × worn gear. 1 with nothing. */
+/** The hero's power multiplier on the ladder: trip levels past Seniority's cap (+3% each, as before) × (1 + the soft-capped training and gear bonus). 1 with nothing. */
 export function heroPowerMult(c: CompanyState, card: string | undefined): number {
   if (!card) return 1;
   const rec = heroOf(c, card);
-  const levels = Math.max(0, tripLevel(heroDays(c, card)) - HEROES.seniorityCap) + (rec.trained ?? 0);
+  const past = Math.max(0, tripLevel(heroDays(c, card)) - HEROES.seniorityCap);
   const items = Object.values(rec.gear ?? {}).map(uid => heroGear(c).find(i => i.uid === uid)).filter((i): i is ItemInstance => !!i);
-  const gearPct = items.reduce((t, i) => t + heroItemPct(i), 0);
-  return (1 + HEROES.levelPct / 100 * levels) * (1 + gearPct / 100);
+  const raw = HEROES.levelPct / 100 * (rec.trained ?? 0) + items.reduce((t, i) => t + heroItemPct(i), 0) / 100;
+  return (1 + HEROES.levelPct / 100 * past) * (1 + heroInvestBonus(raw));
 }
 
 // ---------- save repair (a leaf module, so save.ts and the gold sites stay free of this module) ----------
