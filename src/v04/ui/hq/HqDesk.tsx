@@ -286,7 +286,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
   type Link = { id: string; name: string; target: NavTarget; feature?: FeatureId };
   const elsewhere: Link[] = [];
   for (const id of ['site_visit', 'case_files', 'briefing', 'board_meeting', 'treasury'] as const) { const t = byId[id]; if (t && !t.locked) elsewhere.push(t); }
-  if (rows.gear) elsewhere.push({ id: 'gear', name: 'Blacksmith', target: rows.gear.target, feature: rows.gear.feature }); // S4: Gear is the Blacksmith
+  if (rows.gear) elsewhere.push({ id: 'gear', name: 'Blacksmith', target: rows.gear.target, feature: rows.gear.feature });
   return <div className="v4-screen v10-hq hq-desk ho-page">
     <header className="hq-head"><h2>Head Office</h2><small>Your rank, income, board and investors</small></header>
     {introAllows(c, 'hq_other_rows') && <nav className="ho-jump k-chiprow" aria-label="Head Office sections">

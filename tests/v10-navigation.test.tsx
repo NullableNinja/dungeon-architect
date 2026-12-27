@@ -142,7 +142,7 @@ describe('the information architecture', () => {
     const names = EVERYTHING.map(e => e.name);
     expect([...names].sort((a, b) => a.localeCompare(b))).toEqual(names);
     const targets: NavTarget[] = EVERYTHING.map(e => e.target);
-    for (const room of ROOMS.filter(r => r !== 'hq')) expect(targets.some(t => t.room === room), room).toBe(true);
+    for (const room of ROOMS.filter(r => r !== 'hq' && r !== 'hire')) expect(targets.some(t => t.room === room), room).toBe(true); // v1.0 S3: 'hire' is only a redirect to the Mixer's Recruit now
     for (const id of ['case_files'] as CompanySection[]) expect(targets.some(t => t.company === id), id).toBe(true);
     // the six buildings: Rank, the Boardroom and the Investors are Head Office sections (NavTarget.section), not Company drawers
     for (const id of ['rank', 'boardroom', 'investors']) expect(targets.some(t => t.room === 'hq' && t.section === id), id).toBe(true);
@@ -158,12 +158,12 @@ describe('the information architecture', () => {
   it('Company HQ lists every department; closed ones say when they open; red badges mean free', () => {
     const c = newPlayerCompany('nav-hq');
     const rows = hqGroups(c, 0, TODAY).flatMap(g => g.rows);
-    for (const id of ['dungeons', 'crew', 'hire', 'gear', 'forge', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'buyout', 'handbook', 'everything', 'settings'])
+    for (const id of ['dungeons', 'crew', 'tavern', 'gear', 'forge', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'buyout', 'handbook', 'everything', 'settings'])
       expect(rows.some(r => r.id === id), id).toBe(true);
     expect(rows.find(r => r.id === 'forge')!.locked).toBe('Opens after Dungeon 1');
     expect(rows.find(r => r.id === 'case_files')!.locked).toBe('Opens after Dungeon 2') // v0.10 balance R-011: Case Files at the D2 clear;
     expect(rows.find(r => r.id === 'briefing')!.locked).toBe('Opens after 10 raids');
-    expect(rows.find(r => r.id === 'hire')!.free).toBe('Free hire'); // the first hire is free
+    expect(rows.find(r => r.id === 'crew')!.free).toBe('Free hire'); // the first hire is free (v1.0 S3: hiring is the Monster Mixer's)
     const all = hqGroups(setShowAllFeatures(c, true), 0, TODAY).flatMap(g => g.rows);
     expect(all.filter(r => r.locked)).toEqual([]);
   });

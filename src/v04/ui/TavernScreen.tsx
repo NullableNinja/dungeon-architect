@@ -14,13 +14,10 @@ import { monsterRarity } from '../engine/recruit';
 import { TUNING } from '../engine/data'; // v0.9.2 R-012
 import { introActive, introAllows } from '../engine/intro/progress'; // E6: the Dungeon 1 walkthrough
 import { whyCapped } from './crew/caps'; // E8's names (stubs until engine/caps.ts lands)
-import { HiringContractCard, RarityBadge, rarityFrameClass } from './RosterUi';
-import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
-import { LockedChip, Preview } from './Unlocks';
+import { RarityBadge, rarityFrameClass } from './RosterUi';
 import { abbreviate } from '../engine/format';
-import { SceneBanner, UiIcon } from './art';
+import { UiIcon } from './art';
 import { MonsterSprite } from './art05';
-import { StaffCameo } from './StaffCameo';
 
 import { ROLE_NAMES, specialFlavorFor } from './describe';
 import type { Act } from './act';
@@ -150,18 +147,4 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates' }
     {welcome && <WelcomeAboard company={company} welcome={welcome} onDone={() => setWelcome(null)} />}
     {batch && <HireReveal company={company} hired={batch} onClose={() => setBatch(null)} />}
   </>;
-}
-
-export function TavernScreen({ company, act }: { company: CompanyState; act: Act }) {
-  const tavern = CONTENT.floors.tavern;
-  const line = tavern.barkeepLines[company.tavern.refresh % tavern.barkeepLines.length];
-  return <div className="v4-screen v4-tavern tv-room">
-    <SceneBanner id="bg_tavern" />
-    <HiringBoard company={company} act={act} />
-    <div className="v4-tavern-board"><h2>{tavern.boardTitle}</h2><p>“{line}”</p>
-      <small>{company.monsters.length} on staff · new hires report to the first open post · new faces after every real raid (a Leave before any fight doesn’t count)</small>
-      </div>
-    <StaffCameo roles={['hr recruiter', 'recruiter']} staffKey="recruiter#" fallbackLine="Every hire reports to the first open post. I do the paperwork." className="compact" />
-    {isUnlocked(company, 'contracts') ? <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview> : <LockedChip company={company} ids={['contracts']} />}{/* v0.8 rollout; v0.9.2 R-051 */}
-  </div>;
 }

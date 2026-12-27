@@ -4,9 +4,10 @@
  * in-tray and the fix dock read the same list, so no screen ranks on its own. Ranking:
  *   1. resume  a raid in progress or paused;
  *   2. loss    after a lost raid, the statement's own fix (`lossFix`);
- *   3. risky   the next raid reads Risky or Long odds: a free fix that adds power, else the best fix;
- *   4. claim   things waiting to be claimed: supervisor income, Briefing rewards, a Case Files page, a promotion to file;
- *   5. upgrade the best one-tap upgrade: free power first (post idle, a boss room, the Chair, a free hire or level,
+ *   3. risky   the next raid reads Risky or Long odds: a free fix that changes the fight odds, else the best fix;
+ *   4. claim   things waiting to be claimed (supervisor income, Briefing rewards, a Case Files page, a promotion to file)
+ *              and the chores (the Director's Chair: the lead's ruling, never a Risky fix);
+ *   5. upgrade the best one-tap upgrade: free power first (post idle, a boss room, a free hire or level,
  *              equip), then the Branch Office buy that pays back soonest, then the best affordable paid fix;
  *   6. raid    start the next raid.
  * Cheap: built from the engine's own rows and cached per state; the odds come from `nextRaidOdds`, which in the browser
@@ -35,9 +36,10 @@ export interface Task extends NextStep {
 }
 
 /** Free rows that add power (the Risky rule's first pick, and the upgrade rule's free group). */
-const FREE_POWER = /^(relocate:|post-idle|boss-desk:|chair:|free-hire|train-free|equip$|supervisor-permanent:)/;
-/** Rows that hand the player something already earned. */
-const CLAIM = /^(collect$|briefing$|case-files$|promote$)/;
+const FREE_POWER = /^(relocate:|post-idle|boss-desk:|free-hire|train-free|equip$|supervisor-permanent:)/;
+/** Rows that hand the player something already earned, and the chores (the lead: the Director's Chair is a chore, not a
+ * Risky power fix). */
+const CLAIM = /^(collect$|briefing$|case-files$|promote$|chair:)/;
 
 function task(s: NextStep, tier: TaskTier, sub?: string): Task {
   return { ...s, title: s.text, sub: sub ?? s.detail ?? s.cost ?? 'Free', tier };

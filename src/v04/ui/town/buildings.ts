@@ -11,6 +11,7 @@ import { hirePrice } from '../../engine/actions';
 import { abbreviate } from '../../engine/format';
 import { rankTitle } from '../../engine/content';
 import { MAX_RANK } from '../../engine/data';
+import { canPromote } from '../../engine/economy';
 import { reviewRaids } from '../../engine/data05';
 import { CAREER_UNLOCK_LEVEL } from '../../engine/careers';
 import { envelopesHeld } from '../../engine/boardMeeting';
@@ -21,7 +22,6 @@ import { chestPrice } from '../../engine/treasury';
 import { ART_LIBRARY, type TownBox, type TownPiece } from '../../engine/artLibrary';
 import { v05File } from '../artFiles';
 import { frontierOf } from '../defend';
-import { inTray } from '../hq/inTray';
 import { DEFAULT_WINDOW, levelAllPlan, totalTakings } from '../../engine/branches';
 import { TOWN_EXTRAS } from './extras';
 import { requestCrew, requestTempAgency } from './requests';
@@ -133,13 +133,9 @@ export const BUILDINGS: readonly Building[] = [
         sub: away.meaningful ? undefined : supervisors(c) ? `${plural(supervisors(c), 'supervisor')} on duty` : undefined,
         meter: f.cleared ? undefined : { label: `${won} of ${total} raids`, value: total ? won / total : 0 } };
     } },
-  { id: 'tavern', name: 'Tavern', district: 'main', target: { room: 'hire' },
-    state: c => {
-      const free = c.tavern.candidates.length > 0 && hirePrice(c) === 0;
-      const n = c.tavern.candidates.length;
-      return { status: n ? `${plural(n, 'candidate')} · ${free ? 'next hire free' : `from ${abbreviate(hirePrice(c))} gold`}` : 'No candidates today',
-        free: free ? 'Free hire' : undefined };
-    } },
+  // The six buildings (the lead, 2026-12-27): the Tavern is the adventurers' (S5's page); hiring is the Monster Mixer's.
+  { id: 'tavern', name: 'Tavern', district: 'main', target: { room: 'tavern' },
+    state: () => ({ status: 'Adventurers, rivals and Case Files' }) },
   // Tommy (2026-12-26): "you still make it next to impossible to access even the Branch Offices". Third on the street, one
   // tap to its room; the card is the supervisors and takings per hour, a to-do only when a level-up is affordable.
   { id: 'branches', name: 'Branch Offices', district: 'main', target: { room: 'branches' }, // S5: its own room (Tommy)
@@ -163,13 +159,14 @@ export const BUILDINGS: readonly Building[] = [
       return n ? { status: `${plural(n, 'travel voucher')} · a visit can start`, count: 'Visit ready', sub: 'Send a beaten hero through a rival dungeon' }
         : { status: 'No travel vouchers yet', sub: 'Repelled heroes sometimes leave one' };
     } },
-  // Package D §10: Head Office is HQ's building, so it opens the HQ desk and carries the in-tray count.
+  // Head Office's own to-do is the performance review (the hub card's Promotion). It no longer carries the HQ in-tray
+  // count: the in-tray's rows (takings, the Briefing, a free hire) are badged on their own buildings, so it double-counted.
   { id: 'headoffice', name: 'Head Office', district: 'main', target: { room: 'hq' },
-    state: (c, now, today) => {
+    state: c => {
       const need = reviewRaids(c.rank); const done = Math.min(need, c.counters.raidsWon);
-      const tray = inTray(c, now, today).length;
       const review = c.rank < MAX_RANK ? `Review: ${done} of ${need} raids` : undefined;
-      return { status: `Rank ${c.rank} · ${rankTitle(c.rank)}`, free: tray ? `${tray} in the in-tray` : undefined, sub: tray ? `${plural(tray, 'thing')} in the in-tray${review ? ` · ${review}` : ''}` : review,
+      const ready = c.rank < MAX_RANK && canPromote(c.attributes, c.rank) && c.counters.raidsWon >= need;
+      return { status: `Rank ${c.rank} · ${rankTitle(c.rank)}`, count: ready ? 'Promotion ready' : undefined, sub: review,
         meter: review ? { label: review, value: need ? done / need : 1 } : undefined };
     } },
   // Doc 72 D10: Events is its own place, near the Memo; shown while an event runs.
@@ -182,7 +179,7 @@ export const BUILDINGS: readonly Building[] = [
         sub: ready ? 'Claim it before the day ends' : (() => { const j = todaysJobLine(c); return j && !j.done ? `Today’s Job: ${j.text} · ${j.progress} of ${j.target}` : undefined; })(),
         meter: { label: `${claimed} of ${all} jobs claimed`, value: all ? claimed / all : 0 }, frames: { notes: Math.min(3, Math.max(0, all - claimed)) } };
     } },
-  { id: 'mergers', name: 'HR', district: 'main', target: { room: 'crew' }, prepare: () => requestCrew('merge'), feature: 'merging', // opens the merger review
+  { id: 'mergers', name: 'Mergers', district: 'main', target: { room: 'crew' }, prepare: () => requestCrew('merge'), feature: 'merging', // opens the merger review
     state: c => {
       const ready = c.raid ? 0 : autoMergeMonsters(c).merges.length;
       return { status: ready ? `${plural(ready, 'merger')} ready` : 'No mergers ready', count: ready ? `${ready} ready` : undefined, sub: ready ? 'Three of a kind make one stronger' : undefined };
@@ -195,7 +192,7 @@ export const BUILDINGS: readonly Building[] = [
     state: c => { const price = chestPrice(c, 'supply');
       return { status: `Supply Crate · ${abbreviate(price)} gold`, frames: { crates: price > 0 ? Math.min(3, Math.floor(c.gold / price)) : 3 } }; } },
   { id: 'store', name: 'Store', district: 'industrial', target: null, extra: 'store', state: extraState('store') },
-  { id: 'tempagency', name: 'Temp Agency', district: 'industrial', target: { room: 'dungeons' }, prepare: requestTempAgency, feature: 'temp_agency', // opens the Temp Agency
+  { id: 'tempagency', name: 'Trial shifts', district: 'industrial', target: { room: 'dungeons' }, prepare: requestTempAgency, feature: 'temp_agency', // opens the Temp Agency
     state: c => { const f = frontierOf(c); const empty = c.raid?.dungeon === f.n ? 0 : emptyDesks(dungeonOf(c, f.n), c);
       return { status: empty ? `${plural(empty, 'empty post')} at Dungeon ${f.n}` : 'Every post is filled', sub: empty ? 'A temp fills a post for one raid' : undefined }; } },
   { id: 'clinic', name: 'Occupational Health', district: 'industrial', target: null,

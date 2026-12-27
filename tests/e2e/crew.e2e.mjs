@@ -2,7 +2,7 @@
 // sizes: every surface they add passes axe (0 serious), has no text under 12 px, no visible control under 44 px, and
 // every control's accessible name contains its visible text. Runs with the phone smoke (playwright.config.mjs).
 import { readFileSync } from 'node:fs';
-import { runAxe, tinyText } from './a11y-probe.mjs';
+import { clearOfFooter, runAxe, tinyText } from './a11y-probe.mjs';
 import { button, dismissAway, dismissTip, expect, mainNav, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
@@ -34,25 +34,6 @@ const controls = () => {
  * under the footer (axe target-size: "partially obscured"). A player scrolls; the check scrolls too: it nudges the page
  * until no visible control straddles the footer's top edge, then checks that viewport.
  */
-async function clearOfFooter(page) {
-  for (let i = 0; i < 4; i++) {
-    const nudge = await page.evaluate(() => {
-      const foot = document.querySelector('[data-crew] .k-footbar');
-      if (!foot) return 0;
-      const top = foot.getBoundingClientRect().top;
-      for (const el of document.querySelectorAll('[data-crew] button, [data-crew] summary, [data-crew] input')) {
-        if (foot.contains(el) || !el.checkVisibility()) continue;
-        const r = el.getBoundingClientRect();
-        if (r.top < top && r.bottom > top) return r.bottom - top + 8;
-      }
-      return 0;
-    });
-    if (!nudge) return;
-    await page.evaluate(dy => { let el = document.querySelector('[data-crew]'); while (el && !(el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement; (el ?? document.scrollingElement).scrollBy(0, dy); }, nudge);
-    await page.waitForTimeout(50);
-  }
-}
-
 async function check(page, where) {
   await clearOfFooter(page);
   // let a surface's entrance (a pop-over scales in from opacity 0) finish first, or axe reads it as hidden text
@@ -163,6 +144,10 @@ for (const name of ['3h', '20h']) test(`the Org Chart and the monster file, ${na
   await file.locator('[aria-label="Next monster"]').tap();
   await expect(file.locator('.fl-pos')).toHaveText(/^2 \/ /);
   await file.locator('[data-file-post]').tap();
-  await expect(page.getByRole('dialog', { name: /^Post / })).toBeVisible();
-  await check(page, `${name} post sheet`);
+  // v1.0 S3: posting is a step inside the one monster sheet, never a second sheet
+  await expect(file.locator('[data-file-step="post"]')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await check(page, `${name} post step`);
+  await file.locator('[data-file-back]').tap();
+  await expect(file.locator('[data-file-tab="overview"]')).toBeVisible();
 });

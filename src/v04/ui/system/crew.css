@@ -149,6 +149,10 @@
 .fl-tabs button[aria-selected='true'] { background: var(--surface-sheet); color: var(--ds-text); box-shadow: inset 0 -3px 0 var(--role-action), var(--lift-1); }
 .fl-panel { display: grid; gap: var(--s2); align-content: start; min-height: 120px; }
 .fl-locked, .fl-text { margin: 0; font: 600 var(--t-body)/1.4 var(--f-body); color: var(--ds-text); }
+/* v1.0 S3: Post and Merge open as a step inside the monster sheet, never a second sheet */
+.fl-step { display: grid; gap: var(--s2); }
+.fl-stephead { display: flex; align-items: center; gap: var(--s1); }
+.fl-stephead h4 { margin: 0; font: 800 var(--t-body)/1.2 var(--f-body); color: var(--ds-text); }
 .fl-small { margin: 0; font: 600 var(--t-caption)/1.35 var(--f-body); color: var(--ds-text-2); }
 .fl-note { margin: 0; padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--surface-note); font: 600 var(--t-body)/1.35 var(--f-body); color: var(--ds-text); }
 .fl-dock { position: sticky; bottom: calc(-1 * var(--s4)); z-index: 3; margin: 0 calc(-1 * var(--s4)); padding: var(--s2) var(--s4) var(--s3); background: var(--surface-sheet); box-shadow: 0 -1px 0 var(--edge); }
@@ -306,3 +310,5 @@
 /* one deep-red primary on screen: in the Mixer the footer's Post idle is it, so the Recruit order's commit is secondary */
 .mx-recruit .g6-btn.primary.bk-commit { --pm-btn: var(--surface-sheet); --pm-btn-line: inset 0 0 0 1.5px var(--edge-dk); --pm-e: var(--edge-dk); color: var(--ds-text); text-shadow: none; }
 .mx-recruit .g6-btn.primary.bk-commit small { color: var(--ds-text-2); }
+.tv-moved { margin: var(--s2) 0 0; font: 600 var(--t-body)/1.4 var(--f-body); color: var(--ds-text); }
+.tv-room > .k-btn { margin-top: var(--s1); }

@@ -38,8 +38,8 @@ export const ROOM: Record<Room, RoomInfo> = {
   town: { name: 'Town', icon: 'company', line: 'Every building, one street', help: 'raids', explainer: null },
   dungeons: { name: 'Dungeons', icon: 'floor', line: 'Floor plans, staff and traps', help: 'raids', explainer: 'home' },
   crew: { name: 'Monster Mixer', icon: 'crew', line: 'Monsters, careers and mergers', help: 'crew', explainer: 'crew' },
-  hire: { name: 'Tavern', icon: 'tavern', line: 'Hire monsters and contracts', help: 'tavern', explainer: 'hire' },
-  hq: { name: 'Head Office', icon: 'company', line: 'The company and its money', help: 'promotion', explainer: null },
+  hire: { name: 'Tavern', icon: 'tavern', line: 'Adventurers and rival firms', help: 'tavern', explainer: 'hire' },
+  hq: { name: 'Head Office', icon: 'company', line: 'Rank, branches, board, investors', help: 'promotion', explainer: null }, // the six buildings (Tommy, 2026-12-26)
   gear: { name: 'Blacksmith', icon: 'blacksmith', line: 'Stockroom, Forge and Treasury', help: 'blacksmith', explainer: 'gear' },
   company: { name: 'Rank', icon: 'promotion', line: 'Promotion and company training', help: 'promotion', explainer: 'company' },
   // S5 (Tommy, 2026-12-26: "That should be its own damn menu"): Branch Offices is a room of its own, under HQ.
@@ -83,18 +83,21 @@ export interface NavTarget {
 }
 
 /**
- * The six-buildings plan (Tommy, 2026-12-27): the Blacksmith is the gear building. `blacksmith` is an alias of the
- * `gear` room (S4), and `headoffice` of `hq` (S5), so links can say { room: roomOf('blacksmith') } or use BLACKSMITH; every existing `gear` link works.
+ * The six-buildings plan (Tommy, 2026-12-27): building names that are aliases of existing rooms, so links can say
+ * { room: roomOf('mixer') } or use MIXER / BLACKSMITH, and every existing link works. The Monster Mixer is `crew` (S3),
+ * the Blacksmith `gear` (S4), Head Office `hq` (S5). DEMO-1 merged the three streams' alias tables into this one.
  */
 // S5: Head Office is the `hq` room (the six buildings, 2026-12-26). DEMO-1 merged S4's and S5's alias tables.
-export const ROOM_ALIAS = { blacksmith: 'gear', headoffice: 'hq' } as const satisfies Record<string, Room>;
+export const ROOM_ALIAS = { blacksmith: 'gear', headoffice: 'hq', mixer: 'crew' } as const satisfies Record<string, Room>; // S3: the Monster Mixer is the `crew` room
 export type RoomAlias = keyof typeof ROOM_ALIAS;
 export const roomOf = (id: Room | RoomAlias): Room => (id in ROOM_ALIAS ? ROOM_ALIAS[id as RoomAlias] : id as Room);
 export const BLACKSMITH: NavTarget = { room: ROOM_ALIAS.blacksmith };
+export const MIXER: NavTarget = { room: ROOM_ALIAS.mixer };
+
 
 /** The v0.9 five tabs and where each now lives (WalletTab, GoalTab and FeatureWhere still speak in tabs). */
 export type LegacyTab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
-export const LEGACY_TAB: Record<LegacyTab, Room> = { home: 'dungeons', crew: 'crew', gear: 'gear', hire: 'hire', company: 'company' };
+export const LEGACY_TAB: Record<LegacyTab, Room> = { home: 'dungeons', crew: 'crew', gear: 'gear', hire: 'crew', company: 'company' }; // v1.0 S3: hiring is the Monster Mixer's
 export const targetOfTab = (tab: LegacyTab): NavTarget => ({ room: LEGACY_TAB[tab] });
 /** A rollout "Show me" (engine/unlocks.ts FeatureWhere) as a link. */
 export function targetOfWhere(where: FeatureWhere): NavTarget {
@@ -149,10 +152,9 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
     { id: 'operations', title: 'Operations', rows: [
       { id: 'dungeons', name: 'Dungeons', icon: 'floor', line: 'Floor plans: staff rooms, build traps, hire supervisors', target: { room: 'dungeons' },
         free: away.meaningful ? `Collect ${abbreviate(away.gold)}` : undefined },
-      { id: 'crew', name: 'Monster Mixer', icon: 'crew', line: 'Every monster’s file: levels, gear, careers, mergers', target: { room: 'crew' },
-        note: idle > 0 ? `${idle} idle` : undefined },
-      { id: 'hire', name: 'Tavern', icon: 'tavern', line: 'Hire monsters, contracts, vouchers (in the Town)', target: { room: 'hire' },
-        free: freeHire ? 'Free hire' : undefined, note: !freeHire && vouchers > 0 ? `${vouchers} voucher${vouchers === 1 ? '' : 's'}` : undefined },
+      { id: 'crew', name: 'Monster Mixer', icon: 'crew', line: 'Recruit, post, careers and mergers; every monster’s file', target: { room: 'crew' },
+        free: freeHire ? 'Free hire' : undefined, note: !freeHire && vouchers > 0 ? `${vouchers} voucher${vouchers === 1 ? '' : 's'}` : idle > 0 ? `${idle} idle` : undefined },
+      { id: 'tavern', name: 'Tavern', icon: 'tavern', line: 'Adventurers, rival firms and Case Files', target: { room: 'tavern' } },
       { id: 'gear', name: 'Blacksmith', icon: 'blacksmith', line: 'Stockroom, Forge, Audits and Treasury; Equip best', target: { room: 'gear', gear: 'inventory' },
         note: gearBadge(c) ? 'Something to equip' : undefined },
       { id: 'forge', name: 'Forge', icon: 'bones', line: 'Upgrade the gear your crew wears', target: { room: 'gear', gear: 'forge' }, feature: 'forge', locked: lock('forge') },
@@ -201,7 +203,7 @@ export function quickActions(c: CompanyState, now: number, today: string): Quick
   const front = frontierOf(c);
   const idle = breakRoom(c).length;
   if (idle > 0 && c.raid?.dungeon !== front.n && emptyDesks(dungeonOf(c, front.n), c) > 0) out.push({ id: 'staff', label: `Post ${idle} idle`, title: `Post ${idle} idle monster${idle === 1 ? '' : 's'} at the frontier, strongest first` });
-  if (c.tavern.candidates.length > 0 && hirePrice(c) === 0) out.push({ id: 'hire', label: 'Free hire', title: 'A free hire is waiting at the Tavern' });
+  if (c.tavern.candidates.length > 0 && hirePrice(c) === 0) out.push({ id: 'hire', label: 'Free hire', title: 'A free hire is waiting at the Monster Mixer' });
   const briefing = briefingReady(c, today);
   if (briefing > 0) out.push({ id: 'briefing', label: `Briefing ${briefing}`, title: `Claim ${briefing} finished Briefing objective${briefing === 1 ? '' : 's'}` });
   return out;
@@ -231,11 +233,11 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Divisions', where: 'Dungeons › division tabs at the top', target: { room: 'dungeons' }, feature: 'divisions' },
   { name: 'Dungeon portfolio (all dungeons)', where: 'Dungeons › All', target: { room: 'dungeons' } },
   { name: 'Employee Handbook', where: 'Menu › Handbook, or ? on a screen', target: { room: 'hq', sheet: 'handbook' } },
-  { name: 'Exit Interview vouchers', where: 'Town › Tavern', target: { room: 'hire' } },
+  { name: 'Exit Interview vouchers', where: 'Monster Mixer › Recruit', target: { room: 'crew' } },
   { name: 'Forge (upgrade, reforge, salvage, merge gear)', where: 'Blacksmith › Forge', target: { room: 'gear', gear: 'forge' }, feature: 'forge' },
   { name: 'Head Office (rank and departments)', where: 'Town, or the HQ button', target: { room: 'hq' } },
-  { name: 'Hiring and the Tavern', where: 'Town › Tavern, or Monster Mixer › Hire', target: { room: 'hire' } },
-  { name: 'Hiring Contracts', where: 'Town › Tavern', target: { room: 'hire' }, feature: 'contracts' },
+  { name: 'Hiring Contracts', where: 'Monster Mixer › Recruit', target: { room: 'crew' }, feature: 'contracts' },
+  { name: 'Hiring monsters', where: 'Monster Mixer › Recruit', target: { room: 'crew' } },
   { name: 'Inventory', where: 'Blacksmith › Stockroom', target: { room: 'gear', gear: 'inventory' } },
   { name: 'Investor Buyout', where: 'Head Office › Investors', target: { room: 'hq', section: 'investors' }, feature: 'buyout' },
   { name: 'Item Audits', where: 'Blacksmith › Audits', target: { room: 'gear', gear: 'inventory' }, feature: 'item_audits' },

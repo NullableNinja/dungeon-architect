@@ -36,6 +36,7 @@ import { WalletSheet } from './CurrencySheet'; // v1.0 S4: the five-currency wal
 import { HelpMenu } from './help/HelpMenu'; // v1.0 S6: the Menu as the help hub
 import type { PageId } from './help/handbookCore';
 import { TownScreen } from './town/TownScreen';
+import { requestCrew } from './town/requests'; // v1.0 S3: { room: 'hire' } opens the Mixer's Recruit
 import { FirstPaycheck } from './hq/FirstPaycheck'; // Package D §6
 import { defendState, frontierOf, previewRaid, runDefend, runFix } from './defend';
 import { Drawer, OverlayTurn, Stamp } from './paper';
@@ -83,7 +84,7 @@ import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
 import type { Act } from './act';
-import { CompanyScreen, CrewScreen, GearScreen, BranchOfficesScreen, CompetitorScreen, HqDeskScreen, NoticeBoardScreen, TavernPageScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
+import { CompanyScreen, CrewScreen, GearScreen, BranchOfficesScreen, CompetitorScreen, HqDeskScreen, NoticeBoardScreen, TavernPageScreen, prefetchScreens, screenReady, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { MUSIC_DEFAULT_VOLUME, setMusicSettings, useMusic, useStinger } from './music'; // doc 77: background music (the synths are a lazy chunk)
@@ -414,7 +415,10 @@ export function V04App() {
    */
   const roomRef = useRef(room); roomRef.current = room;
   const go = useCallback((target: NavTarget) => {
-    const t = { ...target, room: roomOf(target.room) }; // { room: 'headoffice' } is Head Office, the hq room
+    // { room: 'headoffice' } is Head Office, the hq room. v1.0 S3: { room: 'hire' } (old links, the help, goals) is the
+    // Monster Mixer's Recruit section; the Tavern is S5's `tavern` room.
+    if (target.room === 'hire') requestCrew('recruit');
+    const t = { ...target, room: target.room === 'hire' ? 'crew' as const : roomOf(target.room) };
     play('tap'); setRaidOpen(false);
     // A drill-in remembers where it was opened from (Crew's Hire, HQ's Gear, the Town's Forge); a tab root forgets.
     setBack(isTabRoot(t.room) ? null : roomRef.current !== t.room ? roomRef.current : PARENT[t.room]);
@@ -549,7 +553,7 @@ export function V04App() {
   const fix = () => {
     const f = defendNow.fix;
     if (!f) return;
-    if (f.kind === 'hire') { go({ room: 'hire' }); return; }
+    if (f.kind === 'hire') { go({ room: 'crew' }); return; } // v1.0 S3: hiring is the Monster Mixer's Recruit section
     act(c => runFix(c, f, Date.now()), 'level');
   };
   const today = localDateKey(new Date(clock));
@@ -619,7 +623,6 @@ export function V04App() {
       {room === 'notices' && <NoticeBoardScreen company={company} act={act} today={today} onShow={showMe} onHandbook={page => { setBookPage(page); setShellSheet('handbook'); }} />}{/* S6: the Notice Board (six buildings) */}
       {room === 'tavern' && <TavernPageScreen company={company} act={act} />}{/* S5: the Tavern (six buildings), a lazy chunk like HQ */}
       {room === 'gear' && <GearScreen key={gearSection.key} initialTab={gearSection.tab} company={company} act={act} onNotice={setToast} />}
-      {room === 'hire' && <TavernScreen company={company} act={act} />}
       </Suspense>
     </div>
     {/* v0.10: frequent free jobs sit right above Defend. HQ lists them all under "To do now"; on Dungeons the goals
