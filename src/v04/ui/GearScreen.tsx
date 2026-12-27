@@ -517,7 +517,8 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
   const item = sheet ? (sheet.mode === 'hero' ? heroGear(company) : company.inventory).find(i => i.uid === sheet.uid) ?? null : null;
   const [filter, setFilter] = useState<GearFilter>(NO_FILTER);
   const items = useMemo(() => filterItems(company.inventory, filter), [company.inventory, filter]);
-  // A link to a section ("Show me" the Forge, the Treasury) scrolls the one page to it.
+  // A link to a section ("Show me" the Forge, the Treasury) scrolls the one page to it. S5's NavTarget `section`
+  // (V04App) scrolls to `data-section` instead: stockroom, forge, hero-gear, audits, treasury.
   useEffect(() => {
     if (initialTab === 'inventory') return;
     const id = requestAnimationFrame(() => document.getElementById(`bs-${initialTab}`)?.scrollIntoView?.({ block: 'start', behavior: 'auto' }));
@@ -577,26 +578,26 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
   if (storeOpen) return <div className="v4-screen g6-screen gx" data-page="store"><StoreScreen company={company} onBack={() => setStoreOpen(false)} /></div>;
   // The six-buildings plan (Tommy, 2026-12-27): the Blacksmith is everything gear on one scrolling page, in sections.
   return <div className="v4-screen g6-screen gx" data-page="blacksmith">
-    <section id="bs-inventory" aria-labelledby="bs-h-stockroom" data-red={red === 'stockroom' || undefined}>
+    <section id="bs-inventory" data-section="stockroom" aria-labelledby="bs-h-stockroom" data-red={red === 'stockroom' || undefined}>
       <h2 className="gx-h" id="bs-h-stockroom">Stockroom</h2>
       <Inventory company={company} items={items} filter={filter} setFilter={setFilter} equipChanges={equipChanges} worn={worn} act={act} selected={null} onPick={pick} onEquipBest={equipBest} onMergeAll={mergeAll} onNotice={onNotice} />
     </section>
-    {isUnlocked(company, 'forge') && <section id="bs-forge" aria-labelledby="bs-h-forge" data-red={red === 'forge' || undefined}>
+    {isUnlocked(company, 'forge') && <section id="bs-forge" data-section="forge" aria-labelledby="bs-h-forge" data-red={red === 'forge' || undefined}>
       <h2 className="gx-h" id="bs-h-forge">Forge {!smithOpen(company) && <small>{smithReason()}: merging, reforging and salvage</small>}</h2>
       <Preview company={company} id="forge"><Forge company={company} worn={worn} act={act} onPick={pick} onNotice={onNotice} /></Preview>
     </section>}
-    {featureOn('rivalLadder') && <section id="bs-heroes" aria-labelledby="bs-h-heroes">
+    {featureOn('rivalLadder') && <section id="bs-heroes" data-section="hero-gear" aria-labelledby="bs-h-heroes">
       <h2 className="gx-h" id="bs-h-heroes">Hero gear <small>for your Field Agents, paid in {MONEY.gold}</small></h2>
       <HeroGear company={company} act={act} onPick={uid => setSheet({ uid, mode: 'hero' })} />
     </section>}
-    {isUnlocked(company, 'item_audits') && <section id="bs-audits" aria-labelledby="bs-h-audits">
+    {isUnlocked(company, 'item_audits') && <section id="bs-audits" data-section="audits" aria-labelledby="bs-h-audits">
       <h2 className="gx-h" id="bs-h-audits">Audits <small>mastery past level 100</small></h2>
       {company.audit
         ? <KitButton wide onClick={() => setSheet({ uid: company.audit!.item, mode: 'audit' })} sub={`Floor ${company.audit.floor} · tap to continue`}>Audit in progress</KitButton>
         : auditPick && <KitButton wide reason={company.raid ? 'Not during a raid' : undefined} onClick={() => setSheet({ uid: auditPick.uid, mode: 'audit' })}
           sub={`${gearDef(auditPick.defId).name} · Lv ${effectiveLevel(auditPick)}`}>Audit your best item</KitButton>}
     </section>}
-    {isUnlocked(company, 'treasury') && <section id="bs-treasury" aria-labelledby="bs-h-treasury">
+    {isUnlocked(company, 'treasury') && <section id="bs-treasury" data-section="treasury" aria-labelledby="bs-h-treasury">
       <h2 className="gx-h" id="bs-h-treasury">Treasury</h2>
       <StoreEntryRow company={company} onOpen={() => setStoreOpen(true)} />{/* renders nothing while the store switch is off */}
       {isUnlocked(company, 'contracts') && <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview>}

@@ -123,3 +123,12 @@ describe('S4 Blacksmith: Hero gear (E9 heroRoster, behind the rival ladder)', ()
     expect(now().rivalLadder!.heroGear![0]!.level).toBe(2);
   });
 });
+
+describe('S4 Blacksmith: section ids for NavTarget.section (S5)', () => {
+  it('each section carries its data-section id', () => {
+    reactAct(() => root.render(<GearScreen company={{ ...company(), rank: 9, dungeons: company().dungeons.map(d => ({ ...d, cleared: true })) }} act={noop} />));
+    const ids = [...document.querySelectorAll('[data-page="blacksmith"] > section[data-section]')].map(e => e.getAttribute('data-section'));
+    expect(ids[0]).toBe('stockroom');
+    for (const id of ids) expect(['stockroom', 'forge', 'hero-gear', 'audits', 'treasury']).toContain(id);
+  });
+});
