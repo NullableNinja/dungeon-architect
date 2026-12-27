@@ -12541,3 +12541,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-035 -->
 ### 20261227-claude-v1-s2-035 — S2 × E9 leapfrog (preview): the Market Research clearance line under the Dungeons page header (lazy; nothing when the gate isn't holding)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on E9's request via I1. HomeScreen (S7's file): one lazy line. [Work log](worklogs/claude/20261227-claude-v1-s2-035.md).
+
+<!-- change: 20261227-claude-v1-i1-049 -->
+### 20261227-claude-v1-i1-049 — I1: E9's ClearanceLine on the Town (S7 90dac07e) and the Dungeons page (S2 5769e4aa), preview-only; entry +142 B, allJs +457 B
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged S7 90dac07e and S2 5769e4aa. allJs is now gated like the entry. S2 was told its line targets 'hire' (now the Mixer); the RaidTicker fix went to the lead for R6. Entry JS 555,696; all JS 938,229 / 950,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,123 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-049.md).
