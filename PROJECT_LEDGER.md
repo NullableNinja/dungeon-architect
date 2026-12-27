@@ -13625,3 +13625,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`. Still held for Tommy's OK; not handed to DEMO-1.
 - Bestiary `Pic` (.b-strip) and GearTile's wearer (.k-strip) apply art05's `fitStripStyle`; old looks are unchanged.
 - Evidence: the new tests/a1-fit-crop-callers; tsc 0; vitest 4,306 passed, 0 failed; bundle entry 555,454 / 575,000 (+60 B). Captures: `worklogs/claude/20261227-claude-v1-a1-040-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-040.md).
+
+<!-- change: 20261227-codex-row2-ui-material-001 -->
+### 20261227-codex-row2-ui-material-001 — Repaint UI paper surfaces, tickets and Forge scenery
+- Date: 2026-12-27 UTC. Actor: Codex. Updates the eight paper, card and ink textures, all sixteen ink stamps, the two redesign tickets, and the Forge panorama. The existing single-ink colors, ticket masks, layout registry and output dimensions carry through.
+- The stock UI validator passed 28 sheets, 72 entries and seven extras, including 23 exact lossless redesign pairs. The stock writer and independent scope check passed for 27 changed runtime keys and the 27 existing masters. All eight texture masters wrap exactly. The runtime tile edges passed the contact review and the bounded color-difference check. All sixteen stamps keep their single ink color and source glyph silhouette. [Work log](worklogs/codex/20261227-codex-row2-ui-material-001.md).
