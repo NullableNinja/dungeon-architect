@@ -327,3 +327,69 @@ E7's 37 (Sound on) against 7–11 is consistent with this spread, and with a dif
 **Optional, low value:** since v0.31, `music/index.ts` `noteGesture` creates the AudioContext on the first tap even with
 Music off. Before that, the first sound effect created it. Nothing in this data shows a cost.
 
+## 14. The 20 h raid over 200 ms: the whole-raid odds read (H1 h1-016)
+
+`claude/v1-build` `ef1c1323`, `tests/e2e/perf-budget.e2e.mjs -g "20h"`, phone project, run alone, Sound off, 3 runs per
+side, the sides taking turns.
+
+| | Longest raid-step task | Result |
+|---|---|---|
+| As is | 189, 210, 206 ms | **fails 2 of 3** |
+| The same tree, `nextRaidOdds` and `raidOddsLive` returning null | 128, 119, 149 ms | passes 3 of 3 |
+
+Tasks of 143–210 ms appear only with the odds read, at the same moments in every run: intro (about 4.9 s), dice
+(10.5 s), board (53 s), dice (54 s) and hop (63.5 s). Each is a `raidOddsLive` call from `ui/raid/odds.ts` (`withLiveOdds`
+via `nextGateRead`).
+
+**Cost.** In Node, unthrottled, on 20 h (D13):
+- `raidOddsLive` is 38–46 ms for each new raid state (4 scratch raids); `nextRaidOdds` is 60 ms.
+- At 4× CPU that is about 150–240 ms a read.
+- The live cache is keyed on the `RaidState` object, so every step that reads the gate simulates again.
+
+**Not the odds:** the "outcome" task at raid start (229–273 ms) and the "outside" tasks are the same with or without it.
+That is P-1.
+
+**Proposed fixes** (sent to I1 for S2 and H1):
+1. Read the odds after paint, one scratch raid per task, and show the last band until the new one arrives.
+2. Key the live cache on raid seed, boss gates done and party HP, so it runs once per gate.
+3. Use fewer sims for the HUD, or stop each scratch raid at the next gate.
+
+`advice.ts` (around line 329) reads the odds for each candidate fix, up to 7 reads. That is about 420 ms unthrottled on
+20 h. It needs fix 1 too.
+
+## 15. The long-task gate is now median-of-3 (the lead's ruling) and the 20 h result is real
+
+**Measured** on `claude/v1-q3` (contains `claude/v1-build` 01cb9284). Single runs (`PERF_BUDGET_RUNS=1`,
+`--repeat-each=5 --workers=1`), Sound off, 4× CPU, a 45 s window.
+
+| Longest raid-step task | Runs (ms) | Median | Max |
+|---|---|---|---|
+| fresh, phone | 96, 88, 83, 89, 121 | **89** | 121 |
+| 20 h, phone | 188, 184, 191, 204, 233 | **191** | 233 |
+| fresh, small | 100, 106 (2 runs*) | **103** | 106 |
+| 20 h, small | 211, 255 (2 runs*) | **233** | 255 |
+
+\* The other three small runs did not start: I moved the local Playwright config away mid-run. They were not test
+failures. The two earlier 3-run passes on phone 20 h gave 222 and 203 ms.
+
+**Reading the numbers.**
+- Fresh is far under the budget.
+- 20 h sits **on** the line in a narrow band (184–233). It is not noisy spikes.
+- Its tasks over 150 ms are at the same moments every run: intro at about 4.9 s (203–222 ms) and dice at about 10.6 s
+  (173 ms). These are the whole-raid odds read (§14, H1 h1-016 through S2's `ui/raid/odds.ts`), and they are not fixed on
+  `claude/v1-build` yet.
+
+**The gate (`tests/e2e/perf-budget.e2e.mjs`, change 20261226-claude-v1-q3-009).**
+- Each test makes 3 runs, each in a fresh browser context, of 45 s each.
+- It fails when the **median** of the 3 runs' longest raid-step task is over **200 ms**, or when **any** run is over
+  **300 ms**.
+- Each run's task list goes into the report as an annotation.
+- Container noise no longer fails it alone. The 20 h test will still fail when its median goes over 200, which is right
+  until the odds read moves off the render.
+
+**Real long tasks over 150 ms, with owners:**
+- **intro and dice, 20 h** (173–222 ms): the odds read. Owners H1 (`engine/odds.ts`) and S2 (`ui/raid/odds.ts`). The fixes
+  are in §14.
+- **"outcome" at raid start, 20 h** (241–283 ms, not gated: before the raid step): S2 is cutting it (P-1).
+- **"outside" Defend tap, 20 h** (151–175 ms, not gated): S2 and the lead (P-1).
+

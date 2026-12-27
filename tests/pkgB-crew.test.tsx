@@ -73,6 +73,11 @@ describe('Org Chart model: filters, sorting, grouping', () => {
     expect(rows.filter(r => matches(r, { ...NO_FILTER, todo: true })).every(r => r.todo)).toBe(true);
     expect(filterLabel(NO_FILTER, 33)).toBe('All 33');
     expect(filterLabel({ ...NO_FILTER, where: 'break', role: 'tank' }, 2)).toBe('Break room · Tanks 2');
+    // v1.0 S3: the Town's Careers place opens on career-ready only (no Merger keepers)
+    const careerOnly = rows.filter(r => matches(r, { ...NO_FILTER, todo: 'career' }));
+    expect(careerOnly.every(r => r.todo === 'career')).toBe(true);
+    expect(careerOnly.length).toBe(rows.filter(r => r.todo === 'career').length);
+    expect(filterLabel({ ...NO_FILTER, todo: 'career' }, careerOnly.length)).toBe(`Career ready ${careerOnly.length}`);
   });
   it('the Merger stamp sits on the keeper of each three of a kind: the strongest, as auto-merge keeps', () => {
     const keepers = rows.filter(r => r.todo === 'merge');

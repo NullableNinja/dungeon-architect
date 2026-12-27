@@ -56,15 +56,23 @@ function readNext(c: CompanyState, n: number, sims: number): RaidOdds | null {
 }
 /** `sims` scratch copies of the raid in `c` played to the end, each with its own dice and battle seed, plain choices. */
 function playFrom(c: CompanyState, sims: number): RaidOdds | null {
+  const parts: (OddsSim | null)[] = [];
+  for (let i = 0; i < sims; i++) parts.push(oddsSim(c, i));
+  return oddsOf(parts);
+}
+/** One scratch raid of `playFrom` (seed index `i`), so a screen can spread the reads over idle frames (S2, Q3 perf). */
+export interface OddsSim { won: boolean; worn: number }
+export function oddsSim(c: CompanyState, i: number): OddsSim | null {
   const r = c.raid!;
   const max = r.heroes.reduce((t, h) => t + h.maxHp, 0) || 1;
+  const { done, left } = playOut({ ...c, raid: { ...r, seed: `${r.seed}:h1-odds:${i}` } });
+  if (!done) return null;
+  return done.lastOutcome?.won ? { won: true, worn: 1 } : { won: false, worn: Math.min(1, Math.max(0, 1 - left / max)) };
+}
+/** `playFrom`'s sum of its scratch raids (stuck ones skipped). */
+export function oddsOf(parts: readonly (OddsSim | null)[]): RaidOdds | null {
   let wins = 0, worn = 0, ran = 0;
-  for (let i = 0; i < sims; i++) {
-    const { done, left } = playOut({ ...c, raid: { ...r, seed: `${r.seed}:h1-odds:${i}` } });
-    if (!done) continue;
-    ran += 1;
-    if (done.lastOutcome?.won) { wins += 1; worn += 1; } else worn += Math.min(1, Math.max(0, 1 - left / max));
-  }
+  for (const p of parts) { if (!p) continue; ran += 1; if (p.won) wins += 1; worn += p.worn; }
   return ran ? { win: wins / ran, worn: worn / ran } : null;
 }
 
@@ -81,6 +89,10 @@ export function raidOddsLive(c: CompanyState, sims = ODDS_SIMS): RaidOdds | null
   liveCache.set(r, odds);
   return odds;
 }
+
+/** The cached live read only (undefined until read), and a read a screen assembled from `oddsSim` parts (S2, Q3 perf). */
+export const peekRaidOddsLive = (c: CompanyState): RaidOdds | null | undefined => (c.raid ? liveCache.get(c.raid) : undefined);
+export function primeRaidOddsLive(c: CompanyState, odds: RaidOdds | null): void { if (c.raid && !liveCache.has(c.raid)) liveCache.set(c.raid, odds); }
 
 /** The three-level band every surface shows: Likely win / Favoured (≥ 75%), Even (≥ 50%), Long odds / Risky. */
 export const oddsLevel = (win: number): ThreatLevel => (win >= 0.75 ? 'favoured' : win >= 0.5 ? 'even' : 'risky');
