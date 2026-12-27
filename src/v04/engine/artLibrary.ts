@@ -31,7 +31,13 @@ export interface ArtLibrary {
   boardKit?: Record<string, string[]>;
   /** Doc 59: the Town's pieces (town/<id>-base.webp ...) with their 2x canvas, lit overlay box and animated part boxes. */
   town?: Record<string, TownPiece>;
+  /** PS batches (art-source/biome-library/PORTRAIT.md): portrait Competitor Analysis rooms per biome and panel
+   * (stages/portrait/<biome>-<panel>.webp), with the floor-and-wall row and, on walk panels, the blank sign plate. */
+  portraitStages?: Record<string, Partial<Record<PortraitPanel, PortraitStage>>>;
 }
+export type PortraitPanel = 'walk_1' | 'walk_2' | 'walk_3' | 'walk_4' | 'secret' | 'ceo';
+/** A portrait stage in its master's pixels (1170 × 1560): `floorY` is the row where the floor meets the back wall. */
+export interface PortraitStage { w: number; h: number; floorY: number; plate?: TownBox }
 /** A box on a Town piece's 2x canvas. */
 export interface TownBox { x: number; y: number; w: number; h: number }
 export interface TownPiece {
@@ -100,3 +106,5 @@ export function stageVariantFor(kit: string, kind: StageKind, dungeon: number, t
   const list = stageVariants(kit, kind);
   return list.length ? list[sceneVariant(list.length, kind, dungeon, tile)]! : null;
 }
+/** A biome's portrait stage metadata (PS batches), or null: callers fall back to the landscape stage. */
+export const portraitStage = (biome: string, panel: PortraitPanel): PortraitStage | null => ART_LIBRARY.portraitStages?.[biome]?.[panel] ?? null;

@@ -14,13 +14,22 @@ import { premisesHalf, rivalOf } from '../../engine/siteVisitRivals';
 import { STAND_INS } from './standIns';
 import { eventById } from '../../engine/siteVisitEvents';
 import { v05File } from '../artFiles';
+import { portraitStage, type PortraitPanel, type PortraitStage } from '../../engine/artLibrary';
 
 /**
  * v2 (docs/58 §3.2): the rival's premises by day half, drawn from the biome library's stages (standIns.ts). Room `i`
  * of the walk covers the days whose step lands in it; the day-30 room is the CEO's (the biome's final stage). Each room
  * hangs one of the rival's department signs.
  */
-export function roomUrl(i: number, chapter: number): { url: string | undefined; sign: string; biome: string; plate?: { x: number; y: number } } {
+/** A room's stage: its URL, sign and biome; `plate` is the sign plate's centre in the stage's own pixels (`stage`, 960 × 640
+ * for a landscape stage); `portrait` is set when a portrait panel (PS batches) draws the room. */
+export interface RoomArt { url: string | undefined; sign: string; biome: string; plate?: { x: number; y: number }; stage?: { w: number; h: number }; portrait?: PortraitStage }
+/** A portrait panel (art-source/biome-library/PORTRAIT.md) with both its file and its metadata, or null. */
+export function portraitRoom(biome: string, panel: PortraitPanel): { url: string; meta: PortraitStage } | null {
+  const url = v05File('stages/portrait', `${biome}-${panel}`), meta = portraitStage(biome, panel);
+  return url && meta ? { url, meta } : null;
+}
+export function roomUrl(i: number, chapter: number): RoomArt {
   const r = rivalOf(chapter);
   // The days whose walk ends inside room i (day d stands at (d − 1) × DAY_W).
   const first = Math.ceil((i * ROOM_W) / DAY_W) + 1, last = Math.ceil(((i + 1) * ROOM_W) / DAY_W);
@@ -33,25 +42,56 @@ export function roomUrl(i: number, chapter: number): { url: string | undefined; 
   for (let d = first; d <= last; d++) if (d % VISIT.bossDay === 0) ceo = true;
   const kind = ceo ? STAND_INS.ceoRoom : kinds[i % kinds.length]!;
   const signs = r.signs.slice(half * 4, half * 4 + 4);
+  const sign = ceo ? 'Corner Office' : signs[i % signs.length] ?? 'Reception';
+  // A portrait panel (PS batches) for this biome and room wins: walks tile, so the room needs no divider post; the sign
+  // hangs on the panel's plate and the actors stand on its floor (floorStyle). Else today's landscape stage.
+  const wn = /^walk_(\d)$/.exec(String(kind))?.[1];
+  const pp = portraitRoom(biome, ceo ? 'ceo' : wn ? `walk_${wn}` as PortraitPanel : 'walk_1');
+  if (pp) {
+    const pl = pp.meta.plate;
+    return { url: pp.url, sign, biome, stage: { w: pp.meta.w, h: pp.meta.h }, portrait: pp.meta, ...(pl && !ceo ? { plate: { x: pl.x + pl.w / 2, y: pl.y + pl.h / 2 } } : {}) };
+  }
   const url = stageUrl(biome, kind) ?? stageUrl(biome, kinds[0]!);
   // A CA-1 walk panel draws a blank sign plate: the sign hangs on it (fixes-004).
   const n = /^walk_(\d)$/.exec(String(kind))?.[1], at = n && url ? STAND_INS.plates[biome]?.[Number(n) - 1] : undefined;
-  return { url, sign: ceo ? 'Corner Office' : signs[i % signs.length] ?? 'Reception', biome, ...(at ? { plate: { x: at[0], y: at[1] } } : {}) };
+  return { url, sign, biome, ...(at ? { plate: { x: at[0], y: at[1] } } : {}) };
 }
 /**
- * The sign's place on a walk panel's plate (CSS variables read by siteVisit.css's .sv-sign). A room draws its 960×640
- * stage 585 px wide (cover, bottom-aligned; the scene is never taller than 390 px), so a plate at (x, y) sits x × k from
- * the left and (640 − y) × k above the room's bottom. On a scene too short to show the plate the sign hangs at the top.
+ * A length on a stage drawn `cover`, bottom-centred, in a 585 px room: the stage scales by the larger of the room's width
+ * over the stage's width (k) and the room's height over the stage's height. `d` is in stage pixels; the result is CSS
+ * that is right at any scene height: d × k px while the width governs, d / h of the height (`unit`: cqh inside the room,
+ * % for an actor in the scene) once a tall scene makes the height govern. Negative lengths take the min.
  */
-export function signStyle(plate: { x: number; y: number }): Record<string, string> {
-  const k = ROOM_W / 960, up = ((640 - plate.y) * k).toFixed(1);
+export function coverLen(d: number, stage: { w: number; h: number }, unit: 'cqh' | '%'): string {
+  const px = `${(d * ROOM_W / stage.w).toFixed(1)}px`, rel = `${((d / stage.h) * 100).toFixed(2)}${unit}`;
+  return d >= 0 ? `max(${px}, ${rel})` : `min(${px}, ${rel})`;
+}
+/**
+ * The sign's place on a walk panel's plate (CSS variables read by siteVisit.css's .sv-sign): the plate's centre measured
+ * from the room's centre and from its bottom, scaled as the stage is (coverLen). The room is a size container, so 100cqh
+ * is its height. On a scene too short to show the plate the sign hangs at the top. A landscape stage is 960 × 640; a
+ * portrait panel (PS batches) passes its own size (1170 × 1560).
+ */
+export function signStyle(plate: { x: number; y: number }, stage: { w: number; h: number } = { w: 960, h: 640 }): Record<string, string> {
+  const up = coverLen(stage.h - plate.y, stage, 'cqh');
   // The sign's centre never rises above 30 px (where the plain sign hangs); its own chains show only once the plate is
-  // cropped off a short scene (the room is a size container: 100cqh is its height).
-  return { '--sv-sign-left': `${(plate.x * k).toFixed(1)}px`, '--sv-sign-top': `max(30px, calc(100% - ${up}px))`, '--sv-sign-shift': '-50%', '--sv-sign-tilt': '0deg',
-    '--sv-chain': `clamp(0px, calc(30px + ${up}px - 100cqh), 14px)` };
+  // cropped off a short scene.
+  return { '--sv-sign-left': `calc(50% + ${coverLen(plate.x - stage.w / 2, stage, 'cqh')})`, '--sv-sign-top': `max(30px, calc(100% - ${up}))`, '--sv-sign-shift': '-50%', '--sv-sign-tilt': '0deg',
+    '--sv-chain': `clamp(0px, calc(30px + ${up} - 100cqh), 14px)` };
+}
+/**
+ * Where the actors stand on a portrait room (CSS variable `--sv-floor`, read by .sv-actor): the floor band runs from the
+ * bottom of the room up to the manifest's floor-and-wall row; feet go at the middle of that band (scaled as the panel
+ * is, coverLen, in % of the scene), never lower than today's 44 px and never so high that a 132 px sprite and its name
+ * leave a short scene. A landscape room returns nothing (the stylesheet's 44 px).
+ */
+export function floorStyle(r: Pick<RoomArt, 'portrait'> | null | undefined): Record<string, string> | undefined {
+  if (!r?.portrait) return undefined;
+  const p = r.portrait;
+  return { '--sv-floor': `max(44px, min(${coverLen((p.h - p.floorY) / 2, p, '%')}, calc(100% - 180px)))` };
 }
 /** The secret room's art (a Bullseye door): the premises' own secret panel (CA-1 to CA-5), else the sewer's (standIns.ts). */
-export const secretRoomUrl = (biome?: string) => (biome ? stageUrl(biome, STAND_INS.secretRoom.kind) : undefined) ?? stageUrl(STAND_INS.secretRoom.kit, STAND_INS.secretRoom.kind);
+export const secretRoomUrl = (biome?: string) => (biome ? portraitRoom(biome, 'secret')?.url ?? stageUrl(biome, STAND_INS.secretRoom.kind) : undefined) ?? stageUrl(STAND_INS.secretRoom.kit, STAND_INS.secretRoom.kind);
 /** The room a day ends in: rooms are 585 px wide and the world walks 270 px a day. */
 export const ROOM_W = 585, DAY_W = 270;
 
