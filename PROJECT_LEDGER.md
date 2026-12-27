@@ -12002,3 +12002,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-068 — Q2: two sides GREEN on E9's 24552e4a under the lead's final guards (36/36: Farm, lead + ½ even, ≥ 6 changes, gap ≤ 2, stall and wait)
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 8e3f2dce.
 - The lead and DEMO-1 are told. [Work log](worklogs/claude/20261227-claude-v1-q2-068.md).
+
+<!-- change: 20261227-claude-v1-e4b-013 -->
+### 20261227-claude-v1-e4b-013 — Town places count as a sheet, so the GO bar's ‹ Back works inside them
+- Date: 2026-12-27 UTC. Actor: Claude (E4b), for the lead's navigation Phase 3; L6 told. One line in `town/TownScreen.tsx`: `useDrawerHold(!!feature)` (the bar's `canBack` counts open sheets).
+- Evidence: Bestiary and Town phone e2e green in the preview (10) and live (8) builds. [Work log](worklogs/claude/20261227-claude-v1-e4b-013.md).
