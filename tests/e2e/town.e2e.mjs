@@ -4,7 +4,7 @@
 // that building; a card's action works on the card; the Directory lists the six and the places inside each; during
 // Dungeon 1 closed buildings are hidden. The frame-time probe is tests/e2e/town-perf-probe.mjs (a measurement, not a gate).
 import { readFileSync } from 'node:fs';
-import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, mainNav, roomTitle, SAVE_KEY, selectRoom, test } from './session.mjs';
+import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, GO_BAR, mainNav, roomTitle, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 /**
@@ -36,13 +36,12 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
   await dismissTip(page);
-  // The 8-hour save was closed on a raid statement. The live build opens on Dungeons where the statement is read; the
-  // case study (K1, in preview) opens on the Town, always.
-  await expect(roomTitle(page)).toHaveText(/^(Dungeons|Town)$/);
-  if (await roomTitle(page).textContent() === 'Dungeons') {
-    await button(page, /^back to the dungeon$/i).tap();
-    await gotIt(page, 'Appoint a supervisor');
-  }
+  // The 8-hour save was closed on a raid statement, so it opens on Dungeons where the statement is read. Under the GO bar
+  // (K1, rule 1) the game opens to the Town; the statement waits on Dungeons.
+  if (GO_BAR) { await expect(roomTitle(page)).toHaveText('Town'); await selectRoom(page, 'Dungeons'); }
+  await expect(roomTitle(page)).toHaveText('Dungeons');
+  await button(page, /^back to the dungeon$/i).tap();
+  await gotIt(page, 'Appoint a supervisor');
   await selectRoom(page, 'Town');
   await expect(roomTitle(page)).toHaveText('Town');
   await expect(page.getByRole('region', { name: 'Town' })).toBeVisible();
@@ -160,9 +159,9 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   await expect(dir).toContainText('More buildings open as you clear dungeons');
   await page.keyboard.press('Escape');
   await expect(dir).toBeHidden();
-  // v1.0 S3 (the six-buildings plan): monster hiring is the Monster Mixer's Recruit section; the Mixer card opens it
-  // (K1's GO bar, in preview, has no Crew tab to go through).
-  await page.locator('.tw-card[data-hub="mixer"]').tap();
-  await expect(roomTitle(page)).toHaveText('Monster Mixer');
-  await expect(page.locator('[data-mixer] #mx-recruit')).toBeAttached();
+  // v1.0 S3 (the six-buildings plan): monster hiring is the Monster Mixer's Recruit section; Crew's Hire scrolls to it.
+  if (GO_BAR) await selectRoom(page, 'Crew'); else await barItem(page, 'Crew').tap(); // K1: no Crew tab under the GO bar
+  await page.locator('[data-crew-hire]').tap();
+  await expect(page.locator('[data-mixer] #mx-recruit [data-candidate]').first()).toBeInViewport();
+  if (!GO_BAR) await expect(barItem(page, 'Crew')).toHaveAttribute('aria-current', 'page');
 });
