@@ -14,15 +14,18 @@
 import type { CompanyState } from './company';
 import { hireUnplaced, tavernOffers, tavernRarities } from './actions';
 import { hireCostFor } from './roster';
-import { stationBest } from './staffing';
-import { unstation } from './dungeon';
+import { staffAll, stationBest } from './staffing';
+import { postOf, unstation } from './dungeon';
 import { bump } from './lifetime';
-import { tierQuote } from './recruitTiers';
+import { tierQuote, TRIAL_RULES } from './recruitTiers';
 import { onTrial, tickTrials, trialsOf, withTrials } from './trialState';
 
 export { onTrial, tickTrials, trialsOf };
-/** At most this many trials at once (data for E1/Q2): free labour stays a taste, not a workforce. */
-export const TRIAL_MAX = 3;
+/** At most this many trials at once (TRIAL_RULES in recruitTiers.ts, data for E1/Q2): a taste, not a workforce. */
+export const TRIAL_MAX = TRIAL_RULES.max;
+/** Trials started since the board's last refresh (each raid that got somewhere refreshes it). */
+export const trialsThisRefresh = (c: Pick<CompanyState, 'trialPace' | 'tavern'>): number =>
+  c.trialPace && c.trialPace.refresh === c.tavern.refresh && Number.isFinite(c.trialPace.n) ? Math.max(0, Math.floor(c.trialPace.n)) : 0;
 
 const fail = (message: string): never => { throw new Error(message); };
 
@@ -33,6 +36,8 @@ export function startTrial(c: CompanyState, index: number, opts: { place?: boole
   if (q.tier !== 'common') fail('Only common recruits come on a trial shift.');
   const trials = trialsOf(c);
   if (trials.length >= TRIAL_MAX) fail(`${TRIAL_MAX} trials at once at most. Keep someone or send them home first.`);
+  const started = trialsThisRefresh(c);
+  if (started >= TRIAL_RULES.perRefresh) fail(TRIAL_RULES.perRefresh === 1 ? 'One trial shift per raid. New recruits can try out after the next raid.' : `${TRIAL_RULES.perRefresh} trial shifts per raid at most.`);
   const type = c.tavern.candidates[index]!;
   // Today's hire, refunded (the seat refills, the Bestiary hears), minus the hire counter: a trial isn't a hire yet.
   const hired = hireUnplaced({ ...c, gold: c.gold + hireCostFor(c, type, tavernRarities(c)[index]) }, index);
@@ -41,7 +46,7 @@ export function startTrial(c: CompanyState, index: number, opts: { place?: boole
   // arrive only then and each recruit is trialled once. Identities are fixed first, so the other seats keep theirs.
   const drop = <T,>(xs: readonly T[]) => xs.filter((_, k) => k !== index);
   const tavern = { ...c.tavern, candidates: drop(c.tavern.candidates), offers: drop(tavernOffers(c)), rarities: drop(tavernRarities(c)) };
-  const next = withTrials({ ...hired, tavern, stats: c.stats,
+  const next = withTrials({ ...hired, tavern, stats: c.stats, trialPace: { refresh: c.tavern.refresh, n: started + 1 },
     monsters: hired.monsters.map(m => (m.uid === uid ? { ...m, level: 1, xp: 0 } : m)) }, [...trials, { uid, fee: q.gold, raids: 0 }]);
   return opts.place ? stationBest(next, uid) : next;
 }
@@ -59,7 +64,8 @@ export function keepTrial(c: CompanyState, uid: string): CompanyState {
 export function sendHome(c: CompanyState, uid: string): CompanyState {
   trialOf(c, uid);
   if (c.raid?.stage === 'battle') fail('Nobody joins or leaves a dungeon mid-fight.');
-  const off = unstation(c, uid);
-  return withTrials({ ...off, monsters: off.monsters.filter(m => m.uid !== uid) }, trialsOf(c).filter(x => x.uid !== uid));
+  const at = postOf(c, uid), off = unstation(c, uid);
+  const gone = withTrials({ ...off, monsters: off.monsters.filter(m => m.uid !== uid) }, trialsOf(c).filter(x => x.uid !== uid));
+  return at ? staffAll(gone, { only: at.n }).company : gone; // the lead: their desk refills at once from idle crew
 }
 
