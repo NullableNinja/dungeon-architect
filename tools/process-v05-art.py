@@ -918,9 +918,16 @@ def town(w: Writer, anomalies: list[str]) -> dict:
         return {}
     import numpy as np
     entries = json.loads((lib / 'manifest.json').read_text())['entries']
+    for batch in ('bl1a', 'bl1b'):
+        sidecar = lib / 'building-levels' / f'manifest-{batch}.json'
+        if sidecar.exists():
+            variants = json.loads(sidecar.read_text())['entries']
+            entries.extend(sorted(variants, key=lambda row: row['layer'] != 'base'))
     repainted = {e['id'] for e in entries if e.get('batch') in TOWN_REPAINT_BATCHES}
     entries = [e for e in entries if e.get('batch') in TOWN_REPAINT_BATCHES or e['id'] not in repainted]
-    master = lambda e: Image.open(lib / e['id'] / f"{Path(e['file']).stem}.png").convert('RGBA')
+    def master(row):
+        folder = row.get('sourceId', row['id'])
+        return Image.open(lib / folder / f"{Path(row['file']).stem}.png").convert('RGBA')
     meta: dict = {}
     bases: dict[str, Image.Image] = {}
     parts: dict[tuple[str, str], list[dict]] = {}
