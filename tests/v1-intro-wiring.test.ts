@@ -18,7 +18,7 @@ describe('E6 staging wired into the raid', () => {
       const run = rehearseFirstRaid(c, path);
       expect(run.won, `${seed} ${path}`).toBe(true);
     }
-  });
+  }, 30_000); // 24 new-player companies, each up to a 48-seed search: about 0.3 s alone, but the 5 s default can trip under full-suite load (E6, DEMO-1 v0.34.2)
   it('a staged raid starts with one alarm left, a loss pays the flat consolation and steals nothing', () => {
     setFeature('intro', true);
     const c = newPlayerCompany('i2-intro-loss');

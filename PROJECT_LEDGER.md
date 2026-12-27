@@ -11640,3 +11640,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-054 — I2 wiring: merge v1-build 6994e49 and Q2 35417e7; E9 leapfrog held for bundle budget
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `6994e49` and Q2 `claude/v1-q2` `35417e7`. E9 `ae6f1dd` (leapfrog) NOT merged: on this base it pushes perf-budget-bundle entryJs to 575,223 > 575,000 (v1-build alone passes; E9 measured 574,614 on the older 8665e93), and its features.ts hunk conflicts with v1-build's goBar/recruitTiers lines (the merge script's take-v1-build rule dropped the `leapfrog` switch, so tsc failed until it was re-added). The local E9 and Q2 merges were dropped before any push; Q2 was re-merged alone. E9 sent both items. Gates: tsc 0; vitest 288 files / 4001 passed / 246 skipped / 47 todo / 0 failed; LONG_GUARDS 69 passed; perf-budget-bundle passes. [Work log](worklogs/claude/20261226-claude-v1-i2-054.md).
+
+<!-- change: 20261226-claude-v1-i2-055 -->
+### 20261226-claude-v1-i2-055 — I2 wiring: give the intro-wiring rehearsal a 30 s timeout
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `tests/v1-intro-wiring.test.ts`: the "raid 1 is won on every legal input" case gets a 30 s timeout (E6 found DEMO-1's one v0.34.2 failure was the 5 s default under load; the property held 900/900 and the test runs ~0.3 s alone). 3 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-055.md).
