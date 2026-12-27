@@ -10283,6 +10283,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-s2 @ 146cca23 and v1-q3 @ baf61e65; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3705 passed, 0 failed; preview build OK; smoke clean; the 20h odds read is unchanged. [Work log](worklogs/claude/20261226-claude-demo1-034.md).
 
+
 <!-- change: 20261226-claude-v1-town-030 -->
 ### 20261226-claude-v1-town-030 — merge `claude/v1-build` into `claude/v1-town`
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-030.md).
@@ -10367,3 +10368,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - the raid odds read is split into idle slices (the 20 h perf margin);
   - the advice order: lossFix leads after a loss; on a Risky raid, a free power fix leads, then bestFix, then chores.
 - Also records the 0.33.0 live result: published as 01cb9284 (gh-pages 8f2a0c97); the live smoke failed only the perf-budget 20 h test, so no live record commit was pushed then. [Work log](worklogs/claude/20261227-claude-v0331-001.md).
+
+<!-- change: 20261226-claude-v1-town-032 -->
+### 20261226-claude-v1-town-032 — merge `claude/v1-build` into `claude/v1-town`
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-032.md).
+
+<!-- change: 20261226-claude-v1-town-033 -->
+### 20261226-claude-v1-town-033 — Navigation Phase 1 (S7): Directory rows open in one tap; HR, Careers and Temp Agency open their own thing
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's go-ahead.
+- A Directory row now does what Go in does.
+- HR opens the merger review, Careers opens Crew filtered to who has something to do, and Temp Agency opens the Office with its chip.
+- The Boardroom already opens S5's Boardroom.
+- The request hooks are in `town/requests.ts`; S3 adds one line each.
+- Gates: tsc 0; vitest 3,704 passed; town and tabs e2e 68/68. [Work log](worklogs/claude/20261226-claude-v1-town-033.md).
