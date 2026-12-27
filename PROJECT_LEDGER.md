@@ -13247,3 +13247,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0356-live-001 — v0.35.6 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.6 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 297c437f (bundle index-Dr6u2GDT.js) after 80 s. Live phone smoke: 184 passed .
+<!-- change: 20261227-claude-v1-e6-032 -->
+### 20261227-claude-v1-e6-032 — C3 acts follow-ups (lead): the Mixer beat on any first hire; triggers moved to a lazy module
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session, C3). Behind `acts`.
+- a1:2 fires on any first Mixer hire in Act 1 (tour-skippers too). The card/beat triggers, migration's seen-marking and the closed-act drop moved to lazy engine/acts/items.ts (`actsTidy`), imported only by ActsLayer.
+- Evidence: tsc 0; vitest 4270 passed / 0 failed; LONG_GUARDS 60 passed; entry JS 551,179 → 550,511 / 575,000; phone e2e 92 passed / 1 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-032.md).
