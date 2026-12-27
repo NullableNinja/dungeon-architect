@@ -9,6 +9,7 @@ import { expansionHeld, stepsAt } from '../src/v04/engine/leapfrog';
 import { leapfrogMonsterLevel } from '../src/v04/engine/leapfrog';
 import { LADDER, ladderPowerOf, rivalPower } from '../src/v04/engine/rivalLadder';
 import { capSteps, clearanceLevel, gated, leader, sideCaps } from '../src/v04/engine/leapfrogView';
+import { leapfrogGo } from '../src/v04/engine/leapfrogGo';
 import { heroCapped, heroGearChoices, heroLevel, heroPowerMult, trainHero } from '../src/v04/engine/heroRoster';
 import { recordLadder } from '../src/v04/engine/rivalLadder';
 import { finishRaid, startRaid } from '../src/v04/engine/raid';
@@ -192,5 +193,32 @@ describe('leapfrog: the gate in a real raid', () => {
   it('a save that never played with leapfrog keeps today\u2019s rule: a replay opens nothing', () => {
     setFeature('leapfrog', false);
     expect(finishRaid(startRaid(heldD1(), 1), true).dungeons.some(d => d.n === 2)).toBe(false);
+  });
+});
+
+describe('leapfrog: the eager GO row for nextTask (H1\u2019s contract)', () => {
+  const heldAt = (c: CompanyState, n: number): CompanyState => ({ ...c, dungeons: c.dungeons.filter(d => d.n <= n).map(d => (d.n === n ? { ...d, cleared: true } : d)) });
+  it('Market Research while the gate holds, with the same words and level as leapfrogView', () => {
+    const n = Math.max(2, villainStep(at(0)));
+    const held = heldAt(at(0, 0), n);
+    expect(gated(held)).toBe(true);
+    const row = leapfrogGo(held)!;
+    expect(row).toEqual({ id: 'market-research', title: `Market Research: rival level ${clearanceLevel(held)}`, sub: 'Expansion on hold', level: clearanceLevel(held) });
+    expect(sideCaps(held).line).toContain(`rival level ${row.level}`);
+  });
+  it('a ladder trip while leapfrog\u2019s own cap holds a monster, matching the GO line', () => {
+    const c = at(10, 2);
+    const cap = capFor(c, 'monsterLevel');
+    const held = { ...c, monsters: c.monsters.map(m => ({ ...m, level: cap })) };
+    const row = leapfrogGo(held)!;
+    expect(row.id).toBe('ladder-trip');
+    expect(row.sub).toBe(`Monsters held at level ${cap}`);
+    expect(sideCaps(held).line).toBe(`Monsters are held at level ${cap}: reach rival ladder level ${row.level} to raise it`);
+  });
+  it('nothing otherwise: switch off, before the first trip, or nothing held', () => {
+    expect(leapfrogGo(at(10, 2))).toBeNull();
+    expect(leapfrogGo(at(0))).toBeNull();
+    setFeature('leapfrog', false);
+    expect(leapfrogGo(heldAt(at(0, 0), 5))).toBeNull();
   });
 });
