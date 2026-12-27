@@ -61,7 +61,8 @@ import { buzz, play } from './sound';
 import { cue } from './music/cues'; // E7 (doc 77)
 // v0.8 WP-08: threat read, numbers on choices
 import { ThreatList } from './Threat08';
-import { threatRead, type GateThreat } from '../engine/threat'; // S2: the alarm chip's odds
+import { threatRead, type GateThreat } from '../engine/threat';
+import { AUTO_LOCKED_LINE, autoAllowed } from '../engine/autoplay'; // Tommy: auto only after a clear // S2: the alarm chip's odds
 import { nextGateReadChunks, oddsN8 } from './raid/odds';
 import { BestFix, bestFix, needsFix } from './raid/BestFix'; // I1: Risky → the single best fix
 import { landingQuote, memoQuotes, partyResists, skillNumbers, skillResisted } from '../engine/quotes';
@@ -301,7 +302,9 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   }, [level, settled, showIntro, drawerOpen, promo, takeBuild, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r, big, awayUp]);
 
   // Auto-continue must not stall on every new raid's Incident Report (playtest audit): open the doors after a short read.
-  const introMs = introAutoCloseMs(autopilot, speed);
+  // Tommy (auto only after a clear): on a dungeon not yet cleared, Auto-continue doesn't open the doors by itself.
+  const autoOk = autoAllowed(company, r.dungeon);
+  const introMs = introAutoCloseMs(autopilot === 'continue' && !autoOk ? 'path' : autopilot, speed);
   useEffect(() => {
     if (!showIntro || introMs === null || drawerOpen) return;
     const t = window.setTimeout(() => setShowIntro(false), introMs);
@@ -403,7 +406,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         })}
       </div>}
       {/* S2: the first-raid card sits on the board; Open the doors (or Roll) starts the raid */}
-      {starting && !(champion && showIntro) && !awayUp && <PartyIntro r={r} company={company} act={act} line={!!hidden.partyLine} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} onThreat={() => setThreatOpen(true)} odds={<FirstOdds company={company} />} /* v0.8 WP-08; Staff it lives in the threat read (v1.0 W7 R-057) */
+      {starting && !(champion && showIntro) && !awayUp && <PartyIntro r={r} company={company} act={act} line={!!hidden.partyLine} auto={introMs !== null} autoLocked={autopilot === 'continue' && !autoOk} onGo={() => { setShowIntro(false); play('card'); }} onThreat={() => setThreatOpen(true)} odds={<FirstOdds company={company} />} /* v0.8 WP-08; Staff it lives in the threat read (v1.0 W7 R-057) */
         premise={<><Premise company={company} raid={r} />{autopilot !== 'off' && newDungeonFirstRaid(r) && !d.cleared && <HandPlayInvite line="A new floor plan to learn. Play this first raid by hand: herd them over traps, away from campfires." action="Play this one by hand" onHand={() => onAutopilot('off')} />}</> /* v1.0 W4 R-007 */} />}
     </div>
     {/* v1.0 W7 (R-013, DANA-04): the strip says the joke first and the number second; v1 juice R-009: the landing's line waits for the landing */}
@@ -610,7 +613,7 @@ function AlarmMeter({ r, gates, run = false, heartOnly = false }: { r: RaidState
  * full-screen form: who came, why, their HP, and your three boss rooms against them. Open the doors starts the raid,
  * and so does the dock's Roll (the board and the HUD stay live around it).
  */
-function PartyIntro({ r, company, act, onGo, onThreat, auto = false, odds = null, premise = null, line = false }: { r: RaidState; company: CompanyState; act: Act; onGo: () => void; /** opens the threat read */ onThreat?: () => void; auto?: boolean; /** E6 (doc 74 §8): the one-line party card */ line?: boolean; odds?: ReactNode /* v0.8 WP-08 */; premise?: ReactNode /* v1.0 W4 R-007 */ }) {
+function PartyIntro({ r, company, act, onGo, onThreat, auto = false, autoLocked = false, odds = null, premise = null, line = false }: { r: RaidState; company: CompanyState; act: Act; onGo: () => void; /** opens the threat read */ onThreat?: () => void; auto?: boolean; /** Auto-continue is on, but this dungeon isn't cleared yet */ autoLocked?: boolean; /** E6 (doc 74 §8): the one-line party card */ line?: boolean; odds?: ReactNode /* v0.8 WP-08 */; premise?: ReactNode /* v1.0 W4 R-007 */ }) {
   const threat = r.info.champion ? 'Extreme' : r.heroes.length >= 4 ? 'High' : r.heroes.length >= 2 ? 'Moderate' : 'Unusual';
   // v0.10 navigation (JUN-21) and R-033: Defend lands here, so the report takes focus and keeps Tab inside it; a tap on
   // the dock's Roll still starts the raid.
@@ -646,7 +649,7 @@ function PartyIntro({ r, company, act, onGo, onThreat, auto = false, odds = null
       <div className="s2-first-row">{/* v0.8 WP-08 */}{odds}
         {onThreat && <button type="button" className="s2-first-more" onClick={onThreat}>Threat read <span aria-hidden="true">›</span></button>}</div>
       </div><div className="s2-first-foot">
-        {auto && <p className="v5-autonext">Auto-continue opens the doors in a moment.</p>}
+        {auto && <p className="v5-autonext">Auto-continue opens the doors in a moment.</p>}{autoLocked && <p className="v5-autonext" data-auto-locked>{AUTO_LOCKED_LINE}</p>}
         <CardFix company={company} act={act} n={r.dungeon} go={go} onGo={onGo} />
       </div>
     </div>
