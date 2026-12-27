@@ -13754,3 +13754,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Docs only.
 - Tommy approved ChatGPT's Town mockup; doc 93 records the design and the lead rulings (short labels, GO keeps the red primary, default selection, visibility rules, building-levels chip/Expand, 360 sizing, tablist a11y, Row 2 facades, `townCompact` switch). Mockup in docs/town-compact/. Owner S7.
 - Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261227-claude-lead-093.md).
+
+<!-- change: 20261227-claude-lead-094 -->
+### 20261227-claude-lead-094 — docs/94 ChatGPT art briefs (R2F, BL1, BL2) and two bug captures
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Docs and images only.
+- R2F names the four fix assets (Foundry PS4 panel, Hold Line PS5 panel, gems icon, `bestiary-library/folder_classified.png`); BL1 is three facade stages per building split BL1a/BL1b with canvas/naming rules; BL2 is the per-level copy table. Tommy's screenshots of the board ring drawn over the hero and the easy-to-miss raid quip strip are in worklogs/claude/20261227-claude-lead-094-shots/.
+- Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261227-claude-lead-094.md).
