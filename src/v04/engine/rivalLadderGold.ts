@@ -22,9 +22,10 @@ export function repairRivalLadder(raw: unknown): CompanyState['rivalLadder'] {
   const best = whole(r.best, 0, 1000, 0), top = Math.min(1000, best + 1);
   const out: Record<string, unknown> = { best, current: whole(r.current, 1, top, top) };
   // Counts: absent when 0 (lfBase, leapfrog's start step, is kept at 0 too).
-  for (const [k, hi] of [['marketShare', 1000], ['tickets', 1000], ['forged', 1e6], ['recruited', 1e6], ['lfBase', 1e4]] as const) {
+  // Counts are absent when 0; lfBase (leapfrog's start step) and lfAt keep 0 (lo −1 marks them: absent stays absent).
+  for (const [k, hi, lo] of [['marketShare', 1000, 1], ['tickets', 1000, 1], ['forged', 1e6, 1], ['recruited', 1e6, 1], ['lfBase', 1e4, 0], ['lfAt', 1e4, 0]] as const) {
     const n = whole(r[k], 0, hi, -1);
-    if (n > 0 || (n === 0 && k === 'lfBase')) out[k] = n;
+    if (n >= lo) out[k] = n;
   }
   const hq: Record<string, number> = {};
   for (const [k, hi] of [['ledger', 50], ['fieldwork', 20]] as const) { const n = whole(r.hq?.[k], 0, hi, 0); if (n) hq[k] = n; }
