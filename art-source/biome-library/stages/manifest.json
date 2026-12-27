@@ -1449,14 +1449,14 @@
       "biome": "postal",
       "kind": "battle",
       "variant": 1,
-      "file": "../postal/battle.webp",
-      "existing": true,
+      "file": "postal-battle-v1.webp",
+      "existing": false,
       "place": "the sorting hall",
       "camera": "straight",
       "floorBand": {
         "y": 624,
         "height": 400,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1689,14 +1689,14 @@
       "biome": "kitchen",
       "kind": "battle",
       "variant": 1,
-      "file": "../kitchen/battle.webp",
-      "existing": true,
+      "file": "kitchen-battle-v1.webp",
+      "existing": false,
       "place": "the line",
       "camera": "straight",
       "floorBand": {
         "y": 624,
         "height": 400,
-        "estimated": true
+        "estimated": false
       }
     },
     {

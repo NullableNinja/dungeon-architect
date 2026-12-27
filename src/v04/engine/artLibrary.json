@@ -275,7 +275,7 @@
     "battle": {
      "floorTop": 0.6094,
      "floorHeight": 0.3906,
-     "estimated": true
+     "estimated": false
     },
     "boss_mini": {
      "floorTop": 0.623,
@@ -363,7 +363,7 @@
     "battle": {
      "floorTop": 0.6094,
      "floorHeight": 0.3906,
-     "estimated": true
+     "estimated": false
     },
     "boss_mini": {
      "floorTop": 0.6172,
@@ -1393,7 +1393,7 @@
       "place": "the line",
       "floorTop": 0.6094,
       "floorHeight": 0.3906,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Walk-in Cooler",
@@ -1817,7 +1817,7 @@
       "place": "the sorting hall",
       "floorTop": 0.6094,
       "floorHeight": 0.3906,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Parcel Belt",
