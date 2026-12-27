@@ -29,7 +29,7 @@ function opened(): CompanyState {
   return LE.liveEventsTick(c, startRaid(c, 1), { day, hour: 10 }, 0);
 }
 /** Lazy chunks the events UI renders through React.lazy (bundle budget); loaded before the first assertion. */
-const LAZY = () => Promise.all([import('../src/v04/ui/liveEvents/HostImpl'), import('../src/v04/ui/liveEvents/RaidStrip'), import('../src/v04/ui/liveEvents/TodaysJobImpl'), import('../src/v04/ui/liveEvents/EventsHub')]);
+const LAZY = () => Promise.all([import('../src/v04/ui/liveEvents/lazyCore') /* K1 bundle pass: HostImpl, RaidStrip and TodaysJobImpl load through it */, import('../src/v04/ui/liveEvents/HostImpl'), import('../src/v04/ui/liveEvents/RaidStrip'), import('../src/v04/ui/liveEvents/TodaysJobImpl'), import('../src/v04/ui/liveEvents/EventsHub')]);
 async function mount(start: CompanyState, view: (c: CompanyState, act: (fn: (c: CompanyState) => CompanyState) => void) => ReactElement) {
   let state = start; const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
   const act = (fn: (c: CompanyState) => CompanyState) => { state = fn(state); render(); };
