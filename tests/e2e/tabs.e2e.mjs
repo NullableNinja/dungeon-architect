@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { advanceRaid, bigCallCard, firstOffer } from './raid-actions.mjs';
-import { barItem, button, checkScreen, defendButton, dismissTip, expect, featureOn, GO_BAR, mainNav, openMenuItem, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway, expectRoom, roomBack } from './session.mjs';
+import { barItem, button, checkScreen, defendButton, dismissTip, expect, featureOn, mainNav, openMenuItem, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway, expectRoom, roomBack } from './session.mjs';
 
 const fixtureDirectory = process.env.C4_SAVE_DIR ?? fileURLToPath(new URL('../fixtures/saves/', import.meta.url));
 const fixtures = existsSync(fixtureDirectory)
@@ -88,11 +88,10 @@ async function walkTabs(app, info, prefix) {
   await dismissExplainers(app, info, `${prefix}-home`);
   await checkScreen(app, info, `${prefix}-home`);
   await expect(defendButton(page)).toBeVisible();
-  // Package D's shell: the HUD (rank, two currencies, Menu), the five slots and the raised Defend are all 44 px targets.
-  // K1 GO bar (case study): ‹ Back · GO · Town, three 44 px targets.
-  const headerButtons = page.locator(GO_BAR ? '.ds-hud button, .k-gobar-btn' : '.ds-hud button, .v10-bar > button, .v10-bar .v10-defend');
-  await expect(headerButtons).toHaveCount(GO_BAR ? 7 : 9);
-  await expect(mainNav(page).getByRole('button')).toHaveCount(GO_BAR ? 3 : 5);
+  // Package D's HUD (rank, two currencies, Menu) and K1's GO bar (‹ Back · GO · Town) are all 44 px targets.
+  const headerButtons = page.locator('.ds-hud button, .k-gobar-btn');
+  await expect(headerButtons).toHaveCount(7);
+  await expect(mainNav(page).getByRole('button')).toHaveCount(3);
   for (const box of await Promise.all((await headerButtons.all()).map(b => b.boundingBox()))) {
     expect(box?.width ?? 0, 'nav tap width').toBeGreaterThanOrEqual(44);
     expect(box?.height ?? 0, 'nav tap height').toBeGreaterThanOrEqual(44);
@@ -183,29 +182,17 @@ async function backAndEscape(app, info) {
   await page.locator('.v10-room .v10-room-help').tap();
   const help = page.getByRole('dialog', { name: 'Employee Handbook' });
   await expect(help).toBeVisible();
-  if (GO_BAR) {
-    // K1 GO bar: the bar stays above the sheet; its ‹ Back closes the sheet, then goes back one level at a time: the
-    // Blacksmith → Head Office (where it was opened) → the Town.
-    const back = mainNav(page).locator('.k-gobar-back');
-    await back.tap();
-    await expect(help).toBeHidden();
-    await expect(roomTitle(page)).toHaveText('Blacksmith');
-    await back.tap();
-    await expect(roomTitle(page)).toHaveText('Head Office');
-    await back.tap();
-    await expect(roomTitle(page)).toHaveText('Town');
-    await expect(back).toHaveAttribute('aria-disabled', 'true');
-    await checkScreen(app, info, 'back-done');
-    return;
-  }
-  await page.goBack();
+  // K1 GO bar: the bar stays above the sheet; its ‹ Back closes the sheet, then goes back one level at a time: the
+  // Blacksmith → Head Office (where it was opened) → the Town. The phone's Back and Escape run the same back stack.
+  const back = mainNav(page).locator('.k-gobar-back');
+  await back.tap();
   await expect(help).toBeHidden();
-  await expectRoom(page, 'gear');
-  // Then up one level at a time: Gear → Company HQ (where it was opened) → the Town (the phone's Back, then Escape).
+  await expect(roomTitle(page)).toHaveText('Blacksmith');
   await page.goBack();
-  await expectRoom(page, 'hq');
+  await expect(roomTitle(page)).toHaveText('Head Office');
   await page.keyboard.press('Escape');
-  await expectRoom(page, 'town');
+  await expect(roomTitle(page)).toHaveText('Town');
+  await expect(back).toHaveAttribute('aria-disabled', 'true');
   await checkScreen(app, info, 'back-done');
 }
 

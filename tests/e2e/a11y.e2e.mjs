@@ -3,7 +3,7 @@
 // Runs with the phone smoke (playwright.config.mjs). The measuring helpers are shared with the manual a11y-probe.mjs.
 import { readFileSync } from 'node:fs';
 import { clearOfFooter, runAxe, tinyText } from './a11y-probe.mjs';
-import { barItem, button, defendButton, dismissAway, dismissTip, expect, GO_BAR, mainNav, openMenuItem, resumeRaid, SAVE_KEY, selectRoom, test } from './session.mjs';
+import { barItem, button, defendButton, dismissAway, dismissTip, expect, mainNav, openMenuItem, resumeRaid, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
@@ -196,7 +196,7 @@ test('dialog focus is taken, trapped and returned (Settings), and the readable-t
   // Still usable at the large size: no sideways scrolling, the bar and Defend in view.
   expect(await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(defendButton(page)).toBeInViewport();
-  await expect(barItem(page, GO_BAR ? 'Town' : 'Crew')).toBeInViewport();
+  await expect(barItem(page, 'Town')).toBeInViewport();
 });
 
 // v1.0 UX pass 2 (20261225-claude-v1-ux-001): the Big Call card (focus taken and kept inside), the fight panel in the
@@ -250,8 +250,8 @@ test('UX pass 2: the 2-loss autopilot pause passes axe; its buttons are 44 px', 
   await seedUx2(page, JSON.stringify(lost), JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'continue' }));
   await page.goto('./');
   await dismissAway(page);
-  await resumeRaid(page); // GO bar: a saved raid opens on the Town and GO resumes it (a no-op with the tab bar)
-  if (GO_BAR) await selectRoom(page, 'Dungeons'); // the paused statement is read on Dungeons; the GO bar opens on the Town
+  await resumeRaid(page); // a saved raid opens on the Town and GO resumes it
+  await selectRoom(page, 'Dungeons'); // the paused statement is read on Dungeons; the game opens on the Town
   const pause = page.locator('[data-auto-paused="losses"]');
   await expect(pause).toBeVisible();
   await closeExplainers(page);

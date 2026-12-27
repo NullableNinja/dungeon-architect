@@ -6,7 +6,7 @@
  *   one next-task engine (H1's `nextTask`, through ux2's `uxNextTask`), else Defend.
  * - Town (right-thumb corner): Town from anywhere, in one tap.
  * The bar is drawn above every sheet and full screen (a portal to <body>, over the scrims); sheets and full screens
- * stop above it (v2-gobar.css reads `html[data-gobar]`). It sits behind the `goBar` feature switch until Tommy approves.
+ * stop above it (v2-gobar.css reads `html[data-gobar]`). It is the game's only bar (Tommy approved; live since v0.34, and the old tab bar and the `goBar` switch are gone, lead 2026-12-27).
  */
 import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useBack } from '../nav';

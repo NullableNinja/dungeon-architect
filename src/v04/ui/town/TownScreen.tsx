@@ -18,7 +18,6 @@ import { TOWN_EXTRAS, type TownExtra } from './extras';
 import { PREVIEW_ENTRIES } from '../preview/PreviewHub';
 import type { PreviewEntry } from '../preview/types';
 import { useBack } from '../nav';
-import { featureOn } from '../../engine/features';
 import { dismissOutcome } from '../../engine/raid';
 import { settlePettyCash } from '../../engine/pettyCash';
 import { useCue, useMusicRoute } from '../music/cues';
@@ -334,7 +333,7 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
     </Drawer>
     {feature && act && <div className="tw-feature" role="dialog" aria-modal="true" aria-label={feature.label}>
       <div className="tw-feature-bar">{/* K1's phase 3 (one back pattern): under the GO bar its ‹ Back closes this (useBack above) */}
-        {!featureOn('goBar') && <button type="button" className="ds-back ds-press" onClick={() => setFeature(null)} aria-label="Back to Town">‹ Town</button>}<b>{feature.label}</b></div>
+        <b>{feature.label}</b></div>
       <div className="tw-feature-body"><Suspense fallback={<p className="tw-why">Opening…</p>}>{feature.entry.render({ company, act, onClose: () => setFeature(null) })}</Suspense></div>
     </div>}
   </section>;
