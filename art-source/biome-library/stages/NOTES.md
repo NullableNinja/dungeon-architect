@@ -170,3 +170,11 @@ See the refreshed [Basement](contact_basement.webp), [Crypt](contact_crypt.webp)
 - **The Hold Line** has four distinct room scenes for Cubicle Farm, Headset Wall, Break-Out Booths and Endless Aisle. The Call Recording Archive supplies its first selected Heart.
 
 The floor coordinates and all runtime IDs remain as registered. The maximum strong foreground edge share is 0.0187% and the closest same-kind stage pair differs by 22.57/255. See the updated [Tower](contact_tower.webp), [Level B13](contact_parking.webp), [Hold Line](contact_callcentre.webp) and [Heart](contact_all.webp) sheets.
+
+## Row 2 landscape batch 2
+
+- **The Server Pits** has The Rack Aisle,The Cable Tray Crawl,The Cooling Loop,The Cold Aisle,The Root Directory.
+- **Inhuman Resources** has The Interview Room,The Training Video Lounge,The Complaints Filing,The Onboarding Corridor,The Mandatory Fun Ballroom.
+- **The Brand Pit** has The Mood Board Studio,The Mascot Costume Room,The Print Shop,The Billboard Alley,The Brand Shrine.
+
+[The Server Pits](contact_servers.webp) · [Inhuman Resources](contact_hr.webp) · [The Brand Pit](contact_marketing.webp)
