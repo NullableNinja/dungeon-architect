@@ -13632,6 +13632,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Regenerated 17 Town runtime layers and verified 18 source layers. Warm window lights meet the strict art check on the refreshed Town buildings.
 - [Work log](worklogs/codex/20261227-codex-row2-town-w3-001.md).
 
+<!-- change: 20261227-codex-row2-town-w4-001 -->
+### 20261227-codex-row2-town-w4-001 — Repaint Town props and six interior bands
+- Date 2026-12-27 UTC. Actor Codex, art contributor. Branch `codex/row2-town-props` after `codex/row2-town-street-w3`.
+- Repainted 15 Town layers and regenerated their runtime files. Strict S1 PASS32, S2 PASS26 and S3 PASS24. [Work log](worklogs/codex/20261227-codex-row2-town-w4-001.md).
+
 <!-- change: 20261227-codex-town-s4-001 -->
 ### 20261227-codex-town-s4-001 — Paint the Events facade and its shredder
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/town-s4`.
