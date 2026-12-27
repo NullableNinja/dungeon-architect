@@ -11868,3 +11868,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged S5 4201106e, S3 039786e2, A1 ddc2cb2a and E6 dbfd3436 on the v0.34.x candidate 715027e0. S2 31784c63 dropped as a no-op merge. Entry JS gzip -9 571,633 / 575,000.
 - Gates (live build, goBar on): tsc 0; vitest 4,063 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-039.md).
+<!-- change: 20261227-claude-v0341-live-001 -->
+### 20261227-claude-v0341-live-001 — v0.34.1 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.1 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 7f331261 (bundle index-B7UrgNtf.js) after 70 s. Live phone smoke: 178 passed .
