@@ -14226,3 +14226,17 @@ Each commit must include at least one new change marker. Include date/time with 
   - The guard fails on claude/v1-ui cea69fb2 (the v0.36.2 loop) at both sizes, and passes 3/3 here.
   - tsc 0; vitest 4413 passed, 0 failed; e2e both sizes 199 passed, 5 skipped, 0 failed.
   - [Work log](worklogs/claude/20261227-claude-h1-044.md).
+<!-- change: 20261227-claude-h1-045 -->
+### 20261227-claude-h1-045 — After a clear the crew stays: GO staffs the new dungeon (no relocation suggested); "Replay <dungeon> for gold"
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's rulings from Tommy's Basement clear.
+  - Before, on a fresh company's D1 clear, GO's top task was "Relocate the team from Basement", and Defend's fix was "Relocate the D1 team".
+  - Now nothing suggests moving a cleared dungeon's crew: `relocateStep` is retired for a cleared source, and Defend's fix becomes post idle or hire. Relocation stays manual.
+  - Post-clear (the frontier with nobody posted), GO walks the sequence: supervisor, post idle, then "Staff <dungeon>" (the hire row's action). There is no Risky fix, boss-room row or raid until someone is posted.
+  - New `replayTask`, "Replay <dungeon> for gold", for the deepest cleared, staffed dungeon:
+    - in the sequence when the hire is unaffordable;
+    - generally when no paid upgrade is on offer and the frontier raid doesn't read Likely win (it ranks below loss, Risky and resume, above Defend).
+  - Q1-006's test (S2's) and two v10-navigation tests are updated to the ruling.
+- Evidence:
+  - New tests/h1-post-clear.test.ts (6) on the D1-clear save: the exact lists [supervisor-permanent:1, staff:2] and, at 0 gold, [supervisor-permanent:1, replay:1]. The hire keeps the Basement crew; the replay starts a Basement raid.
+  - tsc 0; vitest 4419 passed, 0 failed; e2e both sizes 199 passed, 5 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-045.md).
