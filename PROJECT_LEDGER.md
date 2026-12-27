@@ -10996,3 +10996,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-039 -->
 ### 20261227-claude-v1-s3-039 — free trial shifts for commons (trials.ts): Try free, Keep for the fee, Send home; no merge or gear until kept
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). Behind `recruitTiers`. At most 3 at once; a trial isn't a hire until kept. Guard lines in roster.ts, equip.ts and actions.ts. The Mixer sections also get `data-section`. Gates: tsc 0; vitest 3,916 passed, 0 failures (bundle budget green). [Work log](worklogs/claude/20261227-claude-v1-s3-039.md).
+
+<!-- change: 20261227-claude-v1-s3-040 -->
+### 20261227-claude-v1-s3-040 — Arrange inline: the drag board opens in place in the Mixer's Staffing section (no sheet)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The break room sticks above the measured footer (`--mx-foot`), and StaffingBoard falls back to the nearest scroller. The Mixer page gets `scroll-margin-bottom` so focus is never hidden under the footer. Gates: tsc 0; vitest 3,916 passed, 0 failures; staffing-drag 6/6; crew, a11y and town 24/24. [Work log](worklogs/claude/20261227-claude-v1-s3-040.md).

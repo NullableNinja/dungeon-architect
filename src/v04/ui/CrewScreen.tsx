@@ -63,6 +63,14 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
   const [sheet, setSheet] = useState<'filter' | 'post' | 'merge' | 'fill' | 'help' | null>(null);
   const [pop, setPop] = useState<'sort' | 'actions' | null>(null);
   const sortBtn = useRef<HTMLButtonElement>(null), actionsBtn = useRef<HTMLButtonElement>(null);
+  // v1.0 S3: the sticky footer's height, so a sticky tray on the page (Arrange's break room) sits just above it
+  const roomRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = roomRef.current, foot = root?.querySelector<HTMLElement>(':scope > .k-footbar');
+    if (!root || !foot || typeof ResizeObserver === 'undefined') return;
+    const set = () => root.style.setProperty('--mx-foot', `${foot.offsetHeight}px`);
+    set(); const ro = new ResizeObserver(set); ro.observe(foot); return () => ro.disconnect();
+  }, []);
 
   const power = useMemo(() => new Map(company.monsters.map(m => [m.uid, monsterPower(company, m)])), [company]); // once per company
   const rows = useMemo(() => rosterRows(company, power), [company, power]);
@@ -123,7 +131,7 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
     onNotice(`Posted ${res.moves.length} monster${res.moves.length === 1 ? '' : 's'}: the strongest to the most important desks.`);
   };
   const quote = useStaffQuote(company);
-  return <div className="v4-screen v4-crew cr-room mx-room" data-crew data-mixer>
+  return <div ref={roomRef} className="v4-screen v4-crew cr-room mx-room" data-crew data-mixer>
     <header className="cr-head">
       <div className="cr-id"><h2 className="cr-title">Monster Mixer</h2><p className="cr-sum">{summary}</p></div>
       {<button type="button" className="ds-btn ds-btn--secondary ds-press cr-hire" data-crew-hire onClick={() => jump('mx-recruit')} aria-label={`Hire${freeHire ? ', a free hire waiting' : ''}: the Recruit section`}>

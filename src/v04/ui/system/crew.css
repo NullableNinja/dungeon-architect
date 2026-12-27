@@ -325,3 +325,7 @@
 .mx-recruit .g6-btn.primary.bk-commit small { color: var(--ds-text-2); }
 .tv-moved { margin: var(--s2) 0 0; font: 600 var(--t-body)/1.4 var(--f-body); color: var(--ds-text); }
 .tv-room > .k-btn { margin-top: var(--s1); }
+/* v1.0 S3: nothing scrolled or focused into view on the Mixer page lands under its sticky footer (WCAG 2.2 2.4.11);
+   on the inline Arrange board, posts also clear the sticky break room above the footer */
+.mx-room :is(button, summary, input, a, [tabindex]) { scroll-margin-bottom: calc(var(--mx-foot, 72px) + var(--s2)); }
+.mx-room .sb-posts :is(button, [data-post], [data-guard]) { scroll-margin-bottom: calc(var(--mx-foot, 72px) + 150px); }
