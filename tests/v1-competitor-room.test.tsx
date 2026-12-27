@@ -52,10 +52,18 @@ describe('Competitor Analysis, its own room', () => {
     expect(r.host.textContent).toContain('Opens after 3 wins in Dungeon 4');
     await r.done();
   });
-  it('a raid in progress blocks a new visit, and the primary says why', () => {
-    const c = load('v022-40h');
-    const s = competitorStatus({ ...c, raid: { dungeon: 1 } as CompanyState['raid'] }, Date.now());
-    expect(s.block).toBe('Finish the raid in progress first.');
+  it('a raid in progress does not block a visit (lead, Tommy\'s greyed "Send Yara to Brimstone"): the engine starts it and the room\'s primary stays live', async () => {
+    const { applicants, startBlock, startVisit } = await import('../src/v04/engine/siteVisit');
+    const c = load('v022-40h'), now = Date.now();
+    const raiding = { ...c, raid: { dungeon: 1 } as CompanyState['raid'] };
+    expect(competitorStatus(raiding, now).block).toBeNull();
+    expect(startBlock(raiding)).toBeNull();
+    expect(applicants(raiding, now).length).toBeGreaterThan(0);
+    const after = startVisit(raiding, 0, now);
+    expect(after.siteVisit?.day).toBe(1);
+    expect(after.raid).toBe(raiding.raid); // the raid is untouched
+    expect(after.monsters).toBe(raiding.monsters);
+    expect(after.dungeons).toBe(raiding.dungeons);
   });
   it('the HQ hub has a named Competitor Analysis row (data-hq="site_visit") that opens the room; no "Rivals" label', async () => {
     const c = load('v022-40h'), now = Date.now(), went: unknown[] = [];

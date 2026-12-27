@@ -18,6 +18,6 @@ export function competitorStatus(c: CompanyState, now: number): CompetitorStatus
   if (v) return { stage: 'visit', title: `${v.agent.name} is on day ${v.day} of ${VISIT_DAYS}`, line: 'A Site Visit through a rival dungeon. Pick up where they left off.', primary: `Continue · Day ${v.day}`, sub: `${Math.max(0, VISIT_DAYS - v.day)} days to go`, block: null, day: v.day };
   const d = deptAt(c, now), held = d?.vouchers ?? 0, best = Math.max(0, ...Object.values(d?.best ?? {}));
   return { stage: 'none', title: 'No visit running', line: `Send a beaten hero on a ${VISIT_DAYS}-day Site Visit through a rival dungeon.${best ? ` Your best: day ${best}.` : ''}`,
-    primary: 'Start a Site Visit', sub: `${held} Travel Voucher${held === 1 ? '' : 's'}`, block: c.raid ? 'Finish the raid in progress first.' : null, day: 0 }; // engine/siteVisit startBlock's rule (that module stays in the visit chunk)
+    primary: 'Start a Site Visit', sub: `${held} Travel Voucher${held === 1 ? '' : 's'}`, block: null, day: 0 }; // visits and raids run side by side (engine/siteVisit startBlock has no raid rule)
 }
 
