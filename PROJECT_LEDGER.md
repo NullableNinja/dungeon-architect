@@ -10315,3 +10315,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-s6-033 — lazyScreens: the Notice Board is a chunk of its own
 - Date: 2026-12-27 UTC. Actor: Claude (S6). Lead-owned file (lazyScreens.ts) in its own commit.
 - `NoticeBoardScreen` = lazyScreen(notices/NoticeBoardRoom), so the entry chunk doesn't grow. [Work log](worklogs/claude/20261227-claude-s6-033.md).
+
+<!-- change: 20261227-claude-s6-034 -->
+### 20261227-claude-s6-034 — V04App: render the Notice Board room
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Lead-owned file (V04App.tsx) in its own commit.
+- TAB_OF gains notices: null. `room === 'notices'` renders NoticeBoardScreen. A memo's Show me reuses the app's showMe, and the tip's Read opens the Handbook drawer at its page. [Work log](worklogs/claude/20261227-claude-s6-034.md).
