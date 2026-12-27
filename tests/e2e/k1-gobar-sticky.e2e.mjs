@@ -37,6 +37,8 @@ test('the Performance review keeps Accept and Later above the GO bar at 360×740
   o.stars = { party: 1, earned: ['repelled', 'clean'], fresh: ['repelled', 'clean'], partyBefore: 0, partyAfter: 2, before: 7, after: 9, max: 30, par: 20, parRead: true, downTurn: 22, hpLeftPct: 0, sack: 0 };
   await seed(page, env);
   await backToWhereItWas(page);
+  // S5's raid-won moment (as pkga.e2e 05): the win is a banner; its tap opens the statement and the letter
+  await page.locator('[data-win-banner]').tap();
   const letter = page.getByRole('dialog', { name: 'Performance review' });
   await expect(letter).toBeVisible();
   await expect(mainNav(page)).toBeVisible();

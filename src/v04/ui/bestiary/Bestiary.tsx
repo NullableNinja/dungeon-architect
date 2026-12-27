@@ -116,7 +116,7 @@ function nextHint(c: CompanyState, dayOne: BestiaryPageProgress): string {
   const crew = (['crew-ground', 'crew-mezzanine', 'crew-middle'] as const).map(id => bestiaryPages(c).find(p => p.id === id)!).find(p => !p.complete);
   return crew ? `${pageDef(crew.id).name}: ${crew.need - crew.have} full dossiers to go` : 'Every page waits for you';
 }
-const GO_LABEL: Record<NonNullable<NextStep['where']>, string> = { tavern: 'Tavern', defend: 'Defend', hr: 'Crew', boardroom: 'Boardroom', contracts: 'Tavern' };
+const GO_LABEL: Record<NonNullable<NextStep['where']>, string> = { tavern: 'Monster Mixer', defend: 'Defend', hr: 'Monster Mixer', boardroom: 'Boardroom', contracts: 'Monster Mixer' };
 /** The file's one primary (C2): the next step, when the mount point can navigate there. */
 function goStep(c: CompanyState, entry: string, onGo?: (where: NonNullable<NextStep['where']>) => void): { label: string; onGo: () => void } | null {
   if (!onGo || !isEntryId(entry)) return null;

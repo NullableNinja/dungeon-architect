@@ -163,7 +163,10 @@ describe('R-050 / R-023 the Spotlight and one guidance queue', () => {
     expect(document.querySelector('.vg-spot-chip')?.textContent).toContain('Wait for it.');
   });
 
-  it('V04App: "Show me" files only its own row, starts that department\u2019s Spotlight, and the rest come back', async () => {
+  // K1 (the lead's ruling, 2026-12-27, after Tommy's memo came back three times): "Show me" files everything the memo
+  // carried and starts the Spotlight; the departments it did not carry wait in the Notice Board inbox and no pop-up
+  // memo comes back for them after the tour.
+  it('V04App: "Show me" files the memo, starts that department\u2019s Spotlight, and no memo comes back after the tour', async () => {
     const { V04App } = await import('../src/v04/ui/V04App');
     const base = newCompany('v10-showme', 0);
     const d1 = { ...base.dungeons[0]!, cleared: true, raidsWon: 5 };
@@ -181,12 +184,12 @@ describe('R-050 / R-023 the Spotlight and one guidance queue', () => {
     expect(currentTour()?.tour.id).toBe('dept:traps');
     window.dispatchEvent(new Event('pagehide'));
     const saved = decodeSave(localStorage.getItem(V04_SAVE_KEY)!);
-    expect(pendingAnnouncements(saved)).toEqual(['treasury', 'forge', 'incidents']);
-    // The memo waits for the tour; once it ends the other departments come back.
+    expect(pendingAnnouncements(saved)).toEqual(['treasury', 'forge']); // the memo carried Traps and Incidents (one building)
+    expect(saved.seen).toEqual(expect.arrayContaining(['unlockq:treasury', 'unlockq:forge'])); // queued to the Blacksmith and the inbox
     expect(document.querySelector('button[aria-label="Show me Treasury"]')).toBeNull();
     reactAct(() => endTour());
     await settle(900);
-    expect(document.querySelector('button[aria-label="Show me Treasury"]')).toBeTruthy();
+    expect(document.querySelector('button[aria-label="Show me Treasury"]')).toBeNull(); // never comes back as a pop-up
     localStorage.clear();
   }, 30_000); // renders the whole V04App; under a loaded runner the import alone can pass 5 s, and a timeout here skips its cleanup and breaks the next test
 });
@@ -246,7 +249,7 @@ describe('R-018 why can\u2019t I?', () => {
     expect(needMore(10, 21, 'gems')).toBe('Need 11 more gems');
     expect(needMore(30, 21, 'gems')).toBeNull();
     expect(nextDungeonReason(c.dungeons[0]!)).toBe('Clear Basement (0/5) to open Dungeon 2');
-    expect(fillAllReason(0, 0)).toBe('Everyone is posted. Hire at the Tavern.');
+    expect(fillAllReason(0, 0)).toBe('Everyone is posted. Hire at the Monster Mixer.');
   });
   it('the Promotion button and the Roll button say why they are disabled', () => {
     const c = newCompany('v10-why-ui', 0);

@@ -90,7 +90,7 @@ describe('v1 E8 caps: whyCapped lines', () => {
     expect(whyCapped(atDungeon(c, 4), 'crewGrade')).toBe('Rare crew open at Dungeon 5');
     expect(whyCapped(atDungeon(c, 8), 'crewGrade')).toBe('Legendary crew open at Dungeon 9');
     expect(whyCapped(atDungeon(c, 11), 'crewGrade')).toBeNull();
-    expect(whyCapped(c, 'tavernTier')).toBe('Uncommon hires join the Tavern at Dungeon 4');
+    expect(whyCapped(c, 'tavernTier')).toBe('Uncommon hires join the Monster Mixer at Dungeon 4');
     expect(whyCapped(c, 'gearGrade')).toBe('Uncommon gear opens at Dungeon 3');
     expect(whyCapped(c, 'gearGrade', 'rare')).toBe('Rare gear opens at Dungeon 5');
     expect(whyCapped(c, 'gearGrade', 'common')).toBeNull();

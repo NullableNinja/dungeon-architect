@@ -27,6 +27,7 @@ export const COACH_TARGETS = [
   'boss-room', // board: the Dungeon Heart
   'town-mixer', // Town: the Monster Mixer card, where monsters are hired (S7; S3's Mixer page, room 'crew' #mx-recruit)
   'mixer-recruit', // the Mixer page: a candidate card in its Recruit section ([data-mixer] #mx-recruit [data-candidate])
+  'mixer-hire', // the Mixer page: the bulk hire control (×1 / ×10 / Max) in its Recruit section (S3; Dungeon 2 needs its own crew)
   'town-heroes', // Town: the adventurers' Tavern card, the hero side of the firm (opens at b11)
   'go-hire', // GO while its task is the walkthrough's free hire (go.ts `intro-hire`)
   'go-post', // GO while its task is posting the new hire (go.ts `intro-post`)
