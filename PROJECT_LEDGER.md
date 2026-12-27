@@ -12712,3 +12712,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged K1 621a9f07, claude/v1-lead-c1fix 995df7b0 and v1-build 50e14c33. Entry JS 549,106; entry CSS 102,469; liveJs 816,220 / 950,000; allJs 921,164 / 1,100,000.
 - Gates (live build): tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-053.md).
+
+<!-- change: 20261227-claude-v1-s2-038 -->
+### 20261227-claude-v1-s2-038 — S2 raid HUD (C1 triage): the gold wallet is a 44 px target; the party name wraps instead of clipping; the in-page back goes under the GO bar
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on Q3's C1 report. Q3's phone-findings for both items pass at phone and small (preview). [Work log](worklogs/claude/20261227-claude-v1-s2-038.md).
