@@ -32,7 +32,11 @@ export interface LeapStudy {
   /** Share of active time (from the first trip) each side led, and was even. */
   leadShare: { villains: number; heroes: number; even: number };
   /** The longest wait, in hours of active play, from a moment one side was capped to the other side's next step. */
-  maxStallH: { whileHeroesCapped: number; whileMonstersCapped: number };
+  /**
+   * The longest stretch of active play with no progress on either side (lead, 2026-12-27: a trip, a raid won, a hero
+   * training or gear buy, a hire or merge), and, for information, the waits from a capped moment to the other side's step.
+   */
+  maxStallH: { any: number; whileHeroesCapped: number; whileMonstersCapped: number };
   /** The largest |villain − hero| at any sample after the first trip. */
   maxGap: number;
   heroLevelEnd: number; trained: number; forged: number; upgrades: number;
@@ -69,7 +73,8 @@ function invest(c0: CompanyState, counts: { trained: number; forged: number; upg
 
 export function leapfrogStudy(seed: string, hours = 40, everyMin = 10): LeapStudy {
   setFeature(LF, true);
-  const samples: LeapSample[] = [], villainEvents: number[] = [], heroEvents: number[] = [], clearsH: number[] = [];
+  const samples: LeapSample[] = [], villainEvents: number[] = [], heroEvents: number[] = [], clearsH: number[] = [], progress: number[] = [];
+  let lastHires = 0, lastMerges = 0;
   const counts = { trained: 0, forged: 0, upgrades: 0 };
   let deepest = 0, heroLevelEnd = 0;
   const player = POLICIES.real!.o;
@@ -79,14 +84,18 @@ export function leapfrogStudy(seed: string, hours = 40, everyMin = 10): LeapStud
       onRaid: (c, n, won, h) => {
         player.onRaid?.(c, n, won, h);
         if (won && n > deepest) villainEvents.push(h);
+        if (won) progress.push(h);
         const d = deepestCleared(c);
         if (d > deepest) clearsH.push(h);
         deepest = Math.max(deepest, d);
       },
     }, {
-      afterTrip: c => invest(c, counts),
+      afterTrip: (c, h) => { const before = counts.trained + counts.forged + counts.upgrades; const out = invest(c, counts); if (counts.trained + counts.forged + counts.upgrades > before) progress.push(h); return out; },
       sample: (c, h) => {
         const s = sideCaps(c);
+        const hires = c.stats?.hires ?? 0, merges = c.stats?.merges ?? 0;
+        if (hires > lastHires || merges > lastMerges) progress.push(h);
+        lastHires = hires; lastMerges = merges;
         const posted = c.dungeons.flatMap(d => stationedIn(d)).map(uid => c.monsters.find(m => m.uid === uid)?.level ?? 0).sort((a, b) => a - b);
         const frontier = (c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1)!).n;
         samples.push({ h, villain: s.steps.villain, hero: s.steps.hero, leading: s.leading, heroesCapped: s.capped.heroes, monstersCapped: s.capped.monsters, started: c.rivalLadder?.lfBase !== undefined,
@@ -102,6 +111,11 @@ export function leapfrogStudy(seed: string, hours = 40, everyMin = 10): LeapStud
     const share = { villains: 0, heroes: 0, even: 0 };
     for (let i = 0; i < live.length; i++) { const dt = (live[i + 1]?.h ?? hours) - live[i]!.h; if (dt > 0) share[live[i]!.leading] += dt; }
     const span = Math.max(1e-9, hours - t0);
+    for (const t of ladder.trips) progress.push(t.h); // every trip adds agent days (XP)
+    const ev = [...new Set(progress)].sort((a, b) => a - b);
+    let any = ev.length ? ev[0]! : hours;
+    for (let i = 1; i < ev.length; i++) any = Math.max(any, ev[i]! - ev[i - 1]!);
+    if (ev.length) any = Math.max(any, hours - ev.at(-1)!);
     const nextAfter = (events: number[], t: number) => events.find(e => e > t) ?? hours;
     let whileHeroesCapped = 0, whileMonstersCapped = 0;
     for (const x of live) {
@@ -111,7 +125,7 @@ export function leapfrogStudy(seed: string, hours = 40, everyMin = 10): LeapStud
     return {
       seed, hours, ladder, samples,
       leadShare: { villains: share.villains / span, heroes: share.heroes / span, even: share.even / span },
-      maxStallH: { whileHeroesCapped, whileMonstersCapped },
+      maxStallH: { any, whileHeroesCapped, whileMonstersCapped },
       maxGap: Math.max(0, ...live.map(x => Math.abs(x.villain - x.hero))),
       heroLevelEnd, ...counts,
       clearsH, minutesBetweenClears: clearsH.slice(1).map((t, i) => Math.round((t - clearsH[i]!) * 600) / 10),

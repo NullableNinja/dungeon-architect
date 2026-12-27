@@ -4,7 +4,8 @@
 // clears. When one side is capped, GO points at the other.
 // The lead's guards (2026-12-27), on the realistic player over 40 h (8 seeds, LONG_GUARDS; tools/sim/leapfrogStudy.ts):
 //  1. each side is the leader for 25–75% of active time (from the first trip; neither side permanently ahead);
-//  2. no stall: while one side is capped, the other side's next step comes within 30 min of active play;
+//  2. no stall: never more than 30 min of active play without progress on either side (lead, 2026-12-27: a trip, a raid
+//     won, a hero training or gear buy, a hire or merge);
 //  3. the gap between the sides: |villain steps − hero steps| ≤ 2 at every sample (lead's definition: one cap step is one
 //     dungeon cleared on the villain side and one 10th-level ladder milestone on the hero side; when heroes are capped the
 //     driver defends and upgrades on the villain side, and vice versa);
@@ -30,7 +31,7 @@ const FM: Farm | null = farmMod?.FARM && farmMod.setFarm && farmMod.farmPay ? fa
 const viewMod = Object.values(import.meta.glob('../src/v04/engine/leapfrogView.ts', { eager: true }))[0] as { sideCaps?: unknown } | undefined;
 interface LeapStudy {
   leadShare: { villains: number; heroes: number; even: number };
-  maxStallH: { whileHeroesCapped: number; whileMonstersCapped: number };
+  maxStallH: { any: number; whileHeroesCapped: number; whileMonstersCapped: number };
   maxGap: number;
 }
 const leapLoad = Object.values(import.meta.glob('../tools/sim/leapfrogStudy.ts'))[0];
@@ -89,11 +90,10 @@ describe.runIf(LS && env.LONG_GUARDS)('two sides in play (LONG_GUARDS: realistic
       expect(m, side).toBeLessThanOrEqual(0.75);
     }
   }, 3_600_000);
-  it('guard 2: no stall: while one side is capped, the other side’s next step comes within 30 min of play (every seed)', () => {
-    for (const r of runs()) {
-      expect(r.maxStallH.whileHeroesCapped).toBeLessThanOrEqual(0.5);
-      expect(r.maxStallH.whileMonstersCapped).toBeLessThanOrEqual(0.5);
-    }
+  // Lead, 2026-12-27: progress on EITHER side counts (a trip, a raid won, a hero training or gear buy, a hire or merge);
+  // villains waiting for a milestone while the heroes trip is the design, not a stall.
+  it('guard 2: no stall: never more than 30 min of play without progress on either side (every seed)', () => {
+    for (const r of runs()) expect(r.maxStallH.any).toBeLessThanOrEqual(0.5);
   }, 3_600_000);
   it('guard 3: |villain steps − hero steps| ≤ 2 at every sample (every seed)', () => {
     for (const r of runs()) expect(r.maxGap).toBeLessThanOrEqual(2);
