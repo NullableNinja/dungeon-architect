@@ -11480,6 +11480,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - `SceneAgent`, `SceneFoe` and `SceneMonster` (visitArt) use `TrueScaleCharacter`/`TrueScaleMonster`. `.sv-actor` sets `--true-human: 96px`, and the battle drops its box-size classes under `trueScale`. [Work log](worklogs/claude/20261227-claude-v1-s5-053.md).
 
+<!-- change: 20261227-claude-v1-s5-054 -->
+### 20261227-claude-v1-s5-054 — S5, K1 Phase 3: under the GO bar Head Office shows GO's three rows (Next up) instead of the in-tray; the Site Visit's steps go on the back stack
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
+- 3.3: `uxNextTask(c, now, today, 3)` rows on Head Office under `goBar`; the in-tray remains with the bar off.
+- 3.1: the dossier, Field Agents and applicants sheets use `useBack`. The in-mode backs stay visible until the Site Visit stops above the GO bar, which is K1's call. [Work log](worklogs/claude/20261227-claude-v1-s5-054.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
@@ -11694,6 +11700,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-035 — paper.tsx: under the GO bar a sheet is a dialog but not modal, so screen readers reach Town (lead-owned, pre-approved)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). The gates are those of k1-036. [Work log](worklogs/claude/20261227-claude-v1-k1-035.md).
 
+
 <!-- change: 20261227-claude-v1-k1-036 -->
 ### 20261227-claude-v1-k1-036 — K1: the v0.34 blocker, 14 unit tests moved to the GO-bar world (goBar ships on); e2e follows the live switch
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's top priority.
@@ -11772,6 +11779,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - new S7 `mixer`;
   - new S8 `notices`, held because `memo` already draws that place.
 - Evidence: Town validator PASS 101 (unchanged); `tests/test_town_art_pipeline.py` OK. [Work log](worklogs/claude/20261227-claude-v1-a1-017.md).
+
 <!-- change: 20261227-claude-v1-a1-018 -->
 ### 20261227-claude-v1-a1-018 — ChatGPT queue: 35 is the Store only, 37 Town S7 Monster Mixer (GO), 38 Town S8 Notice Board kiosk (HOLD)
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), on the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-018.md).
@@ -12088,6 +12096,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - The cache key carries the source's generation; no source means today's list exactly.
   - E9 owns the source (a lazy `leapfrogGo` module reading leapfrogView, registered at boot when `leapfrog` is on).
 - Evidence: new test in tests/h1-next-task.test.ts. It failed before (no `setTaskSource`) and checks the control (without `replacesPaid` the paid fix is listed); tsc 0; vitest 4064 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-027.md).
+
 <!-- change: 20261227-claude-v1-k1-039 -->
 ### 20261227-claude-v1-k1-039 — K1: v1-ui merged (GO-mode expectRoom, S2's raid fit); raid-room back to 0.55 / 0.40; the 232 px floor override removed
 - Date: 2026-12-27 UTC. Actor: Claude (K1). Per S2's measurement after s2-029, the raid's board meets the old floors above the bar.
@@ -12376,6 +12385,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **HomeScreen:** it renders S3's `StaffingPlanLazy`. The entry stays 559.9 KB of 575 KB; the saving comes once S2's DungeonChips switches too.
 - H1's v072 test now checks the chip on the module.
 - Gates: tsc 0; vitest 4,087 passed; town, a11y, nav-depth, tabs and dungeons-first e2e 107/107. [Work log](worklogs/claude/20261226-claude-v1-town-055.md).
+
 <!-- change: 20261227-claude-v1-k1-050 -->
 ### 20261227-claude-v1-k1-050 — paper.tsx: under the GO bar a sheet opened from a sheet has no crumb of its own; the bar's ‹ Back pops it (lead-owned, approved)
 - Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.1. The gates are those of k1-051. [Work log](worklogs/claude/20261227-claude-v1-k1-050.md).
@@ -12391,3 +12401,19 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0343-live-001 — v0.34.3 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.3 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages cd49913a (bundle index-C2viAX0-.js) after 70 s. Live phone smoke: 178 passed .
+<!-- change: 20261227-claude-h1-029 -->
+### 20261227-claude-h1-029 — the statement's loss dock reads nextTask: every next-step screen now has one ranking source
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead: "one source, even where they agree today".
+  - `results/Statement.tsx`: the dock's fix is `nextTask(…, 1)[0]` when its tier is `loss` (was `nextSteps(…)[0]` when it was an `advice:` row). Both are `lossFix`, so the shown fix does not change.
+  - With h1-028 (Shift report), no UI file ranks with `nextSteps` / `uxNextSteps` any more (nowSteps' batching aside).
+- Evidence: a source-contract test in tests/h1-next-task.test.ts (no UI file calls nextSteps/uxNextSteps). It failed on Statement.tsx before; tsc 0; vitest 4092 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-029.md).
+
+<!-- change: 20261227-claude-v1-s2-033 -->
+### 20261227-claude-v1-s2-033 — K1 Phase 3 (S2/R2): the project views' in-page back hides under the GO bar; the loss fix reads H1's next-task ranking (tier loss/risky)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on K1's lists via I1. No rule change. [Work log](worklogs/claude/20261227-claude-v1-s2-033.md).
+
+<!-- change: 20261227-claude-v1-i1-043 -->
+### 20261227-claude-v1-i1-043 — I1: K1 (sheet crumb hidden, quickActions deleted), H1 (no UI ranks outside nextTask), S2 and S5 Phase 3 merged; S7 waits one round for S2's StaffingPlanLazy swap
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.34.5.
+- Merged K1 b859d205, H1 7ed66cb3, S2 e1082de5 and S5 34015c38. Statement's loss dock keeps S2's version. S7 87b2db84 is held: +826 B until S2's swap. Entry JS gzip -9 560,027 / 575,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,112 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-043.md).

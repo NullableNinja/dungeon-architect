@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
 import { setMotionChoice } from '../src/v04/ui/system/feel';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { dismissOutcome, finishRaid, startRaid } from '../src/v04/engine/raid';
 import { decodeSave } from '../src/v04/engine/save';
@@ -127,5 +127,21 @@ describe('art and size floors', () => {
       const css = readFileSync(`src/v04/ui/results/${f}.css`, 'utf8') as string;
       for (const m of css.matchAll(/(?:font-size:\s*|font:\s*\d+\s+)([\d.]+)rem/g)) expect(Number(m[1]), `${f}.css ${m[0]}`).toBeGreaterThanOrEqual(0.75);
     }
+  });
+});
+
+import { setFeature } from '../src/v04/engine/features';
+describe('K1 Phase 3.1 (one back pattern): the project views’ own back shows only without the GO bar', () => {
+  afterEach(() => { setFeature('goBar', null); });
+  it('under the GO bar its ‹ Back is the only back (the view registers on the back stack); without it, the in-page ‹ stays', () => {
+    const c: CompanyState = startTakeover({ ...save('20h'), raid: null, lastOutcome: null }, 0);
+    setFeature('goBar', true);
+    const a = mount(<TakeoverView company={c} act={noop} onClose={noop} />);
+    expect(document.querySelector('[aria-label^="Back to the Dungeons"]')).toBeNull();
+    a.done();
+    setFeature('goBar', false);
+    const b = mount(<TakeoverView company={c} act={noop} onClose={noop} />);
+    expect(document.querySelector('[aria-label^="Back to the Dungeons"]')).toBeTruthy();
+    b.done();
   });
 });

@@ -16,6 +16,7 @@ import type { Act } from '../act';
 import { Drawer, useDrawerHold } from '../paper';
 import { useDialogFocus } from '../focus';
 import { useBack } from '../nav';
+import { featureOn } from '../../engine/features'; // K1 Phase 3.1: under the GO bar its ‹ Back is the only back (useBack in Overlay)
 import { BoardStage } from '../board/BoardStage';
 import { UiIcon } from '../art';
 import { StopCue } from '../ux2/StopCue';
@@ -119,7 +120,7 @@ export function TakeoverView({ company, act, onClose }: { company: CompanyState;
   const finish = () => { act(c => { let x = c; for (let g = 0; g < PROJECTS.takeover.maxTurns + 2 && x.projects?.takeover && !x.projects.takeover.done; g++) x = takeoverRoll(x); return x; }, 'card'); };
   const file = () => { act(fileTakeover, 'win'); onClose(); armTapShield(); }; // REX29-02: the rest of the tap train can't hit what is under
   return <Overlay label="Hostile Takeover" onClose={onClose}>
-    <header className="pa-top"><button type="button" className="v4-secondary pa-icon" aria-label="Back to the Dungeons (the Takeover waits)" onClick={onClose}>‹</button>
+    <header className="pa-top">{!featureOn('goBar') && <button type="button" className="v4-secondary pa-icon" aria-label="Back to the Dungeons (the Takeover waits)" onClick={onClose}>‹</button>}
       <h2><small>Special Project · {dname(company, t.n)}</small>Hostile Takeover</h2></header>
     <section className="pa-boss" aria-label="The raider">
       <RaiderSprite size={52} pose={t.last?.hit ? 'action' : 'idle'} />
@@ -163,7 +164,7 @@ export function OvertimeView({ company, act, onClose }: { company: CompanyState;
   const done = () => { act(fileOvertime, 'tap'); onClose(); armTapShield(); }; // REX29-02
   const reached = o.floor - 1;
   return <Overlay label="Overtime" onClose={onClose}>
-    <header className="pa-top"><button type="button" className="v4-secondary pa-icon" aria-label="Back to the Dungeons (the shift waits)" onClick={onClose}>‹</button>
+    <header className="pa-top">{!featureOn('goBar') && <button type="button" className="v4-secondary pa-icon" aria-label="Back to the Dungeons (the shift waits)" onClick={onClose}>‹</button>}
       <h2><small>Special Project · {dname(company, n)}</small>Overtime</h2></header>
     <div className="pa-ot-body">
       <div className="pa-bank" aria-label={`Banked: ${o.bank.souls} souls, ${o.bank.bones} bones, ${o.bank.crates} crates`}>
