@@ -11784,3 +11784,35 @@ Each commit must include at least one new change marker. Include date/time with 
   - on v1-demo f2b8ae18: entry JS 574,930 against 574,947, budget PASS;
   - claude/v1-a1: `tsc` 0, full vitest 3991 passed, `true-scale` 10.
   [Work log](worklogs/claude/20261227-claude-v1-a1-031.md).
+
+<!-- change: 20261227-claude-v1-e6-021 -->
+### 20261227-claude-v1-e6-021 — names2: new name pools (content and engine), inert until the switch and hooks
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session, assigned by the lead from Tommy: "redo the name pools, at least +50%, creative, and fix the gender weirdness").
+- `content/names2.json` has: 209 hero first names tagged f/m/n; 15 surnames per personality; class titles in f/m/n sets; 452 monster names in 10 species pools, plus names.json as the classic pool; 60 office epithets.
+- `engine/names2.ts` picks on its own seeded stream. The title always agrees with the name, and with A1's look tags when present. Draft copy (DEC-026).
+- Evidence: tsc 0; `tests/v1-names2.test.ts` 8 passed. [Work log](worklogs/claude/20261227-claude-v1-e6-021.md).
+
+<!-- change: 20261227-claude-v1-e6-022 -->
+### 20261227-claude-v1-e6-022 — names2: the switch and the hooks (separate lead-owned commit)
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session, names2).
+- Adds `FEATURES.names2`, with one hook each in heroes.ts, nemesis.ts, party.ts and names.ts. New heroes, parties, the Nemesis and recruits take names2 names, and titles agree with the name and with the hero's look. Every other roll (stats, gear, looks, personalities) is unchanged, and saved names never change.
+- Evidence:
+  - hooks test 4 passed; tsc 0;
+  - vitest 3991 passed / 1 failed. The failure is perf-budget-bundle, which also fails on clean v1-build at 580,533 vs 575,000; this commit adds about 300 B;
+  - LONG_GUARDS 60 passed. [Work log](worklogs/claude/20261227-claude-v1-e6-022.md).
+
+<!-- change: 20261227-claude-v1-e6-023 -->
+### 20261227-claude-v1-e6-023 — names2 reads A1's look tags; neutral fallback when the look follows the name
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session, names2). names2 now reads A1's `lookPresentation.json` format (`looks: {…}`). When 12 draws find no fit, the hero takes a neutral name and a neutral title, which fit any look; this matters because heroes.ts keys looks by name. Evidence: with A1's file locally, 5,030 tagged heroes and 0 mismatches. tsc 0; vitest 3993 passed / 1 failed (perf-budget-bundle, also failing on clean v1-build). [Work log](worklogs/claude/20261227-claude-v1-e6-023.md).
+
+<!-- change: 20261227-claude-v1-e6-024 -->
+### 20261227-claude-v1-e6-024 — names2 off the entry chunk; perf-budget-bundle green
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session, names2). content.ts's eager `../content/*.json` glob had put names2.json in the entry chunk. It moves to `content/names2/pools.json`, and the hooks reach names2 through a lazy `names2Hook`; main.tsx (lead-owned) loads it before the first render when the switch is on. Evidence: entry JS gzip 574,522 / 575,000 (passes); tsc 0; full vitest 3992 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-024.md).
+
+<!-- change: 20261227-claude-v1-e6-025 -->
+### 20261227-claude-v1-e6-025 — names2 reads the look tags at A1's new path
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session, names2). names2 now reads `content/looks/presentation.json`; A1 moved the file there, out of the eager glob, in claude/v1-a1 bc77628a. All 576 tags read; names2 tests 15 passed; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-e6-025.md).
+
+<!-- change: 20261227-claude-v1-e6-026 -->
+### 20261227-claude-v1-e6-026 — walkthrough layer as its own chunk: names2 self-funded (−1.66 KB on v1-demo)
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session). Lead-owned V04App, separate commit. `IntroLayer` now loads lazily and mounts only while the walkthrough is active. Evidence: on a scratch merge into claude/v1-demo f2b8ae18 the entry JS goes from 574,947 to 573,287, names2 included. This branch: 572,576 / 575,000. tsc 0; vitest 3992 passed / 0 failed. A preview probe shows the premise card and the tour chip with 0 errors. The e2e harness (session.mjs ROOM_TITLE) is broken on v1-build itself. [Work log](worklogs/claude/20261227-claude-v1-e6-026.md).
