@@ -32,11 +32,29 @@ import { rivalOf, CHAPTERS } from './siteVisitRivals';
 export const LADDER = {
   classes: 10, perClass: 100, top: 1000,
   /** Foe power steps: every level, every 10th level, every new classification. */
-  step: 1.015, tenth: 1.15, classJump: 1.6,
+  /**
+   * Lead's ruling (2026-12-27): keep Tommy's shape (tiny steps, a jump every 10th level, a jump at each class), refit the
+   * sizes to the company's growth so a class totals about ×4 and rivalPower(L) tracks agentPower(4.7 h + L/6 trips an
+   * hour) (Q2's 40 h measurement). Classes 2–10: ×1.004 a level, ×1.08 every 10th, ×1.3 at a class start (×4.2 a class).
+   */
+  step: 1.004, tenth: 1.08, classJump: 1.3,
   /** Agent power: company power relative to the unlock-point company, to this power (damped). */
+  // Lead's ruling via Q2 (2026-12-27): classes 2–10 take 20–45 h each (0.6 measured 30.1 h); Startups is softened instead.
   powerExp: 0.6, refAttribute: 18, refRank: 2,
+  /**
+   * Startups (class 1): the same shape, sized to the company's early jump. ×1.047 a level to level 18, ×1.0079 after,
+   * and the ×1.08 at every 10th level: about ×2.35 at L18 and ×9 at L100 (Q2's target from agent power at 4.7 h + L/6).
+   */
+  startupEarly: 1.047, startupLate: 1.0079, startupSplit: 18,
+  /**
+   * Lead's ruling via Q2 (2026-12-27): difficulty must bite. First-try wins 85–95% on ordinary levels, 45–70% on every
+   * 10th (the CEO trip), 35–60% on a class's first level. `bite` scales every ladder trip's foes; the two spikes apply to
+   * that one trip only (they never compound, unlike `tenth` and `classJump`). `rivalPower` (the sim's level choice) is unscaled.
+   */
+  bite: 0.95, tenthSpike: 1.4, classSpike: 1.25,
   /** Pay: gold × (1 + level/100) of the frontier's first-raid pot; Intel = intelBase × (1 + level × intelPerLevel). */
-  goldPerLevel: 0.01, intelBase: 20, intelPerLevel: 0.02,
+  // Q2's guard 1: a trip's gold stays under a raid's gold per minute: the level multiplier stops at ×2.5 (≈ 0.80× a raid).
+  goldPerLevel: LADDER_PAY.goldPerLevel, goldCap: LADDER_PAY.goldCap, intelBase: LADDER_PAY.intelBase, intelPerLevel: LADDER_PAY.intelPerLevel,
   /** Market Share: +1% all gold each, from the first clear of every 10th level. */
   marketSharePct: 1,
 } as const;
@@ -62,8 +80,15 @@ export const isClassTop = (level: number) => ladderLevel(level) % LADDER.perClas
 /** Foe power at a level (before the in-trip day growth). Level 1 is 1, as chapter 1 was. */
 export function ladderScale(level: number): number {
   const l = ladderLevel(level);
-  return LADDER.step ** (l - 1) * LADDER.tenth ** Math.floor(l / 10) * LADDER.classJump ** ladderClass(l);
+  // Startups (levels 1–100) has its own per-level sizes; from level 101 the class steps apply, on top of where it ended.
+  const s = Math.min(l, LADDER.perClass);
+  const startups = LADDER.startupEarly ** (Math.min(s, LADDER.startupSplit) - 1) * LADDER.startupLate ** Math.max(0, s - LADDER.startupSplit) * LADDER.tenth ** Math.floor(s / 10);
+  if (l <= LADDER.perClass) return startups;
+  return startups * LADDER.step ** (l - LADDER.perClass) * LADDER.tenth ** (Math.floor(l / 10) - LADDER.perClass / 10) * LADDER.classJump ** ladderClass(l);
 }
+/** A ladder trip's foe multiplier: the curve × the overall bite × a one-trip spike on CEO and new-class levels. */
+export const ladderFoeScale = (level: number): number =>
+  ladderScale(level) * LADDER.bite * (isTenth(level) ? LADDER.tenthSpike : 1) * ((ladderLevel(level) - 1) % LADDER.perClass === 0 && ladderLevel(level) > 1 ? LADDER.classSpike : 1);
 /** The extra monster tier a level's foes start at (one per classification; the in-trip tier still rises every 12 days). */
 export const ladderTier = (level: number): number => ladderClass(level);
 
@@ -85,11 +110,14 @@ export function agentLevel(days: number): number {
  * The agent's ladder power for a trip: (company power ÷ the unlock-point company)^0.6 (never below 1), × +3% per agent
  * level past Seniority's cap (Seniority itself still applies inside the visit), × the Head Office fieldwork bonus.
  */
-export function ladderPowerOf(c: CompanyState, agentDays: number): number {
+export function ladderPowerOf(c: CompanyState, agentDays: number, card?: string): number {
   const company = Math.max(1, companyPower(c) / REF_POWER()) ** LADDER.powerExp;
   const past = Math.max(0, agentLevel(agentDays) - VISIT.seniorityMax);
-  const fieldwork = 1 + HQ_BONUSES.fieldwork.pct / 100 * (c.rivalLadder?.hq?.fieldwork ?? 0);
-  const p = company * (1 + VISIT.seniorityPct / 100 * past) * fieldwork;
+  // The hero roster (two sides, item 2): a hero on the roster brings its level (trip days + gold training) and its gear.
+  // Diminishing returns (lead's ruling): +pct% × √levels, so the agent tracks the ladder instead of running ahead of it.
+  const fieldwork = 1 + HQ_BONUSES.fieldwork.pct / 100 * Math.sqrt(c.rivalLadder?.hq?.fieldwork ?? 0);
+  const hero = card && isHero(c, card) ? heroPowerMult(c, card) : 1 + VISIT.seniorityPct / 100 * past;
+  const p = company * hero * fieldwork;
   return Number.isFinite(p) ? Math.round(p * 1e6) / 1e6 : 1;
 }
 
@@ -99,9 +127,8 @@ export const ladderOf = (c: Pick<CompanyState, 'rivalLadder'>): NonNullable<Comp
 /** The level the next trip runs. */
 export const nextLadderLevel = (c: Pick<CompanyState, 'rivalLadder'>): number => ladderLevel(ladderOf(c).current);
 /** Gold for a completed trip at `level` with the frontier dungeon `n`. */
-export const ladderGold = (n: number, level: number): number => Math.round(raidPot(n, 1, false) * (1 + LADDER.goldPerLevel * ladderLevel(level)));
+export { ladderGold, ladderIntel, ladderAutoAllowed } from './rivalLadderGold';
 /** Intel for a completed trip at `level`. */
-export const ladderIntel = (level: number): number => Math.round(LADDER.intelBase * (1 + LADDER.intelPerLevel * ladderLevel(level)));
 /** What a trip at `level` adds on top of the Field Report when it is completed, and the milestones a first clear opens. */
 export interface LadderPay { level: number; completed: boolean; gold: number; intel: number; first: boolean; marketShare: number; crates: number; tickets: number }
 export function ladderPay(c: Pick<CompanyState, 'rivalLadder'>, n: number, level: number, completed: boolean): LadderPay {
@@ -141,7 +168,8 @@ export function setLadderLevel(c: CompanyState, level: number): CompanyState {
 // ---------- Market Share and Head Office bonuses (gold) ----------
 /** The ladder's gold multiplier (Market Share + the ledger bonus), kept in a leaf module for the entry bundle. */
 export { ladderGoldMult } from './rivalLadderGold';
-import { LADDER_GOLD } from './rivalLadderGold';
+import { LADDER_GOLD, LADDER_PAY, ladderGold, ladderIntel } from './rivalLadderGold';
+import { heroPowerMult, isHero } from './heroRoster'; // the hero roster (two sides)
 
 // ---------- Intel sinks (APIs; the Blacksmith, Mixer and Head Office screens wire them) ----------
 /** Intel held (the department's points). */
@@ -152,16 +180,34 @@ const spendIntel = (c: CompanyState, cost: number, what: string): CompanyState =
   return { ...c, siteVisits: { ...c.siteVisits!, intelPoints: intelHeld(c) - cost } };
 };
 /** Intel prices. */
-export const INTEL_PRICES = { legendaryForge: 400, recruit: { rare: 60, epic: 160 } } as const;
+/** Intel prices. The legendary forge costs 400 more for each one already forged (Q2's flag: ~130 forges in 40 h at a flat 400). */
+/**
+ * Lead's ruling via Q2 (2026-12-27): 40 h of Intel (about 50k) buys at most 8 legendary forges and 25 Mixer recruits.
+ * Each buy costs its base × (buys so far + 1), counted in the save (`rivalLadder.forged`, `rivalLadder.recruited`).
+ */
+// Sized for 160k Intel in 40 h (Q2 measured 125–149k at 9a8b71d5): ≤ 8 forges, ≤ 25 recruits.
+export const INTEL_PRICES = { legendaryForge: 3600, recruit: { rare: 460, epic: 1150 } } as const;
+export const legendaryForgeCost = (c: Pick<CompanyState, 'rivalLadder'>): number => INTEL_PRICES.legendaryForge * ((c.rivalLadder?.forged ?? 0) + 1);
+export const intelRecruitCost = (c: Pick<CompanyState, 'rivalLadder'>, rarity: 'rare' | 'epic'): number => INTEL_PRICES.recruit[rarity] * ((c.rivalLadder?.recruited ?? 0) + 1);
+/** Every Intel price now (Q2's guard reads these). */
+export function intelPrice(c: Pick<CompanyState, 'rivalLadder'>, kind: 'forge' | 'rare' | 'epic' | HqBonusId): number {
+  if (kind === 'forge') return legendaryForgeCost(c);
+  if (kind === 'rare' || kind === 'epic') return intelRecruitCost(c, kind);
+  return hqBonusCost(c, kind);
+}
 /** Head Office permanent bonuses: each level costs `base × (level + 1)` Intel. */
 export const HQ_BONUSES = {
-  ledger: { name: 'Market Intelligence', pct: LADDER_GOLD.ledgerPct, base: 50, line: '+1% all gold a level' },
-  fieldwork: { name: 'Field Training', pct: 5, base: 40, line: '+5% agent power on the ladder a level' },
+  // Lead's ruling via Q2: the ledger is capped on its own, +50% all gold in total (Market Share's +100% is separate), and
+  // priced so 40 h of Intel buys about +15% at most (it reached +30% at the old base of 50).
+  ledger: { name: 'Market Intelligence', pct: LADDER_GOLD.ledgerPct, base: 1200, max: 50, line: '+1% all gold a level, up to +50%' },
+  // Q2's flag: uncapped it reached ~78 levels (+390%) by 40 h; it stops at 20 (+100%), so company growth leads the climb.
+  fieldwork: { name: 'Field Training', pct: 15, base: 40, max: 20, line: '+15% × √levels agent power on the ladder (about +67% at 20)' },
 } as const;
 export type HqBonusId = keyof typeof HQ_BONUSES;
 export const hqBonusCost = (c: Pick<CompanyState, 'rivalLadder'>, id: HqBonusId): number => HQ_BONUSES[id].base * ((c.rivalLadder?.hq?.[id] ?? 0) + 1);
 /** Head Office: buy the next level of a permanent bonus. */
 export function buyHqBonus(c: CompanyState, id: HqBonusId): CompanyState {
+  if ((c.rivalLadder?.hq?.[id] ?? 0) >= HQ_BONUSES[id].max) throw new Error(`${HQ_BONUSES[id].name} is at its top level.`);
   const cost = hqBonusCost(c, id);
   const paid = spendIntel(c, cost, HQ_BONUSES[id].name);
   const was = ladderOf(paid);
@@ -172,11 +218,15 @@ export function buyHqBonus(c: CompanyState, id: HqBonusId): CompanyState {
  * `grantItem(c, defId, 'legendary', 1)`, so caps, affixes and the stockroom rules stay the Forge's).
  */
 export function forgeLegendary(c: CompanyState, grant: (c: CompanyState) => CompanyState): CompanyState {
-  return grant(spendIntel(c, INTEL_PRICES.legendaryForge, 'A legendary forge'));
+  const paid = spendIntel(c, legendaryForgeCost(c), 'A legendary forge');
+  const was = ladderOf(paid);
+  return grant({ ...paid, rivalLadder: { ...was, forged: (was.forged ?? 0) + 1 } });
 }
 /** The Mixer's Intel recruit: pay Intel and let `hire` add the monster (the caller passes the Mixer's own hire at that rarity). */
 export function intelRecruit(c: CompanyState, rarity: 'rare' | 'epic', hire: (c: CompanyState) => CompanyState): CompanyState {
-  return hire(spendIntel(c, INTEL_PRICES.recruit[rarity], `A ${rarity} recruit`));
+  const paid = spendIntel(c, intelRecruitCost(c, rarity), `A ${rarity} recruit`);
+  const was = ladderOf(paid);
+  return hire({ ...paid, rivalLadder: { ...was, recruited: (was.recruited ?? 0) + 1 } });
 }
 /** Spend one legendary recruit ticket (from a classification's first clear); `hire` adds the monster. */
 export function useLegendaryTicket(c: CompanyState, hire: (c: CompanyState) => CompanyState): CompanyState {
@@ -209,7 +259,7 @@ export const marketSharePct = (c: Pick<CompanyState, 'rivalLadder'>): number =>
 export const milestonePct = (level: number): number => (isTenth(level) ? LADDER.marketSharePct : 0);
 /** The cheapest buy in each Intel sink (Intel). */
 export const intelSinks = (c: Pick<CompanyState, 'rivalLadder'>) => ({
-  blacksmith: INTEL_PRICES.legendaryForge,
-  mixer: INTEL_PRICES.recruit.rare,
+  blacksmith: legendaryForgeCost(c),
+  mixer: intelRecruitCost(c, 'rare'),
   headOffice: Math.min(hqBonusCost(c, 'ledger'), hqBonusCost(c, 'fieldwork')),
 });

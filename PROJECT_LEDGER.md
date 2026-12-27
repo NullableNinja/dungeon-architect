@@ -10972,3 +10972,78 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (lead), applying K1's exact diff (worklogs/claude/20261227-k1-focus-keep.patch on claude/v1-k1).
 - Every focus trap also cycles through `[data-focus-keep]` regions after its own roots. The GO bar carries the attribute, so a keyboard player reaches Town from a sheet as a finger does (case study rule 2). With goBar off nothing has the attribute, so nothing changes.
 - Checks: tsc 0; focus/sheet/GO-bar vitest slice 210 passed. tests/v10-navigation "Escape and Back close the top sheet first" fails the same way without this change (pre-existing; sent to I1/K1). [Work log](worklogs/claude/20261227-claude-focus-keep-001.md).
+<!-- change: 20261227-claude-v1-e9-021 -->
+### 20261227-claude-v1-e9-021 — rival ladder retuned to Q2's guards: gold cap ×2.5, power exponent 1.5, ledger ≤ 20, rising forge price
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Guard 1:** trip gold caps at raidPot × 2.5, about 0.80× a raid's gold a minute.
+- **Guard 3:** the agent's company-power exponent goes from 0.6 to 1.5. A class took about 30 h; about 12 h is expected.
+- **Flags:**
+  - the Head Office ledger stops at +20%;
+  - each legendary forge costs 400 more than the last (new optional field `rivalLadder.forged`).
+- tsc 0; rival-ladder 18 passed. Q2 reruns the 40 h guards. [Work log](worklogs/claude/20261227-claude-v1-e9-021.md).
+
+<!-- change: 20261227-claude-v1-e9-022 -->
+### 20261227-claude-v1-e9-022 — rival ladder to the lead's rulings: Startups softened, power exponent 0.6, Intel buys priced to the 40 h bounds, ledger ≤ +50%
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Pace:** Startups climbs ×1.005 a level and ×1.03 every 10th, about ×2.2 a class, for a 6–12 h onboarding class. From L101 the spec's steps apply. `powerExp` is back to 0.6 (30 h a class, inside the 20–45 h band).
+- **Intel:** each forge, recruit or ledger buy costs base × (count + 1), counted in the save (`forged`, `recruited`), with `intelPrice(c, kind)`. 50k Intel buys ≤ 8 forges, ≤ 25 recruits and ≤ 15 ledger levels. The ledger stops at +50%.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-022.md).
+
+<!-- change: 20261227-claude-v1-e9-023 -->
+### 20261227-claude-v1-e9-023 — rival ladder: Intel prices sized for 160k a 40 h (forge 3600, recruits 460/1150, ledger 1200); Field Training capped at 20
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- Q2's 40 h run earned 125–149k Intel. At base × (count + 1), 160k buys ≤ 8 forges, ≤ 25 rare recruits and ≤ 15 ledger levels.
+- Field Training stops at 20 levels (+100% agent power); it was uncapped at about 78 levels by 40 h.
+- Class 1 pace waits on the lead's ruling about cadence.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-023.md).
+
+<!-- change: 20261227-claude-v1-e9-024 -->
+### 20261227-claude-v1-e9-024 — rival ladder: Field Training with diminishing returns; difficulty levers (bite, CEO and new-class spikes) for the win-rate bands
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- Field Training gives +15% × √levels (about +67% at 20).
+- `ladderFoeScale` = curve × `bite` × a one-trip spike on every 10th level and on a class's first level. All three are 1 until they're calibrated on Q2's study.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-024.md).
+
+<!-- change: 20261227-claude-v1-e9-025 -->
+### 20261227-claude-v1-e9-025 — rival ladder tuned on Q2's 40 h study: five of seven in-play guards pass; matched − best and class 1 pace in tension
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Settings:** Startups is a smooth climb (log rise 0.036 a level over L1–50, 0.016 over L51–100). `bite` 0.92, CEO spike 1.35, class-first spike 1.1.
+- **8 seeds × 40 h:**
+  - passing: first-try wins 88.5% ordinary, 57.1% 10th, 37.5% class-first; later classes 32.5 h; Market Share +10%; Intel and gold;
+  - failing: matched − best **18** (≤ 15) and class 1 **26.3 h** (≤ 25), which pull against each other through the cadence. That's the lead's call.
+- tsc 0; full vitest 3727 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-025.md).
+
+<!-- change: 20261227-claude-v1-e9-026 -->
+### 20261227-claude-v1-e9-026 — rival ladder refit to company growth (the lead's ruling): 6 of 7 in-play guards pass; matched − best is structural
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Same shape, refit sizes:**
+  - classes 2–10: ×1.004 a level, ×1.08 every 10th, ×1.3 a class start (about ×4.2 a class);
+  - Startups: ×1.047 to L18, then ×1.0079, with ×1.08 every 10th (L100 ≈ 9);
+  - bite 0.95; CEO spike 1.4; class-first spike 1.25.
+- **8 seeds × 40 h:**
+  - passing: first-try wins 93.6% ordinary, 58.0% 10th, 50.0% class-first; class 1 23.1 h; later classes 27.6 h; Market Share +14%; Intel and gold;
+  - failing: matched − best 55 (≤ 15). One level a trip at six trips an hour can't keep up with the company, so that's the lead's call.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-026.md).
+
+<!-- change: 20261227-claude-v1-e9-027 -->
+### 20261227-claude-v1-e9-027 — rival ladder: Auto only after a clear; Farm mode (a cleared level on a loop while away, ≤ 8 h, gold ≤ the supervisors' away pay)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's "two sides", the lead's item 1).
+- **Auto only after a clear:** `ladderAutoAllowed`. The frontier is played by hand.
+- **Farm mode** (`rivalLadderFarm.ts`, a leaf):
+  - `setFarm`, `farmPay`, `farmHours` and `farmAway`;
+  - one trip per 10 minutes at the farm level's pay, capped at 8 h, with gold never above the supervisors' away pay;
+  - credited on open (V04App's load line, lead-owned).
+- The trip-pay formulas move to the leaf `rivalLadderGold.ts`; the numbers are unchanged.
+- tsc 0; full vitest 3733 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-027.md).
+
+<!-- change: 20261227-claude-v1-e9-028 -->
+### 20261227-claude-v1-e9-028 — company.ts (lead-owned): `rivalLadder.heroes` and `rivalLadder.heroGear` (optional) for the hero roster
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's item 2). A type-only change in a separate small commit; an old save loads unchanged. [Work log](worklogs/claude/20261227-claude-v1-e9-028.md).
+
+<!-- change: 20261227-claude-v1-e9-029 -->
+### 20261227-claude-v1-e9-029 — hero roster (engine): trip levels plus gold training, Blacksmith hero gear on the item model, hero power in the ladder's agent power
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's "two sides", the lead's item 2). Behind `rivalLadder`.
+- `heroRoster.ts`: `trainHero`, `forgeHeroGear`, `upgradeHeroGear`, `equipHero`, `heroLevel` and `heroPowerMult`.
+- Hero gear is kept apart from the inventory. `ladderPowerOf` takes the agent's card, and the repair lives in the leaf `heroRepair.ts`.
+- The `HEROES` numbers are untuned (Q2).
+- tsc 0; full vitest 3740 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-029.md).

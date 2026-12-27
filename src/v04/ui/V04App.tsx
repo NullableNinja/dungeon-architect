@@ -50,6 +50,7 @@ import { awaySummary, collectAll, markPresent } from '../engine/away';
 import { boardTick, envelopesPending } from '../engine/boardMeeting'; // v1.0 R-061
 import { settleNotices } from '../engine/endless/lock'; // v1 E2
 import { autoCareers, careerNoticeText, clearCareerNotice } from '../engine/careerAuto'; // v1.0 automatic careers
+import { farmAway } from '../engine/rivalLadderFarm'; // rival ladder Farm mode (a leaf: no Site Visit code in the entry)
 import { farmFromProjects } from '../engine/endless/runState'; // v1 E2b
 import { autoStaff } from '../engine/staffing';
 import { dismissOutcome } from '../engine/raid';
@@ -171,7 +172,7 @@ const overtimeFarm = (c: CompanyState, now: number): CompanyState => (c.endless 
 function initial(): { company: CompanyState; error: string | null } {
   if (typeof window === 'undefined') return { company: newCompany('ssr'), error: null };
   const loaded = loadSave(window.localStorage);
-  if (loaded.status === 'ok') return { company: clockInOnOpen(settleNotices(overtimeFarm(loaded.company, Date.now()), Date.now()), Date.now()), error: null }; // v1 E2: ended Endless notices release on load
+  if (loaded.status === 'ok') return { company: clockInOnOpen(settleNotices(farmAway(overtimeFarm(loaded.company, Date.now()), Date.now()).company, Date.now()), Date.now()), error: null }; // v1 E2: ended Endless notices release on load; rival ladder: Farm mode credits the absence (≤ 8 h)
   if (loaded.status === 'error') return { company: newPlayerCompany(freshSeed()), error: loaded.message }; // v0.8 WP-03
   return { company: newPlayerCompany(freshSeed()), error: null }; // v0.8 WP-03
 }

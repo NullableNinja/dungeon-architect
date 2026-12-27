@@ -4,7 +4,19 @@
  */
 import type { CompanyState } from './company';
 import { featureOn } from './features';
+import { raidPot } from './data05';
+import { repairHeroes } from './heroRepair'; // the hero roster's records and gear (a leaf)
 
+/**
+ * A completed trip's pay (rivalLadder.ts `LADDER` reads these): gold = the frontier's first-raid pot × min(1 + L/100,
+ * ×2.5), under a raid's gold a minute; Intel = 20 × (1 + 0.02 L). Here so the Farm credit (on open) stays off the Site Visit chunk.
+ */
+export const LADDER_PAY = { top: 1000, goldPerLevel: 0.01, goldCap: 2.5, intelBase: 20, intelPerLevel: 0.02 } as const;
+const levelOf = (level: number) => Math.max(1, Math.min(LADDER_PAY.top, Math.floor(Number.isFinite(level) ? level : 1)));
+export const ladderGold = (n: number, level: number): number => Math.round(raidPot(n, 1, false) * Math.min(LADDER_PAY.goldCap, 1 + LADDER_PAY.goldPerLevel * levelOf(level)));
+export const ladderIntel = (level: number): number => Math.round(LADDER_PAY.intelBase * (1 + LADDER_PAY.intelPerLevel * levelOf(level)));
+/** "Auto only after a clear" (Tommy's two sides, 2026-12-27): a trip above the best cleared level is played by hand. */
+export const ladderAutoAllowed = (c: Pick<CompanyState, 'rivalLadder'>, level: number): boolean => levelOf(level) <= (c.rivalLadder?.best ?? 0);
 /** +1% all gold per Market Share; +1% per level of Head Office "Market Intelligence". */
 export const LADDER_GOLD = { marketSharePct: 1, ledgerPct: 1 } as const;
 /** The ladder's gold multiplier: 1 with the switch off or no ladder yet. */
@@ -22,9 +34,13 @@ export function repairRivalLadder(raw: unknown): CompanyState['rivalLadder'] {
   const TOP = 1000;
   const best = whole(r.best, 0, TOP, 0);
   const current = whole(r.current, 1, Math.min(TOP, best + 1), Math.min(TOP, best + 1));
-  const marketShare = whole(r.marketShare, 0, TOP, 0), tickets = whole(r.tickets, 0, TOP, 0);
+  const marketShare = whole(r.marketShare, 0, TOP, 0), tickets = whole(r.tickets, 0, TOP, 0), forged = whole(r.forged, 0, 1_000_000, 0), recruited = whole(r.recruited, 0, 1_000_000, 0);
   const hqRaw = r.hq && typeof r.hq === 'object' ? r.hq as Record<string, unknown> : {};
   const hq: Partial<Record<'ledger' | 'fieldwork', number>> = {};
-  for (const id of ['ledger', 'fieldwork'] as const) { const n = whole(hqRaw[id], 0, 10_000, 0); if (n) hq[id] = n; }
-  return { best, current, ...(marketShare ? { marketShare } : {}), ...(tickets ? { tickets } : {}), ...(Object.keys(hq).length ? { hq } : {}) };
+  for (const id of ['ledger', 'fieldwork'] as const) { const n = whole(hqRaw[id], 0, id === 'ledger' ? 50 : 20, 0); if (n) hq[id] = n; }
+  const farmRaw = r.farm && typeof r.farm === 'object' ? r.farm as Record<string, unknown> : null;
+  const farmLevel = farmRaw ? whole(farmRaw.level, 1, Math.max(1, best), 0) : 0;
+  const farm = farmRaw && best > 0 && farmLevel ? { level: farmLevel, since: typeof farmRaw.since === 'number' && Number.isFinite(farmRaw.since) && farmRaw.since >= 0 ? farmRaw.since : 0 } : undefined;
+  const heroes = repairHeroes(r.heroes, r.heroGear);
+  return { best, current, ...heroes, ...(farm ? { farm } : {}), ...(marketShare ? { marketShare } : {}), ...(tickets ? { tickets } : {}), ...(forged ? { forged } : {}), ...(recruited ? { recruited } : {}), ...(Object.keys(hq).length ? { hq } : {}) };
 }
