@@ -10810,6 +10810,18 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-096 -->
+### 20261227-claude-demo1-096 — v0.36.3: revert h1-038 (1cfd6cee), the raid render loop (the lead's order)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-095 (9364d4f1 = 88f7430d + A1 16346723 Row 2: vitest 4401/0, live e2e 195/3/0).
+- Why: Q3 found a raid render loop that traps Roll dice under the GO bar at 360×740 and re-renders the app every frame. The loop was confirmed live in v0.36.2, so live went back to v0.36.1. The lead traced it to h1-038: round 58, which has s2-044 but not h1-038, does not loop.
+- Reverted 1cfd6cee's code:
+  - GO's overlay-primary branch in shell/GoBar.tsx (goTaskOf, runGoTask, useGoTask);
+  - shell/overlayPrimary.ts (useOverlayPrimary);
+  - its perf-runner change in tests/e2e/perf-budget.e2e.mjs;
+  - its test, tests/h1-go-overlay.test.tsx, which tests only the reverted feature.
+- h1-038's ledger entry and work log stay as the record. Nothing else changed. GO is back to its v0.36.1 behaviour behind popups (the away sheet's Collect all and B1–B3 still hold). H1's proper fix is planned for v0.36.4.
+- Evidence: tsc 0. Full gates and Q3's 360×740 / 390×844 raid recheck are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-096.md).
+
 <!-- change: 20261227-claude-demo1-095 -->
 ### 20261227-claude-demo1-095 — v0.36.3: A1's Row 2 art (16346723; Tommy approved it for live)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-094 (88f7430d, pushed: vitest 4396/0, live e2e 195/3/0, LONG 36, entry 557,765, allJs 958,987).
