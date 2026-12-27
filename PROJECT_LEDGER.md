@@ -11172,6 +11172,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Gates: tsc 0; vitest 3,848 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed; entry JS 573,727 / 575,000 gzip. [Work log](worklogs/claude/20261227-claude-v1-i1-031.md).
 
 
+
+
+
+
+
+
 <!-- change: 20261227-claude-two-sides-001 -->
 ### 20261227-claude-two-sides-001 — Doc 43: two sides (the corporation runs both), auto only after a clear, rival-ladder tuning rulings
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Three decision rows in docs/43_V1_PLAN.md: Tommy's two-games-in-one direction (the corporation builds dungeons and recruits heroes, and wins either way; sides feed and leapfrog each other); auto-play only after a clear, on both sides; the lead's rival-ladder tuning rulings from Q2's sims. Spec: the "Two sides" section of the navigation case study. Docs only. [Work log](worklogs/claude/20261227-claude-two-sides-001.md).
@@ -11952,6 +11958,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged S5 4201106e, S3 039786e2, A1 ddc2cb2a and E6 dbfd3436 on the v0.34.x candidate 715027e0. S2 31784c63 dropped as a no-op merge. Entry JS gzip -9 571,633 / 575,000.
 - Gates (live build, goBar on): tsc 0; vitest 4,063 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-039.md).
+<!-- change: 20261227-claude-v0341-live-001 -->
+### 20261227-claude-v0341-live-001 — v0.34.1 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.1 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 7f331261 (bundle index-B7UrgNtf.js) after 70 s. Live phone smoke: 178 passed .
+
+<!-- change: 20261227-claude-v0342-001 -->
+### 20261227-claude-v0342-001 — Version 0.34.2
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Built from claude/v1-ui 15a4f1f8 (I1 round 36b: S5's site-visit map and entry trim, the PS1 portrait stages, S3's trials with the Q2-green keep fee, A1's trueScale and E6's names2 behind preview switches) merged with the v0.34.1 live record. package.json and package-lock.json go to 0.34.2. goBar stays on; recruitTiers, trueScale and names2 are preview-only. [Work log](worklogs/claude/20261227-claude-v0342-001.md).
+
+<!-- change: 20261227-claude-cs-validate-001 -->
+### 20261227-claude-cs-validate-001 — character-scale validator passes when no batch is delivered yet
+- Date: 2026-12-27 UTC. Actor: Claude (lead). art-source/character-scale/validate.py read manifest.json unconditionally, so the release gate (every art-source validator) failed before any CS art existed. It now prints "PASS: 0 looks" and exits 0 when there's no manifest; every check still runs once a batch lands. All art validators pass. [Work log](worklogs/claude/20261227-claude-cs-validate-001.md).
+
 
 <!-- change: 20261227-claude-h1-027 -->
 ### 20261227-claude-h1-027 — nextTask: a lazily registered task source (for leapfrog's Market Research clearance, behind its switch)
@@ -12191,3 +12210,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged K1 c7cb59e7, S7 15fdcfa5, S3 c0975db6, E3 592aaa07, S4 e98170cc, E4b d56d3507, S2 ef1f508c, S5 6a4489b6 and H1 3c8dc7b9. routes.ts merged row by row. pkgB-crew and crew.e2e adapted to the GO bar. Entry JS gzip -9 559,995 / 575,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,098 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-042.md).
+<!-- change: 20261227-claude-v1-k1-050 -->
+### 20261227-claude-v1-k1-050 — paper.tsx: under the GO bar a sheet opened from a sheet has no crumb of its own; the bar's ‹ Back pops it (lead-owned, approved)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.1. The gates are those of k1-051. [Work log](worklogs/claude/20261227-claude-v1-k1-050.md).
+
+<!-- change: 20261227-claude-v1-k1-051 -->
+### 20261227-claude-v1-k1-051 — rooms.ts: the unused `quickActions` ranking deleted (lead-owned, approved)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.3. **Gates:** tsc 0; vitest 4069 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-051.md).
+
+<!-- change: 20261227-claude-v1-k1-052 -->
+### 20261227-claude-v1-k1-052 — v2-gobar.css: the Site Visit stops above the GO bar, so ‹ Back stays reachable (S5's option 1)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.1. **Gates:** site-visit e2e on phone and small, 12 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-052.md).

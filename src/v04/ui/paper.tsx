@@ -111,7 +111,7 @@ export function Drawer({ open, onClose, title, children, wide = false, inline = 
     <div ref={panel} className={`ds-sheet v6-drawer${wide ? ' wide' : ''}${className ? ` ${className}` : ''}`} role="dialog" aria-modal={GO_BAR_MODELESS() ? 'false' : 'true'} aria-label={typeof title === 'string' ? title : undefined} onClick={e => e.stopPropagation()}>
       <div className="ds-handle" aria-hidden="true" onPointerDown={onHandleDown} onPointerMove={onHandleMove} onPointerUp={onHandleUp} onPointerCancel={onHandleUp} />
       <header className="ds-ov-head v6-drawer-head">
-        {below && <button type="button" className="ds-crumb v10-drawer-back ds-press" onClick={onClose} aria-label={`Back to ${below.title}`}><Icon name="back" /><span>{below.title}</span></button>}
+        {below && !GO_BAR_MODELESS() /* K1 Phase 3: under the GO bar its ‹ Back pops the top sheet; no second back */ && <button type="button" className="ds-crumb v10-drawer-back ds-press" onClick={onClose} aria-label={`Back to ${below.title}`}><Icon name="back" /><span>{below.title}</span></button>}
         <h2 ref={heading} tabIndex={-1} className="v10-dialog-title">{title}</h2>
         <button type="button" className="ds-close v6-drawer-x ds-press" aria-label="Close" onClick={onClose}><Icon name="close" /></button></header>
       {/* v1.0 W5: the body scrolls, so it is focusable (keyboard scrolling of a drawer with no controls, e.g. the board legend) */}
