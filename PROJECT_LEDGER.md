@@ -12966,3 +12966,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session, C3). Behind `acts`.
 - a1:2 fires on any first Mixer hire in Act 1 (tour-skippers too). The card/beat triggers, migration's seen-marking and the closed-act drop moved to lazy engine/acts/items.ts (`actsTidy`), imported only by ActsLayer.
 - Evidence: tsc 0; vitest 4270 passed / 0 failed; LONG_GUARDS 60 passed; entry JS 551,179 → 550,511 / 575,000; phone e2e 92 passed / 1 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-032.md).
+
+<!-- change: 20261226-claude-v1-i2-061 -->
+### 20261226-claude-v1-i2-061 — I2 wiring: merge E6 acts follow-up
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E6 `60c634b` (acts follow-up e6-032: the Mixer beat fires on any first Act 1 Mixer hire; card and beat triggers moved to the lazy engine/acts/items.ts). Gates: tsc 0; vitest 312 files / 4276 passed / 246 skipped / 43 todo / 0 failed; LONG_GUARDS incl. ladder guards 90 passed; perf-budget-bundle entryJs 550,637, liveJs 822,426, allJs 949,505. Phone e2e at the previous head 50f2719: live 92 passed / 1 skipped / 0 failed; PREVIEW 74 passed / 1 skipped / 19 failed, all on the acts layer's modal Act 2 arrival card (data-act-card="a2.intro") intercepting taps on fixture saves; the e2e session helper only skips the walkthrough. Sent to E6 (and Q6/H1 own session.mjs) with the failing specs; live build unaffected (acts is preview-only). [Work log](worklogs/claude/20261226-claude-v1-i2-061.md).
