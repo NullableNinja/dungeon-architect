@@ -1,0 +1,72 @@
+[
+  {
+    "id": "startups",
+    "name": "Startups",
+    "tagline": "A rented room, a borrowed stamp and one person keeping both.",
+    "promotion": "You cleared the Startups. The next firms have addresses of their own.",
+    "art_theme": "basement"
+  },
+  {
+    "id": "local_firms",
+    "name": "Local Firms",
+    "tagline": "They know every door on the street. Most of the keys are theirs.",
+    "promotion": "The Local Firms have filed their last objections. Take the road out of town.",
+    "art_theme": "parking"
+  },
+  {
+    "id": "regional_chains",
+    "name": "Regional Chains",
+    "tagline": "The same service gate from one end of the region to the other.",
+    "promotion": "The Regional Chains have cleared your report at every depot.",
+    "art_theme": "postal"
+  },
+  {
+    "id": "national_brands",
+    "name": "National Brands",
+    "tagline": "The country knows their promises. Each complaint runs through the capital.",
+    "promotion": "You reached the office where the national promises are written. File what you found.",
+    "art_theme": "marketing"
+  },
+  {
+    "id": "multinationals",
+    "name": "Multinationals",
+    "tagline": "They sell across borders and file the complaints between them.",
+    "promotion": "The Multinationals' last filing cleared customs. Keep a copy on each side.",
+    "art_theme": "tower"
+  },
+  {
+    "id": "conglomerates",
+    "name": "Conglomerates",
+    "tagline": "The supplier and the customer send their accounts to the same chair.",
+    "promotion": "You traced each subsidiary to the chair that signed for it. The file is complete.",
+    "art_theme": "hr"
+  },
+  {
+    "id": "megacorps",
+    "name": "Megacorps",
+    "tagline": "They own the mains, the exchanges and the offices that hear complaints.",
+    "promotion": "The Megacorps' last outage made it into the public record.",
+    "art_theme": "servers"
+  },
+  {
+    "id": "cartels",
+    "name": "Cartels",
+    "tagline": "Separate names on the door. One figure at the bottom of every invoice.",
+    "promotion": "The Cartels are holding separate meetings again. Keep their signed agreements.",
+    "art_theme": "vault"
+  },
+  {
+    "id": "infernal_holdings",
+    "name": "Infernal Holdings",
+    "tagline": "Their leases mature after their tenants do.",
+    "promotion": "Infernal Holdings is cleared. The Board has put your report on its agenda.",
+    "art_theme": "crypt"
+  },
+  {
+    "id": "the_board",
+    "name": "The Board",
+    "tagline": "They approve the minutes, the chairs and who counts as present.",
+    "promotion": "The Board's last vote is filed. The minutes record who was still in the room.",
+    "art_theme": "executive"
+  }
+]
