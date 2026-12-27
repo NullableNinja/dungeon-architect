@@ -12716,3 +12716,18 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-038 -->
 ### 20261227-claude-v1-s2-038 — S2 raid HUD (C1 triage): the gold wallet is a 44 px target; the party name wraps instead of clipping; the in-page back goes under the GO bar
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on Q3's C1 report. Q3's phone-findings for both items pass at phone and small (preview). [Work log](worklogs/claude/20261227-claude-v1-s2-038.md).
+
+<!-- change: 20261227-claude-h1-031 -->
+### 20261227-claude-h1-031 — GO never dead-loops or acts behind the away sheet (Q3's B1 and B2, from the C1 playthrough of v0.35.1)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). Q3's triage (docs/qa/v1/c1-triage on claude/v1-q3 9b2d883a). The lead is copied.
+- **B1, the loop:** "Open a sealed envelope" only went to the Notice Board, so every GO tap re-offered it (300 taps, no progress on 8 h, 20 h and 40 h).
+  - `engine/nextTask.ts`: the envelope task opens the envelope (`openEnvelope`, go `{ apply: true }`), and is not offered while it cannot be opened (`openBlock`: a directive still in force).
+  - `ui/shell/GoBar.tsx` (K1's): a go-there task whose place is already on screen is not offered again; "Answer the Board's letter" is the player's choice, so on the Notice Board GO moves on.
+- **B2, GO behind the away sheet:** 4 GO taps equipped gear and spent 368K gold with "While you were away" still up.
+  - GoBar: while Defend reads 'collect' (the away sheet is up), GO's task is "Collect all" and nothing else. V04App passes `onCollect`, which banks the haul and closes the sheet (as the sheet's own button does).
+  - The aria-modal part is R4's, via I1.
+- Evidence: tests/h1-go-loops.test.ts (4 cases) failed before. Browser walk on the 20 h save at 390×844 (normal build):
+  - the first tap read "Collect all" (702,748 → 911,891 gold, sheet closed);
+  - then Equip, Strategy Board, training, "Open a sealed envelope" (opened), training, "Answer the Board's letter" (to the Notice Board), "Seat a Director in the Chair", Defend, the raid: no repeat, no page errors.
+  - perf-budget.e2e's runner now presses GO's `away-collect` too (it only pressed Defend or Resume, so it stuck behind the sheet).
+  - Gates: tsc 0; vitest 4131 passed; e2e both sizes 178 passed (with the perf runner fixed), 2 skipped; perf-budget 20 h median 96 / 84 ms. [Work log](worklogs/claude/20261227-claude-h1-031.md).
