@@ -13389,3 +13389,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - A1's art gate is now: processor → `bake-paper-outline.py` → `bake-paper-outline.py --check` → validators.
 - Merge: the ledger union (1,860 markers). The switch guard now expects no `goBar` (retired by K1) and `LIVE = ['trueScale']`.
 - Evidence: bake check 667/667; validators PASS; tsc 0; vitest 4,301 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-a1-038.md).
+
+<!-- change: 20261227-codex-row2-theme-001 -->
+### 20261227-codex-row2-theme-001 — Repaint the 24 infernal scrapbook textures and objects
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-theme-assets`.
+- The official theme writer emitted 24 exact runtime outputs from 13 masters. Manifest registration, material seams, seal slots, tape rows and ember timing passed validation.
+- [Work log](worklogs/codex/20261227-codex-row2-theme-001.md).
