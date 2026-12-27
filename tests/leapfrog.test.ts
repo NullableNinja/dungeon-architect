@@ -1,3 +1,5 @@
+// @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { decodeSave, encodeSave } from '../src/v04/engine/save'; // first: the engine's import order
 import type { CompanyState } from '../src/v04/engine/company';
@@ -222,5 +224,29 @@ describe('leapfrog: the GO task source for nextTask (H1\u2019s contract)', () =>
     expect(leapfrogGo(at(0))).toBeNull();
     setFeature('leapfrog', false);
     expect(leapfrogGo(heldAt(at(0, 0), 5))).toBeNull();
+  });
+});
+
+describe('leapfrog: GO lists the Market Research clearance (H1\u2019s task source, h1-027)', () => {
+  it('a held save gets the row in the upgrade tier, routed to the Tavern, and nothing once it is released', async () => {
+    const { nextTask, setTaskSource } = await import('../src/v04/engine/nextTask');
+    const raw = decodeSave(readFileSync('tests/fixtures/saves/20h.json', 'utf8'))!;
+    const n = raw.dungeons.filter(d => d.cleared).at(-1)!.n;
+    const { raid: _raid, ...idle } = raw;
+    const held = stampLeapfrog({ ...idle, dungeons: raw.dungeons.filter(d => d.n <= n), rivalLadder: { best: 0, current: 1, lfBase: 0 } } as CompanyState);
+    expect(gated(held)).toBe(true);
+    setTaskSource(leapfrogGo);
+    try {
+      const now = Date.UTC(2026, 11, 26, 12), list = nextTask(held, now, '2026-12-26', 10);
+      const row = list.find(t => t.id === 'market-research');
+      expect(row, list.map(t => t.id).join(', ')).toMatchObject({ tier: 'upgrade', title: `Market Research: rival level ${clearanceLevel(held)}`, sub: 'Expansion on hold', go: { place: 'tavern' } });
+      const open = stampLeapfrog({ ...held, rivalLadder: { ...held.rivalLadder!, best: clearanceLevel(held)! } });
+      expect(nextTask(releaseExpansion(open), now, '2026-12-26', 10).some(t => t.id === 'market-research')).toBe(false);
+    } finally { setTaskSource(null); }
+  });
+  it('main.tsx registers it lazily, only while the switch is on', () => {
+    const main = readFileSync('src/main.tsx', 'utf8');
+    expect(main).toMatch(/if \(featureOn\('leapfrog'\)\) void import\('\.\/v04\/engine\/leapfrogGo'\)\.then\(m => setTaskSource\(m\.leapfrogGo\)\);/);
+    expect(main).not.toMatch(/^import [^;]*leapfrogGo/m);
   });
 });
