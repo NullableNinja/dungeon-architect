@@ -10309,3 +10309,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-a1-016 -->
 ### 20261226-claude-v1-a1-016 — ChatGPT queue item 36: Town S6, the Competitor Analysis facade
 - Date: 2026-12-26 UTC. Actor: Claude (stream A1). This is a lead-owned file, so it is a separate commit. Item 36 is GO after 35. [Work log](worklogs/claude/20261226-claude-v1-a1-016.md).
+
+<!-- change: 20261227-claude-v1-a1-017 -->
+### 20261227-claude-v1-a1-017 — A1: Town S5 cut to the Store; S7 Monster Mixer; S8 Notice Board kiosk (HOLD)
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`. Follows Tommy's six approved Town buildings.
+- Mapping to existing art: Dungeons `elevator`, Tavern `tavern`, Blacksmith `forge`, Head Office `headoffice`, and Notice Board S2's `memo`.
+- Changes:
+  - S5 is now `store` only;
+  - new S7 `mixer`;
+  - new S8 `notices`, held because `memo` already draws that place.
+- Evidence: Town validator PASS 101 (unchanged); `tests/test_town_art_pipeline.py` OK. [Work log](worklogs/claude/20261227-claude-v1-a1-017.md).
