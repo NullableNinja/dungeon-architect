@@ -32,10 +32,11 @@ describe('S3 × S7: Town open requests', () => {
     mount(<CrewScreen company={c8} act={() => {}} />);
     expect(filterChip()).toMatch(/All \d+/); // one-shot
   });
-  it('HR opens Crew on the merger review', () => {
+  it('HR opens the Monster Mixer with its Mergers section open (inline, no drawer)', () => {
     requestCrew('merge');
     mount(<CrewScreen company={{ ...c8, gold: 1e9 }} act={() => {}} />);
-    expect(dialog('Auto-merge')).toBeTruthy();
+    expect(document.querySelector('[data-inline-panel="Auto-merge"] [data-merge-ledger]')).toBeTruthy();
+    expect(dialog('Auto-merge')).toBeNull();
   });
   it('the Temp Agency place opens its sheet, once', () => {
     const n = c8.dungeons.find(d => d.n === 5) ? 5 : c8.dungeons[0]!.n; // the 8 h save: Dungeon 5 has empty desks

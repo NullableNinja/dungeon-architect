@@ -40,6 +40,7 @@ const cache = new WeakMap<CompanyState, Map<string, RaidOdds | null>>();
 export function nextRaidOdds(c: CompanyState, n: number, sims = ODDS_SIMS): RaidOdds | null {
   const key = `${n}:${sims}`, hit = cache.get(c)?.get(key);
   if (hit !== undefined) return hit;
+  if (budgetMs !== null) return budgetedNext(c, n, sims, key);
   const odds = readNext(c, n, sims);
   let byKey = cache.get(c); if (!byKey) cache.set(c, byKey = new Map());
   byKey.set(key, odds);
@@ -48,11 +49,75 @@ export function nextRaidOdds(c: CompanyState, n: number, sims = ODDS_SIMS): Raid
 /** The cached read only (undefined until `nextRaidOdds` has run for this state): for a render that must not simulate. */
 export const peekRaidOdds = (c: CompanyState, n: number, sims = ODDS_SIMS): RaidOdds | null | undefined => cache.get(c)?.get(`${n}:${sims}`);
 function readNext(c: CompanyState, n: number, sims: number): RaidOdds | null {
+  const started = startedFor(c, n);
+  if (!started) return null;
+  const odds = playFrom(started, sims);
+  fileDoors(started, sims, odds);
+  return odds;
+}
+function startedFor(c: CompanyState, n: number): CompanyState | null {
   const base = c.lastOutcome ? dismissOutcome(c) : c;
   if (base.raid) return null;
-  let started: CompanyState;
-  try { started = startRaid(base, n); } catch { return null; }
-  return playFrom(started, sims);
+  try { return startRaid(base, n); } catch { return null; }
+}
+
+// ---------- H1 (20261226-claude-h1-020, the lead's perf ruling): odds that never block a paint ----------
+/**
+ * In the browser (`setOddsBudget`, set once at boot) a task plays new scratch raids for at most `budgetMs`; a read not
+ * finished by then returns null (every surface already falls back to its pre-odds read on null) and is finished one
+ * scratch raid per idle callback, then `oddsVersion` moves so screens that show advice read again. Without a budget
+ * (unit tests, simulators) every read completes at once, exactly as before.
+ */
+let budgetMs: number | null = null;
+/** The browser sets 0 at boot (main.tsx): no scratch raid inside a task. Null (tests, simulators): every read at once. */
+export function setOddsBudget(ms: number | null): void { budgetMs = ms; }
+/** Reads still being built: the cell, and where its result goes. */
+const jobs = new Map<Cell, { c: CompanyState; key: string }>();
+const jobOf = new WeakMap<CompanyState, Map<string, Cell>>();
+let jobCount = 0;
+/** Moves whenever the deferred reads are all in. */
+let version = 0;
+const listeners = new Set<() => void>();
+export const oddsVersion = (): number => version;
+export function subscribeOdds(fn: () => void): () => void { listeners.add(fn); return () => { listeners.delete(fn); }; }
+/** How many reads have been deferred so far (a call that saw this number move used an unfinished read). */
+export const oddsDeferrals = (): number => jobCount;
+function budgetedNext(c: CompanyState, n: number, sims: number, key: string): RaidOdds | null {
+  let byKey = jobOf.get(c); if (!byKey) jobOf.set(c, byKey = new Map());
+  let cell = byKey.get(key);
+  if (!cell) {
+    const started = startedFor(c, n);
+    if (!started) { setCache(c, key, null); return null; }
+    byKey.set(key, cell = cellFor(started, sims));
+  }
+  if (cell.done !== undefined) { setCache(c, key, cell.done); return cell.done; }
+  jobCount += 1;
+  jobs.set(cell, { c, key });
+  pump();
+  return null;
+}
+function setCache(c: CompanyState, key: string, odds: RaidOdds | null) { let m = cache.get(c); if (!m) cache.set(c, m = new Map()); m.set(key, odds); }
+/** Screens read again when the deferred reads are in; at most 8 times in 5 s, so a caller that builds a new company on
+ * every render (and so a new read) can never loop. */
+let bumps: number[] = [];
+let pumping = false;
+function pump(): void {
+  if (pumping) return;
+  pumping = true;
+  const g = globalThis as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+  const later = (fn: () => void) => (g.requestIdleCallback ? g.requestIdleCallback(fn, { timeout: 500 }) : setTimeout(fn, 16));
+  const run = () => {
+    const next = jobs.entries().next();
+    if (next.done) { pumping = false; return; }
+    const [cell, to] = next.value;
+    if (stepCell(cell)) {
+      jobs.delete(cell); setCache(to.c, to.key, cell.done!);
+      const now = Date.now();
+      if (!jobs.size && (bumps = bumps.filter(b => now - b < 5000)).length < 8) { bumps.push(now); version += 1; for (const fn of [...listeners]) fn(); }
+    }
+    later(run);
+  };
+  later(run);
 }
 /** `sims` scratch copies of the raid in `c` played to the end, each with its own dice and battle seed, plain choices. */
 function playFrom(c: CompanyState, sims: number): RaidOdds | null {
@@ -78,21 +143,72 @@ export function oddsOf(parts: readonly (OddsSim | null)[]): RaidOdds | null {
 
 /**
  * The odds of the raid in progress from where it stands (the same scratch play-outs as `nextRaidOdds`, from here), so
- * at the doors the HUD, the forecast and Defend read the very same number. Null with no raid. Cached per raid state.
+ * at the doors the HUD, the forecast and Defend read the very same number. Null with no raid.
+ *
+ * H1 (20261226-claude-h1-020, the lead's perf ruling): keyed on what a fight reads (`liveKey`: the raid minus where the
+ * party walks and what is on screen, plus the crew's objects), not on the raid object every step replaces, so it plays
+ * again only when the party's HP, the rooms passed or the crew change. `nextRaidOdds` files its read under the started
+ * raid's key, so at the doors the HUD reuses Defend's read. A read is built one scratch raid at a time (S2's slices).
  */
-const liveCache = new WeakMap<RaidState, RaidOdds | null>();
+interface Cell { c: CompanyState; sims: number; next: number; wins: number; worn: number; ran: number; done: RaidOdds | null | undefined }
+const cells = new Map<string, Cell>();
+const CELLS_KEPT = 48;
+/** Raid fields that move the party or show a choice, and never change a boss fight (as ui/raid/odds.ts nextGateRead). */
+const MOVE_ONLY = new Set(['log', 'pos', 'turn', 'moves', 'fork', 'offer', 'build', 'memo', 'battle', 'context', 'sack', 'pot', 'laps', 'burnt', 'netted', 'lastRoll', 'stage', 'bones']);
+const ids = new WeakMap<object, number>();
+let idCount = 0;
+const idOf = (o: unknown): string => { if (o === null || typeof o !== 'object') return String(o); let v = ids.get(o); if (v === undefined) ids.set(o, v = ++idCount); return String(v); };
+const fightOf = new WeakMap<RaidState, string>();
+function liveKey(c: CompanyState, sims: number): string {
+  const r = c.raid!;
+  let fight = fightOf.get(r);
+  if (fight === undefined) { fight = JSON.stringify(r, (k, v) => (MOVE_ONLY.has(k) ? undefined : v)); fightOf.set(r, fight); }
+  return `${sims}|${idOf(c.dungeons)}|${idOf(c.monsters)}|${idOf(c.inventory)}|${idOf(c.attributes)}|${idOf(c.soulLevels)}|${idOf(c.talents)}|${c.rank}|${idOf(c.directors)}|${fight}`;
+}
+function cellFor(c: CompanyState, sims: number): Cell {
+  const key = liveKey(c, sims);
+  let cell = cells.get(key);
+  if (!cell) {
+    cell = { c, sims, next: 0, wins: 0, worn: 0, ran: 0, done: undefined };
+    cells.set(key, cell);
+    if (cells.size > CELLS_KEPT) cells.delete(cells.keys().next().value!);
+  }
+  return cell;
+}
+/** Play the cell's next scratch raid; true when the read is complete. */
+function stepCell(cell: Cell): boolean {
+  if (cell.done !== undefined) return true;
+  const p = oddsSim(cell.c, cell.next);
+  if (p) { cell.ran += 1; cell.wins += p.won ? 1 : 0; cell.worn += p.worn; }
+  cell.next += 1;
+  if (cell.next < cell.sims) return false;
+  cell.done = cell.ran ? { win: cell.wins / cell.ran, worn: cell.worn / cell.ran } : null;
+  return true;
+}
+/** Every play-out at once (tests, and any caller that must have the number now). */
 export function raidOddsLive(c: CompanyState, sims = ODDS_SIMS): RaidOdds | null {
   const r = c.raid;
   if (!r || !r.heroes.some(h => h.hp > 0)) return null;
-  const hit = liveCache.get(r); if (hit !== undefined) return hit;
-  const odds = playFrom(c, sims);
-  liveCache.set(r, odds);
-  return odds;
+  const cell = cellFor(c, sims);
+  while (!stepCell(cell)) { /* one scratch raid each */ }
+  return cell.done ?? null;
+}
+/** `nextRaidOdds` at the doors: the started raid's read, filed under its live key so the HUD's first read is free. */
+function fileDoors(started: CompanyState, sims: number, odds: RaidOdds | null): void {
+  if (!started.raid) return;
+  const cell = cellFor(started, sims);
+  if (cell.done === undefined) { cell.done = odds; cell.next = sims; }
 }
 
 /** The cached live read only (undefined until read), and a read a screen assembled from `oddsSim` parts (S2, Q3 perf). */
-export const peekRaidOddsLive = (c: CompanyState): RaidOdds | null | undefined => (c.raid ? liveCache.get(c.raid) : undefined);
-export function primeRaidOddsLive(c: CompanyState, odds: RaidOdds | null): void { if (c.raid && !liveCache.has(c.raid)) liveCache.set(c.raid, odds); }
+// H1 h1-020: backed by the fight-state cells, so S2's sliced HUD read is kept per boss-fight state (not per raid object)
+// and finds Defend's own read at the doors.
+export const peekRaidOddsLive = (c: CompanyState): RaidOdds | null | undefined => (c.raid ? cellFor(c, ODDS_SIMS).done : undefined);
+export function primeRaidOddsLive(c: CompanyState, odds: RaidOdds | null): void {
+  if (!c.raid) return;
+  const cell = cellFor(c, ODDS_SIMS);
+  if (cell.done === undefined) { cell.done = odds; cell.next = ODDS_SIMS; }
+}
 
 /** The three-level band every surface shows: Likely win / Favoured (≥ 75%), Even (≥ 50%), Long odds / Risky. */
 export const oddsLevel = (win: number): ThreatLevel => (win >= 0.75 ? 'favoured' : win >= 0.5 ? 'even' : 'risky');

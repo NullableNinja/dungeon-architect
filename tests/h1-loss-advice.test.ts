@@ -118,7 +118,8 @@ describe('D2: train the company, promote, the best fix first, the strength gap n
 // names the nearest real path, priced: training (gold, minutes to earn it) or promotion.
 describe('strengthNote', () => {
   it('a normal-build D1 loss with Long odds gets a concrete line; a state that is not Long gets none', async () => {
-    const { strengthNote, nextRaidOdds, oddsBand } = await import('../src/v04/engine/advice');
+    const { nextRaidOdds, oddsBand } = await import('../src/v04/engine/advice');
+    const { strengthNote } = await import('../src/v04/engine/strengthNote');
     let c = newPlayerCompany('h1-e'), seen = 0;
     for (let k = 0; k < 8 && !c.dungeons[0]!.cleared; k++) {
       const r = playRaid(c, 1); c = r.company;

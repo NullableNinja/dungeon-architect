@@ -94,7 +94,8 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await dir.locator('[data-go="forge"]').tap();
   await expect(dir).toBeHidden();
   await expect(roomTitle(page)).toHaveText('Blacksmith');
-  await expect(page.getByRole('tab', { name: 'Forge' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#bs-forge')).toBeVisible(); // v1.0 S4: the Blacksmith page scrolls to its Forge section (no tabs)
+  await expect(button(page, 'Back to Town')).toBeVisible();
   await gotIt(page, 'New jobs at the Forge');
   await dismissTip(page);
   await button(page, 'Back to Town').tap();
