@@ -11716,3 +11716,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-045 — K1: the Competitor Analysis screen waits for its art group (S5's CompetitorRoom, one line); the bundle pass now −9,998 B
 - Date: 2026-12-27 UTC. Actor: Claude (K1).
 - **Entry JS gzip:** 565,962 → 564,989 / 575,000. **Gates:** tsc 0; vitest 3964 passed, 0 failed; live site-visit e2e 12 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-045.md).
+
+<!-- change: 20261227-claude-v1-e9-053 -->
+### 20261227-claude-v1-e9-053 — features.ts (lead-owned): `leapfrog: P` (on in the preview; Q2 36/36), after merging K1's −10 KB pass (entry 565,132 / 575,000)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead).
+- Merge 504b721b keeps v1-build's side of K1's 10 conflicts, except the retired route aliases.
+- Full vitest 4029 passed, 0 failed; e2e not run. [Work log](worklogs/claude/20261227-claude-v1-e9-053.md).

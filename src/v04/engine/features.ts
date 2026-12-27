@@ -33,8 +33,8 @@ export const FEATURES = {
   currencyMerge: P,
   /** Competitor Analysis as a 1,000-level rival ladder of 30-day trips (Tommy, 2026-12-27; engine/rivalLadder.ts). */
   rivalLadder: P,
-  /** E9, the lead's item 3: leapfrog caps between the two sides (engine/leapfrog.ts). Off everywhere until Q2's guards pass. */
-  leapfrog: false,
+  /** E9, the lead's item 3: leapfrog caps between the two sides (engine/leapfrog.ts). On in the preview: Q2's guards are green (36/36). */
+  leapfrog: P,
   /** K1, the navigation case study Phase 1: the ‹ Back · GO · Town bar in place of the tab bar (Tommy approved 2026-12-27; on for everyone from v0.34). */
   goBar: true,
   /** v1.0 S3 (doc 43, Tommy's model): Recruit tiers at the Monster Mixer (engine/recruitTiers.ts); no economy change until Q2 signs off. */
