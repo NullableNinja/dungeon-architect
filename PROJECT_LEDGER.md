@@ -11057,3 +11057,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-050 — I2 wiring: take Q2 rival-ladder-guard test for E9 ladder settings
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `tests/rival-ladder-guard.test.ts` taken from Q2's own branch (claude/v1-q2 `41b64ed`, Q2 owns tests/*guard*): v1-build carried an older copy that asserts the pre-gap-ruling jump at every 10th level and fails against E9's restored ladder settings (e9-031); Q2's current file reads `ladderFoeScale`. Rival ladder, hero roster and bundle tests: 49 passed / 10 skipped. [Work log](worklogs/claude/20261226-claude-v1-i2-050.md).
+
+<!-- change: 20261226-claude-v1-i2-051 -->
+### 20261226-claude-v1-i2-051 — I2 wiring: merge E9 hero roster within the bundle budget
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E9 `10c4ee5` (merges v1-build 2c8ac23; hero roster with entry budget fixed: perf-budget-bundle 574,814 / 575,000, hero repair runs on read, Farm credit a lazy import; lead-owned V04App e9-033 drops farmAway from the load line for a mount-time dynamic import; hero power cap, ladder sizes, Field Training price, Sell market intel). Gates: tsc 0; vitest 285 files / 3929 passed / 237 skipped / 40 todo / 0 failed (with Q2's guard file, i2-050); LONG_GUARDS 69 passed. Phone e2e at the previous head fab661e: 89 passed / 1 skipped / 0 failed (S6's GO-bar fixes cleared the 34). [Work log](worklogs/claude/20261226-claude-v1-i2-051.md).
