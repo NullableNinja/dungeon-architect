@@ -18,12 +18,12 @@ import { bestFix } from '../raid/BestFix'; // S2 / R2: the fix is the primary (Q
 import { nextSteps } from '../../engine/nextStep';
 import { localDateKey } from '../../engine/daily';
 import { strengthNote } from '../../engine/advice';
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { startTransition, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
 import { dungeonName } from '../../engine/data05';
 import { dungeonOf, layoutOf, raidsToClear, stationedIn, type DungeonState } from '../../engine/dungeon';
-import { worldOf } from '../board/BoardStage';
+import { stageNextBoard, worldOf } from '../board/BoardStage';
 import { abbreviate } from '../../engine/format';
 import { dismissOutcome, startRaid, type RaidOutcome } from '../../engine/raid';
 import { EXIT_INTERVIEW } from '../../engine/data07';
@@ -176,7 +176,9 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
     : !nextStaffed ? { key: 'staff', text: `staff the new dungeon first${relocateFrom !== null ? ' (one tap: Relocate team)' : ''}.` }
     : fixFirst ? { key: 'fix', text: 'take the fix below first, or start the next raid yourself.' }
     : null;
-  const back = () => act(c => settle(dismissOutcome(c)), 'tap');
+  // Q3 perf budget (the lead: under 150 ms at 4× CPU): the Dungeons page mounts as a transition, so React renders it in
+  // slices (it builds the board's DOM as it renders) instead of one ~200 ms task on the tap.
+  const back = () => { stageNextBoard(); startTransition(() => act(c => settle(dismissOutcome(c)), 'tap')); };
   // E1b (doc 70 §3.6.6), behind economy v2: right after a clear, the engine's "Ready for Dungeon N · it pays ×…" card, with
   // "Go to Dungeon N" as the one red primary. The read runs scratch raids, so it comes one render behind (never in the tap).
   const readyFor = useDeferredValue<CompanyState | null>(ECON_V2.enabled && o.cleared ? company : null, null);

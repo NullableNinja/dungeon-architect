@@ -10547,3 +10547,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-025 -->
 ### 20261227-claude-v1-s2-025 — Route table: the Dungeons page's chips (Supervisors, Chair, Divisions at 2 taps; the Office sheet retired)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), keeping Q3's table true for S2-024. Three todos removed; nav-depth 87 passed, 38 todo. [Work log](worklogs/claude/20261227-claude-v1-s2-025.md).
+
+<!-- change: 20261227-claude-v1-s2-026 -->
+### 20261227-claude-v1-s2-026 — S2 perf: "Back to the dungeon" renders as a transition and stages the board's stand-up art a frame later (121–135 ms at 4× CPU, was 265–343)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's request. Timing only; the finished board is unchanged. HomeScreen (S7's file): the chips' mount wrapper. [Work log](worklogs/claude/20261227-claude-v1-s2-026.md).
