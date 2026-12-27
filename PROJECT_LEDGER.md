@@ -10801,6 +10801,26 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-078 -->
+### 20261227-claude-demo1-078 — docs/43: three acts with soft gates (Tommy's choice, 2026-12-27)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1), on the lead's instruction. docs/43 is a lead-owned file.
+- Added the row "Three acts (ChatGPT C3): Tommy chose soft gates, 2026-12-27", in the lead's wording, after the existing three-acts row:
+  - Act 1 keeps the Tavern closed until the HQ D3 clear.
+  - Act 2 places no hard block on the monster frontier; GO and the beats push the rival ladder until best ≥ 10.
+  - Act 3: GO alternates sides.
+  - Preview-only under `acts: P`; E6 owns the wiring.
+- Docs only, no code. [Work log](worklogs/claude/20261227-claude-demo1-078.md).
+
+<!-- change: 20261227-claude-demo1-077 -->
+### 20261227-claude-demo1-077 — v0.35.6: I1 v1-ui 160c163c (H1 e94c46c0 B1/B2 + modal away sheet, S6 8c26ca7c, S2 4a160207 ClearanceLine on the Statement); the v0.35.4 release merged back
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 04391a2f (e137fa0c, v0.35.5, whose full live e2e was 184 passed, 2 skipped, 0 failed, plus release e4127420).
+- Merged: v1-ui @ 160c163c. TownScreen keeps one `featureOn` import. Version 0.35.6 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4128 passed, 0 failed.
+  - Entry JS 549,204; liveJs 816,742; allJs 921,684.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-077.md).
+
 <!-- change: 20261227-claude-demo1-076 -->
 ### 20261227-claude-demo1-076 — v0.35.5: I1 v1-ui 1b1ffbdc (Q3 d33f75d0: routes on the GO bar; I1's goBar leftovers fix)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base c6a3b4e9 (v0.35.4), whose full live e2e was 182 passed, 2 skipped, 0 failed.
@@ -12896,6 +12916,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.35.3.
 - Merged K1 89e3d09d, S2 1c1206b7, Q3 d33f75d0 and v1-build 0110561f. Fixed: TownScreen duplicate import; RaidView and s2-raid-hud without `featureOn('goBar')`. Entry JS 549,061; liveJs 816,133; allJs 921,069.
 - Gates: tsc 0; typecheck 0; vitest 4,122 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-054.md).
+<!-- change: 20261227-claude-v0353-live-001 -->
+### 20261227-claude-v0353-live-001 — v0.35.3 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.3 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages c44f4f9e (bundle index-uMnSGs0r.js) after 70 s. Live phone smoke: 182 passed .
 
 <!-- change: 20261227-claude-s6-051 -->
 ### 20261227-claude-s6-051 — S6: the Handbook's EXAMPLE label meets 4.5:1 (Q3 preview sweep)
@@ -13089,3 +13113,4 @@ Each commit must include at least one new change marker. Include date/time with 
   - bundle entry 571,914 / 575,000, allJs 930,059 / 950,000;
   - phone e2e 178 passed, 2 skipped.
   - Captures are in `worklogs/claude/20261227-claude-v1-a1-035-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-035.md).
+
