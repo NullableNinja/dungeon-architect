@@ -13,6 +13,7 @@
 // Priya's rules (audits/2026-12-24-priya-retention.md §6): no energy; Travel Vouchers never expire and their clock
 // stops while the tray is full; a visit in progress waits on its day; losing costs nothing; the Field Report is a hard
 // stop and the next visit is never started for you; Auto never spends Red Tape or signs the Non-compete Clause.
+import { ladderGateLine } from './ladderGate'; // S5, building levels: the Tavern gates the ladder
 import { createRng, type SeededRng } from '../../engine/rng';
 import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
 import { CLASSES, MONSTERS, TUNING } from './data';
@@ -45,7 +46,7 @@ import { agentName, deptAt, siteVisitsOpen } from './siteVisitSave';
 import { ladderMilestoneLine, ladderRival, loadLadderFirms } from './rivalLadderFirms'; // C2: a ladder trip's firm (the catalog loads only while rivalLadder is on)
 import { ladderChapter, ladderFoeScale, ladderOn, ladderPay, ladderPowerOf, ladderTier, nextLadderLevel, recordLadder } from './rivalLadder'; // Tommy 2026-12-27: the rival ladder
 export { agentName }; // REX22-07: it lives with the save repair, which rebuilds a lost name
-import { addItems, agentOnRoster, baseGrade, chapSpecial, fieldStart, kitGradeOf, recruitHero, rosterOf, slotKey } from './siteVisitAgents';
+import { addItems, agentOnRoster, baseGrade, chapSpecial, fieldStart, kitGradeOf, recruitHero, rosterCap, rosterOf, slotKey } from './siteVisitAgents';
 import {
   TERM_FOES_PCT, TERM_INTEL_PCT, TERM_TOLL_PCT, briefsAt, cleanTerms, divisionCards, divisionStart, espionageReady, hasNode, industrySpec, nodeById, pinSlotsWith, progressBriefs, termsOpen,
   type TermId, type VisitFacts,
@@ -142,7 +143,7 @@ export function startVisit(c: CompanyState, index: number, now: number, opts: St
   const a = applicants(c, now)[index] ?? fail('No applicant in that spot.');
   // v2 P8 (docs/58 §5.1 [C7]): the applicant joins the roster when their slot is free, and goes as a Field Agent.
   const dept = deptAt(c, now);
-  const free = dept && !agentOnRoster(dept, a.card) && !rosterOf(dept).some(x => slotKey(x.card) === slotKey(a.card)) && rosterOf(dept).length < FIELD.rosterMax;
+  const free = dept && !agentOnRoster(dept, a.card) && !rosterOf(dept).some(x => slotKey(x.card) === slotKey(a.card)) && rosterOf(dept).length < rosterCap(c);
   return beginVisit(free ? recruitHero(c, a, now).company : c, a, now, opts);
 }
 /** v2 P8: send a Field Agent from the roster (docs/58 §13.1: "Send Mei to Undertow"). */
@@ -156,6 +157,8 @@ export function beginVisit(c: CompanyState, agent: Agent, now: number, opts: Sta
   const dept = deptAt(c, now) ?? { vouchers: 0, nextAt: null, started: 0, filed: 0, chapters: 1, best: {}, agents: {}, intel: 0 };
   // Rival ladder: a trip at a ladder level plays that level's rival firm as its chapter.
   const ladder = ladderOn() && (opts.ladder !== undefined || opts.chapter === undefined) ? Math.max(1, Math.floor(opts.ladder ?? nextLadderLevel(c))) : undefined;
+  // building levels (docs/92): a level in a classification the Tavern has not opened can't be played (GO, Auto, old saves too)
+  { const gate = ladder !== undefined ? ladderGateLine(c, ladder) : null; if (gate) fail(gate); }
   const chapter = ladder !== undefined ? ladderChapter(ladder) : Math.max(1, Math.min(dept.chapters, CHAPTERS, Math.floor(opts.chapter ?? dept.chapters)));
   const no = dept.started;
   const seed = `sv${createRng(c.seed, `sv-visit:${no}`).nextUint32().toString(36)}`;
