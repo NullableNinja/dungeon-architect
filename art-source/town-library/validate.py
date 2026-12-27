@@ -25,6 +25,7 @@ RUNTIME = Path("src/v04/art/v05/town")
 LEGACY_BATCHES = ("T1", "T2", "T3")
 REPAINT_BATCHES = ("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8")
 BATCHES = LEGACY_BATCHES + REPAINT_BATCHES
+STREET_BATCHES = LEGACY_BATCHES + ("S1", "S2", "S3")
 BUILDINGS = {
     "T1": {
         "elevator": (264, 586, True, (("dial", 3),)),
@@ -452,6 +453,14 @@ def check_tree(expected_files, actual_files, label):
     assert not missing and not unexpected, (label, {"missing": missing, "unexpected": unexpected})
 
 
+def check_batch_order(delivered):
+    # T1–T3 and S1–S3 build the shared street in order. Later facades are independent additions.
+    street = delivered.intersection(STREET_BATCHES)
+    assert street and street == set(STREET_BATCHES[:len(street)]), "deliver T1–T3 and S1–S3 in order"
+    if delivered.difference(STREET_BATCHES):
+        assert street == set(STREET_BATCHES), "additional facades require the complete shared street"
+
+
 def validate(batch):
     manifest = json.loads((LIBRARY / "manifest.json").read_text(encoding="utf-8"))
     assert set(manifest) == {"schemaVersion", "library", "entries"}, "invalid manifest keys"
@@ -462,7 +471,7 @@ def validate(batch):
     repainted_ids = {row["id"] for row in entries if row["batch"] in REPAINT_BATCHES}
     delivered |= {key for key in LEGACY_BATCHES if "S1" in delivered
                   and {row["id"] for row in expected(key)} <= repainted_ids}
-    assert delivered and delivered == set(BATCHES[:len(delivered)]), "publish complete batches in T1–T3, S1–S3 order"
+    check_batch_order(delivered)
     assert manifest["schemaVersion"] == (2 if "S1" in delivered else 1), "invalid manifest schema version"
     assert batch is None or batch in delivered, f"{batch} has not been delivered"
     authored = [row for key in BATCHES if key in delivered for row in expected(key)]
