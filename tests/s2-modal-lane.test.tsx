@@ -2,6 +2,7 @@
 // S2, two of the lead's rulings (from Q3 and K1, 40 h at 360×740):
 // 1. The raid's Incident Report waits while the overlay queue's modal lane holds a popup, a takeover (the performance
 //    review) or any sheet (the player's own too, the lead's follow-up), as it already waits under the away sheet.
+//    The Big Call follows the same rule: it waits, and neither its countdown nor the autopilot's pick runs unseen.
 // 2. Toasts during a raid and on the statement sit at the bottom, just above the GO bar, never over the HUD or the title.
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -10,7 +11,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
-import { RaidView } from '../src/v04/ui/RaidView';
+import { decodeSave } from '../src/v04/engine/save';
+import { RaidView, type Autopilot } from '../src/v04/ui/RaidView';
+import { resetBigCalls } from '../src/v04/ui/ux2/BigCall';
 import { overlays } from '../src/v04/ui/shell/overlay';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -77,4 +80,31 @@ describe('toasts sit just above the GO bar in the raid and on the statement', ()
     expect(r).toMatch(/top: auto/);
     expect(readFileSync('src/v04/ui/results/Statement.tsx', 'utf8')).toMatch(/import '\.\.\/raid\/statementFix\.css';/);
   });
+});
+
+describe('the Big Call and the modal lane (the lead: the same rule)', () => {
+  const fork = () => decodeSave(readFileSync('tests/fixtures/saves/raid-fork.json', 'utf8') as string);
+  const bigCall = () => document.querySelector('[data-big-call]');
+  const run = (c: CompanyState, autopilot: Autopilot, acts: unknown[]) =>
+    reactAct(() => root.render(<RaidView company={c} act={fn => { acts.push(fn); }} speed={1} onSpeed={() => {}} autopilot={autopilot} onAutopilot={() => {}} />));
+  beforeEach(() => resetBigCalls());
+  it('shows at the fork when the lane is empty', async () => {
+    run(fork(), 'off', []);
+    await reactAct(async () => { await new Promise(r => setTimeout(r, 50)); });
+    expect(bigCall()).toBeTruthy();
+  });
+  for (const [kind, origin] of [['sheet', 'player'], ['popup', 'game'], ['takeover', 'game']] as const) {
+    it(`waits under a ${origin} ${kind}, and the autopilot doesn't take the fork meanwhile; it shows when the lane clears`, async () => {
+      reactAct(() => overlays.request(`test:${kind}`, kind, { origin }));
+      const acts: unknown[] = [];
+      run(fork(), 'path', acts);
+      await reactAct(async () => { await new Promise(r => setTimeout(r, 1500)); }); // past the autopilot's step delay
+      expect(bigCall()).toBeNull();
+      expect(acts).toHaveLength(0); // no corridor taken unseen
+      reactAct(() => overlays.release(`test:${kind}`));
+      await reactAct(async () => { await new Promise(r => setTimeout(r, 50)); });
+      expect(bigCall()).toBeTruthy();
+      expect(bigCall()!.querySelector('[data-big-call-timer="8"]')).toBeTruthy(); // its countdown starts only now
+    });
+  }
 });
