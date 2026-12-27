@@ -10607,6 +10607,131 @@ Each commit must include at least one new change marker. Include date/time with 
   - routes.ts takes S3's Mixer rows with S7's Post idle row. S3's `tavern` row (inv 23) absorbs S5's Tavern page alias, so the "Tavern page" hub row from demo1-047 is gone.
 - Evidence: tsc 0; vitest green (nav-depth and v10-navigation re-run after the index order fix). Full phone + small e2e: 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-demo1-048.md).
 
+<!-- change: 20261227-claude-demo1-042 -->
+### 20261227-claude-demo1-042 — six buildings: S6's Notice Board page, E9's fixed rival ladder, v1-ui, v1-features, S3; route table and ladder guard follow
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged e9 @ befca546, s6 @ 036d6678 (`notices` beside S5's `competitor` in rooms.ts, music routes and V04App), v1-features, v1-ui and s3.
+- Fixes: Q3's route table flips Briefing to the Notice Board and lists the hub in NOT_A_PLACE. Q2's ladder guard reads E9's `LADDER.top`. Skipped: none.
+- Evidence: tsc 0; vitest 3829 passed, 0 failed; preview build OK; smoke clean; the Notice Board and Competitor Analysis rooms open. [Work log](worklogs/claude/20261227-claude-demo1-042.md).
+<!-- change: 20261227-claude-v1-s4-014 -->
+### 20261227-claude-v1-s4-014 — S4: the Blacksmith page (Stockroom, Forge, Audits, Treasury on one page; one item sheet with every action)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S4). The six-buildings plan, approved by Tommy. Branch `claude/v1-s4`, to I1; S7 and DEMO-1 told.
+- Gear is one scrolling page in sections, with no tabs. A tile opens one sheet with every action, and the audit runs inside it.
+- One red primary per page: Equip best when it is the fix, else the Forge.
+- New `blacksmithCard(c)` for the Town card. The room title "Gear" → "Blacksmith" follows with S7.
+- Gates: tsc 0; vitest 3,704 passed, 0 failed; phone e2e 83 passed. gear.css 89 → 83. [Work log](worklogs/claude/20261227-claude-v1-s4-014.md).
+
+<!-- change: 20261227-claude-v1-s4-015 -->
+### 20261227-claude-v1-s4-015 — lead-owned, additive: rooms.ts `blacksmith` alias (roomOf, BLACKSMITH)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
+- `ROOM_ALIAS { blacksmith: 'gear' }`, `roomOf()` and `BLACKSMITH`, so links can name the Blacksmith. The Room type is unchanged. A separate commit for the lead (doc 78 §2). [Work log](worklogs/claude/20261227-claude-v1-s4-015.md).
+
+<!-- change: 20261227-claude-v1-s4-016 -->
+### 20261227-claude-v1-s4-016 — "Gear" → "Blacksmith" (one name), Blacksmith and Forge route rows pass
+- Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
+- The room title, HQ row and A-to-Z entries read Blacksmith, and the HQ "The Forge" row reads Forge. This is lead-approved, in rooms.ts (lead-owned).
+- In routes.ts, the blacksmith and forge todos are removed. Item file and Item Audits stay todo (3 taps) until S7's Town card lands. Test titles are updated with S7's agreement. [Work log](worklogs/claude/20261227-claude-v1-s4-016.md).
+
+<!-- change: 20261227-claude-v1-s4-017 -->
+### 20261227-claude-v1-s4-017 — Blacksmith card: the upgrade button names one currency (gold), and never "bones" when merged
+- Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
+- The button reads "Upgrade +N · X gold". With the merge off, the bones part moves to the status line. This follows S7's flag, under LANGUAGE §2 and C5. [Work log](worklogs/claude/20261227-claude-v1-s4-017.md).
+
+<!-- change: 20261227-claude-v1-e9-021 -->
+### 20261227-claude-v1-e9-021 — rival ladder retuned to Q2's guards: gold cap ×2.5, power exponent 1.5, ledger ≤ 20, rising forge price
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Guard 1:** trip gold caps at raidPot × 2.5, about 0.80× a raid's gold a minute.
+- **Guard 3:** the agent's company-power exponent goes from 0.6 to 1.5. A class took about 30 h; about 12 h is expected.
+- **Flags:**
+  - the Head Office ledger stops at +20%;
+  - each legendary forge costs 400 more than the last (new optional field `rivalLadder.forged`).
+- tsc 0; rival-ladder 18 passed. Q2 reruns the 40 h guards. [Work log](worklogs/claude/20261227-claude-v1-e9-021.md).
+
+<!-- change: 20261227-claude-v1-e9-022 -->
+### 20261227-claude-v1-e9-022 — rival ladder to the lead's rulings: Startups softened, power exponent 0.6, Intel buys priced to the 40 h bounds, ledger ≤ +50%
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Pace:** Startups climbs ×1.005 a level and ×1.03 every 10th, about ×2.2 a class, for a 6–12 h onboarding class. From L101 the spec's steps apply. `powerExp` is back to 0.6 (30 h a class, inside the 20–45 h band).
+- **Intel:** each forge, recruit or ledger buy costs base × (count + 1), counted in the save (`forged`, `recruited`), with `intelPrice(c, kind)`. 50k Intel buys ≤ 8 forges, ≤ 25 recruits and ≤ 15 ledger levels. The ledger stops at +50%.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-022.md).
+
+<!-- change: 20261227-claude-v1-e9-023 -->
+### 20261227-claude-v1-e9-023 — rival ladder: Intel prices sized for 160k a 40 h (forge 3600, recruits 460/1150, ledger 1200); Field Training capped at 20
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- Q2's 40 h run earned 125–149k Intel. At base × (count + 1), 160k buys ≤ 8 forges, ≤ 25 rare recruits and ≤ 15 ledger levels.
+- Field Training stops at 20 levels (+100% agent power); it was uncapped at about 78 levels by 40 h.
+- Class 1 pace waits on the lead's ruling about cadence.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-023.md).
+
+<!-- change: 20261227-claude-v1-e9-024 -->
+### 20261227-claude-v1-e9-024 — rival ladder: Field Training with diminishing returns; difficulty levers (bite, CEO and new-class spikes) for the win-rate bands
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- Field Training gives +15% × √levels (about +67% at 20).
+- `ladderFoeScale` = curve × `bite` × a one-trip spike on every 10th level and on a class's first level. All three are 1 until they're calibrated on Q2's study.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-024.md).
+
+<!-- change: 20261227-claude-v1-e9-025 -->
+### 20261227-claude-v1-e9-025 — rival ladder tuned on Q2's 40 h study: five of seven in-play guards pass; matched − best and class 1 pace in tension
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Settings:** Startups is a smooth climb (log rise 0.036 a level over L1–50, 0.016 over L51–100). `bite` 0.92, CEO spike 1.35, class-first spike 1.1.
+- **8 seeds × 40 h:**
+  - passing: first-try wins 88.5% ordinary, 57.1% 10th, 37.5% class-first; later classes 32.5 h; Market Share +10%; Intel and gold;
+  - failing: matched − best **18** (≤ 15) and class 1 **26.3 h** (≤ 25), which pull against each other through the cadence. That's the lead's call.
+- tsc 0; full vitest 3727 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-025.md).
+
+<!-- change: 20261227-claude-v1-e9-026 -->
+### 20261227-claude-v1-e9-026 — rival ladder refit to company growth (the lead's ruling): 6 of 7 in-play guards pass; matched − best is structural
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Same shape, refit sizes:**
+  - classes 2–10: ×1.004 a level, ×1.08 every 10th, ×1.3 a class start (about ×4.2 a class);
+  - Startups: ×1.047 to L18, then ×1.0079, with ×1.08 every 10th (L100 ≈ 9);
+  - bite 0.95; CEO spike 1.4; class-first spike 1.25.
+- **8 seeds × 40 h:**
+  - passing: first-try wins 93.6% ordinary, 58.0% 10th, 50.0% class-first; class 1 23.1 h; later classes 27.6 h; Market Share +14%; Intel and gold;
+  - failing: matched − best 55 (≤ 15). One level a trip at six trips an hour can't keep up with the company, so that's the lead's call.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-026.md).
+
+<!-- change: 20261227-claude-v1-e9-027 -->
+### 20261227-claude-v1-e9-027 — rival ladder: Auto only after a clear; Farm mode (a cleared level on a loop while away, ≤ 8 h, gold ≤ the supervisors' away pay)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's "two sides", the lead's item 1).
+- **Auto only after a clear:** `ladderAutoAllowed`. The frontier is played by hand.
+- **Farm mode** (`rivalLadderFarm.ts`, a leaf):
+  - `setFarm`, `farmPay`, `farmHours` and `farmAway`;
+  - one trip per 10 minutes at the farm level's pay, capped at 8 h, with gold never above the supervisors' away pay;
+  - credited on open (V04App's load line, lead-owned).
+- The trip-pay formulas move to the leaf `rivalLadderGold.ts`; the numbers are unchanged.
+- tsc 0; full vitest 3733 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-027.md).
+
+<!-- change: 20261227-claude-v1-e9-028 -->
+### 20261227-claude-v1-e9-028 — company.ts (lead-owned): `rivalLadder.heroes` and `rivalLadder.heroGear` (optional) for the hero roster
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's item 2). A type-only change in a separate small commit; an old save loads unchanged. [Work log](worklogs/claude/20261227-claude-v1-e9-028.md).
+
+<!-- change: 20261227-claude-v1-e9-029 -->
+### 20261227-claude-v1-e9-029 — hero roster (engine): trip levels plus gold training, Blacksmith hero gear on the item model, hero power in the ladder's agent power
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's "two sides", the lead's item 2). Behind `rivalLadder`.
+- `heroRoster.ts`: `trainHero`, `forgeHeroGear`, `upgradeHeroGear`, `equipHero`, `heroLevel` and `heroPowerMult`.
+- Hero gear is kept apart from the inventory. `ladderPowerOf` takes the agent's card, and the repair lives in the leaf `heroRepair.ts`.
+- The `HEROES` numbers are untuned (Q2).
+- tsc 0; full vitest 3740 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-029.md).
+
+<!-- change: 20261227-claude-v1-s4-018 -->
+### 20261227-claude-v1-s4-018 — Blacksmith: Hero gear section (E9 heroRoster, behind the rival ladder); merge of claude/v1-e9
+- Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
+- New `#bs-heroes` section after the Forge: rows show who wears each piece, its % of hero power and a gold Upgrade, plus a forge row (slot chips, a rarity picker and a secondary Forge button). The one sheet gains a hero mode with Upgrade only.
+- claude/v1-e9 a574bb59 is merged, as the lead instructed. No new CSS. [Work log](worklogs/claude/20261227-claude-v1-s4-018.md).
+
+<!-- change: 20261227-claude-v1-s4-019 -->
+### 20261227-claude-v1-s4-019 — Blacksmith sections carry data-section ids (stockroom, forge, hero-gear, audits, treasury)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
+- Added for S5's NavTarget `section` scroll; attributes only. [Work log](worklogs/claude/20261227-claude-v1-s4-019.md).
+<!-- change: 20261227-claude-v1-e9-030 -->
+### 20261227-claude-v1-e9-030 — hero roster: training and gear soft-capped at +30% agent power (lead's ruling: diminishing returns)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). The new `heroInvestBonus` = 0.3 × (1 − e^(−raw/0.3)). The trip-level term is unchanged. tsc 0; hero-roster 8 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-030.md).
+
+<!-- change: 20261227-claude-v1-e9-031 -->
+### 20261227-claude-v1-e9-031 — rival ladder: e9-025's sizes restored to meet the gap guard (matched − best ≤ 15 from 2 h) under the re-ruled class 1 band (≤ 28 h)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's ruling).
+- e9-026's refit broke the gap (47).
+- On 8 seeds: gap 13–15; class 1 median ≈ 26.9 h; first-try wins ≈ 90% ordinary and ≈ 60% on 10th levels; Market Share +10–11%.
+- tsc 0; ladder unit tests 32 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-031.md).
 <!-- change: 20261227-claude-demo1-047 -->
 ### 20261227-claude-demo1-047 — v1-build d1fa3b13 line, I2's features, S7's card fixes, S6's lazy Menu body, S2's fast Dungeons, S5's Tavern page
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 6e1d983c. Merged v1-build @ 3f28e771, v1-features @ e27669d7, v1-town @ b5ef3ce1, s6 @ 87512c91, s2 @ eeee6cb1 (with the lead's ac262573) and s5 @ 50a896f4.
@@ -10670,12 +10795,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Bundle: K1 pushed entry JS 747 B over 575,000. The Branch Offices and Competitor Analysis rooms are now lazy screens, and `requestBranchOffices` moves to `empire/branchRequest.ts`, so the Away sheet no longer pulls the Branch Offices UI in. Entry JS is 572,268 and CSS 105,173.
 - Held: H1 39dd11a1 (h1-020/021). S2's 146cca23 and H1's change both rewrite `ui/raid/odds.ts`, two different ways of stopping the odds read from blocking a paint.
 - Evidence: tsc 0; vitest 3841 passed, 0 failed; preview build OK; smoke clean (fresh, 20h, the five hub entries); the FAB is hidden in the walkthrough and in a raid; Branch Offices opens lazily. [Work log](worklogs/claude/20261227-claude-demo1-043.md).
-
-<!-- change: 20261227-claude-demo1-042 -->
-### 20261227-claude-demo1-042 — six buildings: S6's Notice Board page, E9's fixed rival ladder, v1-ui, v1-features, S3; route table and ladder guard follow
-- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged e9 @ befca546, s6 @ 036d6678 (`notices` beside S5's `competitor` in rooms.ts, music routes and V04App), v1-features, v1-ui and s3.
-- Fixes: Q3's route table flips Briefing to the Notice Board and lists the hub in NOT_A_PLACE. Q2's ladder guard reads E9's `LADDER.top`. Skipped: none.
-- Evidence: tsc 0; vitest 3829 passed, 0 failed; preview build OK; smoke clean; the Notice Board and Competitor Analysis rooms open. [Work log](worklogs/claude/20261227-claude-demo1-042.md).
 
 <!-- change: 20261226-claude-v1-town-034 -->
 ### 20261226-claude-v1-town-034 — the Town hub (S7, Phase 2): the street plus six building cards with one-tap actions
@@ -10816,25 +10935,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - The card body now opens `{ room: 'notices' }`, and Q3's Briefing row reads 0 taps (the card's Claim).
 - The card still reads the engine directly. S6's `notices.ts` also imports the Help questions, which pushed the entry bundle 1.7 KB over its 575 KB budget. S6 is asked for a leaf module.
 - Gates: tsc 0; vitest 3,834 passed (the bundle budget passes with this version); town, a11y, nav-depth and tabs e2e 94/94. [Work log](worklogs/claude/20261226-claude-v1-town-041.md).
-
-<!-- change: 20261227-claude-v1-s4-014 -->
-### 20261227-claude-v1-s4-014 — S4: the Blacksmith page (Stockroom, Forge, Audits, Treasury on one page; one item sheet with every action)
-- Date: 2026-12-27 UTC. Actor: Claude (stream S4). The six-buildings plan, approved by Tommy. Branch `claude/v1-s4`, to I1; S7 and DEMO-1 told.
-- Gear is one scrolling page in sections, with no tabs. A tile opens one sheet with every action, and the audit runs inside it.
-- One red primary per page: Equip best when it is the fix, else the Forge.
-- New `blacksmithCard(c)` for the Town card. The room title "Gear" → "Blacksmith" follows with S7.
-- Gates: tsc 0; vitest 3,704 passed, 0 failed; phone e2e 83 passed. gear.css 89 → 83. [Work log](worklogs/claude/20261227-claude-v1-s4-014.md).
-
-<!-- change: 20261227-claude-v1-s4-015 -->
-### 20261227-claude-v1-s4-015 — lead-owned, additive: rooms.ts `blacksmith` alias (roomOf, BLACKSMITH)
-- Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
-- `ROOM_ALIAS { blacksmith: 'gear' }`, `roomOf()` and `BLACKSMITH`, so links can name the Blacksmith. The Room type is unchanged. A separate commit for the lead (doc 78 §2). [Work log](worklogs/claude/20261227-claude-v1-s4-015.md).
-
-<!-- change: 20261227-claude-v1-s4-016 -->
-### 20261227-claude-v1-s4-016 — "Gear" → "Blacksmith" (one name), Blacksmith and Forge route rows pass
-- Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
-- The room title, HQ row and A-to-Z entries read Blacksmith, and the HQ "The Forge" row reads Forge. This is lead-approved, in rooms.ts (lead-owned).
-- In routes.ts, the blacksmith and forge todos are removed. Item file and Item Audits stay todo (3 taps) until S7's Town card lands. Test titles are updated with S7's agreement. [Work log](worklogs/claude/20261227-claude-v1-s4-016.md).
 
 <!-- change: 20261227-claude-v1-s2-023 -->
 ### 20261227-claude-v1-s2-023 — S2 board chrome: a stop's tap box the top edge would cut starts at the edge (never over the header)
@@ -11002,11 +11102,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (K1). The GO-mode routes open the Town hub's buildings from the Directory. The S6 names are kept.
 - **Gates:** tsc 0; vitest 3849 passed, 0 failed; normal phone and small e2e 89 passed, 1 skipped each.
 - Preview with the GO bar on: phone 47 passed, 1 failed; small 46 passed, 2 failed. All three also fail with the GO bar off, so they predate this work: town:32 (Store is a 7th card) and small a11y:22 (a Mixer bulk button partly obscured). [Work log](worklogs/claude/20261227-claude-v1-k1-032.md).
-
-<!-- change: 20261227-claude-v1-s4-017 -->
-### 20261227-claude-v1-s4-017 — Blacksmith card: the upgrade button names one currency (gold), and never "bones" when merged
-- Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
-- The button reads "Upgrade +N · X gold". With the merge off, the bones part moves to the status line. This follows S7's flag, under LANGUAGE §2 and C5. [Work log](worklogs/claude/20261227-claude-v1-s4-017.md).
 
 <!-- change: 20261227-claude-v1-s3-026 -->
 ### 20261227-claude-v1-s3-026 — merge `claude/v1-build` (ea5b243d) into `claude/v1-s3`
@@ -11202,3 +11297,35 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-040 -->
 ### 20261227-claude-v1-s3-040 — Arrange inline: the drag board opens in place in the Mixer's Staffing section (no sheet)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). The break room sticks above the measured footer (`--mx-foot`), and StaffingBoard falls back to the nearest scroller. The Mixer page gets `scroll-margin-bottom` so focus is never hidden under the footer. Gates: tsc 0; vitest 3,916 passed, 0 failures; staffing-drag 6/6; crew, a11y and town 24/24. [Work log](worklogs/claude/20261227-claude-v1-s3-040.md).
+
+<!-- change: 20261227-claude-v1-e9-032 -->
+### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
+- The save keeps only the hero records' shape. `heroRoster.ts` repairs on read (WeakMap).
+- The new `farmOnOpen(cur, loaded, openedAt)` covers the lazy open path.
+- 19 targeted tests pass. The one full-suite failure is v1-build's older copy of Q2's 10th-level jump guard; Q2's current file passes. [Work log](worklogs/claude/20261227-claude-v1-e9-032.md).
+
+<!-- change: 20261227-claude-v1-e9-033 -->
+### 20261227-claude-v1-e9-033 — V04App (lead-owned): the Farm credit loads lazily after the first screen
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). About 10 lines; the module loads only when a farm is running. [Work log](worklogs/claude/20261227-claude-v1-e9-033.md).
+
+<!-- change: 20261227-claude-v1-e9-034 -->
+### 20261227-claude-v1-e9-034 — rival ladder: Field Training's Intel price rises half a base a level (guard 4: the cheapest buy ≤ 2 trips' Intel)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). 40 × (1 + n/2), at most 420; the cap and power are unchanged. This was the only failure of 20 in Q2's LONG file on e9-031. [Work log](worklogs/claude/20261227-claude-v1-e9-034.md).
+
+<!-- change: 20261227-claude-v1-e9-035 -->
+### 20261227-claude-v1-e9-035 — rival ladder: Sell market intel (≤ 20% of a trip's gold), the cheapest Head Office price skips maxed bonuses, hero upgrades priced off the forge
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead via Q2, and S4).
+- New: `intelSellRate`, `intelSaleGold`, `sellIntel` (share 0.18).
+- `intelSinks` skips a bonus at its top level.
+- `heroUpgradeCost(c, item)` = forge × 0.25 × level.
+- tsc 0; 40 targeted tests pass. [Work log](worklogs/claude/20261227-claude-v1-e9-035.md).
+
+<!-- change: 20261227-claude-v1-e9-036 -->
+### 20261227-claude-v1-e9-036 — Q2's current rival-ladder guard file and study taken unchanged (v1-q2 41b64edb), so the branch is green on its own
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; S4's report). Full vitest 3929 passed, 0 failed. Two LONG failures remain, both on guards the lead re-ruled that Q2 is rewriting. [Work log](worklogs/claude/20261227-claude-v1-e9-036.md).
+
+<!-- change: 20261227-claude-v1-s4-020 -->
+### 20261227-claude-v1-s4-020 — merge claude/v1-e9 a55095cd; Hero gear uses heroUpgradeCost(company, item)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
+- Takes E9's green head, which carries the new hero upgrade price. The two call sites change in the merge commit. [Work log](worklogs/claude/20261227-claude-v1-s4-020.md).
