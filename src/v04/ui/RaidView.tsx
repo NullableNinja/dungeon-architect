@@ -383,8 +383,8 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       {/* v0.8 board legibility */}<LegendButton className="rr-legend" iconOnly withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} redTape={redTapeRaid(r)} />
     </section>
     <div className="v5-board-wrap" data-coach="raid.board" ref={boardBox}>
-      {/* while the (modal) first-raid card is up, the board under it is inert: no hidden targets under the card (axe target-size) */}
-      <div className="s2-board-host" inert={starting && !(champion && showIntro) && !awayUp ? true : undefined}>
+      {/* while a modal card is up over it (the first-raid card, the Big Call), the board under it is inert: no hidden targets under the card (axe target-size) */}
+      <div className="s2-board-host" inert={(starting && !(champion && showIntro) && !awayUp) || big ? true : undefined}>
       {!boardReady ? <div className="v5-board-viewport" aria-hidden="true" /> : <BoardStage company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
         reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo} hope={hope} callout={callout}

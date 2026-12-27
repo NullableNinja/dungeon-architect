@@ -1,7 +1,8 @@
 // v0.8 pre-publish review fixes (20261223-claude-v08-review-fixes-001): one regression per finding.
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { setFeature } from '../src/v04/engine/features'; // v0.36.1: the M-3 block pins `intro` off
 import { Suspense } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { prerender } from 'react-dom/static';
@@ -164,6 +165,10 @@ describe('M-2: promotion gems on pre-v0.8 bought-out saves', () => {
 });
 
 describe('M-3: an interim supervisor on a cleared dungeon is a Now goal', () => {
+  // v0.36.1 (the walkthrough live): this is the v0.8 first-raid and Interim Supervisor path, which runs with `intro` off; a
+  // new company now starts in the Dungeon 1 walkthrough (tests/v1-intro-*.test.ts), so the block pins the switch off.
+  beforeAll(() => setFeature('intro', false));
+  afterAll(() => setFeature('intro', null));
   it('"Make your supervisor permanent (free)" links to the Supervisor chip', () => {
     const won = dismissOutcome(firstWin());
     const c: CompanyState = { ...won, tavern: { ...won.tavern, candidates: [] }, dungeons: won.dungeons.map(d => (d.n === 1 ? { ...d, cleared: true } : d)) };
