@@ -33,6 +33,8 @@ export type TownArtId = 'elevator' | 'tavern' | 'headoffice' | 'noticeboard' | '
   | 'boardroom' | 'training' | 'archive' | 'shareholders' | 'branches'
   /** v1.0 features, places since Tommy's ruling (art: A1 batches S4/S5; a stand-in until then) */
   | 'events' | 'store' | 'bestiary' | 'endless'
+  /** the Monster Mixer (the six buildings; A1 batch S7, Codex #93) */
+  | 'mixer'
   /** Competitor Analysis (Site Visits), a place since Tommy's "why can't I do competitor analysis?" (a stand-in until art) */
   | 'competitor';
 export type DistrictId = 'main' | 'industrial' | 'uptown';
@@ -63,10 +65,18 @@ export type TownPieceArt = TownPiece & { door?: TownBox; emblem?: TownBox };
 
 /** A doc 59 runtime file (town/<stem>.webp), or undefined while it is not in the build. */
 export const townFile = (stem: string): string | undefined => v05File('town', stem);
-/** doc 59 runtime files for a building, or undefined while the file is not in the build (nothing draws). */
-export const townArtUrl = (id: string, layer: 'base' | 'lit' = 'base'): string | undefined => townFile(`${id}-${layer}`);
+/** doc 59 runtime files for a building, or undefined while the file is not in the build (nothing draws). A repaint batch
+ * that ships under town/repaint/ (Codex #91: the Store, Bestiary, Endless) is read from there until it is moved up. */
+export const townArtUrl = (id: string, layer: 'base' | 'lit' = 'base'): string | undefined => townFile(`${id}-${layer}`) ?? townFile(`repaint/${id}-${layer}`);
+/**
+ * The S repaint's canvas (600×900, a full painted lit layer, door and emblem), for a facade whose files are in the build
+ * but whose boxes the art processor has not written to artLibrary.json yet (the Mixer, the S5 batch). The library's
+ * own entry wins as soon as it exists.
+ */
+const REPAINT_CANVAS: TownPieceArt = { w: 600, h: 900, top: 25, lit: { x: 0, y: 0, w: 600, h: 900 }, door: { x: 250, y: 680, w: 110, h: 190 } } as TownPieceArt;
 /** A piece's processed boxes (artLibrary.json `town`): its 2× canvas, lit overlay and animated parts. */
-export const townPiece = (id: string): TownPieceArt | undefined => ART_LIBRARY.town?.[id];
+export const townPiece = (id: string): TownPieceArt | undefined =>
+  ART_LIBRARY.town?.[id] ?? (id !== 'lot' && townArtUrl(id) ? REPAINT_CANVAS : undefined);
 /** The art a place draws: the S repaint's single `memo` facade replaces the Notice Board (and the Archive) when it lands. */
 export const artIdOf = (id: TownArtId | 'lot'): string => (id === 'noticeboard' && townPiece('memo') ? 'memo' : townPiece(id) ? id : 'lot');
 /** A place whose own facade has not landed yet draws the lot as a neutral stand-in, its name on the blank board. */

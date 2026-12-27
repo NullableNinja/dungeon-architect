@@ -180,9 +180,9 @@ describe('save repair', () => {
   it('round-trips talents and clamps bad values', () => {
     const c = withTalents(newCompany('save'), { hr: 3, rnd: 10 });
     expect(decodeSave(encodeSave(c))).toEqual(c);
-    const bad = decodeSave(JSON.stringify({ format: 'dungeon-architect-v04', version: 2, company: { ...c, talents: { hr: 99, finance: -2, operations: 'x', rnd: 2.6, junk: 4 } } }));
+    const bad = decodeSave(JSON.stringify({ format: 'dungeon-architect-v04', version: 2, epoch: 2, company: { ...c, talents: { hr: 99, finance: -2, operations: 'x', rnd: 2.6, junk: 4 } } }));
     expect(bad.talents).toEqual({ operations: 0, hr: 10, finance: 0, rnd: 2 });
     const { talents: _t, ...old } = c;
-    expect(decodeSave(JSON.stringify({ format: 'dungeon-architect-v04', version: 2, company: old })).talents).toEqual({ operations: 0, hr: 0, finance: 0, rnd: 0 });
+    expect(decodeSave(JSON.stringify({ format: 'dungeon-architect-v04', version: 2, epoch: 2, company: old })).talents).toEqual({ operations: 0, hr: 0, finance: 0, rnd: 0 });
   });
 });
