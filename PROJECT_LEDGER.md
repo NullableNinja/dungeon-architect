@@ -10957,3 +10957,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Monster Mixer card:** Post idle, then Hire (Free or its price) into the Recruit section (`requestCrew('recruit')`), then Merge, Careers and the Temp Agency. The free hire badges here.
 - **E6:** the Mixer card carries `data-intro="town-mixer"` and opens at b4 (`town_mixer`). The Tavern carries `town-heroes` and waits for the end until E6's `town_heroes` lands.
 - Gates: tsc 0; vitest 3,903 passed; town, a11y, nav-depth and first-session e2e 32/32; town 6/6 with VITE_PREVIEW=1. [Work log](worklogs/claude/20261226-claude-v1-town-048.md).
+
+<!-- change: 20261226-claude-v1-town-049 -->
+### 20261226-claude-v1-town-049 — the hiring move, the rest of S7's half: Mergers and Trial shifts signs, the in-tray's free hire goes to the Mixer
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), per I1's (b) via v1-ui.
+- The Town signs "HR" and "Temp Agency" are now "Mergers" and "Trial shifts" (Directory links under the Monster Mixer). The in-tray's free hire reads "A free hire at the Monster Mixer" and opens Crew.
+- `routes.ts`: Mergers (1 tap, the Mixer card's Merge N) and Trial shifts (2 taps, the sheet opens itself) pass, so their `wrong` notes, todos and stale aliases ("HR", "Temp Agency") are removed.
+- Gates: tsc 0; vitest 3,903 passed; town, a11y, nav-depth and tabs e2e 94/94. [Work log](worklogs/claude/20261226-claude-v1-town-049.md).
