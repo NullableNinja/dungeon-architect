@@ -12096,3 +12096,20 @@ Each commit must include at least one new change marker. Include date/time with 
   - Bundle: entry 571,875 / 575,000; allJs 930,028 / 950,000.
   - Phone e2e: 178 passed, 2 skipped.
   - [Work log](worklogs/claude/20261227-claude-v1-a1-034.md).
+
+<!-- change: 20261227-claude-v1-a1-035 -->
+### 20261227-claude-v1-a1-035 — A1: re-review passed; merged the Row 2 background chain + #112, #99 basement tiles and #98 CS1
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), on Tommy's standing approval relayed by the lead. Branch `claude/v1-a1`.
+- Re-reviewed ChatGPT's fixes, and all pass:
+  - floor grain (std 8.3–9.1, from 1–3) and one floor hue per biome on all 25 stages;
+  - the Basement Heart is now a large paper heart;
+  - the trap is stone-toned, and the Soul fx stays the shipped teal wisp;
+  - the CS1 paladin, knight and cleric identities are restored.
+- Merged #112 (with #97, #101, #104, #107 and #110), #99 and #98. Ledger union 1,661 markers; the character-scale manifest has 31 looks; one lookMetrics row regenerated.
+- Evidence:
+  - all art validators PASS;
+  - vitest 4,063 passed;
+  - tsc 0;
+  - bundle entry 571,914 / 575,000, allJs 930,059 / 950,000;
+  - phone e2e 178 passed, 2 skipped.
+  - Captures are in `worklogs/claude/20261227-claude-v1-a1-035-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-035.md).
