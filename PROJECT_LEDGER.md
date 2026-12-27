@@ -11421,3 +11421,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's rulings). Behind `leapfrog` (off).
 - Side shares 37–63%, lead changes median 8, gap 2, no progress ≤ 0.34 h, wait ≤ 1.77 h. On fresh seeds 9–16 the wait reaches 2.5 h.
 - tsc 0; full vitest 3992 passed, 0 failed; entryJs 574,574 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-046.md).
+
+<!-- change: 20261227-claude-v1-e9-047 -->
+### 20261227-claude-v1-e9-047 — leapfrog final tuning (the lead's ruling A): a step every 5th level from L80 for wait margin, levelsPerStep 20; all guards pass on seeds 1–8 (wait ≤ 1.58 h)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). Behind `leapfrog` (off).
+- On seeds 1–8: side shares 37–63%, lead changes median 9, gap 2, stall ≤ 0.35 h, wait ≤ 1.58 h. On fresh seeds 9–16, one seed sits at 27/73.
+- tsc 0; full vitest 3992 passed, 0 failed; entryJs 574,612 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-047.md).

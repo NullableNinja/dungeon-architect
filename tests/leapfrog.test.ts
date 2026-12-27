@@ -24,14 +24,14 @@ const at = (best: number, base?: number): CompanyState => {
 };
 // The mechanism is checked on fixed step sizes (5 levels a step, 2 past level 100, the class clear 1 step, no 10th-level step, heroes lead by 1); the shipped tuning is checked below.
 const TUNED = { ...LEAPFROG };
-beforeEach(() => { setFeature('rivalLadder', true); setFeature('leapfrog', true); setCaps(false); Object.assign(LEAPFROG, { levelsPerStep: 5, levelsPerStepLate: 2, classSteps: 1, tenthSteps: 0, heroSlack: 1 }); });
+beforeEach(() => { setFeature('rivalLadder', true); setFeature('leapfrog', true); setCaps(false); Object.assign(LEAPFROG, { levelsPerStep: 5, levelsPerStepLate: 2, classSteps: 1, tenthSteps: 0, heroSlack: 1, endFrom: 1000 }); });
 afterEach(() => { setFeature('rivalLadder', null); setFeature('leapfrog', null); setCaps(null); Object.assign(LEAPFROG, TUNED); });
 
 describe('leapfrog: the shipped step sizes (Q2\u2019s study, 2026-12-27)', () => {
-  it('class 1: a hero step every 18 levels and at every 10th; 3 for clearing it; then one a level; heroes may lead by 2; levelForSteps inverts stepsAt', () => {
+  it('class 1: a hero step every 20 levels, at every 10th, and at 85 and 95; 3 for clearing it; then one a level; heroes may lead by 2; levelForSteps inverts stepsAt', () => {
     Object.assign(LEAPFROG, TUNED);
-    expect([TUNED.levelsPerStep, TUNED.tenthSteps, TUNED.classSteps, TUNED.levelsPerStepLate, TUNED.slack, TUNED.heroSlack]).toEqual([18, 1, 3, 1, 1, 2]);
-    expect([stepsAt(9), stepsAt(10), stepsAt(18), stepsAt(20), stepsAt(99), stepsAt(100), stepsAt(101), stepsAt(110)]).toEqual([0, 1, 2, 3, 14, 17, 18, 27]);
+    expect([TUNED.levelsPerStep, TUNED.tenthSteps, TUNED.endFrom, TUNED.endEvery, TUNED.classSteps, TUNED.levelsPerStepLate, TUNED.slack, TUNED.heroSlack]).toEqual([20, 1, 85, 10, 3, 1, 1, 2]);
+    expect([9, 10, 20, 80, 84, 85, 94, 95, 99, 100, 101].map(stepsAt)).toEqual([0, 1, 3, 12, 12, 13, 14, 15, 15, 18, 19]);
     for (let s = 0; s < 60; s++) { const l = levelForSteps(s); expect(stepsAt(l)).toBeGreaterThanOrEqual(s); if (l > 0) expect(stepsAt(l - 1)).toBeLessThan(s); }
   });
 });
