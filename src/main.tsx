@@ -1,5 +1,7 @@
 import { PREVIEW } from './previewIsolation'; // doc 78 §6: Tommy's preview build keeps its own save (must load first)
 import { setOddsBudget } from './v04/engine/odds';
+import { featureOn } from './v04/engine/features';
+import { setTaskSource } from './v04/engine/nextTask'; // H1 h1-027: a lazily registered GO task source
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { V04App } from './v04/ui/V04App';
@@ -38,6 +40,8 @@ import './v04/ui/ux2/ux2.css';
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing application root');
 setOddsBudget(0); // H1 h1-020 (the lead's perf ruling): odds never block a paint; the rest runs in idle time
+// v1 E9 leapfrog: GO's Market Research clearance and ladder-trip rows (H1's contract), loaded only while the switch is on.
+if (featureOn('leapfrog')) void import('./v04/engine/leapfrogGo').then(m => setTaskSource(m.leapfrogGo));
 createRoot(root).render(<StrictMode><ErrorBoundary><V04App /><RewardHost /><JuiceRoot /></ErrorBoundary></StrictMode>);
 // v1.0 W8 (docs/46_PLATFORM.md): the service worker exists only in built output (dist/sw.js), so dev never registers it.
 if (import.meta.env.PROD && !PREVIEW) { listenForInstall(); void registerServiceWorker(); } // no service worker in the preview
