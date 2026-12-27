@@ -1,6 +1,7 @@
 // names2 hooks: behind the `names2` switch new heroes, parties, the Nemesis and recruits get the new names; every other
 // roll (stats, gear, looks, personalities) is exactly as before, and with the switch off nothing changes at all.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { loadNames2 } from '../src/v04/engine/names2Hook';
 import { setFeature } from '../src/v04/engine/features';
 import { generateRaidParty } from '../src/v04/engine/heroes';
 import { generateParty } from '../src/v04/engine/party';
@@ -10,6 +11,7 @@ import { newCompany } from '../src/v04/engine/company';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { CLASSIC_POOL, NAMES2, speciesPool, titlesFor } from '../src/v04/engine/names2';
 
+beforeAll(() => loadNames2()); // names2 is its own chunk; the app loads it before the first render
 afterEach(() => setFeature('names2', null));
 const strip = <T extends { name: string }>(list: T[]) => list.map(({ name: _n, ...rest }) => rest);
 const firstOf = (full: string) => NAMES2.heroFirst.find(h => full.split(' ').includes(h.n));
@@ -67,5 +69,16 @@ describe('names2 hooks', () => {
     const loaded = decodeSave(a);
     setFeature('names2', false);
     expect(loaded.monsters.map(m => m.name)).toEqual(decodeSave(a).monsters.map(m => m.name));
+  });
+});
+
+describe('names2 stays off the entry chunk', () => {
+  it('no engine module imports names2 statically; only the lazy hook does', async () => {
+    // @ts-ignore -- Node built-ins; the browser project has no Node types
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const dir = 'src/v04/engine';
+    const statics = (readdirSync(dir) as string[]).filter(f => f.endsWith('.ts') && f !== 'names2.ts')
+      .filter(f => /from '\.\/names2'/.test(readFileSync(`${dir}/${f}`, 'utf8')));
+    expect(statics).toEqual([]);
   });
 });

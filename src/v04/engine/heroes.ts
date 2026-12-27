@@ -5,8 +5,7 @@ import { finiteCap } from './finite'; // v0.9.2 R-002
 import { CONTENT } from './content';
 import { CONTENT05, type StoryParty } from './content05';
 import { applyPersonality } from './party';
-import { featureOn } from './features'; // names2
-import { heroName2 } from './names2'; // names2
+import { names2 } from './names2Hook'; // names2 (its own chunk)
 import { gearStats } from './economy';
 import { rollAffix } from './forge';
 import { gearDef } from './content';
@@ -162,8 +161,9 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
       const title = pick(classes.find(c => c.id === classId)?.titles ?? ['']);
       const old = `${title} ${pick(firstNames)}`.trim(); // the draws stay, so every later roll of the party is unchanged
       // names2: a name whose title agrees with it, and with the look it will get (looks are keyed by name, below).
-      const name = i === 0 && leader ? leader.name : !featureOn('names2') ? old
-        : heroName2(`${seed}:${n}:${raid}:${replay ? 'r' : 's'}:${i}`, classId, personality.id, full => pickAppearance(classId, `${seed}:${n}:${raid}:${replay ? 'r' : 's'}:${i}:${full}`)).full;
+      const n2 = names2();
+      const name = i === 0 && leader ? leader.name : !n2 ? old
+        : n2.heroName2(`${seed}:${n}:${raid}:${replay ? 'r' : 's'}:${i}`, classId, personality.id, full => pickAppearance(classId, `${seed}:${n}:${raid}:${replay ? 'r' : 's'}:${i}:${full}`)).full;
       return { name, classId, personalityId: personality.id, line: pick(personality.barks.enter), key: i === 0 && leader ? `champion:${leader.name}` : undefined };
     });
     members = dedupeLines(members, personalities); // v1.0 W7 (DANA-05): no two heroes in one party say the same line

@@ -11387,3 +11387,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e6-023 -->
 ### 20261227-claude-v1-e6-023 — names2 reads A1's look tags; neutral fallback when the look follows the name
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session, names2). names2 now reads A1's `lookPresentation.json` format (`looks: {…}`). When 12 draws find no fit, the hero takes a neutral name and a neutral title, which fit any look; this matters because heroes.ts keys looks by name. Evidence: with A1's file locally, 5,030 tagged heroes and 0 mismatches. tsc 0; vitest 3993 passed / 1 failed (perf-budget-bundle, also failing on clean v1-build). [Work log](worklogs/claude/20261227-claude-v1-e6-023.md).
+
+<!-- change: 20261227-claude-v1-e6-024 -->
+### 20261227-claude-v1-e6-024 — names2 off the entry chunk; perf-budget-bundle green
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session, names2). content.ts's eager `../content/*.json` glob had put names2.json in the entry chunk. It moves to `content/names2/pools.json`, and the hooks reach names2 through a lazy `names2Hook`; main.tsx (lead-owned) loads it before the first render when the switch is on. Evidence: entry JS gzip 574,522 / 575,000 (passes); tsc 0; full vitest 3992 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-024.md).

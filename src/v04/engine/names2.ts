@@ -1,5 +1,5 @@
 // v1.0 names2 (lead, from Tommy 2026-12-27: "redo the name pools, at least +50%, creative, and fix the gender weirdness").
-// Behind the `names2` switch. Content: src/v04/content/names2.json (draft copy for the narrative owner, DEC-026).
+// Behind the `names2` switch. Content: src/v04/content/names2/pools.json (draft copy for the narrative owner, DEC-026).
 //  - Hero first names carry a presentation tag (f / m / n); class titles come in f / m / n sets, and the title always
 //    agrees with the name ("Dame Kevin" can't happen). When a look has a presentation tag (A1's lookPresentation.json,
 //    look id → f/m/n), the name and title follow the look; an untagged look takes anything.
@@ -24,8 +24,9 @@ export interface Names2Content {
   mix: { classicPct: number; epithetPct: number; epithetMaxLen: number };
 }
 
-const files = import.meta.glob(['../content/names2.json', '../content/names.json', '../content/lookPresentation.json'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
-export const NAMES2 = parseContentFile(files['../content/names2.json']) as Names2Content;
+// names2's own pools live in content/names2/ so content.ts's eager `../content/*.json` glob leaves them off the entry chunk.
+const files = import.meta.glob(['../content/names2/pools.json', '../content/names.json', '../content/lookPresentation.json'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+export const NAMES2 = parseContentFile(files['../content/names2/pools.json']) as Names2Content;
 /** Today's employee names (names.json), the `classic` monster pool. */
 export const CLASSIC_POOL: string[] = (() => {
   const data = parseContentFile(files['../content/names.json']) as { monsterFirstNames?: unknown } | undefined;
