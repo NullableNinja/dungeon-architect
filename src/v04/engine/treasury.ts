@@ -55,6 +55,27 @@ export function chestPrice(c: CompanyState, id: ChestId): number {
 }
 
 const rank = (r: Rarity) => RARITY_IDS.indexOf(r);
+
+/**
+ * K1, building levels (docs/92; the lead's definition, 2026-12-27): a Blacksmith "gear tier" is the Treasury chests'
+ * rarity cap. Below Blacksmith Lv 3 chests give at most uncommon; Lv 3 (gear tier 3) rare; Lv 4 (gear tier 4) epic; Lv 5
+ * no building cap. The integration sets the hook while `buildingLevels` is on (ui/kit/expand/fromEngine.ts); unset (the
+ * switch off, every sim and test that does not set it) the draws are today's, byte for byte.
+ */
+export function blacksmithChestCap(level: number): Rarity | null {
+  return level >= 5 ? null : level >= 4 ? 'epic' : level >= 3 ? 'rare' : 'uncommon';
+}
+let buildingChestCap: ((c: CompanyState) => Rarity | null) | null = null;
+/** The integration: the building cap for a company (null for none), or null to remove the hook. */
+export function setBuildingChestCap(fn: ((c: CompanyState) => Rarity | null) | null): void { buildingChestCap = fn; }
+/** The cap a chest draws under: the lower of E5's dropCap and the building cap; null when neither caps. */
+export function chestCap(c: CompanyState): Rarity | null {
+  const store = dropCap(c), building = buildingChestCap ? buildingChestCap(c) : null;
+  if (!store) return building;
+  if (!building) return store;
+  return rank(store) <= rank(building) ? store : building;
+}
+
 function drawRarity(rng: { nextFloat(): number }, boost: number, atLeast: Rarity = 'common', cap: Rarity | null = null): Rarity {
   const weights = RARITY_IDS.map(r => (rank(r) < rank(atLeast) || (cap && rank(r) > rank(cap)) ? 0 : DROP_RARITY_WEIGHTS[r] * (r === 'common' ? 1 : boost)));
   let roll = rng.nextFloat() * weights.reduce((a, b) => a + b, 0);
@@ -82,7 +103,8 @@ export function openChest(c: CompanyState, id: ChestId, opts: { free?: boolean }
   const rng = createRng(c.seed, `v06-chest:${opened}`);
   const pool = dropPool(chestFrontier(c), storedTheme(c, chestFrontier(c))); // doc 57 Lords: the frontier's own loot
   const level = chestItemLevel(c);
-  const cap = dropCap(c); // E5: null (no cap) with the Store off, so the seeded draws are today's
+  const cap = chestCap(c); // E5's dropCap and (building levels) the Blacksmith's gear tier; null with both off, so the seeded draws are today's
+  // a capped draw cannot reach Legendary, so a Rare chest's pity keeps counting until the cap allows it (held, not lost)
   const draws = Array.from({ length: chest.items }, () => ({ defId: drawItem(rng, pool), rarity: drawRarity(rng, chest.boost, 'common', cap) }));
   // Guarantees replace the last item's rarity with one drawn from the guaranteed tiers only.
   const best = () => Math.max(...draws.map(d => rank(d.rarity)));
