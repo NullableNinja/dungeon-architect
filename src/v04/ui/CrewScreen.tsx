@@ -280,7 +280,8 @@ function FilterSheet({ open, rows, filter, company, onApply, onClose }: { open: 
       {rarities.map(k => <Chip key={k} on={f.rarity === k} onClick={() => setF({ ...f, rarity: f.rarity === k ? null : k })} count={count(r => r.rarity === k)}><span className="cr-rdot" data-r={k} aria-hidden="true" />{RARITY_LABEL[k]}</Chip>)}
     </div></div>}
     {(isUnlocked(company, 'merging') || isUnlocked(company, 'careers')) && <div className="cr-fsec" role="group" aria-labelledby="cr-f-todo"><span className="ds-cap-label" id="cr-f-todo">Something to do</span><div className="cr-chips">
-      <Chip on={f.todo} onClick={() => setF({ ...f, todo: !f.todo })} count={todo}>{isUnlocked(company, 'merging') && isUnlocked(company, 'careers') ? 'Merger or career ready' : isUnlocked(company, 'merging') ? 'Merger ready' : 'Career ready'}</Chip>
+      <Chip on={f.todo === true} onClick={() => setF({ ...f, todo: f.todo === true ? false : true })} count={todo}>{isUnlocked(company, 'merging') && isUnlocked(company, 'careers') ? 'Merger or career ready' : isUnlocked(company, 'merging') ? 'Merger ready' : 'Career ready'}</Chip>
+      {isUnlocked(company, 'merging') && isUnlocked(company, 'careers') && <Chip on={f.todo === 'career'} onClick={() => setF({ ...f, todo: f.todo === 'career' ? false : 'career' })} count={count(r => r.todo === 'career')}>Career ready</Chip>}
     </div></div>}
     <div className="cr-sheet-foot">
       <button type="button" className="ds-btn ds-btn--ghost ds-press" data-filter-clear onClick={() => setF(NO_FILTER)}>Clear all</button>

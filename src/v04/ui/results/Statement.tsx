@@ -22,7 +22,8 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode 
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
 import { dungeonName } from '../../engine/data05';
-import { dungeonOf, raidsToClear, stationedIn, type DungeonState } from '../../engine/dungeon';
+import { dungeonOf, layoutOf, raidsToClear, stationedIn, type DungeonState } from '../../engine/dungeon';
+import { worldOf } from '../board/BoardStage';
 import { abbreviate } from '../../engine/format';
 import { dismissOutcome, startRaid, type RaidOutcome } from '../../engine/raid';
 import { EXIT_INTERVIEW } from '../../engine/data07';
@@ -86,6 +87,14 @@ export interface StatementProps {
 export function Outcome({ company, act, openStations, autopilot, onAutopilot, onClockOut, shiftStart = null, slots = {} }: StatementProps) {
   const o = company.lastOutcome!;
   const d = dungeonOf(company, o.dungeon);
+  // Q3 perf budget (20 h, 4× CPU): "Back to the dungeon" mounts the board, and a save that opens on the statement has
+  // never laid this dungeon's board out (worldOf, about 60 ms throttled). Lay it out on idle while the page is read.
+  useEffect(() => {
+    const warm = () => { try { worldOf(layoutOf(d)); } catch { /* the board lays itself out on mount */ } };
+    const idle = typeof window.requestIdleCallback === 'function'; // Safari has none
+    const id = idle ? window.requestIdleCallback(warm, { timeout: 1500 }) : window.setTimeout(warm, 300);
+    return () => { if (idle) window.cancelIdleCallback(id); else window.clearTimeout(id); };
+  }, [d.tiles.length, d.chords, d.shape]); // eslint-disable-line react-hooks/exhaustive-deps
   const nextN = o.newDungeon ?? o.dungeon;
   const settle = slots.settle ?? settlePettyCash; // an unopened envelope opens by itself (never lost)
   // v0.8 WP-09: under Auto-continue the next raid starts after the free-hire and fill-the-desks step, so judge "staffed" after it.

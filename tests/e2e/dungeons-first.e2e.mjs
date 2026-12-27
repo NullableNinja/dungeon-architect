@@ -85,6 +85,17 @@ async function checkSizes(page, where) {
 }
 
 test.describe('Dungeons, board first', () => {
+  test('tall phones are board-first too (Tommy\'s v0.33 shot: the old stack above a 20% board)', async ({ page }) => {
+    for (const [w, h] of [[412, 915], [430, 932]]) {
+      const p = await page.context().newPage();
+      await p.setViewportSize({ width: w, height: h });
+      await openDungeons(p, '20h');
+      await expect(p.locator('[data-board-first]')).toBeVisible();
+      const share = await p.evaluate(() => document.querySelector('.df-board').getBoundingClientRect().height / innerHeight);
+      expect(share, `${w}x${h}: board share`).toBeGreaterThan(0.55);
+      await p.close();
+    }
+  });
   test('the board takes most of the screen on every save', async ({ page }, info) => {
     for (const save of ['fresh', '3h', '20h']) {
       const p = await page.context().newPage();

@@ -79,9 +79,9 @@ describe('the entry points: HQ › Company and the Company HQ directory', () => 
     expect(row(at('hq-early', 2)).locked).toBe('Opens after 3 wins in Dungeon 4');
     const open = row(at('hq', 3));
     expect(open.locked).toBeUndefined();
-    expect(open.target).toEqual({ room: 'company', company: 'site_visit' });
+    expect(open.target).toEqual({ room: 'competitor' }); // S5 (Tommy, 2026-12-26): Competitor Analysis is its own room
     expect(open.note).toBe('1 voucher');
-    expect(EVERYTHING.find(e => e.feature === 'site_visits')?.target).toEqual({ room: 'company', company: 'site_visit' });
+    expect(EVERYTHING.find(e => e.feature === 'site_visits')?.target).toEqual({ room: 'competitor' });
   });
 });
 
