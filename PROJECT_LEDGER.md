@@ -13626,6 +13626,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Bestiary `Pic` (.b-strip) and GearTile's wearer (.k-strip) apply art05's `fitStripStyle`; old looks are unchanged.
 - Evidence: the new tests/a1-fit-crop-callers; tsc 0; vitest 4,306 passed, 0 failed; bundle entry 555,454 / 575,000 (+60 B). Captures: `worklogs/claude/20261227-claude-v1-a1-040-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-040.md).
 
+<!-- change: 20261227-codex-row2-office-staff-001 -->
+### 20261227-codex-row2-office-staff-001 — Repaint 24 Office staff looks in matte paper
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-office-staff`.
+- Repaints the 24 Office staff strips across 48 distinct poses. Preserves the original role-to-look mappings, two-frame layout and Office staff display placement.
+- Validation: 24 runtime files. See the work log for source and processor checks.
+- [Work log](worklogs/codex/20261227-codex-row2-office-staff-001.md).
+
 <!-- change: 20261227-codex-row2-ui-material-001 -->
 ### 20261227-codex-row2-ui-material-001 — Repaint UI paper surfaces, tickets and Forge scenery
 - Date: 2026-12-27 UTC. Actor: Codex. Updates the eight paper, card and ink textures, all sixteen ink stamps, the two redesign tickets, and the Forge panorama. The existing single-ink colors, ticket masks, layout registry and output dimensions carry through.
