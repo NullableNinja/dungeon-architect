@@ -9981,7 +9981,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - seller 63.5%.
 - The econ sim takes `ECON2_FEATURES`.
 - Gates: tsc 0; vitest 3684 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-021.md).
-
 <!-- change: 20261226-claude-v1-i2-042 -->
 ### 20261226-claude-v1-i2-042 — I2 wiring: merge v1-build 8a64f0a and E8 rank goal fix
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
@@ -10136,6 +10135,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - The statement's "biggest fix", `nextSteps`' first row, whatNext's `oddsFixLeads` and HelpMenu's strengthNote all read these; ux2 `batchStep` no longer rebatches that `advice:train` row into a training round.
   - S6's whatNext.ts and HelpMenu.tsx: one line each (told S6).
 - Evidence: the new 20 h test failed on the old code (report up: "Train 2 levels: all five to Lv 60"; filed: the Chair); tsc 0; full vitest 3695 passed; LONG_GUARDS 62 passed; phone e2e 83 passed, 1 skipped. [Work log](worklogs/claude/20261226-claude-h1-018.md).
+
+<!-- change: 20261226-claude-h1-019 -->
+### 20261226-claude-h1-019 — the live build ignores `?features=` (preview build and vitest only), for v0.33.1
+- Date: 2026-12-26 UTC. Actor: Claude (H1). The lead's ruling on my v0.33 readiness note: a shared link could switch store, currencyMerge or econV2 on in the live game and change a save.
+  - `features.ts` (lead's file, at the lead's request): `fromQuery` applies only when `QUERY_SWITCHES` (`VITE_PREVIEW=1` or vitest's `MODE === 'test'`).
+  - `bestiary.e2e.mjs`: the Bestiary walk (which loads `?features=bestiary`) runs in the preview build, where it passes on both sizes. The normal build now checks that `?features=bestiary,store,endless,liveEvents` leaves those places out of the Town directory. That check failed on 15086596 and passes now.
+- Evidence: tsc 0; full vitest 3695 passed; phone e2e both sizes 164 passed, 2 skipped (the normal Hire-handbook skip on each size). [Work log](worklogs/claude/20261226-claude-h1-019.md).
 <!-- change: 20261226-claude-v1-e4b-012 -->
 ### 20261226-claude-v1-e4b-012 — The Nemesis's mid-raid line rotates (no repeat in a session under economy v2)
 - Date: 2026-12-26 UTC. Actor: Claude (E4b), lead assignment via Q2.
@@ -10167,6 +10173,26 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-031 — demo refresh: v1-ui round 25, v1-features; the s5-029 ledger block matches v1-ui's
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-ui @ f7336408 (5f55a171) and v1-features @ 4a66474c; ledger only. s5-028, -029 and -030 are byte-identical to v1-ui's. Skipped: none.
 - Evidence: tsc 0; vitest 3701 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-031.md).
+
+<!-- change: 20261226-claude-h1-020 -->
+### 20261226-claude-h1-020 — perf: odds never block a paint (live raid odds per gate state; loss advice finished in idle time)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's urgent ruling on S2's profile and Q3's A/B. h1-016's `raidOddsLive` replayed 4 whole scratch raids on every raid step (20 h longest task 189–210 ms at 4× CPU), and the loss advice ran ~7 odds reads in the statement's first paint.
+  - `engine/odds.ts`: live reads are keyed on what a fight reads (the raid minus moves and screens, `bones` included, plus the crew objects), with the sims in the key (fixes I1's sims bug). They are built one scratch raid at a time (`raidOddsStep`). `nextRaidOdds` files the doors read, so the HUD's first read is free.
+  - `setOddsBudget(0)` (main.tsx, browser only): no scratch raid runs inside a task. A pending read returns null, and every surface falls back to its pre-odds read. Reads finish one scratch raid per idle callback, then `oddsVersion` moves (at most 8 times in 5 s).
+  - `advice.ts`: the power order is cached per state, each candidate's applied company is kept, and an unfinished ranking or strengthNote is never cached or shown. `ui/useOddsVersion.ts` is read by the statement, loss pause, Menu, Now, the best-fix dock, the Defend dock and the Defend read.
+- Evidence (4× CPU, 3 runs each):
+  - 20 h raid longest task: 74 / 92 / 117 ms (perf-budget), 84 / 82 / 123 (probe); v1-build 2cd23e27: 172 / 297 / 166.
+  - 8 h loss statement visible at 989 / 740 / 715 ms after reload (v1-build: 1193 / 1276 / 1439), its render task 94–128 ms (v1-build: 287–469, then 570–810 for strengthNote).
+  - Unit tests: tests/h1-odds-budget.test.ts.
+  - Gates: tsc 0; vitest 3713 passed; LONG 62 passed; e2e both sizes 164 passed, 2 skipped. [Work log](worklogs/claude/20261226-claude-h1-020.md).
+
+<!-- change: 20261226-claude-h1-021 -->
+### 20261226-claude-h1-021 — a raid in progress or paused: "Resume the raid" comes first everywhere
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ruling on Tommy's v0.33 screenshot: a paused raid ("Resume Raid in…"), and Now said "Seat a Director in the Chair · Free".
+  - `nextSteps` leads with `resume-raid` ("Resume the raid at <dungeon>", go `{ resume: true }`) whenever `c.raid` is set.
+  - runStep and the Now card go back in through Defend's Resume (`setResumeHandler`, registered by V04App).
+  - whatNext uses the same words.
+- Evidence: tests/h1-resume-first.test.ts (7 raid saves) failed before the change; help-hub updated to the new words. Gates as h1-020. [Work log](worklogs/claude/20261226-claude-h1-021.md).
 
 <!-- change: 20261226-claude-v1-town-029 -->
 ### 20261226-claude-v1-town-029 — Tommy: Competitor Analysis is a Town place; Case Files and Board Meeting in the Directory
@@ -10234,12 +10260,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - [Work log](worklogs/claude/20261226-claude-v1-q3-009.md).
 
 
-<!-- change: 20261226-claude-h1-019 -->
-### 20261226-claude-h1-019 — the live build ignores `?features=` (preview build and vitest only), for v0.33.1
-- Date: 2026-12-26 UTC. Actor: Claude (H1). The lead's ruling on my v0.33 readiness note: a shared link could switch store, currencyMerge or econV2 on in the live game and change a save.
-  - `features.ts` (lead's file, at the lead's request): `fromQuery` applies only when `QUERY_SWITCHES` (`VITE_PREVIEW=1` or vitest's `MODE === 'test'`).
-  - `bestiary.e2e.mjs`: the Bestiary walk (which loads `?features=bestiary`) runs in the preview build, where it passes on both sizes. The normal build now checks that `?features=bestiary,store,endless,liveEvents` leaves those places out of the Town directory. That check failed on 15086596 and passes now.
-- Evidence: tsc 0; full vitest 3695 passed; phone e2e both sizes 164 passed, 2 skipped (the normal Hire-handbook skip on each size). [Work log](worklogs/claude/20261226-claude-h1-019.md).
 <!-- change: 20261226-claude-v1-q2-034 -->
 ### 20261226-claude-v1-q2-034 — Q2: ship gate #3 green on LONG (172/172) with econV2 + currencyMerge on; smoke 89.9 / 83.0%, wall 48.8 / 49.8%, rank catch-up ≤ 0.32 h
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 608f84d1 (E1b c27bf9b0, ×1.53) + E9 16367dcb.
@@ -10283,6 +10303,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-034 — demo refresh: S2's raid perf margin (the odds read sliced over idle), Q3
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-s2 @ 146cca23 and v1-q3 @ baf61e65; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3705 passed, 0 failed; preview build OK; smoke clean; the 20h odds read is unchanged. [Work log](worklogs/claude/20261226-claude-demo1-034.md).
+
+
+
+
+
 
 
 <!-- change: 20261226-claude-v1-town-030 -->
@@ -10338,6 +10363,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - startBlock's raid rule is removed. A visit uses a Case Files hero and a chaperone snapshot, and never touches the crew, the dungeons or the raid, so visits and raids coexist.
 - Gates: tsc 0; vitest 3,705 passed; site-visit e2e 12 passed (phone and small). [Work log](worklogs/claude/20261226-claude-v1-s5-034.md).
 
+<!-- change: 20261227-claude-v1-s5-035 -->
+### 20261227-claude-v1-s5-035 — S5: Board Meeting as a third tab on the Boardroom page; the envelope's accessible name
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The Boardroom's "Board Meeting" tab (with the envelope count) shows the existing BoardMeetingPanel. No new room or drawer.
+- Two-line tabs keep the underline under the words.
+- The envelope button's name carries its printed words (WCAG 2.5.3; axe label-content-name-mismatch).
+- Gates: tsc 0; vitest 3,706 passed; phone e2e 83/83; small (tabs, a11y, site-visit) 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-035.md).
 <!-- change: 20261227-claude-demo1-037 -->
 ### 20261227-claude-demo1-037 — v0.33.1 content: S5's Site Visits no longer wait for a raid; navigation changes held
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ 48f08819; ledger only.
@@ -10359,6 +10391,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-demo1-038 — demo: merge the lead's navigation docs (Doc 43 decisions, nav inventory) from claude/v1-build
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged claude/v1-build @ a5fdd43f (docs and ledger only). Still held: S7 b8a19491 and S3 e6456aee (navigation Phase 1; the lead's word asked), K1 c3ce9d10.
 - Evidence: tsc 0; no source change, so f5d31733's vitest (3709 passed, 0 failed) and smoke stand. [Work log](worklogs/claude/20261227-claude-demo1-038.md).
+
+
 
 <!-- change: 20261226-claude-v1-town-032 -->
 ### 20261226-claude-v1-town-032 — merge `claude/v1-build` into `claude/v1-town`
@@ -10390,24 +10424,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - the raid odds read is split into idle slices (the 20 h perf margin);
   - the advice order: lossFix leads after a loss; on a Risky raid, a free power fix leads, then bestFix, then chores.
 - Also records the 0.33.0 live result: published as 01cb9284 (gh-pages 8f2a0c97); the live smoke failed only the perf-budget 20 h test, so no live record commit was pushed then. [Work log](worklogs/claude/20261227-claude-v0331-001.md).
-
 <!-- change: 20261227-claude-demo1-040 -->
 ### 20261227-claude-demo1-040 — demo: merge the v0.33.1 version bump from claude/v1-build
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged claude/v1-build @ 80d5a425; package.json reads 0.33.1. Skipped: none.
 - Evidence: tsc 0; version tests 35 passed; 3e8c6a4d's vitest (3710 passed, 0 failed) and smoke stand. [Work log](worklogs/claude/20261227-claude-demo1-040.md).
-<!-- change: 20261227-claude-v1-s5-035 -->
-### 20261227-claude-v1-s5-035 — S5: Board Meeting as a third tab on the Boardroom page; the envelope's accessible name
-- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
-- The Boardroom's "Board Meeting" tab (with the envelope count) shows the existing BoardMeetingPanel. No new room or drawer.
-- Two-line tabs keep the underline under the words.
-- The envelope button's name carries its printed words (WCAG 2.5.3; axe label-content-name-mismatch).
-- Gates: tsc 0; vitest 3,706 passed; phone e2e 83/83; small (tabs, a11y, site-visit) 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-035.md).
-
 <!-- change: 20261227-claude-v1-i1-029 -->
 ### 20261227-claude-v1-i1-029 — I1: v1-build 80d5a425 (Competitor Analysis room, Site Visit fix) and S7 one-tap Directory rows; K1's 6-tab bar held; six-buildings program tracked
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
-- Merged claude/v1-build (03f02ab2) and S7 (63be486, with 53de5c9). Relayed the lead's navigation freeze to every room builder.
-- Gates: tsc 0; vitest 3,705 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped (perf-budget 20h green in the full run); a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-028.md).
+- Merged claude/v1-build (80d5a425) and S7 (b8a19491). K1 c3ce9d10 is held per the lead.
+- Gates: tsc 0; vitest 3,710 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-029.md).
 <!-- change: 20261227-claude-v1-q2-035 -->
 ### 20261227-claude-v1-q2-035 — Q2: rival-ladder guards scaffolded (todos until E9's engine lands); v1-hq-desk and v1-explain gates dropped after S5's and S6's fixes
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On v1-build a5fdd43f.
@@ -10452,11 +10477,30 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ cdf407e5, v1-ui @ 39fe1f46, q2 @ 9b48491c and q3 @ c248e6af; ledger only.
 - **Held back: v1-e9 @ 956eeeda.** v04-battle and v04-economy-curves fail to load (TDZ at stats.ts coreMultiplier/CORES), on E9's branch too; with it, the entry JS goes over budget (582,350).
 - Evidence: tsc 0; vitest 3798 passed, 0 failed; preview build OK; smoke clean; the Board Meeting tab opens. [Work log](worklogs/claude/20261227-claude-demo1-041.md).
+
+<!-- change: 20261227-claude-v1-s3-022 -->
+### 20261227-claude-v1-s3-022 — merge `claude/v1-town` (b8a19491: S7's Town open requests, over current v1-build) into `claude/v1-s3`
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). S7 asked for this so S3 can read `takeCrewRequest` and `takeTempAgencyRequest`. The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-022.md).
+
+<!-- change: 20261227-claude-v1-s3-023 -->
+### 20261227-claude-v1-s3-023 — S3: the Town's Careers, HR and Temp Agency places open their own sheet (S7's requests)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3).
+- Crew reads `takeCrewRequest`: Careers opens on "Career ready N", and HR opens the merger review. TempAgency's sheet starts open on `takeTempAgencyRequest`.
+- Each request is one-shot and holds under StrictMode. No new navigation.
+- Gates: tsc 0; vitest 3,707 passed; phone e2e 164 passed. The 2 failures are load flakes that pass alone with and without this change. [Work log](worklogs/claude/20261227-claude-v1-s3-023.md).
+
+<!-- change: 20261227-claude-v1-i1-030 -->
+### 20261227-claude-v1-i1-030 — I1: v1-build 79a7443c (Q3 route table, S5 Board Meeting tab) and S3's Town requests; S6 Notice Board dropped (fails nav-depth)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (79a7443c) and S3 (4926b56e). Dropped S6's 036d6678 before pushing: it needs its routes.ts rows. Removed a stray i1-028 fragment from the ledger. K1's c3ce9d10 is still held.
+- Gates: tsc 0; vitest 3,801 passed, 0 failed; e2e phone + small 176 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-030.md).
+
 <!-- change: 20261227-claude-v1-e9-017 -->
 ### 20261227-claude-v1-e9-017 — rival ladder: the `rivalLadder` switch and `CompanyState.rivalLadder` (lead-owned files, separate commit)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's request via the lead).
 - Adds `FEATURES.rivalLadder` (on in the preview) and the optional `rivalLadder` state, which survives a Buyout.
 - tsc 0. [Work log](worklogs/claude/20261227-claude-v1-e9-017.md).
+
 
 <!-- change: 20261227-claude-v1-e9-018 -->
 ### 20261227-claude-v1-e9-018 — Competitor Analysis becomes a 1,000-level rival ladder (engine, behind `rivalLadder`)
@@ -10519,17 +10563,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `claude/v1-build` `02a00e9` (v0.33.1) and E9 `befca54` (rival ladder engine behind the new `rivalLadder` switch, on in preview: 10 classes × 100 levels, agent power fixed at the trip start, Market Share every 10th level, survives a Buyout; leaf module keeps the entry lazy). `rivalLadder` is present in features.ts after the merge. Gates: tsc 0; vitest 273 files / 3728 passed / 228 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-046.md).
 - Merged claude/v1-build (80d5a425) and S7 (b8a19491). K1 c3ce9d10 is held per the lead.
 - Gates: tsc 0; vitest 3,710 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-029.md).
-<!-- change: 20261227-claude-v1-s3-022 -->
-### 20261227-claude-v1-s3-022 — merge `claude/v1-town` (b8a19491: S7's Town open requests, over current v1-build) into `claude/v1-s3`
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3). S7 asked for this so S3 can read `takeCrewRequest` and `takeTempAgencyRequest`. The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-022.md).
-
-<!-- change: 20261227-claude-v1-s3-023 -->
-### 20261227-claude-v1-s3-023 — S3: the Town's Careers, HR and Temp Agency places open their own sheet (S7's requests)
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3).
-- Crew reads `takeCrewRequest`: Careers opens on "Career ready N", and HR opens the merger review. TempAgency's sheet starts open on `takeTempAgencyRequest`.
-- Each request is one-shot and holds under StrictMode. No new navigation.
-- Gates: tsc 0; vitest 3,707 passed; phone e2e 164 passed. The 2 failures are load flakes that pass alone with and without this change. [Work log](worklogs/claude/20261227-claude-v1-s3-023.md).
-
 <!-- change: 20261227-claude-demo1-042 -->
 ### 20261227-claude-demo1-042 — six buildings: S6's Notice Board page, E9's fixed rival ladder, v1-ui, v1-features, S3; route table and ladder guard follow
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged e9 @ befca546, s6 @ 036d6678 (`notices` beside S5's `competitor` in rooms.ts, music routes and V04App), v1-features, v1-ui and s3.
@@ -10645,3 +10678,387 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-s4-019 — Blacksmith sections carry data-section ids (stockroom, forge, hero-gear, audits, treasury)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
 - Added for S5's NavTarget `section` scroll; attributes only. [Work log](worklogs/claude/20261227-claude-v1-s4-019.md).
+<!-- change: 20261227-claude-v1-e9-030 -->
+### 20261227-claude-v1-e9-030 — hero roster: training and gear soft-capped at +30% agent power (lead's ruling: diminishing returns)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). The new `heroInvestBonus` = 0.3 × (1 − e^(−raw/0.3)). The trip-level term is unchanged. tsc 0; hero-roster 8 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-030.md).
+
+<!-- change: 20261227-claude-v1-e9-031 -->
+### 20261227-claude-v1-e9-031 — rival ladder: e9-025's sizes restored to meet the gap guard (matched − best ≤ 15 from 2 h) under the re-ruled class 1 band (≤ 28 h)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's ruling).
+- e9-026's refit broke the gap (47).
+- On 8 seeds: gap 13–15; class 1 median ≈ 26.9 h; first-try wins ≈ 90% ordinary and ≈ 60% on 10th levels; Market Share +10–11%.
+- tsc 0; ladder unit tests 32 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-031.md).
+<!-- change: 20261227-claude-demo1-047 -->
+### 20261227-claude-demo1-047 — v1-build d1fa3b13 line, I2's features, S7's card fixes, S6's lazy Menu body, S2's fast Dungeons, S5's Tavern page
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 6e1d983c. Merged v1-build @ 3f28e771, v1-features @ e27669d7, v1-town @ b5ef3ce1, s6 @ 87512c91, s2 @ eeee6cb1 (with the lead's ac262573) and s5 @ 50a896f4.
+- Resolutions:
+  - The town e2e keeps S4's #bs-forge step. Its hire step follows S3: the Mixer card opens #mx-recruit, because the GO bar has no Crew tab.
+  - routes.ts takes S2's Office chip rows with the current Remodel and Temp Agency names, and S7's Post idle row.
+  - V04App and Statement keep H1's imports and add S2's startTransition.
+  - The 'tavern' room (S5) sits beside 'notices' (S6) in rooms, TAB_OF, PARENT and the index; TavernPage is a lazy screen and is prefetched.
+  - nav-depth gets a "Tavern page" hub row for S5's A-to-Z entry. The bare name "Tavern" stays on the hire row while the old room keeps that name.
+- Bundle: entry JS 574,385 / 575,000; entry CSS 104,659.
+- Lead's request: the phone e2e passes for tabs, a11y and town, 42 of 42. The stale title assertions were already fixed in demo1-044/045.
+- Note for S5/S7: the Town's Tavern card still opens the hire room (`HIRE` in hub.ts). S5's Tavern page is reached from Head Office's Competitor Analysis chip.
+- Evidence:
+  - tsc 0; vitest 3903 passed, 0 failed; preview build OK.
+  - Smoke clean (fresh, 20h, the five hub entries, no page errors). The FAB is hidden in the walkthrough and in a raid.
+  - Head Office, Competitor Analysis, the Notice Board, deep links, the Directory and the odds read are clean.
+  - [Work log](worklogs/claude/20261227-claude-demo1-047.md).
+
+<!-- change: 20261227-claude-demo1-046 -->
+### 20261227-claude-demo1-046 — H1's nextTask (with the lead's odds pick), S6's What-next on nextTask, the lead's doc 43 commit
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base ae93f127. Merged h1 @ a67f8ab2, s6 @ a237f428 and v1-build @ a6614f96. H1's head replaces the held 39dd11a1, with H1's odds design per the lead.
+- Every merge resolved itself apart from the ledger, which was deduped by change id (1 repeated block dropped); the id set is unchanged.
+- Bundle: entry JS 574,699 / 575,000 (301 B headroom), entry CSS 105,363 / 108,000.
+- Evidence:
+  - tsc 0; vitest 3898 passed, 0 failed; preview build OK.
+  - Smoke clean (fresh, 20h, the five hub entries, no page errors).
+  - The FAB is hidden in the walkthrough and in a raid. The Head Office sections, Competitor Analysis, the Notice Board, deep links and the Directory are clean, and the odds read shows "Raid 10 · long odds" with no errors.
+  - [Work log](worklogs/claude/20261227-claude-demo1-046.md).
+
+<!-- change: 20261227-claude-demo1-045 -->
+### 20261227-claude-demo1-045 — six buildings: S5's Head Office page and S6's one-name sweep
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 46859ae9. Merged s5 @ 16ac33f0 (Head Office as one scrolling page: Rank, Branch Offices, Boardroom, Investors) and s6 @ d0caf0d3. S3 413e0a69 and S4 b7eb3c8e were already in.
+- Resolutions:
+  - HqDesk takes S5's page; its "elsewhere" chip says Blacksmith.
+  - rooms.ts keeps one ROOM_ALIAS table, `{ blacksmith: 'gear', headoffice: 'hq' }` (S4 and S5 each added one). It uses S5's hq line and S6's Blacksmith and Rank names.
+  - The back pill stays S6's "Back" (S6 is the later push).
+  - V04App keeps the lazy Branch Offices and Competitor screens and adds `roomOf`.
+  - v10-navigation: Buyout follows S5 (#ho-investors) and Briefing follows S6 (the Notice Board page); the Strategy Board is a section of Head Office.
+  - The e2e files keep the six-building names.
+- Ledger: deduped by change id (1 repeated block dropped); the id set is unchanged.
+- Still held: H1 39dd11a1 (odds.ts versus S2). Skipped: none.
+- Evidence:
+  - tsc 0; vitest 3850 passed, 0 failed (the bundle budget passes); preview build OK.
+  - Smoke clean (fresh, 20h, the five hub entries, no page errors).
+  - The Head Office page shows four sections and the jump chips scroll to them; Competitor Analysis, the Notice Board, deep links and the Directory are clean.
+  - [Work log](worklogs/claude/20261227-claude-demo1-045.md).
+
+<!-- change: 20261227-claude-demo1-044 -->
+### 20261227-claude-demo1-044 — six buildings: Q3's Notice Board row, S7's Town hub updates, the S4 Blacksmith page, the S2 Dungeons page, the S3 Monster Mixer, S6, K1
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base ea5b243d, which the lead fast-forwarded to `claude/v1-build`. Merged q3 @ a06ca8f6, v1-town @ e0b769f6, s4 @ b7eb3c8e, s2 @ a93b9b2b, s3 @ 413e0a69, s6 @ d3a27564 and k1 @ 40c34313.
+- Resolutions in the route table: S7's post_idle and briefing rows (0 taps; briefing kind I, per Q3); Q3's Board Meeting row; S4's Blacksmith rows, keeping S6's code-name alias and adding 'Inventory'.
+- Resolutions in rooms.ts: S6's room names, with S4's Blacksmith line; the index keeps S6's "where" text and adds S4's Inventory and Blacksmith › Audits.
+- Resolutions in tests: the v10-navigation hire step follows S3 (hiring is in the Monster Mixer), and the Forge step follows S4 (#bs-forge). In the e2e files, the room is titled Blacksmith and the back button reads Head Office.
+- Still held: H1 39dd11a1 (the odds.ts conflict with S2). Skipped: none.
+- Evidence: tsc 0; vitest 3849 passed, 0 failed (the bundle budget passes); preview build OK; smoke clean (fresh, 20h, the five hub entries, no page errors). The FAB is hidden in the walkthrough and in a raid; Competitor Analysis, the Notice Board, deep links, the Directory and Branch Offices are clean. [Work log](worklogs/claude/20261227-claude-demo1-044.md).
+
+<!-- change: 20261227-claude-demo1-043 -->
+### 20261227-claude-demo1-043 — six buildings: S7's Town hub, S6's one-name sweep, K1's GO bar; three rooms leave the entry chunk
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged v1-town @ 8423bc75, s6 @ a054e885 and k1 @ 7eb3002c (the GO bar with the six-tab bar reverted, so c3ce9d10's net effect is nil).
+- Resolutions: HqDesk takes S6's side without the duplicate `site_visit` mini tile, since S5's own room keeps its row. The rooms.ts index takes S6's names, with Competitor Analysis → `{room:'competitor'}`. Q3's route table follows the renames (five todos removed, current names in, stale aliases out). features.ts keeps both `rivalLadder` and `goBar`.
+- Bundle: K1 pushed entry JS 747 B over 575,000. The Branch Offices and Competitor Analysis rooms are now lazy screens, and `requestBranchOffices` moves to `empire/branchRequest.ts`, so the Away sheet no longer pulls the Branch Offices UI in. Entry JS is 572,268 and CSS 105,173.
+- Held: H1 39dd11a1 (h1-020/021). S2's 146cca23 and H1's change both rewrite `ui/raid/odds.ts`, two different ways of stopping the odds read from blocking a paint.
+- Evidence: tsc 0; vitest 3841 passed, 0 failed; preview build OK; smoke clean (fresh, 20h, the five hub entries); the FAB is hidden in the walkthrough and in a raid; Branch Offices opens lazily. [Work log](worklogs/claude/20261227-claude-demo1-043.md).
+
+<!-- change: 20261226-claude-v1-town-034 -->
+### 20261226-claude-v1-town-034 — the Town hub (S7, Phase 2): the street plus six building cards with one-tap actions
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's brief after Tommy approved the six buildings.
+- The street sits at the top (about a third of the screen). Below it are six cards in a fixed order: Dungeons, Monster Mixer, Tavern, Blacksmith, Head Office, Notice Board, plus the Store in preview.
+- Each card shows a facade thumbnail, a status line, a badge only when something waits, and one action with its price. The card body opens the building.
+- Every old place folds into one building (`town/hub.ts`). The Directory lists the six, with each building's places as links that keep their `data-go` ids.
+- Also: S6's Town tour and Handbook copy are updated. `places.ts` is removed.
+- Gates: tsc 0; vitest 3,711 passed; town, tabs, bestiary and a11y e2e pass on phone and small. [Work log](worklogs/claude/20261226-claude-v1-town-034.md).
+
+<!-- change: 20261226-claude-v1-town-035 -->
+### 20261226-claude-v1-town-035 — V04App (lead-owned, one line): the Town gets the app's Defend
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). The Dungeons card's Defend and Resume call the app's own `defend` instead of only opening the Dungeons room. A separate commit, per doc 78 §3. [Work log](worklogs/claude/20261226-claude-v1-town-035.md).
+
+<!-- change: 20261226-claude-v1-town-036 -->
+### 20261226-claude-v1-town-036 — merge `claude/v1-build` (v0.33.1) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept.
+- `tests/v1-town.test.tsx`: the hub tests are kept, plus DEMO-1's Competitor Analysis place test (`{ room: 'competitor' }`). The Tavern card's Send, Continue and File report now open S5's `competitor` room too.
+- Gates: tsc 0; vitest 3,716 passed. [Work log](worklogs/claude/20261226-claude-v1-town-036.md).
+
+<!-- change: 20261226-claude-v1-town-037 -->
+### 20261226-claude-v1-town-037 — Town Directory links: names match their visible text (axe)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). A link's status line and its count are screen-reader text after the visible name, so axe's label-content-name-mismatch passes. Gates: tsc 0; vitest town 29/29; town and a11y e2e 20/20. [Work log](worklogs/claude/20261226-claude-v1-town-037.md).
+<!-- change: 20261227-claude-s6-036 -->
+### 20261227-claude-s6-036 — rooms: one name each (Head Office, Monster Mixer, Blacksmith, Rank); the A to Z regenerated from the six buildings
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Lead-owned file (rooms.ts) in its own commit, for the lead's six-buildings brief, job 2.
+- Room titles: hq is Head Office, crew Monster Mixer, gear Blacksmith, company Rank. Tavern, Dungeons, Branch Offices and Notice Board are unchanged. HQ rows: Monster Mixer, Blacksmith, Rank.
+- A to Z: every "where" is rewritten in the new names (Head Office ›, Monster Mixer ›, Blacksmith ›, Town › Notice Board). New entries: Blacksmith, Head Office, Monster Mixer. Retired aliases: (Site Visits), (Franchise Builder). Sorted A to Z.
+- BAR labels (Town · Dungeons · Crew · HQ) are left for K1's GO bar. [Work log](worklogs/claude/20261227-claude-s6-036.md).
+
+<!-- change: 20261227-claude-s6-037 -->
+### 20261227-claude-s6-037 — V04App: the shell's Briefing drawer is titled Briefing
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Lead-owned file (V04App.tsx) in its own commit. One name each: the drawer is titled "Briefing" (was "Daily Shift Briefing"). [Work log](worklogs/claude/20261227-claude-s6-037.md).
+
+<!-- change: 20261227-claude-s6-038 -->
+### 20261227-claude-s6-038 — S6: one name each across Help, search, Where did it go? and the copy
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, S7, DEMO-1. The lead's six-buildings brief, job 2 (navigation case study, "One name each").
+- Help (pages JSON, text JSON, handbook.ts, handbookCore.ts): place references are now at Head Office, at the Blacksmith (Forge and Treasury stay as its sections), at the Monster Mixer, Rank at Head Office, the Notice Board. Titles: The Briefing; Monster files and gear. The sell page is the Investor Buyout; Silent Partners stays for the partners you hold.
+- Search: the question reads "What is the Briefing on the Notice Board?".
+- Where did it go?: rows match the new structure. Dropped: the merge-map row that sent Competitor Analysis to the Endless Dungeon (it stays at the Tavern). Added live rows for Crew, Company HQ, Company, Memo from the Board, Daily Shift Briefing, Board Meeting, Rivals/Site Visits and Silent Partners/Buyout, each with its new name and a Go.
+- Copy: the HQ desk heading is Head Office; its tiles are Investor Buyout and Notice Board; minis are filed under Notice Board and Competitor Analysis. Buyout's region is Investor Buyout. The Briefing drawers are titled Briefing. The Town place Buyout is Investor Buyout.
+- Gates: tsc 0; vitest 272 files, 3713 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-s6-038.md).
+
+<!-- change: 20261227-claude-s6-039 -->
+### 20261227-claude-s6-039 — S6: the title bar's back pill reads Back (axe name match after Head Office); tabs e2e on the new names
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, K1, DEMO-1.
+- The problem: after the rename, the pill still showed "HQ" while its name said "Back to Head Office". axe flagged it serious (label-content-name-mismatch) on Blacksmith, and a pill reading "Head Office" cut the title at 360 px ("Notice Bo…").
+- The fix: the pill shows "‹ Back" (the case study's rule 6); its accessible name stays "Back to <room>".
+- tabs e2e: the back button is "back to head office".
+- Gates: tsc 0; vitest 3713 passed, 0 failed; phone a11y and tabs specs 39 passed. [Work log](worklogs/claude/20261227-claude-s6-039.md).
+<!-- change: 20261227-claude-v1-k1-025 -->
+### 20261227-claude-v1-k1-025 — features and V04App: the ‹ Back · GO · Town bar behind a new `goBar` switch (lead-owned, separate commit)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). This is a sketch for the navigation case study's Phase 1, held until Tommy approves (`claude/v1-k1-gobar`).
+- `goBar` is on in the preview build only. With it on, the game opens to the Town even mid-raid, the GO bar replaces the tab bar, and Town closes the app's sheets.
+- The gates are those of k1-026. [Work log](worklogs/claude/20261227-claude-v1-k1-025.md).
+
+<!-- change: 20261227-claude-v1-k1-026 -->
+### 20261227-claude-v1-k1-026 — K1: the GO bar sketch, ‹ Back · GO · Town, drawn above every sheet and full screen
+- Date: 2026-12-27 UTC. Actor: Claude (K1).
+- `shell/GoBar.tsx` and `v2-gobar.css`. GO names one task: resume the raid, the Menu's next step, else Defend. It is read off the urgent render.
+- **Gates:** tsc 0; full vitest 3710 passed, 0 failed; build 0 (bundle budget passes); phone e2e 83 passed, 1 skipped (switch off). [Work log](worklogs/claude/20261227-claude-v1-k1-026.md).
+
+
+<!-- change: 20261226-claude-v1-k1-023 -->
+### 20261226-claude-v1-k1-023 — rooms and V04App: Gear is a bar tab again (lead-owned, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on the lead's ruling from Tommy ("Where are those items on the bar?!").
+- `rooms.ts`: `BAR` is Town · Dungeons · Crew · Gear · HQ, with `BAR_SPLIT = 3`; Gear is a tab root.
+- `V04App.tsx`: the Gear tab is gated on `introAllows('gear_screen')` and shows the `gearBadge` dot.
+- The gates are those of k1-024. [Work log](worklogs/claude/20261226-claude-v1-k1-023.md).
+
+<!-- change: 20261226-claude-v1-k1-024 -->
+### 20261226-claude-v1-k1-024 — K1: a six-slot bar, Town · Dungeons · Crew · DEFEND · Gear · HQ
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- Six slots, each at least 44 px: about 58×64 at 390 px and 57×64 at 360 px; "Dungeons" fits at both widths.
+- The tests and e2e helpers treat Gear as a tab.
+- A Competitor Analysis badge on HQ does not fit at 44 px. S7's Town place and the HQ card remain the visible entries.
+- **Gates:** tsc 0; full vitest 3701 passed, 0 failed; build 0; phone e2e 83 passed, 1 skipped; small (360×640) 83 passed, 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-k1-024.md).
+
+<!-- change: 20261227-claude-v1-k1-027 -->
+### 20261227-claude-v1-k1-027 — revert the six-tab bar (k1-023, k1-024); the case study's GO bar replaces it
+- Date: 2026-12-27 UTC. Actor: Claude (K1), on the lead's instruction after Tommy approved the navigation case study.
+- Reverted 09dbb76a and 6072baf0 (rooms.ts and V04App.tsx are lead-owned, reverted as the lead asked). The bar is back to five slots. A revert of this commit restores the six-tab fallback. [Work log](worklogs/claude/20261227-claude-v1-k1-027.md).
+
+<!-- change: 20261227-claude-v1-k1-028 -->
+### 20261227-claude-v1-k1-028 — K1: the GO bar on claude/v1-k1 (merge of claude/v1-k1-gobar after the six-tab revert); gates
+- Date: 2026-12-27 UTC. Actor: Claude (K1), per the lead. The `goBar` switch stays preview-only.
+- **Gates:** tsc 0 and vitest 3715 passed, 0 failed (identical src and tests at 263470ad); build 0; phone e2e 83 passed, 1 skipped; small 360×640 83 passed, 1 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-028.md).
+<!-- change: 20261227-claude-v1-q3-013 -->
+### 20261227-claude-v1-q3-013 — route table: the Notice Board gets its building row (replaces DEMO-1's NOT_A_PLACE workaround)
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. Follows DEMO-1's merge fix 9be550b8.
+- **New row:** `noticeboard` (`hub: true`), 1 tap from Town with the bar visible. Briefing and Board Meeting are sections
+  of its page (1 tap each).
+- **NOT_A_PLACE** is back to Occupational Health only. The test allows a row with no inventory number only for a building
+  hub; the other buildings get one as their pages land.
+- **Gates:** nav-depth 88 passed / 41 todo; tsc 0.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-013.md).
+
+
+<!-- change: 20261226-claude-v1-town-038 -->
+### 20261226-claude-v1-town-038 — merge `claude/v1-build` (Q3's route table, S5's Board Meeting tab) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Only the ledger conflicted, and both sides are kept. Gates: tsc 0; nav-depth and town tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-038.md).
+
+<!-- change: 20261226-claude-v1-town-039 -->
+### 20261226-claude-v1-town-039 — Town hub: Defend/Resume always leads on Dungeons (Collect a quiet chip); the route table's S7 rows flipped
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's rulings.
+- On the Dungeons card, Resume or Defend is always the primary, and waiting takings are a small outlined "Collect 63.7K" chip beside it.
+- Q3's `src/v04/ui/nav/routes.ts`: the six cards carry their actions; Post idle and Equip best are 0 taps from Town. The Town sign "Buyout" is now "Investor Buyout".
+- Gates: tsc 0; vitest 3,804 passed; town, a11y and nav-depth e2e pass on phone and small. [Work log](worklogs/claude/20261226-claude-v1-town-039.md).
+
+<!-- change: 20261226-claude-v1-town-040 -->
+### 20261226-claude-v1-town-040 — merge `claude/v1-build` (S6's Notice Board room, S3's request wiring, E9) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Only the ledger conflicted, and both sides are kept. Gates: tsc 0; town and nav-depth tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-040.md).
+
+<!-- change: 20261226-claude-v1-town-041 -->
+### 20261226-claude-v1-town-041 — Town hub: the Notice Board card opens S6's Notice Board page
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7).
+- The card body now opens `{ room: 'notices' }`, and Q3's Briefing row reads 0 taps (the card's Claim).
+- The card still reads the engine directly. S6's `notices.ts` also imports the Help questions, which pushed the entry bundle 1.7 KB over its 575 KB budget. S6 is asked for a leaf module.
+- Gates: tsc 0; vitest 3,834 passed (the bundle budget passes with this version); town, a11y, nav-depth and tabs e2e 94/94. [Work log](worklogs/claude/20261226-claude-v1-town-041.md).
+<!-- change: 20261227-claude-v1-s2-023 -->
+### 20261227-claude-v1-s2-023 — S2 board chrome: a stop's tap box the top edge would cut starts at the edge (never over the header)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). Positioning of tap hit areas only; no art or geometry change. [Work log](worklogs/claude/20261227-claude-v1-s2-023.md).
+
+<!-- change: 20261227-claude-v1-s2-024 -->
+### 20261227-claude-v1-s2-024 — S2: the Dungeons page, board first: one header line, the Office's tools as chips under the board, the Office sheet retired
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's brief (six buildings approved). HomeScreen's board-first branch (S7's file) via I1. Board share 0.606 at 390×844 and 0.480 at 360×640. Gates: tsc 0; vitest 3,704 passed; phone e2e 83 passed; small dungeons-first and pkga 9 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-024.md).
+<!-- change: 20261227-claude-v1-s3-024 -->
+### 20261227-claude-v1-s3-024 — merge `claude/v1-build` (79a7443c) into `claude/v1-s3`
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-024.md).
+
+<!-- change: 20261227-claude-v1-s3-025 -->
+### 20261227-claude-v1-s3-025 — S3: the Monster Mixer, push 1 (one page: Recruit, Your crew, Staffing, Careers, Mergers)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3), from the lead's six-buildings brief, which Tommy approved.
+- The Crew room is now the **Monster Mixer**, one scrolling page with five sections:
+  - **Recruit:** the shared hiring board, trial shifts (today's temps) and contracts;
+  - **Your crew:** Post idle is the primary;
+  - **Staffing:** the plan, inline;
+  - **Careers:** opens a monster's file on Career;
+  - **Mergers:** the review, inline.
+- No drawers for the plan or the mergers. Arrange stays one full-screen detail for now.
+- Gates: tsc 0; vitest 3,802 passed; phone e2e 176 passed / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-s3-025.md).
+<!-- change: 20261227-claude-s6-040 -->
+### 20261227-claude-s6-040 — S6: merge claude/v1-build 9be550b8 (Q3's route table, S5's Competitor room); the route table follows the one-name sweep
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, S7, DEMO-1, Q3.
+- Merged `claude/v1-build` 9be550b8, which already carries 036d6678 via DEMO-1. The ledger keeps both sides.
+- Conflicts: rooms.ts keeps both rooms. Competitor Analysis targets `{ room: 'competitor' }` (S5), where \"Head Office › Competitor Analysis, or the Town\", and the old Company entries are dropped. HqDesk FILED keeps S5's \"site_visit: its own room\" with the Notice Board names. town e2e keeps S7's one-tap Directory with the title Blacksmith.
+- Where did it go?: the Rivals row opens `{ room: 'competitor' }`.
+- Q3's src/v04/ui/nav/routes.ts: aliases moved to the new A to Z names. Todos removed where s6-036 and s6-038 fixed the name: Monster Mixer, Blacksmith, Head Office, Rank, Investor Buyout.
+- Gates: tsc 0; vitest 277 files, 3830 passed, 0 failed; nav-depth 87 passed, 36 todo. [Work log](worklogs/claude/20261227-claude-s6-040.md).
+
+<!-- change: 20261227-claude-s6-041 -->
+### 20261227-claude-s6-041 — S6: the last HQ › Gear in Help reads Town › Blacksmith (lead, after S4's rename)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6`. Lead note after S4's Gear → Blacksmith (claude/v1-s4 b7eb3c8e).
+- handbook.ts: the bones page now says "Town › Blacksmith: upgrades from rank 1…". moved.ts: Gear's row is now "Town › Blacksmith".
+- S5 was sent the exact HqDesk string (`<b>Gear</b>`, the data-hq="gear" button) to change in their file.
+- Gates: help-hub, v06-help and nav-depth: 144 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-s6-041.md).
+
+<!-- change: 20261227-claude-s6-042 -->
+### 20261227-claude-s6-042 — S6: the Notice Board summary is a leaf module (notices/summary.ts) for the Town card's bundle budget
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → S7, I1.
+- The problem (S7): importing noticesSummary from notices.ts pulled in help/questions and help/seen, so the Town's entry JS reached 576,724 gzip, over the 575,000 budget.
+- The fix: noticesSummary, claimBriefing and comingUp move to src/v04/ui/notices/summary.ts, which imports engine modules only. notices.ts re-exports them and keeps tipOfTheDay, the only read that needs help/.
+- New test: summary.ts imports only from ../../engine/.
+- Gates: tsc 0; v1-notice-board 7 passed. [Work log](worklogs/claude/20261227-claude-s6-042.md).
+<!-- change: 20261227-claude-v1-k1-029 -->
+### 20261227-claude-v1-k1-029 — V04App: under goBar the Defend docks retire; GO gets the fix, the long-press list and the room (lead-owned)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's follow-ups 2 and 3. Everything is behind the `goBar` switch. The gates are those of k1-030. [Work log](worklogs/claude/20261227-claude-v1-k1-029.md).
+
+<!-- change: 20261227-claude-v1-k1-030 -->
+### 20261227-claude-v1-k1-030 — K1: long-press GO lists the next three tasks; GO carries Defend's fix; GO is Defend on the Dungeons page
+- Date: 2026-12-27 UTC. Actor: Claude (K1).
+- The "Next tasks" menu opens on a 450 ms hold or the menu key. Defend is the list's last row whenever GO names something else.
+- **Gates:** tsc 0; full vitest 3807 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-030.md).
+
+<!-- change: 20261227-claude-v1-s5-036 -->
+### 20261227-claude-v1-s5-036 — S5: Head Office, part 1: the room's name and the `{ room: 'headoffice' }` alias (lead-owned files, separate commit)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S7.
+- rooms.ts: hq is named "Head Office", with RoomAlias 'headoffice' and roomOf(). V04App's go resolves the alias.
+- The back chip's name is "Back to HQ" (WCAG 2.5.3).
+- Gates are in -037. [Work log](worklogs/claude/20261227-claude-v1-s5-036.md).
+
+<!-- change: 20261227-claude-v1-s5-037 -->
+### 20261227-claude-v1-s5-037 — S5: Head Office, part 2: one scrolling page (Rank · Branch Offices · Boardroom · Investors); the 13-block HQ is gone
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S7, DEMO-1.
+- Head Office's sections are inline, with sticky jump chips and no drawers.
+- Removed: the departments grid, the stacked rows, the search box, and the duplicate Branch Offices drawer on Company.
+- The in-tray and one "Elsewhere" chip row stay until their buildings take them.
+- Gates: tsc 0; vitest 3,711 passed; phone e2e 83/83; small 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-037.md).
+<!-- change: 20261227-claude-h1-022 -->
+### 20261227-claude-h1-022 — nextTask: the one next-task engine behind GO (Now card wired; What-next and the fix dock to follow)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ruling on Tommy's approved navigation case study.
+  - `engine/nextTask.ts`: `nextTask(c, now, today, max = 3): Task[]`. `Task` extends NextStep with `title`, `sub` and `tier`.
+  - Ranked: resume a raid · the loss fix (`lossFix`) · on Risky (an empty boss room or Long odds) a free power fix, else the best fix · claimables (Collect, Briefing, Case Files, promotion) · upgrades (free power, the Branch buy that pays back soonest, the best paid fix) · `Defend <dungeon>` (go `{ defend: true }`).
+  - Cached per state, and never cached from unfinished odds reads.
+  - `uxNextTask` (ui/ux2/nowSteps.ts) adds the Now card's batching; the Now card reads it.
+  - `branchTask` and `relocateStep` are now the engine's (whatNext and the Now card call them). runStep and the Now card run `{ resume }` and `{ defend }` through one Defend handler (`setDefendHandler`).
+  - Bundle: `strengthNote` moved to `engine/strengthNote.ts` (only the lazy statement reads it) and the odds budget code was compacted. The entry JS is 574,976 / 575,000 gzip; v1-build is 572,636.
+- Evidence: tests/h1-next-task.test.ts (all 31 golden saves: tier order, unique, every apply runs, cached; plus the rules); tsc 0; vitest 3845 passed; LONG 62 passed; e2e both sizes 176 passed, 2 skipped. [Work log](worklogs/claude/20261227-claude-h1-022.md).
+
+<!-- change: 20261227-claude-s6-043 -->
+### 20261227-claude-s6-043 — S6: merge H1 h1-022 (nextTask, a67f8ab2) and v1-build 46859ae9; What-next reads the one next-task engine
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, H1, DEMO-1.
+- Merged `claude/v1-build` 46859ae9 and `claude/v1-h1` a67f8ab2 (merge, not rebase). The ledger keeps both sides; no duplicate change ids.
+- whatNext.ts is now a thin wrapper, down from 240 to 124 lines: the step and the rows under it are `uxNextTask(c, now, today, 3)`. Kept: Ready for Dungeon N above everything, the raid's wait reason, the event row third, the report row second, the loss context line and the promotion Wait bar. Removed: riskyFix, bossFix and spareGuard, defendFix, oddsFixLeads, FREE_FIX and RISKY_FREE, and branchRow. That ranking lives in engine/nextTask.
+- help-hub: the order-pinning tests are replaced by one contract (What-next's rows equal uxNextTask's on every fixture) plus Q1's behaviours (Defend blocked: one fix that unblocks it; Risky: never a claim first; after a loss: the loss fix).
+- Gates: tsc 0; vitest 282 files, 3898 passed, 0 failed; entry JS 574,700 gzip (budget 575,000; H1 measured 574,976 before); perf-budget-bundle passes. [Work log](worklogs/claude/20261227-claude-s6-043.md).
+<!-- change: 20261227-claude-two-sides-001 -->
+### 20261227-claude-two-sides-001 — Doc 43: two sides (the corporation runs both), auto only after a clear, rival-ladder tuning rulings
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Three decision rows in docs/43_V1_PLAN.md: Tommy's two-games-in-one direction (the corporation builds dungeons and recruits heroes, and wins either way; sides feed and leapfrog each other); auto-play only after a clear, on both sides; the lead's rival-ladder tuning rulings from Q2's sims. Spec: the "Two sides" section of the navigation case study. Docs only. [Work log](worklogs/claude/20261227-claude-two-sides-001.md).
+
+<!-- change: 20261227-claude-v1-e6-019 -->
+### 20261227-claude-v1-e6-019 — E6: b4 follows hiring into the Monster Mixer; town.e2e drops the reload
+- Date: 2026-12-27 UTC. Actor: Claude, build stream E6. b4 reads "The Monster Mixer is where monsters apply." on `town-mixer`, with the old `town-tavern` anchor still matched. New `mixer-recruit` target and `town_mixer` gate (b4). With S7's street fix on v1-build, E6's town.e2e block only skips the tour. Evidence: tsc 0; vitest 3842 passed / 228 skipped / 49 todo. town.e2e has two failures outside E6: the Crew bar step (K1's GO bar has no Crew tab) and the hub spec, which also fails on clean v1-build. [Work log](worklogs/claude/20261227-claude-v1-e6-019.md).
+
+<!-- change: 20261226-claude-v1-i2-047 -->
+### 20261226-claude-v1-i2-047 — I2 wiring: merge v1-build GO bar and E6 Monster Mixer beat
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `ea5b243` (K1 GO bar, lazy rooms for the budget) and E6 `61abeaf` (b4 follows hiring into the Monster Mixer: town-mixer target, town_mixer gate, mixer-recruit target; town.e2e no longer reloads under the walkthrough). Gates: tsc 0; vitest 278 files / 3842 passed / 228 skipped / 49 todo / 0 failed; LONG_GUARDS 69 passed. E6 reports two town.e2e failures on clean ea5b243 (hub spec line 32 expects Dungeons first on the 8h save, S7; the D1 spec taps a Crew tab the GO bar no longer has, K1/S7). [Work log](worklogs/claude/20261226-claude-v1-i2-047.md).
+
+<!-- change: 20261226-claude-v1-town-042 -->
+### 20261226-claude-v1-town-042 — merge `claude/v1-build` (K1's GO bar, S6's one-name sweep, S4/S5 pages) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. `routes.ts`: my Post idle row is kept, and theirs is taken for Trial shifts (its new alias). Gates: tsc 0; nav-depth and town tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-042.md).
+
+<!-- change: 20261226-claude-v1-town-043 -->
+### 20261226-claude-v1-town-043 — Town hub: never a blank card (Open); the whole card opens its building; distinct street labels
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's two fixes from the live preview.
+- A card with nothing to do now shows Open, which opens its building, so the Monster Mixer is never blank.
+- The whole card opens the building, padding included; only its own buttons do something else.
+- The street's facades are named "Go into …" (the one in the middle) or "Walk to …", so they no longer share the card's name.
+- town.e2e reads the room title "Blacksmith" (S6's rename).
+- Gates: tsc 0; vitest 3,841 passed; town e2e 6/6. The tabs and a11y "Gear" failures reproduce on v1-build itself and are reported to I1. [Work log](worklogs/claude/20261226-claude-v1-town-043.md).
+
+<!-- change: 20261226-claude-v1-town-044 -->
+### 20261226-claude-v1-town-044 — town.e2e passes on the preview build too (open to Town, the Store, the GO bar)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), after E6's report.
+- The hub spec accepts the preview's open-to-Town, and counts the Store card when its switch is on.
+- The Dungeon 1 spec reaches the free hire from the Tavern card, not through a Crew tab, which the GO bar no longer has.
+- Gates: town e2e 6/6 on the live build and 6/6 with VITE_PREVIEW=1. [Work log](worklogs/claude/20261226-claude-v1-town-044.md).
+
+<!-- change: 20261227-claude-s6-044 -->
+### 20261227-claude-s6-044 — S6: the Menu sheet's body (answer card, search) is a lazy chunk (lead: bundle budget)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → lead, DEMO-1, I1. The lead approved option (a).
+- New src/v04/ui/help/HubSheet.tsx holds HelpHub, NextCard, the Wait bar, hub.css and the lazy HubMore. HelpMenu.tsx keeps only the HUD button, the drawer and the lazy Where did it go? sheet. The sheet is prefetched on idle after mount, and again on pointerdown.
+- Entry JS gzip: 574,700 → 573,775 (−925 B; −1,201 B since H1's 574,976). I estimated 2–3 KB; the answer's whatNext stays in the entry through K1's GoBar.
+- Gates: tsc 0; vitest 282 files, 3898 passed, 0 failed; perf-budget-bundle passes. [Work log](worklogs/claude/20261227-claude-s6-044.md).
+
+<!-- change: 20261227-claude-v1-s2-025 -->
+### 20261227-claude-v1-s2-025 — Route table: the Dungeons page's chips (Supervisors, Chair, Divisions at 2 taps; the Office sheet retired)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), keeping Q3's table true for S2-024. Three todos removed; nav-depth 87 passed, 38 todo. [Work log](worklogs/claude/20261227-claude-v1-s2-025.md).
+
+<!-- change: 20261227-claude-v1-s2-026 -->
+### 20261227-claude-v1-s2-026 — S2 perf: "Back to the dungeon" renders as a transition and stages the board's stand-up art a frame later (121–135 ms at 4× CPU, was 265–343)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's request. Timing only; the finished board is unchanged. HomeScreen (S7's file): the chips' mount wrapper. [Work log](worklogs/claude/20261227-claude-v1-s2-026.md).
+
+<!-- change: 20261227-claude-v1-s2-027 -->
+### 20261227-claude-v1-s2-027 — S2 perf: the Defend tap's updates run as a transition (lead-owned V04App.tsx, its own commit): 95–121 ms at 4× CPU, was 146–173
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's request. No engine change. perf-budget phone 20 h: median 85, max 102 (was 131 and 210). Gates: tsc 0; vitest 3,829 passed; phone e2e 88 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-027.md).
+
+<!-- change: 20261227-claude-v1-s5-038 -->
+### 20261227-claude-v1-s5-038 — S5: the Tavern, part 1: NavTarget `{ room: 'tavern' }` (lead-owned files, separate commit)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S7.
+- Room 'tavern' ("Tavern", parent Town), with an A to Z entry. It's a lazy chunk (lazyScreens), to keep the entry in budget.
+- Open: the `hire` room is still also named "Tavern" until S3's Monster Mixer takes hiring.
+- Gates are in -039. [Work log](worklogs/claude/20261227-claude-v1-s5-038.md).
+
+
+<!-- change: 20261227-claude-v1-s5-039 -->
+### 20261227-claude-v1-s5-039 — S5: the Tavern, part 2: adventurers only (Competitor Analysis · Adventurers · Case Files)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S7, DEMO-1.
+- One page with jump chips. CompetitorSection is modular for the rival ladder. Field Agents are listed with Seniority, and the Case Files binder is inline.
+- Head Office's Competitor Analysis chip opens it. The binder's progress bar has an accessible name.
+- Gates: tsc 0; vitest 3,714 passed; phone 83 (full) plus 45 on the final build; small 45. [Work log](worklogs/claude/20261227-claude-v1-s5-039.md).
+
+
+<!-- change: 20261227-claude-focus-keep-001 -->
+### 20261227-claude-focus-keep-001 — focus.tsx: focus traps keep the GO bar a Tab away (K1's patch)
+- Date: 2026-12-27 UTC. Actor: Claude (lead), applying K1's exact diff (worklogs/claude/20261227-k1-focus-keep.patch on claude/v1-k1).
+- Every focus trap also cycles through `[data-focus-keep]` regions after its own roots. The GO bar carries the attribute, so a keyboard player reaches Town from a sheet as a finger does (case study rule 2). With goBar off nothing has the attribute, so nothing changes.
+- Checks: tsc 0; focus/sheet/GO-bar vitest slice 210 passed. tests/v10-navigation "Escape and Back close the top sheet first" fails the same way without this change (pre-existing; sent to I1/K1). [Work log](worklogs/claude/20261227-claude-focus-keep-001.md).
+
+<!-- change: 20261227-claude-v1-e9-032 -->
+### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
+- The save keeps only the hero records' shape. `heroRoster.ts` repairs on read (WeakMap).
+- The new `farmOnOpen(cur, loaded, openedAt)` covers the lazy open path.
+- 19 targeted tests pass. The one full-suite failure is v1-build's older copy of Q2's 10th-level jump guard; Q2's current file passes. [Work log](worklogs/claude/20261227-claude-v1-e9-032.md).
+
+<!-- change: 20261227-claude-v1-e9-033 -->
+### 20261227-claude-v1-e9-033 — V04App (lead-owned): the Farm credit loads lazily after the first screen
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). About 10 lines; the module loads only when a farm is running. [Work log](worklogs/claude/20261227-claude-v1-e9-033.md).
+
+<!-- change: 20261227-claude-v1-e9-034 -->
+### 20261227-claude-v1-e9-034 — rival ladder: Field Training's Intel price rises half a base a level (guard 4: the cheapest buy ≤ 2 trips' Intel)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). 40 × (1 + n/2), at most 420; the cap and power are unchanged. This was the only failure of 20 in Q2's LONG file on e9-031. [Work log](worklogs/claude/20261227-claude-v1-e9-034.md).
+
+<!-- change: 20261227-claude-v1-e9-035 -->
+### 20261227-claude-v1-e9-035 — rival ladder: Sell market intel (≤ 20% of a trip's gold), the cheapest Head Office price skips maxed bonuses, hero upgrades priced off the forge
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead via Q2, and S4).
+- New: `intelSellRate`, `intelSaleGold`, `sellIntel` (share 0.18).
+- `intelSinks` skips a bonus at its top level.
+- `heroUpgradeCost(c, item)` = forge × 0.25 × level.
+- tsc 0; 40 targeted tests pass. [Work log](worklogs/claude/20261227-claude-v1-e9-035.md).
+
+<!-- change: 20261227-claude-v1-e9-036 -->
+### 20261227-claude-v1-e9-036 — Q2's current rival-ladder guard file and study taken unchanged (v1-q2 41b64edb), so the branch is green on its own
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; S4's report). Full vitest 3929 passed, 0 failed. Two LONG failures remain, both on guards the lead re-ruled that Q2 is rewriting. [Work log](worklogs/claude/20261227-claude-v1-e9-036.md).
+
+<!-- change: 20261227-claude-v1-s4-020 -->
+### 20261227-claude-v1-s4-020 — merge claude/v1-e9 a55095cd; Hero gear uses heroUpgradeCost(company, item)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
+- Takes E9's green head, which carries the new hero upgrade price. The two call sites change in the merge commit. [Work log](worklogs/claude/20261227-claude-v1-s4-020.md).

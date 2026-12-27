@@ -110,6 +110,8 @@ export async function enterBuilding(page, id, sign) { // eslint-disable-line no-
  * Go to a room the way a player would: the Town, Dungeons, Crew and HQ from the bar; the Tavern through the Town's
  * street; Gear and Company through Company HQ. Checks the room header names the room and the bar marks the right item.
  */
+/** S6 (six buildings, one name each): a bar or HQ label and the room title it opens, where the two differ. */
+export const ROOM_TITLE = { HQ: 'Head Office', Crew: 'Monster Mixer', Gear: 'Blacksmith', Company: 'Rank' };
 export async function selectRoom(page, name) {
   await dismissTip(page); // v1.0 W4: a tip may sit over the bar
   if (BAR_ROOMS.includes(name)) {
@@ -119,12 +121,19 @@ export async function selectRoom(page, name) {
   } else if (TOWN_ROOMS[name]) {
     await enterBuilding(page, ...TOWN_ROOMS[name]);
     await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'true');
+  } else if (name === 'Company') {
+    // the six buildings (2026-12-26): Company's rank and training are Head Office's Rank section, not a room under HQ
+    await selectRoom(page, 'HQ');
+    await page.locator('[data-ho-jump="ho-rank"]').tap();
+    await expect(page.locator('#ho-rank [data-career-sheet]')).toBeVisible();
+    await expect(roomTitle(page)).toHaveText('Head Office');
+    return;
   } else {
     await selectRoom(page, 'HQ');
     await page.locator(`.v10-hq [data-hq="${HQ_ROW[name] ?? name.toLowerCase()}"]`).tap();
     await expect(barItem(page, 'HQ')).toHaveAttribute('aria-current', 'true');
   }
-  await expect(roomTitle(page)).toHaveText(name === 'HQ' ? 'Company HQ' : name);
+  await expect(roomTitle(page)).toHaveText(ROOM_TITLE[name] ?? name);
 }
 /** Package D: Settings, the Handbook and Everything A to Z live in the HUD's Menu (v1.0 S6: the help hub sheet). */
 export async function openMenuItem(page, name) {

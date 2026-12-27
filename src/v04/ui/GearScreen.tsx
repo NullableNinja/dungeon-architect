@@ -456,7 +456,7 @@ function HeroGear({ company, act, onPick }: { company: CompanyState; act: Act; o
   return <>
     {items.length
       ? <ul className="g6-forge-list" aria-label="Hero gear">{items.map(i => {
-        const who = wornByHero(company, i.uid), cost = heroUpgradeCost(i), maxed = i.level >= GEAR_MAX_LEVEL;
+        const who = wornByHero(company, i.uid), cost = heroUpgradeCost(company, i), maxed = i.level >= GEAR_MAX_LEVEL;
         const name = gearDef(i.defId).name;
         return <li key={i.uid} className="g6-forge-row" style={rarityStyle(i.rarity)} data-hero-item={i.uid}>
           <button type="button" className="g6-forge-item" onClick={() => onPick(i.uid)} aria-label={`${name} details`}>
@@ -484,7 +484,7 @@ function HeroGear({ company, act, onPick }: { company: CompanyState; act: Act; o
 }
 /** The one sheet in hero mode: Upgrade (gold) only; no salvage, merge, lock or audit (hero gear has none). */
 function HeroItemSheet({ company, item, act }: { company: CompanyState; item: ItemInstance; act: Act }) {
-  const def = gearDef(item.defId), who = wornByHero(company, item.uid), maxed = item.level >= GEAR_MAX_LEVEL, cost = heroUpgradeCost(item);
+  const def = gearDef(item.defId), who = wornByHero(company, item.uid), maxed = item.level >= GEAR_MAX_LEVEL, cost = heroUpgradeCost(company, item);
   const block = maxed ? `Capped: Lv ${GEAR_MAX_LEVEL} is the most gear can reach` : company.raid ? 'Not during a raid' : goldShort(company, cost);
   const stats: StatDelta[] = [{ label: 'Hero power', from: pct(heroItemPct(item)), to: maxed ? undefined : pct(heroItemPct({ ...item, level: item.level + 1 })) }];
   return <div className="g6-item" data-item-sheet data-hero-sheet>

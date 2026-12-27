@@ -100,7 +100,7 @@ export function DailyBriefingCard({ company, act, today }: { company: CompanySta
       <small>{daily.objectives.map(objectiveText).join(' · ')}</small>
       {ready > 0 ? <span className="v7-badge">{ready} to claim</span> : <span className="v7-badge quiet">Streak {daily.streak}</span>}
     </button>
-    <Drawer open={open} onClose={() => setOpen(false)} title="Daily Shift Briefing">
+    <Drawer open={open} onClose={() => setOpen(false)} title="Briefing">
       <DailyBriefingPanel company={company} act={act} today={date} />
     </Drawer>
   </>;

@@ -3,6 +3,7 @@
  * "Your calls" and the best combo (R-041, R-035), and the Grand Opening ceremony on a dungeon clear (R-008). Nothing
  * here offers anything for sale or changes when the next raid starts.
  */
+import { useOddsVersion } from '../useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
@@ -45,6 +46,7 @@ export function StatementStinger({ company, o }: { company: CompanyState; o: Rai
 
 /** R-015: the near-miss line and the reason, under the headline of a lost raid. */
 export function SoClose({ company, o, hideWhy = false }: { company: CompanyState; o: RaidOutcome; /** v1.0 UX pass 2: the loss pause card already says why */ hideWhy?: boolean }) {
+  useOddsVersion(); // H1 h1-020: the Why reads the odds; read again once they are in
   if (o.won || o.abandoned) return null;
   const j = journalForOutcome(o, company.seed);
   const close = soCloseLine(o, j), why = hideWhy ? null : lossReason(company, o, j);
