@@ -12117,6 +12117,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-a1-024 — ChatGPT queue: 39 PS1 merged; 40–43 portrait stages PS2–PS5 (GO) after 37 and 35, ahead of 31's pixel fixes
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-024.md).
 
+<!-- change: 20261227-codex-portrait-stages-ps2-001 -->
+### 20261227-codex-portrait-stages-ps2-001 — PS2: Sewer, Crypt and Vault portrait rooms
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/portrait-stages-ps2` into `claude/v1-a1`. Queue item 40, ready for review.
+- Delivered six opaque 1170 × 1560 rooms for each of three biomes with shared walk structure, measured walk and CEO plates, processor WebPs, and scroll and phone proofs. All floors are at y=1370.
+- The strict gate printed `PASS: 18 portrait stages`. Highest runtime edge difference was 1.210 against the 18 limit. PS1 still passes. [Work log](worklogs/codex/20261227-codex-portrait-stages-ps2-001.md).
+
 <!-- change: 20261227-claude-v1-a1-025 -->
 ### 20261227-claude-v1-a1-025 — A1: trueScale, characters at true relative heights (size table, look metrics, sprite mode) and the CS character spec
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`.
@@ -12155,6 +12161,27 @@ Each commit must include at least one new change marker. Include date/time with 
   - Heroes: 99 f, 63 m, 54 n. Monsters and staff: 17 f, 16 m, 327 n.
 - Evidence: `tests/look-presentation.test.ts` 4 passed; `tsc` 0. [Work log](worklogs/claude/20261227-claude-v1-a1-029.md).
 
+<!-- change: 20261227-codex-character-scale-cs4-001 -->
+### 20261227-codex-character-scale-cs4-001 — CS4 true-scale crew
+
+- Date 2026-12-27 UTC. Codex, with visual QA by Career Copy. Continues Tommy’s approved character rollout. Topic `codex/character-scale-cs4` into `claude/v1-a1`.
+- Delivers existing Hellhound Courier, Spider HR, Gremlin IT and Gargoyle Night Guard as paired true-scale masters and baked runtime sprites. Files use their exact A1 IDs, including `spider_hr_a_01`.
+- The canonical validator passed four CS4 looks and a 23-look scratch union of CS1 through CS4. Processor and four outline bakes passed with zero pending files on the full check. Both Python art tests passed. [Work log](worklogs/codex/20261227-codex-character-scale-cs4-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs3-001 -->
+### 20261227-codex-character-scale-cs3-001 — CS3 true-scale crew
+
+- Date 2026-12-27 UTC. Codex with Career Copy. Continues Tommy’s approved character rollout. Topic `codex/character-scale-cs3` into `claude/v1-a1`.
+- Delivers the existing Goblin Shaman, Skeleton Clerk, Mummy Records Clerk and Orc Union Rep looks as two-pose true-scale masters with baked runtime art. The contact sheet uses the CS1 Knight as the human reference.
+- Canonical validation passed four looks and a 19-look source union of CS1 through CS3. The processor reported zero anomalies. Four outline bakes, the full outline check and both Python art tests passed. [Work log](worklogs/codex/20261227-codex-character-scale-cs3-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs2-001 -->
+### 20261227-codex-character-scale-cs2-001 — CS2 true-scale crew
+
+- Date 2026-12-27 UTC. Codex with Career Copy. Tommy approved the wider rollout and this lineup. Topic `codex/character-scale-cs2` into `claude/v1-a1`.
+- Delivers the existing Mimic Accountant, Kobold Trap Technician, Minotaur Middle Manager and Dragon CFO looks as two-pose true-scale strips and baked runtime WebPs. Both Dragon poses stay at or below 690 painted pixels. The gallery compares these crew members to the CS1 Knight.
+- Canonical validator passed four looks and a 15-look CS1/CS2 source union. The processor reported zero anomalies, four successful new outline bakes and zero pending files on the full outline check. [Work log](worklogs/codex/20261227-codex-character-scale-cs2-001.md).
+
 <!-- change: 20261227-claude-v1-a1-030 -->
 ### 20261227-claude-v1-a1-030 — A1: content JSON moved to `content/looks/` (out of the eager content glob): entry JS −3.5 KB, under budget with trueScale
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`. Flagged by E6.
@@ -12163,6 +12190,39 @@ Each commit must include at least one new change marker. Include date/time with 
   - `perf-budget-bundle` entry JS 578,405 before and 574,878 after, against 575,000: it now passes, trueScale included;
   - `tsc` 0; trueScale and presentation tests 14 passed; `test_character_scale` OK.
   [Work log](worklogs/claude/20261227-claude-v1-a1-030.md).
+
+<!-- change: 20261227-codex-character-scale-cs6-001 -->
+### 20261227-codex-character-scale-cs6-001 — CS6 true-scale monster poses
+- Date: 2026-12-27 UTC. Actor: Codex. Branch `codex/character-scale-cs6` for Claude review on `claude/v1-a1`.
+- Delivered Brimstone Golem Doorman, Cultist Compliance Officer, Lich Accountant and Plague Doctor as right-facing idle/action strips. Painted heights are 684, 420, 420 and 420 px with a shared exclusive bottom at y=720. Included the four-look manifest, knight-relative galleries and four scoped runtime and registry updates.
+- All eight source frames use the approved look IDs and satisfy the canonical geometry and near-white edge checks. [Work log](worklogs/codex/20261227-codex-character-scale-cs6-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs5-001 -->
+### 20261227-codex-character-scale-cs5-001 — CS5 true-scale monster poses
+- Date: 2026-12-27 UTC. Actor: Codex. Branch `codex/character-scale-cs5` for Claude review on `claude/v1-a1`.
+- Delivered Wisp Consultant, Banshee Receptionist, Beholder Auditor and Werewolf Night Lead as right-facing idle/action strips. Painted height and exclusive bottom coordinate are 190/594, 420/670, 590/636 and 590/720, respectively. Included the four-look manifest, knight-relative galleries and four scoped runtime and registry updates.
+- Source and runtime gates passed on the four-look catalog. The eight source cells have zero near-white runs and the four runtime outlines baked with matched lock digests. [Work log](worklogs/codex/20261227-codex-character-scale-cs5-001.md).
+
+<!-- change: 20261227-codex-row2-sewer-tiles-001 -->
+### 20261227-codex-row2-sewer-tiles-001 — Row 2 Sewer Services tile artwork
+
+- Date: 2026-12-27 UTC. Codex. Topic `codex/row2-sewer-tiles` into `claude/v1-a1` at `bc77628a`.
+- Repaints the existing Sewer Services staffed-room, trap and vault signs in oxidized green cardstock and copper. The three source cells use their original alpha bounds and tile IDs.
+- The scoped processor encoded three runtime crops and reused 13 others byte for byte. The source pixel comparison, full biome validator and phone contact review passed. [Work log](worklogs/codex/20261227-codex-row2-sewer-tiles-001.md).
+
+<!-- change: 20261227-codex-row2-vault-tiles-001 -->
+### 20261227-codex-row2-vault-tiles-001 — Row 2 Vault Division tile artwork
+
+- Date: 2026-12-27 UTC. Codex. Topic `codex/row2-vault-tiles` into `claude/v1-a1` at `bc77628a`.
+- Repaints the three existing Vault Division staffed-room, trap and vault tokens in the audited treasury’s oxblood and brass. Each existing key keeps its prior source frame and alpha bounds.
+- The full biome validator passed. The scoped processor encoded three crops, reusing the 13 other runtime crops byte for byte. The decoded source and phone contact checks passed. [Work log](worklogs/codex/20261227-codex-row2-vault-tiles-001.md).
+
+<!-- change: 20261227-codex-row2-crypt-tiles-001 -->
+### 20261227-codex-row2-crypt-tiles-001 — Row 2 Crypt Annex tile artwork
+
+- Date: 2026-12-27 UTC. Codex. Topic `codex/row2-crypt-tiles` into `claude/v1-a1` at `bc77628a`.
+- Repaints the three existing Crypt Annex staffed-room, trap and vault tiles in the approved layered paper style. The biome manifest assigns the same three tile keys and crop bounds. Shared trap and character stand-ups come from their existing libraries.
+- The official scoped processor produced three runtime crops, with 13 byte-identical siblings. The decoded atlas check found only three modified cells, and the full biome validator passed. [Work log](worklogs/codex/20261227-codex-row2-crypt-tiles-001.md).
 
 <!-- change: 20261227-claude-v1-a1-031 -->
 ### 20261227-claude-v1-a1-031 — A1: trueScale at −17 B in the entry against v1-demo (opt-in components outside art05; art05 deduped)
@@ -12816,3 +12876,70 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.35.4.
 - Merged H1 e94c46c0, S5 cf29e3b2, S6 8c26ca7c and S2 4a160207. TownScreen's featureOn import restored at v1-build's position. Entry JS 549,207; liveJs 816,774; allJs 921,717.
 - Gates: tsc 0; typecheck 0; vitest 4,128 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-055.md).
+
+<!-- change: 20261227-claude-v1-a1-032 -->
+### 20261227-claude-v1-a1-032 — A1: the intake and portrait validators pass an empty library (release gate); lead's ff50390f merged
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`.
+- Merged the lead's ff50390f (the character-scale validator guard, v0.34.2).
+- The same guard now applies in `validate_intake.py` (Bestiary and events: PASS 0 files until a batch lands) and in `portrait.py`. Asking for an undelivered `--batch` still fails.
+- Evidence: the art validator runs above; the Python art tests OK, with new empty-library cases. [Work log](worklogs/claude/20261227-claude-v1-a1-032.md).
+
+<!-- change: 20261227-claude-v1-a1-033 -->
+### 20261227-claude-v1-a1-033 — A1: review of ChatGPT's 15 art PRs (review only) and 390×844 captures
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`. No merges and no GitHub comments.
+- Verdicts:
+  - Ready: #95 PS2; tiles #106, #108 and #109; CS2–CS6, if merged in order with the manifest union.
+  - Needs changes:
+    - the background chain #97→#110: flat floors and floor-colour drift;
+    - #99: the orange trap, and the soul colour change is for Tommy;
+    - #98 CS1: the paladin is redesigned;
+    - #96: superseded by CS + trueScale, and it conflicts with art05.
+- Evidence: all validators PASS on the integrated scratch tree. Bundle: entry +264 B (571,904 / 575,000), and the art stays lazy. Captures are in `worklogs/claude/20261227-claude-v1-a1-033-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-033.md).
+
+<!-- change: 20261227-codex-row2-pr106-sync-001 -->
+### 20261227-codex-row2-pr106-sync-001 — Reconcile art PR #106
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr106-sync-001.md).
+
+<!-- change: 20261227-codex-row2-pr108-sync-001 -->
+### 20261227-codex-row2-pr108-sync-001 — Reconcile art PR #108
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr108-sync-001.md).
+
+<!-- change: 20261227-codex-row2-pr109-sync-001 -->
+### 20261227-codex-row2-pr109-sync-001 — Reconcile art PR #109
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr109-sync-001.md).
+
+<!-- change: 20261227-codex-row2-pr100-sync-001 -->
+### 20261227-codex-row2-pr100-sync-001 — Reconcile art PR #100
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr100-sync-001.md).
+
+<!-- change: 20261227-codex-row2-pr102-sync-001 -->
+### 20261227-codex-row2-pr102-sync-001 — Reconcile art PR #102
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Combined the character manifest and measurements by look ID. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr102-sync-001.md).
+
+<!-- change: 20261227-codex-row2-pr103-sync-001 -->
+### 20261227-codex-row2-pr103-sync-001 — Reconcile art PR #103
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Combined the character manifest and measurements by look ID. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr103-sync-001.md).
+
+<!-- change: 20261227-codex-row2-pr105-sync-001 -->
+### 20261227-codex-row2-pr105-sync-001 — Reconcile art PR #105
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Combined the character manifest and measurements by look ID. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr105-sync-001.md).
+
+<!-- change: 20261227-codex-row2-pr111-sync-001 -->
+### 20261227-codex-row2-pr111-sync-001 — Reconcile art PR #111
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Combined the character manifest and measurements by look ID. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr111-sync-001.md).
+
+<!-- change: 20261227-claude-v1-a1-034 -->
+### 20261227-claude-v1-a1-034 — A1: merged the 9 ready art PRs (PS2, crypt/vault/sewer tiles, CS2–CS6); the other 6 held with review notes
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1). Tommy approved merge-and-comment at about 14:08 UTC, relayed by the lead. Branch `claude/v1-a1`.
+- Merged #95, #106, #108, #109, #100, #102, #103, #105 and #111.
+  - Ledger union: 1,635 markers.
+  - The character-scale manifest is the union of CS2–CS6 (20 looks).
+  - lookMetrics and artLibrary were regenerated by the processor (16 metrics rows corrected; PS2 portrait stages added).
+- Two Competitor Analysis tests now use chapter 8 as the premises without portrait panels, since PS2 filled chapters 1–4.
+- Held with PR review comments: #97, #101, #104, #107, #110 (floors); #99 (the trap; the soul stays teal); #98 (CS1 identity); #96 (recommended to close as superseded).
+- Evidence:
+  - All art validators PASS. Python 26 OK. tsc 0.
+  - vitest: the 2 failures fixed, the rest passed.
+  - Bundle: entry 571,875 / 575,000; allJs 930,028 / 950,000.
+  - Phone e2e: 178 passed, 2 skipped.
+  - [Work log](worklogs/claude/20261227-claude-v1-a1-034.md).
