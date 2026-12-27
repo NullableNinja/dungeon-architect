@@ -560,7 +560,7 @@ export function V04App() {
   // K1 GO bar (navigation case study, Phase 1; the only bar since the lead's 2026-12-27 ruling): ‹ Back · GO · Town over every sheet and full screen.
   // GO reads the Menu's "What should I do next?" engine off the urgent render; the Ready-for-Dungeon-N prompt stays in
   // the Menu (it runs scratch raids), until H1's one next-task engine lands.
-  const goTask = useGoTask(company, defendNow, clock, today, { raidOnScreen: raidMode, room });
+  const goTask = useGoTask(company, defendNow, clock, today, { raidOnScreen: raidMode, room, awayOpen }); // H1 h1-034: the away sheet's action first
   // H1 h1-031: GO's Collect all while the away sheet is up banks the haul and closes the sheet (as its own button).
   const goHandlers = { act, go, onDefend: defend, onFix: fix, onCollect: () => { act(c => collectAll(c, Date.now()), 'coin'); closeAwayAndFile(); } };
   const goRows = goTask ? goList(goTask) : [];
