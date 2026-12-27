@@ -10,7 +10,7 @@ import type { DayKind } from '../../engine/siteVisitData';
 import type { FoeSpec } from '../../engine/siteVisit';
 import type { ClassId, MonsterId, SkillId } from '../../engine/types';
 import { VISIT } from '../../engine/siteVisitData';
-import { premisesHalf, rivalOf } from '../../engine/siteVisitRivals';
+import { premisesHalf, rivalOf, type Rival } from '../../engine/siteVisitRivals';
 import { STAND_INS } from './standIns';
 import { eventById } from '../../engine/siteVisitEvents';
 import { v05File } from '../artFiles';
@@ -24,8 +24,8 @@ import { portraitStage, type PortraitPanel, type PortraitStage } from '../../eng
 /** A room's stage: its URL, sign and biome; `plate` is the sign plate's centre in the stage's own pixels (`stage`, 960 × 640
  * for a landscape stage); `portrait` is set when a portrait panel (PS1+) draws the room. */
 export interface RoomArt { url: string | undefined; sign: string; biome: string; plate?: { x: number; y: number }; stage?: { w: number; h: number }; portrait?: PortraitStage }
-export function roomUrl(i: number, chapter: number): RoomArt {
-  const r = rivalOf(chapter);
+export function roomUrl(i: number, chapter: number, rival?: Rival): RoomArt {
+  const r = rival ?? rivalOf(chapter); // a ladder trip passes its C2 firm (premises and signs)
   // The days whose walk ends inside room i (day d stands at (d − 1) × DAY_W).
   const first = Math.ceil((i * ROOM_W) / DAY_W) + 1, last = Math.ceil(((i + 1) * ROOM_W) / DAY_W);
   const day = first;
