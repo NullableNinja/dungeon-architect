@@ -10787,3 +10787,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - The A to Z and the HQ directory send Rank, Strategy Board, Directors and Investor Buyout to Head Office sections.
 - Gates are in -043. [Work log](worklogs/claude/20261227-claude-v1-s5-042.md).
 
+
+<!-- change: 20261227-claude-v1-s5-043 -->
+### 20261227-claude-v1-s5-043 — S5: NavTarget sections, part 2: Head Office and Tavern anchors; Board Meeting links land on the Boardroom tab
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S7.
+- data-section anchors on Head Office (rank, branches, boardroom, investors) and the Tavern (competitor, adventurers, case_files).
+- company/board_meeting opens the Boardroom on its tab.
+- Gates: tsc 0; vitest 3,857 passed; phone 89/89; small 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-043.md).
+

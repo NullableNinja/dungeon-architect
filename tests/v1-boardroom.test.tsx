@@ -137,3 +137,18 @@ describe('Board Meeting on the Boardroom page (S5, case study Phase 1)', () => {
     }
   });
 });
+
+describe('a Board Meeting link lands on the Boardroom tab (S7: the Town and the Notice Board)', () => {
+  it('{ room: company, company: board_meeting } opens the Boardroom drawer on its Board Meeting tab', async () => {
+    const { isUnlocked } = await import('../src/v04/engine/unlocks');
+    const { CompanyScreen } = await import('../src/v04/ui/CompanyScreen');
+    const c = ['8h', '20h', 'v022-40h'].map(load).find(x => isUnlocked(x, 'board_meetings'))!;
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await rAct(async () => root.render(<CompanyScreen company={c} act={() => {}} section="board_meeting" />));
+    const room = document.querySelector('[data-boardroom="board_meeting"]');
+    expect(room).toBeTruthy();
+    expect(document.querySelector('[data-tab="board_meeting"]')?.getAttribute('aria-selected')).toBe('true');
+    await rAct(async () => root.unmount()); host.remove();
+  });
+});

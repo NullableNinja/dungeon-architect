@@ -292,7 +292,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
         <button key={id} type="button" className="k-chip ds-press" data-ho-jump={id} onClick={() => jump(id)}><span>{name}</span></button>)}
     </nav>}
 
-    {introAllows(c, 'hq_rank') && <section id="ho-rank" className="ho-sec" aria-labelledby="ho-rank-h">
+    {introAllows(c, 'hq_rank') && <section id="ho-rank" data-section="rank" className="ho-sec" aria-labelledby="ho-rank-h">
       <h3 id="ho-rank-h" className="ho-h">Rank</h3>
       <RankCard company={c} onOpen={() => jump('ho-train')} />
       <div id="ho-train"><CareerSheet company={c} act={act} /></div>
@@ -300,12 +300,12 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
 
     {/* E6 walkthrough (doc 74): during Dungeon 1 only the rank shows; the rest of Head Office is absent, not greyed */}
     {introAllows(c, 'hq_other_rows') && <>
-    <section id="ho-branches" className="ho-sec" aria-labelledby="ho-branches-h">
+    <section id="ho-branches" data-section="branches" className="ho-sec" aria-labelledby="ho-branches-h">
       <h3 id="ho-branches-h" className="ho-h">Branch Offices</h3>
       <BranchOfficesRoom company={c} act={act} />
     </section>
 
-    <section id="ho-board" className="ho-sec" aria-labelledby="ho-board-h">
+    <section id="ho-board" data-section="boardroom" className="ho-sec" aria-labelledby="ho-board-h">
       <div className="ho-h-row"><h3 id="ho-board-h" className="ho-h">Boardroom</h3>
         {boardOpen && <span className="ho-h-links">
           <button type="button" className="ho-link" data-hq="strategy_board" onClick={() => setBoardTab('strategy_board')}>Strategy Board</button>
@@ -313,7 +313,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
       {boardOpen ? <Boardroom company={c} act={act} section={boardTab} onSection={setBoardTab} /> : <LockChip what={lockText('strategy_board')} />}
     </section>
 
-    <section id="ho-investors" className="ho-sec" aria-labelledby="ho-investors-h">
+    <section id="ho-investors" data-section="investors" className="ho-sec" aria-labelledby="ho-investors-h">
       <h3 id="ho-investors-h" className="ho-h">Investors</h3>
       <PartnersCard company={c} estimate={partners} onOpen={() => jump('ho-buyout')} />
       {partners.unlocked && <div id="ho-buyout"><SilentPartners company={c} act={act} onNotice={m => announce(m, { kind: 'toast' })} onDone={() => {}} /></div>}
