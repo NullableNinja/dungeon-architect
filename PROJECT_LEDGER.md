@@ -13143,3 +13143,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-041 -->
 ### 20261227-claude-v1-s2-041 — S2/R2: one odds word on the Statement (the button caption keeps GO's "Long odds"); three live text cut-offs now wrap to two lines (raid alarm line, first-card party line, statement next-up name)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on H1's ODDS_WORD (a39efc07) and Q3's C1-runner cut-offs. [Work log](worklogs/claude/20261227-claude-v1-s2-041.md).
+
+<!-- change: 20261227-claude-v1-s2-042 -->
+### 20261227-claude-v1-s2-042 — S2 for the lead (E3 inactive): the live-event strip's chips are 44 px targets (preview)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). liveEvents.css: `.le-strip-name`, `.le-mult` and the strip head go from 36px to var(--tap). The board share holds: 55.9% at 390×844 and 49.3% at 360×740. [Work log](worklogs/claude/20261227-claude-v1-s2-042.md).
