@@ -12852,3 +12852,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-c1-003 -->
 ### 20261227-codex-c1-003 — C1 phone regressions pass on v0.35.4
 - Date: 2026-12-27 UTC. Actor: Codex. Synchronized `codex/c1` with `claude/v1-build` at `c6a3b4e9`. Promoted the GO price caption, raid wallet, party title and preview pill cases to passing assertions. The preview build and all eight phone assertions passed. [Work log](worklogs/codex/20261227-codex-c1-003.md).
+
+<!-- change: 20261227-codex-c4-001 -->
+### 20261227-codex-c4-001 — C4: Android packaging gate
+- Date: 2026-12-27 UTC. Actor: Codex. Added the pinned Capacitor Android debug build and a disposable-emulator save relaunch check on `codex/c4`. `assembleDebug` produced a 61,859,789-byte APK. Package identity, archive integrity and the packaged web entry passed verification. Android save persistence awaits an emulator. [Work log](worklogs/codex/20261227-codex-c4-001.md).
