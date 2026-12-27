@@ -17,14 +17,18 @@ import { featureOn } from './features';
 /**
  * `monsterBase` + `monsterPerDungeon` × n: the villains' monster level cap at leapfrog dungeon n, fitted to real play
  * (Q2's 8 × 40 h study: the top monster runs at about 16 + 1.45 × the frontier, so the base carries a margin of 2; E8's
- * rows run 3–4× ahead and never bind). `levelsPerStep`: ladder levels per hero step in class 1 (lead: 5), and
- * `levelsPerStepLate` after level 100, where the ladder's pace drops (Q2's leapfrog study: 2 keeps the gap ≤ 2).
+ * rows run 3–4× ahead and never bind). The hero step sizes (`stepsAt`) and `heroSlack` (how far the heroes may lead;
+ * the villains' gate keeps `slack`) are tuned on Q2's leapfrog study (8 × 40 h; worklog 20261227-claude-v1-e9-046).
  */
-export const LEAPFROG = { slack: 1, levelsPerStep: 6.5, levelsPerStepLate: 1, classSteps: 3, monsterBase: 18, monsterPerDungeon: 1.45 };
+export const LEAPFROG = { slack: 1, heroSlack: 2, levelsPerStep: 18, tenthSteps: 1, levelsPerStepLate: 1, classSteps: 3, monsterBase: 18, monsterPerDungeon: 1.45 };
 export type LeapfrogShape = Partial<Pick<CompanyState, 'rivalLadder'>>;
 export const leapfrogOn = () => featureOn('leapfrog') && featureOn('rivalLadder');
-/** Hero steps a best ladder level gives: every `levelsPerStep` in class 1, one for clearing it (level 100), then every `levelsPerStepLate`. */
-export const stepsAt = (best: number) => (best < 100 ? Math.floor(best / LEAPFROG.levelsPerStep) : Math.floor(99 / LEAPFROG.levelsPerStep) + LEAPFROG.classSteps + Math.floor((best - 100) / LEAPFROG.levelsPerStepLate));
+/**
+ * Hero steps a best ladder level gives: in class 1 one every `levelsPerStep` levels plus `tenthSteps` at every 10th (the
+ * CEO trip), `classSteps` for clearing it (level 100), then one every `levelsPerStepLate`.
+ */
+export const stepsAt = (best: number) => (best < 100 ? Math.floor(best / LEAPFROG.levelsPerStep) + LEAPFROG.tenthSteps * Math.floor(best / 10)
+  : Math.floor(99 / LEAPFROG.levelsPerStep) + 9 * LEAPFROG.tenthSteps + LEAPFROG.classSteps + Math.floor((best - 100) / LEAPFROG.levelsPerStepLate));
 /** The dungeon whose cap the villains' monster level and crew grade follow (heroes' step + 1 + slack); null while off or before the first trip. */
 export function leapfrogDungeon(c: LeapfrogShape): number | null {
   const l = c.rivalLadder;

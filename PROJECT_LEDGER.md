@@ -11415,3 +11415,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e9-045 -->
 ### 20261227-claude-v1-e9-045 — Q2's current rivalLadderStudy.ts (v1-q2 0061acee, with LadderHooks) taken unchanged, so a merge sees no conflict
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Q2's request). [Work log](worklogs/claude/20261227-claude-v1-e9-045.md).
+
+<!-- change: 20261227-claude-v1-e9-046 -->
+### 20261227-claude-v1-e9-046 — leapfrog tuned to the lead's targets: a hero step every 18 levels + every 10th, 3 for clearing class 1, then one a level; heroes may lead by 2. All guards pass on Q2's 8 seeds
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's rulings). Behind `leapfrog` (off).
+- Side shares 37–63%, lead changes median 8, gap 2, no progress ≤ 0.34 h, wait ≤ 1.77 h. On fresh seeds 9–16 the wait reaches 2.5 h.
+- tsc 0; full vitest 3992 passed, 0 failed; entryJs 574,574 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-046.md).

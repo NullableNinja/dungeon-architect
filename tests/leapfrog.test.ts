@@ -22,16 +22,16 @@ const at = (best: number, base?: number): CompanyState => {
   const c = recruitHero(siteCompany('leapfrog'), hero, 0).company;
   return { ...c, gold: 1e12, rivalLadder: { best, current: best + 1, ...(base === undefined ? {} : { lfBase: base }) } };
 };
-// The mechanism is checked on fixed step sizes (5 levels a step, 2 past level 100, the class clear 1 step); the shipped tuning is checked below.
+// The mechanism is checked on fixed step sizes (5 levels a step, 2 past level 100, the class clear 1 step, no 10th-level step, heroes lead by 1); the shipped tuning is checked below.
 const TUNED = { ...LEAPFROG };
-beforeEach(() => { setFeature('rivalLadder', true); setFeature('leapfrog', true); setCaps(false); Object.assign(LEAPFROG, { levelsPerStep: 5, levelsPerStepLate: 2, classSteps: 1 }); });
+beforeEach(() => { setFeature('rivalLadder', true); setFeature('leapfrog', true); setCaps(false); Object.assign(LEAPFROG, { levelsPerStep: 5, levelsPerStepLate: 2, classSteps: 1, tenthSteps: 0, heroSlack: 1 }); });
 afterEach(() => { setFeature('rivalLadder', null); setFeature('leapfrog', null); setCaps(null); Object.assign(LEAPFROG, TUNED); });
 
 describe('leapfrog: the shipped step sizes (Q2\u2019s study, 2026-12-27)', () => {
-  it('6.5 ladder levels a hero step in class 1, 3 steps for clearing it, then one a level; levelForSteps inverts stepsAt', () => {
+  it('class 1: a hero step every 18 levels and at every 10th; 3 for clearing it; then one a level; heroes may lead by 2; levelForSteps inverts stepsAt', () => {
     Object.assign(LEAPFROG, TUNED);
-    expect([TUNED.levelsPerStep, TUNED.levelsPerStepLate, TUNED.classSteps]).toEqual([6.5, 1, 3]);
-    expect([stepsAt(6), stepsAt(7), stepsAt(13), stepsAt(99), stepsAt(100), stepsAt(101), stepsAt(110)]).toEqual([0, 1, 2, 15, 18, 19, 28]);
+    expect([TUNED.levelsPerStep, TUNED.tenthSteps, TUNED.classSteps, TUNED.levelsPerStepLate, TUNED.slack, TUNED.heroSlack]).toEqual([18, 1, 3, 1, 1, 2]);
+    expect([stepsAt(9), stepsAt(10), stepsAt(18), stepsAt(20), stepsAt(99), stepsAt(100), stepsAt(101), stepsAt(110)]).toEqual([0, 1, 2, 3, 14, 17, 18, 27]);
     for (let s = 0; s < 60; s++) { const l = levelForSteps(s); expect(stepsAt(l)).toBeGreaterThanOrEqual(s); if (l > 0) expect(stepsAt(l - 1)).toBeLessThan(s); }
   });
 });
