@@ -37,11 +37,11 @@ describe.runIf(S && env.LONG_GUARDS)('recruit tiers in play (LONG_GUARDS: realis
   it('turnover: monsters consumed by merges per hour ≥ 1.0× off', () => {
     expect(ratio(x => x.mergesPerH)).toBeGreaterThanOrEqual(1.0);
   }, 3_600_000);
-  it('turnover: frontier desks filled at 8 h and at the end ≥ off − 5 points (every seed)', () => {
-    for (const s of SEEDS) {
-      expect(run(s, 'on').desks8).toBeGreaterThanOrEqual(run(s, 'off').desks8 - 0.05);
-      expect(run(s, 'on').desksEnd).toBeGreaterThanOrEqual(run(s, 'off').desksEnd - 0.05);
-    }
+  // The per-seed desk read is noisy with tiers off too (0.84–1.0); like the other guards this compares the median of the
+  // per-seed differences (Q2, 2026-12-27).
+  it('turnover: frontier desks filled at 8 h and at the end ≥ off − 5 points (median of the per-seed differences)', () => {
+    expect(median(SEEDS.map(s => run(s, 'on').desks8 - run(s, 'off').desks8))).toBeGreaterThanOrEqual(-0.05);
+    expect(median(SEEDS.map(s => run(s, 'on').desksEnd - run(s, 'off').desksEnd))).toBeGreaterThanOrEqual(-0.05);
   }, 3_600_000);
   it('merge pace: the first merge-made legendary at 0.75–1.5× off’s median hour; merge-made legendaries at 40 h ≤ 1.5× off', () => {
     const hour = (p: 'on' | 'off') => median(SEEDS.map(s => run(s, p).firstMergeLegendaryH ?? 40)); // none by 40 h counts as 40 h
