@@ -10810,6 +10810,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-095 -->
+### 20261227-claude-demo1-095 — v0.36.3: A1's Row 2 art (16346723; Tommy approved it for live)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-094 (88f7430d, pushed: vitest 4396/0, live e2e 195/3/0, LONG 36, entry 557,765, allJs 958,987).
+- Merged A1 16346723: adcf79aa (Row 2 integration) plus the fit-crop follow-up. Tommy approved Row 2 for live (relayed by the lead).
+- Art data merged cleanly, and every file is A1's exactly: .process-cache.json, lookMetrics, artLibrary, fitCrop and paper-baked.lock. `python3 -I tools/bake-paper-outline.py --check` exits 0 (667 sprites, all baked).
+- tests/v1-features kept HEAD (the seven live switches). Ledger: no id lost against either parent.
+- Evidence: tsc 0. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-095.md).
+
 <!-- change: 20261227-claude-demo1-094 -->
 ### 20261227-claude-demo1-094 — v0.36.3: version bump (the lead's order)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-093 (d8bbd955: tsc 0, vitest 4396 passed, 0 failed).
@@ -13436,58 +13444,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Added coherent textured paper floors to 25 Row 2 stages and enlarged the Basement Heart inside its existing payroll time clock. Each biome uses one floor hue, with original stage IDs and measured floor registration.
 - The official validator passed all 240 slots, the art writers encoded 25 stages, and the two 390 × 844 comparisons match outside the native arenas. [Work log](worklogs/codex/20261227-codex-row2-background-finish-001.md).
 
-<!-- change: 20261227-codex-row2-pr106-sync-001 -->
-### 20261227-codex-row2-pr106-sync-001 — Reconcile art PR #106
-- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr106-sync-001.md).
-
-<!-- change: 20261227-codex-row2-pr108-sync-001 -->
-### 20261227-codex-row2-pr108-sync-001 — Reconcile art PR #108
-- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr108-sync-001.md).
-
-<!-- change: 20261227-codex-row2-pr109-sync-001 -->
-### 20261227-codex-row2-pr109-sync-001 — Reconcile art PR #109
-- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr109-sync-001.md).
-
 <!-- change: 20261227-codex-row2-board-world-004 -->
 ### 20261227-codex-row2-board-world-004 — Row 2 Vault and Sewer board graphics
 - Date: 2026-12-27 UTC. Actor: Codex. Completed Vault Division and Sewer Services board art on `codex/row2-board-vault-sewer-finish` after the approved tile stack.
 - The two full modular kits and classic backdrops follow the exact existing runtime IDs and placement. The six prior reviewed tiles carry through byte-for-byte. The stock validators and processor verified 86 scoped outputs. [Work log](worklogs/codex/20261227-codex-row2-board-world-004.md).
-
-<!-- change: 20261227-codex-row2-pr100-sync-001 -->
-### 20261227-codex-row2-pr100-sync-001 — Reconcile art PR #100
-- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr100-sync-001.md).
-
-<!-- change: 20261227-codex-row2-pr102-sync-001 -->
-### 20261227-codex-row2-pr102-sync-001 — Reconcile art PR #102
-- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Combined the character manifest and measurements by look ID. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr102-sync-001.md).
-
-<!-- change: 20261227-codex-row2-pr103-sync-001 -->
-### 20261227-codex-row2-pr103-sync-001 — Reconcile art PR #103
-- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Combined the character manifest and measurements by look ID. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr103-sync-001.md).
-
-<!-- change: 20261227-codex-row2-pr105-sync-001 -->
-### 20261227-codex-row2-pr105-sync-001 — Reconcile art PR #105
-- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Combined the character manifest and measurements by look ID. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr105-sync-001.md).
-
-<!-- change: 20261227-codex-row2-pr111-sync-001 -->
-### 20261227-codex-row2-pr111-sync-001 — Reconcile art PR #111
-- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Combined the character manifest and measurements by look ID. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr111-sync-001.md).
-
-<!-- change: 20261227-claude-v1-a1-034 -->
-### 20261227-claude-v1-a1-034 — A1: merged the 9 ready art PRs (PS2, crypt/vault/sewer tiles, CS2–CS6); the other 6 held with review notes
-- Date: 2026-12-27 UTC. Actor: Claude (stream A1). Tommy approved merge-and-comment at about 14:08 UTC, relayed by the lead. Branch `claude/v1-a1`.
-- Merged #95, #106, #108, #109, #100, #102, #103, #105 and #111.
-  - Ledger union: 1,635 markers.
-  - The character-scale manifest is the union of CS2–CS6 (20 looks).
-  - lookMetrics and artLibrary were regenerated by the processor (16 metrics rows corrected; PS2 portrait stages added).
-- Two Competitor Analysis tests now use chapter 8 as the premises without portrait panels, since PS2 filled chapters 1–4.
-- Held with PR review comments: #97, #101, #104, #107, #110 (floors); #99 (the trap; the soul stays teal); #98 (CS1 identity); #96 (recommended to close as superseded).
-- Evidence:
-  - All art validators PASS. Python 26 OK. tsc 0.
-  - vitest: the 2 failures fixed, the rest passed.
-  - Bundle: entry 571,875 / 575,000; allJs 930,028 / 950,000.
-  - Phone e2e: 178 passed, 2 skipped.
-  - [Work log](worklogs/claude/20261227-claude-v1-a1-034.md).
 
 <!-- change: 20261227-claude-v1-a1-035 -->
 ### 20261227-claude-v1-a1-035 — A1: re-review passed; merged the Row 2 background chain + #112, #99 basement tiles and #98 CS1
@@ -13656,23 +13616,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - [Work log](worklogs/claude/20261227-claude-v1-a1-036.md).
 
 
-<!-- change: 20261227-claude-h1-033 -->
-### 20261227-claude-h1-033 — one odds word per raid, everywhere: `oddsWord` (Likely win · Even odds · Long odds)
-- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ruling with S2, via I1: on v1-ui a48d942a the 20 h statement said "Long odds" while GO said "Defend · Risky".
-  - Two vocabularies named the same whole-raid odds level (h1-016): the forecast's (`FORECAST_LABEL`) and the threat read's (`THREAT_LABEL`, which Defend's status used).
-  - `engine/odds.ts`: `ODDS_WORD` and `oddsWord(level)` are the canonical band words, "Likely win", "Even odds", "Long odds".
-  - `FORECAST_LABEL` is `ODDS_WORD`. Defend's `THREAT_WORD` (its status, and so GO's Defend line) reads `ODDS_WORD`.
-  - The raid HUD's per-room chips (S2's N8 scale) are a different read and are unchanged.
-- Evidence: tests/h1-one-odds-word.test.ts (the canonical words; on 20 h, 8 h and 3 h GO's Defend line and the statement's forecast give the same word, with no "Risky" or "Favoured") failed before. v10-navigation's replay status now reads "Even odds · Replay · Bob" (a long party name drops, as C3 rules); tsc 0; vitest 4132 passed; e2e both sizes 184 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-033.md).
-
-<!-- change: 20261227-claude-h1-034 -->
-### 20261227-claude-h1-034 — GO: the open away sheet's action outranks a raid in progress (live bug, the lead's ruling)
-- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead, from the live preview 970ae882: on the raid-battle save with "While you were away" open, GO read "Resume raid · D2".
-  - Cause: `goTaskOf` returned Resume before it checked the sheet, and Defend reads 'collect' only with no raid on, so the sheet was invisible to GO mid-raid.
-  - Ruling: the open modal sheet's action comes first, above resume, loss and Risky.
-  - `ui/shell/GoBar.tsx`: `goTaskOf` / `useGoTask` take `awayOpen`, and the sheet's action ("Collect all", else "Close") is checked first. It is read on the urgent render, not deferred. V04App passes the `awayOpen` it already gives Defend.
-  - tests/k1-gobar.test.tsx: the app test that opens the raid-battle save now expects GO to clear the away sheet first, then Resume. Its toast test resets the toast queue (it read the coin toast that GO's Collect all queues).
-- Evidence: new case in tests/h1-go-loops.test.ts (raid-battle.json with the away sheet open: GO is the sheet's action and never resumes; closed: Resume as before) failed before; tsc 0; vitest 4133 passed; e2e both sizes 184 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-034.md).
 <!-- change: 20261226-claude-v1-town-061 -->
 ### 20261226-claude-v1-town-061 — Town cards: the badge no longer clips the name's first letter; a work-log figure corrected
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7).
@@ -13683,20 +13626,6 @@ Each commit must include at least one new change marker. Include date/time with 
 
 
 
-<!-- change: 20261227-claude-v1-k1-059 -->
-### 20261227-claude-v1-k1-059 — One red primary per screen: GO publishes its task, pages demote duplicates (`usePagePrimary`), GO turns neutral beside a different page primary
-- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's ruling with S2 via I1. The Town applies it; S2 applies it on the Statement. New e2e `k1-one-primary` (the Town has one red primary; the statement is an expected failure until S2) and the `redPrimaries` helper in session.mjs.
-- **Gates:** tsc 0; vitest 4133 passed, 0 failed; e2e live 188 passed, 2 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-059.md).
-
-<!-- change: 20261227-claude-v1-k1-060 -->
-### 20261227-claude-v1-k1-060 — Full screens keep their action row above the GO bar: the Performance review's Accept/Later and the battle's Skip (C1's B3 class at 360×740)
-- Date: 2026-12-27 UTC. Actor: Claude (K1), from Q3's rerun via the lead. `.ds-takeover-cta` and `.s2-battle-dock` are sticky at their scroller's bottom while the bar is up. New e2e `k1-gobar-sticky` (both failed before, pass now). k1-one-primary now counts once the screen has settled.
-- **Gates:** tsc 0; vitest 4139 passed, 0 failed; e2e live 192 passed, 3 skipped (plus the settle fix, re-run 4/4). [Work log](worklogs/claude/20261227-claude-v1-k1-060.md).
-
-<!-- change: 20261227-claude-v1-k1-061 -->
-### 20261227-claude-v1-k1-061 — The live service worker precaches only chunks the live game can load (one shared rule with the budget's liveJs)
-- Date: 2026-12-27 UTC. Actor: Claude (K1), on the lead's platform file with the lead's go-ahead, routed through I1. New `scripts/live-chunks.mjs` is shared by sw-precache and perf-budget-bundle. The live build leaves 12 preview-only chunks (105 KB gzip) out of both the precache and the background art fetch; the preview build leaves nothing out.
-- **Gates:** vitest 4139 passed, 0 failed; e2e live 192 passed, 3 skipped (offline green); the preview build's sw check passes. [Work log](worklogs/claude/20261227-claude-v1-k1-061.md).
 <!-- change: 20261227-claude-v1-e6-033 -->
 ### 20261227-claude-v1-e6-033 — The v1 fresh start: a save epoch (Tommy's order; ships to live and main)
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead-assigned URGENT; lead-owned save code by the lead's order. Built on claude/v1-demo 970ae882 (one cherry-pickable commit).
