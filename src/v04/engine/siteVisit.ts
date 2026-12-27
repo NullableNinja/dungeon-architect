@@ -42,7 +42,7 @@ import {
   type Agent, type Buff, type BuildView, type DayLog, type FieldReport, type FoeSpec, type Fight, type HeroSnap, type IntelLines, type SiteVisitDept, type SiteVisitState, type Stage,
 } from './siteVisitCore';
 import { agentName, deptAt, siteVisitsOpen } from './siteVisitSave';
-import { ladderMilestoneLine, ladderRival } from './rivalLadderFirms'; // C2: a ladder trip's firm (lazy, with the Site Visit chunk)
+import { ladderMilestoneLine, ladderRival, loadLadderFirms } from './rivalLadderFirms'; // C2: a ladder trip's firm (the catalog loads only while rivalLadder is on)
 import { ladderChapter, ladderFoeScale, ladderOn, ladderPay, ladderPowerOf, ladderTier, nextLadderLevel, recordLadder } from './rivalLadder'; // Tommy 2026-12-27: the rival ladder
 export { agentName }; // REX22-07: it lives with the save repair, which rebuilds a lost name
 import { addItems, agentOnRoster, baseGrade, chapSpecial, fieldStart, kitGradeOf, recruitHero, rosterOf, slotKey } from './siteVisitAgents';
@@ -109,6 +109,7 @@ const chapterTheme = (chapter: number, offset = 0): ThemeId => ORIGINAL_THEME_ID
 export const visitTheme = (v: Pick<SiteVisitState, 'chapter'>) => chapterTheme(v.chapter);
 export const lordTheme = (v: Pick<SiteVisitState, 'chapter'>, day: number) => chapterTheme(v.chapter, Math.max(0, Math.floor(day / VISIT.bossDay) - 1));
 /** v2: the visit's rival (the chapter is the rival, docs/58 §3.2). */
+void loadLadderFirms(); // C2: a no-op with the switch off (the live build never requests the catalog)
 /** The rival a visit plays: a ladder trip's C2 firm (name, premises, signs, CEO) over its chapter's fight; else the chapter's rival. */
 export const visitRival = (v: Pick<SiteVisitState, 'chapter'> & Partial<Pick<SiteVisitState, 'ladder'>>) =>
   (v.ladder !== undefined ? ladderRival(v.ladder, rivalOf(v.chapter)) : rivalOf(v.chapter));

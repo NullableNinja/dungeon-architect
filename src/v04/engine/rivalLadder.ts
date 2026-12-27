@@ -27,7 +27,7 @@ import { TUNING } from './data';
 import { raidPot } from './data05';
 import { coreMultiplier } from './stats';
 import { VISIT } from './siteVisitData';
-import { CHAPTERS } from './siteVisitRivals';
+import { CHAPTERS, rivalOf } from './siteVisitRivals';
 import { ladderFirm } from './rivalLadderFirms'; // C2: the ladder's 100 firms (lazy with this module)
 
 export const LADDER = {
@@ -70,7 +70,7 @@ export const ladderClassName = (level: number): string => CLASSIFICATIONS[ladder
 export const ladderChapter = (level: number): number => ((ladderLevel(level) - 1) % CHAPTERS) + 1;
 /** The level's name: "Startups 7 · Brimstone Solutions". */
 export const ladderName = (level: number): string =>
-  `${ladderClassName(level)} ${((ladderLevel(level) - 1) % LADDER.perClass) + 1} · ${ladderFirm(level).name}`; // C2: the level's firm
+  `${ladderClassName(level)} ${((ladderLevel(level) - 1) % LADDER.perClass) + 1} · ${(ladderFirm(level) ?? rivalOf(ladderChapter(level))).name}`; // C2: the level's firm (the chapter rival until the catalog loads)
 /** Whether a level is a milestone (every 10th: a named CEO trip) or a classification's top (every 100th). */
 export const isTenth = (level: number) => ladderLevel(level) % 10 === 0;
 export const isClassTop = (level: number) => ladderLevel(level) % LADDER.perClass === 0;

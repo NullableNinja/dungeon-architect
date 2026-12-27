@@ -12907,3 +12907,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-e9-057 — merge claude/v1-build 7f462a89 (the split JS budget); the C2 mapping confirmed by the lead
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
 - Full vitest 4245 passed, 0 failed; entryJs 549,217; liveJs 838,667 / 950,000; allJs 943,607 / 1,100,000. [Work log](worklogs/claude/20261227-claude-v1-e9-057.md).
+
+<!-- change: 20261227-claude-v1-e9-058 -->
+### 20261227-claude-v1-e9-058 — the C2 firm catalog is a switch-gated chunk: live players never fetch it
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- The catalog is now `rivalLadderFirmsData`, loaded by `loadLadderFirms()` only while `rivalLadder` is on. Lookups fall back to the chapter rival until it loads.
+- Full vitest 4246 passed, 0 failed. liveJs 817,237 (was 838,667).
+- Network check: on the live build, Competitor Analysis and the Site Visit map make no firms request; the preview build makes one.
+- Flagged: the SW precache still lists every chunk. [Work log](worklogs/claude/20261227-claude-v1-e9-058.md).
