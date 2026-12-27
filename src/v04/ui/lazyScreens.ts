@@ -83,9 +83,12 @@ export const handbookLoaded = () => handbook.ready() && handbookPageSheet.ready(
 // Bundle budget (lead, 2026-12-26): the HQ desk is a tab like Crew, so it loads as its own chunk, prefetched on idle.
 const hq = screen(() => import('./hq/HqDesk'), m => m.HqDesk);
 export const HqDeskScreen = hq.Component;
+// S5 (the six buildings): the Tavern page, adventurers only, is a building like HQ: its own chunk (the binder and its art stay out of the entry).
+const tavern = screen(() => import('./hq/TavernPage'), m => m.TavernPage);
+export const TavernPageScreen = tavern.Component;
 
 export const CrewScreen = crew.Component;
-const BY_TAB = { crew, gear, company, hire, hq } as const;
+const BY_TAB = { crew, gear, company, hire, hq, tavern } as const;
 /** v0.9.2 R-099: has this tab's chunk loaded (so its screen, not a Retry button, is on show)? */
 export const screenReady = (tab: string) => (tab in BY_TAB ? BY_TAB[tab as keyof typeof BY_TAB].ready() : true);
 /** Re-render the caller when a tab chunk finishes loading (pairs with `screenReady`). */

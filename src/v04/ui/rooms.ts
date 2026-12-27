@@ -27,9 +27,9 @@ import { THEME_IDS } from '../engine/types'; // the 13 Lord seats (doc 57)
  * Dungeons, Crew, HQ) around Defend; the Tavern (Hire), Gear and Company are drill-ins opened from the Town's buildings,
  * Crew and Company HQ.
  */
-export type Room = 'town' | 'dungeons' | 'crew' | 'hire' | 'hq' | 'gear' | 'company' | 'branches' | 'competitor';
+export type Room = 'town' | 'dungeons' | 'crew' | 'hire' | 'hq' | 'gear' | 'company' | 'branches' | 'competitor' | 'tavern';
 export type BarItem = 'town' | 'dungeons' | 'crew' | 'hq';
-export const ROOMS: readonly Room[] = ['town', 'dungeons', 'crew', 'hire', 'hq', 'gear', 'company', 'branches', 'competitor'];
+export const ROOMS: readonly Room[] = ['town', 'dungeons', 'crew', 'hire', 'hq', 'gear', 'company', 'branches', 'competitor', 'tavern'];
 /** The tab roots: no title bar (the bar says where you are); Back from one goes to the Town. */
 export const isTabRoot = (r: Room): r is BarItem => r === 'town' || r === 'dungeons' || r === 'crew' || r === 'hq';
 
@@ -44,6 +44,7 @@ export const ROOM: Record<Room, RoomInfo> = {
   company: { name: 'Company', icon: 'promotion', line: 'Rank, promotion and training', help: 'promotion', explainer: 'company' },
   // S5 (Tommy, 2026-12-26: "That should be its own damn menu"): Branch Offices is a room of its own, under HQ.
   branches: { name: 'Branch Offices', icon: 'gold', line: 'Gold from your cleared dungeons', help: 'managers', explainer: null },
+  tavern: { name: 'Tavern', icon: 'tavern', line: 'Adventurers, rivals, Case Files', help: 'site_visits', explainer: null }, // the six buildings (2026-12-26): adventurers only
   competitor: { name: 'Competitor Analysis', icon: 'roll', line: 'Site Visits to rival dungeons', help: 'site_visits', explainer: null }, // S5 (Tommy, 2026-12-26)
 };
 
@@ -51,7 +52,7 @@ export const ROOM: Record<Room, RoomInfo> = {
  * One level up when a room was not opened from somewhere else (Back, Escape and the title bar's ‹). The Town is the
  * root; a drill-in normally goes back to where it was opened from (V04App remembers that).
  */
-export const PARENT: Record<Room, Room | null> = { town: null, dungeons: 'town', crew: 'town', hire: 'town', hq: 'town', gear: 'town', company: 'hq', branches: 'hq', competitor: 'hq' };
+export const PARENT: Record<Room, Room | null> = { town: null, dungeons: 'town', crew: 'town', hire: 'town', hq: 'town', gear: 'town', company: 'hq', branches: 'hq', competitor: 'hq', tavern: 'town' };
 /** The bar item a room belongs under: a tab root is its own; a drill-in sits under the room it goes back to. */
 export const barOf = (room: Room, back: Room | null = PARENT[room]): BarItem => (isTabRoot(room) ? room : back ? barOf(back) : 'town');
 /** Root first, ending with `room` ("Dungeons › Company HQ › Gear" is shortened to "Company HQ › Gear" in the header). */
@@ -237,6 +238,7 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Staffing plan', where: 'Dungeons › Staffing plan chip', target: { room: 'dungeons' } },
   { name: 'Strategy Board and Fine-Tuning', where: 'HQ › Company › Strategy Board', target: { room: 'company', company: 'strategy_board' }, feature: 'strategy_board' },
   { name: 'Supervisors', where: 'Dungeons › Supervisor chip', target: { room: 'dungeons' } },
+  { name: 'Tavern (adventurers, Competitor Analysis, Case Files)', where: 'Town › Tavern', target: { room: 'tavern' } }, // S5: the six buildings
   { name: 'Temp Agency', where: 'Dungeons › Temp Agency chip', target: { room: 'dungeons' }, feature: 'temp_agency' },
   { name: 'Town (home): every building', where: 'The Town tab', target: { room: 'town' } },
   { name: 'Treasury (chests)', where: 'Town › Treasury', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury' },
