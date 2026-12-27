@@ -10351,3 +10351,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-038 — Q2: ship gate #4 green: full suite 3,649 / 0 failed, LONG 172 / 0 failed (econV2 + currencyMerge on)
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 67b2f861 (v1-build a5fdd43f).
 - No failures left for the economy gate. [Work log](worklogs/claude/20261227-claude-v1-q2-037.md), addendum.
+<!-- change: 20261227-claude-v1-q2-039 -->
+### 20261227-claude-v1-q2-039 — Q2: rival-ladder guards follow the lead's re-rulings (gold cap 2.5, class 1 in 6–12 h and classes 2+ in 20–45 h, ≤ 8 forges / ≤ 25 recruits, ledger ≤ +50% total / +15% by 40 h)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 6f03fc16.
+- On E9's befca546 these guards fail: class 1 takes 22.1 h, Intel buys 134 forges, the ledger reaches +30%. E9 is retuning. [Work log](worklogs/claude/20261227-claude-v1-q2-039.md).

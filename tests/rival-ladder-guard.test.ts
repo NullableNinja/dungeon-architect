@@ -4,9 +4,12 @@
 //     4×; a trip is about 4 min of player time at 4×);
 //  2. Market Share is at most +100% by level 1,000 (inclusive; only first clears of 10th levels pay), and a realistic
 //     40 h player has about +5–15%;
-//  3. ladder pace: about 1 classification per 8–15 h of play, and the rival never more than ~10 levels past the company
-//     (the level a trip attempts minus the matched level, E9's matchedLevel);
-//  4. Intel stays spendable: with greedy spending, Intel on hand never piles up.
+//  3. ladder pace (re-ruled 2026-12-27): class 1 (Startups) cleared in 6–12 h of play, classes 2–10 in 20–45 h each; the
+//     rival never more than ~10 levels past the company (the level a trip attempts minus E9's matchedLevel);
+//  4. Intel stays spendable (no pile), and buys little (re-ruled): Intel earned in 40 h buys ≤ 8 legendary forges and
+//     ≤ 25 rare/epic Mixer recruits;
+//  5. the Head Office ledger (lead, 2026-12-27): ≤ +50% all gold in total, ≤ +15% by 40 h; separate from Market Share's +100%.
+// Gold cap (lead): trip gold = raid-1 pot × min(1 + L/100, 2.5), at most 0.8× a raid's gold per minute.
 // E9's engine (src/v04/engine/rivalLadder.ts) and Q2's study (tools/sim/rivalLadderStudy.ts) are loaded optionally, so this
 // file collects before they land in v1-build; until then the guards show as todos.
 import { describe, expect, it } from 'vitest';
@@ -14,6 +17,8 @@ import { mainRaid } from '../tools/sim/siteVisit';
 import { raidPot } from '../src/v04/engine/data05';
 import { VISIT } from '../src/v04/engine/siteVisitData';
 import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
+import { newCompany, type CompanyState } from '../src/v04/engine/company';
+import { setFeature } from '../src/v04/engine/features';
 
 /** The names E9 published (20261227-claude-v1-e9-020). */
 interface RivalLadder {
@@ -22,6 +27,8 @@ interface RivalLadder {
   milestonePct(level: number): number;
   classOf(level: number): number;
   ladderGold(n: number, level: number): number;
+  HQ_BONUSES: { ledger: { pct: number } };
+  buyHqBonus(c: CompanyState, id: 'ledger' | 'fieldwork'): CompanyState;
 }
 interface Study {
   TRIP_SECONDS: number;
@@ -29,13 +36,16 @@ interface Study {
     trips: { h: number; level: number; won: boolean; vsRaid: number; matched: number }[];
     checkpoints: { h: number; best: number; matched: number; share: number; intel: number; intelEarned: number; cheapest: number }[];
     classH: (number | null)[]; maxAhead: number;
+    class1H: number | null; laterPerClassH: number | null; forges: number; recruits: number; ledgerPct: number;
   };
 }
 const engine = Object.values(import.meta.glob('../src/v04/engine/rivalLadder.ts', { eager: true }))[0] as Partial<RivalLadder> | undefined;
-const L: RivalLadder | null = engine?.LADDER && engine.rivalPower && engine.milestonePct && engine.classOf && engine.ladderGold ? engine as RivalLadder : null;
+const L: RivalLadder | null = engine?.LADDER && engine.rivalPower && engine.milestonePct && engine.classOf && engine.ladderGold && engine.HQ_BONUSES && engine.buyHqBonus ? engine as RivalLadder : null;
 const sim = Object.values(import.meta.glob('../tools/sim/rivalLadderStudy.ts', { eager: true }))[0] as Study | undefined;
 const S: Study | null = L && sim?.ladderStudy ? sim : null;
 const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+/** E9's switch id (cast: it is not in this branch's FeatureId union until E9's engine lands). */
+const LADDER_ID = 'rivalLadder' as Parameters<typeof setFeature>[0];
 const levels = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 const TRIP_MIN = 4; // lead ruling 2026-12-27: about 4 min of player time a trip at 4×
 /** A frontier raid's gold per minute at 4× (doc 54 §8), in gold. */
@@ -75,6 +85,17 @@ describe.runIf(L)('the rival ladder: formula guards (fast)', () => {
     expect(lad.rivalPower(101) / lad.rivalPower(100)).toBeGreaterThan(lad.rivalPower(100) / lad.rivalPower(99));
     expect(lad.rivalPower(10) / lad.rivalPower(9)).toBeGreaterThan(lad.rivalPower(9) / lad.rivalPower(8));
   });
+  it('the gold cap (lead 2026-12-27): a trip pays at most 2.5 raid-1 pots, at every frontier and level', () => {
+    for (const n of FRONTIERS) for (const l of levels(1000)) expect(lad.ladderGold(n, l)).toBeLessThanOrEqual(Math.round(2.5 * raidPot(n, 1, false)) + 1);
+  });
+  it('guard 5: the Head Office ledger stops at +50% all gold, with unlimited Intel', () => {
+    setFeature(LADDER_ID, true);
+    try {
+      let c: CompanyState = { ...newCompany('q2-ledger', 0), siteVisits: { vouchers: 0, nextAt: null, started: 0, filed: 0, chapters: 1, best: {}, agents: {}, intel: 0, intelPoints: 1e12 } } as CompanyState;
+      for (let k = 0; k < 1000; k++) { try { c = lad.buyHqBonus(c, 'ledger'); } catch { break; } }
+      expect(lad.HQ_BONUSES.ledger.pct * ((c as { rivalLadder?: { hq?: { ledger?: number } } }).rivalLadder?.hq?.ledger ?? 0)).toBeLessThanOrEqual(50);
+    } finally { setFeature(LADDER_ID, null); }
+  });
   describe.each([['today', false], ['economy v2', true]] as const)('guard 1 on %s’s curve', (_name, v2) => {
     it('a completed trip’s gold per minute is below a frontier raid’s at every frontier D1–D200 and every level 1–1,000', () => {
       ECON_V2.enabled = v2;
@@ -112,12 +133,17 @@ describe.runIf(S && env.LONG_GUARDS)('the rival ladder in play (LONG_GUARDS: the
     expect(med).toBeGreaterThanOrEqual(5);
     expect(med).toBeLessThanOrEqual(15);
   }, 1_800_000);
-  it('guard 3: 8–15 h of play per classification (median), and no trip attempts more than 10 levels past the matched level', () => {
-    const perClass = runs().map(r => { const first = r.trips[0]!.h, best = r.checkpoints.at(-1)!.best; return (40 - first) / Math.max(1, best) * 100; }).sort((a, b) => a - b);
-    const med = (perClass[3]! + perClass[4]!) / 2;
+  it('guard 3 (re-ruled): class 1 cleared in 6–12 h of play (median), classes 2+ at 20–45 h a class, no trip more than 10 levels past the matched level', () => {
+    const med = (xs: number[]) => { const v = [...xs].sort((a, b) => a - b); return (v[(v.length - 1) >> 1]! + v[v.length >> 1]!) / 2; };
     for (const r of runs()) expect(r.maxAhead).toBeLessThanOrEqual(10);
-    expect(med).toBeGreaterThanOrEqual(8);
-    expect(med).toBeLessThanOrEqual(15);
+    // A run that never clears level 100 in 40 h counts as 40 h (over the band).
+    const c1 = med(runs().map(r => r.class1H ?? 40));
+    expect(c1).toBeGreaterThanOrEqual(6);
+    expect(c1).toBeLessThanOrEqual(12);
+    // Classes 2+: hours per 100 levels past level 100 when 10+ were cleared, else the whole run's pace.
+    const later = med(runs().map(r => r.laterPerClassH ?? (40 - r.trips[0]!.h) / Math.max(1, r.checkpoints.at(-1)!.best) * 100));
+    expect(later).toBeGreaterThanOrEqual(20);
+    expect(later).toBeLessThanOrEqual(45);
   }, 1_800_000);
   it('guard 4: Intel stays spendable: the cheapest buy costs at most a trip’s Intel, and with greedy spending the pile stays within 5 trips’ Intel', () => {
     for (const r of runs()) {
@@ -126,12 +152,24 @@ describe.runIf(S && env.LONG_GUARDS)('the rival ladder in play (LONG_GUARDS: the
       expect(Math.max(...r.checkpoints.map(k => k.intel))).toBeLessThanOrEqual(5 * perTrip);
     }
   }, 1_800_000);
+  it('guard 4 (lead): the Intel earned in 40 h buys at most 8 legendary forges, or at most 25 rare Mixer recruits', () => {
+    for (const r of runs()) {
+      expect(r.forges).toBeLessThanOrEqual(8);
+      expect(r.recruits).toBeLessThanOrEqual(25);
+    }
+  }, 1_800_000);
+  it('guard 5 (lead): the Head Office ledger is at most +15% all gold at 40 h, even with every Intel spent at Head Office', () => {
+    for (const r of runs()) expect(r.ledgerPct).toBeLessThanOrEqual(15);
+  }, 1_800_000);
 });
 
 describe.runIf(!L)('the rival ladder (waiting on E9’s rivalLadder engine in v1-build)', () => {
   it.todo('guard 1: a trip’s gold per minute < a frontier raid’s at every frontier D1–D200, every level 1–1,000');
   it.todo('guard 2: Market Share ≤ +100% inclusive by level 1,000; only 10th levels pay; a realistic 40 h player has +5–15% (LONG, 8 seeds)');
-  it.todo('guard 3: 8–15 h of play per classification; attempted level − matched level ≤ 10 (LONG, 8 seeds)');
+  it.todo('guard 3: class 1 in 6–12 h of play, classes 2+ in 20–45 h each; attempted level − matched level ≤ 10 (LONG, 8 seeds)');
   it.todo('guard 4: the cheapest Intel buy costs at most a trip’s Intel; greedy spending keeps the pile within 5 trips’ Intel (LONG, 8 seeds)');
+  it.todo('guard 4: Intel earned in 40 h buys ≤ 8 legendary forges and ≤ 25 rare/epic recruits (LONG, 8 seeds)');
+  it.todo('guard 5: the Head Office ledger ≤ +50% all gold in total, ≤ +15% by 40 h (fast + LONG)');
+  it.todo('gold cap: a trip pays at most 2.5 raid-1 pots (min(1 + L/100, 2.5))');
   it.todo('rival power finite and climbing to level 1,000; ×1.15 at every 10th level, ×1.6 at each classification');
 });
