@@ -57,6 +57,34 @@
       "id": "mummy_records_clerk",
       "file": "mummy_records_clerk_01.png",
       "batch": "CS3"
+    },
+    {
+      "look": "hellhound_courier_01",
+      "kind": "monster",
+      "id": "hellhound_courier",
+      "file": "hellhound_courier_01.png",
+      "batch": "CS4"
+    },
+    {
+      "look": "spider_hr_a_01",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_a_01.png",
+      "batch": "CS4"
+    },
+    {
+      "look": "gargoyle_night_guard_01",
+      "kind": "monster",
+      "id": "gargoyle_night_guard",
+      "file": "gargoyle_night_guard_01.png",
+      "batch": "CS4"
+    },
+    {
+      "look": "gremlin_it_01",
+      "kind": "monster",
+      "id": "gremlin_it",
+      "file": "gremlin_it_01.png",
+      "batch": "CS4"
     }
   ]
 }

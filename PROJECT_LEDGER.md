@@ -11954,3 +11954,14 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-row2-pr102-sync-001 -->
 ### 20261227-codex-row2-pr102-sync-001 — Reconcile art PR #102
 - Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Combined the character manifest and measurements by look ID. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr102-sync-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs4-001 -->
+### 20261227-codex-character-scale-cs4-001 — CS4 true-scale crew
+
+- Date 2026-12-27 UTC. Codex, with visual QA by Career Copy. Continues Tommy’s approved character rollout. Topic `codex/character-scale-cs4` into `claude/v1-a1`.
+- Delivers existing Hellhound Courier, Spider HR, Gremlin IT and Gargoyle Night Guard as paired true-scale masters and baked runtime sprites. Files use their exact A1 IDs, including `spider_hr_a_01`.
+- The canonical validator passed four CS4 looks and a 23-look scratch union of CS1 through CS4. Processor and four outline bakes passed with zero pending files on the full check. Both Python art tests passed. [Work log](worklogs/codex/20261227-codex-character-scale-cs4-001.md).
+
+<!-- change: 20261227-codex-row2-pr103-sync-001 -->
+### 20261227-codex-row2-pr103-sync-001 — Reconcile art PR #103
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Combined the character manifest and measurements by look ID. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr103-sync-001.md).
