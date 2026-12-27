@@ -132,10 +132,9 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   await page.goto('./');
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
-  // E6 (docs/74): with the `intro` switch on (the preview build), a new company opens on the walkthrough's premise card,
-  // and the Town opens on Dungeons alone until the Tavern's beat (b4). This spec is about the Town itself, so it skips the
-  // tour (the fixture's handler or the card's own link), lets the save flush, and reloads: the street then opens as a
-  // fresh visit to a company without the walkthrough would, on the free hire. Switch off: nothing changes.
+  // E6 (docs/74): with the `intro` switch on (the preview build), a new company opens on the walkthrough's premise card.
+  // This spec is about the Town itself, so it skips the tour (the fixture's handler or the card's own link); the street
+  // then moves to the newly opened free hire by itself (S7, 6e0a7b9). Switch off: nothing changes.
   if (featureOn('intro')) {
     const premise = page.getByRole('dialog', { name: 'Welcome to middle management' });
     if (await premise.isVisible().catch(() => false)) {
@@ -143,11 +142,6 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
       await page.getByRole('alertdialog').getByRole('button', { name: 'Skip tour' }).tap().catch(() => {});
     }
     await expect(premise).toBeHidden();
-    await page.waitForTimeout(300);
-    await page.evaluate(() => window.dispatchEvent(new Event('pagehide'))); // flush the coalesced save
-    await page.reload();
-    await expect(mainNav(page)).toBeVisible();
-    await dismissAway(page);
   }
   await dismissTip(page);
   await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'page'); // a new company's home is the Town
