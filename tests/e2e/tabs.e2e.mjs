@@ -129,7 +129,7 @@ async function walkTabs(app, info, prefix) {
   await dismissExplainers(app, info, `${prefix}-hq`);
   await checkScreen(app, info, `${prefix}-hq`);
   await openDrawer(app, info, prefix, 'Everything index', page.locator('.v10-hq [data-hq="everything"]'), { dialogName: 'Everything, A to Z' });
-  await selectRoom(page, 'Gear');
+  await selectRoom(page, 'Blacksmith');
   await expect(button(page, /^back to company hq$/i)).toBeVisible();
   await dismissExplainers(app, info, `${prefix}-gear`);
   await checkScreen(app, info, `${prefix}-gear`);
@@ -175,7 +175,7 @@ test('each Main tab and drawer opens for a fresh company', async ({ app }, info)
 /** v0.10 navigation (docs/42): Back and Escape close the top sheet first, then go up one level. */
 async function backAndEscape(app, info) {
   const { page } = app;
-  await selectRoom(page, 'Gear');
+  await selectRoom(page, 'Blacksmith');
   await dismissExplainers(app, info, 'back-gear');
   // A sheet over Gear: Back closes it, and the room stays.
   await page.locator('.v10-room .v10-room-help').tap();
@@ -183,7 +183,7 @@ async function backAndEscape(app, info) {
   await expect(help).toBeVisible();
   await page.goBack();
   await expect(help).toBeHidden();
-  await expect(roomTitle(page)).toHaveText('Gear');
+  await expect(roomTitle(page)).toHaveText('Blacksmith');
   // Then up one level at a time: Gear → Company HQ (where it was opened) → the Town (the phone's Back, then Escape).
   await page.goBack();
   await expect(roomTitle(page)).toHaveText('Company HQ');

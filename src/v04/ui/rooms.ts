@@ -40,7 +40,7 @@ export const ROOM: Record<Room, RoomInfo> = {
   crew: { name: 'Crew', icon: 'crew', line: 'Monsters, gear and careers', help: 'crew', explainer: 'crew' },
   hire: { name: 'Tavern', icon: 'tavern', line: 'Hire monsters and contracts', help: 'tavern', explainer: 'hire' },
   hq: { name: 'Company HQ', icon: 'company', line: 'Every department in one place', help: 'promotion', explainer: null },
-  gear: { name: 'Gear', icon: 'blacksmith', line: 'Inventory, Forge and Treasury', help: 'blacksmith', explainer: 'gear' },
+  gear: { name: 'Blacksmith', icon: 'blacksmith', line: 'Stockroom, Forge and Treasury', help: 'blacksmith', explainer: 'gear' },
   company: { name: 'Company', icon: 'promotion', line: 'Rank, promotion and training', help: 'promotion', explainer: 'company' },
   // S5 (Tommy, 2026-12-26: "That should be its own damn menu"): Branch Offices is a room of its own, under HQ.
   branches: { name: 'Branch Offices', icon: 'gold', line: 'Gold from your cleared dungeons', help: 'managers', explainer: null },
@@ -147,9 +147,9 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
         note: idle > 0 ? `${idle} idle` : undefined },
       { id: 'hire', name: 'Tavern', icon: 'tavern', line: 'Hire monsters, contracts, vouchers (in the Town)', target: { room: 'hire' },
         free: freeHire ? 'Free hire' : undefined, note: !freeHire && vouchers > 0 ? `${vouchers} voucher${vouchers === 1 ? '' : 's'}` : undefined },
-      { id: 'gear', name: 'Gear', icon: 'blacksmith', line: 'Inventory and loadouts; auto-equip (the Town’s Forge)', target: { room: 'gear', gear: 'inventory' },
+      { id: 'gear', name: 'Blacksmith', icon: 'blacksmith', line: 'Stockroom, Forge, Audits and Treasury; Equip best', target: { room: 'gear', gear: 'inventory' },
         note: gearBadge(c) ? 'Something to equip' : undefined },
-      { id: 'forge', name: 'The Forge', icon: 'bones', line: 'Bones upgrade the gear your crew wears', target: { room: 'gear', gear: 'forge' }, feature: 'forge', locked: lock('forge') },
+      { id: 'forge', name: 'Forge', icon: 'bones', line: 'Upgrade the gear your crew wears', target: { room: 'gear', gear: 'forge' }, feature: 'forge', locked: lock('forge') },
       { id: 'treasury', name: 'Treasury', icon: 'chest', line: 'Chests of gear for gold and gems', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury', locked: lock('treasury') },
     ] },
     { id: 'office', title: 'Head office', rows: [
@@ -230,9 +230,9 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Forge (upgrade, reforge, salvage, merge gear)', where: 'Town › Forge', target: { room: 'gear', gear: 'forge' }, feature: 'forge' },
   { name: 'Hiring and the Tavern', where: 'Town › Tavern, or Crew › Hire', target: { room: 'hire' } },
   { name: 'Hiring Contracts', where: 'Town › Tavern', target: { room: 'hire' }, feature: 'contracts' },
-  { name: 'Inventory', where: 'HQ › Gear', target: { room: 'gear', gear: 'inventory' } },
+  { name: 'Inventory', where: 'HQ › Blacksmith', target: { room: 'gear', gear: 'inventory' } },
   { name: 'Investor Buyout', where: 'HQ › Company › Investor Buyout', target: { room: 'company', company: 'buyout' }, feature: 'buyout' },
-  { name: 'Item Audits', where: 'HQ › Gear › open an item', target: { room: 'gear', gear: 'inventory' }, feature: 'item_audits' },
+  { name: 'Item Audits', where: 'HQ › Blacksmith › Audits', target: { room: 'gear', gear: 'inventory' }, feature: 'item_audits' },
   { name: 'Mergers (monsters)', where: 'Crew › open a monster', target: { room: 'crew' }, feature: 'merging' },
   { name: 'Notice Board (Briefing, Board Meetings, memos)', where: 'Town › Notice Board', target: { room: 'notices' } }, // S6: six buildings
   { name: 'Orientation replay', where: 'Menu › Handbook', target: { room: 'hq', sheet: 'handbook' } },

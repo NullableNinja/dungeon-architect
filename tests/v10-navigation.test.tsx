@@ -232,7 +232,7 @@ describe('V04App navigation', () => {
     await vi.waitFor(() => expect(document.querySelector('[data-hq="gear"]')).not.toBeNull(), { timeout: 5000 });
     await click(document.querySelector('[data-hq="gear"]'));
     await calm();
-    expect(title()).toBe('Gear');
+    expect(title()).toBe('Blacksmith');
     expect(bar('hq').getAttribute('aria-current')).toBe('true'); // opened from HQ, it sits under HQ
     expect(document.querySelector('.v10-room-back')!.getAttribute('aria-label')).toBe('Back to Company HQ');
     // A sheet over Gear: Escape closes it and the room stays.
@@ -240,7 +240,7 @@ describe('V04App navigation', () => {
     expect(dialog('Employee Handbook')).toBeTruthy();
     await escape();
     expect(dialog('Employee Handbook')).toBeNull();
-    expect(title()).toBe('Gear');
+    expect(title()).toBe('Blacksmith');
     // Then one level at a time: the phone's Back (the same stack) and Escape.
     reactAct(() => { backStack.pop(); });
     await settle();
@@ -345,7 +345,7 @@ describe('V04App navigation', () => {
     await via(() => click(bar('dungeons')), room('dungeons'), 'Dungeons');
     await via(() => click(bar('crew')), () => room('crew')() && !!document.querySelector('.v4-crew'), 'Crew');
     await via(async () => { await click(bar('crew')); await calm(); await click(document.querySelector('[data-crew-hire]')); }, () => room('hire')() && !!document.querySelector('.v4-tavern'), 'Hire');
-    await reach('gear', () => room('gear')() && !!document.querySelector('.g6-screen'), 'Gear');
+    await reach('gear', () => room('gear')() && !!document.querySelector('.g6-screen'), 'Blacksmith');
     // v1.0 S4 (the Blacksmith page): the Forge is a section of the one page, not a tab.
     await via(async () => { await fromHq('gear')(); await calm(); }, () => room('gear')() && !!document.querySelector('#bs-forge'), 'Forge');
     await reach('treasury', () => !!document.querySelector('section[aria-label="Treasury"], [role="region"][aria-label="Treasury"]'), 'Treasury');
