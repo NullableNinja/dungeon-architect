@@ -10535,3 +10535,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged e9 @ befca546, s6 @ 036d6678 (`notices` beside S5's `competitor` in rooms.ts, music routes and V04App), v1-features, v1-ui and s3.
 - Fixes: Q3's route table flips Briefing to the Notice Board and lists the hub in NOT_A_PLACE. Q2's ladder guard reads E9's `LADDER.top`. Skipped: none.
 - Evidence: tsc 0; vitest 3829 passed, 0 failed; preview build OK; smoke clean; the Notice Board and Competitor Analysis rooms open. [Work log](worklogs/claude/20261227-claude-demo1-042.md).
+
+<!-- change: 20261227-claude-v1-q3-013 -->
+### 20261227-claude-v1-q3-013 — route table: the Notice Board gets its building row (replaces DEMO-1's NOT_A_PLACE workaround)
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. Follows DEMO-1's merge fix 9be550b8.
+- **New row:** `noticeboard` (`hub: true`), 1 tap from Town with the bar visible. Briefing and Board Meeting are sections
+  of its page (1 tap each).
+- **NOT_A_PLACE** is back to Occupational Health only. The test allows a row with no inventory number only for a building
+  hub; the other buildings get one as their pages land.
+- **Gates:** nav-depth 88 passed / 41 todo; tsc 0.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-013.md).
+
