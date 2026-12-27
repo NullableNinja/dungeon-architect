@@ -14452,3 +14452,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-s5-071 — S5: the floor change (a lap) reads "Floor 2 · Deeper into <dungeon>" in the ticker, from a shared floorLine for S2's banner (draft, open to S2)
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - ui/events/floor.ts (new), the lap card in eventCards.ts, RaidTicker's floor count. typecheck 0; vitest 4,415 passed, 0 failed; entry +138, all JS +84. [Work log](worklogs/claude/20261227-claude-v1-s5-071.md).
+
+<!-- change: 20261226-claude-v1-i2-073 -->
+### 20261226-claude-v1-i2-073 — I2 wiring: restore the lazy-table asserts; register K1's Expand lazily after S2's chip fix
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Restored H1's h1-040 lazy asserts (MUST_STAY_LAZY buildings.ts and h1-buildings-lazy's before-load case, held in i2-071/072): h1-043 (claude/v1-h1 b1dc2c36) moved every later caller onto buildingsCore or the registry, so the table is a preview-only chunk again. K1's Expand registration is back, lazily in main.tsx next to S3's gates (registerBuildingsEngine(BL) after the lazy import), now that S2 6e1cef69 (s2-050/051) puts the Dungeons Expand in a tools-row chip and sheet instead of above the board. Kept h1-038 (GO overlay primary) over DEMO-1's v0.36.3 revert 640d8213 on this branch, with H1's loop fix h1-042 merged on top; e2e decides. [Work log](worklogs/claude/20261226-claude-v1-i2-073.md).

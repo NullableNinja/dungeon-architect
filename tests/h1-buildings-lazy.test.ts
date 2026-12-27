@@ -15,10 +15,7 @@ const NOW = Date.UTC(2026, 11, 27, 12), TODAY = '2026-12-27';
 afterEach(() => setFeature('buildingLevels', null));
 
 describe('building levels: the table loads lazily', () => {
-  // I2 (the lead's ruling, 2026-12-27): held with MUST_STAY_LAZY's buildings.ts entry. S7's town/levels.ts and S5's ladderGate.ts and
-  // siteVisitAgents.ts import engine/buildings.ts statically, so the table is loaded before any test here runs. Restore (git log i2-072) once they read buildingsCore.
-  it.todo('before the load: no table, and every entry hook is a no-op (old rules, no GO task, no grandfathering)');
-  const _heldBeforeLoad = () => {
+  it('before the load: no table, and every entry hook is a no-op (old rules, no GO task, no grandfathering)', () => {
     setFeature('buildingLevels', true);
     expect(buildingsTable()).toBeNull();
     for (const f of FEATURE_UNLOCKS) expect(ruleOf(f.id)).toBe(f.rule);
@@ -27,8 +24,7 @@ describe('building levels: the table loads lazily', () => {
     const fresh = newPlayerCompany('h1-040', 0); // the slice itself is the entry's (the core), so a new company has it
     expect(BUILDING_IDS.map(id => buildingLevel(fresh, id))).toEqual([1, 1, 1, 1, 1, 1]);
     expect(nextTask({ ...fresh, gold: 1e9 }, NOW, TODAY, 12).some(t => t.id.startsWith('expand:'))).toBe(false);
-  };
-  void _heldBeforeLoad;
+  });
   it('after the load: the table registers, and the same save is grandfathered and GO offers expansions', async () => {
     await import('../src/v04/engine/buildings');
     setFeature('buildingLevels', true);
