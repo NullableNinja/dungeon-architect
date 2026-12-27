@@ -49,6 +49,10 @@ import { frontierOf } from '../defend'; // K1's kit: one lock style (L1), the pa
 import { EndlessCard } from '../endless/EndlessCard'; // E2: tiny and eager-safe; hides itself while the switch is off
 import { divisionsUnlocked } from '../../engine/divisions';
 import { featureOn } from '../../engine/features';
+import { uxNextTask } from '../ux2/nowSteps'; // K1 Phase 3.3: one ranking (GO's), not the in-tray's own
+import { runStep } from '../help/runStep';
+import { openEvents } from '../liveEvents/store';
+import type { NextStep } from '../../engine/nextStep';
 import { competitorStatus } from './competitorStatus';
 import { CareerSheet } from './CareerSheet';
 import { BranchOfficesRoom } from './BranchOfficesRoom';
@@ -246,6 +250,10 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
   onGo: (t: NavTarget, feature?: FeatureId) => void; onAtoZ: () => void; /** the New departments tray */ after?: ReactNode }) {
   const rows = useMemo(() => Object.fromEntries(groups.flatMap(g => g.rows).map(r => [r.id, r])), [groups]);
   const items = useMemo(() => inTray(c, now, today), [c, now, today]);
+  // K1 Phase 3.3 (one ranking): under the GO bar the in-tray's own ranking retires; Head Office shows the same three rows
+  // as a long press on GO (H1's uxNextTask), each run the way GO runs it.
+  const goBar = featureOn('goBar');
+  const next = useMemo(() => (goBar ? uxNextTask(c, now, today, 3) : []), [goBar, c, now, today]);
   const tiles = useMemo(() => deskTiles(c, rows, now), [c, rows, now]);
   const partners = useMemo(() => partnersEstimate(c), [c]);
   const [filed, setFiled] = useState<{ id: string; label: string }[]>([]);
@@ -328,7 +336,18 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
 
     <DivisionsHandoff company={c} onOpen={() => setEndless(true)} />
 
-    {/* the in-tray stays until the Notice Board takes it (Phase 3): branch takings are collected here */}
+    {goBar ? <section className="hq-tray" aria-labelledby="hq-next-h" data-next-up data-tray-count={next.length}>
+      <div className="hq-tray-head"><h2 id="hq-next-h">Next up</h2></div>
+      {next.length ? <ul className="hq-tray-list">{next.map(s => <li key={s.id} data-next-row={s.id}>
+        <span className="hq-tray-copy"><b>{s.title}</b>{s.sub && s.sub !== 'Free' ? <small>{s.sub}</small> : s.why ? <small>{s.why}</small> : null}</span>
+        <button type="button" className={`ds-btn ds-press hq-tray-go ${s.tier === 'claim' ? 'ds-btn--buy' : 'ds-btn--secondary'}`} onClick={e => {
+          commit(e.currentTarget, 'tap', 'light');
+          if (s.id.startsWith('event:')) { openEvents('week', 'Go'); return; }
+          runStep(s as NextStep, { act, go: t => onGo(t) });
+        }}>Go</button></li>)}</ul>
+        : <p className="hq-note" data-stop-cue="desk"><b>All caught up.</b> While you are away your branches fill up for {trayMin} min, then wait. A good place to stop.</p>}
+    </section> : <>
+    {/* the in-tray (GO bar off): branch takings are collected here */}
     <section ref={tray} className="hq-tray" aria-labelledby="hq-tray-h" data-tray-count={items.length}>
       <div className="hq-tray-head"><h2 id="hq-tray-h">In-tray</h2>
         {all > 1 && <button type="button" className="ds-btn ds-btn--buy ds-press hq-claim-all" data-claim-all onClick={e => claimEverything(e.currentTarget)}>Claim all · {all}</button>}</div>
@@ -340,7 +359,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
         {filed.filter(f => !items.some(i => i.id === f.id)).map(f => <li key={`f:${f.id}`} className="hq-filed" aria-hidden="true"><span className="hq-tray-copy"><b>{f.label}</b></span><span className="hq-stamp">Claimed</span></li>)}
       </ul>
         : <p className="hq-note" data-stop-cue="desk"><b>All caught up.</b> While you are away your branches fill the in-tray for {trayMin} min, then wait. A good place to stop.</p>}
-    </section>
+    </section></>}
     {after}
 
     {/* until their buildings take them (Tavern, Notice Board, Blacksmith, Dungeons): one row of chips, never stacked cards */}

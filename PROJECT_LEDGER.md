@@ -11337,6 +11337,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - `SceneAgent`, `SceneFoe` and `SceneMonster` (visitArt) use `TrueScaleCharacter`/`TrueScaleMonster`. `.sv-actor` sets `--true-human: 96px`, and the battle drops its box-size classes under `trueScale`. [Work log](worklogs/claude/20261227-claude-v1-s5-053.md).
 
+<!-- change: 20261227-claude-v1-s5-054 -->
+### 20261227-claude-v1-s5-054 — S5, K1 Phase 3: under the GO bar Head Office shows GO's three rows (Next up) instead of the in-tray; the Site Visit's steps go on the back stack
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
+- 3.3: `uxNextTask(c, now, today, 3)` rows on Head Office under `goBar`; the in-tray remains with the bar off.
+- 3.1: the dossier, Field Agents and applicants sheets use `useBack`. The in-mode backs stay visible until the Site Visit stops above the GO bar, which is K1's call. [Work log](worklogs/claude/20261227-claude-v1-s5-054.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).

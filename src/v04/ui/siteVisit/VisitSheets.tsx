@@ -2,6 +2,7 @@
 // (Auto takes the highlighted card after 2.2 s unless you tap one first), Lost Property and the Break Room, Procurement,
 // the mysteries (odds shown before you commit), the menu and the Field Report. Choices made by Auto wait a visible beat
 // that never speeds up, so a person can always overrule it.
+import { useBack } from '../nav';
 import { DoorBadge } from './doorways';
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
@@ -63,6 +64,7 @@ export function ApplicantsSheet({ company, dept, chapter, list, now, onStart, on
   company: CompanyState; dept: SiteVisitDept | null; chapter: number; list: Applicant[]; now: number; onStart: (index: number, chapter: number) => void; onClose: () => void; block: string | null;
   /** v2 P7: pin cards to an agent (docs/58 §6.5). */ onPins?: (card: string, pins: string[]) => void;
 }) {
+  useBack(true, onClose); // K1 Phase 3.1: a step in the mode, on the back stack
   const [pick, setPick] = useState(0);
   const [pinning, setPinning] = useState(false);
   const a = list[pick];
