@@ -1,12 +1,12 @@
 {
-  "version": "0.34.0",
-  "milestone": "Six buildings, Town hub, Back GO Town bar",
+  "version": "0.34.1",
+  "milestone": "Rival ladder engine, hero roster, Mixer fixes, GO bar polish",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "b02fe4fe2c1b6df2526ea7880f622a72b8001c9e",
-  "sourceTree": "e19eda05add9ad780c987dbe75d15f813b14dbaf",
-  "automatedTests": { "passed": 3909, "total": 3909, "skipped": 227, "phoneSmoke": "174/174" },
+  "sourceCommit": "87a333c360b5297b11ad7700bd98e369b2e85469",
+  "sourceTree": "a20ee80be559058c28a9e4b72537e37586851fb4",
+  "automatedTests": { "passed": 4001, "total": 4001, "skipped": 242, "phoneSmoke": "174/174" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "120614dc"
+  "previousDeployment": "6f3f4c39"
 }
