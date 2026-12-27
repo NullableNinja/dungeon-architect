@@ -10,7 +10,7 @@ import { drive, POLICIES, type DriverOptions } from './marcus';
 import type { CompanyState } from '../../src/v04/engine/company';
 import { isEarned } from '../../src/v04/engine/unlocks';
 import { setFeature } from '../../src/v04/engine/features';
-import { HQ_BONUSES, forgeLegendary, intelRecruit, agentPower, buyHqBonus, classOf, hqBonusCost, intelHeld, intelSinks, ladderIntel, matchedLevel, marketSharePct, rivalPower, LADDER } from '../../src/v04/engine/rivalLadder';
+import { HQ_BONUSES, intelPrice, forgeLegendary, intelRecruit, agentPower, buyHqBonus, classOf, hqBonusCost, intelHeld, intelSinks, ladderIntel, matchedLevel, marketSharePct, rivalPower, LADDER } from '../../src/v04/engine/rivalLadder';
 import { playTrip } from '../../src/v04/engine/rivalLadderPlay';
 import { frontierN } from '../../src/v04/engine/siteVisit';
 import { raidPot } from '../../src/v04/engine/data05';
@@ -48,6 +48,11 @@ function buys(c: CompanyState, intel: number, buy: (c: CompanyState) => CompanyS
   return k;
 }
 
+type Sink = 'ledger' | 'fieldwork' | 'forge' | 'rare';
+const SINKS: Sink[] = ['ledger', 'fieldwork', 'forge', 'rare'];
+const price = (c: CompanyState, k: Sink): number => (k === 'ledger' || k === 'fieldwork' ? hqBonusCost(c, k) : intelPrice(c, k));
+const buy = (c: CompanyState, k: Sink): CompanyState =>
+  k === 'ledger' || k === 'fieldwork' ? buyHqBonus(c, k) : k === 'forge' ? forgeLegendary(c, x => x) : intelRecruit(c, 'rare', x => x);
 const days = (c: CompanyState) => c.siteVisits?.agents?.[AGENT]?.days ?? 0;
 
 export function ladderStudy(seed: string, hours: number, everyMin = 30, player: Omit<DriverOptions, 'activeHours'> = POLICIES.real!.o): LadderStudy {
@@ -84,12 +89,14 @@ export function ladderStudy(seed: string, hours: number, everyMin = 30, player: 
         const n = frontierN(c0), raidPerMin = mainRaid(n, 70).rePerMin[4] * raidPot(n, 1, false);
         trips.push({ h: at.h, level, won: r.won, gold: r.gold, intel: r.intel, matched, n, vsRaid: r.gold / (TRIP_SECONDS / 60) / raidPerMin });
         if (r.won) { wins += 1; const k = classOf(level); if (classH[k] === null) classH[k] = at.h; }
-        // Spend Intel greedily on Head Office's bonuses, cheapest first; a bonus at its max (buyHqBonus throws) is skipped.
-        const open = new Set<'ledger' | 'fieldwork'>(['ledger', 'fieldwork']);
+        // Spend Intel greedily in every sink, cheapest first (E9's intelPrice): Head Office's two bonuses, the Blacksmith's
+        // legendary forge and the Mixer's rare recruit (the item and the monster are not modelled: the grant is a no-op).
+        // A sink that refuses (a bonus at its max) is dropped for this trip.
+        const open = new Set<Sink>(SINKS);
         for (let g = 0; g < 1000 && open.size; g++) {
-          const id = [...open].sort((a, b) => hqBonusCost(c, a) - hqBonusCost(c, b))[0]!;
-          if (intelHeld(c) < hqBonusCost(c, id)) break;
-          try { c = buyHqBonus(c, id); } catch { open.delete(id); }
+          const id = [...open].sort((a, b) => price(c, a) - price(c, b))[0]!;
+          if (intelHeld(c) < price(c, id)) break;
+          try { c = buy(c, id); } catch { open.delete(id); }
         }
         return { company: c, seconds: TRIP_SECONDS };
       },
@@ -100,8 +107,10 @@ export function ladderStudy(seed: string, hours: number, everyMin = 30, player: 
     const t100 = trips.find(t => t.won && t.level >= 100)?.h;
     const best = end?.rivalLadder?.best ?? 0;
     const laterPerClassH = t100 !== undefined && best - 100 >= 10 ? (hours - t100) / (best - 100) * 100 : null;
-    const forges = end?.siteVisits ? buys(end, intelEarned, x => forgeLegendary(x, y => y)) : 0;
-    const recruits = end?.siteVisits ? buys(end, intelEarned, x => intelRecruit(x, 'rare', y => y)) : 0;
+    // Every Intel earned spent in one sink alone, from no purchases (the run's own buys reset).
+    const zero = end ? { ...end, rivalLadder: { ...(end.rivalLadder ?? { best: 0, current: 1 }), forged: 0, recruited: 0 } } as CompanyState : null;
+    const forges = zero?.siteVisits ? buys(zero, intelEarned, x => forgeLegendary(x, y => y)) : 0;
+    const recruits = zero?.siteVisits ? buys(zero, intelEarned, x => intelRecruit(x, 'rare', y => y)) : 0;
     // The ledger if every Intel earned went there, from level 0 (lead: ≤ +15% by 40 h).
     const fresh = end ? { ...end, rivalLadder: { ...(end.rivalLadder ?? { best: 0, current: 1 }), hq: { ...end.rivalLadder?.hq, ledger: 0 } } } : null;
     const ledgerPct = fresh?.siteVisits ? HQ_BONUSES.ledger.pct * buys(fresh, intelEarned, x => buyHqBonus(x, 'ledger')) : 0;
