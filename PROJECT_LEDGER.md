@@ -10809,6 +10809,21 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-058 -->
+### 20261227-claude-demo1-058 — v0.34.2: S5 PS1 portraits and Site Visit map fix, A1 trueScale and look tags, E6 names2, S3 trial limits (each self-funded on the entry)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base bb637b23 (0.34.1).
+- Merged: s5 @ 4201106e, a1 @ ddc2cb2a, e6 @ dbfd3436 and s3 @ 9c38dd51. The version is bumped to 0.34.2 on the lead's instruction ("that round is v0.34.1, or v0.34.2 if the K1-only round ships first").
+- Resolutions:
+  - features.ts keeps `goBar: true` and `recruitTiers`, and adds `trueScale: P` and `names2: P`.
+  - S5's conflicts go to v1-demo's side, except tests/e2e/session.mjs, which takes I1's `/^(company|hq)$/` Company check.
+  - nav-depth: the Trial shifts and Mergers todos are removed (S7's one-name places have landed), and the stale aliases "Temp Agency" and "HR" are dropped.
+- Not yet in: K1's −9,025 B entry pass, which has not been pushed.
+- Evidence:
+  - tsc 0; vitest 4060 passed, 0 failed (plus the 3 nav-depth rows now passing).
+  - Entry JS 571,639 / 575,000 (S5, A1 and E6 net negative); entry CSS 104,249.
+  - Full e2e, live build with the GO bar on (phone + small): 178 passed, 2 skipped, 0 failed (16.7 min).
+  - [Work log](worklogs/claude/20261227-claude-demo1-058.md).
+
 <!-- change: 20261227-claude-demo1-057 -->
 ### 20261227-claude-demo1-057 — version 0.34.1 (the lead's instruction): the K1-only round on top of v0.34.0
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). The lead said: "Ship the K1-only round as v0.34.1 when e2e is 0 failed (bump to 0.34.1)." This commit only changes package.json and package-lock.json, from 0.34.0 to 0.34.1, on 6994e496 (demo1-056).
