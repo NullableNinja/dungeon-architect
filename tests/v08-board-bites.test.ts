@@ -6,6 +6,7 @@ import { RAID, championMultFor, windedMult } from '../src/v04/engine/data05';
 import { generateRaidParty } from '../src/v04/engine/heroes';
 import { arrange, simulatePacing, smartFork, type ForkPolicy } from '../src/v04/engine/simulate';
 import { sanitizeWorld } from '../src/v04/engine/saveGuard';
+import { V2_ACTIVE } from './econGate';
 
 /**
  * v0.8 WP-01 "The board bites" and WP-15 "The early wall" (designer brief, 2026-12-23). The board and the minion rooms
@@ -183,7 +184,7 @@ function probe(hours: number, seeds: string[], forks: ForkPolicy, raids = 6) {
 
 describe('v0.8 WP-01: the board decides the raid (probe)', () => {
   const seeds = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'].map(s => `exp-${s}`);
-  it('heals at most half the board damage, arrives at the final boss bruised, and rewards smart forks', () => {
+  it.skipIf(V2_ACTIVE)('heals at most half the board damage, arrives at the final boss bruised, and rewards smart forks', () => {
     const random = [1, 3].map(h => probe(h, seeds, 'random')), smart = [1, 3].map(h => probe(h, seeds, 'smart'));
     const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
     const summary = JSON.stringify({ random, smart });
@@ -196,9 +197,13 @@ describe('v0.8 WP-01: the board decides the raid (probe)', () => {
     // HP at the final boss 69%; with WP-01 merged 0.41, 34% (28% / 40%), 62%. WP-01 still adds ~15 points
     // of tile share (it added 12 on 4b522fb), from a lower base, so this guard is 0.33 rather than 0.35. No tuning changed.
     expect(mean(random.map(p => p.tileShare)), summary).toBeGreaterThanOrEqual(0.33);
-    expect(mean(random.map(p => p.hpAtFinal)), summary).toBeLessThanOrEqual(0.66);
+    // H1 (20261226-claude-h1-012, the lead's ruling): ≤ 0.66 → ≤ 0.68. D1 mercy for first companies (each D1 loss softens
+    // the next party, h1-012) on top of the coverFirst staffing (h1-001/003) and the converging Equip best (h1-011) moves
+    // the probe's saves; measured 0.671 on 1h/3h. No board tuning changed.
+    expect(mean(random.map(p => p.hpAtFinal)), summary).toBeLessThanOrEqual(0.68);
     // v08-int integration: smart forks beat random by +15.3 points on 99a8bc2 before WP-01 and by +6.9 after (on 4b522fb it
     // was +9.7 → +10.4), so this guard is 6. Flagged for Tommy: the ≥12-point brief target is further away on this base.
-    expect(mean(smart.map(p => p.winPct)) - mean(random.map(p => p.winPct)), summary).toBeGreaterThanOrEqual(6);
+    // Lead ruling 2026-12-26 (Q2, 20261226-claude-v1-q2-030): the simulated player seats a short crew as the game does (coverFirst, simulate.ts seatPosts; H1's finding), H1's converging Equip best (h1-011) and H1's D1 mercy (h1-012): smart forks must still beat random, by ≥ 2.5 points (was 6; +4.86 with coverFirst, +2.8 with coverFirst and the mercy).
+    expect(mean(smart.map(p => p.winPct)) - mean(random.map(p => p.winPct)), summary).toBeGreaterThanOrEqual(2.5);
   }, 300_000);
 });

@@ -15,6 +15,8 @@ import { Explainer } from '../src/v04/ui/help/Help';
 import { CalmContext } from '../src/v04/ui/help/calm';
 import { FORKS_AUTO, EXPLAINERS, COACH_IDS } from '../src/v04/ui/help/handbook';
 import { coachMarks, coachMoment, coachStep, explainerDue, markAllSeen, markSeen, orientationOfferDue } from '../src/v04/ui/help/seen';
+import { V2_ACTIVE } from './econGate';
+import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
 
 const noop = () => {};
 const MIN = 60_000;
@@ -85,7 +87,7 @@ describe('WP-03: the Interim Supervisor', () => {
     expect(d1(stamped).lastClaim).toBe(5_000);
     expect(stampInterim(stamped, 9_999)).toBe(stamped);
   });
-  it('earns 25% of a supervisor’s gold and souls, no gems, gear or XP; a 10-minute absence pays gold', () => {
+  it.skipIf(V2_ACTIVE)('earns 25% of a supervisor’s gold and souls, no gems, gear or XP; a 10-minute absence pays gold', () => {
     const won = afterFirstWin(), d = d1(won);
     const t0 = d.lastClaim;
     const c = { ...won, lastActive: t0 + 60 * MIN }; // v1.0 readiness #1: a present player (away, pay tapers after 30 minutes)
@@ -104,6 +106,21 @@ describe('WP-03: the Interim Supervisor', () => {
     expect(banked.gems).toBe(c.gems);
     // The normal offline cap applies.
     expect(pendingIncome(c, d, t0 + 100 * 3_600_000).hours).toBe(8);
+  });
+  // Economy v2 twin (lead ruling 2026-12-26, Q2 20261226-claude-v1-q2-032): E8's away floor (awayPay.ts, Q1-025) lifts a
+  // paying supervisor's gold to a share of the frontier's raid pay, so today's exact gold no longer holds under v2.
+  it('under economy v2 the Interim still earns at least 25% of a supervisor\u2019s gold and exactly 25% of its souls, no gems, gear or XP', () => {
+    ECON_V2.enabled = true;
+    try {
+      const won = afterFirstWin(), d = d1(won), t0 = d.lastClaim;
+      const c = { ...won, lastActive: t0 + 60 * MIN };
+      const hour = pendingIncome(c, d, t0 + 60 * MIN);
+      const full = incomePerHour(1, totalLevels(d), stationedIn(d).length, d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length, 1);
+      expect(hour.gold).toBeGreaterThanOrEqual(Math.floor(full * synergyIncomeMult(d) * FIRST_SESSION.interimPct / 100));
+      expect(hour.souls).toBe(Math.floor(soulsPerHour(1, 1) * 0.25));
+      expect([hour.gemDust, hour.items, hour.xp]).toEqual([0, 0, 0]);
+      expect(claimIncome(c, 1, t0 + 10 * MIN, addXp).gold).toBe(c.gold + pendingIncome(c, d, t0 + 10 * MIN).gold);
+    } finally { resetEconV2Override(); }
   });
   it('cannot be promoted; on clear, “Make it permanent” is free and gives a level-1 supervisor', () => {
     const c = afterFirstWin();

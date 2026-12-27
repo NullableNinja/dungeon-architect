@@ -7,6 +7,7 @@ import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { buyoutBlock, investorBuyout, NEW_MARKET_LINE, newMarketLine } from '../src/v04/engine/buyout';
 import { partnersEstimate } from '../src/v04/engine/progression';
+import { V2_ACTIVE } from './econGate';
 
 // E1b, lead ruling 2026-12-26: economy v2 is for new companies only, and from an Investor Buyout on.
 afterEach(() => { setFeature('econV2', null); resetEconV2Override(); useSaveEcon(null); });
@@ -15,12 +16,12 @@ const golden = (readdirSync(SAVES) as string[]).filter(f => f.endsWith('.json'))
 const read = (f: string) => readFileSync(`${SAVES}/${f}`, 'utf8') as string;
 
 describe('the econ: 2 save flag', () => {
-  it('switch off: a new company has no flag and runs today\'s economy', () => {
+  it.skipIf(V2_ACTIVE)('switch off: a new company has no flag and runs today\'s economy', () => {
     const c = newCompany('flag-off');
     expect('econ' in c).toBe(false);
     expect(ECON_V2.enabled).toBe(false);
   });
-  it('switch on: a new company is stamped econ: 2 and runs economy v2, through a save round-trip', () => {
+  it.skipIf(V2_ACTIVE)('switch on: a new company is stamped econ: 2 and runs economy v2, through a save round-trip', () => {
     setFeature('econV2', true);
     const c = newCompany('flag-on');
     expect(c.econ).toBe(2);
@@ -31,7 +32,7 @@ describe('the econ: 2 save flag', () => {
     expect(back.econ).toBe(2);
     expect(ECON_V2.enabled).toBe(true);
   });
-  it('switch on: every golden save loads on today\'s economy, unflagged, and re-encodes byte-identically to a switch-off load', () => {
+  it.skipIf(V2_ACTIVE)('switch on: every golden save loads on today\'s economy, unflagged, and re-encodes byte-identically to a switch-off load', () => {
     expect(golden.length).toBeGreaterThan(5);
     for (const f of golden) {
       const off = encodeSave(decodeSave(read(f)));
@@ -63,7 +64,7 @@ describe('an Investor Buyout moves an old save onto economy v2', () => {
     }
     throw new Error('no sellable golden save');
   };
-  it('switch on: the sale stamps econ: 2, v2 is in force after it, and the ceremony line shows before it', () => {
+  it.skipIf(V2_ACTIVE)('switch on: the sale stamps econ: 2, v2 is in force after it, and the ceremony line shows before it', () => {
     setFeature('econV2', true);
     const c = sellable();
     expect(c.econ).toBeUndefined();
@@ -75,7 +76,7 @@ describe('an Investor Buyout moves an old save onto economy v2', () => {
     expect(ECON_V2.enabled).toBe(true);
     expect(newMarketLine(sold)).toBe('');
   });
-  it('switch off: the sale is today\'s, with no flag and no line', () => {
+  it.skipIf(V2_ACTIVE)('switch off: the sale is today\'s, with no flag and no line', () => {
     const c = sellable();
     expect(newMarketLine(c)).toBe('');
     const sold = investorBuyout(c, 0);

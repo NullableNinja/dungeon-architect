@@ -37,3 +37,11 @@
 .pa-outcome .s2-st .pa-line { margin: 0; font: italic 600 var(--t-caption)/1.35 var(--f-body); color: var(--ds-text-2); }
 .pa-outcome .s2-st .pa-headline::after { content: none; display: none; } /* the stamp beside it is the seal */
 .s2-st-kicker .s2-st-h2 { text-transform: inherit; }
+/* R2: the short reveal. The result word fades up, the takings count up (useCountUp), the stamp lands last; a tap on the
+   statement shows everything at once (data-revealed). Reduced motion: no animation. */
+@keyframes s2-stamp-land { 0% { opacity: 0; transform: scale(1.7) rotate(-14deg); } 70% { opacity: 1; transform: scale(.94) rotate(-3deg); } 100% { opacity: 1; transform: none; } }
+.pa-outcome .s2-st .s2-st-title .v6-stamp { animation: s2-stamp-land var(--m-pop) var(--e-pop) var(--m-push) both; }
+.pa-outcome .s2-st .pa-headline { animation: ds-fade-in var(--m-base) var(--e-out) both; }
+.pa-outcome .s2-st[data-revealed] .s2-st-title .v6-stamp, .pa-outcome .s2-st[data-revealed] .pa-headline { animation: none; }
+:root[data-motion='reduced'] .pa-outcome .s2-st .s2-st-title .v6-stamp, :root[data-motion='reduced'] .pa-outcome .s2-st .pa-headline { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pa-outcome .s2-st .s2-st-title .v6-stamp, .pa-outcome .s2-st .pa-headline { animation: none; } }

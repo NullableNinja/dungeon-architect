@@ -11,13 +11,16 @@ import type { CompanyState } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
 import { awaySummary } from '../src/v04/engine/away';
 import { HqDesk, deskTiles, hubTiles, searchHq, trackText } from '../src/v04/ui/hq/HqDesk';
-import { partnersEstimate } from '../src/v04/ui/hq/partners';
+import { partnerPct, partnersEstimate } from '../src/v04/ui/hq/partners';
 import { rankCapInfo } from '../src/v04/ui/hq/caps';
 import { BUYOUT } from '../src/v04/engine/buyout';
 import { careerView } from '../src/v04/engine/promotion';
 import { MAX_RANK } from '../src/v04/engine/data';
 import { claimable, claimAll, inTray } from '../src/v04/ui/hq/inTray';
 import { hqGroups } from '../src/v04/ui/rooms';
+import { V2_ACTIVE } from './econGate';
+import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
+import { partnerRules } from '../src/v04/engine/buyout';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const fixture = (name: string) => readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8');
@@ -156,7 +159,7 @@ describe('Package C career review track on the desk (Package D rest)', () => {
 });
 
 describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)', () => {
-  it('before the first offer: the card is there, says when the investors come and what a partner does', async () => {
+  it.skipIf(V2_ACTIVE)('before the first offer: the card is there, says when the investors come and what a partner does', async () => {
     const c = load('fresh'), now = Date.now();
     const p = partnersEstimate(c);
     expect(p.unlocked).toBe(false);
@@ -164,11 +167,27 @@ describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)',
     const card = r.host.querySelector('[data-partners-card]')!;
     expect(card).not.toBeNull();
     expect(card.textContent).toContain(`Dungeon ${BUYOUT.unlockDungeon}`);
-    expect(card.textContent).toMatch(new RegExp(`each partner adds \\+${BUYOUT.sharePct}% to all gold, XP and monster stats`));
+    expect(card.textContent).toMatch(new RegExp(`each partner adds \\+${partnerPct()}% to all gold, XP and monster stats`)); // the live rule (v2: +3%)
     expect(card.querySelector('[data-sell-now]')).toBeNull();
     await r.done(); r.host.remove();
   });
-  it.each(['20h', '8h', 'state-buyout'])('%s: the count, the live "Sell now: +N partners" estimate and when it is worth selling', async name => {
+  // Economy v2 twin (lead ruling 2026-12-26, Q2 20261226-claude-v1-q2-033): under v2 the partner copy states v2's partner
+  // numbers (partnerRules(): +3% a partner, option D's offers), so today's BUYOUT numbers in the test no longer hold.
+  it('under economy v2, before the first offer the card says when the investors come and what a v2 partner adds', async () => {
+    ECON_V2.enabled = true;
+    try {
+      const c = load('fresh'), now = Date.now(), p = partnerRules();
+      expect(partnersEstimate(c).unlocked).toBe(false);
+      const r = await render(c, now);
+      const card = r.host.querySelector('[data-partners-card]')!;
+      expect(card).not.toBeNull();
+      expect(card.textContent).toContain(`Dungeon ${p.unlockDungeon}`);
+      expect(card.textContent).toMatch(new RegExp(`each partner adds \\+${p.sharePct}% to all gold, XP and monster stats`));
+      expect(card.querySelector('[data-sell-now]')).toBeNull();
+      await r.done(); r.host.remove();
+    } finally { resetEconV2Override(); }
+  });
+  it.skipIf(V2_ACTIVE).each(['20h', '8h', 'state-buyout'])('%s: the count, the live "Sell now: +N partners" estimate and when it is worth selling', async name => {
     const c = load(name), now = Date.now();
     const p = partnersEstimate(c);
     if (name === '20h') expect(p).toMatchObject({ offer: 52, worthIt: true });
@@ -186,7 +205,7 @@ describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)',
     expect(card.classList.contains('is-ready')).toBe(p.worthIt);
     await r.done(); r.host.remove();
   });
-  it('the estimate is pure and agrees with today’s buyout numbers (the E1b contract, switch off)', () => {
+  it.skipIf(V2_ACTIVE)('the estimate is pure and agrees with today’s buyout numbers (the E1b contract, switch off)', () => {
     const c = load('20h');
     const p = partnersEstimate(c);
     expect(partnersEstimate(c)).toEqual(p);
@@ -258,5 +277,75 @@ describe('the E6 walkthrough on HQ (introAllows)', () => {
     expect(!!r.host.querySelector('[data-partners-card]')).toBe(allRows);
     expect(!!r.host.querySelector('[data-rank-card]')).toBe(intro.introAllows(c, 'hq_rank'));
     await r.done(); r.host.remove();
+  });
+});
+
+describe('E8 and E1b seams on the hub and the Career sheet (S5)', () => {
+  it('the rank card says the next rank as E8 words it (rankGoalLine), unless the cap explains instead', async () => {
+    const { rankGoalLine } = await import('../src/v04/engine/promotion');
+    for (const name of ['8h', '20h']) {
+      const c = load(name);
+      const { host, done } = await render(c, Date.now());
+      const line = rankGoalLine(c), shown = host.querySelector('[data-rank-goal]')?.textContent ?? null;
+      if (line && !rankCapInfo(c).capped) expect(shown).toBe(line); else expect(shown).toBeNull();
+      await done();
+    }
+  });
+  it('an attribute shows E1b\'s soft-wall line exactly when softWall gives one', async () => {
+    const { softWall } = await import('../src/v04/engine/progression');
+    const { CareerSheet } = await import('../src/v04/ui/hq/CareerSheet');
+    const c = load('20h');
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await rAct(async () => root.render(<CareerSheet company={c} act={() => {}} />));
+    for (const li of host.querySelectorAll<HTMLElement>('[data-core]')) {
+      const core = li.dataset.core as Parameters<typeof softWall>[2];
+      const want = li.dataset.capped ? '' : softWall(c, 'rank', core).line;
+      expect(li.querySelector('.k-softwall')?.textContent ?? '').toBe(want);
+    }
+    await rAct(async () => root.unmount());
+  });
+});
+
+describe('E2 Divisions hand-off and E1b new market (S5)', () => {
+  it('the Divisions hand-off shows only with the endless switch on and divisions earned, with E2\'s Endless card', async () => {
+    const { setFeature } = await import('../src/v04/engine/features');
+    const { divisionsUnlocked } = await import('../src/v04/engine/divisions');
+    const c = load('20h');
+    setFeature('endless', false);
+    try {
+      let r = await render(c, Date.now());
+      expect(r.host.querySelector('[data-divisions-handoff]')).toBeNull();
+      await r.done();
+      setFeature('endless', true);
+      expect(divisionsUnlocked(c) && !divisionsUnlocked(load('fresh'))).toBe(true); // both branches are exercised
+      for (const x of [c, load('fresh')]) {
+        r = await render(x, Date.now());
+        const card = r.host.querySelector('[data-divisions-handoff]');
+        if (divisionsUnlocked(x)) {
+          expect(card?.textContent).toContain('The Postal and Kitchen divisions are now Endless boards.');
+          expect(card?.querySelector('[data-endless-card]')).toBeTruthy();
+        } else expect(card).toBeNull();
+        await r.done();
+      }
+    } finally { setFeature('endless', false); }
+  });
+  it('the sale ceremony says the new market while the sale moves the company onto economy v2', async () => {
+    const { setFeature } = await import('../src/v04/engine/features');
+    const { NEW_MARKET_LINE } = await import('../src/v04/engine/buyout');
+    const { SilentPartners } = await import('../src/v04/ui/Buyout');
+    const c = load('20h');
+    for (const on of [false, true]) {
+      setFeature('econV2', on);
+      try {
+        const host = document.createElement('div'); document.body.appendChild(host);
+        const root = createRoot(host);
+        await rAct(async () => root.render(<SilentPartners company={{ ...c, econ: undefined }} act={() => {}} onNotice={() => {}} onDone={() => {}} />));
+        const sell = [...host.querySelectorAll('button')].find(b => /^Sell the company/.test(b.textContent ?? ''))!;
+        await rAct(async () => sell.click());
+        expect(host.querySelector('[data-new-market]')?.textContent ?? null).toBe(on ? NEW_MARKET_LINE : null);
+        await rAct(async () => root.unmount());
+      } finally { setFeature('econV2', false); }
+    }
   });
 });

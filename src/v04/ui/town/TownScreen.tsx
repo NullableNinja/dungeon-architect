@@ -131,7 +131,16 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
   const opened = stops.filter(s => s.kind === 'place').map(s => s.b.id).join(',');
   const was = openedSeen.get(company.seed);
   const fresh = was === undefined ? [] : opened.split(',').filter(id => id && !was.split(',').includes(id));
-  useEffect(() => { if (fresh.length) { play('building_open'); haptic('light', street.current); } openedSeen.set(company.seed, opened); }, [opened, company.seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  // E6: a place that opens while you are away from it, with something free there (the walkthrough's Tavern at b4, its free
+  // hire), takes the street to it, so its coach mark rings a building on screen (the first stop is chosen only at mount).
+  useEffect(() => {
+    if (fresh.length) {
+      play('building_open'); haptic('light', street.current);
+      const j = stops.findIndex(s => s.kind === 'place' && fresh.includes(s.b.id) && !!s.f.free);
+      if (j >= 0 && j !== curRef.current) goRef.current(j, false);
+    }
+    openedSeen.set(company.seed, opened);
+  }, [opened, company.seed]); // eslint-disable-line react-hooks/exhaustive-deps
   // doc 62 §2: the street's quiet bed plays only while the Town is on screen (and the Sound setting is on)
   useEffect(() => { setTownAmbience(true); return () => setTownAmbience(false); }, []);
 
@@ -177,6 +186,7 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
     }
     window.setTimeout(() => { if (target.current === to) target.current = null; }, 900);
   }, [stops.length]);
+  const goRef = useRef(go); goRef.current = go;
   // Open on the remembered place (or the next step) without a glide; a finger on the strip ends any step in flight.
   useLayoutEffect(() => {
     const el = street.current; const w = width();
@@ -309,7 +319,7 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
               <span className="tw-dir-face" aria-hidden="true">{face}</span><span><b>{b.name}</b><small>{f.locked ?? 'Opens later'}</small></span><span /></div>;
             const t = stops[j]!.todo;
             return <button key={b.id} type="button" className={`tw-dir-row ds-press${j === cur ? ' is-here' : ''}`} data-go={b.id}
-              onClick={() => { setDirectory(false); play('tap'); window.setTimeout(() => go(j, false), 0); }}>
+              onClick={e => { setDirectory(false); lastPlace = b.id; enter(b, e.currentTarget); }}>{/* the case study: a Directory row opens the place in one tap */}
               <span className="tw-dir-face" aria-hidden="true">{face}</span>
               <span><b>{b.name}</b><small>{f.status}</small></span>
               {t ? <span className="tw-pip" aria-label={`${t} to do`}>{t}</span> : <span />}

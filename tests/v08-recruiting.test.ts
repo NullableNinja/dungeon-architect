@@ -26,6 +26,7 @@ beforeAll(async () => { await prefetchStatement(); }); // loaded once, it render
  * Merger fee base 150, and Exit Interview vouchers (25% per frontier win, hold 3, one free tavern hire each).
  */
 const load = (name: string) => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
+import { V2_ACTIVE } from './econGate';
 /** 8 h golden company: rank 4, dungeons 1–5 cleared, frontier dungeon 6, plenty of staff (hires cost gold). */
 const mid = (): CompanyState => { const c = load('8h'); return { ...c, prefs: { ...c.prefs, autoEquip: false } }; }; // auto-equip off: speed only
 const withRaids = (c: CompanyState, raids: number): CompanyState => ({ ...c, counters: { ...c.counters, raids } });
@@ -37,7 +38,7 @@ const rolls = (c: CompanyState, k: number) => createRng(`${c.seed}:raid:${k}`, '
 const counterWhere = (c: CompanyState, want: boolean) => { for (let k = 0; ; k++) if (rolls(c, k) === want) return k; };
 
 describe('v0.8 recruiting D1: Merger fee base 150', () => {
-  it('the fee is round(150 × 3^tier × 1.42^(rank − 1)); doc 36 §2 table', () => {
+  it.skipIf(V2_ACTIVE)('the fee is round(150 × 3^tier × 1.42^(rank − 1)); doc 36 §2 table', () => {
     expect(PROMOTE.feeBase).toBe(150);
     expect([promoteFee({ rank: 1 }, 'common'), promoteFee({ rank: 1 }, 'uncommon'), promoteFee({ rank: 1 }, 'rare')]).toEqual([150, 450, 1350]);
     expect([promoteFee({ rank: 2 }, 'common'), promoteFee({ rank: 3 }, 'common'), promoteFee({ rank: 3 }, 'rare'), promoteFee({ rank: 8 }, 'common')]).toEqual([213, 302, 2722, 1746]);

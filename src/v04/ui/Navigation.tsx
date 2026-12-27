@@ -98,19 +98,22 @@ export function DefendFix({ fix }: { fix?: { label: string; kind: string; onFix:
  * tap: "Fix · Train Grit Lv 8 → 9 · 70 gold". The read runs on idle after paint, never in the Defend tap's path, and
  * again when the company changes. Defend itself still works; the fix is the suggestion.
  */
-export function DefendRiskFix({ company, act, state }: { company: CompanyState; act: Act; state: DefendState }) {
-  const risky = state.mode === 'start' && needsFix(state.threat);
+export function DefendRiskFix({ company, act, state, room }: { company: CompanyState; act: Act; state: DefendState;
+  /** the room on show: the Dungeons room never gets the dock (its board's Now cell names the same fix; lead, S2's 360×640 board) */ room?: Room }) {
+  const risky = state.mode === 'start' && needsFix(state.threat) && room !== 'dungeons';
   const [fix, setFix] = useState<BestFixRow | null>(null);
   useEffect(() => {
     if (!risky) { setFix(null); return; }
     let live = true;
-    const run = () => { if (live) setFix(bestFix(company, state.target)); };
+    // the same fix already the screen's primary (S2's BestFix, .s2-best-fix): no second copy in the dock
+    const run = () => { if (live) setFix(document.querySelector('.s2-best-fix') ? null : bestFix(company, state.target)); };
     const idle = typeof window.requestIdleCallback === 'function'; // Safari has none
     const id = idle ? window.requestIdleCallback(run, { timeout: 1500 }) : window.setTimeout(run, 300);
     return () => { live = false; if (idle) window.cancelIdleCallback(id); else window.clearTimeout(id); };
   }, [risky, company, state.target]);
   if (!risky || !fix) return null;
-  return <div className="ds-dock" role="group" aria-label="Quick actions">
+  // data-dock="best-fix": hidden under 700 px of viewport height (shell/v2-shell.css), where the room needs the space
+  return <div className="ds-dock" role="group" aria-label="Quick actions" data-dock="best-fix">
     <button type="button" className="ds-fix ds-press" data-fix="best" data-best-fix onClick={() => { act(fix.apply, 'level'); armTapShield(); }}>
       <small>Fix</small><span>{fix.title} · {fix.cost}</span></button>
   </div>;

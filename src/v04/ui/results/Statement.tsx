@@ -15,6 +15,9 @@ import { ECON_V2 } from '../../engine/econV2';
 import { readyForNext } from '../../engine/progression';
 import { NextCard } from '../kit';
 import { bestFix } from '../raid/BestFix'; // S2 / R2: the fix is the primary (Q1-001)
+import { nextSteps } from '../../engine/nextStep';
+import { localDateKey } from '../../engine/daily';
+import { strengthNote } from '../../engine/advice';
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
@@ -107,11 +110,29 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   // waits on it. One fix per statement: once taken (or the player starts the next raid) Next raid is the primary again.
   const [fixed, setFixed] = useState(false);
   useEffect(() => { setFixed(false); }, [o]);
+  const [revealed, setRevealed] = useState(false); // R2: the short reveal (the takings count up, the stamp lands); a tap skips it
+  useEffect(() => { setRevealed(false); }, [o]);
   const lossRead = useMemo(() => (!o.won && !o.abandoned ? safeLossRead(company, o) : null), [o, company]);
   // The lead (Q1 report 02): when the loss read gives no fix to apply (a herding tip), the best fix still leads if there is
   // one (raid/BestFix: the same advice ranking as the Menu's answer and the first-raid card).
   const altFix = useMemo(() => (!o.won && !o.abandoned && lossRead && lossRead.fix.kind !== 'apply' ? bestFix(company, o.dungeon) : null), [o, company, lossRead]);
-  const dockFix: { title: string; cost: string; apply: (c: CompanyState) => CompanyState } | null = lossRead?.fix.kind === 'apply' ? lossRead.fix : altFix;
+  // H1-010 (the lead's ruling): after a loss the engine's first next step is the odds fix (`advice:<kind>`); the dock
+  // takes exactly that row, so the statement, Now and the Defend chip name one fix. The loss read is the fallback.
+  const adviceRow = useMemo(() => {
+    if (o.won || o.abandoned) return null;
+    try { const r = nextSteps(company, Date.now(), localDateKey(new Date()), 1)[0]; return r && r.id.startsWith('advice:') && 'apply' in r.go && r.apply ? r : null; } catch { return null; }
+  }, [o, company]);
+  const dockFix: { title: string; cost: string; apply: (c: CompanyState) => CompanyState } | null = adviceRow
+    ? { title: adviceRow.text, cost: adviceRow.cost ?? 'Free', apply: adviceRow.apply! }
+    : lossRead?.fix.kind === 'apply' ? lossRead.fix : altFix;
+  // H1-013: when no fix lifts Long odds, the honest priced path under the Why. Read after paint (15–80 ms the first time).
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => {
+    setNote(null);
+    if (o.won || o.abandoned || company.raid) return;
+    const id = setTimeout(() => { try { setNote(strengthNote(company, o.dungeon)?.line ?? null); } catch { setNote(null); } }, 0);
+    return () => clearTimeout(id);
+  }, [o, company]);
   const fixFirst = !fixed && nextStaffed && !(autopilot !== 'off' && tooManyLosses) && !!dockFix;
   const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand && !clocked && !fixFirst;
   const [countdown, setCountdown] = useState(gateOpen ? AUTO_NEXT_SECONDS : 0);
@@ -163,14 +184,15 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
     <FirstLossPointer company={company} onBack={() => openStations(o.dungeon)} />
     {/* R2 (doc 69 step 2, lane 1 results; LANGUAGE C10): what happened, why, what next, on one page. The paper form's
         title and meta rows give way to a kicker line; the result is the big word with its stamp. */}
-    <section className="v6-sheet pa-sheet s2-st" data-kind="statement" aria-labelledby="pa-st-title" data-won={o.won || undefined}>
+    <section className="v6-sheet pa-sheet s2-st" data-kind="statement" aria-labelledby="pa-st-title" data-won={o.won || undefined} data-revealed={revealed || undefined}
+      onPointerDown={() => setRevealed(true)} /* R2: a tap skips the reveal from the first frame */>
       <header className="s2-st-head">
         <div className="s2-st-kicker"><h2 id="pa-st-title" className="s2-st-h2">Quarterly Statement</h2><span className="pa-kicker">{o.raidNo ? `Raid ${Math.min(o.raidNo, total)}` : 'Raid'} · {nameOf(d)} · {o.partyName}</span></div>
         <div className="s2-st-title"><p className="v6-outcome-headline pa-headline">{o.won ? 'Repelled' : o.abandoned ? 'Left by hand' : 'Escaped'}</p>
           <Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} /></div>
       </header>
-      <Numbers o={o} />
-      {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} inDock={fixFirst} />}
+      <Numbers o={o} skip={revealed} />
+      {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} inDock={fixFirst} dockTitle={fixFirst ? dockFix?.title : undefined} note={note} />}
       {ready && ready.next === nextN && <NextCard ready kicker="Ready" title={ready.text} go={`Go to D${ready.next}`} onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} />}
       {o.cleared && <p className="v4-unlock pa-unlock">Dungeon cleared. {o.newDungeon ? `${nameOf(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {nameOf(d)} for passive income.</p>}
       {!o.won && !o.abandoned && <SoClose company={company} o={o} hideWhy />}{/* v1 juice R-015: the so-close line; the why is above */}
@@ -221,16 +243,17 @@ function resultLine(c: CompanyState, o: RaidOutcome): string {
 }
 
 /** Three big numbers that count up: gold, souls, gear. */
-function Numbers({ o }: { o: RaidOutcome }) {
+function Numbers({ o, skip = false }: { o: RaidOutcome; /** R2: the reveal was skipped: show the totals at once */ skip?: boolean }) {
   const gear = o.items.length;
   return <div className="pa-nums" role="list" aria-label="Takings">
-    <Num icon={<UiIcon name="gold" />} value={o.gold} label="gold" delay={0} sign />
-    <Num icon={<UiIcon name="soul" />} value={o.souls ?? 0} label="souls" delay={150} sign />
-    <Num icon={<UiIcon name="chest" />} value={gear} label={o.issued ? 'gear, equipped' : 'gear'} delay={300} />
+    <Num icon={<UiIcon name="gold" />} value={o.gold} label="gold" delay={0} sign skip={skip} />
+    <Num icon={<UiIcon name="soul" />} value={o.souls ?? 0} label="souls" delay={150} sign skip={skip} />
+    <Num icon={<UiIcon name="chest" />} value={gear} label={o.issued ? 'gear, equipped' : 'gear'} delay={300} skip={skip} />
   </div>;
 }
-function Num({ icon, value, label, delay, sign = false }: { icon: ReactNode; value: number; label: string; delay: number; sign?: boolean }) {
-  const shown = useCountUp(value, delay);
+function Num({ icon, value, label, delay, sign = false, skip = false }: { icon: ReactNode; value: number; label: string; delay: number; sign?: boolean; skip?: boolean }) {
+  const counted = useCountUp(value, delay);
+  const shown = skip ? value : counted;
   return <div className="pa-num" role="listitem" aria-label={`${sign && value > 0 ? '+' : ''}${abbreviate(value)} ${label}`} data-value={value}>
     {icon}<b aria-hidden="true">{sign && value > 0 ? '+' : ''}{abbreviate(shown)}</b><small aria-hidden="true">{label}</small>
   </div>;
@@ -279,11 +302,11 @@ function NextUp({ f, company }: { f: NextForecast; company: CompanyState }) {
 }
 
 /** On a loss: why, and exactly one fix (the same read as the LossPause card; the full list is under Get stronger). */
-function WhyFix({ company, act, why, nextRaid, inDock = false }: { company: CompanyState; act: Act; why: ReturnType<typeof lossPauseRead>; nextRaid: number | null; /** the fix is the dock's primary */ inDock?: boolean }) {
+function WhyFix({ company, act, why, nextRaid, inDock = false, dockTitle, note }: { company: CompanyState; act: Act; why: ReturnType<typeof lossPauseRead>; nextRaid: number | null; /** the fix is the dock's primary */ inDock?: boolean; /** the dock's fix, named here so the page shows one */ dockTitle?: string; /** H1-013 strengthNote line */ note?: string | null }) {
   void company;
   const { fix } = why;
   return <section className="pa-why" data-loss-why aria-label={`Why: ${why.why}`}>
-    <div><b data-loss-reason>Why: {why.why}</b>{fix.kind === 'herd' && <small data-loss-fix="herd">{fix.line}</small>}{fix.kind === 'apply' && <small>{fix.title}</small>}</div>
+    <div><b data-loss-reason>Why: {why.why}</b>{fix.kind === 'herd' && <small data-loss-fix="herd">{fix.line}</small>}{dockTitle ? fix.kind !== 'herd' && <small>{dockTitle}</small> : fix.kind === 'apply' && <small>{fix.title}</small>}{note && <small data-strength-note>{note}</small>}</div>
     {fix.kind === 'apply' && !inDock && <button type="button" className="pa-fix" data-loss-fix="apply" onClick={() => { act(fix.apply, 'level'); armTapShield(); /* REX29-03: the next fix renders under the finger */ }}>
       Do it<small>{fix.cost}{nextRaid ? ` · for raid ${nextRaid}` : ''}</small></button>}
   </section>;

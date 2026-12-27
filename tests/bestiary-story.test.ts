@@ -70,3 +70,13 @@ describe('story spine (docs/75 §6)', () => {
     }
   });
 });
+
+describe('the Nemesis mid-raid aside rotates (v1 W7 line-pool rule)', () => {
+  it('walks six lines as raids against it accumulate, with no repeat in a row of six', async () => {
+    const { nemesisLines } = await import('../src/v04/engine/nemesis');
+    const lines = Array.from({ length: 6 }, (_, k) => nemesisLines({ seed: 'n-1', nemesis: { met: 1, at: 3, beaten: 0, escaped: k } }, true).midLine);
+    expect(new Set(lines).size).toBe(6);
+    expect(nemesisLines({ seed: 'n-1' }, false).midLine).toContain('noting the boss room');
+    for (const l of lines) { expect(l).not.toMatch(/!/); expect(l.toLowerCase()).not.toContain('bones'); }
+  });
+});
