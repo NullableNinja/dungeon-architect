@@ -120,3 +120,6 @@
 .ca-title { grid-column: 1 / -1; color: var(--ds-on-dark); font: 400 var(--t-h2)/1.15 var(--f-brush); }
 .ca-bar, .ca-line { grid-column: 1 / -1; }
 .ds-app .ds-titlebar[data-room="competitor"] h1 { font-size: var(--t-v2-help); } /* the longest room name: whole at 360, not "Competitor A…" */
+/* three Boardroom tabs wrap to two lines at 360: keep the active underline under the words, not through them */
+.br-room .k-tabs > button { padding-bottom: var(--s3); line-height: 1.05; }
+.br-room .k-tabs > button[aria-selected='true']::after { bottom: 3px; }
