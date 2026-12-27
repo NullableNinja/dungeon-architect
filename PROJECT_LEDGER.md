@@ -11939,3 +11939,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-row2-pr107-sync-001 -->
 ### 20261227-codex-row2-pr107-sync-001 — Reconcile art PR #107
 - Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr107-sync-001.md).
+
+<!-- change: 20261227-codex-row2-foundry-001 -->
+### 20261227-codex-row2-foundry-001 — Row 2 Foundry Works battles and Dungeon Heart
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-foundry-backgrounds` into `codex/row2-sewer-backgrounds`. Tommy's approved papercraft production rollout.
+- Repainted the four ordinary Foundry stages and Dungeon 5's active final gate with shift transfer, mold approval, slag sorting, tool returns and the Crucible Pour. The dedicated ordinary v1 and established final v3 sources keep their runtime IDs. Legacy and portrait artwork remain intact.
+- The official processor emitted five backdrops and checked 32 unique Foundry output slots. The scene validator passed all 16 slots. Both native 390 × 844 comparisons matched outside the arena. [Work log](worklogs/codex/20261227-codex-row2-foundry-001.md).
+
+<!-- change: 20261227-codex-row2-pr110-sync-001 -->
+### 20261227-codex-row2-pr110-sync-001 — Reconcile art PR #110
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr110-sync-001.md).
