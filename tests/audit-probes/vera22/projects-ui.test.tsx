@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CompanyState } from '../../../src/v04/engine/company';
 import { decodeSave } from '../../../src/v04/engine/save';
 import { clockIn, startOvertime } from '../../../src/v04/engine/projects';
-import { OvertimeView } from '../../../src/v04/ui/results/Projects';
+import { OvertimeView } from '../../../src/v04/ui/results/ProjectsViews';
 import { useLadder } from '../../../src/v04/ui/system/ladder';
 import type { Act } from '../../../src/v04/ui/act';
 
