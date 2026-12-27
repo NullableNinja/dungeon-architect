@@ -10,7 +10,8 @@ import type { Act } from '../act';
 import { DialogScope } from '../focus';
 import { KitButton, LockChip } from '../kit';
 import { LiaisonDesk } from '../siteVisit/Liaison';
-import { competitorStatus, VISIT_DAYS } from './competitor';
+import { competitorStatus, ladderAgent, ladderRead, VISIT_DAYS } from './competitor';
+import { abbreviate } from '../../engine/format';
 import './boardroom.css';
 
 const Screen = lazy(() => import('../siteVisit/SiteVisitScreen').then(m => ({ default: m.SiteVisitScreen })));
@@ -26,13 +27,34 @@ export function CompetitorRoom({ company, act, now = Date.now }: { company: Comp
 export function CompetitorSection({ company: c, act, now = Date.now }: { company: CompanyState; act: Act; now?: () => number }) {
   const [open, setOpen] = useState(false);
   const s = competitorStatus(c, now());
+  // the rival ladder (E9, behind `rivalLadder`): "Run Level N" sends the most senior free agent at once (Auto on) and
+  // opens the screen to watch; with nobody signed yet it opens the screen to recruit
+  const ladder = s.stage === 'locked' ? null : ladderRead(c);
+  const runLadder = ladder && s.stage === 'none' && !s.block;
+  const agent = runLadder ? ladderAgent(c, now()) : null;
+  const primary = runLadder ? `Run Level ${ladder.level}` : s.primary;
+  const sub = runLadder ? `+${abbreviate(ladder.gold)} gold · +${ladder.intel} Intel · Auto on` : s.block ?? s.sub;
+  const go = () => {
+    if (runLadder && agent) {
+      const level = ladder.level, when = Date.now();
+      void import('../../engine/siteVisit').then(m => { act(x => { try { return m.startAgentVisit(x, agent, when, { ladder: level }); } catch { return x; } }, 'card'); setOpen(true); });
+      return;
+    }
+    setOpen(true);
+  };
   return <div className="ca-section" data-visit={s.stage}>
     <section className="br-next bo-sum" aria-label="Site Visit status">
-      <small className="bo-kicker">Site Visits</small>
-      <b className="ca-title" data-ca-title>{s.title}</b>
+      <small className="bo-kicker" data-ladder-kicker={ladder ? '' : undefined}>{ladder ? `${ladder.className} · Level ${ladder.level}${ladder.best ? ` · best ${ladder.best}` : ''}` : 'Site Visits'}</small>
+      <b className="ca-title" data-ca-title>{runLadder ? ladder.name : s.title}</b>
       {s.stage === 'visit' && <i className="bo-bar ca-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (s.day / VISIT_DAYS) * 100)}%` }} /></i>}
       {s.stage === 'locked' ? <span className="ca-line"><LockChip what={s.line} /></span> : <small>{s.line}</small>}
-      {s.stage !== 'locked' && <KitButton variant="primary" wide className="bo-primary" data-ca-primary reason={s.block ?? undefined} sub={s.block ?? s.sub} onClick={() => setOpen(true)}>{s.primary}</KitButton>}
+      {ladder && <>
+        <small className="ca-mile" data-ladder-milestone>Next milestone · {ladder.milestone}</small>
+        <ol className="ca-strip" aria-label={`The rival ladder: best level ${ladder.best} of 1,000`}>{ladder.strip.map(k =>
+          <li key={k.name} title={k.name} data-done={k.done >= 1 || undefined}><i style={{ width: `${Math.round(k.done * 100)}%` }} /></li>)}</ol>
+        {ladder.sharePct > 0 && <small className="ca-share" data-market-share>Market Share +{ladder.sharePct}% gold, for good</small>}
+      </>}
+      {s.stage !== 'locked' && <KitButton variant="primary" wide className="bo-primary" data-ca-primary reason={s.block ?? undefined} sub={sub} onClick={go}>{primary}</KitButton>}
     </section>
     {s.stage !== 'locked' && <LiaisonDesk company={c} />}{/* docs/58 §9.3: the Liaison wall, looks only */}
     {open && <DialogScope><Suspense fallback={null}><Screen company={c} act={act} onClose={() => setOpen(false)} /></Suspense></DialogScope>}
