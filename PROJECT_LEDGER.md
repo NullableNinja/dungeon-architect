@@ -13389,3 +13389,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - A1's art gate is now: processor → `bake-paper-outline.py` → `bake-paper-outline.py --check` → validators.
 - Merge: the ledger union (1,860 markers). The switch guard now expects no `goBar` (retired by K1) and `LIVE = ['trueScale']`.
 - Evidence: bake check 667/667; validators PASS; tsc 0; vitest 4,301 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-a1-038.md).
+
+<!-- change: 20261227-codex-row2-company-icons-001 -->
+### 20261227-codex-row2-company-icons-001 — Repaint Company icons and investors
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-company-icons`.
+- Repaints the isolated art atlases for investors, Strategy Board nodes, career badges, Case Files tabs and Briefing objectives. The existing icon IDs, poses, layout and writer metadata are preserved.
+- Validation: 80 runtime files. See the work log for source and processor checks.
+- [Work log](worklogs/codex/20261227-codex-row2-company-icons-001.md).
