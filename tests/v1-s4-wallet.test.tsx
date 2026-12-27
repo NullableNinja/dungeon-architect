@@ -6,7 +6,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { newDungeon } from '../src/v04/engine/dungeon';
-import { WalletSheet, bonesFolded } from '../src/v04/ui/CurrencySheet';
+import { bonesFolded } from '../src/v04/ui/CurrencySheet';
+import { WalletSheet } from '../src/v04/ui/WalletSheet'; // K1: the sheets are a chunk of their own
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;

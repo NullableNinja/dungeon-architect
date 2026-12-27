@@ -23,7 +23,7 @@ LIBRARY = Path(__file__).resolve().parent
 REPO = LIBRARY.parents[1]
 RUNTIME = Path("src/v04/art/v05/town")
 LEGACY_BATCHES = ("T1", "T2", "T3")
-REPAINT_BATCHES = ("S1", "S2", "S3", "S4", "S5")
+REPAINT_BATCHES = ("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8")
 BATCHES = LEGACY_BATCHES + REPAINT_BATCHES
 BUILDINGS = {
     "T1": {
@@ -76,11 +76,22 @@ REPAINT_FACADES = {
     "S4": {
         "events": (600, 900, True, (("shred", 3),)),
     },
-    # S5 (the lead, 2026-12-26): the Store, the Bestiary and the Endless Dungeon get their places on the street
+    # S5 (the lead, 2026-12-26): the Store's place on the street (Bestiary and Endless dropped on 2026-12-27: they fold
+    # into the Tavern and Dungeons)
     "S5": {
         "store": (600, 900, True, ()),
-        "bestiary": (600, 900, True, ()),
-        "endless": (600, 900, True, ()),
+    },
+    # S6 (the lead and S7, 2026-12-26): the Competitor Analysis place, a rival's premises on the street
+    "S6": {
+        "competitor": (600, 900, True, ()),
+    },
+    # S7 (Tommy's six approved Town buildings, 2026-12-27): the Monster Mixer
+    "S7": {
+        "mixer": (600, 900, True, ()),
+    },
+    # S8 (same request; HOLD in the queue: S2's `memo` already draws the Notice Board place)
+    "S8": {
+        "notices": (600, 900, True, ()),
     },
 }
 REPAINT_SCENERY = {
@@ -106,6 +117,9 @@ REPAINT_SCENERY = {
     },
     "S4": {},
     "S5": {},
+    "S6": {},
+    "S7": {},
+    "S8": {},
 }
 REPAINT_TILEABLE = {"sky", "skyline-far", "skyline-mid", "skyline-near", "road", "fog", "bunting"}
 SEAM_HALF, SEAM_BAND, SEAM_WINDOW, SEAM_OUTER = 256, 32, 32, 160

@@ -16,7 +16,8 @@ import { withReward } from './reward/store'; // v0.8 WP-06
 import { claimMoment } from './reward/moments'; // v0.8 WP-06
 import { BoardStage, boardStaging } from './board/BoardStage'; // v0.12: Diorama or Classic (Settings › Board)
 import { boardNoteLines, dismissBoardNote } from '../engine/reshape'; // v0.12
-import { ManageDrawer, type ManageTarget } from './ManageDrawer';
+import type { ManageTarget } from './ManageDrawer';
+import { ManageDrawerLazy as ManageDrawer } from './lazyScreens'; // K1 (bundle budget): the manage sheet is a chunk, opened on a tap
 import { Drawer } from './paper';
 import { TempAgency } from './TempAgency';
 import { GoalsStrip, type HomeLink } from './AwayGoals'; // v0.8 WP-05 / WP-11

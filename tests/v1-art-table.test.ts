@@ -27,7 +27,8 @@ describe('compact art table (build only)', () => {
   const files = walk(ROOT);
   const { table, emit } = buildArtTable(files, (rel: string) => readFileSync(`${ROOT}/${rel}`));
   const expanded = expand(tableSource(table), 'https://example.test/game/assets/index-abc.js');
-  const globKeys = Object.keys(import.meta.glob('../src/v04/art/v05/**/*.webp', { query: '?url' })).map(k => k.replace('../src/v04/', '../'));
+  // the same glob as artFiles.ts: the portrait stages are the Site Visit chunk's own (art-table.mjs LAZY_GROUPS)
+  const globKeys = Object.keys(import.meta.glob(['../src/v04/art/v05/**/*.webp', '!../src/v04/art/v05/stages/portrait/*.webp'], { query: '?url' })).map(k => k.replace('../src/v04/', '../'));
 
   it('artFiles.ts still has the glob the plugin replaces', () => {
     expect(readFileSync('src/v04/ui/artFiles.ts', 'utf8')).toMatch(GLOB_STATEMENT);
