@@ -12810,3 +12810,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-039 -->
 ### 20261227-claude-v1-s2-039 — S2/R2 (preview): the clearance line shows on the statement too (the Dungeons room shows it while a raid result is up); the Big Call stamp stays on one line; the raid's in-page back goes (the GO bar is permanent)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on the lead's items from Q3's sweep. [Work log](worklogs/claude/20261227-claude-v1-s2-039.md).
+
+<!-- change: 20261227-claude-v1-i1-055 -->
+### 20261227-claude-v1-i1-055 — I1: H1 B1/B2 plus aria-modal away sheet, S5 Site Visit a11y, S6 Help links, S2 ClearanceLine on the Statement merged; all C1 GO bugs in
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.35.4.
+- Merged H1 e94c46c0, S5 cf29e3b2, S6 8c26ca7c and S2 4a160207. TownScreen's featureOn import restored at v1-build's position. Entry JS 549,207; liveJs 816,774; allJs 921,717.
+- Gates: tsc 0; typecheck 0; vitest 4,128 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-055.md).
