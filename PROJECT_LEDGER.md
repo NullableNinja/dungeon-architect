@@ -11031,3 +11031,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v0331-live-001 — v0.33.1 verified live
 - Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.33.1 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 913d2bfb (bundle index-uBO4nnDb.js) after 60 s. Live phone smoke: 166 passed .
+
+<!-- change: 20261227-claude-v0340-001 -->
+### 20261227-claude-v0340-001 — Version 0.34.0: the six buildings and the ‹ Back · GO · Town bar go live
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Built from claude/v1-ui 48e484ff (I1 round 32: v1-build 2c8ac234 + K1 GO bar follow-ups + S4 Blacksmith + S3/S7 hiring move), merged with the v0.33.1 live record.
+- `goBar` is on for everyone (Tommy approved the navigation case study and asked for v0.34 live): the game opens to Town, six building cards with one-tap actions (Dungeons, Monster Mixer, Tavern, Blacksmith, Head Office, Notice Board), the ‹ Back · GO · Town bar above every sheet, GO from one next-task engine.
+- Every other switch (rival ladder, hero side, recruit tiers, econ v2, events, store…) stays preview-only until its guards pass.
+- package.json and package-lock.json go to 0.34.0. [Work log](worklogs/claude/20261227-claude-v0340-001.md).
