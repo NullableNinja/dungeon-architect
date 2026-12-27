@@ -11048,3 +11048,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e9-037 -->
 ### 20261227-claude-v1-e9-037 — Sell market intel recalibrated on a whole trip's Intel (Site Visit + ladder, ≤ 1,400 + ladderIntel), gold at level 1: ≤ 18% of any playable trip's gold
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Q2's LONG run measured 141–397%). tsc 0; rival-ladder 21 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-037.md).
+
+<!-- change: 20261227-claude-v1-e9-038 -->
+### 20261227-claude-v1-e9-038 — Q2's latest rival-ladder guard and study (-050, quiet trips per the lead's option (a)) taken unchanged
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead). Full vitest 3929 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-038.md).
