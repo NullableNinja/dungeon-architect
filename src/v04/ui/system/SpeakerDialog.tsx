@@ -2,11 +2,11 @@
  * S5 (spec from S2's brief): the speaker dialogue card. A centred Popup in the overlay queue's modal lane: the portrait
  * (a sprite node, which carries A1's crop data, or an image URL cropped by fitCrop's focal point; initials when neither), the name and role,
  * the whole line and Continue (focused on open). `role="dialog"`; Back and Escape continue too. With `autoDismissMs`
- * (Autopilot, 4×) it continues by itself; reduced motion drops the scale-in. Lazy (speakerQueue's host loads it).
+ * (Autopilot, 4×) it continues by itself; reduced motion drops the scale-in. Lazy (in speakerCore's chunk).
  */
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { Popup } from '../shell/Popup';
-import type { SpeakerLine } from './speakerQueue';
+import type { SpeakerLine } from './speakerCore';
 import './speaker.css';
 
 /** fitCrop: the CSS that crops a portrait to the round frame on its focal point (object-fit cover). */
@@ -31,4 +31,3 @@ export function SpeakerDialog({ speakerId, name, role, art, portrait, focus, lin
     {autoDismissMs ? <i className="sp-timer" aria-hidden="true" style={{ '--sp-ms': `${autoDismissMs}ms` } as CSSProperties} /> : null}
   </Popup>;
 }
-export default SpeakerDialog;

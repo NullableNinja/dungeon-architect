@@ -32,13 +32,9 @@ test('a fresh phone session finishes a raid and returns Home', async ({ app }, i
   await expect(report).toBeVisible();
   await checkScreen(app, info, 'first-incident');
   await button(report, /^open the doors$/i).tap();
-  // S5: the party's leader says their opening line in the speaker card (once per raid); the player taps Continue.
-  const speaker = page.getByRole('dialog').filter({ has: page.locator('[data-speaker-continue]') });
-  await expect(speaker).toBeVisible();
-  await expect(page.locator('[data-speaker-continue]')).toBeFocused();
-  await checkScreen(app, info, 's5-speaker-card');
-  await page.locator('[data-speaker-continue]').tap();
-  await expect(speaker).toBeHidden();
+  // S5 (the lead's ruling): the first raid ever has no party card; Pip's beats own that moment (E6).
+  await page.waitForTimeout(300);
+  await expect(page.locator('[data-speaker-continue]')).toHaveCount(0);
   await dismissCoach(page);
   // Raid room: the speed lives in the mode chip's pop-over beside Roll.
   await page.locator('[data-raid-mode-chip]').tap();

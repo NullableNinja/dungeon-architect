@@ -14,8 +14,7 @@ import { dname } from '../../engine/nextStep';
 import { EventIconArt } from '../events/EventLayer';
 import { EMPTY_QUEUE, cardDurationMs, cardsForChange, cardsForEntry, queueReducer, readableAtSpeed, type EventCard } from '../events/eventCards';
 import { floorLine, floorText, type FloorLine } from '../events/floor';
-import { raidSpeakerLine, speakerDismissMs } from '../events/raidSpeakers';
-import { showSpeaker, speakers } from './speakerQueue';
+import { dropSpeakers } from './speakerQueue';
 import './ticker.css';
 
 const LEAVE_MS = 160;
@@ -32,8 +31,8 @@ export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked,
   if (!seen.current) seen.current = new WeakSet(r.log);
   const prev = useRef(r);
   // S5: a line with a speaker (the party's intro and mid-boss line) is also the speaker pop-up, once per speaker per raid.
-  const speak = (e: Landing) => { const l = raidSpeakerLine(r, e); if (l) showSpeaker(l, { onceKey: r.seed, autoDismissMs: speakerDismissMs(autopilot, speed) }); };
-  useEffect(() => { const intro = r.log[0]; if (r.turn === 0 && intro) speak(intro); const seed = r.seed; return () => speakers.drop(seed); }, [r.seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const speak = (e: Landing) => { if (mayHaveSpeaker(e)) void import('../events/raidSpeakers').then(m => m.speakEntry(company, r, e, { autopilot, speed })); };
+  useEffect(() => { const intro = r.log[0]; if (r.turn === 0 && intro) speak(intro); const seed = r.seed; return () => dropSpeakers(seed); }, [r.seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const pending = useRef<EventCard[]>([]);
   const serial = useRef(0);
   const [waiting, setWaiting] = useState(0);
@@ -108,6 +107,9 @@ export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked,
       <i className="ds-ticker-timer" aria-hidden="true" />
     </button></>;
 }
+
+/** Cheap: only the party's opening line and its mid-boss line can speak (events/raidSpeakers decides the rest, lazily). */
+const mayHaveSpeaker = (e: Landing) => (e.kind === 'start' && e.turn === 0) || (e.kind === 'boss' && e.gate === 'mid' && e.ev?.step === 'past');
 
 export const FLOOR_BANNER_MS = 1600;
 /** The floor banner: "Floor 2 / Deeper into Crypt Annex", over the board's top while the token is still (no flash). */

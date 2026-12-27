@@ -5,7 +5,7 @@
 import { act as rAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SpeakerHost, showSpeaker, speakers } from '../src/v04/ui/system/speakerQueue';
+import { SpeakerHost, showSpeaker, speakers } from '../src/v04/ui/system/speakerCore';
 import { fitCrop } from '../src/v04/ui/system/SpeakerDialog';
 import { overlays } from '../src/v04/ui/shell/overlay';
 
