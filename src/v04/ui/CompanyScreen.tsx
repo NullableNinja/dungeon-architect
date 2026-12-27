@@ -25,7 +25,6 @@ import { SiteVisitDesk } from './siteVisit/SiteVisitDesk'; // v1 docs/54
 const COMPANY_FEATURES: readonly FeatureId[] = ['strategy_board', 'directors', 'buyout', 'case_files', 'board_meetings', 'site_visits'];
 
 import { CareerSheet } from './hq/CareerSheet'; // S5 (doc 78): the Career sheet (Lane 4), opened from the HQ rank card
-import { BranchOfficesButton } from './empire/BranchOffices'; // Package C step 4
 import type { Act } from './act';
 
 /** Buy as many levels of one core as gold allows (stops at the cap). */
@@ -64,7 +63,7 @@ export function CompanyScreen({ company, act, onNotice = () => {}, section, onSe
     <div className="v7-company-row">
       {/* v1.0 R-061 (docs/50): the Board Meeting desk, first: the envelope waits here */}
       <BoardMeetingDesk company={company} act={act} defaultOpen={section === 'board_meeting'} onClosed={linked('board_meeting')} />
-      <BranchOfficesButton company={company} act={act} />{/* Package C step 4 */}
+      {/* the duplicate Branch Offices drawer is gone: Branch Offices is a Head Office section (six buildings, 2026-12-26) */}
       <Gate company={company} id="site_visits"><SiteVisitDesk company={company} act={act} defaultOpen={section === 'site_visit'} onClosed={linked('site_visit')} /></Gate>{/* v1 docs/54: Competitor Analysis */}
       {strategyBoardVisible(company) && <button type="button" className="v7-entry" data-spot="strategy-board" aria-haspopup="dialog" onClick={() => setBoard('strategy_board')}>
         <b>Boardroom · Strategy Board</b>
