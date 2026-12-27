@@ -11880,3 +11880,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-cs-validate-001 -->
 ### 20261227-claude-cs-validate-001 — character-scale validator passes when no batch is delivered yet
 - Date: 2026-12-27 UTC. Actor: Claude (lead). art-source/character-scale/validate.py read manifest.json unconditionally, so the release gate (every art-source validator) failed before any CS art existed. It now prints "PASS: 0 looks" and exits 0 when there's no manifest; every check still runs once a batch lands. All art validators pass. [Work log](worklogs/claude/20261227-claude-cs-validate-001.md).
+
+<!-- change: 20261227-claude-v1-a1-032 -->
+### 20261227-claude-v1-a1-032 — A1: the intake and portrait validators pass an empty library (release gate); lead's ff50390f merged
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`.
+- Merged the lead's ff50390f (the character-scale validator guard, v0.34.2).
+- The same guard now applies in `validate_intake.py` (Bestiary and events: PASS 0 files until a batch lands) and in `portrait.py`. Asking for an undelivered `--batch` still fails.
+- Evidence: the art validator runs above; the Python art tests OK, with new empty-library cases. [Work log](worklogs/claude/20261227-claude-v1-a1-032.md).
