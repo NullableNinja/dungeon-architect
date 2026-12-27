@@ -10608,6 +10608,25 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `claude/v1-build` `02a00e9` (v0.33.1) and E9 `befca54` (rival ladder engine behind the new `rivalLadder` switch, on in preview: 10 classes × 100 levels, agent power fixed at the trip start, Market Share every 10th level, survives a Buyout; leaf module keeps the entry lazy). `rivalLadder` is present in features.ts after the merge. Gates: tsc 0; vitest 273 files / 3728 passed / 228 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-046.md).
 - Merged claude/v1-build (80d5a425) and S7 (b8a19491). K1 c3ce9d10 is held per the lead.
 - Gates: tsc 0; vitest 3,710 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-029.md).
+<!-- change: 20261227-claude-demo1-049 -->
+### 20261227-claude-demo1-049 — v1-build 2c8ac234, K1, S7 Tavern card, S2 auto-after-clear, S5 rival ladder, H1 one live-odds design, S6 e2e hardening, S3 monster sheet, I2
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base f7de7087.
+- Merged: v1-build @ 2c8ac234, k1 @ f0810a2d, v1-town @ 42fc0d00, s2 @ 649d5ee1, s5 @ 305146ea, h1 @ 59624cee, s6 @ a2c3ffc1, s3 @ 1e129466 and v1-features @ b2175dc8.
+- Resolutions:
+  - town.e2e takes K1's GO_BAR mode and S7's Mixer-card hire step.
+  - S2's and S5's merges carried I1's older v1-ui into routes.ts, rooms.ts and HqDesk; the newer side was kept everywhere.
+  - RaidView takes H1's synchronous `nextGateRead` plus `useOddsVersion` and S2's `autoAllowed` import.
+  - S6's e2e hardening was combined with K1's GO_BAR helpers: union imports, `expectRoom` and the GO_BAR guards.
+  - rooms.ts keeps the one alias table.
+- e2e fix: S6's hardened selectors mapped the Tavern to `hire`, but S7's card now opens S5's `tavern` room, which turned 36 tabs, a11y and town tests red. `ROOM_ID.Tavern` and the town Tavern check now say `tavern`. S6 has been told and mirrors it.
+- Ledger: deduped by change id at each merge; the id sets were checked.
+- Also recorded: demo1-048's follow-up commit f7de7087 went in with `check_ledger --staged` failing (it edited the evidence text of an existing entry and added no marker). The exit code is now checked before every commit.
+- Evidence:
+  - tsc 0; vitest 3912 passed, 0 failed (the bundle budget passes).
+  - Full e2e, live build (phone + small): 178 passed, 2 skipped, 0 failed.
+  - The preview-build e2e total is reported to the lead separately.
+  - [Work log](worklogs/claude/20261227-claude-demo1-049.md).
+
 <!-- change: 20261227-claude-demo1-048 -->
 ### 20261227-claude-demo1-048 — S3's Mixer alias: hiring only in the Mixer, the Tavern adventurers-only
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 9dee83a0. Merged s3 @ 0813a1bd (it includes 0cf679ae).

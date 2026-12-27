@@ -102,7 +102,7 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
 
   // The Tavern's card opens today's Tavern room; its title bar goes back to the Town.
   await body(page, 'tavern').tap();
-  await expectRoom(page, 'hire');
+  await expectRoom(page, 'tavern'); // S7 (lead ruling): the Tavern card opens S5's Tavern room
   await gotIt(page);
   await checkScreen(app, info, 'town-tavern');
   await roomBack(page, 'town').tap();
