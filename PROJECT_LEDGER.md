@@ -10564,6 +10564,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `claude/v1-build` `02a00e9` (v0.33.1) and E9 `befca54` (rival ladder engine behind the new `rivalLadder` switch, on in preview: 10 classes × 100 levels, agent power fixed at the trip start, Market Share every 10th level, survives a Buyout; leaf module keeps the entry lazy). `rivalLadder` is present in features.ts after the merge. Gates: tsc 0; vitest 273 files / 3728 passed / 228 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-046.md).
 - Merged claude/v1-build (80d5a425) and S7 (b8a19491). K1 c3ce9d10 is held per the lead.
 - Gates: tsc 0; vitest 3,710 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-029.md).
+<!-- change: 20261227-claude-demo1-048 -->
+### 20261227-claude-demo1-048 — S3's Mixer alias: hiring only in the Mixer, the Tavern adventurers-only
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 9dee83a0. Merged s3 @ 0813a1bd (it includes 0cf679ae).
+- Resolutions:
+  - rooms.ts has one ROOM_ALIAS table, `{ blacksmith, mixer, headoffice }`. It takes S3's Tavern and Mixer lines, S4's Blacksmith line and S5's Head Office line, and the index keeps both "Hiring monsters" and "Inventory" (alphabetical) and both Tavern entries.
+  - routes.ts takes S3's Mixer rows with S7's Post idle row. S3's `tavern` row (inv 23) absorbs S5's Tavern page alias, so the "Tavern page" hub row from demo1-047 is gone.
+- Evidence: tsc 0; vitest green (nav-depth and v10-navigation re-run after the index order fix). Full phone and small e2e results are in the work log. Not published until e2e reports 0 failed (lead, 2026-12-27). [Work log](worklogs/claude/20261227-claude-demo1-048.md).
+
 <!-- change: 20261227-claude-demo1-047 -->
 ### 20261227-claude-demo1-047 — v1-build d1fa3b13 line, I2's features, S7's card fixes, S6's lazy Menu body, S2's fast Dungeons, S5's Tavern page
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 6e1d983c. Merged v1-build @ 3f28e771, v1-features @ e27669d7, v1-town @ b5ef3ce1, s6 @ 87512c91, s2 @ eeee6cb1 (with the lead's ac262573) and s5 @ 50a896f4.
