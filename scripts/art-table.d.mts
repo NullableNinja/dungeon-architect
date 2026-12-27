@@ -2,6 +2,7 @@
 export const GLOB_STATEMENT: RegExp;
 export const LAZY_STATEMENT: RegExp;
 export const LAZY_GROUPS: string[];
+export const SKIP_GROUPS: string[];
 export const LAZY_ID: string;
 export const HASH_LENGTH: number;
 export function contentHash(bytes: Uint8Array | string): string;
