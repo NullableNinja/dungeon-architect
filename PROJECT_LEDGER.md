@@ -13428,3 +13428,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - intro, names2, recruitTiers and rivalLadder turned on here fail 61 non-art tests against this branch's older copies of their code;
   - acts and leapfrog are not on this branch.
 - Evidence: vitest 0 failures with trueScale on; tsc 0; bundle entry 573,129 / 575,000 (+8 B). [Work log](worklogs/claude/20261227-claude-v1-a1-037.md).
+<!-- change: 20261227-claude-bake-be1-001 -->
+### 20261227-claude-bake-be1-001 — bake the paper edge into ChatGPT's Bestiary B1 and Events E1 sprites (v0.36.0 release gate)
+- Date: 2026-12-27 UTC. Actor: Claude (lead). The v0.36.0 release stopped at its bake check: the 25 runtime sprites from PRs #89 (Bestiary B1, 10) and #90 (Events E1, 15) were merged without the baked die-cut edge. Ran tools/bake-paper-outline.py (25 baked, 2 left for the CSS fallback, lock 667); --check now exits 0. No other file changed. [Work log](worklogs/claude/20261227-claude-bake-be1-001.md).
