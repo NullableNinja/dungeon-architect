@@ -1,4 +1,4 @@
-# 94 — ChatGPT art briefs: Row 2 fixes (R2F) and building levels (BL1, BL2)
+# 94 — ChatGPT art briefs: Row 2 fixes (R2F, R2G) and building levels (BL1, BL2)
 
 Lead: Claude. Target branch for every PR: `claude/v1-a1`. Same rules as Row 2: run the art processor, bake the paper outline (`tools/bake-paper-outline.py`, then `--check`), pass the library validators in strict mode, keep filenames and asset IDs, one contact sheet per PR in `docs/proposals/`.
 
@@ -37,3 +37,70 @@ For each building and level (doc 92's table: 6 buildings × Lv 2–5), write:
 - **Done memo** — the line on the "New department opened" memo, ≤ 90 characters.
 
 Deliver it as `docs/proposals/bl2-copy.md` (a table). Claude wires it into the content file. Short tab labels are fixed by doc 93: Dungeons, Mixer, Tavern, Forge, Office, Notices.
+
+## R2G — Row 2 holds (five PRs) and the faint stamps
+
+Tommy approved the rest of Row 2 (v0.36.4: `claude/v1-a1` at `6119da1b`). A1 held these five PRs at review. Fix each on its own branch, re-based on `claude/v1-a1` at `6119da1b` or later, and keep the filenames and asset IDs. Each PR ships a before/after contact sheet in `docs/proposals/row2-art/`. The R2F rules above apply. Captures are on `claude/v1-a1` in `worklogs/claude/20261227-claude-v1-a1-041-shots/`.
+
+### 1. #149 — wide Site Visit fallback (75 panels)
+
+- **Assets:** `art-source/competitor-library/walk/` and runtime `src/v04/art/v05/stages/<premises>-<panel>.webp`. That is 15 premises (basement, callcentre, crypt, executive, foundry, hr, kitchen, legal, marketing, parking, postal, servers, sewer, tower, vault) × 5 panels (`walk_1`–`walk_4`, `secret`).
+- **Problem:** the wide crops lost each premises' scene and palette.
+  - The **callcentre** cubicles, headsets and switchboard became an empty teal wall with a few headphones on hooks.
+  - The **tower** telescope and night window became plain cabinets.
+  - The **foundry** turned from warm forge orange and red to cold teal.
+  - Most panels have a large empty lower wall. It is the R2F "lost fire" / "sparse wall" problem spread to 75 panels.
+- **Fix:**
+  - Keep each panel's own scene and colour family from today's panel (the version on `claude/v1-a1` before #149):
+    - the call-centre cubicles, headsets and switchboard;
+    - the tower telescope and night window;
+    - the foundry furnace, glow and warm palette;
+    - the same for every premises.
+  - Fill the lower wall with that premises' furniture: desks, counters, machines.
+  - Keep the blank sign plate where it is (the game hangs the sign on it), and keep the open floor band and floor line.
+  - It must pass `art-source/competitor-library/validate.py` and `art-source/biome-library/validate.py --portrait --strict`.
+
+### 2. #152 and #162 — restack only
+
+- **Assets:** #152's Site Visit cards, badge kits and event rooms; #162's agents, rivals, busts and doors.
+- **Problem:** none in their own art; both look fine. But #152's branch sits on #149, and #162 on #152, so neither can merge while #149 is held.
+- **Fix:**
+  - Rebuild each branch from `claude/v1-a1` at `6119da1b` with only its own commit (one each) and no #149 files.
+  - Base #162 on #152, or on `claude/v1-a1` if independent.
+  - Re-run the processor, bake and `--check`, and the competitor validator.
+  - Change no art.
+
+### 3. #157 — v1 icons are double-exposed
+
+- **Assets:** `art-source/v1-library/` and runtime `src/v04/art/v05/v1/`.
+  - Doubled: `corner_black`, `corner_kraft`, `incident_audit`, `incident_coffee_break`, `incident_double_shift`, `incident_fire_drill`, `incident_hr_complaint`, `incident_mandatory_fun`, `incident_performance_review`, `incident_power_cut`, `incident_team_building`, `incident_walkout`, `red_tape_complaint` and `permit_emblem`.
+  - Smeared: `synergy_thread`.
+- **Problem:** each icon shows two copies of its subject laid over each other, one translucent and offset. For example, `incident_audit` has two magnifiers and `incident_fire_drill` two bells. The corners have a ghost corner behind them, and `synergy_thread` is a blurred streak.
+- **Fix:**
+  - One clean paint per icon, one subject, fully opaque matte paper with the white die-cut edge.
+  - No overlay of the old icon.
+  - Same 128 px canvas and the same centring as today.
+  - The rest of #157 (binder page, frames, letterhead, mugshot wall, nemesis trophy, seating chart, stamps, tabs, clips) can ship in the same PR once the doubled icons are clean.
+
+### 4. #146 — v0.4 compatibility sprites are drawn too small
+
+- **Assets:** `art-source/v04/` and runtime `src/v04/art/`:
+  - adventurers: `barbarian`, `bard`, `champion_archmage`, `champion_bard`, `champion_paladin`, `cleric`, `knight`, `mage`, `paladin`, `ranger`, `rogue`;
+  - monsters: `goblin_grunt`, `goblin_shaman`, `imp_marketing`, `mimic_accountant`, `ogre_bouncer`, `skeleton_clerk`, `slime_intern`, `spider_hr`;
+  - backgrounds: `battle_basement`, `battle_crypt`, `battle_vault`, `bg_blacksmith`, `bg_company`, `bg_tavern`.
+- **Problem:**
+  - The sprites were repainted at true scale, small in the cell: art height fell from 0.77 of the 384 px cell to 0.32–0.55 (the mimic and the slime to 0.32).
+  - The v0.4 `Sprite` draws these fit-to-box, with no true-scale step, so they would show tiny wherever it is used.
+  - The **cleric** also changed from today's blonde with the sun staff to a different, hooded character.
+- **Fix:**
+  - Repaint the 19 sprites **fit-to-box**, as today: art about 0.77 of the cell height, feet at the same line, centred.
+  - Keep each character's identity, including the cleric.
+  - The six backgrounds are fine and can stay as painted.
+
+### 5. #154 — faint ink stamps
+
+- **Assets:** UI kit stamps `stamp_confidential` (entry `confidential`) and `stamp_past_due` (entry `past_due`): `art-source/ui-kit/stamps/` and runtime `src/v04/art/v05/ui/stamp-confidential.webp` and `stamp-past_due.webp`.
+- **Problem:** both went darker and lower-contrast (a deep red on dark paper), so the word is hard to read. It is the same faintness Tommy flagged on the Bestiary CONFIDENTIAL folder (R2F #4).
+- **Fix:**
+  - Bright, legible ink-stamp lettering (red, readable at 64 px), with the rubber-stamp texture kept but not muddying the letters.
+  - Match the contrast of the other stamps in the set, such as `stamp-hired` and `stamp-promoted`.
