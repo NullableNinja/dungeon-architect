@@ -39,7 +39,7 @@ export const ROOM: Record<Room, RoomInfo> = {
   dungeons: { name: 'Dungeons', icon: 'floor', line: 'Floor plans, staff and traps', help: 'raids', explainer: 'home' },
   crew: { name: 'Monster Mixer', icon: 'crew', line: 'Monsters, careers and mergers', help: 'crew', explainer: 'crew' },
   hire: { name: 'Tavern', icon: 'tavern', line: 'Hire monsters and contracts', help: 'tavern', explainer: 'hire' },
-  hq: { name: 'Head Office', icon: 'company', line: 'The company and its money', help: 'promotion', explainer: null },
+  hq: { name: 'Head Office', icon: 'company', line: 'Rank, branches, board, investors', help: 'promotion', explainer: null }, // the six buildings (Tommy, 2026-12-26)
   gear: { name: 'Blacksmith', icon: 'blacksmith', line: 'Stockroom, Forge and Treasury', help: 'blacksmith', explainer: 'gear' },
   company: { name: 'Rank', icon: 'promotion', line: 'Promotion and company training', help: 'promotion', explainer: 'company' },
   // S5 (Tommy, 2026-12-26: "That should be its own damn menu"): Branch Offices is a room of its own, under HQ.
@@ -75,13 +75,14 @@ export type CompanySection = 'strategy_board' | 'directors' | 'case_files' | 'bu
 /** Sheets the app shell owns. */
 export type ShellSheet = 'settings' | 'briefing' | 'everything' | 'handbook';
 /** Where a link goes: a room, optionally a Gear section, a Company drawer or a shell sheet over it. */
-export interface NavTarget { room: Room; gear?: GearSection; company?: CompanySection; sheet?: ShellSheet }
+export interface NavTarget { room: Room | RoomAlias; gear?: GearSection; company?: CompanySection; sheet?: ShellSheet }
 
 /**
  * The six-buildings plan (Tommy, 2026-12-27): the Blacksmith is the gear building. `blacksmith` is an alias of the
- * `gear` room (S4), so links can say { room: roomOf('blacksmith') } or use BLACKSMITH; every existing `gear` link works.
+ * `gear` room (S4), and `headoffice` of `hq` (S5), so links can say { room: roomOf('blacksmith') } or use BLACKSMITH; every existing `gear` link works.
  */
-export const ROOM_ALIAS = { blacksmith: 'gear' } as const satisfies Record<string, Room>;
+// S5: Head Office is the `hq` room (the six buildings, 2026-12-26). DEMO-1 merged S4's and S5's alias tables.
+export const ROOM_ALIAS = { blacksmith: 'gear', headoffice: 'hq' } as const satisfies Record<string, Room>;
 export type RoomAlias = keyof typeof ROOM_ALIAS;
 export const roomOf = (id: Room | RoomAlias): Room => (id in ROOM_ALIAS ? ROOM_ALIAS[id as RoomAlias] : id as Room);
 export const BLACKSMITH: NavTarget = { room: ROOM_ALIAS.blacksmith };

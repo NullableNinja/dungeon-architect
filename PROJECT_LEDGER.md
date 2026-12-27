@@ -10362,6 +10362,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - startBlock's raid rule is removed. A visit uses a Case Files hero and a chaperone snapshot, and never touches the crew, the dungeons or the raid, so visits and raids coexist.
 - Gates: tsc 0; vitest 3,705 passed; site-visit e2e 12 passed (phone and small). [Work log](worklogs/claude/20261226-claude-v1-s5-034.md).
 
+<!-- change: 20261227-claude-v1-s5-035 -->
+### 20261227-claude-v1-s5-035 — S5: Board Meeting as a third tab on the Boardroom page; the envelope's accessible name
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The Boardroom's "Board Meeting" tab (with the envelope count) shows the existing BoardMeetingPanel. No new room or drawer.
+- Two-line tabs keep the underline under the words.
+- The envelope button's name carries its printed words (WCAG 2.5.3; axe label-content-name-mismatch).
+- Gates: tsc 0; vitest 3,706 passed; phone e2e 83/83; small (tabs, a11y, site-visit) 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-035.md).
 <!-- change: 20261227-claude-demo1-037 -->
 ### 20261227-claude-demo1-037 — v0.33.1 content: S5's Site Visits no longer wait for a raid; navigation changes held
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ 48f08819; ledger only.
@@ -10421,14 +10428,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-demo1-040 — demo: merge the v0.33.1 version bump from claude/v1-build
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged claude/v1-build @ 80d5a425; package.json reads 0.33.1. Skipped: none.
 - Evidence: tsc 0; version tests 35 passed; 3e8c6a4d's vitest (3710 passed, 0 failed) and smoke stand. [Work log](worklogs/claude/20261227-claude-demo1-040.md).
-<!-- change: 20261227-claude-v1-s5-035 -->
-### 20261227-claude-v1-s5-035 — S5: Board Meeting as a third tab on the Boardroom page; the envelope's accessible name
-- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
-- The Boardroom's "Board Meeting" tab (with the envelope count) shows the existing BoardMeetingPanel. No new room or drawer.
-- Two-line tabs keep the underline under the words.
-- The envelope button's name carries its printed words (WCAG 2.5.3; axe label-content-name-mismatch).
-- Gates: tsc 0; vitest 3,706 passed; phone e2e 83/83; small (tabs, a11y, site-visit) 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-035.md).
-
 <!-- change: 20261227-claude-v1-i1-029 -->
 ### 20261227-claude-v1-i1-029 — I1: v1-build 80d5a425 (Competitor Analysis room, Site Visit fix) and S7 one-tap Directory rows; K1's 6-tab bar held; six-buildings program tracked
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
@@ -10556,6 +10555,35 @@ Each commit must include at least one new change marker. Include date/time with 
 - Crew reads `takeCrewRequest`: Careers opens on "Career ready N", and HR opens the merger review. TempAgency's sheet starts open on `takeTempAgencyRequest`.
 - Each request is one-shot and holds under StrictMode. No new navigation.
 - Gates: tsc 0; vitest 3,707 passed; phone e2e 164 passed. The 2 failures are load flakes that pass alone with and without this change. [Work log](worklogs/claude/20261227-claude-v1-s3-023.md).
+
+<!-- change: 20261227-claude-demo1-046 -->
+### 20261227-claude-demo1-046 — H1's nextTask (with the lead's odds pick), S6's What-next on nextTask, the lead's doc 43 commit
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base ae93f127. Merged h1 @ a67f8ab2, s6 @ a237f428 and v1-build @ a6614f96. H1's head replaces the held 39dd11a1, with H1's odds design per the lead.
+- Every merge resolved itself apart from the ledger, which was deduped by change id (1 repeated block dropped); the id set is unchanged.
+- Bundle: entry JS 574,699 / 575,000 (301 B headroom), entry CSS 105,363 / 108,000.
+- Evidence:
+  - tsc 0; vitest 3898 passed, 0 failed; preview build OK.
+  - Smoke clean (fresh, 20h, the five hub entries, no page errors).
+  - The FAB is hidden in the walkthrough and in a raid. The Head Office sections, Competitor Analysis, the Notice Board, deep links and the Directory are clean, and the odds read shows "Raid 10 · long odds" with no errors.
+  - [Work log](worklogs/claude/20261227-claude-demo1-046.md).
+
+<!-- change: 20261227-claude-demo1-045 -->
+### 20261227-claude-demo1-045 — six buildings: S5's Head Office page and S6's one-name sweep
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 46859ae9. Merged s5 @ 16ac33f0 (Head Office as one scrolling page: Rank, Branch Offices, Boardroom, Investors) and s6 @ d0caf0d3. S3 413e0a69 and S4 b7eb3c8e were already in.
+- Resolutions:
+  - HqDesk takes S5's page; its "elsewhere" chip says Blacksmith.
+  - rooms.ts keeps one ROOM_ALIAS table, `{ blacksmith: 'gear', headoffice: 'hq' }` (S4 and S5 each added one). It uses S5's hq line and S6's Blacksmith and Rank names.
+  - The back pill stays S6's "Back" (S6 is the later push).
+  - V04App keeps the lazy Branch Offices and Competitor screens and adds `roomOf`.
+  - v10-navigation: Buyout follows S5 (#ho-investors) and Briefing follows S6 (the Notice Board page); the Strategy Board is a section of Head Office.
+  - The e2e files keep the six-building names.
+- Ledger: deduped by change id (1 repeated block dropped); the id set is unchanged.
+- Still held: H1 39dd11a1 (odds.ts versus S2). Skipped: none.
+- Evidence:
+  - tsc 0; vitest 3850 passed, 0 failed (the bundle budget passes); preview build OK.
+  - Smoke clean (fresh, 20h, the five hub entries, no page errors).
+  - The Head Office page shows four sections and the jump chips scroll to them; Competitor Analysis, the Notice Board, deep links and the Directory are clean.
+  - [Work log](worklogs/claude/20261227-claude-demo1-045.md).
 
 <!-- change: 20261227-claude-demo1-044 -->
 ### 20261227-claude-demo1-044 — six buildings: Q3's Notice Board row, S7's Town hub updates, the S4 Blacksmith page, the S2 Dungeons page, the S3 Monster Mixer, S6, K1
@@ -10772,6 +10800,20 @@ Each commit must include at least one new change marker. Include date/time with 
 - The "Next tasks" menu opens on a 450 ms hold or the menu key. Defend is the list's last row whenever GO names something else.
 - **Gates:** tsc 0; full vitest 3807 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-030.md).
 
+<!-- change: 20261227-claude-v1-s5-036 -->
+### 20261227-claude-v1-s5-036 — S5: Head Office, part 1: the room's name and the `{ room: 'headoffice' }` alias (lead-owned files, separate commit)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S7.
+- rooms.ts: hq is named "Head Office", with RoomAlias 'headoffice' and roomOf(). V04App's go resolves the alias.
+- The back chip's name is "Back to HQ" (WCAG 2.5.3).
+- Gates are in -037. [Work log](worklogs/claude/20261227-claude-v1-s5-036.md).
+
+<!-- change: 20261227-claude-v1-s5-037 -->
+### 20261227-claude-v1-s5-037 — S5: Head Office, part 2: one scrolling page (Rank · Branch Offices · Boardroom · Investors); the 13-block HQ is gone
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S7, DEMO-1.
+- Head Office's sections are inline, with sticky jump chips and no drawers.
+- Removed: the departments grid, the stacked rows, the search box, and the duplicate Branch Offices drawer on Company.
+- The in-tray and one "Elsewhere" chip row stay until their buildings take them.
+- Gates: tsc 0; vitest 3,711 passed; phone e2e 83/83; small 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-037.md).
 <!-- change: 20261227-claude-h1-022 -->
 ### 20261227-claude-h1-022 — nextTask: the one next-task engine behind GO (Now card wired; What-next and the fix dock to follow)
 - Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ruling on Tommy's approved navigation case study.
@@ -10797,3 +10839,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - New src/v04/ui/help/HubSheet.tsx holds HelpHub, NextCard, the Wait bar, hub.css and the lazy HubMore. HelpMenu.tsx keeps only the HUD button, the drawer and the lazy Where did it go? sheet. The sheet is prefetched on idle after mount, and again on pointerdown.
 - Entry JS gzip: 574,700 → 573,775 (−925 B; −1,201 B since H1's 574,976). I estimated 2–3 KB; the answer's whatNext stays in the entry through K1's GoBar.
 - Gates: tsc 0; vitest 282 files, 3898 passed, 0 failed; perf-budget-bundle passes. [Work log](worklogs/claude/20261227-claude-s6-044.md).
+<!-- change: 20261227-claude-two-sides-001 -->
+### 20261227-claude-two-sides-001 — Doc 43: two sides (the corporation runs both), auto only after a clear, rival-ladder tuning rulings
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Three decision rows in docs/43_V1_PLAN.md: Tommy's two-games-in-one direction (the corporation builds dungeons and recruits heroes, and wins either way; sides feed and leapfrog each other); auto-play only after a clear, on both sides; the lead's rival-ladder tuning rulings from Q2's sims. Spec: the "Two sides" section of the navigation case study. Docs only. [Work log](worklogs/claude/20261227-claude-two-sides-001.md).
+
+<!-- change: 20261227-claude-s6-045 -->
+### 20261227-claude-s6-045 — S6: merge claude/v1-build 3f28e771; e2e on bare 3f28e771 is green (S3's 68 failures do not reproduce)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → lead, DEMO-1, I1, S3.
+- Merged `claude/v1-build` 3f28e771; the ledger keeps both sides.
+- The lead's top priority (S3: 68 phone e2e failures from the renames): checked in a clean worktree at 3f28e771. Phone e2e 89 passed, 0 failed; small e2e 89 passed, 0 failed. The fixes were already there (s6-038, s6-039, s6-040). No e2e change needed. [Work log](worklogs/claude/20261227-claude-s6-045.md).
