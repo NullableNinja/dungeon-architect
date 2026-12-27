@@ -10329,3 +10329,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - startBlock's raid rule is removed. A visit uses a Case Files hero and a chaperone snapshot, and never touches the crew, the dungeons or the raid, so visits and raids coexist.
 - Gates: tsc 0; vitest 3,705 passed; site-visit e2e 12 passed (phone and small). [Work log](worklogs/claude/20261226-claude-v1-s5-034.md).
+
+<!-- change: 20261227-claude-demo1-037 -->
+### 20261227-claude-demo1-037 — v0.33.1 content: S5's Site Visits no longer wait for a raid; navigation changes held
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ 48f08819; ledger only.
+- Held during the navigation freeze: K1 c3ce9d10 (six-slot bar, the lead's no), S7 b8a19491 (navigation Phase 1) and S3 e6456aee (its Crew hook). Asked the lead about the last two.
+- Evidence: tsc 0; vitest 3709 passed, 0 failed; preview build OK; smoke clean; board share 0.62–0.656; Competitor Analysis opens from the Town and from HQ. [Work log](worklogs/claude/20261227-claude-demo1-037.md).
