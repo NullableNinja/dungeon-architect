@@ -11887,3 +11887,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged the lead's ff50390f (the character-scale validator guard, v0.34.2).
 - The same guard now applies in `validate_intake.py` (Bestiary and events: PASS 0 files until a batch lands) and in `portrait.py`. Asking for an undelivered `--batch` still fails.
 - Evidence: the art validator runs above; the Python art tests OK, with new empty-library cases. [Work log](worklogs/claude/20261227-claude-v1-a1-032.md).
+
+<!-- change: 20261227-claude-v1-a1-033 -->
+### 20261227-claude-v1-a1-033 — A1: review of ChatGPT's 15 art PRs (review only) and 390×844 captures
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`. No merges and no GitHub comments.
+- Verdicts:
+  - Ready: #95 PS2; tiles #106, #108 and #109; CS2–CS6, if merged in order with the manifest union.
+  - Needs changes:
+    - the background chain #97→#110: flat floors and floor-colour drift;
+    - #99: the orange trap, and the soul colour change is for Tommy;
+    - #98 CS1: the paladin is redesigned;
+    - #96: superseded by CS + trueScale, and it conflicts with art05.
+- Evidence: all validators PASS on the integrated scratch tree. Bundle: entry +264 B (571,904 / 575,000), and the art stays lazy. Captures are in `worklogs/claude/20261227-claude-v1-a1-033-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-033.md).
