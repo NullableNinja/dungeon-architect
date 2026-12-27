@@ -148,7 +148,7 @@ export const ROUTES: readonly Route[] = [
 
   // ---------- Notice Board ----------
   // S6 s6-032 (Notice Board page): Briefing lives at the Notice Board; the Memo names retire (DEMO-1 flipped the row on merge).
-  { inv: 33, id: 'briefing', name: 'Briefing', building: 'noticeboard', kind: 'S', taps: 1, today: 'Town → Notice Board', bar: true, target: 0, plan: 'Notice Board card (Claim)', aka: ['Briefing (today’s three jobs)'] },
+  { inv: 33, id: 'briefing', name: 'Briefing', building: 'noticeboard', kind: 'S', taps: 0, today: 'Town: the Notice Board card’s Claim (its page: Town → Notice Board)', bar: true, target: 0, plan: 'Notice Board card (Claim)', aka: ['Briefing (today’s three jobs)'] },
   { inv: 40, id: 'board_meeting', name: 'Board Meeting', building: 'noticeboard', kind: 'S', taps: 2, today: 'Bar: HQ → mini Board Meeting', bar: false, target: 0, plan: 'Notice Board card (Open)', aka: ['Board Meeting', 'Board Meeting envelopes'] },
 
   // ---------- Preview features (switches off in the live game: not reachable) ----------

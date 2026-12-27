@@ -10578,3 +10578,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-town-040 -->
 ### 20261226-claude-v1-town-040 — merge `claude/v1-build` (S6's Notice Board room, S3's request wiring, E9) into `claude/v1-town`
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Only the ledger conflicted, and both sides are kept. Gates: tsc 0; town and nav-depth tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-040.md).
+
+<!-- change: 20261226-claude-v1-town-041 -->
+### 20261226-claude-v1-town-041 — Town hub: the Notice Board card opens S6's Notice Board page
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7).
+- The card body now opens `{ room: 'notices' }`, and Q3's Briefing row reads 0 taps (the card's Claim).
+- The card still reads the engine directly. S6's `notices.ts` also imports the Help questions, which pushed the entry bundle 1.7 KB over its 575 KB budget. S6 is asked for a leaf module.
+- Gates: tsc 0; vitest 3,834 passed (the bundle budget passes with this version); town, a11y, nav-depth and tabs e2e 94/94. [Work log](worklogs/claude/20261226-claude-v1-town-041.md).

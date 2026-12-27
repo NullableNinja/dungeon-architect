@@ -167,8 +167,9 @@ export const HUB: readonly HubDef[] = [
         : train?.levels ? { kind: 'run', label: 'Train ×Max', price: train.gold ? abbreviate(train.gold) : 'Free', run: x => trainMax(x), sound: 'level' } : null;
       return { status: [cleared ? `${abbreviate(totalTakings(c))}/h` : null, `Rank ${c.rank}`].filter(Boolean).join(' · '), action };
     } },
-  // Today's jobs and rewards: the Briefing, Board Meetings, (preview) live events.
-  { id: 'noticeboard', name: 'Notice Board', art: 'noticeboard', home: 'noticeboard', places: ['noticeboard'], extras: ['board_meeting', 'events'], target: { room: 'town', sheet: 'briefing' }, feature: 'daily_briefing',
+  // Today's jobs and rewards: S6's Notice Board page (the Briefing, Board Meetings, memos, (preview) live events). The card
+  // reads the engine directly: S6's notices.ts also loads the Help questions, which would push them into the entry bundle.
+  { id: 'noticeboard', name: 'Notice Board', art: 'noticeboard', home: 'noticeboard', places: ['noticeboard'], extras: ['board_meeting', 'events'], target: { room: 'notices' }, feature: 'daily_briefing', // S6's Notice Board page
     card: (c, now, today, f) => {
       const ready = c.daily?.date === today ? claimableCount(c) : 0;
       const env = isUnlocked(c, 'board_meetings') && !previewOnly(c, 'board_meetings') ? safe(() => envelopesHeld(c, now), 0) : 0;
