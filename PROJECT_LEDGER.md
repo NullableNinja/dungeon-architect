@@ -10564,6 +10564,24 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `claude/v1-build` `02a00e9` (v0.33.1) and E9 `befca54` (rival ladder engine behind the new `rivalLadder` switch, on in preview: 10 classes × 100 levels, agent power fixed at the trip start, Market Share every 10th level, survives a Buyout; leaf module keeps the entry lazy). `rivalLadder` is present in features.ts after the merge. Gates: tsc 0; vitest 273 files / 3728 passed / 228 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-046.md).
 - Merged claude/v1-build (80d5a425) and S7 (b8a19491). K1 c3ce9d10 is held per the lead.
 - Gates: tsc 0; vitest 3,710 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-029.md).
+<!-- change: 20261227-claude-demo1-047 -->
+### 20261227-claude-demo1-047 — v1-build d1fa3b13 line, I2's features, S7's card fixes, S6's lazy Menu body, S2's fast Dungeons, S5's Tavern page
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 6e1d983c. Merged v1-build @ 3f28e771, v1-features @ e27669d7, v1-town @ b5ef3ce1, s6 @ 87512c91, s2 @ eeee6cb1 (with the lead's ac262573) and s5 @ 50a896f4.
+- Resolutions:
+  - The town e2e keeps S4's #bs-forge step. Its hire step follows S3: the Mixer card opens #mx-recruit, because the GO bar has no Crew tab.
+  - routes.ts takes S2's Office chip rows with the current Remodel and Temp Agency names, and S7's Post idle row.
+  - V04App and Statement keep H1's imports and add S2's startTransition.
+  - The 'tavern' room (S5) sits beside 'notices' (S6) in rooms, TAB_OF, PARENT and the index; TavernPage is a lazy screen and is prefetched.
+  - nav-depth gets a "Tavern page" hub row for S5's A-to-Z entry. The bare name "Tavern" stays on the hire row while the old room keeps that name.
+- Bundle: entry JS 574,385 / 575,000; entry CSS 104,659.
+- Lead's request: the phone e2e passes for tabs, a11y and town, 42 of 42. The stale title assertions were already fixed in demo1-044/045.
+- Note for S5/S7: the Town's Tavern card still opens the hire room (`HIRE` in hub.ts). S5's Tavern page is reached from Head Office's Competitor Analysis chip.
+- Evidence:
+  - tsc 0; vitest 3903 passed, 0 failed; preview build OK.
+  - Smoke clean (fresh, 20h, the five hub entries, no page errors). The FAB is hidden in the walkthrough and in a raid.
+  - Head Office, Competitor Analysis, the Notice Board, deep links, the Directory and the odds read are clean.
+  - [Work log](worklogs/claude/20261227-claude-demo1-047.md).
+
 <!-- change: 20261227-claude-demo1-046 -->
 ### 20261227-claude-demo1-046 — H1's nextTask (with the lead's odds pick), S6's What-next on nextTask, the lead's doc 43 commit
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base ae93f127. Merged h1 @ a67f8ab2, s6 @ a237f428 and v1-build @ a6614f96. H1's head replaces the held 39dd11a1, with H1's odds design per the lead.
