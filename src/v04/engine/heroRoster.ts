@@ -17,7 +17,6 @@
 import type { CompanyState } from './company';
 import { featureOn } from './features';
 import { raidPot } from './data05';
-import { levelItemParts } from './actions';
 import { CONTENT, gearDef } from './content';
 import { GEAR_MAX_LEVEL } from './data';
 import type { ItemInstance, Rarity, Slot } from './types';
@@ -30,6 +29,8 @@ export const HEROES = {
   trainPots: 0.25,
   /** Forging a hero item costs the frontier's first-raid pot × this × the rarity's price step. */
   forgePots: 1,
+  /** Upgrading a hero item: its forge price × this × its level. */
+  upgradeForges: 0.25,
   /** Power % a worn hero item adds at level 1, by rarity; +5% of that a level. */
   gearPct: { common: 2, uncommon: 3, rare: 5, epic: 8, legendary: 12, mythic: 16, absurd: 20 } as Record<Rarity, number>,
   gearLevelPct: 5,
@@ -114,14 +115,18 @@ export function forgeHeroGear(c: CompanyState, defId: string, rarity: Rarity): C
   return { ...c, gold: c.gold - cost, nextUid: c.nextUid + 1, rivalLadder: { ...lad, heroGear: [...heroGear(c), item] } };
 }
 /** Gold for a hero item's next level (the Forge's own price, gold and bones together). */
-export const heroUpgradeCost = (item: Pick<ItemInstance, 'level' | 'rarity'>): number => { const p = levelItemParts(item); return p.gold + p.bones; };
+/**
+ * Gold for the item's next level: its forge price × 0.25 × its level (S4's flag, 2026-12-27: the main game's item prices
+ * made a level about 6 gold against 250 to forge). Scales with the frontier, as forging does.
+ */
+export const heroUpgradeCost = (c: CompanyState, item: Pick<ItemInstance, 'level' | 'rarity'>): number => Math.round(heroForgeCost(c, item.rarity) * HEROES.upgradeForges * Math.max(1, item.level));
 /** Upgrade a hero item one level (to 100). */
 export function upgradeHeroGear(c: CompanyState, uid: string): CompanyState {
   on();
   const item = heroGear(c).find(i => i.uid === uid);
   if (!item) throw new Error('No such hero item.');
   if (item.level >= GEAR_MAX_LEVEL) throw new Error(`Already at level ${GEAR_MAX_LEVEL}.`);
-  const cost = heroUpgradeCost(item);
+  const cost = heroUpgradeCost(c, item);
   if (c.gold < cost) throw new Error(`The upgrade costs ${cost} gold.`);
   const lad = ladderOf(c);
   return { ...c, gold: c.gold - cost, rivalLadder: { ...lad, heroGear: heroGear(c).map(i => (i.uid === uid ? { ...i, level: i.level + 1 } : i)) } };

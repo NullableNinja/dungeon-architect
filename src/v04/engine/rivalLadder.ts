@@ -260,5 +260,35 @@ export const milestonePct = (level: number): number => (isTenth(level) ? LADDER.
 export const intelSinks = (c: Pick<CompanyState, 'rivalLadder'>) => ({
   blacksmith: legendaryForgeCost(c),
   mixer: intelRecruitCost(c, 'rare'),
-  headOffice: Math.min(hqBonusCost(c, 'ledger'), hqBonusCost(c, 'fieldwork')),
+  // A bonus at its top level cannot be bought, so it is not a price (Q2's flag); Infinity when both are at the top.
+  headOffice: Math.min(...(Object.keys(HQ_BONUSES) as HqBonusId[]).filter(id => (c.rivalLadder?.hq?.[id] ?? 0) < HQ_BONUSES[id].max).map(id => hqBonusCost(c, id))),
 });
+
+// ---------- Head Office: Sell market intel (lead's ruling, 2026-12-27: the Intel drain) ----------
+/**
+ * Intel sells for gold at a fixed rate, so a pile never sits idle, but a trip's whole Intel is worth at most 20% of that
+ * trip's gold (it never beats raids or the capped buys). The rate is read at the player's frontier ladder level (best + 1):
+ * gold per Intel falls as levels rise (trip gold stops at ×2.5, Intel keeps climbing), so every level the player can play
+ * (≤ best + 1) is within the 20%. Scaled with the frontier pot, as trip gold is. `share` is 0.18 (a margin under 0.2).
+ */
+export const INTEL_SALE = { share: 0.18 } as const;
+const hqFrontier = (c: CompanyState): number => {
+  const hq = !c.division || c.division === 'hq' ? c.dungeons : c.divisions?.hq ?? c.dungeons;
+  return (hq.filter(d => !d.cleared).at(-1) ?? hq.at(-1))?.n ?? 1;
+};
+/** Gold for one Intel at Head Office now. */
+export function intelSellRate(c: CompanyState): number {
+  const l = ladderLevel((c.rivalLadder?.best ?? 0) + 1);
+  return INTEL_SALE.share * ladderGold(hqFrontier(c), l) / ladderIntel(l);
+}
+/** Gold that selling `amount` Intel pays now. */
+export const intelSaleGold = (c: CompanyState, amount: number): number => Math.floor(Math.max(0, Math.floor(amount)) * intelSellRate(c));
+/** Sell `amount` Intel (a whole number, 1 to all held; all held is Max) for gold. */
+export function sellIntel(c: CompanyState, amount: number): CompanyState {
+  const n = Math.floor(amount);
+  if (!Number.isFinite(n) || n < 1) throw new Error('Sell at least 1 Intel.');
+  if (ladderOn() && n > intelHeld(c)) throw new Error(`You hold ${intelHeld(c)} Intel.`);
+  const gold = intelSaleGold(c, n);
+  const paid = spendIntel(c, n, `Selling ${n} Intel`);
+  return { ...paid, gold: paid.gold + gold };
+}

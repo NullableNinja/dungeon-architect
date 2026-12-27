@@ -56,9 +56,12 @@ describe('hero roster: hero gear', () => {
     const item = heroGear(c)[0]!;
     expect(item).toMatchObject({ defId: weapon, rarity: 'rare', level: 1 });
     expect(c.gold).toBe(1e9 - heroForgeCost(siteCompany('hero-roster'), 'rare'));
-    const cost = heroUpgradeCost(item);
+    const cost = heroUpgradeCost(c, item);
+    expect(cost).toBe(Math.round(heroForgeCost(c, 'rare') * HEROES.upgradeForges));
+    const gold = c.gold;
     c = upgradeHeroGear(c, item.uid);
     expect(heroGear(c)[0]!.level).toBe(2);
+    expect(c.gold).toBe(gold - cost);
     expect(() => equipHero(c, hero.card, 'armor', item.uid)).toThrow(/weapon slot/);
     c = equipHero(c, hero.card, 'weapon', item.uid);
     expect(wornByHero(c, item.uid)).toBe(hero.card);
