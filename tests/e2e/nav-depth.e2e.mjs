@@ -3,18 +3,13 @@
 // the bar stays visible above every sheet, full screen and raid") where only a real layout can tell: the Town button
 // must be on screen and actually receive the tap (nothing drawn over it).
 //
-// Surfaces that break the rule today are the rows with `bar: false` in routes.ts, while BAR_ABOVE_SHEETS_LANDED is false
-// (K1, phase 1: the bar is drawn above every sheet and full screen). Their test reaches the surface (that part must work),
-// then asserts the Town button is still covered. When K1's bar lands that assertion fails: set the flag, update the rows
-// and turn these into one-tap checks, in the same commit.
+// K1's GO bar (live since v0.34, the only bar since the lead's 2026-12-27 ruling) is drawn above every sheet and full
+// screen, so every surface here is a one-tap check.
 import { readFileSync } from 'node:fs';
-import { dismissAway, dismissTip, expect, GO_BAR, mainNav, openMenuItem, SAVE_KEY, selectRoom, tapDefend, test } from './session.mjs';
-// K1: under the `goBar` switch (the preview build until it ships) the ‹ Back · GO · Town bar is drawn above every sheet
-// and full screen, so the two todo surfaces below are one-tap checks there. BAR_ABOVE_SHEETS_LANDED flips when the
-// switch is on in the live game.
+import { dismissAway, dismissTip, expect, mainNav, openMenuItem, SAVE_KEY, selectRoom, tapDefend, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
-const townButton = page => mainNav(page).locator(GO_BAR ? '.k-gobar-town' : '[data-bar="town"]');
+const townButton = page => mainNav(page).locator('.k-gobar-town');
 
 /** True when the bar's Town button is visible and the topmost element at its centre is the button (or inside it). */
 async function townTappable(page) {
@@ -34,16 +29,10 @@ async function oneTapToTown(page) {
   await expectRoom(page, 'town');
 }
 
-/** The room on screen: its title marker is in the page and its bar tab is the current page. */
+/** The room on screen: its title marker is in the page, and on the Town the bar's Town button is the current page. */
 async function expectRoom(page, room) {
   await expect(page.locator(`.v10-room[data-room="${room}"]`)).toBeAttached();
-  if (GO_BAR) { if (room === 'town') await expect(townButton(page)).toHaveAttribute('aria-current', 'page'); return; }
-  await expect(mainNav(page).locator(`[data-bar="${room}"]`)).toHaveAttribute('aria-current', 'page');
-}
-/** Still broken today (a todo row): the surface is up, and the Town button cannot take the tap. */
-async function stillCovered(page, row) {
-  test.info().annotations.push({ type: 'todo', description: `${row} (src/v04/ui/nav/routes.ts, bar: false)` });
-  expect(await townTappable(page), `${row}: Town is one tap away now; set BAR_ABOVE_SHEETS_LANDED, update the row in src/v04/ui/nav/routes.ts and make this a oneTapToTown check`).toBe(false);
+  if (room === 'town') await expect(townButton(page)).toHaveAttribute('aria-current', 'page');
 }
 
 async function boot(page, name = '3h') {
@@ -63,27 +52,26 @@ test.describe('rule 2: Town is one tap from every screen', () => {
   for (const tab of ['dungeons', 'crew', 'hq']) {
     test(`from the ${tab} room (bar visible)`, async ({ app: { page } }) => {
       await boot(page);
-      if (GO_BAR) await selectRoom(page, { dungeons: 'Dungeons', crew: 'Crew', hq: 'HQ' }[tab]); // the street's places
-      else await mainNav(page).locator(`[data-bar="${tab}"]`).tap();
+      await selectRoom(page, { dungeons: 'Dungeons', crew: 'Crew', hq: 'HQ' }[tab]); // the Town's places
       await expectRoom(page, tab);
       await dismissTip(page);
       await oneTapToTown(page);
     });
   }
 
-  test('from an open sheet (Settings): todo, the bar is under the sheet’s scrim today', async ({ app: { page } }) => {
+  test('from an open sheet (Settings): the bar is above the sheet', async ({ app: { page } }) => {
     await boot(page);
     await openMenuItem(page, 'Settings');
     await expect(page.getByRole('dialog', { name: /settings/i }).first()).toBeVisible();
-    if (GO_BAR) { await oneTapToTown(page); await expect(page.getByRole('dialog', { name: /settings/i })).toHaveCount(0); return; }
-    await stillCovered(page, 'settings');
+    await oneTapToTown(page);
+    await expect(page.getByRole('dialog', { name: /settings/i })).toHaveCount(0);
   });
 
-  test('from a raid (full screen): todo, the raid covers the bar today', async ({ app: { page } }) => {
+  test('from a raid (full screen): the bar is above the raid', async ({ app: { page } }) => {
     await boot(page);
-    if (GO_BAR) await tapDefend(page); else await mainNav(page).locator('button.v10-defend').tap();
+    await tapDefend(page);
     await expect(page.locator('.v5-raid')).toBeVisible({ timeout: 15_000 });
-    if (GO_BAR) { await oneTapToTown(page); await expect(page.locator('.v5-raid')).toHaveCount(0); return; }
-    await stillCovered(page, 'raid');
+    await oneTapToTown(page);
+    await expect(page.locator('.v5-raid')).toHaveCount(0);
   });
 });

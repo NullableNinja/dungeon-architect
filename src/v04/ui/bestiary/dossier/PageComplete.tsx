@@ -3,7 +3,6 @@
 // ceremony without claiming. E4's engine pays (`claimPage`); this only shows it.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { featureOn } from '../../../engine/features';
 import type { ThemeId } from '../../../engine/types';
 import { MonsterSprite, directorPortraitUrl } from '../../art05';
 import { Takeover } from '../../shell/Popup';
@@ -107,7 +106,6 @@ export function PageCompleteBody({ pageId, pageIds, onClaim, onClose, claimed = 
       {done ? <>
         <p className="bd-cer-stamp" role="status">Claimed</p>
         {/* Navigation case study Phase 3: under the ‹ Back · GO · Town bar, its Back closes the ceremony (the takeover's onBack) */}
-        {!featureOn('goBar') && <button type="button" className="ds-btn ds-btn--secondary ds-btn--wide ds-press" onClick={onClose}>Back to the Bestiary</button>}
       </> : <>
         <KitButton variant="primary" wide onClick={() => { cue('claim'); setPaid(true); onClaim(); }}>{many ? 'Claim all' : 'Claim'}</KitButton>
         <button type="button" className="ds-btn ds-btn--ghost ds-press" onClick={onClose}>Later · {many ? 'they wait' : 'it waits'} on the page</button>

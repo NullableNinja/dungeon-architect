@@ -3,6 +3,7 @@
 // names, doc 59's art, each folded into a building), the six buildings and their one-tap actions from the real company
 // state, and the screen: the street at the top, six building cards under it (body opens, action works on the card), the
 // arrows' counts, and the Directory (the six, each with the places it took in).
+import { backStack } from '../src/v04/ui/nav';
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-ins for the fixtures; the browser project has no Node types.
@@ -314,7 +315,7 @@ describe('the Town screen', () => {
     expect(dir().textContent).toMatch(/More buildings open as you clear dungeons/);
   });
   it('the Store (preview) shows only while its switch is on and opens full screen in the Town; Remodel sits under Dungeons', () => {
-    setFeature('store', true); setFeature('endless', false); setFeature('bestiary', false); setFeature('liveEvents', false); setFeature('goBar', false);
+    setFeature('store', true); setFeature('endless', false); setFeature('bestiary', false); setFeature('liveEvents', false);
     try {
       const c = setShowAllFeatures(load('3h'), true);
       expect(ids(c)).toContain('store');
@@ -323,19 +324,15 @@ describe('the Town screen', () => {
       expect(dir().querySelector('[data-go="endless"]')).toBeNull(); // its switch is off: no link
       reactAct(() => { body('store').click(); });
       expect(document.querySelector('.tw-feature[role="dialog"][aria-label="Store"]')).toBeTruthy();
-      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-feature .ds-back')!.click(); });
+      // K1's one back pattern: the overlay has no back of its own; the GO bar's ‹ Back (the back stack) closes it
+      expect(document.querySelector('.tw-feature .ds-back')).toBeNull();
+      reactAct(() => { backStack.pop(); });
       expect(document.querySelector('.tw-feature')).toBeNull();
       const d = dir();
       reactAct(() => { d.querySelector<HTMLButtonElement>('[data-go="remodel"]')!.click(); });
       expect(went.at(-1)).toEqual({ room: 'dungeons' });
       expect(takeRemodelRequest()).toBe(true);
-      // K1's one back pattern: under the GO bar the overlay has no back of its own (the bar's ‹ Back closes it)
-      setFeature('goBar', true);
-      render(c, t => went.push(t), (() => {}) as Act);
-      reactAct(() => { body('store').click(); });
-      expect(document.querySelector('.tw-feature[aria-label="Store"]')).toBeTruthy();
-      expect(document.querySelector('.tw-feature .ds-back')).toBeNull();
-    } finally { for (const f of ['store', 'endless', 'bestiary', 'liveEvents', 'goBar'] as const) setFeature(f, null); }
+    } finally { for (const f of ['store', 'endless', 'bestiary', 'liveEvents'] as const) setFeature(f, null); }
     expect(standsIn('store')).toBe(!townPiece('store'));
   });
   it('E9 leapfrog (preview): the clearance line has its place over the cards only while the switch is on', () => {

@@ -5,7 +5,6 @@ import { act as rAct } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it } from 'vitest';
 import { backStack } from '../src/v04/ui/nav';
-import { setFeature } from '../src/v04/engine/features';
 import { DossierSheet } from '../src/v04/ui/siteVisit/CompetitorMap';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -28,15 +27,11 @@ describe('Site Visit steps on the back stack', () => {
     const fs = await import('node:fs');
     for (const f of ['FieldAgents.tsx', 'VisitSheets.tsx']) expect(fs.readFileSync(`src/v04/ui/siteVisit/${f}`, 'utf8')).toMatch(/useBack\(true, onClose\); \/\/ K1 Phase 3\.1/);
   });
-  it('the lead\'s ruling (docs/43): the in-page backs stay under the GO bar too, labelled by where they go', async () => {
-    for (const goBar of [false, true]) {
-      setFeature('goBar', goBar);
-      const host = document.createElement('div'); document.body.appendChild(host);
-      const root = createRoot(host);
-      await rAct(async () => root.render(<DossierSheet dept={null} chapter={1} onChoose={() => {}} onClose={() => {}} />));
-      expect(host.querySelector('[data-dossier-close]')?.textContent, String(goBar)).toBe('Back to the map');
-      await rAct(async () => root.unmount()); host.remove();
-    }
-    setFeature('goBar', true);
+  it('the lead\'s ruling (docs/43): the Site Visit is a full takeover, so its in-page backs stay, labelled by where they go', async () => {
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await rAct(async () => root.render(<DossierSheet dept={null} chapter={1} onChoose={() => {}} onClose={() => {}} />));
+    expect(host.querySelector('[data-dossier-close]')?.textContent).toBe('Back to the map');
+    await rAct(async () => root.unmount()); host.remove();
   });
 });

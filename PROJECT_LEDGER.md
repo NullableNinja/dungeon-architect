@@ -12653,3 +12653,17 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0350-live-001 — v0.35.0 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 8293f2d3 (bundle index-DuD6HaoY.js) after 70 s. Live phone smoke: 178 passed .
+
+<!-- change: 20261227-claude-v1-k1-056 -->
+### 20261227-claude-v1-k1-056 — The legacy tab bar and the `goBar` switch are deleted (lead's ruling; includes lead-owned files)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), routed through I1 for v0.35.0.
+- **Removed:** MainBar, DefendButton, the Defend docks, `BAR`/`barOf`, every goBar-off branch (title-bar back chips, the sheet crumb, in-page backs, HQ's old in-tray list) and the switch itself. The `legacyBar()` tests are rewritten to the GO bar or deleted along with the components they tested; the e2e helpers are GO-only. The `incidents` tour now targets GO.
+- **Bundle:** entry −1,087, allJs −2,013.
+- **Gates:** tsc 0; vitest 4116 passed, 0 failed; e2e live 178 passed, 2 skipped. e2e preview 174 passed, 4 failed; these 4 failed before this change too (SideGauge axe; board share 0.539). Lead-owned files: V04App.tsx, rooms.ts, paper.tsx, features.ts. [Work log](worklogs/claude/20261227-claude-v1-k1-056.md).
+
+
+<!-- change: 20261227-claude-v1-i1-052 -->
+### 20261227-claude-v1-i1-052 — I1: K1 ad2ebc0b (legacy tab bar and the goBar switch deleted) and v1-build f975c97c merged; TownScreen keeps featureOn for the ClearanceLine; live and preview e2e both green
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.35.1.
+- Merged K1 ad2ebc0b and v1-build f975c97c. Restored TownScreen's featureOn import, folded into the merge. Entry JS 549,108; liveJs 816,202 / 950,000; allJs 921,152 / 1,100,000.
+- Gates: tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e live 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 178 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-052.md).
