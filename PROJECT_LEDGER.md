@@ -10411,3 +10411,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept.
 - `tests/v1-town.test.tsx`: the hub tests are kept, plus DEMO-1's Competitor Analysis place test (`{ room: 'competitor' }`). The Tavern card's Send, Continue and File report now open S5's `competitor` room too.
 - Gates: tsc 0; vitest 3,716 passed. [Work log](worklogs/claude/20261226-claude-v1-town-036.md).
+
+<!-- change: 20261226-claude-v1-town-037 -->
+### 20261226-claude-v1-town-037 — Town Directory links: names match their visible text (axe)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). A link's status line and its count are screen-reader text after the visible name, so axe's label-content-name-mismatch passes. Gates: tsc 0; vitest town 29/29; town and a11y e2e 20/20. [Work log](worklogs/claude/20261226-claude-v1-town-037.md).

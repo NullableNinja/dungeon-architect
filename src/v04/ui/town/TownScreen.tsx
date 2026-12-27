@@ -319,8 +319,8 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
           {h.badge ? <span className="tw-pip" aria-label={`${h.badge} waiting`}>{h.badge}</span> : <span />}
         </button>
         {h.links.length > 0 && <div className="tw-dir-links">
-          {h.links.map(l => <button key={l.id} type="button" className="tw-dir-link ds-press" data-go={l.id} onClick={e => openLink(h, l, e.currentTarget)}
-            aria-label={`${l.name}: ${l.line}${l.todo ? `, ${l.todo} waiting` : ''}`}>{l.name}{l.todo ? <span className="tw-pip" aria-hidden="true">{l.todo}</span> : null}</button>)}
+          {h.links.map(l => <button key={l.id} type="button" className="tw-dir-link ds-press" data-go={l.id} onClick={e => openLink(h, l, e.currentTarget)}>
+            {l.name}{l.line && <span className="ds-sr">: {l.line}</span>}{l.todo ? <span className="tw-pip"><span aria-hidden="true">{l.todo}</span><span className="ds-sr">, {l.todo} waiting</span></span> : null}</button>)}
         </div>}
       </section>)}
       {intro && <p className="tw-why">More buildings open as you clear dungeons.</p>}
