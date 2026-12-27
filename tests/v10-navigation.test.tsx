@@ -327,9 +327,9 @@ describe('V04App navigation', () => {
     expect(document.querySelectorAll('.v6-drawer-scrim:not(.v10-under)')).toHaveLength(1);
     expect(buyout.closest('.v6-drawer-scrim')!.classList.contains('v10-under')).toBe(true);
     expect(buyout.closest('.v6-drawer-scrim')!.hasAttribute('inert')).toBe(true);
-    const back = document.querySelector<HTMLButtonElement>('.v10-drawer-back')!;
-    expect(back.getAttribute('aria-label')).toBe('Back to Investor Buyout');
-    await click(back);
+    // K1 Phase 3 (one back pattern): under the GO bar the sheet has no crumb of its own; the bar's ‹ Back pops the top sheet.
+    expect(document.querySelector('.v10-drawer-back')).toBeNull();
+    await click(goBack());
     expect(document.querySelectorAll('.v6-drawer-scrim')).toHaveLength(1);
     expect(buyout.closest('.v6-drawer-scrim')!.classList.contains('v10-under')).toBe(false);
   }, 30_000);
