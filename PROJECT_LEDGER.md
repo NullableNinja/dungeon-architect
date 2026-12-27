@@ -11636,3 +11636,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e9-051 -->
 ### 20261227-claude-v1-e9-051 — company.ts (lead-owned): the optional `rivalLadder.lfAt` (leapfrog's stored step)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). Type only. [Work log](worklogs/claude/20261227-claude-v1-e9-051.md).
+
+<!-- change: 20261227-claude-v1-e9-052 -->
+### 20261227-claude-v1-e9-052 — leapfrog's step rules go lazy (lfAt), leapfrogGo is a lazy task source (H1's contract), and the entry trims; still 74 B over on v1-build 6994e496
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, H1's contract). The tuning is unchanged.
+- tsc 0; full vitest 4024 passed, 1 failed (perf-budget-bundle: entryJs 575,074 / 575,000). [Work log](worklogs/claude/20261227-claude-v1-e9-052.md).
