@@ -10914,6 +10914,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - The Dungeon 1 spec reaches the free hire from the Tavern card, not through a Crew tab, which the GO bar no longer has.
 - Gates: town e2e 6/6 on the live build and 6/6 with VITE_PREVIEW=1. [Work log](worklogs/claude/20261226-claude-v1-town-044.md).
 
+
 <!-- change: 20261227-claude-s6-044 -->
 ### 20261227-claude-s6-044 — S6: the Menu sheet's body (answer card, search) is a lazy chunk (lead: bundle budget)
 - Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → lead, DEMO-1, I1. The lead approved option (a).
@@ -11083,3 +11084,27 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-034 -->
 ### 20261227-claude-v1-s3-034 — e2e: a shared `clearOfFooter` before axe, so no control is half under the Mixer's sticky footer
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). Test helper only: moved from crew.e2e into a11y-probe.mjs and used by a11y.e2e `checkHere`. This answers K1's preview finding on `button[data-bulk-size="max"]`. a11y, crew, town and staffing-drag e2e 30/30. [Work log](worklogs/claude/20261227-claude-v1-s3-034.md).
+
+<!-- change: 20261227-claude-s6-045 -->
+### 20261227-claude-s6-045 — S6: merge claude/v1-build 3f28e771; e2e on bare 3f28e771 is green (S3's 68 failures do not reproduce)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → lead, DEMO-1, I1, S3.
+- Merged `claude/v1-build` 3f28e771; the ledger keeps both sides.
+- The lead's top priority (S3: 68 phone e2e failures from the renames): checked in a clean worktree at 3f28e771. Phone e2e 89 passed, 0 failed; small e2e 89 passed, 0 failed. The fixes were already there (s6-038, s6-039, s6-040). No e2e change needed. [Work log](worklogs/claude/20261227-claude-s6-045.md).
+
+<!-- change: 20261227-claude-s6-046 -->
+### 20261227-claude-s6-046 — e2e: rooms are checked by data-room and Back by data-up, not copy (lead: the next rename breaks no spec)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → lead, DEMO-1, I1. The lead asked for role and test-id selectors after S3's rename scare.
+- tests/e2e/session.mjs:
+  - `expectRoom(page, id)` checks the title bar's data-room;
+  - `roomBack(page, id)` finds ‹ Back by its new data-up;
+  - `ROOM_ID` maps a bar label, HQ row or Town place to a room id.
+  - `selectRoom` ends on expectRoom; ROOM_TITLE is gone.
+- Specs: tabs, town and first-session now use expectRoom and roomBack (19 title checks and 4 back-button checks).
+- src/v04/ui/Navigation.tsx (K1's shell): one attribute, data-up={up}, on the back pill.
+- Gates: tsc 0; phone e2e for tabs, town, first-session and a11y: 43 passed. [Work log](worklogs/claude/20261227-claude-s6-046.md).
+
+<!-- change: 20261227-claude-s6-047 -->
+### 20261227-claude-s6-047 — S6: Notice Board sections carry data-section for S5's NavTarget section scroll
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → S5, S7. S5's lead-approved `{ room, section }` (claude/v1-s5 1003671d) scrolls to `[data-section=x]` on open.
+- The Notice Board's sections are briefing, board_meetings, memos, tip and events (events only in preview). So `{ room: 'notices', section: 'board_meetings' }` lands on the envelopes.
+- Gates: tsc 0; v1-notice-board 7 passed (it asserts the four live ids). [Work log](worklogs/claude/20261227-claude-s6-047.md).

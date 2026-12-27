@@ -91,6 +91,7 @@ describe('the Notice Board room', () => {
     expect(at('Board Meetings')).toBeLessThan(at('Memos'));
     expect(at('Memos')).toBeLessThan(at('Today&#x27;s tip'));
     expect(html).not.toContain('role="dialog"');
+    for (const id of ['briefing', 'board_meetings', 'memos', 'tip']) expect(html, id).toContain(`data-section="${id}"`); // S5's NavTarget section scroll
     const fresh = renderToStaticMarkup(<NoticeBoardRoom company={fixture('fresh')} act={noop} now={() => NOW} today="2026-12-26" />);
     expect(fresh).toContain('k-lockchip');
     expect(fresh).toContain('All caught up');

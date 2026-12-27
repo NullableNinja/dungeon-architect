@@ -126,6 +126,15 @@ const GO_ROOMS = { Dungeons: 'dungeons', Crew: 'mixer', HQ: 'headoffice', Tavern
 const HQ_ROW = { Blacksmith: 'gear' };
 /** The room header's h1 ("where am I"). */
 export const roomTitle = page => page.locator('.v10-room h1');
+/**
+ * S6 (lead, 2026-12-27: role and test-id selectors, not copy): which room is on screen, by the title bar's data-room id
+ * (src/v04/ui/rooms.ts Room), so a rename never breaks a spec. Use this, not the title's text, to check where you are.
+ */
+export const expectRoom = (page, room) => expect(page.locator('.v10-room')).toHaveAttribute('data-room', room);
+/** The title bar's ‹ Back, which goes up to `room` (its data-up id; the label is copy). */
+export const roomBack = (page, room) => page.locator(`.v10-room-back[data-up="${room}"]`);
+/** A bar label, HQ row or Town place name, and the room id it opens. */
+export const ROOM_ID = { Town: 'town', Dungeons: 'dungeons', Crew: 'crew', HQ: 'hq', Gear: 'gear', Blacksmith: 'gear', Tavern: 'hire', Company: 'hq', 'Branch Offices': 'branches' };
 
 /** Go into a Town place the way a keyboard or screen-reader player can: the Directory's row opens it in one tap (the
  * navigation case study, Phase 1; the row used to walk the street there, then Go in). `sign` is kept for callers. */
@@ -140,10 +149,8 @@ export async function enterBuilding(page, id, sign) { // eslint-disable-line no-
 
 /**
  * Go to a room the way a player would: the Town, Dungeons, Crew and HQ from the bar; the Tavern through the Town's
- * street; Gear and Company through Company HQ. Checks the room header names the room and the bar marks the right item.
+ * street; the Blacksmith and Rank through Head Office. Checks the room by its data-room id and that the bar marks the right item.
  */
-/** S6 (six buildings, one name each): a bar or HQ label and the room title it opens, where the two differ. */
-export const ROOM_TITLE = { HQ: 'Head Office', Crew: 'Monster Mixer', Gear: 'Blacksmith', Company: 'Rank' };
 export async function selectRoom(page, name) {
   await dismissTip(page); // v1.0 W4: a tip may sit over the bar
   if (GO_BAR) {
@@ -173,14 +180,14 @@ export async function selectRoom(page, name) {
     await selectRoom(page, 'HQ');
     await page.locator('[data-ho-jump="ho-rank"]').tap();
     await expect(page.locator('#ho-rank [data-career-sheet]')).toBeVisible();
-    await expect(roomTitle(page)).toHaveText('Head Office');
+    await expectRoom(page, 'hq');
     return;
   } else {
     await selectRoom(page, 'HQ');
     await page.locator(`.v10-hq [data-hq="${HQ_ROW[name] ?? name.toLowerCase()}"]`).tap();
     await expect(barItem(page, 'HQ')).toHaveAttribute('aria-current', 'true');
   }
-  await expect(roomTitle(page)).toHaveText(ROOM_TITLE[name] ?? name);
+  await expectRoom(page, ROOM_ID[name] ?? name.toLowerCase()); // S6: by id, not the title's copy
 }
 /** Package D: Settings, the Handbook and Everything A to Z live in the HUD's Menu (v1.0 S6: the help hub sheet). */
 export async function openMenuItem(page, name) {
