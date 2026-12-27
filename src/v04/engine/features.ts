@@ -44,8 +44,8 @@ export const FEATURES = {
   leapfrog: true,
   /** H1 h1-035 (docs/92, Tommy 2026-12-27): building levels drive unlocks (engine/buildings.ts, content/buildings/levels.json). */
   buildingLevels: P,
-  /** C3 (Tommy, 2026-12-27; docs/90): the three acts, soft gates (engine/acts). Preview only. */
-  acts: true, // v0.36.2 (Tommy, 2026-12-27): live
+  /** C3 (Tommy, 2026-12-27; docs/90): the three acts, soft gates (engine/acts). */
+  acts: true, // v0.36.1 (Tommy, 2026-12-27): live, the seventh of the demo set
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */

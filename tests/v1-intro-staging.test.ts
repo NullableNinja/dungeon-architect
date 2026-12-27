@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
-import { FEATURES } from '../src/v04/engine/features';
+import { FEATURES, setFeature } from '../src/v04/engine/features';
 import { startRaid } from '../src/v04/engine/raid';
 import { layoutOf } from '../src/v04/engine/dungeon';
 import {
@@ -11,11 +11,14 @@ import {
 
 const withD1 = (c: CompanyState, patch: object): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === 1 ? { ...d, ...patch } : d)) });
 
-// v0.36.1 (the lead's flip): the walkthrough ships live; this block checks the switch-off rules with it turned off.
-const SHIPPED_INTRO = FEATURES.intro;
+// The walkthrough on its own: the three acts (live since v0.36.1) are pinned off here; tests/v1-acts*.ts cover the two together
+// (the Tavern then waits for Act 2, and the premise carries Act 1's cards).
+beforeEach(() => { setFeature('acts', false); });
+afterEach(() => { setFeature('acts', null); });
+
 describe('staging off: no change for anyone', () => {
-  beforeEach(() => { FEATURES.intro = false; });
-  afterEach(() => { FEATURES.intro = SHIPPED_INTRO; });
+  beforeEach(() => { setFeature('intro', false); });
+  afterEach(() => { setFeature('intro', null); });
   it('with the switch off, a new player company is not staged', () => {
     const c = startRaid(newPlayerCompany('stage-off'), 1);
     expect(introStaged(c, 1)).toBe(false);
@@ -31,8 +34,8 @@ describe('staging off: no change for anyone', () => {
 });
 
 describe('staging on', () => {
-  beforeEach(() => { FEATURES.intro = true; });
-  afterEach(() => { FEATURES.intro = false; });
+  beforeEach(() => { setFeature('intro', true); });
+  afterEach(() => { setFeature('intro', null); });
 
   it('applies only to Dungeon 1 of a walkthrough company, before the clear, outside replays', () => {
     const c = newPlayerCompany('stage-on');

@@ -10810,6 +10810,38 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-088 -->
+### 20261227-claude-demo1-088 — v0.36.1: the release (b431af61, v0.36.0's live record) and H1 786d71cc merged
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-087 (15af0a17, pushed green). Q2 OK'd E6's audit approach (relayed by the lead), which is the one in this build.
+- Release claude/focused-ptolemy-0g8hln b431af61: only the ledger conflicted. The version stays 0.36.1.
+- H1 786d71cc: building levels (docs/92) behind `buildingLevels: P`, plus H1's fixes for the demo set.
+  - features.ts: HEAD's seven live switches plus H1's `buildingLevels: P`.
+  - tests/h1-loss-advice and tests/hero-roster take H1's side. H1 owns them: training stops at leapfrog's hero cap. This replaces my demo1-084/085 pins in those two files.
+- Ledger: no id lost against any parent; 1 duplicate block dropped.
+- Evidence: tsc 0. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-088.md).
+
+<!-- change: 20261227-claude-demo1-087 -->
+### 20261227-claude-demo1-087 — v0.36.1: the seven demo switches live (E6 778ef09e: acts), version 0.36.1
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-086. The version bump was the lead's order.
+- E6 778ef09e merged; it turns intro, acts and names2 on. features.ts: HEAD's six switches plus `acts: true`. tests/v1-features lists all seven as live: intro, acts, names2, recruitTiers, trueScale, leapfrog, rivalLadder.
+- Conflicts:
+  - E6's own files, written for acts on, took E6's side: v1-acts, v1-acts-ui, v1-intro-engine, v1-intro-staging.
+  - The round-trip and legacy-path files kept HEAD, verified with the six switches: audit-invariants, audit-regressions, v07b-divisions, hotfix-v031, v08-review-fixes.
+  - E6's file-wide pin in v1-town meets S7's walkthrough-Town case, which now turns intro on itself.
+- Ledger: no id lost against either parent; 2 duplicate blocks dropped.
+- Version 0.36.0 → 0.36.1 (package.json, package-lock.json).
+- Evidence: tsc 0. The 17 test files E6 touched: 265 passed after the v1-town fix. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-087.md).
+
+<!-- change: 20261227-claude-demo1-086 -->
+### 20261227-claude-demo1-086 — v0.36.1: E9 a42e3623, K1 23ac75fa and S2 3d0a0d46 merged; S2's Expand test follows K1 065's API
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-085 (3b9b5d1b, pushed green).
+- E9 a42e3623 flipped the same six switches and fixed the same tests (e9-059..062). For the 22 conflicted test files, plus the 5 that E9 merged cleanly (audit-regressions, s3-tavern-intro, v07b-divisions, v1-town, v10-navigation), HEAD was taken: it was verified green (vitest 4299/0 and live e2e 193/0), and mixing the two sets of pins would have doubled them. features.ts kept HEAD, which has acts. E9's ledger entries and work logs are kept as their record.
+- K1 23ac75fa (the Expand section on H1's engine as is) and S2 3d0a0d46 (the Expand section on Dungeons; one red primary on the Statement):
+  - In the Expand files, S2 carries an older copy of K1 064 (170a70de, byte-identical), so K1's newer side was kept.
+  - tests/s2-dungeons-expand.test.tsx: its fake now uses K1 065's API (buildingTrack Lv 2..5 and the rest).
+- Ledger: no id lost against any parent; 1 duplicate block dropped.
+- Evidence: tsc 0; s2-dungeons-expand and k1-expand 9 passed. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-086.md).
+
 <!-- change: 20261227-claude-demo1-085 -->
 ### 20261227-claude-demo1-085 — v0.36.1 base: the leapfrog, ladder and hero-roster tests follow the live demo set
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-084. Test-only.
@@ -13479,23 +13511,69 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged H1 a39efc07. K1 97dab8ba was sent back with the settled-state log (2 red primaries) and the poll cause. Entry JS 549,407.
 - Gates (live build): tsc 0; typecheck 0; vitest 4,132 passed, 0 failed; e2e phone + small 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-058.md).
+<!-- change: 20261227-claude-v1-e9-059 -->
+### 20261227-claude-v1-e9-059 — v0.36.1 demo set live in features.ts (lead-owned, on the lead's instruction)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- Now true: intro, rivalLadder, recruitTiers, trueScale, names2, leapfrog. caps, econV2, currencyMerge, endless, liveEvents, bestiary and store stay P.
+- There is no `acts` switch. Tests are in e9-060. [Work log](worklogs/claude/20261227-claude-v1-e9-059.md).
+
+<!-- change: 20261227-claude-v1-e9-060 -->
+### 20261227-claude-v1-e9-060 — tests for the v0.36.1 demo set: what each switch changes is intended; off-path tests pin it off
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- 71 failures, traced switch by switch: intro 45, recruitTiers 10, rivalLadder 9, leapfrog 4, every switch 1 (v1-features). None is an engine bug.
+- audit-invariants now runs introSync after each action, as the app does. The other off-path tests pin their switch off.
+- The hero cap and the lfBase/lfAt stamps are intended; the tests now assert them.
+- Full vitest 4247/0. LONG guards 62/0 (all 19 LONG-only ran). [Work log](worklogs/claude/20261227-claude-v1-e9-060.md).
+
+<!-- change: 20261227-claude-v1-e9-061 -->
+### 20261227-claude-v1-e9-061 — v1-site-visit's chapter-Lord tests name chapter 1 (the lead's ruling), not a ladder-off pin
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- The doc 54 guard, the day-30 CEO test and the Lord's-pay test now pass `chapter: 1`. The file runs with rivalLadder live; 34/34. [Work log](worklogs/claude/20261227-claude-v1-e9-061.md).
+
+<!-- change: 20261227-claude-v1-e9-062 -->
+### 20261227-claude-v1-e9-062 — v2-site-visit-meta-ui runs with the ladder live; the share-card test names chapter 1
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- The file-level ladder-off pin is removed, and the share card's visit passes `chapter: 1` (the lead). 9/9. [Work log](worklogs/claude/20261227-claude-v1-e9-062.md).
+
+<!-- change: 20261227-claude-v1-s2-040 -->
+### 20261227-claude-v1-s2-040 — S2/R2: one red primary per screen on the Statement (GO owns it): Next raid goes secondary while GO shows Defend or Resume raid
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on the lead's ruling via I1, with K1's `usePagePrimary` (97dab8ba). K1's 20 h statement e2e no longer expects a failure. [Work log](worklogs/claude/20261227-claude-v1-s2-040.md).
+
+<!-- change: 20261227-claude-v1-s2-041 -->
+### 20261227-claude-v1-s2-041 — S2/R2: one odds word on the Statement (the button caption keeps GO's "Long odds"); three live text cut-offs now wrap to two lines (raid alarm line, first-card party line, statement next-up name)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on H1's ODDS_WORD (a39efc07) and Q3's C1-runner cut-offs. [Work log](worklogs/claude/20261227-claude-v1-s2-041.md).
+
+<!-- change: 20261227-claude-v1-s2-042 -->
+### 20261227-claude-v1-s2-042 — S2 for the lead (E3 inactive): the live-event strip's chips are 44 px targets (preview)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). liveEvents.css: `.le-strip-name`, `.le-mult` and the strip head go from 36px to var(--tap). The board share holds: 55.9% at 390×844 and 49.3% at 360×740. [Work log](worklogs/claude/20261227-claude-v1-s2-042.md).
+
+<!-- change: 20261227-claude-v1-k1-064 -->
+### 20261227-claude-v1-k1-064 — Building levels: the shared "Expand" section (kit/expand), placed on the Blacksmith, inert until the engine is registered
+- Date: 2026-12-27 UTC. Actor: Claude (K1), docs/92 (Tommy approved). The level track with unlocks named, cost, timer and requirement, Upgrade (disabled with the engine's reason), and a countdown with Finish now. It codes against H1's contract via `registerBuildingLevels`; it is a lazy chunk.
+- **Gates:** tsc 0; k1-expand 7/7; full vitest: the same 24 other-stream files as db5f0ced (58 failed, 4085 passed), nothing new; e2e live 193 passed, 3 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-064.md).
+
+<!-- change: 20261227-claude-v1-k1-065 -->
+### 20261227-claude-v1-k1-065 — The Expand section takes H1's buildings engine as is (buildingTrack, buildingUpgrading, buildingSkipCost, finishBuildingNow; the engine's `line` for refusals)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). The integration registers `engine/buildings` directly. k1-expand 7/7; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-k1-065.md).
+<!-- change: 20261227-claude-v1-s2-043 -->
+### 20261227-claude-v1-s2-043 — S2 (Dungeons page): K1's shared Expand section sits under the board-first header (renders nothing until buildingLevels registers the engine)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on K1's request. HomeScreen.tsx is S7's file (board-first branch, through I1). K1's a0e9693f is cherry-picked alone, not its tip with the features flip. [Work log](worklogs/claude/20261227-claude-v1-s2-043.md).
 <!-- change: 20261227-claude-v1-e6-034 -->
 ### 20261227-claude-v1-e6-034 — C3 acts: arrival cards wait for other modals; e2e harness reads act cards on every page
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session, C3). I2's preview e2e blocker (19 red with acts on).
 - ActsLayer holds its cards while another aria-modal dialog (the away sheet) is open. tests/e2e/session.mjs (H1/Q6's harness): skipTour and a new act-card/beat handler armed on the context (every page, bare `page` included). tabs: a fresh Act 1 company records a Tavern skip (closed until D3).
 - Evidence: v1-acts-ui 5 passed; preview phone e2e on the failing specs 49 passed / 1 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-034.md).
 
-<!-- change: 20261227-claude-v1-e6-036 -->
-### 20261227-claude-v1-e6-036 — v0.36.2: the three acts on live (on claude/v1-demo 3b9b5d1b)
-- Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead's order; lead-owned features.ts, one line. On a cherry-pick of e6-034 (arrival cards wait for other modals; e2e reads act cards on every page).
-- `acts: true`. v1-acts' switch-off block sets it off explicitly; v1-features' live set gains `acts`; v1-intro-engine/-ui and v10-navigation pin acts off (they guard the walkthrough alone / overlay-free navigation; v1-acts* cover the combination); v1-town: without the walkthrough a new company's Tavern waits for Act 2. e2e `featureOn` follows features.ts. The lead's Case Files report is the designed first-time explainer (not a button press), now reachable because the orientation coach is quieted: no change.
-- Evidence: tsc 0; vitest 4300 passed / 0 failed; LONG_GUARDS 60 passed; live e2e phone+small 193 passed / 3 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-036.md).
-
 <!-- change: 20261227-claude-v1-e6-035 -->
-### 20261227-claude-v1-e6-035 — (superseded by DEMO-1's v0.36.1 flip and e6-036 on claude/v1-demo) v0.36.1: intro, acts and names2 on (Tommy wants them live); tests decided case by case
+### 20261227-claude-v1-e6-035 — v0.36.1: intro, acts and names2 on (Tommy wants them live); tests decided case by case
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead's order; lead-owned features.ts, three lines. Q2's OK wanted on the audit round-trip change.
 - `intro`, `acts`, `names2` → true. audit-invariants runs `introSync` after each step as the app does (like `autoCareers`), so decode's one-time `quietVeterans` repair is modelled, not exempted; three round-trip guards compare against `quietVeterans(c)`. The v0.8 first-session, Interim Supervisor, normal-build loss, Town and navigation suites pin the walkthrough (and acts) off and guard that path; v1-intro-* / v1-acts* cover the live combination. e2e `featureOn` knows the three live switches.
 - Evidence: tsc 0; vitest 4280 passed / 0 failed; LONG_GUARDS 60 passed; live e2e phone+small 184 passed / 2 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-035.md).
+
+<!-- change: 20261227-claude-v0360-live-001 -->
+### 20261227-claude-v0360-live-001 — v0.36.0 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 0d0f97bd (bundle index-D01tuzRO.js) after 70 s. Live phone smoke: 193 passed .
 <!-- change: 20261227-claude-h1-036 -->
 ### 20261227-claude-h1-036 — v0.36.1 demo set: the two failing tests (hero-roster cap, h1-loss-advice) made switch-proof; K1's Expand names
 - Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's two items with intro, names2, recruitTiers, trueScale, leapfrog, rivalLadder and acts on. claude/v1-build f2e33a87 merged in first (a7df212e).
@@ -13517,3 +13595,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-e6-038 — Q2's seam: the veterans repair on load is a fixed point (test only)
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session). Q2 OK'd the audit round-trip approach (778ef09e) and asked for the fixed point.
 - v1-intro-engine: decode∘encode twice equals once on five golden saves and an established company. Evidence: tsc 0; the file 15 passed. [Work log](worklogs/claude/20261227-claude-v1-e6-038.md).
+
+<!-- change: 20261227-claude-v1-e6-036 -->
+### 20261227-claude-v1-e6-036 — v0.36.2: the three acts on live (on claude/v1-demo 3b9b5d1b)
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead's order; lead-owned features.ts, one line. On a cherry-pick of e6-034 (arrival cards wait for other modals; e2e reads act cards on every page).
+- `acts: true`. v1-acts' switch-off block sets it off explicitly; v1-features' live set gains `acts`; v1-intro-engine/-ui and v10-navigation pin acts off (they guard the walkthrough alone / overlay-free navigation; v1-acts* cover the combination); v1-town: without the walkthrough a new company's Tavern waits for Act 2. e2e `featureOn` follows features.ts. The lead's Case Files report is the designed first-time explainer (not a button press), now reachable because the orientation coach is quieted: no change.
+- Evidence: tsc 0; vitest 4300 passed / 0 failed; LONG_GUARDS 60 passed; live e2e phone+small 193 passed / 3 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-036.md).

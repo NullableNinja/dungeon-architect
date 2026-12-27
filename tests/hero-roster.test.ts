@@ -12,7 +12,7 @@ import { siteCompany } from '../tools/sim/siteVisit';
 import { CONTENT, gearDef } from '../src/v04/engine/content';
 
 beforeEach(() => { setFeature('rivalLadder', true); });
-afterEach(() => { setFeature('rivalLadder', null); setFeature('leapfrog', null); });
+afterEach(() => { setFeature('rivalLadder', null); });
 const hero = { card: 'card-hero', cls: 'mage' as const, name: 'Mei', look: 'a' };
 /** An unlock-point company with one hero on the roster and gold to spend. */
 const withHero = (): CompanyState => ({ ...recruitHero(siteCompany('hero-roster'), hero, 0).company, gold: 1e9 });
@@ -89,8 +89,6 @@ describe('hero roster: diminishing returns (lead 2026-12-27)', () => {
     expect(heroInvestBonus(100)).toBeLessThanOrEqual(HEROES.investCap);
     const steps = [0, 0.1, 0.2, 0.3].map(heroInvestBonus);
     expect(steps[1]! - steps[0]!).toBeGreaterThan(steps[2]! - steps[1]!);
-    // v0.36.1: leapfrog (live) holds hero levels past 25 until the next clear; this curve is checked without that cap.
-    setFeature('leapfrog', false);
     let c = withHero();
     // H1 (v0.36.1): with leapfrog on, training stops at the hero level cap (10 + 5 a dungeon cleared); the +30% bound holds either way.
     for (let i = 0; i < 60 && !heroCapped(c, hero.card); i += 1) c = trainHero({ ...c, gold: 1e15 }, hero.card);

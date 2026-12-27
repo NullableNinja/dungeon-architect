@@ -57,6 +57,7 @@ import { DungeonChips } from './dungeons/DungeonChips';
 import { Later } from './dungeons/Later'; // Q3 perf: the chips and Now mount a task after the board // S2 (six buildings): the Office's tools as chips under the board
 import { EndlessCard } from './endless/EndlessCard'; // E2: the Endless Dungeon's entry (doc 71 §0)
 const EndlessOverlay = lazy(() => import('./endless/EndlessScreen').then(m => ({ default: m.EndlessOverlay }))); // E2: its own chunk
+import { BuildingExpand } from './kit/expand/BuildingExpand'; // K1: building levels' Expand section
 const ClearanceLine = lazy(() => import('./system/ClearanceLine')); // E9 leapfrog (preview): Market Research clearance, its own chunk
 
 /** Every department the rollout opens over time, for Home's one "coming up" chip. */
@@ -206,6 +207,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         </button>
         <button type="button" className="df-step" aria-label={index >= company.dungeons.length - 1 ? `Next dungeon. ${nextDungeonReason(d)}` : 'Next dungeon'} title={index >= company.dungeons.length - 1 ? nextDungeonReason(d) : undefined} disabled={index >= company.dungeons.length - 1} onClick={() => go(1)}>›</button>
       </header>
+      <BuildingExpand company={company} act={act} building="dungeons" name="Dungeons" />{/* K1, building levels (docs/92): renders nothing until the engine is registered (buildingLevels) */}
       {featureOn('leapfrog') && <Suspense fallback={null}><ClearanceLine company={company} onOpen={() => navigateTo({ room: 'tavern', section: 'competitor' })} /></Suspense>}{/* E9: only while the gate holds the next dungeon */}
       <div className="v6-home-plan df-board">
         <BoardStage company={company} d={d} follow={false} scrollTail={24} {...crew.board}
