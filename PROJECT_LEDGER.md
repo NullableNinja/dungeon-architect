@@ -11466,3 +11466,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-a1-028 -->
 ### 20261227-claude-v1-a1-028 — ChatGPT queue item 44: true-scale characters CS1, right after 37 Monster Mixer
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-028.md).
+
+<!-- change: 20261227-claude-v1-a1-029 -->
+### 20261227-claude-v1-a1-029 — A1: look presentation (f / m / n) for every hero, monster and staff look, from the art
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request; Tommy wants names and titles to match the art. Branch `claude/v1-a1`.
+- `src/v04/content/lookPresentation.json` has 576 looks, tagged by eye from contact sheets; when in doubt, n.
+  - Heroes: 99 f, 63 m, 54 n. Monsters and staff: 17 f, 16 m, 327 n.
+- Evidence: `tests/look-presentation.test.ts` 4 passed; `tsc` 0. [Work log](worklogs/claude/20261227-claude-v1-a1-029.md).
