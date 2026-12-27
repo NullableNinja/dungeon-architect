@@ -10322,3 +10322,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Every old place folds into one building (`town/hub.ts`). The Directory lists the six, with each building's places as links that keep their `data-go` ids.
 - Also: S6's Town tour and Handbook copy are updated. `places.ts` is removed.
 - Gates: tsc 0; vitest 3,711 passed; town, tabs, bestiary and a11y e2e pass on phone and small. [Work log](worklogs/claude/20261226-claude-v1-town-034.md).
+
+<!-- change: 20261226-claude-v1-town-035 -->
+### 20261226-claude-v1-town-035 — V04App (lead-owned, one line): the Town gets the app's Defend
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). The Dungeons card's Defend and Resume call the app's own `defend` instead of only opening the Dungeons room. A separate commit, per doc 78 §3. [Work log](worklogs/claude/20261226-claude-v1-town-035.md).
