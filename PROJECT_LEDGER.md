@@ -13881,3 +13881,12 @@ Each commit must include at least one new change marker. Include date/time with 
   Live is unaffected (the switch is off). Flagged to S2 and E3 via the lead.
 - Captures: `docs/raid-calm/shots/` at 390×844 and 360×740 (a normal roll; the D13 Champion Red Tape decision during Shred Week; a fork; the Shred Week chip).
 - Gates: tsc 0; vitest 4,411 passed, 0 failed (new `tests/v1-raid-calm.test.tsx` 9/9); bundle entry JS 560,238 / 575,000, CSS 103,979 / 108,000. E2E (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-gobar-layout, k1-gobar-sticky, k1-one-primary, results, s2-statement-scroll): 70/70 live; 69/70 in preview (the known board axe item above). [Work log](worklogs/claude/20261227-claude-v1-town-077.md).
+
+<!-- change: 20261227-claude-v1-town-078 -->
+### 20261227-claude-v1-town-078 — compact Town: the lead's rulings and its own chunk (docs/93)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's rulings and I1's size hold (+1,549 entry JS on v1-ui for a preview-only layout).
+- **Selection (the lead):** the last building picked this session comes first, so Back returns to the building left from. On a cold open the compact panel moves the street once to GO's building, as soon as GO names its task. Otherwise Dungeons.
+- **Line (the lead):** exactly the six buildings (`LINE` in `town/Compact.tsx`). The Store and Events stay on the street's far end (› and swipe; the arrows count them) and in the Directory. While the street shows one of them, no tab is selected and the panel names itself. `compact.json` adds "Events" for its facade.
+- **Size (I1):** the line, the detail card, the panel, `goTaskHub` (moved out of `hub.ts`), `panTo`, `compact.json` and `compact.css` (moved out of `town.css`) are now the lazy `town/Compact.tsx` chunk, fetched at start only with `townCompact` on. The shared card helpers move to `town/cardArt.ts`. Entry JS for the Town part: +468 B gzip over the pre-compact base (557,793 → 558,261).
+- `newPlayer.ts`: imports in v1-ui's order (buildings, then acts), so the merge conflict stops recurring (I1).
+- Gates: tsc 0; vitest 4,413 passed, 0 failed (v1-town 43); e2e town, a11y and nav-depth in both builds (see -079 for the full run). [Work log](worklogs/claude/20261227-claude-v1-town-078.md).

@@ -59,8 +59,9 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   // Six buildings in the fixed order, on the street and as cards; the street is about a third of the screen.
   const order = ['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard', ...(featureOn('store') ? ['store'] : [])]; // the Store in preview
   if (COMPACT) { // docs/93: the hero facade fills most of the screen; one tab per building; one detail card
-    await expect(page.locator('[role="tablist"] [role="tab"]')).toHaveCount(order.length);
-    expect(await page.locator('[role="tab"]').evaluateAll(els => els.map(e => e.dataset.hubTab))).toEqual(order);
+    const six = order.filter(id => id !== 'store' && id !== 'events'); // the lead: exactly the six; the Store and Events stay on the street
+    await expect(page.locator('[role="tablist"] [role="tab"]')).toHaveCount(six.length);
+    expect(await page.locator('[role="tab"]').evaluateAll(els => els.map(e => e.dataset.hubTab))).toEqual(six);
     await expect(page.locator('[role="tabpanel"]')).toHaveCount(1);
     for (const t of await page.locator('[role="tab"]').all()) expect((await t.boundingBox()).height).toBeGreaterThanOrEqual(44);
   } else {
@@ -102,9 +103,8 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await dismissTip(page);
   await page.goBack(); // the phone's Back: Gear goes back to where it was opened
   await expectRoom(page, 'town');
-  // docs/93: the compact Town opens on GO's building first, else the one left from; the line and the facade agree
-  if (COMPACT) expect(await page.locator('[role="tab"][aria-selected="true"]').getAttribute('data-hub-tab')).toBe(await here(page).getAttribute('data-b'));
-  else await expect(here(page)).toHaveAttribute('data-b', 'blacksmith');
+  await expect(here(page)).toHaveAttribute('data-b', 'blacksmith'); // the lead (docs/93 too): Back returns to the building left from
+  if (COMPACT) await expect(page.locator('[role="tab"][aria-selected="true"]')).toHaveAttribute('data-hub-tab', 'blacksmith');
 
   // The Directory: the six, and the places inside each open directly (Forge, inside the Blacksmith).
   await page.locator('.tw-district').tap();

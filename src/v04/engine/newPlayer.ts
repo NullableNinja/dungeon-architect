@@ -8,8 +8,8 @@ import { dungeonOf, layoutOf } from './dungeon';
 import { isBranchStart, walk } from './board';
 import { featureOn } from './features'; // v1.0 E6
 import { newIntro } from './intro/state'; // v1.0 E6
-import { newActs } from './acts/state'; // C3
 import { buildingsOn, newBuildings } from './buildings'; // H1 h1-035 docs/92
+import { newActs } from './acts/state'; // C3
 
 type ForkPolicy = 'outer' | 'shortcut' | 'landing';
 export interface FirstRaidReport { won: boolean; rolls: number; roomFights: number; trapHits: number }
