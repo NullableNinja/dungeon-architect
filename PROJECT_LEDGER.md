@@ -8225,6 +8225,24 @@ Each commit must include at least one new change marker. Include date/time with 
 - **One fix:** `icons/icon-1024.png` (658 KB) is a store-listing asset, but the service worker would have precached it on every install. `scripts/sw-precache.mjs` SKIP now covers `(icon|maskable)-(512|1024)`. dist/sw.js now lists only icon-192.
 - **Gates:** platform/PWA tests 24/24; build OK. [Work log](worklogs/claude/20261226-claude-pr87-001.md).
 
+<!-- change: 20261226-codex-events-e1-001 -->
+### 20261226-codex-events-e1-001 — Queue 33: deliver Live Events art batch E1
+- Date: 2026-12-26 UTC. Actor: Codex. Branch `codex/events-e1`.
+- Delivered 31 masters with the spec-ordered intake catalog: currency icons, 22 px board stickers, corner jackpots, Shredder parts and nine cups, three event banners and The Big Shred finale. The [display proof](art-source/events-library/gallery/e1.webp) includes the Shredder assembly on cream and basalt and scenes at runtime size.
+- Intake PASS: 31 files. Scratch processing produced 31 WebPs and 15 baked edges. Verified quadrant placement and distinct cups. TypeScript and build passed, content/system 124/124, intake 5/5, processor 4/4, outline check 0 pending, and staged ledger passed. Claude reviews and wires the runtime art. [Work log](worklogs/codex/20261226-codex-events-e1-001.md).
+
+<!-- change: 20261226-codex-bestiary-b1-001 -->
+### 20261226-codex-bestiary-b1-001 — Queue 32: deliver Bestiary art batch B1
+- Date: 2026-12-26 UTC. Actor: Codex. Branch `codex/bestiary-b1`.
+- Added the 19 Bestiary B1 source masters and exact intake manifest: six grade frames, five accessories, five wing pictures, poster paper, the classified folder and the gilt biography frame. The [proof](art-source/bestiary-library/gallery/b1.webp) shows the processed art in its display sizes on cream and basalt.
+- Intake PASS: 19 files. Scratch processing produced 19 WebPs and 10 baked edges, with seven exact clear portrait windows. TypeScript and build passed, content/system 124/124, intake 5/5, processor 4/4, runtime outline check 0 pending, and staged ledger passed. Claude reviews, generates and wires the runtime art. [Work log](worklogs/codex/20261226-codex-bestiary-b1-001.md).
+
+<!-- change: 20261226-codex-bestiary-b1-sync-002 -->
+### 20261226-codex-bestiary-b1-sync-002 — Sync Bestiary B1 with the lead branch
+- Date: 2026-12-26 UTC. Actor: Codex. PR #89, `codex/bestiary-b1`.
+- Merged lead `592d2cc4` into the Bestiary topic branch and kept both ledger histories. All 19 B1 masters, manifest and gallery are byte-identical to the delivery commit.
+- TypeScript and build passed. Bestiary intake PASS 19, content/system 124/124, Python intake 5/5 and processor 4/4. The outline check found zero pending and the scratch contact sheet matched the submitted proof. [Work log](worklogs/codex/20261226-codex-bestiary-b1-sync-002.md).
+
 <!-- change: 20261226-claude-v1-e1-012 -->
 ### 20261226-claude-v1-e1-012 — E1b: lead-owned hook: CompanyState.econ, newCompany stamps it, decodeSave makes the loaded save's economy active
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Lead ruling 2026-12-26: economy v2 for new companies only, and from an Investor Buyout on. [Work log](worklogs/claude/20261226-claude-v1-e1-012.md).
@@ -9317,6 +9335,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-a1-014 -->
 ### 20261226-claude-v1-a1-014 — ChatGPT queue: items 34 (Town S4 Events) and 35 (Town S5 Store, Bestiary, Endless); rows 32 and 33 match their revised briefs
 - Date: 2026-12-26 UTC. Actor: Claude (stream A1), on the lead's request. This is a lead-owned file, so it is a separate commit. Rows 34 and 35 are GO after 33, and the run order is updated. [Work log](worklogs/claude/20261226-claude-v1-a1-014.md).
+
+<!-- change: 20261226-codex-town-s5-001 -->
+### 20261226-codex-town-s5-001 — Queue 35: paint three Town S5 facades
+- Date: 2026-12-26 UTC. Actor: Codex. Branch `codex/town-s5`, based on `claude/v1-a1`.
+- Delivered the Store, Bestiary and Overtime base and lit pairs at 600 × 900, exact lossless WebPs, three emblem and door boxes, and the [street and phone proof](art-source/town-library/gallery/s5-street.webp). Staged the batch and added staged strict validation while retaining the canonical S4 prerequisite.
+- Strict S5 validator PASS: 6 files. Verified processor crops and boxes and six A4 390 × 844 captures. TypeScript and build passed, content/system 133/133, Town pipeline 10/10, processor 4/4. [Work log](worklogs/codex/20261226-codex-town-s5-001.md).
+
 <!-- change: 20261226-claude-v1-s3-017 -->
 ### 20261226-claude-v1-s3-017 — S3: the Tavern in the Lane 2 hiring prototype's order and look
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3, holding R3's Tavern).
@@ -12012,6 +12037,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-a1-020 — ChatGPT queue: 31's Town pixel fixes move up to right after 35 Store
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request; the game now opens on the Town. New order: 37, 35, 31's fixes, 32, 33, 34. [Work log](worklogs/claude/20261227-claude-v1-a1-020.md).
 
+<!-- change: 20261227-codex-town-s7-001 -->
+### 20261227-codex-town-s7-001 — Town S7: the Monster Mixer
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/town-s7` into `claude/v1-a1`. Queue item 37, ready for review.
+- Painted the 600 × 900 Monster Mixer as matching unlit and lit layers. The canonical v2 manifest records its emblem and doorway. Later facade batches can land independently once the shared T1–S3 street is complete.
+- Evidence: strict S7 `PASS: 2 files`, matching alpha, 14.45% of changed visible pixels over L*75, and A4 captures at 390 × 844 in both states. Claude processes and wires the runtime art. [Work log](worklogs/codex/20261227-codex-town-s7-001.md).
+
 <!-- change: 20261227-claude-v1-a1-021 -->
 ### 20261227-claude-v1-a1-021 — A1: portrait stages PS1 intake (brief, `validate.py --portrait`, processor step)
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Tommy found the Competitor Analysis stages cropped. Branch `claude/v1-a1`.
@@ -13269,3 +13300,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - A facade whose files are in but whose boxes aren't yet in artLibrary.json draws on the S repaint canvas (600×900, full painted lit layer, door). The library's own entry wins when the processor writes one.
 - Until the files land, each place keeps its stand-in.
 - Gates: tsc 0; vitest 4,269 passed. Checked with the two branches' webps in a preview build: the Mixer and Store facades draw on the street with 0 errors (the webps not committed; A1 merges them). [Work log](worklogs/claude/20261226-claude-v1-town-060.md).
+
+<!-- change: 20261227-claude-v1-a1-036 -->
+### 20261227-claude-v1-a1-036 — A1: merged ChatGPT's Town Mixer (#93), Town S5 Store (#91), Bestiary B1 (#89) and Events E1 (#90) for the demo
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), on the lead's urgent order for Tommy's demo. Branch `claude/v1-a1`.
+- Town: artLibrary now has `town.mixer` and `town.store`.
+  - #91's Bestiary and Endless facades were left out, since the lead cut S5 to the Store; the Store rows are folded into the canonical manifest.
+  - The Mixer card needs two lines of Town code, which I sent to S7.
+- Intake: 50 runtime files for Bestiary and Live Events. Their UIs look them up by name.
+- Evidence:
+  - Town validator: PASS (105; S5 and S7 strict 2 each).
+  - Intake: B1 PASS 19, E1 PASS 31.
+  - Processor: no anomalies.
+  - [Work log](worklogs/claude/20261227-claude-v1-a1-036.md).
