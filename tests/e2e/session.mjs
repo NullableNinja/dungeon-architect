@@ -121,6 +121,13 @@ export async function selectRoom(page, name) {
   } else if (TOWN_ROOMS[name]) {
     await enterBuilding(page, ...TOWN_ROOMS[name]);
     await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'true');
+  } else if (name === 'Company') {
+    // the six buildings (2026-12-26): Company's rank and training are Head Office's Rank section, not a room under HQ
+    await selectRoom(page, 'HQ');
+    await page.locator('[data-ho-jump="ho-rank"]').tap();
+    await expect(page.locator('#ho-rank [data-career-sheet]')).toBeVisible();
+    await expect(roomTitle(page)).toHaveText('Head Office');
+    return;
   } else {
     await selectRoom(page, 'HQ');
     await page.locator(`.v10-hq [data-hq="${HQ_ROW[name] ?? name.toLowerCase()}"]`).tap();

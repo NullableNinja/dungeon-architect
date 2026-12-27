@@ -13,6 +13,7 @@ import { CHAPTERS } from '../src/v04/ui/help/questions';
 import { pageLock } from '../src/v04/ui/help/seen';
 import { NoticeBoardRoom } from '../src/v04/ui/notices/NoticeBoardRoom';
 import { claimBriefing, comingUp, noticesSummary, tipOfTheDay } from '../src/v04/ui/notices/notices';
+import * as leaf from '../src/v04/ui/notices/summary';
 import { EVERYTHING, hqGroups, PARENT, ROOM, ROOMS } from '../src/v04/ui/rooms';
 import { BUILDINGS } from '../src/v04/ui/town/buildings';
 
@@ -103,5 +104,13 @@ describe('the Notice Board room', () => {
     expect(pageLock(c, a!.page)).toBeNull();
     const days = new Set(['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30'].map(d => tipOfTheDay(c, d)!.page));
     expect(days.size).toBeGreaterThan(1); // it changes from day to day
+  });
+
+  it('the summary is a leaf the Town can import within the bundle budget (engine modules only, no help/)', () => {
+    const src = readFileSync('src/v04/ui/notices/summary.ts', 'utf8');
+    const from = [...src.matchAll(/from '([^']+)'/g)].map(m => m[1]!);
+    expect(from.every(f => f.startsWith('../../engine/')), from.join(', ')).toBe(true);
+    expect(leaf.noticesSummary).toBe(noticesSummary);
+    expect(leaf.claimBriefing).toBe(claimBriefing);
   });
 });

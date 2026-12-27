@@ -1,4 +1,6 @@
 import { Suspense, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { setDefendHandler } from './help/runStep'; // H1 h1-021, h1-022
+import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { newCompany, type CompanyState } from '../engine/company';
 import { newPlayerCompany } from '../engine/newPlayer'; // v0.8 WP-03
 import { clockInOnOpen, stampInterim } from '../engine/firstSession'; // v0.8 WP-03; v0.31 hotfix 006: clock in on open
@@ -27,7 +29,7 @@ import { backStack, useBack } from './nav';
 import { GoBar, GoBarSpacer, goList, runGoTask, useGoTask } from './shell/GoBar'; // K1: the case study's ‹ Back · GO · Town bar (goBar switch)
 // v0.10 navigation (docs/42_NAVIGATION.md): rooms, the Defend button, Company HQ, focus management
 import { DefendButton, DefendFix, DefendRiskFix, EverythingIndex, MainBar, RoomBack, RoomHeader } from './Navigation';
-import { BAR, barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
+import { BAR, barOf, hqGroups, isTabRoot, PARENT, roomOf, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
 import { coinsFor, Hud } from './shell/Hud';
 import { WalletSheet } from './CurrencySheet'; // v1.0 S4: the five-currency wallet (Gold, Souls, Red Tape, Partners, Gems)
@@ -386,7 +388,8 @@ export function V04App() {
    * sheet). It leaves raid mode (the raid keeps its place; Defend resumes it), opens the room, then the section or sheet.
    */
   const roomRef = useRef(room); roomRef.current = room;
-  const go = useCallback((t: NavTarget) => {
+  const go = useCallback((target: NavTarget) => {
+    const t = { ...target, room: roomOf(target.room) }; // { room: 'headoffice' } is Head Office, the hq room
     play('tap'); setRaidOpen(false);
     // A drill-in remembers where it was opened from (Crew's Hire, HQ's Gear, the Town's Forge); a tab root forgets.
     setBack(isTabRoot(t.room) ? null : roomRef.current !== t.room ? roomRef.current : PARENT[t.room]);
@@ -496,9 +499,10 @@ export function V04App() {
   const deferred = useDeferredValue<CompanyState | typeof IN_RAID>(company.raid ? IN_RAID : company, DEFER_FIRST_READ ? IN_RAID : undefined);
   const later = deferred === IN_RAID ? company : deferred;
   const front = frontierOf(later.lastOutcome ? dismissOutcome(later) : later);
+  const oddsV = useOddsVersion(); // H1 h1-020: the Defend read once its odds are in
   const preview = useMemo(() => (deferred === IN_RAID || later.raid ? null : previewRaid(later, front.n)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [deferred === IN_RAID, !!later.raid, front.n, front.raidsWon, front.cleared, later.seed, later.counters.raids, later.dungeons, later.monsters, later.inventory, later.attributes, later.soulLevels, later.talents, later.rank, later.directors, later.division]);
+    [deferred === IN_RAID, !!later.raid, front.n, front.raidsWon, front.cleared, later.seed, later.counters.raids, later.dungeons, later.monsters, later.inventory, later.attributes, later.soulLevels, later.talents, later.rank, later.directors, later.division, oddsV]);
   const defendNow = defendState(company, { awayPending: awayOpen, threat: preview?.threat, party: preview?.party });
   const defend = useCallback(() => {
     const s = defendState(latest.current, { awayPending: awayOpen });
@@ -514,6 +518,8 @@ export function V04App() {
       setRaidOpen(true);
     });
   }, [act, awayOpen, closeAway]);
+  // H1 h1-021: the Now card's and the Menu's "Resume the raid" rows go back in through Defend's Resume.
+  useEffect(() => { setDefendHandler(defend); return () => setDefendHandler(null); }, [defend]); // H1 h1-022: nextTask's Defend row
   const fix = () => {
     const f = defendNow.fix;
     if (!f) return;

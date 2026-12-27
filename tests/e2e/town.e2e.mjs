@@ -92,6 +92,7 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await expect(dir).toBeHidden();
   await expect(roomTitle(page)).toHaveText('Blacksmith');
   await expect(page.locator('#bs-forge')).toBeVisible(); // v1.0 S4: the Blacksmith page scrolls to its Forge section (no tabs)
+  await expect(button(page, 'Back to Town')).toBeVisible();
   await gotIt(page, 'New jobs at the Forge');
   await dismissTip(page);
   await button(page, 'Back to Town').tap();
@@ -123,7 +124,7 @@ test('a card’s action works on the card: Equip best on the Blacksmith', async 
   await expect(equip).toHaveText(/^Equip best · \d+$/);
   await equip.tap();
   await expect(roomTitle(page)).toHaveText('Town'); // done right here
-  await expect(equip).toHaveCount(0);
+  await expect(equip).toHaveText('Open'); // the lead: never a blank card; with nothing to do, Open
   await expect(page.locator('.tw-card[data-hub="blacksmith"] .tw-st')).toHaveText(/items in the stockroom/);
 });
 

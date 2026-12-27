@@ -204,8 +204,10 @@ export function hubCards(c: CompanyState, now: number, today: string): HubCard[]
     if (h.extra && !h.home) { const x = TOWN_EXTRAS.find(e => e.id === h.extra); if (!x || !shown(x)) return { ...card, hidden: true, status: '', action: null }; }
     const locked = h.feature && !isUnlocked(c, h.feature) ? opensAtLabel(h.feature) : undefined;
     if (locked) return { ...card, locked, status: locked, action: null, badge: 0 };
-    const said = safe(() => h.card(c, now, today, f), { status: h.name, action: null });
-    return { ...card, ...said };
+    const said = safe(() => h.card(c, now, today, f), { status: h.name, action: null as HubAction | null });
+    // The lead: every card carries a button, never a blank. With nothing to do on the card, it is Open (the building).
+    const open: HubAction | null = h.target ? { kind: 'nav', label: 'Open', target: h.target } : h.extra ? { kind: 'extra', label: 'Open', extra: h.extra } : null;
+    return { ...card, ...said, action: said.action ?? open };
   });
 }
 
