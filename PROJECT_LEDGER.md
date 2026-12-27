@@ -13918,3 +13918,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-079 -->
 ### 20261227-claude-v1-k1-079 — k1-raid-toast passes S5's speaker card (the toast waits behind it as behind any popup)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). Test only: no toast over the speaker card, tap Continue, then measure. 6/6 on three sizes. [Work log](worklogs/claude/20261227-claude-v1-k1-079.md).
+
+<!-- change: 20261227-claude-v1-k1-080 -->
+### 20261227-claude-v1-k1-080 — k1-gobar-sticky passes S5's win banner (tap it to open the review), so S5's raid-won merge can re-land
+- Date: 2026-12-27 UTC. Actor: Claude (K1). Test only. 15/15 here. A trial merge with claude/v1-s5 (banner + speaker card) gives k1-gobar-sticky, k1-one-primary and k1-raid-toast 21/21. [Work log](worklogs/claude/20261227-claude-v1-k1-080.md).
