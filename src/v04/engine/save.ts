@@ -42,13 +42,28 @@ import { repairLiveEvents } from './liveEvents/state'; // v1.0 E3 live events
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
+/**
+ * The save epoch (Tommy, 2026-12-27: everyone starts fresh for v1). Every save written carries it in the envelope. A save
+ * with no epoch or a lower one is not loaded: the stored copy moves to PRE_EPOCH_KEY (recoverable by hand) and the game
+ * starts a fresh company; a save code or backup from before it is refused with PRE_EPOCH_SAVE. Settings are other keys
+ * and are never touched. Raise it only by the owner's order.
+ */
+export const SAVE_EPOCH = 2;
+export const PRE_EPOCH_KEY = `${V04_SAVE_KEY}:pre-epoch-${SAVE_EPOCH}`;
+export const PRE_EPOCH_SAVE = 'This save is from before the v1 fresh start, so it can’t be loaded. Start a new company.';
+/** The envelope's epoch (0 when absent). */
+export const epochOf = (envelope: unknown): number => {
+  const e = (envelope as { epoch?: unknown } | null)?.epoch;
+  const n = typeof e === 'string' && e.trim() !== '' ? Number(e) : e;
+  return typeof n === 'number' && Number.isFinite(n) ? n : 0;
+};
 
 /**
  * v0.9.2 R-001: `rev` is the save's write counter, kept in the envelope (outside CompanyState) so a tab can tell that
  * another tab wrote since it last read. Optional: saves without it read as revision 0.
  */
 export function encodeSave(company: CompanyState, rev?: number): string {
-  return JSON.stringify(rev === undefined ? { format: FORMAT, version: 2, company } : { format: FORMAT, version: 2, rev, company });
+  return JSON.stringify(rev === undefined ? { format: FORMAT, version: 2, epoch: SAVE_EPOCH, company } : { format: FORMAT, version: 2, rev, epoch: SAVE_EPOCH, company });
 }
 
 /** REX22-02: decodeSave's message for a save written by a newer build (the app shows its own banner for it). */
@@ -69,6 +84,7 @@ export function decodeSave(text: string): CompanyState {
   }
   const envelope = { ...raw, version } as { format?: string; version?: number; company?: Record<string, unknown> };
   if (envelope?.format !== FORMAT || !envelope.company || (envelope.version !== 1 && envelope.version !== 2)) throw new Error('Not a Dungeon Architect save.');
+  if (epochOf(raw) < SAVE_EPOCH) throw new Error(PRE_EPOCH_SAVE); // the v1 fresh start
   const c = envelope.company as unknown as CompanyState & { lineup?: string[] };
   // v0.9.2 R-004 (REX-09): a null, negative or non-finite gold, souls or rank is repaired by sanitizeCompany (to 0, 0
   // and rank 1 at worst) instead of refusing the whole save; only a missing company or crew is refused.
@@ -257,9 +273,30 @@ export function repair(loaded: CompanyState): CompanyState {
   return autoCareers(quietVeterans(repairEndless(withBestiary(applyEventTrayFold(applyCurrencyMerge(repairPackageA(migrateBranches(migrateBoardShapes(noted))))))))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
 }
 
-export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {
+/** Whether stored text is one of this game's saves from before SAVE_EPOCH (unreadable text is not: it keeps the error path). */
+export function isPreEpochSave(text: string | null): boolean {
+  if (!text) return false;
+  try { const raw = JSON.parse(text) as { format?: unknown; company?: unknown }; return raw?.format === FORMAT && !!raw.company && epochOf(raw) < SAVE_EPOCH; } catch { return false; }
+}
+/**
+ * The v1 fresh start: a stored save from before SAVE_EPOCH is copied to PRE_EPOCH_KEY (the first copy is kept) and
+ * removed, so the game opens on a fresh company. Idempotent; settings keys are untouched. True when it moved one.
+ */
+export function retirePreEpochSave(storage: Partial<Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>>): boolean {
+  try {
+    const text = storage.getItem?.(V04_SAVE_KEY) ?? null;
+    if (!isPreEpochSave(text) || !storage.setItem || !storage.removeItem) return false;
+    if ((storage.getItem?.(PRE_EPOCH_KEY) ?? null) === null) storage.setItem(PRE_EPOCH_KEY, text!);
+    storage.removeItem(V04_SAVE_KEY);
+    return true;
+  } catch { return false; }
+}
+
+export function loadSave(storage: Pick<Storage, 'getItem'> & Partial<Pick<Storage, 'setItem' | 'removeItem'>>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {
   let text: string | null;
+  retirePreEpochSave(storage); // Tommy 2026-12-27: saves from before the v1 epoch start fresh (kept in PRE_EPOCH_KEY)
   try { text = storage.getItem(V04_SAVE_KEY); } catch (e) { return { status: 'error', message: (e as Error).message }; }
+  if (isPreEpochSave(text)) return { status: 'empty' }; // read-only storage: the old save stays put but is not loaded
   if (text === null) return { status: 'empty' };
   try { return { status: 'ok', company: decodeSave(text) }; } catch (e) { return { status: 'error', message: (e as Error).message }; }
 }
