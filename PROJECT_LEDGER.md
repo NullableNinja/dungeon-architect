@@ -11949,3 +11949,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-row2-pr110-sync-001 -->
 ### 20261227-codex-row2-pr110-sync-001 — Reconcile art PR #110
 - Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr110-sync-001.md).
+
+<!-- change: 20261227-codex-row2-background-finish-001 -->
+### 20261227-codex-row2-background-finish-001 — Row 2 battle floors and the Basement payroll Heart
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-background-finish` into `codex/row2-foundry-backgrounds` (#110).
+- Added coherent textured paper floors to 25 Row 2 stages and enlarged the Basement Heart inside its existing payroll time clock. Each biome uses one floor hue, with original stage IDs and measured floor registration.
+- The official validator passed all 240 slots, the art writers encoded 25 stages, and the two 390 × 844 comparisons match outside the native arenas. [Work log](worklogs/codex/20261227-codex-row2-background-finish-001.md).
