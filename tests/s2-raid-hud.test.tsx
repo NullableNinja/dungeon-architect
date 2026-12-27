@@ -51,7 +51,11 @@ describe('S2: the first-raid card', () => {
 describe('S2: hook points', () => {
   it('every coach id the HUD shows is on screen (E6)', () => {
     mount(mid());
-    for (const id of [RAID_COACH.back, RAID_COACH.menu, RAID_COACH.party, RAID_COACH.alarm, RAID_COACH.board, RAID_COACH.roll, RAID_COACH.autopilot, RAID_COACH.speed]) expect(coachTarget(id), id).toBeTruthy();
+    for (const id of [RAID_COACH.menu, RAID_COACH.party, RAID_COACH.alarm, RAID_COACH.board, RAID_COACH.roll, RAID_COACH.autopilot, RAID_COACH.speed]) expect(coachTarget(id), id).toBeTruthy();
+  });
+  it('there is no in-page ‹ Dungeons (raid.back): the GO bar’s ‹ Back leaves the raid (K1 Phase 3.1; the bar is permanent)', () => {
+    mount(mid());
+    expect(coachTarget(RAID_COACH.back)).toBeFalsy();
   });
   it('the walkthrough can hide the Autopilot and Speed chips (E6)', () => {
     setRaidChromeHidden(() => ({ autopilot: true, speed: true }));
@@ -209,5 +213,50 @@ describe('S2 × Q3 perf: the HUD odds read in slices (one scratch raid per idle 
     expect(built.odds).toEqual(oddsOf(Array.from({ length: ODDS_SIMS }, (_, i) => oddsSim(c, i)))); // same seeds, same number
     const read = nextGateRead(c);
     if (read?.staffed) expect(read.sims).toBe(4);
+  });
+});
+
+describe('S2 board chrome: tap boxes and the board edges (K1, the Big Call under the GO bar)', () => {
+  // The camera targets (360, 500), so a stop there projects to screen y = cy. TAP_MIN-tall boxes on a 300 px board.
+  const boxY = (cy: number) => {
+    const c: Camera = { tilt: FAMILY.loop.tilt, persp: FAMILY.loop.persp, zoom: 0.65, cx: 195, cy, tx: 360, ty: 500 };
+    const st = placeStyle(c, 360, 500, 10, 'tap', { w: 390, h: 300 });
+    return { y: Number(/translate\([\d.-]+px, ([\d.-]+)px\)/.exec(st.transform)![1]), h: st.height! };
+  };
+  it('a stop on the board whose box the edge would cut keeps the box inside', () => {
+    expect(boxY(10).y).toBe(0);
+    const b = boxY(290); expect(b.y + b.h).toBe(300);
+  });
+  it('a stop whose centre is off the board puts its box wholly outside (clipped, never a sliver under the next box)', () => {
+    const above = boxY(-10); expect(above.y + above.h).toBeLessThanOrEqual(0);
+    expect(boxY(310).y).toBeGreaterThanOrEqual(300);
+  });
+  it('a stop well inside is where it was', () => { const b = boxY(150); expect(b.y).toBeCloseTo(150 - b.h / 2, 1); });
+});
+
+import { renderToStaticMarkup } from 'react-dom/server';
+// @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
+import { readFileSync } from 'node:fs';
+import { setFeature } from '../src/v04/engine/features';
+import { BattleView } from '../src/v04/ui/BattleView';
+import { BoardStage } from '../src/v04/ui/board/BoardStage';
+describe('S2 × A1 trueScale (preview switch): fighters and board stands at true relative heights, lazily', () => {
+  afterEach(() => { setFeature('trueScale', null); });
+  const saved = (JSON.parse(readFileSync('tests/fixtures/saves/raid-battle.json', 'utf8')) as { company: CompanyState }).company;
+  it('off: no --true-human anywhere (the live game is unchanged)', () => {
+    setFeature('trueScale', false);
+    const battle = renderToStaticMarkup(<BattleView battle={saved.raid!.battle!} speed={1} onDone={() => {}} />);
+    expect(battle).not.toContain('--true-human');
+    const c = startRaid(newCompany('ts-off'), 1);
+    expect(renderToStaticMarkup(<BoardStage company={c} d={c.dungeons[0]!} follow={false} onTile={() => {}} onBossRoom={() => {}} />)).not.toContain('--true-human');
+  });
+  it('on: each fighter box is the container (70% of its width is a human), each board stand a 45 px human', () => {
+    setFeature('trueScale', true);
+    const battle = renderToStaticMarkup(<BattleView battle={saved.raid!.battle!} speed={1} onDone={() => {}} />);
+    expect(battle).toContain('--true-human:70cqi');
+    expect(battle).toContain('container-type:inline-size');
+    const c = newCompany('ts-on');
+    const board = renderToStaticMarkup(<BoardStage company={c} d={c.dungeons[0]!} follow={false} onTile={() => {}} onBossRoom={() => {}} />);
+    if (board.includes('bs-monster')) expect(board).toContain('--true-human:45px');
   });
 });

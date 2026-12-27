@@ -145,6 +145,8 @@
 .tw-act .k-btn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tw-card.is-ready::before { content: 'Ready'; position: absolute; left: var(--s3); top: -9px; z-index: 1; padding: 2px 8px; border-radius: 4px; background: var(--role-reward); color: var(--ds-text);
   font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 1px 0 var(--role-reward-edge); }
+.tw-clearance { grid-column: 1 / -1; } /* E9's line spans the cards (the Dungeons card is too narrow for it) */
+.tw-clearance:empty { display: none; }
 .tw-more { grid-column: 1 / -1; margin: var(--s1) 0 0; text-align: center; }
 
 /* a feature opened from the Town (Tommy: two taps): full screen over the street, one back to the Town */

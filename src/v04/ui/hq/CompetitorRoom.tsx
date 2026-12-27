@@ -13,9 +13,11 @@ import { LiaisonDesk } from '../siteVisit/LiaisonDesk';
 import { competitorStatus, farmRead, ladderAgent, ladderRead, VISIT_DAYS } from './competitor';
 import { setFarm } from '../../engine/rivalLadderFarm';
 import { abbreviate } from '../../engine/format';
+import { loadLazyArt } from '../artFiles';
 import './boardroom.css';
 
-const Screen = lazy(() => import('../siteVisit/SiteVisitScreen').then(m => ({ default: m.SiteVisitScreen })));
+// K1 (bundle budget): the visit's own art group loads with the screen (artFiles.ts loadLazyArt), never after it renders.
+const Screen = lazy(() => Promise.all([import('../siteVisit/SiteVisitScreen'), loadLazyArt()]).then(([m]) => ({ default: m.SiteVisitScreen })));
 
 export function CompetitorRoom({ company, act, now = Date.now }: { company: CompanyState; act: Act; now?: () => number }) {
   return <div className="v4-screen bo-room ca-room" data-room="competitor"><CompetitorSection company={company} act={act} now={now} /></div>;
@@ -39,7 +41,8 @@ export function CompetitorSection({ company: c, act, now = Date.now }: { company
   const go = () => {
     if (runLadder && agent) {
       const level = ladder.level, when = Date.now();
-      void import('../../engine/siteVisit').then(m => { act(x => { try { return m.startAgentVisit(x, agent, when, { ladder: level }); } catch { return x; } }, 'card'); setOpen(true); });
+      void import('../siteVisit/SiteVisitScreen').then(m => // the screen's chunk carries the engine (K1 bundle pass)
+         { act(x => { try { return m.startAgentVisit(x, agent, when, { ladder: level }); } catch { return x; } }, 'card'); setOpen(true); });
       return;
     }
     setOpen(true);

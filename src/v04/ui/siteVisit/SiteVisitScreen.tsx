@@ -32,7 +32,7 @@ import { nextLadderLevel } from '../../engine/rivalLadder'; // S5: "Run it again
 import { SideScrollBattle, foeName } from './SideScrollBattle';
 import { CeoDoorSheet, DoorSheet, EventChoiceSheet, MenuSheet, PickSheet, PrizeSheet, RestSheet, Sheet, SkipContext, readMs, waitLabel } from './VisitSheets';
 import { eventById } from '../../engine/siteVisitEvents';
-import { AgentSprite, CardArt, DAY_W, DayIcon, FoeSprite, ROOM_W, floorStyle, linedUrl, roomUrl, secretRoom, signStyle, tapeUrl } from './visitArt';
+import { CardArt, SceneAgent, DAY_W, DayIcon, FoeSprite, ROOM_W, floorStyle, linedUrl, roomUrl, secretRoom, signStyle, tapeUrl } from './visitArt';
 import { doorwaysIn } from './doorways';
 import { CompetitorMap, DossierSheet, MapTopBar } from './CompetitorMap';
 import { MergerScene, setLine } from './BuildSheets';
@@ -269,7 +269,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
     <div className="sv-app">
       <header className="sv-hud">
         <div className="sv-topline">
-          <button type="button" className="sv-icon-btn" aria-label="Menu: reduced motion, clock out, back to HQ" aria-haspopup="dialog" onClick={() => setMenu(m => !m)} data-menu>
+          <button type="button" className="sv-icon-btn" aria-label="Menu: reduced motion, clock out, back to the Tavern" aria-haspopup="dialog" onClick={() => setMenu(m => !m)} data-menu>
             <svg viewBox="0 0 24 24" fill="none" stroke="#F8F1E3" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           </button>
           <DayTrack v={v} phase={phase} />
@@ -281,7 +281,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         <World offset={offset} v={v} walking={phase === 'walk'} speed={speed} doors={!playing} secret={phase === 'secret'} />
         <div className="sv-floorshade" />
         {!(playing && battle) && <div className={`sv-actor sv-flip ${phase === 'walk' && !reduced ? 'sv-walking' : ''} ${v.stage === 'over' && v.ended?.home ? 'sv-ko' : ''}`} style={{ left: 34 }} data-unit="hero-idle" aria-hidden="true">
-          <div className="sv-shadow" /><div className="sv-spr"><AgentSprite look={v.agent.look} cls={v.agent.cls} /></div>
+          <div className="sv-shadow" /><div className="sv-spr"><SceneAgent look={v.agent.look} cls={v.agent.cls} /></div>
         </div>}
         {playing && battle && fightNow && phase !== 'intro' && phase !== 'phase' && <SideScrollBattle key={`${v.seed}:${v.last!.day}:${idx}`} battle={battle} foes={fightNow.foes} agent={v.agent} speed={speed} reduced={reduced} width={width} owned={fightNow.hero.owned}
           onHeroHp={setHeroHp} onDone={() => {
@@ -347,7 +347,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         <h2>Field notes</h2>
         <div className="sv-sheet-sub">Day {v.day} at {rival.name}. Petty cash {v.cash} &middot; Red Tape {v.redTape}{v.keycards ? ` \u00b7 Keycards ${v.keycards}` : ''}{v.opinions ? ' \u00b7 Second Opinion ready' : ''}</div>
         <ol className="sv-diary" data-diary-list>{notes.map((n, i) => <li key={`${n.d}:${i}`}><b>Day {n.d}</b> {n.s}</li>)}</ol>
-        <div className="sv-row"><button type="button" className="sv-btn" data-primary data-diary-close onClick={() => setDiary(false)}>Back to the visit</button></div>
+        <div className="sv-row"><button type="button" className="sv-btn" data-primary data-diary-close onClick={() => setDiary(false)}>Back to the visit</button></div>{/* the lead's ruling (docs/43): the Site Visit is a takeover with its own exits; this back is also a useBack step (Escape, the phone's Back) */}
       </Sheet>}
       {menu && <MenuSheet v={v} reduced={reduced} onReduced={setReduced} onClose={() => setMenu(false)} onLeave={onClose}
         onClockOut={() => { act(clockOut, 'stamp'); setMenu(false); setPhase('after'); }} preset={v.preset ?? 'balanced'} onPreset={p => act(c => setPreset(c, p, Date.now()))} />}
@@ -557,3 +557,5 @@ function Banner({ v }: { v: SiteVisitState }) {
 }
 
 export { maxHpOf };
+/** K1 bundle pass: the Competitor room starts a ladder trip through this chunk, so the engine and the screen it opens are one download. */
+export { startAgentVisit } from '../../engine/siteVisit';

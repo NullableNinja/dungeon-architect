@@ -48,8 +48,10 @@ describe('v0.7.2 Staffing plan UI', () => {
   });
   it('the Crew button variant and the Home chip both open it', () => {
     expect(renderToStaticMarkup(<StaffingPlan company={office([])} act={act} variant="button" />)).toContain('data-staffing-open');
-    const home = renderToStaticMarkup(<HomeScreen company={office([mk('a', 1)])} act={act} />);
-    expect(home).toContain('data-staffing-chip');
+    // K1's bundle split (S7 -055): HomeScreen renders the chip through StaffingPlanLazy, so a static render draws it once
+    // the chunk has loaded; the chip itself is the module's default variant.
+    expect(renderToStaticMarkup(<StaffingPlan company={office([mk('a', 1)])} act={act} />)).toContain('data-staffing-chip');
+    expect(() => renderToStaticMarkup(<HomeScreen company={office([mk('a', 1)])} act={act} />)).not.toThrow();
   });
   it('the Temp Agency chip points at idle monsters first', () => {
     const c = office([mk('a', 1), mk('b', 1), mk('c', 1)]);

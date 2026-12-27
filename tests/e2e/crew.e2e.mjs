@@ -148,6 +148,7 @@ for (const name of ['3h', '20h']) test(`the Org Chart and the monster file, ${na
   await expect(file.locator('[data-file-step="post"]')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(1);
   await check(page, `${name} post step`);
-  await file.locator('[data-file-back]').tap();
+  // I1: the step has no in-page Back (K1's one back pattern); the GO bar's < Back closes it
+  await page.locator('nav.k-gobar .k-gobar-back').tap();
   await expect(file.locator('[data-file-tab="overview"]')).toBeVisible();
 });

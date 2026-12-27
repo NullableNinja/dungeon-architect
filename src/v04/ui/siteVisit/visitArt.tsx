@@ -14,6 +14,7 @@ import { premisesHalf, rivalOf, type Rival } from '../../engine/siteVisitRivals'
 import { STAND_INS } from './standIns';
 import { eventById } from '../../engine/siteVisitEvents';
 import { v05File } from '../artFiles';
+import { TrueScaleCharacter, TrueScaleMonster } from '../trueScaleSprite'; // A1's trueScale (switch `trueScale`): scene actors only
 import { portraitStage, type PortraitPanel, type PortraitStage } from '../../engine/artLibrary';
 
 /**
@@ -162,6 +163,21 @@ export function FoeSprite({ foe, index, pose = 'idle', style }: { foe: FoeSpec; 
   const type = foe.art ?? foe.type;
   return <MonsterSprite look={pickMonsterLook(type, `sv:${type}:${index}`)} type={type} pose={pose} style={style} />;
 }
+/**
+ * A foe standing in the scene (SideScrollBattle): at true relative height while `trueScale` is on (A1's drop-ins, which
+ * fall back to fit-to-box when it is off). The Lord (a Director) has no strip and stays fit-to-box. Cards, portraits and
+ * sheets keep FoeSprite.
+ */
+export function SceneFoe({ foe, index, pose = 'idle' }: { foe: FoeSpec; index: number; pose?: 'idle' | 'action' }) {
+  if (foe.lord) return <DirectorSprite theme={foe.lord} crown={false} pose={pose} />;
+  if (foe.cls) return <span style={{ display: 'block', width: '100%', height: '100%', transform: 'scaleX(-1)' }}><TrueScaleCharacter look={foe.look ?? null} classId={foe.cls} pose={pose} /></span>;
+  const type = foe.art ?? foe.type;
+  return <TrueScaleMonster look={pickMonsterLook(type, `sv:${type}:${index}`)} type={type} pose={pose} />;
+}
+/** The contractor standing in the scene (the walk and the fight), at true scale while `trueScale` is on. */
+export const SceneAgent = ({ look, cls, pose = 'idle' }: { look: string; cls: ClassId; pose?: 'idle' | 'action' }) => <TrueScaleCharacter look={look} classId={cls} pose={pose} />;
+/** A monster standing in the scene (the Chaperone), at true scale while `trueScale` is on. */
+export const SceneMonster = TrueScaleMonster;
 /** A CEO's or elite's portrait for the map, the dossier and the intro cards (its roster stand-in, facing the card). */
 export function Portrait({ type }: { type: MonsterId }) {
   return <MonsterSprite look={pickMonsterLook(type, 'sv-portrait')} type={type} />;

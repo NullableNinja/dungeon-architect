@@ -77,7 +77,7 @@ function Row({ icon, title, line, id, onClick }: { icon: UiIconName; title: stri
 
 /** Rooms (the A to Z) and Rules (the Handbook's questions) that match, each with where it lives. */
 export function SearchResults({ company, q, onGo, onRule }: { company: CompanyState; q: string; onGo: (t: NavTarget) => void; onRule: (page: PageId) => void }) {
-  const rooms = EVERYTHING.filter(e => matches(q, e.name, e.where));
+  const rooms = EVERYTHING.filter(e => matches(q, e.name, e.where, ...(e.also ?? []))); // K1 Phase 3: older names are search words
   const rules = CHAPTERS.flatMap(ch => ch.rows.filter(r => !pageHidden(company, r.page) && matches(q, r.q, ch.title, r.page.replace(/_/g, ' '))).map(r => ({ ...r, chapter: ch.title })));
   if (!rooms.length && !rules.length) return <p className="hh-empty" data-search-empty>Nothing called “{q.trim()}”. Try one word, like “hire” or “gems”.</p>;
   return <div className="hh-results">
