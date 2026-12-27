@@ -3,7 +3,8 @@
 // and four hires never moved the odds. A fix that leaves the odds where they are never outranks one that moves them.
 // @ts-ignore -- Node built-ins for the fixtures; the browser project has no Node types.
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setFeature } from '../src/v04/engine/features';
 import { getStronger, nextRaidOdds, oddsBand } from '../src/v04/engine/advice';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
 import { dismissOutcome } from '../src/v04/engine/raid';
@@ -24,6 +25,10 @@ function lossStates(): { label: string; c: CompanyState; n: number }[] {
   for (const f of ['3h', '8h']) { const s = decodeSave(readFileSync(`tests/fixtures/saves/${f}.json`, 'utf8'))!; if (s.lastOutcome && !s.lastOutcome.won) out.push({ label: f, c: s, n: s.lastOutcome.dungeon }); }
   return out;
 }
+
+// v0.36.1: the walkthrough (live) stages Dungeon 1 and softens its losses; this file plays the normal build, so it is pinned off.
+beforeEach(() => { setFeature('intro', false); });
+afterEach(() => { setFeature('intro', null); });
 
 describe('the loss fix moves the odds most', () => {
   const states = lossStates();
