@@ -10983,3 +10983,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (lead), applying K1's exact diff (worklogs/claude/20261227-k1-focus-keep.patch on claude/v1-k1).
 - Every focus trap also cycles through `[data-focus-keep]` regions after its own roots. The GO bar carries the attribute, so a keyboard player reaches Town from a sheet as a finger does (case study rule 2). With goBar off nothing has the attribute, so nothing changes.
 - Checks: tsc 0; focus/sheet/GO-bar vitest slice 210 passed. tests/v10-navigation "Escape and Back close the top sheet first" fails the same way without this change (pre-existing; sent to I1/K1). [Work log](worklogs/claude/20261227-claude-focus-keep-001.md).
+<!-- change: 20261227-claude-v1-q2-050 -->
+### 20261227-claude-v1-q2-050 — Q2: rival-ladder quiet trips count only stuck Intel (lead, option (a)); on E9's 10c4ee5b 19 of 21 pass, and the sell rate (about 145% of trip gold) fails; recruit-tier guards planned
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On f2f5b62b.
+- Not cleared for the preview until E9's sell-rate fix passes. Recruit-tier guards are todos. [Work log](worklogs/claude/20261227-claude-v1-q2-050.md).
