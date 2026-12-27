@@ -11317,6 +11317,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - `PromotionCard.tsx` is a shell over `PromotionCardBody.tsx`, warmed at idle and rendered synchronously once loaded. `LiaisonDesk.tsx` is split from `Liaison.tsx`. [Work log](worklogs/claude/20261227-claude-v1-s5-051.md).
 
+<!-- change: 20261227-claude-v1-s5-052 -->
+### 20261227-claude-v1-s5-052 — S5 for S7: `ui/hq/competitorStatus.ts`, an entry-light leaf (competitorStatus plus ladderCard) for the Town's Tavern card
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S7.
+- It imports only siteVisitSave, the lock text and the feature switch. `ladderCard` gives "Run Level N"'s level and the farmed level without loading the ladder engine. competitor.ts re-exports the status, and its full read stays lazy. [Work log](worklogs/claude/20261227-claude-v1-s5-052.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
@@ -11941,3 +11946,4 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-053 -->
 ### 20261227-claude-v1-s3-053 — bundle split 2/2: `StaffingPlanLazy` in lazyScreens.ts (K1's ManageDrawerLazy pattern)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). Lead file, its own commit. A closed `none` plan renders nothing; S2 and S7 switch their call sites next. Gates: tsc 0; vitest 4,001 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-053.md).
+
