@@ -13773,3 +13773,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-067 — I2 wiring: S2's Expand test follows K1's final Expand API
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - tests/s2-dungeons-expand.test.tsx taken from S2 claude/v1-s2 7f86aebf: v1-build's copy had been adapted to K1's 065 API, which K1 rolled back to a0e9693f's shape (k1-067), so it no longer typechecked against kit/expand/api.ts. [Work log](worklogs/claude/20261226-claude-v1-i2-067.md).
+
+<!-- change: 20261226-claude-v1-i2-068 -->
+### 20261226-claude-v1-i2-068 — I2 wiring: register H1's engine with K1's fromEngine and S3's Mixer gates
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Registered building levels in V04App with the final wiring: registerBuildingsEngine(featureOn('buildingLevels') ? BL : null) from K1's kit/expand/fromEngine (k1-067/068: Expand sections, Town levels, the Blacksmith chest cap), and registerBuildingGates({ on: buildingsOn, extra: buildingExtra }) at module load (S3's Mixer tier gates, inert with the switch off). [Work log](worklogs/claude/20261226-claude-v1-i2-068.md).
