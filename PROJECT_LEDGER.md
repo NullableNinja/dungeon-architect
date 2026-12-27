@@ -11491,3 +11491,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-vault-backgrounds` into `codex/row2-crypt-backgrounds`. Tommy's approved papercraft production rollout.
 - Repainted the four ordinary Vault stages and Dungeon 3's active final gate with the night deposit, coin sorter, key bank, Coin Laundry, and Infernal Audit. Dedicated ordinary and final v1 sources compile to the established IDs. The legacy art and portrait walks retain their existing assets.
 - The official processor emitted five backdrops and verified 32 unique Vault output slots. The scene validator passed all 16 slots. Both native 390 × 844 comparisons matched outside the arena. [Work log](worklogs/codex/20261227-codex-row2-vault-001.md).
+
+<!-- change: 20261227-codex-row2-sewer-001 -->
+### 20261227-codex-row2-sewer-001 — Row 2 Sewer Services battles and Dungeon Heart
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-sewer-backgrounds` into `codex/row2-vault-backgrounds`. Tommy's approved papercraft production rollout.
+- Repainted the four ordinary Sewer stages and Dungeon 4's active final gate with shift dispatch, a wastewater sampling desk, grate screenings, Lost Ducks Office and the Treatment Plant. The dedicated ordinary v1 and established final v4 sources keep their runtime IDs. Legacy and portrait artwork remain intact.
+- The official processor emitted five backdrops and checked 32 unique Sewer output slots. The scene validator passed all 16 slots. Both native 390 × 844 comparisons matched outside the arena. [Work log](worklogs/codex/20261227-codex-row2-sewer-001.md).

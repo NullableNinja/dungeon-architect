@@ -404,11 +404,6 @@
     }
    },
    "sewer": {
-    "battle": {
-     "floorTop": 0.6094,
-     "floorHeight": 0.3906,
-     "estimated": true
-    },
     "boss_mini": {
      "floorTop": 0.6094,
      "floorHeight": 0.3906,
@@ -423,6 +418,11 @@
      "floorTop": 0.6191,
      "floorHeight": 0.3809,
      "estimated": true
+    },
+    "battle": {
+     "floorTop": 0.5996,
+     "floorHeight": 0.4004,
+     "estimated": false
     }
    },
    "tower": {
@@ -2026,27 +2026,27 @@
    "sewer": {
     "battle": [
      {
-      "place": "the valve junction",
-      "floorTop": 0.6094,
-      "floorHeight": 0.3906,
-      "estimated": true
+      "place": "Valve Junction \u00b7 Shift Dispatch",
+      "floorTop": 0.5996,
+      "floorHeight": 0.4004,
+      "estimated": false
      },
      {
       "place": "The Overflow Channel",
-      "floorTop": 0.6211,
-      "floorHeight": 0.3789,
+      "floorTop": 0.6201,
+      "floorHeight": 0.3799,
       "estimated": false
      },
      {
       "place": "The Grate Gallery",
-      "floorTop": 0.5654,
-      "floorHeight": 0.4346,
+      "floorTop": 0.6055,
+      "floorHeight": 0.3945,
       "estimated": false
      },
      {
       "place": "Lost Ducks Office",
-      "floorTop": 0.5713,
-      "floorHeight": 0.4287,
+      "floorTop": 0.5996,
+      "floorHeight": 0.4004,
       "estimated": false
      }
     ],
@@ -2123,8 +2123,8 @@
      },
      {
       "place": "The Treatment Plant",
-      "floorTop": 0.5791,
-      "floorHeight": 0.4209,
+      "floorTop": 0.6025,
+      "floorHeight": 0.3975,
       "estimated": false
      }
     ]
