@@ -4,7 +4,7 @@ import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, rollDie, startRaid, type Landing, type RaidState } from '../src/v04/engine/raid';
 import { trapText, skillText } from '../src/v04/engine/content05';
 import { CONTENT } from '../src/v04/engine/content';
-import { CARD_BASE_MS, EMPTY_QUEUE, HEADLINE_MIN_MS, FEED_SIZE, MAX_QUEUE, cardDurationMs, cardsForChange, cardsForEntry, queueReducer, type EventCard } from '../src/v04/ui/events/eventCards';
+import { CARD_BASE_MS, EMPTY_QUEUE, FEED_SIZE, MAX_QUEUE, cardDurationMs, cardsForChange, cardsForEntry, queueReducer, type EventCard } from '../src/v04/ui/events/eventCards';
 import { EventArt, EventLayer, fxStateFrame } from '../src/v04/ui/events/EventLayer';
 import { RaidView } from '../src/v04/ui/RaidView';
 
@@ -82,8 +82,8 @@ describe('v0.8 events: mapping', () => {
     expect(vault.fx).toEqual({ id: 'vault_door_states', state: 'open_glowing' });
     expect(vault.why).toMatch(/50% interest/);
     const lap = cardsForEntry(land({ kind: 'campfire', lap: true, gold: 40, ev: { heroes: 1, hp: 5, pct: 15 } }), 'k');
-    expect(lap.map(c => c.headline)).toEqual(['Floor 2 · Deeper in', 'Campfire: heroes heal +15%']);
-    expect(cardsForEntry(land({ kind: 'start', lap: true, gold: 40 }), 'k').map(c => c.headline)).toEqual(['Floor 2 · Deeper in']);
+    expect(lap.map(c => c.headline)).toEqual(['Lap bonus +40 gold', 'Campfire: heroes heal +15%']);
+    expect(cardsForEntry(land({ kind: 'start', lap: true, gold: 40 }), 'k').map(c => c.headline)).toEqual(['Lap bonus +40 gold']);
     expect(cardsForEntry(land({ kind: 'memo', roll: null, text: 'Pizza Party: Monsters only.', ev: { memo: 'monster_heal', monsters: 2, monsterHp: 33 } }), 'k')[0]!.headline).toBe('Memo: your crew heals +33 HP');
     expect(cardsForEntry(land({ kind: 'memo', text: 'Memo: Pizza Party' }), 'k')).toEqual([]);
   });
@@ -140,14 +140,14 @@ describe('v0.8 events: queue and timing', () => {
     expect(f.queue).toEqual([]);
     expect(f.feed).toHaveLength(FEED_SIZE);
   });
-  it('about 1.2 s at 1×; every headline holds at least 1.2 s at any speed (S5, the lead\'s readability rule)', () => {
+  it('about 1.2 s at 1×, scaled by speed with a floor, shorter under autopilot', () => {
     expect(cardDurationMs({}, 1, false)).toBe(CARD_BASE_MS);
-    expect(cardDurationMs({}, 2, false)).toBe(HEADLINE_MIN_MS);
-    expect(cardDurationMs({}, 4, false)).toBe(HEADLINE_MIN_MS);
-    expect(cardDurationMs({}, 1, true)).toBe(HEADLINE_MIN_MS);
-    expect(cardDurationMs({}, 4, true)).toBe(HEADLINE_MIN_MS);
+    expect(cardDurationMs({}, 2, false)).toBe(700);
+    expect(cardDurationMs({}, 4, false)).toBe(700);
+    expect(cardDurationMs({}, 1, true)).toBeLessThan(CARD_BASE_MS);
+    expect(cardDurationMs({}, 4, true)).toBe(600);
     expect(cardDurationMs({ stamp: 'Boss' }, 1, false)).toBeGreaterThan(CARD_BASE_MS);
-    expect(cardDurationMs({}, 1, false, 3)).toBe(HEADLINE_MIN_MS);
+    expect(cardDurationMs({}, 1, false, 3)).toBeLessThan(CARD_BASE_MS);
   });
 });
 

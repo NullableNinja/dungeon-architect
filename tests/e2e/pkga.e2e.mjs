@@ -35,9 +35,6 @@ test('05: a win that reaches a review opens the letter; one perk of three, then 
   env.company.stars = { d: { [String(o.dungeon)]: { p: { '1': ['repelled', 'clean'], '2': ['repelled', 'clean', 'damage'], '3': ['damage'], '4': ['repelled', 'clean', 'par'] } } } };
   o.stars = { party: 1, earned: ['repelled', 'clean'], fresh: ['repelled', 'clean'], partyBefore: 0, partyAfter: 2, before: 7, after: 9, max: 30, par: 20, parRead: true, downTurn: 22, hpLeftPct: 0, sack: 0 };
   await seed(page, env);
-  // S5, the raid-won moment: the win is a banner with the rank-up as its highlight; its tap opens the statement and letter
-  await expect(page.locator('[data-win-highlight]')).toHaveText('Promoted: performance review');
-  await page.locator('[data-win-banner]').tap();
   const letter = page.getByRole('dialog', { name: 'Performance review' });
   await expect(letter).toBeVisible();
   await expect(letter.getByRole('radio')).toHaveCount(3);
@@ -60,8 +57,6 @@ test('Petty Cash: the ladder first, one envelope flips, and Next raid never wait
   env.company.pettyCash = { pending: { key, pot: 400, envelopes: [{ tier: 'small', gold: 20 }, { tier: 'large', gold: 140 }, { tier: 'medium', gold: 48 }] } };
   env.company.lastOutcome.pettyCash = { key };
   await seed(page, env);
-  await expect(page.locator('[data-win-highlight]')).toHaveText('Petty Cash: pick an envelope'); // S5: the banner first
-  await page.locator('[data-win-banner]').tap();
   const petty = page.locator('[data-petty="waiting"]');
   await expect(petty).toBeVisible();
   await expect(petty.locator('.pa-ladder li')).toHaveCount(4);

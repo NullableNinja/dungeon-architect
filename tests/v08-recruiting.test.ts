@@ -30,7 +30,6 @@ import { V2_ACTIVE } from './econGate';
 // v0.36.1 (S3): this file tests the legacy Tavern board; Recruit tiers (live from v0.36.1) are tests/s3-recruit-tiers.test.tsx
 import { afterAll as afterAllTiers, beforeAll as pinTiersOff } from 'vitest';
 import { setFeature as setTiers } from '../src/v04/engine/features';
-import { Outcome } from '../src/v04/ui/results/Statement';
 pinTiersOff(() => setTiers('recruitTiers', false));
 afterAllTiers(() => setTiers('recruitTiers', null));
 /** 8 h golden company: rank 4, dungeons 1–5 cleared, frontier dungeon 6, plenty of staff (hires cost gold). */
@@ -201,8 +200,7 @@ describe('v0.8 recruiting: simulator and UI', () => {
     // Package A 06: the line moved from the one-screen statement into its Details sheet (StatementDetails).
     const html = renderToStaticMarkup(createElement(StatementDetails, { company: out, o: out.lastOutcome! }));
     expect(html).toContain('Exit Interview:</b> one of the heroes wants a job. Voucher for a free hire (1/3)');
-    // S5, the raid-won moment: a won raid shows a banner (tap for the statement), so the statement itself is rendered here
-    expect(renderToStaticMarkup(createElement(Outcome, { company: out, act: () => {}, openStations: () => {}, autopilot: 'off', onAutopilot: () => {} }))).toContain('data-details');
+    expect(renderToStaticMarkup(createElement(DungeonsScreen, { company: out, act: () => {}, speed: 1, onSpeed: () => {} }))).toContain('data-details');
     const plain = winAt(c, n, counterWhere(c, false));
     expect(renderToStaticMarkup(createElement(DungeonsScreen, { company: plain, act: () => {}, speed: 1, onSpeed: () => {} }))).not.toContain('Exit Interview');
     expect(renderToStaticMarkup(createElement(StatementDetails, { company: plain, o: plain.lastOutcome! }))).not.toContain('Exit Interview');

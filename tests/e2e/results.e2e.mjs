@@ -32,15 +32,6 @@ async function fitsOneScreen(page) {
 test('06: a win statement fits one screen; Details opens as a sheet; Next raid starts the next raid', async ({ app }, info) => {
   const { page } = app;
   await seed(page, save('state-outcome'));
-  // S5, the raid-won moment: a seasoned win is a banner above GO (no statement to dismiss); tapping it opens the statement
-  const banner = page.locator('[data-win-banner]');
-  await expect(banner).toBeVisible();
-  await expect(banner).toContainText('Raid repelled');
-  await expect(page.locator('.pa-outcome')).toHaveCount(0);
-  const [b, go] = await Promise.all([banner.boundingBox(), page.locator('nav[data-gobar]:visible').first().boundingBox()]);
-  if (go) expect(b.y + b.height, 'the banner sits above GO').toBeLessThanOrEqual(go.y + 1);
-  await checkScreen(app, info, 's5-win-banner');
-  await banner.tap();
   await expect(page.getByRole('heading', { name: 'Quarterly Statement' })).toBeVisible();
   await expect(page.locator('.pa-outcome.won')).toBeVisible();
   await expect(page.getByRole('img', { name: 'Approved' })).toBeVisible();

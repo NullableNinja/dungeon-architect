@@ -14462,3 +14462,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-074 — I2 wiring: C1 runner: acknowledge the Act cards' buttons (Q3)
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - tests/qa/codex-playthrough.mjs (C1's runner), at Q3's request: ACKNOWLEDGE also matches 'next', 'get to work' and 'keep going' (the live Act cards and the Skip-the-tour confirm's keep-the-tour button; anchored, so 'Next raid' still does not match). VIEWPORTS left at 360x640: that is the repo's e2e 'small' project (tests/e2e/playwright.config.mjs). The perk pick and coach-skip handlers are not added. [Work log](worklogs/claude/20261226-claude-v1-i2-074.md).
+
+<!-- change: 20261226-claude-v1-i2-075 -->
+### 20261226-claude-v1-i2-075 — I2 wiring: revert the S5 merge: the quiet win drops the statement K1's specs open
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Reverted the S5 merge 72915691 (claude/v1-s5 182af438: s5-068..071, the raid-won moment with no statement on a won raid). Live phone e2e on 9627a7c0 failed 2 K1 specs that need the win statement: k1-gobar-sticky.e2e.mjs:31 (getByRole('dialog', { name: 'Performance review' }) not found after an 8h win) and k1-one-primary.e2e.mjs:50 ('.pa-next' not found on the 20h statement). Bisected: 18fa7e3c (S7 merge) passes 4/4, 72915691 (S5 merge) fails 2. Ledger entries and work logs kept; re-apply by reverting this commit once S5 and K1 agree on the win flow. [Work log](worklogs/claude/20261226-claude-v1-i2-075.md).

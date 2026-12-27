@@ -70,7 +70,6 @@ const nameOf = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
 // The loss counter and the Auto-continue limits live in ./lossStreak (so this file can be a lazy chunk); re-exported here.
 import { AUTO_LOSS_LIMIT, AUTO_NEXT_SECONDS, noteOutcome } from './lossStreak';
 export { AUTO_LOSS_LIMIT, AUTO_NEXT_SECONDS, noteOutcome };
-export { WinBanner } from '../system/WinBanner'; // S5: the raid-won banner rides in this chunk (fetched as a raid starts)
 
 /** Extension points for later Package A pieces (stars, the Petty Cash envelope) without another seam in this file. */
 export interface StatementSlots {

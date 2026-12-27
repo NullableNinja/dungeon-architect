@@ -15,7 +15,6 @@ import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import { readFileSync } from 'node:fs';
 import { arrange } from '../src/v04/engine/simulate';
 import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
-import { Outcome } from '../src/v04/ui/results/Statement';
 beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -106,8 +105,7 @@ describe('opening, pity and never lost', () => {
 });
 
 describe('the envelopes on the statement', () => {
-  // S5, the raid-won moment: a won raid shows a banner whose tap opens the statement; the envelopes are on the statement
-  const html = (c: CompanyState, autopilot: 'off' | 'continue' = 'off') => renderToStaticMarkup(<Outcome company={c} act={() => {}} openStations={() => {}} autopilot={autopilot} onAutopilot={() => {}} />);
+  const html = (c: CompanyState, autopilot: 'off' | 'continue' = 'off') => renderToStaticMarkup(<DungeonsScreen company={c} act={() => {}} speed={1} onSpeed={() => {}} autopilot={autopilot} />);
   it('shows the ladder before the pick and three face-down envelopes; nothing to buy', () => {
     const c = winWithEnvelope('petty-ui');
     const out = html(c);
