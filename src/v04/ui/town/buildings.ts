@@ -174,7 +174,7 @@ export const BUILDINGS: readonly Building[] = [
     } },
   // Doc 72 D10: Events is its own place, near the Memo; shown while an event runs.
   { id: 'events', name: 'Events', district: 'main', target: null, extra: 'events', state: extraState('events') },
-  { id: 'noticeboard', name: 'Memo from the Board', district: 'main', target: { room: 'town', sheet: 'briefing' }, feature: 'daily_briefing',
+  { id: 'noticeboard', name: 'Notice Board', district: 'main', target: { room: 'notices' }, feature: 'daily_briefing', // S6: the Notice Board page (six buildings)
     state: (c, _now, today) => {
       const ready = c.daily?.date === today ? claimableCount(c) : 0; const all = c.daily?.objectives.length ?? 3; const claimed = c.daily?.date === today ? c.daily.claimed.filter(Boolean).length : 0;
       return { status: ready ? `${plural(ready, 'reward')} to claim` : `${claimed} of ${all} jobs claimed today`, free: ready ? `${ready} to claim` : undefined,
@@ -210,7 +210,7 @@ export const BUILDINGS: readonly Building[] = [
   { id: 'training', name: 'Careers', district: 'uptown', target: { room: 'crew' }, prepare: () => requestCrew('careers'), feature: 'careers', // Crew, filtered to career-ready
     state: c => { const n = c.monsters.filter(m => !m.career && m.level >= CAREER_UNLOCK_LEVEL).length;
       return { status: n ? `${plural(n, 'career')} to choose` : 'No careers to choose', count: n ? `${n} ready` : undefined, frames: { desks: n ? 2 : 1 } }; } },
-  { id: 'shareholders', name: 'Buyout', district: 'uptown', target: { room: 'company', company: 'buyout' }, feature: 'buyout',
+  { id: 'shareholders', name: 'Investor Buyout', district: 'uptown', target: { room: 'company', company: 'buyout' }, feature: 'buyout',
     state: c => { const s = buyoutShares(c);
       return { status: s > 0 ? `Offer: ${plural(s, 'partner')}` : 'No offer yet', frames: { frames: 1 + Math.min(2, c.buyouts ?? 0) } }; } }, // a portrait per buyout
 ];

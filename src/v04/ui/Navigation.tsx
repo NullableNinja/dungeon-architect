@@ -60,7 +60,7 @@ export function DefendButton({ state, onDefend }: { state: DefendState; onDefend
 }
 
 /** The Town tab's icon: a stand-in sticker until doc 59's art lands (listed in the art request). */
-const TOWN_TAB_ICON = v05File('tiles', 'basement-start');
+export const TOWN_TAB_ICON = v05File('tiles', 'basement-start');
 /**
  * The bottom bar: Town · Dungeons · DEFEND · Crew · HQ. `aria-current="page"` on the room's own tab, "true" on the tab a
  * drill-in belongs to. `compact` on drill-ins; `yieldFill` where the drill-in's own primary is tomato (doc 51 M-c).
