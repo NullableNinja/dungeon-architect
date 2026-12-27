@@ -10361,3 +10361,22 @@ Each commit must include at least one new change marker. Include date/time with 
   - the raid odds read is split into idle slices (the 20 h perf margin);
   - the advice order: lossFix leads after a loss; on a Risky raid, a free power fix leads, then bestFix, then chores.
 - Also records the 0.33.0 live result: published as 01cb9284 (gh-pages 8f2a0c97); the live smoke failed only the perf-budget 20 h test, so no live record commit was pushed then. [Work log](worklogs/claude/20261227-claude-v0331-001.md).
+
+<!-- change: 20261227-claude-v1-q3-011 -->
+### 20261227-claude-v1-q3-011 — the navigation route table and depth test (Tommy's approved case study)
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. Asked by the lead. Branch `claude/v1-q3`.
+- **`tests/nav-routes.ts`**, one table:
+  - 59 features, each with today's and the planned path from Town;
+  - 21 surfaces, each with the taps back to Town;
+  - the 7 Town cards with their one-tap actions.
+- **`tests/nav-depth.test.ts`** fails the build when:
+  - a feature is more than 2 taps from Town, is named differently in the code, or opens the wrong thing;
+  - Town is more than 1 tap from a surface;
+  - two features share a name, or a Town card lacks its action;
+  - any Town place, HQ row, room or A-to-Z entry has no row.
+  - Today's breaches are todo rows with owner and phase. A todo that starts passing fails until it is removed.
+- **`tests/e2e/nav-depth.e2e.mjs`:** Town is one real tap from the Dungeons, Crew and HQ rooms. In Settings and the raid
+  the bar is still covered (todo, K1 phase 1).
+- **Gates:** vitest 94 passed / 43 todo; e2e 10/10 (phone and small); tsc 0.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-011.md).
+
