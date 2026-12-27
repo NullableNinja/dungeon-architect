@@ -207,7 +207,7 @@ describe('the Menu as the help hub', () => {
   });
   it('one search finds rooms and rules ("brief" finds the Briefing in both)', () => {
     const html = renderToStaticMarkup(<SearchResults company={fixture('20h')} q="brief" onGo={noop} onRule={noop} />);
-    expect(html).toContain('Rooms'); expect(html).toContain('Daily Shift Briefing');
+    expect(html).toContain('Rooms'); expect(html).toContain('Briefing (today’s three jobs)');
     expect(html).toContain('Rules'); expect(html).toContain('What is the Daily Briefing?');
     expect(renderToStaticMarkup(<SearchResults company={fixture('20h')} q="qqqzz" onGo={noop} onRule={noop} />)).toContain('data-search-empty');
     // a closed department says when it opens instead of linking

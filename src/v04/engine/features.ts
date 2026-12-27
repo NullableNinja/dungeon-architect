@@ -31,6 +31,8 @@ export const FEATURES = {
   econV2: P,
   /** E9: the five-currency merge (bones into gold, gem dust out). */
   currencyMerge: P,
+  /** Competitor Analysis as a 1,000-level rival ladder of 30-day trips (Tommy, 2026-12-27; engine/rivalLadder.ts). */
+  rivalLadder: P,
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */

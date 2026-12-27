@@ -85,6 +85,9 @@ const hq = screen(() => import('./hq/HqDesk'), m => m.HqDesk);
 export const HqDeskScreen = hq.Component;
 
 export const CrewScreen = crew.Component;
+// S6 (six buildings, Tommy 2026-12-27): the Notice Board, a Town building and a chunk of its own.
+const notices = screen(() => import('./notices/NoticeBoardRoom'), m => m.NoticeBoardRoom);
+export const NoticeBoardScreen = notices.Component;
 const BY_TAB = { crew, gear, company, hire, hq } as const;
 /** v0.9.2 R-099: has this tab's chunk loaded (so its screen, not a Retry button, is on show)? */
 export const screenReady = (tab: string) => (tab in BY_TAB ? BY_TAB[tab as keyof typeof BY_TAB].ready() : true);
