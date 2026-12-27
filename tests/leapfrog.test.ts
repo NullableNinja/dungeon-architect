@@ -1,11 +1,14 @@
+// @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { decodeSave, encodeSave } from '../src/v04/engine/save'; // first: the engine's import order
 import type { CompanyState } from '../src/v04/engine/company';
 import { setFeature } from '../src/v04/engine/features';
 import { capFor, capRow, crewGradeOpen, monsterLevelCapFor, setCaps, whyCapped } from '../src/v04/engine/caps';
-import { LEAPFROG, leapfrogDungeon } from '../src/v04/engine/leapfrog';
+import { leapfrogDungeon } from '../src/v04/engine/leapfrog';
+import { LEAPFROG, stampLeapfrog, stepsAt } from '../src/v04/engine/leapfrogSteps';
 import { LEAPFROG_HEROES, heroLevelCap, heroStep, ladderLevelCap, levelForSteps, releaseExpansion, villainStep } from '../src/v04/engine/leapfrogHeroes';
-import { expansionHeld, stepsAt } from '../src/v04/engine/leapfrog';
+import { expansionHeld } from '../src/v04/engine/leapfrog';
 import { leapfrogMonsterLevel } from '../src/v04/engine/leapfrog';
 import { LADDER, ladderPowerOf, rivalPower } from '../src/v04/engine/rivalLadder';
 import { capSteps, clearanceLevel, gated, leader, sideCaps } from '../src/v04/engine/leapfrogView';
@@ -21,7 +24,7 @@ const hero = { card: 'card-lf', cls: 'mage' as const, name: 'Lee', look: 'a' };
 /** An unlock-point company with one hero, `best` ladder levels and the leapfrog base set to `base`. */
 const at = (best: number, base?: number): CompanyState => {
   const c = recruitHero(siteCompany('leapfrog'), hero, 0).company;
-  return { ...c, gold: 1e12, rivalLadder: { best, current: best + 1, ...(base === undefined ? {} : { lfBase: base }) } };
+  return stampLeapfrog({ ...c, gold: 1e12, rivalLadder: { best, current: best + 1, ...(base === undefined ? {} : { lfBase: base }) } });
 };
 // The mechanism is checked on fixed step sizes (5 levels a step, 2 past level 100, the class clear 1 step, no 10th-level step, heroes lead by 1); the shipped tuning is checked below.
 const TUNED = { ...LEAPFROG };
@@ -94,8 +97,8 @@ describe('leapfrog: the villains\u2019 caps follow the heroes', () => {
   it('the cap line names the ladder level that lifts it; the GO line too', () => {
     const c = at(10, 2);
     const cap = capFor(c, 'monsterLevel');
-    expect(whyCapped(c, 'monsterLevel')).toBe(`Crew levels past ${cap} open with rival ladder progress`);
-    expect(whyCapped(c, 'crewGrade', 'mythic')).toBe('Mythic crew open with rival ladder progress');
+    expect(whyCapped(c, 'monsterLevel')).toBe('Opens with rival ladder progress');
+    expect(whyCapped(c, 'crewGrade', 'mythic')).toBe('Opens with rival ladder progress');
     const held = { ...c, monsters: c.monsters.map(m => ({ ...m, level: cap })) };
     const s = sideCaps(held);
     expect(s.capped.monsters).toBe(true);
@@ -163,7 +166,7 @@ describe('leapfrog: the frontier gate (Market Research clearance, lead 2026-12-2
     expect(sideCaps(held).line).toBe(`Expansion on hold: clear rival level ${level} for Market Research`);
     expect(sideCaps(held).capped.expansion).toBe(true);
     expect(releaseExpansion(held)).toBe(held);
-    const cleared = { ...held, rivalLadder: { ...held.rivalLadder!, best: level } };
+    const cleared = stampLeapfrog({ ...held, rivalLadder: { ...held.rivalLadder!, best: level } }); // a ladder trip stamps lfAt
     const out = releaseExpansion(cleared);
     expect(out.dungeons.at(-1)!.n).toBe(n + 1);
     expect(gated(out)).toBe(false);
@@ -182,7 +185,7 @@ describe('leapfrog: the gate in a real raid', () => {
   /** A fresh company whose only dungeon (D1) is cleared, with no D2: what a held expansion looks like at D1. */
   const heldD1 = (ladder?: CompanyState['rivalLadder']): CompanyState => {
     const c = newCompany('lf-raid');
-    return { ...c, dungeons: c.dungeons.map(d => ({ ...d, cleared: true })), ...(ladder ? { rivalLadder: ladder } : {}) };
+    return stampLeapfrog({ ...c, dungeons: c.dungeons.map(d => ({ ...d, cleared: true })), ...(ladder ? { rivalLadder: ladder } : {}) });
   };
   it('a won replay at a held frontier opens the next dungeon once the gate allows (a save that played with leapfrog)', () => {
     const out = finishRaid(startRaid(heldD1({ best: 0, current: 1, lfBase: 0 }), 1), true);
@@ -196,15 +199,14 @@ describe('leapfrog: the gate in a real raid', () => {
   });
 });
 
-describe('leapfrog: the eager GO row for nextTask (H1\u2019s contract)', () => {
+describe('leapfrog: the GO task source for nextTask (H1\u2019s contract)', () => {
   const heldAt = (c: CompanyState, n: number): CompanyState => ({ ...c, dungeons: c.dungeons.filter(d => d.n <= n).map(d => (d.n === n ? { ...d, cleared: true } : d)) });
   it('Market Research while the gate holds, with the same words and level as leapfrogView', () => {
     const n = Math.max(2, villainStep(at(0)));
     const held = heldAt(at(0, 0), n);
     expect(gated(held)).toBe(true);
     const row = leapfrogGo(held)!;
-    expect(row).toEqual({ id: 'market-research', title: `Market Research: rival level ${clearanceLevel(held)}`, sub: 'Expansion on hold', level: clearanceLevel(held) });
-    expect(sideCaps(held).line).toContain(`rival level ${row.level}`);
+    expect(row).toEqual({ id: 'market-research', title: `Market Research: rival level ${clearanceLevel(held)}`, sub: 'Expansion on hold', why: sideCaps(held).line, go: { place: 'tavern' } });
   });
   it('a ladder trip while leapfrog\u2019s own cap holds a monster, matching the GO line', () => {
     const c = at(10, 2);
@@ -213,12 +215,38 @@ describe('leapfrog: the eager GO row for nextTask (H1\u2019s contract)', () => {
     const row = leapfrogGo(held)!;
     expect(row.id).toBe('ladder-trip');
     expect(row.sub).toBe(`Monsters held at level ${cap}`);
-    expect(sideCaps(held).line).toBe(`Monsters are held at level ${cap}: reach rival ladder level ${row.level} to raise it`);
+    expect(row.why).toBe(sideCaps(held).line);
+    expect(row.replacesPaid).toBe(true);
+    expect(row.go).toEqual({ place: 'tavern' });
   });
   it('nothing otherwise: switch off, before the first trip, or nothing held', () => {
     expect(leapfrogGo(at(10, 2))).toBeNull();
     expect(leapfrogGo(at(0))).toBeNull();
     setFeature('leapfrog', false);
     expect(leapfrogGo(heldAt(at(0, 0), 5))).toBeNull();
+  });
+});
+
+describe('leapfrog: GO lists the Market Research clearance (H1\u2019s task source, h1-027)', () => {
+  it('a held save gets the row in the upgrade tier, routed to the Tavern, and nothing once it is released', async () => {
+    const { nextTask, setTaskSource } = await import('../src/v04/engine/nextTask');
+    const raw = decodeSave(readFileSync('tests/fixtures/saves/20h.json', 'utf8'))!;
+    const n = raw.dungeons.filter(d => d.cleared).at(-1)!.n;
+    const { raid: _raid, ...idle } = raw;
+    const held = stampLeapfrog({ ...idle, dungeons: raw.dungeons.filter(d => d.n <= n), rivalLadder: { best: 0, current: 1, lfBase: 0 } } as CompanyState);
+    expect(gated(held)).toBe(true);
+    setTaskSource(leapfrogGo);
+    try {
+      const now = Date.UTC(2026, 11, 26, 12), list = nextTask(held, now, '2026-12-26', 10);
+      const row = list.find(t => t.id === 'market-research');
+      expect(row, list.map(t => t.id).join(', ')).toMatchObject({ tier: 'upgrade', title: `Market Research: rival level ${clearanceLevel(held)}`, sub: 'Expansion on hold', go: { place: 'tavern' } });
+      const open = stampLeapfrog({ ...held, rivalLadder: { ...held.rivalLadder!, best: clearanceLevel(held)! } });
+      expect(nextTask(releaseExpansion(open), now, '2026-12-26', 10).some(t => t.id === 'market-research')).toBe(false);
+    } finally { setTaskSource(null); }
+  });
+  it('main.tsx registers it lazily, only while the switch is on', () => {
+    const main = readFileSync('src/main.tsx', 'utf8');
+    expect(main).toMatch(/if \(featureOn\('leapfrog'\)\) void import\('\.\/v04\/engine\/leapfrogGo'\)\.then\(m => setTaskSource\(m\.leapfrogGo\)\);/);
+    expect(main).not.toMatch(/^import [^;]*leapfrogGo/m);
   });
 });

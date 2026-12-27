@@ -115,6 +115,8 @@ export interface CompanyState {
     heroes?: Record<string, { trained?: number; gear?: Partial<Record<import('./types').Slot, string>> }>; heroGear?: ItemInstance[];
     /** Leapfrog (leapfrog.ts): the villains' step when the first ladder trip was filed; absent = no leapfrog cap yet. */
     lfBase?: number;
+    /** Leapfrog: the dungeon the heroes' step opens for the villains (leapfrogSteps.ts, written with each ladder trip). */
+    lfAt?: number;
     marketShare?: number; tickets?: number; forged?: number; recruited?: number; hq?: Partial<Record<'ledger' | 'fieldwork', number>> };
   /** v0.9.2 R-071 (REX-08): raids lost in a row, for Auto-continue's three-loss pause (absent = 0; a win clears it). */
   lossStreak?: number;
