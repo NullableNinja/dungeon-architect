@@ -90,7 +90,7 @@ function FacadeArt({ id, frames, busy, lot, near }: { id: string; frames?: Facad
 
 /** The art a building draws: its own facade, else the lot as a stand-in with its name on the board. */
 const artOf = (h: HubCard): string => (h.locked ? 'lot' : artIdOf(h.art));
-const standIn = (h: HubCard): boolean => !h.locked && (h.art === 'lot' || standsIn(h.art));
+const standIn = (h: HubCard): boolean => !h.locked && (h.art === 'lot' || standsIn(h.art)); // the Mixer and S5 facades stand in until their files land
 /** The accessible name: the building, then what its card says (WCAG 2.5.3). */
 const hubLabel = (h: HubCard): string => [h.name, h.status, h.badge ? `${h.badge} waiting` : null].filter(Boolean).join('. ');
 const actionText = (a: HubAction): string => (a.price ? `${a.label} · ${a.price}` : a.label);
