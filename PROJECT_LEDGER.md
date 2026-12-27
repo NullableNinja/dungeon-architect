@@ -12002,3 +12002,13 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-068 — Q2: two sides GREEN on E9's 24552e4a under the lead's final guards (36/36: Farm, lead + ½ even, ≥ 6 changes, gap ≤ 2, stall and wait)
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 8e3f2dce.
 - The lead and DEMO-1 are told. [Work log](worklogs/claude/20261227-claude-v1-q2-068.md).
+
+<!-- change: 20261227-claude-e3-035 -->
+### 20261227-claude-e3-035 — E3: one back pattern in live events (useBack; no window Escape listeners; season back button under goBar)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Lead (navigation case study, phase 3: one back pattern under the GO bar):
+- Base fast-forwarded to claude/v1-build @ bdbf7566 (v0.34.2), with no merge commit.
+- `npx vitest run tests/live-events-ui.test.tsx tests/v1-season-ui.test.tsx`: 32 passed. New: "Escape closes the hub exactly once". The season test now comes back through Escape and checks that the in-room back button is hidden with goBar on.
+- `npx tsc --noEmit` 0. Full `npx vitest run` before the season test update: 4078 passed, 1 failed (that season test). After the update both files pass.
+- None.
+- [Work log](worklogs/claude/20261227-claude-e3-035.md).
