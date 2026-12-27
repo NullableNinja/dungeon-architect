@@ -11933,3 +11933,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged K1 86228c4d, S2 6f945c96 and S7 82af4c53. In art-table.mjs, S5's skip list is `SKIP_GROUPS` and K1's lazy chunk is `LAZY_GROUPS`. S5 5b0eade4 was dropped as a no-op. Entry JS gzip -9 558,714 / 575,000.
 - Gates (live build, goBar on): tsc 0; vitest 4,067 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-040.md).
+
+<!-- change: 20261227-claude-v1-s4-021 -->
+### 20261227-claude-v1-s4-021 — one back: the Blacksmith's Store drill-in is on the back stack
+- Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
+- `useBack(storeOpen)` lets the GO bar's ‹ Back close the Store drill-in. Its "‹ Treasury" is the kit TitleBar (K1). [Work log](worklogs/claude/20261227-claude-v1-s4-021.md).
