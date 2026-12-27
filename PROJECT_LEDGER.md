@@ -10801,6 +10801,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-072 -->
+### 20261227-claude-demo1-072 — v0.35.2: I1 v1-ui 047a4d9c (K1 ad2ebc0b: the legacy tab bar and the goBar switch deleted; TownScreen keeps featureOn for S7's ClearanceLine), K1 621a9f07 (dead CSS, −1.4 KB)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 59b01e3e.
+- Merged: v1-ui @ 047a4d9c and K1 commit 621a9f07. Only the ledger conflicted. `leapfrog: P`. Version 0.35.2 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4119 passed, 0 failed. The count is lower because K1 deleted the legacy tab-bar tests with the tab bar.
+  - Entry JS 549,082 / 575,000; entry CSS 102,439; liveJs 816,234 / 950,000; allJs 921,191 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-072.md).
+
 <!-- change: 20261227-claude-demo1-071 -->
 ### 20261227-claude-demo1-071 — docs/43: the leapfrog villain gate (Market Research clearance) is approved by Tommy
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1), on the lead's instruction. docs/43 is a lead-owned file.
