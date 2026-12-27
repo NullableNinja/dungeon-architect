@@ -20,7 +20,7 @@ import { featureOn } from './features';
  * rows run 3–4× ahead and never bind). The hero step sizes (`stepsAt`) and `heroSlack` (how far the heroes may lead;
  * the villains' gate keeps `slack`) are tuned on Q2's leapfrog study (8 × 40 h; worklog 20261227-claude-v1-e9-046).
  */
-export const LEAPFROG = { slack: 1, heroSlack: 2, levelsPerStep: 20, tenthSteps: 1, endFrom: 85, endEvery: 10, levelsPerStepLate: 1, classSteps: 3, monsterBase: 18, monsterPerDungeon: 1.45 };
+export const LEAPFROG = { slack: 1, heroSlack: 2, levelsPerStep: 18, tenthSteps: 1, endFrom: 100, endEvery: 10, levelsPerStepLate: 1, classSteps: 3, monsterBase: 18, monsterPerDungeon: 1.45 };
 export type LeapfrogShape = Partial<Pick<CompanyState, 'rivalLadder'>>;
 export const leapfrogOn = () => featureOn('leapfrog') && featureOn('rivalLadder');
 /**
