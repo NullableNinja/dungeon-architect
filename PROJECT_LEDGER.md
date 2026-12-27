@@ -14338,3 +14338,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - New tests/h1-post-clear.test.ts (6) on the D1-clear save: the exact lists [supervisor-permanent:1, staff:2] and, at 0 gold, [supervisor-permanent:1, replay:1]. The hire keeps the Basement crew; the replay starts a Basement raid.
   - tsc 0; vitest 4419 passed, 0 failed; e2e both sizes 199 passed, 5 skipped, 0 failed.
   - [Work log](worklogs/claude/20261227-claude-h1-045.md).
+
+<!-- change: 20261227-claude-v1-k1-078 -->
+### 20261227-claude-v1-k1-078 — Raid toasts at the top of the board, under the status band, waiting out decision prompts; the Incident Report's party title wraps
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's ruling via Q3. Toast.tsx measures the raid board (`--k1-toast-top`) and holds a toast while the Incident Report or a raid dialog is open. raidHud.css (S2's, on the lead's authority): the toast rule moves to the top, and `.s2-first h2` wraps. s2-modal-lane's rule check is updated to the new ruling. New e2e k1-raid-toast (390×844, 360×640, 360×740) fails on the old code.
+- **Gates:** tsc 0; vitest 4414 passed, 0 failed; e2e 175 passed (k1-*, raid-room, results, a11y, tabs, first-session). [Work log](worklogs/claude/20261227-claude-v1-k1-078.md).
+
+<!-- change: 20261227-claude-v1-k1-079 -->
+### 20261227-claude-v1-k1-079 — k1-raid-toast passes S5's speaker card (the toast waits behind it as behind any popup)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). Test only: no toast over the speaker card, tap Continue, then measure. 6/6 on three sizes. [Work log](worklogs/claude/20261227-claude-v1-k1-079.md).
+
+<!-- change: 20261227-claude-v1-k1-080 -->
+### 20261227-claude-v1-k1-080 — k1-gobar-sticky passes S5's win banner (tap it to open the review), so S5's raid-won merge can re-land
+- Date: 2026-12-27 UTC. Actor: Claude (K1). Test only. 15/15 here. A trial merge with claude/v1-s5 (banner + speaker card) gives k1-gobar-sticky, k1-one-primary and k1-raid-toast 21/21. [Work log](worklogs/claude/20261227-claude-v1-k1-080.md).
