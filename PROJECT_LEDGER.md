@@ -10328,3 +10328,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - The in-tray's envelope and letter rows open the page. ROOM_MUSIC.notices plays the Town cue.
 - New tests/v1-notice-board.test.tsx (6 tests). v10-navigation, v1-town and help-hub are updated to the new targets and names.
 - Gates: tsc 0; vitest 272 files, 3712 passed, 0 failed; build OK. Shots: worklogs/claude/s6-shots/notices-*.webp (390×844, 360×640). [Work log](worklogs/claude/20261227-claude-s6-035.md).
+
+<!-- change: 20261227-claude-s6-036 -->
+### 20261227-claude-s6-036 — rooms: one name each (Head Office, Monster Mixer, Blacksmith, Rank); the A to Z regenerated from the six buildings
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Lead-owned file (rooms.ts) in its own commit, for the lead's six-buildings brief, job 2.
+- Room titles: hq is Head Office, crew Monster Mixer, gear Blacksmith, company Rank. Tavern, Dungeons, Branch Offices and Notice Board are unchanged. HQ rows: Monster Mixer, Blacksmith, Rank.
+- A to Z: every "where" is rewritten in the new names (Head Office ›, Monster Mixer ›, Blacksmith ›, Town › Notice Board). New entries: Blacksmith, Head Office, Monster Mixer. Retired aliases: (Site Visits), (Franchise Builder). Sorted A to Z.
+- BAR labels (Town · Dungeons · Crew · HQ) are left for K1's GO bar. [Work log](worklogs/claude/20261227-claude-s6-036.md).
