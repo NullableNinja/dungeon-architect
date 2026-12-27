@@ -157,9 +157,11 @@ describe('switch on', () => {
     const t = startBuildingUpgrade(at(3, price('mixer', 3) + 10, { mixer: 2 }), 'mixer', NOW);
     expect(t.gold).toBe(10);
     expect(buildingLevel(t, 'mixer')).toBe(2);
-    expect(buildingUpgrading(t, 'mixer')).toEqual({ to: 3, doneAt: NOW + 8 * 60_000 });
-    expect(finishBuildingUpgrades(t, NOW + 8 * 60_000 - 1)).toBe(t);
-    const fin = finishBuildingUpgrades(t, NOW + 8 * 60_000);
+    const ms = buildingTrack('mixer').find(l => l.level === 3)!.timerMs; // Q2's table (5 min at Q2-082)
+    expect(ms).toBeGreaterThan(0);
+    expect(buildingUpgrading(t, 'mixer')).toEqual({ to: 3, doneAt: NOW + ms });
+    expect(finishBuildingUpgrades(t, NOW + ms - 1)).toBe(t);
+    const fin = finishBuildingUpgrades(t, NOW + ms);
     expect(buildingLevel(fin, 'mixer')).toBe(3);
     expect(buildingUpgrading(fin, 'mixer')).toBeNull();
     expect(finishBuildingUpgrades(fin, NOW + 1e9)).toBe(fin);
@@ -217,7 +219,7 @@ describe('switch on', () => {
       expect(buildingLevel(after, 'blacksmith')).toBe(2);
       expect(nextTask(after, NOW, TODAY, 12).some(x => x.id.startsWith('expand:'))).toBe(false); // 50 gold left: nothing affordable
       const timed = nextTask(at(3, 1e12, { dungeons: 2, mixer: 2, blacksmith: 2, headoffice: 2, tavern: 2, noticeboard: 2 }), NOW, TODAY, 12).find(x => x.id.startsWith('expand:'))!;
-      expect(timed.sub).toMatch(/ gold · 8 min$/);
+      expect(timed.sub).toBe(`${abbreviate(timed.id === 'expand:dungeons' ? price('dungeons', 3) : price(timed.id.slice(7) as BuildingId, 3))} gold · ${buildingTrack(timed.id.slice(7) as BuildingId).find(l => l.level === 3)!.timerMs / 60_000} min`);
     });
     it('the cheapest ready building; not offered when unaffordable, unmet, busy, or mid-raid', () => {
       // Dungeons and Blacksmith Lv 2 cost the same at Clear 1: a tie goes to the building listed first.

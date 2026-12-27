@@ -53,6 +53,11 @@ if (featureOn('acts')) {
 void loadLadderFirms(); // a no-op unless rivalLadder is on (preview), so the catalog is ready before the Tavern opens
 const render = () => createRoot(root).render(<StrictMode><ErrorBoundary><V04App /><RewardHost /><JuiceRoot /></ErrorBoundary></StrictMode>);
 // names2 (preview only until it ships): load the name pools first, so every party and recruit is named from them.
-if (featureOn('names2')) void loadNames2().catch(() => {}).finally(render); else render();
+// H1 h1-040: building levels' table is a lazy chunk; while the switch is on it loads before the first save is read
+// (repair grandfathers a pre-switch save from it), so nothing renders without it. Off: never loaded.
+const before: Promise<unknown>[] = [];
+if (featureOn('names2')) before.push(loadNames2());
+if (featureOn('buildingLevels')) before.push(import('./v04/engine/buildings'));
+if (before.length) void Promise.allSettled(before).finally(render); else render();
 // v1.0 W8 (docs/46_PLATFORM.md): the service worker exists only in built output (dist/sw.js), so dev never registers it.
 if (import.meta.env.PROD && !PREVIEW) { listenForInstall(); void registerServiceWorker(); } // no service worker in the preview

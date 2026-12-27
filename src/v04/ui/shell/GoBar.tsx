@@ -29,7 +29,7 @@ import { Icon } from '../system/primitives';
 import { DieIcon } from '../kit';
 import { UiIcon } from '../art';
 import { TOWN_TAB_ICON } from '../Navigation';
-import { runOverlayPrimary, useOverlayPrimary, type OverlayPrimary } from './overlayPrimary'; // H1 h1-038
+import { overlaySurfaceUp, runOverlayPrimary, useOverlayPrimary, type OverlayPrimary } from './overlayPrimary'; // H1 h1-038, h1-042
 import './v2-gobar.css';
 
 /** The one next task GO names and runs. */
@@ -147,7 +147,9 @@ export function runGoTask(c: CompanyState, task: GoTask, step: NextStep | undefi
   if (task.disabled) return;
   if (task.id === 'defend-fix') { h.onFix?.(); return; }
   if (task.id === 'away-collect' || task.id === 'away-close') { h.onCollect?.(); return; } // H1 h1-031, h1-032
-  if (task.id === 'overlay-primary') { runOverlayPrimary(); return; } // H1 h1-038: the surface's own button, nothing behind it
+  // H1 h1-038/h1-042: the surface's own button, nothing behind it. Also while a popup or takeover is painted but GO's line
+  // has not caught up yet (it mirrors a surface once it has settled): the tap still goes to the surface, never behind it.
+  if (task.id === 'overlay-primary' || (overlaySurfaceUp() && task.id !== 'away-collect' && task.id !== 'away-close')) { runOverlayPrimary(); return; }
   if (task.id === 'resume-raid' || task.id === 'defend' || !step) { h.onDefend(); return; }
   if (step.id.startsWith('event:')) { openEvents('week', 'Go'); return; }
   // A finished report covers the board: a row that needs the board files it first.
