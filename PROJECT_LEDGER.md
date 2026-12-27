@@ -10858,3 +10858,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - The street's facades are named "Go into …" (the one in the middle) or "Walk to …", so they no longer share the card's name.
 - town.e2e reads the room title "Blacksmith" (S6's rename).
 - Gates: tsc 0; vitest 3,841 passed; town e2e 6/6. The tabs and a11y "Gear" failures reproduce on v1-build itself and are reported to I1. [Work log](worklogs/claude/20261226-claude-v1-town-043.md).
+
+<!-- change: 20261227-claude-v1-i1-032 -->
+### 20261227-claude-v1-i1-032 — I1: v1-build d1fa3b13 (Head Office page), S6 sweep with H1 nextTask, S7 card fixes; S5 Tavern held for its route row
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged v1-build d1fa3b13, S6 87512c91 (carries H1 a67f8ab2) and S7 3c1c7b1d. S5 50a896f4 is held because nav-depth needs its Tavern route row. Entry JS gzip 573,913 / 575,000.
+- Gates: tsc 0; vitest 3,898 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-032.md).
