@@ -2710,6 +2710,286 @@
       "id": "paladin",
       "file": "paladin_b_12.png",
       "batch": "CS17"
+    },
+    {
+      "look": "plague_doctor_02",
+      "kind": "monster",
+      "id": "plague_doctor",
+      "file": "plague_doctor_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "plague_doctor_03",
+      "kind": "monster",
+      "id": "plague_doctor",
+      "file": "plague_doctor_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "plague_doctor_04",
+      "kind": "monster",
+      "id": "plague_doctor",
+      "file": "plague_doctor_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "plague_doctor_05",
+      "kind": "monster",
+      "id": "plague_doctor",
+      "file": "plague_doctor_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "plague_doctor_06",
+      "kind": "monster",
+      "id": "plague_doctor",
+      "file": "plague_doctor_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "brimstone_golem_doorman_02",
+      "kind": "monster",
+      "id": "brimstone_golem_doorman",
+      "file": "brimstone_golem_doorman_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "brimstone_golem_doorman_03",
+      "kind": "monster",
+      "id": "brimstone_golem_doorman",
+      "file": "brimstone_golem_doorman_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "brimstone_golem_doorman_04",
+      "kind": "monster",
+      "id": "brimstone_golem_doorman",
+      "file": "brimstone_golem_doorman_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "brimstone_golem_doorman_05",
+      "kind": "monster",
+      "id": "brimstone_golem_doorman",
+      "file": "brimstone_golem_doorman_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "brimstone_golem_doorman_06",
+      "kind": "monster",
+      "id": "brimstone_golem_doorman",
+      "file": "brimstone_golem_doorman_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "wraith_auditor_02",
+      "kind": "monster",
+      "id": "wraith_auditor",
+      "file": "wraith_auditor_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "wraith_auditor_03",
+      "kind": "monster",
+      "id": "wraith_auditor",
+      "file": "wraith_auditor_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "wraith_auditor_04",
+      "kind": "monster",
+      "id": "wraith_auditor",
+      "file": "wraith_auditor_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "wraith_auditor_05",
+      "kind": "monster",
+      "id": "wraith_auditor",
+      "file": "wraith_auditor_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "wraith_auditor_06",
+      "kind": "monster",
+      "id": "wraith_auditor",
+      "file": "wraith_auditor_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "beholder_auditor_02",
+      "kind": "monster",
+      "id": "beholder_auditor",
+      "file": "beholder_auditor_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "beholder_auditor_03",
+      "kind": "monster",
+      "id": "beholder_auditor",
+      "file": "beholder_auditor_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "beholder_auditor_04",
+      "kind": "monster",
+      "id": "beholder_auditor",
+      "file": "beholder_auditor_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "beholder_auditor_05",
+      "kind": "monster",
+      "id": "beholder_auditor",
+      "file": "beholder_auditor_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "beholder_auditor_06",
+      "kind": "monster",
+      "id": "beholder_auditor",
+      "file": "beholder_auditor_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "banshee_receptionist_02",
+      "kind": "monster",
+      "id": "banshee_receptionist",
+      "file": "banshee_receptionist_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "banshee_receptionist_03",
+      "kind": "monster",
+      "id": "banshee_receptionist",
+      "file": "banshee_receptionist_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "banshee_receptionist_04",
+      "kind": "monster",
+      "id": "banshee_receptionist",
+      "file": "banshee_receptionist_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "banshee_receptionist_05",
+      "kind": "monster",
+      "id": "banshee_receptionist",
+      "file": "banshee_receptionist_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "banshee_receptionist_06",
+      "kind": "monster",
+      "id": "banshee_receptionist",
+      "file": "banshee_receptionist_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "fallen_angel_chaplain_02",
+      "kind": "monster",
+      "id": "fallen_angel_chaplain",
+      "file": "fallen_angel_chaplain_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "fallen_angel_chaplain_03",
+      "kind": "monster",
+      "id": "fallen_angel_chaplain",
+      "file": "fallen_angel_chaplain_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "fallen_angel_chaplain_04",
+      "kind": "monster",
+      "id": "fallen_angel_chaplain",
+      "file": "fallen_angel_chaplain_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "fallen_angel_chaplain_05",
+      "kind": "monster",
+      "id": "fallen_angel_chaplain",
+      "file": "fallen_angel_chaplain_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "fallen_angel_chaplain_06",
+      "kind": "monster",
+      "id": "fallen_angel_chaplain",
+      "file": "fallen_angel_chaplain_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "djinn_concierge_02",
+      "kind": "monster",
+      "id": "djinn_concierge",
+      "file": "djinn_concierge_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "djinn_concierge_03",
+      "kind": "monster",
+      "id": "djinn_concierge",
+      "file": "djinn_concierge_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "djinn_concierge_04",
+      "kind": "monster",
+      "id": "djinn_concierge",
+      "file": "djinn_concierge_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "djinn_concierge_05",
+      "kind": "monster",
+      "id": "djinn_concierge",
+      "file": "djinn_concierge_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "djinn_concierge_06",
+      "kind": "monster",
+      "id": "djinn_concierge",
+      "file": "djinn_concierge_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "chimera_liaison_02",
+      "kind": "monster",
+      "id": "chimera_liaison",
+      "file": "chimera_liaison_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "chimera_liaison_03",
+      "kind": "monster",
+      "id": "chimera_liaison",
+      "file": "chimera_liaison_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "chimera_liaison_04",
+      "kind": "monster",
+      "id": "chimera_liaison",
+      "file": "chimera_liaison_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "chimera_liaison_05",
+      "kind": "monster",
+      "id": "chimera_liaison",
+      "file": "chimera_liaison_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "chimera_liaison_06",
+      "kind": "monster",
+      "id": "chimera_liaison",
+      "file": "chimera_liaison_06.png",
+      "batch": "CS18"
     }
   ]
 }
