@@ -13388,3 +13388,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-077 — Q2: merge claude/v1-build f2e33a87 (v0.36.0) into v1-q2
 - Date/Actor: 2026-12-27 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261227-claude-v1-q2-077.md).
+
+<!-- change: 20261227-claude-v1-q2-078 -->
+### 20261227-claude-v1-q2-078 — Q2: building levels (doc 92): study, pot-priced cost and timer proposal, fast guards; LONG GO-path guard waits for H1
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-078.md).

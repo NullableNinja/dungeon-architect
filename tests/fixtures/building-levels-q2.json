@@ -1,0 +1,97 @@
+{
+  "note": "Q2 (docs/92): proposed costs and timers for the building level table, and the measured curves they are tuned against. Cost is in pots of the new frontier: gold = pots \u00d7 raidPot(clear + 1, 1, false), so one table holds for today's economy and economy v2. 'clear' is the deepest Head Office clear the level requires (the Investor Buyout dungeon is BUYOUT.unlockDungeon = 5). Measured by tools/sim/buildingLevels.sim.ts, POLICIES.real, 8 seeds pace-a..h, 40 h, demo set on; 'today' = econV2 off, 'v2' = Q2_SHIP (econV2 + currencyMerge). tH = median first-clear hour; heldPots = median of the most gold held in that hour, in pots; winMinPots = the least gold earned from T to 1.5 T on any seed, in pots.",
+  "measured": {
+    "today": {
+      "1": {
+        "tH": 0.53,
+        "heldPots": 4.3,
+        "winMinPots": 4.5
+      },
+      "2": {
+        "tH": 1.8,
+        "heldPots": 6.1,
+        "winMinPots": 9.3
+      },
+      "3": {
+        "tH": 3.3,
+        "heldPots": 10,
+        "winMinPots": 59
+      },
+      "4": {
+        "tH": 5.5,
+        "heldPots": 15,
+        "winMinPots": 200
+      },
+      "5": {
+        "tH": 7.3,
+        "heldPots": 19,
+        "winMinPots": 370
+      },
+      "6": {
+        "tH": 8.8,
+        "heldPots": 30,
+        "winMinPots": 730
+      },
+      "7": {
+        "tH": 10,
+        "heldPots": 25,
+        "winMinPots": 1400
+      },
+      "8": {
+        "tH": 12,
+        "heldPots": 24,
+        "winMinPots": 1700
+      }
+    },
+    "v2": {
+      "1": {
+        "tH": 0.46,
+        "heldPots": 3.5,
+        "winMinPots": 2.8
+      },
+      "2": {
+        "tH": 1.8,
+        "heldPots": 5.2,
+        "winMinPots": 30
+      },
+      "3": {
+        "tH": 2.6,
+        "heldPots": 5.7,
+        "winMinPots": 35
+      },
+      "4": {
+        "tH": 3.7,
+        "heldPots": 7.5,
+        "winMinPots": 88
+      },
+      "5": {
+        "tH": 5.3,
+        "heldPots": 8.9,
+        "winMinPots": 43000
+      },
+      "6": {
+        "tH": 6.4,
+        "heldPots": 9.3,
+        "winMinPots": 26000
+      },
+      "7": {
+        "tH": 7.7,
+        "heldPots": 9.7,
+        "winMinPots": 75000000
+      },
+      "8": {
+        "tH": 8.5,
+        "heldPots": 9.7,
+        "winMinPots": 40000000000
+      }
+    }
+  },
+  "levels": {
+    "dungeons": {"2": {"clear": 1, "pots": 0.5, "min": 0}, "3": {"clear": 3, "pots": 2.5, "min": 8}, "4": {"clear": 4, "pots": 7, "min": 10}, "5": {"clear": 5, "pots": 40, "min": 20}},
+    "mixer": {"2": {"clear": 2, "pots": 1.25, "min": 0}, "3": {"clear": 3, "pots": 2.5, "min": 8}, "4": {"clear": 4, "pots": 7, "min": 10}, "5": {"clear": 6, "pots": 140, "min": 45}},
+    "tavern": {"2": {"clear": 3, "pots": 1, "min": 0}, "3": {"clear": 4, "pots": 5, "min": 10}, "4": {"clear": 6, "pots": 115, "min": 45}, "5": {"clear": 8, "pots": 600, "min": 90}},
+    "blacksmith": {"2": {"clear": 1, "pots": 0.5, "min": 0}, "3": {"clear": 3, "pots": 2.5, "min": 8}, "4": {"clear": 5, "pots": 30, "min": 20}, "5": {"clear": 7, "pots": 270, "min": 45}},
+    "headOffice": {"2": {"clear": 2, "pots": 1.25, "min": 0}, "3": {"clear": 3, "pots": 2.5, "min": 8}, "4": {"clear": 4, "pots": 7, "min": 10}, "5": {"clear": 5, "pots": 35, "min": 20}},
+    "noticeBoard": {"2": {"clear": 3, "pots": 1, "min": 0}, "3": {"clear": 4, "pots": 4, "min": 10}, "4": {"clear": 5, "pots": 25, "min": 15}, "5": {"clear": 7, "pots": 220, "min": 45}}
+  }
+}
