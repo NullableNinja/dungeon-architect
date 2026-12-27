@@ -10995,3 +10995,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-052 — Q2: recruit-tier guards add S3's free trials (the cycling free-labour exploit ≤ +5% depth at 40 h, band pending)
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 315fd433.
 - [Work log](worklogs/claude/20261227-claude-v1-q2-052.md).
+<!-- change: 20261227-claude-v1-q2-053 -->
+### 20261227-claude-v1-q2-053 — Q2: recruit-tier guards built (sim hook `SimPolicy.hire`, trial-safe gear loop, 4-player study); one seed shows hires/h at 5.9× off (band 1.0–2.5×)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 2f9840ce.
+- Full suite 3,900 passed / 0 failed. The 8-seed run with S3's branch is in progress. [Work log](worklogs/claude/20261227-claude-v1-q2-053.md).
