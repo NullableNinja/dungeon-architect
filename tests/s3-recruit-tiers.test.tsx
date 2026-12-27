@@ -19,6 +19,11 @@ import { hireTier, RECRUIT_TIERS, tierQuote } from '../src/v04/engine/recruitTie
 import type { MonsterRarity } from '../src/v04/engine/types';
 import type { Act } from '../src/v04/ui/act';
 import { HiringBoard } from '../src/v04/ui/TavernScreen';
+import { keepTrial, sendHome, startTrial, tickTrials, trialsOf, TRIAL_MAX } from '../src/v04/engine/trials';
+import { equip } from '../src/v04/engine/actions';
+import { autoEquip } from '../src/v04/engine/equip';
+import { promoteDonors, promotePreview } from '../src/v04/engine/roster';
+import { dismissOutcome, finishRaid, startRaid } from '../src/v04/engine/raid';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 afterEach(() => { setFeature('recruitTiers', null); document.body.innerHTML = ''; });
@@ -100,6 +105,93 @@ describe('the Recruit board with the switch', () => {
     expect(host.querySelector('[data-tier-locked="mythic"]')!.textContent).toBe('Events only');
     reactAct(() => host.querySelector<HTMLButtonElement>('[data-rarity="epic"] .v4-buy')!.click());
     expect(live.c).toEqual(hireTier(start, 3, { place: true }));
+    reactAct(() => root.unmount());
+  });
+});
+
+describe('free trial shifts (commons)', () => {
+  it('startTrial: free, level 1, not a hire yet, the fee fixed at the start; only commons; at most TRIAL_MAX', () => {
+    const c = board(), fee = tierQuote(c, 0).gold;
+    const t = startTrial(c, 0, { place: true });
+    const m = t.monsters.at(-1)!;
+    expect(m.level).toBe(1);
+    expect(t.gold).toBe(c.gold);
+    expect(t.stats).toEqual(c.stats); // no hire counted, no daily objective
+    expect(t.tavern).toEqual(hireUnplaced(c, 0).tavern); // the seat refills as a hire's does
+    expect(trialsOf(t)).toEqual([{ uid: m.uid, fee, raids: 0 }]);
+    expect(postOf(t, m.uid)).not.toBeNull(); // at work
+    expect(() => startTrial(c, 2)).toThrow(/Only common/);
+    const commonAt0 = (x: CompanyState): CompanyState => ({ ...x, tavern: { ...c.tavern, offers: undefined } }); // the same common seat again
+    let full = c;
+    for (let i = 0; i < TRIAL_MAX; i++) full = startTrial(commonAt0(full), 0);
+    expect(trialsOf(full)).toHaveLength(TRIAL_MAX);
+    expect(() => startTrial(commonAt0(full), 0)).toThrow(/at most/);
+  });
+  it('tickTrials ends a trial after one raid (to the break room); no trials: the same object', () => {
+    const c = board();
+    expect(tickTrials(c)).toBe(c);
+    const t = startTrial(c, 0, { place: true }), uid = t.monsters.at(-1)!.uid;
+    const after = tickTrials(t);
+    expect(trialsOf(after)).toEqual([{ uid, fee: trialsOf(t)[0]!.fee, raids: 1, ended: true }]);
+    expect(postOf(after, uid)).toBeNull();
+    expect(tickTrials(after).trials).toEqual(after.trials); // ended stays ended
+  });
+  it('finishRaid ticks the trials (S2’s raid.ts, one line)', () => {
+    const t = startTrial(board(), 0, { place: true }), uid = t.monsters.at(-1)!.uid;
+    const n = postOf(t, uid)!.n;
+    const done = finishRaid(startRaid(dismissOutcome(t), n), true);
+    expect(trialsOf(done).find(x => x.uid === uid)?.ended).toBe(true);
+  });
+  it('keepTrial pays the fee and counts the hire; sendHome lets them go for nothing', () => {
+    const t = startTrial(board(), 0, { place: true }), uid = t.monsters.at(-1)!.uid, fee = trialsOf(t)[0]!.fee;
+    const kept = keepTrial(t, uid);
+    expect(kept.gold).toBe(t.gold - fee);
+    expect(kept.stats!.hires).toBe((t.stats?.hires ?? 0) + 1);
+    expect(kept.trials).toBeUndefined();
+    expect(kept.monsters.some(m => m.uid === uid)).toBe(true);
+    const gone = sendHome(t, uid);
+    expect(gone.gold).toBe(t.gold);
+    expect(gone.monsters.some(m => m.uid === uid)).toBe(false);
+    expect(gone.trials).toBeUndefined();
+    expect(() => keepTrial({ ...t, gold: fee - 1 }, uid)).toThrow(/Not enough gold/);
+  });
+  it('until kept: no gear (by hand or Equip best) and no Mergers', () => {
+    const t = startTrial(board(), 0), uid = t.monsters.at(-1)!.uid;
+    const item = t.inventory[0];
+    if (item) expect(() => equip(t, uid, item.uid)).toThrow(/Keep them first/);
+    expect(Object.keys(autoEquip(t).company.monsters.find(m => m.uid === uid)!.gear)).toEqual([]);
+    const twin = t.monsters.find(m => m.uid !== uid && m.type === t.monsters.at(-1)!.type && (m.rarity ?? 'common') === 'common');
+    if (twin) {
+      expect(promoteDonors(t, twin.uid).some(m => m.uid === uid)).toBe(false);
+      expect(() => promotePreview(t, uid, [twin.uid, twin.uid])).toThrow();
+    }
+  });
+  it('a malformed or stale trials list repairs on read', () => {
+    const c = board();
+    const bad = { ...c, trials: [null, { uid: 'm:nobody', fee: 1, raids: 0 }, { uid: c.monsters[0]!.uid, fee: -1, raids: 0 }, { uid: c.monsters[1]!.uid, fee: 5.4, raids: 0 }] } as unknown as CompanyState;
+    expect(trialsOf(bad)).toEqual([{ uid: c.monsters[1]!.uid, fee: 5, raids: 0 }]);
+  });
+  it('the board: a common card says Try free; a trial lists Keep and Send home', () => {
+    setFeature('recruitTiers', true);
+    const start = board();
+    const live = { c: start };
+    function Live() {
+      const [c, setC] = useState(start);
+      const act: Act = fn => setC(cur => { live.c = fn(cur); return live.c; });
+      return <HiringBoard company={c} act={act} />;
+    }
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    reactAct(() => root.render(<Live />));
+    const tryBtn = host.querySelector<HTMLButtonElement>('[data-rarity="common"] [data-trial-start]')!;
+    expect(tryBtn.textContent).toBe('Try free · one raid');
+    reactAct(() => tryBtn.click());
+    expect(live.c).toEqual(startTrial(start, 0, { place: true }));
+    const uid = live.c.monsters.at(-1)!.uid;
+    expect(host.querySelector(`[data-trial="${uid}"]`)!.textContent).toContain('On shift');
+    reactAct(() => host.querySelector<HTMLButtonElement>(`[data-trial-keep="${uid}"]`)!.click());
+    expect(live.c.trials).toBeUndefined();
+    expect(host.querySelector('[data-on-trial]')).toBeNull();
     reactAct(() => root.unmount());
   });
 });

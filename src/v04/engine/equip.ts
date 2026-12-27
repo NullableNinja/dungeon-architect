@@ -4,6 +4,7 @@ import { MONSTERS } from './data';
 import { monsterStats } from './stats';
 import { SLOTS, type MonsterInstance, type Slot } from './types';
 import type { CompanyState } from './company';
+import { onTrial } from './trialState'; // v1.0 S3
 
 /**
  * Auto-equip (Tommy, v0.6 design §7 and §11): put the best available gear on the crew where it matters most.
@@ -51,7 +52,7 @@ function priority(c: CompanyState): { uid: string; frontier: boolean }[] {
 
 export function autoEquip(c: CompanyState): { company: CompanyState; changes: EquipChange[] } {
   if (c.raid) throw new Error('Auto-equip is paused while a raid is in progress.');
-  const pinned = new Set(c.monsters.filter(m => m.keepLoadout).map(m => m.uid));
+  const pinned = new Set(c.monsters.filter(m => m.keepLoadout || onTrial(c, m.uid)).map(m => m.uid)); // v1.0 S3: and trial recruits
   const reserved = new Set(c.monsters.filter(m => pinned.has(m.uid)).flatMap(m => Object.values(m.gear)).filter((x): x is string => !!x));
   const taken = new Set<string>();
   const gear = new Map<string, Partial<Record<Slot, string>>>();
