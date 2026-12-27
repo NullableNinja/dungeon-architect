@@ -3,6 +3,7 @@
 // rating), the perk, Seniority and Training Records; today's applicants to recruit; the roster grid of 16; the Agent
 // Album; and the one primary action, "Send <name> to <rival>". Sheets take their turn in the one overlay queue
 // (BuildSheets.tsx QueuedSurface). The look is the v2 prototype's (docs/proposals/adventurer-mode-v2, the Agents tab).
+import { useBack } from '../nav';
 import { useState } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { classText, monsterText } from '../../engine/content';
@@ -65,6 +66,7 @@ export function AgentsSheet({ company, dept, chapter, list, block, onSend, onSen
   const r = rivalOf(chapter);
   const first = (agent ?? app)?.name.split(' ').slice(-1)[0] ?? 'an agent';
   const held = dept?.vouchers ?? 0, wait = nextVoucherIn(company, Date.now());
+  useBack(true, onClose); // K1 Phase 3.1: a step in the mode, on the back stack (phone Back, Escape, the GO bar's Back)
   return <Sheet label="Field Agents" data="applicants">
     <div className="sv-kick"><span>Chapter {r.chapter} &middot; {r.name}</span></div>
     <h2>Field Agents</h2>

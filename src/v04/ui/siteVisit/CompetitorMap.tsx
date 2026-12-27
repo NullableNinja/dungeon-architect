@@ -2,6 +2,7 @@
 // dossier. Eight paper pins on the game's own company map, each with the chapter, the rival, the CEO's stand-in, three
 // dossier stars, a lock or the CLEARED stamp, and a pulsing outline on the current pin; a strip under the map shows the
 // campaign's progress. Tapping a pin opens the dossier, whose one primary action is Choose an agent. Copy is draft.
+import { useBack } from '../nav';
 import type { CSSProperties } from 'react';
 import type { SiteVisitDept } from '../../engine/siteVisit';
 import { VISIT } from '../../engine/siteVisitData';
@@ -77,6 +78,7 @@ export function DossierSheet({ dept, chapter, onChoose, onClose, terms = [], onT
   const objectives = [`Beat the CEO on day ${VISIT.bossDay}`, 'Reach day 45 in Overtime', r.star.text];
   const known = phaseTwoKnown(dept, chapter);
   const premises = r.premises[0] === r.premises[1] ? `${BIOME_NAME[r.premises[0]] ?? r.premises[0]}, all ${VISIT.bossDay} days` : `${BIOME_NAME[r.premises[0]] ?? r.premises[0]} (days 1\u201315), ${BIOME_NAME[r.premises[1]] ?? r.premises[1]} (16\u201330)`;
+  useBack(true, onClose); // K1 Phase 3.1: a step in the mode, on the back stack (phone Back, Escape, the GO bar's Back)
   return <Sheet label={`${r.name}: the dossier`} data="dossier">
     <div className="sv-kick"><span>Chapter {r.chapter} &middot; Site Visit dossier</span></div>
     <h2><LogoDot r={r} /> {r.name}</h2>

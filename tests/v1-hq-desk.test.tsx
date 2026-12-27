@@ -18,6 +18,7 @@ import { careerView } from '../src/v04/engine/promotion';
 import { MAX_RANK } from '../src/v04/engine/data';
 import { claimable, claimAll, inTray } from '../src/v04/ui/hq/inTray';
 import { hqGroups } from '../src/v04/ui/rooms';
+import { uxNextTask } from '../src/v04/ui/ux2/nowSteps';
 import { V2_ACTIVE } from './econGate';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -92,18 +93,41 @@ describe('the desk', () => {
     // Head Office: a section not open yet says when, in one lock line (never a greyed department)
     expect(host.querySelector('#ho-board .k-lockchip')?.textContent).toMatch(/^Opens /);
     expect(host.querySelector('#ho-investors')?.textContent).toContain('First offer when you clear Dungeon');
-    if (!inTray(empty, now, TODAY).length) expect(host.querySelector('[data-stop-cue="desk"]')?.textContent).toMatch(/good place to stop/);
+    if (!uxNextTask(empty, now, TODAY, 3).length) expect(host.querySelector('[data-stop-cue="desk"]')?.textContent).toMatch(/good place to stop/);
     await done();
   });
-  it('Claim all is the one primary when there are two or more claims; a row’s button claims just that row', async () => {
+  it('K1 Phase 3.3: under the GO bar, Head Office shows GO\'s own three rows (uxNextTask), not the in-tray\'s ranking', async () => {
+    const c = load('8h'), now = Date.now();
+    const rows = uxNextTask(c, now, TODAY, 3);
+    expect(rows.length).toBeGreaterThan(0);
+    const { host, done } = await render(c, now);
+    expect(host.querySelector('[data-next-up]')).toBeTruthy();
+    expect(host.querySelector('[data-claim-all]')).toBeNull();
+    expect([...host.querySelectorAll('[data-next-row]')].map(e => e.getAttribute('data-next-row'))).toEqual(rows.map(r => r.id));
+    expect(host.querySelector('[data-next-row]')!.textContent).toContain(rows[0]!.title);
+    await done();
+  });
+  it('a Next up row runs its step the way GO does (act or go)', async () => {
     const c = load('8h'), now = Date.now();
     const calls: ((c: CompanyState) => CompanyState)[] = [];
-    const items = inTray(c, now, TODAY);
-    const { host, done } = await render(c, now, fn => calls.push(fn));
-    const all = host.querySelector<HTMLButtonElement>('[data-claim-all]');
-    expect(!!all).toBe(claimable(items) > 1);
-    expect(host.querySelectorAll('[data-tray-item]')).toHaveLength(items.length);
+    const { host, went, done } = await render(c, now, fn => calls.push(fn));
+    await rAct(async () => host.querySelector<HTMLButtonElement>('[data-next-row] button')!.click());
+    expect(calls.length + went.length).toBeGreaterThan(0);
     await done();
+  });
+  it('GO bar off: Claim all is the one primary when there are two or more claims; a row’s button claims just that row', async () => {
+    const { setFeature } = await import('../src/v04/engine/features');
+    setFeature('goBar', false);
+    try {
+      const c = load('8h'), now = Date.now();
+      const calls: ((c: CompanyState) => CompanyState)[] = [];
+      const items = inTray(c, now, TODAY);
+      const { host, done } = await render(c, now, fn => calls.push(fn));
+      const all = host.querySelector<HTMLButtonElement>('[data-claim-all]');
+      expect(!!all).toBe(claimable(items) > 1);
+      expect(host.querySelectorAll('[data-tray-item]')).toHaveLength(items.length);
+      await done();
+    } finally { setFeature('goBar', true); }
   });
 });
 
