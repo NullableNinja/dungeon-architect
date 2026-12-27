@@ -36,16 +36,19 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
   await dismissTip(page);
-  // The 8-hour save was closed on a raid statement, so it opens on Dungeons where the statement is read.
-  await expect(roomTitle(page)).toHaveText('Dungeons');
-  await button(page, /^back to the dungeon$/i).tap();
-  await gotIt(page, 'Appoint a supervisor');
+  // The 8-hour save was closed on a raid statement. The live build opens on Dungeons where the statement is read; the
+  // case study (K1, in preview) opens on the Town, always.
+  await expect(roomTitle(page)).toHaveText(/^(Dungeons|Town)$/);
+  if (await roomTitle(page).textContent() === 'Dungeons') {
+    await button(page, /^back to the dungeon$/i).tap();
+    await gotIt(page, 'Appoint a supervisor');
+  }
   await selectRoom(page, 'Town');
   await expect(roomTitle(page)).toHaveText('Town');
   await expect(page.getByRole('region', { name: 'Town' })).toBeVisible();
   // Six buildings in the fixed order, on the street and as cards; the street is about a third of the screen.
-  const order = ['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard'];
-  await expect(page.locator('.tw-card')).toHaveCount(6);
+  const order = ['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard', ...(featureOn('store') ? ['store'] : [])]; // the Store in preview
+  await expect(page.locator('.tw-card')).toHaveCount(order.length);
   expect(await page.locator('.tw-card').evaluateAll(els => els.map(e => e.dataset.hub))).toEqual(order);
   expect(await page.locator('.tw-b').evaluateAll(els => els.map(e => e.dataset.b))).toEqual(order);
   const vh = page.viewportSize().height; const scene = await page.locator('.tw-scene').boundingBox();
@@ -124,7 +127,7 @@ test('a card’s action works on the card: Equip best on the Blacksmith', async 
   await expect(equip).toHaveText(/^Equip best · \d+$/);
   await equip.tap();
   await expect(roomTitle(page)).toHaveText('Town'); // done right here
-  await expect(equip).toHaveCount(0);
+  await expect(equip).toHaveText('Open'); // the lead: never a blank card; with nothing to do, Open
   await expect(page.locator('.tw-card[data-hub="blacksmith"] .tw-st')).toHaveText(/items in the stockroom/);
 });
 
@@ -157,9 +160,9 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   await expect(dir).toContainText('More buildings open as you clear dungeons');
   await page.keyboard.press('Escape');
   await expect(dir).toBeHidden();
-  // v1.0 S3 (the six-buildings plan): monster hiring is the Monster Mixer's Recruit section; Crew's Hire scrolls to it.
-  await barItem(page, 'Crew').tap();
-  await page.locator('[data-crew-hire]').tap();
-  await expect(page.locator('[data-mixer] #mx-recruit [data-candidate]').first()).toBeInViewport();
-  await expect(barItem(page, 'Crew')).toHaveAttribute('aria-current', 'page');
+  // v1.0 S3 (the six-buildings plan): monster hiring is the Monster Mixer's Recruit section; the Mixer card opens it
+  // (K1's GO bar, in preview, has no Crew tab to go through).
+  await page.locator('.tw-card[data-hub="mixer"]').tap();
+  await expect(roomTitle(page)).toHaveText('Monster Mixer');
+  await expect(page.locator('[data-mixer] #mx-recruit')).toBeAttached();
 });

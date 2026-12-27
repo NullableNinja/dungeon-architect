@@ -10309,6 +10309,8 @@ Each commit must include at least one new change marker. Include date/time with 
 
 
 
+
+
 <!-- change: 20261226-claude-v1-town-030 -->
 ### 20261226-claude-v1-town-030 — merge `claude/v1-build` into `claude/v1-town`
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-030.md).
@@ -10844,3 +10846,23 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-047 — I2 wiring: merge v1-build GO bar and E6 Monster Mixer beat
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `ea5b243` (K1 GO bar, lazy rooms for the budget) and E6 `61abeaf` (b4 follows hiring into the Monster Mixer: town-mixer target, town_mixer gate, mixer-recruit target; town.e2e no longer reloads under the walkthrough). Gates: tsc 0; vitest 278 files / 3842 passed / 228 skipped / 49 todo / 0 failed; LONG_GUARDS 69 passed. E6 reports two town.e2e failures on clean ea5b243 (hub spec line 32 expects Dungeons first on the 8h save, S7; the D1 spec taps a Crew tab the GO bar no longer has, K1/S7). [Work log](worklogs/claude/20261226-claude-v1-i2-047.md).
+
+<!-- change: 20261226-claude-v1-town-042 -->
+### 20261226-claude-v1-town-042 — merge `claude/v1-build` (K1's GO bar, S6's one-name sweep, S4/S5 pages) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. `routes.ts`: my Post idle row is kept, and theirs is taken for Trial shifts (its new alias). Gates: tsc 0; nav-depth and town tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-042.md).
+
+<!-- change: 20261226-claude-v1-town-043 -->
+### 20261226-claude-v1-town-043 — Town hub: never a blank card (Open); the whole card opens its building; distinct street labels
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's two fixes from the live preview.
+- A card with nothing to do now shows Open, which opens its building, so the Monster Mixer is never blank.
+- The whole card opens the building, padding included; only its own buttons do something else.
+- The street's facades are named "Go into …" (the one in the middle) or "Walk to …", so they no longer share the card's name.
+- town.e2e reads the room title "Blacksmith" (S6's rename).
+- Gates: tsc 0; vitest 3,841 passed; town e2e 6/6. The tabs and a11y "Gear" failures reproduce on v1-build itself and are reported to I1. [Work log](worklogs/claude/20261226-claude-v1-town-043.md).
+
+<!-- change: 20261226-claude-v1-town-044 -->
+### 20261226-claude-v1-town-044 — town.e2e passes on the preview build too (open to Town, the Store, the GO bar)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), after E6's report.
+- The hub spec accepts the preview's open-to-Town, and counts the Store card when its switch is on.
+- The Dungeon 1 spec reaches the free hire from the Tavern card, not through a Crew tab, which the GO bar no longer has.
+- Gates: town e2e 6/6 on the live build and 6/6 with VITE_PREVIEW=1. [Work log](worklogs/claude/20261226-claude-v1-town-044.md).
