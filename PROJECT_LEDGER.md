@@ -13402,6 +13402,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: official Town writer verified 14 exact runtime outputs. Focused Town asset checks PASS (14). Whole inventory check pending. Strict full-library validation reports the pre-existing skyline-mid wrap. Focused checks passed all 14 changed layers.
 - [Work log](worklogs/codex/20261227-codex-row2-town-w1-001.md).
 
+<!-- change: 20261227-codex-row2-town-w2-001 -->
+### 20261227-codex-row2-town-w2-001 — Town sky, skyline and street materials
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-town-street-w2`.
+- Repainted the five Town parallax/background layers. New sources and compiled textures passed the detailed wrap checks. Strict S1 validation passed.
+- [Work log](worklogs/codex/20261227-codex-row2-town-w2-001.md).
+
 <!-- change: 20261227-codex-row2-landscape-1-001 -->
 ### 20261227-codex-row2-landscape-1-001 — Row 2 stages for Arcane Tower, Level B13 and The Hold Line
 - Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-1` into `claude/v1-a1`.
