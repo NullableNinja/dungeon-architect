@@ -12547,3 +12547,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged S7 90dac07e and S2 5769e4aa. allJs is now gated like the entry. S2 was told its line targets 'hire' (now the Mixer); the RaidTicker fix went to the lead for R6. Entry JS 555,696; all JS 938,229 / 950,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,123 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-049.md).
+
+<!-- change: 20261227-claude-v1-q3-014 -->
+### 20261227-claude-v1-q3-014 — a11y e2e: measure only once the screen has loaded (live first-run flake); not reproduced
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. The lead's report: two phone a11y tests failed on the live site's first
+  run only, on v0.34.2 and v0.34.6.
+- **Against live, cold browser cache:** 20/20 plain runs and 20/20 throttled runs passed. Not reproduced.
+- **Change:** `a11y.e2e.mjs` waits for fonts, network idle (capped) and on-screen images before each axe and tiny-text
+  check. No check is loosened.
+- **Gates:** a11y.e2e 14/14 against live and 14/14 locally.
+- **Open:** the failure text from the lead's log, to rule out a cold-CDN chunk 404.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-014.md).
+
+
+<!-- change: 20261227-claude-ticker-name-001 -->
+### 20261227-claude-ticker-name-001 — raid ticker: accessible name contains its visible text
+- Date: 2026-12-27 UTC. Actor: Claude (lead; owns system/RaidTicker.tsx from Package D). The ticker button's aria-label ("Headline. Why Tap for the next.") didn't contain its visible text ("Headline" + "Why" with no space), so axe's label-content-name-mismatch (WCAG 2.5.3) fired whenever the a11y check caught a ticker card on screen. That's I1's finding, exposed by Q3's settled() waits (-014). Fix: no aria-label; the name is the visible text with a space between headline and why, plus a hidden "Tap for the next." (.a11y-sr). Test: pkgD-ticker asserts there's no aria-label and the name contains "headline why" and ends with the hint (failed before the fix). Evidence: phone a11y.e2e ×6 with Q3's waits, 42/42 passed; tsc 0. [Work log](worklogs/claude/20261227-claude-ticker-name-001.md).
