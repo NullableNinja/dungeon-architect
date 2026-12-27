@@ -11827,6 +11827,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - `tsc` 0; trueScale and presentation tests 14 passed; `test_character_scale` OK.
   [Work log](worklogs/claude/20261227-claude-v1-a1-030.md).
 
+<!-- change: 20261227-codex-row2-sewer-tiles-001 -->
+### 20261227-codex-row2-sewer-tiles-001 — Row 2 Sewer Services tile artwork
+
+- Date: 2026-12-27 UTC. Codex. Topic `codex/row2-sewer-tiles` into `claude/v1-a1` at `bc77628a`.
+- Repaints the existing Sewer Services staffed-room, trap and vault signs in oxidized green cardstock and copper. The three source cells use their original alpha bounds and tile IDs.
+- The scoped processor encoded three runtime crops and reused 13 others byte for byte. The source pixel comparison, full biome validator and phone contact review passed. [Work log](worklogs/codex/20261227-codex-row2-sewer-tiles-001.md).
+
 <!-- change: 20261227-codex-row2-vault-tiles-001 -->
 ### 20261227-codex-row2-vault-tiles-001 — Row 2 Vault Division tile artwork
 
