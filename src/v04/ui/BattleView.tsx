@@ -271,9 +271,16 @@ const Fighter = memo(function Fighter({ u, i, count, hp, acting, hit, crit, heal
       {healed && <span className="v5-heal-sparkles" aria-hidden="true"><i /><i /><i /></span>}
       {!alive && u.side === 'enemy' && <span className="v5-soul" aria-label={`${u.name}'s soul, collected`}><UiIcon name="soul" /></span>}
     </div>
+    {/* A1 / the lead: the plate (bar, name, HP) is one box: laid out as before under the feet (display: contents), and over
+        the head on a back-row fighter, where the front row can't cover it (raidHud.css). */}
+    <div className="s2-plate">
     <div className="v4-hpbar" role="img" aria-label={`${u.name} HP: ${Math.max(0, Math.round(hp))} of ${u.maxHp}`}><i style={barStyle(hpPct(hp, u.maxHp))} /></div>
     <span className="v4-fighter-name" title={u.name}>{fighterLabel(u.name)}</span>
-    {/* S2 (doc 69 step 2, lane 1 C8): every unit carries its HP as a number */}<span className="s2-hp-n" aria-hidden="true">{hpNum(Math.max(0, Math.round(hp)))} / {hpNum(u.maxHp)}</span>
+    {/* S2 (doc 69 step 2, lane 1 C8): every unit carries its HP as a number. A1 / the lead: the HP left only ("62.6K"; the bar
+        shows the share and its label reads both; the fight panel keeps each side's "left / total"), so plates never run
+        together: four heroes at true scale, or two huge monsters at 360 px ("1.9M / 1.9M874.3K / 874.3K"). */}
+    <span className="s2-hp-n" aria-hidden="true">{hpNum(Math.max(0, Math.round(hp)))}</span>
+    </div>
     {floats.map(f => <span key={f.key} className={`v4-float v4-float-${f.kind}`} style={{ animationDuration: `${EFFECT_MS}ms` }}
       onAnimationEnd={() => onFloatEnd(f.key)}>{f.status ? <StatusIcon status={f.status} /> : f.text}</span>)}
   </div>;
