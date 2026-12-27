@@ -57,9 +57,9 @@ const render = () => createRoot(root).render(<StrictMode><ErrorBoundary><V04App 
 // (repair grandfathers a pre-switch save from it), so nothing renders without it. Off: never loaded.
 const before: Promise<unknown>[] = [];
 if (featureOn('names2')) before.push(loadNames2());
-if (featureOn('buildingLevels')) before.push(import('./v04/engine/buildings').then(BL => { // I2: S3's Mixer tier gates register once the lazy table is in (h1-040)
-  void import('./v04/engine/buildingGates').then(G => G.registerBuildingGates({ on: BL.buildingsOn, extra: BL.buildingExtra }));
-}));
+if (featureOn('buildingLevels')) before.push(import('./v04/engine/buildings'));
+// I2: S3's Mixer tier gates register once the lazy table is in (h1-040), so the gates never pull it into the entry.
+if (featureOn('buildingLevels')) before.push(Promise.all([import('./v04/engine/buildings'), import('./v04/engine/buildingGates')]).then(([BL, G]) => G.registerBuildingGates({ on: BL.buildingsOn, extra: BL.buildingExtra })));
 if (before.length) void Promise.allSettled(before).finally(render); else render();
 // v1.0 W8 (docs/46_PLATFORM.md): the service worker exists only in built output (dist/sw.js), so dev never registers it.
 if (import.meta.env.PROD && !PREVIEW) { listenForInstall(); void registerServiceWorker(); } // no service worker in the preview
