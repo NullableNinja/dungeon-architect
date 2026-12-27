@@ -1,0 +1,1 @@
+import{$g as e,As as t,wo as n}from"./index-DkJ-m-yJ.js";import{EventsHub as r}from"./EventsHub-adx_yUka.js";var i=t();function a({company:t,act:a}){return!e(`liveEvents`)||!t.liveEvents?.instance||n(t)?null:i.jsx(r,{company:t,act:a})}export{a as default};

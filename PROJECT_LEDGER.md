@@ -10801,6 +10801,26 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-067 -->
+### 20261227-claude-demo1-067 — v0.34.9: I1 v1-ui ef08fee1 (S5 6c1a7ec4: Site Visit backs as useBack steps, exit "Back to the Tavern", E9's SideGauge on Head Office, lazy and preview-only)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 3c21537b (v0.34.8), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: v1-ui @ ef08fee1 (clean). `leapfrog: P`. Version 0.34.9 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4120 passed, 0 failed.
+  - Entry JS 555,568 / 575,000. allJs 937,655 / 950,000: I1 warns that only about 12 KB is left there.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-067.md).
+
+<!-- change: 20261227-claude-demo1-066 -->
+### 20261227-claude-demo1-066 — v0.34.8: I1 v1-ui 26e74010 (S5 205c9525: Head Office "Next up" and the Site Visit's steps on the back stack, still a takeover with labelled backs)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base d4cd792f (v0.34.7), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: the release branch focused-ptolemy (latest) and v1-ui @ 26e74010. Clean apart from the ledger (deduped). `leapfrog: P`. Version 0.34.8 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4119 passed, 0 failed.
+  - Entry JS 555,533 / 575,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-066.md).
+
 <!-- change: 20261227-claude-demo1-065 -->
 ### 20261227-claude-demo1-065 — v0.34.7 (the lead: release this, not d0eb14ab, as v0.34.7): I1 v1-ui 193c95d8 (S2 and S7 StaffingPlanLazy −4.9 KB, S3, H1 Board Meeting claimables, K1 .sv-root), then K1 aac69cab (reverts k1-052: the Site Visit stays a full takeover)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base d0eb14ab (v0.34.7), whose full live e2e was 178 passed, 2 skipped, 0 failed.
@@ -11274,6 +11294,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 
 
+
 <!-- change: 20261227-claude-two-sides-001 -->
 ### 20261227-claude-two-sides-001 — Doc 43: two sides (the corporation runs both), auto only after a clear, rival-ladder tuning rulings
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Three decision rows in docs/43_V1_PLAN.md: Tommy's two-games-in-one direction (the corporation builds dungeons and recruits heroes, and wins either way; sides feed and leapfrog each other); auto-play only after a clear, on both sides; the lead's rival-ladder tuning rulings from Q2's sims. Spec: the "Two sides" section of the navigation case study. Docs only. [Work log](worklogs/claude/20261227-claude-two-sides-001.md).
@@ -11510,6 +11531,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
 - 3.3: `uxNextTask(c, now, today, 3)` rows on Head Office under `goBar`; the in-tray remains with the bar off.
 - 3.1: the dossier, Field Agents and applicants sheets use `useBack`. The in-mode backs stay visible until the Site Visit stops above the GO bar, which is K1's call. [Work log](worklogs/claude/20261227-claude-v1-s5-054.md).
+
+<!-- change: 20261227-claude-v1-s5-055 -->
+### 20261227-claude-v1-s5-055 — S5, K1 Phase 3.1 done: under the GO bar the Site Visit's in-page backs hide (the bar's ‹ Back pops each step); K1's "Site Visit stops above the bar" merged with it
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
+- "Back to the map" (dossier), "Back to the dossier" (agents and applicants) and "Back to the visit" (diary) hide under `goBar`. The report's file button and Back to HQ / work stay. [Work log](worklogs/claude/20261227-claude-v1-s5-055.md).
+
+<!-- change: 20261227-claude-v1-s5-056 -->
+### 20261227-claude-v1-s5-056 — S5: the lead's ruling (docs/43): the Site Visit stays a full takeover; its labelled in-page backs show again under the GO bar (still useBack steps); K1's revert aac69cab merged
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
+- -055's goBar gates on "Back to the map / dossier / visit" are removed. Escape and the phone's Back still pop one step each. [Work log](worklogs/claude/20261227-claude-v1-s5-056.md).
+
+<!-- change: 20261227-claude-v1-s5-057 -->
+### 20261227-claude-v1-s5-057 — S5: the Site Visit's exit reads "Back to the Tavern" (labelled by destination); E9's Villains ↔ Heroes gauge on Head Office
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The menu's exit and the menu buttons' labels name the Tavern, where the visit returns. `SideGauge` (lazy, behind leapfrog plus the ladder) sits under Rank. [Work log](worklogs/claude/20261227-claude-v1-s5-057.md).
 
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
@@ -12428,6 +12464,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0343-live-001 — v0.34.3 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.3 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages cd49913a (bundle index-C2viAX0-.js) after 70 s. Live phone smoke: 178 passed .
+
+<!-- change: 20261227-claude-v1-k1-053 -->
+### 20261227-claude-v1-k1-053 — Reverts k1-052: the Site Visit stays a full takeover (lead's ruling, logged in doc 43)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). **Gates:** the CSS is identical to b859d205's (e2e 178 passed, 2 skipped). [Work log](worklogs/claude/20261227-claude-v1-k1-053.md).
 <!-- change: 20261227-claude-h1-029 -->
 ### 20261227-claude-h1-029 — the statement's loss dock reads nextTask: every next-step screen now has one ranking source
 - Date: 2026-12-27 UTC. Actor: Claude (H1). The lead: "one source, even where they agree today".
@@ -12470,14 +12510,34 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged S2 3575f5b5, S7 87b2db84, S3 da7fa368, H1 a0676550, K1 fb43f4d8 and v1-build dfffb615 (leapfrog: P). Entry JS gzip -9 555,542 / 575,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,118 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-044.md).
 
-<!-- change: 20261227-claude-v1-k1-053 -->
-### 20261227-claude-v1-k1-053 — Reverts k1-052: the Site Visit stays a full takeover (lead's ruling, logged in doc 43)
-- Date: 2026-12-27 UTC. Actor: Claude (K1). **Gates:** the CSS is identical to b859d205's (e2e 178 passed, 2 skipped). [Work log](worklogs/claude/20261227-claude-v1-k1-053.md).
-
 <!-- change: 20261227-claude-v0346-live-001 -->
 ### 20261227-claude-v0346-live-001 — v0.34.6 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.6 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 292dd763 (bundle index-DgesL_WO.js) after 70 s. Live phone smoke: 2 failed 176 passed 2 passed .
+<!-- change: 20261227-claude-v1-i1-045 -->
+### 20261227-claude-v1-i1-045 — I1: K1 aac69cab merged (the Site Visit stays a full takeover, per the lead); S5 abb92396 held
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged K1 aac69cab (reverts fb43f4d8). S5 abb92396 is held because it hides the Site Visit backs against the ruling. Entry JS gzip -9 555,529 / 575,000.
+- Gates (live build, goBar on): tsc 0; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-045.md).
+
+
+<!-- change: 20261227-claude-v1-i1-046 -->
+### 20261227-claude-v1-i1-046 — I1: S5 205c9525 merged (Head Office "Next up", Site Visit steps on the back stack, Site Visit kept a takeover with its labelled backs)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged S5 205c9525: it contains aac69cab, its v2-gobar.css matches, and there are no GO-bar hides in siteVisit. Entry JS gzip -9 555,529 / 575,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,119 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-046.md).
+
+
+<!-- change: 20261227-claude-v1-i1-047 -->
+### 20261227-claude-v1-i1-047 — I1: S5 6c1a7ec4 merged (Site Visit backs kept, exit labelled "Back to the Tavern", E9 SideGauge on Head Office); allJs 937,647 / 950,000
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged S5 6c1a7ec4 in place of abb92396. Entry JS gzip -9 555,553 / 575,000; all JS 937,647 / 950,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-047.md).
+
+<!-- change: 20261227-claude-v0347-live-001 -->
+### 20261227-claude-v0347-live-001 — v0.34.7 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.7 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 954401ac (bundle index-Csak1swQ.js) after 70 s. Live phone smoke: 178 passed .
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -12835,3 +12895,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 828f876ff7c540323bb2e9b656fc90dd7caa3cdb (tree afcc6842ae5c458e36ef044d17a03dd802cdde81) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 4118 tests (246 skipped), phone smoke 174/174. Previous deployment 292dd763.
 - Milestone: Staffing plan lazy (-4.9 KB), board meetings in GO, Site Visit exit
 - Evidence: [work log](worklogs/claude/20261227-claude-v0347-publish-001.md); live verification follows.
+
+<!-- change: 20261227-claude-v0349-publish-001 -->
+### 20261227-claude-v0349-publish-001 — Publish v0.34.9 to GitHub Pages
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.9 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source cff5ca8e8ee3db466be9482c5dc2280f6ce4c059 (tree 9b01a87e701f9f52d8fcb28a5af3350cff9d019f) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 4120 tests (246 skipped), phone smoke 174/174. Previous deployment 954401ac.
+- Milestone: Head Office Next up, Site Visit back steps, leapfrog gauge (preview)
+- Evidence: [work log](worklogs/claude/20261227-claude-v0349-publish-001.md); live verification follows.
