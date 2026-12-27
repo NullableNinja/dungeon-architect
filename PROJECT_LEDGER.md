@@ -13388,3 +13388,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead-assigned URGENT; lead-owned save code by the lead's order. Built on claude/v1-demo 970ae882 (one cherry-pickable commit).
 - `SAVE_EPOCH = 2` in every written envelope. A stored save with no or a lower epoch is copied to `dungeon-architect:v04:company:pre-epoch-2` and removed; the game starts fresh (intro). Settings kept. Same for the preview's prefixed key (its shim). Old backups and save codes are refused with a plain message. All golden/soak fixtures and inline test envelopes carry `epoch: 2`.
 - Evidence: tsc 0; v1-save-epoch 8 passed; vitest 4255 passed (2 load timeouts that pass alone); live e2e phone+small 179 passed, the 5 load failures 8/8 on re-run. [Work log](worklogs/claude/20261227-claude-v1-e6-033.md).
+<!-- change: 20261227-claude-h1-036 -->
+### 20261227-claude-h1-036 — v0.36.1 demo set: the two failing tests (hero-roster cap, h1-loss-advice) made switch-proof; K1's Expand names
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's two items with intro, names2, recruitTiers, trueScale, leapfrog, rivalLadder and acts on. claude/v1-build f2e33a87 merged in first (a7df212e).
+  - **hero-roster.** The leapfrog hero cap (10 + 5 a dungeon cleared) is right for a fresh game; the test trained 60 levels past it. The loop now stops at `heroCapped`. No engine change.
+  - **h1-loss-advice.** Not the oddsWord change. With `intro` on, Dungeon 1 is scripted and never lost, so no loss exists to explain. The normal-build case pins `intro` off.
+  - **h1-building-levels.** The switch-off snapshot now pins every switch off, as it was taken.
+  - **K1's names.** `buildingLevels(id)` (Lv 1–5), `buildingUpgrade`, `finishUpgradeCost` and `finishBuildingUpgrade` are exported as aliases.
+- Evidence:
+  - With the seven forced on, both items and the snapshot pass. 73 other tests in 28 files still fail that way; most assume those switches are off. List sent to the lead.
+  - Defaults: tsc 0; vitest 4320 passed, 0 failed; phone e2e both sizes 193 passed, 3 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-036.md).

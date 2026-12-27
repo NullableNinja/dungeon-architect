@@ -4,7 +4,7 @@
 // @ts-ignore -- Node built-ins for the fixtures; the browser project has no Node types.
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { setFeature } from '../src/v04/engine/features';
+import { FEATURES, setFeature, type FeatureId as SwitchId } from '../src/v04/engine/features';
 import {
   BUILDING_IDS, BUILDING_NAME, BUILDING_RULES, MAX_BUILDING_LEVEL, bestExpansion, buildingCardLine, buildingExtra, buildingLevel, buildingSkipCost,
   buildingTrack, buildingUpgrading, canUpgradeBuilding, finishBuildingNow, finishBuildingUpgrades, heroRosterBonus, ladderClassesOpen,
@@ -29,8 +29,11 @@ function at(n: number, gold: number, levels: Partial<Record<BuildingId, number>>
 }
 
 describe('switch off: nothing changes', () => {
-  beforeEach(() => setFeature('buildingLevels', false));
-  afterEach(() => setFeature('buildingLevels', null));
+  // The snapshot was taken with every switch at its test default (off); pin them all off so a switch the lead turns on
+  // live (v0.36.1's demo set) cannot move it.
+  const ALL = Object.keys(FEATURES) as SwitchId[];
+  beforeEach(() => { for (const id of ALL) setFeature(id, false); });
+  afterEach(() => { for (const id of ALL) setFeature(id, null); });
   it('the rollout on every golden save matches the pre-change code byte for byte', () => {
     const want = readFileSync('tests/fixtures/h1-unlocks-off.json', 'utf8');
     expect(JSON.stringify(unlockSnapshot()) + '\n').toBe(want);
@@ -221,5 +224,21 @@ describe('switch on', () => {
     const c = buildingStep(at(1, 1000), NOW, (k, a) => { if (k === 'build') spent += a; });
     expect(buildingLevel(c, 'blacksmith')).toBe(2);
     expect(spent).toBe(400);
+  });
+});
+
+describe('the names the Expand section reads (K1)', () => {
+  beforeEach(() => setFeature('buildingLevels', true));
+  afterEach(() => setFeature('buildingLevels', null));
+  it('buildingLevels is Lv 1..5; buildingUpgrade, finishUpgradeCost and finishBuildingUpgrade match their originals', async () => {
+    const m = await import('../src/v04/engine/buildings');
+    expect(m.buildingLevels('headoffice').map(l => l.level)).toEqual([1, 2, 3, 4, 5]);
+    expect(m.buildingLevels('headoffice')[0]).toMatchObject({ unlocks: ['daily_briefing'], label: 'Rank, Daily Briefing', cost: 0 });
+    expect(m.buildingLevels('mixer').slice(1)).toEqual(buildingTrack('mixer'));
+    const t = startBuildingUpgrade(at(3, 1e6, { mixer: 2 }), 'mixer', NOW);
+    expect(m.buildingUpgrade(t, 'mixer')).toEqual(buildingUpgrading(t, 'mixer'));
+    expect(m.buildingUpgrade(t, 'tavern')).toBeUndefined();
+    expect(m.finishUpgradeCost(t, 'mixer', NOW)).toBe(buildingSkipCost(t, 'mixer', NOW));
+    expect(buildingLevel(m.finishBuildingUpgrade({ ...t, gems: 9 }, 'mixer', NOW), 'mixer')).toBe(3);
   });
 });

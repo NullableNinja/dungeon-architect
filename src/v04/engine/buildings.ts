@@ -194,3 +194,16 @@ export function dueUpgrade(c: CompanyState, now: number): BuildingId | null {
   if (!c.buildings) return null;
   return BUILDING_IDS.find(id => { const u = buildingUpgrading(c, id); return !!u && u.doneAt <= now; }) ?? null;
 }
+
+// H1 h1-036: the names K1's Expand section (ui/kit/expand/api.ts `BuildingLevelsApi`) codes against.
+/** The whole track, Lv 1 (the start: what the building does, free, nothing required) to Lv 5. */
+export const buildingLevels = (id: BuildingId): readonly BuildingLevelInfo[] => [
+  { level: 1, unlocks: (RAW.level1[id] ?? []) as FeatureId[], extras: [], label: BUILDING_BASE[id], cost: 0, requires: { cleared: 0 }, timerMs: 0 },
+  ...TRACKS[id],
+];
+/** The upgrade in progress, or undefined (as `buildingUpgrading`, which returns null). */
+export const buildingUpgrade = (c: CompanyState, id: BuildingId): { to: number; doneAt: number } | undefined => buildingUpgrading(c, id) ?? undefined;
+/** "Finish now" gems (as `buildingSkipCost`). */
+export const finishUpgradeCost = buildingSkipCost;
+/** Pay the gems and finish now (as `finishBuildingNow`). */
+export const finishBuildingUpgrade = finishBuildingNow;
