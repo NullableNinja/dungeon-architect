@@ -12934,3 +12934,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-e9-061 — v1-site-visit's chapter-Lord tests name chapter 1 (the lead's ruling), not a ladder-off pin
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
 - The doc 54 guard, the day-30 CEO test and the Lord's-pay test now pass `chapter: 1`. The file runs with rivalLadder live; 34/34. [Work log](worklogs/claude/20261227-claude-v1-e9-061.md).
+
+<!-- change: 20261227-claude-v1-e9-062 -->
+### 20261227-claude-v1-e9-062 — v2-site-visit-meta-ui runs with the ladder live; the share-card test names chapter 1
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- The file-level ladder-off pin is removed, and the share card's visit passes `chapter: 1` (the lead). 9/9. [Work log](worklogs/claude/20261227-claude-v1-e9-062.md).
