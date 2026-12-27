@@ -13395,6 +13395,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merge: the ledger union (1,860 markers). The switch guard now expects no `goBar` (retired by K1) and `LIVE = ['trueScale']`.
 - Evidence: bake check 667/667; validators PASS; tsc 0; vitest 4,301 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-a1-038.md).
 
+<!-- change: 20261227-codex-row2-town-w1-001 -->
+### 20261227-codex-row2-town-w1-001 — Row 2 paper facades for the seven Town destinations
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-town-street-w1`.
+- Repainted the base and lit masters for the Elevator, Tavern, Forge, Head Office, Notice Board, Monster Mixer and Store. Existing silhouettes, anchors and hit areas were preserved.
+- Evidence: official Town writer verified 14 exact runtime outputs. Focused Town asset checks PASS (14). Whole inventory check pending. Strict full-library validation reports the pre-existing skyline-mid wrap. Focused checks passed all 14 changed layers.
+- [Work log](worklogs/codex/20261227-codex-row2-town-w1-001.md).
+
 <!-- change: 20261227-codex-row2-landscape-1-001 -->
 ### 20261227-codex-row2-landscape-1-001 — Row 2 stages for Arcane Tower, Level B13 and The Hold Line
 - Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-1` into `claude/v1-a1`.
