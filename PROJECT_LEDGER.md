@@ -10372,3 +10372,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - the Head Office ledger stops at +20%;
   - each legendary forge costs 400 more than the last (new optional field `rivalLadder.forged`).
 - tsc 0; rival-ladder 18 passed. Q2 reruns the 40 h guards. [Work log](worklogs/claude/20261227-claude-v1-e9-021.md).
+
+<!-- change: 20261227-claude-v1-e9-022 -->
+### 20261227-claude-v1-e9-022 — rival ladder to the lead's rulings: Startups softened, power exponent 0.6, Intel buys priced to the 40 h bounds, ledger ≤ +50%
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Pace:** Startups climbs ×1.005 a level and ×1.03 every 10th, about ×2.2 a class, for a 6–12 h onboarding class. From L101 the spec's steps apply. `powerExp` is back to 0.6 (30 h a class, inside the 20–45 h band).
+- **Intel:** each forge, recruit or ledger buy costs base × (count + 1), counted in the save (`forged`, `recruited`), with `intelPrice(c, kind)`. 50k Intel buys ≤ 8 forges, ≤ 25 recruits and ≤ 15 ledger levels. The ledger stops at +50%.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-022.md).
