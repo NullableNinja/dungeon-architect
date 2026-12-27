@@ -83,9 +83,20 @@ export const handbookLoaded = () => handbook.ready() && handbookPageSheet.ready(
 // Bundle budget (lead, 2026-12-26): the HQ desk is a tab like Crew, so it loads as its own chunk, prefetched on idle.
 const hq = screen(() => import('./hq/HqDesk'), m => m.HqDesk);
 export const HqDeskScreen = hq.Component;
+// S5 (the six buildings): the Tavern page, adventurers only, is a building like HQ: its own chunk (the binder and its art stay out of the entry).
+const tavern = screen(() => import('./hq/TavernPage'), m => m.TavernPage);
+export const TavernPageScreen = tavern.Component;
 
 export const CrewScreen = crew.Component;
-const BY_TAB = { crew, gear, company, hire, hq } as const;
+// S6 (six buildings, Tommy 2026-12-27): the Notice Board, a Town building and a chunk of its own.
+const notices = screen(() => import('./notices/NoticeBoardRoom'), m => m.NoticeBoardRoom);
+export const NoticeBoardScreen = notices.Component;
+// DEMO-1 (bundle budget, K1's GO bar landing): S5's Branch Offices and Competitor Analysis rooms load as chunks too.
+const branches = screen(() => import('./hq/BranchOfficesRoom'), m => m.BranchOfficesRoom);
+export const BranchOfficesScreen = branches.Component;
+const competitor = screen(() => import('./hq/CompetitorRoom'), m => m.CompetitorRoom);
+export const CompetitorScreen = competitor.Component;
+const BY_TAB = { crew, gear, company, hire, hq, tavern } as const;
 /** v0.9.2 R-099: has this tab's chunk loaded (so its screen, not a Retry button, is on show)? */
 export const screenReady = (tab: string) => (tab in BY_TAB ? BY_TAB[tab as keyof typeof BY_TAB].ready() : true);
 /** Re-render the caller when a tab chunk finishes loading (pairs with `screenReady`). */
@@ -101,7 +112,7 @@ let prefetched = false;
 export function prefetchScreens(schedule: (run: () => void) => void = defaultSchedule): void {
   if (prefetched) return;
   prefetched = true;
-  schedule(() => { for (const s of [crew, gear, company, hire, hq, remodel, reward, handbook, handbookPageSheet]) s.fetch().catch(() => { /* retried on first use */ }); });
+  schedule(() => { for (const s of [crew, gear, company, hire, hq, tavern, notices, branches, competitor, remodel, reward, handbook, handbookPageSheet]) s.fetch().catch(() => { /* retried on first use */ }); });
 }
 function defaultSchedule(run: () => void): void {
   if (typeof window === 'undefined') return;

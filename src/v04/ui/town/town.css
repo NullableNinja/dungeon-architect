@@ -1,10 +1,10 @@
 /*
- * Home is the Town (Redesign v2, town-d; Tommy's street mock-up; LANGUAGE §6b). One place per screen on a dusk street:
- * the head (district · n of N · to-dos · Directory), the scene, the place card. On the system's tokens; the scene's own
- * values are below. Performance (docs/32, LANGUAGE §8): the strip is native scroll-snap; parallax is one transform or
- * background-position per layer per scroll frame (rAF); the back row's shading is ONE filter on its row, never per
- * image; only the place in the middle and its neighbours draw a reflection and animate. Reduced motion stops every loop.
- * The shared v2 pieces (street head, place card, arrows, buttons) come from the kit (src/v04/ui/kit); this sheet places them.
+ * Home is the Town hub (the navigation case study, approved by Tommy 2026-12-27; Redesign v2 street art; LANGUAGE §6b): the
+ * head (Town · what waits · Directory), the dusk street at the top (about a third of the screen), and the six building cards
+ * under it. On the system's tokens; the scene's own values are below. Performance (docs/32, LANGUAGE §8): the strip is
+ * native scroll-snap; parallax is one transform or background-position per layer per scroll frame (rAF); only the
+ * building in the middle and its neighbours draw a reflection and animate. Reduced motion stops every loop.
+ * The shared v2 pieces (street head, arrows, buttons) come from the kit (src/v04/ui/kit); this sheet places them.
  */
 
 /* =====================================================================================================================
@@ -46,7 +46,7 @@
 :root[data-motion='reduced'] .tw .tw-fr { animation: none !important; }
 :root[data-motion='reduced'] .tw .tw-part:not(.is-still) .tw-fr:first-child { opacity: 1; }
 :root[data-motion='reduced'] .tw .tw-part.is-smoke { display: none; }
-:root[data-motion='reduced'] .tw .tw-card-copy, :root[data-motion='reduced'] .tw .tw-sub, :root[data-motion='reduced'] .tw .tw-slot.is-new .tw-b { animation: none; }
+:root[data-motion='reduced'] .tw .tw-slot.is-new .tw-b { animation: none; }
 :root[data-motion='reduced'] .tw .tw-street { scroll-behavior: auto; }
 
 @keyframes tw-f2 { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
@@ -60,7 +60,7 @@
    ================================================================================================================== */
 .tw { position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--tw-room); color: var(--ds-text); user-select: none; -webkit-user-select: none; }
 /* the scene */
-.tw-scene { position: relative; flex: 1; min-height: 0; overflow: hidden; isolation: isolate; background: var(--tw-night); }
+.tw-scene { position: relative; flex: none; height: clamp(190px, 31dvh, 320px); min-height: 0; overflow: hidden; isolation: isolate; background: var(--tw-night); }
 .tw-sky { position: absolute; inset: 0 0 var(--tw-ground) 0; z-index: 0; background: var(--tw-sky); }
 /* the back row: the town's own facades, small, in shadow, windows lit (one filter on the row, not one per facade) */
 .tw-back { position: absolute; left: 0; bottom: calc(var(--tw-ground) + 12%); height: 30%; z-index: 1; display: flex; align-items: flex-end; gap: 6px; will-change: transform; pointer-events: none; }
@@ -114,29 +114,44 @@
 .tw-scene > .k-arrow { position: absolute; z-index: 8; bottom: calc(var(--tw-ground) / 2 - 28px); }
 .tw-scene > .k-arrow[data-dir='prev'] { left: var(--s3); } .tw-scene > .k-arrow[data-dir='next'] { right: var(--s3); }
 
-/* the head and the place card are the kit's (StreetHead, .k-place); the Town adds its stacking, the to-do colour and placement */
+/* the head is the kit's StreetHead; the Town adds its stacking and the to-do colour */
 .tw > .k-head { position: relative; z-index: 3; box-shadow: inset 0 -1px 0 var(--edge-dk), var(--tw-head-shade); }
 .tw-line b { color: var(--role-reward-ink); } /* to-dos are mustard, like the arrows' counts; red is for alarms */
-.tw-ticket { flex: none; position: relative; z-index: 3; margin: var(--s2); min-height: 124px; }
-.tw-card-copy { min-width: 0; animation: tw-in var(--m-base) var(--e-out); }
-.tw-name { display: block; font: 400 var(--t-display)/1 var(--f-brush); color: var(--tw-ink); }
-.tw-st { margin: 4px 0 0; font: 800 var(--t-title)/1.25 var(--f-body); color: var(--tw-ink); }
-.tw-sub { grid-column: 1 / -1; margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px var(--s2); font: 700 var(--t-body)/1.25 var(--f-body); color: var(--ds-text-2); animation: tw-in var(--m-base) var(--e-out); }
-.tw-amt { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font: 400 var(--t-h2)/1 var(--f-hand); color: var(--tw-ink); font-variant-numeric: tabular-nums; }
-.tw-amt .v4-ui-icon { width: 22px; height: 22px; }
-.tw-take .k-btn { min-height: var(--tap); padding: 0 var(--s3); font-size: var(--t-body); }
-.tw-ticket.is-lot .tw-name { color: var(--ds-text-2); }
-/* "Ready for Dungeon N" (L3): a mustard tag on the card; the line itself says where and what it pays */
-.tw-ticket.is-ready { box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-2); }
-.tw-ticket.is-ready::before { content: 'Ready'; position: absolute; left: var(--s4); top: -11px; padding: 3px 10px; border-radius: 4px; background: var(--role-reward); color: var(--ds-text);
+
+/* the six building cards under the street (the case study's hub): two columns, a fixed order; each card's body opens the
+   building, its action (when there is one) works on the card */
+.tw-hub { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start;
+  gap: 6px var(--s2); padding: var(--s2); }
+.tw-card { cursor: pointer; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0; padding: 6px var(--s2); border-radius: 10px; background: var(--tw-card); box-shadow: var(--lift-1); }
+.tw-card.is-here { box-shadow: inset 0 0 0 2px var(--role-select), var(--lift-1); }
+.tw-card.is-locked { opacity: .6; background: transparent; box-shadow: inset 0 0 0 1px var(--edge); }
+.tw-card.is-ready { box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-1); }
+.tw-card-body { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: var(--s2); width: 100%; min-height: 44px; padding: 0; border: 0;
+  background: none; color: inherit; text-align: left; cursor: pointer; }
+.tw-card-body:focus-visible { outline: 3px solid var(--v9-focus, var(--role-select)); outline-offset: 2px; border-radius: 6px; }
+.tw-thumb { position: relative; width: 36px; height: 44px; border-radius: 6px; overflow: hidden; background: var(--tw-night); }
+.tw-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.tw-thumb i { position: absolute; inset: 0; display: grid; place-items: center; padding: 2px; color: var(--tw-gold); font: 400 var(--t-caption)/1 var(--f-brush); text-align: center; font-style: normal; }
+.tw-card.is-locked .tw-thumb img { filter: grayscale(1) brightness(.7); }
+.tw-card-copy { min-width: 0; }
+.tw-name { display: block; font: 800 var(--t-title)/1.15 var(--f-body); color: var(--tw-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tw-st { display: block; margin-top: 2px; font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--ds-text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tw-card .tw-pip { position: absolute; left: 22px; top: -8px; box-shadow: 0 0 0 2px var(--tw-card); } /* on the thumbnail's corner, clear of the name */
+.tw-acts { display: flex; gap: 6px; min-width: 0; }
+.tw-chip { flex: 0 1 auto; max-width: 46%; min-height: var(--tap); padding: 0 var(--s2); border: 0; border-radius: 8px; background: transparent; color: var(--ds-text);
+  font: 700 var(--t-caption)/1.1 var(--f-body); box-shadow: inset 0 0 0 1px var(--edge); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; white-space: nowrap; }
+.tw-chip b { font-weight: 900; font-variant-numeric: tabular-nums; }
+.tw-act { flex: 1; min-width: 0; width: 100%; min-height: var(--tap); padding: 0 var(--s2); font-size: var(--t-body); }
+.tw-act .k-btn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tw-card.is-ready::before { content: 'Ready'; position: absolute; left: var(--s3); top: -9px; z-index: 1; padding: 2px 8px; border-radius: 4px; background: var(--role-reward); color: var(--ds-text);
   font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 1px 0 var(--role-reward-edge); }
+.tw-more { grid-column: 1 / -1; margin: var(--s1) 0 0; text-align: center; }
 
 /* a feature opened from the Town (Tommy: two taps): full screen over the street, one back to the Town */
 .tw-feature { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--tw-room); }
 .tw-feature-bar { flex: none; display: flex; align-items: center; gap: var(--s3); min-height: 56px; padding: var(--s2) var(--s3); box-shadow: inset 0 -1px 0 var(--edge-dk); }
 .tw-feature-bar b { font: 400 var(--t-h1)/1 var(--f-brush); color: var(--tw-ink); }
 .tw-feature-body { flex: 1; min-height: 0; overflow: auto; }
-.tw-dir-extra .tw-dir-face { width: 44px; height: 44px; border-radius: 8px; background: var(--surface-room); box-shadow: inset 0 0 0 2px var(--tw-gold); }
 /* the Directory sheet */
 .tw-why { margin: 0 0 var(--s2); font: 700 var(--t-body)/1.3 var(--f-body); color: var(--ds-text-2); }
 .tw-dir { display: grid; gap: 4px; }
@@ -150,6 +165,9 @@
 .tw-dir-row.is-locked { background: transparent; box-shadow: inset 0 0 0 1px var(--edge); cursor: default; }
 .tw-dir-row.is-locked img { filter: grayscale(1) brightness(.7); opacity: .6; }
 .tw-dir-row.is-locked b { color: var(--ds-text-3, var(--ds-text-2)); }
+.tw-dir-links { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 var(--s1) 56px; }
+.tw-dir-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 var(--s3); border: 0; border-radius: 20px; background: var(--surface-card); color: var(--ds-text);
+  font: 700 var(--t-body)/1 var(--f-body); box-shadow: inset 0 0 0 1px var(--edge); cursor: pointer; }
 .tw-pip { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--role-reward); color: var(--ds-text); font: 900 var(--t-caption)/22px var(--f-body); text-align: center; }
 
 /* doc 59's animated parts (frames stacked; the CSS runs the swap); only near the middle */
@@ -163,8 +181,8 @@
 .tw-part.is-smoke .tw-fr { animation: tw-puff var(--tw-puff-ms) linear infinite; animation-delay: calc(var(--tw-puff-ms) * var(--i) / var(--n) * -1); }
 .tw-slot:not(.is-near) .tw-fr { animation-play-state: paused; }
 
-/* short screens: a slimmer card */
-@media (max-height: 700px) { .tw-ticket { min-height: 104px; padding: var(--s3); } .tw-name { font-size: var(--t-h1); } }
+/* short screens: a lower street */
+@media (max-height: 700px) { .tw-scene { height: clamp(170px, 32dvh, 240px); } }
 
 
 /* Town queue item 31 (S1–S3 repaint): the painted sky, three skyline layers (parallax), fog, painted lit facades, lit lamps */

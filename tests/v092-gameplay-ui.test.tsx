@@ -86,6 +86,9 @@ describe('R-005: Gear and Crew render the first 60 and page the rest', () => {
     const c = stocked(1681);
     mount(<GearScreen company={c} act={noop} />);
     const cells = () => [...document.querySelectorAll('.k-grid .k-tile--item')]; // v1.0 S4: K1's TileGrid/ItemTile
+    // v1.0 S4 (the Blacksmith page): the Stockroom opens on three rows; "Show all" hands over to the 60-at-a-time pages.
+    expect(cells()).toHaveLength(12);
+    click(document.querySelector('[data-show-all]'));
     expect(cells()).toHaveLength(60);
     // Sorting happens before paging: the first cells are the best rarity in the whole inventory.
     expect(cells().every(el => el.getAttribute('data-rarity') === 'legendary')).toBe(true);
@@ -94,11 +97,12 @@ describe('R-005: Gear and Crew render the first 60 and page the rest', () => {
     expect(cells()).toHaveLength(120);
     // Filters still work and start from a fresh page.
     click([...document.querySelectorAll('.k-chip')].find(b => b.textContent === 'Level'));
-    expect(cells()).toHaveLength(60);
+    expect(cells()).toHaveLength(60); // still showing all, from a fresh page
     expect(cells()[0]!.querySelector('.k-tile-lv')?.textContent).toBe('Lv 50');
   });
   it('a small inventory has no Show more', () => {
     mount(<GearScreen company={stocked(40)} act={noop} />);
+    click(document.querySelector('[data-show-all]'));
     expect(document.querySelectorAll('.k-grid .k-tile--item')).toHaveLength(40);
     expect(document.querySelector('[data-show-more]')).toBeNull();
   });
