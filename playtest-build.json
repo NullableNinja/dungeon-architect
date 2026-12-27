@@ -1,12 +1,12 @@
 {
-  "version": "0.36.1",
-  "milestone": "All six features live: three acts, rival firms, true scale, recruit tiers, new names, leapfrog",
+  "version": "0.36.3",
+  "milestone": "Row 2 art (30 PRs), raid loop fixed, Champion intro restored, no stacked pop-ups, Big Call waits",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "7b5ab8a6d48c093585fea03ce403e2573365e765",
-  "sourceTree": "5817ddb4cd4b852db620c459b5bd90e63a79ff5a",
+  "sourceCommit": "312ec4b93b2de67b62992905f8c2385ba9d2ad95",
+  "sourceTree": "2dba3a965847852cd1c6a11b083b30ed8b8718e7",
   "automatedTests": { "passed": , "total": , "skipped": , "phoneSmoke": "/" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "0d0f97bd"
+  "previousDeployment": "fb71f24d"
 }
