@@ -29,6 +29,13 @@ test('in a raid the toast waits out the Incident Report, then sits under the sta
   await page.waitForTimeout(400);
   await expect(page.locator('.ds-toast'), 'no toast over the Incident Report').toHaveCount(0);
   await card.getByRole('button', { name: 'Open the doors' }).tap();
+  // S5 (v1-s5 0a69270b): a fresh raid's first turn opens a speaker card (a popup in the modal lane). The toast waits
+  // behind it too (toasts yield to popups), and shows once the player continues.
+  const speaker = page.locator('[data-speaker-continue]');
+  if (await speaker.waitFor({ timeout: 1_500 }).then(() => true, () => false)) {
+    await expect(page.locator('.ds-toast'), 'no toast over the speaker card').toHaveCount(0);
+    await speaker.tap();
+  }
   const toast = page.locator('.ds-toast');
   await expect(toast).toBeVisible();
   await page.waitForTimeout(300); // its place settles with the board

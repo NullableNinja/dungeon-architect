@@ -13914,3 +13914,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-078 — Raid toasts at the top of the board, under the status band, waiting out decision prompts; the Incident Report's party title wraps
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's ruling via Q3. Toast.tsx measures the raid board (`--k1-toast-top`) and holds a toast while the Incident Report or a raid dialog is open. raidHud.css (S2's, on the lead's authority): the toast rule moves to the top, and `.s2-first h2` wraps. s2-modal-lane's rule check is updated to the new ruling. New e2e k1-raid-toast (390×844, 360×640, 360×740) fails on the old code.
 - **Gates:** tsc 0; vitest 4414 passed, 0 failed; e2e 175 passed (k1-*, raid-room, results, a11y, tabs, first-session). [Work log](worklogs/claude/20261227-claude-v1-k1-078.md).
+
+<!-- change: 20261227-claude-v1-k1-079 -->
+### 20261227-claude-v1-k1-079 — k1-raid-toast passes S5's speaker card (the toast waits behind it as behind any popup)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). Test only: no toast over the speaker card, tap Continue, then measure. 6/6 on three sizes. [Work log](worklogs/claude/20261227-claude-v1-k1-079.md).
