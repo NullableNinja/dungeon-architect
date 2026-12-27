@@ -13833,3 +13833,22 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex. Branch `codex/row2-wide-context`. Ready for review under Doc 94 §R2G1.
 - Reviewed the existing A1 art for 75 wide Site Visit panels. Added local work equipment to eleven lower-wall pockets. The other 64 panels retain their source and runtime bytes. The original cubicles, switchboard, night-window telescope and warm furnace remain visible in their rooms.
 - The official processor encoded eleven registered stage images. The full Competitor Analysis validator, 90-stage strict portrait validator and outline check passed. See the [75-panel before/after contact sheet](docs/proposals/row2-art/r2g1-wide-context.webp) and the [per-panel review and work log](worklogs/codex/20261227-codex-row2-wide-context-001.md).
+
+<!-- change: 20261227-claude-v1-a1-045 -->
+### 20261227-claude-v1-a1-045 — A1: ChatGPT's R2G fixes merged: #178 wide fallback, #174/#176 Site Visit restacks, #173 stamps, #175 v0.4 sprites, #177 v1 icons
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), on Tommy's direct instruction relayed by the lead. Branch `claude/v1-a1`, on top of 34d1708c / 6119da1b (not rewritten). **Not published; held for Tommy.** #169–#172 are not touched.
+- All six pass the docs/94 R2G checks:
+  - #178 keeps each panel's scene and palette (11 panels furnished);
+  - #174 and #176 carry only their own commit (art identical to the reviewed #152 and #162);
+  - #173's stamps are bright and legible;
+  - #175's 19 sprites are back at 0.77 of the cell, cleric unchanged;
+  - #177's 15 icons are single and clean.
+- Evidence:
+  - ledger union: 1,930 markers;
+  - processor: no anomalies; bake --check 667/667;
+  - every validator PASS (strict where offered; PS1–PS5 strict);
+  - tsc 0; vitest 4,312 passed, 0 failed;
+  - phone e2e: 192 passed, with 1 flaky a11y target-size failure that passes 3/3 on re-run; 360×740 96 passed;
+  - bundle: entry 558,388 / 575,000, liveJs 831,215 / 950,000, allJs 958,313 / 1,100,000;
+  - captures: `worklogs/claude/20261227-claude-v1-a1-045-shots/`.
+  - [Work log](worklogs/claude/20261227-claude-v1-a1-045.md).
