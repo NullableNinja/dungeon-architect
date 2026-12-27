@@ -10747,6 +10747,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `claude/v1-build` `02a00e9` (v0.33.1) and E9 `befca54` (rival ladder engine behind the new `rivalLadder` switch, on in preview: 10 classes × 100 levels, agent power fixed at the trip start, Market Share every 10th level, survives a Buyout; leaf module keeps the entry lazy). `rivalLadder` is present in features.ts after the merge. Gates: tsc 0; vitest 273 files / 3728 passed / 228 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-046.md).
 - Merged claude/v1-build (80d5a425) and S7 (b8a19491). K1 c3ce9d10 is held per the lead.
 - Gates: tsc 0; vitest 3,710 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-029.md).
+<!-- change: 20261227-claude-demo1-054 -->
+### 20261227-claude-demo1-054 — I2's E9 rival ladder, Farm mode and hero roster with Q2's guards, for the preview (goBar stays preview-only; not for a live release)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 1a9af3b9. Merged v1-features @ 3caee79e (E9 c77bbea and Q2 a7fc2cc), with the ledger deduped (63a4fe09).
+- Not included: the v0.34 round (K1 e5d1d0cb with 0.34.0). It is kept locally on v034-wip (f50101d4, demo1-052/053) until K1's fixes for offline.e2e:16, raid-room.e2e:126 and a11y.e2e:50 (small), plus S3's Mixer footer fix above the GO bar, are in. The lead will ship that as v0.34.0.
+- Also carried: demo1-053's e2e fix (selectRoom's GO_BAR branch checks the room by id, because ROOM_TITLE was retired). It is test-only and runs only with the GO bar on (preview e2e); S3 reported the crash on v1-build.
+- Evidence:
+  - tsc 0; vitest 3977 passed, 0 failed.
+  - Full e2e, live build (phone + small): 178 passed, 2 skipped, 0 failed (15.2 min).
+  - [Work log](worklogs/claude/20261227-claude-demo1-054.md).
+
 <!-- change: 20261227-claude-demo1-051 -->
 ### 20261227-claude-demo1-051 — v1-build 4d4da099, H1 (Chair test fix), I2 (E9 hero roster, Q2 guard), K1 GO-reads-nextTask, S6 e2e hardening, S5 Tavern hero side; the GO bar stays preview-only
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 03cdf58a.
