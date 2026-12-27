@@ -11404,3 +11404,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-043 — K1: the manage sheet is a chunk (HomeScreen and RaidView imports; S7 and S2 cc'd); the bundle pass so far −9,025 B
 - Date: 2026-12-27 UTC. Actor: Claude (K1).
 - **Entry JS gzip:** 574,987 → 565,962 / 575,000. **Gates:** tsc 0; vitest 3963 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-043.md).
+
+<!-- change: 20261227-claude-v1-k1-044 -->
+### 20261227-claude-v1-k1-044 — art-table plugin and artFiles: art groups only lazy screens draw become a chunk (`competitor`) (lead-owned, approved)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). `loadLazyArt()` expands them into the same table. The gates are those of k1-045. [Work log](worklogs/claude/20261227-claude-v1-k1-044.md).
+
