@@ -10362,3 +10362,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - **The fix:** `ladderGoldMult` and `repairRivalLadder` move to `rivalLadderGold.ts`, so raid, Collect, away and save.ts no longer pull the lazy Site Visit chunk into the entry. The reference power is computed lazily, which fixes a load-order cycle.
 - **For Q2:** `rivalPower`, `agentPower`, `classOf`, `matchedLevel`, `marketSharePct`, `milestonePct` and `intelSinks`; plus `tripPay` and `playTrip` (deterministic, seeded, files the trip) in `rivalLadderPlay.ts`.
 - **Gates:** tsc 0; full vitest 3727 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-020.md).
+
+<!-- change: 20261227-claude-v1-e9-021 -->
+### 20261227-claude-v1-e9-021 — rival ladder retuned to Q2's guards: gold cap ×2.5, power exponent 1.5, ledger ≤ 20, rising forge price
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Guard 1:** trip gold caps at raidPot × 2.5, about 0.80× a raid's gold a minute.
+- **Guard 3:** the agent's company-power exponent goes from 0.6 to 1.5. A class took about 30 h; about 12 h is expected.
+- **Flags:**
+  - the Head Office ledger stops at +20%;
+  - each legendary forge costs 400 more than the last (new optional field `rivalLadder.forged`).
+- tsc 0; rival-ladder 18 passed. Q2 reruns the 40 h guards. [Work log](worklogs/claude/20261227-claude-v1-e9-021.md).

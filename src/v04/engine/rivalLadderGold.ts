@@ -22,9 +22,9 @@ export function repairRivalLadder(raw: unknown): CompanyState['rivalLadder'] {
   const TOP = 1000;
   const best = whole(r.best, 0, TOP, 0);
   const current = whole(r.current, 1, Math.min(TOP, best + 1), Math.min(TOP, best + 1));
-  const marketShare = whole(r.marketShare, 0, TOP, 0), tickets = whole(r.tickets, 0, TOP, 0);
+  const marketShare = whole(r.marketShare, 0, TOP, 0), tickets = whole(r.tickets, 0, TOP, 0), forged = whole(r.forged, 0, 1_000_000, 0);
   const hqRaw = r.hq && typeof r.hq === 'object' ? r.hq as Record<string, unknown> : {};
   const hq: Partial<Record<'ledger' | 'fieldwork', number>> = {};
-  for (const id of ['ledger', 'fieldwork'] as const) { const n = whole(hqRaw[id], 0, 10_000, 0); if (n) hq[id] = n; }
-  return { best, current, ...(marketShare ? { marketShare } : {}), ...(tickets ? { tickets } : {}), ...(Object.keys(hq).length ? { hq } : {}) };
+  for (const id of ['ledger', 'fieldwork'] as const) { const n = whole(hqRaw[id], 0, id === 'ledger' ? 20 : 10_000, 0); if (n) hq[id] = n; }
+  return { best, current, ...(marketShare ? { marketShare } : {}), ...(tickets ? { tickets } : {}), ...(forged ? { forged } : {}), ...(Object.keys(hq).length ? { hq } : {}) };
 }

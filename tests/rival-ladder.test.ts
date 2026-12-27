@@ -106,9 +106,11 @@ describe('rival ladder: a trip', () => {
 });
 
 describe('rival ladder: pay and milestones', () => {
-  it('gold = the frontier first-raid pot × (1 + level/100); Intel scales with level', () => {
+  it('gold = the frontier first-raid pot × (1 + level/100), capped at ×2.5 (under a raid a minute); Intel scales with level', () => {
     expect(ladderGold(4, 1)).toBe(Math.round(raidPot(4, 1, false) * 1.01));
-    expect(ladderGold(4, 500)).toBe(Math.round(raidPot(4, 1, false) * 6));
+    expect(ladderGold(4, 100)).toBe(Math.round(raidPot(4, 1, false) * 2));
+    expect(ladderGold(4, 150)).toBe(Math.round(raidPot(4, 1, false) * 2.5));
+    expect(ladderGold(4, 1000)).toBe(Math.round(raidPot(4, 1, false) * 2.5));
     expect(ladderIntel(1000)).toBeGreaterThan(ladderIntel(1));
   });
   it('first clear of a 10th level: +1 Market Share and a crate; of a classification: a legendary ticket; repeats pay neither', () => {
@@ -149,6 +151,10 @@ describe('rival ladder: Intel sinks', () => {
     expect(intelHeld(c)).toBe(1000 - HQ_BONUSES.ledger.base);
     expect(hqBonusCost(c, 'ledger')).toBe(2 * HQ_BONUSES.ledger.base);
     expect(ladderGoldMult(c)).toBeCloseTo(1.01, 10);
+    // The ledger stops at 20 levels (+20%).
+    const topped = { ...c, rivalLadder: { ...c.rivalLadder!, hq: { ledger: 20 } }, siteVisits: { ...c.siteVisits!, intelPoints: 1e6 } };
+    expect(() => buyHqBonus(topped, 'ledger')).toThrow(/top level/);
+    expect(repairRivalLadder({ best: 1, current: 2, hq: { ledger: 99 } })?.hq?.ledger).toBe(20);
     const before = ladderPowerOf(c, 0);
     c = buyHqBonus(c, 'fieldwork');
     expect(ladderPowerOf(c, 0)).toBeCloseTo(before * 1.05, 6);
@@ -159,6 +165,12 @@ describe('rival ladder: Intel sinks', () => {
     expect(granted).toBe(1);
     expect(intelHeld(out)).toBe(1000 - INTEL_PRICES.legendaryForge);
     expect(intelHeld(intelRecruit(rich(), 'epic', c => c))).toBe(1000 - INTEL_PRICES.recruit.epic);
+    // Each legendary forge costs 400 more than the last.
+    const flush = { ...rich(), siteVisits: { ...rich().siteVisits!, intelPoints: 2000 } };
+    const once = forgeLegendary(flush, c => c);
+    expect(once.rivalLadder?.forged).toBe(1);
+    expect(intelHeld(forgeLegendary(once, c => c))).toBe(2000 - 400 - 800);
+    expect(intelSinks(once).blacksmith).toBe(800);
     const poor = siteCompany('ladder-poor');
     expect(() => forgeLegendary(poor, c => c)).toThrow(/costs 400 Intel/);
     setFeature('rivalLadder', false);
