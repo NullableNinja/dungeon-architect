@@ -112,8 +112,8 @@ async function walkTabs(app, info, prefix) {
   await checkScreen(app, info, `${prefix}-settings`);
   await button(settings, 'Done').tap();
   await expect(settings).toBeHidden();
-  await openDrawer(app, info, prefix, 'Daily Shift Briefing', button(page, /^today[’']s briefing/i), {
-    optional: 'Home did not offer the Daily Shift Briefing button for this save.',
+  await openDrawer(app, info, prefix, 'Briefing', button(page, /^today[’']s briefing/i), {
+    optional: 'Home did not offer the Briefing button for this save.',
   });
 
   await selectRoom(page, 'Crew');
@@ -129,17 +129,17 @@ async function walkTabs(app, info, prefix) {
   await dismissExplainers(app, info, `${prefix}-hq`);
   await checkScreen(app, info, `${prefix}-hq`);
   await openDrawer(app, info, prefix, 'Everything index', page.locator('.v10-hq [data-hq="everything"]'), { dialogName: 'Everything, A to Z' });
-  await selectRoom(page, 'Gear');
-  await expect(button(page, /^back to hq$/i)).toBeVisible();
+  await selectRoom(page, 'Blacksmith');
+  await expect(button(page, /^back to head office$/i)).toBeVisible();
   await dismissExplainers(app, info, `${prefix}-gear`);
   await checkScreen(app, info, `${prefix}-gear`);
-  const treasury = page.getByRole('tab', { name: 'Treasury' });
-  // v0.8 rollout (docs/35_FEATURE_ROLLOUT.md): the Treasury opens after Dungeon 1, so a fresh company has no tab yet.
+  // v1.0 S4 (the Blacksmith page): the Treasury is a section of the one page, not a tab. v0.8 rollout
+  // (docs/35_FEATURE_ROLLOUT.md): it opens after Dungeon 1, so a fresh company has no Treasury section yet.
+  const treasury = page.locator('#bs-treasury');
   if (await treasury.count() === 0) recordSkip(info, `${prefix} Treasury`, 'Gear does not offer the Treasury yet for this save (opens after Dungeon 1).');
   else {
-    await treasury.tap();
-    await expect(treasury).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('region', { name: 'Treasury' })).toBeVisible();
+    await treasury.scrollIntoViewIfNeeded();
+    await expect(page.getByRole('region', { name: 'Treasury' }).first()).toBeVisible();
     await checkScreen(app, info, `${prefix}-treasury`);
   }
 
@@ -176,7 +176,7 @@ test('each Main tab and drawer opens for a fresh company', async ({ app }, info)
 /** v0.10 navigation (docs/42): Back and Escape close the top sheet first, then go up one level. */
 async function backAndEscape(app, info) {
   const { page } = app;
-  await selectRoom(page, 'Gear');
+  await selectRoom(page, 'Blacksmith');
   await dismissExplainers(app, info, 'back-gear');
   // A sheet over Gear: Back closes it, and the room stays.
   await page.locator('.v10-room .v10-room-help').tap();
@@ -184,7 +184,7 @@ async function backAndEscape(app, info) {
   await expect(help).toBeVisible();
   await page.goBack();
   await expect(help).toBeHidden();
-  await expect(roomTitle(page)).toHaveText('Gear');
+  await expect(roomTitle(page)).toHaveText('Blacksmith');
   // Then up one level at a time: Gear → Company HQ (where it was opened) → the Town (the phone's Back, then Escape).
   await page.goBack();
   await expect(roomTitle(page)).toHaveText('Head Office');

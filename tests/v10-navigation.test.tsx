@@ -145,7 +145,9 @@ describe('the information architecture', () => {
     for (const room of ROOMS.filter(r => r !== 'hq')) expect(targets.some(t => t.room === room), room).toBe(true);
     for (const id of ['strategy_board', 'directors', 'case_files', 'buyout'] as CompanySection[]) expect(targets.some(t => t.company === id), id).toBe(true);
     for (const id of ['inventory', 'forge', 'treasury'] as GearSection[]) expect(targets.some(t => t.gear === id), id).toBe(true);
-    for (const id of ['settings', 'briefing', 'handbook'] as ShellSheet[]) expect(targets.some(t => t.sheet === id), id).toBe(true);
+    for (const id of ['settings', 'handbook'] as ShellSheet[]) expect(targets.some(t => t.sheet === id), id).toBe(true);
+    // S6 (six buildings): the Briefing and Board Meetings live on the Notice Board page, not a sheet or a Company drawer.
+    expect(EVERYTHING.filter(e => /Briefing|Board Meeting/.test(e.name)).every(e => e.target.room === 'notices')).toBe(true);
     // v0.9 drawers that live inside a room are named, so a player can find them.
     for (const name of ['Staffing plan', 'Dungeon portfolio', 'Supervisors', 'Remodel', 'Temp Agency', 'Personnel files', 'Backups', 'Orientation replay', 'Exit Interview', 'Item Audits', 'Careers', 'Mergers'])
       expect(names.some(n => n.startsWith(name)), name).toBe(true);
@@ -217,7 +219,7 @@ describe('V04App navigation', () => {
     await click(bar('dungeons'));
     expect(title()).toBe('Dungeons');
     await click(bar('crew'));
-    expect(title()).toBe('Crew');
+    expect(title()).toBe('Monster Mixer');
     expect(bar('crew').getAttribute('aria-current')).toBe('page');
     expect(bar('dungeons').getAttribute('aria-current')).toBeNull();
     expect(nav().querySelector('.v10-defend')).toBeTruthy(); // Defend on every screen
@@ -230,15 +232,15 @@ describe('V04App navigation', () => {
     await vi.waitFor(() => expect(document.querySelector('[data-hq="gear"]')).not.toBeNull(), { timeout: 5000 });
     await click(document.querySelector('[data-hq="gear"]'));
     await calm();
-    expect(title()).toBe('Gear');
+    expect(title()).toBe('Blacksmith');
     expect(bar('hq').getAttribute('aria-current')).toBe('true'); // opened from HQ, it sits under HQ
-    expect(document.querySelector('.v10-room-back')!.getAttribute('aria-label')).toBe('Back to HQ'); // Head Office's chip says HQ, as the bar does (WCAG 2.5.3)
+    expect(document.querySelector('.v10-room-back')!.getAttribute('aria-label')).toBe('Back to Head Office');
     // A sheet over Gear: Escape closes it and the room stays.
     await click(document.querySelector('.v10-room-help'));
     expect(dialog('Employee Handbook')).toBeTruthy();
     await escape();
     expect(dialog('Employee Handbook')).toBeNull();
-    expect(title()).toBe('Gear');
+    expect(title()).toBe('Blacksmith');
     // Then one level at a time: the phone's Back (the same stack) and Escape.
     reactAct(() => { backStack.pop(); });
     await settle();
@@ -247,13 +249,13 @@ describe('V04App navigation', () => {
     expect(title()).toBe('Town'); // a tab root goes back to the Town
     await escape(); // the root: nothing left to close, nothing changes
     expect(title()).toBe('Town');
-    // The title bar's back chip goes back to where the drill-in was opened from: Crew's "Hire" opens the Tavern.
+    // v1.0 S3 (the six-buildings plan): monster hiring is the Monster Mixer's Recruit section, so Crew's "Hire" stays on
+    // the page (it scrolls to the candidates) instead of drilling into the Tavern.
     await click(bar('crew'));
     await click(document.querySelector('[data-crew-hire]'));
-    expect(title()).toBe('Tavern');
-    expect(bar('crew').getAttribute('aria-current')).toBe('true');
-    await click(document.querySelector('.v10-room-back'));
-    expect(title()).toBe('Crew');
+    expect(title()).toBe('Monster Mixer');
+    expect(document.querySelector('[data-mixer] #mx-recruit [data-candidate]')).toBeTruthy();
+    expect(bar('crew').getAttribute('aria-current')).toBe('page'); // still on the room itself
   }, 30_000);
 
   it('drawers take focus, keep Tab inside, give it back on close, and never stack two deep', async () => {
@@ -345,10 +347,10 @@ describe('V04App navigation', () => {
     const room = (r: Room) => () => title() === ROOM[r].name;
     await via(() => click(bar('dungeons')), room('dungeons'), 'Dungeons');
     await via(() => click(bar('crew')), () => room('crew')() && !!document.querySelector('.v4-crew'), 'Crew');
-    await via(async () => { await click(bar('crew')); await calm(); await click(document.querySelector('[data-crew-hire]')); }, () => room('hire')() && !!document.querySelector('.v4-tavern'), 'Hire');
-    await reach('gear', () => room('gear')() && !!document.querySelector('.g6-screen'), 'Gear');
-    await via(async () => { await fromHq('gear')(); await calm(); await click([...document.querySelectorAll('[role="tab"]')].find(t => t.textContent === 'Forge')); },
-      () => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Forge', 'Forge');
+    await via(async () => { await click(bar('crew')); await calm(); await click(document.querySelector('[data-crew-hire]')); }, () => room('crew')() && !!document.querySelector('[data-mixer] #mx-recruit [data-candidate]'), 'Hire'); // v1.0 S3: hiring is the Mixer's Recruit section
+    await reach('gear', () => room('gear')() && !!document.querySelector('.g6-screen'), 'Blacksmith');
+    // v1.0 S4 (the Blacksmith page): the Forge is a section of the one page, not a tab.
+    await via(async () => { await fromHq('gear')(); await calm(); }, () => room('gear')() && !!document.querySelector('#bs-forge'), 'Forge');
     await reach('treasury', () => !!document.querySelector('section[aria-label="Treasury"], [role="region"][aria-label="Treasury"]'), 'Treasury');
     // Head Office (six buildings): rank, Boardroom and Investors are sections of the page, not drawers
     await reach('company', () => room('hq')() && !!document.querySelector('#ho-rank [data-career-sheet]'), 'Company');
@@ -356,7 +358,7 @@ describe('V04App navigation', () => {
     await reach('directors', () => !!document.querySelector('#ho-board [data-boardroom="directors"]'), 'Directors');
     await reach('case_files', () => !!dialog('Case Files'), 'Case Files');
     await reach('buyout', () => room('hq')() && !!document.querySelector('#ho-investors [data-partners-card]'), 'Buyout');
-    await reach('briefing', () => !!dialog('Daily Shift Briefing'), 'Briefing');
+    await reach('briefing', () => room('notices')() && !!document.querySelector('[data-room="notices"]'), 'Briefing'); // S6: the Notice Board page
     await via(fromMenu('handbook'), () => !!dialog('Employee Handbook'), 'Handbook');
     await reach('everything', () => !!dialog('Everything, A to Z'), 'Everything');
     await via(fromMenu('settings'), () => !!dialog('Settings'), 'Settings');

@@ -25,7 +25,7 @@ import { lockText } from './locks';
 export { lockText };
 import type { Act } from '../act';
 import { RankBadge, UiIcon, type UiIconName } from '../art';
-import { requestBranchOffices } from '../empire/BranchOffices';
+import { requestBranchOffices } from '../empire/branchRequest';
 import { claimMoment } from '../reward/moments';
 import { withReward } from '../reward/store';
 import { EVERYTHING, type HqGroup, type HqRow, type NavTarget } from '../rooms';
@@ -142,10 +142,10 @@ export function hubTiles(c: CompanyState, rows: Record<string, HqRow>, now: numb
       status: dirsOpen ? `${(c.directors ?? []).length} of ${THEME_IDS.length} Lords` : `${talentsOwned(c)}/${BRANCHES.length * NODES_PER_BRANCH} nodes`,
       target: boardOpen ? board!.target : dirs?.target ?? { room: 'company' }, feature: boardOpen ? board!.feature : dirs?.feature,
       locked: boardOpen || dirsOpen ? undefined : lockText('strategy_board') },
-    { id: 'partners', name: 'Silent Partners', why: 'Sell, restart stronger', icon: 'promotion', status: p.offer > 0 ? `Offer: +${p.offer}` : `${p.held} held`,
+    { id: 'partners', name: 'Investor Buyout', why: 'Sell, restart stronger', icon: 'promotion', status: p.offer > 0 ? `Offer: +${p.offer}` : `${p.held} held`,
       target: buy?.target ?? { room: 'company', company: 'buyout' }, feature: buy?.feature, locked: buy?.locked ? `Opens when you clear Dungeon ${p.unlockDungeon}` : undefined },
-    { id: 'memo', name: 'Memo', why: 'Daily jobs and rewards', icon: 'handbook', status: memoN ? `${memoN} to claim` : 'All read', count: memoN || undefined,
-      target: memo?.target ?? { room: 'hq', sheet: 'briefing' }, feature: memo?.feature, locked: memo?.locked && memo.feature ? lockText(memo.feature) : memo?.locked },
+    { id: 'memo', name: 'Notice Board', why: 'Briefing, envelopes and memos', icon: 'handbook', status: memoN ? `${memoN} to claim` : 'All read', count: memoN || undefined,
+      target: memo?.target ?? { room: 'notices' }, feature: memo?.feature, locked: memo?.locked && memo.feature ? lockText(memo.feature) : memo?.locked },
   ];
 }
 
@@ -161,7 +161,7 @@ export function nextHubTile(c: CompanyState, hub: readonly HubTile[]): HubTile |
 
 /** The rooms inside the departments, still one tap from HQ until the Boardroom and Memo rooms land (with their parent). */
 const FILED: readonly [id: string, under: string][] = [
-  ['strategy_board', 'Boardroom'], ['directors', 'Boardroom'], ['briefing', 'Memo'], ['board_meeting', 'Memo'], ['case_files', 'Memo'], ['treasury', 'Town'], // site_visit: its own room and row (S5, Tommy)
+  ['strategy_board', 'Boardroom'], ['directors', 'Boardroom'], ['briefing', 'Notice Board'], ['board_meeting', 'Notice Board'], ['case_files', 'Head Office'], ['treasury', 'Town'], // site_visit: its own room and row (S5, Tommy)
 ];
 
 
@@ -223,7 +223,7 @@ export function PartnersCard({ company: c, onOpen, estimate }: { company: Compan
   const when = p.worthIt ? 'worth it now' : p.worthItAt ? `worth it at Dungeon ${p.worthItAt}` : 'grows with every dungeon';
   const more = p.held > 0 ? ` (+${p.gainPct.toLocaleString('en-US')}% more)` : '';
   const open = () => onOpen();
-  return <section className={`hq-partners${p.worthIt ? ' is-ready' : ''}${p.unlocked ? '' : ' is-locked'}`} data-partners-card aria-label="Silent Partners"
+  return <section className={`hq-partners${p.worthIt ? ' is-ready' : ''}${p.unlocked ? '' : ' is-locked'}`} data-partners-card aria-label="Investor Buyout"
     data-held={p.held} data-offer={p.offer} data-worth-it={p.worthIt || undefined}>
     <span className="hq-partners-n" aria-hidden="true"><b>{abbreviate(p.held)}</b><small>held</small></span>
     <span className="hq-partners-copy">
@@ -284,7 +284,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
   type Link = { id: string; name: string; target: NavTarget; feature?: FeatureId };
   const elsewhere: Link[] = [];
   for (const id of ['site_visit', 'case_files', 'briefing', 'board_meeting', 'treasury'] as const) { const t = byId[id]; if (t && !t.locked) elsewhere.push(t); }
-  if (rows.gear) elsewhere.push({ id: 'gear', name: 'Gear', target: rows.gear.target, feature: rows.gear.feature });
+  if (rows.gear) elsewhere.push({ id: 'gear', name: 'Blacksmith', target: rows.gear.target, feature: rows.gear.feature }); // S4: Gear is the Blacksmith
   return <div className="v4-screen v10-hq hq-desk ho-page">
     <header className="hq-head"><h2>Head Office</h2><small>Your rank, income, board and investors</small></header>
     {introAllows(c, 'hq_other_rows') && <nav className="ho-jump k-chiprow" aria-label="Head Office sections">

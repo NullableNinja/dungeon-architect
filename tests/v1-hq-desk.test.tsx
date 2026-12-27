@@ -19,8 +19,6 @@ import { MAX_RANK } from '../src/v04/engine/data';
 import { claimable, claimAll, inTray } from '../src/v04/ui/hq/inTray';
 import { hqGroups } from '../src/v04/ui/rooms';
 import { V2_ACTIVE } from './econGate';
-import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
-import { partnerRules } from '../src/v04/engine/buyout';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const fixture = (name: string) => readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8');
@@ -114,7 +112,7 @@ describe('search replaces Everything A to Z (and A to Z stays one tap away)', ()
     const c = load('state-buyout'), now = Date.now();
     const rows = hqGroups(c, now, TODAY).flatMap(g => g.rows);
     const forge = searchHq('forg', rows, c);
-    expect(forge.map(h => h.name)).toEqual(expect.arrayContaining(['The Forge']));
+    expect(forge.map(h => h.name)).toEqual(expect.arrayContaining(['Forge']));
     expect(searchHq('', rows, c)).toEqual([]);
     expect(searchHq('board', rows, c).length).toBeLessThanOrEqual(6);
     const fresh = load('fresh');
@@ -157,7 +155,7 @@ describe('Package C career review track on the desk (Package D rest)', () => {
 });
 
 describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)', () => {
-  it.skipIf(V2_ACTIVE)('before the first offer: the card is there, says when the investors come and what a partner does', async () => {
+  it('before the first offer: the card is there, says when the investors come and what a partner does', async () => {
     const c = load('fresh'), now = Date.now();
     const p = partnersEstimate(c);
     expect(p.unlocked).toBe(false);
@@ -168,22 +166,6 @@ describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)',
     expect(card.textContent).toMatch(new RegExp(`each partner adds \\+${partnerPct()}% to all gold, XP and monster stats`)); // the live rule (v2: +3%)
     expect(card.querySelector('[data-sell-now]')).toBeNull();
     await r.done(); r.host.remove();
-  });
-  // Economy v2 twin (lead ruling 2026-12-26, Q2 20261226-claude-v1-q2-033): under v2 the partner copy states v2's partner
-  // numbers (partnerRules(): +3% a partner, option D's offers), so today's BUYOUT numbers in the test no longer hold.
-  it('under economy v2, before the first offer the card says when the investors come and what a v2 partner adds', async () => {
-    ECON_V2.enabled = true;
-    try {
-      const c = load('fresh'), now = Date.now(), p = partnerRules();
-      expect(partnersEstimate(c).unlocked).toBe(false);
-      const r = await render(c, now);
-      const card = r.host.querySelector('[data-partners-card]')!;
-      expect(card).not.toBeNull();
-      expect(card.textContent).toContain(`Dungeon ${p.unlockDungeon}`);
-      expect(card.textContent).toMatch(new RegExp(`each partner adds \\+${p.sharePct}% to all gold, XP and monster stats`));
-      expect(card.querySelector('[data-sell-now]')).toBeNull();
-      await r.done(); r.host.remove();
-    } finally { resetEconV2Override(); }
   });
   it.skipIf(V2_ACTIVE).each(['20h', '8h', 'state-buyout'])('%s: the count, the live "Sell now: +N partners" estimate and when it is worth selling', async name => {
     const c = load(name), now = Date.now();

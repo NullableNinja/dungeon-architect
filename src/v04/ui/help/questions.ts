@@ -56,7 +56,7 @@ export const CHAPTERS: readonly Chapter[] = [
     { q: 'How do I earn while I am away?', page: 'managers' },
     { q: 'What are Branch Offices?', page: 'branch_offices' },
     { q: 'What is the Strategy Board?', page: 'strategy_board' },
-    { q: 'What is the Daily Briefing?', page: 'daily_briefing' },
+    { q: 'What is the Briefing on the Notice Board?', page: 'daily_briefing' },
     { q: 'How do Case Files pay?', page: 'case_files' },
     { q: 'What does the Board’s envelope do?', page: 'board_meetings' },
     { q: 'What are Divisions?', page: 'divisions' },
