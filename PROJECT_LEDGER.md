@@ -13799,3 +13799,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - `PART_MOTION.shred = { motion: 'busy' }` (S7's buildings.ts, one entry); new test tests/a1-town-events.
 - claude/v1-town is not merged into the art branch: its hub.ts and test merge cleanly (git merge-tree), so the integrators combine them. S7 adds the compact-Town label to compact.json, which exists only on its branch.
 - Evidence: 33 tests pass; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-a1-044.md).
+
+<!-- change: 20261227-codex-r2g-stamps-001 -->
+### 20261227-codex-r2g-stamps-001 — Brighten the CONFIDENTIAL and PAST DUE ink stamps
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/r2g-stamps`.
+- 2 stock UI WebPs; unchanged stamp footprints. Stock processor, source validator and outline check passed.
+- [Work log](worklogs/codex/20261227-codex-r2g-stamps-001.md) and [before/after contact](docs/proposals/row2-art/r2g-stamp-contact.webp).
