@@ -28,6 +28,7 @@ import { GoBar, GoBarSpacer, runGoTask, useGoTask } from './shell/GoBar'; // K1:
 // v0.10 navigation (docs/42_NAVIGATION.md): rooms, the Defend button, Company HQ, focus management
 import { DefendButton, DefendFix, DefendRiskFix, EverythingIndex, MainBar, RoomBack, RoomHeader } from './Navigation';
 import { BranchOfficesRoom } from './hq/BranchOfficesRoom'; // S5: Branch Offices as a room (Tommy, 2026-12-26)
+import { CompetitorRoom } from './hq/CompetitorRoom'; // S5: Competitor Analysis as a room (Tommy: "Why can't I do competitor analysis?")
 import { BAR, barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
 import { coinsFor, Hud } from './shell/Hud';
@@ -111,7 +112,7 @@ import { LiveEventsHost } from './liveEvents/LiveEventsHost';
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
-const TAB_OF: Record<Room, Tab | null> = { town: null, dungeons: 'home', crew: 'crew', gear: 'gear', hire: 'hire', company: 'company', hq: null, branches: null };
+const TAB_OF: Record<Room, Tab | null> = { town: null, dungeons: 'home', crew: 'crew', gear: 'gear', hire: 'hire', company: 'company', hq: null, branches: null, competitor: null };
 const NO_MARKS: Partial<Record<Tab, boolean>> = {}; // raid mode: no bar on screen (perf-001)
 const IN_RAID = Symbol('in raid'); // the Defend read's deferred value while a raid exists (perf-001), and before its first read (perf-003)
 const DEFER_FIRST_READ = typeof ResizeObserver === 'function' && typeof requestAnimationFrame === 'function';
@@ -577,6 +578,7 @@ export function V04App() {
       {room === 'company' && <CompanyScreen key={companySection?.key ?? 0} company={company} act={act} onNotice={setToast} section={companySection?.id}
         onSectionClose={() => { const from = companySection?.from; setCompanySection(null); if (from && from !== 'company') setRoom(from); }} />}
       {room === 'branches' && <BranchOfficesRoom company={company} act={act} />}{/* S5: Branch Offices, its own room (Tommy) */}
+      {room === 'competitor' && <CompetitorRoom company={company} act={act} />}{/* S5: Competitor Analysis, its own room (Tommy) */}
       {room === 'gear' && <GearScreen key={gearSection.key} initialTab={gearSection.tab} company={company} act={act} onNotice={setToast} />}
       {room === 'hire' && <TavernScreen company={company} act={act} />}
       </Suspense>

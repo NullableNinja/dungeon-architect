@@ -16,3 +16,21 @@ export function useRemodelRequest(open: () => void): void {
     return () => window.removeEventListener(REMODEL, on);
   }, [open]);
 }
+
+// ---------------------------------------------------------------- the case study's Phase 1: places open their own thing
+// Temp Agency (Dungeons): HomeScreen opens the Office on its Staff tab, and the Temp Agency chip there opens its sheet.
+let tempPending = false;
+/** Open the Temp Agency when the Dungeons tab next shows. */
+export function requestTempAgency(): void { tempPending = true; }
+/** HomeScreen: is a Temp Agency request waiting (without taking it; the Temp Agency takes it)? */
+export const tempAgencyRequested = (): boolean => tempPending;
+/** TempAgency.tsx (S3): take a pending request (once): `useState(() => takeTempAgencyRequest())` as its open state. */
+export function takeTempAgencyRequest(): boolean { const p = tempPending; tempPending = false; return p; }
+
+// Crew (HR, Careers): the Crew room opens on the merger review, or filtered to who has something to do.
+export type CrewRequest = 'merge' | 'careers';
+let crewPending: CrewRequest | null = null;
+/** Open Crew on the merger review ('merge', HR) or filtered to career-ready ('careers', Careers). */
+export function requestCrew(kind: CrewRequest): void { crewPending = kind; }
+/** CrewScreen.tsx (S3): take a pending request of this kind (once). */
+export function takeCrewRequest(kind: CrewRequest): boolean { if (crewPending !== kind) return false; crewPending = null; return true; }
