@@ -4,6 +4,7 @@
 // Album; and the one primary action, "Send <name> to <rival>". Sheets take their turn in the one overlay queue
 // (BuildSheets.tsx QueuedSurface). The look is the v2 prototype's (docs/proposals/adventurer-mode-v2, the Agents tab).
 import { useBack } from '../nav';
+import { rosterCap } from '../../engine/siteVisitAgents';
 import { useState } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { classText, monsterText } from '../../engine/content';
@@ -58,6 +59,7 @@ export function AgentsSheet({ company, dept, chapter, list, block, onSend, onSen
   company: CompanyState; dept: SiteVisitDept | null; chapter: number; list: Applicant[]; block: string | null;
   onSend: (card: string) => void; onSendApplicant: (index: number) => void; onClose: () => void; act: FieldActions;
 }) {
+  const cap = rosterCap(company); // 16, plus the Tavern's slots while building levels are on (docs/92)
   const roster = rosterOf(dept);
   const [sel, setSel] = useState<{ kind: 'agent'; card: string } | { kind: 'applicant'; i: number }>(() => (roster[0] ? { kind: 'agent', card: roster[0].card } : { kind: 'applicant', i: 0 }));
   const [sheet, setSheet] = useState<null | { kind: 'kit'; slot: KitSlot } | { kind: 'chap' } | { kind: 'train' } | { kind: 'album' } | { kind: 'pins' }>(null);
@@ -72,7 +74,7 @@ export function AgentsSheet({ company, dept, chapter, list, block, onSend, onSen
     <h2>Field Agents</h2>
     <div className="sv-sheet-sub">Recruited from your Case Files and Exit Interviews. Pick who goes to {r.name}.</div>
     {agent && dept ? <AgentFile company={company} dept={dept} a={agent} onSlot={slot => setSheet({ kind: 'kit', slot })} onChap={() => setSheet({ kind: 'chap' })} onTrain={() => setSheet({ kind: 'train' })} onPins={() => setSheet({ kind: 'pins' })} />
-      : app ? <ApplicantFile a={app} dept={dept} onPins={() => setSheet({ kind: 'pins' })} /> : null}
+      : app ? <ApplicantFile cap={cap} a={app} dept={dept} onPins={() => setSheet({ kind: 'pins' })} /> : null}
     <h3 className="sv-fa-h">Today&rsquo;s applicants{referralsHeld(dept) ? <small> &middot; {referralsHeld(dept)} referral{referralsHeld(dept) === 1 ? '' : 's'}: recruit at Seniority 1</small> : null}</h3>
     <div className="sv-applicants" role="group" aria-label="Applicants from your Case Files">
       {list.map((x, i) => {
@@ -90,10 +92,10 @@ export function AgentsSheet({ company, dept, chapter, list, block, onSend, onSen
       })}
     </div>
     {app && !agentOnRoster(dept, app.card) && <div className="sv-row">
-      <button type="button" className="sv-btn" data-recruit disabled={roster.some(a => slotKey(a.card) === slotKey(app.card)) ? !copyPays(company, roster.find(a => slotKey(a.card) === slotKey(app.card)), app.card) : roster.length >= FIELD.rosterMax} onClick={() => { act.recruit(sel.kind === 'applicant' ? sel.i : 0); setSel({ kind: 'agent', card: app.card }); play('stamp'); }}>Recruit {app.name.split(' ').slice(-1)[0]}</button>
+      <button type="button" className="sv-btn" data-recruit disabled={roster.some(a => slotKey(a.card) === slotKey(app.card)) ? !copyPays(company, roster.find(a => slotKey(a.card) === slotKey(app.card)), app.card) : roster.length >= cap} onClick={() => { act.recruit(sel.kind === 'applicant' ? sel.i : 0); setSel({ kind: 'agent', card: app.card }); play('stamp'); }}>Recruit {app.name.split(' ').slice(-1)[0]}</button>
       {referralsHeld(dept) > 0 && !roster.some(a => slotKey(a.card) === slotKey(app.card)) && <button type="button" className="sv-btn" data-recruit-referral onClick={() => { act.recruitReferral(sel.kind === 'applicant' ? sel.i : 0); setSel({ kind: 'agent', card: app.card }); play('stamp'); }}>Recruit at Seniority 1</button>}
     </div>}
-    <h3 className="sv-fa-h">The roster <small>{roster.length} of {FIELD.rosterMax}</small></h3>
+    <h3 className="sv-fa-h">The roster <small>{roster.length} of {cap}</small></h3>
     <div className="sv-roster" role="group" aria-label="The roster">
       {CLASS_IDS.flatMap(cls => (['a', 'b'] as const).map(f => {
         const a = roster.find(x => slotKey(x.card) === `${cls}_${f}`);
@@ -116,7 +118,7 @@ export function AgentsSheet({ company, dept, chapter, list, block, onSend, onSen
     {dept?.last && <p className="sv-fine" data-last-report>Last report: {dept.last.agent.name} reached day {dept.last.day} and filed {abbreviate(dept.last.gold)} gold.</p>}
     {block && <p className="sv-fine" role="status">{block}</p>}
     <div className="sv-row">
-      <button type="button" className="sv-btn" data-album onClick={() => setSheet({ kind: 'album' })}>Agent Album {roster.length}/{FIELD.rosterMax}</button>
+      <button type="button" className="sv-btn" data-album onClick={() => setSheet({ kind: 'album' })}>Agent Album {roster.length}/{cap}</button>
       <button type="button" className="sv-btn" data-applicants-back onClick={onClose}>Back to the dossier</button>{/* the lead's ruling (docs/43): the Site Visit is a takeover with its own exits; this back is also a useBack step (Escape, the phone's Back) */}
     </div>
     <div className="sv-row"><button type="button" className="sv-btn" data-primary data-start-visit disabled={!!block || (!agent && !app)}
@@ -167,12 +169,12 @@ function AgentFile({ company, dept, a, onSlot, onChap, onTrain, onPins }: { comp
     </div>
   </section>;
 }
-function ApplicantFile({ a, dept, onPins }: { a: Applicant; dept: SiteVisitDept | null; onPins: () => void }) {
+function ApplicantFile({ a, dept, onPins, cap }: { a: Applicant; dept: SiteVisitDept | null; onPins: () => void; /** the roster's size (rosterCap) */ cap: number }) {
   return <section className="sv-file" data-applicant-file={a.card} aria-label={`${a.name}, an applicant`}>
     <div className="sv-file-head"><h3>{a.name}</h3><span className="sv-tag">{classText(a.cls).name} &middot; applicant</span></div>
     <div className="sv-doll sv-doll-short"><div className="sv-doll-big" role="img" aria-label={a.name}><AgentSprite look={a.look} cls={a.cls} /></div></div>
     <div className="sv-sheet-sub" data-applicant-line>{a.copies > 0 ? `Downed by your crew ${a.copies === 1 ? 'once' : `${a.copies} times`}. No hard feelings. Mostly.` : 'A walk-in from the Exit Interview pile.'}
-      {a.best > 0 ? ` Best day: ${a.best}.` : ''} {rosterOf(dept).length < FIELD.rosterMax ? 'Sending them recruits them onto the roster.' : ''}</div>
+      {a.best > 0 ? ` Best day: ${a.best}.` : ''} {rosterOf(dept).length < cap ? 'Sending them recruits them onto the roster.' : ''}</div>
     <PinsRow cls={a.cls} seniority={a.seniority} pins={dept?.agents[a.card]?.pins ?? []} onOpen={onPins} />
   </section>;
 }

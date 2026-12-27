@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { decodeSave, encodeSave } from '../src/v04/engine/save'; // first: the engine's import order
 import type { CompanyState } from '../src/v04/engine/company';
-import { setFeature } from '../src/v04/engine/features';
+import { featureOn, setFeature } from '../src/v04/engine/features';
 import { capFor, capRow, crewGradeOpen, monsterLevelCapFor, setCaps, whyCapped } from '../src/v04/engine/caps';
 import { leapfrogDungeon } from '../src/v04/engine/leapfrog';
 import { LEAPFROG, stampLeapfrog, stepsAt } from '../src/v04/engine/leapfrogSteps';
@@ -45,8 +45,11 @@ describe('leapfrog: the shipped step sizes (Q2\u2019s study, 2026-12-27)', () =>
 });
 
 describe('leapfrog: the switch', () => {
-  it('is off by default, and off changes nothing', () => {
+  // v0.36.1 (the lead's flip): leapfrog ships live; with the switch off nothing changes.
+  it('ships live from v0.36.1; off changes nothing', () => {
     setFeature('leapfrog', null);
+    expect(featureOn('leapfrog')).toBe(true);
+    setFeature('leapfrog', false);
     const c = at(0, 0);
     expect(leapfrogDungeon(c)).toBeNull();
     expect(capFor(c, 'monsterLevel')).toBe(Infinity);

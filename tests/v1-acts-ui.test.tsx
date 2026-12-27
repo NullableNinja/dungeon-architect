@@ -23,6 +23,7 @@ const click = (el: Element | null) => reactAct(() => { (el as HTMLElement).click
 
 beforeEach(() => {
   setFeature('acts', true);
+  setFeature('intro', false); // v0.36.1: the walkthrough ships live; the cases that want it set it on
   resetGuide();
   act.mockClear();
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
@@ -57,6 +58,15 @@ describe('ActsLayer', () => {
     expect(document.querySelector('[data-act-beat="a1:0"]')).not.toBeNull();
     await reactAct(async () => { vi.advanceTimersByTime(BEAT_MS + 10); });
     expect(company.acts?.seen).toContain('a1:0');
+  });
+  it('the cards wait while another modal is open (the away sheet), then show', async () => {
+    company = actsSync(newCompany('v1-acts-ui', 0));
+    const sheet = document.createElement('div'); sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); document.body.appendChild(sheet);
+    await draw();
+    expect(document.querySelector('[data-act-card]')).toBeNull();
+    await reactAct(async () => { sheet.remove(); await Promise.resolve(); });
+    await draw();
+    expect(document.querySelector('[data-act-card="a2.intro"]')).not.toBeNull();
   });
   it('nothing shows over a raid or a result', async () => {
     company = actsSync(newCompany('v1-acts-ui', 0));

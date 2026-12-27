@@ -11,7 +11,11 @@ import {
 
 const withD1 = (c: CompanyState, patch: object): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === 1 ? { ...d, ...patch } : d)) });
 
+// v0.36.1 (the lead's flip): the walkthrough ships live; this block checks the switch-off rules with it turned off.
+const SHIPPED_INTRO = FEATURES.intro;
 describe('staging off: no change for anyone', () => {
+  beforeEach(() => { FEATURES.intro = false; });
+  afterEach(() => { FEATURES.intro = SHIPPED_INTRO; });
   it('with the switch off, a new player company is not staged', () => {
     const c = startRaid(newPlayerCompany('stage-off'), 1);
     expect(introStaged(c, 1)).toBe(false);
