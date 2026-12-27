@@ -58,10 +58,20 @@ function risky(c: CompanyState, d: DungeonState): boolean {
   return !!o && oddsBand(o.win) === 0;
 }
 
+/**
+ * H1 (h1-027, the lead via E9): one task from a source loaded lazily (leapfrog's Market Research clearance, behind its
+ * switch: its engine pulls in caps and the hero roster, so it stays out of the entry). It ranks first among the
+ * upgrades, ahead of Defend; `replacesPaid` retires the paid upgrade row (training a held monster is no help).
+ */
+export interface SourceTask { id: string; title: string; sub: string; why: string; go: NextStep['go']; replacesPaid?: boolean }
+let source: ((c: CompanyState) => SourceTask | null) | null = null;
+let sourceGen = 0;
+export function setTaskSource(fn: ((c: CompanyState) => SourceTask | null) | null): void { source = fn; sourceGen += 1; }
+
 const cache = new WeakMap<CompanyState, Map<string, Task[]>>();
 /** Up to `max` next tasks, ranked (see the module comment). Deterministic for a company, time and day. */
 export function nextTask(c: CompanyState, now: number, today: string, max = 3): Task[] {
-  const key = `${Math.floor(now / 60_000)}:${today}:${max}`;
+  const key = `${Math.floor(now / 60_000)}:${today}:${max}:${sourceGen}`;
   const hit = cache.get(c)?.get(key); if (hit) return hit;
   const deferred = oddsDeferrals();
   const list = build(c, now, today, max);
@@ -96,10 +106,14 @@ function build(c: CompanyState, now: number, today: string, max: number): Task[]
   // 4. Claimables. A Competitor Analysis Field Report waiting comes first (S5's check; the Tavern's red primary files it).
   if (visitReadyToFile(c)) add({ id: 'file-report', text: 'File the report', title: 'File the report', why: 'A Competitor Analysis Field Report waits to be filed.', cost: 'Free', free: true, go: { place: 'tavern' }, sub: 'Free', tier: 'claim' });
   for (const s of rows) if (CLAIM.test(s.id)) add(task(s, 'claim'));
-  // 5. Upgrades: free power, then the Branch buy that pays back soonest, then the best affordable paid fix.
+  // 5. Upgrades: a registered source's task first (h1-027), free power, the Branch buy that pays back soonest, then the
+  // best affordable paid fix.
+  let extra: SourceTask | null = null;
+  try { extra = c.raid ? null : source?.(c) ?? null; } catch { extra = null; }
+  if (extra) add({ id: extra.id, text: extra.title, title: extra.title, why: extra.why, cost: 'Free', free: true, go: extra.go, sub: extra.sub, tier: 'upgrade' });
   for (const s of rows) if (FREE_POWER.test(s.id)) add(task(s, 'upgrade'));
   if (out.length < max) add(branchTask(c, now));
-  if (out.length < max) { for (const s of rows) if (s.id.startsWith('advice:') && !s.free) { add(task(s, 'upgrade', s.cost)); break; } }
+  if (out.length < max && !extra?.replacesPaid) { for (const s of rows) if (s.id.startsWith('advice:') && !s.free) { add(task(s, 'upgrade', s.cost)); break; } }
   // 6. Start the next raid.
   if (!c.raid && out.length < max) {
     add({ id: `defend:${d.n}`, text: `Defend ${dname(d)}`, title: `Defend ${dname(d)}`, why: 'Every raid pays and trains the crew.', cost: 'Free', free: true, go: { defend: true }, sub: 'Next raid', tier: 'raid' });

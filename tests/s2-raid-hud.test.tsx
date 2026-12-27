@@ -229,3 +229,30 @@ describe('S2 board chrome: tap boxes and the board edges (K1, the Big Call under
   });
   it('a stop well inside is where it was', () => { const b = boxY(150); expect(b.y).toBeCloseTo(150 - b.h / 2, 1); });
 });
+
+import { renderToStaticMarkup } from 'react-dom/server';
+// @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
+import { readFileSync } from 'node:fs';
+import { setFeature } from '../src/v04/engine/features';
+import { BattleView } from '../src/v04/ui/BattleView';
+import { BoardStage } from '../src/v04/ui/board/BoardStage';
+describe('S2 × A1 trueScale (preview switch): fighters and board stands at true relative heights, lazily', () => {
+  afterEach(() => { setFeature('trueScale', null); });
+  const saved = (JSON.parse(readFileSync('tests/fixtures/saves/raid-battle.json', 'utf8')) as { company: CompanyState }).company;
+  it('off: no --true-human anywhere (the live game is unchanged)', () => {
+    setFeature('trueScale', false);
+    const battle = renderToStaticMarkup(<BattleView battle={saved.raid!.battle!} speed={1} onDone={() => {}} />);
+    expect(battle).not.toContain('--true-human');
+    const c = startRaid(newCompany('ts-off'), 1);
+    expect(renderToStaticMarkup(<BoardStage company={c} d={c.dungeons[0]!} follow={false} onTile={() => {}} onBossRoom={() => {}} />)).not.toContain('--true-human');
+  });
+  it('on: each fighter box is the container (70% of its width is a human), each board stand a 45 px human', () => {
+    setFeature('trueScale', true);
+    const battle = renderToStaticMarkup(<BattleView battle={saved.raid!.battle!} speed={1} onDone={() => {}} />);
+    expect(battle).toContain('--true-human:70cqi');
+    expect(battle).toContain('container-type:inline-size');
+    const c = newCompany('ts-on');
+    const board = renderToStaticMarkup(<BoardStage company={c} d={c.dungeons[0]!} follow={false} onTile={() => {}} onBossRoom={() => {}} />);
+    if (board.includes('bs-monster')) expect(board).toContain('--true-human:45px');
+  });
+});

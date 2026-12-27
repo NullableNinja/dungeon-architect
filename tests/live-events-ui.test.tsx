@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // E3 live events (doc 72) · the hub, the track, The Shredder and the raid strip render from the slice and act on it.
+import { backStack } from '../src/v04/ui/nav';
 import { act as reactAct, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -38,6 +39,8 @@ async function mount(start: CompanyState, view: (c: CompanyState, act: (fn: (c: 
   return { host, get: () => state, unmount: () => reactAct(() => root.unmount()) };
 }
 const click = (el: Element | null | undefined) => reactAct(() => { (el as HTMLElement).click(); });
+/** K1 Phase 3 (one back pattern): under the GO bar a title bar's back is the back stack (the bar's ‹ Back, Escape). */
+const pressBack = () => reactAct(() => { backStack.pop(); }); // the GO bar's ‹ Back runs the back stack once
 
 // Switch-off rule for the currency merge (E9): these tests check the events' own Red Tape tray (`liveEvents.redTape`,
 // capped at 60). With `currencyMerge` on, the wallet holds Red Tape instead; tests/red-tape-tray.test.ts covers that.
@@ -72,7 +75,7 @@ describe('the Events hub', () => {
     const m = await mount(fresh, (s, act) => <EventsScreen company={s} act={act} onBack={() => { back += 1; }} />);
     expect(m.host.textContent).toContain('Coming Monday');
     expect(m.host.textContent).toContain('after 10 raids');
-    click(m.host.querySelector('[aria-label^="Back to"]'));
+    expect(m.host.querySelector('.k-titlebar[data-back]')).not.toBeNull(); pressBack();
     expect(back).toBe(1);
     m.unmount();
   });
@@ -90,12 +93,12 @@ describe('the Events hub', () => {
   it('Q1-023: the back button names its destination; Red Tape is named, so it never reads as tickets', async () => {
     const m = await mount(opened(), (s, act) => <LiveEventsHost company={s} act={act} />);
     await reactAct(async () => { openEvents('week', 'Raid'); await new Promise(r => setTimeout(r, 0)); });
-    expect(m.host.querySelector('[aria-label="Back to Raid"]')).not.toBeNull();
-    expect(m.host.querySelector('[aria-label="Back to Back"]')).toBeNull();
+    expect(m.host.querySelector('.k-titlebar[data-back="Raid"]')).not.toBeNull(); // names where Back goes (the GO bar's ‹ Back)
+    expect(m.host.querySelector('.k-titlebar[data-back="Back"]')).toBeNull();
     expect(m.host.querySelector('.le-tape')?.textContent).toMatch(/^\d+ Red Tape$/);
     m.unmount();
     const p = await mount(opened(), (s, act) => <>{previewEntry.render({ company: s, act, onClose: () => {} })}</>);
-    expect(p.host.querySelector('[aria-label="Back to Preview"]')).not.toBeNull();
+    expect(p.host.querySelector('.k-titlebar[data-back="Preview"]')).not.toBeNull();
     p.unmount();
   });
   it('Q1-021: while the walkthrough runs, every event surface hides and the tick pauses', async () => {
@@ -117,8 +120,15 @@ describe('the Events hub', () => {
     let closed = 0;
     const m = await mount(opened(), (s, act) => <>{previewEntry.render({ company: s, act, onClose: () => { closed += 1; } })}</>);
     expect(m.host.textContent).toContain('Shred Week');
-    click(m.host.querySelector('[aria-label^="Back to"]'));
+    expect(m.host.querySelector('.k-titlebar[data-back]')).not.toBeNull(); pressBack();
     expect(closed).toBe(1);
+    m.unmount();
+  });
+  it('Escape closes the hub exactly once (the shared back, nav.ts)', async () => {
+    let back = 0;
+    const m = await mount(opened(), (s, act) => <EventsScreen company={s} act={act} onBack={() => { back += 1; }} />);
+    reactAct(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+    expect(back).toBe(1);
     m.unmount();
   });
   it('no floating launcher: S7\'s Events place is the way in (lead, 2026-12-26)', async () => {
