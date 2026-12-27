@@ -53,7 +53,8 @@ export function maxCost(c: CompanyState, core: CoreId): { gold: number; levels: 
  */
 export function CompanyScreen({ company, act, onNotice = () => {}, section, onSectionClose }: { company: CompanyState; act: Act; onNotice?: (m: string) => void; section?: CompanySection; onSectionClose?: () => void }) {
   const [handbook, setHandbook] = useState(section === 'handbook');
-  const [board, setBoard] = useState<BoardroomSection | null>(section === 'directors' || section === 'strategy_board' ? section : null);
+  // S7 (Town, Notice Board): a Board Meeting link opens the Boardroom on its Board Meeting tab, not a drawer of its own
+  const [board, setBoard] = useState<BoardroomSection | null>(section === 'directors' || section === 'strategy_board' || section === 'board_meeting' ? section : null);
   const linked = (id: CompanySection) => (section === id ? onSectionClose : undefined);
   return <div className="v4-screen v4-company">
     {/* Package C step 6 (docs/proposals/pkg-C §5): the subject first: title, the next promotion, training. */}
@@ -62,7 +63,7 @@ export function CompanyScreen({ company, act, onNotice = () => {}, section, onSe
     {/* v0.8 rollout (docs/35): each department appears when it opens; one quiet chip names the next. */}
     <div className="v7-company-row">
       {/* v1.0 R-061 (docs/50): the Board Meeting desk, first: the envelope waits here */}
-      <BoardMeetingDesk company={company} act={act} defaultOpen={section === 'board_meeting'} onClosed={linked('board_meeting')} />
+      <BoardMeetingDesk company={company} act={act} />
       {/* the duplicate Branch Offices drawer is gone: Branch Offices is a Head Office section (six buildings, 2026-12-26) */}
       <Gate company={company} id="site_visits"><SiteVisitDesk company={company} act={act} defaultOpen={section === 'site_visit'} onClosed={linked('site_visit')} /></Gate>{/* v1 docs/54: Competitor Analysis */}
       {strategyBoardVisible(company) && <button type="button" className="v7-entry" data-spot="strategy-board" aria-haspopup="dialog" onClick={() => setBoard('strategy_board')}>
@@ -75,7 +76,7 @@ export function CompanyScreen({ company, act, onNotice = () => {}, section, onSe
     <LockedChip company={company} ids={strategyBoardVisible(company) ? COMPANY_FEATURES.filter(id => id !== 'strategy_board') : COMPANY_FEATURES} />
     <NemesisWall company={company} />{/* v1.0 docs/50: the Nemesis on the HQ wall, once you have met it */}
     {/* One Boardroom (merge map); the dialog keeps the open section's name (Strategy Board / Board of Directors) */}
-    <Drawer open={!!board} onClose={() => { setBoard(null); (linked('directors') ?? linked('strategy_board'))?.(); }} title={board === 'directors' ? 'Board of Directors' : board === 'board_meeting' ? 'Board Meeting' : 'Strategy Board'} wide>
+    <Drawer open={!!board} onClose={() => { setBoard(null); (linked('directors') ?? linked('strategy_board') ?? linked('board_meeting'))?.(); }} title={board === 'directors' ? 'Board of Directors' : board === 'board_meeting' ? 'Board Meeting' : 'Strategy Board'} wide>
       {board && <Boardroom company={company} act={act} section={board} onSection={setBoard} />}</Drawer>
     <HandbookDrawer open={handbook} onClose={() => { setHandbook(false); linked('handbook')?.(); }} company={company} onReplayOrientation={() => { act(requestOrientation); setHandbook(false); }} />
     <SceneBanner id="bg_company" />

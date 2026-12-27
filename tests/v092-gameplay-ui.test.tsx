@@ -34,7 +34,7 @@ import { Drawer } from '../src/v04/ui/paper';
 import { LevelUpToast, companyBadge } from '../src/v04/ui/V04App';
 import { buzz, noteGesture, setHapticsEnabled } from '../src/v04/ui/sound';
 import { awayText, walletTarget } from '../src/v04/ui/AwayGoals';
-import { TavernScreen } from '../src/v04/ui/TavernScreen';
+import { HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hiring is the HiringBoard (the Mixer's Recruit; the Tavern is adventurers)
 import { StaffingPlan } from '../src/v04/ui/StaffingPlan';
 import { TempAgency } from '../src/v04/ui/TempAgency';
 import { Gate } from '../src/v04/ui/Unlocks';
@@ -129,7 +129,7 @@ describe('R-021 / R-022: Auto-continue statement', () => {
     if (!won.lastOutcome?.newDungeon) won = { ...won, dungeons: [...won.dungeons.map(d => ({ ...d, cleared: true })), ...(won.dungeons.some(d => d.n === 2) ? [] : [newDungeon(won.seed, 2, 0)])], lastOutcome: { ...won.lastOutcome!, cleared: true, newDungeon: 2 } };
     return { ...won, tavern: { ...won.tavern, candidates: [] } };
   };
-  it('Relocate team on a dungeon-cleared statement starts the countdown', () => {
+  it('Relocate team on a dungeon-cleared statement staffs the new dungeon; its raids wait for the player (auto only after a clear)', () => {
     vi.useFakeTimers();
     const c = clearedStatement();
     expect(relocateSource(c, 2)).toBe(1);
@@ -140,9 +140,10 @@ describe('R-021 / R-022: Auto-continue statement', () => {
     // v1 juice R-008: the clear's Grand Opening holds the statement (like a drawer) until it is filed.
     click(document.querySelector('[data-grand-continue]'));
     click(document.querySelector('[data-relocate]'));
-    expect(document.body.textContent).toContain('next raid in 4');
-    reactAct(() => { vi.advanceTimersByTime(1000); });
-    expect(document.body.textContent).toContain('next raid in 3');
+    // Tommy (2026-12-27): the new dungeon is the frontier, not cleared yet, so no countdown: the player starts it.
+    expect(document.querySelector('[data-auto-paused="frontier"]')?.textContent).toContain('Auto-continue unlocks once you clear this dungeon');
+    reactAct(() => { vi.advanceTimersByTime(5000); });
+    expect(document.body.textContent).not.toContain('next raid in');
   });
   it('the pause reason is a banner at the top of the statement', () => {
     const c = clearedStatement();
@@ -386,7 +387,7 @@ describe('R-012: Free only where it is free, and a Company badge for free traini
     // One free hire left (TUNING.freeHires is 5): four on staff.
     const c: CompanyState = { ...c0, monsters: [...c0.monsters, { ...c0.monsters[0]!, uid: 'm:extra' }].slice(0, 4), gold: 0 };
     expect(c.monsters).toHaveLength(4);
-    const html = renderToStaticMarkup(<TavernScreen company={c} act={noop} />);
+    const html = renderToStaticMarkup(<HiringBoard company={c} act={noop} />);
     const free = (html.match(/Hire · Free/g) ?? []).length;
     expect(free).toBe(c.tavern.candidates.length);
     expect((html.match(/Your last free hire/g) ?? []).length).toBe(free);
@@ -470,8 +471,8 @@ describe('R-036: no Temp Agency or voucher box before they open', () => {
     expect(document.body.textContent).toMatch(/Temps for D1/);
   });
   it('the Hire tab has no voucher box until the first voucher', () => {
-    expect(renderToStaticMarkup(<TavernScreen company={base('r036-v')} act={noop} />)).not.toContain('Exit Interview vouchers');
-    expect(renderToStaticMarkup(<TavernScreen company={{ ...base('r036-v'), exitVouchers: 1 }} act={noop} />)).toContain('Exit Interview vouchers: 1/');
+    expect(renderToStaticMarkup(<HiringBoard company={base('r036-v')} act={noop} />)).not.toContain('Exit Interview vouchers');
+    expect(renderToStaticMarkup(<HiringBoard company={{ ...base('r036-v'), exitVouchers: 1 }} act={noop} />)).toContain('Exit Interview vouchers: 1/');
   });
 });
 

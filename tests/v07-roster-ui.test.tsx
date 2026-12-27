@@ -4,7 +4,7 @@ import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { refreshTavern } from '../src/v04/engine/actions';
 import { CareerPanel, GradeBadge } from '../src/v04/ui/CareerPanel';
 import { HiringContractCard, PromotePanel, RarityBadge, rarityFrameClass } from '../src/v04/ui/RosterUi';
-import { TavernScreen } from '../src/v04/ui/TavernScreen';
+import { CrewScreen } from '../src/v04/ui/CrewScreen';
 import { MonsterSprite } from '../src/v04/ui/art05';
 import { V07_MONSTER_IDS, type MonsterInstance } from '../src/v04/engine/types';
 import type { Act } from '../src/v04/ui/act';
@@ -54,10 +54,10 @@ describe('v0.7 CareerPanel', () => {
 });
 
 describe('v0.7 tavern, contracts and promotion UI', () => {
-  it('tavern shows a rarity badge and a tiered price on each candidate, and the contracts', () => {
+  it('the Monster Mixer\u2019s Recruit shows a rarity badge and a tiered price on each candidate, and the contracts', () => {
     let c: CompanyState = { ...newCompany('tav'), rank: 6, gold: 1e6, gems: 200, prefs: { autoEquip: true, showAllFeatures: true } }; // v0.8 rollout: contracts open after D3
     c = { ...c, tavern: refreshTavern(c) };
-    const html = renderToStaticMarkup(<TavernScreen company={c} act={act} />);
+    const html = renderToStaticMarkup(<CrewScreen company={c} act={act} />); // v1.0 S3: hiring and contracts are the Monster Mixer's Recruit section
     expect(html.match(/data-candidate=/g)).toHaveLength(3);
     expect(html.match(/v7-rarity-badge/g)!.length).toBeGreaterThanOrEqual(3);
     expect(html).toContain('data-hiring-contracts');

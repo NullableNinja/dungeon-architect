@@ -27,6 +27,7 @@ export const COACH_TARGETS = [
   'boss-room', // board: the Dungeon Heart
   'town-mixer', // Town: the Monster Mixer card, where monsters are hired (S7; S3's Mixer page, room 'crew' #mx-recruit)
   'mixer-recruit', // the Mixer page: a candidate card in its Recruit section ([data-mixer] #mx-recruit [data-candidate])
+  'town-heroes', // Town: the adventurers' Tavern card, the hero side of the firm (opens at b11)
   'town-tavern', // deprecated alias of 'town-mixer' (hiring left the Tavern, 2026-12-27); the layer matches both
   'empty-room', // Dungeons board: the empty minion room
   'hq-career', // HQ: the control that opens the Career sheet (where the attributes live)
@@ -66,6 +67,8 @@ export const COACH_MARKS: readonly CoachMark[] = [
   { id: 'b7.fork', beat: 'b7', target: 'fork', line: 'You choose their path. Pick the painful one.', closeOn: 'target' },
   { id: 'b8.boss', beat: 'b8', target: 'boss-post', line: 'Your strongest monster belongs here.', closeOn: 'target' },
   { id: 'b9.supervisor', beat: 'b9', target: 'supervisor', line: "I'll run the Basement while you're out.", closeOn: 'target', waits: true },
+  // Tommy's framing (doc 43, "Two sides"): the corporation runs both sides and bills both. The hero side arrives here.
+  { id: 'b11.heroes', beat: 'b11', target: 'town-heroes', line: 'The Tavern hires heroes: the other half of the business.', closeOn: 'target', waits: true },
 ];
 export const coachMark = (id: string): CoachMark | undefined => COACH_MARKS.find(m => m.id === id);
 
@@ -91,7 +94,7 @@ export type BeatCard = keyof typeof BEAT_CARDS;
 /** Premise copy (b0). */
 export const PREMISE = {
   title: 'Welcome to middle management',
-  line: 'Heroes want your gold. Your monsters disagree.',
+  line: 'Heroes want your gold. Your monsters disagree. We bill both.',
   action: 'Defend the Basement',
   skip: "I've played before · skip the tour",
 } as const;

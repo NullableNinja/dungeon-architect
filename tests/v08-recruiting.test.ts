@@ -15,7 +15,7 @@ import { setEconLiteR6 } from '../src/v04/engine/econ'; // Package B: these test
 import { isUnlocked } from '../src/v04/engine/unlocks';
 import { arrange, simulatePacing, voucherCandidate } from '../src/v04/engine/simulate';
 import { createRng } from '../src/engine/rng';
-import { TavernScreen } from '../src/v04/ui/TavernScreen';
+import { HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hiring is the HiringBoard (the Mixer's Recruit; the Tavern is adventurers)
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import { StatementDetails } from '../src/v04/ui/results/Statement'; // Package A 06
 import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
@@ -179,12 +179,12 @@ describe('v0.8 recruiting: simulator and UI', () => {
 
   it('Hire tab: shows the voucher count and a free-hire option on each candidate next to the paid button', () => {
     const c = { ...mid(), exitVouchers: 2 };
-    const html = renderToStaticMarkup(createElement(TavernScreen, { company: c, act: () => {} }));
+    const html = renderToStaticMarkup(createElement(HiringBoard, { company: c, act: () => {} }));
     expect(html).toContain('Exit Interview vouchers: 2/3');
     expect(html.match(/data-voucher-hire=/g)?.length).toBe(c.tavern.candidates.length);
     expect(html.match(/Hire free \(voucher\)/g)?.length).toBe(c.tavern.candidates.length);
     expect(html.match(/>Hire · /g)?.length).toBe(c.tavern.candidates.length); // the paid button stays
-    const none = renderToStaticMarkup(createElement(TavernScreen, { company: mid(), act: () => {} }));
+    const none = renderToStaticMarkup(createElement(HiringBoard, { company: mid(), act: () => {} }));
     expect(none).not.toContain('Exit Interview vouchers'); // v0.9.2 R-036 (JUN-14): no "0/3" box before the first voucher
     expect(none).not.toContain('data-voucher-hire');
   });
