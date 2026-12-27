@@ -13173,3 +13173,12 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-042 -->
 ### 20261227-claude-v1-s2-042 — S2 for the lead (E3 inactive): the live-event strip's chips are 44 px targets (preview)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2). liveEvents.css: `.le-strip-name`, `.le-mult` and the strip head go from 36px to var(--tap). The board share holds: 55.9% at 390×844 and 49.3% at 360×740. [Work log](worklogs/claude/20261227-claude-v1-s2-042.md).
+
+<!-- change: 20261227-claude-h1-034 -->
+### 20261227-claude-h1-034 — GO: the open away sheet's action outranks a raid in progress (live bug, the lead's ruling)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead, from the live preview 970ae882: on the raid-battle save with "While you were away" open, GO read "Resume raid · D2".
+  - Cause: `goTaskOf` returned Resume before it checked the sheet, and Defend reads 'collect' only with no raid on, so the sheet was invisible to GO mid-raid.
+  - Ruling: the open modal sheet's action comes first, above resume, loss and Risky.
+  - `ui/shell/GoBar.tsx`: `goTaskOf` / `useGoTask` take `awayOpen`, and the sheet's action ("Collect all", else "Close") is checked first. It is read on the urgent render, not deferred. V04App passes the `awayOpen` it already gives Defend.
+  - tests/k1-gobar.test.tsx: the app test that opens the raid-battle save now expects GO to clear the away sheet first, then Resume. Its toast test resets the toast queue (it read the coin toast that GO's Collect all queues).
+- Evidence: new case in tests/h1-go-loops.test.ts (raid-battle.json with the away sheet open: GO is the sheet's action and never resumes; closed: Resume as before) failed before; tsc 0; vitest 4133 passed; e2e both sizes 184 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-034.md).
