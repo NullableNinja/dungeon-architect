@@ -13389,3 +13389,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - A1's art gate is now: processor → `bake-paper-outline.py` → `bake-paper-outline.py --check` → validators.
 - Merge: the ledger union (1,860 markers). The switch guard now expects no `goBar` (retired by K1) and `LIVE = ['trueScale']`.
 - Evidence: bake check 667/667; validators PASS; tsc 0; vitest 4,301 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-a1-038.md).
+
+<!-- change: 20261227-codex-row2-gear-001 -->
+### 20261227-codex-row2-gear-001 — Row 2 treatment for all current gear icons
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-gear-library`.
+- Repainted the existing 48 weapon, 48 armor and 48 trinket icons in nine source sheets. Preserved published master cells and existing item mappings.
+- Evidence: official writer regenerated all 144 existing gear textures, exact registry comparison and stock gear validator passed.
+- [Work log](worklogs/codex/20261227-codex-row2-gear-001.md).
