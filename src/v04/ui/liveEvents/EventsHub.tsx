@@ -17,6 +17,7 @@ import { closeEvents, eventsFrom, openEvents, useClock, useEventsOpen, type HubT
 import { gameScreen, hubTabs } from './registry';
 import './loadPlugins'; // E3b / E3c registrations, when their folders are present
 import { FootBar, KitButton, PaperTabs, TitleBar } from '../kit'; // K1's kit (LANGUAGE §6b)
+import { useBack } from '../nav';
 import { useStinger } from '../music'; // E7: the finale stinger
 import { eventCue, useEventRoute } from './sound'; // E7's routes and cues (doc 77 §6)
 import './liveEvents.css';
@@ -79,7 +80,8 @@ export function EventsScreen({ company, act, onBack, tab: tabProp, onTab, backLa
   const ref = useRef<HTMLDivElement>(null);
   useEventRoute('events'); // E7 (doc 77 §6): the events music
   useStinger(company.liveEvents?.finale ? `finale:${company.liveEvents.finale.instance}` : null, company.liveEvents?.finale ? 'clear' : null);
-  useEffect(() => { act(c => c); ref.current?.focus(); const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onBack(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { act(c => c); ref.current?.focus(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useBack(true, onBack); // the one back pattern (nav.ts): Escape and the GO bar's Back close the hub once
   const ev = company.liveEvents;
   if (!ev?.instance || eventsHidden(company)) return <ComingSoon company={company} onBack={onBack} backLabel={backLabel} />;
   const week = instanceWeek(ev.instance);

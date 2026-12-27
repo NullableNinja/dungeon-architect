@@ -64,8 +64,8 @@ export function StaffEveryDesk({ company, act, onNotice }: { company: CompanySta
   }}>Staff every desk<small>{reason ?? parts}</small></button>;
 }
 
-/** The idle count line used on Home (Temp Agency chip) and here. */
-export const idleLine = (k: number) => `${k} idle monster${k === 1 ? '' : 's'}: staff them first`;
+/** The idle count line (a leaf module, so the Temp Agency chip needn't load this one); re-exported for older imports. */
+export { idleLine } from './staffingLines';
 
 /**
  * v0.7.2 Staffing plan (Tommy: "a better system for filling rooms with monsters we own"): every dungeon's desks, the

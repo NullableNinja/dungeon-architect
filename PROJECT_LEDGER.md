@@ -10801,6 +10801,38 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-059 -->
+### 20261227-claude-demo1-059 — v0.34.2, corrected: S3 039786e2 (keep fee 1.0×), K1's −9 KB pass, E9 two sides (`leapfrog: P`), Q2 guards, release branch merged back
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 110cefa9 (demo1-058). That head carried S3 9c38dd51, the keep-fee change; the lead was told not to release it.
+- Merged:
+  - the release branch focused-ptolemy @ 87a333c3 (the v0.34.0 live record and 0.34.1);
+  - k1 @ ce7ba96d (the wallet and manage sheets as chunks, 5-character art hashes: −9,025 B);
+  - s3 @ 039786e2 (reverts 9c38dd51: keep fee 1.0×, `TRIAL_RULES = { max: 2, perRefresh: 1 }`, the same code as 357b87db);
+  - E9 @ 24552e4a (two sides; Q2 green 36/36, while a03c3358 is not yet confirmed);
+  - q2 @ 1b9b59e8 (the two-sides and recruit-tier guards, and the studies).
+- features.ts: `leapfrog: P` (on in preview, off live) as the lead's one-line approved change; `recruitTiers` stays P.
+- Evidence:
+  - tsc 0; vitest 4078 passed, 0 failed. On the first run tests/v1-intro-wiring "raid 1 is won…" failed once; it passed on the re-run and alone (about 600 ms), and E6 has been told.
+  - Entry JS 563,350 / 575,000.
+  - Full e2e, live build with the GO bar on (phone + small): 178 passed, 2 skipped, 0 failed (15.3 min).
+  - Preview e2e on 110cefa9: 177 passed, 1 failed (a11y:214, Big Call, S2's board framing, already known), 4 skipped. That run's test files changed under it during the merges, so the total is indicative.
+  - [Work log](worklogs/claude/20261227-claude-demo1-059.md).
+
+<!-- change: 20261227-claude-demo1-058 -->
+### 20261227-claude-demo1-058 — v0.34.2: S5 PS1 portraits and Site Visit map fix, A1 trueScale and look tags, E6 names2, S3 trial limits (each self-funded on the entry)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base bb637b23 (0.34.1).
+- Merged: s5 @ 4201106e, a1 @ ddc2cb2a, e6 @ dbfd3436 and s3 @ 9c38dd51. The version is bumped to 0.34.2 on the lead's instruction ("that round is v0.34.1, or v0.34.2 if the K1-only round ships first").
+- Resolutions:
+  - features.ts keeps `goBar: true` and `recruitTiers`, and adds `trueScale: P` and `names2: P`.
+  - S5's conflicts go to v1-demo's side, except tests/e2e/session.mjs, which takes I1's `/^(company|hq)$/` Company check.
+  - nav-depth: the Trial shifts and Mergers todos are removed (S7's one-name places have landed), and the stale aliases "Temp Agency" and "HR" are dropped.
+- Not yet in: K1's −9,025 B entry pass, which has not been pushed.
+- Evidence:
+  - tsc 0; vitest 4060 passed, 0 failed (plus the 3 nav-depth rows now passing).
+  - Entry JS 571,639 / 575,000 (S5, A1 and E6 net negative); entry CSS 104,249.
+  - Full e2e, live build with the GO bar on (phone + small): 178 passed, 2 skipped, 0 failed (16.7 min).
+  - [Work log](worklogs/claude/20261227-claude-demo1-058.md).
+
 <!-- change: 20261227-claude-demo1-057 -->
 ### 20261227-claude-demo1-057 — version 0.34.1 (the lead's instruction): the K1-only round on top of v0.34.0
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). The lead said: "Ship the K1-only round as v0.34.1 when e2e is 0 failed (bump to 0.34.1)." This commit only changes package.json and package-lock.json, from 0.34.0 to 0.34.1, on 6994e496 (demo1-056).
@@ -11040,6 +11072,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - `RaidView.tsx` HudAlarm: the read is a memo on the deferred company and `useOddsVersion()` (the chip repaints once the read is in); S2's idle slice loop is removed.
   - Tests: S2's "slices sum to the live read" test is kept. S2's generator test is replaced by the same claim for this design (no scratch raid in the render; idle time builds the read; it equals the summed scratch raids).
 - Evidence: tsc 0; vitest 3888 passed (bundle budget included); perf-budget 20 h at 4× CPU, 9 runs: 63–140 ms (all ≤ 150). Phone e2e: the same 68 failures as a clean ea5b243d (inherited from v1-demo), none new. [Work log](worklogs/claude/20261227-claude-h1-023.md).
+
 <!-- change: 20261227-claude-v1-k1-029 -->
 ### 20261227-claude-v1-k1-029 — V04App: under goBar the Defend docks retire; GO gets the fix, the long-press list and the room (lead-owned)
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's follow-ups 2 and 3. Everything is behind the `goBar` switch. The gates are those of k1-030. [Work log](worklogs/claude/20261227-claude-v1-k1-029.md).
@@ -11131,11 +11164,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - The fix: noticesSummary, claimBriefing and comingUp move to src/v04/ui/notices/summary.ts, which imports engine modules only. notices.ts re-exports them and keeps tipOfTheDay, the only read that needs help/.
 - New test: summary.ts imports only from ../../engine/.
 - Gates: tsc 0; v1-notice-board 7 passed. [Work log](worklogs/claude/20261227-claude-s6-042.md).
+
 <!-- change: 20261227-claude-v1-i1-031 -->
 ### 20261227-claude-v1-i1-031 — I1: six buildings integrated: v1-build ea5b243d, K1 GO bar, S7 Town hub, S4 Blacksmith, S3 Mixer, S2 Dungeons, S6 sweep; H1 and S5 held for conflicts
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged v1-build ea5b243d, K1 40c34313, S7 e0b769f6, S4 b7eb3c8e, S3 413e0a69, S2 a93b9b2b and S6 d3a27564. H1 39dd11a1 is held (raid/odds.ts design conflict with S2). S5 16ac33f0 is held (7-file conflict; S5 is merging the tip).
 - Gates: tsc 0; vitest 3,848 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed; entry JS 573,727 / 575,000 gzip. [Work log](worklogs/claude/20261227-claude-v1-i1-031.md).
+
 
 <!-- change: 20261227-claude-two-sides-001 -->
 ### 20261227-claude-two-sides-001 — Doc 43: two sides (the corporation runs both), auto only after a clear, rival-ladder tuning rulings
@@ -11242,6 +11277,51 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-s2-027 — S2 perf: the Defend tap's updates run as a transition (lead-owned V04App.tsx, its own commit): 95–121 ms at 4× CPU, was 146–173
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's request. No engine change. perf-budget phone 20 h: median 85, max 102 (was 131 and 210). Gates: tsc 0; vitest 3,829 passed; phone e2e 88 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-027.md).
 
+<!-- change: 20261227-claude-focus-keep-001 -->
+### 20261227-claude-focus-keep-001 — focus.tsx: focus traps keep the GO bar a Tab away (K1's patch)
+- Date: 2026-12-27 UTC. Actor: Claude (lead), applying K1's exact diff (worklogs/claude/20261227-k1-focus-keep.patch on claude/v1-k1).
+- Every focus trap also cycles through `[data-focus-keep]` regions after its own roots. The GO bar carries the attribute, so a keyboard player reaches Town from a sheet as a finger does (case study rule 2). With goBar off nothing has the attribute, so nothing changes.
+- Checks: tsc 0; focus/sheet/GO-bar vitest slice 210 passed. tests/v10-navigation "Escape and Back close the top sheet first" fails the same way without this change (pre-existing; sent to I1/K1). [Work log](worklogs/claude/20261227-claude-focus-keep-001.md).
+
+<!-- change: 20261227-claude-v1-k1-031 -->
+### 20261227-claude-v1-k1-031 — K1: an e2e GO-bar mode (the preview specs pass with the GO bar on); fixed bottom panels stop above the bar; the focus patch for the lead
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's follow-ups 1 and 4.
+- The session helpers read `goBar`: `barItem('Town')`, GO as Defend, `resumeRaid`, `tapDefend`, and `selectRoom` through the Town's places. tabs, town, first-session, a11y and nav-depth are GO-aware (nav-depth's Settings and raid checks are one tap there).
+- **Gates:** tsc 0; normal phone and small e2e 88 passed, 1 skipped each. Preview phone 47 of 47; preview small 46 of 47 (a raid-board tile under the raid's sticky controls; reported). [Work log](worklogs/claude/20261227-claude-v1-k1-031.md).
+
+<!-- change: 20261227-claude-v1-k1-032 -->
+### 20261227-claude-v1-k1-032 — K1: the e2e GO-bar mode on the six buildings (merge of v1-build 46859ae9); gates
+- Date: 2026-12-27 UTC. Actor: Claude (K1). The GO-mode routes open the Town hub's buildings from the Directory. The S6 names are kept.
+- **Gates:** tsc 0; vitest 3849 passed, 0 failed; normal phone and small e2e 89 passed, 1 skipped each.
+- Preview with the GO bar on: phone 47 passed, 1 failed; small 46 passed, 2 failed. All three also fail with the GO bar off, so they predate this work: town:32 (Store is a 7th card) and small a11y:22 (a Mixer bulk button partly obscured). [Work log](worklogs/claude/20261227-claude-v1-k1-032.md).
+
+<!-- change: 20261227-claude-chatgpt-code-001 -->
+### 20261227-claude-chatgpt-code-001 — ChatGPT coding queue (C1–C5)
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Tommy asked to split coding work with ChatGPT so the two run in parallel. New docs/CHATGPT_CODE_QUEUE.md: C1 an independent QA playthrough (tests/qa only), C2 rival ladder content (10 classes, 100 firms), C3 Tommy's "one side, then the other" three-act story and content, C4 the native packaging gate (Capacitor Android plus a persistence check), C5 portrait stages PS2+ (HOLD until Tommy approves PS1). Each package has owned paths that avoid the live Claude streams; Claude reviews and merges. Docs only. [Work log](worklogs/claude/20261227-claude-chatgpt-code-001.md).
+
+
+
+<!-- change: 20261227-claude-v1-s3-026 -->
+### 20261227-claude-v1-s3-026 — merge `claude/v1-build` (ea5b243d) into `claude/v1-s3`
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-026.md).
+
+<!-- change: 20261227-claude-v1-s3-027 -->
+### 20261227-claude-v1-s3-027 — rooms.ts: the mixer alias; hiring links go to the Monster Mixer; routes rows flipped (lead-owned, small)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3), at the lead's request.
+- **rooms.ts:**
+  - `ROOM_ALIAS { blacksmith, mixer }` with `MIXER`;
+  - `LEGACY_TAB.hire` now opens the crew room (every "hire" link goes to the Mixer);
+  - the Tavern line is "Adventurers and rival firms";
+  - the A to Z and HQ rows follow.
+- V04App gives the Tavern `onGo`.
+- **routes.ts:** row 23 is the Tavern (the adventurers' place). Hiring, contracts and vouchers move to the Mixer, Careers loses its todo, and Mergers and trial shifts wait only on the Town signs (S7). [Work log](worklogs/claude/20261227-claude-v1-s3-027.md).
+
+<!-- change: 20261227-claude-v1-s3-028 -->
+### 20261227-claude-v1-s3-028 — S3: the Tavern is the adventurers' place; monster hiring is the Monster Mixer's
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Lands with S7's Town cards and E6's walkthrough line.
+- The Tavern page points to the Mixer ("Hire at the Monster Mixer", with free-hire and voucher state) and to Competitor Analysis. No candidates or contracts.
+- Old saves carry over: the Mixer reads the same `company.tavern`. The hiring tests render `HiringBoard`.
+- Gates: tsc 0; vitest 3,840 passed (help-hub fixed in 027); phone e2e 110 passed. The 68 failures (tabs, town, a11y) are S6's Head Office / Blacksmith renames and also fail on bare v1-build. [Work log](worklogs/claude/20261227-claude-v1-s3-028.md).
 <!-- change: 20261227-claude-v1-s5-041 -->
 ### 20261227-claude-v1-s5-041 — S5: the rival ladder in Competitor Analysis ("Run Level N", milestone, ladder strip) and "Run it again" on the Field Report
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, E9, DEMO-1.
@@ -11266,11 +11346,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Gates: tsc 0; vitest 3,857 passed; phone 89/89; small 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-043.md).
 
 
-<!-- change: 20261227-claude-focus-keep-001 -->
-### 20261227-claude-focus-keep-001 — focus.tsx: focus traps keep the GO bar a Tab away (K1's patch)
-- Date: 2026-12-27 UTC. Actor: Claude (lead), applying K1's exact diff (worklogs/claude/20261227-k1-focus-keep.patch on claude/v1-k1).
-- Every focus trap also cycles through `[data-focus-keep]` regions after its own roots. The GO bar carries the attribute, so a keyboard player reaches Town from a sheet as a finger does (case study rule 2). With goBar off nothing has the attribute, so nothing changes.
-- Checks: tsc 0; focus/sheet/GO-bar vitest slice 210 passed. tests/v10-navigation "Escape and Back close the top sheet first" fails the same way without this change (pre-existing; sent to I1/K1). [Work log](worklogs/claude/20261227-claude-focus-keep-001.md).
+<!-- change: 20261227-claude-v1-s3-029 -->
+### 20261227-claude-v1-s3-029 — S3: the Town's hiring actions land on the Mixer's Recruit section (requestCrew('recruit'))
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Adds 'recruit' to S7's CrewRequest, with S7's OK. The Mixer takes it once and scrolls to #mx-recruit. Test added. [Work log](worklogs/claude/20261227-claude-v1-s3-029.md).
 <!-- change: 20261227-claude-v1-s5-044 -->
 ### 20261227-claude-v1-s5-044 — S5: the in-tray's free hire points at the Monster Mixer (hiring left the Tavern)
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S7.
@@ -11317,6 +11395,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - `PromotionCard.tsx` is a shell over `PromotionCardBody.tsx`, warmed at idle and rendered synchronously once loaded. `LiaisonDesk.tsx` is split from `Liaison.tsx`. [Work log](worklogs/claude/20261227-claude-v1-s5-051.md).
 
+<!-- change: 20261227-claude-v1-s5-052 -->
+### 20261227-claude-v1-s5-052 — S5 for S7: `ui/hq/competitorStatus.ts`, an entry-light leaf (competitorStatus plus ladderCard) for the Town's Tavern card
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S7.
+- It imports only siteVisitSave, the lock text and the feature switch. `ladderCard` gives "Run Level N"'s level and the farmed level without loading the ladder engine. competitor.ts re-exports the status, and its full read stays lazy. [Work log](worklogs/claude/20261227-claude-v1-s5-052.md).
+
+<!-- change: 20261227-claude-v1-s5-053 -->
+### 20261227-claude-v1-s5-053 — S5: A1's trueScale in Competitor Analysis: scene actors (walk, fight, foes, Chaperone) at true height; cards stay fit-to-box
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- `SceneAgent`, `SceneFoe` and `SceneMonster` (visitArt) use `TrueScaleCharacter`/`TrueScaleMonster`. `.sv-actor` sets `--true-human: 96px`, and the battle drops its box-size classes under `trueScale`. [Work log](worklogs/claude/20261227-claude-v1-s5-053.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
@@ -11347,47 +11435,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e9-037 -->
 ### 20261227-claude-v1-e9-037 — Sell market intel recalibrated on a whole trip's Intel (Site Visit + ladder, ≤ 1,400 + ladderIntel), gold at level 1: ≤ 18% of any playable trip's gold
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Q2's LONG run measured 141–397%). tsc 0; rival-ladder 21 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-037.md).
-
-<!-- change: 20261227-claude-v1-k1-031 -->
-### 20261227-claude-v1-k1-031 — K1: an e2e GO-bar mode (the preview specs pass with the GO bar on); fixed bottom panels stop above the bar; the focus patch for the lead
-- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's follow-ups 1 and 4.
-- The session helpers read `goBar`: `barItem('Town')`, GO as Defend, `resumeRaid`, `tapDefend`, and `selectRoom` through the Town's places. tabs, town, first-session, a11y and nav-depth are GO-aware (nav-depth's Settings and raid checks are one tap there).
-- **Gates:** tsc 0; normal phone and small e2e 88 passed, 1 skipped each. Preview phone 47 of 47; preview small 46 of 47 (a raid-board tile under the raid's sticky controls; reported). [Work log](worklogs/claude/20261227-claude-v1-k1-031.md).
-
-<!-- change: 20261227-claude-v1-k1-032 -->
-### 20261227-claude-v1-k1-032 — K1: the e2e GO-bar mode on the six buildings (merge of v1-build 46859ae9); gates
-- Date: 2026-12-27 UTC. Actor: Claude (K1). The GO-mode routes open the Town hub's buildings from the Directory. The S6 names are kept.
-- **Gates:** tsc 0; vitest 3849 passed, 0 failed; normal phone and small e2e 89 passed, 1 skipped each.
-- Preview with the GO bar on: phone 47 passed, 1 failed; small 46 passed, 2 failed. All three also fail with the GO bar off, so they predate this work: town:32 (Store is a 7th card) and small a11y:22 (a Mixer bulk button partly obscured). [Work log](worklogs/claude/20261227-claude-v1-k1-032.md).
-
-<!-- change: 20261227-claude-chatgpt-code-001 -->
-### 20261227-claude-chatgpt-code-001 — ChatGPT coding queue (C1–C5)
-- Date: 2026-12-27 UTC. Actor: Claude (lead). Tommy asked to split coding work with ChatGPT so the two run in parallel. New docs/CHATGPT_CODE_QUEUE.md: C1 an independent QA playthrough (tests/qa only), C2 rival ladder content (10 classes, 100 firms), C3 Tommy's "one side, then the other" three-act story and content, C4 the native packaging gate (Capacitor Android plus a persistence check), C5 portrait stages PS2+ (HOLD until Tommy approves PS1). Each package has owned paths that avoid the live Claude streams; Claude reviews and merges. Docs only. [Work log](worklogs/claude/20261227-claude-chatgpt-code-001.md).
-
-<!-- change: 20261227-claude-v1-s3-026 -->
-### 20261227-claude-v1-s3-026 — merge `claude/v1-build` (ea5b243d) into `claude/v1-s3`
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-026.md).
-
-<!-- change: 20261227-claude-v1-s3-027 -->
-### 20261227-claude-v1-s3-027 — rooms.ts: the mixer alias; hiring links go to the Monster Mixer; routes rows flipped (lead-owned, small)
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3), at the lead's request.
-- **rooms.ts:**
-  - `ROOM_ALIAS { blacksmith, mixer }` with `MIXER`;
-  - `LEGACY_TAB.hire` now opens the crew room (every "hire" link goes to the Mixer);
-  - the Tavern line is "Adventurers and rival firms";
-  - the A to Z and HQ rows follow.
-- V04App gives the Tavern `onGo`.
-- **routes.ts:** row 23 is the Tavern (the adventurers' place). Hiring, contracts and vouchers move to the Mixer, Careers loses its todo, and Mergers and trial shifts wait only on the Town signs (S7). [Work log](worklogs/claude/20261227-claude-v1-s3-027.md).
-
-<!-- change: 20261227-claude-v1-s3-028 -->
-### 20261227-claude-v1-s3-028 — S3: the Tavern is the adventurers' place; monster hiring is the Monster Mixer's
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Lands with S7's Town cards and E6's walkthrough line.
-- The Tavern page points to the Mixer ("Hire at the Monster Mixer", with free-hire and voucher state) and to Competitor Analysis. No candidates or contracts.
-- Old saves carry over: the Mixer reads the same `company.tavern`. The hiring tests render `HiringBoard`.
-- Gates: tsc 0; vitest 3,840 passed (help-hub fixed in 027); phone e2e 110 passed. The 68 failures (tabs, town, a11y) are S6's Head Office / Blacksmith renames and also fail on bare v1-build. [Work log](worklogs/claude/20261227-claude-v1-s3-028.md).
-<!-- change: 20261227-claude-v1-s3-029 -->
-### 20261227-claude-v1-s3-029 — S3: the Town's hiring actions land on the Mixer's Recruit section (requestCrew('recruit'))
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Adds 'recruit' to S7's CrewRequest, with S7's OK. The Mixer takes it once and scrolls to #mx-recruit. Test added. [Work log](worklogs/claude/20261227-claude-v1-s3-029.md).
 
 <!-- change: 20261227-claude-v1-s3-030 -->
 ### 20261227-claude-v1-s3-030 — merge `claude/v1-build` (3f28e771) into `claude/v1-s3` (rooms.ts and routes.ts resolved: each side's own rows kept)
@@ -11459,6 +11506,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged Q2 `claude/v1-q2` `f2f5b62` at the lead's request (with E9): Q2's current rival-ladder guard (same file I2 took in i2-050), the new two-sides-guard test, and sim tools (marcus.ts, rivalLadderStudy.ts). Gates: tsc 0; vitest 286 files / 3961 passed / 237 skipped / 46 todo / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head 1afb96f (with E9): 89 passed / 1 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-i2-052.md).
 
+
 <!-- change: 20261227-claude-v1-i1-033 -->
 ### 20261227-claude-v1-i1-033 — I1: v1-build 2c8ac234, K1 GO-bar follow-ups, S4, and the hiring move (S3 plus S7) in one round
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
@@ -11471,7 +11519,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - The Town signs "HR" and "Temp Agency" are now "Mergers" and "Trial shifts" (Directory links under the Monster Mixer). The in-tray's free hire reads "A free hire at the Monster Mixer" and opens Crew.
 - `routes.ts`: Mergers (1 tap, the Mixer card's Merge N) and Trial shifts (2 taps, the sheet opens itself) pass, so their `wrong` notes, todos and stale aliases ("HR", "Temp Agency") are removed.
 - Gates: tsc 0; vitest 3,903 passed; town, a11y, nav-depth and tabs e2e 94/94. [Work log](worklogs/claude/20261226-claude-v1-town-049.md).
-
 
 <!-- change: 20261226-claude-v0331-live-001 -->
 ### 20261226-claude-v0331-live-001 — v0.33.1 verified live
@@ -11633,11 +11680,20 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
 - Takes E9's green head, which carries the new hero upgrade price. The two call sites change in the merge commit. [Work log](worklogs/claude/20261227-claude-v1-s4-020.md).
 
-<!-- change: 20261227-claude-v1-i1-035 -->
-### 20261227-claude-v1-i1-035 — I1: v1-build 4d4da099, K1, S6, H1, S3 and S4 (with E9 a55095cd); S5 held at the 575,000 entry cap
-- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
-- Merged v1-build 4d4da099, K1 b3dcb87a, S6 8aeb223b, H1 c69a269e, S3 41c8d083 and S4 050dedf9. S5 76eabaaf is held: it would cross the absolute cap. Entry JS gzip -9 574,968 / 575,000.
-- Gates: tsc 0; vitest 3,959 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-035.md).
+<!-- change: 20261227-claude-v1-e9-038 -->
+### 20261227-claude-v1-e9-038 — Q2's latest rival-ladder guard and study (-050, quiet trips per the lead's option (a)) taken unchanged
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead). Full vitest 3929 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-038.md).
+
+<!-- change: 20261227-claude-v1-e9-039 -->
+### 20261227-claude-v1-e9-039 — features.ts and company.ts (lead-owned): the `leapfrog` switch (off everywhere) and `rivalLadder.lfBase`
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's item 3). Three lines. [Work log](worklogs/claude/20261227-claude-v1-e9-039.md).
+
+<!-- change: 20261227-claude-v1-e9-040 -->
+### 20261227-claude-v1-e9-040 — leapfrog caps (engine, behind `leapfrog`, off): villains' monster level and crew grade follow the heroes' ladder step, heroes' level follows dungeons cleared; sideCaps for the gauge and GO
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's item 3).
+- New: `leapfrog.ts` (eager leaf), `leapfrogHeroes.ts`, `leapfrogView.ts` and `rivalLadderPay.ts` (lazy).
+- E8's `caps.ts` gets hooks only.
+- tsc 0; full vitest 3937 passed, 0 failed; entryJs 574,945 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-040.md).
 
 <!-- change: 20261227-claude-v1-i1-036 -->
 ### 20261227-claude-v1-i1-036 — I1: e2e selectRoom's GO-bar path checks data-room (ROOM_TITLE was removed by S6); preview failures 139 → 5
@@ -11648,9 +11704,24 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-leapfrog-gate-001 — Doc 43: the leapfrog villain gate, character scale, names v2, three acts
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Four decision rows: the Market Research clearance for the next frontier dungeon under leapfrog (lead ruling from E9 and Q2's sims, pending Tommy's confirmation), true character scale, names v2, and Tommy's three-act structure. Docs only. [Work log](worklogs/claude/20261227-claude-leapfrog-gate-001.md).
 
-<!-- change: 20261227-claude-v1-e9-038 -->
-### 20261227-claude-v1-e9-038 — Q2's latest rival-ladder guard and study (-050, quiet trips per the lead's option (a)) taken unchanged
-- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead). Full vitest 3929 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-038.md).
+<!-- change: 20261227-claude-v1-e9-041 -->
+### 20261227-claude-v1-e9-041 — leapfrog: monster cap fitted to real play, and the lead's lever (agent power stops at the top ladder level the villains allow); the villain-side gate needs a ruling
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Q2's study, the lead's lever). Behind `leapfrog` (off).
+- On 8 seeds with the lever at 5 levels a step: gap 2–3, but heroes lead 68–86%. The villain side needs a gate (b) to alternate.
+- tsc 0; full vitest 3938 passed, 0 failed; entryJs 574,991 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-041.md).
+
+<!-- change: 20261227-claude-v1-e9-042 -->
+### 20261227-claude-v1-e9-042 — leapfrog tuned: 5 ladder levels a hero step (2 after level 100), the lever's room = bite; gap ≤ 2 and no stall pass, villains lead only 0–14%
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's rulings via Q2). Behind `leapfrog` (off).
+- On 8 × 40 h: gap 1–2, stall ≤ 1.3 h, heroes lead 37–77%, villains 0–14%.
+- tsc 0; full vitest 3938 passed, 0 failed; entryJs 574,995 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-042.md).
+
+<!-- change: 20261227-claude-v1-e9-043 -->
+### 20261227-claude-v1-e9-043 — leapfrog frontier gate (Market Research clearance) + step tuning 6.5 / 3 / 1: gap 2 and no-progress ≤ 0.31 h pass; leadership 15–38% and waits 1.6–2.9 h are close
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's rulings). Behind `leapfrog` (off).
+- The eager gate check is in leapfrog.ts and raid.ts; the release and copy are lazy.
+- tsc 0; leapfrog 13 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-043.md).
+
 <!-- change: 20261227-claude-v1-q2-050 -->
 ### 20261227-claude-v1-q2-050 — Q2: rival-ladder quiet trips count only stuck Intel (lead, option (a)); on E9's 10c4ee5b 19 of 21 pass, and the sell rate (about 145% of trip gold) fails; recruit-tier guards planned
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On f2f5b62b.
@@ -11764,6 +11835,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-s3-051 — revert 050: the keep fee back to 1.0× (recruit tiers green at 357b87db's numbers)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead re-ruled the band to ≤ 3.5× and cancelled the 1.5× pre-ruling; Q2 has 5/5 green on 357b87db. No commons cap. [Work log](worklogs/claude/20261227-claude-v1-s3-051.md).
 
+<!-- change: 20261227-claude-v1-i1-035 -->
+### 20261227-claude-v1-i1-035 — I1: v1-build 4d4da099, K1, S6, H1, S3 and S4 (with E9 a55095cd); S5 held at the 575,000 entry cap
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged v1-build 4d4da099, K1 b3dcb87a, S6 8aeb223b, H1 c69a269e, S3 41c8d083 and S4 050dedf9. S5 76eabaaf is held: it would cross the absolute cap. Entry JS gzip -9 574,968 / 575,000.
+- Gates: tsc 0; vitest 3,959 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-035.md).
+
 <!-- change: 20261227-claude-v1-a1-023 -->
 ### 20261227-claude-v1-a1-023 — A1: portrait stages PS2–PS5 (13 biomes) with the PS1 review rules
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request; Tommy approved PS1 (PR #94). Branch `claude/v1-a1`.
@@ -11870,6 +11947,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged S5 4201106e, S3 039786e2, A1 ddc2cb2a and E6 dbfd3436 on the v0.34.x candidate 715027e0. S2 31784c63 dropped as a no-op merge. Entry JS gzip -9 571,633 / 575,000.
 - Gates (live build, goBar on): tsc 0; vitest 4,063 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-039.md).
 
+<!-- change: 20261227-claude-h1-027 -->
+### 20261227-claude-h1-027 — nextTask: a lazily registered task source (for leapfrog's Market Research clearance, behind its switch)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead via E9: GO offers "Market Research: rival level N" while the frontier gate holds the next dungeon.
+  - leapfrogView (gated, clearanceLevel, sideCaps) is only on claude/v1-e9 and pulls in caps and the hero roster, so it cannot sit in nextTask's entry path.
+  - `engine/nextTask.ts`: `setTaskSource(fn)`. The task it returns (`SourceTask`: id, title, sub, why, go, `replacesPaid`) ranks first in the upgrade tier, ahead of free power, the Branch buy and Defend. `replacesPaid` retires the paid fix row; a Branch buy is income and stays.
+  - The cache key carries the source's generation; no source means today's list exactly.
+  - E9 owns the source (a lazy `leapfrogGo` module reading leapfrogView, registered at boot when `leapfrog` is on).
+- Evidence: new test in tests/h1-next-task.test.ts. It failed before (no `setTaskSource`) and checks the control (without `replacesPaid` the paid fix is listed); tsc 0; vitest 4064 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-027.md).
 <!-- change: 20261227-claude-v1-k1-039 -->
 ### 20261227-claude-v1-k1-039 — K1: v1-ui merged (GO-mode expectRoom, S2's raid fit); raid-room back to 0.55 / 0.40; the 232 px floor override removed
 - Date: 2026-12-27 UTC. Actor: Claude (K1). Per S2's measurement after s2-029, the raid's board meets the old floors above the bar.
@@ -11934,9 +12019,172 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged K1 86228c4d, S2 6f945c96 and S7 82af4c53. In art-table.mjs, S5's skip list is `SKIP_GROUPS` and K1's lazy chunk is `LAZY_GROUPS`. S5 5b0eade4 was dropped as a no-op. Entry JS gzip -9 558,714 / 575,000.
 - Gates (live build, goBar on): tsc 0; vitest 4,067 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-040.md).
 
+<!-- change: 20261227-claude-v1-s3-052 -->
+### 20261227-claude-v1-s3-052 — bundle split 1/2: the Temp Agency's `idleLine` moves to a leaf module (staffingLines.ts)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). StaffingPlan re-exports it. Part of K1 and S7's ~5.7 KB entry split. [Work log](worklogs/claude/20261227-claude-v1-s3-052.md).
+
+<!-- change: 20261227-claude-v1-s3-053 -->
+### 20261227-claude-v1-s3-053 — bundle split 2/2: `StaffingPlanLazy` in lazyScreens.ts (K1's ManageDrawerLazy pattern)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Lead file, its own commit. A closed `none` plan renders nothing; S2 and S7 switch their call sites next. Gates: tsc 0; vitest 4,001 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-053.md).
+
+<!-- change: 20261227-claude-v1-e9-044 -->
+### 20261227-claude-v1-e9-044 — leapfrog: a won replay opens a held frontier only on a save that played with leapfrog (off = today's rule exactly)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`, after merging v1-build 8665e93d). Full vitest 3992 passed, 0 failed; entryJs 574,534 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-044.md).
+
+<!-- change: 20261227-claude-v1-e9-045 -->
+### 20261227-claude-v1-e9-045 — Q2's current rivalLadderStudy.ts (v1-q2 0061acee, with LadderHooks) taken unchanged, so a merge sees no conflict
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Q2's request). [Work log](worklogs/claude/20261227-claude-v1-e9-045.md).
+
+<!-- change: 20261227-claude-v1-e9-046 -->
+### 20261227-claude-v1-e9-046 — leapfrog tuned to the lead's targets: a hero step every 18 levels + every 10th, 3 for clearing class 1, then one a level; heroes may lead by 2. All guards pass on Q2's 8 seeds
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's rulings). Behind `leapfrog` (off).
+- Side shares 37–63%, lead changes median 8, gap 2, no progress ≤ 0.34 h, wait ≤ 1.77 h. On fresh seeds 9–16 the wait reaches 2.5 h.
+- tsc 0; full vitest 3992 passed, 0 failed; entryJs 574,574 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-046.md).
+<!-- change: 20261227-claude-v1-q2-054 -->
+### 20261227-claude-v1-q2-054 — Q2: rival ladder 21/21 on E9's a4d0a56f and cleared for the preview; recruit tiers fail hires/h (6.1× off, band 1.0–2.5×)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On a7fc2cc6.
+- DEMO-1 is told. The recruit-tier study's desk measure is now averaged over the hour. [Work log](worklogs/claude/20261227-claude-v1-q2-054.md).
+<!-- change: 20261227-claude-v1-q2-055 -->
+### 20261227-claude-v1-q2-055 — Q2: recruit tiers on S3's backstop (85422a8a): hires/h 4.6× off (band ≤ 2.5×) and one seed's desks 0.909 fail; TRIAL_MAX 2 next
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 861c7b44.
+- 3 of 5 pass. [Work log](worklogs/claude/20261227-claude-v1-q2-055.md).
+<!-- change: 20261227-claude-v1-q2-056 -->
+### 20261227-claude-v1-q2-056 — Q2: two-sides (leapfrog) study and guards; on E9's 4fa27284 the first seed has villains leading 77% and the gap at 12, and neither side ever capped
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 267255ff.
+- The study is built on the ladder study's new optional hooks, with Q2's hero driver. The 8-seed run is in progress. [Work log](worklogs/claude/20261227-claude-v1-q2-056.md).
+<!-- change: 20261227-claude-v1-q2-057 -->
+### 20261227-claude-v1-q2-057 — Q2: two sides on E9's 4fa27284, 8 seeds: villains lead 80.5% and the gap reaches 12–14; neither cap binds (monster cap 75–190 against real levels of 19–57)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On efe0ac84.
+- The study logs monster levels, the frontier and the time between clears, for E9's tune. [Work log](worklogs/claude/20261227-claude-v1-q2-057.md).
+<!-- change: 20261227-claude-v1-q2-058 -->
+### 20261227-claude-v1-q2-058 — Q2: two-sides no-stall guard counts progress on either side (lead); the fitted monster cap (a) approved, the dungeon gate (b) rejected
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 619754ed.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-058.md).
+<!-- change: 20261227-claude-v1-q2-059 -->
+### 20261227-claude-v1-q2-059 — Q2: two-sides no-stall re-ruled with the dungeon gate (a playable action always, and a wait for a step ≤ 2 h)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 89f11460.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-059.md).
+<!-- change: 20261227-claude-v1-q2-060 -->
+### 20261227-claude-v1-q2-060 — Q2: two-sides baseline sweep (no gate): at levelsPerStep 6 the lead shares pass (villains 27%, heroes 52%), the gap is 4–6; the stall measure starts at the first trip
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 35dadcec.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-060.md).
+<!-- change: 20261227-claude-v1-q2-061 -->
+### 20261227-claude-v1-q2-061 — Q2: two-sides lead-change guard (≥ 6 in 40 h); on E9's d6f0ae64 villains lead 0–4% and heroes 54–81%, with gap, stall and wait passing
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 0960efc6.
+- The gate goes first, then the step rates (the lead). [Work log](worklogs/claude/20261227-claude-v1-q2-061.md).
+<!-- change: 20261227-claude-v1-q2-062 -->
+### 20261227-claude-v1-q2-062 — Q2: two-sides study reads E9's dungeon gate (`capped.expansion`); grid and recruit-tier reruns in progress
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 0061acee.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-062.md).
+<!-- change: 20261227-claude-v1-q2-063 -->
+### 20261227-claude-v1-q2-063 — Q2: two-sides grid on E9's gate: 7/1/3 passes shares (villains 36%, heroes 31%), gap 2, stall and wait, and fails lead changes (4, needs ≥ 6); the recruit-tier desk guard uses the median of per-seed differences
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 9e9fafeb.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-063.md).
+<!-- change: 20261227-claude-v1-q2-064 -->
+### 20261227-claude-v1-q2-064 — Q2: recruit tiers green, 5/5 on S3's 357b87db (hires/h re-ruled to ≤ 3.5× off; measured 3.02×)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On a1555ce9.
+- Keep fee 1.0×, TRIAL_MAX 2. [Work log](worklogs/claude/20261227-claude-v1-q2-064.md).
+<!-- change: 20261227-claude-v1-q2-065 -->
+### 20261227-claude-v1-q2-065 — Q2: two sides: 7/1/3 passes every guard on 8 seeds (villains 36%, heroes 31%, 4 lead changes, gap 2, wait ≤ 1.8 h); guard 1b set to ≥ 4 (lead); recommended to E9 as the default
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 238fe34d.
+- E9's 24552e4a defaults fail guard 1 (villains 24%). Out of sample, seed 14 waits 2.40 h under 7/1/3. [Work log](worklogs/claude/20261227-claude-v1-q2-065.md).
+<!-- change: 20261227-claude-v1-q2-066 -->
+### 20261227-claude-v1-q2-066 — Q2: two-sides guard 1 also scored half-even (each side's lead + ½ even 35–65%); 7/1/3 is the default (lead)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 093890da.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-066.md).
+<!-- change: 20261227-claude-v1-q2-067 -->
+### 20261227-claude-v1-q2-067 — Q2: two-sides final guards (lead): lead + ½ even 35–65%, ≥ 6 lead changes, gap ≤ 2, stall ≤ 0.5 h, wait ≤ 2 h; E9 keeps 24552e4a plus the L80 step
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 5d7bef1f.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-067.md).
+<!-- change: 20261227-claude-v1-q2-068 -->
+### 20261227-claude-v1-q2-068 — Q2: two sides GREEN on E9's 24552e4a under the lead's final guards (36/36: Farm, lead + ½ even, ≥ 6 changes, gap ≤ 2, stall and wait)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 8e3f2dce.
+- The lead and DEMO-1 are told. [Work log](worklogs/claude/20261227-claude-v1-q2-068.md).
+
+<!-- change: 20261227-claude-v1-i1-041 -->
+### 20261227-claude-v1-i1-041 — I1: S3 StaffingPlanLazy, S5 competitorStatus leaf and v1-build bdbf7566 (leapfrog behind its switch) merged; K1's Phase 3 lists routed
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged S3 61d7f288, S5 39c01745 and v1-build bdbf7566. lazyScreens.ts is a union of K1's and S3's lazy blocks. Entry JS gzip -9 559,051 / 575,000.
+- Gates (live build, goBar on): tsc 0; vitest 4,087 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-041.md).
+
+<!-- change: 20261227-claude-v1-k1-046 -->
+### 20261227-claude-v1-k1-046 — rooms.ts, nav/routes.ts and HubMore: the A–Z is generated from the places' one names (lead, Q3 and S6 files, separate commit)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.2. `EVERYTHING` comes from nav/places.ts. Route rows take `placeName(id)`, and 27 stale aliases are gone. Search matches `also`. The gates are those of k1-047. [Work log](worklogs/claude/20261227-claude-v1-k1-046.md).
+
+<!-- change: 20261227-claude-v1-k1-047 -->
+### 20261227-claude-v1-k1-047 — K1: nav/places.ts, one name per place, the source of the A–Z and the route table's names; drift test
+- Date: 2026-12-27 UTC. Actor: Claude (K1). The A–Z has 38 entries (aliases collapsed into search words).
+- **Gates:** tsc 0; vitest 4005 passed, 0 failed; entry JS 565,581 / 575,000 (+504 B). [Work log](worklogs/claude/20261227-claude-v1-k1-047.md).
+
+<!-- change: 20261227-claude-v1-k1-048 -->
+### 20261227-claude-v1-k1-048 — K1: one back pattern, the shell's own duplicates (the title bar's ‹, the kit TitleBar's ‹) retire under the GO bar
+- Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.1. The bar's ‹ Back (the back stack) is the only back. `data-up` and `data-back` name where it goes.
+- **Gates:** tsc 0; vitest 4008 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-048.md).
+
+<!-- change: 20261227-claude-v1-k1-049 -->
+### 20261227-claude-v1-k1-049 — K1: evidence shot for the one back pattern (a drill-in title bar under the GO bar, 390×844)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). Evidence only. [Work log](worklogs/claude/20261227-claude-v1-k1-049.md).
+
+<!-- change: 20261226-claude-v1-town-052 -->
+### 20261226-claude-v1-town-052 — Town: one back pattern under the GO bar (the feature overlay's ‹ Town hides)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), K1's phase 3.1 via I1. A preview feature opened full screen in the Town (the Store, the Bestiary, the Endless Dungeon) shows no back button of its own while `goBar` is on. It is on the back stack (`useBack`), so the bar's ‹ Back closes it. With the switch off, ‹ Town stays. Gates: tsc 0; vitest passes (town 29/29). [Work log](worklogs/claude/20261226-claude-v1-town-052.md).
+
+<!-- change: 20261226-claude-v1-town-053 -->
+### 20261226-claude-v1-town-053 — Town: the feature overlay counts as an open sheet, so the GO bar's ‹ Back is live over it
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), from E4b's report.
+- `useDrawerHold(!!feature)` sits beside the overlay's existing `useBack`. V04App's canBack now sees a sheet open in the Town, so the bar's ‹ Back closes the overlay (or steps back inside the entry first). Battle playback and memos also wait for it.
+- Gates: tsc 0; town 29/29. [Work log](worklogs/claude/20261226-claude-v1-town-053.md).
+
+<!-- change: 20261227-claude-v1-s3-054 -->
+### 20261227-claude-v1-s3-054 — one back pattern: the monster sheet's steps join the back stack; their in-page Back hides under the GO bar
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). K1 Phase 3.1, relayed by I1. Back closes the step, then the sheet. Gates: tsc 0; vitest 4,002 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-054.md).
+
+<!-- change: 20261227-claude-e3-035 -->
+### 20261227-claude-e3-035 — E3: one back pattern in live events (useBack; no window Escape listeners; season back button under goBar)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Lead (navigation case study, phase 3: one back pattern under the GO bar):
+- Base fast-forwarded to claude/v1-build @ bdbf7566 (v0.34.2), with no merge commit.
+- `npx vitest run tests/live-events-ui.test.tsx tests/v1-season-ui.test.tsx`: 32 passed. New: "Escape closes the hub exactly once". The season test now comes back through Escape and checks that the in-room back button is hidden with goBar on.
+- `npx tsc --noEmit` 0. Full `npx vitest run` before the season test update: 4078 passed, 1 failed (that season test). After the update both files pass.
+- None.
+- [Work log](worklogs/claude/20261227-claude-e3-035.md).
+
+<!-- change: 20261227-claude-v1-s4-021 -->
+### 20261227-claude-v1-s4-021 — one back: the Blacksmith's Store drill-in is on the back stack
+- Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
+- `useBack(storeOpen)` lets the GO bar's ‹ Back close the Store drill-in. Its "‹ Treasury" is the kit TitleBar (K1). [Work log](worklogs/claude/20261227-claude-v1-s4-021.md).
+
+<!-- change: 20261227-claude-v1-e4b-013 -->
+### 20261227-claude-v1-e4b-013 — Town places count as a sheet, so the GO bar's ‹ Back works inside them
+- Date: 2026-12-27 UTC. Actor: Claude (E4b), for the lead's navigation Phase 3; L6 told. One line in `town/TownScreen.tsx`: `useDrawerHold(!!feature)` (the bar's `canBack` counts open sheets).
+- Evidence: Bestiary and Town phone e2e green in the preview (10) and live (8) builds. [Work log](worklogs/claude/20261227-claude-v1-e4b-013.md).
+
+<!-- change: 20261227-claude-v1-e4b-014 -->
+### 20261227-claude-v1-e4b-014 — Bestiary: one back pattern under the GO bar (no "Back to the Bestiary" buttons)
+- Date: 2026-12-27 UTC. Actor: Claude (E4b), lead's navigation Phase 3.
+- Under `goBar` the wing's "‹ Bestiary" and the ceremony's "Back to the Bestiary" are hidden; the bar's ‹ Back closes the ceremony and steps wing → home (`useBack`). The e2e checks both.
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 4078 passed, 0 failed; Bestiary + Town phone e2e 10 passed (preview) and 8 (live). [Work log](worklogs/claude/20261227-claude-v1-e4b-014.md).
+
+<!-- change: 20261227-claude-v1-e4b-015 -->
+### 20261227-claude-v1-e4b-015 — Revert E4b's TownScreen line; S7 owns the same fix (claude/v1-town 15fdcfa5)
+- Date: 2026-12-27 UTC. Actor: Claude (E4b), at S7's request. Removes `useDrawerHold(!!feature)` from `town/TownScreen.tsx` so it is not registered twice; the Bestiary's bar-Back e2e needs S7's 15fdcfa5 in the same build. [Work log](worklogs/claude/20261227-claude-v1-e4b-015.md).
+
 <!-- change: 20261227-claude-v1-s2-032 -->
 ### 20261227-claude-v1-s2-032 — S2 × A1 trueScale (preview): battle fighters and board monster stands at true relative heights, lazily; live game unchanged
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on A1's request via I1. Lazy chunk, no CSS; the boss and the board itself are unchanged. [Work log](worklogs/claude/20261227-claude-v1-s2-032.md).
+
+<!-- change: 20261227-claude-h1-028 -->
+### 20261227-claude-h1-028 — the Shift report's "For next shift" reads nextTask (K1's Phase 3: one ranking source)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ask.
+  - `polish/ShiftReport.tsx`: the next step is `uxNextTask(…, 1)[0]` (was `uxNextSteps`), the row GO and the Now card show.
+  - Left on the engine: `results/Statement.tsx` still takes its loss dock from `nextSteps(…)[0]` when it is an `advice:` row. That is the same `lossFix` nextTask's loss tier uses, so the two agree; it can move to nextTask if the lead wants every caller on it.
+- Evidence: tests/v1-polish.test.tsx (now the 20 h save, where the old ranking said "Seat a Director in the Chair" and nextTask says "Equip 19 upgrades") failed before; tsc 0; vitest 4079 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-028.md).
+
+<!-- change: 20261227-claude-v1-i1-042 -->
+### 20261227-claude-v1-i1-042 — I1: case study Phase 3 integrated (K1 generated A–Z and one back pattern; S7, S3, E3, S4, E4b; H1 ShiftReport on nextTask; S2 and S5 trueScale); two tests made goBar-on
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged K1 c7cb59e7, S7 15fdcfa5, S3 c0975db6, E3 592aaa07, S4 e98170cc, E4b d56d3507, S2 ef1f508c, S5 6a4489b6 and H1 3c8dc7b9. routes.ts merged row by row. pkgB-crew and crew.e2e adapted to the GO bar. Entry JS gzip -9 559,995 / 575,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,098 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-042.md).
 
 <!-- change: 20261227-claude-v1-s2-033 -->
 ### 20261227-claude-v1-s2-033 — K1 Phase 3 (S2/R2): the project views' in-page back hides under the GO bar; the loss fix reads H1's next-task ranking (tier loss/risky)

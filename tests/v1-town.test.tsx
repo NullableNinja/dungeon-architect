@@ -314,7 +314,7 @@ describe('the Town screen', () => {
     expect(dir().textContent).toMatch(/More buildings open as you clear dungeons/);
   });
   it('the Store (preview) shows only while its switch is on and opens full screen in the Town; Remodel sits under Dungeons', () => {
-    setFeature('store', true); setFeature('endless', false); setFeature('bestiary', false); setFeature('liveEvents', false);
+    setFeature('store', true); setFeature('endless', false); setFeature('bestiary', false); setFeature('liveEvents', false); setFeature('goBar', false);
     try {
       const c = setShowAllFeatures(load('3h'), true);
       expect(ids(c)).toContain('store');
@@ -329,7 +329,13 @@ describe('the Town screen', () => {
       reactAct(() => { d.querySelector<HTMLButtonElement>('[data-go="remodel"]')!.click(); });
       expect(went.at(-1)).toEqual({ room: 'dungeons' });
       expect(takeRemodelRequest()).toBe(true);
-    } finally { for (const f of ['store', 'endless', 'bestiary', 'liveEvents'] as const) setFeature(f, null); }
+      // K1's one back pattern: under the GO bar the overlay has no back of its own (the bar's ‹ Back closes it)
+      setFeature('goBar', true);
+      render(c, t => went.push(t), (() => {}) as Act);
+      reactAct(() => { body('store').click(); });
+      expect(document.querySelector('.tw-feature[aria-label="Store"]')).toBeTruthy();
+      expect(document.querySelector('.tw-feature .ds-back')).toBeNull();
+    } finally { for (const f of ['store', 'endless', 'bestiary', 'liveEvents', 'goBar'] as const) setFeature(f, null); }
     expect(standsIn('store')).toBe(!townPiece('store'));
   });
   it('the lead (DEMO-1): with a raid statement up, Remodel and Temp Agency close it first; the Dungeons card keeps it', () => {

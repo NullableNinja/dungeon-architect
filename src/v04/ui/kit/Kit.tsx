@@ -4,6 +4,8 @@
 // names, styled in ./v2-kit.css. The gallery at /?kit (KitGallery.tsx) shows every piece at 390×844.
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from '../system/primitives';
+import { featureOn } from '../../engine/features';
+import { useBack } from '../nav';
 import { kitMult, kitNum } from './num';
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
@@ -54,8 +56,12 @@ export function RoomHead({ title, sub, actions, className, level = 1 }: { title:
 }
 /** Title bar for drill-ins (LANGUAGE §5): a back pill that names its destination, the title, a "?" square. */
 export function TitleBar({ back, onBack, title, help, onHelp }: { back: string; onBack: () => void; title: ReactNode; help?: string; onHelp?: () => void }) {
-  return <div className="k-titlebar">
-    <button type="button" className="k-back ds-press" onClick={onBack} aria-label={`Back to ${back}`}><Icon name="back" /><span>{back}</span></button>
+  // K1, case study Phase 3 (one back pattern): under the GO bar its ‹ Back (and the phone's Back, and Escape) is the only
+  // back: the title bar registers `onBack` on the back stack instead of drawing a second ‹ of its own.
+  const goBar = featureOn('goBar');
+  useBack(goBar, onBack);
+  return <div className="k-titlebar" data-back={back}>
+    {goBar ? <span aria-hidden="true" /> : <button type="button" className="k-back ds-press" onClick={onBack} aria-label={`Back to ${back}`}><Icon name="back" /><span>{back}</span></button>}
     <DisplayHeading size="title">{title}</DisplayHeading>
     {onHelp ? <button type="button" className="k-help ds-press" onClick={onHelp} aria-label={help ?? 'How this works'}><span aria-hidden="true">?</span></button> : <span />}
   </div>;

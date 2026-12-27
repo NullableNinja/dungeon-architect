@@ -152,8 +152,11 @@ export const roomTitle = page => page.locator('.v10-room h1');
  * (src/v04/ui/rooms.ts Room), so a rename never breaks a spec. Use this, not the title's text, to check where you are.
  */
 export const expectRoom = (page, room) => expect(page.locator('.v10-room')).toHaveAttribute('data-room', room);
-/** The title bar's ‹ Back, which goes up to `room` (its data-up id; the label is copy). */
-export const roomBack = (page, room) => page.locator(`.v10-room-back[data-up="${room}"]`);
+/** The title bar's ‹ Back, which goes up to `room` (its data-up id; the label is copy). Under the GO bar (one back
+ * pattern, K1 Phase 3) it is the bar's ‹ Back, while the title bar says it goes up to `room`. */
+export const roomBack = (page, room) => (GO_BAR
+  ? page.locator(`body:has(.v10-room[data-up="${room}"]) nav.k-gobar .k-gobar-back`)
+  : page.locator(`.v10-room-back[data-up="${room}"]`));
 /** A bar label, HQ row or Town place name, and the room id it opens. */
 export const ROOM_ID = { Town: 'town', Dungeons: 'dungeons', Crew: 'crew', HQ: 'hq', Gear: 'gear', Blacksmith: 'gear', Tavern: 'tavern', Company: 'hq', 'Branch Offices': 'branches' };
 
