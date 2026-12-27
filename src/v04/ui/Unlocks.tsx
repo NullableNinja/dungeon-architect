@@ -45,9 +45,10 @@ export function Preview({ company, id, children }: { company: CompanyState; id: 
 }
 
 /**
- * The "New department opened" memo: every department that opened since the last one, each with its one line on why it
- * matters now and a "Show me" that takes the player there. Closing it files them all as read; v1.0 W4 (R-050): "Show me"
- * files only its own row and runs that department's Spotlight (V04App), and the other rows come back after the tour.
+ * The "New department opened" memo: the departments V04App hands it (K1, engine/unlockQueue.ts: one, two only from one
+ * building), each with its one line on why it matters now and a "Show me" link that takes the player there. Closing it
+ * in any way, Show me included, files every item it carried. One red primary (the lead's ruling, 2026-12-27): Got it
+ * (GO is inert behind a modal, as in v0.36.1); Show me is a link.
  */
 /** v1 juice R-008 (PRIYA-13): the unlock memo's Approved stamp lands with a stamp sound. */
 function UnlockStampCue({ ids }: { ids: readonly FeatureId[] }) {
@@ -59,7 +60,7 @@ export function UnlockCard({ company, ids, onDone, onShow }: { company: CompanyS
   const title = one ? 'New department opened' : `${ids.length} new departments opened`;
   // Package D prototype 07: a popup on the 'memo' turn V04App holds (one memo, one dismissal; Back closes it too).
   return <Popup id="unlock-memo" open={ids.length > 0} onBack={onDone} title={title} className="v8u-card"
-    actions={<button type="button" className="ds-btn ds-btn--secondary ds-press v8u-done" onClick={onDone}>Got it</button>}>
+    actions={<button type="button" className="ds-btn ds-btn--primary ds-press v8u-done" onClick={onDone}>Got it</button>}>
     <Sheet kind="memo" title={one ? featureUnlock(ids[0]!).name : 'Now open'} meta={[['From', 'Facilities'], ['Re', one ? 'Your new department' : 'Your new departments']]}
       stamp={<span className="v8-stamp-slam"><Stamp text="Approved" tone="approved" /></span> /* v1 juice R-008 (PRIYA-13): the stamp slams */} className="v8u-memo">
       <UnlockStampCue ids={ids} />

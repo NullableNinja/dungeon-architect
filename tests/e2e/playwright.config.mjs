@@ -21,6 +21,8 @@ export default defineConfig({
   projects: [
     { name: 'phone', use: { ...chromiumPhone, viewport: { width: 390, height: 844 } } },
     { name: 'small', use: { ...chromiumPhone, viewport: { width: 360, height: 640 } } },
+    // the lead (2026-12-27): 360×740 too, where the raid render loop hid Roll under the GO bar and 360×640 didn't show it
+    { name: 'small740', use: { ...chromiumPhone, viewport: { width: 360, height: 740 } } },
   ],
   webServer: {
     command: 'npm run build && npx vite preview --port 4173 --strictPort',

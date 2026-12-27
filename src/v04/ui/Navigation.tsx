@@ -3,7 +3,7 @@
 // bar itself is shell/GoBar.tsx (‹ Back · GO · Town). Presentation only. K1 (lead, 2026-12-27): the five-slot tab bar,
 // its Defend tab and the docks above it are gone with the `goBar` switch; GO carries the one next task.
 import type { CompanyState } from '../engine/company';
-import { featureUnlock, isUnlocked, opensAtLabel, type FeatureId } from '../engine/unlocks';
+import { featureUnlock, isUnlocked, opensAtLabel, pendingAnnouncements, type FeatureId, type FeatureWhere } from '../engine/unlocks';
 import { v05File } from './artFiles';
 import { HelpButton } from './help/Help';
 import { useBack } from './nav';
@@ -37,9 +37,22 @@ export const TOWN_TAB_ICON = v05File('tiles', 'basement-start');
 
 // Package D §10: Company HQ is the calm desk (src/v04/ui/hq/HqDesk.tsx); the directory list and the quick row are retired.
 
-/** Every screen and panel, A to Z, with its address; a department still closed says when it opens. */
-export function EverythingIndex({ company, onGo }: { company: CompanyState; onGo: (t: NavTarget) => void }) {
+/**
+ * Every screen and panel, A to Z, with its address; a department still closed says when it opens. K1 (the lead's ruling,
+ * 2026-12-27): above it, "New", every department opened and not yet read (engine/unlockQueue.ts sends all but one memo's
+ * worth here), each with a Show me link and File, readable any time (the Notice Board's Memos list the same).
+ */
+export function EverythingIndex({ company, onGo, onShow, onFile }: { company: CompanyState; onGo: (t: NavTarget) => void; onShow?: (where: FeatureWhere, id: FeatureId) => void; onFile?: (id: FeatureId) => void }) {
+  const unread = onShow ? pendingAnnouncements(company) : [];
   return <div className="v10-index">
+    {unread.length > 0 && <section className="v10-new" data-new={unread.length} aria-labelledby="v10-new-h">
+      <h3 id="v10-new-h">New <span className="v10-new-n">{unread.length}</span></h3>
+      <ul>{unread.map(id => { const f = featureUnlock(id); return <li key={id} className="v10-new-row" data-new-unlock={id}>
+        <span><b>{f.name}</b><small>{f.line}</small></span>
+        <button type="button" className="v10-new-show ds-press" onClick={() => onShow!(f.where, id)} aria-label={`Show me ${f.name}`}>Show me</button>
+        {onFile && <button type="button" className="v10-new-file ds-press" onClick={() => onFile(id)} aria-label={`File the ${f.name} memo`}>File</button>}
+      </li>; })}</ul>
+    </section>}
     <p className="v4-muted small">Everything in the company and where to find it. Tap one to go there.</p>
     <ul>{EVERYTHING.map(e => {
       const open = !e.feature || isUnlocked(company, e.feature);

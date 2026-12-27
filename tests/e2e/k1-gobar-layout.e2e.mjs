@@ -14,9 +14,9 @@ async function boot(page, raw = save) {
   await expect(goButton(page)).toBeVisible();
 }
 
-test('the unlock memo, taller than the space above the GO bar, keeps Got it above the bar; its body scrolls', async ({ app: { page } }) => {
-  // C1's B3: the 8 h save with the rollout's baselines done and nothing announced yet, so every open department is in
-  // one memo, far taller than the screen (C1 hit it with five, at the Dungeon 1 clear).
+test('a popup taller than the space above the GO bar keeps Got it above the bar; its body scrolls', async ({ app: { page } }) => {
+  // C1's B3 hit this with a five-department unlock memo. Since k1-072 a memo carries at most two departments, so the
+  // guard lengthens the memo's body in the page: the cap (v2-gobar.css .ds-popup) must hold for any tall popup.
   const raw = JSON.parse(save);
   raw.company.seen = ['unlocks:baseline', 'unlocks:explain'];
   await boot(page, JSON.stringify(raw));
@@ -24,11 +24,12 @@ test('the unlock memo, taller than the space above the GO bar, keeps Got it abov
   await expect(done).toBeVisible({ timeout: 15_000 });
   const m = await page.evaluate(() => {
     const pop = document.querySelector('.ds-popup.v8u-card'), body = pop.querySelector('.ds-popup-body');
+    const rows = pop.querySelectorAll('[data-unlock]').length;
+    const tall = document.createElement('div'); tall.style.height = `${innerHeight * 1.5}px`; body.appendChild(tall); // taller than the screen
     return { barTop: document.querySelector('nav.k-gobar').getBoundingClientRect().top, popTop: pop.getBoundingClientRect().top,
-      doneBottom: pop.querySelector('.v8u-done').getBoundingClientRect().bottom, rows: pop.querySelectorAll('[data-unlock]').length,
-      scrolls: body.scrollHeight > body.clientHeight + 1 };
+      doneBottom: pop.querySelector('.v8u-done').getBoundingClientRect().bottom, rows, scrolls: body.scrollHeight > body.clientHeight + 1 };
   });
-  expect(m.rows, 'several departments in one memo').toBeGreaterThanOrEqual(5);
+  expect(m.rows, 'one building per memo (k1-072)').toBeLessThanOrEqual(2);
   expect(m.doneBottom, 'Got it sits above the GO bar').toBeLessThanOrEqual(m.barTop);
   expect(m.popTop, 'the memo starts on screen').toBeGreaterThanOrEqual(0);
   expect(m.scrolls, 'the long body scrolls inside the memo').toBe(true);
