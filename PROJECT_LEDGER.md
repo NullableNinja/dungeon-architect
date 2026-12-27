@@ -13165,3 +13165,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-044 -->
 ### 20261227-claude-v1-s2-044 — S2/R2 (lead's rulings): the Incident Report waits while the overlay queue's modal lane holds a popup, takeover or game sheet; raid and statement toasts sit just above the GO bar
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), from Q3's and K1's 40 h report at 360×740. [Work log](worklogs/claude/20261227-claude-v1-s2-044.md).
+
+<!-- change: 20261227-claude-v1-s2-046 -->
+### 20261227-claude-v1-s2-046 — S2/R2 (lead's follow-up): any open sheet holds the raid's Incident Report, the player's own included
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2). `queueBusy` is now the whole modal lane. [Work log](worklogs/claude/20261227-claude-v1-s2-046.md).

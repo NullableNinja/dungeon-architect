@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // S2, two of the lead's rulings (from Q3 and K1, 40 h at 360×740):
 // 1. The raid's Incident Report waits while the overlay queue's modal lane holds a popup, a takeover (the performance
-//    review) or a sheet the game opened, as it already waits under the away sheet; a sheet the player opened doesn't hold it.
+//    review) or any sheet (the player's own too, the lead's follow-up), as it already waits under the away sheet.
 // 2. Toasts during a raid and on the statement sit at the bottom, just above the GO bar, never over the HUD or the title.
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -37,13 +37,21 @@ describe('the Incident Report and the modal lane', () => {
       expect(card()).toBeTruthy();
     });
   }
-  it('waits for a sheet the game opened (as under the away sheet), not for one the player opened', () => {
-    reactAct(() => overlays.request('test:game-sheet', 'sheet', { origin: 'game' }));
+  for (const origin of ['game', 'player'] as const) {
+    it(`waits for any sheet (the lead: literally, so a ${origin}-opened sheet too), then shows when it closes`, () => {
+      reactAct(() => overlays.request(`test:${origin}-sheet`, 'sheet', { origin }));
+      mount(startRaid(newCompany('s2-lane'), 1));
+      expect(card()).toBeNull();
+      reactAct(() => overlays.release(`test:${origin}-sheet`));
+      expect(card()).toBeTruthy();
+    });
+  }
+  it('a sheet the player opens over the card (the threat read) hides it until it closes', () => {
     mount(startRaid(newCompany('s2-lane'), 1));
-    expect(card()).toBeNull();
-    reactAct(() => overlays.release('test:game-sheet'));
     expect(card()).toBeTruthy();
-    reactAct(() => overlays.request('test:player-sheet', 'sheet', { origin: 'player' }));
+    reactAct(() => overlays.request('test:threat', 'sheet', { origin: 'player' }));
+    expect(card()).toBeNull();
+    reactAct(() => overlays.release('test:threat'));
     expect(card()).toBeTruthy();
   });
   it('under Auto-continue it never counts down unseen: it is still up after the queue frees, until its own read time', async () => {

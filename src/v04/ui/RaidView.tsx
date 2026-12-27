@@ -147,10 +147,10 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const [popup, setPopup] = useState<{ key: string; text: string; kind: string } | null>(null);
   const [showIntro, setShowIntro] = useState(r.turn === 0);
   const awayUp = !!useContext(CalmContext).away; // v1.0 QA V1-09: the away sheet first; the Incident Report waits under it
-  // The lead (Q3 / K1, 40 h at 360×740): the Incident Report also waits while the overlay queue's modal lane holds a popup,
-  // a takeover (the performance review) or a sheet the game opened, as under the away sheet. A sheet the player opened from
-  // the card (the threat read) doesn't hold it.
-  const queueBusy = useOverlayState().modal.some(m => m.kind !== 'sheet' || m.origin === 'game');
+  // The lead (Q3 / K1, 40 h at 360×740): the Incident Report also waits while the overlay queue's modal lane holds anything
+  // (a popup, a takeover such as the performance review, or any sheet, the player's own included), as under the away sheet.
+  // It shows the moment the lane is clear, its countdown paused until then.
+  const queueBusy = useOverlayState().modal.length > 0;
   const held = awayUp || queueBusy;
   // v1.0 W8 (docs/47 §7): a new raid opens behind its Incident Report, so in a browser the board under the report is
   // drawn one frame later, in a transition: the Defend tap paints the report first and no single task carries both.
