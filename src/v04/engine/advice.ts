@@ -15,7 +15,7 @@ import { RAID, raidIncomePerHour, tempSalary } from './data05';
 import { capacity, dungeonOf, emptyDesks, hireTemps, pendingIncome, postKey, postOf, postsOf, tempsAt, tileUpgradeCost, upgradeTile, type DungeonState, type Post } from './dungeon';
 import { autoEquip } from './equip';
 import { dismissOutcome, startRaid } from './raid';
-import { nextRaidOdds, ODDS_CANDIDATES, type RaidOdds } from './odds';
+import { nextRaidOdds, ODDS_CANDIDATES, oddsDeferrals, type RaidOdds } from './odds';
 import { hireCostFor, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { fullAmount } from './format'; // v0.10-int
 import { monsterRarity } from './recruit';
@@ -96,24 +96,30 @@ export interface StrengthNote { line: string; path: { title: string; gold: numbe
 const noteCache = new WeakMap<CompanyState, Map<number, StrengthNote | null>>();
 export function strengthNote(c: CompanyState, n: number): StrengthNote | null {
   const hit = noteCache.get(c)?.get(n); if (hit !== undefined) return hit;
+  const deferred = oddsDeferrals();
   const note = noteFor(c, n);
+  if (oddsDeferrals() !== deferred) return null; // h1-020: some odds are still being built; the note comes once they are in
   let byN = noteCache.get(c); if (!byN) noteCache.set(c, byN = new Map());
   byN.set(n, note);
   return note;
 }
+const trainMemo = new WeakMap<CompanyState, Map<string, ReturnType<typeof trainCompany>>>();
 function noteFor(c: CompanyState, n: number): StrengthNote | null {
   if (c.raid) return null;
   const base = nextRaidOdds(c, n);
   if (!base || oddsBand(base.win) > 0) return null;
   const lifts = (x: CompanyState) => { const o = nextRaidOdds(x, n); return !!o && oddsBand(o.win) > 0; };
-  for (const a of getStronger(c, n)) if (a.kind !== 'replay' && lifts(safe(a.apply)(c))) return null;
-  // Training, priced but not limited by the wallet: the fewest cheapest-first levels that lift the band.
-  const rich = { ...c, gold: Number.MAX_SAFE_INTEGER };
-  const all = trainCompany(rich);
-  if (all.levels > 0 && lifts({ ...all.company, gold: c.gold })) {
+  for (const a of getStronger(c, n)) if (a.kind !== 'replay' && lifts(appliedOf(c, a))) return null;
+  // Training, priced but not limited by the wallet: the fewest cheapest-first levels that lift the band. h1-020: each
+  // trial company is kept per state, so a read built in idle time is found again on the next pass.
+  let memo = trainMemo.get(c); if (!memo) trainMemo.set(c, memo = new Map());
+  const rich = memo.get('rich')?.company ?? { ...c, gold: Number.MAX_SAFE_INTEGER };
+  const trained = (k: number) => { const key = String(k); let r = memo!.get(key); if (!r) { const x = trainCompany(rich, k); memo!.set(key, r = { ...x, company: { ...x.company, gold: c.gold } }); } return r; };
+  const all = trained(Infinity);
+  if (all.levels > 0 && lifts(all.company)) {
     let lo = 1, hi = all.levels;
-    while (lo < hi) { const mid = Math.floor((lo + hi) / 2); if (lifts({ ...trainCompany(rich, mid).company, gold: c.gold })) hi = mid; else lo = mid + 1; }
-    const t = trainCompany(rich, lo), raised = CORES.filter(k => t.company.attributes[k] > c.attributes[k]);
+    while (lo < hi) { const mid = Math.floor((lo + hi) / 2); if (lifts(trained(mid).company)) hi = mid; else lo = mid + 1; }
+    const t = trained(lo), raised = CORES.filter(k => t.company.attributes[k] > c.attributes[k]);
     const title = raised.length === 1 ? `Train ${raised[0]![0]!.toUpperCase()}${raised[0]!.slice(1)} +${lo}` : `Train your company +${lo} levels`;
     const short = Math.max(0, t.gold - c.gold), perMin = goldPerMinute(c, n);
     const minutes = short > 0 ? Math.max(1, Math.ceil(short / Math.max(1, perMin))) : 0;
@@ -313,29 +319,38 @@ function replayRow(c: CompanyState, n: number): Advice | null {
  * per state object; callers only slice it.
  */
 const scoredCache = new WeakMap<CompanyState, Map<number, readonly Advice[]>>();
+const powerCache = new WeakMap<CompanyState, Map<number, Advice[]>>();
 function scoredFixes(c: CompanyState, n: number): readonly Advice[] {
   let byN = scoredCache.get(c);
   const hit = byN?.get(n); if (hit) return hit;
-  const before = crewPower(c, n);
-  const scored = candidates(c, n).map(({ after, extra = 0, ...cand }) => {
-    const now = crewPower(after, n) + extra;
-    const gainPct = before > 0 ? (now / before - 1) * 100 : now > 0 ? 100 : 0;
-    return { ...cand, gainPct: Math.round(gainPct * 10) / 10, apply: safe(cand.apply) };
-  }).filter(a => a.gainPct >= ADVICE_MIN_GAIN);
-  // Strongest first; ties keep the free fix. Your own idle monsters go ahead of the rest (H1, Q1-014): free for good,
-  // while temps draw a salary every raid and gold spent is gone.
-  const byPower = [...scored].sort((a, b) => b.gainPct - a.gainPct || (a.cost ? 1 : 0) - (b.cost ? 1 : 0));
-  const s = byPower.findIndex(a => a.kind === 'staff');
-  if (s > 0) byPower.unshift(...byPower.splice(s, 1));
+  // h1-020: the power order is kept per state on its own, so while the odds are still being built in idle time a second
+  // read (the statement reads advice from several places) costs nothing.
+  let byPower = powerCache.get(c)?.get(n);
+  if (!byPower) {
+    const before = crewPower(c, n);
+    const scored = candidates(c, n).map(({ after, extra = 0, ...cand }) => {
+      const now = crewPower(after, n) + extra;
+      const gainPct = before > 0 ? (now / before - 1) * 100 : now > 0 ? 100 : 0;
+      return { ...cand, gainPct: Math.round(gainPct * 10) / 10, apply: safe(cand.apply) };
+    }).filter(a => a.gainPct >= ADVICE_MIN_GAIN);
+    // Strongest first; ties keep the free fix. Your own idle monsters go ahead of the rest (H1, Q1-014): free for good,
+    // while temps draw a salary every raid and gold spent is gone.
+    byPower = [...scored].sort((a, b) => b.gainPct - a.gainPct || (a.cost ? 1 : 0) - (b.cost ? 1 : 0));
+    const s = byPower.findIndex(a => a.kind === 'staff');
+    if (s > 0) byPower.unshift(...byPower.splice(s, 1));
+    let m = powerCache.get(c); if (!m) powerCache.set(c, m = new Map());
+    m.set(n, byPower);
+  }
   // H1 (20261226-claude-h1-009, the lead's ruling): the fix is the action that improves the odds of the next raid most
   // per gold. Fixes that lift the odds band come first, then fixes that lift the odds at all, each by gain per gold;
   // the rest keep the power order. A fix that leaves the odds where they are never outranks one that moves them.
   // H1 (h1-014): no re-rank while the next raid already reads Likely win (the order matters little; it saves the reads).
+  const deferred = oddsDeferrals(); // h1-020: a read still being built in idle time (browser) leaves this list uncached
   const read = c.raid ? null : nextRaidOdds(c, n);
   const base = read && oddsBand(read.win) < 2 ? read : null;
   const ranked = base ? byPower.map((a, i) => {
     if (i >= ODDS_CANDIDATES) return { a, i, tier: 0, perGold: 0 };
-    const o = nextRaidOdds(safe(a.apply)(c), n) ?? base;
+    const o = nextRaidOdds(appliedOf(c, a), n) ?? base;
     // H1 (h1-010, h1-014): a price under a quarter of the wallet counts as a quarter, so a full wallet buys the strongest
     // fix (a training round, the promotion) rather than the cheapest crumb; a tight wallet still weighs every coin.
     const lift = oddsValue(o) - oddsValue(base), price = Math.max((a.cost?.gold ?? 0) + (a.cost?.souls ?? 0) * 10, c.gold / 4);
@@ -351,9 +366,19 @@ function scoredFixes(c: CompanyState, n: number): readonly Advice[] {
     const free = sorted.filter(a => !a.cost && a.gainPct > 0), rest = sorted.filter(a => !(!a.cost && a.gainPct > 0));
     sorted.splice(0, sorted.length, ...free, ...rest);
   }
+  if (oddsDeferrals() !== deferred) return sorted; // not final yet: read again once the odds are in (oddsVersion)
   if (!byN) scoredCache.set(c, byN = new Map());
   byN.set(n, sorted);
   return sorted;
+}
+
+/** h1-020: one applied company per fix and state, so its odds read (cached per company object) is built once. */
+const appliedCache = new WeakMap<CompanyState, Map<string, CompanyState>>();
+function appliedOf(c: CompanyState, a: Advice): CompanyState {
+  const key = `${a.kind}:${a.title}`;
+  let m = appliedCache.get(c); if (!m) appliedCache.set(c, m = new Map());
+  let x = m.get(key); if (!x) m.set(key, x = safe(a.apply)(c));
+  return x;
 }
 
 export function getStronger(c: CompanyState, n = c.lastOutcome?.dungeon ?? c.dungeons[c.dungeons.length - 1]!.n, max = ADVICE_MAX): Advice[] {

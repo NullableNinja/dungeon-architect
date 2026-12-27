@@ -60,7 +60,7 @@ describe('What should I do next?', () => {
     for (const name of ['raid-roll', 'raid-fork', 'raid-pick', 'raid-battle', 'raid-build', 'raid-memo']) {
       const a = whatNext(fixture(name), NOW, TODAY);
       expect(a.kind, name).toBe('raid');
-      expect(a.step?.text, name).toMatch(/^Finish the raid at /);
+      expect(a.step?.text, name).toMatch(/^Resume the raid at /);
       expect(stepTarget(a.step!), name).toEqual({ room: 'dungeons' });
     }
     const c = startRaid(newCompany('s6-raid', 0), 1);

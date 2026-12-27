@@ -157,7 +157,8 @@ export function whatNext(c: CompanyState, now: number, today: string, opts: What
   if (c.raid) {
     const n = c.raid.dungeon;
     const wait = rollReason(c.raid.stage); // Q1-013: the raid is waiting on a choice, say which
-    return { kind: 'raid', more: [], waiting, step: { id: 'resume-raid', text: `Finish the raid at ${dname(c, n)}`,
+    return { kind: 'raid', more: [], waiting, step: { id: 'resume-raid', text: `Resume the raid at ${dname(c, n)}`, // H1 h1-021: the same words as the Now card
+     
       why: wait ? `It is waiting for you: ${wait.charAt(0).toLowerCase()}${wait.slice(1)}.` : 'A party is inside. Defend takes you back.', cost: 'Free', free: true, go: { dungeon: n } } };
   }
   let rows: NextStep[] = [];

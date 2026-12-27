@@ -10174,3 +10174,23 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-031 — demo refresh: v1-ui round 25, v1-features; the s5-029 ledger block matches v1-ui's
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-ui @ f7336408 (5f55a171) and v1-features @ 4a66474c; ledger only. s5-028, -029 and -030 are byte-identical to v1-ui's. Skipped: none.
 - Evidence: tsc 0; vitest 3701 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-031.md).
+
+<!-- change: 20261226-claude-h1-020 -->
+### 20261226-claude-h1-020 — perf: odds never block a paint (live raid odds per gate state; loss advice finished in idle time)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's urgent ruling on S2's profile and Q3's A/B. h1-016's `raidOddsLive` replayed 4 whole scratch raids on every raid step (20 h longest task 189–210 ms at 4× CPU), and the loss advice ran ~7 odds reads in the statement's first paint.
+  - `engine/odds.ts`: live reads are keyed on what a fight reads (the raid minus moves and screens, `bones` included, plus the crew objects), with the sims in the key (fixes I1's sims bug). They are built one scratch raid at a time (`raidOddsStep`). `nextRaidOdds` files the doors read, so the HUD's first read is free.
+  - `setOddsBudget(0)` (main.tsx, browser only): no scratch raid runs inside a task. A pending read returns null, and every surface falls back to its pre-odds read. Reads finish one scratch raid per idle callback, then `oddsVersion` moves (at most 8 times in 5 s).
+  - `advice.ts`: the power order is cached per state, each candidate's applied company is kept, and an unfinished ranking or strengthNote is never cached or shown. `ui/useOddsVersion.ts` is read by the statement, loss pause, Menu, Now, the best-fix dock, the Defend dock and the Defend read.
+- Evidence (4× CPU, 3 runs each):
+  - 20 h raid longest task: 74 / 92 / 117 ms (perf-budget), 84 / 82 / 123 (probe); v1-build 2cd23e27: 172 / 297 / 166.
+  - 8 h loss statement visible at 989 / 740 / 715 ms after reload (v1-build: 1193 / 1276 / 1439), its render task 94–128 ms (v1-build: 287–469, then 570–810 for strengthNote).
+  - Unit tests: tests/h1-odds-budget.test.ts.
+  - Gates: tsc 0; vitest 3713 passed; LONG 62 passed; e2e both sizes 164 passed, 2 skipped. [Work log](worklogs/claude/20261226-claude-h1-020.md).
+
+<!-- change: 20261226-claude-h1-021 -->
+### 20261226-claude-h1-021 — a raid in progress or paused: "Resume the raid" comes first everywhere
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ruling on Tommy's v0.33 screenshot: a paused raid ("Resume Raid in…"), and Now said "Seat a Director in the Chair · Free".
+  - `nextSteps` leads with `resume-raid` ("Resume the raid at <dungeon>", go `{ resume: true }`) whenever `c.raid` is set.
+  - runStep and the Now card go back in through Defend's Resume (`setResumeHandler`, registered by V04App).
+  - whatNext uses the same words.
+- Evidence: tests/h1-resume-first.test.ts (7 raid saves) failed before the change; help-hub updated to the new words. Gates as h1-020. [Work log](worklogs/claude/20261226-claude-h1-021.md).

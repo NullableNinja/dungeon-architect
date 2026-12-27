@@ -1,4 +1,6 @@
 import { OFFLINE, offlinePayHours } from '../engine/data05';
+import { resumeRaid } from './help/runStep'; // H1 h1-021
+import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { EMPIRE_RULES } from '../engine/branchRules'; // Package C rules batch 1: the in-tray
 import { requestBranchOffices } from './empire/BranchOffices'; // Package C step 4
 import './empire/empire.css';
@@ -231,7 +233,8 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
   const goals = nextGoals(company, fixedNow ?? tick, today);
   // v1.0 W4 (R-049): Now is the next-step helper's first row (free blockers before paid upgrades); the list opens below.
   const minute = Math.floor((fixedNow ?? tick) / 60_000);
-  const first = useMemo(() => uxNextSteps(company, fixedNow ?? tick, today, 1)[0], [company, minute, today]); // v1.0 UX pass 2: batched (#8) // eslint-disable-line react-hooks/exhaustive-deps
+  const oddsV = useOddsVersion(); // H1 h1-020: the Now row after a loss is the odds-ranked fix
+  const first = useMemo(() => uxNextSteps(company, fixedNow ?? tick, today, 1)[0], [company, minute, today, oddsV]); // v1.0 UX pass 2: batched (#8) // eslint-disable-line react-hooks/exhaustive-deps
   const loadSteps = useCallback(() => uxNextSteps(company, Date.now(), today), [company, today]);
   const nowCell: Goal = first ? { id: first.id, text: first.text, detail: first.detail ?? first.cost, free: CLAIMS.has(first.id), go: { tab: 'company' } } : goals.now;
   // v1.0 W4 (R-007 a, JUN-04): a new company's first Home points at the empty boss room, once.
@@ -250,6 +253,7 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
     const g = s.go, tour = stepTour(s);
     if ('apply' in g) { play('tap'); if (s.apply) act(s.apply, 'coin'); }
     else if ('staffing' in g) play('tap');
+    else if ('resume' in g) { play('tap'); resumeRaid(); } // H1 h1-021
     else if ('boss' in g) { play('tap'); onHome({ dungeon: g.n }); }
     else if ('chair' in g) { play('tap'); onHome({ dungeon: g.chair }); }
     else go(g);
