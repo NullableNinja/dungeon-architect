@@ -12687,3 +12687,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0351-live-001 — v0.35.1 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.1 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages e6bc931e (bundle index-CfwgOIx3.js) after 70 s. Live phone smoke: 178 passed .
+
+<!-- change: 20261227-claude-c1-fixes-001 -->
+### 20261227-claude-c1-fixes-001 — C1 findings that the lead owns: the preview pill tap target and service-worker registration resolving to nothing
+- Date: 2026-12-27 UTC. Actor: Claude (lead). From Q3's triage of ChatGPT's C1 playthrough (docs/qa/v1/c1-triage on claude/v1-q3).
+- (1) ui/preview: the "New · N" pill was a 24 px tap target. The button is now var(--tap) = 44 px tall; the visible 24 px pill is drawn by ::before, and top moves 48→38 px, so it looks and sits exactly as before. Measured at 390×844 on the 20 h preview save: box 66.9×44 at y 38; capture checked.
+- (2) platform/pwa.ts: registerServiceWorker threw "reading 'waiting'" when register() resolved to undefined (runners or policies that stub service workers). It now returns null, like the rejected path. New test in v1-platform; it failed before the guard and passes after.
+- Gates: tsc 0; v1-platform + v1-preview-hub pass. [Work log](worklogs/claude/20261227-claude-c1-fixes-001.md).
