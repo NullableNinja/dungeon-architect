@@ -14493,3 +14493,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - bundle: entry 558,388 / 575,000, liveJs 831,215 / 950,000, allJs 958,313 / 1,100,000;
   - captures: `worklogs/claude/20261227-claude-v1-a1-045-shots/`.
   - [Work log](worklogs/claude/20261227-claude-v1-a1-045.md).
+
+<!-- change: 20261227-claude-s6-052 -->
+### 20261227-claude-s6-052 — S6: locked A to Z rows meet 4.5:1 (no fade; S7's preview sweep with building levels)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` (fast-forwarded to v1-build f2e33a87) → S7, I1.
+- S7: in preview with H1's buildingLevels on, axe flagged the Everything, A to Z locked rows' caption (`div[data-locked] > small`) at 3.81:1, because `.v10-index-row.locked` faded the row to opacity .8.
+- system.css (system/**, held by S6 while R6 has no session): the fade is removed; the dashed outline still marks the row as locked. The caption's --ds-text-2 (#4e586f) on the paper (#f5e8cf) is 5.87:1.
+- Gates: v1-system-lint and v10-navigation 64 passed. [Work log](worklogs/claude/20261227-claude-s6-052.md).
+
+<!-- change: 20261227-claude-v1-i1-065 -->
+### 20261227-claude-v1-i1-065 — I1: the e2e gate gains a 360×740 project (small740), the lead's order; S6 04ca6ad8 merged; S7 e3dabbef held for size (+1.5 KB entry)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- playwright.config.mjs: `small740` (360×740) beside phone and small. The compact Town is held until S7 lazy-loads it. Entry JS 557,866 (unchanged).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,400 passed, 0 failed; e2e phone + small + small740 298 passed, 0 failed, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-065.md).
