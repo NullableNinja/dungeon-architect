@@ -10779,3 +10779,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - The primary "Run Level N" sends the most senior free agent in one tap.
 - A ladder trip's Field Report files and runs the next level with "Run it again".
 - Gates: tsc 0; vitest 3,855 passed; e2e site-visit and tabs, phone and small, 76 passed. The merge underneath: phone 89/89, small 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-041.md).
+
+<!-- change: 20261227-claude-v1-s5-042 -->
+### 20261227-claude-v1-s5-042 — S5: NavTarget sections, part 1 (lead-owned rooms.ts and V04App, separate commit)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S3, S4, S6, S7.
+- `NavTarget.section`: V04App scrolls to the page's `data-section` element on open, generic for every building.
+- The A to Z and the HQ directory send Rank, Strategy Board, Directors and Investor Buyout to Head Office sections.
+- Gates are in -043. [Work log](worklogs/claude/20261227-claude-v1-s5-042.md).
+

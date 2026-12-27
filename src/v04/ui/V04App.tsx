@@ -197,6 +197,8 @@ export function V04App() {
   setExplainerVisit(`${room}:${visit.current.n}`);
   const tab = TAB_OF[room]; // the v0.9 tab name of this room (null on Company HQ)
   const [companySection, setCompanySection] = useState<{ id: CompanySection; key: number; from: Room } | null>(null);
+  /** A building page's section to land on (NavTarget.section): scrolled to once its `data-section` element is drawn. */
+  const [pageSection, setPageSection] = useState<{ id: string; key: number } | null>(null);
   const [shellSheet, setShellSheet] = useState<'briefing' | 'everything' | 'handbook' | null>(null);
   const [bookPage, setBookPage] = useState<PageId | undefined>(undefined); // v1.0 S6: the Menu's search opens a Handbook page
   const [raidOpen, setRaidOpen] = useState(() => !featureOn('goBar'));
@@ -225,6 +227,18 @@ export function V04App() {
   if (typeof document !== 'undefined' && document.documentElement.dataset.motion !== motionMode()) setMotionChoice(settings.motion);
   useEffect(() => { setMotionChoice(settings.motion); }, [settings.motion]);
   useEffect(() => { installPress(); }, []);
+  // NavTarget.section: the page may be a lazy chunk, so look for its section for up to 3 s, then scroll it into view once
+  useEffect(() => {
+    if (!pageSection || typeof document === 'undefined') return;
+    let tries = 0, timer = 0;
+    const find = () => {
+      const el = document.querySelector(`[data-section="${pageSection.id}"]`);
+      if (el) { el.scrollIntoView?.({ block: 'start' }); return; }
+      if (++tries < 30) timer = window.setTimeout(find, 100);
+    };
+    find();
+    return () => window.clearTimeout(timer);
+  }, [pageSection, room]);
   useEffect(() => { setSoundEnabled(settings.sound); setHapticsEnabled(settings.haptics); setMusicSettings({ sound: settings.sound, music: settings.music, volume: settings.musicVolume }); try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage full: settings stay in memory */ } }, [settings]);
   // perf audit: coalesced saves (one write after a quiet moment; flushed when the page is hidden or closed).
   const saver = useRef<SaveScheduler<CompanyState> | null>(null);
@@ -393,6 +407,7 @@ export function V04App() {
     setBack(isTabRoot(t.room) ? null : roomRef.current !== t.room ? roomRef.current : PARENT[t.room]);
     if (t.gear) setGearSection(g => ({ tab: t.gear!, key: g.key + 1 }));
     setCompanySection(cur => (t.company ? { id: t.company, key: (cur?.key ?? 0) + 1, from: roomRef.current } : null));
+    setPageSection(cur => (t.section ? { id: t.section, key: (cur?.key ?? 0) + 1 } : null));
     setRoom(t.room);
     if (t.sheet === 'settings') setSettingsOpen(true);
     else if (t.sheet) setShellSheet(t.sheet);
