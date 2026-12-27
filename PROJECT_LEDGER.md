@@ -13856,3 +13856,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-town-075 — merge `claude/v1-lead-towncompact` a1e530d5 (docs/96, A1's docs/94 briefs) into `claude/v1-town`
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), picking up docs/96 (raid calm) after the compact Town. Docs and work logs only; the ledger keeps both sides.
 - Gates: none needed beyond the ledger guard (no code). [Work log](worklogs/claude/20261227-claude-v1-town-075.md).
+
+<!-- change: 20261227-claude-v1-town-076 -->
+### 20261227-claude-v1-town-076 — `raidCalm: P` (docs/96)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction. One line in lead-owned `features.ts`, in its own commit: the switch for doc 96's raid screen (status band, board, one action zone). Preview builds only until Q3's checks pass.
+- Gates: tsc 0. [Work log](worklogs/claude/20261227-claude-v1-town-076.md).
