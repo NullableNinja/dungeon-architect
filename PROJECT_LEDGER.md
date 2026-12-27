@@ -10785,6 +10785,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-080 -->
+### 20261227-claude-demo1-080 — preview drop 2: E9 b0734fb3 (the C2 firm catalog as its own chunk), I1 a48d942a (A1 de6f8093 via v1-ui); docs/43 navigation and UI rows
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 970ae882 (Tommy's preview head). On 970ae882 the live e2e was 184 passed, 2 skipped, 0 failed, and the preview e2e (VITE_PREVIEW=1) 184 passed, 4 skipped, 0 failed.
+- Merged: E9 b0734fb3 (the lead's pick, replacing 5c5141aa and 3b4a10fa) and I1 a48d942a (its art is already in via A1 c96c7894).
+- Ledger: the automatic resolution of the b0734fb3 merge dropped five ids (i1-032, s3-047 to s3-050). The id check caught it, and the blocks were restored from the parents.
+- docs/43 (lead-ruled, on the lead's instruction; lead-owned file): added "One red primary per screen, and GO owns it" and "One odds word per raid" after the Site Visit row.
+- Evidence: gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-080.md).
+
 <!-- change: 20261227-claude-demo1-079 -->
 ### 20261227-claude-demo1-079 — Tommy's preview build: all of ChatGPT's approved art (A1 c96c7894), C1–C4 (I2 f86bc78f), the C2 rival firms in the ladder (E9 5c5141aa)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Built on the local branch preview-wip from 7f462a89 (v0.35.6, the live candidate). This head is for /preview/ only, so there is no version bump (lead).
