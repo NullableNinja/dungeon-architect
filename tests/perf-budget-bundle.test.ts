@@ -49,7 +49,7 @@ export const PREVIEW_ONLY: Partial<Record<FeatureId, readonly RegExp[]>> = {
   intro: [/src\/v04\/ui\/intro\//],
   leapfrog: [/src\/v04\/engine\/leapfrog\w*\.ts$/, /src\/v04\/ui\/system\/(SideGauge\.tsx|leapfrog\.css)$/],
   trueScale: [/src\/v04\/(engine\/trueScale\.ts|ui\/trueScaleSprite\.tsx|engine\/lookMetrics\.json|content\/looks\/sizes\.json)$/],
-  rivalLadder: [/src\/v04\/engine\/rivalLadderFarm\.ts$/],
+  rivalLadder: [/src\/v04\/engine\/rivalLadderFarm\.ts$/, /src\/v04\/engine\/rivalLadderFirmsData\.ts$/, /src\/v04\/content\/rivalLadder\/(firms|classes)\.json$/],
 };
 /** Modules that must stay out of the entry chunk (each is a dynamic import today). */
 export const MUST_STAY_LAZY = [
