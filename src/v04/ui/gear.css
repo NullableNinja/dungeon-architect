@@ -34,9 +34,10 @@
 .g6-btn { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 44px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 800; text-align: center; }
 .g6-btn.compact { min-width: 108px; padding: 4px 8px; }
 .g6-screen.gx .g6-btn { border: 1px solid var(--gx-edge); border-radius: 12px; clip-path: none; translate: none; background: var(--gx-page); color: var(--gx-ink); box-shadow: 0 2px 0 var(--gx-edge); text-transform: none; letter-spacing: 0; }
-/* One deep-red primary per page: only inside the section the page marks data-red (its diagnosed fix). */
-.g6-screen.gx [data-red] .g6-btn.primary { border: 0; background: var(--gx-red); color: var(--gx-light); box-shadow: inset 0 1px 0 var(--v9-wax-hi), inset 0 0 0 2px var(--v9-tomato-dk), 0 3px 0 var(--v9-wax-dk); }
-.g6-screen.gx [data-red] .g6-btn.primary :is(.g6-cost, small) { color: var(--v9-on-dark); text-shadow: none; }
+/* One stand-out call per page, only inside the section the page marks data-red (its diagnosed fix). K1 (the lead,
+   2026-12-27): GO owns the only red, so this call is the kit's gold (as .k-btn--buy), not a second red. */
+.g6-screen.gx [data-red] .g6-btn.primary { border: 0; background: var(--gold-frame); color: var(--ink-strong); box-shadow: 0 4px 0 var(--gold-frame-dk), var(--lift-1); }
+.g6-screen.gx [data-red] .g6-btn.primary :is(.g6-cost, small) { color: var(--ink-strong); text-shadow: none; }
 .g6-screen.gx .g6-btn.danger { color: var(--gx-tomato-dk); }
 .g6-screen.gx .g6-btn:disabled { filter: saturate(.3); opacity: .65; }
 
