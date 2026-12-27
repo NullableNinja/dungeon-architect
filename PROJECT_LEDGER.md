@@ -12678,3 +12678,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged K1 621a9f07, claude/v1-lead-c1fix 995df7b0 and v1-build 50e14c33. Entry JS 549,106; entry CSS 102,469; liveJs 816,220 / 950,000; allJs 921,164 / 1,100,000.
 - Gates (live build): tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-053.md).
+
+<!-- change: 20261227-claude-v1-k1-058 -->
+### 20261227-claude-v1-k1-058 — GO bar layout: a tall popup keeps its buttons above the bar (C1 B3); GO's task line shows the price (C1 finding #1)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), from Q3's triage of C1. `.ds-popup` is capped at the height above the bar; GO's task wraps to two lines inside the same 60 px button. New e2e `k1-gobar-layout` (both checks failed before, pass now).
+- **Gates:** tsc 0; vitest 4119 passed, 0 failed; e2e live 182 passed, 2 skipped. B2 (GO behind the away sheet) needs a lead ruling; the work log has the recommendation. [Work log](worklogs/claude/20261227-claude-v1-k1-058.md).
