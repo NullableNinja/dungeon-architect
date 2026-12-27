@@ -14198,15 +14198,23 @@ Each commit must include at least one new change marker. Include date/time with 
 - No conflicts. H1 c7e3384b is still held (h1-040 not rebased). Entry JS 557,866 (+19), all JS +51.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,400 passed, 0 failed; e2e phone + small 199 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview S2 specs 4 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-064.md).
 
-<!-- change: 20261227-claude-s6-052 -->
-### 20261227-claude-s6-052 — S6: locked A to Z rows meet 4.5:1 (no fade; S7's preview sweep with building levels)
-- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` (fast-forwarded to v1-build f2e33a87) → S7, I1.
-- S7: in preview with H1's buildingLevels on, axe flagged the Everything, A to Z locked rows' caption (`div[data-locked] > small`) at 3.81:1, because `.v10-index-row.locked` faded the row to opacity .8.
-- system.css (system/**, held by S6 while R6 has no session): the fade is removed; the dashed outline still marks the row as locked. The caption's --ds-text-2 (#4e586f) on the paper (#f5e8cf) is 5.87:1.
-- Gates: v1-system-lint and v10-navigation 64 passed. [Work log](worklogs/claude/20261227-claude-s6-052.md).
-
 <!-- change: 20261227-claude-v1-i1-065 -->
 ### 20261227-claude-v1-i1-065 — I1: the e2e gate gains a 360×740 project (small740), the lead's order; S6 04ca6ad8 merged; S7 e3dabbef held for size (+1.5 KB entry)
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - playwright.config.mjs: `small740` (360×740) beside phone and small. The compact Town is held until S7 lazy-loads it. Entry JS 557,866 (unchanged).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,400 passed, 0 failed; e2e phone + small + small740 298 passed, 0 failed, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-065.md).
+
+<!-- change: 20261227-claude-s6-054 -->
+### 20261227-claude-s6-054 — S6: Replay is a cleared dungeon's main action, always there (lead-routed from S2); the Handbook says where it is
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` (merged claude/v1-ui 8e8fa7bf) → I1, lead. The lead's rulings after Tommy couldn't find Replay.
+- The cause: DungeonChips hid the Replay chip unless crew were posted and no raid was on anywhere. On every save below the frontier the cleared dungeons stand empty (20h: D1–D12 all 0), and the chip row scrolled it off-screen.
+- New ui/dungeons/ReplayAction.tsx, a big cream KitButton above the chips on any cleared dungeon (not the frontier, not mid-raid there):
+  - "Replay <dungeon> · ~N gold a raid" (the replay party's pot); one tap starts the replay.
+  - No crew posted: "Replay · post a crew first", which opens that dungeon's staffing tray.
+  - A raid on elsewhere: a choice. "Resume the D2 raid" reopens it (DungeonsScreen onRaidOpen). "Leave the D2 raid and replay <dungeon>" uses abandonRaid, then startRaid. The sheet says what leaving costs from leavePreview: it counts as a loss, what the party carries out, no consolation pay. Mid-fight, Leave is refused with its reason.
+- DungeonChips (S2's file): the Replay chip is gone; Replay is never in the row.
+- dungeonsfirst.css (system/**): the chip row wraps (no sideways scroll); chips grow to fill each line, none wider than half the row.
+- HomeScreen and DungeonsScreen: `onResume` threaded through; the fallback layout's old "Replay raid" button is the same ReplayAction.
+- Handbook: the Replay glossary entry, delivered and placeholder (each 110 characters or fewer), now says to open the dungeon on Dungeons and tap the big Replay button.
+- Ledger: removed a duplicated 20261227-claude-s6-052 entry from the v1-ui merge.
+- Gates: tsc 0; v1-replay-action 5 passed; help tests 127 passed; e2e replay.e2e.mjs 6 passed (phone, small, small740). [Work log](worklogs/claude/20261227-claude-s6-054.md).

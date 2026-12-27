@@ -9,7 +9,6 @@ import { addXp } from '../engine/actions';
 import { abbreviate } from '../engine/format';
 import { generateRaidParty } from '../engine/heroes';
 import { isNemesisSlot, nemesisIdentity } from '../engine/nemesis'; // v1.0 docs/50
-import { startRaid } from '../engine/raid';
 import { UiIcon } from './art';
 import type { Act } from './act';
 import { withReward } from './reward/store'; // v0.8 WP-06
@@ -54,6 +53,7 @@ import { WhyNot } from './guide/Cues';
 import { DungeonsStrip } from './results/DungeonsStrip'; // Package A
 import { RankTrack } from './results/Stars'; // Package A 05: in the board-first header
 import { DungeonChips } from './dungeons/DungeonChips';
+import { ReplayAction } from './dungeons/ReplayAction'; // S6: a cleared dungeon's main action, above the chips
 import { Later } from './dungeons/Later'; // Q3 perf: the chips and Now mount a task after the board // S2 (six buildings): the Office's tools as chips under the board
 import { EndlessCard } from './endless/EndlessCard'; // E2: the Endless Dungeon's entry (doc 71 §0)
 const EndlessOverlay = lazy(() => import('./endless/EndlessScreen').then(m => ({ default: m.EndlessOverlay }))); // E2: its own chunk
@@ -74,7 +74,8 @@ const dname = (c: CompanyState, n: number) => { const d = dungeonOf(c, n); retur
  * Home (design §12–14): the current dungeon IS the home screen. Tap rooms, traps, corridors or boss rooms to staff or
  * upgrade them; switch dungeons with the arrows; one big horned OPEN FOR RAIDS button in the middle.
  */
-export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyState; act: Act; focus?: number; onFocus?: (n: number) => void }) {
+export function HomeScreen({ company, act, focus, onFocus, onResume }: { company: CompanyState; act: Act; focus?: number; onFocus?: (n: number) => void;
+  /** S6: reopen the raid in progress (Replay's "Resume the D2 raid"). */ onResume?: () => void }) {
   const frontier = company.dungeons.filter(x => !x.cleared).at(-1) ?? company.dungeons.at(-1)!;
   const [n, setN] = useState(focus ?? frontier.n);
   useEffect(() => { if (focus) setN(focus); }, [focus]);
@@ -230,6 +231,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         {raidHere && <p className="df-carry">Raid on: manage rooms between rolls</p>}
       </div>
       {crew.open ? crew.tray : <Later hold={118} defer={staging}>
+        {!isFrontier && !raidHere && <ReplayAction company={company} act={act} d={d} onStaff={() => setStaffing(true)} onResume={() => onResume?.()} />}{/* S6 (lead): never in the chip row */}
         <DungeonChips company={company} act={act} d={d} raidNo={raidNo} total={total} isFrontier={isFrontier} now={now} tourTarget={touring ? tourTarget : undefined}
           onSupervisor={openSupervisor} onRemodel={() => setRemodel(true)} onHome={onHome} />
         {/* the one best action, in thumb reach (the next-step engine's first row) */}
@@ -276,9 +278,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
       <p className="v6-plan-hint">{company.raid?.dungeon === d.n ? 'Raid on: manage rooms between rolls' : 'Tap a room, trap or boss room to staff or upgrade it'}</p>
       {/* v0.10 navigation (docs/42): the red Defend button in the bar opens raids at the frontier from every screen, so
           the board keeps its whole height here. A cleared dungeon you are looking at keeps its own Replay button. */}
-      {!isFrontier && staff > 0 && !company.raid && <button type="button" className="v6-play v10-replay" onClick={() => act(c => startRaid(c, d.n), 'card')}>
-        <b>Replay raid</b><small>{dname(company, d.n)} · {next ? next.name : 'random party at top difficulty'}</small>
-      </button>}
+      {!isFrontier && company.raid?.dungeon !== d.n && <ReplayAction company={company} act={act} d={d} onStaff={() => setManage({ gate: 'final' })} onResume={() => onResume?.()} />}{/* S6: always there on a cleared dungeon */}
     </div>
     <ManageDrawer company={company} act={act} n={d.n} target={manage} onClose={() => setManage(null)} />
     {remodel && <DialogScope><Suspense fallback={null}><FranchiseEditor company={company} act={act} n={d.n} onClose={() => setRemodel(false)} /></Suspense></DialogScope>}{/* v1.0 W5 R-033: focus */}{/* v0.9 WP-12 */}

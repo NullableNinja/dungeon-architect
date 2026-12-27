@@ -29,7 +29,7 @@ export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off'
   function dungeonsBody() {
   if (company.raid && showRaid) return <RaidView company={company} act={act} speed={speed} onSpeed={onSpeed} autopilot={autopilot} onAutopilot={onAutopilot} onHQ={() => onRaidOpen(false)} />;
   if (company.lastOutcome) return <Suspense fallback={null}><ResultsStatement company={company} act={act} autopilot={autopilot} onAutopilot={onAutopilot} openStations={n => { act(dismissOutcome); setFocus(n); }} onClockOut={onClockOut} shiftStart={shiftStart} /></Suspense>; // Package A 06
-  return <HomeScreen company={company} act={act} focus={focus} onFocus={setFocus} />;
+  return <HomeScreen company={company} act={act} focus={focus} onFocus={setFocus} onResume={() => onRaidOpen(true)} />;
   } // end v0.8 WP-04
 }
 
