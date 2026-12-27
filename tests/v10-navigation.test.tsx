@@ -345,9 +345,9 @@ describe('V04App navigation', () => {
     await via(() => click(bar('dungeons')), room('dungeons'), 'Dungeons');
     await via(() => click(bar('crew')), () => room('crew')() && !!document.querySelector('.v4-crew'), 'Crew');
     await via(async () => { await click(bar('crew')); await calm(); await click(document.querySelector('[data-crew-hire]')); }, () => room('hire')() && !!document.querySelector('.v4-tavern'), 'Hire');
-    await reach('gear', () => room('gear')() && !!document.querySelector('.g6-screen'), 'Gear');
-    await via(async () => { await fromHq('gear')(); await calm(); await click([...document.querySelectorAll('[role="tab"]')].find(t => t.textContent === 'Forge')); },
-      () => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Forge', 'Forge');
+    await reach('gear', () => room('gear')() && !!document.querySelector('.g6-screen'), 'Blacksmith');
+    // v1.0 S4 (the Blacksmith page): the Forge is a section of the one page, not a tab.
+    await via(async () => { await fromHq('gear')(); await calm(); }, () => room('gear')() && !!document.querySelector('#bs-forge'), 'Forge');
     await reach('treasury', () => !!document.querySelector('section[aria-label="Treasury"], [role="region"][aria-label="Treasury"]'), 'Treasury');
     await reach('company', () => room('company')() && !!document.querySelector('.v4-company'), 'Company');
     await reach('strategy_board', () => !!dialog('Strategy Board') && room('company')(), 'Strategy Board');

@@ -28,7 +28,7 @@ test('every room and the main drawers pass axe (0 serious) with no text under 12
   if (await away.isVisible().catch(() => false)) await checkHere(page, 'away sheet');
   await dismissAway(page);
   await closeExplainers(page);
-  for (const room of ['Town', 'Dungeons', 'Crew', 'Gear', 'Tavern', 'HQ', 'Company']) {
+  for (const room of ['Town', 'Dungeons', 'Crew', 'Blacksmith', 'Tavern', 'HQ', 'Company']) {
     await closeExplainers(page); // v0.13: a first-time card (e.g. a new Title) can pop up between rooms on a loaded runner
     await selectRoom(page, room);
     await closeExplainers(page);
