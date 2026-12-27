@@ -158,6 +158,8 @@ export const INTRO_OPENS = {
   // Hiring lives in the Monster Mixer from 2026-12-27: `town_mixer` lights its Town card at b4. `town_tavern` is kept for
   // the old Tavern card until the Town ships the Mixer; the adventurers' Tavern itself waits with `town_others`.
   town_mixer: 'b4', town_tavern: 'b4', town_others: 'end', tavern_bulk: 'end',
+  // The adventurers' Tavern (the hero side, Tommy's "two sides") opens with the Ready prompt, introduced by `b11.heroes`.
+  town_heroes: 'b11',
   // HQ: rank and Might only.
   hq_might: 'b5', hq_rank: 'b5', hq_other_attributes: 'end', hq_other_rows: 'end',
   // Dungeons: the boss-room post and the supervisor.
