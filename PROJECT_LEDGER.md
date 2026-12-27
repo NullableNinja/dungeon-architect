@@ -10763,6 +10763,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-056 -->
+### 20261227-claude-demo1-056 — K1 b02fe4fe (the v0.34.0 release head: a11y e2e and GO-bar CSS follow-up) on the v0.34 candidate
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base f2b8ae18. Merged k1 @ b02fe4fe, which is also `claude/focused-ptolemy-0g8hln`, the v0.34.0 release branch.
+- Held for the bundle budget (not raised, per the lead): S5 5648649e, A1 bc77628a and E6 a48d0b4b. Measured entry gzip per merge: f2b8ae18 574,947 → +K1 574,948 → +S5 575,254 → +A1 575,484 → +E6 575,754 (limit 575,000). The merged tree is kept locally as round-held d15d68e2; it also needs nav-depth flips for Trial shifts, Mergers and one stale alias.
+- Evidence:
+  - tsc 0; vitest 4001 passed, 0 failed.
+  - Full e2e, live build with the GO bar on (phone + small): 178 passed, 2 skipped, 0 failed (15.6 min).
+  - [Work log](worklogs/claude/20261227-claude-demo1-056.md).
+
 <!-- change: 20261227-claude-demo1-055 -->
 ### 20261227-claude-demo1-055 — v0.34.0 candidate: the GO bar live for everyone, with K1's, S3's and my e2e fixes; full live e2e 0 failed
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Built on the local branch v034-wip:
