@@ -37,8 +37,8 @@ describe('K1 kit gallery (story test)', () => {
     expect(host.querySelector('main.v4-app.ds-app > header.ds-hud')).toBeTruthy();
     expect(host.querySelector('main.ds-app > .v4-content')).toBeTruthy();
     const bar = host.querySelector('nav.ds-bar5')!;
-    expect([...bar.querySelectorAll('.ds-tab > span:not(.ds-badge)')].map(s => s.textContent)).toEqual(['Town', 'Dungeons', 'Crew', 'Gear', 'HQ']);
-    expect(bar.children[3]!.querySelector('.ds-defend')!.textContent).toContain('Defend');
+    expect([...bar.querySelectorAll('.ds-tab > span:not(.ds-badge)')].map(s => s.textContent)).toEqual(['Town', 'Dungeons', 'Crew', 'HQ']);
+    expect(bar.children[2]!.querySelector('.ds-defend')!.textContent).toContain('Defend');
   });
 });
 
@@ -134,13 +134,13 @@ describe('K1 kit components', () => {
     expect(souls!.querySelector('.ds-coin-plus')).toBeNull();
     click(gold!); expect(open).toHaveBeenCalledOnce();
   });
-  it('KitBar: six slots with Defend after the third tab; the active tab is aria-current; a blocked Defend does not fire', () => {
+  it('KitBar: five slots with Defend in the middle; the active tab is aria-current; a blocked Defend does not fire', () => {
     const onGo = vi.fn(), defend = vi.fn();
-    const host = mount(<KitBar active="crew" onGo={onGo} tabs={[{ id: 'town', label: 'Town', icon: 'a' }, { id: 'dungeons', label: 'Dungeons', icon: 'b' }, { id: 'crew', label: 'Crew', icon: 'c' }, { id: 'gear', label: 'Gear', icon: 'e' }, { id: 'hq', label: 'HQ', icon: 'd' }]}
+    const host = mount(<KitBar active="crew" onGo={onGo} tabs={[{ id: 'town', label: 'Town', icon: 'a' }, { id: 'dungeons', label: 'Dungeons', icon: 'b' }, { id: 'crew', label: 'Crew', icon: 'c' }, { id: 'hq', label: 'HQ', icon: 'd' }]}
       defend={<KitDefend status="Risky" blocked onDefend={defend} />} />);
     const slots = [...host.querySelector('nav')!.children];
-    expect(slots).toHaveLength(6);
-    expect(slots[3]!.querySelector('.ds-defend svg')).toBeTruthy();
+    expect(slots).toHaveLength(5);
+    expect(slots[2]!.querySelector('.ds-defend svg')).toBeTruthy();
     expect(host.querySelector('[aria-current="page"]')!.textContent).toBe('Crew');
     click(host.querySelector('[data-bar="hq"]')); expect(onGo).toHaveBeenCalledWith('hq');
     click(host.querySelector('.ds-defend')); expect(defend).not.toHaveBeenCalled();

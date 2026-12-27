@@ -88,10 +88,10 @@ async function walkTabs(app, info, prefix) {
   await dismissExplainers(app, info, `${prefix}-home`);
   await checkScreen(app, info, `${prefix}-home`);
   await expect(defendButton(page)).toBeVisible();
-  // Package D's shell: the HUD (rank, two currencies, Menu), the six slots and the raised Defend are all 44 px targets.
+  // Package D's shell: the HUD (rank, two currencies, Menu), the five slots and the raised Defend are all 44 px targets.
   const headerButtons = page.locator('.ds-hud button, .v10-bar > button, .v10-bar .v10-defend');
-  await expect(headerButtons).toHaveCount(10);
-  await expect(mainNav(page).getByRole('button')).toHaveCount(6);
+  await expect(headerButtons).toHaveCount(9);
+  await expect(mainNav(page).getByRole('button')).toHaveCount(5);
   for (const box of await Promise.all((await headerButtons.all()).map(b => b.boundingBox()))) {
     expect(box?.width ?? 0, 'nav tap width').toBeGreaterThanOrEqual(44);
     expect(box?.height ?? 0, 'nav tap height').toBeGreaterThanOrEqual(44);
@@ -124,12 +124,13 @@ async function walkTabs(app, info, prefix) {
     optional: 'Crew did not list an employee button for this save.',
   });
 
-  // v0.10: Company HQ is the directory; Company is its room. Gear is a bar tab again (Tommy, 2026-12-26).
+  // v0.10: Company HQ is the directory; Gear and Company are its rooms.
   await selectRoom(page, 'HQ');
   await dismissExplainers(app, info, `${prefix}-hq`);
   await checkScreen(app, info, `${prefix}-hq`);
   await openDrawer(app, info, prefix, 'Everything index', page.locator('.v10-hq [data-hq="everything"]'), { dialogName: 'Everything, A to Z' });
   await selectRoom(page, 'Gear');
+  await expect(button(page, /^back to company hq$/i)).toBeVisible();
   await dismissExplainers(app, info, `${prefix}-gear`);
   await checkScreen(app, info, `${prefix}-gear`);
   const treasury = page.getByRole('tab', { name: 'Treasury' });
@@ -174,16 +175,16 @@ test('each Main tab and drawer opens for a fresh company', async ({ app }, info)
 /** v0.10 navigation (docs/42): Back and Escape close the top sheet first, then go up one level. */
 async function backAndEscape(app, info) {
   const { page } = app;
-  await selectRoom(page, 'Company');
-  await dismissExplainers(app, info, 'back-company');
-  // A sheet over Company: Back closes it, and the room stays.
+  await selectRoom(page, 'Gear');
+  await dismissExplainers(app, info, 'back-gear');
+  // A sheet over Gear: Back closes it, and the room stays.
   await page.locator('.v10-room .v10-room-help').tap();
   const help = page.getByRole('dialog', { name: 'Employee Handbook' });
   await expect(help).toBeVisible();
   await page.goBack();
   await expect(help).toBeHidden();
-  await expect(roomTitle(page)).toHaveText('Company');
-  // Then up one level at a time: Company → Company HQ (where it was opened) → the Town (the phone's Back, then Escape).
+  await expect(roomTitle(page)).toHaveText('Gear');
+  // Then up one level at a time: Gear → Company HQ (where it was opened) → the Town (the phone's Back, then Escape).
   await page.goBack();
   await expect(roomTitle(page)).toHaveText('Company HQ');
   await page.keyboard.press('Escape');

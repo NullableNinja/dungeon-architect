@@ -28,10 +28,10 @@ import { THEME_IDS } from '../engine/types'; // the 13 Lord seats (doc 57)
  * Crew and Company HQ.
  */
 export type Room = 'town' | 'dungeons' | 'crew' | 'hire' | 'hq' | 'gear' | 'company' | 'branches';
-export type BarItem = 'town' | 'dungeons' | 'crew' | 'gear' | 'hq';
+export type BarItem = 'town' | 'dungeons' | 'crew' | 'hq';
 export const ROOMS: readonly Room[] = ['town', 'dungeons', 'crew', 'hire', 'hq', 'gear', 'company', 'branches'];
 /** The tab roots: no title bar (the bar says where you are); Back from one goes to the Town. */
-export const isTabRoot = (r: Room): r is BarItem => r === 'town' || r === 'dungeons' || r === 'crew' || r === 'gear' || r === 'hq';
+export const isTabRoot = (r: Room): r is BarItem => r === 'town' || r === 'dungeons' || r === 'crew' || r === 'hq';
 
 export interface RoomInfo { name: string; icon: UiIconName; line: string; help: PageId; explainer: 'home' | 'crew' | 'gear' | 'hire' | 'company' | null }
 export const ROOM: Record<Room, RoomInfo> = {
@@ -60,16 +60,11 @@ export function trail(room: Room): Room[] {
   return out;
 }
 
-/**
- * The five bar destinations around Defend (Tommy, 2026-12-26: "Where are those items on the bar?!"; lead's ruling):
- * Town · Dungeons · Crew · DEFEND · Gear · HQ. Defend sits after the first `BAR_SPLIT` items. Gear is a tab again.
- */
+/** The four bar destinations around the centre Defend button (two each side): Town · Dungeons · DEFEND · Crew · HQ. */
 export const BAR: readonly { id: BarItem; label: string; icon: UiIconName }[] = [
   { id: 'town', label: 'Town', icon: 'company' }, { id: 'dungeons', label: 'Dungeons', icon: 'floor' },
-  { id: 'crew', label: 'Crew', icon: 'crew' }, { id: 'gear', label: 'Gear', icon: 'blacksmith' }, { id: 'hq', label: 'HQ', icon: 'company' },
+  { id: 'crew', label: 'Crew', icon: 'crew' }, { id: 'hq', label: 'HQ', icon: 'company' },
 ];
-/** How many bar items come before Defend. */
-export const BAR_SPLIT = 3;
 
 export type GearSection = 'inventory' | 'forge' | 'treasury';
 /** Company-room drawers a link can open directly (each lives on the Company screen). */

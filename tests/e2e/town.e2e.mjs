@@ -79,7 +79,7 @@ test('the Town: swipe, arrows, keys, Directory and Back on the 8-hour save', asy
   await page.locator('.tw-ticket').getByRole('button', { name: /^Go in/ }).tap();
   await expect(roomTitle(page)).toHaveText('Gear');
   await expect(page.getByRole('tab', { name: 'Forge' })).toHaveAttribute('aria-selected', 'true');
-  await expect(barItem(page, 'Gear')).toHaveAttribute('aria-current', 'page'); // Gear is a bar tab (Tommy, 2026-12-26)
+  await expect(button(page, 'Back to Town')).toBeVisible();
   await gotIt(page, 'New jobs at the Forge');
   await dismissTip(page);
   await page.goBack(); // the phone's Back: Gear goes back to where it was opened

@@ -82,8 +82,8 @@ export async function readCompany(page) {
   return page.evaluate(key => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem(key) ?? 'null')?.company ?? null; }, SAVE_KEY);
 }
 
-/** The shell's bar: five rooms around Defend (Town · Dungeons · Crew · DEFEND · Gear · HQ; Tommy, 2026-12-26). */
-export const BAR_ROOMS = ['Town', 'Dungeons', 'Crew', 'Gear', 'HQ'];
+/** Package D's shell: the four bar rooms around Defend (Town · Dungeons · DEFEND · Crew · HQ). */
+export const BAR_ROOMS = ['Town', 'Dungeons', 'Crew', 'HQ'];
 /** Package B: the buildings on the Town's street that open a room, by the room's name. */
 const TOWN_ROOMS = { Tavern: ['tavern', 'Tavern'] };
 /** A bar item; its name gains ", <what is waiting>" while it has a red dot. */
@@ -106,8 +106,8 @@ export async function enterBuilding(page, id, sign) {
 }
 
 /**
- * Go to a room the way a player would: the Town, Dungeons, Crew, Gear and HQ from the bar; the Tavern through the Town's
- * street; Company through Company HQ. Checks the room header names the room and the bar marks the right item.
+ * Go to a room the way a player would: the Town, Dungeons, Crew and HQ from the bar; the Tavern through the Town's
+ * street; Gear and Company through Company HQ. Checks the room header names the room and the bar marks the right item.
  */
 export async function selectRoom(page, name) {
   await dismissTip(page); // v1.0 W4: a tip may sit over the bar

@@ -10272,3 +10272,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The tests and e2e helpers treat Gear as a tab.
 - A Competitor Analysis badge on HQ does not fit at 44 px. S7's Town place and the HQ card remain the visible entries.
 - **Gates:** tsc 0; full vitest 3701 passed, 0 failed; build 0; phone e2e 83 passed, 1 skipped; small (360×640) 83 passed, 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-k1-024.md).
+
+<!-- change: 20261227-claude-v1-k1-027 -->
+### 20261227-claude-v1-k1-027 — revert the six-tab bar (k1-023, k1-024); the case study's GO bar replaces it
+- Date: 2026-12-27 UTC. Actor: Claude (K1), on the lead's instruction after Tommy approved the navigation case study.
+- Reverted 09dbb76a and 6072baf0 (rooms.ts and V04App.tsx are lead-owned, reverted as the lead asked). The bar is back to five slots. A revert of this commit restores the six-tab fallback. [Work log](worklogs/claude/20261227-claude-v1-k1-027.md).

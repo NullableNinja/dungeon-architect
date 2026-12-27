@@ -245,10 +245,10 @@ export function KitHeader({ rank, pills, menu }: { rank: ReactNode; pills: React
 }
 
 /* ------------------------------------------------------------------------------------------------ bottom bar */
-export type BarSlot = 'town' | 'dungeons' | 'crew' | 'gear' | 'hq';
+export type BarSlot = 'town' | 'dungeons' | 'crew' | 'hq';
 export interface KitBarTab { id: BarSlot; label: string; icon: Art; dot?: boolean }
 /**
- * The dark bar: Town · Dungeons · Crew · Defend · Gear · HQ (six slots, Tommy 2026-12-26). The active tab is cream with a gold underline; Defend is
+ * The dark five-slot bar: Town · Dungeons · Defend · Crew · HQ. The active tab is cream with a gold underline; Defend is
  * a dark tab with the die and its odds in red (§6b). The live app's Navigation.tsx MainBar renders the same DOM.
  */
 export function KitBar({ tabs, active, onGo, defend }: { tabs: readonly KitBarTab[]; active?: BarSlot; onGo: (id: BarSlot) => void; defend: ReactNode }) {
@@ -256,8 +256,7 @@ export function KitBar({ tabs, active, onGo, defend }: { tabs: readonly KitBarTa
     aria-label={t.dot ? `${t.label}, something new` : undefined} onClick={() => onGo(t.id)}>
     {art(t.icon, 'v4-ui-icon')}<span>{t.label}</span>{t.dot && <span className="ds-badge ds-badge--dot" aria-hidden="true" />}
   </button>;
-  const split = Math.ceil(tabs.length / 2); // Defend in the middle: 2 + 2, or 3 + 2 for the six-slot bar
-  return <nav className="ds-bar5 k-bar" aria-label="Main">{tabs.slice(0, split).map(tab)}{defend}{tabs.slice(split).map(tab)}</nav>;
+  return <nav className="ds-bar5 k-bar" aria-label="Main">{tabs.slice(0, 2).map(tab)}{defend}{tabs.slice(2).map(tab)}</nav>;
 }
 /** The die face for Defend (an inline SVG, so it needs no art file). */
 export function DieIcon({ className = 'k-die' }: { className?: string }) {

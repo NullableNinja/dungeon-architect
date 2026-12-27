@@ -36,7 +36,7 @@
   box-shadow: 0 2px 0 var(--edge-dk), 0 1px 3px var(--v2-umber-25); }
 
 /* ---- the dark five-slot bar: equal slots, active = cream with a gold underline, Defend = a dark tab ---------------- */
-.ds-app .ds-bar5 { grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: stretch; gap: 6px; min-height: var(--v2-bar-h);
+.ds-app .ds-bar5 { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; gap: 6px; min-height: var(--v2-bar-h);
   padding: 4px var(--panel-gap) calc(6px + env(safe-area-inset-bottom)); background: var(--v2-frame); box-shadow: none; }
 .ds-app .ds-tab, .ds-app .ds-defend { position: relative; height: auto; min-height: 60px; margin: 0; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 4px 2px;
   border: 0; border-radius: 12px; background: linear-gradient(var(--v2-tab-hi), var(--v2-tab-lo)); color: var(--v9-page-hi);
@@ -60,11 +60,7 @@
 .ds-app .ds-bar5.is-compact .ds-defend, .ds-app .ds-bar5.is-yield .ds-defend:not([aria-disabled='true']) { height: auto; margin: 0; background: linear-gradient(var(--v2-tab-hi), var(--v2-tab-lo)); color: var(--v9-page-hi);
   box-shadow: inset 0 1px 0 var(--v2-white-08), 0 2px 0 var(--v2-black); }
 .ds-app .ds-bar5.is-yield .ds-defend:not([aria-disabled='true']) small { color: var(--v9-wax-hi); }
-/* six slots (Tommy's bar of 6): labels at the caption step, tight tracking and 1 px of side padding, so "Dungeons" fits
-   whole at 360 px (a 55 px tab) without dropping under the 12 px floor */
-.ds-app .ds-bar5 .ds-tab { padding-inline: 1px; }
-.ds-app .ds-bar5 .ds-tab > span, .ds-app .ds-bar5 .ds-defend-slot .ds-defend > b { font-size: var(--t-caption); letter-spacing: -.02em; }
-@media (max-width: 370px) { .ds-app .ds-bar5 { gap: 3px; padding-inline: 3px; } .ds-app .ds-bar5 .ds-tab > span { letter-spacing: -.03em; overflow: visible; text-overflow: clip; } }
+@media (max-width: 370px) { .ds-app .ds-bar5 { gap: 4px; padding-inline: 4px; } .ds-app .ds-tab, .ds-app .ds-defend { font-size: var(--t-caption); } }
 
 /* ---- the dock above the bar (Defend's one-tap fix): it no longer overlaps a raised Defend ------------------------- */
 .ds-app .ds-dock { margin-bottom: 0; padding-bottom: 6px; }
