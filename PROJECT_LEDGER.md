@@ -11438,3 +11438,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-048 -->
 ### 20261227-claude-v1-s3-048 — trials: keep fee 1.0×, one new trial per board refresh, and a freed desk refills from idle crew
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead's levers after Q2's 4.6×, in his order; every number is in recruitTiers.ts (`TRIAL_RULES`). An unkept trial is off duty, so Post idle passes it over. `TRIAL_MAX` stays at 3. Gates: tsc 0; vitest 3,999 passed, 0 failures; entry 574,841 / 575,000 bytes. [Work log](worklogs/claude/20261227-claude-v1-s3-048.md).
+
+<!-- change: 20261227-claude-v1-s3-049 -->
+### 20261227-claude-v1-s3-049 — trials: at most 2 at once (`TRIAL_RULES.max` 3 → 2), the lead's last lever
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). A data change after Q2's 3.0× on 86278727 (band 1.0–2.5×). Gates: tsc 0; vitest 3,999 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-049.md).

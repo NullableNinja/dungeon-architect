@@ -36,7 +36,7 @@ export interface RecruitTier {
  * The free trial shifts' numbers (trials.ts), tuned with Q2's turnover guard (the lead, 2026-12-27, in this order: the
  * keep fee above to 1.0×, then at most one new trial per board refresh, then `max` 3 → 2 only if still over the band).
  */
-export const TRIAL_RULES = { max: 3, perRefresh: 1 } as const;
+export const TRIAL_RULES = { max: 2, perRefresh: 1 } as const; // max 3 → 2: the lead's last lever (Q2: hires/h 3.0× on 86278727)
 
 export const RECRUIT_TIERS: readonly RecruitTier[] = [
   { id: 'common', way: 'trial', gold: { from: 'keep', mult: 1 }, level: 'one' }, // the lead after Q2's guard: keep = 1.0× the cheapest hire (was 0.5×)
