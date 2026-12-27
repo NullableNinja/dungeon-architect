@@ -10966,3 +10966,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - 28, Competitor Analysis copy round 2: the rival ladder replaces the chapters;
   - 38, as before.
   [Work log](worklogs/claude/20261227-claude-v1-a1-019.md).
+
+<!-- change: 20261227-claude-v1-a1-020 -->
+### 20261227-claude-v1-a1-020 — ChatGPT queue: 31's Town pixel fixes move up to right after 35 Store
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request; the game now opens on the Town. New order: 37, 35, 31's fixes, 32, 33, 34. [Work log](worklogs/claude/20261227-claude-v1-a1-020.md).
