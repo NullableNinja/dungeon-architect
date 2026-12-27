@@ -28,7 +28,7 @@ import { stationedIn } from './dungeon';
 import { visitReadyToFile } from './siteVisitSave';
 import { envelopesHeld, letterAwaiting, openBlock, openEnvelope } from './boardMeeting';
 import { BOSS_GATES } from './types';
-import { BUILDING_NAME, bestExpansion, buildingUpgrading, dueUpgrade, finishBuildingUpgrades, startBuildingUpgrade } from './buildings'; // H1 h1-035 docs/92
+import { buildingsTable } from './buildingsCore'; // H1 h1-035 docs/92 (h1-040: the table and its tasks load lazily)
 
 export type TaskTier = 'resume' | 'loss' | 'risky' | 'claim' | 'upgrade' | 'raid';
 /** A NextStep (so `runStep` runs it unchanged) with GO's two lines and the rule that ranked it. */
@@ -115,13 +115,12 @@ function build(c: CompanyState, now: number, today: string, max: number): Task[]
   // cannot be opened yet (a directive still in force), so it can never loop on it.
   else if (env > 0 && !openBlock(c, now)) { const t = `Open ${env === 1 ? 'a sealed envelope' : `${env} sealed envelopes`}`; add({ id: 'board-envelope', text: t, title: t, why: 'A directive for your next 3 raids. It never expires.', cost: 'Free', free: true, go: { apply: true }, apply: x => { try { return openEnvelope(x, Date.now()); } catch { return x; } }, sub: 'Board Meeting', tier: 'claim' }); }
   for (const s of rows) if (CLAIM.test(s.id)) add(task(s, 'claim'));
-  // H1 h1-035 (docs/92): a building whose timer ran out and that no tick has finished yet (the clock alone never acts).
-  const due = dueUpgrade(c, now);
-  if (due) { const to = buildingUpgrading(c, due)!.to; const t = `Open the ${BUILDING_NAME[due]} Lv ${to}`; add({ id: `building-done:${due}`, text: t, title: t, why: 'The expansion is finished.', cost: 'Free', free: true, go: { apply: true }, apply: x => finishBuildingUpgrades(x, Date.now()), sub: 'Free', tier: 'claim' }); }
-  // H1 h1-035 (docs/92): the cheapest building ready to expand, first among the upgrades (below loss, Risky and resume,
-  // above free power). Never during a raid.
-  const grow = c.raid ? null : bestExpansion(c, now);
-  if (grow) { const t = `Expand the ${BUILDING_NAME[grow.id]} → Lv ${grow.next.level}: ${grow.next.label}`; const id = grow.id; add({ id: `expand:${id}`, text: t, title: t, why: `Opens ${grow.next.label}.`, cost: `${abbreviate(grow.next.cost)} gold`, free: false, go: { apply: true }, apply: x => { try { return startBuildingUpgrade(x, id, Date.now()); } catch { return x; } }, sub: `${abbreviate(grow.next.cost)} gold${grow.next.timerMs > 0 ? ` · ${Math.round(grow.next.timerMs / 60_000) >= 60 ? `${Math.round(grow.next.timerMs / 3_600_000)} h` : `${Math.round(grow.next.timerMs / 60_000)} min`}` : ''}`, tier: 'upgrade' }); }
+  // H1 h1-035 (docs/92): a finished expansion to open (a claim), then the cheapest one ready, first among the upgrades
+  // (below loss, Risky and resume; above free power), never during a raid. Built by the lazy table (h1-040).
+  const bt = buildingsTable();
+  let grow: Task | null = null;
+  if (bt) { const b = bt.tasks(c, now); if (b.done) add(b.done); grow = c.raid ? null : b.expand; }
+  if (grow) add(grow);
   // 5. Upgrades: a registered source's task first (h1-027), free power, the Branch buy that pays back soonest, then the
   // best affordable paid fix.
   let extra: SourceTask | null = null;

@@ -114,9 +114,7 @@ import { ladderRoot, useLadder } from './system/ladder'; // Package D §7: the r
 import { Segment } from './system/primitives';
 import { clockOf, liveEventsTick } from './liveEvents/eager'; // v1.0 E3 live events: a stub; the tick loads lazily while the switch is on (bundle budget)
 import { LiveEventsHost } from './liveEvents/LiveEventsHost';
-import { finishBuildingUpgrades, buildingsOn, buildingExtra } from '../engine/buildings'; // H1 h1-035 docs/92
-import { registerBuildingGates } from '../engine/buildingGates'; // S3 s3-059: the Mixer's tier gates
-registerBuildingGates({ on: buildingsOn, extra: buildingExtra }); // I2: inert with `buildingLevels` off (gates.on() reads the switch)
+import { finishBuildingUpgrades } from '../engine/buildingsCore'; // H1 h1-035 docs/92 (h1-040: the entry's part)
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';

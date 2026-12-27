@@ -12,7 +12,7 @@ import { TIER, useOverlayState } from './overlay';
 
 export interface OverlayPrimary { label: string; disabled: boolean }
 const SURFACE = '.ds-popup[aria-modal="true"], .ds-takeover[aria-modal="true"]';
-const PRIMARY = '.ds-btn--primary, .v4-primary';
+const PRIMARY = '.ds-btn--primary, .v4-primary, .k-btn--primary'; // K1: the kit's KitButton primary
 
 /** The surface on top: the last open popup or takeover in the document (portals append, so the newest is last). */
 function topSurface(): HTMLElement | null {

@@ -13834,3 +13834,29 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session). Behind `buildingLevels: P` (H1's h1-035, merged in 390c0571).
 - New coach mark `b11.forge` ("The Forge is open: tap GO to expand the Blacksmith.") on GO while its top row is H1's `expand:blacksmith` (Lv 2 is instant, so one tap is the lesson); only with the switch on, the Blacksmith at Lv 1 and the expansion affordable. `b11.heroes` waits while the acts keep the Tavern closed (it rang a locked door in Act 1 with acts live).
 - Evidence: tsc 0; v1-intro-buildings 5 passed; vitest 4324 passed / 0 failed; live e2e phone+small 193 passed / 0 failed. Preview phone has 11 failures from `buildingLevels` gating (present without this commit; reported to H1/I2). [Work log](worklogs/claude/20261227-claude-v1-e6-037.md).
+<!-- change: 20261227-claude-h1-040 -->
+### 20261227-claude-h1-040 — Building levels: the table is a lazy chunk (entry −2.1 KB); the entry keeps only the slice and no-op hooks
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's follow-up (building levels added about 2.7 KB to the entry).
+  - New `engine/buildingsCore.ts` is the entry's part: ids, slice reads, repair, the tick, `dueUpgrade` and a registry.
+  - `buildings.ts` (the table, prices, rules, the grandfather rule and GO's two building tasks) is a lazy, preview-only chunk that registers itself. It re-exports the core, so every existing import keeps working.
+  - unlocks, save, newPlayer, nextTask, simulate and V04App import the core; their hooks are no-ops with no table.
+  - main.tsx loads the table before the first render only while `buildingLevels` is on, so repair always has it.
+  - Small edits outside my files: scripts/live-chunks.mjs (K1's) adds `buildingLevels` to PREVIEW_ONLY; perf-budget-bundle (Q3's) keeps buildings.ts out of the entry.
+- Evidence:
+  - entryJs 556,330 → 554,211 gzip (−2,119); liveJs 828,497 → 826,346.
+  - New tests/h1-buildings-lazy.test.ts. tsc 0; vitest 4332 passed, 0 failed, plus the new tests.
+  - Normal e2e both sizes 193 passed, 3 skipped, 0 failed.
+  - Preview phone e2e on this branch: the same 20 failures as before the change (cec56423). This branch lacks the integration's preview fixes.
+  - [Work log](worklogs/claude/20261227-claude-h1-040.md).
+<!-- change: 20261227-claude-h1-041 -->
+### 20261227-claude-h1-041 — Building levels: Q2's re-tuned pots (held gold), and the sim's new company gets the slice
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's top priority (I2's re-apply failed only Q2's LONG guard on the old pots).
+  - levels.json pots and minutes now equal Q2's fixture (Q2-082 f62aa406). Requirements are unchanged.
+  - New `seedBuildings` (buildingsCore) gives a new company the slice while the switch is on. It is used by newPlayerCompany, the sim's `simulate`, and tools/sim/marcus `drive`, which before bought nothing.
+  - GO's overlay lookup also finds `.k-btn--primary` (K1).
+  - Q2's guard and fixture are taken unchanged from claude/v1-q2.
+- Evidence:
+  - Q2's guard LONG: 8/8 in today's economy and 8/8 with the ship config (econV2 and currencyMerge). Fast guards pass.
+  - tsc 0; vitest 4336 passed, 0 failed; LONG_GUARDS 62/62.
+  - Phone e2e (normal build) was run after the push and reported.
+  - [Work log](worklogs/claude/20261227-claude-h1-041.md).
