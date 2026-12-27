@@ -3,7 +3,6 @@
  * and engine/siteVisit stays in the Site Visit screen's own chunk.
  */
 import type { CompanyState } from '../../engine/company';
-import { ladderClassesOpen } from '../../engine/buildings'; // H1, building levels: the Tavern opens the ladder's classifications
 import { CLASSIFICATIONS, LADDER, isClassTop, ladderClassName, ladderGold, ladderIntel, ladderName, ladderOf, ladderOn, marketSharePct, nextLadderLevel } from '../../engine/rivalLadder';
 import { rosterOf } from '../../engine/siteVisitAgents';
 import { seniorityLevel } from '../../engine/siteVisitCore';
@@ -11,7 +10,7 @@ import { FARM, farmPay, type FarmPay } from '../../engine/rivalLadderFarm';
 
 export { VISIT_DAYS, competitorStatus, type CompetitorStatus } from './competitorStatus'; // the entry-light leaf (the Town's card)
 import { deptAt } from '../../engine/siteVisitSave';
-import { ladderGateLine } from '../../engine/ladderGate';
+import { ladderGateLine, ladderOpenClasses } from '../../engine/ladderGate';
 
 export interface LadderRead {
   level: number; best: number; className: string; name: string;
@@ -20,7 +19,7 @@ export interface LadderRead {
   /** The 10 classifications, each 0–1 by the best level cleared in it. */
   strip: { name: string; done: number; /** building levels: the Tavern has not opened this classification yet */ locked?: boolean }[];
   gold: number; intel: number; sharePct: number;
-  /** Building levels (docs/92, H1's ladderClassesOpen): classifications the Tavern has opened (10 with the switch off). */
+  /** Building levels (docs/92): classifications open, the Tavern's or already reached (engine/ladderGate ladderOpenClasses; 10 with the switch off). */
   open: number;
   /** Why the next level can't be run yet ("Opens at Tavern Lv 3"), or null. */
   gate: string | null;
@@ -32,7 +31,7 @@ export function ladderRead(c: CompanyState): LadderRead | null {
   const level = nextLadderLevel(c), best = ladderOf(c).best;
   const m = Math.ceil(level / 10) * 10;
   const frontier = c.dungeons.filter(d => d.cleared).reduce((n, d) => Math.max(n, d.n), 1);
-  const open = ladderClassesOpen(c);
+  const open = ladderOpenClasses(c); // the Tavern's classes, never fewer than already reached
   return {
     open, gate: ladderGateLine(c, level),
     level, best, className: ladderClassName(level), name: ladderName(level),

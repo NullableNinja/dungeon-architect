@@ -11698,6 +11698,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5), at E9's request. Branch: claude/v1-s5 → I1, E9 (review on v1-build).
 - GO, Auto and old saves can't step past "Opens at Tavern Lv N"; identity while buildingLevels is off. E9's migration flag (Tavern Lv 1 locks existing ladder players) goes to the lead and H1. [Work log](worklogs/claude/20261227-claude-v1-s5-063.md).
 
+<!-- change: 20261227-claude-v1-s5-064 -->
+### 20261227-claude-v1-s5-064 — S5, the lead's ruling: earned ladder progress is never locked: open classes = max(Tavern's, class of best + 1), in engine/ladderGate.ts for the engine and the UI
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I2, E9.
+- `ladderOpenClasses` replaces the raw Tavern count everywhere the gate is checked. Best 350 at Tavern Lv 1 → classes 1–4 open, 5+ gated. No migration is needed. [Work log](worklogs/claude/20261227-claude-v1-s5-064.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).

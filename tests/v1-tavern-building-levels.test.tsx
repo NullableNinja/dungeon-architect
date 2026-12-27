@@ -43,7 +43,7 @@ describe('the Tavern level and the rival ladder', () => {
   });
   it('switch on: Tavern Lv 2 opens classifications 1–2 (and Competitor Analysis); level 250 waits for Lv 3; Lv 3 runs it', async () => {
     setFeature('rivalLadder', true); setFeature('buildingLevels', true);
-    const at = (lv: number): CompanyState => { const c = tavernAt(load(), lv); return { ...c, rivalLadder: { ...c.rivalLadder, best: 249, current: 250 } } as CompanyState; };
+    const at = (lv: number): CompanyState => { const c = tavernAt(load(), lv); return { ...c, rivalLadder: { ...c.rivalLadder, best: 199, current: 250 } } as CompanyState; };
     expect(ladderRead(at(2))).toMatchObject({ open: 2, gate: 'Opens at Tavern Lv 3' });
     const p2 = await primary(at(2));
     expect(p2.blocked).toBe(true); expect(p2.label).toContain('Opens at Tavern Lv 3'); expect(p2.locked).toBe(8);
