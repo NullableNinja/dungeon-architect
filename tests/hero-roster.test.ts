@@ -107,6 +107,12 @@ describe('hero roster: on the ladder', () => {
     const back = decodeSave(encodeSave(c));
     expect(back.rivalLadder?.heroes).toEqual(c.rivalLadder?.heroes);
     expect(back.rivalLadder?.heroGear).toEqual(c.rivalLadder?.heroGear);
+    // A corrupt record loads (the save keeps the shape only) and is repaired on every read.
+    const bad = decodeSave(encodeSave({ ...c, rivalLadder: { ...c.rivalLadder!, heroes: { [hero.card]: { trained: -5 as number, gear: { weapon: 'no-such-uid' } } }, heroGear: [{ uid: 7 } as never] } }));
+    expect(heroLevel(bad, hero.card)).toBe(0);
+    expect(heroGear(bad)).toEqual([]);
+    expect(heroPowerMult(bad, hero.card)).toBe(1);
+    expect(decodeSave(encodeSave({ ...c, rivalLadder: { ...c.rivalLadder!, heroes: 'x' as never, heroGear: {} as never } })).rivalLadder?.heroes).toBeUndefined();
     setFeature('rivalLadder', false);
     expect(() => trainHero(c, hero.card)).toThrow(/opens with the rival ladder/);
   });

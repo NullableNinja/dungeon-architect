@@ -21,6 +21,7 @@ import { levelItemParts } from './actions';
 import { CONTENT, gearDef } from './content';
 import { GEAR_MAX_LEVEL } from './data';
 import type { ItemInstance, Rarity, Slot } from './types';
+import { repairHeroes } from './heroRepair';
 
 export const HEROES = {
   /** +3% power a level past Seniority's cap (10), the same step as Seniority itself. */
@@ -45,7 +46,19 @@ const RARITY_STEP: Record<Rarity, number> = { common: 1, uncommon: 1.5, rare: 2.
 
 type Ladder = NonNullable<CompanyState['rivalLadder']>;
 export type HeroRecord = NonNullable<Ladder['heroes']>[string];
-const ladderOf = (c: CompanyState): Ladder => c.rivalLadder ?? { best: 0, current: 1 };
+// Every read goes through the full repair (the save keeps only the shape, for the entry chunk's budget), once per ladder object.
+const repaired = new WeakMap<object, Ladder>();
+const ladderOf = (c: CompanyState): Ladder => {
+  const raw = c.rivalLadder;
+  if (!raw) return { best: 0, current: 1 };
+  let lad = repaired.get(raw);
+  if (!lad) {
+    const { heroes: _h, heroGear: _g, ...rest } = raw;
+    lad = { ...rest, ...repairHeroes(raw.heroes, raw.heroGear) };
+    repaired.set(raw, lad);
+  }
+  return lad;
+};
 const frontierOf = (c: CompanyState): number => {
   const hq = !c.division || c.division === 'hq' ? c.dungeons : c.divisions?.hq ?? c.dungeons;
   return (hq.filter(d => !d.cleared).at(-1) ?? hq.at(-1))?.n ?? 1;
@@ -148,4 +161,4 @@ export function heroPowerMult(c: CompanyState, card: string | undefined): number
 }
 
 // ---------- save repair (a leaf module, so save.ts and the gold sites stay free of this module) ----------
-export { repairHeroes } from './heroRepair';
+export { repairHeroes };

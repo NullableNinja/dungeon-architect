@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { decodeSave, encodeSave } from '../src/v04/engine/save'; // first: the engine's import order
 import type { CompanyState } from '../src/v04/engine/company';
 import { setFeature } from '../src/v04/engine/features';
-import { FARM, farmAway, farmHours, farmPay, setFarm } from '../src/v04/engine/rivalLadderFarm';
+import { FARM, farmAway, farmHours, farmOnOpen, farmPay, setFarm } from '../src/v04/engine/rivalLadderFarm';
 import { ladderAutoAllowed, ladderGold, ladderIntel } from '../src/v04/engine/rivalLadderGold';
 import { awaySummary } from '../src/v04/engine/away';
 
@@ -62,6 +62,23 @@ describe('rival ladder: Farm mode', () => {
     expect(out.company.rivalLadder?.farm?.since).toBe(now);
     expect(out.company.rivalLadder?.farmLast).toEqual({ at: now, hours: 3, trips: 18, gold: p.gold, intel: p.intel });
     expect(farmAway(out.company, now).trips).toBe(0);
+  });
+  it('on open (V04App, lazily): the pay measured on the save as loaded is credited onto the company as it is now', () => {
+    const loaded = setFarm(veteran(20), 20, 0);
+    const now = 3 * H;
+    const p = farmPay(loaded, now);
+    // By the time the lazy module arrives the open has stamped the player present (no absence left) and play may have moved on.
+    const cur = { ...loaded, lastActive: now, gold: loaded.gold + 5 };
+    expect(farmPay(cur, now).trips).toBe(0);
+    const out = farmOnOpen(cur, loaded, now);
+    expect(out.gold).toBe(cur.gold + p.gold);
+    expect(out.rivalLadder?.farmLast).toEqual({ at: now, hours: 3, trips: 18, gold: p.gold, intel: p.intel });
+    expect(farmOnOpen(out, out, now)).toBe(out);
+  });
+  it('the farm module stays out of the entry: V04App imports it lazily', () => {
+    const app = readFileSync('src/v04/ui/V04App.tsx', 'utf8');
+    expect(app).not.toMatch(/^import [^;]*rivalLadderFarm/m);
+    expect(app).toMatch(/import\('\.\.\/engine\/rivalLadderFarm'\)/);
   });
   it('nothing with the switch off; the farm survives a save', () => {
     const c = setFarm(veteran(20), 20, 0);

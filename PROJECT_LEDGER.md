@@ -11017,3 +11017,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (lead), applying K1's exact diff (worklogs/claude/20261227-k1-focus-keep.patch on claude/v1-k1).
 - Every focus trap also cycles through `[data-focus-keep]` regions after its own roots. The GO bar carries the attribute, so a keyboard player reaches Town from a sheet as a finger does (case study rule 2). With goBar off nothing has the attribute, so nothing changes.
 - Checks: tsc 0; focus/sheet/GO-bar vitest slice 210 passed. tests/v10-navigation "Escape and Back close the top sheet first" fails the same way without this change (pre-existing; sent to I1/K1). [Work log](worklogs/claude/20261227-claude-focus-keep-001.md).
+
+<!-- change: 20261227-claude-v1-e9-032 -->
+### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
+- The save keeps only the hero records' shape. `heroRoster.ts` repairs on read (WeakMap).
+- The new `farmOnOpen(cur, loaded, openedAt)` covers the lazy open path.
+- 19 targeted tests pass. The one full-suite failure is v1-build's older copy of Q2's 10th-level jump guard; Q2's current file passes. [Work log](worklogs/claude/20261227-claude-v1-e9-032.md).
