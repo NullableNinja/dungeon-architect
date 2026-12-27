@@ -10475,3 +10475,32 @@ Each commit must include at least one new change marker. Include date/time with 
 - **The fix:** `ladderGoldMult` and `repairRivalLadder` move to `rivalLadderGold.ts`, so raid, Collect, away and save.ts no longer pull the lazy Site Visit chunk into the entry. The reference power is computed lazily, which fixes a load-order cycle.
 - **For Q2:** `rivalPower`, `agentPower`, `classOf`, `matchedLevel`, `marketSharePct`, `milestonePct` and `intelSinks`; plus `tripPay` and `playTrip` (deterministic, seeded, files the trip) in `rivalLadderPlay.ts`.
 - **Gates:** tsc 0; full vitest 3727 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-020.md).
+<!-- change: 20261227-claude-s6-031 -->
+### 20261227-claude-s6-031 — S6: the Notice Board page (six buildings), its read and its sheet
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, S7, DEMO-1. Lead brief: Tommy approved the six buildings.
+- `ui/notices/`: `noticesSummary` (the Town card's line and count), `claimBriefing`, `comingUp` and `tipOfTheDay`. `NoticeBoardRoom` is one scrolling page: summary and Claim, Briefing, Board Meetings, Memos (Show me / File, Coming up), Today's tip, and, in preview, the week's event and season pass.
+- `notices.css` uses tokens only and is registered as a system sheet. The room is wired in s6-032 to s6-035. [Work log](worklogs/claude/20261227-claude-s6-031.md).
+
+<!-- change: 20261227-claude-s6-032 -->
+### 20261227-claude-s6-032 — rooms: the notices room under the Town; HQ's Briefing and Board Meeting rows and the A to Z lead to it
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Lead-owned file (rooms.ts) in its own commit, for the lead's six buildings brief.
+- Room `notices`: Notice Board · "Today’s jobs, envelopes, memos", help daily_briefing, PARENT town. HQ rows `briefing` (now "Briefing") and `board_meeting` target `{ room: 'notices' }`.
+- A to Z: "Briefing (today’s three jobs)", "Board Meeting envelopes" and the new "Notice Board (Briefing, Board Meetings, memos)" open the page. The list is re-sorted A to Z. [Work log](worklogs/claude/20261227-claude-s6-032.md).
+
+<!-- change: 20261227-claude-s6-033 -->
+### 20261227-claude-s6-033 — lazyScreens: the Notice Board is a chunk of its own
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Lead-owned file (lazyScreens.ts) in its own commit.
+- `NoticeBoardScreen` = lazyScreen(notices/NoticeBoardRoom), so the entry chunk doesn't grow. [Work log](worklogs/claude/20261227-claude-s6-033.md).
+
+<!-- change: 20261227-claude-s6-034 -->
+### 20261227-claude-s6-034 — V04App: render the Notice Board room
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Lead-owned file (V04App.tsx) in its own commit.
+- TAB_OF gains notices: null. `room === 'notices'` renders NoticeBoardScreen. A memo's Show me reuses the app's showMe, and the tip's Read opens the Handbook drawer at its page. [Work log](worklogs/claude/20261227-claude-s6-034.md).
+
+<!-- change: 20261227-claude-s6-035 -->
+### 20261227-claude-s6-035 — S6: the Town place, the in-tray and the music lead to the Notice Board; tests and 390 shots
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, S7, DEMO-1.
+- Town place `noticeboard` is renamed "Notice Board" (was "Memo from the Board") and opens `{ room: 'notices' }`.
+- The in-tray's envelope and letter rows open the page. ROOM_MUSIC.notices plays the Town cue.
+- New tests/v1-notice-board.test.tsx (6 tests). v10-navigation, v1-town and help-hub are updated to the new targets and names.
+- Gates: tsc 0; vitest 272 files, 3712 passed, 0 failed; build OK. Shots: worklogs/claude/s6-shots/notices-*.webp (390×844, 360×640). [Work log](worklogs/claude/20261227-claude-s6-035.md).
