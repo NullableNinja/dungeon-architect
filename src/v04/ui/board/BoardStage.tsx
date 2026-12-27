@@ -25,7 +25,8 @@
  * (painted once); stand-ups are flat overlay elements as before. A frame budget drops props and decals for the rest of
  * the mount on a device that cannot keep up while the board moves (kitArt.ts FrameBudget).
  */
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { featureOn } from '../../engine/features'; // A1 trueScale (preview)
 import { CONTENT05, tileText, trapText } from '../../engine/content05';
 import { capacity, layoutOf, tempsAt } from '../../engine/dungeon';
 import { roomName } from '../../engine/content07';
@@ -316,6 +317,10 @@ export function placeStyle(c: Camera, wx: number, wy: number, size: number, anch
  * slabs, rooms and tap targets first and its stand-up art (monsters, traps, props, the landmark) one frame later, so
  * the browser's style and paint come in two tasks. Set by the statement's Back; the finished board is unchanged.
  */
+// A1 trueScale (preview switch): the standing monsters at true relative heights (a stand-size change only; the board is
+// unchanged, doc 78 §3.6). Lazy, so the entry carries none of it. A human adventurer stands about 45 px on a stand.
+const TrueMonster = lazy(() => import('../trueScaleSprite'));
+const TRUE_STAND = { display: 'contents', ['--true-human' as string]: '45px' } as CSSProperties;
 let stageNext = false;
 export const stageNextBoard = () => { stageNext = true; };
 /** Whether the next home board mount is staged (the page under it can wait a task too). */
@@ -337,6 +342,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   const budget = useRef<FrameBudget | null>(null);
   if (!budget.current) budget.current = new FrameBudget();
   const [lean, setLean] = useState(false);
+  const trueScale = featureOn('trueScale'); // A1 (preview)
   const [staged, setStaged] = useState(() => { if (follow || !stageNext) return true; stageNext = false; return false; });
   useEffect(() => {
     if (staged) return;
@@ -583,7 +589,9 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       const staff = (d.rooms[String(i)] ?? []).map(uid => company.monsters.find(m => m.uid === uid)).filter((m): m is NonNullable<typeof m> => !!m);
       const lead = staff.find(m => (monsterHp[m.uid] ?? 1) > 0) ?? staff[0];
       const down = (lead ? monsterHp[lead.uid] ?? 1 : 1) <= 0;
-      if (lead) standups.push(stand(`m${i}`, p.x, foot, 74, () => <>{base}<MonsterSprite look={lead.look} type={lead.type} className={down ? 'down' : ''} /></>, 'bs-monster', `${lead.look}|${lead.type}|${down}|${art?.base}`));
+      if (lead) standups.push(stand(`m${i}`, p.x, foot, 74, () => <>{base}{trueScale
+        ? <span style={TRUE_STAND}><Suspense fallback={<MonsterSprite look={lead.look} type={lead.type} className={down ? 'down' : ''} />}><TrueMonster look={lead.look} type={lead.type} className={down ? 'down' : ''} /></Suspense></span>
+        : <MonsterSprite look={lead.look} type={lead.type} className={down ? 'down' : ''} />}</>, 'bs-monster', `${lead.look}|${lead.type}|${down}|${art?.base}|${trueScale}`));
     } else if (tile.kind === 'trap') { const triggered = token?.at === i; standups.push(stand(`t${i}`, p.x, foot, 60, () => <TrapIcon trap={tile.trap ?? 'spikes'} level={tile.level} triggered={triggered} />, 'bs-trap', `${tile.trap}|${tile.level}|${triggered}`)); }
     else if (tile.kind === 'vault') standups.push(stand(`v${i}`, p.x, foot, 54, () => <BoardTileIcon id="vault" kit={kit} />, 'bs-chest', kit));
   });

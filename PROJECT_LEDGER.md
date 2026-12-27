@@ -11164,6 +11164,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - The fix: noticesSummary, claimBriefing and comingUp move to src/v04/ui/notices/summary.ts, which imports engine modules only. notices.ts re-exports them and keeps tipOfTheDay, the only read that needs help/.
 - New test: summary.ts imports only from ../../engine/.
 - Gates: tsc 0; v1-notice-board 7 passed. [Work log](worklogs/claude/20261227-claude-s6-042.md).
+
 <!-- change: 20261227-claude-v1-i1-031 -->
 ### 20261227-claude-v1-i1-031 — I1: six buildings integrated: v1-build ea5b243d, K1 GO bar, S7 Town hub, S4 Blacksmith, S3 Mixer, S2 Dungeons, S6 sweep; H1 and S5 held for conflicts
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
@@ -11715,6 +11716,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's rulings). Behind `leapfrog` (off).
 - The eager gate check is in leapfrog.ts and raid.ts; the release and copy are lazy.
 - tsc 0; leapfrog 13 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-043.md).
+
 <!-- change: 20261227-claude-v1-q2-050 -->
 ### 20261227-claude-v1-q2-050 — Q2: rival-ladder quiet trips count only stuck Intel (lead, option (a)); on E9's 10c4ee5b 19 of 21 pass, and the sell rate (about 145% of trip gold) fails; recruit-tier guards planned
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On f2f5b62b.
@@ -12153,3 +12155,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e4b-015 -->
 ### 20261227-claude-v1-e4b-015 — Revert E4b's TownScreen line; S7 owns the same fix (claude/v1-town 15fdcfa5)
 - Date: 2026-12-27 UTC. Actor: Claude (E4b), at S7's request. Removes `useDrawerHold(!!feature)` from `town/TownScreen.tsx` so it is not registered twice; the Bestiary's bar-Back e2e needs S7's 15fdcfa5 in the same build. [Work log](worklogs/claude/20261227-claude-v1-e4b-015.md).
+
+<!-- change: 20261227-claude-v1-s2-032 -->
+### 20261227-claude-v1-s2-032 — S2 × A1 trueScale (preview): battle fighters and board monster stands at true relative heights, lazily; live game unchanged
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on A1's request via I1. Lazy chunk, no CSS; the boss and the board itself are unchanged. [Work log](worklogs/claude/20261227-claude-v1-s2-032.md).
