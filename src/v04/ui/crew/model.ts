@@ -11,7 +11,8 @@ import { dungeonOf, postOf } from '../../engine/dungeon';
 import { divisionPostOf } from '../../engine/divisions';
 import { monsterRarity, nextRarity, rarityIndex } from '../../engine/recruit';
 import { monsterFrozen, whyCapped } from './caps'; // E8's names (stubs until engine/caps.ts lands)
-import { lockedByRaid, onAuditCrew, promoteDonors, promotePreview, promotionTarget, type PromotePreview } from '../../engine/roster';
+import { lockedByRaid, mergeCeiling, onAuditCrew, promoteDonors, promotePreview, promotionTarget, type PromotePreview } from '../../engine/roster';
+import { gateOpen, MIXER_GATES } from '../../engine/buildingGates'; // docs/92
 import { filledDesks, monsterPower, promoteAndPlace } from '../../engine/staffing';
 import { isUnlocked } from '../../engine/unlocks';
 import { xpToNext } from '../../engine/actions';
@@ -186,11 +187,16 @@ const posted = (c: CompanyState, uid: string) => !!divisionPostOf(c, uid);
  * The Merger this monster is part of, picked as auto-merge picks (Package B, lead-approved): of its three of a kind the
  * strongest stays (then the posted one, then the most invested), and the two least invested others leave.
  */
+/** A Merger can lift this rarity at all (the ceiling: epic, or legendary at Monster Mixer Lv 5 with building levels). */
+const liftable = (c: CompanyState, r: MonsterRarity) => { const up = nextRarity(r); return !!up && rarityIndex(up) <= rarityIndex(mergeCeiling(c)); };
+const ceilingWhy = (c: CompanyState, r: MonsterRarity) => (r === 'epic' && !gateOpen(c, MIXER_GATES.legendaryMerge)
+  ? 'Epic: a Merger reaches Legendary at Monster Mixer Lv 5.' : `${RARITY_LABEL[r]}: a Merger reaches ${RARITY_LABEL[mergeCeiling(c)]} at most. Legendary and Mythic come from contracts.`);
+
 export function mergeFor(c: CompanyState, uid: string): MergeVerdict {
   const m = c.monsters.find(x => x.uid === uid);
   if (!m) return { reason: 'No such monster.' };
   const rarity = monsterRarity(m);
-  if (!promotionTarget(rarity)) return { reason: `${RARITY_LABEL[rarity]}: a Merger reaches Epic at most. Legendary and Mythic come from contracts.` };
+  if (!liftable(c, rarity)) return { reason: ceilingWhy(c, rarity) };
   if (!mergeUp(c, rarity)) return { reason: whyCapped(c, 'crewGrade', nextRarity(rarity) ?? undefined) ?? `${RARITY_LABEL[nextRarity(rarity)!]} crew are not open in this dungeon yet.` };
   if (m.keepLoadout) return { reason: `${nameOf(m)} is pinned. Unpin to merge (auto-merge leaves pinned monsters alone).` };
   if (lockedByRaid(c, uid)) return { reason: `${nameOf(m)} is defending the dungeon under raid.` };
@@ -211,7 +217,7 @@ export function mergeOfThree(c: CompanyState, uids: readonly string[]): MergeVer
   const ms = uids.map(u => c.monsters.find(m => m.uid === u)).filter((m): m is MonsterInstance => !!m);
   if (ms.length !== 3) return { reason: 'A Merger takes 3 of the same type and rarity.' };
   if (ms.some(m => m.type !== ms[0]!.type || monsterRarity(m) !== monsterRarity(ms[0]!))) return { reason: 'All three must be the same type and rarity.' };
-  if (promotionTarget(monsterRarity(ms[0]!)) && !mergeUp(c, monsterRarity(ms[0]!))) return { reason: whyCapped(c, 'crewGrade', nextRarity(monsterRarity(ms[0]!)) ?? undefined) ?? 'That grade is not open in this dungeon yet.' };
+  if (liftable(c, monsterRarity(ms[0]!)) && !mergeUp(c, monsterRarity(ms[0]!))) return { reason: whyCapped(c, 'crewGrade', nextRarity(monsterRarity(ms[0]!)) ?? undefined) ?? 'That grade is not open in this dungeon yet.' };
   const keep = [...ms].sort((a, b) => monsterPower(c, b) - monsterPower(c, a))[0]!;
   return mergePlan(c, keep.uid, ms.filter(m => m !== keep).map(m => m.uid), ms.some(m => m.keepLoadout));
 }

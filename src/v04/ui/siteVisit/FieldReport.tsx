@@ -2,9 +2,10 @@
 // or WRITTEN OFF stamp; the finding; the timeline (a chip a day, an elite in tomato, a secret room in sky); the best
 // moment; the rewards, counting up (still under reduced motion); the stop cue; Share card · Back to the map · Spend
 // Intel. It is a hard stop: nothing here starts another visit. Copy is draft for the narrative owner.
+import { ladderLevelOpen } from '../../engine/ladderGate';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
-import { VISIT, foeLabel, nextVoucherIn, type FieldReport } from '../../engine/siteVisit';
+import { VISIT, foeLabel, nextVoucherIn, reportMilestone, reportRival, type FieldReport } from '../../engine/siteVisit';
 import { TIMELINE_KEY } from '../../engine/siteVisitCore';
 import { VISIT_CARDS, visitCard, type DayKind } from '../../engine/siteVisitData';
 import { KIND_NAME, cardName } from '../../engine/siteVisitText';
@@ -60,11 +61,11 @@ export function Timeline({ r }: { r: Pick<FieldReport, 'timeline' | 'secretDays'
 
 /** Build the share card's input and art from a report. */
 export function shareInput(r: FieldReport, company = ''): { input: VisitCardInput; art: { frame?: string; room?: string; agent?: string; logo?: string; stamp?: string; cards: (string | undefined)[]; agentWhole?: boolean } } {
-  const rival = rivalOf(r.chapter);
+  const rival = reportRival(r); // C2: a ladder trip's firm
   const build = r.build ?? [];
   return {
     input: { company, agent: r.agent.name, rival: rival.name, rivalShort: rival.short, chapter: r.chapter, day: r.day, level: r.level, elites: r.elites, ceo: r.bosses > 0, home: r.home, cards: build, moment: momentLine(r) ?? undefined, ...(r.industry !== undefined ? { industry: r.industry } : {}) },
-    art: { frame: reportKitUrl(), room: roomUrl(Math.max(0, Math.floor(((r.day - 1) * DAY_W) / ROOM_W)), r.chapter).url, agent: characterStripUrl(r.agent.look) ?? heroVariantUrl(r.agent.look), agentWhole: !characterStripUrl(r.agent.look), logo: logoUrl(rival.id),
+    art: { frame: reportKitUrl(), room: roomUrl(Math.max(0, Math.floor(((r.day - 1) * DAY_W) / ROOM_W)), r.chapter, reportRival(r)).url, agent: characterStripUrl(r.agent.look) ?? heroVariantUrl(r.agent.look), agentWhole: !characterStripUrl(r.agent.look), logo: logoUrl(rival.id),
       stamp: uiKitUrl('stamp', r.home ? 'written_off' : 'approved'), cards: build.slice(0, 6).map(cardIconUrl) },
   };
 }
@@ -89,7 +90,7 @@ export function ShareCardButton({ r, label = 'Share card', primary = false }: { 
 export function FieldReportV2({ r, company, reduced, onFile }: { r: FieldReport; company: CompanyState; reduced: boolean; onFile: (then: 'map' | 'intel' | 'again') => void }) {
   const [filing, setFiling] = useState(false);
   const stamp = uiKitUrl('stamp', r.home ? 'written_off' : 'approved');
-  const rival = rivalOf(r.chapter);
+  const rival = reportRival(r); // C2: a ladder trip's firm
   const fresh = starCount(r.newStars ?? 0);
   const nem = nemesisIdentity(company.seed).name;
   const dept = company.siteVisits;
@@ -119,7 +120,9 @@ export function FieldReportV2({ r, company, reduced, onFile }: { r: FieldReport;
   }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
   const file = (then: 'map' | 'intel' | 'again') => { if (filing) return; setFiling(true); onFile(then); };
   // the rival ladder (S5): file, then send the same agent on the next level (a cleared trip moves on; a miss runs it again)
-  const again = r.ladder ? (r.ladder.completed ? Math.min(1000, r.ladder.level + 1) : r.ladder.level) : null;
+  const next = r.ladder ? (r.ladder.completed ? Math.min(1000, r.ladder.level + 1) : r.ladder.level) : null;
+  // building levels (docs/92): a level in a classification the Tavern has not opened is not offered
+  const again = next !== null && ladderLevelOpen(company, next) ? next : null;
   return <Sheet label="Field Report" data="report">
     <div className="sv-report-head" style={plate ? { backgroundImage: `url("${plate}")` } : undefined}>
       <span className="sv-report-logo"><RivalLogo rival={rival} size={56} /></span>
@@ -141,6 +144,7 @@ export function FieldReportV2({ r, company, reduced, onFile }: { r: FieldReport;
     {r.build?.length ? <div className="sv-report-build" role="img" aria-label={`The build: ${r.build.map(id => cardName(id)).join(', ')}`}>{r.build.slice(0, 8).map(id => <span key={id} className="sv-sk" aria-hidden="true" data-merged={visitCard(id)?.merger ? '' : undefined}><CardArt id={id} /></span>)}</div> : null}
     {r.story && <p className="sv-story" data-loss-story><b>{r.story.line}</b> {r.story.fix}</p>}
     {r.partial && <p className="sv-fine" data-partial>A partial report, filed at the Corner Office door. The CEO is still in there.</p>}
+    {reportMilestone(r) && <p className="sv-fine" data-ladder-milestone>{reportMilestone(r)}</p>}
     {r.opened && <p className="sv-fine" data-chapter-opened>New rival on the map: {rivalOf(r.opened).name}.</p>}
     {r.nemesis && <p className="sv-fine" data-nemesis-line>{nem} took day 20 at {rival.short}. They will not do that again until they next visit your dungeon.</p>}
     {r.raceWon !== undefined && <p className="sv-fine">{r.raceWon ? `${nem} lost the race.` : `${nem} won the race. They will mention it.`}</p>}

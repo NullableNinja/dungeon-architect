@@ -12,6 +12,8 @@ import { isUnlocked } from '../src/v04/engine/unlocks';
 import { adventurers, TavernPage } from '../src/v04/ui/hq/TavernPage';
 import { EVERYTHING, PARENT, ROOM, ROOMS } from '../src/v04/ui/rooms';
 
+import { FEATURES } from '../src/v04/engine/features';
+const LADDER_DEFAULT = FEATURES.rivalLadder; // v0.36.1: on
 const load = (name: string): CompanyState => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
 async function mount(c: CompanyState) {
   const host = document.createElement('div'); document.body.appendChild(host);
@@ -28,7 +30,11 @@ describe('the Tavern page', () => {
     expect(PARENT.tavern).toBe('town');
     expect(EVERYTHING.some(e => e.target.room === 'tavern')).toBe(true);
   });
-  it('three sections with jump chips; Competitor Analysis has its one red primary; adventurers listed with Seniority', async () => {
+  it('ladder off: three sections with jump chips; Competitor Analysis has its one red primary; adventurers listed with Seniority', async () => {
+    // the ladder-off layout (v0.36.1 ships the ladder on: Heroes lead, covered by the hero-side tests below)
+    const { setFeature } = await import('../src/v04/engine/features');
+    setFeature('rivalLadder', false);
+    try {
     for (const name of ['v022-40h', 'v022-visit-roll']) {
       const c = load(name);
       const r = await mount(c);
@@ -43,6 +49,7 @@ describe('the Tavern page', () => {
       expect(!!r.host.querySelector('#tv-files .k-lockchip'), name).toBe(!isUnlocked(c, 'case_files'));
       await r.done();
     }
+    } finally { setFeature('rivalLadder', LADDER_DEFAULT); }
   });
   it('before Competitor Analysis opens, each section says when, and there is no primary', async () => {
     const r = await mount(load('fresh'));
@@ -72,7 +79,7 @@ describe('the rival ladder in Competitor Analysis (E9 engine, behind `rivalLadde
       expect(btn.querySelector('.k-btn-label')!.textContent).toBe('Run Level 1');
       expect(btn.querySelector('.k-btn-sub')!.textContent).toMatch(/gold · \+\d+ Intel · Auto on$/);
       await r.done();
-    } finally { setFeature('rivalLadder', false); }
+    } finally { setFeature('rivalLadder', LADDER_DEFAULT); }
   });
   it('"Run Level N" with a signed agent starts that ladder level at once, with the most senior free agent', async () => {
     const { setFeature } = await import('../src/v04/engine/features');
@@ -99,7 +106,7 @@ describe('the rival ladder in Competitor Analysis (E9 engine, behind `rivalLadde
       expect(after.siteVisit?.agent.card).toBe(card);
       expect(after.siteVisit?.ladder).toBe(1);
       await rAct(async () => root.unmount()); host.remove();
-    } finally { setFeature('rivalLadder', false); }
+    } finally { setFeature('rivalLadder', LADDER_DEFAULT); }
   });
 });
 
@@ -130,7 +137,7 @@ describe('the hero side (Tommy\'s "two sides"; E9 heroRoster and Farm, behind `r
   const withLadder = async <T,>(fn: () => Promise<T>) => {
     const { setFeature } = await import('../src/v04/engine/features');
     setFeature('rivalLadder', true);
-    try { return await fn(); } finally { setFeature('rivalLadder', false); }
+    try { return await fn(); } finally { setFeature('rivalLadder', LADDER_DEFAULT); }
   };
   const home = () => ({ ...load('v022-visit-roll'), siteVisit: undefined, gold: 1e12 }) as CompanyState; // one hero, at home, a rich wallet
 

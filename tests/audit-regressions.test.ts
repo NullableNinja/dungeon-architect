@@ -5,12 +5,16 @@ import { claimIncome, dungeonOf, hireManager, pendingIncome } from '../src/v04/e
 import { addXp, grantItem, itemValue } from '../src/v04/engine/actions';
 import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, rollDie, startRaid } from '../src/v04/engine/raid';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
+import { quietVeterans } from '../src/v04/engine/intro/progress';
 import { monsterStats } from '../src/v04/engine/stats';
 import { CONTENT } from '../src/v04/engine/content';
 import { MAX_RANK } from '../src/v04/engine/data';
 
 const H = 3_600_000;
 const reload = (c: CompanyState) => decodeSave(encodeSave(c));
+/** v0.36.1 (the walkthrough live): the app files an established company as past the orientation offer after every action
+ * (introSync's quietVeterans), and decodeSave does the same on load; the company as the app holds it is the expected side. */
+const asApp = (c: CompanyState) => quietVeterans(c);
 function playOut(c: CompanyState, guard = 600): CompanyState {
   for (let i = 0; i < guard && c.raid; i++) {
     const r = c.raid;
@@ -145,7 +149,7 @@ describe('A-01: damaged saves load into a playable company', () => {
   it('well-formed saves are untouched (round trip identical)', () => {
     let c = overpowered(newCompany('same'));
     c = playOut(startRaid(c, 1));
-    expect(reload(c)).toEqual(c);
+    expect(reload(c)).toEqual(asApp(c));
   });
 });
 
@@ -177,7 +181,7 @@ describe('A-19: promoting an employee frees the donors\' posts in parked divisio
     const parked = Object.values(c.divisions ?? {}).flatMap(list => list ?? []);
     const posted = parked.flatMap(d => [...Object.values(d.rooms).flat(), ...d.bosses.mini, ...d.bosses.mid, ...d.bosses.final]);
     expect(posted).not.toContain('m:101');
-    expect(reload(c)).toEqual(c);
+    expect(reload(c)).toEqual(asApp(c));
   });
 });
 
@@ -210,7 +214,7 @@ describe('audit guards: seams that hold', () => {
     const straight = playOut(start);
     let c = start;
     for (let i = 0; i < 600 && c.raid; i++) c = reload(playOut(c, 1));
-    expect(encodeSave(c)).toBe(encodeSave(straight));
+    expect(encodeSave(c)).toBe(encodeSave(asApp(straight)));
   });
   it('a knocked-out monster stays knocked out when moved to another post mid-raid', async () => {
     const { station } = await import('../src/v04/engine/dungeon');

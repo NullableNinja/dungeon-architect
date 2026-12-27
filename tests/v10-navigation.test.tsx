@@ -6,6 +6,7 @@ import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setFeature } from '../src/v04/engine/features';
 import type { CompanyState } from '../src/v04/engine/company';
 import { awaySummary } from '../src/v04/engine/away';
 import { stationedIn } from '../src/v04/engine/dungeon';
@@ -28,6 +29,11 @@ const TODAY = '2026-12-24';
 const empty = () => ({ mini: [], mid: [], final: [] });
 /** Nobody posted in dungeon n (bosses and rooms). */
 const unstaff = (c: CompanyState, n: number): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === n ? { ...d, bosses: empty(), rooms: {} } : d)) });
+
+// v0.36.2: an established save lands in Act 2 and shows its arrival cards (live); this file guards navigation without them
+// (tests/v1-acts-ui covers the cards), so the acts are pinned off.
+beforeEach(() => { setFeature('acts', false); });
+afterEach(() => { setFeature('acts', null); });
 
 describe('Defend: states and targets', () => {
   it('a fresh company defends its frontier: the next party and its threat read on the button', () => {
@@ -110,8 +116,10 @@ describe('Defend: states and targets', () => {
   it('every dungeon cleared: Defend replays the deepest one', () => {
     const c0 = newPlayerCompany('nav-replay');
     const c = { ...c0, dungeons: c0.dungeons.map(d => ({ ...d, cleared: true })) };
-    const s = defendState(c, { party: 'Somebody', threat: 'even' });
-    expect(s.status).toBe('Even · Replay · Somebody');
+    // H1 h1-033: the one odds word (engine/odds.ts ODDS_WORD); a party name that would overflow the line drops (C3)
+    const s = defendState(c, { party: 'Bob', threat: 'even' });
+    expect(s.status).toBe('Even odds · Replay · Bob');
+    expect(defendState(c, { party: 'Somebody', threat: 'even' }).status).toBe('Even odds · Replay');
     expect(s.target).toBe(c.dungeons.at(-1)!.n);
   });
 });

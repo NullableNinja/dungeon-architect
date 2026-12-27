@@ -42,9 +42,7 @@ test('the Town shows at most one red primary (GO, or the page’s own with GO ne
 });
 
 test('the 20 h statement shows at most one red primary', async ({ app: { page } }) => {
-  // S2 applies the ruling on the Statement ("Next raid" is GO's Defend, so it goes secondary). Until that lands this is
-  // an expected failure; S2 removes the next line in the same commit.
-  test.fail(true, 'S2: the Statement’s Next raid is still red beside GO (lead ruling, 2026-12-27)');
+  // S2 applies the ruling on the Statement: "Next raid" is GO's Defend, so it goes secondary (Statement.tsx NextButton).
   await boot(page);
   await backToWhereItWas(page); // the statement is read on Dungeons
   await expect(page.locator('.pa-next')).toBeVisible();

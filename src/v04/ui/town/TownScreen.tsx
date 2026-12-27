@@ -13,6 +13,7 @@ import type { NavTarget } from '../rooms';
 import type { Act } from '../act';
 import type { TownBox, TownPiece } from '../../engine/artLibrary';
 import { artIdOf, standsIn, partMotion, townArtUrl, townFile, townPiece, type FacadeState, type TownArtId } from './buildings';
+import { withLevels } from './levels';
 import { duringFirstDungeon, hubCards, hubShown, startHub, type HubAction, type HubCard, type HubId, type HubLink } from './hub';
 import { TOWN_EXTRAS, type TownExtra } from './extras';
 import { PREVIEW_ENTRIES } from '../preview/PreviewHub';
@@ -90,7 +91,7 @@ function FacadeArt({ id, frames, busy, lot, near }: { id: string; frames?: Facad
 
 /** The art a building draws: its own facade, else the lot as a stand-in with its name on the board. */
 const artOf = (h: HubCard): string => (h.locked ? 'lot' : artIdOf(h.art));
-const standIn = (h: HubCard): boolean => !h.locked && (h.art === 'lot' || standsIn(h.art));
+const standIn = (h: HubCard): boolean => !h.locked && (h.art === 'lot' || standsIn(h.art)); // the Mixer and S5 facades stand in until their files land
 /** The accessible name: the building, then what its card says (WCAG 2.5.3). */
 const hubLabel = (h: HubCard): string => [h.name, h.status, h.badge ? `${h.badge} waiting` : null].filter(Boolean).join('. ');
 const actionText = (a: HubAction): string => (a.price ? `${a.label} · ${a.price}` : a.label);
@@ -123,8 +124,8 @@ const HubCardView = memo(function HubCardView({ h, here, ready, onOpen, onAct }:
     onClick={e => { if (!(e.target as HTMLElement).closest('button')) onOpen(h, e.currentTarget); }}>
     <button type="button" className="tw-card-body ds-press" data-intro={h.id === 'mixer' ? 'town-mixer' : h.id === 'tavern' ? 'town-heroes' : undefined} onClick={e => onOpen(h, e.currentTarget)}>
       <span className="tw-thumb" aria-hidden="true">{face && <img src={face} alt="" loading="lazy" decoding="async" draggable={false} />}
-        {(h.locked || standIn(h)) && <i>{h.name}</i>}</span>
-      <span className="tw-card-copy"><b className="tw-name">{h.name}</b><span className="tw-st">{ready ?? h.status}</span></span>
+        {(h.locked || standIn(h)) && <i>{h.name}</i>}{h.lv && <b className="tw-lv">Lv {h.lv.level}</b>}</span>
+      <span className="tw-card-copy"><b className="tw-name">{h.name}{h.lv && <span className="ds-sr">, level {h.lv.level}</span>}</b><span className={`tw-st${h.lv ? ' is-one' : ''}`}>{ready ?? h.status}</span>{h.lv && <span className="tw-lvline">{h.lv.line}</span>}</span>
       {h.badge > 0 && <span className="tw-pip"><span aria-hidden="true">{h.badge}</span><span className="ds-sr">, {h.badge} waiting</span></span>}
     </button>
     {(h.action || h.chip) && <div className="tw-acts">
@@ -140,7 +141,8 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
   /** The cards' one-tap actions (Collect, Post idle, Equip best…); without it an action opens its building instead. */ act?: Act;
   /** The Dungeons card's Defend / Resume: the app's own Defend; without it the card opens the Dungeons. */ onDefend?: () => void }) {
   const cards = useMemo(() => hubCards(company, now, today), [company, now, today]);
-  const shown = useMemo(() => hubShown(company, cards), [company, cards]);
+  // Building levels (docs/92): with the `buildingLevels` switch on, H1's engine adds each card's level and line.
+  const shown = useMemo(() => withLevels(hubShown(company, cards), company, now), [company, cards, now]);
   const intro = duringFirstDungeon(company);
   const [current, setCurrent] = useState(() => startHub(shown, lastHub));
   const cur = Math.min(current, shown.length - 1);
@@ -328,7 +330,7 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
         <button type="button" className={`tw-dir-row ds-press${h.id === here.id ? ' is-here' : ''}${h.locked ? ' is-locked' : ''}`} data-go={h.id}
           onClick={e => { setDirectory(false); openHub(h, e.currentTarget); }}>
           <span className="tw-dir-face" aria-hidden="true">{img(townArtUrl(artOf(h)), '')}</span>
-          <span><b>{h.name}</b><small>{h.status}</small></span>
+          <span><b>{h.name}{h.lv && <span className="tw-lv"> Lv {h.lv.level}</span>}</b><small>{h.status}</small>{h.lv && <small className="tw-lvline">{h.lv.line}</small>}</span>
           {h.badge ? <span className="tw-pip" aria-label={`${h.badge} waiting`}>{h.badge}</span> : <span />}
         </button>
         {h.links.length > 0 && <div className="tw-dir-links">

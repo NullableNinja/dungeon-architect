@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { newCompany } from '../src/v04/engine/company';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
-import { FEATURES } from '../src/v04/engine/features';
+import { FEATURES, setFeature } from '../src/v04/engine/features';
 import { startRaid } from '../src/v04/engine/raid';
 import { BEAT_CARDS, introSync, markIntro, skipIntro } from '../src/v04/engine/intro';
 import { IntroLayer } from '../src/v04/ui/intro/IntroLayer';
@@ -35,6 +35,11 @@ afterEach(() => {
   FEATURES.intro = false;
   vi.restoreAllMocks();
 });
+
+// v0.36.2: the walkthrough on its own; the three acts (live) are pinned off here. tests/v1-acts*.ts cover the two together
+// (the Tavern then waits for Act 2, and the premise carries Act 1's cards).
+beforeEach(() => { setFeature('acts', false); });
+afterEach(() => { setFeature('acts', null); });
 
 describe('IntroLayer', () => {
   it('draws nothing for a company outside the walkthrough', async () => {

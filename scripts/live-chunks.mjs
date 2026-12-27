@@ -12,7 +12,7 @@ export const PREVIEW_ONLY = {
   intro: [/src\/v04\/ui\/intro\//],
   leapfrog: [/src\/v04\/engine\/leapfrog\w*\.ts$/, /src\/v04\/ui\/system\/(SideGauge\.tsx|leapfrog\.css)$/],
   trueScale: [/src\/v04\/(engine\/trueScale\.ts|ui\/trueScaleSprite\.tsx|engine\/lookMetrics\.json|content\/looks\/sizes\.json)$/],
-  rivalLadder: [/src\/v04\/engine\/rivalLadderFarm\.ts$/],
+  rivalLadder: [/src\/v04\/engine\/rivalLadderFarm\.ts$/, /src\/v04\/engine\/rivalLadderFirmsData\.ts$/, /src\/v04\/content\/rivalLadder\/(firms|classes)\.json$/], // DEMO-1: E9 b0734fb3 firm catalog
 };
 
 /**

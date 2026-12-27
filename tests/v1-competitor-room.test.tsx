@@ -31,8 +31,10 @@ describe('Competitor Analysis, its own room', () => {
     expect(PARENT.competitor).toBe('hq');
     expect(EVERYTHING.find(e => e.feature === 'site_visits')?.target).toEqual({ room: 'competitor' });
   });
-  it('one red primary per stage: Start a Site Visit, Continue · Day N, File the report; locked says when it opens', async () => {
-    const cases: [string, RegExp, string][] = [['v022-40h', /^Start a Site Visit/, 'none'], ['v022-visit-roll', /^Continue · Day \d+/, 'visit'], ['v022-visit-over', /^File the report/, 'report']];
+  it('one red primary per stage: Start a Site Visit (Run Level N with the ladder), Continue · Day N, File the report; locked says when it opens', async () => {
+    const { ladderOn, ladderName, nextLadderLevel } = await import('../src/v04/engine/rivalLadder');
+    const ladder = ladderOn(); // v0.36.1 ships the rival ladder on: with no visit running the primary runs the next level
+    const cases: [string, RegExp, string][] = [['v022-40h', ladder ? /^Run Level \d+/ : /^Start a Site Visit/, 'none'], ['v022-visit-roll', /^Continue · Day \d+/, 'visit'], ['v022-visit-over', /^File the report/, 'report']];
     for (const [name, label, stage] of cases) {
       const c = load(name);
       expect(siteVisitsOpen(c), name).toBe(true);
@@ -42,7 +44,7 @@ describe('Competitor Analysis, its own room', () => {
       const primaries = r.host.querySelectorAll('.k-btn--primary');
       expect(primaries, name).toHaveLength(1);
       expect(primaries[0]!.querySelector('.k-btn-label')!.textContent, name).toMatch(label);
-      expect(r.host.querySelector('[data-ca-title]')!.textContent).toBe(s.title);
+      expect(r.host.querySelector('[data-ca-title]')!.textContent).toBe(ladder && stage === 'none' ? ladderName(nextLadderLevel(c)) : s.title);
       await r.done();
     }
     const fresh = load('fresh');

@@ -29,6 +29,7 @@ import { Icon } from '../system/primitives';
 import { DieIcon } from '../kit';
 import { UiIcon } from '../art';
 import { TOWN_TAB_ICON } from '../Navigation';
+import { runOverlayPrimary, useOverlayPrimary, type OverlayPrimary } from './overlayPrimary'; // H1 h1-038
 import './v2-gobar.css';
 
 /** The one next task GO names and runs. */
@@ -104,13 +105,17 @@ const isRaid = (t: Task) => t.tier === 'raid' || 'defend' in t.go || 'resume' in
  * controls are the task). On the Dungeons page GO is Defend (the case study's mock-up: "Dungeons · GO Defend · Even
  * odds"), and the engine's rows stay a long press away; elsewhere Defend is the list's last row.
  */
-export function goTaskOf(c: CompanyState, defend: DefendState, now: number, today: string, opts: { raidOnScreen?: boolean; room?: Room } = {}): GoPick {
+export function goTaskOf(c: CompanyState, defend: DefendState, now: number, today: string, opts: { raidOnScreen?: boolean; room?: Room; awayOpen?: boolean; overlay?: OverlayPrimary | null } = {}): GoPick {
+  // H1 h1-031/h1-032/h1-034 (Q3's B2, the lead's ruling): while "While you were away" is open, GO is that sheet's own
+  // action ("Collect all", else "Close") and nothing behind it, above a raid in progress, a loss or a Risky fix. Defend
+  // reads 'collect' only with no raid on, so the app also passes `awayOpen`.
+  if (opts.awayOpen || defend.mode === 'collect') return { task: awaySummary(c, now).meaningful ? { id: 'away-collect', text: 'Collect all' } : { id: 'away-close', text: 'Close' } };
+  // H1 h1-038 (the lead's extension of B2): any popup or takeover holding the modal lane: GO is its own primary action
+  // (its label, its disabled state), above everything else, and never a raid or anything behind it.
+  if (opts.overlay) return { task: { id: 'overlay-primary', text: opts.overlay.label, disabled: opts.overlay.disabled } };
   if (c.raid) return opts.raidOnScreen
     ? { task: { id: 'in-raid', text: `Raid in progress · D${c.raid.dungeon}`, disabled: true } }
     : { task: { id: 'resume-raid', text: `Resume raid · D${c.raid.dungeon}` } };
-  // H1 h1-031 (Q3's B2): while "While you were away" is up (Defend reads 'collect'), GO is that sheet's Collect all and
-  // nothing behind it.
-  if (defend.mode === 'collect') return { task: awaySummary(c, now).meaningful ? { id: 'away-collect', text: 'Collect all' } : { id: 'away-close', text: 'Close' } }; // h1-032: the sheet's primary
   const defendPick = defendTask(defend);
   // The Dungeon 1 walkthrough (E6) teaches Defend first: GO is Defend until the next-step helper is taught.
   // H1 h1-031 (Q3's B1): a go-there task whose place is already on screen is done as far as GO can take it (the player
@@ -142,6 +147,7 @@ export function runGoTask(c: CompanyState, task: GoTask, step: NextStep | undefi
   if (task.disabled) return;
   if (task.id === 'defend-fix') { h.onFix?.(); return; }
   if (task.id === 'away-collect' || task.id === 'away-close') { h.onCollect?.(); return; } // H1 h1-031, h1-032
+  if (task.id === 'overlay-primary') { runOverlayPrimary(); return; } // H1 h1-038: the surface's own button, nothing behind it
   if (task.id === 'resume-raid' || task.id === 'defend' || !step) { h.onDefend(); return; }
   if (step.id.startsWith('event:')) { openEvents('week', 'Go'); return; }
   // A finished report covers the board: a row that needs the board files it first.
@@ -153,17 +159,20 @@ export function runGoTask(c: CompanyState, task: GoTask, step: NextStep | undefi
  * GO's task, read off the urgent render (useDeferredValue): a Defend tap or a purchase paints first, then GO catches up,
  * so the bar never slows the tap that changed the company.
  */
-export function useGoTask(company: CompanyState, defend: DefendState, now: number, today: string, opts: { raidOnScreen?: boolean; off?: boolean; room?: Room }) {
+export function useGoTask(company: CompanyState, defend: DefendState, now: number, today: string, opts: { raidOnScreen?: boolean; off?: boolean; room?: Room; awayOpen?: boolean }) {
   const c = useDeferredValue(company);
   const d = useDeferredValue(defend);
   const minute = Math.floor(now / 60_000); // the engine's clock reads move per minute, not per tick
-  const { raidOnScreen, off, room } = opts;
+  const { raidOnScreen, off, room, awayOpen } = opts;
   const odds = useOddsVersion(); // H1: the odds-ranked fix after a loss arrives once its reads finish
+  const overlay = useOverlayPrimary(); // H1 h1-038: a popup or takeover holding the lane
   return useMemo(() => {
     if (off) return null; // the switch is off: no reads at all
+    if (awayOpen) return goTaskOf(company, defend, now, today, { awayOpen }); // h1-034: the sheet's action, at once (not deferred)
+    if (overlay) return goTaskOf(company, defend, now, today, { overlay }); // h1-038: the surface's primary, at once
     try { return goTaskOf(c, d, now, today, { raidOnScreen, room }); }
     catch { return { task: defendTask(d) } as GoPick; } // never a broken bar: Defend stands in
-  }, [c, d, minute, today, raidOnScreen, off, room, odds]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [c, d, minute, today, raidOnScreen, off, room, odds, awayOpen, overlay]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 export interface GoBarProps {
