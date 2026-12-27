@@ -10801,6 +10801,17 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-063 -->
+### 20261227-claude-demo1-063 — v0.34.6: I1 v1-ui 746cde19 (case study Phase 3: S2, S3, S4, S5, H1, E3, E4b, S7, K1), S7 87b2db84 (Tavern card, Blacksmith section links), K1 b859d205 (no nested Back crumb under the GO bar)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base dfffb615 (v0.34.5), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: v1-ui @ 746cde19, v1-town @ 87b2db84 and k1 @ b859d205. rooms.ts keeps the one alias table. Version 0.34.6 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4111 passed, 0 failed.
+  - Two-sides LONG_GUARDS 36/36.
+  - Entry JS 561,004 / 575,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-063.md).
+
 <!-- change: 20261227-claude-demo1-062 -->
 ### 20261227-claude-demo1-062 — v0.34.5: I1 v1-ui 892ce68a (S3 StaffingPlanLazy, S5 competitorStatus leaf), I2 6c2243d3 (E9 GO wiring, SideGauge, ClearanceLine), K1 df1d0073 (Phase 3: one back pattern, A–Z from nav/places.ts)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base aa81055d (v0.34.4). Also records its a11y flake check: a11y.e2e :78 ("every room…") and :127 ("the raid: axe…") on phone, ×5 each, passed 10/10.
