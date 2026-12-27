@@ -13869,3 +13869,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-s5-072 — S5: the speaker dialogue pop-up (SpeakerDialog, showSpeaker): portrait, name and role, the whole line, Continue, in the overlay queue's modal lane; once per speaker per scope; auto-dismiss
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. E6's Pip depends on it.
 - typecheck 0; vitest 4,421 passed, 0 failed; e2e phone 42 passed. With -073: entry +270, all JS +989 (flagged). [Work log](worklogs/claude/20261227-claude-v1-s5-072.md).
+
+<!-- change: 20261227-claude-v1-s5-073 -->
+### 20261227-claude-v1-s5-073 — V04App (lead-owned): mount the speaker pop-up's host (SpeakerHost) next to ToastHost
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. One import and two lines. [Work log](worklogs/claude/20261227-claude-v1-s5-073.md).
