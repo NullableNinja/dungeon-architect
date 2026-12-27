@@ -12183,3 +12183,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged K1 86228c4d, S2 6f945c96 and S7 82af4c53. In art-table.mjs, S5's skip list is `SKIP_GROUPS` and K1's lazy chunk is `LAZY_GROUPS`. S5 5b0eade4 was dropped as a no-op. Entry JS gzip -9 558,714 / 575,000.
 - Gates (live build, goBar on): tsc 0; vitest 4,067 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-040.md).
+<!-- change: 20261227-claude-v1-q2-072 -->
+### 20261227-claude-v1-q2-072 — Q2: two-sides wait guard tolerance (median ≤ 2 h, no seed over 2.25 h; lead); DEMO-1's bdbf7566 passes 36/36
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 1a9fcb4a.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-072.md).
+<!-- change: 20261227-claude-v1-q2-073 -->
+### 20261227-claude-v1-q2-073 — Q2: E6's names2 determinism fix (05cb37bb) verified: two sides 36/36 on DEMO-1's tree
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 6d92b4c7.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-073.md).
