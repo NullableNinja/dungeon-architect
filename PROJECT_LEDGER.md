@@ -12067,3 +12067,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-056 — I2 wiring: merge v1-build v0.34.2 and E9 leapfrog (base side on K1 art conflicts)
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `bdbf756` (v0.34.2 corrected: DEMO-1 already integrated a K1 −9 KB pass, E9 leapfrog P and Q2 guards) and E9 `3ec7eda` (leapfrog P with the green tuning, SideGauge, ClearanceLine; carries K1 86228c4d). E9's branch conflicted with v1-build in five files (scripts/art-table.mjs, hq/inTray.ts, nav/routes.ts, tests/e2e/session.mjs, tests/v1-art-table.test.ts): K1 86228c4d is not in v1-build, which uses DEMO-1's own lazy-art scheme (portrait stages) instead of K1's competitor splitTable. Took v1-build's side of every conflict, plus v1-build's artFiles.ts and CompetitorRoom.tsx (K1's loadLazyArt leftovers, inert without its art-table), so the base's integration stays whole and E9's own work lands on top. Gates: tsc 0; vitest 297 files / 4087 passed / 246 skipped / 45 todo / 0 failed; LONG_GUARDS 69 passed; perf-budget-bundle passes; build entry JS 563,765 B gzip. [Work log](worklogs/claude/20261226-claude-v1-i2-056.md).
+<!-- change: 20261227-claude-h1-027 -->
+### 20261227-claude-h1-027 — nextTask: a lazily registered task source (for leapfrog's Market Research clearance, behind its switch)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead via E9: GO offers "Market Research: rival level N" while the frontier gate holds the next dungeon.
+  - leapfrogView (gated, clearanceLevel, sideCaps) is only on claude/v1-e9 and pulls in caps and the hero roster, so it cannot sit in nextTask's entry path.
+  - `engine/nextTask.ts`: `setTaskSource(fn)`. The task it returns (`SourceTask`: id, title, sub, why, go, `replacesPaid`) ranks first in the upgrade tier, ahead of free power, the Branch buy and Defend. `replacesPaid` retires the paid fix row; a Branch buy is income and stays.
+  - The cache key carries the source's generation; no source means today's list exactly.
+  - E9 owns the source (a lazy `leapfrogGo` module reading leapfrogView, registered at boot when `leapfrog` is on).
+- Evidence: new test in tests/h1-next-task.test.ts. It failed before (no `setTaskSource`) and checks the control (without `replacesPaid` the paid fix is listed); tsc 0; vitest 4064 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-027.md).
+
+<!-- change: 20261227-claude-v1-e9-054 -->
+### 20261227-claude-v1-e9-054 — GO wired: main.tsx registers the lazy leapfrogGo with H1's setTaskSource (h1-027, cherry-picked) behind `leapfrog`
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; H1's contract). A held save lists Market Research in the upgrade tier. Full vitest 4032 passed, 0 failed; entryJs 565,804 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-054.md).
