@@ -10968,3 +10968,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-032 -->
 ### 20261227-claude-v1-s3-032 — merge `claude/v1-build` (2c8ac234) into `claude/v1-s3` (S5's Tavern room arrives; rooms.ts and routes.ts resolved as I1 did on v1-ui)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. Code conflicts in rooms.ts (both A-to-Z Tavern rows kept) and routes.ts (S3 trial_shifts and exit_interviews, S5 tavern hub, S3 row 23 kept as id hire, as I1 did on v1-ui). [Work log](worklogs/claude/20261227-claude-v1-s3-032.md).
+
+<!-- change: 20261227-claude-v1-s3-033 -->
+### 20261227-claude-v1-s3-033 — retire the Tavern stopgap: `{ room: 'hire' }` opens the Mixer's Recruit; the Tavern is S5's room
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Small lead-file commit: V04App, rooms.ts and lazyScreens.ts, plus routes.ts and TavernScreen.tsx. The Town's Tavern card and building now target `tavern` (a one-line change each in S7's files). Gates: tsc 0; vitest green; a11y, crew, town and staffing-drag e2e 30/30. [Work log](worklogs/claude/20261227-claude-v1-s3-033.md).

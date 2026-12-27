@@ -14,18 +14,13 @@ import { monsterRarity } from '../engine/recruit';
 import { TUNING } from '../engine/data'; // v0.9.2 R-012
 import { introActive, introAllows } from '../engine/intro/progress'; // E6: the Dungeon 1 walkthrough
 import { whyCapped } from './crew/caps'; // E8's names (stubs until engine/caps.ts lands)
-import { HiringContractCard, RarityBadge, rarityFrameClass } from './RosterUi';
-import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
-import { LockedChip, Preview } from './Unlocks';
+import { RarityBadge, rarityFrameClass } from './RosterUi';
 import { abbreviate } from '../engine/format';
-import { SceneBanner, UiIcon } from './art';
+import { UiIcon } from './art';
 import { MonsterSprite } from './art05';
-import { StaffCameo } from './StaffCameo';
 
 import { ROLE_NAMES, specialFlavorFor } from './describe';
 import type { Act } from './act';
-import { KitButton } from './kit';
-import { MIXER, type NavTarget } from './rooms';
 import { WelcomeAboard, welcomeFor, type Welcome } from './juice/WelcomeAboard'; // v1 juice R-014
 
 /** Playtest audit: how long a hired candidate's button rests, so a double-tap can't also hire their unseen replacement. */
@@ -152,27 +147,4 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates' }
     {welcome && <WelcomeAboard company={company} welcome={welcome} onDone={() => setWelcome(null)} />}
     {batch && <HireReveal company={company} hired={batch} onClose={() => setBatch(null)} />}
   </>;
-}
-
-/**
- * The Tavern (v1.0 S3, the six-buildings plan, which Tommy approved: "Monster Mixer is where I recruit monsters; Tavern is
- * adventurers"). Monster hiring, contracts and vouchers moved to the Monster Mixer's Recruit section (the same
- * HiringBoard, reading the same company.tavern state, so every save carries over). The Tavern keeps the adventurers'
- * side and points to the Mixer and Competitor Analysis.
- */
-export function TavernScreen({ company, onGo }: { company: CompanyState; act?: Act; onGo?: (t: NavTarget) => void }) {
-  const tavern = CONTENT.floors.tavern;
-  const line = tavern.barkeepLines[company.tavern.refresh % tavern.barkeepLines.length];
-  const vouchers = exitVouchers(company);
-  const free = company.tavern.candidates.length > 0 && TUNING.freeHires > company.monsters.length;
-  const rivals = isUnlocked(company, 'site_visits');
-  return <div className="v4-screen v4-tavern tv-room" data-tavern-adventurers>
-    <SceneBanner id="bg_tavern" />
-    <p className="tv-moved" data-tavern-moved>Adventurers drink here: the heroes you beat and sign, and the trips to rival firms. <b>Monsters are hired at the Monster Mixer.</b></p>
-    <KitButton variant="primary" wide data-tavern-to-mixer sub={free ? 'A free hire is waiting' : vouchers ? `${vouchers} Exit Interview voucher${vouchers === 1 ? '' : 's'}: free hires` : 'Candidates, trial shifts and contracts'}
-      onClick={() => onGo?.(MIXER)}>Hire at the Monster Mixer</KitButton>
-    {rivals && <KitButton variant="secondary" wide data-tavern-to-rivals sub="Send a beaten hero on a Site Visit" onClick={() => onGo?.({ room: 'competitor' })}>Competitor Analysis</KitButton>}
-    <div className="v4-tavern-board"><h2>Adventurers’ Tavern</h2><p>“{line}”</p></div>
-    <StaffCameo roles={['bartender', 'barkeep', 'hr recruiter']} staffKey="barkeep#" fallbackLine="Heroes drink here between raids. Monsters apply at the Mixer." className="compact" />
-  </div>;
 }

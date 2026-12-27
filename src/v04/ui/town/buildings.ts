@@ -133,7 +133,7 @@ export const BUILDINGS: readonly Building[] = [
         sub: away.meaningful ? undefined : supervisors(c) ? `${plural(supervisors(c), 'supervisor')} on duty` : undefined,
         meter: f.cleared ? undefined : { label: `${won} of ${total} raids`, value: total ? won / total : 0 } };
     } },
-  { id: 'tavern', name: 'Tavern', district: 'main', target: { room: 'hire' },
+  { id: 'tavern', name: 'Tavern', district: 'main', target: { room: 'tavern' }, // S3: the stopgap `hire` room retired
     state: c => {
       const free = c.tavern.candidates.length > 0 && hirePrice(c) === 0;
       const n = c.tavern.candidates.length;

@@ -43,7 +43,7 @@ describe('the place table (town-d, LANGUAGE §2)', () => {
   });
   it('every place opens an existing screen (the planned clinic has none yet)', () => {
     const t = Object.fromEntries(BUILDINGS.map(b => [b.id, b.target]));
-    expect(t.tavern).toEqual({ room: 'hire' });
+    expect(t.tavern).toEqual({ room: 'tavern' }); // v1.0 S3: S5's Tavern; the stopgap `hire` room retired
     expect(t.forge).toEqual({ room: 'gear', gear: 'forge' });
     expect(t.treasury).toEqual({ room: 'gear', gear: 'treasury' });
     expect(t.headoffice).toEqual({ room: 'hq' }); // Package D: HQ's building opens the HQ desk
@@ -300,7 +300,7 @@ describe('the Town screen', () => {
     const d = dir();
     expect([...d.querySelectorAll('.tw-dir-row')].map(r => r.getAttribute('data-go'))).toEqual(ids(c));
     const row = (id: string) => { const x = dir(); reactAct(() => { x.querySelector<HTMLButtonElement>(`[data-go="${id}"]`)!.click(); }); };
-    row('tavern'); expect(went.at(-1)).toEqual({ room: 'hire' });
+    row('tavern'); expect(went.at(-1)).toEqual({ room: 'tavern' });
     row('branches'); expect(went.at(-1)).toEqual({ room: 'branches' });
     row('forge'); expect(went.at(-1)).toEqual({ room: 'gear', gear: 'forge' });
     row('mergers'); expect(went.at(-1)).toEqual({ room: 'crew' }); expect(takeCrewRequest('merge')).toBe(true);

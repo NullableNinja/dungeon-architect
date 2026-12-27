@@ -135,7 +135,7 @@ export const HUB: readonly HubDef[] = [
     } },
   // Adventurers: the heroes you beat, their Case Files, Competitor Analysis. Until its page lands, the card body opens
   // today's Tavern room (monster applicants), which the Monster Mixer's page takes over.
-  { id: 'tavern', name: 'Tavern', art: 'tavern', home: 'tavern', places: ['tavern', 'competitor'], extras: ['case_files', 'bestiary'], target: HIRE,
+  { id: 'tavern', name: 'Tavern', art: 'tavern', home: 'tavern', places: ['tavern', 'competitor'], extras: ['case_files', 'bestiary'], target: { room: 'tavern' }, // S3: the card opens S5's Tavern; its Hire action is the Mixer's
     card: (c, now, _t, f) => {
       const v = c.siteVisit; const visits = isUnlocked(c, 'site_visits') && !previewOnly(c, 'site_visits');
       const vouchers = visits && !v ? safe(() => vouchersHeld(c, now), 0) : 0;
