@@ -10631,3 +10631,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e6-019 -->
 ### 20261227-claude-v1-e6-019 — E6: b4 follows hiring into the Monster Mixer; town.e2e drops the reload
 - Date: 2026-12-27 UTC. Actor: Claude, build stream E6. b4 reads "The Monster Mixer is where monsters apply." on `town-mixer`, with the old `town-tavern` anchor still matched. New `mixer-recruit` target and `town_mixer` gate (b4). With S7's street fix on v1-build, E6's town.e2e block only skips the tour. Evidence: tsc 0; vitest 3842 passed / 228 skipped / 49 todo. town.e2e has two failures outside E6: the Crew bar step (K1's GO bar has no Crew tab) and the hub spec, which also fails on clean v1-build. [Work log](worklogs/claude/20261227-claude-v1-e6-019.md).
+
+<!-- change: 20261226-claude-v1-i2-047 -->
+### 20261226-claude-v1-i2-047 — I2 wiring: merge v1-build GO bar and E6 Monster Mixer beat
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `ea5b243` (K1 GO bar, lazy rooms for the budget) and E6 `61abeaf` (b4 follows hiring into the Monster Mixer: town-mixer target, town_mixer gate, mixer-recruit target; town.e2e no longer reloads under the walkthrough). Gates: tsc 0; vitest 278 files / 3842 passed / 228 skipped / 49 todo / 0 failed; LONG_GUARDS 69 passed. E6 reports two town.e2e failures on clean ea5b243 (hub spec line 32 expects Dungeons first on the 8h save, S7; the D1 spec taps a Crew tab the GO bar no longer has, K1/S7). [Work log](worklogs/claude/20261226-claude-v1-i2-047.md).
