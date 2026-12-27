@@ -10319,3 +10319,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - new S7 `mixer`;
   - new S8 `notices`, held because `memo` already draws that place.
 - Evidence: Town validator PASS 101 (unchanged); `tests/test_town_art_pipeline.py` OK. [Work log](worklogs/claude/20261227-claude-v1-a1-017.md).
+
+<!-- change: 20261227-claude-v1-a1-018 -->
+### 20261227-claude-v1-a1-018 — ChatGPT queue: 35 is the Store only, 37 Town S7 Monster Mixer (GO), 38 Town S8 Notice Board kiosk (HOLD)
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), on the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-018.md).
