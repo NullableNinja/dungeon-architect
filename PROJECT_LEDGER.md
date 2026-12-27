@@ -13625,3 +13625,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`. Still held for Tommy's OK; not handed to DEMO-1.
 - Bestiary `Pic` (.b-strip) and GearTile's wearer (.k-strip) apply art05's `fitStripStyle`; old looks are unchanged.
 - Evidence: the new tests/a1-fit-crop-callers; tsc 0; vitest 4,306 passed, 0 failed; bundle entry 555,454 / 575,000 (+60 B). Captures: `worklogs/claude/20261227-claude-v1-a1-040-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-040.md).
+
+<!-- change: 20261227-codex-row2-v1-art-001 -->
+### 20261227-codex-row2-v1-art-001 — Repaint v1 dossier, permits and incident artwork
+- Date: 2026-12-27 UTC. Actor: Codex. Repaints the v1 Case Files paper and portrait frames, Company records, permits, red tape, photo kit, division tabs, Nemesis trophy, stamps and ten incident scenes. The existing room chits carry through. The current atlas and portrait window geometry and registry carry through.
+- The stock v1 validator passed 23 source WebPs, 39 manifest IDs, 20 sprite cells, two tileable assets and three exact portrait windows. The stock compiler and independent scope check covered 36 changed runtime outputs, 22 source masters and 36 cache keys. The source and runtime room chit files match A1 byte for byte. [Work log](worklogs/codex/20261227-codex-row2-v1-art-001.md).
