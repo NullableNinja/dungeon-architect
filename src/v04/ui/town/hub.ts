@@ -6,9 +6,10 @@
 import type { CompanyState } from '../../engine/company';
 import { awaySummary, collectAll } from '../../engine/away';
 import { abbreviate } from '../../engine/format';
-import { autoEquip } from '../../engine/equip';
 import { levelAll, levelAllPlan, totalTakings } from '../../engine/branches';
-import { claimableCount, claimObjective, ensureDaily, objectiveDone } from '../../engine/daily';
+import { DAILY_REWARD } from '../../engine/daily';
+import { claimBriefing, noticesSummary } from '../notices/summary';
+import { blacksmithCard } from '../blacksmithCard';
 import { buyAttribute, hirePrice } from '../../engine/actions';
 import { attributeCost, canPromote, rankCap } from '../../engine/economy';
 import { MAX_RANK } from '../../engine/data';
@@ -71,7 +72,7 @@ interface HubDef {
   target: NavTarget | null; extra?: string;
   /** The rollout department that opens the whole building (none: open from the first minute). */
   feature?: FeatureId;
-  card: (c: CompanyState, now: number, today: string, f: (id: TownArtId) => FacadeState) => { status: string; action: HubAction | null; chip?: HubAction };
+  card: (c: CompanyState, now: number, today: string, f: (id: TownArtId) => FacadeState) => { status: string; action: HubAction | null; chip?: HubAction; badge?: number };
 }
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -95,14 +96,6 @@ export function trainMaxCost(c: CompanyState): { levels: number; gold: number } 
   for (const core of CORES) for (let l = c.attributes[core] + 1; l <= after.attributes[core]; l++) { levels++; gold += attributeCost(l, c.rank); }
   return { levels, gold };
 }
-/** Claim every finished Briefing job (the Notice Board's Claim). */
-export function claimBriefing(c: CompanyState, today: string): CompanyState {
-  let next = ensureDaily(c, today);
-  next.daily?.objectives.forEach((o, i) => { if (!next.daily!.claimed[i] && objectiveDone(next, o)) next = safe(() => claimObjective(next, i), next); });
-  return next;
-}
-
-/** S5's Competitor Analysis room (its own room since 616419d4). */
 const SITE_VISIT: NavTarget = { room: 'competitor' };
 const HIRE: NavTarget = { room: 'hire' };
 
@@ -147,13 +140,12 @@ export const HUB: readonly HubDef[] = [
         : vouchers ? `${plural(vouchers, 'travel voucher')} · a visit can start` : f('tavern').status;
       return { status, action };
     } },
-  // Everything gear: the stockroom, the Forge and the Treasury's chests.
-  { id: 'blacksmith', name: 'Blacksmith', art: 'forge', places: ['forge', 'treasury'], extras: [], target: { room: 'gear', gear: 'inventory' },
+  // Everything gear: S4's Blacksmith page. Its card is S4's own read (ui/blacksmithCard.ts, engine-only): Equip best
+  // when better spares wait, else the Forge's best affordable upgrade, so the card and the page never disagree.
+  { id: 'blacksmith', name: 'Blacksmith', art: 'forge', places: ['forge', 'treasury'], extras: [], target: { room: 'blacksmith' },
     card: c => {
-      // The same count as Gear's own Equip best and the fix dock (autoEquip), so the card and the room never disagree.
-      const better = c.raid ? 0 : safe(() => autoEquip(c).changes.length, 0);
-      return { status: better ? `${plural(better, 'upgrade')} to equip` : `${plural(c.inventory.length, 'item')} in the stockroom`,
-        action: better ? { kind: 'run', label: 'Equip best', price: String(better), run: x => autoEquip(x).company, sound: 'tap' } : null };
+      const b = blacksmithCard(c);
+      return { status: b.status, action: b.action ? { kind: 'run', label: b.action.label, run: x => b.action!.apply(x), sound: 'tap' } : null };
     } },
   // The company and its money: rank and training, Branch Offices, the Boardroom, the Investor Buyout.
   { id: 'headoffice', name: 'Head Office', art: 'headoffice', home: 'headoffice', places: ['headoffice', 'branches', 'boardroom', 'shareholders'], extras: [], target: { room: 'hq' },
@@ -167,15 +159,14 @@ export const HUB: readonly HubDef[] = [
         : train?.levels ? { kind: 'run', label: 'Train ×Max', price: train.gold ? abbreviate(train.gold) : 'Free', run: x => trainMax(x), sound: 'level' } : null;
       return { status: [cleared ? `${abbreviate(totalTakings(c))}/h` : null, `Rank ${c.rank}`].filter(Boolean).join(' · '), action };
     } },
-  // Today's jobs and rewards: S6's Notice Board page (the Briefing, Board Meetings, memos, (preview) live events). The card
-  // reads the engine directly: S6's notices.ts also loads the Help questions, which would push them into the entry bundle.
-  { id: 'noticeboard', name: 'Notice Board', art: 'noticeboard', home: 'noticeboard', places: ['noticeboard'], extras: ['board_meeting', 'events'], target: { room: 'notices' }, feature: 'daily_briefing', // S6's Notice Board page
-    card: (c, now, today, f) => {
-      const ready = c.daily?.date === today ? claimableCount(c) : 0;
-      const env = isUnlocked(c, 'board_meetings') && !previewOnly(c, 'board_meetings') ? safe(() => envelopesHeld(c, now), 0) : 0;
-      const action: HubAction | null = ready ? { kind: 'run', label: 'Claim', price: `${ready * 5} gems`, run: x => claimBriefing(x, today), sound: 'coin' }
-        : env ? { kind: 'nav', label: 'Open', price: plural(env, 'envelope'), target: { room: 'company', company: 'board_meeting' } } : null;
-      return { status: f('noticeboard').status, action };
+  // Today's jobs and rewards: S6's Notice Board page (the Briefing, Board Meetings, memos, (preview) live events). Its
+  // line, its count and its Claim are S6's own leaf read (ui/notices/summary.ts, engine-only), so card and page agree.
+  { id: 'noticeboard', name: 'Notice Board', art: 'noticeboard', home: 'noticeboard', places: ['noticeboard'], extras: ['board_meeting', 'events'], target: { room: 'notices' }, feature: 'daily_briefing',
+    card: (c, now, today) => {
+      const s = noticesSummary(c, now, today); const ready = s.briefing.ready, env = s.board.envelopes;
+      const action: HubAction | null = ready ? { kind: 'run', label: 'Claim', price: `${ready * DAILY_REWARD.perObjective} gems`, run: x => claimBriefing(x, today), sound: 'coin' }
+        : env || s.board.letter ? { kind: 'nav', label: 'Open', price: env ? plural(env, 'envelope') : 'a letter', target: { room: 'company', company: 'board_meeting' } } : null;
+      return { status: s.line, action, badge: s.waiting };
     } },
   // The small seventh shop at the end of the street (preview, behind its switch).
   { id: 'store', name: 'Store', art: 'store', places: [], extras: ['store'], target: null, extra: 'store', card: () => ({ status: 'Chests and contracts for gold and souls', action: null }) },

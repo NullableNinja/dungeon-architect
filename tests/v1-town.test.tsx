@@ -15,10 +15,11 @@ import type { CompanyState } from '../src/v04/engine/company';
 import { raidsToClear } from '../src/v04/engine/dungeon';
 import { awaySummary } from '../src/v04/engine/away';
 import { artIdOf, standsIn, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partMotion, todoOf, townArtUrl, townFile, townPiece } from '../src/v04/ui/town/buildings';
-import { claimBriefing, duringFirstDungeon, HUB, hubCards, hubShown, trainMax, trainMaxCost, type HubCard } from '../src/v04/ui/town/hub';
+import { duringFirstDungeon, HUB, hubCards, hubShown, trainMax, trainMaxCost, type HubCard } from '../src/v04/ui/town/hub';
+import { claimBriefing, noticesSummary } from '../src/v04/ui/notices/summary';
+import { blacksmithCard } from '../src/v04/ui/blacksmithCard';
 import { resetTownMemory, TownScreen } from '../src/v04/ui/town/TownScreen';
 import { overlays } from '../src/v04/ui/shell/overlay';
-import { inTray } from '../src/v04/ui/hq/inTray';
 import type { NavTarget } from '../src/v04/ui/rooms';
 import type { Act } from '../src/v04/ui/act';
 import { setFeature } from '../src/v04/engine/features';
@@ -124,14 +125,10 @@ describe('places from the real state', () => {
       }
     }
   });
-  it('Package D: Head Office carries the HQ in-tray count (and nothing when the tray is empty)', () => {
-    const c = load('8h'), now = Date.now();
-    const n = inTray(c, now, TODAY).length;
-    const f = facadeOf(BUILDINGS.find(b => b.id === 'headoffice')!, c, now, TODAY);
-    expect(f.free).toBe(n ? `${n} in the in-tray` : undefined);
-    const fresh = newPlayerCompany('tray-empty', 0);
-    const g = facadeOf(BUILDINGS.find(b => b.id === 'headoffice')!, fresh, 0, TODAY);
-    expect(g.free).toBe(inTray(fresh, 0, TODAY).length ? `${inTray(fresh, 0, TODAY).length} in the in-tray` : undefined);
+  it('Head Office’s own to-do is the performance review, not the HQ in-tray (its rows are badged on their own buildings)', () => {
+    const c = load('8h'); const f = facadeOf(BUILDINGS.find(b => b.id === 'headoffice')!, c, Date.now(), TODAY);
+    expect(f.free).toBeUndefined();
+    expect(f.count === undefined || f.count === 'Promotion ready').toBe(true);
   });
 });
 
@@ -153,7 +150,7 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
     const t = Object.fromEntries(HUB.map(h => [h.id, h.target]));
     expect(t.dungeons).toEqual({ room: 'dungeons' });
     expect(t.mixer).toEqual({ room: 'crew' });
-    expect(t.blacksmith).toEqual({ room: 'gear', gear: 'inventory' });
+    expect(t.blacksmith).toEqual({ room: 'blacksmith' }); // S4's Blacksmith page (an alias of gear)
     expect(t.headoffice).toEqual({ room: 'hq' });
     expect(t.noticeboard).toEqual({ room: 'notices' }); // S6's Notice Board page
     expect(Object.fromEntries(HUB.map(h => [h.id, h.art]))).toMatchObject({ dungeons: 'elevator', tavern: 'tavern', blacksmith: 'forge', headoffice: 'headoffice', mixer: 'lot' });
@@ -162,6 +159,7 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
     const c = load('3h'); const now = Date.now();
     for (const h of hubCards(c, now, TODAY)) {
       if (h.locked || h.hidden) { expect(h.badge).toBe(0); continue; }
+      if (h.id === 'noticeboard') { expect(h.badge).toBe(noticesSummary(c, now, TODAY).waiting); expect(h.status).toBe(noticesSummary(c, now, TODAY).line); continue; } // S6's own count
       const home = HUB.find(x => x.id === h.id)!.home;
       const homeTodo = home ? todoOf(facadeOf(BUILDINGS.find(b => b.id === home)!, c, now, TODAY)) : 0;
       expect(h.badge, h.id).toBe(homeTodo + h.links.reduce((n, l) => n + l.todo, 0));
@@ -177,8 +175,8 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
     expect(hub({ ...c, raid: { dungeon: 2, turn: 3 } } as unknown as CompanyState, 'dungeons', now).action).toMatchObject({ kind: 'defend', label: 'Resume' });
     const calm = { ...c, lastAway: now } as CompanyState; const a = hub(calm, 'dungeons', now).action!;
     expect(['Defend', 'Resume'].includes(a.label) || a.kind !== 'defend').toBe(true);
-    const bs = hub(c, 'blacksmith', now).action;
-    if (bs) { expect(bs.label).toBe('Equip best'); expect(bs.kind).toBe('run'); }
+    const bs = hub(c, 'blacksmith', now); const b = blacksmithCard(c); // S4's own read
+    expect(bs.status).toBe(b.status); expect(bs.action!.label).toBe(b.action?.label ?? 'Open');
     const ho = hub(load('20h'), 'headoffice', now).action!;
     expect(['Level up best', 'Train ×Max', 'Promotion']).toContain(ho.label);
     // the Notice Board's Claim pays every finished job, once
@@ -249,7 +247,7 @@ describe('the Town screen', () => {
     render(load('3h'), t => went.push(t));
     reactAct(() => { body('headoffice').click(); }); expect(went.at(-1)).toEqual({ room: 'hq' });
     reactAct(() => { body('mixer').click(); }); expect(went.at(-1)).toEqual({ room: 'crew' });
-    reactAct(() => { body('blacksmith').click(); }); expect(went.at(-1)).toEqual({ room: 'gear', gear: 'inventory' });
+    reactAct(() => { body('blacksmith').click(); }); expect(went.at(-1)).toEqual({ room: 'blacksmith' });
     const n = went.length;
     reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-b[data-b="mixer"]')!.click(); }); // the street remembers blacksmith: mixer is a neighbour
     expect(went).toHaveLength(n);

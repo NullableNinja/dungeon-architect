@@ -11,6 +11,7 @@ import { hirePrice } from '../../engine/actions';
 import { abbreviate } from '../../engine/format';
 import { rankTitle } from '../../engine/content';
 import { MAX_RANK } from '../../engine/data';
+import { canPromote } from '../../engine/economy';
 import { reviewRaids } from '../../engine/data05';
 import { CAREER_UNLOCK_LEVEL } from '../../engine/careers';
 import { envelopesHeld } from '../../engine/boardMeeting';
@@ -21,7 +22,6 @@ import { chestPrice } from '../../engine/treasury';
 import { ART_LIBRARY, type TownBox, type TownPiece } from '../../engine/artLibrary';
 import { v05File } from '../artFiles';
 import { frontierOf } from '../defend';
-import { inTray } from '../hq/inTray';
 import { DEFAULT_WINDOW, levelAllPlan, totalTakings } from '../../engine/branches';
 import { TOWN_EXTRAS } from './extras';
 import { requestCrew, requestTempAgency } from './requests';
@@ -163,13 +163,14 @@ export const BUILDINGS: readonly Building[] = [
       return n ? { status: `${plural(n, 'travel voucher')} · a visit can start`, count: 'Visit ready', sub: 'Send a beaten hero through a rival dungeon' }
         : { status: 'No travel vouchers yet', sub: 'Repelled heroes sometimes leave one' };
     } },
-  // Package D §10: Head Office is HQ's building, so it opens the HQ desk and carries the in-tray count.
+  // Head Office's own to-do is the performance review (the hub card's Promotion). It no longer carries the HQ in-tray
+  // count: the in-tray's rows (takings, the Briefing, a free hire) are badged on their own buildings, so it double-counted.
   { id: 'headoffice', name: 'Head Office', district: 'main', target: { room: 'hq' },
-    state: (c, now, today) => {
+    state: c => {
       const need = reviewRaids(c.rank); const done = Math.min(need, c.counters.raidsWon);
-      const tray = inTray(c, now, today).length;
       const review = c.rank < MAX_RANK ? `Review: ${done} of ${need} raids` : undefined;
-      return { status: `Rank ${c.rank} · ${rankTitle(c.rank)}`, free: tray ? `${tray} in the in-tray` : undefined, sub: tray ? `${plural(tray, 'thing')} in the in-tray${review ? ` · ${review}` : ''}` : review,
+      const ready = c.rank < MAX_RANK && canPromote(c.attributes, c.rank) && c.counters.raidsWon >= need;
+      return { status: `Rank ${c.rank} · ${rankTitle(c.rank)}`, count: ready ? 'Promotion ready' : undefined, sub: review,
         meter: review ? { label: review, value: need ? done / need : 1 } : undefined };
     } },
   // Doc 72 D10: Events is its own place, near the Memo; shown while an event runs.

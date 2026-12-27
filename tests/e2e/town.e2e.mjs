@@ -127,8 +127,8 @@ test('a card’s action works on the card: Equip best on the Blacksmith', async 
   await expect(equip).toHaveText(/^Equip best · \d+$/);
   await equip.tap();
   await expect(roomTitle(page)).toHaveText('Town'); // done right here
-  await expect(equip).toHaveText('Open'); // the lead: never a blank card; with nothing to do, Open
-  await expect(page.locator('.tw-card[data-hub="blacksmith"] .tw-st')).toHaveText(/items in the stockroom/);
+  await expect(equip).not.toHaveText(/^Equip best/); // done; S4's card then offers the Forge's upgrade, or Open (never blank)
+  await expect(page.locator('.tw-card[data-hub="blacksmith"] .tw-st')).toHaveText(/\d+ \/ 200 items/);
 });
 
 test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, nothing closed', async ({ app }, info) => {

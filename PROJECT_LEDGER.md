@@ -10865,3 +10865,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept.
 - town.e2e: v1-build's Forge step (`#bs-forge`, no tabs) is taken. My Dungeon 1 step is kept: it reaches the free hire from the Tavern card, because the preview's GO bar has no Crew tab.
 - Gates: tsc 0; town and nav-depth tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-045.md).
+
+<!-- change: 20261226-claude-v1-town-046 -->
+### 20261226-claude-v1-town-046 — Town hub: the Blacksmith and Notice Board cards read S4's and S6's own reads; Head Office stops double-counting the in-tray
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7).
+- **Blacksmith card:** it opens `{ room: 'blacksmith' }`, S4's page. Its status and action come from S4's `blacksmithCard`: Equip best · N, else the Forge's Upgrade, else Open.
+- **Notice Board card:** its line, badge (`waiting`) and Claim come from S6's leaf `notices/summary.ts`.
+- **Head Office:** its own to-do is the performance review. It no longer carries the HQ in-tray count, which double-counted the takings, Briefing and free-hire badges shown on other buildings. Dropping the `inTray` import also keeps the entry bundle under 575 KB.
+- Gates: tsc 0; vitest 3,898 passed; town, a11y and nav-depth e2e pass. [Work log](worklogs/claude/20261226-claude-v1-town-046.md).
