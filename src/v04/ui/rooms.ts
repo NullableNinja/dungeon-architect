@@ -79,8 +79,9 @@ export type ShellSheet = 'settings' | 'briefing' | 'everything' | 'handbook';
 export interface NavTarget { room: Room | RoomAlias; gear?: GearSection; company?: CompanySection; sheet?: ShellSheet }
 
 /**
- * The six-buildings plan (Tommy, 2026-12-27): the Blacksmith is the gear building. `blacksmith` is an alias of the
- * `gear` room (S4), and `headoffice` of `hq` (S5), so links can say { room: roomOf('blacksmith') } or use BLACKSMITH; every existing `gear` link works.
+ * The six-buildings plan (Tommy, 2026-12-27): building names that are aliases of existing rooms, so links can say
+ * { room: roomOf('mixer') } or use MIXER / BLACKSMITH, and every existing link works. The Monster Mixer is `crew` (S3),
+ * the Blacksmith `gear` (S4), Head Office `hq` (S5). DEMO-1 merged the three streams' alias tables into this one.
  */
 // S5: Head Office is the `hq` room (the six buildings, 2026-12-26). DEMO-1 merged S4's and S5's alias tables.
 export const ROOM_ALIAS = { blacksmith: 'gear', headoffice: 'hq', mixer: 'crew' } as const satisfies Record<string, Room>; // S3: the Monster Mixer is the `crew` room
