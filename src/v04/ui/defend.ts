@@ -8,8 +8,8 @@ import { dungeonOf, emptyDesks, raidsToClear, stationedIn, tempCount, type Dunge
 import { collectAll } from '../engine/away';
 import { dismissOutcome, startRaid } from '../engine/raid';
 import { autoStaff, breakRoom, relocateSource, relocateTeam } from '../engine/staffing';
-import { THREAT_LABEL, threatRead, type ThreatLevel } from '../engine/threat';
-import { nextRaidOdds, oddsLevel } from '../engine/odds'; // H1 (h1-016): one odds read everywhere
+import { threatRead, type ThreatLevel } from '../engine/threat';
+import { nextRaidOdds, oddsLevel, ODDS_WORD } from '../engine/odds'; // H1 (h1-016): one odds read everywhere
 import { BOSS_GATES, type BossGate } from '../engine/types';
 
 /** What tapping the Defend button does. */
@@ -87,7 +87,8 @@ export const GATE_ROOM: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mi
 
 /** v1.0 UX pass 2 (C3): characters the Defend status shows in full at 360–390 px (two lines). */
 export const STATUS_FIT = 26;
-export const THREAT_WORD: Record<ThreatLevel | 'unstaffed', string> = { ...THREAT_LABEL, unstaffed: 'Boss room empty' };
+// H1 h1-033 (the lead's ruling with S2): the raid's odds in the one word every surface uses (engine/odds.ts ODDS_WORD).
+export const THREAT_WORD: Record<ThreatLevel | 'unstaffed', string> = { ...ODDS_WORD, unstaffed: 'Boss room empty' };
 
 /**
  * The Defend button's state. `awayPending` is the app's "While you were away" sheet being up; `threat` is the caller's

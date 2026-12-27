@@ -36,7 +36,12 @@ describe('the raid ticker', () => {
     expect(strip).toBeTruthy();
     expect(strip.className).toContain('v6-ticker'); // the same yellow strip, in the same place
     expect(strip.querySelector('.ds-ticker-text b')!.textContent!.length).toBeGreaterThan(0);
-    expect(strip.getAttribute('aria-label')).toMatch(/Tap for the next\.$/);
+    // the accessible name is the visible text plus a hidden hint, so axe's label-content-name-mismatch passes
+    expect(strip.hasAttribute('aria-label')).toBe(false);
+    const name = strip.textContent!.replace(/\s+/g, ' ').trim();
+    const headline = strip.querySelector('.ds-ticker-text b')!.textContent!, why = strip.querySelector('.ds-ticker-text small')!.textContent!;
+    expect(name).toContain(`${headline} ${why}`);
+    expect(name).toMatch(/Tap for the next\.$/);
     expect(host.querySelector('.event-card')).toBeNull(); // nothing floats over the board
     // tap moves on; once the queue is empty the narration is back
     for (let i = 0; i < 6 && host.querySelector('[data-ticker-card]'); i++) {

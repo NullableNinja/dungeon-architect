@@ -5,7 +5,7 @@
 // then Gear and Remodel, and search. Dungeons, Crew, the Tavern, the Forge, the Handbook and Settings live in the bar, the Town and the Menu (S6). Every HQ destination stays reachable by its `data-hq` id. Red means free and lives in the in-tray only (D1 rule 5: every red dot in
 // one place), so tiles and chips carry neutral counts. Clock out is gone: an empty in-tray says when it is a good place to
 // stop. Presentation only; every claim is the engine's own action.
-import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { PAGE_IDS } from '../../engine/album';
 import { activeDirective, envelopesHeld, letterAwaiting } from '../../engine/boardMeeting';
@@ -26,15 +26,12 @@ export { lockText };
 import type { Act } from '../act';
 import { RankBadge, UiIcon, type UiIconName } from '../art';
 import { requestBranchOffices } from '../empire/branchRequest';
-import { claimMoment } from '../reward/moments';
-import { withReward } from '../reward/store';
 import { EVERYTHING, type HqGroup, type HqRow, type NavTarget } from '../rooms';
 import { reviewProgress } from '../shell/Hud';
 import { play } from '../sound';
-import { collect } from '../system/collect';
 import { commit } from '../system/feel';
 import { Icon } from '../system/primitives';
-import { claimable, claimAll, inTray, type TrayItem } from './inTray';
+import { inTray, type TrayItem } from './inTray';
 import { BUYOUT } from '../../engine/buyout';
 import { THEME_IDS } from '../../engine/types';
 import { rankCapInfo } from './caps';
@@ -49,7 +46,11 @@ import { frontierOf } from '../defend'; // K1's kit: one lock style (L1), the pa
 import { EndlessCard } from '../endless/EndlessCard'; // E2: tiny and eager-safe; hides itself while the switch is off
 import { divisionsUnlocked } from '../../engine/divisions';
 import { featureOn } from '../../engine/features';
-import { competitorStatus } from './competitor';
+import { uxNextTask } from '../ux2/nowSteps'; // K1 Phase 3.3: one ranking (GO's), not the in-tray's own
+import { runStep } from '../help/runStep';
+import { openEvents } from '../liveEvents/store';
+import type { NextStep } from '../../engine/nextStep';
+import { competitorStatus } from './competitorStatus';
 import { CareerSheet } from './CareerSheet';
 import { BranchOfficesRoom } from './BranchOfficesRoom';
 import { Boardroom, type BoardroomSection } from './Boardroom';
@@ -242,34 +243,19 @@ export function PartnersCard({ company: c, onOpen, estimate }: { company: Compan
   </section>;
 }
 
+// E9 leapfrog (the lead's ruling): the Villains ↔ Heroes tug-of-war, lazy (it reads the hero roster and E8's caps); it
+// renders nothing while `leapfrog` is off.
+const SideGauge = lazy(() => import('../system/SideGauge'));
+
 export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, after }: { company: CompanyState; act: Act; now: number; today: string; groups: HqGroup[];
   onGo: (t: NavTarget, feature?: FeatureId) => void; onAtoZ: () => void; /** the New departments tray */ after?: ReactNode }) {
   const rows = useMemo(() => Object.fromEntries(groups.flatMap(g => g.rows).map(r => [r.id, r])), [groups]);
   const items = useMemo(() => inTray(c, now, today), [c, now, today]);
+  // K1 Phase 3.3 (one ranking): the in-tray's own ranking is retired; Head Office shows the same three rows as a long
+  // press on GO (H1's uxNextTask), each run the way GO runs it. (`items`, the free claims, still feed the tiles' counts.)
+  const next = useMemo(() => uxNextTask(c, now, today, 3), [c, now, today]);
   const tiles = useMemo(() => deskTiles(c, rows, now), [c, rows, now]);
   const partners = useMemo(() => partnersEstimate(c), [c]);
-  const [filed, setFiled] = useState<{ id: string; label: string }[]>([]);
-  const tray = useRef<HTMLElement>(null);
-  const stamp = (it: { id: string; label: string }[]) => { setFiled(f => [...f, ...it]); window.setTimeout(() => setFiled(f => f.filter(x => !it.some(y => y.id === x.id))), 900); };
-  const claimOne = (it: TrayItem, el: HTMLElement) => {
-    if (it.go) { play('tap'); onGo(it.go); return; }
-    if (it.run) { commit(el, 'tap', 'light'); act(x => it.run!(x, Date.now()), 'level'); return; }
-    if (!it.claim) return;
-    stamp([{ id: it.id, label: it.label }]);
-    if (it.kind === 'collect') { collect({ from: el, gold: it.gold, souls: it.souls }, () => act(x => it.claim!(x, Date.now()))); return; }
-    commit(el, 'claim', 'light');
-    act(withReward(x => it.claim!(x, Date.now()), (b, a) => claimMoment(b, a, { key: `desk:${b.seed}:${it.id}:${Date.now()}`, title: it.label, stamp: 'CLAIMED' })));
-  };
-  const all = claimable(items);
-  const claimEverything = (el: HTMLElement) => {
-    const direct = items.filter(i => i.claim);
-    if (!direct.length) return;
-    stamp(direct.map(i => ({ id: i.id, label: i.label })));
-    const pay = () => act(withReward(x => claimAll(x, direct, Date.now()), (b, a) => (direct.some(i => i.kind !== 'collect') ? claimMoment(b, a, { key: `desk-all:${b.seed}:${Date.now()}`, title: 'In-tray cleared', subtitle: `${direct.length} claimed`, stamp: 'CLAIMED' }) : null)));
-    const money = direct.find(i => i.kind === 'collect');
-    if (money) collect({ from: el, rows: [...(tray.current?.querySelectorAll('[data-tray-item] .hq-tray-go') ?? [])], gold: money.gold, souls: money.souls, press: 'medium' }, pay);
-    else { commit(el, 'claim', 'medium'); pay(); }
-  };
   const trayMin = Math.round((EMPIRE_RULES.branches ? EMPIRE_RULES.trayHours : OFFLINE.fullHours) * 60);
   const go = (t: NavTarget, feature?: FeatureId, branches?: boolean) => { play('tap'); onGo(t, feature); if (branches) requestBranchOffices(); };
   const byId = Object.fromEntries(tiles.map(t => [t.id, t]));
@@ -298,6 +284,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
       <h3 id="ho-rank-h" className="ho-h">Rank</h3>
       <RankCard company={c} onOpen={() => jump('ho-train')} />
       <div id="ho-train"><CareerSheet company={c} act={act} /></div>
+      <Suspense fallback={null}><SideGauge company={c} /></Suspense>
     </section>}
 
     {/* E6 walkthrough (doc 74): during Dungeon 1 only the rank shows; the rest of Head Office is absent, not greyed */}
@@ -328,18 +315,16 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
 
     <DivisionsHandoff company={c} onOpen={() => setEndless(true)} />
 
-    {/* the in-tray stays until the Notice Board takes it (Phase 3): branch takings are collected here */}
-    <section ref={tray} className="hq-tray" aria-labelledby="hq-tray-h" data-tray-count={items.length}>
-      <div className="hq-tray-head"><h2 id="hq-tray-h">In-tray</h2>
-        {all > 1 && <button type="button" className="ds-btn ds-btn--buy ds-press hq-claim-all" data-claim-all onClick={e => claimEverything(e.currentTarget)}>Claim all · {all}</button>}</div>
-      {items.length || filed.length ? <ul className="hq-tray-list">
-        {items.map(it => <li key={it.id} data-tray-item={it.kind}>
-          <span className="hq-tray-copy"><b>{it.label}</b><small>{it.detail}</small></span>
-          <button type="button" className={`ds-btn ds-press hq-tray-go ${it.claim || it.run ? 'ds-btn--buy' : 'ds-btn--secondary'}`} onClick={e => claimOne(it, e.currentTarget)}>{it.verb}</button>
-        </li>)}
-        {filed.filter(f => !items.some(i => i.id === f.id)).map(f => <li key={`f:${f.id}`} className="hq-filed" aria-hidden="true"><span className="hq-tray-copy"><b>{f.label}</b></span><span className="hq-stamp">Claimed</span></li>)}
-      </ul>
-        : <p className="hq-note" data-stop-cue="desk"><b>All caught up.</b> While you are away your branches fill the in-tray for {trayMin} min, then wait. A good place to stop.</p>}
+    <section className="hq-tray" aria-labelledby="hq-next-h" data-next-up data-tray-count={next.length}>
+      <div className="hq-tray-head"><h2 id="hq-next-h">Next up</h2></div>
+      {next.length ? <ul className="hq-tray-list">{next.map(s => <li key={s.id} data-next-row={s.id}>
+        <span className="hq-tray-copy"><b>{s.title}</b>{s.sub && s.sub !== 'Free' ? <small>{s.sub}</small> : s.why ? <small>{s.why}</small> : null}</span>
+        <button type="button" className={`ds-btn ds-press hq-tray-go ${s.tier === 'claim' ? 'ds-btn--buy' : 'ds-btn--secondary'}`} onClick={e => {
+          commit(e.currentTarget, 'tap', 'light');
+          if (s.id.startsWith('event:')) { openEvents('week', 'Go'); return; }
+          runStep(s as NextStep, { act, go: t => onGo(t) });
+        }}>Go</button></li>)}</ul>
+        : <p className="hq-note" data-stop-cue="desk"><b>All caught up.</b> While you are away your branches fill up for {trayMin} min, then wait. A good place to stop.</p>}
     </section>
     {after}
 

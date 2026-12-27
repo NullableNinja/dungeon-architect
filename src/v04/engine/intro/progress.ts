@@ -9,6 +9,7 @@ import { featureOn } from '../features';
 import { STARTER_MONSTERS } from '../data';
 import { BEAT_CARDS, BEAT_IDS, COACH_MARKS, beatIndex, coachMark, laterBeat, type BeatCard, type BeatId, type CoachMark, type CoachTarget } from './beats';
 import type { IntroState } from './state';
+import { actsAllows } from '../acts/state'; // C3: the Tavern's act gate
 
 // ---------- is the walkthrough running ----------
 
@@ -175,6 +176,7 @@ export const INTRO_FEATURES = Object.keys(INTRO_OPENS) as IntroFeature[];
  * off, no slice, done or skipped), so every other company is unaffected. Rooms consult this before `isUnlocked`.
  */
 export function introAllows(c: CompanyState, feature: IntroFeature): boolean {
+  if (feature === 'town_heroes' && !actsAllows(c, 'tavern')) return false; // C3 (Tommy 2026-12-27): with `acts` on, the Tavern waits for Act 2 (the HQ D3 clear)
   if (!introActive(c)) return true;
   const opens = INTRO_OPENS[feature];
   if (opens === 'end') return false;

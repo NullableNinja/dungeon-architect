@@ -214,7 +214,7 @@ describe('saves', () => {
     expect(decodeSave(encodeSave(c))).toEqual(c);
   });
   it('migrates a v0.4 save: company kept, crew stationed, floors gone', () => {
-    const v1 = { format: 'dungeon-architect-v04', version: 1, company: {
+    const v1 = { format: 'dungeon-architect-v04', version: 1, epoch: 2, company: {
       version: 1, seed: 'old', gold: 1234, souls: 9, rank: 3, attributes: { might: 20, grit: 20, hustle: 20, luck: 20, sorcery: 20 },
       soulLevels: { atk: 1, critdmg: 0, hp: 0, def: 0, spd: 0, dodge: 0, crit: 0, goldfind: 0, mag: 0, res: 0 },
       monsters: [{ uid: 'm:1', type: 'goblin_grunt', level: 9, xp: 3, gear: { weapon: 'i:5' } }, { uid: 'm:2', type: 'slime_intern', level: 4, xp: 0, gear: {} }],

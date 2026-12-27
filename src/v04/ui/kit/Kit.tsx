@@ -4,6 +4,7 @@
 // names, styled in ./v2-kit.css. The gallery at /?kit (KitGallery.tsx) shows every piece at 390×844.
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from '../system/primitives';
+import { useBack } from '../nav';
 import { kitMult, kitNum } from './num';
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
@@ -52,10 +53,13 @@ export function RoomHead({ title, sub, actions, className, level = 1 }: { title:
     {actions && <div className="k-head-actions">{actions}</div>}
   </div>;
 }
-/** Title bar for drill-ins (LANGUAGE §5): a back pill that names its destination, the title, a "?" square. */
+/** Title bar for drill-ins (LANGUAGE §5): the title and a "?" square; `back` names where the GO bar's ‹ Back goes. */
 export function TitleBar({ back, onBack, title, help, onHelp }: { back: string; onBack: () => void; title: ReactNode; help?: string; onHelp?: () => void }) {
-  return <div className="k-titlebar">
-    <button type="button" className="k-back ds-press" onClick={onBack} aria-label={`Back to ${back}`}><Icon name="back" /><span>{back}</span></button>
+  // K1, case study Phase 3 (one back pattern): the GO bar's ‹ Back (and the phone's Back, and Escape) is the only back:
+  // the title bar registers `onBack` on the back stack instead of drawing a second ‹ of its own. `data-back` names it.
+  useBack(true, onBack);
+  return <div className="k-titlebar" data-back={back}>
+    <span aria-hidden="true" />
     <DisplayHeading size="title">{title}</DisplayHeading>
     {onHelp ? <button type="button" className="k-help ds-press" onClick={onHelp} aria-label={help ?? 'How this works'}><span aria-hidden="true">?</span></button> : <span />}
   </div>;
@@ -244,21 +248,9 @@ export function KitHeader({ rank, pills, menu }: { rank: ReactNode; pills: React
   return <header className="ds-hud k-hud">{rank}<div className="ds-wallet">{pills}</div>{menu}</header>;
 }
 
-/* ------------------------------------------------------------------------------------------------ bottom bar */
-export type BarSlot = 'town' | 'dungeons' | 'crew' | 'hq';
-export interface KitBarTab { id: BarSlot; label: string; icon: Art; dot?: boolean }
-/**
- * The dark five-slot bar: Town · Dungeons · Defend · Crew · HQ. The active tab is cream with a gold underline; Defend is
- * a dark tab with the die and its odds in red (§6b). The live app's Navigation.tsx MainBar renders the same DOM.
- */
-export function KitBar({ tabs, active, onGo, defend }: { tabs: readonly KitBarTab[]; active?: BarSlot; onGo: (id: BarSlot) => void; defend: ReactNode }) {
-  const tab = (t: KitBarTab) => <button key={t.id} type="button" className="ds-tab ds-press" data-bar={t.id} aria-current={t.id === active ? 'page' : undefined}
-    aria-label={t.dot ? `${t.label}, something new` : undefined} onClick={() => onGo(t.id)}>
-    {art(t.icon, 'v4-ui-icon')}<span>{t.label}</span>{t.dot && <span className="ds-badge ds-badge--dot" aria-hidden="true" />}
-  </button>;
-  return <nav className="ds-bar5 k-bar" aria-label="Main">{tabs.slice(0, 2).map(tab)}{defend}{tabs.slice(2).map(tab)}</nav>;
-}
-/** The die face for Defend (an inline SVG, so it needs no art file). */
+/* ------------------------------------------------------------------------------------------------ the die (GO's Defend) */
+/** The die face GO shows for Defend and Resume raid (an inline SVG, so it needs no art file). K1 (lead, 2026-12-27): the
+ * kit's five-slot bar and its Defend tab went with the app's legacy tab bar. */
 export function DieIcon({ className = 'k-die' }: { className?: string }) {
   return <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
     <path d="M16 2.5 28 9v14l-12 6.5L4 23V9z" fill="var(--v9-wax-hi)" stroke="var(--v9-wax-dk)" strokeWidth="1.5" strokeLinejoin="round" />
@@ -267,13 +259,6 @@ export function DieIcon({ className = 'k-die' }: { className?: string }) {
     <g fill="var(--v9-page-hi)"><ellipse cx="16" cy="9" rx="2" ry="1.2" /><circle cx="9" cy="16" r="1.5" /><circle cx="11" cy="21" r="1.5" /><circle cx="20" cy="18.5" r="1.5" /><circle cx="24" cy="15" r="1.5" /><circle cx="22" cy="23" r="1.5" /></g>
   </svg>;
 }
-/** Defend as a dark tab: the die, the label, its status (odds) in red. */
-export function KitDefend({ label = 'Defend', status, blocked, onDefend }: { label?: string; status?: ReactNode; blocked?: boolean; onDefend: () => void }) {
-  return <div className="ds-defend-slot"><button type="button" className="ds-defend ds-press" aria-disabled={blocked || undefined} onClick={() => { if (!blocked) onDefend(); }}>
-    <DieIcon /><b>{label}</b>{status != null && <small>{status}</small>}
-  </button></div>;
-}
-
 /* ------------------------------------------------------------------------------------------------ the ladder (doc 70 §3.6) */
 /**
  * The step a dungeon pays over the one before (doc 70 §3.6.1): D2–D3 ×100, D4–D13 ×1,000, D14–D26 ×100, D27–D52 ×10,

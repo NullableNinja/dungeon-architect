@@ -84,7 +84,7 @@ describe('1. rival dossiers on the dossier sheet', () => {
       expect(q('[data-sheet="dossier"] [data-dossier-text]')!.textContent).toBe(r.dossier);
       expect(q('[data-sheet="dossier"] .sv-sheet-sub')!.textContent).toBe(r.line);
       if (r.chapter === 1) expect(await axeNow()).toEqual([]);
-      click('[data-dossier-close]');
+      click('[data-dossier-close]'); // the lead's ruling (docs/43): the visit keeps its own labelled backs
     }
   }, 60_000);
 });

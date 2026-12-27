@@ -16,11 +16,12 @@ import { MERGERS } from '../../engine/siteVisitData';
 import { cardName } from '../../engine/siteVisitText';
 import { STAND_INS } from './standIns';
 import { groupBeats } from '../beats';
-import { EffectSprite, FxSprite, MonsterSprite, StatusIcon } from '../art05';
+import { EffectSprite, FxSprite, StatusIcon } from '../art05';
 import { pickMonsterLook } from '../../engine/monsterLooks';
 import type { MonsterId } from '../../engine/types';
 import { play } from '../sound';
-import { AgentSprite, FoeSprite } from './visitArt';
+import { SceneAgent, SceneFoe, SceneMonster } from './visitArt';
+import { featureOn } from '../../engine/features';
 
 const STATUS_IDS: readonly StatusId[] = ['burn', 'freeze', 'shock', 'poison', 'bleed'];
 const STATUS_WORD: Record<string, string> = { stun: 'STUNNED', stunned: 'STUNNED', frozen: 'FROZEN', weaken: 'ATK DOWN', execute: 'LET GO', shatter: 'SHATTER', glacier: 'GLACIER', revive: 'BACK UP',
@@ -163,12 +164,12 @@ export function SideScrollBattle({ battle, foes, agent, speed, reduced, width, o
   return <div className="sv-battle" data-battle-beats={beats.length} data-beat={beat} aria-hidden="true">
     <div className={`sv-actor sv-flip ${actor === heroUnit.id ? (reduced ? '' : 'sv-lunge-r') : ''} ${hurt.has(heroUnit.id) ? 'sv-hurt' : ''} ${heroAlive ? '' : 'sv-ko'}`} style={{ left: HERO_LEFT }} data-unit="hero">
       <div className="sv-shadow" />
-      <div className="sv-spr"><AgentSprite look={agent.look} cls={agent.cls} pose={actor === heroUnit.id ? 'action' : 'idle'} /></div>
+      <div className="sv-spr"><SceneAgent look={agent.look} cls={agent.cls} pose={actor === heroUnit.id ? 'action' : 'idle'} /></div>
       <div className="sv-hpb"><i style={{ width: `${Math.max(0, Math.min(100, ((hp[0] ?? 0) / heroUnit.maxHp) * 100))}%` }} /><b>{abbreviate(Math.max(0, hp[0] ?? 0))}</b></div>
       {floatsOf(0)}{boomsOf(0)}
     </div>
     {chap && <div className={`sv-actor sv-flip sv-chap ${actor === chap.id && !reduced ? 'sv-lunge-r' : ''}`} style={{ left: 4 }} data-unit="chaperone">
-      <div className="sv-spr"><MonsterSprite look={pickMonsterLook(chap.kind as MonsterId, `sv-chap:${chap.kind}`)} type={chap.kind as MonsterId} pose={actor === chap.id ? 'action' : 'idle'} /><i className="sv-moustache" /></div>
+      <div className="sv-spr"><SceneMonster look={pickMonsterLook(chap.kind as MonsterId, `sv-chap:${chap.kind}`)} type={chap.kind as MonsterId} pose={actor === chap.id ? 'action' : 'idle'} /><i className="sv-moustache" /></div>
     </div>}
     {enemies.map(({ u, i }, k) => {
       const f = foes[k];
@@ -181,9 +182,9 @@ export function SideScrollBattle({ battle, foes, agent, speed, reduced, width, o
       const acting = actor === u.id;
       const style: CSSProperties = { right: s.right, zIndex: 5 - k, ...(beat === -1 ? {} : { transition: reduced ? 'none' : undefined }) };
       return <div key={u.id} data-unit={`foe${k}`} data-role={f.role} style={style}
-        className={`sv-actor sv-foe sv-flip ${s.back ? 'sv-back' : ''} sv-${s.size === 'normal' ? 'mid' : s.size} ${beat === -1 && !reduced ? 'sv-enter' : ''} ${acting && !reduced ? 'sv-lunge-l' : ''} ${hurt.has(u.id) ? 'sv-hurt' : ''} ${alive ? '' : 'sv-ko'}`}>
+        className={`sv-actor sv-foe sv-flip ${s.back ? 'sv-back' : ''} ${featureOn('trueScale') ? '' : `sv-${s.size === 'normal' ? 'mid' : s.size}`} ${beat === -1 && !reduced ? 'sv-enter' : ''} ${acting && !reduced ? 'sv-lunge-l' : ''} ${hurt.has(u.id) ? 'sv-hurt' : ''} ${alive ? '' : 'sv-ko'}`}>
         <div className="sv-shadow" />
-        <div className="sv-spr"><FoeSprite foe={f} index={k} pose={acting && alive ? 'action' : 'idle'} /></div>
+        <div className="sv-spr"><SceneFoe foe={f} index={k} pose={acting && alive ? 'action' : 'idle'} /></div>
         <span className="sv-name">{tagLabel(foeName(f))}</span>
         <div className="sv-hpb" data-phase-bar={f.share ? '' : undefined}><i style={{ width: `${Math.max(0, Math.min(100, (bar.shown / bar.full) * 100))}%` }} /><b>{abbreviate(Math.round(bar.shown))}</b></div>
         {floatsOf(i)}{boomsOf(i)}{shotsOf(i)}
