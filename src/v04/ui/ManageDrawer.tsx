@@ -10,6 +10,10 @@ import { addTrap, addTrapPrice, capacity, dungeonOf, postOf, station, upgradePri
 import { endlessHolds } from '../engine/endless/hold'; // E2
 import { abbreviate } from '../engine/format';
 import { monsterPower } from '../engine/staffing';
+import { hireUnplaced, tavernRarities } from '../engine/actions'; // v1.0 S3: hire for this room
+import { hireCostFor } from '../engine/roster';
+import { hireMany as hireManyPlain, quoteHires } from '../engine/bulk';
+import { trialOver } from '../engine/trialState';
 import { TRAP_IDS, type BossGate } from '../engine/types';
 import { UiIcon } from './art';
 import { BoardTileIcon, MonsterSprite, TrapIcon } from './art05';
@@ -78,53 +82,115 @@ function postName(c: CompanyState, uid: string): string {
   return at.post.kind === 'boss' ? `D${at.n} ${GATE_NAME[at.post.gate]}` : `D${at.n} ${roomName(dungeonOf(c, at.n), at.post.tile)}`; // v0.8 WP-10
 }
 
-/** Pick who guards a post. Available monsters first; others only on request; knocked-out monsters can't be picked. */
+/** A change made on the sheet that Undo can put back: each post it touched, with the guards it had before. */
+type Undo = { line: string; posts: { n: number; post: Post; uids: string[] }[] };
+const listAt = (c: CompanyState, n: number, post: Post): string[] => {
+  const d = dungeonOf(c, n);
+  return [...(post.kind === 'boss' ? d.bosses[post.gate] : d.rooms[String(post.tile)] ?? [])];
+};
+const samePost = (a: Post, b: Post) => (a.kind === 'boss' ? b.kind === 'boss' && a.gate === b.gate : b.kind === 'room' && a.tile === b.tile);
+/** The strongest plain (common or uncommon) recruit on the board and its price, or null (v1.0 S3: hire for this room). */
+function bestPlainHire(c: CompanyState): { seat: number; cost: number; name: string } | null {
+  const r = tavernRarities(c);
+  let best: { seat: number; cost: number; name: string; power: number } | null = null;
+  c.tavern.candidates.forEach((type, i) => {
+    if (r[i] !== 'common' && r[i] !== 'uncommon') return;
+    try {
+      const next = hireUnplaced({ ...c, gold: Number.MAX_SAFE_INTEGER }, i), m = next.monsters.at(-1)!;
+      const power = monsterPower(next, m), cost = hireCostFor(c, type, r[i]);
+      if (!best || power > best.power || (power === best.power && cost < best.cost)) best = { seat: i, cost, name: m.name ?? monsterText(type).name, power };
+    } catch { /* not hireable */ }
+  });
+  return best;
+}
+
+/**
+ * Staff one post in place (the lead, after Tommy: "Not sure why I have clickable rooms if I can't even hire or assign from
+ * the popup"). Every tap applies at once with an Undo line (no Save button, so GO keeps the only red primary): pick or drop
+ * a guard, Fill with best available, move one in from another post. With nobody idle it hires for the room (the strongest
+ * plain recruit, posted here; ×N for the open slots). Knocked-out monsters can't be picked.
+ */
 export function StaffPicker({ company, act, n, post, onDone }: { company: CompanyState; act: Act; n: number; post: Post; onDone: () => void }) {
   const d = dungeonOf(company, n);
   const current = post.kind === 'boss' ? d.bosses[post.gate] : d.rooms[String(post.tile)] ?? [];
   const cap = capacity(d, post, company);
-  const [picked, setPicked] = useState<string[]>(current);
   const [showAll, setShowAll] = useState(false);
+  const [undo, setUndo] = useState<Undo | null>(null);
   const raidHp = company.raid?.dungeon === n ? company.raid.monsterHp : {};
   const fighting = company.raid?.dungeon === n && company.raid.stage === 'battle';
   const rows = useMemo(() => company.monsters
     .filter(m => !endlessHolds(company, m.uid)) // E2: monsters held by the Endless Dungeon can't be posted here
-    .map(m => ({ m, power: monsterPower(company, m), here: current.includes(m.uid), free: !postOf(company, m.uid), down: (raidHp[m.uid] ?? 1) <= 0 }))
+    .map(m => ({ m, power: monsterPower(company, m), here: current.includes(m.uid), free: !postOf(company, m.uid) && !trialOver(company, m.uid), down: (raidHp[m.uid] ?? 1) <= 0 }))
     .sort((a, b) => Number(b.here) - Number(a.here) || Number(b.free) - Number(a.free) || b.power - a.power), [company, current, raidHp]);
-  const visible = rows.filter(r => showAll || r.here || r.free || picked.includes(r.m.uid));
+  const visible = rows.filter(r => showAll || r.here || r.free);
   const hidden = rows.length - visible.length;
-  const toggle = (uid: string) => setPicked(p => (p.includes(uid) ? p.filter(x => x !== uid) : p.length < cap ? [...p, uid] : p));
-  const fillBest = () => setPicked(p => {
-    const next = [...p];
-    for (const r of rows) if (next.length < cap && !next.includes(r.m.uid) && (r.free || r.here) && !r.down) next.push(r.m.uid);
-    return next;
-  });
+  /** Set this post to `next` now; remember every post it touches so Undo can put them back. */
+  const apply = (next: string[], line: string) => {
+    if (fighting) return;
+    const touched: Undo['posts'] = [{ n, post, uids: [...current] }];
+    for (const uid of next) {
+      const at = postOf(company, uid);
+      if (at && !(at.n === n && samePost(at.post, post))) touched.push({ n: at.n, post: at.post, uids: listAt(company, at.n, at.post) });
+    }
+    act(c => station(c, n, post, next), 'tap');
+    setUndo({ line, posts: touched });
+  };
+  const nameOf = (uid: string) => { const m = company.monsters.find(x => x.uid === uid)!; return m.name ?? monsterText(m.type).name; };
+  const toggle = (uid: string) => {
+    if (current.includes(uid)) { apply(current.filter(x => x !== uid), `${nameOf(uid)} went to the break room.`); return; }
+    if (current.length >= cap) return;
+    const at = postOf(company, uid);
+    const leaves = at && listAt(company, at.n, at.post).length === 1 ? ` Their old post, ${postName(company, uid)}, is empty now.` : '';
+    apply([...current, uid], at ? `${nameOf(uid)} moved here from ${postName(company, uid)}.${leaves}` : `${nameOf(uid)} posted here.`);
+  };
+  const fillable = rows.filter(r => !current.includes(r.m.uid) && r.free && !r.down);
+  const fillBest = () => {
+    const add = fillable.slice(0, Math.max(0, cap - current.length)).map(r => r.m.uid);
+    if (add.length) apply([...current, ...add], `${add.length} posted here from the break room.`);
+  };
+  // Hire for this room when nobody is idle (plain recruits only; rare and up are hired on the Monster Mixer's cards).
+  const open = Math.max(0, cap - current.length);
+  const best = !fillable.length && open > 0 && !fighting ? bestPlainHire(company) : null;
+  const many = !fillable.length && open > 1 && !fighting ? quoteHires(company, open, true) : null;
+  const hireOne = () => {
+    if (!best) return;
+    act(c => { const next = hireUnplaced(c, best.seat), uid = next.monsters.at(-1)!.uid; return station(next, n, post, [...listAt(next, n, post), uid]); }, 'coin');
+    setUndo({ line: `Hired ${best.name} for this room${best.cost ? ` for ${abbreviate(best.cost)} gold` : ''}.`, posts: [] });
+  };
+  const hireMany = () => {
+    if (!many?.n) return;
+    act(c => { const run = hireManyPlain(c, many.n, { plain: true, place: false }); return station(run.company, n, post, [...listAt(run.company, n, post), ...run.hired.map(m => m.uid)].slice(0, cap)); }, 'coin');
+    setUndo({ line: `Hired ${many.n} for this room${many.gold ? ` for ${abbreviate(many.gold)} gold` : ''}.`, posts: [] });
+  };
   // v1.0 UX pass 2 (readiness #7): an empty boss room with nobody idle gets a one-tap "Move X here" (a minion-room guard,
   // strongest first; else the weakest of a boss room that has company), so the first tip is never a dead end.
   const mover = post.kind === 'boss' && current.length === 0 && !rows.some(r => r.free && !r.down) && !fighting ? moveCandidate(company, n, raidHp) : null;
-  return <div className="v6-staff-picker">
+  return <div className="v6-staff-picker" data-staff-picker>
     {mover && <div className="ux2-move" data-move-in={mover.uid}>
       <button type="button" className="v4-primary" onClick={() => { act(c => station(c, n, post, [mover.uid]), 'tap'); onDone(); }}>Move {mover.name} here<small>from {mover.from}</small></button>
       <small className="v4-muted">Nobody is idle, so one of your guards changes desks. You can move them back any time.</small>
     </div>}
-    <div className="v6-picker-head"><span className="v6-label">{picked.length}/{cap} assigned</span>
-      <button type="button" className="v4-secondary" onClick={fillBest} disabled={picked.length >= cap || !rows.some(r => !picked.includes(r.m.uid) && (r.free || r.here) && !r.down)}>{picked.length >= cap ? 'All desks filled' : 'Fill with best available'}<WhyNot reason={picked.length < cap && !rows.some(r => !picked.includes(r.m.uid) && (r.free || r.here) && !r.down) ? FILL_BEST_REASON : null} /></button></div>
+    <div className="v6-picker-head"><span className="v6-label">{current.length}/{cap} assigned</span>
+      <button type="button" className="v4-secondary" data-fill-best onClick={fillBest} disabled={current.length >= cap || !fillable.length || fighting}>{current.length >= cap ? 'All desks filled' : 'Fill with best available'}<WhyNot reason={current.length >= cap || fillable.length ? null : FILL_BEST_REASON} /></button></div>
     {fighting && <p className="v5-warning">Stations are locked during a fight. Change them after the battle.</p>}
+    {undo && <p className="v61-note ms-undo" role="status" data-staff-undo-line>{undo.line}
+      {undo.posts.length > 0 && <button type="button" className="v4-secondary" data-staff-undo onClick={() => { const ps = undo.posts; act(c => ps.reduce((x, p) => station(x, p.n, p.post, p.uids.filter(u => x.monsters.some(m => m.uid === u))), c), 'tap'); setUndo(null); }}>Undo</button>}</p>}
+    {best && <div className="ms-hire" data-room-hire>
+      <button type="button" className="v4-secondary" data-room-hire-one disabled={company.gold < best.cost} onClick={hireOne}>
+        Hire for this room · {best.cost ? <><UiIcon name="gold" />{abbreviate(best.cost)}</> : 'Free'}<small>{company.gold < best.cost ? `Need ${abbreviate(best.cost - company.gold)} more gold` : `${best.name}, the strongest plain recruit on the board`}</small></button>
+      {many && many.n > 1 && <button type="button" className="v4-secondary" data-room-hire-many onClick={hireMany}>Hire {many.n} · {many.gold ? <><UiIcon name="gold" />{abbreviate(many.gold)}</> : 'Free'}<small>fills {many.n} of {open} open slots</small></button>}
+    </div>}
     {/* v0.10 */}<StanceRow company={company} act={act} n={n} post={post} />
     <div className="v5-roster">
-      {visible.map(({ m, power, here, free, down }) => {
-        const on = picked.includes(m.uid);
-        return <button key={m.uid} type="button" className={`v5-roster-row ${on ? 'on' : ''} ${down ? 'down' : ''}`} aria-pressed={on} disabled={down && !on} onClick={() => toggle(m.uid)}>
-          <span className="v5-portrait"><MonsterSprite look={m.look} type={m.type} /></span>
-          <span><b>{m.name ?? monsterText(m.type).name}</b> <small>{monsterText(m.type).name} · Lv {m.level}</small><br />
-            <small>{down ? 'Knocked out this raid' : on ? (here ? 'On duty here' : free ? 'Assigning from the break room' : `Move from ${postName(company, m.uid)}`) : free ? 'Break room · available' : `On ${postName(company, m.uid)}`}</small></span>
-          <small className="v5-roster-stats">PWR {abbreviate(power)}</small>
-        </button>;
-      })}
+      {visible.map(({ m, power, here, free, down }) => <button key={m.uid} type="button" className={`v5-roster-row ${here ? 'on' : ''} ${down ? 'down' : ''}`} aria-pressed={here} data-roster-uid={m.uid} disabled={(down && !here) || fighting || (!here && current.length >= cap)} onClick={() => toggle(m.uid)}>
+        <span className="v5-portrait"><MonsterSprite look={m.look} type={m.type} /></span>
+        <span><b>{m.name ?? monsterText(m.type).name}</b> <small>{monsterText(m.type).name} · Lv {m.level}</small><br />
+          <small>{down ? 'Knocked out this raid' : here ? 'On duty here · tap to bench' : free ? 'Break room · tap to post here' : `On ${postName(company, m.uid)} · tap to move here`}</small></span>
+        <small className="v5-roster-stats">PWR {abbreviate(power)}</small>
+      </button>)}
     </div>
-    {hidden > 0 && <button type="button" className="v4-secondary" onClick={() => setShowAll(true)}>Show {hidden} monster{hidden === 1 ? '' : 's'} on other posts</button>}
-    {!rows.some(r => r.free) && !showAll && <p className="v4-muted">Everyone is posted somewhere. Hire more at the Tavern (Hire), or show monsters on other posts to move them.</p>}
-    <button type="button" className="v4-primary" disabled={fighting} onClick={() => { act(c => station(c, n, post, picked), 'tap'); onDone(); }}>Save assignments</button>
+    {hidden > 0 && !showAll && <button type="button" className="v4-secondary" data-show-other-posts onClick={() => setShowAll(true)}>Show {hidden} monster{hidden === 1 ? '' : 's'} on other posts</button>}
+    {!rows.some(r => r.free) && !showAll && !best && <p className="v4-muted">Everyone is posted somewhere. Hire more at the Monster Mixer, or show monsters on other posts to move them here.</p>}
   </div>;
 }
 

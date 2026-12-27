@@ -13848,3 +13848,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-060 -->
 ### 20261227-claude-v1-s3-060 — bulk hire back with tiers live (plain hires: common and uncommon); Mixer coach targets; GO-bar double offset removed
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead's ruling on Tommy's question. Adds an opt-in `plain` to bulk.ts (the default is unchanged) and `mixer-hire` and `mixer-recruit` targets for E6. Gates: tsc 0; vitest 4,405 passed, 0 failures; crew, a11y, town and staffing-drag e2e 30/30; captures at 390×844 and 360×740. [Work log](worklogs/claude/20261227-claude-v1-s3-060.md).
+
+<!-- change: 20261227-claude-v1-s3-061 -->
+### 20261227-claude-v1-s3-061 — the room sheet staffs in place: hire for this room, move here inline, apply at once with Undo (no Save); no "Tavern" in hire copy
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead's rulings on Tommy's question. Rewrites `StaffPicker` in ManageDrawer.tsx (S2 told) and moves stale "Hire at the Tavern" copy to the Monster Mixer across 15 files. Gates: tsc 0; vitest 4,410 passed, 0 failures (s3-room-sheet 5/5); e2e 47 passed, 1 skipped; captures at 390×844 and 360×740. [Work log](worklogs/claude/20261227-claude-v1-s3-061.md).

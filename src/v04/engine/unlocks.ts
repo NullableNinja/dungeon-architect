@@ -67,7 +67,7 @@ export interface FeatureUnlock {
  * nudge has no fixed dungeon, so it sits where it usually lands (three of a kind around dungeons 4 and 5).
  */
 export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
-  { id: 'hire', name: 'Hiring', rule: { kind: 'always' }, where: 'hire', line: 'Recruit monsters at the Tavern.' },
+  { id: 'hire', name: 'Hiring', rule: { kind: 'always' }, where: 'hire', line: 'Recruit monsters at the Monster Mixer.' },
   { id: 'stations', name: 'Staffing', rule: { kind: 'always' }, where: 'home', line: 'Post monsters in rooms and boss rooms.' },
   { id: 'raids', name: 'Raids', rule: { kind: 'always' }, where: 'home', line: 'Tap Defend and herd the party.' },
   { id: 'auto_equip', name: 'Gear', rule: { kind: 'always' }, where: 'gear', line: 'Loot goes straight onto your crew.' },

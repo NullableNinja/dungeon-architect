@@ -246,7 +246,7 @@ describe('R-018 why can\u2019t I?', () => {
     expect(needMore(10, 21, 'gems')).toBe('Need 11 more gems');
     expect(needMore(30, 21, 'gems')).toBeNull();
     expect(nextDungeonReason(c.dungeons[0]!)).toBe('Clear Basement (0/5) to open Dungeon 2');
-    expect(fillAllReason(0, 0)).toBe('Everyone is posted. Hire at the Tavern.');
+    expect(fillAllReason(0, 0)).toBe('Everyone is posted. Hire at the Monster Mixer.');
   });
   it('the Promotion button and the Roll button say why they are disabled', () => {
     const c = newCompany('v10-why-ui', 0);

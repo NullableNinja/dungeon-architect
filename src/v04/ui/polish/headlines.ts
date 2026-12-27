@@ -59,7 +59,7 @@ export function sinceYouLeft(c: CompanyState, s: AwaySummary, today: string): He
 
 /** One thing waiting to be picked up, or null. */
 function readyLine(c: CompanyState, today: string): Headline | null {
-  if (c.tavern.candidates.length > 0 && hirePrice(c) === 0) return { id: 'hire', text: '1 free hire at the Tavern.' };
+  if (c.tavern.candidates.length > 0 && hirePrice(c) === 0) return { id: 'hire', text: '1 free hire at the Monster Mixer.' };
   if (isUnlocked(c, 'daily_briefing')) {
     if (c.daily?.date !== today) return { id: 'briefing', text: 'The Daily Briefing is on your desk.' };
     const ready = claimableCount(c);
