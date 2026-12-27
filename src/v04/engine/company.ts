@@ -20,6 +20,17 @@ import type { BoardMeetingState } from './boardMeeting'; // v1.0 R-061
 import type { SiteVisitDept, SiteVisitState } from './siteVisit'; // v1 docs/54
 import { econStamp, useSaveEcon } from './econV2'; // E1b: economy v2 for new companies only
 
+/** v1.0 S3: a common recruit on a free trial shift (engine/trials.ts). */
+export interface TrialShift {
+  uid: string;
+  /** The fee to keep them, fixed when the trial started. */
+  fee: number;
+  /** Raids finished since the trial started; the trial ends after one. */
+  raids: number;
+  /** The trial is over: off duty until kept or sent home. */
+  ended?: boolean;
+}
+
 export interface CompanyState {
   version: 2;
   seed: string;
@@ -88,6 +99,8 @@ export interface CompanyState {
   exitVouchers?: number;
   /** v1.0 E9 currency merge (LANGUAGE §2b, doc 72 §9): Red Tape held in the wallet (absent = 0). Rules in redTape.ts. */
   redTape?: number;
+  /** v1.0 S3 (recruitTiers, doc 43): free trial shifts at the Monster Mixer, kept for a fee or sent home. Rules and repair in trials.ts (absent = none). */
+  trials?: TrialShift[];
   /** v1.0 (Tommy, 2026-12-26): monsters that started a career automatically and are not yet announced (careerAuto.ts). */
   careerNotice?: { uid: string; career: string }[];
   /**
@@ -95,7 +108,10 @@ export interface CompanyState {
    * the next trip runs, permanent Market Share (+1% all gold each), legendary recruit tickets and the Head Office Intel
    * bonuses bought. Absent = never started. It survives a Buyout (the sale keeps every field it does not reset).
    */
-  rivalLadder?: { best: number; current: number; marketShare?: number; tickets?: number; hq?: Partial<Record<'ledger' | 'fieldwork', number>> };
+  rivalLadder?: { best: number; current: number; farm?: { level: number; since: number }; farmLast?: { at: number; hours: number; trips: number; gold: number; intel: number };
+    /** The hero roster (heroRoster.ts): gold-trained levels and worn gear per hero card, and the forged hero gear. */
+    heroes?: Record<string, { trained?: number; gear?: Partial<Record<import('./types').Slot, string>> }>; heroGear?: ItemInstance[];
+    marketShare?: number; tickets?: number; forged?: number; recruited?: number; hq?: Partial<Record<'ledger' | 'fieldwork', number>> };
   /** v0.9.2 R-071 (REX-08): raids lost in a row, for Auto-continue's three-loss pause (absent = 0; a win clears it). */
   lossStreak?: number;
   /**

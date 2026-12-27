@@ -51,7 +51,6 @@ export const BAR_ABOVE_SHEETS_LANDED = false;
 export const BAR_TODO = 'K1 phase 1 (v0.33.1): the bar is drawn above every sheet and full screen';
 
 const P1 = 'phase 1 (v0.33.1)', P2 = 'phase 2';
-const MIXER = `S3 + S7 ${P2}: the Crew becomes the Monster Mixer page`;
 const BLACKSMITH = `S7 ${P2}: the Blacksmith page (S4, landed) one tap from Town, by its Town card`;
 const HEAD_OFFICE = `S5 ${P2}: the HQ drawers become sections of the Head Office page`;
 
@@ -96,25 +95,24 @@ export const ROUTES: readonly Route[] = [
     todo: `S5 ${P2}: Edit by hand inside Remodel, one tap from the Dungeons page` },
 
   // ---------- Monster Mixer (today the Crew) ----------
-  { inv: 7, id: 'mixer', name: 'Monster Mixer', building: 'mixer', kind: 'R', taps: 1, today: 'Bar: Crew', bar: true, target: 1, plan: 'Town card Monster Mixer', aka: ['Monster Mixer (every monster’s file)'] }, // S6 s6-036: the room is titled Monster Mixer
-  { inv: 23, id: 'hire', name: 'Hire monsters', building: 'mixer', kind: 'D', taps: 2, today: 'Town → next place → Go in (the Tavern)', bar: true, target: 1, plan: 'Monster Mixer card (Hire · trial shift)', aka: ['Tavern', 'Hiring and the Tavern'],
-    todo: `R3 + S7 ${P2}: monster hiring moves to the Monster Mixer; the Tavern becomes the adventurers' place` },
-  { inv: 24, id: 'contracts', name: 'Hiring Contracts', building: 'mixer', kind: 'I', taps: 2, today: 'Tavern (bottom)', bar: true, target: 1, plan: 'Monster Mixer page', aka: ['Hiring Contracts'] },
+  { inv: 7, id: 'mixer', name: 'Monster Mixer', building: 'mixer', kind: 'R', taps: 1, today: 'Bar: Crew', bar: true, target: 1, plan: 'Town card Monster Mixer', aka: ['Monster Mixer (every monster’s file)', 'Hiring monsters'] },
+  { inv: 24, id: 'contracts', name: 'Hiring Contracts', building: 'mixer', kind: 'I', taps: 1, today: 'Monster Mixer → Recruit', bar: true, target: 1, plan: 'Monster Mixer page', aka: ['Hiring Contracts'] },
   { inv: 59, id: 'staffing', name: 'Staffing plan', building: 'mixer', kind: 'S', taps: 2, today: 'Bar: Crew → Staffing plan', bar: false, target: 1, plan: 'Monster Mixer page', aka: ['Staffing plan'] },
-  { inv: 60, id: 'arrange', name: 'Arrange posts', building: 'mixer', kind: 'S', taps: 3, today: 'Crew → Staffing plan → Arrange posts by drag', bar: false, target: 2, plan: 'Monster Mixer page → Arrange', todo: MIXER },
+  { inv: 60, id: 'arrange', name: 'Arrange posts', building: 'mixer', kind: 'I', taps: 2, today: 'Monster Mixer → Arrange (the Staffing plan row; the board opens in place)', bar: false, target: 2, plan: 'Monster Mixer page → Arrange' },
   { inv: 61, id: 'post_idle', name: 'Post idle', building: 'mixer', kind: 'S', taps: 0, today: 'Town: the Monster Mixer card’s Post idle', bar: false, target: 0, plan: 'Monster Mixer card action' },
-  { inv: 58, id: 'trial_shifts', name: 'Trial shifts', building: 'mixer', kind: 'S', taps: 2, today: 'Town → Directory → Trial shifts (the Temp Agency sheet opens itself)', bar: false, target: 1, plan: 'Monster Mixer card', aka: ['Temp Agency (temps for one raid)'] },
+  { inv: 58, id: 'trial_shifts', name: 'Trial shifts', building: 'mixer', kind: 'S2', taps: 1, today: 'Monster Mixer → Recruit → Trial shifts', bar: false, target: 1, plan: 'Monster Mixer card', aka: ['Temp Agency (temps for one raid)'] }, // S7 -049: the Town sign reads Trial shifts
   { inv: 66, id: 'monster_file', name: 'Monster file', building: 'mixer', kind: 'S', taps: 2, today: 'Crew → monster card', bar: false, target: 2, plan: 'Monster Mixer → monster sheet', aka: ['Personnel files'] },
-  { inv: 67, id: 'careers', name: 'Careers', building: 'mixer', kind: 'T', taps: 3, today: 'Crew → monster → Career tab (opens on Gear)', bar: false, target: 2, plan: 'Monster Mixer → monster sheet (opens on Career)', aka: ['Careers'],
-    wrong: 'the Town’s Careers lands on the Crew list', todo: `S3 ${P2}: the monster sheet opens on Career; the Town's Careers opens it` },
-  { inv: 68, id: 'mergers', name: 'Mergers', building: 'mixer', kind: 'S', taps: 1, today: 'Town: the Monster Mixer card’s Merge N (or Directory → Mergers), opening the merger review', bar: false, target: 1, plan: 'Monster Mixer page, Mergers section', aka: ['Mergers (monsters)'] },
-  { inv: 70, id: 'rename', name: 'Rename a monster', building: 'mixer', kind: 'T', taps: 4, today: 'Crew → monster → Overview → Rename', bar: false, target: 2, plan: 'Monster Mixer → monster sheet → Rename', todo: `S3 ${P2}: Rename on the monster sheet's first tab` },
-  { inv: 71, id: 'post_selected', name: 'Post to a dungeon', building: 'mixer', kind: 'S', taps: 4, today: 'Crew → Select → pick → Post to', bar: false, target: 2, plan: 'Monster Mixer → monster sheet → Post', todo: `S3 ${P2}: Post on the monster sheet` },
+  { inv: 67, id: 'careers', name: 'Careers', building: 'mixer', kind: 'T', taps: 2, today: 'Monster Mixer → Careers → a monster (the file opens on Career)', bar: false, target: 2, plan: 'Monster Mixer → monster sheet (opens on Career)', aka: ['Careers'] },
+  { inv: 68, id: 'mergers', name: 'Mergers', building: 'mixer', kind: 'S', taps: 1, today: 'Monster Mixer page, Mergers section (inline)', bar: false, target: 1, plan: 'Monster Mixer page, Mergers section', aka: ['Mergers (monsters)'] }, // S7 -049: the Town sign reads Mergers
+  { inv: 70, id: 'rename', name: 'Rename a monster', building: 'mixer', kind: 'I', taps: 2, today: 'Monster Mixer → monster sheet → Rename (the pen by the name, on every tab)', bar: false, target: 2, plan: 'Monster Mixer → monster sheet → Rename' },
+  { inv: 71, id: 'post_selected', name: 'Post to a dungeon', building: 'mixer', kind: 'I', taps: 2, today: 'Monster Mixer → monster sheet → Post (a step in the same sheet)', bar: false, target: 2, plan: 'Monster Mixer → monster sheet → Post' },
   { inv: 72, id: 'crew_filter', name: 'Filter and sort', building: 'mixer', kind: 'S', taps: 2, today: 'Crew → Filter / Sort / ⋯', bar: false, target: 2, plan: 'Monster Mixer page → Filter' },
 
   // ---------- Tavern (adventurers) ----------
-  { id: 'tavern', hub: true, name: 'Tavern page', building: 'tavern', kind: 'D', taps: 1, today: 'Town → Tavern', bar: true, target: 1, plan: 'Town card Tavern', aka: ['Tavern (adventurers, Competitor Analysis, Case Files)'] }, // S5's Tavern page (DEMO-1 added the row on merge; the bare name 'Tavern' stays on the hire row until hiring leaves it)
-  { inv: 25, id: 'exit_interviews', name: 'Exit Interview vouchers', building: 'tavern', kind: 'I', taps: 2, today: 'Tavern', bar: true, target: 1, plan: 'Tavern page', aka: ['Exit Interview vouchers'] },
+  // v1.0 S3: inventory row 23 was hiring at the Tavern; monster hiring is now the Monster Mixer's Recruit section (the mixer
+  // row), and the Tavern is the adventurers' place
+  { inv: 23, id: 'tavern', name: 'Tavern', building: 'tavern', kind: 'D', taps: 2, today: 'Town → the Tavern place → Go in', bar: true, target: 1, plan: 'Town card Tavern (Competitor Analysis on the card)', aka: ['Tavern', 'Tavern (adventurers, Competitor Analysis, Case Files)'] }, // DEMO-1: S5's Tavern page row folded in here (both are the adventurers' Tavern),
+  { inv: 25, id: 'exit_interviews', name: 'Exit Interview vouchers', building: 'mixer', kind: 'I', taps: 1, today: 'Monster Mixer → Recruit', bar: true, target: 1, plan: 'Monster Mixer page, Recruit section', aka: ['Exit Interview vouchers'] },
   { inv: 39, id: 'case_files', name: 'Case Files', building: 'tavern', kind: 'S', taps: 2, today: 'Bar: HQ → mini Case Files', bar: false, target: 1, plan: 'Tavern page, Case Files section', aka: ['Case Files'] },
   { inv: 41, id: 'competitor', name: 'Competitor Analysis', building: 'tavern', kind: 'F', taps: 2, today: 'Bar: HQ → mini Competitor Analysis (filed under Rivals)', bar: false, target: 1, plan: 'Tavern card (Send / Continue)', aka: ['Competitor Analysis'] },
   { inv: 42, id: 'site_visit_tabs', name: 'Site Visit map', building: 'tavern', kind: 'T', taps: 3, today: 'Competitor Analysis → map tabs', bar: false, target: 2, plan: 'Tavern → Competitor Analysis', todo: `S7 + Site Visit owner ${P2}: Competitor Analysis one tap from Town (the Tavern card)` },

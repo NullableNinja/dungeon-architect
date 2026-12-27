@@ -8,6 +8,7 @@ import { gearLevelCapFor } from './caps'; // v1 E8 caps (level 100 while off)
 import { autoEquip } from './equip';
 import { chestPrice, CHESTS, openChest, type ChestId } from './treasury';
 import { SLOTS, type ItemInstance, type MonsterInstance, type Slot } from './types';
+import { onTrial } from './trialState'; // v1.0 S3
 
 /**
  * Package B bulk operations (docs/proposals/pkg-B §6, build order step 1): one order size (×1 / ×10 / Max / All) for the
@@ -92,7 +93,7 @@ export function gearOptionsFor(c: CompanyState, uid: string, slot?: Slot): GearO
  */
 export function optimiseFor(c: CompanyState, uid: string): { company: CompanyState; swaps: number } {
   const m = c.monsters.find(x => x.uid === uid);
-  if (!m || m.keepLoadout || c.raid) return { company: c, swaps: 0 };
+  if (!m || m.keepLoadout || onTrial(c, uid) || c.raid) return { company: c, swaps: 0 }; // v1.0 S3: trial recruits too
   let swaps = 0;
   for (const slot of SLOTS) {
     const best = gearOptionsFor(c, uid, slot).find(o => !o.holder);

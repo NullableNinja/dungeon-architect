@@ -42,7 +42,7 @@ import {
   type Agent, type Buff, type BuildView, type DayLog, type FieldReport, type FoeSpec, type Fight, type HeroSnap, type IntelLines, type SiteVisitDept, type SiteVisitState, type Stage,
 } from './siteVisitCore';
 import { agentName, deptAt, siteVisitsOpen } from './siteVisitSave';
-import { ladderChapter, ladderOn, ladderPay, ladderPowerOf, ladderScale, ladderTier, nextLadderLevel, recordLadder } from './rivalLadder'; // Tommy 2026-12-27: the rival ladder
+import { ladderChapter, ladderFoeScale, ladderOn, ladderPay, ladderPowerOf, ladderTier, nextLadderLevel, recordLadder } from './rivalLadder'; // Tommy 2026-12-27: the rival ladder
 export { agentName }; // REX22-07: it lives with the save repair, which rebuilds a lost name
 import { addItems, agentOnRoster, baseGrade, chapSpecial, fieldStart, kitGradeOf, recruitHero, rosterOf, slotKey } from './siteVisitAgents';
 import {
@@ -154,7 +154,7 @@ export function beginVisit(c: CompanyState, agent: Agent, now: number, opts: Sta
   const seniority = seniorityLevel(dept.agents[agent.card]?.days ?? 0);
   const base: SiteVisitState = {
     seed, no, agent: { card: agent.card, cls: agent.cls, name: agent.name, look: agent.look }, chapter, seniority,
-    ...(ladder !== undefined ? { ladder, ladderPower: ladderPowerOf(c, dept.agents[agent.card]?.days ?? 0) } : {}),
+    ...(ladder !== undefined ? { ladder, ladderPower: ladderPowerOf(c, dept.agents[agent.card]?.days ?? 0, agent.card) } : {}),
     day: 1, stage: 'morning', hp: 0, level: 1, xp: 0, owned: {}, revive: false, rerolls: VISIT.rerolls, redTape: VISIT.redTapeStart, cash: 0,
     kinds: [], picks: [], offerN: 0, notes: [],
     tally: { fights: 0, kills: 0, elites: 0, fixedElites: 0, bosses: 0, picks: 0, re: 0, ambushes: 0 },
@@ -279,7 +279,7 @@ export function secondOpinion(c: CompanyState): CompanyState {
   note(v, `Second Opinion: the d20 again shows ${v.face2}. Keep either.`);
   return put(c, v);
 }
-const scaleAt = (v: SiteVisitState, day: number) => tuneOf(v.chapter).dayGrowth ** (day - 1) * (v.ladder !== undefined ? ladderScale(v.ladder) : VISIT.chapterStep ** (v.chapter - 1)) * (v.terms?.includes('foes') ? 1 + TERM_FOES_PCT / 100 : 1);
+const scaleAt = (v: SiteVisitState, day: number) => tuneOf(v.chapter).dayGrowth ** (day - 1) * (v.ladder !== undefined ? ladderFoeScale(v.ladder) : VISIT.chapterStep ** (v.chapter - 1)) * (v.terms?.includes('foes') ? 1 + TERM_FOES_PCT / 100 : 1);
 const tierAt = (v: SiteVisitState, day: number) => Math.min(FOE_POOLS.length - 1, Math.floor((day - 1) / TIER_DAYS) + (v.ladder !== undefined ? ladderTier(v.ladder) : Math.floor((v.chapter - 1) / VISIT.tierEveryChapters)));
 const pickType = (rng: SeededRng, tier: number): MonsterId => { const pool = FOE_POOLS[Math.max(0, Math.min(FOE_POOLS.length - 1, tier))]!; return pool[Math.floor(rng.nextFloat() * pool.length)]!; };
 /** What the player reads for a foe: its own name (an elite, a CEO, the Nemesis), else its monster's display name, never its id. */

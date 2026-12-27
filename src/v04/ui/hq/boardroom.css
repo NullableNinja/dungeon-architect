@@ -123,3 +123,9 @@
 /* three Boardroom tabs wrap to two lines at 360: keep the active underline under the words, not through them */
 .br-room .k-tabs > button { padding-bottom: var(--s3); line-height: 1.05; }
 .br-room .k-tabs > button[aria-selected='true']::after { bottom: 3px; }
+/* the rival ladder in Competitor Analysis: the next milestone and ten classification cells */
+.ca-mile, .ca-share { grid-column: 1 / -1; }
+.ca-strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; }
+.ca-strip li { height: 8px; border-radius: var(--r-pill); background: var(--edge-dk); overflow: hidden; }
+.ca-strip li i { display: block; height: 100%; background: var(--v9-mustard); }
+.ca-farm { grid-column: 1 / -1; }

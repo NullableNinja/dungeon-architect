@@ -3,7 +3,7 @@
 import type { CompanyState } from '../engine/company';
 import { autoEquip } from '../engine/equip';
 import { applyForge, planForge } from '../engine/bulk';
-import { currencyLabel, formatNumber } from '../engine/currency';
+import { bonesAsGold, currencyMerged, formatAmount } from '../engine/currency';
 
 export interface BlacksmithCard {
   /** The card's status line, e.g. "200 / 200 items · 19 better spares". */
@@ -24,15 +24,18 @@ export function blacksmithCard(c: CompanyState): BlacksmithCard {
     status: `${items} / 200 items · ${changes} better spare${changes === 1 ? '' : 's'}`,
     action: { label: `Equip best · ${changes}`, apply: x => autoEquip(x).company },
   };
-  let levels = 0, price = '';
+  // One currency on the button (LANGUAGE C5) and a label that fits a 390 px card: gold on the button; with the merge
+  // on, bones are folded into that gold figure (1:1), so no copy says "bones"; with it off, the bones half of the
+  // price goes on the status line.
+  let levels = 0, gold = 0, bones = 0;
   try {
     const p = planForge(c, 'max', { optimise: true });
     levels = p.levels;
-    price = p.bones ? `${formatNumber(p.bones)} ${currencyLabel('bones', { lower: true })} · ${formatNumber(p.gold)} ${currencyLabel('gold', { lower: true })}` : `${formatNumber(p.gold)} ${currencyLabel('gold', { lower: true })}`;
+    if (currencyMerged()) gold = p.gold + bonesAsGold(p.bones); else { gold = p.gold; bones = p.bones; }
   } catch { levels = 0; }
   if (levels) return {
-    status: `${items} / 200 items · ${levels} level${levels === 1 ? '' : 's'} affordable`,
-    action: { label: `Upgrade +${levels} · ${price}`, apply: x => applyForge(x, 'max', { optimise: true }) },
+    status: `${items} / 200 items · ${levels} level${levels === 1 ? '' : 's'} affordable${bones ? ` · also ${formatAmount('bones', bones)}` : ''}`,
+    action: { label: `Upgrade +${levels} · ${formatAmount('gold', gold)}`, apply: x => applyForge(x, 'max', { optimise: true }) },
   };
   return { status: `${items} / 200 items`, action: null };
 }

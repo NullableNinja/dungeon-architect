@@ -45,6 +45,7 @@ import { isNemesisSlot, nemesisHeroes, nemesisIdentity, nemesisLines, nemesisTra
 import { directiveMods, pctMult, raidDirectiveMods, spendDirective, type DirectiveId } from './boardMeeting'; // v1.0 R-061
 import { afterRaid } from './outcomeHooks'; // Package A seam (stars, Petty Cash)
 import { SKIP_TEXT, activeDivision, divisionBattleMods, divisionLanding, divisionParty, divisionRaidFields, heatTick, isDivisionTile, newDivisionDungeon, parcelGems, type BranchId, type SkipTile } from './divisions';
+import { tickTrials } from './trialState'; // v1.0 S3: free trial shifts end after one raid
 
 export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo' | 'fork';
 export type BattleContext = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
@@ -890,13 +891,13 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const { lossStreak: lossRun, ...kept } = next; // v0.9.2 R-071: losses in a row live on the company, so a reload keeps them
   const losses = won ? 0 : (lossRun ?? 0) + 1;
   if (losses >= AUTOPILOT.pauseAfterLosses) outcome.autopilotPause = { losses }; // v1.0 readiness #2
-  const done: CompanyState = afterRaid({ // Package A seam: stars and the Petty Cash envelope (outcomeHooks.ts)
+  const done: CompanyState = tickTrials(afterRaid({ // v1.0 S3: tickTrials ends free trial shifts (none: unchanged). Package A seam: stars and the Petty Cash envelope (outcomeHooks.ts)
     ...kept, raid: null, lastOutcome: outcome, ...(won ? {} : { lossStreak: losses }),
     counters: { ...next.counters, raidsWon: next.counters.raidsWon + (won ? 1 : 0), raidsLost: next.counters.raidsLost + (won ? 0 : 1) },
     // v0.8 exploit fix X-03: the tavern only refreshes after a raid that got somewhere (the A-05 exit-toll test: not a
     // Leave before any fight or boss gate), so a turn-0 Leave can't re-roll the recruits for free.
     tavern: exitToll ? refreshTavern(next) : next.tavern,
-  }, r, c);
+  }, r, c));
   if (!done.prefs?.autoEquip) return done;
   const equipped = autoEquip(done);
   return { ...equipped.company, lastOutcome: { ...done.lastOutcome!, issued: equipped.changes.length } };

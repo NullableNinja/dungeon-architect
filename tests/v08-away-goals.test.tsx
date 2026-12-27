@@ -1,3 +1,4 @@
+import { featureOn } from '../src/v04/engine/features';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { addXp, hire, hirePrice } from '../src/v04/engine/actions';
@@ -89,7 +90,10 @@ describe('v0.8 WP-05: While you were away and Collect all', () => {
     expect(html).toContain('While you were away');
     expect(html.match(/>Collect all</g)?.length).toBe(1);
     expect(html).toMatch(/data-slot="double-haul" hidden=""/);
-    expect(html).toContain('aria-modal="true"');
+    // v0.34 (the GO bar is drawn above every sheet, outside it): sheets are dialogs but not modal, so screen readers
+    // reach Town too (K1, the lead's ruling); the legacy tab bar keeps them modal.
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain(`aria-modal="${featureOn('goBar') ? 'false' : 'true'}"`);
     expect(renderToStaticMarkup(<AwaySheet company={fourManaged()} act={act} open={false} onClose={() => {}} />)).toBe('');
   });
 });

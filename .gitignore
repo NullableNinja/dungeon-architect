@@ -1,5 +1,6 @@
 # Merge with existing rules if needed
 node_modules/
+node_modules
 dist/
 coverage/
 playwright-report/

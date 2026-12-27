@@ -66,7 +66,6 @@ const screen = lazyScreen;
 const crew = screen(() => import('./CrewScreen'), m => m.CrewScreen);
 const gear = screen(() => import('./GearScreen'), m => m.GearScreen);
 const company = screen(() => import('./CompanyScreen'), m => m.CompanyScreen);
-const hire = screen(() => import('./TavernScreen'), m => m.TavernScreen);
 // v1.0 W8 (docs/46_PLATFORM.md): the Remodel editor opens rarely (from D4, between raids), so it is a chunk of its own.
 const remodel = screen(() => import('./FranchiseEditor'), m => m.FranchiseEditor);
 export const FranchiseEditor = remodel.Component;
@@ -96,7 +95,7 @@ const branches = screen(() => import('./hq/BranchOfficesRoom'), m => m.BranchOff
 export const BranchOfficesScreen = branches.Component;
 const competitor = screen(() => import('./hq/CompetitorRoom'), m => m.CompetitorRoom);
 export const CompetitorScreen = competitor.Component;
-const BY_TAB = { crew, gear, company, hire, hq, tavern } as const;
+const BY_TAB = { crew, gear, company, hq, tavern } as const; // v1.0 S3: the `hire` stopgap retired; hiring is the Mixer’s
 /** v0.9.2 R-099: has this tab's chunk loaded (so its screen, not a Retry button, is on show)? */
 export const screenReady = (tab: string) => (tab in BY_TAB ? BY_TAB[tab as keyof typeof BY_TAB].ready() : true);
 /** Re-render the caller when a tab chunk finishes loading (pairs with `screenReady`). */
@@ -105,14 +104,13 @@ export function useScreenLoads(): number {
 }
 export const GearScreen = gear.Component;
 export const CompanyScreen = company.Component;
-export const TavernScreen = hire.Component;
 
 let prefetched = false;
 /** Download every tab chunk in the background (idempotent; a failed download is retried on first use). */
 export function prefetchScreens(schedule: (run: () => void) => void = defaultSchedule): void {
   if (prefetched) return;
   prefetched = true;
-  schedule(() => { for (const s of [crew, gear, company, hire, hq, tavern, notices, branches, competitor, remodel, reward, handbook, handbookPageSheet]) s.fetch().catch(() => { /* retried on first use */ }); });
+  schedule(() => { for (const s of [crew, gear, company, hq, tavern, notices, branches, competitor, remodel, reward, handbook, handbookPageSheet]) s.fetch().catch(() => { /* retried on first use */ }); });
 }
 function defaultSchedule(run: () => void): void {
   if (typeof window === 'undefined') return;

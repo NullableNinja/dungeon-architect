@@ -66,3 +66,5 @@
 
 @media (max-width: 370px) { .sb-tray-row { grid-auto-columns: 120px; } }
 @media (prefers-reduced-motion: reduce) { .sb-drop.sb-hot { transform: none; } }
+/* v1.0 S3: Arrange inline on the Monster Mixer page: the break room sticks just above the page's sticky footer */
+.mx-room .sb-tray { bottom: var(--mx-foot, 72px); margin: 0; border-radius: var(--r-card); }
