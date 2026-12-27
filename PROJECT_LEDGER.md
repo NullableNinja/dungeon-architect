@@ -13175,3 +13175,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0354-live-001 — v0.35.4 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.4 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 095f5fac (bundle index-DQ3tbT8f.js) after 70 s. Live phone smoke: 182 passed .
+
+<!-- change: 20261227-claude-buildings-001 -->
+### 20261227-claude-buildings-001 — docs/92: building levels drive unlocks (Tommy approved, preview switch)
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Tommy approved building levels as the unlock system ("Implement it"). docs/92_BUILDING_LEVELS.md sets out the rule (each department opens at a level of one of the six buildings; clears and acts gate the level-ups), the v1 level table (5 levels × 6 buildings, costs on the dungeon economy, timers), the UX (Town pip, Expand section, GO task, walkthrough step), the engine contract and stream ownership. Preview-only behind `buildingLevels: P`; saves are fresh from epoch 2. [Work log](worklogs/claude/20261227-claude-buildings-001.md).
