@@ -4,7 +4,7 @@ Status: **lead ruling, 2026-12-27**, from Tommy's playtest: "do you see how cram
 
 ## What's wrong (count from the capture)
 
-At one moment the screen shows **14 competing zones**: raid title, Red Tape counter, gold, the party card (two portraits, HP, objective), a progress track with three markers, a "Risky" pill, a three-dot strip, the board, a room callout, a +10 chest badge, the Red Tape decision panel (three paragraph cards, one disabled), a truncated quote strip, the Shred Week event strip (six die faces, ×1, 20 tickets), Autopilot, a disabled Roll button explaining itself, Try 4×, and a GO bar saying "Raid in progress". Nothing says which one matters now.
+At one moment the screen shows **15 things competing for attention** (Tommy's count): raid title, Red Tape counter, gold, the party card (two portraits, HP, objective), a progress track with three markers, a "Risky" pill, a three-dot strip, the board, a room callout, a +10 chest badge, the Red Tape decision panel (three paragraph cards, one disabled), a truncated quote strip, the Shred Week event strip (six die faces, ×1, 20 tickets), Autopilot, a disabled Roll button explaining itself, Try 4×, and a GO bar saying "Raid in progress". Nothing says which one matters now.
 
 ## The rule
 
@@ -19,7 +19,9 @@ At one moment the screen shows **14 competing zones**: raid title, Red Tape coun
 2. **The board takes every freed pixel.** Room callouts collapsed to crown icons except the next room (doc rulings from earlier today); focus dimming while a roll resolves (S2).
 3. **One action zone at the bottom**, replacing whatever was there:
    - Normal: **Roll** (big) with Autopilot as a small toggle beside it. The board speed lives in the raid's ⋯ menu (1×/2× only); "Try 4×" is gone.
-   - **A decision (Red Tape, fork, cards):** the action zone *becomes* the decision. It shows 2–3 large choices, one line each ("Keep 1 · Networking Trap: −58K each" / "+1 → Monster Room · 2 crew fight · 1 tape"). Unavailable choices are hidden, not shown disabled. Nothing overlaps the board. Roll is not shown while a decision is open, so it never needs a "choose a move above" label.
+   - **A landing decision (Red Tape) is made on the board itself.** The board already highlights the tiles they could land on, so those tiles *are* the choice: each candidate tile gets one short tag ("Trap · −58K each" / "Fight · 2 crew · 1 tape"), and the player taps the tile. The action zone shows a single prompt line ("Spend Red Tape? Tap where they land.") and nothing else. No panel covers the board, unavailable options aren't drawn, and Roll and Autopilot are hidden until it's resolved.
+   - **Other decisions (fork, cards):** forks are also chosen by tapping the highlighted branch on the board. Cards, which aren't on the board, replace the action zone with 2–3 one-line choices. Never more than one decision at once, and Roll never needs a "choose a move above" label.
+   - **Budget:** during a decision, the player sees at most **three things**: the status band, the board with its highlighted choices, and one prompt line.
 4. **Gone from the raid screen:**
    - **The quote strip:** named speakers use the speaker pop-up, ambient lines the ticker.
    - **The event strip:** Shred Week is a chip in the status band; tap it for its dice and tickets; it expands only when an event roll is happening.
