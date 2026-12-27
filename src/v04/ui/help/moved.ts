@@ -34,7 +34,7 @@ export const MOVES: readonly Move[] = [
   { id: 'clock-out', was: 'Clock out', now: 'Nowhere: retired', line: 'Your time away is reported when you come back', group: 'Play', live: true },
   // S6 (six buildings, Tommy 2026-12-27): one name each (navigation case study, "One name each").
   { id: 'crew', was: 'Crew', now: 'Monster Mixer', line: 'Every monster’s file, careers and mergers', group: 'Company', target: { room: 'crew' }, live: true },
-  { id: 'gear-tab', was: 'Gear, Gear tab', now: 'Blacksmith', line: 'Your gear, the Forge and the Treasury in one place', group: 'Money', target: { room: 'gear', gear: 'inventory' }, live: true },
+  { id: 'gear-tab', was: 'Gear, Gear tab', now: 'Town › Blacksmith', line: 'Your gear, the Forge and the Treasury in one place', group: 'Money', target: { room: 'gear', gear: 'inventory' }, live: true },
   { id: 'hq', was: 'Company HQ', now: 'Head Office', line: 'The company and its money', group: 'Company', target: { room: 'hq' }, live: true },
   { id: 'company-tab', was: 'Company, Company tab', now: 'Head Office › Rank', line: 'Your rank, promotion and training', group: 'Company', target: { room: 'company' }, live: true },
   { id: 'memo', was: 'Memo from the Board', now: 'Notice Board', line: 'Today’s jobs and rewards', group: 'Company', target: { room: 'notices' }, live: true },

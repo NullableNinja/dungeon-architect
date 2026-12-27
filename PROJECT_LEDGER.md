@@ -10571,3 +10571,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Where did it go?: the Rivals row opens `{ room: 'competitor' }`.
 - Q3's src/v04/ui/nav/routes.ts: aliases moved to the new A to Z names. Todos removed where s6-036 and s6-038 fixed the name: Monster Mixer, Blacksmith, Head Office, Rank, Investor Buyout.
 - Gates: tsc 0; vitest 277 files, 3830 passed, 0 failed; nav-depth 87 passed, 36 todo. [Work log](worklogs/claude/20261227-claude-s6-040.md).
+
+<!-- change: 20261227-claude-s6-041 -->
+### 20261227-claude-s6-041 — S6: the last HQ › Gear in Help reads Town › Blacksmith (lead, after S4's rename)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6`. Lead note after S4's Gear → Blacksmith (claude/v1-s4 b7eb3c8e).
+- handbook.ts: the bones page now says "Town › Blacksmith: upgrades from rank 1…". moved.ts: Gear's row is now "Town › Blacksmith".
+- S5 was sent the exact HqDesk string (`<b>Gear</b>`, the data-hq="gear" button) to change in their file.
+- Gates: help-hub, v06-help and nav-depth: 144 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-s6-041.md).
