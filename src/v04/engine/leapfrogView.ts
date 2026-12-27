@@ -6,7 +6,8 @@
 import type { CompanyState } from './company';
 import { capFor } from './caps';
 import { MONSTER_RARITIES, type MonsterRarity } from './types';
-import { LEAPFROG, leapfrogDungeon, leapfrogOn } from './leapfrog';
+import { leapfrogDungeon, leapfrogOn } from './leapfrog';
+import { LEAPFROG } from './leapfrogSteps';
 import { LEAPFROG_HEROES, expansionOnHold, heroLevelCap, heroStep, ladderLevelCap, ladderLevelFor, levelForSteps, villainStep } from './leapfrogHeroes';
 import { heroCapped, heroLevel } from './heroRoster';
 

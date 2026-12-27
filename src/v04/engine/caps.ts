@@ -92,7 +92,7 @@ export function capFor(c: Omit<CapsShape, 'rank'>, kind: CapKind): number {
 }
 /** Leapfrog's dungeon for a villain cap kind (null: none), and, with `binds`, only when it is below E8's own (for the line). */
 const lfDungeon = (c: Omit<CapsShape, 'rank'>, kind: CapKind, binds?: boolean) => {
-  const n = kind === 'crewGrade' || kind === 'tavernTier' || kind === 'monsterLevel' ? leapfrogDungeon(c) : null;
+  const n = 'crewGrade tavernTier monsterLevel'.includes(kind) ? leapfrogDungeon(c) : null; // the villains' kinds
   return n && (!binds || !capsOn(c) || n < capDungeon(c)) ? n : null;
 };
 /** True when `value` is over the cap: the save keeps it, but it gets no further levels (or grade) until the cap catches up. */
@@ -168,11 +168,9 @@ export function gradeOpensAt(kind: 'crewGrade' | 'tavernTier' | 'gearGrade', r: 
  * above the cap. Null while the caps are off, when `want` is already open, or when nothing more of that kind opens.
  */
 export function whyCapped(c: CapsShape, kind: CapKind, want?: string | number): string | null {
-  const lf = lfDungeon(c, kind, true);
-  if (!capsOn(c) && !lf) return null;
-  const n = lf || capDungeon(c);
-  // v1 E9 leapfrog: when the heroes' ladder step holds the cap, the ladder lifts it (leapfrogView's GO line names the level).
-  const where = (d: number) => (lf ? 'with rival ladder progress' : `at Dungeon ${d}`);
+  if (lfDungeon(c, kind, true)) return 'Opens with rival ladder progress'; // v1 E9 leapfrog holds it (the GO line names the level)
+  if (!capsOn(c)) return null;
+  const n = capDungeon(c);
   switch (kind) {
     case 'crewGrade': case 'tavernTier': case 'gearGrade': {
       const ladder: readonly string[] = kind === 'gearGrade' ? RARITY_IDS : MONSTER_RARITIES;
@@ -182,15 +180,15 @@ export function whyCapped(c: CapsShape, kind: CapKind, want?: string | number): 
       if (need <= gradeIndex(kind, capRow(n)[kind])) return null;
       const at = firstFrom(n, r => gradeIndex(kind, r[kind]) >= need);
       if (!at) return null;
-      return kind === 'crewGrade' ? `${title(target)} crew open ${where(at)}`
-        : kind === 'gearGrade' ? `${title(target)} gear opens at Dungeon ${at}` : `${title(target)} hires join the Tavern ${where(at)}`;
+      return kind === 'crewGrade' ? `${title(target)} crew open at Dungeon ${at}`
+        : kind === 'gearGrade' ? `${title(target)} gear opens at Dungeon ${at}` : `${title(target)} hires join the Tavern at Dungeon ${at}`;
     }
     case 'monsterLevel': case 'gearLevel': {
       const cap = capFor(c, kind);
       const need = typeof want === 'number' ? want : cap + 1;
       if (need <= cap || (kind === 'gearLevel' && need > GEAR_MAX_LEVEL)) return null;
       const at = firstFrom(n, r => r[kind] >= need);
-      return at ? `${kind === 'monsterLevel' ? 'Crew' : 'Gear'} levels past ${cap} open ${where(at)}` : null;
+      return at ? `${kind === 'monsterLevel' ? 'Crew' : 'Gear'} levels past ${cap} open at Dungeon ${at}` : null;
     }
     case 'rank': {
       // An old save may already be over the cap: name the rank it would file for next, not the cap's next step.

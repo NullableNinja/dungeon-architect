@@ -3,12 +3,14 @@ import { decodeSave, encodeSave } from '../src/v04/engine/save'; // first: the e
 import type { CompanyState } from '../src/v04/engine/company';
 import { setFeature } from '../src/v04/engine/features';
 import { capFor, capRow, crewGradeOpen, monsterLevelCapFor, setCaps, whyCapped } from '../src/v04/engine/caps';
-import { LEAPFROG, leapfrogDungeon } from '../src/v04/engine/leapfrog';
+import { leapfrogDungeon } from '../src/v04/engine/leapfrog';
+import { LEAPFROG, stampLeapfrog, stepsAt } from '../src/v04/engine/leapfrogSteps';
 import { LEAPFROG_HEROES, heroLevelCap, heroStep, ladderLevelCap, levelForSteps, releaseExpansion, villainStep } from '../src/v04/engine/leapfrogHeroes';
-import { expansionHeld, stepsAt } from '../src/v04/engine/leapfrog';
+import { expansionHeld } from '../src/v04/engine/leapfrog';
 import { leapfrogMonsterLevel } from '../src/v04/engine/leapfrog';
 import { LADDER, ladderPowerOf, rivalPower } from '../src/v04/engine/rivalLadder';
 import { capSteps, clearanceLevel, gated, leader, sideCaps } from '../src/v04/engine/leapfrogView';
+import { leapfrogGo } from '../src/v04/engine/leapfrogGo';
 import { heroCapped, heroGearChoices, heroLevel, heroPowerMult, trainHero } from '../src/v04/engine/heroRoster';
 import { recordLadder } from '../src/v04/engine/rivalLadder';
 import { finishRaid, startRaid } from '../src/v04/engine/raid';
@@ -20,18 +22,22 @@ const hero = { card: 'card-lf', cls: 'mage' as const, name: 'Lee', look: 'a' };
 /** An unlock-point company with one hero, `best` ladder levels and the leapfrog base set to `base`. */
 const at = (best: number, base?: number): CompanyState => {
   const c = recruitHero(siteCompany('leapfrog'), hero, 0).company;
-  return { ...c, gold: 1e12, rivalLadder: { best, current: best + 1, ...(base === undefined ? {} : { lfBase: base }) } };
+  return stampLeapfrog({ ...c, gold: 1e12, rivalLadder: { best, current: best + 1, ...(base === undefined ? {} : { lfBase: base }) } });
 };
 // The mechanism is checked on fixed step sizes (5 levels a step, 2 past level 100, the class clear 1 step, no 10th-level step, heroes lead by 1); the shipped tuning is checked below.
 const TUNED = { ...LEAPFROG };
-beforeEach(() => { setFeature('rivalLadder', true); setFeature('leapfrog', true); setCaps(false); Object.assign(LEAPFROG, { levelsPerStep: 5, levelsPerStepLate: 2, classSteps: 1, tenthSteps: 0, heroSlack: 1 }); });
+beforeEach(() => { setFeature('rivalLadder', true); setFeature('leapfrog', true); setCaps(false); Object.assign(LEAPFROG, { levelsPerStep: 5, levelsPerStepLate: 2, classSteps: 1, tenthSteps: 0, heroSlack: 1, endFrom: 1000 }); });
 afterEach(() => { setFeature('rivalLadder', null); setFeature('leapfrog', null); setCaps(null); Object.assign(LEAPFROG, TUNED); });
 
 describe('leapfrog: the shipped step sizes (Q2\u2019s study, 2026-12-27)', () => {
   it('class 1: a hero step every 18 levels and at every 10th; 3 for clearing it; then one a level; heroes may lead by 2; levelForSteps inverts stepsAt', () => {
     Object.assign(LEAPFROG, TUNED);
-    expect([TUNED.levelsPerStep, TUNED.tenthSteps, TUNED.classSteps, TUNED.levelsPerStepLate, TUNED.slack, TUNED.heroSlack]).toEqual([18, 1, 3, 1, 1, 2]);
-    expect([stepsAt(9), stepsAt(10), stepsAt(18), stepsAt(20), stepsAt(99), stepsAt(100), stepsAt(101), stepsAt(110)]).toEqual([0, 1, 2, 3, 14, 17, 18, 27]);
+    // Q2's official run, 36/36 green on this tuning (the lead, 2026-12-27); the end-of-class steps are off (endFrom 100).
+    expect([TUNED.levelsPerStep, TUNED.tenthSteps, TUNED.endFrom, TUNED.classSteps, TUNED.levelsPerStepLate, TUNED.slack, TUNED.heroSlack]).toEqual([18, 1, 100, 3, 1, 1, 2]);
+    expect([9, 10, 18, 20, 99, 100, 101, 110].map(stepsAt)).toEqual([0, 1, 2, 3, 14, 17, 18, 27]);
+    Object.assign(LEAPFROG, { endFrom: 85 }); // the knob, when on: steps at 85 and 95
+    expect([84, 85, 95, 100].map(stepsAt)).toEqual([12, 13, 16, 19]);
+    Object.assign(LEAPFROG, TUNED);
     for (let s = 0; s < 60; s++) { const l = levelForSteps(s); expect(stepsAt(l)).toBeGreaterThanOrEqual(s); if (l > 0) expect(stepsAt(l - 1)).toBeLessThan(s); }
   });
 });
@@ -89,8 +95,8 @@ describe('leapfrog: the villains\u2019 caps follow the heroes', () => {
   it('the cap line names the ladder level that lifts it; the GO line too', () => {
     const c = at(10, 2);
     const cap = capFor(c, 'monsterLevel');
-    expect(whyCapped(c, 'monsterLevel')).toBe(`Crew levels past ${cap} open with rival ladder progress`);
-    expect(whyCapped(c, 'crewGrade', 'mythic')).toBe('Mythic crew open with rival ladder progress');
+    expect(whyCapped(c, 'monsterLevel')).toBe('Opens with rival ladder progress');
+    expect(whyCapped(c, 'crewGrade', 'mythic')).toBe('Opens with rival ladder progress');
     const held = { ...c, monsters: c.monsters.map(m => ({ ...m, level: cap })) };
     const s = sideCaps(held);
     expect(s.capped.monsters).toBe(true);
@@ -158,7 +164,7 @@ describe('leapfrog: the frontier gate (Market Research clearance, lead 2026-12-2
     expect(sideCaps(held).line).toBe(`Expansion on hold: clear rival level ${level} for Market Research`);
     expect(sideCaps(held).capped.expansion).toBe(true);
     expect(releaseExpansion(held)).toBe(held);
-    const cleared = { ...held, rivalLadder: { ...held.rivalLadder!, best: level } };
+    const cleared = stampLeapfrog({ ...held, rivalLadder: { ...held.rivalLadder!, best: level } }); // a ladder trip stamps lfAt
     const out = releaseExpansion(cleared);
     expect(out.dungeons.at(-1)!.n).toBe(n + 1);
     expect(gated(out)).toBe(false);
@@ -177,7 +183,7 @@ describe('leapfrog: the gate in a real raid', () => {
   /** A fresh company whose only dungeon (D1) is cleared, with no D2: what a held expansion looks like at D1. */
   const heldD1 = (ladder?: CompanyState['rivalLadder']): CompanyState => {
     const c = newCompany('lf-raid');
-    return { ...c, dungeons: c.dungeons.map(d => ({ ...d, cleared: true })), ...(ladder ? { rivalLadder: ladder } : {}) };
+    return stampLeapfrog({ ...c, dungeons: c.dungeons.map(d => ({ ...d, cleared: true })), ...(ladder ? { rivalLadder: ladder } : {}) });
   };
   it('a won replay at a held frontier opens the next dungeon once the gate allows (a save that played with leapfrog)', () => {
     const out = finishRaid(startRaid(heldD1({ best: 0, current: 1, lfBase: 0 }), 1), true);
@@ -188,5 +194,33 @@ describe('leapfrog: the gate in a real raid', () => {
   it('a save that never played with leapfrog keeps today\u2019s rule: a replay opens nothing', () => {
     setFeature('leapfrog', false);
     expect(finishRaid(startRaid(heldD1(), 1), true).dungeons.some(d => d.n === 2)).toBe(false);
+  });
+});
+
+describe('leapfrog: the GO task source for nextTask (H1\u2019s contract)', () => {
+  const heldAt = (c: CompanyState, n: number): CompanyState => ({ ...c, dungeons: c.dungeons.filter(d => d.n <= n).map(d => (d.n === n ? { ...d, cleared: true } : d)) });
+  it('Market Research while the gate holds, with the same words and level as leapfrogView', () => {
+    const n = Math.max(2, villainStep(at(0)));
+    const held = heldAt(at(0, 0), n);
+    expect(gated(held)).toBe(true);
+    const row = leapfrogGo(held)!;
+    expect(row).toEqual({ id: 'market-research', title: `Market Research: rival level ${clearanceLevel(held)}`, sub: 'Expansion on hold', why: sideCaps(held).line, go: { place: 'tavern' } });
+  });
+  it('a ladder trip while leapfrog\u2019s own cap holds a monster, matching the GO line', () => {
+    const c = at(10, 2);
+    const cap = capFor(c, 'monsterLevel');
+    const held = { ...c, monsters: c.monsters.map(m => ({ ...m, level: cap })) };
+    const row = leapfrogGo(held)!;
+    expect(row.id).toBe('ladder-trip');
+    expect(row.sub).toBe(`Monsters held at level ${cap}`);
+    expect(row.why).toBe(sideCaps(held).line);
+    expect(row.replacesPaid).toBe(true);
+    expect(row.go).toEqual({ place: 'tavern' });
+  });
+  it('nothing otherwise: switch off, before the first trip, or nothing held', () => {
+    expect(leapfrogGo(at(10, 2))).toBeNull();
+    expect(leapfrogGo(at(0))).toBeNull();
+    setFeature('leapfrog', false);
+    expect(leapfrogGo(heldAt(at(0, 0), 5))).toBeNull();
   });
 });
