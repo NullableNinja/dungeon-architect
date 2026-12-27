@@ -1389,6 +1389,42 @@
       "door": null
     },
     {
+      "file": "src/v04/art/v05/town/store-base.webp",
+      "id": "store",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 600,
+      "h": 900,
+      "batch": "S5",
+      "edge": false,
+      "emblem": {
+        "x": 253,
+        "y": 330,
+        "w": 93,
+        "h": 132
+      },
+      "door": {
+        "x": 48,
+        "y": 680,
+        "w": 130,
+        "h": 190
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/store-lit.webp",
+      "id": "store",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 600,
+      "h": 900,
+      "batch": "S5",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
       "file": "src/v04/art/v05/town/mixer-base.webp",
       "id": "mixer",
       "layer": "base",

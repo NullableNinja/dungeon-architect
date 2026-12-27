@@ -9295,6 +9295,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-a1-014 -->
 ### 20261226-claude-v1-a1-014 — ChatGPT queue: items 34 (Town S4 Events) and 35 (Town S5 Store, Bestiary, Endless); rows 32 and 33 match their revised briefs
 - Date: 2026-12-26 UTC. Actor: Claude (stream A1), on the lead's request. This is a lead-owned file, so it is a separate commit. Rows 34 and 35 are GO after 33, and the run order is updated. [Work log](worklogs/claude/20261226-claude-v1-a1-014.md).
+
+<!-- change: 20261226-codex-town-s5-001 -->
+### 20261226-codex-town-s5-001 — Queue 35: paint three Town S5 facades
+- Date: 2026-12-26 UTC. Actor: Codex. Branch `codex/town-s5`, based on `claude/v1-a1`.
+- Delivered the Store, Bestiary and Overtime base and lit pairs at 600 × 900, exact lossless WebPs, three emblem and door boxes, and the [street and phone proof](art-source/town-library/gallery/s5-street.webp). Staged the batch and added staged strict validation while retaining the canonical S4 prerequisite.
+- Strict S5 validator PASS: 6 files. Verified processor crops and boxes and six A4 390 × 844 captures. TypeScript and build passed, content/system 133/133, Town pipeline 10/10, processor 4/4. [Work log](worklogs/codex/20261226-codex-town-s5-001.md).
+
 <!-- change: 20261226-claude-v1-s3-017 -->
 ### 20261226-claude-v1-s3-017 — S3: the Tavern in the Lane 2 hiring prototype's order and look
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3, holding R3's Tavern).
