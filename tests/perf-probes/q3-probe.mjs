@@ -42,7 +42,12 @@ async function context(browser, save, settings, opts = {}) {
 const keepRaiding = page => page.evaluate(() => {
   const want = /^(open the doors|bring it on|skip tip|got it|skip tour|resume|continue|file these|back to work|back to the dungeon|collect all)$/i;
   for (const b of document.querySelectorAll('button')) if (want.test((b.textContent ?? '').trim()) && b.getClientRects().length && !b.disabled) { b.click(); return 'tap'; }
-  if (!document.querySelector('.v5-raid')) { const d = document.querySelector('nav[aria-label="Main"] button.v10-defend'); if (d && d.getAttribute('aria-disabled') !== 'true') { d.click(); return 'defend'; } }
+  if (!document.querySelector('.v5-raid')) { // the GO bar: GO is Defend/Resume on the Dungeons page; else the Dungeons card; else Town
+    const go = document.querySelector('nav.k-gobar .k-gobar-go'), card = document.querySelector('.tw-card[data-hub="dungeons"] .tw-card-body');
+    if (go && /^(defend|resume-raid)$/.test(go.dataset.go ?? '') && go.getAttribute('aria-disabled') !== 'true') { go.click(); return 'defend'; }
+    if (card) { card.click(); return 'dungeons'; }
+    document.querySelector('nav.k-gobar .k-gobar-town')?.click(); return 'town';
+  }
   return document.querySelector('.v5-raid') ? 'raid' : 'outside';
 }).catch(() => 'error');
 const raids = page => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null')?.company?.counters?.raids ?? null, SAVE_KEY).catch(() => null);
@@ -164,7 +169,7 @@ async function motion(save) {
   const motionMode = await page.evaluate(() => document.documentElement.dataset.motion ?? null);
   where.push(['Town', await page.evaluate(motionSample)]);
   for (const room of ROOMS) { try { await goRoom(page, room); await page.waitForTimeout(800); where.push([room, await page.evaluate(motionSample)]); } catch (e) { where.push([room, { error: String(e).slice(0, 80) }]); } }
-  await page.locator('nav[aria-label="Main"] [data-bar="town"]').click().catch(() => {});
+  await page.locator('nav.k-gobar .k-gobar-town').click().catch(() => {});
   await page.waitForTimeout(600);
   await keepRaiding(page);
   for (let i = 0; i < 6; i++) { await page.waitForTimeout(3500); await keepRaiding(page); where.push([`Raid +${(i + 1) * 5}s`, await page.evaluate(motionSample)]); }
@@ -203,7 +208,7 @@ async function targets(save) {
   await measure('Town');
   for (const room of ROOMS) { try { await goRoom(page, room); await page.waitForTimeout(600); await measure(room); } catch (e) { rows.push({ save, room, error: String(e).slice(0, 80) }); } }
   // the raid board and its controls
-  await page.locator('nav[aria-label="Main"] [data-bar="town"]').click().catch(() => {});
+  await page.locator('nav.k-gobar .k-gobar-town').click().catch(() => {});
   await page.waitForTimeout(500);
   await keepRaiding(page); await page.waitForTimeout(2500); await keepRaiding(page); await page.waitForTimeout(2500);
   if (await page.locator('.v5-raid').count()) await measure('Raid');

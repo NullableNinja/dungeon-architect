@@ -4,7 +4,8 @@
 // must be on screen and actually receive the tap (nothing drawn over it).
 //
 // K1's GO bar (live since v0.34, the only bar since the lead's 2026-12-27 ruling) is drawn above every sheet and full
-// screen, so every surface here is a one-tap check.
+// screen, so every surface here is a one-tap check (routes.ts BAR_ABOVE_SHEETS_LANDED). The one exception, by the lead's
+// ruling, is the Competitor Analysis Site Visit, a full takeover with its own way back (routes.ts `barException`).
 import { readFileSync } from 'node:fs';
 import { dismissAway, dismissTip, expect, mainNav, openMenuItem, SAVE_KEY, selectRoom, tapDefend, test } from './session.mjs';
 
@@ -49,10 +50,10 @@ async function boot(page, name = '3h') {
 }
 
 test.describe('rule 2: Town is one tap from every screen', () => {
-  for (const tab of ['dungeons', 'crew', 'hq']) {
+  for (const tab of ['dungeons', 'crew', 'hq', 'tavern']) {
     test(`from the ${tab} room (bar visible)`, async ({ app: { page } }) => {
       await boot(page);
-      await selectRoom(page, { dungeons: 'Dungeons', crew: 'Crew', hq: 'HQ' }[tab]); // the Town's places
+      await selectRoom(page, { dungeons: 'Dungeons', crew: 'Crew', hq: 'HQ', tavern: 'Tavern' }[tab]); // the Town's places
       await expectRoom(page, tab);
       await dismissTip(page);
       await oneTapToTown(page);
