@@ -312,11 +312,10 @@ describe('V04App navigation', () => {
 
   it('a drawer opened from a drawer replaces it on screen (never two deep), with a way back to the first', async () => {
     await mount(fixture('state-buyout'));
-    // Head Office shows the buyout inline (six buildings); the Investor Buyout drawer is still a stop of the A to Z index
-    await go('hq');
-    await vi.waitFor(() => expect(document.querySelector('[data-hq="everything"]')).not.toBeNull(), { timeout: 5000 });
-    await click(document.querySelector('[data-hq="everything"]'));
-    await click([...dialog('Everything, A to Z')!.querySelectorAll('button')].find(b => /^Investor Buyout/.test(b.textContent ?? '')));
+    // Head Office shows the buyout inline (six buildings); the Investor Buyout drawer is still on the Rank room (the HUD ring)
+    await click([...document.querySelectorAll<HTMLButtonElement>('button')].find(b => /Open Company$/.test(b.getAttribute('aria-label') ?? '')));
+    await vi.waitFor(() => expect(document.querySelector('[data-spot="buyout"]')).not.toBeNull(), { timeout: 5000 });
+    await click(document.querySelector('[data-spot="buyout"]'));
     await settle(20);
     const buyout = dialog('Investor Buyout')!;
     await click(buyout.querySelector('.v6h-help'));
@@ -438,7 +437,7 @@ describe('V04App navigation', () => {
     Element.prototype.scrollIntoView = function (this: Element) { scrolled.push(this); } as typeof was;
     try {
       await mount(fixture('state-buyout'));
-      await click(bar('hq'));
+      await go('hq'); // I1: under the GO bar (on from v0.34) there is no HQ tab
       await vi.waitFor(() => expect(document.querySelector('[data-hq="everything"]')).not.toBeNull(), { timeout: 5000 });
       await click(document.querySelector('[data-hq="everything"]'));
       await click([...dialog('Everything, A to Z')!.querySelectorAll('button')].find(b => /^Investor Buyout/.test(b.textContent ?? '')));
