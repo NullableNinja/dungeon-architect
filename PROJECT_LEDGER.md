@@ -10287,6 +10287,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 
 
+
 <!-- change: 20261226-claude-v1-town-030 -->
 ### 20261226-claude-v1-town-030 — merge `claude/v1-build` into `claude/v1-town`
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-030.md).
@@ -10637,3 +10638,25 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates:** nav-depth 88 passed / 41 todo; tsc 0.
 - [Work log](worklogs/claude/20261227-claude-v1-q3-013.md).
 
+
+<!-- change: 20261226-claude-v1-town-038 -->
+### 20261226-claude-v1-town-038 — merge `claude/v1-build` (Q3's route table, S5's Board Meeting tab) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Only the ledger conflicted, and both sides are kept. Gates: tsc 0; nav-depth and town tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-038.md).
+
+<!-- change: 20261226-claude-v1-town-039 -->
+### 20261226-claude-v1-town-039 — Town hub: Defend/Resume always leads on Dungeons (Collect a quiet chip); the route table's S7 rows flipped
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's rulings.
+- On the Dungeons card, Resume or Defend is always the primary, and waiting takings are a small outlined "Collect 63.7K" chip beside it.
+- Q3's `src/v04/ui/nav/routes.ts`: the six cards carry their actions; Post idle and Equip best are 0 taps from Town. The Town sign "Buyout" is now "Investor Buyout".
+- Gates: tsc 0; vitest 3,804 passed; town, a11y and nav-depth e2e pass on phone and small. [Work log](worklogs/claude/20261226-claude-v1-town-039.md).
+
+<!-- change: 20261226-claude-v1-town-040 -->
+### 20261226-claude-v1-town-040 — merge `claude/v1-build` (S6's Notice Board room, S3's request wiring, E9) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Only the ledger conflicted, and both sides are kept. Gates: tsc 0; town and nav-depth tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-040.md).
+
+<!-- change: 20261226-claude-v1-town-041 -->
+### 20261226-claude-v1-town-041 — Town hub: the Notice Board card opens S6's Notice Board page
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7).
+- The card body now opens `{ room: 'notices' }`, and Q3's Briefing row reads 0 taps (the card's Claim).
+- The card still reads the engine directly. S6's `notices.ts` also imports the Help questions, which pushed the entry bundle 1.7 KB over its 575 KB budget. S6 is asked for a leaf module.
+- Gates: tsc 0; vitest 3,834 passed (the bundle budget passes with this version); town, a11y, nav-depth and tabs e2e 94/94. [Work log](worklogs/claude/20261226-claude-v1-town-041.md).
