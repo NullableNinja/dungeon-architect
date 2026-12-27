@@ -24,7 +24,7 @@ import { tourWantsDesk, useDeskFold } from './polish/desk'; // v1.0 polish (R-06
 import { useTour } from './guide/Spotlight';
 import { paperEmblemUrl } from './art05';
 import { useBoardStaff } from './dungeons/BoardStaff'; // Package A 03/04: staffing on the board
-import { takeRemodelRequest, useRemodelRequest } from './town/requests'; // Tommy: the Town's Remodel row
+import { takeRemodelRequest, takeTempAgencyRequest, tempAgencyRequested, useRemodelRequest } from './town/requests'; // Tommy: the Town's Remodel row; the case study's Temp Agency
 import { introAllows } from '../engine/intro/progress'; // E6: one banner at a time
 import { readyForNext, type ReadyForNext } from '../engine/progression'; // E1b: Ready for Dungeon N
 import { ECON_V2 } from '../engine/econV2';
@@ -117,8 +117,10 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const boardFirst = desk.fold || (typeof window !== 'undefined' && typeof window.matchMedia === 'function');
   // Package A prototype 03 (board first, change 20261225-claude-dungeons-first-001): on a phone the board is the screen;
   // the cards fold into the Office sheet and staffing happens on the board (the Break room tray).
-  const [officeOpen, setOfficeOpen] = useState(false);
+  const [officeOpen, setOfficeOpen] = useState(() => tempAgencyRequested()); // the Town's Temp Agency opens the Office (Staff tab), where the Temp Agency chip opens itself
   const [officeTab, setOfficeTab] = useState<OfficeTab>('staff');
+  // A Temp Agency request the chip never took (no empty post here: it renders nothing) must not fire on a later visit.
+  useEffect(() => { const t = window.setTimeout(() => { takeTempAgencyRequest(); }, 1500); return () => window.clearTimeout(t); }, []);
   const [staffing, setStaffing] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const run = useTour();

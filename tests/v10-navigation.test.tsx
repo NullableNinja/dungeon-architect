@@ -145,7 +145,9 @@ describe('the information architecture', () => {
     for (const room of ROOMS.filter(r => r !== 'hq')) expect(targets.some(t => t.room === room), room).toBe(true);
     for (const id of ['strategy_board', 'directors', 'case_files', 'buyout'] as CompanySection[]) expect(targets.some(t => t.company === id), id).toBe(true);
     for (const id of ['inventory', 'forge', 'treasury'] as GearSection[]) expect(targets.some(t => t.gear === id), id).toBe(true);
-    for (const id of ['settings', 'briefing', 'handbook'] as ShellSheet[]) expect(targets.some(t => t.sheet === id), id).toBe(true);
+    for (const id of ['settings', 'handbook'] as ShellSheet[]) expect(targets.some(t => t.sheet === id), id).toBe(true);
+    // S6 (six buildings): the Briefing and Board Meetings live on the Notice Board page, not a sheet or a Company drawer.
+    expect(EVERYTHING.filter(e => /Briefing|Board Meeting/.test(e.name)).every(e => e.target.room === 'notices')).toBe(true);
     // v0.9 drawers that live inside a room are named, so a player can find them.
     for (const name of ['Staffing plan', 'Dungeon portfolio', 'Supervisors', 'Remodel', 'Temp Agency', 'Personnel files', 'Backups', 'Orientation replay', 'Exit Interview', 'Item Audits', 'Careers', 'Mergers'])
       expect(names.some(n => n.startsWith(name)), name).toBe(true);
@@ -352,7 +354,7 @@ describe('V04App navigation', () => {
     await reach('directors', () => !!dialog('Board of Directors'), 'Directors');
     await reach('case_files', () => !!dialog('Case Files'), 'Case Files');
     await reach('buyout', () => !!dialog('Investor Buyout'), 'Buyout');
-    await reach('briefing', () => !!dialog('Daily Shift Briefing'), 'Briefing');
+    await reach('briefing', () => room('notices')() && !!document.querySelector('[data-room="notices"]'), 'Briefing'); // S6: the Notice Board page
     await via(fromMenu('handbook'), () => !!dialog('Employee Handbook'), 'Handbook');
     await reach('everything', () => !!dialog('Everything, A to Z'), 'Everything');
     await via(fromMenu('settings'), () => !!dialog('Settings'), 'Settings');

@@ -42,6 +42,7 @@ import {
   type Agent, type Buff, type BuildView, type DayLog, type FieldReport, type FoeSpec, type Fight, type HeroSnap, type IntelLines, type SiteVisitDept, type SiteVisitState, type Stage,
 } from './siteVisitCore';
 import { agentName, deptAt, siteVisitsOpen } from './siteVisitSave';
+import { ladderChapter, ladderOn, ladderPay, ladderPowerOf, ladderScale, ladderTier, nextLadderLevel, recordLadder } from './rivalLadder'; // Tommy 2026-12-27: the rival ladder
 export { agentName }; // REX22-07: it lives with the save repair, which rebuilds a lost name
 import { addItems, agentOnRoster, baseGrade, chapSpecial, fieldStart, kitGradeOf, recruitHero, rosterOf, slotKey } from './siteVisitAgents';
 import {
@@ -117,12 +118,14 @@ export function tuneOf(chapter: number) {
 
 // ---------------------------------------------------------------- starting
 /** v2 P9: Contract Terms to sign (only on a rival whose CEO has been beaten, docs/58 §11.3). */
-export interface StartOptions { chapter?: number; terms?: TermId[] }
+/** Rival ladder: `ladder` runs that level (with the switch on, a visit with no chapter named runs the ladder's next level). */
+export interface StartOptions { chapter?: number; terms?: TermId[]; ladder?: number }
 /** Why a visit can't start right now (null: it can). */
 export function startBlock(c: CompanyState): string | null {
   if (!siteVisitsOpen(c)) return 'Competitor Analysis opens after 3 wins in Dungeon 4.';
   if (c.siteVisit) return 'A Site Visit is already in progress.';
-  if (c.raid) return 'Finish the raid in progress first.';
+  // S5 (lead, Tommy's greyed "Send Yara to Brimstone"): no raid rule. A visit takes a Case Files hero and a chaperone
+  // snapshot (siteVisitAgents chaperoneFor); it never touches the crew, the dungeons or c.raid, and raids never read the visit.
   return null;
 }
 /** Hire applicant `index` (of `applicants`) and send them on a Site Visit. */
@@ -143,12 +146,15 @@ export function startAgentVisit(c: CompanyState, card: string, now: number, opts
 /** Start a visit for a given contractor (the simulator and tests pick the class directly). */
 export function beginVisit(c: CompanyState, agent: Agent, now: number, opts: StartOptions = {}): CompanyState {
   const dept = deptAt(c, now) ?? { vouchers: 0, nextAt: null, started: 0, filed: 0, chapters: 1, best: {}, agents: {}, intel: 0 };
-  const chapter = Math.max(1, Math.min(dept.chapters, CHAPTERS, Math.floor(opts.chapter ?? dept.chapters)));
+  // Rival ladder: a trip at a ladder level plays that level's rival firm as its chapter.
+  const ladder = ladderOn() && (opts.ladder !== undefined || opts.chapter === undefined) ? Math.max(1, Math.floor(opts.ladder ?? nextLadderLevel(c))) : undefined;
+  const chapter = ladder !== undefined ? ladderChapter(ladder) : Math.max(1, Math.min(dept.chapters, CHAPTERS, Math.floor(opts.chapter ?? dept.chapters)));
   const no = dept.started;
   const seed = `sv${createRng(c.seed, `sv-visit:${no}`).nextUint32().toString(36)}`;
   const seniority = seniorityLevel(dept.agents[agent.card]?.days ?? 0);
   const base: SiteVisitState = {
     seed, no, agent: { card: agent.card, cls: agent.cls, name: agent.name, look: agent.look }, chapter, seniority,
+    ...(ladder !== undefined ? { ladder, ladderPower: ladderPowerOf(c, dept.agents[agent.card]?.days ?? 0) } : {}),
     day: 1, stage: 'morning', hp: 0, level: 1, xp: 0, owned: {}, revive: false, rerolls: VISIT.rerolls, redTape: VISIT.redTapeStart, cash: 0,
     kinds: [], picks: [], offerN: 0, notes: [],
     tally: { fights: 0, kills: 0, elites: 0, fixedElites: 0, bosses: 0, picks: 0, re: 0, ambushes: 0 },
@@ -166,7 +172,7 @@ export function beginVisit(c: CompanyState, agent: Agent, now: number, opts: Sta
   }
   // v2 P9 (docs/58 §9.2): the Intelligence Division acts from the start of every visit (the build carries Field Operations).
   applyDivision(base, dept);
-  applyTerms(base, chapter <= dept.chapters && termsOpen(dept, chapter) ? cleanTerms(opts.terms) : []);
+  applyTerms(base, ladder === undefined && chapter <= dept.chapters && termsOpen(dept, chapter) ? cleanTerms(opts.terms) : []);
   base.hp = maxHpOf(base);
   if (nemesisDue(c.nemesis?.met, dept.nemesisSeen, chapter)) base.nemesis = true;
   return { ...c, siteVisit: base, siteVisits: { ...dept, started: no + 1 } };
@@ -273,8 +279,8 @@ export function secondOpinion(c: CompanyState): CompanyState {
   note(v, `Second Opinion: the d20 again shows ${v.face2}. Keep either.`);
   return put(c, v);
 }
-const scaleAt = (v: SiteVisitState, day: number) => tuneOf(v.chapter).dayGrowth ** (day - 1) * VISIT.chapterStep ** (v.chapter - 1) * (v.terms?.includes('foes') ? 1 + TERM_FOES_PCT / 100 : 1);
-const tierAt = (v: SiteVisitState, day: number) => Math.min(FOE_POOLS.length - 1, Math.floor((day - 1) / TIER_DAYS) + Math.floor((v.chapter - 1) / VISIT.tierEveryChapters));
+const scaleAt = (v: SiteVisitState, day: number) => tuneOf(v.chapter).dayGrowth ** (day - 1) * (v.ladder !== undefined ? ladderScale(v.ladder) : VISIT.chapterStep ** (v.chapter - 1)) * (v.terms?.includes('foes') ? 1 + TERM_FOES_PCT / 100 : 1);
+const tierAt = (v: SiteVisitState, day: number) => Math.min(FOE_POOLS.length - 1, Math.floor((day - 1) / TIER_DAYS) + (v.ladder !== undefined ? ladderTier(v.ladder) : Math.floor((v.chapter - 1) / VISIT.tierEveryChapters)));
 const pickType = (rng: SeededRng, tier: number): MonsterId => { const pool = FOE_POOLS[Math.max(0, Math.min(FOE_POOLS.length - 1, tier))]!; return pool[Math.floor(rng.nextFloat() * pool.length)]!; };
 /** What the player reads for a foe: its own name (an elite, a CEO, the Nemesis), else its monster's display name, never its id. */
 export const foeName = (f: Pick<FoeSpec, 'name' | 'type'>): string => f.name ?? monsterText(f.type).name;
@@ -347,12 +353,12 @@ export const SUSTAIN_SPECIALS: readonly string[] = ['shield_self', 'self_heal', 
 const swing = (special: string) => (SUSTAIN_SPECIALS.includes(special) ? 'rage' : special);
 const battleCache = new WeakMap<object, BattleResult>();
 /** Replay a fight from its inputs: the same seed, contractor and foes give the same BattleResult, event for event. */
-export function fightResult(v: Pick<SiteVisitState, 'seed' | 'agent' | 'seniority'>, day: number, fight: Fight): BattleResult {
+export function fightResult(v: Pick<SiteVisitState, 'seed' | 'agent' | 'seniority'> & Partial<Pick<SiteVisitState, 'ladderPower'>>, day: number, fight: Fight): BattleResult {
   const hit = battleCache.get(fight);
   if (hit) return hit;
   const phase = fight.phase ?? 1;
   const ot = fight.ot ?? 0;
-  const { me, mods } = agentCombatant({ agent: v.agent, seniority: v.seniority, level: fight.hero.level, owned: fight.hero.owned, revive: fight.hero.revive, ...(fight.hero.buffs ? { buffs: fight.hero.buffs } : {}), rules: fight.hero.rules ?? 1 },
+  const { me, mods } = agentCombatant({ agent: v.agent, seniority: v.seniority, ...(v.ladderPower !== undefined ? { ladderPower: v.ladderPower } : {}), level: fight.hero.level, owned: fight.hero.owned, revive: fight.hero.revive, ...(fight.hero.buffs ? { buffs: fight.hero.buffs } : {}), rules: fight.hero.rules ?? 1 },
     fight.hero.hp, fight.rule, phase, fight.hero.statuses, ot, fightCtx(fight.foes, day));
   // v2 P8 (docs/58 §5.5): the Chaperone fights behind the agent, a second crew Combatant (risk 3: the sim includes it).
   const crew = fight.hero.chap ? [me, chaperoneCombatant(fight.hero.chap, me, fight.hero.rules ?? 1)] : [me];
@@ -1215,7 +1221,7 @@ export function reportOf(c: CompanyState, now: number): FieldReport {
   // v2 P9, Industrial Espionage (docs/58 §9.3): reaching day 20 files the Nemesis intel without a voucher, once a rival.
   const spied = earned && !voucher && v.industry === undefined && espionageReady(dept, v.chapter);
   const up = itemUpgrades(v, dept);
-  return {
+  const report: FieldReport = {
     agent: v.agent, chapter: v.chapter, day: reached, home: ended.home, level: v.level,
     fights: v.tally.fights, kills: v.tally.kills, elites: v.tally.elites, bosses: v.tally.bosses,
     re, gold: Math.round(Math.min(VISIT.reCap, re) * raidPot(n, 1, false)), capped: re > VISIT.reCap, souls: v.tally.kills > 0 ? Math.max(1, Math.round(v.tally.kills * VISIT.soulsPerFoe * soulsPerHour(n))) : 0,
@@ -1239,6 +1245,13 @@ export function reportOf(c: CompanyState, now: number): FieldReport {
     ...(v.moment ? { moment: { ...v.moment } } : {}), ...(stampsBy(Math.max(0, ended.day), v.tally.bosses) ? { stamps: stampsBy(Math.max(0, ended.day), v.tally.bosses) } : {}),
     ...(v.industry !== undefined ? { industry: v.industry } : {}), ...(buildOf(v).length ? { build: buildOf(v) } : {}),
   };
+  if (v.ladder === undefined) return report;
+  // Rival ladder (Tommy, 2026-12-27): a completed trip (the CEO beaten) pays the level's gold (the greater of it and the
+  // expense claim), its Intel and any milestone crate; a ladder trip opens no chapter pins (the ladder is the progress).
+  const pay = ladderPay(c, n, v.ladder, v.tally.bosses > 0);
+  const { opened: _pins, ...rest } = report;
+  return { ...rest, ladder: pay, gold: Math.max(report.gold, pay.gold), crates: report.crates + pay.crates,
+    ...(pay.intel ? { intelPoints: (report.intelPoints ?? 0) + pay.intel } : {}) };
 }
 /** The visit's build as the share card shows it: Mergers, then actives, then passives and pacts (no hidden helpers), at most 8. */
 export function buildOf(v: Pick<SiteVisitState, 'owned'>): string[] {
@@ -1337,7 +1350,8 @@ export function fileReport(c: CompanyState, now: number): CompanyState {
   if (Object.keys(hall).length) out = { ...out, hall };
   if (r.stamps && v.tally.bosses >= 2 && Math.max(0, v.ended?.day ?? 0) >= OVERTIME.centuryDay) out = { ...out, polaroids: (out.polaroids ?? 0) + 1 }; // day 90: the gold-frame polaroid
   const { siteVisit: _done, ...rest } = next;
-  return { ...rest, siteVisits: out };
+  // Rival ladder: the level moves on after a completed trip; milestones add Market Share and legendary tickets.
+  return r.ladder ? recordLadder({ ...rest, siteVisits: out }, r.ladder) : { ...rest, siteVisits: out };
 }
 
 // ---------------------------------------------------------------- Auto (doc 54 §4.3: competent, not optimal)

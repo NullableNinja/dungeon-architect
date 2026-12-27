@@ -28,6 +28,7 @@ import { mergerMoment } from './reward/moments';
 import { ROLE_NAMES } from './describe';
 import { MonsterTile, Num } from './crew/MonsterTile';
 import { FootBar, KitButton } from './kit';
+import { takeCrewRequest } from './town/requests';
 import { MonsterFile, MergeLedger } from './crew/MonsterFile';
 import { Chip, CrewIcon, Popover, useLongPress } from './crew/Popover';
 import {
@@ -42,12 +43,13 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
   company: CompanyState; act: Act; onNotice?: (message: string) => void;
   /** Opens the Tavern (Package B: hiring from Crew). */ onHire?: () => void; freeHire?: boolean;
 }) {
-  const [filter, setFilter] = useState<Filter>(NO_FILTER);
+  // S7's Town (the navigation case study, Phase 1): Careers opens on career-ready only, HR on the merger review (one-shot)
+  const [filter, setFilter] = useState<Filter>(() => (takeCrewRequest('careers') ? { ...NO_FILTER, todo: 'career' } : NO_FILTER));
   const [sort, setSort] = useState<Sort>('power');
   const [selecting, setSelecting] = useState(false);
   const [sel, setSel] = useState<ReadonlySet<string>>(new Set());
   const [file, setFile] = useState<string | null>(null);
-  const [sheet, setSheet] = useState<'filter' | 'post' | 'merge' | 'automerge' | 'staffing' | 'fill' | 'help' | null>(null);
+  const [sheet, setSheet] = useState<'filter' | 'post' | 'merge' | 'automerge' | 'staffing' | 'fill' | 'help' | null>(() => (takeCrewRequest('merge') ? 'automerge' : null));
   const [pop, setPop] = useState<'sort' | 'actions' | null>(null);
   const sortBtn = useRef<HTMLButtonElement>(null), actionsBtn = useRef<HTMLButtonElement>(null);
 
@@ -280,7 +282,8 @@ function FilterSheet({ open, rows, filter, company, onApply, onClose }: { open: 
       {rarities.map(k => <Chip key={k} on={f.rarity === k} onClick={() => setF({ ...f, rarity: f.rarity === k ? null : k })} count={count(r => r.rarity === k)}><span className="cr-rdot" data-r={k} aria-hidden="true" />{RARITY_LABEL[k]}</Chip>)}
     </div></div>}
     {(isUnlocked(company, 'merging') || isUnlocked(company, 'careers')) && <div className="cr-fsec" role="group" aria-labelledby="cr-f-todo"><span className="ds-cap-label" id="cr-f-todo">Something to do</span><div className="cr-chips">
-      <Chip on={f.todo} onClick={() => setF({ ...f, todo: !f.todo })} count={todo}>{isUnlocked(company, 'merging') && isUnlocked(company, 'careers') ? 'Merger or career ready' : isUnlocked(company, 'merging') ? 'Merger ready' : 'Career ready'}</Chip>
+      <Chip on={f.todo === true} onClick={() => setF({ ...f, todo: f.todo === true ? false : true })} count={todo}>{isUnlocked(company, 'merging') && isUnlocked(company, 'careers') ? 'Merger or career ready' : isUnlocked(company, 'merging') ? 'Merger ready' : 'Career ready'}</Chip>
+      {isUnlocked(company, 'merging') && isUnlocked(company, 'careers') && <Chip on={f.todo === 'career'} onClick={() => setF({ ...f, todo: f.todo === 'career' ? false : 'career' })} count={count(r => r.todo === 'career')}>Career ready</Chip>}
     </div></div>}
     <div className="cr-sheet-foot">
       <button type="button" className="ds-btn ds-btn--ghost ds-press" data-filter-clear onClick={() => setF(NO_FILTER)}>Clear all</button>

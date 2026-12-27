@@ -36,6 +36,12 @@ async function checkSizes(page, where) {
  * The 8-hour save is old enough now that its "While you were away" sheet can arrive after the shared helper's 2 s wait
  * (it then covers HQ). Wait for it a little longer, then close it as a player would.
  */
+/** S5 (Tommy, 2026-12-26): Competitor Analysis is its own room; HQ's row opens it and its one red primary opens the screen. */
+async function enterDept(page) {
+  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  await expect(page.locator('[data-ca-primary]')).toBeVisible();
+  await page.locator('[data-ca-primary]').tap();
+}
 async function settleAway(page) {
   await page.getByRole('dialog', { name: 'While you were away' }).waitFor({ timeout: 8_000 }).catch(() => {});
   await dismissAway(page);
@@ -51,7 +57,7 @@ async function openDepartment(page) {
   await page.goto('./'); // v0.12 live fix: relative to the app's base path
   await settleAway(page);
   await selectRoom(page, 'HQ');
-  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  await enterDept(page);
   const screen = page.getByRole('dialog', { name: 'Competitor Analysis' }).first();
   await expect(screen).toBeVisible();
   await expect(page.locator('[data-pin]')).toHaveCount(8);
@@ -120,7 +126,7 @@ test('Competitor Analysis: the CEO on day 30 fights in two phases, with the phas
   await page.reload();
   await settleAway(page);
   await selectRoom(page, 'HQ');
-  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  await enterDept(page);
   await expect(page.locator('[data-intro="lord"]')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('[data-intro="lord"]')).toContainText('Mortimer Coalbrook');
   await expect(page.locator('.sv-battle [data-phase-bar]')).toBeAttached({ timeout: 30_000 });
@@ -147,7 +153,7 @@ async function stageEvent(page, id, kind, extra = {}) {
   await page.reload();
   await settleAway(page);
   await selectRoom(page, 'HQ');
-  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  await enterDept(page);
 }
 
 test('Competitor Analysis (P6): a rival\u2019s signature event and a Petty Cash envelope on a phone', async ({ app }, info) => {
@@ -196,7 +202,7 @@ async function stagePick(page, extra) {
   await page.reload();
   await settleAway(page);
   await selectRoom(page, 'HQ');
-  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  await enterDept(page);
 }
 
 test('Competitor Analysis (P7): a card evolves, then its Merger is proposed, filed and staged on a phone', async ({ app }, info) => {
@@ -262,7 +268,7 @@ test('Competitor Analysis (P8): recruit a Field Agent, merge and equip their Fie
   await page.reload();
   await settleAway(page);
   await selectRoom(page, 'HQ');
-  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  await enterDept(page);
   await page.locator('[data-pin="1"]').tap();
   await page.locator('[data-choose-agent]').tap();
   await expect(page.locator('[data-agent-file]')).toBeVisible();
@@ -302,7 +308,7 @@ test('Competitor Analysis (P9–P10): buy a Division node, file a report with it
   await page.goto('./');
   await settleAway(page);
   await selectRoom(page, 'HQ');
-  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  await enterDept(page);
   // The Intelligence Division: buy Fitness Allowance with Intel.
   await page.locator('[data-tab="intel"]').tap();
   await expect(page.locator('[data-node]')).toHaveCount(24);
@@ -338,7 +344,7 @@ test('Competitor Analysis (P9–P10): buy a Division node, file a report with it
   await page.reload();
   await settleAway(page);
   await selectRoom(page, 'HQ');
-  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  await enterDept(page);
   await expect(page.locator('[data-ticker]')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('[data-ghost-pin]')).toHaveText('Your best: 12');
   await checkSizes(page, 'notes ticker');
