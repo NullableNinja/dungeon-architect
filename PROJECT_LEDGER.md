@@ -10810,6 +10810,17 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-082 -->
+### 20261227-claude-demo1-082 — v0.36.0 (option C): the release, E6, S7, A1, H1 and K1 heads, plus E6's save epoch 0dd6cc2f (Tommy's fresh start)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-081 (preview2-wip). The switches are unchanged (option C), because the full live flip (option A) left 74 vitest failures in 30 files.
+- Merged: release claude/focused-ptolemy-0g8hln; E6 60c634b2; S7 850b78e1, then ae71b6d8; A1 05e767d9; H1 60cab7ed; K1 524e194f (in perf-budget, K1's live-chunks.mjs was taken). Cherry-picked E6 0dd6cc2f, the save epoch (only the ledger conflicted, and every id was kept).
+- Evidence:
+  - tsc 0; save tests: 7 files, 129 passed.
+  - vitest 4301 passed, 0 failed.
+  - Bundle on d98dd90c: entry 552,243; liveJs 824,494; allJs 951,518.
+  - Live e2e at 2 workers on 21454f3c: 193 passed, 3 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-demo1-082.md).
+
 <!-- change: 20261227-claude-demo1-081 -->
 ### 20261227-claude-demo1-081 — preview drop 2: E6 848a79fa (C3 three acts, `acts: P`, Tommy's soft gates) via S7 8befdd39 (the Act 1 Tavern card closed until D3)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-080 (preview2-wip). The live e2e run on 83b73f5e was stopped to take these in the same drop.
