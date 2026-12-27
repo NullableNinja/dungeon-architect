@@ -26,6 +26,8 @@ import { setFeature } from '../src/v04/engine/features';
 interface RivalLadder {
   LADDER: { classes: number; perClass: number; top: number };
   rivalPower(level: number): number;
+  /** What a trip's foes use: the curve × bite × the one-trip spikes on 10th and class-first levels (E9, e9-024). */
+  ladderFoeScale(level: number): number;
   milestonePct(level: number): number;
   classOf(level: number): number;
   ladderGold(n: number, level: number): number;
@@ -42,7 +44,7 @@ interface Study {
   };
 }
 const engine = Object.values(import.meta.glob('../src/v04/engine/rivalLadder.ts', { eager: true }))[0] as Partial<RivalLadder> | undefined;
-const L: RivalLadder | null = engine?.LADDER && engine.rivalPower && engine.milestonePct && engine.classOf && engine.ladderGold && engine.HQ_BONUSES && engine.buyHqBonus ? engine as RivalLadder : null;
+const L: RivalLadder | null = engine?.LADDER && engine.rivalPower && engine.ladderFoeScale && engine.milestonePct && engine.classOf && engine.ladderGold && engine.HQ_BONUSES && engine.buyHqBonus ? engine as RivalLadder : null;
 // Lazy: the study imports E9's engine, so it is loaded only when the engine is here.
 const simLoad = Object.values(import.meta.glob('../tools/sim/rivalLadderStudy.ts'))[0];
 const sim = L && simLoad ? await simLoad() as Study : undefined;
@@ -78,7 +80,10 @@ describe.runIf(L)('the rival ladder: formula guards (fast)', () => {
     expect(total).toBeLessThanOrEqual(100);
     for (const l of levels(1000)) if (l % 10 !== 0) expect(lad.milestonePct(l)).toBe(0);
   });
-  it('rival power is finite and climbs at every level to 1,000, with the jumps at every 10th level and each class', () => {
+  // Lead, 2026-12-27: keep the spec's shape (tiny steps, a real jump every 10th level, a jump at each new class) with
+  // refitted sizes. The jumps are read where a trip meets them: E9's ladderFoeScale (in class 1 the 10th-level jump is
+  // the one-trip CEO spike; rivalPower, the driver's curve, is smooth there).
+  it('rival power is finite and climbs at every level to 1,000', () => {
     let prev = 0;
     for (const l of levels(1000)) {
       const p = lad.rivalPower(l);
@@ -86,8 +91,14 @@ describe.runIf(L)('the rival ladder: formula guards (fast)', () => {
       expect(p).toBeGreaterThan(prev);
       prev = p;
     }
-    expect(lad.rivalPower(101) / lad.rivalPower(100)).toBeGreaterThan(lad.rivalPower(100) / lad.rivalPower(99));
-    expect(lad.rivalPower(10) / lad.rivalPower(9)).toBeGreaterThan(lad.rivalPower(9) / lad.rivalPower(8));
+  });
+  it('a trip’s foes take a real jump at every 10th level and at each new class’s first level', () => {
+    const step = (l: number) => lad.ladderFoeScale(l) / lad.ladderFoeScale(l - 1);
+    for (const l of levels(1000).filter(l => l > 10)) {
+      if (l % 10 === 0) expect(step(l), `L${l}`).toBeGreaterThan(step(l - 1));
+      // a class's first level follows a 10th level's spike, so compare two-level growth: L101 over L99 against L99 over L97
+      if (l % 100 === 1) expect(lad.ladderFoeScale(l) / lad.ladderFoeScale(l - 2), `L${l}`).toBeGreaterThan(lad.ladderFoeScale(l - 2) / lad.ladderFoeScale(l - 4));
+    }
   });
   it('the gold cap (lead 2026-12-27): a trip pays at most 2.5 raid-1 pots, at every frontier and level', () => {
     for (const n of FRONTIERS) for (const l of levels(1000)) expect(lad.ladderGold(n, l)).toBeLessThanOrEqual(Math.round(2.5 * raidPot(n, 1, false)) + 1);
