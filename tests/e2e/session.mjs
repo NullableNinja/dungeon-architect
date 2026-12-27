@@ -24,14 +24,38 @@ export async function skipTour(page) {
     await expect(sheet).toBeHidden();
   });
 }
+/**
+ * C3 three acts (preview builds, `acts` on): an established save lands in Act 2 or later and queues that act's arrival
+ * cards (docs/90: "at most the arrival memo"). Read them through the way a player would, and file a beat line that sits
+ * over the header. The walkthrough's own premise (also `data-act-card`, but `.ix-premise`) is skipTour's.
+ */
+export async function readActCards(page) {
+  // An arrival is two cards (Next, then Get to work), then often a beat line: tap until the acts layer is quiet.
+  await page.addLocatorHandler(page.locator('.ix-acts'), async () => {
+    for (let i = 0; i < 8; i++) {
+      const go = page.locator('.ix-acts .ix-act .ix-go'), line = page.locator('.ix-acts .ix-beat');
+      if (await go.isVisible().catch(() => false)) await go.tap();
+      else if (await line.isVisible().catch(() => false)) await line.tap();
+      else break;
+      await page.waitForTimeout(50);
+    }
+  });
+}
 const badCopy = /undefined|\bNaN\b|\[object|\{n\}|\{class\}|\broom \d+/i;
 
 export const test = playwrightTest.extend({
+  // Every page of every spec (the bare `page`, and pages a spec opens itself): the preview builds' walkthrough premise
+  // and act cards are read through the way a returning player would.
+  context: async ({ context }, use) => {
+    const arm = p => { void skipTour(p); void readActCards(p); }; // H1: E6's premise card; C3: an act's arrival cards and beat lines
+    context.pages().forEach(arm);
+    context.on('page', arm);
+    await use(context);
+  },
   app: async ({ page }, use, info) => {
     // Model a phone without vibration hardware. Headless Chromium exposes the API but logs a
     // policy error when the automatic first briefing invokes it before any touch.
     await page.addInitScript(() => { delete Navigator.prototype.vibrate; });
-    await skipTour(page); // H1: E6's premise card (preview builds) is skipped the way a returning player skips it
     const errors = [];
     page.on('pageerror', error => errors.push(`pageerror: ${error.message}`));
     page.on('console', message => {

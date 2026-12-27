@@ -144,13 +144,17 @@ async function walkTabs(app, info, prefix) {
   }
 
   // v1.0 S3: the Tavern is the adventurers' place (monster hiring is the Monster Mixer's Recruit section).
-  await selectRoom(page, 'Tavern');
-  await dismissExplainers(app, info, `${prefix}-hire`);
-  await checkScreen(app, info, `${prefix}-hire`);
-  await openDrawer(app, info, prefix, 'Hire handbook', button(page, /^help: tavern/i), {
-    dialogName: 'Employee Handbook',
-    optional: 'Hire did not expose its header Handbook button for this save.',
-  });
+  // C3 three acts: in Act 1 (a fresh company with `acts` on) the Tavern is closed until the HQ Dungeon 3 clear.
+  if ((await readCompany(page))?.acts?.act === 1) recordSkip(info, `${prefix} Tavern`, 'The Tavern is closed in Act 1 (opens after Dungeon 3).');
+  else {
+    await selectRoom(page, 'Tavern');
+    await dismissExplainers(app, info, `${prefix}-hire`);
+    await checkScreen(app, info, `${prefix}-hire`);
+    await openDrawer(app, info, prefix, 'Hire handbook', button(page, /^help: tavern/i), {
+      dialogName: 'Employee Handbook',
+      optional: 'Hire did not expose its header Handbook button for this save.',
+    });
+  }
 
   await selectRoom(page, 'Company');
   await dismissExplainers(app, info, `${prefix}-company`);
