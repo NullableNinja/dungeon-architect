@@ -1,4 +1,4 @@
-import { Suspense, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, lazy, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { setDefendHandler, setNavHandler } from './help/runStep'; // H1 h1-021, h1-022, h1-025
 import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { newCompany, type CompanyState } from '../engine/company';
@@ -74,7 +74,8 @@ import { coachActive } from './help/seen';
 import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W4 R-050
 import { StoryHost } from './bestiary/dossier/StoryHost'; // v1.0 E4b
 import { featureOn } from '../engine/features'; // v1.0 doc 78 §3.3
-import { IntroLayer } from './intro/IntroLayer'; // v1.0 E6 docs/74: the Dungeon 1 walkthrough (draws nothing unless the intro switch is on)
+// v1.0 E6 docs/74: the Dungeon 1 walkthrough, its own chunk, loaded only for a company in the walkthrough (it draws nothing otherwise).
+const IntroLayer = lazy(() => import('./intro/IntroLayer').then(m => ({ default: m.IntroLayer })));
 import { introActive, introAllows, introSync, introTabVisible } from '../engine/intro/progress'; // v1.0 E6 (introAllows: the unlock memo waits, S6; introTabVisible: K1)
 import { readyForNext } from '../engine/progression'; // doc 72 §7.3: "What should I do next?" ranks Ready for Dungeon N first (read only while the Menu is open)
 import { departmentTour } from './guide/tours';
@@ -584,7 +585,7 @@ export function V04App() {
     {tabLock /* v0.9.2 R-001 */}
     <RaidBack onBack={() => setRaidOpen(false)} />
     {goBarEl}
-    <IntroLayer company={company} act={act} onDefend={defend} />{/* v1.0 E6: the raid's coach marks (Roll, the trap, 2×, the alarm) */}
+    {introActive(company) && <Suspense fallback={null}><IntroLayer company={company} act={act} onDefend={defend} /></Suspense>}{/* v1.0 E6: the raid's coach marks (Roll, the trap, 2×, the alarm) */}
     <LiveEventsHost company={company} act={act} />{/* v1.0 E3 live events: the hub over the raid */}
   </main></CalmContext.Provider>;
   const dots: Partial<Record<BarItem, string>> = {
@@ -648,7 +649,7 @@ export function V04App() {
     <OverlayTurn.Provider value="shift">{shift.report && <ShiftReportCard report={shift.report} company={company} open={shiftShown} onClose={closeShift} />}</OverlayTurn.Provider>{/* v1.0 polish R-026 */}
     <FirstPaycheck company={company} act={act} now={clock} calm={calm && memo.length === 0 && !shiftOpen} />{/* Package D §6: the first paycheck */}
     <SpotlightHost />{/* v1.0 W4 R-050: tap-here tours (memos' Show me, the next-step helper) */}
-    <IntroLayer company={company} act={act} onDefend={defend} />{/* v1.0 E6 docs/74: coach marks, premise, Skip tour */}
+    {introActive(company) && <Suspense fallback={null}><IntroLayer company={company} act={act} onDefend={defend} /></Suspense>}{/* v1.0 E6 docs/74: coach marks, premise, Skip tour */}
     {featureOn('bestiary') && <StoryHost company={company} act={act} onDungeons={() => go({ room: 'dungeons' })} hold={introActive(company)} />}{/* v1.0 E4b docs/75 §6: the story beat after a first clear; held while the walkthrough runs */}
     {ceremony !== null && <Ceremony rank={ceremony} onClose={closeCeremony} />}
     <Drawer open={settingsOpen} onClose={closeSettings} title="Settings">

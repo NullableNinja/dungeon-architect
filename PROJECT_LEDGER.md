@@ -11395,3 +11395,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e6-025 -->
 ### 20261227-claude-v1-e6-025 — names2 reads the look tags at A1's new path
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session, names2). names2 now reads `content/looks/presentation.json`; A1 moved the file there, out of the eager glob, in claude/v1-a1 bc77628a. All 576 tags read; names2 tests 15 passed; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-e6-025.md).
+
+<!-- change: 20261227-claude-v1-e6-026 -->
+### 20261227-claude-v1-e6-026 — walkthrough layer as its own chunk: names2 self-funded (−1.66 KB on v1-demo)
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session). Lead-owned V04App, separate commit. `IntroLayer` now loads lazily and mounts only while the walkthrough is active. Evidence: on a scratch merge into claude/v1-demo f2b8ae18 the entry JS goes from 574,947 to 573,287, names2 included. This branch: 572,576 / 575,000. tsc 0; vitest 3992 passed / 0 failed. A preview probe shows the premise card and the tour chip with 0 errors. The e2e harness (session.mjs ROOM_TITLE) is broken on v1-build itself. [Work log](worklogs/claude/20261227-claude-v1-e6-026.md).
