@@ -12988,3 +12988,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-059 — One red primary per screen: GO publishes its task, pages demote duplicates (`usePagePrimary`), GO turns neutral beside a different page primary
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's ruling with S2 via I1. The Town applies it; S2 applies it on the Statement. New e2e `k1-one-primary` (the Town has one red primary; the statement is an expected failure until S2) and the `redPrimaries` helper in session.mjs.
 - **Gates:** tsc 0; vitest 4133 passed, 0 failed; e2e live 188 passed, 2 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-059.md).
+
+<!-- change: 20261227-claude-v1-s2-040 -->
+### 20261227-claude-v1-s2-040 — S2/R2: one red primary per screen on the Statement (GO owns it): Next raid goes secondary while GO shows Defend or Resume raid
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on the lead's ruling via I1, with K1's `usePagePrimary` (97dab8ba). K1's 20 h statement e2e no longer expects a failure. [Work log](worklogs/claude/20261227-claude-v1-s2-040.md).
