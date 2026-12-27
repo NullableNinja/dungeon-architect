@@ -19,7 +19,7 @@ import { backStack } from '../src/v04/ui/nav';
 import { setFeature } from '../src/v04/engine/features';
 import { goBack, goButton, goTo, goTown, type GoRoom } from './goNav';
 import {
-  BAR, barOf, EVERYTHING, isTabRoot, hqGroups, LEGACY_TAB, PARENT, quickActions, ROOM, ROOMS, targetOfTab, targetOfWhere, trail,
+  BAR, barOf, EVERYTHING, isTabRoot, hqGroups, LEGACY_TAB, PARENT, ROOM, ROOMS, targetOfTab, targetOfWhere, trail,
   type CompanySection, type GearSection, type NavTarget, type Room, type ShellSheet,
 } from '../src/v04/ui/rooms';
 
@@ -172,13 +172,6 @@ describe('the information architecture', () => {
     expect(all.filter(r => r.locked)).toEqual([]);
   });
 
-  it('quick actions: collect, post idle staff, a free hire, the Briefing', () => {
-    expect(quickActions(newPlayerCompany('nav-q'), 0, TODAY).map(q => q.id)).toEqual(['hire']);
-    const c = load('0.5h');
-    expect(quickActions(c, Date.now(), TODAY).map(q => q.id)).toContain('collect');
-    const idle = unstaff({ ...c, lastOutcome: null }, 2);
-    expect(quickActions(idle, Date.now(), TODAY).map(q => q.id)).toContain('staff');
-  });
 });
 
 // ---------- the app ----------

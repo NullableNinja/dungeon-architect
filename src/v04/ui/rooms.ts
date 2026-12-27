@@ -189,27 +189,6 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
   ];
 }
 
-// ---------- Quick actions: the frequent one-tap jobs, shown near Defend and on HQ ----------
-
-export type QuickId = 'collect' | 'staff' | 'hire' | 'briefing';
-export interface QuickAction { id: QuickId; label: string; /** Longer accessible name. */ title: string }
-/**
- * The jobs players otherwise hunt for, most valuable first: bank supervisor income, post idle monsters at the
- * frontier, take a free hire, claim the Briefing. Every one is free.
- */
-export function quickActions(c: CompanyState, now: number, today: string): QuickAction[] {
-  const out: QuickAction[] = [];
-  const away = awaySummary(c, now);
-  if (away.meaningful) out.push({ id: 'collect', label: `Collect ${abbreviate(away.gold)}`, title: `Collect all supervisor income: ${abbreviate(away.gold)} gold, ${abbreviate(away.souls)} souls` });
-  const front = frontierOf(c);
-  const idle = breakRoom(c).length;
-  if (idle > 0 && c.raid?.dungeon !== front.n && emptyDesks(dungeonOf(c, front.n), c) > 0) out.push({ id: 'staff', label: `Post ${idle} idle`, title: `Post ${idle} idle monster${idle === 1 ? '' : 's'} at the frontier, strongest first` });
-  if (c.tavern.candidates.length > 0 && hirePrice(c) === 0) out.push({ id: 'hire', label: 'Free hire', title: 'A free hire is waiting at the Monster Mixer' });
-  const briefing = briefingReady(c, today);
-  if (briefing > 0) out.push({ id: 'briefing', label: `Briefing ${briefing}`, title: `Claim ${briefing} finished Briefing objective${briefing === 1 ? '' : 's'}` });
-  return out;
-}
-
 // ---------- The Everything index (A to Z): every screen and panel, and where it lives ----------
 
 export interface IndexEntry { name: string; where: string; target: NavTarget; feature?: FeatureId; also?: readonly string[] }
