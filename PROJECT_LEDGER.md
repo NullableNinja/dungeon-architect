@@ -11158,6 +11158,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - Each row shows "Name · Lv n/max", the effect, and Buy +1 with the Intel price. A maxed bonus goes last. Rows are disabled when Intel is short or at the top level. [Work log](worklogs/claude/20261227-claude-v1-s5-049.md).
 
+<!-- change: 20261227-claude-v1-s5-050 -->
+### 20261227-claude-v1-s5-050 — S5: GO-bar build Site Visit e2e fixed: "Open the map" beside "Run Level N" (the map stayed unreachable with an agent signed); portrait-stage URLs move to the Site Visit chunk (entry 574,944)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1 (cc K1).
+- With the ladder on, "Run Level N" sends an agent at once, so the map (agents, kit, Album) had no way in. `[data-ca-open]` opens it, and the e2e `enterDept` uses it in both builds.
+- PS1's portrait URLs left the entry's art table: artFiles.ts uses a `!` glob, art-table.mjs has `LAZY_GROUPS`, and visitArt.tsx has its own glob. [Work log](worklogs/claude/20261227-claude-v1-s5-050.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).

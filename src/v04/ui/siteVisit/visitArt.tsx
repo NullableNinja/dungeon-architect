@@ -87,8 +87,11 @@ export function floorStyle(r: Pick<RoomArt, 'portrait'> | null | undefined): Rec
   return { '--sv-floor': `calc(${coverLen(p.h - p.floorY, p, '%')} - 6px)` };
 }
 /** A portrait panel's runtime file and metadata (stages/portrait/<biome>-<panel>.webp), or undefined until it lands. */
+// The portrait panels' URLs, in this lazy chunk only (artFiles.ts leaves them out of the entry's art table).
+const PORTRAIT_FILES = import.meta.glob('../../art/v05/stages/portrait/*.webp', { eager: true, query: '?url&no-inline', import: 'default' }) as Record<string, string>;
+export const portraitFile = (biome: string, panel: PortraitPanel): string | undefined => PORTRAIT_FILES[`../../art/v05/stages/portrait/${biome}-${panel}.webp`];
 export function portraitPanel(biome: string, panel: PortraitPanel): { url: string; meta: PortraitStage } | undefined {
-  const meta = portraitStage(biome, panel), url = v05File('stages/portrait', `${biome}-${panel}`);
+  const meta = portraitStage(biome, panel), url = portraitFile(biome, panel);
   return meta && url ? { url, meta } : undefined;
 }
 /** The secret room's art (a Bullseye door): the premises' own secret panel (CA-1 to CA-5), else the sewer's (standIns.ts). */
