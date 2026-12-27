@@ -13395,3 +13395,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date 2026-12-27 UTC. Actor Codex. Task CS7, branch `codex/character-scale-cs7`, based on A1 `b0fa028a`. Owned 32 character-scale masters and runtime counterparts, manifest, look metrics, processor cache, outline lock and two review sheets.
 - Four existing looks per hero class now have approved-style left-facing idle and action poses. The original looks were the identity, palette, gear and choreography guides. All 64 frames register at 420 px on the floor line y=720.
 - The CS7 and cumulative source gates pass 32 and 63 looks. The processor reported zero anomalies, all 32 outlines baked, and the synced checkout reports zero sprites waiting to bake. The package retains A1's 25 B1/E1 lock additions and 31 prior character registrations. [Work log](worklogs/codex/20261227-codex-character-scale-cs7-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs8-001 -->
+### 20261227-codex-character-scale-cs8-001 — First true-scale looks for nine more monster species
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs8`.
+- Repainted 18 idle/action sprites for nine existing look IDs. Installed their source entries and baked runtime strips on top of CS7.
+- Evidence: canonical CS8 source validator passed nine entries. Both official art steps produced nine outputs. Verified every baked file's digest and updated only those registry keys.
+- [Work log](worklogs/codex/20261227-codex-character-scale-cs8-001.md).
