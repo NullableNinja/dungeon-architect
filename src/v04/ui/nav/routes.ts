@@ -147,8 +147,8 @@ export const ROUTES: readonly Route[] = [
   { inv: 44, id: 'buyout', name: 'Investor Buyout', building: 'headoffice', kind: 'S', taps: 2, today: 'Bar: HQ → Partners card Open', bar: false, target: 1, plan: 'Head Office page, Investors section', aka: ['Investor Buyout'] },
 
   // ---------- Notice Board ----------
-  { inv: 33, id: 'briefing', name: 'Briefing', building: 'noticeboard', kind: 'S', taps: 2, today: 'Bar: HQ → Memo tile', bar: false, target: 0, plan: 'Notice Board card (Claim)', aka: ['Daily Briefing', 'Daily Shift Briefing', 'Memo from the Board'],
-    todo: `S6 + S7 ${P1}: one name, Briefing at the Notice Board (Memo, Memo from the Board and Daily Shift Briefing retire)` },
+  // S6 s6-032 (Notice Board page): Briefing lives at the Notice Board; the Memo names retire (DEMO-1 flipped the row on merge).
+  { inv: 33, id: 'briefing', name: 'Briefing', building: 'noticeboard', kind: 'S', taps: 1, today: 'Town → Notice Board', bar: true, target: 0, plan: 'Notice Board card (Claim)', aka: ['Briefing (today’s three jobs)'] },
   { inv: 40, id: 'board_meeting', name: 'Board Meeting', building: 'noticeboard', kind: 'S', taps: 2, today: 'Bar: HQ → mini Board Meeting', bar: false, target: 0, plan: 'Notice Board card (Open)', aka: ['Board Meeting', 'Board Meeting envelopes'] },
 
   // ---------- Preview features (switches off in the live game: not reachable) ----------
@@ -176,4 +176,6 @@ export const TOWN_CARDS: readonly TownCard[] = [
 ];
 
 /** Names in the code that are not places (a planned building with no screen yet). */
-export const NOT_A_PLACE: readonly string[] = ['Occupational Health'];
+// DEMO-1 (merging S6's Notice Board page onto Q3's table): the Notice Board is a building hub, like Town itself. Its features
+// (Briefing, Board Meeting, memos) carry building: 'noticeboard'. Q3 or S6 may give the building its own row later.
+export const NOT_A_PLACE: readonly string[] = ['Occupational Health', 'Notice Board', 'Notice Board (Briefing, Board Meetings, memos)'];
