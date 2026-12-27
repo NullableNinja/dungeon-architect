@@ -27,9 +27,9 @@ import { THEME_IDS } from '../engine/types'; // the 13 Lord seats (doc 57)
  * Dungeons, Crew, HQ) around Defend; the Tavern (Hire), Gear and Company are drill-ins opened from the Town's buildings,
  * Crew and Company HQ.
  */
-export type Room = 'town' | 'dungeons' | 'crew' | 'hire' | 'hq' | 'gear' | 'company' | 'branches' | 'notices';
+export type Room = 'town' | 'dungeons' | 'crew' | 'hire' | 'hq' | 'gear' | 'company' | 'branches' | 'competitor' | 'notices';
 export type BarItem = 'town' | 'dungeons' | 'crew' | 'hq';
-export const ROOMS: readonly Room[] = ['town', 'dungeons', 'crew', 'hire', 'hq', 'gear', 'company', 'branches', 'notices'];
+export const ROOMS: readonly Room[] = ['town', 'dungeons', 'crew', 'hire', 'hq', 'gear', 'company', 'branches', 'competitor', 'notices'];
 /** The tab roots: no title bar (the bar says where you are); Back from one goes to the Town. */
 export const isTabRoot = (r: Room): r is BarItem => r === 'town' || r === 'dungeons' || r === 'crew' || r === 'hq';
 
@@ -44,6 +44,7 @@ export const ROOM: Record<Room, RoomInfo> = {
   company: { name: 'Rank', icon: 'promotion', line: 'Promotion and company training', help: 'promotion', explainer: 'company' },
   // S5 (Tommy, 2026-12-26: "That should be its own damn menu"): Branch Offices is a room of its own, under HQ.
   branches: { name: 'Branch Offices', icon: 'gold', line: 'Gold from your cleared dungeons', help: 'managers', explainer: null },
+  competitor: { name: 'Competitor Analysis', icon: 'roll', line: 'Site Visits to rival dungeons', help: 'site_visits', explainer: null }, // S5 (Tommy, 2026-12-26)
   // S6 (six buildings, Tommy 2026-12-27): today's jobs and rewards. Absorbs the Memo, Board Meeting's drawer and the in-tray's rows.
   notices: { name: 'Notice Board', icon: 'card', line: 'Today’s jobs, envelopes, memos', help: 'daily_briefing', explainer: null },
 };
@@ -52,7 +53,7 @@ export const ROOM: Record<Room, RoomInfo> = {
  * One level up when a room was not opened from somewhere else (Back, Escape and the title bar's ‹). The Town is the
  * root; a drill-in normally goes back to where it was opened from (V04App remembers that).
  */
-export const PARENT: Record<Room, Room | null> = { town: null, dungeons: 'town', crew: 'town', hire: 'town', hq: 'town', gear: 'town', company: 'hq', branches: 'hq', notices: 'town' };
+export const PARENT: Record<Room, Room | null> = { town: null, dungeons: 'town', crew: 'town', hire: 'town', hq: 'town', gear: 'town', company: 'hq', branches: 'hq', competitor: 'hq', notices: 'town' };
 /** The bar item a room belongs under: a tab root is its own; a drill-in sits under the room it goes back to. */
 export const barOf = (room: Room, back: Room | null = PARENT[room]): BarItem => (isTabRoot(room) ? room : back ? barOf(back) : 'town');
 /** Root first, ending with `room` ("Dungeons › Company HQ › Gear" is shortened to "Company HQ › Gear" in the header). */
@@ -157,7 +158,7 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
       { id: 'board_meeting', name: 'Board Meeting', icon: 'handbook', line: 'A sealed envelope twice a day: a directive for your next 3 raids', target: { room: 'notices' }, feature: 'board_meetings',
         locked: lock('board_meetings'), free: envelopes > 0 ? `${envelopes} envelope${envelopes === 1 ? '' : 's'}` : undefined, note: directiveNote },
       // v1 docs/54: Competitor Analysis. A visit in progress is a to-do; vouchers are a note (visits are free either way).
-      { id: 'site_visit', name: 'Competitor Analysis', icon: 'roll', line: 'Send a beaten hero on a 30-day Site Visit through a rival dungeon', target: { room: 'company', company: 'site_visit' }, feature: 'site_visits',
+      { id: 'site_visit', name: 'Competitor Analysis', icon: 'roll', line: 'Send a beaten hero on a 30-day Site Visit through a rival dungeon', target: { room: 'competitor' }, feature: 'site_visits', // S5: its own room
         locked: lock('site_visits'), note: c.siteVisit ? (c.siteVisit.stage === 'over' ? 'Report to file' : `Day ${c.siteVisit.day}`) : travel > 0 ? `${travel} voucher${travel === 1 ? '' : 's'}` : undefined },
       { id: 'buyout', name: 'Investor Buyout', icon: 'gold', line: 'Sell the company for shares; start over faster', target: { room: 'company', company: 'buyout' }, feature: 'buyout',
         locked: lock('buyout'), note: offer > 0 ? `Offer: ${offer} shares` : undefined },
@@ -210,7 +211,7 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Careers', where: 'Monster Mixer › open a monster (level 10+)', target: { room: 'crew' }, feature: 'careers' },
   { name: 'Case Files', where: 'Head Office › Case Files', target: { room: 'company', company: 'case_files' }, feature: 'case_files' },
   { name: 'Collect supervisor income', where: 'Dungeons › Supervisor chip, or Collect near Defend', target: { room: 'dungeons' } },
-  { name: 'Competitor Analysis', where: 'Head Office › Competitor Analysis', target: { room: 'company', company: 'site_visit' }, feature: 'site_visits' }, // v1 docs/54
+  { name: 'Competitor Analysis', where: 'Head Office › Competitor Analysis, or the Town', target: { room: 'competitor' }, feature: 'site_visits' }, // v1 docs/54; S5: its own room
   { name: 'Defend (open for raids)', where: 'The red button, on every screen', target: { room: 'dungeons' } },
   { name: 'Divisions', where: 'Dungeons › division tabs at the top', target: { room: 'dungeons' }, feature: 'divisions' },
   { name: 'Dungeon portfolio (all dungeons)', where: 'Dungeons › All', target: { room: 'dungeons' } },

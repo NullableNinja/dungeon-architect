@@ -31,6 +31,7 @@ export const ROOM_MUSIC: Readonly<Record<Room, MusicState>> = {
   town: MUSIC_ROUTES.town.state, hq: MUSIC_ROUTES.hq.state, crew: MUSIC_ROUTES.crew.state, dungeons: MUSIC_ROUTES.dungeons.state,
   hire: MUSIC_ROUTES.hire.state, gear: MUSIC_ROUTES.gear.state, company: MUSIC_ROUTES.company.state,
   branches: MUSIC_ROUTES.company.state, // S5: Branch Offices (a room since 2026-12-26) plays the Company music
+  competitor: MUSIC_ROUTES.company.state, // S5: Competitor Analysis's room; the Site Visit screen plays its own
   notices: MUSIC_ROUTES.town.state, // S6: the Notice Board is a Town building
 };
 

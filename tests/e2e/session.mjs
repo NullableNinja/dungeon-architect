@@ -93,16 +93,15 @@ export const defendButton = page => mainNav(page).getByRole('button', { name: /^
 /** The room header's h1 ("where am I"). */
 export const roomTitle = page => page.locator('.v10-room h1');
 
-/** Package B: walk the Town to a building the way a keyboard or screen-reader player can (the directory), then Go in. */
-export async function enterBuilding(page, id, sign) {
+/** Go into a Town place the way a keyboard or screen-reader player can: the Directory's row opens it in one tap (the
+ * navigation case study, Phase 1; the row used to walk the street there, then Go in). `sign` is kept for callers. */
+export async function enterBuilding(page, id, sign) { // eslint-disable-line no-unused-vars
   await selectRoom(page, 'Town');
   await page.locator('.tw-district').tap();
   const directory = page.getByRole('dialog', { name: 'Town directory' });
   await expect(directory).toBeVisible();
   await directory.locator(`[data-go="${id}"]`).tap();
   await expect(directory).toBeHidden();
-  await expect(page.locator('.tw-ticket b'), 'the street walked to the building').toHaveText(sign);
-  await page.locator('.tw-ticket').getByRole('button', { name: /^Go (in|down)/ }).tap();
 }
 
 /**

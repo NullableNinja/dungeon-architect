@@ -40,7 +40,7 @@ export const MOVES: readonly Move[] = [
   { id: 'memo', was: 'Memo from the Board', now: 'Notice Board', line: 'Today’s jobs and rewards', group: 'Company', target: { room: 'notices' }, live: true },
   { id: 'daily-briefing', was: 'Daily Shift Briefing', now: 'Notice Board › Briefing', line: 'Three jobs a day', group: 'Company', target: { room: 'notices' }, feature: 'daily_briefing', live: true },
   { id: 'board-meeting', was: 'Board Meeting drawer', now: 'Notice Board › Board Meetings', line: 'The envelope and its directive', group: 'Company', target: { room: 'notices' }, feature: 'board_meetings', live: true },
-  { id: 'rivals', was: 'Rivals, Site Visits', now: 'Competitor Analysis', line: 'Send a beaten hero through a rival dungeon', group: 'Play', target: { room: 'company', company: 'site_visit' }, feature: 'site_visits', live: true },
+  { id: 'rivals', was: 'Rivals, Site Visits', now: 'Competitor Analysis', line: 'Send a beaten hero through a rival dungeon', group: 'Play', target: { room: 'competitor' }, feature: 'site_visits', live: true },
   { id: 'silent-partners', was: 'Silent Partners, Buyout', now: 'Investor Buyout', line: 'Sell the company for partners; start over faster', group: 'Money', target: { room: 'company', company: 'buyout' }, feature: 'buyout', live: true },
   // The merge map (LANGUAGE §2b): hidden until each move lands (its switch, or `true` once its room rebuild is in).
   { id: 'overtime', was: 'Overtime', now: 'Endless Dungeon', line: 'Floor after floor; bank it and stop any time', group: 'Play', live: 'endless' },

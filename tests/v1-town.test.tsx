@@ -22,7 +22,7 @@ import { inTray } from '../src/v04/ui/hq/inTray';
 import type { NavTarget } from '../src/v04/ui/rooms';
 import type { Act } from '../src/v04/ui/act';
 import { setFeature } from '../src/v04/engine/features';
-import { takeRemodelRequest } from '../src/v04/ui/town/requests';
+import { takeCrewRequest, takeRemodelRequest, takeTempAgencyRequest, tempAgencyRequested } from '../src/v04/ui/town/requests';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const load = (name: string): CompanyState => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
@@ -288,9 +288,12 @@ describe('the Town screen', () => {
       render(c, () => {}, (() => {}) as Act);
       reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
       reactAct(() => { document.querySelector<HTMLButtonElement>('[role="dialog"] [data-go="store"]')!.click(); });
-      await reactAct(async () => { await new Promise(r => setTimeout(r, 0)); }); // the Directory walks on the next tick
-      expect(card()).toBe('Store');
-      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-ticket .tw-go')!.click(); });
+      expect(document.querySelector('.tw-feature[aria-label="Store"]')).toBeTruthy(); // the case study: the row opens it in one tap
+      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-feature .ds-back')!.click(); });
+      await reactAct(async () => { await new Promise(r => setTimeout(r, 0)); });
+      key('End'); key('Home');
+      for (let i = 0; i < 20 && card() !== 'Store'; i++) key('ArrowRight');
+      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-ticket .tw-go')!.click(); }); // Go in does the same
       expect(document.querySelector('.tw-feature[aria-label="Store"]')).toBeTruthy();
     } finally { for (const f of ['store', 'endless', 'bestiary', 'liveEvents'] as const) setFeature(f, null); }
   });
@@ -320,7 +323,7 @@ describe('the Town screen', () => {
   });
   it('Tommy: "Why can\'t I do competitor analysis?" Its own place: the visit or the vouchers, a to-do when a report waits or a visit can start', () => {
     const b = BUILDINGS.find(x => x.id === 'competitor')!;
-    expect(b.target).toEqual({ room: 'company', company: 'site_visit' });
+    expect(b.target).toEqual({ room: 'competitor' }); // S5: Competitor Analysis is its own room (the lead: the Town place opens it)
     expect(facadeOf(b, newPlayerCompany('ca-fresh'), 0, TODAY).locked).toMatch(/^Opens after/); // D4's 3rd win
     const open = setShowAllFeatures(load('3h'), true);
     const idle = facadeOf(b, { ...open, siteVisit: undefined } as CompanyState, Date.now(), TODAY);
@@ -329,5 +332,16 @@ describe('the Town screen', () => {
     expect(over.free).toBe('Report to file'); expect(todoOf(over)).toBe(1);
     const mid = facadeOf(b, { ...open, siteVisit: { stage: 'walk', day: 12 } } as unknown as CompanyState, Date.now(), TODAY);
     expect(mid.status).toBe('Day 12 on the Site Visit'); expect(todoOf(mid)).toBe(0);
+  });
+  it('the case study, Phase 1: a Directory row opens its place in one tap; HR, Careers and Temp Agency open their own thing', () => {
+    const c = setShowAllFeatures(load('3h'), true);
+    const went: NavTarget[] = [];
+    render(c, t => went.push(t), (() => {}) as Act);
+    const row = (id: string) => { reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
+      reactAct(() => { document.querySelector<HTMLButtonElement>(`[role="dialog"] [data-go="${id}"]`)!.click(); }); };
+    row('tavern'); expect(went.at(-1)).toEqual({ room: 'hire' });
+    row('mergers'); expect(went.at(-1)).toEqual({ room: 'crew' }); expect(takeCrewRequest('merge')).toBe(true);
+    row('training'); expect(went.at(-1)).toEqual({ room: 'crew' }); expect(takeCrewRequest('careers')).toBe(true);
+    row('tempagency'); expect(went.at(-1)).toEqual({ room: 'dungeons' }); expect(tempAgencyRequested()).toBe(true); expect(takeTempAgencyRequest()).toBe(true);
   });
 });

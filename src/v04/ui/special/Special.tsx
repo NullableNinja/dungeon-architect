@@ -104,12 +104,13 @@ export function BoardMeetingPanel({ company, act }: { company: CompanyState; act
     {s.held > 0
       ? <div className="sp-envelope-stage">
           <button type="button" className={`sp-envelope ds-env ${breaking ? 'breaking' : ''} ${reduced ? 'sp-still' : ''}`} data-envelope data-phase={crack.phase} disabled={!!block || breaking} onClick={breakSeal}
-            aria-label={block ? `Sealed envelope. ${block}` : 'Sealed envelope from the Board. Break the seal'}>
-            <span className="ds-env-letter" aria-hidden="true">Minutes of the Infernal Board</span>
+            >{/* S5: the name is the words on the envelope, then the action (WCAG 2.5.3) */}
+            <span className="ds-env-letter">Minutes of the Infernal Board</span>{' '}
             <span className="sp-flap" aria-hidden="true" />
             <span className="sp-seal" aria-hidden="true" />
             {(crack.phase === 'crack' || crack.phase === 'flap') && !reduced && <span className="sp-seal-fx" aria-hidden="true"><FxSprite id="seal_break" play="once" durationMs={600} /></span>}
-            <span className="sp-addressed" aria-hidden="true">For Management<small>Seal intact</small></span>
+            <span className="sp-addressed">For Management{' '}<small>Seal intact</small></span>
+            <span className="ds-sr">. {block ?? 'Break the seal'}</span>
           </button>
           {s.held > 1 && <span className="sp-second" aria-hidden="true" />}
           <p className="sp-held">{s.held} of {BOARD_MEETING.hold} envelopes on your desk{block ? '' : '. Tap one to open it'}.</p>
