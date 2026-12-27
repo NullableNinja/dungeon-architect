@@ -162,6 +162,6 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   // card (K1's GO bar, in preview, has no Crew tab to go through).
   await expect(page.locator('.tw-card[data-hub="mixer"] .tw-act')).toHaveText('Hire · Free');
   await page.locator('.tw-card[data-hub="mixer"] .tw-act').tap();
-  await expect(roomTitle(page)).toHaveText('Monster Mixer');
+  await expectRoom(page, 'crew');
   await expect(page.locator('[data-mixer] #mx-recruit')).toBeAttached();
 });
