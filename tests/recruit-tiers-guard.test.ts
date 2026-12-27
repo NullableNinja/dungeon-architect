@@ -19,5 +19,7 @@ describe('recruit tiers (waiting on S3’s recruitTiers in v1-build and the sim 
   it.todo('turnover: monsters consumed by merges per hour ≥ 1.0× off; the longest want-to-hire-cannot-pay stretch ≤ 1.25× off');
   it.todo('turnover: desks filled at 8 h and at the end ≥ off − 5 points');
   it.todo('merge pace: the first merge-made legendary at 0.75–1.5× off’s median hour; merge-made legendaries at 40 h ≤ 1.5× off');
+  it.todo('free trials (S3 9a09e003): a player who cycles 3 trials every raid (start → send home, never keep) is no more than 5% further (frontier depth at 40 h) than one who never starts a trial (band pending the lead)');
+  it.todo('free trials: kept commons count as hires and as merge fuel in the turnover and legendary-pace guards above');
   it.todo('formula: every for-sale tier is priced ≥ today’s common hire × its gold multiplier; legendary, mythic and absurd are never for sale');
 });

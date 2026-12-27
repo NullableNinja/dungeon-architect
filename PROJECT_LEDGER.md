@@ -10991,3 +10991,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-051 — Q2: recruit-tier bands signed off (hires/h 1.0–2.5× off, merge consumption ≥ 1.0× off; the rest as proposed)
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 89b41635.
 - [Work log](worklogs/claude/20261227-claude-v1-q2-051.md).
+<!-- change: 20261227-claude-v1-q2-052 -->
+### 20261227-claude-v1-q2-052 — Q2: recruit-tier guards add S3's free trials (the cycling free-labour exploit ≤ +5% depth at 40 h, band pending)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 315fd433.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-052.md).
