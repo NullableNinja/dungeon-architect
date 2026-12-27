@@ -143,7 +143,7 @@ async function walkTabs(app, info, prefix) {
     await checkScreen(app, info, `${prefix}-treasury`);
   }
 
-  // Package B: hiring moved to the Tavern in the Town (and stays one tap from Crew).
+  // v1.0 S3: the Tavern is the adventurers' place (monster hiring is the Monster Mixer's Recruit section).
   await selectRoom(page, 'Tavern');
   await dismissExplainers(app, info, `${prefix}-hire`);
   await checkScreen(app, info, `${prefix}-hire`);

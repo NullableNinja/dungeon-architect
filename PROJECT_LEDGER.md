@@ -10657,3 +10657,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - the A to Z and HQ rows follow.
 - V04App gives the Tavern `onGo`.
 - **routes.ts:** row 23 is the Tavern (the adventurers' place). Hiring, contracts and vouchers move to the Mixer, Careers loses its todo, and Mergers and trial shifts wait only on the Town signs (S7). [Work log](worklogs/claude/20261227-claude-v1-s3-027.md).
+
+<!-- change: 20261227-claude-v1-s3-028 -->
+### 20261227-claude-v1-s3-028 — S3: the Tavern is the adventurers' place; monster hiring is the Monster Mixer's
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Lands with S7's Town cards and E6's walkthrough line.
+- The Tavern page points to the Mixer ("Hire at the Monster Mixer", with free-hire and voucher state) and to Competitor Analysis. No candidates or contracts.
+- Old saves carry over: the Mixer reads the same `company.tavern`. The hiring tests render `HiringBoard`.
+- Gates: tsc 0; vitest 3,840 passed (help-hub fixed in 027); phone e2e 110 passed. The 68 failures (tabs, town, a11y) are S6's Head Office / Blacksmith renames and also fail on bare v1-build. [Work log](worklogs/claude/20261227-claude-v1-s3-028.md).
