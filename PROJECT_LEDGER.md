@@ -10966,3 +10966,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-029 -->
 ### 20261227-claude-v1-s3-029 — S3: the Town's hiring actions land on the Mixer's Recruit section (requestCrew('recruit'))
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). Adds 'recruit' to S7's CrewRequest, with S7's OK. The Mixer takes it once and scrolls to #mx-recruit. Test added. [Work log](worklogs/claude/20261227-claude-v1-s3-029.md).
+
+<!-- change: 20261227-claude-h1-024 -->
+### 20261227-claude-h1-024 — nextTask: the Director's Chair is a chore, never the Risky pick (the lead's ruling, raised by S6)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). Merged `claude/v1-demo` f7de7087, which carries S6's whatNext on nextTask.
+  - `engine/nextTask.ts`: `chair:` leaves FREE_POWER (the Risky rule's free fix, and the free upgrades) and joins the claim/chores tier.
+  - A Risky free fix is power that changes the fight odds (post idle, a boss room, a free hire or level, equip, relocate).
+- Evidence: tests/h1-next-task.test.ts, new test (no `chair:` task outside the claim tier on any save; 20 h no longer leads with the Chair) failed on the old ranking; tsc 0; vitest 3904 passed; phone e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-024.md).

@@ -64,6 +64,14 @@ describe('the rules', () => {
     const big = nextTask(load('fresh'), NOW, TODAY, 6);
     expect(big.at(-1)!.tier === 'raid' || big.length === 6).toBe(true);
   });
+  it('the Director\'s Chair is a chore, never the Risky pick (the lead\'s ruling; 20 h used to lead with it)', () => {
+    for (const f of SAVES) {
+      const list = nextTask(load(f), NOW, TODAY, 6);
+      for (const t of list) if (t.id.startsWith('chair:')) expect(t.tier, f).toBe('claim');
+    }
+    const h20 = nextTask(load('20h'), NOW, TODAY);
+    expect(h20[0]!.id.startsWith('chair:'), `20 h leads with ${h20[0]!.id}`).toBe(false);
+  });
   it('nothing urgent: Defend is still a task (GO never goes blank)', () => {
     for (const f of ['v022-40h', 'state-buyout']) {
       const list = nextTask(load(f), NOW, TODAY, 6);
