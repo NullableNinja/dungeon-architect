@@ -10387,3 +10387,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-047 — Q2: Farm mode guards (≤ 8 h, ≤ supervisor away gold, every golden save) pass on E9's e9-027; the ladder study spends Intel in every sink
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 56378c9f.
 - On e9-026: class-first 62.5% (32 seeds) and the gap of 47 (L143) fail. The gap is for the lead. [Work log](worklogs/claude/20261227-claude-v1-q2-047.md).
+<!-- change: 20261227-claude-v1-q2-048 -->
+### 20261227-claude-v1-q2-048 — Q2: the rival-ladder gap guard is checked at class boundaries only (lead, option (a))
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 41b64edb.
+- matched − best ≤ 15 on each new class's first trip. [Work log](worklogs/claude/20261227-claude-v1-q2-048.md).

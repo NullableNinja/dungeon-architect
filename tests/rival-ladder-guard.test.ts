@@ -7,7 +7,8 @@
 //  3. ladder pace (re-ruled three times, 2026-12-27): one trip = one level; class 1 (Startups) cleared in 15–28 h of play,
 //     classes 2–10 in 20–45 h each; the rival never more than ~10 levels past the company (attempted − matchedLevel);
 //  3b. difficulty bites (lead, 2026-12-27): first-try wins 85–95% on ordinary levels, 45–70% on every 10th level (the CEO
-//     trip), 35–60% on a new class's first level; matched − best ≤ 15 levels;
+//     trip), 35–60% on a new class's first level (the last two over 32 seeds);
+//  3c. matched − best ≤ 15 at class boundaries only (lead, option (a));
 //  4. Intel stays spendable (no pile), and buys little (re-ruled): Intel earned in 40 h buys ≤ 8 legendary forges and
 //     ≤ 25 rare/epic Mixer recruits;
 //  5. the Head Office ledger (lead, 2026-12-27): ≤ +50% all gold in total, ≤ +15% by 40 h; separate from Market Share's +100%.
@@ -193,18 +194,22 @@ describe.runIf(S && env.LONG_GUARDS)('the rival ladder in play (LONG_GUARDS: the
     expect(pct(p.classFirst)).toBeGreaterThanOrEqual(35);
     expect(pct(p.classFirst)).toBeLessThanOrEqual(60);
   }, 3_600_000);
-  // Lead, 2026-12-27: the gap guard skips the first 2 h after trips open (the company's head start when Competitor
-  // Analysis unlocks); after that, matched − best ≤ 15 at every trip.
-  it('guard 3c (lead): from 2 h after trips open, the company never runs more than 15 levels past the ladder', () => {
+  // Lead, 2026-12-27 (option (a)): matched − best ≤ 15 is checked at class boundaries only, on the first trip of each new
+  // class (L101, 201, …): each new class must meet the company. The win-rate bands are the "difficulty bites" guard.
+  it('guard 3c (lead): at every class boundary, the company is at most 15 levels past the ladder (matched − best ≤ 15)', () => {
+    let checked = 0;
     for (const r of runs()) {
-      const open = r.trips[0]!.h;
-      let best = 0, worst = 0, at = '';
+      let best = 0;
+      const seen = new Set<number>();
       for (const t of r.trips) {
-        if (t.h >= open + 2 && t.matched - best > worst) { worst = t.matched - best; at = `h${t.h.toFixed(1)} L${t.level}`; }
+        if (t.level > 1 && t.level % 100 === 1 && !seen.has(t.level)) {
+          seen.add(t.level); checked += 1;
+          expect(t.matched - best, `h${t.h.toFixed(1)} L${t.level}`).toBeLessThanOrEqual(15);
+        }
         if (t.won) best = Math.max(best, t.level);
       }
-      expect(worst, at).toBeLessThanOrEqual(15);
     }
+    expect(checked).toBeGreaterThan(0);
   }, 1_800_000);
   it('guard 4: Intel stays spendable: the cheapest buy costs at most 2 trips’ Intel (lead, 2026-12-27), and with greedy spending the pile stays within 5 trips’ Intel', () => {
     for (const r of runs()) {
