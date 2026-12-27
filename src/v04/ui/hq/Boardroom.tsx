@@ -24,9 +24,11 @@ import { StrategySection } from './StrategySection';
 import { Drawer } from '../paper';
 import { Chip, ChipRow, KitButton, LockChip, Num, PaperTabs } from '../kit';
 import { lockText } from './locks';
+import { BoardMeetingPanel } from '../special/Special'; // docs/50: the Board Meeting, on the Boardroom page
+import { boardAt } from '../../engine/boardMeeting';
 import './boardroom.css';
 
-export type BoardroomSection = 'directors' | 'strategy_board';
+export type BoardroomSection = 'directors' | 'strategy_board' | 'board_meeting'; // S5 (case study Phase 1): Board Meeting in the Boardroom
 
 /** The next party at the frontier, as the threat read sees it (classes), or [] when no raid can start. */
 export function nextParty(c: CompanyState): { n: number; party: ClassId[] } {
@@ -53,12 +55,15 @@ type Filter = 'all' | 'counters' | 'seated';
 export function Boardroom({ company: c, act, section, onSection }: { company: CompanyState; act: Act; section: BoardroomSection; onSection: (s: BoardroomSection) => void }) {
   const joined = directorsOf(c).length, nodes = talentsOwned(c), total = BRANCHES.length * NODES_PER_BRANCH;
   const dirsOpen = isUnlocked(c, 'directors') || joined > 0;
+  const meetOpen = isUnlocked(c, 'board_meetings'), held = meetOpen ? boardAt(c, Date.now())?.held ?? 0 : 0;
   return <section className="br-room" aria-label="Boardroom" data-boardroom={section}>
     <PaperTabs label="Boardroom" value={section} onChange={onSection} items={[
       { id: 'directors', label: dirsOpen ? `Directors ${joined}/${THEME_IDS.length}` : 'Directors' },
       { id: 'strategy_board', label: `Strategy Board ${nodes}/${total}` },
+      ...(meetOpen ? [{ id: 'board_meeting' as const, label: held ? `Board Meeting · ${held}` : 'Board Meeting' }] : []),
     ]} />
-    {section === 'directors'
+    {section === 'board_meeting' && meetOpen ? <BoardMeetingPanel company={c} act={act} />
+      : section === 'directors'
       ? dirsOpen ? <DirectorsSection company={c} act={act} /> : <div className="br-shut"><p className="br-sub">Beaten Dungeon Lords join as Directors. Seat one in a dungeon to boost its raids.</p><LockChip what={lockText('directors')} /></div>
       : <StrategySection company={c} act={act} />}
   </section>;
