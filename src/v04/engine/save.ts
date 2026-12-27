@@ -35,7 +35,7 @@ import { isDirectiveId, repairBoardMeeting } from './boardMeeting'; // v1.0 R-06
 import { repairIntro } from './intro/state';
 import { repairActs } from './acts/state'; // C3 docs/90
 import { quietVeterans } from './intro/progress'; // v1.0 E6: established companies never see the orientation offer (intro on only) // v1.0 E6 docs/74
-import { repairBuildings } from './buildings'; // H1 h1-035 docs/92
+import { repairBuildings } from './buildingsCore'; // H1 h1-035 docs/92 (h1-040: the entry's part)
 import { grandfatherBuildings } from './unlocks'; // H1 h1-039
 import { repairSiteVisit, repairSiteVisits } from './siteVisitSave'; // v1 docs/54 (v2: the light repair; the mode itself is a lazy chunk)
 import { repairPackageA } from './outcomeHooks'; // Package A seam

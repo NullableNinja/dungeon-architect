@@ -8,7 +8,7 @@ import { dungeonOf, layoutOf } from './dungeon';
 import { isBranchStart, walk } from './board';
 import { featureOn } from './features'; // v1.0 E6
 import { newIntro } from './intro/state'; // v1.0 E6
-import { buildingsOn, newBuildings } from './buildings'; // H1 h1-035 docs/92
+import { buildingsOn, newBuildings } from './buildingsCore'; // H1 h1-035 docs/92 (h1-040: the entry's part)
 import { newActs } from './acts/state'; // C3
 
 type ForkPolicy = 'outer' | 'shortcut' | 'landing';
