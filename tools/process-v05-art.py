@@ -470,6 +470,14 @@ def biome(w: Writer, anomalies: list[str]) -> dict:
     if lib is None:
         return meta
     manifest, sheets = lib
+    stage_manifest = root / 'art-source' / 'biome-library' / 'stages' / 'manifest.json'
+    dedicated_v1 = set()
+    if stage_manifest.exists():
+        dedicated_v1 = {
+            (stage['biome'], stage['kind'])
+            for stage in json.loads(stage_manifest.read_text())['entries']
+            if stage['variant'] == 1 and not stage['existing']
+        }
     themes = set(ts_ids('THEME_IDS'))
     for t in manifest.get('themes', []):
         if t.get('division'):
@@ -481,6 +489,8 @@ def biome(w: Writer, anomalies: list[str]) -> dict:
         theme, kind = e.get('themeId'), e.get('kind')
         if theme not in kits:
             anomalies.append(f"biome-library/{e['id']}: unknown theme {theme}"); continue
+        if (theme, kind) in dedicated_v1:
+            continue  # stage_variants owns this output and its floor metadata
         im = crop(sheets[e['sheetId']], e['frames'][0])
         if kind in STAGE_KINDS:
             w.save(im.convert('RGB'), out / 'stages' / f'{theme}-{kind}.webp', (960, 640), quality=80)

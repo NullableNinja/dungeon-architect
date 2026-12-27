@@ -8,7 +8,9 @@ import { describe, expect, it } from 'vitest';
 import { build, type Rollup } from 'vite';
 // @ts-ignore -- a plain .mjs build plugin
 import { artTablePlugin } from '../scripts/art-table.mjs';
-import { FEATURE_DEFAULTS, type FeatureId } from '../src/v04/engine/features';
+import { FEATURE_DEFAULTS } from '../src/v04/engine/features';
+// @ts-ignore -- a plain .mjs build helper
+import { liveChunkFiles } from '../scripts/live-chunks.mjs';
 // @ts-ignore -- a plain .mjs build plugin
 import { rawJsonMinPlugin } from '../scripts/raw-json-min.mjs';
 
@@ -22,7 +24,7 @@ import { rawJsonMinPlugin } from '../scripts/raw-json-min.mjs';
  * to all JS 950,000 and all CSS 156,000 (about 10% headroom).
  * Lead's ruling, 2026-12-27 (20261227-claude-v1-k1-055, docs/43 decisions log): the JS total is what a player can
  * download. `liveJs` counts every chunk the live build can load (the entry plus every lazy chunk except those made only
- * of code behind a switch that is off in the live build, `PREVIEW_ONLY` below) and keeps the 950,000 budget; `allJs`
+ * of code behind a switch that is off in the live build, scripts/live-chunks.mjs) and keeps the 950,000 budget; `allJs`
  * counts everything, preview chunks included, under a second ceiling of 1,100,000, so preview code cannot grow unchecked.
  * Raise one only on purpose, in the same commit as the reason, and record it in docs/qa/v1/perf-a11y-baseline.md §9.
  */
@@ -36,21 +38,10 @@ export const BUNDLE_BUDGET = {
   lazyChunkJs: 80_000,
 } as const;
 /**
- * Where each switch's code lives. A lazy chunk whose every code module matches the paths of switches that are off in the
- * live build (FEATURE_DEFAULTS) is preview-only: the live game never loads it, so `liveJs` leaves it out. When a switch
- * goes live its chunks count again by themselves. A chunk that mixes in any other code always counts, and so does any
- * chunk a counted chunk imports statically (it downloads with it).
+ * Which chunks the live game can load: the one shared rule in scripts/live-chunks.mjs (also the service worker's
+ * precache, so the two never drift). A lazy chunk made only of code behind switches that are off live (FEATURE_DEFAULTS,
+ * `PREVIEW_ONLY` there maps each switch to its paths) is preview-only; any chunk a live chunk imports statically counts.
  */
-export const PREVIEW_ONLY: Partial<Record<FeatureId, readonly RegExp[]>> = {
-  bestiary: [/src\/v04\/(ui|engine)\/bestiary\//],
-  liveEvents: [/src\/v04\/(ui|engine)\/liveEvents\//],
-  endless: [/src\/v04\/(ui|engine)\/endless\//],
-  names2: [/src\/v04\/engine\/names2\.ts$/, /src\/v04\/content\/names2\//, /src\/v04\/content\/looks\/presentation\.json/],
-  intro: [/src\/v04\/ui\/intro\//],
-  leapfrog: [/src\/v04\/engine\/leapfrog\w*\.ts$/, /src\/v04\/ui\/system\/(SideGauge\.tsx|leapfrog\.css)$/],
-  trueScale: [/src\/v04\/(engine\/trueScale\.ts|ui\/trueScaleSprite\.tsx|engine\/lookMetrics\.json|content\/looks\/sizes\.json)$/],
-  rivalLadder: [/src\/v04\/engine\/rivalLadderFarm\.ts$/],
-};
 /** Modules that must stay out of the entry chunk (each is a dynamic import today). */
 export const MUST_STAY_LAZY = [
   'src/v04/ui/music/director.ts', // doc 77: the synths load after the first tap with Music on
@@ -78,15 +69,7 @@ describe('budget: bundle size and lazy chunks', () => {
     const entry = chunks.find(c => c.isEntry)!;
     expect(entry, 'the entry chunk').toBeTruthy();
     const entryCss = [...(entry.viteMetadata?.importedCss ?? [])];
-    const offPaths = (Object.entries(PREVIEW_ONLY) as [FeatureId, readonly RegExp[]][]).filter(([id]) => !FEATURE_DEFAULTS[id]).flatMap(([, re]) => re);
-    const previewOnly = (c: Rollup.OutputChunk) => !c.isEntry && Object.entries(c.modules).filter(([, m]) => m.renderedLength > 0)
-      .every(([id]) => offPaths.some(re => re.test(id.replace(/\\/g, '/'))));
-    // A preview-only chunk that a counted chunk imports statically downloads with it, so it counts too (to a fixed point).
-    const live = new Set(chunks.filter(c => !previewOnly(c)).map(c => c.fileName));
-    for (let grew = true; grew;) {
-      grew = false;
-      for (const c of chunks) if (live.has(c.fileName)) for (const i of c.imports) if (!live.has(i)) { live.add(i); grew = true; }
-    }
+    const live = liveChunkFiles(chunks, FEATURE_DEFAULTS);
     const preview = chunks.filter(c => !live.has(c.fileName));
     const size = {
       entryJs: gz(entry.code),

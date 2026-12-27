@@ -90,6 +90,11 @@ class PortraitStagesTest(unittest.TestCase):
             self.v.validate('PS1', strict)
         self.assertIn(message, str(caught.exception))
 
+    def test_empty_library_passes(self):
+        self.v.validate(None)  # no portrait/manifest.json yet: PASS: 0 portrait stages
+        with self.assertRaises(AssertionError):
+            self.v.validate('PS1')
+
     def test_processor_and_validator(self):
         build(self.tree)
         run = process(self.tree)

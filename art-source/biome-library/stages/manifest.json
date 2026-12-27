@@ -14,8 +14,8 @@
       "place": "The Boiler Annex",
       "camera": "straight",
       "floorBand": {
-        "y": 630,
-        "height": 394,
+        "y": 665,
+        "height": 359,
         "estimated": false
       }
     },
@@ -29,8 +29,8 @@
       "place": "The Mop Closet Bullpen",
       "camera": "straight",
       "floorBand": {
-        "y": 665,
-        "height": 359,
+        "y": 652,
+        "height": 372,
         "estimated": false
       }
     },
@@ -44,8 +44,8 @@
       "place": "The Fuse Room",
       "camera": "three_quarter",
       "floorBand": {
-        "y": 629,
-        "height": 395,
+        "y": 674,
+        "height": 350,
         "estimated": false
       }
     },
@@ -56,11 +56,11 @@
       "variant": 4,
       "file": "basement-battle-v4.webp",
       "existing": false,
-      "place": "Lost Property Cage",
+      "place": "The Copy Room",
       "camera": "deep",
       "floorBand": {
-        "y": 602,
-        "height": 422,
+        "y": 650,
+        "height": 374,
         "estimated": false
       }
     },
@@ -221,11 +221,11 @@
       "variant": 3,
       "file": "basement-boss_final-v3.webp",
       "existing": false,
-      "place": "Main Boiler Floor",
+      "place": "The Payroll Clock",
       "camera": "three_quarter",
       "floorBand": {
-        "y": 646,
-        "height": 378,
+        "y": 653,
+        "height": 371,
         "estimated": false
       }
     },
@@ -249,14 +249,14 @@
       "biome": "crypt",
       "kind": "battle",
       "variant": 1,
-      "file": "../../v04/backgrounds/battle_crypt.webp",
-      "existing": true,
-      "place": "The Vestry",
+      "file": "crypt-battle-v1.webp",
+      "existing": false,
+      "place": "Expired Contracts",
       "camera": "straight",
       "floorBand": {
-        "y": 604,
-        "height": 420,
-        "estimated": true
+        "y": 647,
+        "height": 377,
+        "estimated": false
       }
     },
     {
@@ -266,11 +266,11 @@
       "variant": 2,
       "file": "crypt-battle-v2.webp",
       "existing": false,
-      "place": "The Urn Store",
+      "place": "Bone Inventory",
       "camera": "straight",
       "floorBand": {
-        "y": 598,
-        "height": 426,
+        "y": 644,
+        "height": 380,
         "estimated": false
       }
     },
@@ -281,11 +281,11 @@
       "variant": 3,
       "file": "crypt-battle-v3.webp",
       "existing": false,
-      "place": "The Filing Catacomb",
+      "place": "Shift Handover",
       "camera": "three_quarter",
       "floorBand": {
-        "y": 671,
-        "height": 353,
+        "y": 634,
+        "height": 390,
         "estimated": false
       }
     },
@@ -299,8 +299,8 @@
       "place": "The Overflow Ossuary",
       "camera": "deep",
       "floorBand": {
-        "y": 634,
-        "height": 390,
+        "y": 668,
+        "height": 356,
         "estimated": false
       }
     },
@@ -446,11 +446,11 @@
       "variant": 2,
       "file": "crypt-boss_final-v2.webp",
       "existing": false,
-      "place": "The Great Filing Sarcophagus",
+      "place": "The Director's Archive",
       "camera": "straight",
       "floorBand": {
-        "y": 582,
-        "height": 442,
+        "y": 649,
+        "height": 375,
         "estimated": false
       }
     },
@@ -489,14 +489,14 @@
       "biome": "vault",
       "kind": "battle",
       "variant": 1,
-      "file": "../../v04/backgrounds/battle_vault.webp",
-      "existing": true,
-      "place": "the strongroom",
+      "file": "vault-battle-v1.webp",
+      "existing": false,
+      "place": "The Strongroom · Night Deposit",
       "camera": "straight",
       "floorBand": {
-        "y": 620,
-        "height": 404,
-        "estimated": true
+        "y": 659,
+        "height": 365,
+        "estimated": false
       }
     },
     {
@@ -509,8 +509,8 @@
       "place": "The Counting House",
       "camera": "straight",
       "floorBand": {
-        "y": 606,
-        "height": 418,
+        "y": 626,
+        "height": 398,
         "estimated": false
       }
     },
@@ -524,8 +524,8 @@
       "place": "Deposit Box Corridor",
       "camera": "three_quarter",
       "floorBand": {
-        "y": 686,
-        "height": 338,
+        "y": 638,
+        "height": 386,
         "estimated": false
       }
     },
@@ -539,8 +539,8 @@
       "place": "The Coin Laundry",
       "camera": "deep",
       "floorBand": {
-        "y": 682,
-        "height": 342,
+        "y": 608,
+        "height": 416,
         "estimated": false
       }
     },
@@ -669,14 +669,14 @@
       "biome": "vault",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../vault/boss_final.webp",
-      "existing": true,
-      "place": "the heart vault",
+      "file": "vault-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Infernal Audit",
       "camera": "straight",
       "floorBand": {
-        "y": 644,
-        "height": 380,
-        "estimated": true
+        "y": 649,
+        "height": 375,
+        "estimated": false
       }
     },
     {
@@ -729,14 +729,14 @@
       "biome": "sewer",
       "kind": "battle",
       "variant": 1,
-      "file": "../sewer/battle.webp",
-      "existing": true,
-      "place": "the valve junction",
+      "file": "sewer-battle-v1.webp",
+      "existing": false,
+      "place": "Valve Junction · Shift Dispatch",
       "camera": "straight",
       "floorBand": {
-        "y": 624,
-        "height": 400,
-        "estimated": true
+        "y": 614,
+        "height": 410,
+        "estimated": false
       }
     },
     {
@@ -749,8 +749,8 @@
       "place": "The Overflow Channel",
       "camera": "straight",
       "floorBand": {
-        "y": 636,
-        "height": 388,
+        "y": 635,
+        "height": 389,
         "estimated": false
       }
     },
@@ -764,8 +764,8 @@
       "place": "The Grate Gallery",
       "camera": "three_quarter",
       "floorBand": {
-        "y": 579,
-        "height": 445,
+        "y": 620,
+        "height": 404,
         "estimated": false
       }
     },
@@ -779,8 +779,8 @@
       "place": "Lost Ducks Office",
       "camera": "deep",
       "floorBand": {
-        "y": 585,
-        "height": 439,
+        "y": 614,
+        "height": 410,
         "estimated": false
       }
     },
@@ -959,8 +959,8 @@
       "place": "The Treatment Plant",
       "camera": "deep",
       "floorBand": {
-        "y": 593,
-        "height": 431,
+        "y": 617,
+        "height": 407,
         "estimated": false
       }
     },
@@ -969,14 +969,14 @@
       "biome": "foundry",
       "kind": "battle",
       "variant": 1,
-      "file": "../foundry/battle.webp",
-      "existing": true,
+      "file": "foundry-battle-v1.webp",
+      "existing": false,
       "place": "the forge floor",
       "camera": "straight",
       "floorBand": {
-        "y": 596,
-        "height": 428,
-        "estimated": true
+        "y": 637,
+        "height": 387,
+        "estimated": false
       }
     },
     {
@@ -989,8 +989,8 @@
       "place": "The Casting Line",
       "camera": "straight",
       "floorBand": {
-        "y": 663,
-        "height": 361,
+        "y": 638,
+        "height": 386,
         "estimated": false
       }
     },
@@ -1004,8 +1004,8 @@
       "place": "The Slag Yard",
       "camera": "three_quarter",
       "floorBand": {
-        "y": 656,
-        "height": 368,
+        "y": 647,
+        "height": 377,
         "estimated": false
       }
     },
@@ -1019,8 +1019,8 @@
       "place": "The Tool Crib",
       "camera": "deep",
       "floorBand": {
-        "y": 597,
-        "height": 427,
+        "y": 632,
+        "height": 392,
         "estimated": false
       }
     },
@@ -1184,8 +1184,8 @@
       "place": "The Crucible Pour",
       "camera": "three_quarter",
       "floorBand": {
-        "y": 622,
-        "height": 402,
+        "y": 636,
+        "height": 388,
         "estimated": false
       }
     },

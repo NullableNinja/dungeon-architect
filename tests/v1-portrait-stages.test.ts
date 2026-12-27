@@ -33,7 +33,7 @@ describe('portrait stage maths', () => {
   it('feet stand on the manifest floor row (floor_y), less the sprite\'s 6 px foot margin; landscape rooms keep 44 px', () => {
     const k = ROOM_W / 1170;
     expect(floorStyle({ portrait: panel })!['--sv-floor']).toBe(`calc(max(${(190 * k).toFixed(1)}px, ${((190 / 1560) * 100).toFixed(2)}%) - 6px)`);
-    expect(floorStyle(roomUrl(0, 3))).toBeUndefined();
+    expect(floorStyle(roomUrl(0, 8))).toBeUndefined(); // A1: chapter 8 has no portrait panels yet (PS2 filled 1–4)
   });
   it('the divider post is gone for every room; actors read the floor variable', () => {
     const css = readFileSync('src/v04/ui/siteVisit/siteVisit.css', 'utf8');
