@@ -146,3 +146,19 @@ New floors start at y576–668. The maximum edge share is 0.00478 and the neares
 ## ND-7 · The Executive Floor
 
 The four fight kinds share the marble, glass and lava skyline materials. The wine cellar, private lift and Chairman’s study turn the camera. The corridor rooms pull it toward a bright destination. All 16 foreground bands were reviewed on 390 px previews with unit silhouettes.
+
+## Row 2 finish · Basement through Foundry
+
+The five ImageGen cardstock plates use softly layered flagstones. Each of the 25 openings uses its biome’s palette with room-specific lightness. The texture was registered to the existing actor floor rows. Compositing preserves pixels above the floor band before encoding, apart from the localized Basement clock-face edit.
+
+| Biome | Floor palette | Prior hue spread | Revised hue spread | Closest scene pair |
+|---|---|---:|---:|---:|
+| Basement | Smoked brown | 26.00° | 0.33° | 24.03/255 |
+| Crypt | Cool plum | 58.93° | 1.81° | 23.92/255 |
+| Vault | Muted wine | 135.10° | 0.34° | 22.05/255 |
+| Sewer | Ash violet | 175.46° | 3.71° | 22.01/255 |
+| Foundry | Cinder brown | 165.27° | 1.45° | 22.23/255 |
+
+Floor luminance standard deviation increased from 0.96–6.20 to 8.38–9.06 on the 0–255 scale. The maximum strong-edge share is 0.0287% and the furthest strongest band is 14 px from its registered floor row. The Basement Heart’s connected red silhouette grew from 170 × 140 to 253 × 196 source px and gained 82% area. The sculptural folds sit inside the existing payroll-clock clip and above the chute and card slot.
+
+See the refreshed [Basement](contact_basement.webp), [Crypt](contact_crypt.webp), [Vault](contact_vault.webp), [Sewer](contact_sewer.webp), [Foundry](contact_foundry.webp) and [Heart comparison](contact_all.webp) sheets.
