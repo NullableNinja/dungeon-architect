@@ -12074,3 +12074,11 @@ Each commit must include at least one new change marker. Include date/time with 
   - The cache key carries the source's generation; no source means today's list exactly.
   - E9 owns the source (a lazy `leapfrogGo` module reading leapfrogView, registered at boot when `leapfrog` is on).
 - Evidence: new test in tests/h1-next-task.test.ts. It failed before (no `setTaskSource`) and checks the control (without `replacesPaid` the paid fix is listed); tsc 0; vitest 4064 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-027.md).
+<!-- change: 20261227-claude-v1-q2-069 -->
+### 20261227-claude-v1-q2-069 — Q2: two sides on E9's a03c3358 (L80 steps, levelsPerStep 20): 35/36, one seed waits 2.21 h; 24552e4a (36/36) recommended for the preview
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 1b9b59e8.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-069.md).
+<!-- change: 20261227-claude-v1-q2-070 -->
+### 20261227-claude-v1-q2-070 — Q2: two sides confirmed green, 36/36, on E9's head 18e9220c (24552e4a's defaults restored)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 35417e72.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-070.md).
