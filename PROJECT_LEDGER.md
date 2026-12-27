@@ -12407,3 +12407,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged S2 3575f5b5, S7 87b2db84, S3 da7fa368, H1 a0676550, K1 fb43f4d8 and v1-build dfffb615 (leapfrog: P). Entry JS gzip -9 555,542 / 575,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,118 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-044.md).
+
+<!-- change: 20261227-claude-v1-k1-053 -->
+### 20261227-claude-v1-k1-053 — Reverts k1-052: the Site Visit stays a full takeover (lead's ruling, logged in doc 43)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). **Gates:** the CSS is identical to b859d205's (e2e 178 passed, 2 skipped). [Work log](worklogs/claude/20261227-claude-v1-k1-053.md).
