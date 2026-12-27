@@ -11052,3 +11052,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - `intelSinks` skips a bonus at its top level.
 - `heroUpgradeCost(c, item)` = forge × 0.25 × level.
 - tsc 0; 40 targeted tests pass. [Work log](worklogs/claude/20261227-claude-v1-e9-035.md).
+
+<!-- change: 20261226-claude-v1-i2-050 -->
+### 20261226-claude-v1-i2-050 — I2 wiring: take Q2 rival-ladder-guard test for E9 ladder settings
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `tests/rival-ladder-guard.test.ts` taken from Q2's own branch (claude/v1-q2 `41b64ed`, Q2 owns tests/*guard*): v1-build carried an older copy that asserts the pre-gap-ruling jump at every 10th level and fails against E9's restored ladder settings (e9-031); Q2's current file reads `ladderFoeScale`. Rival ladder, hero roster and bundle tests: 49 passed / 10 skipped. [Work log](worklogs/claude/20261226-claude-v1-i2-050.md).
