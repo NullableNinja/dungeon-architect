@@ -429,7 +429,7 @@
     "battle": {
      "floorTop": 0.6133,
      "floorHeight": 0.3867,
-     "estimated": true
+     "estimated": false
     },
     "boss_mini": {
      "floorTop": 0.6455,
@@ -2135,7 +2135,7 @@
       "place": "the crystal library",
       "floorTop": 0.6133,
       "floorHeight": 0.3867,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Potion Lab",

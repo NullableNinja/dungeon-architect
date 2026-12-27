@@ -162,3 +162,11 @@ The five ImageGen cardstock plates use softly layered flagstones. Each of the 25
 Floor luminance standard deviation increased from 0.96–6.20 to 8.38–9.06 on the 0–255 scale. The maximum strong-edge share is 0.0287% and the furthest strongest band is 14 px from its registered floor row. The Basement Heart’s connected red silhouette grew from 170 × 140 to 253 × 196 source px and gained 82% area. The sculptural folds sit inside the existing payroll-clock clip and above the chute and card slot.
 
 See the refreshed [Basement](contact_basement.webp), [Crypt](contact_crypt.webp), [Vault](contact_vault.webp), [Sewer](contact_sewer.webp), [Foundry](contact_foundry.webp) and [Heart comparison](contact_all.webp) sheets.
+
+## Row 2 · Arcane Tower, Level B13 and The Hold Line
+
+- **Arcane Tower** has four distinct room scenes for Crystal Library, Potion Lab, Scroll Copy Room and Spiral Stair Landing. The Orrery supplies its first selected Heart.
+- **Level B13** has four distinct room scenes for Bay 13B, Trolley Graveyard, Stairwell Landing and Endless Ramp. The Ticket Barrier supplies its first selected Heart.
+- **The Hold Line** has four distinct room scenes for Cubicle Farm, Headset Wall, Break-Out Booths and Endless Aisle. The Call Recording Archive supplies its first selected Heart.
+
+The floor coordinates and all runtime IDs remain as registered. The maximum strong foreground edge share is 0.0187% and the closest same-kind stage pair differs by 22.57/255. See the updated [Tower](contact_tower.webp), [Level B13](contact_parking.webp), [Hold Line](contact_callcentre.webp) and [Heart](contact_all.webp) sheets.

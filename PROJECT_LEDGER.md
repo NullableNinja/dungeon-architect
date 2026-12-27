@@ -12166,3 +12166,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - intro, names2, recruitTiers and rivalLadder turned on here fail 61 non-art tests against this branch's older copies of their code;
   - acts and leapfrog are not on this branch.
 - Evidence: vitest 0 failures with trueScale on; tsc 0; bundle entry 573,129 / 575,000 (+8 B). [Work log](worklogs/claude/20261227-claude-v1-a1-037.md).
+
+<!-- change: 20261227-codex-row2-landscape-1-001 -->
+### 20261227-codex-row2-landscape-1-001 — Row 2 stages for Arcane Tower, Level B13 and The Hold Line
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-1` into `claude/v1-a1`.
+- Repainted 12 ordinary rooms and the three first selected Hearts, preserving stage IDs, ground geometry and the original Tower fallback. The full Row 2 landscape list now has 40 of 240 completed stage slots.
+- The art writers emitted 15 runtime WebPs, all 48 affected stage slots and the 240-slot manifest inventory passed, and all 15 runtime files served their verified bytes. [Work log](worklogs/codex/20261227-codex-row2-landscape-1-001.md).
