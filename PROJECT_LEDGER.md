@@ -10536,6 +10536,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Each request is one-shot and holds under StrictMode. No new navigation.
 - Gates: tsc 0; vitest 3,707 passed; phone e2e 164 passed. The 2 failures are load flakes that pass alone with and without this change. [Work log](worklogs/claude/20261227-claude-v1-s3-023.md).
 
+<!-- change: 20261227-claude-demo1-044 -->
+### 20261227-claude-demo1-044 — six buildings: Q3's Notice Board row, S7's Town hub updates, the S4 Blacksmith page, the S2 Dungeons page, the S3 Monster Mixer, S6, K1
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base ea5b243d, which the lead fast-forwarded to `claude/v1-build`. Merged q3 @ a06ca8f6, v1-town @ e0b769f6, s4 @ b7eb3c8e, s2 @ a93b9b2b, s3 @ 413e0a69, s6 @ d3a27564 and k1 @ 40c34313.
+- Resolutions in the route table: S7's post_idle and briefing rows (0 taps; briefing kind I, per Q3); Q3's Board Meeting row; S4's Blacksmith rows, keeping S6's code-name alias and adding 'Inventory'.
+- Resolutions in rooms.ts: S6's room names, with S4's Blacksmith line; the index keeps S6's "where" text and adds S4's Inventory and Blacksmith › Audits.
+- Resolutions in tests: the v10-navigation hire step follows S3 (hiring is in the Monster Mixer), and the Forge step follows S4 (#bs-forge). In the e2e files, the room is titled Blacksmith and the back button reads Head Office.
+- Still held: H1 39dd11a1 (the odds.ts conflict with S2). Skipped: none.
+- Evidence: tsc 0; vitest 3849 passed, 0 failed (the bundle budget passes); preview build OK; smoke clean (fresh, 20h, the five hub entries, no page errors). The FAB is hidden in the walkthrough and in a raid; Competitor Analysis, the Notice Board, deep links, the Directory and Branch Offices are clean. [Work log](worklogs/claude/20261227-claude-demo1-044.md).
+
 <!-- change: 20261227-claude-demo1-043 -->
 ### 20261227-claude-demo1-043 — six buildings: S7's Town hub, S6's one-name sweep, K1's GO bar; three rooms leave the entry chunk
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged v1-town @ 8423bc75, s6 @ a054e885 and k1 @ 7eb3002c (the GO bar with the six-tab bar reverted, so c3ce9d10's net effect is nil).
