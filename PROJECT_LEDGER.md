@@ -13847,3 +13847,12 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-071 -->
 ### 20261227-claude-v1-k1-071 — The Expand adapter stays lazy-safe for h1-040: the doc shows lazy registration, and a guard test bars a value import of the building table
 - Date: 2026-12-27 UTC. Actor: Claude (K1). No runtime change; tsc 0; 21/21 in the kit's Expand and chest tests. [Work log](worklogs/claude/20261227-claude-v1-k1-071.md).
+
+<!-- change: 20261227-claude-v1-k1-072 -->
+### 20261227-claude-v1-k1-072 — The unlock memo, paced (the lead's ruling for Tommy): one building per memo, never repeated, the rest taught in place and kept in "New"
+- Date: 2026-12-27 UTC. Actor: Claude (K1), leading.
+- **What changed:** new engine/unlockQueue.ts (`memoPick`, `queueRest`, `contextDue`, `queueSkipped`). The memo's Show me is a link and Got it stays secondary (GO is the one red button). Everything, A to Z opens on "New" (every unread department), and the Menu row counts them.
+- **Why:** Show me used to file only its own row, so the memo came back once per department.
+- **Tests:** k1-unlock-queue 10/10; e2e k1-unlock-memo replays the eight-unread save; captures at 390×844 in docs/audits/k1-072-unlock-memo. The V04App wiring is k1-073.
+- **Gates:** tsc 0; vitest 4410 passed, 0 failed; e2e 146 + 4 passed (k1-*, tabs, a11y, first-session, dungeons-first, nav-depth, town, qa-v011, pkga, results, crew). k1-gobar-layout lengthens the memo in-page now that a memo carries at most two departments.
+- [Work log](worklogs/claude/20261227-claude-v1-k1-072.md).
