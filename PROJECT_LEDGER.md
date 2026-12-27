@@ -10936,3 +10936,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (K1). The GO-mode routes open the Town hub's buildings from the Directory. The S6 names are kept.
 - **Gates:** tsc 0; vitest 3849 passed, 0 failed; normal phone and small e2e 89 passed, 1 skipped each.
 - Preview with the GO bar on: phone 47 passed, 1 failed; small 46 passed, 2 failed. All three also fail with the GO bar off, so they predate this work: town:32 (Store is a 7th card) and small a11y:22 (a Mixer bulk button partly obscured). [Work log](worklogs/claude/20261227-claude-v1-k1-032.md).
+
+<!-- change: 20261227-claude-v1-k1-033 -->
+### 20261227-claude-v1-k1-033 — K1: GO reads H1's nextTask (uxNextTask); long-press shows its first three
+- Date: 2026-12-27 UTC. Actor: Claude (K1), on the lead's and H1's spec (h1-022).
+- GO shows `title · sub` and runs the task with `runStep` (the Defend handler covers resume and defend). It is Defend on the Dungeons page and when the engine's first task is the next raid. It reads `useOddsVersion` and no longer reads `whatNext`.
+- **Gates:** tsc 0; vitest 3903 passed, 0 failed; entry JS 573,459 / 575,000 gzip; preview phone, five core specs, 48 of 48. [Work log](worklogs/claude/20261227-claude-v1-k1-033.md).
