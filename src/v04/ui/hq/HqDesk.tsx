@@ -339,7 +339,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
     {/* until their buildings take them (Tavern, Notice Board, Blacksmith, Dungeons): one row of chips, never stacked cards */}
     <nav className="ho-elsewhere" aria-labelledby="ho-else-h"><h3 id="ho-else-h" className="hq-section-sub">Elsewhere</h3>
       <div className="k-chiprow">
-        {elsewhere.map(t => <button key={t.id} type="button" className="k-chip ds-press" data-hq={t.id} onClick={() => go(t.id === 'site_visit' ? { room: 'competitor' } : t.target, t.feature)}><span>{t.name}</span></button>)}
+        {elsewhere.map(t => <button key={t.id} type="button" className="k-chip ds-press" data-hq={t.id} onClick={() => go(t.id === 'site_visit' ? { room: 'tavern' } : t.target, t.feature)}><span>{t.name}</span></button>)}
         {isUnlocked(c, 'remodel') && <button type="button" className="k-chip ds-press" data-hq="remodel" disabled={raidHere} onClick={() => { play('tap'); setRemodel(true); }}><span>Remodel D{front.n}</span></button>}
         <button type="button" className="k-chip ds-press" data-hq="everything" onClick={() => { play('tap'); onAtoZ(); }}><span>A to Z</span></button>
       </div>
