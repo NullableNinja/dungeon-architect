@@ -42,6 +42,7 @@ import {
   type Agent, type Buff, type BuildView, type DayLog, type FieldReport, type FoeSpec, type Fight, type HeroSnap, type IntelLines, type SiteVisitDept, type SiteVisitState, type Stage,
 } from './siteVisitCore';
 import { agentName, deptAt, siteVisitsOpen } from './siteVisitSave';
+import { ladderMilestoneLine, ladderRival, loadLadderFirms } from './rivalLadderFirms'; // C2: a ladder trip's firm (the catalog loads only while rivalLadder is on)
 import { ladderChapter, ladderFoeScale, ladderOn, ladderPay, ladderPowerOf, ladderTier, nextLadderLevel, recordLadder } from './rivalLadder'; // Tommy 2026-12-27: the rival ladder
 export { agentName }; // REX22-07: it lives with the save repair, which rebuilds a lost name
 import { addItems, agentOnRoster, baseGrade, chapSpecial, fieldStart, kitGradeOf, recruitHero, rosterOf, slotKey } from './siteVisitAgents';
@@ -108,7 +109,14 @@ const chapterTheme = (chapter: number, offset = 0): ThemeId => ORIGINAL_THEME_ID
 export const visitTheme = (v: Pick<SiteVisitState, 'chapter'>) => chapterTheme(v.chapter);
 export const lordTheme = (v: Pick<SiteVisitState, 'chapter'>, day: number) => chapterTheme(v.chapter, Math.max(0, Math.floor(day / VISIT.bossDay) - 1));
 /** v2: the visit's rival (the chapter is the rival, docs/58 §3.2). */
-export const visitRival = (v: Pick<SiteVisitState, 'chapter'>) => rivalOf(v.chapter);
+void loadLadderFirms(); // C2: a no-op with the switch off (the live build never requests the catalog)
+/** The rival a visit plays: a ladder trip's C2 firm (name, premises, signs, CEO) over its chapter's fight; else the chapter's rival. */
+export const visitRival = (v: Pick<SiteVisitState, 'chapter'> & Partial<Pick<SiteVisitState, 'ladder'>>) =>
+  (v.ladder !== undefined ? ladderRival(v.ladder, rivalOf(v.chapter)) : rivalOf(v.chapter));
+/** The rival a Field Report names: a ladder trip's firm, else the chapter's rival. */
+export const reportRival = (r: Pick<FieldReport, 'chapter' | 'ladder'>) => (r.ladder ? ladderRival(r.ladder.level, rivalOf(r.chapter)) : rivalOf(r.chapter));
+/** A ladder trip's milestone line (the firm's, on its 10th-level CEO trip) once completed; null otherwise. */
+export const reportMilestone = (r: Pick<FieldReport, 'ladder'>) => (r.ladder?.completed ? ladderMilestoneLine(r.ladder.level) : null);
 /** The rival's numbers: its leaning over the v1 tuning (docs/58 §3.1). */
 export function tuneOf(chapter: number) {
   const t = rivalOf(chapter).tune;
@@ -967,13 +975,13 @@ export const eliteIntro = (v: Pick<SiteVisitState, 'chapter' | 'day'>, foe: FoeS
  * A CEO's line at its phase card (copy): the day-30 CEO's phase 2, or the Overtime Acting CEO's (the copy's phase 3,
  * since the runtime CEO fights in two phases and the Acting CEO is its second fight). Undefined when the copy has none.
  */
-export const ceoPhaseQuote = (v: Pick<SiteVisitState, 'chapter' | 'day'>): string | undefined => {
-  const lines = rivalOf(v.chapter).ceo.lines;
+export const ceoPhaseQuote = (v: Pick<SiteVisitState, 'chapter' | 'day'> & Partial<Pick<SiteVisitState, 'ladder'>>): string | undefined => {
+  const lines = visitRival(v).ceo.lines;
   return v.day > VISIT.bossDay ? lines?.phase3 : lines?.phase2;
 };
 /** The CEO's phase card line: "Phase 2: Redundancy Round. Mortimer Coalbrook hits very hard." */
-export function phaseLine(v: Pick<SiteVisitState, 'chapter' | 'day'>, phase: 1 | 2): string {
-  const ceo = rivalOf(v.chapter).ceo;
+export function phaseLine(v: Pick<SiteVisitState, 'chapter' | 'day'> & Partial<Pick<SiteVisitState, 'ladder'>>, phase: 1 | 2): string {
+  const ceo = visitRival(v).ceo;
   const p = v.day > VISIT.bossDay ? ceo.phases[2 - phase]! : ceo.phases[phase - 1]!;
   return `Phase ${phase}: ${p.name}. ${ceo.name} ${p.hint}.`;
 }

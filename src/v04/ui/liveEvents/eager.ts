@@ -15,8 +15,7 @@ let loading: Promise<unknown> | null = null;
 /** Load the runtime (and warm the raid strip and the hub) once the switch is on. Safe to call repeatedly. */
 export function loadLiveEvents(): Promise<unknown> {
   if (!loading) loading = Promise.all([
-    import('../../engine/liveEvents/runtime').then(m => { tick = m.liveEventsTick; }),
-    import('./RaidStrip'), import('./HostImpl'),
+    import('./lazyCore').then(m => { tick = m.liveEventsTick; }), // the tick, the raid strip, the host and Today's Job: one chunk
   ]).catch(() => { loading = null; });
   return loading;
 }

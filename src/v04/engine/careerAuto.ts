@@ -22,8 +22,7 @@ import { isEarned } from './unlocks';
 import type { MonsterInstance } from './types';
 
 /** The general ranking (was simulate.ts `CAREER_PRIORITY`): a path ranks by its best effect, lower is better. */
-export const CAREER_PRIORITY: CareerEffectKind[] = ['post_stat_pct', 'stat_pct', 'shield_start', 'enemy_stat_pct', 'lifesteal', 'heal_pct', 'heal_post', 'ignore_def', 'splash',
-  'taunt', 'weaken_on_hit', 'skill_level', 'poison_stack', 'cleanse_once', 'xp_pct', 'trap_pct', 'gold_pct', 'loot_upgrade', 'bones_per_fight', 'vault_guard', 'room_cost_pct', 'memo_pct', 'hire_pct'];
+export const CAREER_PRIORITY = 'post_stat_pct stat_pct shield_start enemy_stat_pct lifesteal heal_pct heal_post ignore_def splash taunt weaken_on_hit skill_level poison_stack cleanse_once xp_pct trap_pct gold_pct loot_upgrade bones_per_fight vault_guard room_cost_pct memo_pct hire_pct'.split(' ') as CareerEffectKind[];
 export const pathScore = (path: CareerPath) => Math.min(...path.effects.map(e => CAREER_PRIORITY.indexOf(e.kind)));
 
 const TANK_STATS = new Set(['hp', 'def', 'res']);

@@ -1,6 +1,6 @@
 /*
  * The v2 shell skin (K1; LANGUAGE.md §6b, kit.css §25, Tommy's mock-ups). It restyles the live shell's DOM in place:
- * shell/Hud.tsx (.ds-hud), Navigation.tsx (.ds-titlebar, .ds-bar5, .ds-defend) and the room body (.ds-app > .v4-content).
+ * shell/Hud.tsx (.ds-hud), Navigation.tsx (.ds-titlebar) and the room body (.ds-app > .v4-content). The bar is shell/v2-gobar.css.
  * No selector or aria changes, so rooms and e2e keep working. Every rule is prefixed with .ds-app (or :root.ds-…)
  * so it outranks system.css and theme09.css whatever the load order. Raid mode (.v6-raid-mode) is untouched.
  */
@@ -30,41 +30,8 @@
 .ds-app .ds-titlebar:not(.is-root) { min-height: 56px; margin: -10px -10px 10px; padding: 0 var(--s2); border-radius: var(--panel-r) var(--panel-r) 0 0;
   background: var(--v2-strip); box-shadow: inset 0 -1px 0 var(--edge-dk); }
 .ds-app .ds-titlebar h1 { font: 400 var(--t-v2-title)/1 var(--f-brush); color: var(--ink-strong); }
-.ds-app .ds-titlebar .ds-back { min-height: var(--tap); padding: 0 14px 0 8px; border-radius: 12px; background: var(--v2-card); color: var(--ink-strong); font: 400 var(--t-h2)/1 var(--f-brush);
-  box-shadow: 0 2px 0 var(--edge-dk), 0 1px 3px var(--v2-umber-25); }
 .ds-app .ds-titlebar .ds-info { width: var(--tap); height: var(--tap); border-radius: 10px; background: var(--v2-card); color: var(--role-crew-ink); font: 900 var(--t-v2-help)/1 var(--f-body);
   box-shadow: 0 2px 0 var(--edge-dk), 0 1px 3px var(--v2-umber-25); }
-
-/* ---- the dark five-slot bar: equal slots, active = cream with a gold underline, Defend = a dark tab ---------------- */
-.ds-app .ds-bar5 { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; gap: 6px; min-height: var(--v2-bar-h);
-  padding: 4px var(--panel-gap) calc(6px + env(safe-area-inset-bottom)); background: var(--v2-frame); box-shadow: none; }
-.ds-app .ds-tab, .ds-app .ds-defend { position: relative; height: auto; min-height: 60px; margin: 0; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 4px 2px;
-  border: 0; border-radius: 12px; background: linear-gradient(var(--v2-tab-hi), var(--v2-tab-lo)); color: var(--v9-page-hi);
-  font: 800 var(--t-v2-tab)/1 var(--f-body); box-shadow: inset 0 1px 0 var(--v2-white-08), 0 2px 0 var(--v2-black); transform: none; }
-.ds-app .ds-tab .v4-ui-icon, .ds-app .ds-defend .k-die { width: 28px; height: 28px; filter: none; }
-.ds-app .ds-tab[aria-current] { color: var(--v9-page-hi); background: linear-gradient(var(--v2-tab-hi), var(--v2-tab-lo)); box-shadow: inset 0 -3px 0 var(--gold-frame-dk), 0 2px 0 var(--v2-black); transform: none; }
-.ds-app .ds-tab[aria-current='page'] { background: var(--v2-card); color: var(--ink-strong); box-shadow: inset 0 -4px 0 var(--gold-frame), 0 2px 0 var(--v2-black); transform: none; }
-.ds-app .ds-tab[aria-current='page'].ds-press.is-pressed, .ds-app .ds-tab.ds-press.is-pressed { transform: scale(var(--press-btn)); }
-.ds-app .ds-tab > .ds-badge { top: -4px; right: 2px; }
-.ds-app .ds-defend-slot { display: grid; align-self: stretch; }
-.ds-app .ds-defend::before { content: none; }
-.ds-app .ds-bar5 .ds-defend-slot .ds-defend > b { font: 800 var(--t-v2-tab)/1 var(--f-body); letter-spacing: 0; }
-.ds-app .ds-defend small { font: 900 var(--t-caption)/1 var(--f-body); color: var(--v9-wax-hi); -webkit-line-clamp: 1; }
-.ds-app .ds-defend.ds-press.is-pressed { transform: scale(var(--press-btn)); box-shadow: inset 0 1px 0 var(--v2-white-08), 0 1px 0 var(--v2-black); }
-.ds-app .ds-defend:focus-visible { outline: 3px solid var(--v9-ember-lt); outline-offset: 2px; }
-/* blocked: still a dark tab, dimmed die; the status (red) says why, the one-tap fix sits above the bar */
-.ds-app .ds-defend[aria-disabled='true'] { background: linear-gradient(var(--v2-tab-hi), var(--v2-tab-lo)); color: var(--v2-cream-70); box-shadow: inset 0 1px 0 var(--v2-white-06), 0 2px 0 var(--v2-black); }
-.ds-app .ds-defend[aria-disabled='true'] .k-die { filter: grayscale(.8) brightness(.8); }
-.ds-app .ds-defend[aria-disabled='true'] small { color: var(--v9-wax-hi); }
-/* compact (drill-ins) and yield (a room with its own red primary) look the same now: Defend never competes (§6b) */
-.ds-app .ds-bar5.is-compact .ds-defend, .ds-app .ds-bar5.is-yield .ds-defend:not([aria-disabled='true']) { height: auto; margin: 0; background: linear-gradient(var(--v2-tab-hi), var(--v2-tab-lo)); color: var(--v9-page-hi);
-  box-shadow: inset 0 1px 0 var(--v2-white-08), 0 2px 0 var(--v2-black); }
-.ds-app .ds-bar5.is-yield .ds-defend:not([aria-disabled='true']) small { color: var(--v9-wax-hi); }
-@media (max-width: 370px) { .ds-app .ds-bar5 { gap: 4px; padding-inline: 4px; } .ds-app .ds-tab, .ds-app .ds-defend { font-size: var(--t-caption); } }
-
-/* ---- the dock above the bar (Defend's one-tap fix): it no longer overlaps a raised Defend ------------------------- */
-.ds-app .ds-dock { margin-bottom: 0; padding-bottom: 6px; }
-.ds-app .ds-fix { background: var(--v2-card); box-shadow: 0 0 0 2px var(--role-action), var(--lift-2); }
 
 /* ---- buttons and chips in every room (§25): the deep-red primary with no stitch, cream secondary, red-outlined chips --- */
 .ds-app { --stitch-light: transparent; }
@@ -85,7 +52,6 @@ html body .ds-sheet::before { content: none; }
 html body .ds-sheet > .ds-ov-head { min-height: 56px; margin-bottom: var(--s2); padding: var(--s1) var(--s3) var(--s2) var(--s4); background: var(--v2-strip); box-shadow: inset 0 -1px 0 var(--edge-dk); }
 html body .ds-sheet > .ds-ov-head > h2 { font: 400 var(--t-v2-title)/1 var(--f-brush); color: var(--ink-strong); }
 html body .ds-sheet .ds-close { border-radius: 10px; background: var(--v2-card); color: var(--ink-strong); box-shadow: 0 2px 0 var(--edge-dk), 0 1px 3px var(--v2-umber-25); }
-html body .ds-sheet .ds-crumb { border-radius: 12px; background: var(--v2-card); font-family: var(--f-brush); color: var(--ink-strong); box-shadow: 0 2px 0 var(--edge-dk), 0 1px 3px var(--v2-umber-25); }
 /* first-time explainers ("New policy"): a gold-framed card instead of the yellow note with tape */
 html body .v6h-explainer { border-radius: 12px; background: var(--v2-card); color: var(--ink-strong); box-shadow: inset 0 0 0 2px var(--gold-frame), 0 3px 0 var(--gold-frame-dk), var(--lift-1); }
 html body .v6h-explainer::before { content: none; }
@@ -103,7 +69,3 @@ html body :is(.v4-primary, .g6-btn.primary, .v6h-btn.primary, .v7-btn:not(.ghost
    `clip` paints the same edge and makes no scroll container. No .ds-app prefix: it holds in raid mode too. ------------ */
 main.v4-app { overflow: clip; }
 
-/* ---- the Defend best-fix dock (k1-019) yields on short screens (lead, from S2's 360×640 measurement: ~50 px on every
-   tab squeezed the Dungeons board under its 45% floor). Under 700 px of viewport height the fix stays on the room's
-   own Now cell and statement. ---------------------------------------------------------------------------------------- */
-@media (max-height: 699px) { .ds-dock[data-dock='best-fix'] { display: none; } }

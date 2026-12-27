@@ -218,5 +218,12 @@ export function raidOddsStep(c: CompanyState, steps = 0, sims = ODDS_SIMS): { od
   return { odds: lastRead.get(r.seed) ?? null, pending: true };
 }
 
+/**
+ * H1 (h1-033, the lead's ruling with S2): the one word for a raid's odds band, everywhere a raid's odds are named (the
+ * statement's forecast and next card, Defend's status, GO). Canonical: no synonyms (not "Risky", not "Favoured").
+ * (The raid HUD's per-room chips are another read, S2's N8 scale.)
+ */
+export const ODDS_WORD: Readonly<Record<ThreatLevel, string>> = { favoured: 'Likely win', even: 'Even odds', risky: 'Long odds' };
+export const oddsWord = (level: ThreatLevel): string => ODDS_WORD[level];
 /** The three-level band every surface shows: Likely win / Favoured (≥ 75%), Even (≥ 50%), Long odds / Risky. */
 export const oddsLevel = (win: number): ThreatLevel => (win >= 0.75 ? 'favoured' : win >= 0.5 ? 'even' : 'risky');

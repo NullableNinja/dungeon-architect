@@ -151,7 +151,9 @@ describe('the preview link for E3\'s entry', () => {
     const btn = [...host.querySelectorAll('button')].find(b => b.textContent === 'Season pass') as HTMLElement;
     act(() => btn.click());
     expect(host.querySelector('[data-season-room]')).toBeTruthy(); // the real date decides which season state shows
-    act(() => ([...host!.querySelectorAll('button')].find(b => /Back to events/.test(b.textContent ?? '')) as HTMLElement).click());
+    // With the GO bar on (the default), the shared back closes it: no in-room "Back to events" button (nav case study, phase 3).
+    expect([...host.querySelectorAll('button')].some(b => /Back to events/.test(b.textContent ?? ''))).toBe(false);
+    act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
     expect(host.querySelector('[data-season-preview-link]')).toBeTruthy();
   });
 });

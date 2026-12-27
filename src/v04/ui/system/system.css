@@ -153,9 +153,6 @@
 .ds-ov-body:focus-visible { outline-offset: -3px; }
 .ds-close { width: var(--tap); height: var(--tap); flex: none; border: 0; border-radius: var(--r-pill); background: var(--surface-tab); display: grid; place-items: center; color: var(--ds-text); cursor: pointer; }
 .ds-close .ds-i { width: 18px; height: 18px; stroke-width: 2.8; }
-.ds-crumb { flex: none; display: inline-flex; align-items: center; gap: 2px; min-height: var(--tap); max-width: 40%; padding: 0 10px 0 4px; border: 0; border-radius: var(--r-pill);
-  background: var(--surface-tab); color: var(--ds-text-2); font: 800 var(--t-caption)/1 var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.ds-crumb .ds-i { width: 16px; height: 16px; }
 .ds-scrim.is-under { visibility: hidden; } /* a sheet drilled from a sheet replaces it on screen, never two deep */
 .ds-popover { position: absolute; z-index: 72; top: calc(var(--hud-h) + 4px); right: 6px; width: min(288px, calc(100% - 12px)); padding: var(--s1); border-radius: var(--r-card);
   background: var(--surface-sheet); box-shadow: var(--lift-3), var(--lift-keyline); transform-origin: 100% 0; animation: ds-pop-in var(--m-base) var(--e-pop); }
@@ -238,7 +235,7 @@
 .ds-menu { flex: none; width: var(--tap); height: var(--tap); border: 0; border-radius: 12px; display: grid; place-items: center; background: transparent; color: var(--ds-on-dark); cursor: pointer; }
 .ds-menu > span { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--frame-hi); box-shadow: inset 0 0 0 1px var(--hud-ring); }
 .ds-menu .ds-i { width: 24px; height: 24px; }
-.ds-hud :focus-visible, .ds-bar5 :focus-visible, .ds-dock :focus-visible { outline-color: var(--v9-focus-dark, var(--v9-ember-lt)); }
+.ds-hud :focus-visible { outline-color: var(--v9-focus-dark, var(--v9-ember-lt)); }
 @container (max-width: 370px) { .ds-wallet { gap: 4px; } .ds-coin-stub { gap: 2px; } .ds-coin-stub .v4-ui-icon { width: 18px; height: 18px; } }
 
 /* the title bar (drill-ins) and the visually hidden title (tab roots): the page's one h1 either way */
@@ -246,66 +243,11 @@
   min-height: var(--title-h); margin: -10px -10px 10px; padding: 0 var(--s1); background: var(--surface-room); box-shadow: inset 0 -1px 0 var(--edge); }
 .ds-titlebar h1 { margin: 0; text-align: center; font: 400 var(--t-h1)/1.1 var(--f-brush); color: var(--ds-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ds-titlebar.is-root { display: block; min-height: 0; margin: 0; padding: 0; box-shadow: none; position: static; }
-.ds-back { justify-self: start; display: inline-flex; align-items: center; gap: 2px; min-height: var(--tap); max-width: 100%; padding: 0 12px 0 4px; border: 0; border-radius: var(--r-pill);
-  background: var(--surface-tab); color: var(--ds-text); font: 800 var(--t-caption)/1 var(--f-body); white-space: nowrap; overflow: hidden; cursor: pointer; }
 .ds-info { justify-self: end; width: var(--tap); height: var(--tap); min-width: var(--tap); padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--role-crew-ink); }
 
-/* the bar: Town · Dungeons · DEFEND · Crew · HQ */
-.ds-bar5 { position: relative; z-index: 30; display: grid; grid-template-columns: 1fr 1fr 92px 1fr 1fr; align-items: end; gap: 4px; min-height: var(--bar-h);
-  padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--bar-paint); box-shadow: var(--lift-bar); }
-.ds-tab { position: relative; min-width: 0; height: 54px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 0 2px; border: 0; border-radius: 12px 12px 6px 6px;
-  background: var(--surface-tab); color: var(--ds-text-2); font: 800 var(--t-caption)/1 var(--f-body); box-shadow: var(--lift-tab); cursor: pointer; transition: transform var(--m-base) var(--e-out); }
-.ds-tab .v4-ui-icon { width: 28px; height: 28px; }
-.ds-tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ds-tab[aria-current] { background: var(--surface-room); color: var(--ds-text); box-shadow: var(--lift-tab-on); }
-.ds-tab[aria-current='page'] { transform: translateY(-6px); }
-.ds-tab[aria-current='page'] .v4-ui-icon { animation: ds-pop var(--m-pop) var(--e-pop); }
-.ds-tab.ds-press.is-pressed { transform: scale(var(--press-btn)); }
-.ds-tab[aria-current='page'].ds-press.is-pressed { transform: translateY(-6px) scale(var(--press-btn)); }
-.ds-tab > .ds-badge { position: absolute; top: -5px; right: 6px; }
-.ds-defend-slot { position: relative; display: grid; align-self: end; }
-.ds-defend { position: relative; height: var(--defend-h); margin-top: calc(-1 * var(--defend-rise)); display: grid; align-content: center; justify-items: center; gap: 3px; padding: 0 4px; border: 0;
-  border-radius: 14px; background: var(--role-action); color: var(--ds-on-dark); box-shadow: var(--lift-defend); cursor: pointer; }
-.ds-defend::before { content: ''; position: absolute; inset: 5px; border: 2px dashed var(--stitch-light); border-radius: 9px; pointer-events: none; }
-.ds-defend b { font: 400 var(--t-defend)/1 var(--f-brush); letter-spacing: .03em; }
-.ds-defend small { max-width: 100%; font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--ds-on-dark); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.ds-defend.ds-press.is-pressed { transform: scale(var(--press-cta)) translateY(2px); box-shadow: var(--lift-defend-down); }
-.ds-defend:focus-visible { outline: 3px solid var(--ds-on-dark); outline-offset: 3px; }
-.ds-defend[aria-disabled='true'] { background: var(--surface-tab); color: var(--ds-text); box-shadow: var(--lift-defend-off); cursor: not-allowed; }
-.ds-defend[aria-disabled='true']::before { border-color: var(--stitch-dark); }
-.ds-defend[aria-disabled='true'] small { color: var(--role-danger-ink); }
-.ds-defend[aria-disabled='true'].ds-press.is-pressed { transform: none; }
-/* drill-ins get the compact Defend; on one whose own primary is tomato it keeps its slot but gives up the fill (doc 51 M-c) */
-.ds-bar5.is-compact { --defend-h: 64px; --defend-rise: 8px; }
-.ds-bar5.is-compact .ds-defend b { font-size: var(--t-h1); }
-.ds-bar5.is-yield .ds-defend:not([aria-disabled='true']) { background: var(--surface-sheet); color: var(--role-action); box-shadow: var(--lift-defend-off); }
-.ds-bar5.is-yield .ds-defend:not([aria-disabled='true'])::before { border-color: var(--stitch-action); }
-.ds-bar5.is-yield .ds-defend:not([aria-disabled='true']) small { color: var(--ds-text-2); }
-/* 360 px: the labels still fit ("Dungeons" in full) */
-@media (max-width: 370px) {
-  .ds-bar5 { grid-template-columns: 1fr 1fr 82px 1fr 1fr; gap: 3px; padding-inline: 4px; }
-  .ds-tab > span { letter-spacing: -.02em; }
-}
-/* the dock row: Defend's one-tap fix, right above the bar; its padding clears Defend's raised top */
-.ds-dock { position: relative; z-index: 26; display: flex; justify-content: center; gap: 6px; min-width: 0; padding: 6px 10px var(--dock-clear); margin-bottom: calc(-1 * var(--defend-rise)); overflow: hidden; }
-.ds-fix { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); min-width: 0; max-width: 100%; padding: 4px 14px 4px 12px; border: 0; border-radius: var(--r-pill);
-  background: var(--surface-sheet); color: var(--ds-text); font: 900 var(--t-body)/1.1 var(--f-body); box-shadow: 0 0 0 2px var(--role-action), var(--lift-2); white-space: nowrap; cursor: pointer; }
-.ds-fix small { color: var(--role-danger-ink); font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; }
-.ds-fix > span { overflow: hidden; text-overflow: ellipsis; }
 /* the content clears the raised Defend: its last control stays 18 px above it */
 .ds-app > .v4-content { padding-bottom: var(--dock-clear); }
 .ds-app > .v4-content.is-town { padding: 0; overflow: hidden; }
-/* Large text and 150%+ text: the bar's labels sit under the icons in two rows (doc 47 R-088) */
-:root:is([data-big-text], [data-text-size='large']) .ds-tab { height: auto; min-height: 54px; padding-block: 4px; }
-:root:is([data-big-text], [data-text-size='large']) .ds-tab > span { white-space: normal; overflow-wrap: anywhere; line-height: 1.05; }
-:root[data-big-text] .ds-bar5 { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 6px; }
-:root[data-big-text] .ds-bar5 > .ds-defend-slot { grid-column: 1 / -1; grid-row: 1; }
-:root[data-big-text] .ds-defend { margin-top: 0; height: auto; min-height: 56px; }
-@media (orientation: landscape) and (max-height: 500px) {
-  .ds-tab { height: 44px; grid-auto-flow: column; gap: 6px; }
-  .ds-tab[aria-current='page'] { transform: none; }
-  .ds-defend { --defend-h: 52px; margin-top: 0; }
-}
 
 /* =====================================================================================================================
    9. HQ rows (the New departments tray; the desk itself is hq/hq.css) and the Everything index

@@ -57,8 +57,9 @@ describe('E5 Store screen (Q1-022: today first, one app list, no PvP noise, one 
     for (const o of moneyOffers(company())) expect(later.querySelector(`[data-testid="store-offer-${o.id}"]`)!.textContent).toContain(o.usd);
     expect(host.textContent).toContain('Do Not Disturb sign');
     expect(host.textContent).not.toMatch(/watch ad|remove ads|battle pass|FREE!|don.t miss/i);
-    // Only Back and the open item act.
-    expect([...host.querySelectorAll('button:not([aria-disabled="true"])')].map(b => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Back to Treasury']);
+    // Only Back and the open item act. K1 Phase 3: under the GO bar Back is the bar's (the title bar names it), so no button acts here.
+    expect([...host.querySelectorAll('button:not([aria-disabled="true"])')].map(b => b.getAttribute('aria-label') ?? b.textContent)).toEqual([]);
+    expect(host.querySelector('.k-titlebar')!.getAttribute('data-back')).toBe('Treasury');
     unmount();
   });
   it('an open item routes to its room', () => {

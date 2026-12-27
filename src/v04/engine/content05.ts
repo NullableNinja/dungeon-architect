@@ -187,7 +187,7 @@ export function validateContent05(name: string, data: unknown): string[] {
   return errors;
 }
 
-const files = import.meta.glob('../content/*.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+const files = import.meta.glob(['../content/*.json', '!../content/lootPools.json' /* heroes.ts imports it as JSON (K1 bundle pass) */], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
 function load(): Content05 {
   const source: Content05['source'] = {};
   const pick = <K extends keyof Omit<Content05, 'source'>>(key: K): Omit<Content05, 'source'>[K] => {

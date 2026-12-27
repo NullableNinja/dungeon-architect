@@ -85,11 +85,11 @@ async function open(save, settings = {}) {
   return { browser, page, cdp };
 }
 
-/** Navigation -> FCP, and -> the red Defend button painted and enabled. */
+/** Navigation -> FCP, and -> the GO bar's GO button painted and enabled (was the red Defend button before K1's GO bar). */
 async function load(page) {
   await page.goto(BASE, { waitUntil: 'commit' });
   const ready = await page.waitForFunction(() => {
-    const b = document.querySelector('nav[aria-label="Main"] button.v10-defend');
+    const b = document.querySelector('nav.k-gobar .k-gobar-go');
     return b && b.getAttribute('aria-disabled') !== 'true' && b.getBoundingClientRect().height > 0 ? performance.now() : null;
   }, null, { polling: 'raf', timeout: 90_000 }).then(h => h.jsonValue());
   const fcp = await page.evaluate(() => performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? NaN);
@@ -130,15 +130,24 @@ async function dismiss(page) {
 }
 
 const room = id => `.v10-room[data-room="${id}"] ~ :not(.v4-banner)`; // the room itself has rendered (its chunk is in)
+// Q3 (20261227-claude-v1-q3-016): the GO bar is the only bar (K1 ad2ebc0b), so each room's first open is its Town card
+// (the probe returns to the Town first); the rank ring opens Rank; Town is the bar's Town button.
+const card = hub => `.tw-card[data-hub="${hub}"] .tw-card-body`;
+const TOWN = 'nav.k-gobar .k-gobar-town';
 const TABS = [
-  ['dungeons', 'nav[aria-label="Main"] [data-bar="dungeons"]', room('dungeons')],
-  ['crew', 'nav[aria-label="Main"] [data-bar="crew"]', '.v4-monster-list'],
-  ['tavern', '[data-crew-hire]', '[data-mixer] #mx-recruit'], // v1.0 S3: hiring is the Mixer's Recruit section
-  ['hq', 'nav[aria-label="Main"] [data-bar="hq"]', '.v10-hq'],
-  ['gear', null, room('gear')], // reached from HQ below
-  ['company', '.v4-hud .ds-rank', '.v4-company'],
-  ['town', 'nav[aria-label="Main"] [data-bar="town"]', room('town')],
+  ['dungeons', card('dungeons'), room('dungeons')],
+  ['crew', card('mixer'), room('crew')], // the Monster Mixer
+  ['tavern', card('tavern'), room('tavern')],
+  ['gear', card('blacksmith'), `${room('blacksmith')}, ${room('gear')}`], // the Blacksmith (room id gear or blacksmith)
+  ['hq', card('headoffice'), room('hq')], // Head Office
+  ['company', '.ds-hud .ds-rank', '.v10-room[data-room="company"], .v10-room[data-room="hq"]'],
+  ['town', TOWN, room('town')],
 ];
+async function toTown(page) {
+  if (await page.locator(`${TOWN}[aria-current="page"]`).count()) return;
+  await page.locator(TOWN).click().catch(() => {});
+  await page.waitForTimeout(600); await dismiss(page);
+}
 
 async function interactions(save) {
   const { browser, page } = await open(save);
@@ -151,17 +160,17 @@ async function interactions(save) {
   if (ONLY.has('tabs')) {
     out.tabs = {};
     for (const [id, sel, done] of TABS) {
-      if (id === 'gear') {
-        // HQ lists the drill-ins; the Gear link is the first button naming Gear.
-        const ok = await page.evaluate(() => { const b = [...document.querySelectorAll('.v4-content button, .v4-content a')].find(e => /^\s*(gear|armory|the armory)/i.test(e.textContent ?? '')); if (b) b.setAttribute('data-probe-gear', ''); return !!b; });
-        out.tabs.gear = ok ? await timedTap(page, '[data-probe-gear]', done) : null;
-      } else out.tabs[id] = await timedTap(page, sel, done);
+      if (sel.startsWith('.tw-card')) await toTown(page);
+      out.tabs[id] = await timedTap(page, sel, done);
       await page.waitForTimeout(600); await dismiss(page);
-      if (id === 'tavern' || id === 'gear' || id === 'company') { await page.locator('nav[aria-label="Main"] [data-bar="hq"]').click().catch(() => {}); await page.waitForTimeout(600); await dismiss(page); }
     }
   }
   // Defend (as perf-taps.mjs): from the Town, the red button to the raid's Incident Report (or a champion's intro card).
-  if (ONLY.has('defend')) { await page.waitForTimeout(800); out.defend = await timedTap(page, 'nav[aria-label="Main"] button.v10-defend', '.v5-intro, .jc-champ'); }
+  // With the GO bar, Defend is GO on the Dungeons page: open it from the Town card, then time the GO tap.
+  if (ONLY.has('defend')) {
+    await toTown(page); await page.locator(card('dungeons')).click().catch(() => {}); await page.waitForTimeout(1200); await dismiss(page);
+    out.defend = await timedTap(page, 'nav.k-gobar .k-gobar-go[data-go="defend"], nav.k-gobar .k-gobar-go[data-go="resume-raid"]', '.v5-intro, .jc-champ');
+  }
   await browser.close();
   return out;
 }
@@ -187,9 +196,10 @@ async function raid(save) {
   await dismiss(page);
   const raids0 = await page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null')?.company?.counters?.raids ?? null, SAVE_KEY);
   if (RENDERS) await page.evaluate(() => { window.__renders.on = true; });
-  const resume = page.getByRole('button', { name: /^resume$/i }).first();
-  if (await resume.isVisible().catch(() => false)) await resume.click();
-  else await page.locator('nav[aria-label="Main"] button.v10-defend').click();
+  // GO resumes a waiting raid; otherwise Defend is GO on the Dungeons page (opened from its Town card).
+  const go = page.locator('nav.k-gobar .k-gobar-go');
+  if (!/^(defend|resume-raid)$/.test(await go.getAttribute('data-go').catch(() => '') ?? '')) { await page.locator(TOWN).click().catch(() => {}); await page.waitForTimeout(500); await page.locator(card('dungeons')).click().catch(() => {}); await page.waitForTimeout(1200); await dismiss(page); }
+  await go.click();
   // Record every frame and the step it was in until the raid screen closes (the raid ended) or the cap.
   const rec = page.evaluate(ms => new Promise(done => {
     const step = window.__step;
