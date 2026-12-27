@@ -71,7 +71,7 @@ test('a fresh phone session finishes a raid and returns Home', async ({ app }, i
   await checkScreen(app, info, 'first-outcome');
   await home.tap();
   if (!GO_BAR) await expect(barItem(page, 'Dungeons')).toHaveAttribute('aria-current', 'page'); // the GO bar has no room tabs
-  await expect(roomTitle(page)).toHaveText('Dungeons');
+  await expectRoom(page, 'dungeons');
   await expect(start).not.toHaveAttribute('aria-disabled', 'true');
   await checkScreen(app, info, 'first-home-return');
   console.log(`[${info.project.name}] fresh seed ${fresh.seed}, ${rolls} roll taps, ${[...seen].join(', ')}`);

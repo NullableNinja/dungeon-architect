@@ -61,8 +61,8 @@ import { buzz, play } from './sound';
 import { cue } from './music/cues'; // E7 (doc 77)
 // v0.8 WP-08: threat read, numbers on choices
 import { ThreatList } from './Threat08';
-import { threatRead, type GateThreat } from '../engine/threat';
-import { AUTO_LOCKED_LINE, autoAllowed } from '../engine/autoplay'; // Tommy: auto only after a clear // S2: the alarm chip's odds
+import { threatRead, type GateThreat } from '../engine/threat'; // S2: the alarm chip's odds
+import { AUTO_LOCKED_LINE, autoAllowed } from '../engine/autoplay'; // Tommy: auto only after a clear
 import { nextGateRead, oddsN8 } from './raid/odds';
 import { useOddsVersion } from './useOddsVersion'; // H1 h1-020
 import { BestFix, bestFix, needsFix } from './raid/BestFix'; // I1: Risky → the single best fix

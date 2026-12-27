@@ -57,6 +57,11 @@ export interface DriverOptions {
    * it is on and the active hour. Read-only; the driver's own books are unchanged.
    */
   onBook?: (kind: GoldIn | GoldOut, amount: number, at: { n: number; frontier: number; h: number; src: number }) => void;
+  /**
+   * v1.0 Q2 (the rival ladder's guards): called after every raid, outside a raid. It may return a new company (a Site
+   * Visit trip played and filed) and the seconds of active play that took; both clocks advance by them. Unset: unchanged.
+   */
+  between?: (c: CompanyState, at: { h: number; real: number }) => { company: CompanyState; seconds: number } | void;
 }
 export interface TimelineEvent { h: number; day: number; kind: string; detail: string }
 export interface HourBook {
@@ -208,6 +213,7 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
     peek();
     if (result.won) wins += 1;
     o.onRaid?.(c, n, result.won, active / 3600);
+    if (o.between && !c.raid) { const t = o.between(c, { h: active / 3600, real }); if (t) { c = t.company; active += t.seconds; real += t.seconds * 1000; peek(); } }
     if (c.lastOutcome?.milestoneCrate) ev('reward', `milestone crate D${n} (${c.lastOutcome.milestoneCrate.raids} raids)`); // v0.10.3
     losses = n === frontier.n ? (result.won ? 0 : losses + 1) : Math.max(0, losses - 2);
     if (c.rank > rank0) ev('rank', `rank ${c.rank}`);
