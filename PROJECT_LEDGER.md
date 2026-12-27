@@ -10962,3 +10962,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - town.e2e conflict: kept the base's \"Dungeons or Town on open\" (read by data-room) and \"Equip best then Open\" (by data-room). The base's new Monster Mixer title check is now expectRoom(page, 'crew').
 - DEMO-1: S7's Tavern card opens S5's `{ room: 'tavern' }` on v1-demo (42fc0d00), not yet on v1-build. So ROOM_ID.Tavern is /^(tavern|hire)$/ and passes on both, and town.e2e uses ROOM_ID.Tavern. Narrow it to 'tavern' once 42fc0d00 is on v1-build.
 - Gates: phone e2e town, tabs and a11y: 42 passed. [Work log](worklogs/claude/20261227-claude-s6-048.md).
+
+<!-- change: 20261227-claude-s6-049 -->
+### 20261227-claude-s6-049 — S6: Help's hiring links go to the Monster Mixer (after S3's c42722a9)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, S3. I1 said to go ahead: S3's c42722a9 (hiring moves to the Monster Mixer; the stopgap 'hire' room retires) is on v1-ui.
+- moved.ts: Hire tab's row is now "Monster Mixer › Hire" and opens `{ room: 'crew' }`.
+- questions.ts PAGE_TARGET: tavern, contracts and vouchers open `{ room: 'crew' }`, as S3 asked (vouchers are spent on monster hires in the Mixer's Recruit section). The A to Z rows are S3's (f9e0a60c), not changed here.
+- e2e ROOM_ID.Tavern stays /^(tavern|hire)$/. It passes with I1's i1-034 'tavern', which wins on the next merge.
+- Gates: tsc 0; help-hub, v06-help and nav-depth: 147 passed. [Work log](worklogs/claude/20261227-claude-s6-049.md).
