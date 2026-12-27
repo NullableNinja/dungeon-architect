@@ -11028,3 +11028,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e9-033 -->
 ### 20261227-claude-v1-e9-033 — V04App (lead-owned): the Farm credit loads lazily after the first screen
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). About 10 lines; the module loads only when a farm is running. [Work log](worklogs/claude/20261227-claude-v1-e9-033.md).
+
+<!-- change: 20261227-claude-v1-e9-034 -->
+### 20261227-claude-v1-e9-034 — rival ladder: Field Training's Intel price rises half a base a level (guard 4: the cheapest buy ≤ 2 trips' Intel)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). 40 × (1 + n/2), at most 420; the cap and power are unchanged. This was the only failure of 20 in Q2's LONG file on e9-031. [Work log](worklogs/claude/20261227-claude-v1-e9-034.md).

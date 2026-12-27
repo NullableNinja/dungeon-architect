@@ -196,12 +196,14 @@ export function intelPrice(c: Pick<CompanyState, 'rivalLadder'>, kind: 'forge' |
 export const HQ_BONUSES = {
   // Lead's ruling via Q2: the ledger is capped on its own, +50% all gold in total (Market Share's +100% is separate), and
   // priced so 40 h of Intel buys about +15% at most (it reached +30% at the old base of 50).
-  ledger: { name: 'Market Intelligence', pct: LADDER_GOLD.ledgerPct, base: 1200, max: 50, line: '+1% all gold a level, up to +50%' },
+  ledger: { name: 'Market Intelligence', pct: LADDER_GOLD.ledgerPct, base: 1200, step: 1, max: 50, line: '+1% all gold a level, up to +50%' },
   // Q2's flag: uncapped it reached ~78 levels (+390%) by 40 h; it stops at 20 (+100%), so company growth leads the climb.
-  fieldwork: { name: 'Field Training', pct: 15, base: 40, max: 20, line: '+15% × √levels agent power on the ladder (about +67% at 20)' },
+  // Lead's guard 4 (the cheapest buy ≤ 2 trips' Intel): its price rises by half the base a level (40 × (1 + n/2), 420 at
+  // the top), so it never outruns a trip's Intel before its cap.
+  fieldwork: { name: 'Field Training', pct: 15, base: 40, step: 0.5, max: 20, line: '+15% × √levels agent power on the ladder (about +67% at 20)' },
 } as const;
 export type HqBonusId = keyof typeof HQ_BONUSES;
-export const hqBonusCost = (c: Pick<CompanyState, 'rivalLadder'>, id: HqBonusId): number => HQ_BONUSES[id].base * ((c.rivalLadder?.hq?.[id] ?? 0) + 1);
+export const hqBonusCost = (c: Pick<CompanyState, 'rivalLadder'>, id: HqBonusId): number => HQ_BONUSES[id].base * (1 + HQ_BONUSES[id].step * (c.rivalLadder?.hq?.[id] ?? 0));
 /** Head Office: buy the next level of a permanent bonus. */
 export function buyHqBonus(c: CompanyState, id: HqBonusId): CompanyState {
   if ((c.rivalLadder?.hq?.[id] ?? 0) >= HQ_BONUSES[id].max) throw new Error(`${HQ_BONUSES[id].name} is at its top level.`);
