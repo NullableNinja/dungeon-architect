@@ -10431,6 +10431,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-demo1-040 — demo: merge the v0.33.1 version bump from claude/v1-build
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged claude/v1-build @ 80d5a425; package.json reads 0.33.1. Skipped: none.
 - Evidence: tsc 0; version tests 35 passed; 3e8c6a4d's vitest (3710 passed, 0 failed) and smoke stand. [Work log](worklogs/claude/20261227-claude-demo1-040.md).
+
 <!-- change: 20261227-claude-v1-s5-036 -->
 ### 20261227-claude-v1-s5-036 — S5: Head Office, part 1: the room's name and the `{ room: 'headoffice' }` alias (lead-owned files, separate commit)
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S7.
@@ -11028,6 +11029,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Where did it go?: rows match the new structure. Dropped: the merge-map row that sent Competitor Analysis to the Endless Dungeon (it stays at the Tavern). Added live rows for Crew, Company HQ, Company, Memo from the Board, Daily Shift Briefing, Board Meeting, Rivals/Site Visits and Silent Partners/Buyout, each with its new name and a Go.
 - Copy: the HQ desk heading is Head Office; its tiles are Investor Buyout and Notice Board; minis are filed under Notice Board and Competitor Analysis. Buyout's region is Investor Buyout. The Briefing drawers are titled Briefing. The Town place Buyout is Investor Buyout.
 - Gates: tsc 0; vitest 272 files, 3713 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-s6-038.md).
+
 <!-- change: 20261227-claude-s6-039 -->
 ### 20261227-claude-s6-039 — S6: the title bar's back pill reads Back (axe name match after Head Office); tabs e2e on the new names
 - Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, K1, DEMO-1.
@@ -11072,6 +11074,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-028 — K1: the GO bar on claude/v1-k1 (merge of claude/v1-k1-gobar after the six-tab revert); gates
 - Date: 2026-12-27 UTC. Actor: Claude (K1), per the lead. The `goBar` switch stays preview-only.
 - **Gates:** tsc 0 and vitest 3715 passed, 0 failed (identical src and tests at 263470ad); build 0; phone e2e 83 passed, 1 skipped; small 360×640 83 passed, 1 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-028.md).
+
 <!-- change: 20261227-claude-h1-023 -->
 ### 20261227-claude-h1-023 — odds: the lead's ruling on h1-020 vs S2's 146cca23 (one live-read design: engine-queued, no generator)
 - Date: 2026-12-27 UTC. Actor: Claude (H1). Lead's ruling: H1 owns odds; h1-020's design wins over S2's sliced generator. Merged `claude/v1-demo` ea5b243d.
@@ -11166,12 +11169,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - S5 was sent the exact HqDesk string (`<b>Gear</b>`, the data-hq="gear" button) to change in their file.
 - Gates: help-hub, v06-help and nav-depth: 144 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-s6-041.md).
 
-<!-- change: 20261227-claude-v1-i1-031 -->
-### 20261227-claude-v1-i1-031 — I1: six buildings integrated: v1-build ea5b243d, K1 GO bar, S7 Town hub, S4 Blacksmith, S3 Mixer, S2 Dungeons, S6 sweep; H1 and S5 held for conflicts
-- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
-- Merged v1-build ea5b243d, K1 40c34313, S7 e0b769f6, S4 b7eb3c8e, S3 413e0a69, S2 a93b9b2b and S6 d3a27564. H1 39dd11a1 is held (raid/odds.ts design conflict with S2). S5 16ac33f0 is held (7-file conflict; S5 is merging the tip).
-- Gates: tsc 0; vitest 3,848 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed; entry JS 573,727 / 575,000 gzip. [Work log](worklogs/claude/20261227-claude-v1-i1-031.md).
-
 <!-- change: 20261227-claude-s6-042 -->
 ### 20261227-claude-s6-042 — S6: the Notice Board summary is a leaf module (notices/summary.ts) for the Town card's bundle budget
 - Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → S7, I1.
@@ -11179,9 +11176,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - The fix: noticesSummary, claimBriefing and comingUp move to src/v04/ui/notices/summary.ts, which imports engine modules only. notices.ts re-exports them and keeps tipOfTheDay, the only read that needs help/.
 - New test: summary.ts imports only from ../../engine/.
 - Gates: tsc 0; v1-notice-board 7 passed. [Work log](worklogs/claude/20261227-claude-s6-042.md).
-
-
-
+<!-- change: 20261227-claude-v1-i1-031 -->
+### 20261227-claude-v1-i1-031 — I1: six buildings integrated: v1-build ea5b243d, K1 GO bar, S7 Town hub, S4 Blacksmith, S3 Mixer, S2 Dungeons, S6 sweep; H1 and S5 held for conflicts
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged v1-build ea5b243d, K1 40c34313, S7 e0b769f6, S4 b7eb3c8e, S3 413e0a69, S2 a93b9b2b and S6 d3a27564. H1 39dd11a1 is held (raid/odds.ts design conflict with S2). S5 16ac33f0 is held (7-file conflict; S5 is merging the tip).
+- Gates: tsc 0; vitest 3,848 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed; entry JS 573,727 / 575,000 gzip. [Work log](worklogs/claude/20261227-claude-v1-i1-031.md).
 
 <!-- change: 20261227-claude-two-sides-001 -->
 ### 20261227-claude-two-sides-001 — Doc 43: two sides (the corporation runs both), auto only after a clear, rival-ladder tuning rulings
@@ -12096,3 +12095,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Route table:** the Item file row drops to 2 taps; the Boardroom loses its `wrong`.
 - **Bundle:** S5's `competitor.ts` would put the entry bundle 16 KB over budget, so the card reads the save; "Run Level N" waits for a leaf read.
 - Gates: tsc 0; vitest 4,001 passed; town, a11y, nav-depth and tabs e2e 92/94 before the Branch Offices step fix, then town 6/6 live and in preview. [Work log](worklogs/claude/20261226-claude-v1-town-051.md).
+
+<!-- change: 20261227-claude-v1-s2-030 -->
+### 20261227-claude-v1-s2-030 — S2 board chrome: a tap box for a stop off the board's edge sits wholly outside (no sliver under the next box); edge stops keep the box inside, top and bottom
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on K1's preview a11y report (the Big Call). Hit areas only; the art is unchanged. Preview at K1's head: raid-room and a11y 24 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-030.md).
+
+<!-- change: 20261227-claude-v1-s2-031 -->
+### 20261227-claude-v1-s2-031 — R2/S2 bundle: Special Projects' hub and views are a lazy chunk; only the chip ships in the entry (entryJs −3.6 KB gzip)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on K1's note. No behaviour change. entryJs 574,286 → 570,689 gzip. [Work log](worklogs/claude/20261227-claude-v1-s2-031.md).
