@@ -11960,6 +11960,22 @@ Each commit must include at least one new change marker. Include date/time with 
     - #96: superseded by CS + trueScale, and it conflicts with art05.
 - Evidence: all validators PASS on the integrated scratch tree. Bundle: entry +264 B (571,904 / 575,000), and the art stays lazy. Captures are in `worklogs/claude/20261227-claude-v1-a1-033-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-033.md).
 
+<!-- change: 20261227-codex-row2-adjacent-001 -->
+### 20261227-codex-row2-adjacent-001 — Row 2 Basement tile icons and Soul artwork
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-basement-tiles-souls` into `claude/v1-a1`. Tommy's approved papercraft production rollout.
+- Repainted the three Basement trap, minion-room and vault tile cells, the Soul vial HUD icon and four Soul Gain frames. The art processor emitted five runtime files with the established tile geometry, IDs and effect timing.
+- The biome, UI-kit and FX validators passed. The decoded atlas check confirmed eight changed cells and 48 pixel-identical sibling cells. [Work log](worklogs/codex/20261227-codex-row2-adjacent-001.md).
+
+<!-- change: 20261227-codex-row2-pr99-sync-001 -->
+### 20261227-codex-row2-pr99-sync-001 — Reconcile art PR #99
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr99-sync-001.md).
+
+<!-- change: 20261227-codex-row2-pr99-remediation-001 -->
+### 20261227-codex-row2-pr99-remediation-001 — Basement stone trap and original teal Soul Gain
+- Date: 2026-12-27 UTC. Actor: Codex. Review fixes for PR #99 on `codex/row2-basement-tiles-souls`.
+- Matched the trap to Basement's cracked mossy stone and kept the original tile alpha mask. Restored the original teal Soul Gain source and runtime bytes at Tommy's direction. The submitted Soul HUD vial retains the existing purple HUD identity.
+- The biome and FX validators passed. The processor encoded two outputs and reused 28 byte-identical siblings. The trap was checked at 16, 24 and 48 px on cream and basalt. [Work log](worklogs/codex/20261227-codex-row2-pr99-remediation-001.md).
+
 <!-- change: 20261227-codex-row2-basement-001 -->
 ### 20261227-codex-row2-basement-001 — Row 2 production art for Basement room battles and Dungeon Heart
 - Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-basement-backgrounds` into `claude/v1-a1`. Tommy's approved papercraft production rollout.
