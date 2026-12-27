@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { localDateKey } from '../../engine/daily';
 import { abbreviate } from '../../engine/format';
-import { uxNextSteps } from '../ux2/nowSteps'; // v1.0 UX pass 2: the same batched wording as Now
+import { uxNextTask } from '../ux2/nowSteps'; // H1 h1-028: nextTask, the one ranking (GO, Now, What-next), batched as Now
 import { durationText } from '../juice/playStats';
 import { Ledger, Sheet, Stamp } from '../paper';
 import { Popup } from '../shell/Popup'; // Package D prototype 07
@@ -65,7 +65,7 @@ const MOMENT_STAMP: Record<MomentKind, string> = { promotion: 'Promoted', clear:
 /** The card. `company` is the company now, for the next step (read when the card opens). */
 export function ShiftReportCard({ report, company, open, onClose }: { report: ShiftReport; company: CompanyState; open: boolean; onClose: () => void }) {
   // The next step is read once, when the card opens (not on every tick while it is up).
-  const next = useMemo(() => (open ? uxNextSteps(company, Date.now(), localDateKey(new Date()), 1)[0] ?? null : null), [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  const next = useMemo(() => (open ? uxNextTask(company, Date.now(), localDateKey(new Date()), 1)[0] ?? null : null), [open]); // eslint-disable-line react-hooks/exhaustive-deps
   useCues(open ? `shift:${report.startedAt}` : null, [[0, 'paper_rustle'], [200, 'stamp']]);
   const length = Math.max(0, report.endedAt - report.startedAt);
   const rows = [

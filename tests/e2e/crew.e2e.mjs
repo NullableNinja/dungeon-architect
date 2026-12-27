@@ -3,7 +3,7 @@
 // every control's accessible name contains its visible text. Runs with the phone smoke (playwright.config.mjs).
 import { readFileSync } from 'node:fs';
 import { clearOfFooter, runAxe, tinyText } from './a11y-probe.mjs';
-import { button, dismissAway, dismissTip, expect, mainNav, SAVE_KEY, selectRoom, test } from './session.mjs';
+import { button, dismissAway, dismissTip, expect, GO_BAR, mainNav, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
@@ -148,6 +148,7 @@ for (const name of ['3h', '20h']) test(`the Org Chart and the monster file, ${na
   await expect(file.locator('[data-file-step="post"]')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(1);
   await check(page, `${name} post step`);
-  await file.locator('[data-file-back]').tap();
+  // I1: under the GO bar (on from v0.34) the step has no in-page Back (K1's one back pattern); the bar's < Back closes it
+  await (GO_BAR ? page.locator('nav.k-gobar .k-gobar-back') : file.locator('[data-file-back]')).tap();
   await expect(file.locator('[data-file-tab="overview"]')).toBeVisible();
 });
