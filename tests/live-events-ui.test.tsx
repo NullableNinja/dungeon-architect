@@ -124,6 +124,13 @@ describe('the Events hub', () => {
     expect(closed).toBe(1);
     m.unmount();
   });
+  it('Escape closes the hub exactly once (the shared back, nav.ts)', async () => {
+    let back = 0;
+    const m = await mount(opened(), (s, act) => <EventsScreen company={s} act={act} onBack={() => { back += 1; }} />);
+    reactAct(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+    expect(back).toBe(1);
+    m.unmount();
+  });
   it('no floating launcher: S7\'s Events place is the way in (lead, 2026-12-26)', async () => {
     const m = await mount(opened(), (s, act) => <LiveEventsHost company={s} act={act} launcher />);
     expect(m.host.querySelector('.le-launcher')).toBeNull();
