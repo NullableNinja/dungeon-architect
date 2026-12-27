@@ -10763,6 +10763,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-054 -->
+### 20261227-claude-demo1-054 — I2's E9 rival ladder, Farm mode and hero roster with Q2's guards, for the preview (goBar stays preview-only; not for a live release)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 1a9af3b9. Merged v1-features @ 3caee79e (E9 c77bbea and Q2 a7fc2cc), with the ledger deduped (63a4fe09).
+- Not included: the v0.34 round (K1 e5d1d0cb with 0.34.0). It is kept locally on v034-wip (f50101d4, demo1-052/053) until K1's fixes for offline.e2e:16, raid-room.e2e:126 and a11y.e2e:50 (small), plus S3's Mixer footer fix above the GO bar, are in. The lead will ship that as v0.34.0.
+- Also carried: demo1-053's e2e fix (selectRoom's GO_BAR branch checks the room by id, because ROOM_TITLE was retired). It is test-only and runs only with the GO bar on (preview e2e); S3 reported the crash on v1-build.
+- Evidence:
+  - tsc 0; vitest 3977 passed, 0 failed.
+  - Full e2e, live build (phone + small): 178 passed, 2 skipped, 0 failed (15.2 min).
+  - [Work log](worklogs/claude/20261227-claude-demo1-054.md).
 
 <!-- change: 20261227-claude-demo1-051 -->
 ### 20261227-claude-demo1-051 — v1-build 4d4da099, H1 (Chair test fix), I2 (E9 hero roster, Q2 guard), K1 GO-reads-nextTask, S6 e2e hardening, S5 Tavern hero side; the GO bar stays preview-only
