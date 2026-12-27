@@ -11481,3 +11481,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Ships the approved Slime Intern, Goblin Grunt, Cleric, Paladin and Ogre Bouncer idle and action strips for their five existing look IDs. The arena scales the artwork to 150% around the shared floor anchor. The save catalog, battle GUI, legacy look choices and other portraits retain their existing behavior.
 - Updated the character redraw prompt to cap both huge source poses at about 690 px with at least 27 px of clear space above the highest point. In-game proportions are unchanged.
 - Evidence: exact source-to-runtime RGBA at all painted pixels, production Vite build, and native 390 × 844 room and boss captures. A1's existing entry JavaScript budget overage remains. [Work log](worklogs/codex/20261227-codex-character-lineup-768-001.md).
+
+<!-- change: 20261227-codex-character-lineup-768-002 -->
+### 20261227-codex-character-lineup-768-002 — Cache and test receipt for the approved battle lineup
+
+- Date: 2026-12-27 UTC. Actor: Codex. Branch `codex/character-lineup-768`. PR #96.
+- Recorded the five processor cache entries from exact runtime regeneration. Each output matched the submitted WebP and the repeat run hit all five cache entries.
+- The focused Vitest run passed 73 tests across normal arena art, trueScale and stylesheet rules. The broad checks were stopped under shared resource pressure. The prior production build, exact-pixel test and native room/boss browser proof passed. [Work log](worklogs/codex/20261227-codex-character-lineup-768-002.md).
