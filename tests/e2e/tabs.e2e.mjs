@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { advanceRaid, bigCallCard, firstOffer } from './raid-actions.mjs';
-import { barItem, button, checkScreen, defendButton, dismissTip, expect, featureOn, mainNav, openMenuItem, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway } from './session.mjs';
+import { barItem, button, checkScreen, defendButton, dismissTip, expect, featureOn, mainNav, openMenuItem, readCompany, recordSkip, SAVE_KEY, selectRoom, test, dismissAway, expectRoom, roomBack } from './session.mjs';
 
 const fixtureDirectory = process.env.C4_SAVE_DIR ?? fileURLToPath(new URL('../fixtures/saves/', import.meta.url));
 const fixtures = existsSync(fixtureDirectory)
@@ -76,7 +76,7 @@ async function walkTabs(app, info, prefix) {
   const outcome = button(page, /^back to the dungeon$/i);
   const statement = await outcome.isVisible();
   if (statement) await outcome.tap();
-  await expect(roomTitle(page)).toHaveText(statement ? 'Dungeons' : 'Town');
+  await expectRoom(page, statement ? 'dungeons' : 'town');
   await expect(barItem(page, statement ? 'Dungeons' : 'Town')).toHaveAttribute('aria-current', 'page');
   if (!statement) {
     await dismissExplainers(app, info, `${prefix}-town`);
@@ -130,7 +130,7 @@ async function walkTabs(app, info, prefix) {
   await checkScreen(app, info, `${prefix}-hq`);
   await openDrawer(app, info, prefix, 'Everything index', page.locator('.v10-hq [data-hq="everything"]'), { dialogName: 'Everything, A to Z' });
   await selectRoom(page, 'Blacksmith');
-  await expect(button(page, /^back to head office$/i)).toBeVisible();
+  await expect(roomBack(page, 'hq')).toBeVisible();
   await dismissExplainers(app, info, `${prefix}-gear`);
   await checkScreen(app, info, `${prefix}-gear`);
   // v1.0 S4 (the Blacksmith page): the Treasury is a section of the one page, not a tab. v0.8 rollout
@@ -184,12 +184,12 @@ async function backAndEscape(app, info) {
   await expect(help).toBeVisible();
   await page.goBack();
   await expect(help).toBeHidden();
-  await expect(roomTitle(page)).toHaveText('Blacksmith');
+  await expectRoom(page, 'gear');
   // Then up one level at a time: Gear → Company HQ (where it was opened) → the Town (the phone's Back, then Escape).
   await page.goBack();
-  await expect(roomTitle(page)).toHaveText('Head Office');
+  await expectRoom(page, 'hq');
   await page.keyboard.press('Escape');
-  await expect(roomTitle(page)).toHaveText('Town');
+  await expectRoom(page, 'town');
   await checkScreen(app, info, 'back-done');
 }
 

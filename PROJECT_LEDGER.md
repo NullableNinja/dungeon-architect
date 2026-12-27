@@ -10848,3 +10848,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → lead, DEMO-1, I1, S3.
 - Merged `claude/v1-build` 3f28e771; the ledger keeps both sides.
 - The lead's top priority (S3: 68 phone e2e failures from the renames): checked in a clean worktree at 3f28e771. Phone e2e 89 passed, 0 failed; small e2e 89 passed, 0 failed. The fixes were already there (s6-038, s6-039, s6-040). No e2e change needed. [Work log](worklogs/claude/20261227-claude-s6-045.md).
+
+<!-- change: 20261227-claude-s6-046 -->
+### 20261227-claude-s6-046 — e2e: rooms are checked by data-room and Back by data-up, not copy (lead: the next rename breaks no spec)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → lead, DEMO-1, I1. The lead asked for role and test-id selectors after S3's rename scare.
+- tests/e2e/session.mjs:
+  - `expectRoom(page, id)` checks the title bar's data-room;
+  - `roomBack(page, id)` finds ‹ Back by its new data-up;
+  - `ROOM_ID` maps a bar label, HQ row or Town place to a room id.
+  - `selectRoom` ends on expectRoom; ROOM_TITLE is gone.
+- Specs: tabs, town and first-session now use expectRoom and roomBack (19 title checks and 4 back-button checks).
+- src/v04/ui/Navigation.tsx (K1's shell): one attribute, data-up={up}, on the back pill.
+- Gates: tsc 0; phone e2e for tabs, town, first-session and a11y: 43 passed. [Work log](worklogs/claude/20261227-claude-s6-046.md).
