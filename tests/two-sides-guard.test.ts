@@ -3,9 +3,9 @@
 // 10th-level ladder milestone raises the monster level cap a notch; the top recruit rarity rises at classification
 // clears. When one side is capped, GO points at the other.
 // The lead's guards (2026-12-27), on the realistic player over 40 h (8 seeds, LONG_GUARDS; tools/sim/leapfrogStudy.ts):
-//  1. each side is the leader for 25–75% of active time (from the first trip; neither side permanently ahead);
-//  1 (also): with 'even' counting half to each side, each side's lead + ½ even is 35–65% (lead, 2026-12-27);
-//  1b. the lead changes hands (villains ↔ heroes) at least 4 times in 40 h (lead, 2026-12-27: ≥ 6 asked, ≥ 4 accepted);
+//  1. with 'even' counting half to each side, each side's lead + ½ even is 35–65% of active time, from the first trip
+//     (lead, 2026-12-27, final: the pure ≥ 25% share is dropped; with the gate, even is legitimate);
+//  1b. the lead changes hands (villains ↔ heroes) at least 6 times in 40 h (lead, final);
 //  2. no stall: the held side always has a playable action (never 30 min of play without progress on either side: a
 //     trip, a raid won, a hero training or gear buy, a hire or merge), and a wait for a step is at most 2 h of play
 //     (lead, 2026-12-27, with the dungeon gate approved: the next frontier needs hero step ≥ villain step − 1);
@@ -88,27 +88,17 @@ describe.runIf(LS && env.LONG_GUARDS)('two sides in play (LONG_GUARDS: realistic
   let cache: LeapStudy[] | undefined;
   const runs = () => (cache ??= SEEDS.map(s => LS!.leapfrogStudy(s, 40, 10)));
   const median = (xs: number[]) => { const v = [...xs].sort((a, b) => a - b); return (v[(v.length - 1) >> 1]! + v[v.length >> 1]!) / 2; };
-  it('guard 1: each side leads 25–75% of active time (median of 8 seeds)', () => {
-    for (const side of ['villains', 'heroes'] as const) {
-      const m = median(runs().map(r => r.leadShare[side]));
-      expect(m, side).toBeGreaterThanOrEqual(0.25);
-      expect(m, side).toBeLessThanOrEqual(0.75);
-    }
-  }, 3_600_000);
-  // Lead, 2026-12-27: progress on EITHER side counts (a trip, a raid won, a hero training or gear buy, a hire or merge);
-  // villains waiting for a milestone while the heroes trip is the design, not a stall.
-  // Lead, 2026-12-27: also scored with 'even' counting half to each side; each side's lead + ½ even inside 35–65%.
-  it('guard 1 (half-even): each side’s lead + ½ even is 35–65% of active time (median of 8 seeds)', () => {
+  // Lead, 2026-12-27 (final): 'even' counts half to each side (with the gate, even is legitimate); the pure share is dropped.
+  it('guard 1: each side’s lead + ½ even is 35–65% of active time (median of 8 seeds)', () => {
     for (const side of ['villains', 'heroes'] as const) {
       const m = median(runs().map(r => r.leadShare[side] + r.leadShare.even / 2));
       expect(m, side).toBeGreaterThanOrEqual(0.35);
       expect(m, side).toBeLessThanOrEqual(0.65);
     }
   }, 3_600_000);
-  // Lead, 2026-12-27: a tug-of-war that never flips isn't the design even if the shares pass. Asked for ≥ 6; pre-ruled
-  // ≥ 4 (a flip about every 10 h of play) when no setting reached 6 with every other guard green.
-  it('guard 1b: the lead changes hands (villains ↔ heroes) at least 4 times in 40 h (median of 8 seeds)', () => {
-    expect(median(runs().map(r => r.leadChanges))).toBeGreaterThanOrEqual(4);
+  // Lead, 2026-12-27 (final): a tug-of-war that never flips isn't the design even if the shares pass.
+  it('guard 1b: the lead changes hands (villains ↔ heroes) at least 6 times in 40 h (median of 8 seeds)', () => {
+    expect(median(runs().map(r => r.leadChanges))).toBeGreaterThanOrEqual(6);
   }, 3_600_000);
   // Lead, 2026-12-27 (the dungeon gate approved: the next frontier needs hero step ≥ villain step − 1): the held side always
   // has a playable action, and a wait for the step that lifts a hold is at most 2 h of play.
@@ -124,8 +114,8 @@ describe.runIf(LS && env.LONG_GUARDS)('two sides in play (LONG_GUARDS: realistic
 });
 
 describe.runIf(!LS)('two sides (waiting on E9’s leapfrog in v1-build)', () => {
-  it.todo('guard 1: each side leads 25–75% of active time over 40 h (8 seeds, realistic player, a trip every 10 min)');
-  it.todo('guard 1b: the lead changes hands at least 4 times in 40 h');
+  it.todo('guard 1: each side’s lead + ½ even is 35–65% of active time over 40 h (8 seeds, realistic player, a trip every 10 min)');
+  it.todo('guard 1b: the lead changes hands at least 6 times in 40 h');
   it.todo('guard 2: no stall: while one side is capped, the other side’s next step comes within 30 min of play');
   it.todo('guard 3: |dungeons cleared − 10th-level milestones cleared| ≤ 2 at every sample (after every raid and trip)');
 });
