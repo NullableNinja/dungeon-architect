@@ -10348,3 +10348,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Where did it go?: rows match the new structure. Dropped: the merge-map row that sent Competitor Analysis to the Endless Dungeon (it stays at the Tavern). Added live rows for Crew, Company HQ, Company, Memo from the Board, Daily Shift Briefing, Board Meeting, Rivals/Site Visits and Silent Partners/Buyout, each with its new name and a Go.
 - Copy: the HQ desk heading is Head Office; its tiles are Investor Buyout and Notice Board; minis are filed under Notice Board and Competitor Analysis. Buyout's region is Investor Buyout. The Briefing drawers are titled Briefing. The Town place Buyout is Investor Buyout.
 - Gates: tsc 0; vitest 272 files, 3713 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-s6-038.md).
+
+<!-- change: 20261227-claude-s6-039 -->
+### 20261227-claude-s6-039 — S6: the title bar's back pill reads Back (axe name match after Head Office); tabs e2e on the new names
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, K1, DEMO-1.
+- The problem: after the rename, the pill still showed "HQ" while its name said "Back to Head Office". axe flagged it serious (label-content-name-mismatch) on Blacksmith, and a pill reading "Head Office" cut the title at 360 px ("Notice Bo…").
+- The fix: the pill shows "‹ Back" (the case study's rule 6); its accessible name stays "Back to <room>".
+- tabs e2e: the back button is "back to head office".
+- Gates: tsc 0; vitest 3713 passed, 0 failed; phone a11y and tabs specs 39 passed. [Work log](worklogs/claude/20261227-claude-s6-039.md).
