@@ -11932,3 +11932,14 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-row2-pr109-sync-001 -->
 ### 20261227-codex-row2-pr109-sync-001 — Reconcile art PR #109
 - Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr109-sync-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs2-001 -->
+### 20261227-codex-character-scale-cs2-001 — CS2 true-scale crew
+
+- Date 2026-12-27 UTC. Codex with Career Copy. Tommy approved the wider rollout and this lineup. Topic `codex/character-scale-cs2` into `claude/v1-a1`.
+- Delivers the existing Mimic Accountant, Kobold Trap Technician, Minotaur Middle Manager and Dragon CFO looks as two-pose true-scale strips and baked runtime WebPs. Both Dragon poses stay at or below 690 painted pixels. The gallery compares these crew members to the CS1 Knight.
+- Canonical validator passed four looks and a 15-look CS1/CS2 source union. The processor reported zero anomalies, four successful new outline bakes and zero pending files on the full outline check. [Work log](worklogs/codex/20261227-codex-character-scale-cs2-001.md).
+
+<!-- change: 20261227-codex-row2-pr100-sync-001 -->
+### 20261227-codex-row2-pr100-sync-001 — Reconcile art PR #100
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr100-sync-001.md).
