@@ -32,26 +32,23 @@ import { rivalOf, CHAPTERS } from './siteVisitRivals';
 export const LADDER = {
   classes: 10, perClass: 100, top: 1000,
   /** Foe power steps: every level, every 10th level, every new classification. */
-  /**
-   * Lead's ruling (2026-12-27): keep Tommy's shape (tiny steps, a jump every 10th level, a jump at each class), refit the
-   * sizes to the company's growth so a class totals about ×4 and rivalPower(L) tracks agentPower(4.7 h + L/6 trips an
-   * hour) (Q2's 40 h measurement). Classes 2–10: ×1.004 a level, ×1.08 every 10th, ×1.3 at a class start (×4.2 a class).
-   */
-  step: 1.004, tenth: 1.08, classJump: 1.3,
+  step: 1.015, tenth: 1.15, classJump: 1.6,
   /** Agent power: company power relative to the unlock-point company, to this power (damped). */
   // Lead's ruling via Q2 (2026-12-27): classes 2–10 take 20–45 h each (0.6 measured 30.1 h); Startups is softened instead.
   powerExp: 0.6, refAttribute: 18, refRank: 2,
   /**
-   * Startups (class 1): the same shape, sized to the company's early jump. ×1.047 a level to level 18, ×1.0079 after,
-   * and the ×1.08 at every 10th level: about ×2.35 at L18 and ×9 at L100 (Q2's target from agent power at 4.7 h + L/6).
+   * Startups (class 1, the onboarding hook; lead's band 15–28 h, re-ruled 2026-12-27): a smooth curve, steeper over levels
+   * 1–50 (where the company grows fastest, so it never runs far ahead of the one-level-a-trip cadence) and gentler over
+   * 51–100. Natural-log rise per level. Tuned on Q2's 40 h study (tools/sim/rivalLadderStudy.ts, 8 seeds): class 1 ≈ 27 h,
+   * and matched − best ≤ 15 from 2 h after trips open (the lead's gap guard, which e9-026's refit broke and this restores).
    */
-  startupEarly: 1.047, startupLate: 1.0079, startupSplit: 18,
+  startupEarly: 0.036, startupLate: 0.016, startupSplit: 50,
   /**
    * Lead's ruling via Q2 (2026-12-27): difficulty must bite. First-try wins 85–95% on ordinary levels, 45–70% on every
    * 10th (the CEO trip), 35–60% on a class's first level. `bite` scales every ladder trip's foes; the two spikes apply to
    * that one trip only (they never compound, unlike `tenth` and `classJump`). `rivalPower` (the sim's level choice) is unscaled.
    */
-  bite: 0.95, tenthSpike: 1.4, classSpike: 1.25,
+  bite: 0.92, tenthSpike: 1.35, classSpike: 1.1,
   /** Pay: gold × (1 + level/100) of the frontier's first-raid pot; Intel = intelBase × (1 + level × intelPerLevel). */
   // Q2's guard 1: a trip's gold stays under a raid's gold per minute: the level multiplier stops at ×2.5 (≈ 0.80× a raid).
   goldPerLevel: LADDER_PAY.goldPerLevel, goldCap: LADDER_PAY.goldCap, intelBase: LADDER_PAY.intelBase, intelPerLevel: LADDER_PAY.intelPerLevel,
@@ -80,9 +77,9 @@ export const isClassTop = (level: number) => ladderLevel(level) % LADDER.perClas
 /** Foe power at a level (before the in-trip day growth). Level 1 is 1, as chapter 1 was. */
 export function ladderScale(level: number): number {
   const l = ladderLevel(level);
-  // Startups (levels 1–100) has its own per-level sizes; from level 101 the class steps apply, on top of where it ended.
+  // Startups (levels 1–100) climb gently; from level 101 every step is the spec's, on top of where Startups ended.
   const s = Math.min(l, LADDER.perClass);
-  const startups = LADDER.startupEarly ** (Math.min(s, LADDER.startupSplit) - 1) * LADDER.startupLate ** Math.max(0, s - LADDER.startupSplit) * LADDER.tenth ** Math.floor(s / 10);
+  const startups = Math.exp(LADDER.startupEarly * Math.min(s - 1, LADDER.startupSplit - 1) + LADDER.startupLate * Math.max(0, s - LADDER.startupSplit));
   if (l <= LADDER.perClass) return startups;
   return startups * LADDER.step ** (l - LADDER.perClass) * LADDER.tenth ** (Math.floor(l / 10) - LADDER.perClass / 10) * LADDER.classJump ** ladderClass(l);
 }
