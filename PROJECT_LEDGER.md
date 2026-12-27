@@ -12724,7 +12724,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0350-live-001 — v0.35.0 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 8293f2d3 (bundle index-DuD6HaoY.js) after 70 s. Live phone smoke: 178 passed .
-
 <!-- change: 20261227-claude-v1-k1-056 -->
 ### 20261227-claude-v1-k1-056 — The legacy tab bar and the `goBar` switch are deleted (lead's ruling; includes lead-owned files)
 - Date: 2026-12-27 UTC. Actor: Claude (K1), routed through I1 for v0.35.0.
@@ -12801,7 +12800,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-039 -->
 ### 20261227-claude-v1-s2-039 — S2/R2 (preview): the clearance line shows on the statement too (the Dungeons room shows it while a raid result is up); the Big Call stamp stays on one line; the raid's in-page back goes (the GO bar is permanent)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on the lead's items from Q3's sweep. [Work log](worklogs/claude/20261227-claude-v1-s2-039.md).
-
 <!-- change: 20261227-claude-v1-q3-015 -->
 ### 20261227-claude-v1-q3-015 — triage of ChatGPT's C1 playthrough on v0.35.1: three live GO bugs, C1's four findings still open
 - Date: 2026-12-27 UTC. Actor: Claude, stream Q3. Asked by the lead. [Report](docs/qa/v1/c1-triage/README.md).
@@ -12841,3 +12839,16 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0353-live-001 — v0.35.3 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.3 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages c44f4f9e (bundle index-uMnSGs0r.js) after 70 s. Live phone smoke: 182 passed .
+
+<!-- change: 20261227-claude-s6-051 -->
+### 20261227-claude-s6-051 — S6: the Handbook's EXAMPLE label meets 4.5:1 (Q3 preview sweep)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → Q3, I1.
+- Q3 (v1-ui 047a4d9c, 390×844 and 360×740): the Handbook drawer's EXAMPLE `.v6-label` measured 4.45:1 (#cc3a17 on #fcefe7).
+- help.css: the existing `.v6h-example .v6-label` rule now uses the theme's text token `--v9-tomato-ink` (#a8300f), which is 6.02:1 on the same tint. No new selector (CSS baseline unchanged).
+- Gates: v1-system-lint and v06-help 57 passed. [Work log](worklogs/claude/20261227-claude-s6-051.md).
+
+<!-- change: 20261227-claude-v1-i1-055 -->
+### 20261227-claude-v1-i1-055 — I1: H1 B1/B2 plus aria-modal away sheet, S5 Site Visit a11y, S6 Help links, S2 ClearanceLine on the Statement merged; all C1 GO bugs in
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.35.4.
+- Merged H1 e94c46c0, S5 cf29e3b2, S6 8c26ca7c and S2 4a160207. TownScreen's featureOn import restored at v1-build's position. Entry JS 549,207; liveJs 816,774; allJs 921,717.
+- Gates: tsc 0; typecheck 0; vitest 4,128 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-055.md).
