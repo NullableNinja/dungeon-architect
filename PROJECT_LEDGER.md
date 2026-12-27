@@ -10556,6 +10556,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - Each request is one-shot and holds under StrictMode. No new navigation.
 - Gates: tsc 0; vitest 3,707 passed; phone e2e 164 passed. The 2 failures are load flakes that pass alone with and without this change. [Work log](worklogs/claude/20261227-claude-v1-s3-023.md).
 
+<!-- change: 20261227-claude-demo1-046 -->
+### 20261227-claude-demo1-046 — H1's nextTask (with the lead's odds pick), S6's What-next on nextTask, the lead's doc 43 commit
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base ae93f127. Merged h1 @ a67f8ab2, s6 @ a237f428 and v1-build @ a6614f96. H1's head replaces the held 39dd11a1, with H1's odds design per the lead.
+- Every merge resolved itself apart from the ledger, which was deduped by change id (1 repeated block dropped); the id set is unchanged.
+- Bundle: entry JS 574,699 / 575,000 (301 B headroom), entry CSS 105,363 / 108,000.
+- Evidence:
+  - tsc 0; vitest 3898 passed, 0 failed; preview build OK.
+  - Smoke clean (fresh, 20h, the five hub entries, no page errors).
+  - The FAB is hidden in the walkthrough and in a raid. The Head Office sections, Competitor Analysis, the Notice Board, deep links and the Directory are clean, and the odds read shows "Raid 10 · long odds" with no errors.
+  - [Work log](worklogs/claude/20261227-claude-demo1-046.md).
+
 <!-- change: 20261227-claude-demo1-045 -->
 ### 20261227-claude-demo1-045 — six buildings: S5's Head Office page and S6's one-name sweep
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 46859ae9. Merged s5 @ 16ac33f0 (Head Office as one scrolling page: Rank, Branch Offices, Boardroom, Investors) and s6 @ d0caf0d3. S3 413e0a69 and S4 b7eb3c8e were already in.
@@ -10803,14 +10814,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Removed: the departments grid, the stacked rows, the search box, and the duplicate Branch Offices drawer on Company.
 - The in-tray and one "Elsewhere" chip row stay until their buildings take them.
 - Gates: tsc 0; vitest 3,711 passed; phone e2e 83/83; small 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-037.md).
-<!-- change: 20261227-claude-s6-042 -->
-### 20261227-claude-s6-042 — S6: the Notice Board summary is a leaf module (notices/summary.ts) for the Town card's bundle budget
-- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → S7, I1.
-- The problem (S7): importing noticesSummary from notices.ts pulled in help/questions and help/seen, so the Town's entry JS reached 576,724 gzip, over the 575,000 budget.
-- The fix: noticesSummary, claimBriefing and comingUp move to src/v04/ui/notices/summary.ts, which imports engine modules only. notices.ts re-exports them and keeps tipOfTheDay, the only read that needs help/.
-- New test: summary.ts imports only from ../../engine/.
-- Gates: tsc 0; v1-notice-board 7 passed. [Work log](worklogs/claude/20261227-claude-s6-042.md).
-
 <!-- change: 20261227-claude-h1-022 -->
 ### 20261227-claude-h1-022 — nextTask: the one next-task engine behind GO (Now card wired; What-next and the fix dock to follow)
 - Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ruling on Tommy's approved navigation case study.
