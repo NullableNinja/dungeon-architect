@@ -10757,3 +10757,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Removed: the departments grid, the stacked rows, the search box, and the duplicate Branch Offices drawer on Company.
 - The in-tray and one "Elsewhere" chip row stay until their buildings take them.
 - Gates: tsc 0; vitest 3,711 passed; phone e2e 83/83; small 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-037.md).
+<!-- change: 20261227-claude-s6-042 -->
+### 20261227-claude-s6-042 — S6: the Notice Board summary is a leaf module (notices/summary.ts) for the Town card's bundle budget
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → S7, I1.
+- The problem (S7): importing noticesSummary from notices.ts pulled in help/questions and help/seen, so the Town's entry JS reached 576,724 gzip, over the 575,000 budget.
+- The fix: noticesSummary, claimBriefing and comingUp move to src/v04/ui/notices/summary.ts, which imports engine modules only. notices.ts re-exports them and keeps tipOfTheDay, the only read that needs help/.
+- New test: summary.ts imports only from ../../engine/.
+- Gates: tsc 0; v1-notice-board 7 passed. [Work log](worklogs/claude/20261227-claude-s6-042.md).
