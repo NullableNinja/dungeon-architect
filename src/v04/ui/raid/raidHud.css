@@ -179,8 +179,9 @@
 .s2-first-odds li { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 28px; padding: 0 var(--s2); border-radius: var(--r-chit); background: color-mix(in srgb, var(--surface-card) 70%, transparent); font: 700 var(--t-caption)/1.2 var(--f-body); }
 .s2-first-more { justify-self: start; min-height: var(--tap); padding: 0 var(--s2); border: 0; background: none; color: var(--role-select); font: 800 var(--t-body)/1 var(--f-body); cursor: pointer; }
 
-/* C9: one notice, and it never hides status. In the raid the toast sits on the board's top edge, under the HUD lines */
-.v6-raid-mode .ds-toast { position: fixed; top: calc(var(--s2-board-top, 180px) + var(--s2)); left: var(--s3); right: var(--s3); max-width: 456px; margin-inline: auto; }
+/* C9 / the lead (Q3, K1): one notice, and it never hides status. In the raid the toast sits at the bottom, just above the
+   GO bar, never over the HUD lines or the board's top; it takes no taps (system.css), so the control row stays usable. */
+.v6-raid-mode .ds-toast { position: fixed; top: auto; bottom: calc(var(--gobar-h, 0px) + var(--s2)); left: var(--s3); right: var(--s3); max-width: 456px; margin-inline: auto; }
 /* round 3b: the card at about a third of the board (M1) */
 .v5-raid .s2-first-body { gap: 6px; padding: var(--s2) var(--s3) 6px; }
 .v5-raid .s2-first h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-title); }
