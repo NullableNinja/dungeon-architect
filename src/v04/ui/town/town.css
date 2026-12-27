@@ -122,7 +122,7 @@
    building, its action (when there is one) works on the card */
 .tw-hub { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start;
   gap: 6px var(--s2); padding: var(--s2); }
-.tw-card { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0; padding: 6px var(--s2); border-radius: 10px; background: var(--tw-card); box-shadow: var(--lift-1); }
+.tw-card { cursor: pointer; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0; padding: 6px var(--s2); border-radius: 10px; background: var(--tw-card); box-shadow: var(--lift-1); }
 .tw-card.is-here { box-shadow: inset 0 0 0 2px var(--role-select), var(--lift-1); }
 .tw-card.is-locked { opacity: .6; background: transparent; box-shadow: inset 0 0 0 1px var(--edge); }
 .tw-card.is-ready { box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-1); }
