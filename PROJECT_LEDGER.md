@@ -12880,3 +12880,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-057 -->
 ### 20261227-claude-v1-s3-057 — v0.36.1: Recruit tiers live (`recruitTiers: true`); no trials during the walkthrough; no voucher on locked tiers
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead asked for it, for Tommy. The legacy Tavern-board tests pin the switch off; `v1-features` allows the lead's live switches. Gates: tsc 0; vitest 4,130 passed, 0 failures; crew, staffing-drag, a11y, town and first-session e2e 32/32; dungeons-first 13 passed, 1 skipped. [Work log](worklogs/claude/20261227-claude-v1-s3-057.md).
+
+<!-- change: 20261227-claude-v1-s3-058 -->
+### 20261227-claude-v1-s3-058 — building levels: K1's shared Expand section at the top of the Monster Mixer (renders nothing until buildingLevels is on)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). K1 asked for this. `kit/expand/*` is copied verbatim from claude/v1-k1 a0e9693f so this branch builds on its own. Gates: tsc 0; vitest 4,131 passed, 0 failures; crew and a11y e2e 4/4. [Work log](worklogs/claude/20261227-claude-v1-s3-058.md).
