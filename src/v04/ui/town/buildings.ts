@@ -173,7 +173,7 @@ export const BUILDINGS: readonly Building[] = [
     } },
   // Doc 72 D10: Events is its own place, near the Memo; shown while an event runs.
   { id: 'events', name: 'Events', district: 'main', target: null, extra: 'events', state: extraState('events') },
-  { id: 'noticeboard', name: 'Memo from the Board', district: 'main', target: { room: 'town', sheet: 'briefing' }, feature: 'daily_briefing',
+  { id: 'noticeboard', name: 'Notice Board', district: 'main', target: { room: 'notices' }, feature: 'daily_briefing', // S6: the Notice Board page (six buildings)
     state: (c, _now, today) => {
       const ready = c.daily?.date === today ? claimableCount(c) : 0; const all = c.daily?.objectives.length ?? 3; const claimed = c.daily?.date === today ? c.daily.claimed.filter(Boolean).length : 0;
       return { status: ready ? `${plural(ready, 'reward')} to claim` : `${claimed} of ${all} jobs claimed today`, free: ready ? `${ready} to claim` : undefined,
