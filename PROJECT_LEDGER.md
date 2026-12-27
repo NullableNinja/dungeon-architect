@@ -10810,6 +10810,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-085 -->
+### 20261227-claude-demo1-085 — v0.36.1 base: the leapfrog, ladder and hero-roster tests follow the live demo set
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-084. Test-only.
+- leapfrog: "is off by default" now reads "ships live from v0.36.1; off changes nothing". It asserts the switch is live, then turns it off for the off rules.
+- two-sides-guard, guard 4 "the switch off": the case turns the rival ladder off itself.
+- rival-ladder ×2: `toMatchObject`, because leapfrog (live) adds its own lfAt and lfBase marks to the ladder slice (leapfrog.test.ts guards those).
+- hero-roster, the diminishing-returns curve: checked with leapfrog off, since leapfrog holds hero levels past 25 until the next clear.
+- Evidence: tsc 0; rival-ladder, leapfrog and two-sides-guard 73 passed; hero-roster 8 passed. [Work log](worklogs/claude/20261227-claude-demo1-085.md).
+
 <!-- change: 20261227-claude-demo1-084 -->
 ### 20261227-claude-demo1-084 — v0.36.1 base: the release (c505f453), v1-ui 388e6f13 and S5 a05e615b merged; two ladder and one intro test follow the demo set
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-083 (v0361-wip).
