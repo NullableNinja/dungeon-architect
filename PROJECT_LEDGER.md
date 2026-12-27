@@ -11003,3 +11003,15 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-a1-024 -->
 ### 20261227-claude-v1-a1-024 — ChatGPT queue: 39 PS1 merged; 40–43 portrait stages PS2–PS5 (GO) after 37 and 35, ahead of 31's pixel fixes
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-024.md).
+
+<!-- change: 20261227-claude-v1-a1-025 -->
+### 20261227-claude-v1-a1-025 — A1: trueScale, characters at true relative heights (size table, look metrics, sprite mode) and the CS character spec
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`.
+- `content/sizes.json`: size classes (0.45 to 1.8) for all 32 monster types and 8 hero classes, with hovers.
+- The processor writes `engine/lookMetrics.json`, where each look's art sits in its cell, so today's art scales.
+- `engine/trueScale.ts` holds the geometry. `art05.tsx` CharacterSprite and MonsterSprite gain `trueScale`: drawn at `--true-human` × factor, bottom-anchored, only with the switch on and when the caller asks.
+- `art-source/character-scale/`: CHARACTERS.md (1536×768, floor y = 720, a human 380 px) and validate.py; the processor replaces redrawn looks one for one.
+- Evidence:
+  - vitest `true-scale` 10; `test_character_scale` OK; the other art tests OK; `tsc` 0;
+  - full vitest 3915 passed and 1 failed: `perf-budget-bundle`, already over on v1-build (575,450 of 575,000); now 579,570 with lookMetrics and the code. Flagged.
+  [Work log](worklogs/claude/20261227-claude-v1-a1-025.md).
