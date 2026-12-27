@@ -13129,3 +13129,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - `FORECAST_LABEL` is `ODDS_WORD`. Defend's `THREAT_WORD` (its status, and so GO's Defend line) reads `ODDS_WORD`.
   - The raid HUD's per-room chips (S2's N8 scale) are a different read and are unchanged.
 - Evidence: tests/h1-one-odds-word.test.ts (the canonical words; on 20 h, 8 h and 3 h GO's Defend line and the statement's forecast give the same word, with no "Risky" or "Favoured") failed before. v10-navigation's replay status now reads "Even odds · Replay · Bob" (a long party name drops, as C3 rules); tsc 0; vitest 4132 passed; e2e both sizes 184 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-033.md).
+
+<!-- change: 20261227-claude-v1-i1-058 -->
+### 20261227-claude-v1-i1-058 — I1: H1 a39efc07 merged (one odds word per raid: engine/odds oddsWord); K1 97dab8ba dropped before push (its expected-failure e2e passes on a transient count)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged H1 a39efc07. K1 97dab8ba was sent back with the settled-state log (2 red primaries) and the poll cause. Entry JS 549,407.
+- Gates (live build): tsc 0; typecheck 0; vitest 4,132 passed, 0 failed; e2e phone + small 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-058.md).
