@@ -9,10 +9,10 @@
 import type { CompanyState } from './company';
 import { dismissOutcome, startRaid, type RaidState } from './raid';
 import { threatRead, type GateThreat, type ThreatLevel } from './threat';
-import { nextRaidOdds, oddsLevel } from './odds';
+import { nextRaidOdds, oddsLevel, ODDS_WORD } from './odds';
 import type { ClassId } from './types';
 
-export const FORECAST_LABEL: Record<ThreatLevel, string> = { favoured: 'Likely win', even: 'Even odds', risky: 'Long odds' };
+export const FORECAST_LABEL: Readonly<Record<ThreatLevel, string>> = ODDS_WORD; // H1 h1-033: the one odds word (engine/odds.ts)
 
 export interface NextForecast {
   dungeon: number; raidNo: number; partyName: string; replay: boolean;
