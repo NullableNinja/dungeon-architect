@@ -39,7 +39,8 @@ describe.runIf(L)('the rival ladder: formula guards (fast)', () => {
     expect(lad.classOf(1)).toBe(0);
     expect(lad.classOf(1000)).toBe(9);
   });
-  it('guard 2: Market Share totals at most +100% by level 1,000, paid only on every 10th level', () => {
+  // Lead ruling 2026-12-27: the bound is inclusive; +1% at every 10th level (exactly +100% at 1,000) is accepted.
+  it('guard 2: Market Share totals at most +100% (inclusive) by level 1,000, paid only on every 10th level', () => {
     const total = levels(1000).reduce((s, l) => s + lad.milestonePct(l), 0);
     expect(total).toBeLessThanOrEqual(100);
     for (const l of levels(1000)) if (l % 10 !== 0) expect(lad.milestonePct(l)).toBe(0);
@@ -59,7 +60,8 @@ describe.runIf(L)('the rival ladder: formula guards (fast)', () => {
 
 describe.runIf(!L)('the rival ladder (waiting on E9’s rivalLadder engine)', () => {
   it.todo('guard 1: a trip’s gold per minute < a frontier raid’s at every frontier D1–D200, for every level ≤ matched + 10');
-  it.todo('guard 2: Market Share ≤ +100% by level 1,000; milestones pay once; a realistic 40 h player has +5–15% (LONG, 8 seeds)');
+  it.todo('guard 2: Market Share ≤ +100% inclusive by level 1,000 (lead: exactly +100% is fine); only first clears of 10th levels pay, repeats never; a realistic 40 h player has +5–15% (LONG, 8 seeds)');
+  it.todo('sim driver (lead ruling): a trip whenever an agent is free, Auto on, at best cleared level, or best + 1 if rivalPower ≤ agent power × 1.1; about 4 min of player time a trip at 4×');
   it.todo('guard 3: 8–15 h of play per classification; attempted level − matched level ≤ 10 at every point (LONG, 8 seeds)');
   it.todo('guard 4: Intel on hand after greedy spending stays ≤ about 2 trips’ Intel at 10/20/30/40 h (LONG, 8 seeds)');
   it.todo('rival power finite and climbing to level 1,000; ×1.15 at every 10th level, ×1.6 at each classification');
