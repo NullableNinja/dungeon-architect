@@ -10414,3 +10414,33 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-036 — Q2: rival-ladder guards record the lead's rulings (inclusive +100% Market Share bound; the sim's trip driver)
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 67b2f861.
 - Guard text updated and the rulings passed to E9. The guards still wait on the engine. [Work log](worklogs/claude/20261227-claude-v1-q2-036.md).
+
+<!-- change: 20261227-claude-v1-q3-011 -->
+### 20261227-claude-v1-q3-011 — the navigation route table and depth test (Tommy's approved case study)
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. Asked by the lead. Branch `claude/v1-q3`.
+- **`tests/nav-routes.ts`**, one table:
+  - 59 features, each with today's and the planned path from Town;
+  - 21 surfaces, each with the taps back to Town;
+  - the 7 Town cards with their one-tap actions.
+- **`tests/nav-depth.test.ts`** fails the build when:
+  - a feature is more than 2 taps from Town, is named differently in the code, or opens the wrong thing;
+  - Town is more than 1 tap from a surface;
+  - two features share a name, or a Town card lacks its action;
+  - any Town place, HQ row, room or A-to-Z entry has no row.
+  - Today's breaches are todo rows with owner and phase. A todo that starts passing fails until it is removed.
+- **`tests/e2e/nav-depth.e2e.mjs`:** Town is one real tap from the Dungeons, Crew and HQ rooms. In Settings and the raid
+  the bar is still covered (todo, K1 phase 1).
+- **Gates:** vitest 94 passed / 43 todo; e2e 10/10 (phone and small); tsc 0.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-011.md).
+
+<!-- change: 20261227-claude-v1-q3-012 -->
+### 20261227-claude-v1-q3-012 — the route table moves into src/v04/ui/nav/routes.ts and matches the 72-feature inventory
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. The lead's ruling: one source in src.
+- **`ROUTES`:** one row per inventory feature (`docs/qa/v1/nav-inventory-2026-12-26.md` §3, #1–72), plus 4 preview rows.
+  - Each row has its kind, today's taps, whether the bar stays tappable while it is open, the planned path, the code
+    names, `wrong` and `todo`.
+  - `BAR_ABOVE_SHEETS_LANDED` marks K1's phase-1 bar.
+- **The test** checks that the table covers inventory rows 1–72 exactly; the rest of the rules are as in -011.
+  `tests/nav-routes.ts` is removed.
+- **Gates:** vitest 126 passed / 42 todo (nav-depth and system-lint); e2e 10/10; tsc 0.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-012.md).
