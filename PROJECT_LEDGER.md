@@ -13417,3 +13417,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-codex-portrait-stages-ps3-001 — PS3 portrait stages for Level B13, Hall of Litigation, Kitchen Division
 - Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/portrait-stages-ps3` into `codex/row2-landscape-3`.
 - Delivered 18 original modular portraits and compiled WebPs with strict floor and seam verification. [Proof sheet](art-source/biome-library/gallery/ps3.webp) · [Work log](worklogs/codex/20261227-codex-portrait-stages-ps3-001.md).
+
+<!-- change: 20261227-codex-row2-landscape-4-001 -->
+### 20261227-codex-row2-landscape-4-001 has Repaint 15 Row 2 landscape stages
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-4` into `codex/portrait-stages-ps3`.
+- Repainted 15 registered stage slots across Basement, Crypt, Vault, Sewer, Foundry, preserving runtime IDs, floor geometry and the portrait library.
+- The official art writers and 80 affected asset checks plus the 240-slot inventory passed. [Work log](worklogs/codex/20261227-codex-row2-landscape-4-001.md).
