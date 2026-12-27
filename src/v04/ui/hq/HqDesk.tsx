@@ -40,6 +40,8 @@ import { THEME_IDS } from '../../engine/types';
 import { rankCapInfo } from './caps';
 import { partnerPct, partnersEstimate, type PartnersEstimate } from './partners';
 import { LockChip, PartnerChip } from '../kit';
+import { ladderOn } from '../../engine/rivalLadder';
+import { MarketIntel } from './MarketIntel'; // the lead's Sell market intel (E9), while the rival ladder is on
 import { DialogScope } from '../focus';
 import { FranchiseEditor } from '../lazyScreens'; // Remodel's own chunk, loaded when opened
 import { permitsLeft } from '../../engine/franchise';
@@ -288,7 +290,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
   return <div className="v4-screen v10-hq hq-desk ho-page">
     <header className="hq-head"><h2>Head Office</h2><small>Your rank, income, board and investors</small></header>
     {introAllows(c, 'hq_other_rows') && <nav className="ho-jump k-chiprow" aria-label="Head Office sections">
-      {([['ho-rank', 'Rank'], ['ho-branches', 'Branch Offices'], ['ho-board', 'Boardroom'], ['ho-investors', 'Investors']] as const).map(([id, name]) =>
+      {([['ho-rank', 'Rank'], ['ho-branches', 'Branch Offices'], ['ho-board', 'Boardroom'], ['ho-investors', 'Investors'], ...(ladderOn() ? [['ho-intel', 'Market Intel']] as const : [])] as const).map(([id, name]) =>
         <button key={id} type="button" className="k-chip ds-press" data-ho-jump={id} onClick={() => jump(id)}><span>{name}</span></button>)}
     </nav>}
 
@@ -318,6 +320,11 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
       <PartnersCard company={c} estimate={partners} onOpen={() => jump('ho-buyout')} />
       {partners.unlocked && <div id="ho-buyout"><SilentPartners company={c} act={act} onNotice={m => announce(m, { kind: 'toast' })} onDone={() => {}} /></div>}
     </section>
+
+    {ladderOn() && <section id="ho-intel" data-section="intel" className="ho-sec" aria-labelledby="ho-intel-h">
+      <h3 id="ho-intel-h" className="ho-h">Market Intel</h3>
+      <MarketIntel company={c} act={act} />
+    </section>}
 
     <DivisionsHandoff company={c} onOpen={() => setEndless(true)} />
 
