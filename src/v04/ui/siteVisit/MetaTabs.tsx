@@ -2,7 +2,7 @@
 // Intelligence Division (a blueprint sheet in four columns; a node opens a sheet with one buy button), Market Research
 // (the brief trays with progress bars; the weekly Industry Report), and the Hall of Records (a local binder: your best
 // per rival, class and agent; no ranking, no upload). A tab bar moves between them and the Competitor Map. Copy is draft.
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
 import type { CompanyState } from '../../engine/company';
 import type { FieldReport, SiteVisitDept } from '../../engine/siteVisit';
 import { VISIT } from '../../engine/siteVisitData';
@@ -43,17 +43,20 @@ export function IntelDivision({ company, dept, onBuy }: { company: CompanyState;
       <span className="sv-bp-meter"><small>Field power {pct}% of {15}%</small><span className="sv-progress" role="progressbar" aria-label="Field Operations stat bonus" aria-valuemin={0} aria-valuemax={15} aria-valuenow={pct}><i style={{ width: `${Math.max(4, (100 * pct) / 15)}%` }} /></span></span>
       <span className="sv-bp-count"><b>{owned}</b>/24<small>nodes</small></span>
     </div>
+    <h2 className="ds-sr">The Intelligence Division</h2>{/* Q3 a11y (heading-order): the tab's heading, as Market Research and the Hall of Records have */}
     <div className="sv-bp-grid" role="group" aria-label="The Intelligence Division: four branches, each bought top to bottom">
       {BRANCH_IDS.map(b => <div key={b} className="sv-bp-col" data-branch={b}>
         <h3>{BRANCHES[b].name}</h3>
         {DIVISION_NODES.filter(n => n.branch === b).map(n => {
           const st = stateOf(dept, n), url = nodeUrl(n.id);
-          return <button key={n.id} type="button" className="sv-node" data-node={n.id} data-state={st} data-afford={st === 'next' && held >= n.cost ? '' : undefined}
-            aria-label={`${n.name}: ${n.effect}. ${st === 'owned' ? 'Filed.' : `${n.cost} Intel.${st === 'locked' ? ' Buy the node above first.' : ''}`}`} onClick={() => setOpen(n.id)}>
+          // Q3 a11y (label-content-name-mismatch): the name is the visible "<name> <cost>" itself (no aria-label); the price
+          // in words and the effect are the description
+          return <Fragment key={n.id}><button type="button" className="sv-node" data-node={n.id} data-state={st} data-afford={st === 'next' && held >= n.cost ? '' : undefined}
+            aria-describedby={`sv-node-fx-${n.id}`} onClick={() => setOpen(n.id)}>
             <span className="sv-node-art" aria-hidden="true">{url ? <img src={url} alt="" draggable={false} /> : <b>{n.tier}</b>}</span>
-            <span className="sv-node-nm" aria-hidden="true">{n.name}</span>
-            <span className="sv-node-cost" aria-hidden="true">{st === 'owned' ? 'Filed' : `${n.cost}`}</span>
-          </button>;
+            <span className="sv-node-nm">{n.name}</span>{' '}
+            <span className="sv-node-cost">{st === 'owned' ? 'Filed' : `${n.cost}`}</span>
+          </button><span id={`sv-node-fx-${n.id}`} className="ds-sr">{st === 'owned' ? '' : `${n.cost} Intel. `}{n.effect}.{st === 'locked' ? ' Buy the node above first.' : ''}</span></Fragment>;
         })}
       </div>)}
     </div>
