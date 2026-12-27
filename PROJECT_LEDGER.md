@@ -10363,3 +10363,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-041 — Q2: the rival-ladder study records agent power; on E9's e9-024 Intel passes, and win rates (98%) and matched − best (85–93) fail
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On f2efb7cb.
 - The company outruns one level a trip early on (h7: best 9, matched 97). A target curve went to E9, and the lead has a question on the spec's ×28.7 per class. [Work log](worklogs/claude/20261227-claude-v1-q2-041.md).
+<!-- change: 20261227-claude-v1-q2-042 -->
+### 20261227-claude-v1-q2-042 — Q2: the rival ladder's 10th-level and class-first win-rate guards pool 32 seeds (lead)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 9da97beb.
+- Cached per-seed studies; ordinary levels and the other guards stay at 8 seeds. The lead's curve ruling went to E9. [Work log](worklogs/claude/20261227-claude-v1-q2-042.md).

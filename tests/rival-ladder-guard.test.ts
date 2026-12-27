@@ -122,12 +122,17 @@ describe.runIf(L)('the rival ladder: formula guards (fast)', () => {
 });
 
 const SEEDS = Array.from({ length: 8 }, (_, i) => `q2-ladder-${i + 1}`);
+const SEEDS32 = Array.from({ length: 32 }, (_, i) => `q2-ladder-${i + 1}`);
 describe.runIf(S && env.LONG_GUARDS)('the rival ladder in play (LONG_GUARDS: the realistic player, 8 seeds, 40 h)', () => {
   // The lead's driver (2026-12-27): a trip whenever an agent is free, at the best cleared level or best + 1 when
   // rivalPower ≤ agent power × 1.1, Auto on, ~4 min a trip at 4×. "Free" is one trip every 10 min of active play here
   // (40% of play on trips; a trip every 30 min is reported by the study too).
-  const runs = () => (cache ??= SEEDS.map(seed => S!.ladderStudy(seed, 40, 10)));
-  let cache: ReturnType<Study['ladderStudy']>[] | undefined;
+  // One study per seed, cached: the first 8 seeds feed every guard; the 10th-level and class-first win rates pool 32
+  // (lead, 2026-12-27: so those bands are not noise).
+  const cache = new Map<string, ReturnType<Study['ladderStudy']>>();
+  const study = (seed: string) => { let r = cache.get(seed); if (!r) { r = S!.ladderStudy(seed, 40, 10); cache.set(seed, r); } return r; };
+  const runs = () => SEEDS.map(study);
+  const runs32 = () => SEEDS32.map(study);
   it('guard 1: no trip the player plays pays a raid’s gold per minute', () => {
     for (const r of runs()) expect(Math.max(...r.trips.map(t => t.vsRaid))).toBeLessThan(1);
   }, 1_800_000);
@@ -149,9 +154,10 @@ describe.runIf(S && env.LONG_GUARDS)('the rival ladder in play (LONG_GUARDS: the
     expect(later).toBeGreaterThanOrEqual(20);
     expect(later).toBeLessThanOrEqual(45);
   }, 1_800_000);
-  it('guard 3b (lead): difficulty bites: first-try wins 85–95% on ordinary levels, 45–70% on 10th levels, 35–60% on a class’s first level', () => {
+  /** First tries only (a level's first trip), pooled by kind: [wins, tries]. */
+  const firstTries = (rs: ReturnType<Study['ladderStudy']>[]) => {
     const pools: Record<'ordinary' | 'tenth' | 'classFirst', [number, number]> = { ordinary: [0, 0], tenth: [0, 0], classFirst: [0, 0] };
-    for (const r of runs()) {
+    for (const r of rs) {
       const seen = new Set<number>();
       for (const t of r.trips) {
         if (seen.has(t.level)) continue;
@@ -160,15 +166,22 @@ describe.runIf(S && env.LONG_GUARDS)('the rival ladder in play (LONG_GUARDS: the
         p[0] += t.won ? 1 : 0; p[1] += 1;
       }
     }
-    const pct = ([w, n]: [number, number]) => 100 * w / Math.max(1, n);
-    expect(pct(pools.ordinary)).toBeGreaterThanOrEqual(85);
-    expect(pct(pools.ordinary)).toBeLessThanOrEqual(95);
-    expect(pct(pools.tenth)).toBeGreaterThanOrEqual(45);
-    expect(pct(pools.tenth)).toBeLessThanOrEqual(70);
-    expect(pools.classFirst[1]).toBeGreaterThan(0);
-    expect(pct(pools.classFirst)).toBeGreaterThanOrEqual(35);
-    expect(pct(pools.classFirst)).toBeLessThanOrEqual(60);
+    return pools;
+  };
+  const pct = ([w, n]: [number, number]) => 100 * w / Math.max(1, n);
+  it('guard 3b (lead): difficulty bites on ordinary levels: 85–95% first-try wins (8 seeds)', () => {
+    const p = firstTries(runs());
+    expect(pct(p.ordinary)).toBeGreaterThanOrEqual(85);
+    expect(pct(p.ordinary)).toBeLessThanOrEqual(95);
   }, 1_800_000);
+  it('guard 3b (lead): a real jump: 45–70% first-try wins on every 10th level, 35–60% on a class’s first level (32 seeds)', () => {
+    const p = firstTries(runs32());
+    expect(pct(p.tenth)).toBeGreaterThanOrEqual(45);
+    expect(pct(p.tenth)).toBeLessThanOrEqual(70);
+    expect(p.classFirst[1]).toBeGreaterThanOrEqual(16);
+    expect(pct(p.classFirst)).toBeGreaterThanOrEqual(35);
+    expect(pct(p.classFirst)).toBeLessThanOrEqual(60);
+  }, 3_600_000);
   it('guard 3c (lead): the company never runs more than 15 levels past the ladder (matched − best ≤ 15 at every trip)', () => {
     for (const r of runs()) expect(r.maxBehind).toBeLessThanOrEqual(15);
   }, 1_800_000);
