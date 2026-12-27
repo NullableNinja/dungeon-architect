@@ -11055,3 +11055,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-067 — Q2: two-sides final guards (lead): lead + ½ even 35–65%, ≥ 6 lead changes, gap ≤ 2, stall ≤ 0.5 h, wait ≤ 2 h; E9 keeps 24552e4a plus the L80 step
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 5d7bef1f.
 - [Work log](worklogs/claude/20261227-claude-v1-q2-067.md).
+<!-- change: 20261227-claude-v1-q2-068 -->
+### 20261227-claude-v1-q2-068 — Q2: two sides GREEN on E9's 24552e4a under the lead's final guards (36/36: Farm, lead + ½ even, ≥ 6 changes, gap ≤ 2, stall and wait)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 8e3f2dce.
+- The lead and DEMO-1 are told. [Work log](worklogs/claude/20261227-claude-v1-q2-068.md).
