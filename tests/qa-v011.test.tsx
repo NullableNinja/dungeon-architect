@@ -10,6 +10,11 @@ import { TUNING } from '../src/v04/engine/data';
 import { abbreviate } from '../src/v04/engine/format';
 import type { Act } from '../src/v04/ui/act';
 import { HIRE_COOLDOWN_MS, HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hiring is the HiringBoard (the Mixer's Recruit; the Tavern is adventurers)
+// v0.36.1 (S3): this file tests the legacy Tavern board; Recruit tiers (live from v0.36.1) are tests/s3-recruit-tiers.test.tsx
+import { afterAll as afterAllTiers, beforeAll as pinTiersOff } from 'vitest';
+import { setFeature as setTiers } from '../src/v04/engine/features';
+pinTiersOff(() => setTiers('recruitTiers', false));
+afterAllTiers(() => setTiers('recruitTiers', null));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;

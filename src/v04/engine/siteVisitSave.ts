@@ -324,7 +324,7 @@ export function repairSiteVisits(raw: unknown): SiteVisitDept | undefined {
       }
       if (typeof a.chap === 'string' && a.chap.length <= 40) ag.chap = a.chap;
       return ag;
-    }).filter((a): a is FieldAgent => !!a).slice(0, FIELD.rosterMax);
+    }).filter((a): a is FieldAgent => !!a).slice(0, FIELD.rosterMax + FIELD.rosterBonusMax); // the Tavern's slots (building levels) survive a reload
     function itemOf(u: string) { return ids.has(u) ? out.items!.find(i => i.u === u) : undefined; }
     if (roster.length) out.roster = roster;
   }

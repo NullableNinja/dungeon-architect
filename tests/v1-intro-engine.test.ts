@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
-import { FEATURES } from '../src/v04/engine/features';
+import { FEATURES, setFeature } from '../src/v04/engine/features';
 import { finishRaid, startRaid } from '../src/v04/engine/raid';
 import { hire } from '../src/v04/engine/actions';
 import { newDungeon } from '../src/v04/engine/dungeon';
@@ -18,9 +18,18 @@ const withD1 = (c: CompanyState, patch: Partial<ReturnType<typeof d1>>): Company
 const playRaid = (c: CompanyState, won: boolean) => introSync(finishRaid(introSync(startRaid(c, 1)), won));
 const fresh = () => newPlayerCompany('v1-intro');
 
-describe('switch off (the default): nothing changes', () => {
-  it('ships off, and a new company carries no slice', () => {
-    expect(FEATURES.intro).toBe(false);
+// v0.36.1 (the lead's flip): the walkthrough ships live. The switch-off rules still hold, so this block turns it off.
+const SHIPPED_INTRO = FEATURES.intro;
+// v0.36.2: the walkthrough on its own; the three acts (live) are pinned off here. tests/v1-acts*.ts cover the two together
+// (the Tavern then waits for Act 2, and the premise carries Act 1's cards).
+beforeEach(() => { setFeature('acts', false); });
+afterEach(() => { setFeature('acts', null); });
+
+describe('switch off: nothing changes', () => {
+  beforeEach(() => { FEATURES.intro = false; });
+  afterEach(() => { FEATURES.intro = SHIPPED_INTRO; });
+  it('ships live from v0.36.1; with the switch off a new company carries no slice', () => {
+    expect(SHIPPED_INTRO).toBe(true);
     expect(fresh().intro).toBeUndefined();
   });
   it('a slice present while the switch is off hides nothing', () => {
@@ -247,5 +256,25 @@ describe('established companies are never offered a tour (Q1, 20 h save)', () =>
     expect(introSync(fresh0)).toBe(fresh0);
     FEATURES.intro = false;
     expect(introSync(vet)).toBe(vet);
+  });
+});
+
+// Q2 (2026-12-27): decodeSave's one-time repair for established companies (quietVeterans) is a fixed point: a second
+// reload changes nothing.
+describe('the veterans repair on load is one-time', () => {
+  it('decode∘encode twice equals once, on golden saves and an established company', async () => {
+    // @ts-ignore -- Node built-ins; the browser project has no Node types
+    const { readFileSync } = await import('node:fs');
+    const { newCompany } = await import('../src/v04/engine/company');
+    setFeature('intro', true);
+    try {
+      const once = (text: string) => decodeSave(text);
+      const established = { ...newCompany('veteran', 0), rank: 3 };
+      for (const text of [...['fresh', '3h', '8h', '20h', 'state-buyout'].map(f => readFileSync(`tests/fixtures/saves/${f}.json`, 'utf8') as string), encodeSave(established)]) {
+        const a = once(text), b = once(encodeSave(a));
+        expect(b).toEqual(a);
+      }
+      expect(once(encodeSave(established)).seen).toEqual(expect.arrayContaining(['orientation-offer', 'orientation']));
+    } finally { setFeature('intro', null); }
   });
 });

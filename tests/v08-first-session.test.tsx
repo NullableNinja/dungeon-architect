@@ -17,6 +17,12 @@ import { FORKS_AUTO, EXPLAINERS, COACH_IDS } from '../src/v04/ui/help/handbook';
 import { coachMarks, coachMoment, coachStep, explainerDue, markAllSeen, markSeen, orientationOfferDue } from '../src/v04/ui/help/seen';
 import { V2_ACTIVE } from './econGate';
 import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
+// v0.36.1 (DEMO-1, the lead's flip): this file tests the v0.8 orientation, the path with the walkthrough off. With `intro`
+// live a new company starts in the Dungeon 1 walkthrough instead (tests/v1-intro-*.test.ts), so pin it off here.
+import { afterAll as afterAllIntro, beforeAll as pinIntroOff } from 'vitest';
+import { setFeature as setIntro } from '../src/v04/engine/features';
+pinIntroOff(() => setIntro('intro', false));
+afterAllIntro(() => setIntro('intro', null));
 
 const noop = () => {};
 const MIN = 60_000;

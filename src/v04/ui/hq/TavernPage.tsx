@@ -3,6 +3,7 @@
  * drawers. Competitor Analysis (the visit's status and its one red primary), Adventurers (the heroes you've signed
  * as Field Agents, with their Seniority) and Case Files (the binder). Monster hiring moves to the Monster Mixer (S3).
  */
+import { BuildingExpand } from '../kit/expand/BuildingExpand'; // K1, building levels (docs/92): nothing until buildingLevels is on
 import type { CompanyState } from '../../engine/company';
 import { classText } from '../../engine/content';
 import { deptAt, siteVisitsOpen } from '../../engine/siteVisitSave';
@@ -53,6 +54,7 @@ export function TavernPage({ company: c, act, now = Date.now }: { company: Compa
   const chips = ([['tv-rivals', 'Competitor Analysis'], ['tv-team', teamName], ['tv-files', 'Case Files']] as const);
   return <div className="v4-screen ho-page tv-page" data-tavern>
     <header className="hq-head"><h2>Tavern</h2><small>{heroes ? 'The hero side: your heroes, their trips and their files' : "Adventurers: the heroes you've beaten and signed"}</small></header>
+    <BuildingExpand company={c} act={act} building="tavern" name="Tavern" />
     <nav className="ho-jump k-chiprow" aria-label="Tavern sections">
       {(heroes ? [chips[1], chips[0], chips[2]] : chips).map(([id, name]) =>
         <button key={id} type="button" className="k-chip ds-press" data-ho-jump={id} onClick={() => jump(id)}><span>{name}</span></button>)}
