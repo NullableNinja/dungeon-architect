@@ -13766,6 +13766,30 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy approved ChatGPT's Town mockup; doc 93 records the design and the lead rulings (short labels, GO keeps the red primary, default selection, visibility rules, building-levels chip/Expand, 360 sizing, tablist a11y, Row 2 facades, `townCompact` switch). Mockup in docs/town-compact/. Owner S7.
 - Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261227-claude-lead-093.md).
 
+<!-- change: 20261227-claude-lead-094 -->
+### 20261227-claude-lead-094 — docs/94 ChatGPT art briefs (R2F, BL1, BL2) and two bug captures
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Docs and images only.
+- R2F names the four fix assets (Foundry PS4 panel, Hold Line PS5 panel, gems icon, `bestiary-library/folder_classified.png`); BL1 is three facade stages per building split BL1a/BL1b with canvas/naming rules; BL2 is the per-level copy table. Tommy's screenshots of the board ring drawn over the hero and the easy-to-miss raid quip strip are in worklogs/claude/20261227-claude-lead-094-shots/.
+- Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261227-claude-lead-094.md).
+
+<!-- change: 20261227-claude-lead-095 -->
+### 20261227-claude-lead-095 — docs/95 intro script (Claude authors it, Tommy's decision)
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Docs only.
+- Decision (Tommy, 2026-12-27): Claude writes the intro script ("Claude writes it"); Tommy keeps canon approval. Narrator is Pip Ledgerworth, the Basement's Floor Manager. Every beat gets a line; five new beats close the dead ends (after the first battle, spend with GO, the hire, the next raid, the arrival).
+- Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261227-claude-lead-095.md).
+
+<!-- change: 20261227-claude-lead-096 -->
+### 20261227-claude-lead-096 — docs/96 raid screen declutter (three zones)
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Docs and one capture.
+- Tommy: the raid screen is cramped and chaotic. Ruling: three zones only (status band, board, one action); decisions replace the action zone with 2–3 one-line choices; quote strip and event strip leave the raid screen; gold, odds pill and dot strip leave too; GO slim during raids; board speed 1×/2× in the ⋯ menu. Owners S7 (chrome), S2 (board), S5 (banner/ticker), E6 (pointers). `raidCalm` switch.
+- Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261227-claude-lead-096.md).
+
+<!-- change: 20261227-claude-v1-a1-042 -->
+### 20261227-claude-v1-a1-042 — A1: docs/94 R2G: fix briefs for the five held Row 2 PRs and the faint stamps
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-lead-towncompact`.
+- docs/94 gains R2G: #149 (wide fallback, 75 panels), #152/#162 (restack), #157 (15 double-exposed icons), #146 (19 v0.4 sprites to repaint fit-to-box), and #154 (`stamp_confidential`, `stamp_past_due`), each with asset IDs and the exact fix. No GitHub comments.
+- Evidence: asset lists from the PR diffs; the review in 20261227-claude-v1-a1-041. [Work log](worklogs/claude/20261227-claude-v1-a1-042.md).
+
 <!-- change: 20261227-claude-h1-039 -->
 ### 20261227-claude-h1-039 — Building levels: a save from before the switch keeps every department it opened (grandfathered in repair)
 - Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's ruling after I2 reverted the batch (claude/v1-features 1a4b346c): pre-switch fixtures read Lv 1 and their open departments locked (preview e2e 13 failed).
@@ -13827,3 +13851,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Measured with the Store present (preview: seven tabs): at 390×844 the line fits (362/362); at 360×740 it scrolls (354 needed in 332). Six tabs fit at 360. Tabs are 54 px tall; no text is under 12 px; no label is truncated.
 - Captures: `docs/town-compact/shots/` at 390×844 and 360×740 (Dungeons, Mixer, the closed Act 1 Tavern, a ready building level).
 - Gates: tsc 0; vitest 4,401 passed, 0 failed (v1-town 42, 10 new); lint 43/43; bundle entry within budget; e2e town, a11y and nav-depth 32/32 in preview (compact on) and 32/32 live (compact off). [Work log](worklogs/claude/20261227-claude-v1-town-074.md).
+
+<!-- change: 20261227-claude-v1-town-075 -->
+### 20261227-claude-v1-town-075 — merge `claude/v1-lead-towncompact` a1e530d5 (docs/96, A1's docs/94 briefs) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), picking up docs/96 (raid calm) after the compact Town. Docs and work logs only; the ledger keeps both sides.
+- Gates: none needed beyond the ledger guard (no code). [Work log](worklogs/claude/20261227-claude-v1-town-075.md).
