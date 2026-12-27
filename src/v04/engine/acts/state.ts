@@ -27,6 +27,10 @@ export interface ActsState {
   work?: { raids: number; trips: number };
   /** Act 3: a defense and a trip finished during it. */
   joint?: { defense?: true; trip?: true };
+  /** The act whose earlier acts' leftovers were last tidied (items.ts `actsTidy`, run by the lazy layer). */
+  tidied?: ActNo;
+  /** Set on a pre-acts save's first slice: the layer marks its past as seen, then clears it. */
+  migrated?: true;
 }
 
 export const actsOn = (): boolean => featureOn('acts');
@@ -74,5 +78,7 @@ export function repairActs(raw: unknown): ActsState | undefined {
     ...(w ? { work: { raids: n(w.raids), trips: n(w.trips) } } : {}),
     ...(o.last === 'monster' || o.last === 'hero' ? { last: o.last } : {}),
     ...(Object.keys(joint).length ? { joint } : {}),
+    ...(o.tidied === 1 || o.tidied === 2 || o.tidied === 3 ? { tidied: o.tidied } : {}),
+    ...(o.migrated === true ? { migrated: true as const } : {}),
   };
 }

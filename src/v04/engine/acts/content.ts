@@ -1,7 +1,7 @@
 // C3: the acts' copy (ChatGPT's content/acts/acts.json, docs/90). Lazy only: imported by the acts layer (ui/acts) and
 // the walkthrough's premise card (ui/intro, itself lazy), never by the entry chunk (tests/v1-acts.test.ts checks).
 import raw from '../../content/acts/acts.json';
-import type { ActItem } from './sync';
+import type { ActItem } from './items';
 
 export interface ActCard { title: string; body: string }
 export type ActSpeaker = 'board' | 'ceo' | 'pip';
