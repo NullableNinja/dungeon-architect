@@ -13765,3 +13765,30 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs24`.
 - Verified the existing look IDs and both poses. Appended the source manifest and updated only the scoped sprite placement metrics, processor keys and outline lock.
 - [Work log](worklogs/codex/2026-12-27-codex-character-scale-cs24-001.md).
+
+<!-- change: 20261227-claude-v1-a1-041 -->
+### 20261227-claude-v1-a1-041 — A1: Row 2 remainder: 21 of ChatGPT's PRs merged (CS12–CS24, Town, Company, #131 seals verified, UI kit w3, office staff, fallback art); Events facade wired; 5 held
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), on Tommy's direct instruction relayed by the lead. Branch `claude/v1-a1`, on top of 16346723 (not rewritten). **Not published; held for Tommy.**
+- Merged parent first:
+  - #147 → #148 → #158 → #159 → #161 → #163 → #164 → #165 → #166 → #167 → #168;
+  - #144, #151 → #153 → #155;
+  - #145 → #150;
+  - #131 (seals verified inside their cells), #154, #156 and #160.
+- Held:
+  - **#149**: the wide fallback panels lose their scenes and palette;
+  - **#152** and **#162**: stacked on #149;
+  - **#157**: double-exposed icons;
+  - **#146**: the v0.4 sprites were redrawn at true scale, so they shrink in the fit-to-box `Sprite`.
+- Integration:
+  - the ledger union: 1,922 markers;
+  - JSON united by asset id; fitCrop covers all 552 true-scale looks;
+  - Live Events has its own Town place and card with the #144 facade (hub.ts; hidden while liveEvents is off; S7 told);
+  - Brimstone's CSS outline fallback is preserved and now guarded by tests/a1-brimstone-outline.
+- Evidence:
+  - processor: no anomalies; bake --check 667/667;
+  - every validator PASS in strict mode where it has one;
+  - tsc 0; vitest 4,311 passed, 0 failed; phone e2e 193 passed, 3 skipped;
+  - bundle: entry 558,381 / 575,000, liveJs 831,210 / 950,000, allJs 958,307 / 1,100,000;
+  - Roll dice tappable at 360×740;
+  - captures: `worklogs/claude/20261227-claude-v1-a1-041-shots/`.
+  - [Work log](worklogs/claude/20261227-claude-v1-a1-041.md).

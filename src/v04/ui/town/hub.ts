@@ -29,7 +29,7 @@ import type { NavTarget } from '../rooms';
 import { BUILDINGS, facadeOf, todoOf, type FacadeState, type TownArtId } from './buildings';
 import { TOWN_EXTRAS, type TownExtra } from './extras';
 
-export type HubId = 'dungeons' | 'mixer' | 'tavern' | 'blacksmith' | 'headoffice' | 'noticeboard' | 'store';
+export type HubId = 'dungeons' | 'mixer' | 'tavern' | 'blacksmith' | 'headoffice' | 'noticeboard' | 'store' | 'events';
 
 /** A card's one-tap action: an engine call done on the card, Defend (the app's own), or a room to open. */
 export type HubAction = { label: string; price?: string } & (
@@ -171,7 +171,7 @@ export const HUB: readonly HubDef[] = [
     } },
   // Today's jobs and rewards: S6's Notice Board page (the Briefing, Board Meetings, memos, (preview) live events). Its
   // line, its count and its Claim are S6's own leaf read (ui/notices/summary.ts, engine-only), so card and page agree.
-  { id: 'noticeboard', name: 'Notice Board', art: 'noticeboard', home: 'noticeboard', places: ['noticeboard'], extras: ['board_meeting', 'events'], target: { room: 'notices' }, feature: 'daily_briefing',
+  { id: 'noticeboard', name: 'Notice Board', art: 'noticeboard', home: 'noticeboard', places: ['noticeboard'], extras: ['board_meeting'], target: { room: 'notices' }, feature: 'daily_briefing',
     card: (c, now, today) => {
       const s = noticesSummary(c, now, today); const ready = s.briefing.ready, env = s.board.envelopes;
       const action: HubAction | null = ready ? { kind: 'run', label: 'Claim', price: `${ready * DAILY_REWARD.perObjective} gems`, run: x => claimBriefing(x, today), sound: 'coin' }
@@ -180,6 +180,10 @@ export const HUB: readonly HubDef[] = [
     } },
   // The small seventh shop at the end of the street (preview, behind its switch).
   { id: 'store', name: 'Store', art: 'store', places: [], extras: ['store'], target: null, extra: 'store', card: () => ({ status: 'Chests and contracts for gold and souls', action: null }) },
+  // A1 (lead, 2026-12-27; Codex S4 #144): Live Events gets its own place on the street with its painted facade (town.events,
+  // shredder cels as the `shred` part). Like the Store it is hidden while its extra is (switch `liveEvents` off, or no event open).
+  { id: 'events', name: 'Events', art: 'events', places: [], extras: ['events'], target: null, extra: 'events',
+    card: c => ({ status: safe(() => TOWN_EXTRAS.find(e => e.id === 'events')!.line(c), 'Events'), action: null }) },
 ];
 
 /** Every hub building with what its card says now (Store hidden while its switch is off). */
