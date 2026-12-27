@@ -13755,6 +13755,48 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-s2-043 — S2 (Dungeons page): K1's shared Expand section sits under the board-first header (renders nothing until buildingLevels registers the engine)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on K1's request. HomeScreen.tsx is S7's file (board-first branch, through I1). K1's a0e9693f is cherry-picked alone, not its tip with the features flip. [Work log](worklogs/claude/20261227-claude-v1-s2-043.md).
 
+<!-- change: 20261227-claude-v1-e6-036 -->
+### 20261227-claude-v1-e6-036 — v0.36.2: the three acts on live (on claude/v1-demo 3b9b5d1b)
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead's order; lead-owned features.ts, one line. On a cherry-pick of e6-034 (arrival cards wait for other modals; e2e reads act cards on every page).
+- `acts: true`. v1-acts' switch-off block sets it off explicitly; v1-features' live set gains `acts`; v1-intro-engine/-ui and v10-navigation pin acts off (they guard the walkthrough alone / overlay-free navigation; v1-acts* cover the combination); v1-town: without the walkthrough a new company's Tavern waits for Act 2. e2e `featureOn` follows features.ts. The lead's Case Files report is the designed first-time explainer (not a button press), now reachable because the orientation coach is quieted: no change.
+- Evidence: tsc 0; vitest 4300 passed / 0 failed; LONG_GUARDS 60 passed; live e2e phone+small 193 passed / 3 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-036.md).
+
+<!-- change: 20261227-claude-v1-e6-035 -->
+### 20261227-claude-v1-e6-035 — (superseded by DEMO-1's v0.36.1 flip and e6-036 on claude/v1-demo) v0.36.1: intro, acts and names2 on (Tommy wants them live); tests decided case by case
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead's order; lead-owned features.ts, three lines. Q2's OK wanted on the audit round-trip change.
+- `intro`, `acts`, `names2` → true. audit-invariants runs `introSync` after each step as the app does (like `autoCareers`), so decode's one-time `quietVeterans` repair is modelled, not exempted; three round-trip guards compare against `quietVeterans(c)`. The v0.8 first-session, Interim Supervisor, normal-build loss, Town and navigation suites pin the walkthrough (and acts) off and guard that path; v1-intro-* / v1-acts* cover the live combination. e2e `featureOn` knows the three live switches.
+- Evidence: tsc 0; vitest 4280 passed / 0 failed; LONG_GUARDS 60 passed; live e2e phone+small 184 passed / 2 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-035.md).
+
+<!-- change: 20261227-claude-v0360-live-001 -->
+### 20261227-claude-v0360-live-001 — v0.36.0 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 0d0f97bd (bundle index-D01tuzRO.js) after 70 s. Live phone smoke: 193 passed .
+
+
+<!-- change: 20261227-claude-h1-036 -->
+### 20261227-claude-h1-036 — v0.36.1 demo set: the two failing tests (hero-roster cap, h1-loss-advice) made switch-proof; K1's Expand names
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's two items with intro, names2, recruitTiers, trueScale, leapfrog, rivalLadder and acts on. claude/v1-build f2e33a87 merged in first (a7df212e).
+  - **hero-roster.** The leapfrog hero cap (10 + 5 a dungeon cleared) is right for a fresh game; the test trained 60 levels past it. The loop now stops at `heroCapped`. No engine change.
+  - **h1-loss-advice.** Not the oddsWord change. With `intro` on, Dungeon 1 is scripted and never lost, so no loss exists to explain. The normal-build case pins `intro` off.
+  - **h1-building-levels.** The switch-off snapshot now pins every switch off, as it was taken.
+  - **K1's names.** `buildingLevels(id)` (Lv 1–5), `buildingUpgrade`, `finishUpgradeCost` and `finishBuildingUpgrade` are exported as aliases.
+- Evidence:
+  - With the seven forced on, both items and the snapshot pass. 73 other tests in 28 files still fail that way; most assume those switches are off. List sent to the lead.
+  - Defaults: tsc 0; vitest 4320 passed, 0 failed; phone e2e both sizes 193 passed, 3 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-036.md).
+
+
+
+<!-- change: 20261227-claude-h1-037 -->
+### 20261227-claude-h1-037 — Building levels priced in pots of the new frontier (Q2's table); honest upgrade reasons
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's pricing ruling from Q2's measurement (tests/fixtures/building-levels-q2.json, claude/v1-q2 e4d742ab).
+  - levels.json now uses Q2's shape: pots and minutes per level, gold = pots × raidPot(clear + 1, 1, false), read when asked. Timers instant to 90 min; the gem skip is unchanged.
+  - `canUpgradeBuilding` reports a missing requirement or price before the one-at-a-time slot.
+  - Q2's guard and fixture are copied unchanged.
+- Open:
+  - Q2's LONG GO-path guard fails on 9 Lv 4–5 levels across the 8 seeds. The realistic player's held gold peaks at 0.14–0.99 of those prices, because the fast guard budgets gold earned rather than held.
+  - Needs the lead's and Q2's ruling (lower pots, or a GO that saves for a ready expansion).
+- Evidence: Q2 fast guards 6/6; tsc 0; vitest 4326 passed, 0 failed; e2e both sizes 193 passed, 3 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-037.md).
+
 <!-- change: 20261227-claude-v1-k1-066 -->
 ### 20261227-claude-v1-k1-066 — A toast already showing steps back while a popup or takeover holds the screen (the level-up toast no longer covers the unlock memo's title)
 - Date: 2026-12-27 UTC. Actor: Claude (K1), Q3's C1 rerun via I1. In shell/overlay.ts `settle`, the toast returns to the front of the queue and shows again after. The stacked modals (a) are diagnosed and with the lead, H1 and S2.
@@ -13768,46 +13810,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-068 — Building levels: the Blacksmith's gear tier caps Treasury chest rarity (uncommon < Lv 3, rare Lv 3, epic Lv 4, none Lv 5); identity with the switch off
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's definition. engine/treasury.ts `chestCap` = the lower of dropCap and the building hook, which `registerBuildingsEngine` sets; pity is held. Q2 is asked to check early chest value.
 - **Gates:** tsc 0; k1-chest-tier 7/7, k1-expand-engine 6/6; vitest: only the known 24 flip files; e2e (chest and Blacksmith specs) 84 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-068.md).
-
-<!-- change: 20261227-claude-v1-e6-035 -->
-### 20261227-claude-v1-e6-035 — (superseded by DEMO-1's v0.36.1 flip and e6-036 on claude/v1-demo) v0.36.1: intro, acts and names2 on (Tommy wants them live); tests decided case by case
-- Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead's order; lead-owned features.ts, three lines. Q2's OK wanted on the audit round-trip change.
-- `intro`, `acts`, `names2` → true. audit-invariants runs `introSync` after each step as the app does (like `autoCareers`), so decode's one-time `quietVeterans` repair is modelled, not exempted; three round-trip guards compare against `quietVeterans(c)`. The v0.8 first-session, Interim Supervisor, normal-build loss, Town and navigation suites pin the walkthrough (and acts) off and guard that path; v1-intro-* / v1-acts* cover the live combination. e2e `featureOn` knows the three live switches.
-- Evidence: tsc 0; vitest 4280 passed / 0 failed; LONG_GUARDS 60 passed; live e2e phone+small 184 passed / 2 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-035.md).
-<!-- change: 20261227-claude-v1-e6-036 -->
-### 20261227-claude-v1-e6-036 — v0.36.2: the three acts on live (on claude/v1-demo 3b9b5d1b)
-- Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead's order; lead-owned features.ts, one line. On a cherry-pick of e6-034 (arrival cards wait for other modals; e2e reads act cards on every page).
-- `acts: true`. v1-acts' switch-off block sets it off explicitly; v1-features' live set gains `acts`; v1-intro-engine/-ui and v10-navigation pin acts off (they guard the walkthrough alone / overlay-free navigation; v1-acts* cover the combination); v1-town: without the walkthrough a new company's Tavern waits for Act 2. e2e `featureOn` follows features.ts. The lead's Case Files report is the designed first-time explainer (not a button press), now reachable because the orientation coach is quieted: no change.
-- Evidence: tsc 0; vitest 4300 passed / 0 failed; LONG_GUARDS 60 passed; live e2e phone+small 193 passed / 3 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-036.md).
-
-<!-- change: 20261227-claude-v0360-live-001 -->
-### 20261227-claude-v0360-live-001 — v0.36.0 verified live
-- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.0 release verification, branch claude/focused-ptolemy-0g8hln.
-- GitHub Pages served gh-pages 0d0f97bd (bundle index-D01tuzRO.js) after 70 s. Live phone smoke: 193 passed .
-
-
-
-<!-- change: 20261227-claude-h1-036 -->
-### 20261227-claude-h1-036 — v0.36.1 demo set: the two failing tests (hero-roster cap, h1-loss-advice) made switch-proof; K1's Expand names
-- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's two items with intro, names2, recruitTiers, trueScale, leapfrog, rivalLadder and acts on. claude/v1-build f2e33a87 merged in first (a7df212e).
-  - **hero-roster.** The leapfrog hero cap (10 + 5 a dungeon cleared) is right for a fresh game; the test trained 60 levels past it. The loop now stops at `heroCapped`. No engine change.
-  - **h1-loss-advice.** Not the oddsWord change. With `intro` on, Dungeon 1 is scripted and never lost, so no loss exists to explain. The normal-build case pins `intro` off.
-  - **h1-building-levels.** The switch-off snapshot now pins every switch off, as it was taken.
-  - **K1's names.** `buildingLevels(id)` (Lv 1–5), `buildingUpgrade`, `finishUpgradeCost` and `finishBuildingUpgrade` are exported as aliases.
-- Evidence:
-  - With the seven forced on, both items and the snapshot pass. 73 other tests in 28 files still fail that way; most assume those switches are off. List sent to the lead.
-  - Defaults: tsc 0; vitest 4320 passed, 0 failed; phone e2e both sizes 193 passed, 3 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-036.md).
-<!-- change: 20261227-claude-h1-037 -->
-### 20261227-claude-h1-037 — Building levels priced in pots of the new frontier (Q2's table); honest upgrade reasons
-- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's pricing ruling from Q2's measurement (tests/fixtures/building-levels-q2.json, claude/v1-q2 e4d742ab).
-  - levels.json now uses Q2's shape: pots and minutes per level, gold = pots × raidPot(clear + 1, 1, false), read when asked. Timers instant to 90 min; the gem skip is unchanged.
-  - `canUpgradeBuilding` reports a missing requirement or price before the one-at-a-time slot.
-  - Q2's guard and fixture are copied unchanged.
-- Open:
-  - Q2's LONG GO-path guard fails on 9 Lv 4–5 levels across the 8 seeds. The realistic player's held gold peaks at 0.14–0.99 of those prices, because the fast guard budgets gold earned rather than held.
-  - Needs the lead's and Q2's ruling (lower pots, or a GO that saves for a ready expansion).
-- Evidence: Q2 fast guards 6/6; tsc 0; vitest 4326 passed, 0 failed; e2e both sizes 193 passed, 3 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-037.md).
-
 
 <!-- change: 20261227-claude-v1-k1-069 -->
 ### 20261227-claude-v1-k1-069 — The Directory's A to Z locked rows pass contrast (the faded opacity removed; tokens only)
@@ -13922,6 +13924,36 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0361-live-001 — v0.36.1 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.1 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages f8d165b1 (bundle index-rg5x5DV8.js) after 70 s. Live phone smoke: 1 failed 192 passed 1 passed .
+<!-- change: 20261227-claude-lead-093 -->
+### 20261227-claude-lead-093 — docs/93 Town: hero facade + compact building line (Tommy-approved)
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Docs only.
+- Tommy approved ChatGPT's Town mockup; doc 93 records the design and the lead rulings (short labels, GO keeps the red primary, default selection, visibility rules, building-levels chip/Expand, 360 sizing, tablist a11y, Row 2 facades, `townCompact` switch). Mockup in docs/town-compact/. Owner S7.
+- Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261227-claude-lead-093.md).
+
+<!-- change: 20261227-claude-lead-094 -->
+### 20261227-claude-lead-094 — docs/94 ChatGPT art briefs (R2F, BL1, BL2) and two bug captures
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Docs and images only.
+- R2F names the four fix assets (Foundry PS4 panel, Hold Line PS5 panel, gems icon, `bestiary-library/folder_classified.png`); BL1 is three facade stages per building split BL1a/BL1b with canvas/naming rules; BL2 is the per-level copy table. Tommy's screenshots of the board ring drawn over the hero and the easy-to-miss raid quip strip are in worklogs/claude/20261227-claude-lead-094-shots/.
+- Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261227-claude-lead-094.md).
+
+<!-- change: 20261227-claude-lead-095 -->
+### 20261227-claude-lead-095 — docs/95 intro script (Claude authors it, Tommy's decision)
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Docs only.
+- Decision (Tommy, 2026-12-27): Claude writes the intro script ("Claude writes it"); Tommy keeps canon approval. Narrator is Pip Ledgerworth, the Basement's Floor Manager. Every beat gets a line; five new beats close the dead ends (after the first battle, spend with GO, the hire, the next raid, the arrival).
+- Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261227-claude-lead-095.md).
+
+<!-- change: 20261227-claude-lead-096 -->
+### 20261227-claude-lead-096 — docs/96 raid screen declutter (three zones)
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Docs and one capture.
+- Tommy: the raid screen is cramped and chaotic. Ruling: three zones only (status band, board, one action); decisions replace the action zone with 2–3 one-line choices; quote strip and event strip leave the raid screen; gold, odds pill and dot strip leave too; GO slim during raids; board speed 1×/2× in the ⋯ menu. Owners S7 (chrome), S2 (board), S5 (banner/ticker), E6 (pointers). `raidCalm` switch.
+- Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261227-claude-lead-096.md).
+
+<!-- change: 20261227-claude-v1-a1-042 -->
+### 20261227-claude-v1-a1-042 — A1: docs/94 R2G: fix briefs for the five held Row 2 PRs and the faint stamps
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-lead-towncompact`.
+- docs/94 gains R2G: #149 (wide fallback, 75 panels), #152/#162 (restack), #157 (15 double-exposed icons), #146 (19 v0.4 sprites to repaint fit-to-box), and #154 (`stamp_confidential`, `stamp_past_due`), each with asset IDs and the exact fix. No GitHub comments.
+- Evidence: asset lists from the PR diffs; the review in 20261227-claude-v1-a1-041. [Work log](worklogs/claude/20261227-claude-v1-a1-042.md).
+
 <!-- change: 20261227-claude-h1-039 -->
 ### 20261227-claude-h1-039 — Building levels: a save from before the switch keeps every department it opened (grandfathered in repair)
 - Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's ruling after I2 reverted the batch (claude/v1-features 1a4b346c): pre-switch fixtures read Lv 1 and their open departments locked (preview e2e 13 failed).
@@ -14341,3 +14373,57 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-076 — GO owns the only red: the Blacksmith's Equip best (and Forge upgrade) and the Bestiary's Claim / Claim all are gold
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's request from A1's captures. GearScreen Equip best uses `buy`; gear.css `[data-red] .g6-btn.primary` and bestiary.css `.b-primary` use the kit's gold tokens. v1-s4-gear's one-call check follows the colour. k1-one-primary adds both screens; the new checks fail on the old code.
 - **Gates:** tsc 0; vitest 4414 passed, 0 failed; e2e live (k1-one-primary, a11y, tabs, town) 90 passed; preview k1-one-primary 8/8. [Work log](worklogs/claude/20261227-claude-v1-k1-076.md).
+
+<!-- change: 20261227-claude-v1-town-072 -->
+### 20261227-claude-v1-town-072 — merge `claude/v1-lead-towncompact` fb8aea95 (doc 93, v0.36.2) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction to start the Town redesign (docs/93).
+- Conflicts: `newPlayer.ts` (import order only); `tests/v1-town.test.tsx` keeps both sides: v0.36.2's Act 2 Tavern under `acts`, and -069's rule that building levels never reveal the Notice Board in Dungeon 1. Ledger keeps both sides.
+- Gates: tsc 0; v1-town 32/32. [Work log](worklogs/claude/20261227-claude-v1-town-072.md).
+
+<!-- change: 20261227-claude-v1-town-073 -->
+### 20261227-claude-v1-town-073 — `townCompact: P` (docs/93)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction. One line in lead-owned `features.ts`, in its own commit: the switch for doc 93's Town (hero facade, a compact line of six tabs, one detail card). Preview builds only until Q3's checks pass.
+- Gates: tsc 0. [Work log](worklogs/claude/20261227-claude-v1-town-073.md).
+
+<!-- change: 20261227-claude-v1-town-074 -->
+### 20261227-claude-v1-town-074 — docs/93: the compact Town (hero facade, a line of tabs, one detail card), behind `townCompact: P`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), building the lead's doc 93 (Tommy approved the design 2026-12-27).
+- **Hero facade:** the street becomes the hero band (`clamp(300px, 56dvh, 520px)`; on a short screen it gives way first, down to 240 px). One building fills it. The whole facade, sign included, is shown and letterboxed on the street and sky. The ‹ › arrows keep their waiting counts, and a tab or an arrow pans the facade in 220 ms (ease-out; instant under Reduced motion).
+- **Line:** a `tablist` of one tab per building shown, in the fixed order. Each tab has a facade icon, a short label (Dungeons, Mixer, Tavern, Forge, Office, Notices; the copy is in `content/town/compact.json`) and a waiting badge. Its accessible name is the label plus what waits ("Tavern, 4 waiting"), and arrow keys, Home and End move along the line. The tabs share the width by their labels and scroll sideways only when they don't fit.
+- **Detail card:** the `tabpanel`. It shows the icon, the full name, the Lv chip (under `buildingLevels`) and one status line, plus the building's one action, always the cream secondary style (GO keeps the only red primary). The card body opens the building.
+- **Default selection:** GO's building (`goTaskHub`: next-step, `advice:` and goal ids), else the last picked, else Dungeons. On a cold open GO publishes after the Town draws; the Town then takes GO's building once, unless the player has already moved.
+- **Visibility unchanged:** walkthrough-hidden places stay out of the line. The Act 1 Tavern shows its own facade, dimmed, with an "Under new management" notice, and reads "Tavern, closed" in the line.
+- **Building levels:** a ready level-up now counts as waiting (tab badge, arrows, header); `levels.ts` applies this in both layouts.
+- Measured with the Store present (preview: seven tabs): at 390×844 the line fits (362/362); at 360×740 it scrolls (354 needed in 332). Six tabs fit at 360. Tabs are 54 px tall; no text is under 12 px; no label is truncated.
+- Captures: `docs/town-compact/shots/` at 390×844 and 360×740 (Dungeons, Mixer, the closed Act 1 Tavern, a ready building level).
+- Gates: tsc 0; vitest 4,401 passed, 0 failed (v1-town 42, 10 new); lint 43/43; bundle entry within budget; e2e town, a11y and nav-depth 32/32 in preview (compact on) and 32/32 live (compact off). [Work log](worklogs/claude/20261227-claude-v1-town-074.md).
+
+<!-- change: 20261227-claude-v1-town-075 -->
+### 20261227-claude-v1-town-075 — merge `claude/v1-lead-towncompact` a1e530d5 (docs/96, A1's docs/94 briefs) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), picking up docs/96 (raid calm) after the compact Town. Docs and work logs only; the ledger keeps both sides.
+- Gates: none needed beyond the ledger guard (no code). [Work log](worklogs/claude/20261227-claude-v1-town-075.md).
+
+<!-- change: 20261227-claude-v1-town-076 -->
+### 20261227-claude-v1-town-076 — `raidCalm: P` (docs/96)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction. One line in lead-owned `features.ts`, in its own commit: the switch for doc 96's raid screen (status band, board, one action zone). Preview builds only until Q3's checks pass.
+- Gates: tsc 0. [Work log](worklogs/claude/20261227-claude-v1-town-076.md).
+
+<!-- change: 20261227-claude-v1-town-077 -->
+### 20261227-claude-v1-town-077 — docs/96: the raid in three zones (status band, board, one action), behind `raidCalm: P`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), building the lead's doc 96 (Tommy: "cramped and chaotic… what am I supposed to do with all that information?").
+- **Status band, two lines** (`src/v04/ui/raid/Calm.tsx`, `calm.css`; `RaidView.tsx` behind `calm`). Line 1: the raid's name · D13, the Red Tape count, the live-event chip and ⋯. Line 2: small portraits with a thin HP bar, then the objective merged with the progress ("Down both heroes before the Heart · Mini-boss in 12 rolls"); a tap opens the party file. Removed: gold, the odds pill, the alarm track, and the legend dots (now in the ⋯ menu).
+- **Board:** takes every freed pixel (600 of 844 px at 390×844, 496 of 740 at 360×740).
+- **One action zone:** Roll with a small Autopilot chip. During a decision the zone is one prompt line, with Roll and Autopilot hidden.
+  - **Forks:** chosen by tapping the highlighted corridor tiles. The fork panel over the board is gone; the tiles are already labelled buttons.
+  - **Red Tape:** the bar stays over the board's foot until S2 makes the landing tiles the tap targets (`NUDGE_ON_BOARD`). Until then the prompt reads "Choose" rather than "Tap", and an option that can't be taken isn't drawn.
+  - **Card sheets** (pick, memo, build): each is its own action zone, so the dock steps aside.
+- **Removed:** the quote strip (narration). S5's ticker now floats over the board's foot instead of pushing it.
+- **Event and speed:** the event strip is a chip ("Shred Week ×2") that opens its dice in a sheet. Board speed moves to the ⋯ menu at 1× or 2× (a saved 4× steps down to 2×).
+- **GO bar:** Back and Town only during a calm raid. This is done by a document mark and `calm.css`; K1's GoBar file is untouched.
+- E2E specs made calm-aware (preview runs): `a11y` (legend via the menu), `first-session` (2×), `qa-v011` (band portraits), `raid-room` (no quote strip), and `raid-actions.mjs` (fork by board tile). Calm portraits are 32 px, keeping qa-v011's floor.
+- **Known:** the preview phone run of `a11y.e2e.mjs:144` fails axe on the calm board, on two issues inside S2's board that the bigger board exposes:
+  - `target-size`: tile "Unpaid Lightning Rod" is overlapped by tile 11;
+  - `label-content-name-mismatch`: E3's sticker text ("+10 Brownie Points") sits inside room tile buttons.
+  Live is unaffected (the switch is off). Flagged to S2 and E3 via the lead.
+- Captures: `docs/raid-calm/shots/` at 390×844 and 360×740 (a normal roll; the D13 Champion Red Tape decision during Shred Week; a fork; the Shred Week chip).
+- Gates: tsc 0; vitest 4,411 passed, 0 failed (new `tests/v1-raid-calm.test.tsx` 9/9); bundle entry JS 560,238 / 575,000, CSS 103,979 / 108,000. E2E (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-gobar-layout, k1-gobar-sticky, k1-one-primary, results, s2-statement-scroll): 70/70 live; 69/70 in preview (the known board axe item above). [Work log](worklogs/claude/20261227-claude-v1-town-077.md).

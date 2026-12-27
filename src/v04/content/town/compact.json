@@ -1,0 +1,15 @@
+{
+  "_doc": "docs/93 (Tommy, 2026-12-27): the Town's compact line. Short labels for the six tabs; the full names stay on the facade sign and the detail card.",
+  "short": {
+    "dungeons": "Dungeons",
+    "mixer": "Mixer",
+    "tavern": "Tavern",
+    "blacksmith": "Forge",
+    "headoffice": "Office",
+    "noticeboard": "Notices",
+    "store": "Store"
+  },
+  "lineLabel": "Buildings",
+  "waiting": "{n} waiting",
+  "closed": "closed"
+}

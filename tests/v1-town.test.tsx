@@ -16,7 +16,9 @@ import type { CompanyState } from '../src/v04/engine/company';
 import { raidsToClear } from '../src/v04/engine/dungeon';
 import { awaySummary } from '../src/v04/engine/away';
 import { artIdOf, standsIn, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partMotion, todoOf, townArtUrl, townFile, townPiece } from '../src/v04/ui/town/buildings';
-import { TAVERN_ACT1, duringFirstDungeon, HUB, hubCards, hubShown, trainMax, trainMaxCost, type HubCard } from '../src/v04/ui/town/hub';
+import { TAVERN_ACT1, duringFirstDungeon, goTaskHub, HUB, hubCards, hubShown, startHub, trainMax, trainMaxCost, type HubCard } from '../src/v04/ui/town/hub';
+import { withLevels } from '../src/v04/ui/town/levels';
+import { publishGoTask } from '../src/v04/ui/shell/GoBar';
 import { claimBriefing, noticesSummary } from '../src/v04/ui/notices/summary';
 import { blacksmithCard } from '../src/v04/ui/blacksmithCard';
 import { BUILDING_IDS, buildingCardLine, buildingLevel, canUpgradeBuilding, newBuildings, nextBuildingLevel } from '../src/v04/engine/buildings';
@@ -434,5 +436,159 @@ describe('the Town screen', () => {
     expect(over.free).toBe('Report to file'); expect(todoOf(over)).toBe(1);
     const mid = facadeOf(b, { ...open, siteVisit: { stage: 'walk', day: 12 } } as unknown as CompanyState, Date.now(), TODAY);
     expect(mid.status).toBe('Day 12 on the Site Visit'); expect(todoOf(mid)).toBe(0);
+  });
+});
+
+describe('docs/93: the compact Town (hero facade, a line of tabs, one detail card; `townCompact`)', () => {
+  let host: HTMLDivElement, root: Root;
+  beforeEach(() => { overlays.reset(); resetTownMemory(); publishGoTask(null); setFeature('townCompact', true); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+  afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; setFeature('townCompact', null); publishGoTask(null); });
+  const render = (c: CompanyState, onGo: (t: NavTarget) => void = () => {}, act?: Act, now = 0, onDefend?: () => void) =>
+    reactAct(() => root.render(<TownScreen company={c} now={now} today={TODAY} onGo={onGo} act={act} onDefend={onDefend} />));
+  const tabs = () => [...document.querySelectorAll<HTMLButtonElement>('[role="tablist"] [role="tab"]')];
+  const selected = () => document.querySelector('[role="tab"][aria-selected="true"]')!.getAttribute('data-hub-tab');
+  const panel = () => document.querySelector<HTMLElement>('[role="tabpanel"]')!;
+  const tab = (id: string) => document.querySelector<HTMLButtonElement>(`[data-hub-tab="${id}"]`)!;
+  /** The tab's accessible name: its text, less what is aria-hidden (the badge's bare number). */
+  const name = (id: string) => { const t = tab(id).cloneNode(true) as HTMLElement; t.querySelectorAll('[aria-hidden="true"]').forEach(e => e.remove()); return t.textContent; };
+
+  it('the line: one tab per building shown, in the fixed order, short labels; a tablist with one tabpanel; no grid of cards', () => {
+    const c = load('3h');
+    render(c);
+    expect(document.querySelector('.tw.is-compact')).toBeTruthy();
+    expect(document.querySelector('.tw-hub')).toBeNull();
+    expect(tabs().map(t => t.getAttribute('data-hub-tab'))).toEqual(ids(c));
+    expect(tabs().map(t => t.querySelector('.tw-tab-label')!.textContent)).toEqual(ids(c).map(id => ({ dungeons: 'Dungeons', mixer: 'Mixer', tavern: 'Tavern', blacksmith: 'Forge', headoffice: 'Office', noticeboard: 'Notices', store: 'Store' })[id]));
+    expect(document.querySelectorAll('[role="tabpanel"]')).toHaveLength(1);
+    expect(panel().getAttribute('aria-labelledby')).toBe(`tw-tab-${selected()}`);
+    expect(tabs().every(t => t.getAttribute('aria-controls') === 'tw-panel')).toBe(true);
+    expect(tabs().filter(t => t.tabIndex === 0)).toHaveLength(1); // roving focus
+    expect(tab('mixer').getAttribute('data-intro')).toBe('town-mixer'); // E6's coach marks ring the line
+  });
+  it('each tab names its badge ("Tavern, 4 waiting"); the head and the arrows still count what waits', () => {
+    const c = load('3h'); const now = Date.now();
+    render(c, () => {}, undefined, now);
+    for (const h of shownOf(c, now)) {
+      const short = tab(h.id).querySelector('.tw-tab-label')!.textContent;
+      expect(name(h.id)).toBe(h.badge ? `${short}, ${h.badge} waiting` : short);
+    }
+    const total = shownOf(c, now).reduce((n, h) => n + h.badge, 0);
+    expect(document.querySelector('.tw-line')!.textContent).toBe(total ? `${total} waiting` : 'All caught up');
+  });
+  it('a tab selects its building: the facade pans there and the card shows it; arrow keys move along the line', () => {
+    const c = load('3h');
+    const went: NavTarget[] = [];
+    render(c, t => went.push(t));
+    expect(selected()).toBe('dungeons');
+    reactAct(() => { tab('blacksmith').click(); });
+    expect(selected()).toBe('blacksmith');
+    expect(document.querySelector('.tw-slot.is-here .tw-b')!.getAttribute('data-b')).toBe('blacksmith');
+    expect(panel().querySelector('.tw-dcard')!.getAttribute('data-hub')).toBe('blacksmith');
+    expect(panel().querySelector('.tw-name')!.textContent).toMatch(/^Blacksmith/); // the full name in the card
+    expect(went).toHaveLength(0); // a tab only selects
+    const key = (k: string) => reactAct(() => { document.querySelector('[role="tablist"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); });
+    key('ArrowLeft'); expect(selected()).toBe(ids(c)[ids(c).indexOf('blacksmith') - 1]);
+    key('Home'); expect(selected()).toBe('dungeons');
+    key('End'); expect(selected()).toBe(ids(c).at(-1));
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.k-arrow[data-dir="prev"]')!.click(); }); // the facade's arrows move the line too
+    expect(selected()).toBe(ids(c).at(-2));
+    reactAct(() => { tab('headoffice').click(); });
+    reactAct(() => { panel().querySelector<HTMLButtonElement>('.tw-card-body')!.click(); }); // the card body opens the building
+    expect(went.at(-1)).toEqual({ room: 'hq' });
+  });
+  it('one cream action in the card (GO keeps the only red primary), Defend included; the action still works', () => {
+    const c = load('3h'); const now = Date.now();
+    let defended = 0; const acts: unknown[] = [];
+    render({ ...c, raid: { dungeon: 3, turn: 2 } } as unknown as CompanyState, () => {}, (fn => { acts.push(fn); }) as Act, now, () => { defended++; });
+    const btn = () => panel().querySelectorAll<HTMLButtonElement>('.tw-act');
+    expect(btn()).toHaveLength(1);
+    expect(btn()[0]!.textContent).toBe('Resume');
+    expect(btn()[0]!.getAttribute('data-variant')).toBe('secondary');
+    expect(btn()[0]!.hasAttribute('data-page-primary')).toBe(false);
+    reactAct(() => { btn()[0]!.click(); }); expect(defended).toBe(1);
+    for (const id of ids(c)) { reactAct(() => { tab(id).click(); }); for (const b of btn()) expect(b.getAttribute('data-variant')).toBe('secondary'); }
+    expect(document.querySelector('.tw-compact .k-btn--primary, .tw-compact .k-btn--buy')).toBeNull();
+  });
+  it('the default selection: GO\'s building, else the last one picked, else Dungeons', () => {
+    expect(goTaskHub('equip')).toBe('blacksmith'); expect(goTaskHub('post-idle')).toBe('mixer'); expect(goTaskHub('free-hire')).toBe('mixer');
+    expect(goTaskHub('train-round')).toBe('headoffice'); expect(goTaskHub('promote')).toBe('headoffice'); expect(goTaskHub('briefing')).toBe('noticeboard');
+    expect(goTaskHub('case-files')).toBe('tavern'); expect(goTaskHub('defend')).toBe('dungeons'); expect(goTaskHub('resume-raid')).toBe('dungeons');
+    expect(goTaskHub('supervisor-permanent:3')).toBe('dungeons'); expect(goTaskHub('away-collect')).toBeNull(); expect(goTaskHub(undefined)).toBeNull();
+    const c = load('3h');
+    const cards = shownOf(c);
+    expect(cards[startHub(cards, 'mixer', 'headoffice')]!.id).toBe('headoffice');
+    expect(cards[startHub(cards, 'mixer', 'store' as never)]!.id).toBe(cards.some(h => h.id === 'store') ? 'store' : 'mixer'); // GO's building not shown: the last one
+    expect(cards[startHub(cards, null, null)]!.id).toBe('dungeons');
+    publishGoTask({ id: 'equip', text: 'Equip 19 upgrades' });
+    render(c);
+    expect(selected()).toBe('blacksmith');
+    reactAct(() => root.unmount()); root = createRoot(host);
+    publishGoTask(null); resetTownMemory();
+    render(c);
+    reactAct(() => { tab('mixer').click(); });
+    reactAct(() => root.unmount()); root = createRoot(host);
+    render(c);
+    expect(selected()).toBe('mixer'); // no GO preference: the last one picked
+  });
+  it('a cold open: GO names its task after the Town has drawn; the Town takes it once, never after the player moves', () => {
+    expect(goTaskHub('advice:train')).toBe('headoffice'); expect(goTaskHub('advice:equip')).toBe('blacksmith'); expect(goTaskHub('advice:upgrade')).toBe('dungeons');
+    expect(goTaskHub('train:3:sorcery')).toBe('headoffice'); expect(goTaskHub('upgrade:2:4')).toBe('dungeons'); expect(goTaskHub('casefile:7')).toBe('tavern');
+    const c = load('3h');
+    render(c);
+    expect(selected()).toBe('dungeons');
+    reactAct(() => { publishGoTask({ id: 'equip', text: 'Equip 19 upgrades' }); });
+    expect(selected()).toBe('blacksmith'); // taken once
+    reactAct(() => { publishGoTask({ id: 'post-idle', text: 'Post 9 idle monsters' }); });
+    expect(selected()).toBe('blacksmith'); // later changes never move the street
+    reactAct(() => root.unmount()); root = createRoot(host);
+    publishGoTask(null); resetTownMemory();
+    render(c);
+    reactAct(() => { tab('headoffice').click(); }); // the player moved first
+    reactAct(() => { publishGoTask({ id: 'equip', text: 'Equip 19 upgrades' }); });
+    expect(selected()).toBe('headoffice');
+  });
+  it('C3: the closed Act 1 Tavern stays in the line, dimmed, "closed" in its name, its sign as the status and on the facade', () => {
+    const c = { ...load('3h'), acts: { act: 1, seen: [] } } as unknown as CompanyState;
+    setFeature('acts', true);
+    try {
+      render(c);
+      expect(tab('tavern').classList.contains('is-locked')).toBe(true);
+      expect(name('tavern')).toBe('Tavern, closed');
+      reactAct(() => { tab('tavern').click(); });
+      expect(panel().querySelector('.tw-st')!.textContent).toBe(TAVERN_ACT1);
+      expect(panel().querySelector('.tw-act')).toBeNull();
+      expect(document.querySelector('.tw-slot.is-here .tw-closed')!.textContent).toBe('Under new management');
+    } finally { setFeature('acts', null); }
+  });
+  it('walkthrough-hidden places stay out of the line (Dungeon 1: Dungeons alone)', () => {
+    render(newPlayerCompany('town-compact-d1'));
+    expect(tabs().map(t => t.getAttribute('data-hub-tab'))).toEqual(['dungeons']);
+    expect(document.querySelector('.tw-compact .tw-more')).toBeTruthy();
+  });
+  it('building levels (docs/92, P): the Lv chip beside the name, Expand as the card\'s action, and the tab counts it as waiting', () => {
+    const now = Date.now();
+    const c = { ...load('3h'), gold: 1e12, buildings: newBuildings() } as CompanyState;
+    setFeature('buildingLevels', true);
+    try {
+      expect(canUpgradeBuilding(c, 'blacksmith', now).ok).toBe(true);
+      const plain = hubShown(c, hubCards(c, now, TODAY)).find(h => h.id === 'blacksmith')!;
+      const lv = withLevels([plain], c, now)[0]!;
+      expect(lv.badge).toBe(plain.badge + 1); // a ready level-up waits
+      const acts: ((x: CompanyState) => CompanyState)[] = [];
+      render(c, () => {}, (fn => { acts.push(fn as never); }) as Act, now);
+      reactAct(() => { tab('blacksmith').click(); });
+      expect(panel().querySelector('.tw-lvchip [aria-hidden]')!.textContent).toBe('Lv 1');
+      const btn = panel().querySelector<HTMLButtonElement>('.tw-act')!;
+      expect(btn.textContent).toMatch(/^Expand · /);
+      expect(name('blacksmith')).toBe(`Forge, ${lv.badge} waiting`);
+      reactAct(() => { btn.click(); });
+      expect(buildingLevel(acts.at(-1)!(c), 'blacksmith')).toBe(2);
+    } finally { setFeature('buildingLevels', null); }
+  });
+  it('switch off: the six cards as before, no line', () => {
+    setFeature('townCompact', false);
+    render(load('3h'));
+    expect(document.querySelector('[role="tablist"]')).toBeNull();
+    expect(document.querySelectorAll('.tw-card').length).toBeGreaterThan(1);
   });
 });
