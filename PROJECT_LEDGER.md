@@ -11000,3 +11000,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-040 -->
 ### 20261227-claude-v1-s3-040 — Arrange inline: the drag board opens in place in the Mixer's Staffing section (no sheet)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). The break room sticks above the measured footer (`--mx-foot`), and StaffingBoard falls back to the nearest scroller. The Mixer page gets `scroll-margin-bottom` so focus is never hidden under the footer. Gates: tsc 0; vitest 3,916 passed, 0 failures; staffing-drag 6/6; crew, a11y and town 24/24. [Work log](worklogs/claude/20261227-claude-v1-s3-040.md).
+
+<!-- change: 20261227-claude-v1-s3-041 -->
+### 20261227-claude-v1-s3-041 — trials: the seat stays empty until the normal refresh (the lead's backstop), and Optimise skips trial recruits
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Fixes Q2's first-seed hires/h at 5.9× and the sim's gear crash. Gates: tsc 0; vitest 3,917 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-041.md).

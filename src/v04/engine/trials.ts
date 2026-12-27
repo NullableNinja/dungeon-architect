@@ -3,7 +3,7 @@
  * 2026-12-27). Behind `recruitTiers` (the UI offers it only with the switch on).
  *
  * - startTrial: a common candidate joins free at level 1 and goes to work. It is not a hire yet (no hire counter, no
- *   daily objective).
+ *   daily objective). Their seat stays empty until the board's normal refresh (each recruit is trialled once).
  * - The trial lasts one raid: `tickTrials`, called once at the end of `finishRaid`, ends it. The monster then waits in the
  *   break room until the player decides.
  * - keepTrial: pay the fee fixed at the start (half today's cheapest hire, RECRUIT_TIERS) and they are crew, a hire.
@@ -12,7 +12,7 @@
  *   nothing to sell.
  */
 import type { CompanyState } from './company';
-import { hireUnplaced, tavernRarities } from './actions';
+import { hireUnplaced, tavernOffers, tavernRarities } from './actions';
 import { hireCostFor } from './roster';
 import { stationBest } from './staffing';
 import { unstation } from './dungeon';
@@ -37,7 +37,11 @@ export function startTrial(c: CompanyState, index: number, opts: { place?: boole
   // Today's hire, refunded (the seat refills, the Bestiary hears), minus the hire counter: a trial isn't a hire yet.
   const hired = hireUnplaced({ ...c, gold: c.gold + hireCostFor(c, type, tavernRarities(c)[index]) }, index);
   const uid = `m:${c.nextUid}`;
-  const next = withTrials({ ...hired, stats: c.stats,
+  // The lead's backstop (Q2's turnover guard): the seat stays empty until the board's normal refresh, so new commons
+  // arrive only then and each recruit is trialled once. Identities are fixed first, so the other seats keep theirs.
+  const drop = <T,>(xs: readonly T[]) => xs.filter((_, k) => k !== index);
+  const tavern = { ...c.tavern, candidates: drop(c.tavern.candidates), offers: drop(tavernOffers(c)), rarities: drop(tavernRarities(c)) };
+  const next = withTrials({ ...hired, tavern, stats: c.stats,
     monsters: hired.monsters.map(m => (m.uid === uid ? { ...m, level: 1, xp: 0 } : m)) }, [...trials, { uid, fee: q.gold, raids: 0 }]);
   return opts.place ? stationBest(next, uid) : next;
 }
