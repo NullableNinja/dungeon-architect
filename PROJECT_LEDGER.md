@@ -11392,3 +11392,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-040 — lazyScreens and V04App: the wallet and the manage sheet become chunks (lead-owned, pre-approved bundle pass)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). The gates are those of k1-043. [Work log](worklogs/claude/20261227-claude-v1-k1-040.md).
 
+<!-- change: 20261227-claude-v1-k1-041 -->
+### 20261227-claude-v1-k1-041 — art-table plugin: 5-character content hashes (−6,072 B entry gzip) (lead-owned, approved)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). The art table is about 26.6 KB gzip, and its hashes are the incompressible part. [Work log](worklogs/claude/20261227-claude-v1-k1-041.md).
+

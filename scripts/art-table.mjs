@@ -21,8 +21,14 @@ function walk(dir, root = dir) {
   });
 }
 
-/** Content hash in Vite's style: 8 base64url characters of SHA-256. */
-export const contentHash = bytes => createHash('sha256').update(bytes).digest('base64url').slice(0, 8);
+/**
+ * Content hash: 5 base64url characters of SHA-256 (30 bits). K1 (bundle budget, the lead, 2026-12-27): the hashes are the
+ * table's only incompressible part, and with ~2,400 files 8 characters (Vite's default) cost the entry chunk about 7 KB
+ * gzip more than 5. The hash only has to change when a file's bytes change (cache busting; names are unique per id):
+ * a changed image keeps its old 5-character hash with odds of about one in a billion.
+ */
+export const HASH_LENGTH = 5;
+export const contentHash = bytes => createHash('sha256').update(bytes).digest('base64url').slice(0, HASH_LENGTH);
 
 /**
  * Group the art files (paths relative to src/v04/art/v05, forward slashes) into the compact table.
