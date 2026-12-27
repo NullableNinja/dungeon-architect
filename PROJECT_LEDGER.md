@@ -10665,3 +10665,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - The street's facades are named "Go into …" (the one in the middle) or "Walk to …", so they no longer share the card's name.
 - town.e2e reads the room title "Blacksmith" (S6's rename).
 - Gates: tsc 0; vitest 3,841 passed; town e2e 6/6. The tabs and a11y "Gear" failures reproduce on v1-build itself and are reported to I1. [Work log](worklogs/claude/20261226-claude-v1-town-043.md).
+
+<!-- change: 20261226-claude-v1-town-044 -->
+### 20261226-claude-v1-town-044 — town.e2e passes on the preview build too (open to Town, the Store, the GO bar)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), after E6's report.
+- The hub spec accepts the preview's open-to-Town, and counts the Store card when its switch is on.
+- The Dungeon 1 spec reaches the free hire from the Tavern card, not through a Crew tab, which the GO bar no longer has.
+- Gates: town e2e 6/6 on the live build and 6/6 with VITE_PREVIEW=1. [Work log](worklogs/claude/20261226-claude-v1-town-044.md).
