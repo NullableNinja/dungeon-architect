@@ -11473,3 +11473,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - `src/v04/content/lookPresentation.json` has 576 looks, tagged by eye from contact sheets; when in doubt, n.
   - Heroes: 99 f, 63 m, 54 n. Monsters and staff: 17 f, 16 m, 327 n.
 - Evidence: `tests/look-presentation.test.ts` 4 passed; `tsc` 0. [Work log](worklogs/claude/20261227-claude-v1-a1-029.md).
+
+<!-- change: 20261227-codex-character-lineup-768-001 -->
+### 20261227-codex-character-lineup-768-001 — Five approved 768px battle looks
+
+- Date: 2026-12-27 UTC. Actor: Codex. Branch `codex/character-lineup-768` into `claude/v1-a1`.
+- Ships the approved Slime Intern, Goblin Grunt, Cleric, Paladin and Ogre Bouncer idle and action strips for their five existing look IDs. The arena scales the artwork to 150% around the shared floor anchor. The save catalog, battle GUI, legacy look choices and other portraits retain their existing behavior.
+- Updated the character redraw prompt to cap both huge source poses at about 690 px with at least 27 px of clear space above the highest point. In-game proportions are unchanged.
+- Evidence: exact source-to-runtime RGBA at all painted pixels, production Vite build, and native 390 × 844 room and boss captures. A1's existing entry JavaScript budget overage remains. [Work log](worklogs/codex/20261227-codex-character-lineup-768-001.md).

@@ -1,0 +1,132 @@
+{
+  "frameOrder": [
+    "idle",
+    "action"
+  ],
+  "frameCanvas": [
+    768,
+    768
+  ],
+  "stripCanvas": [
+    1536,
+    768
+  ],
+  "floorExclusive": 720,
+  "entries": [
+    {
+      "id": "slime_intern",
+      "look": "slime_intern_a_01",
+      "file": "slime_intern.png",
+      "alphaBoxes": [
+        [
+          254,
+          530,
+          514,
+          720
+        ],
+        [
+          195,
+          530,
+          572,
+          720
+        ]
+      ],
+      "pixelHeight": 190,
+      "idleMirrored": false,
+      "bytes": 182710,
+      "sha256": "2efed6087d3a468d711adb3784468c07f49e9eee084472962944d6c781f2ad27"
+    },
+    {
+      "id": "goblin_grunt",
+      "look": "goblin_grunt_a_01",
+      "file": "goblin_grunt.png",
+      "alphaBoxes": [
+        [
+          261,
+          425,
+          507,
+          720
+        ],
+        [
+          186,
+          425,
+          582,
+          720
+        ]
+      ],
+      "pixelHeight": 295,
+      "idleMirrored": false,
+      "bytes": 258175,
+      "sha256": "1a7a1250c0660b7e8bc9578d4b44d9f402036872739a1bc6447af6f610648cd9"
+    },
+    {
+      "id": "paladin",
+      "look": "paladin_a_01",
+      "file": "paladin.png",
+      "alphaBoxes": [
+        [
+          216,
+          300,
+          552,
+          720
+        ],
+        [
+          151,
+          300,
+          617,
+          720
+        ]
+      ],
+      "pixelHeight": 420,
+      "idleMirrored": true,
+      "bytes": 475750,
+      "sha256": "726d1a65879d4df66453a5c98dc422245815e45db325494566e0f96f010617bd"
+    },
+    {
+      "id": "cleric",
+      "look": "cleric_a_01",
+      "file": "cleric.png",
+      "alphaBoxes": [
+        [
+          228,
+          300,
+          540,
+          720
+        ],
+        [
+          216,
+          300,
+          552,
+          720
+        ]
+      ],
+      "pixelHeight": 420,
+      "idleMirrored": false,
+      "bytes": 421770,
+      "sha256": "de4e58b8902712881fc52ffb79470793011790598ccad9f65a2aaf9eb7ff8533"
+    },
+    {
+      "id": "ogre_bouncer",
+      "look": "ogre_bouncer_a_01",
+      "file": "ogre_bouncer.png",
+      "alphaBoxes": [
+        [
+          126,
+          130,
+          642,
+          720
+        ],
+        [
+          38,
+          130,
+          730,
+          720
+        ]
+      ],
+      "pixelHeight": 590,
+      "idleMirrored": true,
+      "bytes": 867230,
+      "sha256": "e9ec67611b0db825cdd7d0bc0111bcf30ec7b079d9608a1d9f5ce94030a92d6d"
+    }
+  ]
+}

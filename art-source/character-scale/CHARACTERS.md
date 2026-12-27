@@ -18,7 +18,7 @@ This section follows the prompt Tommy gave ChatGPT on 2026-12-27; where they dif
 | large | 1.4 | ≈ 590 px | ogre bouncer, orc union rep, minotaur, werewolf, chimera; beholder (hover 0.2) |
 | huge | 1.8 | **up to ≈ 690 px** | brimstone golem, hydra, dragon CFO, kraken, archdemon VP |
 
-- **Huge creatures are capped** so they fit under the top margin: 1.8 × 420 would be 756 px. The game measures every drawn figure and applies the 1.8 factor itself, so a 690 px dragon still stands 1.8 times a human in play.
+- **Cap both huge source poses at about 690 px painted height.** Leave at least 27 px clear above the highest painted point, including horns, hair, and raised equipment, for the edge bake. The game measures the authored figure and applies the existing 1.8× factor in play.
 - The idle pose stands at that height, within ±10%. The action pose may lunge, crouch or raise an arm (±18%) but keeps its feet on the floor.
 - **Keep 27 px clear** on the left, right and top of each frame, for the baked white die-cut edge.
 - **Do not paint the white edge.** The pipeline bakes the same outline on every character (doc 51 A1), so it is even on a slime and a dragon.
@@ -43,8 +43,10 @@ This section follows the prompt Tommy gave ChatGPT on 2026-12-27; where they dif
 
 > Copy-paste prompt: "Redraw Dungeon Architect's characters at true scale, batch CS<N>, exactly as
 > `art-source/character-scale/CHARACTERS.md` says: each look an RGBA 1536 × 768 strip (idle, action) on the floor line
-> y = 720 (each frame 768 × 768), a human 420 px tall and every other type at its size factor (huge up to about 690) from `src/v04/content/sizes.json`, the same paper
-> row-2 papercraft texture, top-left light and approved costumes, detail scaled to body size, a lineup sheet first for
+> y = 720 (each frame 768 × 768), with a 420 px human and the proportions in `src/v04/content/sizes.json`.
+> Cap both huge source poses at about 690 px painted height and leave at least 27 px clear above the highest point
+> for the edge bake. Keep their in-game sizes. Use the same row-2 papercraft texture, top-left light and approved
+> costumes, detail scaled to body size, a lineup sheet first for
 > Tommy, no white edge (the pipeline bakes it), no text. Name each file after the existing
 > look it replaces, write the manifest, run the processor and the outline bake, pass
 > `art-source/character-scale/validate.py --batch CS<N>`, build the contact sheet, and open a PR from

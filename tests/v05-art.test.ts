@@ -6,12 +6,15 @@ import monsterManifest from '../art-source/v05/monster-library/manifest.json';
 import { APPEARANCES, appearanceClass, pickAppearance } from '../src/v04/engine/appearances';
 import { MONSTER_LOOKS, STAFF, actionHint, monsterLookType, pickMonsterLook, staffFor } from '../src/v04/engine/monsterLooks';
 import fxManifest from '../art-source/fx-library/manifest.json';
+import lineupManifest from '../art-source/character-library/draft-strips/manifest.json';
+import type { BattleResult } from '../src/v04/engine/battle';
 import { FX, FX_IDS, GENERIC_FX, fxFor } from '../src/v04/engine/fx';
 import { BOSS_GATES, CLASS_IDS, COMMON_MONSTER_IDS, MONSTER_IDS, SKILL_IDS, STATUS_IDS, THEME_IDS, TILE_IDS, TRAP_IDS } from '../src/v04/engine/types';
 import {
   BoardTileIcon, CharacterSprite, EffectSprite, FxSprite, MonsterSprite, fxUrl, StaffSprite, StatusIcon, TrapIcon, monsterStripUrl, boardBackgroundUrl, boardIconUrl, bossBackgroundUrl,
   characterStripUrl, companyMapUrl, effectUrl, heroVariantUrl, preloadLooks, statusIconUrl, trapIconUrl, type BoardIconId,
 } from '../src/v04/ui/art05';
+import { BattleView } from '../src/v04/ui/BattleView';
 
 const chars = manifest.characters;
 
@@ -121,6 +124,44 @@ describe('CharacterSprite', () => {
     } finally {
       if (had) g.Image = prev; else delete g.Image;
     }
+  });
+});
+
+describe('768px battle lineup', () => {
+  it('uses the approved looks through BattleView and keeps legacy looks in the same fight', () => {
+    const units: BattleResult['units'] = [
+      { id: 'm:slime', kind: 'slime_intern', look: 'slime_intern_a_01', name: 'Slime', side: 'crew', slot: 0, maxHp: 100 },
+      { id: 'm:goblin', kind: 'goblin_grunt', look: 'goblin_grunt_a_01', name: 'Goblin', side: 'crew', slot: 1, maxHp: 100 },
+      { id: 'm:ogre', kind: 'ogre_bouncer', look: 'ogre_bouncer_a_01', name: 'Ogre', side: 'crew', slot: 2, maxHp: 100 },
+      { id: 'h:cleric', kind: 'cleric', look: 'cleric_a_01', name: 'Cleric', side: 'enemy', slot: 0, maxHp: 100 },
+      { id: 'h:paladin', kind: 'paladin', look: 'paladin_a_01', name: 'Paladin', side: 'enemy', slot: 1, maxHp: 100 },
+      { id: 'h:knight', kind: 'knight', look: 'knight_a_01', name: 'Knight', side: 'enemy', slot: 2, maxHp: 100 },
+    ];
+    const battle: BattleResult = {
+      units, events: [{ i: 0, kind: 'start', text: 'Crew at the door', hp: units.map(u => u.maxHp) }],
+      winner: 'crew', retreat: false, actions: 0, crewHp: {}, finalHp: {}, kills: 0, revivesUsed: 0, bonusGold: 0,
+    };
+    const html = renderToStaticMarkup(createElement(BattleView, { battle, speed: 1, onDone: () => {}, paused: true }));
+    expect(html.match(/data-lineup=""/g)).toHaveLength(5);
+    for (const entry of lineupManifest.entries) expect(html).toContain(`lineup/${entry.look}.webp`);
+    expect(html).toContain(characterStripUrl('knight_a_01')!);
+    expect(html).toContain('Ogre HP: 100 of 100');
+  });
+
+  it('selects the correct pose and leaves the original non-battle portraits in place', () => {
+    const look = 'slime_intern_a_01';
+    const pilot = renderToStaticMarkup(createElement(MonsterSprite, { type: 'slime_intern', look, pose: 'action', battle: true }));
+    expect(pilot).toContain('data-pose="action"');
+    expect(pilot).toContain('background-position:100% 0%');
+    expect(pilot).toContain('--strip-x:100%');
+    expect(pilot).toContain(`lineup/${look}.webp`);
+    expect(pilot).not.toContain('data-baked');
+    const old = renderToStaticMarkup(createElement(MonsterSprite, { type: 'slime_intern', look }));
+    expect(old).toContain(monsterStripUrl(look)!);
+    expect(old).not.toContain('data-lineup');
+    const legacyHero = renderToStaticMarkup(createElement(CharacterSprite, { classId: 'paladin', look: 'paladin_a_01' }));
+    expect(legacyHero).toContain(characterStripUrl('paladin_a_01')!);
+    expect(legacyHero).not.toContain('data-lineup');
   });
 });
 

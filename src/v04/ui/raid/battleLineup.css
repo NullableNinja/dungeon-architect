@@ -1,0 +1,6 @@
+/* Keep the drawn dark edge and place y720/768 at the arena's existing y226/256 baseline. */
+.v5-arena .v4-fighter [data-art='strip'][data-lineup] {
+  transform-origin: 50% 93.75%;
+  transform: translateY(-5.46875%) scale(1.5);
+  filter: drop-shadow(var(--paper-lift-arena)) var(--glow) var(--tone);
+}

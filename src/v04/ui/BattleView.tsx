@@ -19,6 +19,7 @@ import { announce } from './a11y/announce'; // v1.0 W5 R-087
 import { isIncidentId } from '../engine/battleControls';
 import { incidentLine } from '../engine/linePools'; // v1.0 W7 second pass
 import { SESSION_LINES } from '../engine/lineBag';
+import './raid/battleLineup.css';
 
 let battleSeq = 0;
 /** S2: HP through the game formatter (K, M, B, T … suffixes). */
@@ -254,9 +255,9 @@ const Fighter = memo(function Fighter({ u, i, count, hp, acting, hit, crit, heal
       {isDirectorUnit(u.id) && !(lord && hasDirectorArt(lord)) && <span className="v7-crown" aria-hidden="true" />}
       <div className="v5-breathe">
         {u.side === 'enemy' && u.look
-          ? <CharacterSprite look={u.look} classId={(CLASSES[u.kind as ClassId] ? u.kind : 'knight') as ClassId} pose={acting && alive ? 'action' : 'idle'} />
+          ? <CharacterSprite look={u.look} classId={(CLASSES[u.kind as ClassId] ? u.kind : 'knight') as ClassId} pose={acting && alive ? 'action' : 'idle'} battle />
           : lord ? <DirectorSprite theme={lord} crown={false} pose={acting && alive ? 'action' : 'idle'} />
-          : u.side === 'crew' ? <MonsterSprite look={u.look} type={u.kind as MonsterId} pose={acting && alive ? 'action' : 'idle'} />
+          : u.side === 'crew' ? <MonsterSprite look={u.look} type={u.kind as MonsterId} pose={acting && alive ? 'action' : 'idle'} battle />
           : <Sprite kind="adventurer" id={u.kind} />}
       </div>
       {healed && <span className="v5-heal-sparkles" aria-hidden="true"><i /><i /><i /></span>}

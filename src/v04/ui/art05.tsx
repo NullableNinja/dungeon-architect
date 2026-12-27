@@ -57,6 +57,8 @@ const label = (id: string) => id.replace(/_/g, ' ');
 export const characterStripUrl = (look: string): string | undefined => fileUrl('characters', look);
 /** 512x256 idle|action strip for a monster-library look (combat monster or office staff, facing right). */
 export const monsterStripUrl = (look: string): string | undefined => fileUrl('monsters', look);
+/** Approved 1536x768 art for a battle look, when this appearance has rolled out. */
+const lineupStripUrl = (look: string): string | undefined => fileUrl('lineup', look);
 /** Standalone single-pose v0.5 hero variant (`<class>_2`). */
 export const heroVariantUrl = (look: string): string | undefined => fileUrl('adventurers', look);
 /** Horizontal strip of 160 px frames for a combat effect (see engine/fx.ts). */
@@ -164,7 +166,6 @@ export const RED_TAPE_SNIP_FX = 'red_tape_snip';
  * instead of a brightness() filter on the animated fighter layer, which could light up a rectangle (Tommy's box).
  */
 const stripVars = (url: string, pose: Pose): CSSProperties => ({ ['--strip' as string]: `url("${url}")`, ['--strip-x' as string]: pose === 'action' ? '100%' : '0%' });
-
 /**
  * trueScale (Tommy 2026-12-27, switch `trueScale`): characters at true relative heights where a caller passes
  * `trueScale` (Competitor Analysis actors, the battle view, the raid board's standing sprites); cards and portraits keep
@@ -196,13 +197,16 @@ function useTrueScale(requested?: boolean): TrueScaleModule | null {
   return active ? mod : null;
 }
 
-export function CharacterSprite({ look, classId, pose = 'idle', className = '', style, trueScale }: {
+export function CharacterSprite({ look, classId, pose = 'idle', className = '', style, trueScale, battle = false }: {
   look?: string | null; classId: ClassId; pose?: Pose; className?: string; style?: CSSProperties;
   /** Draw at true relative height (needs the `trueScale` switch and a `--true-human` on the container). */
   trueScale?: boolean;
+  battle?: boolean;
 }) {
+  const lineup = battle && look ? lineupStripUrl(look) : undefined;
+  const ts = useTrueScale(trueScale && !lineup);
+  if (look && lineup) return <StripBox url={lineup} look={look} pose={pose} kind="v5-char" className={className} style={style} lineup />;
   const strip = look ? characterStripUrl(look) : undefined;
-  const ts = useTrueScale(trueScale);
   if (strip && ts) {
     return <ts.TrueScaleStrip url={strip} look={look!} pose={pose} kind="v5-char" scaleKind="hero" id={classId}
       baked={bakedAttr('v05/characters', look)} className={className} style={style} />;
@@ -229,16 +233,18 @@ export function CharacterSprite({ look, classId, pose = 'idle', className = '', 
   </div>;
 }
 
-/** Shared square strip box: idle = left half, action = right half of a 512x256 strip. */
-function StripBox({ url, look, pose, kind, className, style }: {
-  url: string; look: string; pose: Pose; kind: string; className: string; style?: CSSProperties;
+/** Shared square strip box: idle = left half, action = right half. */
+function StripBox({ url, look, pose, kind, className, style, lineup = false }: {
+  url: string; look: string; pose: Pose; kind: 'v5-char' | 'v5-mon' | 'v5-staff' | 'v7-dir-art'; className: string; style?: CSSProperties; lineup?: boolean;
 }) {
+  const folder = kind === 'v5-char' ? 'v05/characters' : kind === 'v5-mon' ? 'v05/monsters' : kind === 'v7-dir-art' ? 'v05/directors' : null;
   return <div
     className={`${kind} ${kind}-${pose} ${className}`}
     data-pose={pose}
     data-look={look}
     data-art="strip"
-    {...(kind === 'v5-mon' ? bakedAttr('v05/monsters', look) : kind === 'v7-dir-art' ? bakedAttr('v05/directors', look.replace(/^director_/, '')) : {})}
+    data-lineup={lineup ? '' : undefined}
+    {...(!lineup && folder ? bakedAttr(folder, kind === 'v7-dir-art' ? look.replace(/^director_/, '') : look) : {})}
     aria-hidden="true"
     style={{
       width: '100%', aspectRatio: '1', backgroundImage: `url("${url}")`, backgroundRepeat: 'no-repeat',
@@ -251,13 +257,16 @@ function StripBox({ url, look, pose, kind, className, style }: {
  * One monster employee look (strip faces right, toward the heroes). Falls back to the v0.4 type sprite
  * when the look has no strip.
  */
-export function MonsterSprite({ look, type, pose = 'idle', className = '', style, trueScale }: {
+export function MonsterSprite({ look, type, pose = 'idle', className = '', style, trueScale, battle = false }: {
   look?: string | null; type: MonsterId; pose?: Pose; className?: string; style?: CSSProperties;
   /** Draw at true relative height (needs the `trueScale` switch and a `--true-human` on the container). */
   trueScale?: boolean;
+  battle?: boolean;
 }) {
+  const lineup = battle && look ? lineupStripUrl(look) : undefined;
+  const ts = useTrueScale(trueScale && !lineup);
+  if (look && lineup) return <StripBox url={lineup} look={look} pose={pose} kind="v5-mon" className={className} style={style} lineup />;
   const strip = look ? monsterStripUrl(look) : undefined;
-  const ts = useTrueScale(trueScale);
   if (strip && ts) {
     return <ts.TrueScaleStrip url={strip} look={look!} pose={pose} kind="v5-mon" scaleKind="monster" id={type}
       baked={bakedAttr('v05/monsters', look)} className={className} style={style} />;
@@ -311,7 +320,7 @@ export function preloadLooks(looks: readonly string[]): number {
   if (typeof Image === 'undefined') return 0;
   let started = 0;
   for (const look of looks) {
-    const url = characterStripUrl(look);
+    const url = lineupStripUrl(look) ?? characterStripUrl(look);
     if (!url || warmed.has(url)) continue;
     warmed.add(url);
     const img = new Image();

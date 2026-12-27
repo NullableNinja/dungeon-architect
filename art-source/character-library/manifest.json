@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "library": "character-lineup",
+  "entries": [
+    {
+      "id": "slime_intern",
+      "sizeClass": "tiny",
+      "pixelHeight": 190,
+      "file": "lineup/slime_intern.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "floor": 720
+    },
+    {
+      "id": "goblin_grunt",
+      "sizeClass": "small",
+      "pixelHeight": 295,
+      "file": "lineup/goblin_grunt.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "floor": 720
+    },
+    {
+      "id": "paladin",
+      "sizeClass": "medium",
+      "pixelHeight": 420,
+      "file": "lineup/paladin.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "floor": 720
+    },
+    {
+      "id": "cleric",
+      "sizeClass": "medium",
+      "pixelHeight": 420,
+      "file": "lineup/cleric.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "floor": 720
+    },
+    {
+      "id": "ogre_bouncer",
+      "sizeClass": "large",
+      "pixelHeight": 590,
+      "file": "lineup/ogre_bouncer.png",
+      "canvas": [
+        768,
+        768
+      ],
+      "floor": 720
+    }
+  ]
+}

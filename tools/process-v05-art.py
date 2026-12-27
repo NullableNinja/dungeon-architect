@@ -7,6 +7,8 @@
 - backgrounds/boss_<gate>.webp 960x640, backgrounds/company_map.webp 640x960
 - icons/board-<0..15>.webp, icons/traps-<0..10>.webp  128x128 (sliced on the 256 px grid, then resized)
 - monsters/<id>.webp    512x256 idle|action strip per monster-library entry (combat monsters and office staff, facing right)
+- lineup/<look>.webp   1536x768 idle|action strip from art-source/character-library using an existing battle look id;
+                        kept separate from the smaller legacy strips and their white-outline bake
 - src/v04/engine/appearances.json  { classId: [appearance ids in manifest order] }
 - fx/<id>.webp          art-source/fx-library effects: horizontal strip of the entry's frames in manifest order,
                         each 160x160 (projectiles: body, trail = two simultaneous layers, not a sequence)
@@ -290,6 +292,51 @@ def monsters(w: Writer, anomalies: list[str]) -> dict:
         if staff != manifest.get('officeStaffCount', staff):
             anomalies.append(f"{name} staff: {staff}, manifest officeStaffCount says {manifest['officeStaffCount']}")
     return looks
+
+
+def character_lineup(w: Writer, anomalies: list[str], by_class: dict[str, list[str]], monster_looks: dict) -> None:
+    """Install approved battle-only strips without modifying the saved appearance lists."""
+    library = root / 'art-source' / 'character-library'
+    strips = library / 'draft-strips'
+    path = strips / 'manifest.json'
+    if not path.exists():
+        return
+    manifest = json.loads(path.read_text())
+    cell, floor = 768, 720
+    if (manifest.get('frameOrder'), manifest.get('frameCanvas'), manifest.get('stripCanvas'), manifest.get('floorExclusive')) != (
+        ['idle', 'action'], [cell, cell], [2 * cell, cell], floor
+    ):
+        anomalies.append('character-library: expected two 768×768 cells, idle then action, with floor at y720')
+        return
+    idle = {entry['id']: entry for entry in json.loads((library / 'manifest.json').read_text())['entries']}
+    seen = set()
+    for entry in manifest['entries']:
+        ident, look = entry['id'], entry.get('look')
+        approved_looks = by_class.get(ident, []) + monster_looks['monsters'].get(ident, [])
+        if look not in approved_looks or look in seen:
+            anomalies.append(f'character-library/{ident}: {look!r} is missing, repeated, or belongs to a different class or type')
+            continue
+        seen.add(look)
+        with Image.open(strips / entry['file']) as strip:
+            if strip.format != 'PNG' or strip.mode != 'RGBA' or strip.size != (2 * cell, cell):
+                anomalies.append(f'character-library/{ident}: expected an RGBA 1536×768 PNG')
+                continue
+            poses = [strip.crop((x, 0, x + cell, cell)) for x in (0, cell)]
+            bounds = [pose.getchannel('A').getbbox() for pose in poses]
+            master = idle[ident]
+            height = master['pixelHeight']
+            if height != entry['pixelHeight'] or any(
+                box is None or box[3] != floor or box[3] - box[1] != height or abs(box[0] + box[2] - cell) > 1
+                for box in bounds
+            ) or [list(box) for box in bounds] != entry['alphaBoxes']:
+                anomalies.append(f'character-library/{ident}: pose bounds differ from the approved centered geometry and y720 baseline')
+                continue
+            with Image.open(library / master['file']) as original:
+                approved = original.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if entry['idleMirrored'] else original
+                if approved.mode != 'RGBA' or approved.size != (cell, cell) or approved.tobytes() != poses[0].tobytes():
+                    anomalies.append(f'character-library/{ident}: idle cell differs from its approved master')
+                    continue
+            w.save(strip, out / 'lineup' / f'{look}.webp', quality=None)
 
 
 DIRECTOR_CELL, PORTRAIT_CELL = 512, 256
@@ -1080,6 +1127,7 @@ def main(argv: list[str] | None = None) -> None:
         by_class = characters(w, anomalies)
         looks = monsters(w, anomalies)
         character_scale(w, anomalies)
+        character_lineup(w, anomalies, by_class, looks)
         dirs = directors(w, anomalies)
         comp = company(w, anomalies)
         fx_meta = fx(w, anomalies)
