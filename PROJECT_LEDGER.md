@@ -10304,3 +10304,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, S7, DEMO-1. Lead brief: Tommy approved the six buildings.
 - `ui/notices/`: `noticesSummary` (the Town card's line and count), `claimBriefing`, `comingUp` and `tipOfTheDay`. `NoticeBoardRoom` is one scrolling page: summary and Claim, Briefing, Board Meetings, Memos (Show me / File, Coming up), Today's tip, and, in preview, the week's event and season pass.
 - `notices.css` uses tokens only and is registered as a system sheet. The room is wired in s6-032 to s6-035. [Work log](worklogs/claude/20261227-claude-s6-031.md).
+
+<!-- change: 20261227-claude-s6-032 -->
+### 20261227-claude-s6-032 — rooms: the notices room under the Town; HQ's Briefing and Board Meeting rows and the A to Z lead to it
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Lead-owned file (rooms.ts) in its own commit, for the lead's six buildings brief.
+- Room `notices`: Notice Board · "Today’s jobs, envelopes, memos", help daily_briefing, PARENT town. HQ rows `briefing` (now "Briefing") and `board_meeting` target `{ room: 'notices' }`.
+- A to Z: "Briefing (today’s three jobs)", "Board Meeting envelopes" and the new "Notice Board (Briefing, Board Meetings, memos)" open the page. The list is re-sorted A to Z. [Work log](worklogs/claude/20261227-claude-s6-032.md).
