@@ -11411,3 +11411,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e9-044 -->
 ### 20261227-claude-v1-e9-044 — leapfrog: a won replay opens a held frontier only on a save that played with leapfrog (off = today's rule exactly)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`, after merging v1-build 8665e93d). Full vitest 3992 passed, 0 failed; entryJs 574,534 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-044.md).
+
+<!-- change: 20261227-claude-v1-e9-045 -->
+### 20261227-claude-v1-e9-045 — Q2's current rivalLadderStudy.ts (v1-q2 0061acee, with LadderHooks) taken unchanged, so a merge sees no conflict
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Q2's request). [Work log](worklogs/claude/20261227-claude-v1-e9-045.md).
