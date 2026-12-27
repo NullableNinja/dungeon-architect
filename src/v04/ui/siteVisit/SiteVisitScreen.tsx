@@ -557,3 +557,5 @@ function Banner({ v }: { v: SiteVisitState }) {
 }
 
 export { maxHpOf };
+/** K1 bundle pass: the Competitor room starts a ladder trip through this chunk, so the engine and the screen it opens are one download. */
+export { startAgentVisit } from '../../engine/siteVisit';

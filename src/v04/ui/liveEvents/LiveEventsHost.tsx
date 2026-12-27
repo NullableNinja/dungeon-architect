@@ -9,7 +9,7 @@ import { eventsHidden } from '../../engine/liveEvents/plugins';
 import type { Act } from '../act';
 import './eager';
 
-const HostImpl = lazy(() => import('./HostImpl'));
+const HostImpl = lazy(() => import('./lazyCore').then(m => ({ default: m.HostImpl })));
 export function LiveEventsHost({ company, act, launcher = false }: { company: CompanyState; act: Act; launcher?: boolean }) {
   if (!featureOn('liveEvents') || !company.liveEvents?.instance || eventsHidden(company)) return null;
   return <Suspense fallback={null}><HostImpl company={company} act={act} launcher={launcher} /></Suspense>;
