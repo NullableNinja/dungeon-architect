@@ -119,3 +119,72 @@ describe('"Run it again" on the Field Report (rival ladder)', () => {
     await rAct(async () => root.unmount()); host.remove(); document.body.innerHTML = '';
   });
 });
+
+describe('the hero side (Tommy\'s "two sides"; E9 heroRoster and Farm, behind `rivalLadder`)', () => {
+  const withLadder = async <T,>(fn: () => Promise<T>) => {
+    const { setFeature } = await import('../src/v04/engine/features');
+    setFeature('rivalLadder', true);
+    try { return await fn(); } finally { setFeature('rivalLadder', false); }
+  };
+  const home = () => ({ ...load('v022-visit-roll'), siteVisit: undefined, gold: 1e12 }) as CompanyState; // one hero, at home, a rich wallet
+
+  it('Heroes lead the page; a row shows level and power, and Train buys Max affordable', () => withLadder(async () => {
+    const { heroLevel, heroOf } = await import('../src/v04/engine/heroRoster');
+    const c = home();
+    const calls: ((x: CompanyState) => CompanyState)[] = [];
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await rAct(async () => root.render(<TavernPage company={c} act={fn => { calls.push(fn); }} />));
+    expect([...host.querySelectorAll('[data-ho-jump]')].map(b => b.textContent)).toEqual(['Heroes', 'Competitor Analysis', 'Case Files']);
+    const row = host.querySelector<HTMLElement>('[data-hero]')!;
+    const card = row.getAttribute('data-hero')!;
+    expect(row.textContent).toContain(`Lv ${heroLevel(c, card)}`);
+    expect(row.textContent).toMatch(/power ×\d\.\d\d/);
+    const train = row.querySelector<HTMLButtonElement>('[data-hero-train]')!;
+    expect(train.textContent).toMatch(/^Train \+\d+/);
+    await rAct(async () => train.click());
+    const after = calls.at(-1)!(c);
+    expect(heroOf(after, card).trained ?? 0).toBeGreaterThan(heroOf(c, card).trained ?? 0);
+    await rAct(async () => root.unmount()); host.remove();
+  }));
+  it('one sheet per hero: three gear slots, and Equip puts a forged hero item on', () => withLadder(async () => {
+    const { forgeHeroGear, heroOf } = await import('../src/v04/engine/heroRoster');
+    const { gearDef } = await import('../src/v04/engine/content');
+    const { CONTENT } = await import('../src/v04/engine/content');
+    const weapon = CONTENT.gear.find(g => g.slot === 'weapon')!.id;
+    const c = forgeHeroGear(home(), weapon, 'rare');
+    const calls: ((x: CompanyState) => CompanyState)[] = [];
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await rAct(async () => root.render(<TavernPage company={c} act={fn => { calls.push(fn); }} />));
+    const card = host.querySelector('[data-hero]')!.getAttribute('data-hero')!;
+    await rAct(async () => host.querySelector<HTMLButtonElement>('[data-hero] .tv-hero-open')!.click());
+    const sheet = document.querySelector(`[data-hero-sheet="${card}"]`)!;
+    expect(sheet.querySelectorAll('.tv-slot')).toHaveLength(3);
+    const equip = sheet.querySelector<HTMLButtonElement>('[data-slot="weapon"] [data-equip]')!;
+    expect(equip.textContent).toContain(gearDef(weapon).name);
+    await rAct(async () => equip.click());
+    expect(heroOf(calls.at(-1)!(c), card).gear?.weapon).toBe(equip.getAttribute('data-equip'));
+    await rAct(async () => root.unmount()); host.remove(); document.body.innerHTML = '';
+  }));
+  it('Farm: "Farm Level M · auto" on the best cleared level; while it runs it says so and Stop ends it', () => withLadder(async () => {
+    const c = { ...home(), rivalLadder: { best: 5, current: 6 } } as CompanyState;
+    let calls: ((x: CompanyState) => CompanyState)[] = [];
+    let r = await mount(c);
+    const start = r.host.querySelector<HTMLButtonElement>('[data-farm-start]')!;
+    expect(start.textContent).toMatch(/^Farm Level 5 · auto/);
+    await r.done();
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await rAct(async () => root.render(<TavernPage company={c} act={fn => { calls.push(fn); }} />));
+    await rAct(async () => host.querySelector<HTMLButtonElement>('[data-farm-start]')!.click());
+    const farming = calls.at(-1)!(c);
+    expect(farming.rivalLadder?.farm?.level).toBe(5);
+    await rAct(async () => root.render(<TavernPage company={farming} act={fn => { calls.push(fn); }} />));
+    expect(host.querySelector('[data-farming]')!.textContent).toMatch(/^Farming Level 5/);
+    await rAct(async () => host.querySelector<HTMLButtonElement>('[data-farm-stop]')!.click());
+    expect(calls.at(-1)!(farming).rivalLadder?.farm).toBeUndefined();
+    await rAct(async () => root.unmount()); host.remove();
+    calls = []; r = undefined as never;
+  }));
+});

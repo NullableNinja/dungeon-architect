@@ -36,14 +36,12 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
   await dismissTip(page);
-  // The 8-hour save was closed on a raid statement. The live build opens on Dungeons where the statement is read; the
-  // case study (K1, in preview) opens on the Town, always.
-  const first = await page.locator('.v10-room').getAttribute('data-room');
-  expect(['dungeons', 'town']).toContain(first);
-  if (first === 'dungeons') {
-    await button(page, /^back to the dungeon$/i).tap();
-    await gotIt(page, 'Appoint a supervisor');
-  }
+  // The 8-hour save was closed on a raid statement, so it opens on Dungeons where the statement is read. Under the GO bar
+  // (K1, rule 1) the game opens to the Town; the statement waits on Dungeons.
+  if (GO_BAR) { await expect(roomTitle(page)).toHaveText('Town'); await selectRoom(page, 'Dungeons'); }
+  await expectRoom(page, 'dungeons');
+  await button(page, /^back to the dungeon$/i).tap();
+  await gotIt(page, 'Appoint a supervisor');
   await selectRoom(page, 'Town');
   await expectRoom(page, 'town');
   await expect(page.getByRole('region', { name: 'Town' })).toBeVisible();
@@ -104,7 +102,7 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
 
   // The Tavern's card opens S5's Tavern page; its title bar goes back to the Town.
   await body(page, 'tavern').tap();
-  await expectRoom(page, 'tavern');
+  await expectRoom(page, 'tavern'); // S7 (lead ruling): the Tavern card opens S5's Tavern room
   await gotIt(page);
   await checkScreen(app, info, 'town-tavern');
   await roomBack(page, 'town').tap();
@@ -127,7 +125,7 @@ test('a card’s action works on the card: Equip best on the Blacksmith', async 
   const equip = page.locator('.tw-card[data-hub="blacksmith"] .tw-act');
   await expect(equip).toHaveText(/^Equip best · \d+$/);
   await equip.tap();
-  await expect(roomTitle(page)).toHaveText('Town'); // done right here
+  await expectRoom(page, 'town'); // done right here
   await expect(equip).not.toHaveText(/^Equip best/); // done; S4's card then offers the Forge's upgrade, or Open (never blank)
   await expect(page.locator('.tw-card[data-hub="blacksmith"] .tw-st')).toHaveText(/\d+ \/ 200 items/);
 });
@@ -150,7 +148,7 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   }
   await dismissTip(page);
   await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'page'); // a new company's home is the Town
-  await expect(roomTitle(page)).toHaveText('Town');
+  await expectRoom(page, 'town');
   await expect(page.locator('.tw-slot.is-lot')).toHaveCount(0);
   await expect(page.locator('.tw-card[data-hub="noticeboard"]')).toHaveCount(0); // closed during Dungeon 1: hidden
   await checkScreen(app, info, 'town-fresh');
@@ -164,6 +162,6 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   // card (K1's GO bar, in preview, has no Crew tab to go through).
   await expect(page.locator('.tw-card[data-hub="mixer"] .tw-act')).toHaveText('Hire · Free');
   await page.locator('.tw-card[data-hub="mixer"] .tw-act').tap();
-  await expect(roomTitle(page)).toHaveText('Monster Mixer');
+  await expectRoom(page, 'crew');
   await expect(page.locator('[data-mixer] #mx-recruit')).toBeAttached();
 });

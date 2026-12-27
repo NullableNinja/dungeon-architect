@@ -223,7 +223,11 @@ describe('slice 2 additions', () => {
     c = markIntro(c, BEAT_CARDS.story);
     expect(introBeat(c)).toBe('b11');
     expect(dueCoach(c)?.id).toBe('b9.supervisor');
-    expect(dueCoach(markIntro(c, 'b9.supervisor'))).toBeNull();
+    c = markIntro(c, 'b9.supervisor');
+    // Tommy's "two sides": the hero side (the adventurers' Tavern) arrives with the Ready prompt.
+    expect(introAllows(c, 'town_heroes')).toBe(true);
+    expect(dueCoach(c)?.id).toBe('b11.heroes');
+    expect(dueCoach(markIntro(c, 'b11.heroes'))).toBeNull();
   });
 });
 
