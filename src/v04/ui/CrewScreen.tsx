@@ -137,7 +137,7 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
     </nav>
     <section id="mx-recruit" className="mx-sec" aria-labelledby="mx-recruit-h">
       <h3 className="mx-h" id="mx-recruit-h">Recruit</h3>
-      <div className="tv-room mx-recruit"><HiringBoard company={company} act={act} heading="Candidates" /></div>
+      <div className="tv-room mx-recruit"><HiringBoard company={company} act={act} heading="Candidates" onMergers={() => { setMergersOpen(true); jump('mx-mergers'); }} /></div>
       <TrialShifts company={company} act={act} onNotice={onNotice} />
       {isUnlocked(company, 'contracts') ? <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview> : <LockedChip company={company} ids={['contracts']} />}
     </section>
