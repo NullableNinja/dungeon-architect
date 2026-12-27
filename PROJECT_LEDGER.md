@@ -11030,3 +11030,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - `true-scale` 10; `test_character_scale` OK; `tsc` 0;
   - full vitest 3915 passed, 1 failed (the budget, as above).
   [Work log](worklogs/claude/20261227-claude-v1-a1-027.md).
+
+<!-- change: 20261227-claude-v1-a1-028 -->
+### 20261227-claude-v1-a1-028 — ChatGPT queue item 44: true-scale characters CS1, right after 37 Monster Mixer
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-028.md).
