@@ -11816,3 +11816,19 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e6-026 -->
 ### 20261227-claude-v1-e6-026 — walkthrough layer as its own chunk: names2 self-funded (−1.66 KB on v1-demo)
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session). Lead-owned V04App, separate commit. `IntroLayer` now loads lazily and mounts only while the walkthrough is active. Evidence: on a scratch merge into claude/v1-demo f2b8ae18 the entry JS goes from 574,947 to 573,287, names2 included. This branch: 572,576 / 575,000. tsc 0; vitest 3992 passed / 0 failed. A preview probe shows the premise card and the tour chip with 0 errors. The e2e harness (session.mjs ROOM_TITLE) is broken on v1-build itself. [Work log](worklogs/claude/20261227-claude-v1-e6-026.md).
+
+<!-- change: 20261227-claude-v1-s3-047 -->
+### 20261227-claude-v1-s3-047 — company.ts: optional `trialPace` (trials since the last board refresh), type only
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). A separate type-only commit, for the lead's per-raid trial cap. Old saves load with none. [Work log](worklogs/claude/20261227-claude-v1-s3-047.md).
+
+<!-- change: 20261227-claude-v1-s3-048 -->
+### 20261227-claude-v1-s3-048 — trials: keep fee 1.0×, one new trial per board refresh, and a freed desk refills from idle crew
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead's levers after Q2's 4.6×, in his order; every number is in recruitTiers.ts (`TRIAL_RULES`). An unkept trial is off duty, so Post idle passes it over. `TRIAL_MAX` stays at 3. Gates: tsc 0; vitest 3,999 passed, 0 failures; entry 574,841 / 575,000 bytes. [Work log](worklogs/claude/20261227-claude-v1-s3-048.md).
+
+<!-- change: 20261227-claude-v1-s3-049 -->
+### 20261227-claude-v1-s3-049 — trials: at most 2 at once (`TRIAL_RULES.max` 3 → 2), the lead's last lever
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). A data change after Q2's 3.0× on 86278727 (band 1.0–2.5×). Gates: tsc 0; vitest 3,999 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-049.md).
+
+<!-- change: 20261227-claude-v1-s3-050 -->
+### 20261227-claude-v1-s3-050 — trials: keep fee 1.5× the cheapest hire (the lead's pre-ruling after Q2's 3.02×)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Data only; `max` 2 never bound. Next, only if still over 2.5×: at most 2 new commons per refresh (pre-ruled). Gates: tsc 0; vitest 3,999 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-050.md).
