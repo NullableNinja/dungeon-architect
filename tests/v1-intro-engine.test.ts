@@ -258,3 +258,23 @@ describe('established companies are never offered a tour (Q1, 20 h save)', () =>
     expect(introSync(vet)).toBe(vet);
   });
 });
+
+// Q2 (2026-12-27): decodeSave's one-time repair for established companies (quietVeterans) is a fixed point: a second
+// reload changes nothing.
+describe('the veterans repair on load is one-time', () => {
+  it('decode∘encode twice equals once, on golden saves and an established company', async () => {
+    // @ts-ignore -- Node built-ins; the browser project has no Node types
+    const { readFileSync } = await import('node:fs');
+    const { newCompany } = await import('../src/v04/engine/company');
+    setFeature('intro', true);
+    try {
+      const once = (text: string) => decodeSave(text);
+      const established = { ...newCompany('veteran', 0), rank: 3 };
+      for (const text of [...['fresh', '3h', '8h', '20h', 'state-buyout'].map(f => readFileSync(`tests/fixtures/saves/${f}.json`, 'utf8') as string), encodeSave(established)]) {
+        const a = once(text), b = once(encodeSave(a));
+        expect(b).toEqual(a);
+      }
+      expect(once(encodeSave(established)).seen).toEqual(expect.arrayContaining(['orientation-offer', 'orientation']));
+    } finally { setFeature('intro', null); }
+  });
+});
