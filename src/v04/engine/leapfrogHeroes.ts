@@ -1,7 +1,8 @@
 /** Leapfrog caps, the heroes' side and the villains' step (leapfrog.ts has the rules). Lazy: the hero roster, the rival ladder and the gauge read it. */
 import type { CompanyState } from './company';
 import { bestCleared } from './milestones';
-import { LEAPFROG, expansionHeld, leapfrogOn, stepsAt } from './leapfrog';
+import { expansionHeld, leapfrogOn } from './leapfrog';
+import { LEAPFROG, stepsAt } from './leapfrogSteps';
 import { newDungeon } from './dungeon';
 import { franchiseFee } from './franchise';
 

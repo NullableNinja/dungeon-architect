@@ -8,6 +8,7 @@ import { decodeSave } from '../src/v04/engine/save'; // first: the engine's impo
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { setFeature } from '../src/v04/engine/features';
 import { clearanceLevel } from '../src/v04/engine/leapfrogView';
+import { stampLeapfrog } from '../src/v04/engine/leapfrogSteps';
 import { SideGauge, gaugeText } from '../src/v04/ui/system/SideGauge';
 import { ClearanceLine, clearanceText } from '../src/v04/ui/system/ClearanceLine';
 
@@ -20,7 +21,7 @@ const render = (el: React.ReactElement) => reactAct(() => root.render(el));
 /** A fresh company with D1 cleared and nothing after it, the heroes started at step 0 and `best` ladder levels. */
 const company = (best: number, cleared = 1): CompanyState => {
   const c = newCompany('lf-ui');
-  return { ...c, dungeons: c.dungeons.map(d => ({ ...d, cleared: d.n <= cleared })), milestones: { cleared }, rivalLadder: { best, current: best + 1, lfBase: 0 } };
+  return stampLeapfrog({ ...c, dungeons: c.dungeons.map(d => ({ ...d, cleared: d.n <= cleared })), milestones: { cleared }, rivalLadder: { best, current: best + 1, lfBase: 0 } });
 };
 
 describe('SideGauge', () => {
