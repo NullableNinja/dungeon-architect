@@ -10810,6 +10810,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-084 -->
+### 20261227-claude-demo1-084 — v0.36.1 base: the release (c505f453), v1-ui 388e6f13 and S5 a05e615b merged; two ladder and one intro test follow the demo set
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-083 (v0361-wip).
+- Merged: the release branch c505f453 (the lead's bake fix), I1's v1-ui 388e6f13 (H1 a39efc07, one odds word) and S5 a05e615b. features.ts and v1-features kept HEAD (the same six switches). Ledger: no id lost against any parent; 1 duplicate block dropped.
+- Tests:
+  - v1-site-visit, the CEO case: wrapped in S5's `withLadderOff` (the chapter-mode CEO's name).
+  - v2-site-visit-meta-ui, the share card: runs with the ladder off (the chapter-mode rival's firm name).
+  - h1-loss-advice, the D1 Long-odds case: runs with intro off (a normal build, not the staged walkthrough).
+- Evidence: tsc 0; those three files are green. [Work log](worklogs/claude/20261227-claude-demo1-084.md).
+
 <!-- change: 20261227-claude-demo1-083 -->
 ### 20261227-claude-demo1-083 — v0.36.1 base: the streams' demo-set flip merged, and the intro, acts and audit tests follow the live walkthrough
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Local branch v0361-wip on top of demo1-082 (f2e33a87).
@@ -13441,15 +13451,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-bake-be1-001 -->
 ### 20261227-claude-bake-be1-001 — bake the paper edge into ChatGPT's Bestiary B1 and Events E1 sprites (v0.36.0 release gate)
 - Date: 2026-12-27 UTC. Actor: Claude (lead). The v0.36.0 release stopped at its bake check: the 25 runtime sprites from PRs #89 (Bestiary B1, 10) and #90 (Events E1, 15) were merged without the baked die-cut edge. Ran tools/bake-paper-outline.py (25 baked, 2 left for the CSS fallback, lock 667); --check now exits 0. No other file changed. [Work log](worklogs/claude/20261227-claude-bake-be1-001.md).
-<!-- change: 20261227-claude-h1-033 -->
-### 20261227-claude-h1-033 — one odds word per raid, everywhere: `oddsWord` (Likely win · Even odds · Long odds)
-- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ruling with S2, via I1: on v1-ui a48d942a the 20 h statement said "Long odds" while GO said "Defend · Risky".
-  - Two vocabularies named the same whole-raid odds level (h1-016): the forecast's (`FORECAST_LABEL`) and the threat read's (`THREAT_LABEL`, which Defend's status used).
-  - `engine/odds.ts`: `ODDS_WORD` and `oddsWord(level)` are the canonical band words, "Likely win", "Even odds", "Long odds".
-  - `FORECAST_LABEL` is `ODDS_WORD`. Defend's `THREAT_WORD` (its status, and so GO's Defend line) reads `ODDS_WORD`.
-  - The raid HUD's per-room chips (S2's N8 scale) are a different read and are unchanged.
-- Evidence: tests/h1-one-odds-word.test.ts (the canonical words; on 20 h, 8 h and 3 h GO's Defend line and the statement's forecast give the same word, with no "Risky" or "Favoured") failed before. v10-navigation's replay status now reads "Even odds · Replay · Bob" (a long party name drops, as C3 rules); tsc 0; vitest 4132 passed; e2e both sizes 184 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-033.md).
-
 <!-- change: 20261227-claude-v1-i1-058 -->
 ### 20261227-claude-v1-i1-058 — I1: H1 a39efc07 merged (one odds word per raid: engine/odds oddsWord); K1 97dab8ba dropped before push (its expected-failure e2e passes on a transient count)
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
