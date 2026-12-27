@@ -1,4 +1,6 @@
 import { OFFLINE, offlinePayHours } from '../engine/data05';
+import { resumeRaid, startDefend } from './help/runStep'; // H1 h1-021, h1-022
+import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { EMPIRE_RULES } from '../engine/branchRules'; // Package C rules batch 1: the in-tray
 import { requestBranchOffices } from './empire/branchRequest'; // Package C step 4 (DEMO-1: the small module, bundle budget)
 import './empire/empire.css';
@@ -18,7 +20,7 @@ import { Drawer, OverlayTurn, anyDrawerOpenNow } from './paper';
 import { Preview } from './Unlocks'; // v0.9.2 R-051
 import { buzz, play } from './sound';
 import type { NextStep } from '../engine/nextStep'; // v1.0 W4 R-049
-import { uxNextSteps } from './ux2/nowSteps'; // v1.0 UX pass 2 (#7, #8): batched rows
+import { uxNextTask } from './ux2/nowSteps'; // v1.0 UX pass 2 (#7, #8): batched rows
 import { NextStepButton } from './guide/NextStep';
 import { sinceYouLeft } from './polish/headlines'; // v1.0 polish R-047
 import { startTour } from './guide/Spotlight';
@@ -231,8 +233,9 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
   const goals = nextGoals(company, fixedNow ?? tick, today);
   // v1.0 W4 (R-049): Now is the next-step helper's first row (free blockers before paid upgrades); the list opens below.
   const minute = Math.floor((fixedNow ?? tick) / 60_000);
-  const first = useMemo(() => uxNextSteps(company, fixedNow ?? tick, today, 1)[0], [company, minute, today]); // v1.0 UX pass 2: batched (#8) // eslint-disable-line react-hooks/exhaustive-deps
-  const loadSteps = useCallback(() => uxNextSteps(company, Date.now(), today), [company, today]);
+  const oddsV = useOddsVersion(); // H1 h1-020: the Now row after a loss is the odds-ranked fix
+  const first = useMemo(() => uxNextTask(company, fixedNow ?? tick, today, 1)[0], [company, minute, today, oddsV]); // H1 h1-022: the one next-task engine (GO's first task) // v1.0 UX pass 2: batched (#8) // eslint-disable-line react-hooks/exhaustive-deps
+  const loadSteps = useCallback(() => uxNextTask(company, Date.now(), today), [company, today]);
   const nowCell: Goal = first ? { id: first.id, text: first.text, detail: first.detail ?? first.cost, free: CLAIMS.has(first.id), go: { tab: 'company' } } : goals.now;
   // v1.0 W4 (R-007 a, JUN-04): a new company's first Home points at the empty boss room, once.
   const firstHome = firstHomeDue(company);
@@ -250,6 +253,8 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
     const g = s.go, tour = stepTour(s);
     if ('apply' in g) { play('tap'); if (s.apply) act(s.apply, 'coin'); }
     else if ('staffing' in g) play('tap');
+    else if ('resume' in g) { play('tap'); resumeRaid(); } // H1 h1-021
+    else if ('defend' in g) { play('tap'); startDefend(); } // H1 h1-022
     else if ('boss' in g) { play('tap'); onHome({ dungeon: g.n }); }
     else if ('chair' in g) { play('tap'); onHome({ dungeon: g.chair }); }
     else go(g);

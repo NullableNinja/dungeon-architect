@@ -1,0 +1,128 @@
+/**
+ * H1 (20261226-claude-h1-022, the lead's ruling on Tommy's approved navigation case study): the one next-task engine.
+ * GO names `nextTask(c)[0]` and does it in one tap; a long press shows the first three. The Now card, What-next, the HQ
+ * in-tray and the fix dock read the same list, so no screen ranks on its own. Ranking:
+ *   1. resume  a raid in progress or paused;
+ *   2. loss    after a lost raid, the statement's own fix (`lossFix`);
+ *   3. risky   the next raid reads Risky or Long odds: a free fix that adds power, else the best fix;
+ *   4. claim   things waiting to be claimed: supervisor income, Briefing rewards, a Case Files page, a promotion to file;
+ *   5. upgrade the best one-tap upgrade: free power first (post idle, a boss room, the Chair, a free hire or level,
+ *              equip), then the Branch Office buy that pays back soonest, then the best affordable paid fix;
+ *   6. raid    start the next raid.
+ * Cheap: built from the engine's own rows and cached per state; the odds come from `nextRaidOdds`, which in the browser
+ * never plays a scratch raid inside a task (h1-020), and a list built from unfinished reads is not cached.
+ */
+import { getStronger, lossFix, oddsBand, type Advice } from './advice';
+import { levelAllPlan } from './branches';
+import type { CompanyState } from './company';
+import type { DungeonState } from './dungeon';
+import { abbreviate } from './format';
+import { lostDungeon } from './lostDungeon';
+import { costText, dname, frontierOf, nextSteps, type NextStep } from './nextStep';
+import { nextRaidOdds, oddsDeferrals } from './odds';
+import { relocateSource, relocateTeam } from './staffing';
+import { stationedIn } from './dungeon';
+import { BOSS_GATES } from './types';
+
+export type TaskTier = 'resume' | 'loss' | 'risky' | 'claim' | 'upgrade' | 'raid';
+/** A NextStep (so `runStep` runs it unchanged) with GO's two lines and the rule that ranked it. */
+export interface Task extends NextStep {
+  /** GO's label: the action ("Resume the raid at Crypt Annex", "Train Sorcery Lv 60 → 61", "Collect all"). */
+  title: string;
+  /** One line under it: the price or the payoff ("Free", "2,029 gold", "+1.2K/h · pays back in 12 min"). */
+  sub: string;
+  tier: TaskTier;
+}
+
+/** Free rows that add power (the Risky rule's first pick, and the upgrade rule's free group). */
+const FREE_POWER = /^(relocate:|post-idle|boss-desk:|chair:|free-hire|train-free|equip$|supervisor-permanent:)/;
+/** Rows that hand the player something already earned. */
+const CLAIM = /^(collect$|briefing$|case-files$|promote$)/;
+
+function task(s: NextStep, tier: TaskTier, sub?: string): Task {
+  return { ...s, title: s.text, sub: sub ?? s.detail ?? s.cost ?? 'Free', tier };
+}
+function adviceTask(a: Advice, tier: TaskTier, why: string): Task {
+  return task({ id: `advice:${a.kind}`, text: a.title, why: `${why} ${a.detail}`.trim(), cost: costText(a), free: !a.cost, go: { apply: true }, apply: a.apply }, tier, costText(a));
+}
+
+/** The next raid reads Risky or Long odds: an empty boss room at the frontier, or the whole-raid odds below Even. */
+function risky(c: CompanyState, d: DungeonState): boolean {
+  if (d.cleared || c.raid) return false;
+  if (BOSS_GATES.some(g => d.bosses[g].length === 0)) return true;
+  const o = nextRaidOdds(c, d.n);
+  return !!o && oddsBand(o.win) === 0;
+}
+
+const cache = new WeakMap<CompanyState, Map<string, Task[]>>();
+/** Up to `max` next tasks, ranked (see the module comment). Deterministic for a company, time and day. */
+export function nextTask(c: CompanyState, now: number, today: string, max = 3): Task[] {
+  const key = `${Math.floor(now / 60_000)}:${today}:${max}`;
+  const hit = cache.get(c)?.get(key); if (hit) return hit;
+  const deferred = oddsDeferrals();
+  const list = build(c, now, today, max);
+  if (oddsDeferrals() === deferred) { let m = cache.get(c); if (!m) cache.set(c, m = new Map()); m.set(key, list); }
+  return list;
+}
+
+function build(c: CompanyState, now: number, today: string, max: number): Task[] {
+  const out: Task[] = [];
+  const seen = new Set<string>();
+  const add = (t: Task | null | undefined) => { if (t && !seen.has(t.id) && out.length < max) { seen.add(t.id); out.push(t); } };
+  const d = frontierOf(c);
+  // The engine's rows (free blockers, claims, the paid fixes), from which every rule below picks.
+  let rows: NextStep[] = [];
+  try { rows = nextSteps(c, now, today, 12); } catch { rows = []; }
+  const reloc = relocateStep(c);
+  if (reloc) rows = [reloc, ...rows];
+  // 1. A raid in progress or paused.
+  if (c.raid) {
+    const r = rows.find(s => s.id === 'resume-raid');
+    if (r) add(task(r, 'resume', r.why));
+  }
+  // 2. After a loss: the statement's own fix.
+  const lost = c.raid ? null : lostDungeon(c);
+  if (lost !== null) { const fix = lossFix(c, lost); if (fix) add(adviceTask(fix, 'loss', 'Moves the odds most.')); }
+  // 3. Risky: a free power fix, else the best fix.
+  if (!c.raid && lost === null && risky(c, d)) {
+    const free = rows.find(s => FREE_POWER.test(s.id));
+    if (free) add(task(free, 'risky'));
+    else { let best: Advice | undefined; try { best = getStronger(c, d.n, 1).find(a => a.kind !== 'replay'); } catch { best = undefined; } if (best) add(adviceTask(best, 'risky', 'The next raid reads Risky.')); }
+  }
+  // 4. Claimables.
+  for (const s of rows) if (CLAIM.test(s.id)) add(task(s, 'claim'));
+  // 5. Upgrades: free power, then the Branch buy that pays back soonest, then the best affordable paid fix.
+  for (const s of rows) if (FREE_POWER.test(s.id)) add(task(s, 'upgrade'));
+  if (out.length < max) add(branchTask(c, now));
+  if (out.length < max) { for (const s of rows) if (s.id.startsWith('advice:') && !s.free) { add(task(s, 'upgrade', s.cost)); break; } }
+  // 6. Start the next raid.
+  if (!c.raid && out.length < max) {
+    add({ id: `defend:${d.n}`, text: `Defend ${dname(d)}`, title: `Defend ${dname(d)}`, why: 'Every raid pays and trains the crew.', cost: 'Free', free: true, go: { defend: true }, sub: 'Next raid', tier: 'raid' });
+  }
+  return out; // built rule by rule, so already in rank order
+}
+
+/** The Branch Office buy that pays back soonest, if within an hour and affordable (levelAllPlan, one buy). */
+export function branchTask(c: CompanyState, now: number): Task | null {
+  let b;
+  try { b = levelAllPlan(c, 1, now, 1).buys[0]; } catch { return null; }
+  if (!b || !Number.isFinite(b.payback)) return null;
+  const mins = Math.max(1, Math.round(b.payback * 60));
+  const back = mins < 60 ? `${mins} min` : '1 h';
+  const where = c.dungeons.find(x => x.n === b.n);
+  const name = where ? dname(where) : `Dungeon ${b.n}`;
+  const text = b.kind === 'hire' ? `Hire the ${name} supervisor` : b.kind === 'promote' ? `Promote the ${name} branch` : `Level up the ${name} branch`;
+  const sub = `+${abbreviate(b.gain)}/h · pays back in ${back}`;
+  return { id: `branch:${b.kind}:${b.n}`, text, title: text, sub, tier: 'upgrade', why: `+${abbreviate(b.gain)} gold an hour. Pays back in ${back}.`, cost: `${abbreviate(b.cost)} gold`, detail: sub, free: false,
+    go: { apply: true }, apply: x => { try { return levelAllPlan(x, 1, Date.now(), 1).after; } catch { return x; } } };
+}
+
+/** Q1-006: a new dungeon stands empty and a team can move in: one tap relocates it (the Now card, GO, the statement). */
+export function relocateStep(c: CompanyState): NextStep | null {
+  const fresh = c.raid ? undefined : [...c.dungeons].reverse().find(x => stationedIn(x).length === 0);
+  const from = fresh ? relocateSource(c, fresh.n) : null;
+  if (!fresh || from === null) return null;
+  const src = c.dungeons.find(x => x.n === from)!, to = fresh.n;
+  return { id: `relocate:${to}`, text: `Relocate the team from ${dname(src)}`, why: `${dname(fresh)} has nobody on duty. One tap moves the ${dname(src)} team in, strongest to the Heart first.`,
+    cost: 'Free', free: true, go: { apply: true }, apply: x => { try { return relocateTeam(x, from, to, Date.now()); } catch { return x; } } };
+}
