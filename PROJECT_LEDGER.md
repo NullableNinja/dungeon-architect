@@ -11063,3 +11063,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - New: `leapfrog.ts` (eager leaf), `leapfrogHeroes.ts`, `leapfrogView.ts` and `rivalLadderPay.ts` (lazy).
 - E8's `caps.ts` gets hooks only.
 - tsc 0; full vitest 3937 passed, 0 failed; entryJs 574,945 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-040.md).
+
+<!-- change: 20261227-claude-v1-e9-041 -->
+### 20261227-claude-v1-e9-041 — leapfrog: monster cap fitted to real play, and the lead's lever (agent power stops at the top ladder level the villains allow); the villain-side gate needs a ruling
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Q2's study, the lead's lever). Behind `leapfrog` (off).
+- On 8 seeds with the lever at 5 levels a step: gap 2–3, but heroes lead 68–86%. The villain side needs a gate (b) to alternate.
+- tsc 0; full vitest 3938 passed, 0 failed; entryJs 574,991 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-041.md).

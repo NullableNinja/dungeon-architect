@@ -6,8 +6,8 @@
 import type { CompanyState } from './company';
 import { capFor } from './caps';
 import { MONSTER_RARITIES, type MonsterRarity } from './types';
-import { LEAPFROG, heroStep, ladderLevelFor, leapfrogDungeon, leapfrogOn } from './leapfrog';
-import { LEAPFROG_HEROES, heroLevelCap, villainStep } from './leapfrogHeroes';
+import { LEAPFROG, ladderLevelFor, leapfrogDungeon, leapfrogOn } from './leapfrog';
+import { LEAPFROG_HEROES, heroLevelCap, heroStep, ladderLevelCap, villainStep } from './leapfrogHeroes';
 import { heroCapped, heroLevel } from './heroRoster';
 
 export type Leader = 'villains' | 'heroes' | 'even';
@@ -28,7 +28,9 @@ export function capped(c: CompanyState): { heroes: boolean; monsters: boolean } 
   if (!leapfrogOn()) return { heroes: false, monsters: false };
   const lf = leapfrogDungeon(c);
   const monsters = lf !== null && capFor(c, 'monsterLevel') < Infinity && atCap(c, capFor(c, 'monsterLevel'));
-  return { heroes: (c.siteVisits?.roster ?? []).some(a => heroCapped(c, a.card)), monsters };
+  // Heroes are held when a hero is at its level cap, or the ladder is at the top level the villains allow.
+  const ladderHeld = (c.rivalLadder?.best ?? 0) >= ladderLevelCap(c);
+  return { heroes: ladderHeld || (c.siteVisits?.roster ?? []).some(a => heroCapped(c, a.card)), monsters };
 }
 export interface SideCaps {
   /** A hero's level cap (Infinity while off). */

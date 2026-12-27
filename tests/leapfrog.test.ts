@@ -3,8 +3,10 @@ import { decodeSave, encodeSave } from '../src/v04/engine/save'; // first: the e
 import type { CompanyState } from '../src/v04/engine/company';
 import { setFeature } from '../src/v04/engine/features';
 import { capFor, capRow, crewGradeOpen, monsterLevelCapFor, setCaps, whyCapped } from '../src/v04/engine/caps';
-import { LEAPFROG, heroStep, leapfrogDungeon } from '../src/v04/engine/leapfrog';
-import { LEAPFROG_HEROES, heroLevelCap, villainStep } from '../src/v04/engine/leapfrogHeroes';
+import { LEAPFROG, leapfrogDungeon } from '../src/v04/engine/leapfrog';
+import { LEAPFROG_HEROES, heroLevelCap, heroStep, ladderLevelCap, villainStep } from '../src/v04/engine/leapfrogHeroes';
+import { leapfrogMonsterLevel } from '../src/v04/engine/leapfrog';
+import { ladderPowerOf, rivalPower } from '../src/v04/engine/rivalLadder';
 import { capSteps, leader, sideCaps } from '../src/v04/engine/leapfrogView';
 import { heroCapped, heroGearChoices, heroLevel, heroPowerMult, trainHero } from '../src/v04/engine/heroRoster';
 import { recordLadder } from '../src/v04/engine/rivalLadder';
@@ -56,17 +58,18 @@ describe('leapfrog: the steps', () => {
 });
 
 describe('leapfrog: the villains\u2019 caps follow the heroes', () => {
-  it('monster level and crew grade stop at the row one step past the heroes\u2019; E8\u2019s caps still apply on top', () => {
-    const c = at(10, 2); // heroes at step 3: the villains follow dungeon 3 + 1 + 1's row
+  it('monster level (fitted to real play) and crew grade stop one step past the heroes\u2019; E8\u2019s caps still apply on top', () => {
+    const c = at(10, 2); // heroes at step 3: the villains follow dungeon 3 + 1 + 1
     const row = capRow(3 + 1 + LEAPFROG.slack);
     expect(leapfrogDungeon(c)).toBe(5);
-    expect(capFor(c, 'monsterLevel')).toBe(row.monsterLevel);
-    expect(monsterLevelCapFor(c, { level: 1, renewals: 0 })).toBe(Math.min(monsterLevelCapFor({ ...c, rivalLadder: undefined }, { level: 1, renewals: 0 }), row.monsterLevel));
+    expect(capFor(c, 'monsterLevel')).toBe(leapfrogMonsterLevel(5));
+    expect(leapfrogMonsterLevel(5)).toBe(Math.round(16 + 1.45 * 5 + 2)); // Q2's fit: the top monster ≈ 16 + 1.45 × the frontier
+    expect(monsterLevelCapFor(c, { level: 1, renewals: 0 })).toBe(Math.min(monsterLevelCapFor({ ...c, rivalLadder: undefined }, { level: 1, renewals: 0 }), leapfrogMonsterLevel(5)));
     expect(crewGradeOpen(c, row.crewGrade)).toBe(true);
     expect(crewGradeOpen(c, 'mythic')).toBe(false);
     setCaps(true);
     const e8 = capFor({ ...c, rivalLadder: undefined }, 'monsterLevel');
-    expect(capFor(c, 'monsterLevel')).toBe(Math.min(e8, row.monsterLevel));
+    expect(capFor(c, 'monsterLevel')).toBe(Math.min(e8, leapfrogMonsterLevel(5)));
   });
   it('the cap line names the ladder level that lifts it; the GO line too', () => {
     const c = at(10, 2);
@@ -93,6 +96,17 @@ describe('leapfrog: the heroes\u2019 cap follows the villains', () => {
     expect(heroPowerMult(over, hero.card)).toBe(heroPowerMult(c, hero.card));
     expect(sideCaps(c).line).toBe(`Heroes are held at level ${cap}: clear Dungeon ${villainStep(c) + 1} to raise it`);
     expect(sideCaps(c).capped.heroes).toBe(true);
+  });
+  it('the lead\u2019s lever: the agent\u2019s power stops at the rival\u2019s at the top ladder level the villains allow', () => {
+    const v = villainStep(at(0));
+    const c = at(0, v);
+    const top = ladderLevelCap(c);
+    expect(top).toBe((LEAPFROG.slack + 1) * LEAPFROG.levelsPerStep - 1); // heroes may hold step ≤ villains + slack
+    expect(ladderPowerOf(c, 0, hero.card)).toBeLessThanOrEqual(rivalPower(top) + 1e-6);
+    expect(sideCaps({ ...c, rivalLadder: { ...c.rivalLadder!, best: top } }).capped.heroes).toBe(true);
+    setFeature('leapfrog', false);
+    expect(ladderLevelCap(c)).toBe(Infinity);
+    expect(ladderPowerOf(c, 0, hero.card)).toBeGreaterThan(0);
   });
   it('the Blacksmith\u2019s hero gear choices cover every slot', () => {
     const g = heroGearChoices();

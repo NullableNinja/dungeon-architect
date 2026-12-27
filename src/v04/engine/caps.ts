@@ -2,7 +2,7 @@ import { GEAR_MAX_LEVEL, MAX_RANK, MONSTER_LEVEL_CAP } from './data';
 import { featureOn, setFeature } from './features';
 import { bestCleared, type Milestones } from './milestones';
 import type { CompanyState } from './company';
-import { ladderLevelFor, leapfrogDungeon } from './leapfrog'; // v1 E9 leapfrog: the villains' caps also follow the rival ladder
+import { ladderLevelFor, leapfrogDungeon, leapfrogMonsterLevel } from './leapfrog'; // v1 E9 leapfrog: the villains' caps also follow the rival ladder
 import { MONSTER_RARITIES, RARITY_IDS, type ItemInstance, type MonsterInstance, type MonsterRarity, type Rarity } from './types';
 
 /**
@@ -88,7 +88,7 @@ export function capFor(c: Omit<CapsShape, 'rank'>, kind: CapKind): number {
   };
   // v1 E9 leapfrog (off: Infinity): the villains' monster level and crew / Tavern grade also stop at the row the heroes' ladder step opens.
   const lf = lfDungeon(c, kind);
-  return Math.min(capsOn(c) ? of(capRow(capDungeon(c))) : Infinity, lf ? of(capRow(lf)) : Infinity);
+  return Math.min(capsOn(c) ? of(capRow(capDungeon(c))) : Infinity, lf ? (kind === 'monsterLevel' ? leapfrogMonsterLevel(lf) : of(capRow(lf))) : Infinity);
 }
 /** Leapfrog's dungeon for a villain cap kind (null: none), and, with `binds`, only when it is below E8's own (for the line). */
 const lfDungeon = (c: Omit<CapsShape, 'rank'>, kind: CapKind, binds?: boolean) => {

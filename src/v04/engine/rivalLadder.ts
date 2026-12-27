@@ -107,6 +107,8 @@ export function agentLevel(days: number): number {
  * The agent's ladder power for a trip: (company power ÷ the unlock-point company)^0.6 (never below 1), × +3% per agent
  * level past Seniority's cap (Seniority itself still applies inside the visit), × the Head Office fieldwork bonus.
  */
+/** Leapfrog's power room: the agent's power at the allowed top level, as a share of that level's rival power. */
+export const LEAPFROG_POWER = { room: 1 };
 export function ladderPowerOf(c: CompanyState, agentDays: number, card?: string): number {
   const company = Math.max(1, companyPower(c) / REF_POWER()) ** LADDER.powerExp;
   const past = Math.max(0, agentLevel(agentDays) - VISIT.seniorityMax);
@@ -114,7 +116,9 @@ export function ladderPowerOf(c: CompanyState, agentDays: number, card?: string)
   // Diminishing returns (lead's ruling): +pct% × √levels, so the agent tracks the ladder instead of running ahead of it.
   const fieldwork = 1 + HQ_BONUSES.fieldwork.pct / 100 * Math.sqrt(c.rivalLadder?.hq?.fieldwork ?? 0);
   const hero = card && isHero(c, card) ? heroPowerMult(c, card) : 1 + VISIT.seniorityPct / 100 * past;
-  const p = company * hero * fieldwork;
+  // Leapfrog (the lead's lever): the agent stops at the rival's power at the highest level the villains' step allows.
+  const top = ladderLevelCap(c);
+  const p = Math.min(company * hero * fieldwork, top === Infinity ? Infinity : ladderScale(top) * LEAPFROG_POWER.room);
   return Number.isFinite(p) ? Math.round(p * 1e6) / 1e6 : 1;
 }
 
@@ -171,7 +175,7 @@ import { LADDER_GOLD } from './rivalLadderGold';
 import { LADDER_PAY, ladderGold, ladderIntel } from './rivalLadderPay';
 import { heroPowerMult, isHero } from './heroRoster'; // the hero roster (two sides)
 import { leapfrogOn } from './leapfrog';
-import { villainStep } from './leapfrogHeroes';
+import { ladderLevelCap, villainStep } from './leapfrogHeroes';
 
 // ---------- Intel sinks (APIs; the Blacksmith, Mixer and Head Office screens wire them) ----------
 /** Intel held (the department's points). */
