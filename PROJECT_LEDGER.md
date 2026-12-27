@@ -11927,3 +11927,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Route table:** the Item file row drops to 2 taps; the Boardroom loses its `wrong`.
 - **Bundle:** S5's `competitor.ts` would put the entry bundle 16 KB over budget, so the card reads the save; "Run Level N" waits for a leaf read.
 - Gates: tsc 0; vitest 4,001 passed; town, a11y, nav-depth and tabs e2e 92/94 before the Branch Offices step fix, then town 6/6 live and in preview. [Work log](worklogs/claude/20261226-claude-v1-town-051.md).
+
+<!-- change: 20261227-claude-v1-i1-040 -->
+### 20261227-claude-v1-i1-040 — I1: K1's bundle pass, S2 (Big Call fix, Projects split) and S7 (section links) merged; art-table.mjs keeps both splits; entry JS 558,714
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged K1 86228c4d, S2 6f945c96 and S7 82af4c53. In art-table.mjs, S5's skip list is `SKIP_GROUPS` and K1's lazy chunk is `LAZY_GROUPS`. S5 5b0eade4 was dropped as a no-op. Entry JS gzip -9 558,714 / 575,000.
+- Gates (live build, goBar on): tsc 0; vitest 4,067 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-040.md).
