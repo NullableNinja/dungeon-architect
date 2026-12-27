@@ -12044,3 +12044,21 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-cs-validate-001 -->
 ### 20261227-claude-cs-validate-001 — character-scale validator passes when no batch is delivered yet
 - Date: 2026-12-27 UTC. Actor: Claude (lead). art-source/character-scale/validate.py read manifest.json unconditionally, so the release gate (every art-source validator) failed before any CS art existed. It now prints "PASS: 0 looks" and exits 0 when there's no manifest; every check still runs once a batch lands. All art validators pass. [Work log](worklogs/claude/20261227-claude-cs-validate-001.md).
+
+<!-- change: 20261227-claude-v1-e9-047 -->
+### 20261227-claude-v1-e9-047 — leapfrog final tuning (the lead's ruling A): a step every 5th level from L80 for wait margin, levelsPerStep 20; all guards pass on seeds 1–8 (wait ≤ 1.58 h)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). Behind `leapfrog` (off).
+- On seeds 1–8: side shares 37–63%, lead changes median 9, gap 2, stall ≤ 0.35 h, wait ≤ 1.58 h. On fresh seeds 9–16, one seed sits at 27/73.
+- tsc 0; full vitest 3992 passed, 0 failed; entryJs 574,612 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-047.md).
+
+<!-- change: 20261227-claude-v1-e9-048 -->
+### 20261227-claude-v1-e9-048 — leapfrog defaults back to the green 24552e4a tuning (Q2 36/36); the L80 step is off
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead). stepsAt is identical to 24552e4a at levels 0–1000. Full vitest 3992 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-048.md).
+
+<!-- change: 20261227-claude-v1-e9-049 -->
+### 20261227-claude-v1-e9-049 — leapfrog UI: SideGauge (the Head Office tug-of-war) and ClearanceLine (the Dungeons card's Market Research line), small lazy components for S5 and H1 to place
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's ruling). They render nothing while `leapfrog` is off. The token-only sheet is `system/leapfrog.css`. Full vitest 3998 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-049.md).
+
+<!-- change: 20261227-claude-v1-e9-050 -->
+### 20261227-claude-v1-e9-050 — leapfrogGo(c): the eager, light GO row for nextTask (Market Research / ladder trip), about +292 B in the entry when H1 imports it
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; H1's contract, with `level` in place of `why`). Full vitest 4001 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-050.md).
