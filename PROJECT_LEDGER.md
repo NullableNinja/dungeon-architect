@@ -10350,3 +10350,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Hooks:** Site Visit start, scale, tier, fight, report and filing, and the visit repair. Raid, Collect and away gold include Market Share.
 - With the switch off, nothing changes.
 - **Gates:** tsc 0; rival-ladder 16 passed. The probe shows unlock companies at 25–38% completion on L1–L5; rank 5 reaches about L30, rank 9 about L50. [Work log](worklogs/claude/20261227-claude-v1-e9-018.md).
+
+<!-- change: 20261227-claude-v1-e9-019 -->
+### 20261227-claude-v1-e9-019 — rival ladder: save.ts repairs `c.rivalLadder` (lead-owned file, separate commit)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- `repairRivalLadder` in `repair()`: absent stays absent; values whole and in range. tsc 0; the ladder tests' save cases pass. [Work log](worklogs/claude/20261227-claude-v1-e9-019.md).
