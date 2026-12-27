@@ -1,38 +1,32 @@
 // Building levels on the Town (docs/92, Tommy approved 2026-12-27; S7's part): each card's sign carries "Lv N" and one
-// line, the next level's unlock and cost, the requirement still missing, or the countdown while it upgrades. A ready
-// level-up becomes the card's one-tap action ("Expand · 90K") unless a raid waits to resume. It reads H1's engine only
-// through K1's registry (kit/expand/api.ts), so with the `buildingLevels` switch off nothing here runs.
+// line from H1's engine (`buildingCardLine`: the next level's unlock and cost, the missing requirement, or the time left).
+// A ready level-up becomes the card's one-tap action ("Expand · 90K"), except on Dungeons, where Defend or Resume leads. Off while the
+// `buildingLevels` switch is off (engine/buildings.ts `buildingsOn`): the cards are untouched.
 import type { CompanyState } from '../../engine/company';
 import { abbreviate } from '../../engine/format';
-import { featureUnlock } from '../../engine/unlocks';
-import { countdownText, requirementText, type BuildingLevelsApi } from '../kit/expand/api';
+import { BUILDING_IDS, buildingCardLine, buildingLevel, buildingsOn, canUpgradeBuilding, nextBuildingLevel, startBuildingUpgrade, type BuildingId } from '../../engine/buildings';
 import type { HubAction, HubCard } from './hub';
 
-export interface HubLevel {
-  level: number;
-  /** "Lv 3 opens Rare recruits · 90K", "Lv 3 needs Dungeon 3 cleared", "Lv 3 in 14:32", or "Top level". */
-  line: string;
-}
-
-const unlockName = (ids: readonly string[]): string => {
-  const names = ids.map(id => { try { return featureUnlock(id as never).name; } catch { return null; } }).filter(Boolean) as string[];
-  return names.length ? names.slice(0, 2).join(' and ') : 'more';
-};
+const isBuilding = (id: string): id is BuildingId => (BUILDING_IDS as readonly string[]).includes(id);
 
 /** Each building card with its level and line; a ready level-up takes the card's action (Dungeons keeps Resume). */
-export function withLevels(cards: readonly HubCard[], c: CompanyState, now: number, api: BuildingLevelsApi): HubCard[] {
+export function withLevels(cards: readonly HubCard[], c: CompanyState, now: number): HubCard[] {
+  if (!buildingsOn()) return cards as HubCard[];
   return cards.map(h => {
-    if (h.id === 'store' || h.locked || h.hidden) return h;
-    let level = 1, next = null as ReturnType<BuildingLevelsApi['nextBuildingLevel']>, up: { to: number; doneAt: number } | undefined, check: ReturnType<BuildingLevelsApi['canUpgradeBuilding']> = { ok: false, reason: '' };
-    try { level = api.buildingLevel(c, h.id); next = api.nextBuildingLevel(c, h.id); up = api.buildingUpgrade?.(c, h.id); check = api.canUpgradeBuilding(c, h.id, now); } catch { return h; }
-    const line = up ? `Lv ${up.to} in ${countdownText(up.doneAt - now)}`
-      : !next ? 'Top level'
-      : check.ok ? `Lv ${next.level} opens ${unlockName(next.unlocks)}`
-      // Not ready: short of gold says the price; otherwise the requirement is what's missing (another upgrade running included).
-      : c.gold < next.cost ? `Lv ${next.level} opens ${unlockName(next.unlocks)} · ${abbreviate(next.cost)}`
-      : `Lv ${next.level} needs ${requirementText(next.requires) ?? check.reason ?? 'more progress'}`;
-    const expand: HubAction | null = !up && next && check.ok ? { kind: 'run', label: 'Expand', price: abbreviate(next.cost), run: (x, t) => api.startBuildingUpgrade(x, h.id, t), sound: 'rankup' } : null;
-    const keep = h.action?.kind === 'defend' && h.action.label === 'Resume';
-    return { ...h, lv: { level, line }, action: expand && !keep ? expand : h.action };
+    if (!isBuilding(h.id) || h.locked || h.hidden) return h;
+    try {
+      const level = buildingLevel(c, h.id);
+      // The engine's line starts "Lv 2 → …" / "Lv 2 · …"; the sign already says "Lv 2", so the card shows the rest.
+      const line = buildingCardLine(c, h.id, now).replace(/^Lv \d+ (?:→|·) /, '');
+      const next = nextBuildingLevel(c, h.id);
+      const ready = !!next && canUpgradeBuilding(c, h.id, now).ok;
+      const id = h.id;
+      const expand: HubAction | null = ready ? { kind: 'run', label: 'Expand', price: abbreviate(next!.cost), run: (x, t) => startBuildingUpgrade(x, id, t), sound: 'rankup' } : null;
+      // The lead: Defend or Resume always leads on the Dungeons card, so its Expand stays on its page and in the line.
+      const keep = h.action?.kind === 'defend';
+      const shows = !!expand && !keep;
+      // When the card's button already says "Expand · price", the line names the unlock without repeating the price.
+      return { ...h, lv: { level, line: shows ? line.replace(/ · [^·]+ gold$/, '') : line }, action: shows ? expand : h.action };
+    } catch { return h; }
   });
 }

@@ -19,7 +19,7 @@ import { artIdOf, standsIn, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partM
 import { TAVERN_ACT1, duringFirstDungeon, HUB, hubCards, hubShown, trainMax, trainMaxCost, type HubCard } from '../src/v04/ui/town/hub';
 import { claimBriefing, noticesSummary } from '../src/v04/ui/notices/summary';
 import { blacksmithCard } from '../src/v04/ui/blacksmithCard';
-import { registerBuildingLevels } from '../src/v04/ui/kit/expand/api';
+import { BUILDING_IDS, buildingCardLine, buildingLevel, canUpgradeBuilding, newBuildings, nextBuildingLevel } from '../src/v04/engine/buildings';
 import { resetTownMemory, TownScreen } from '../src/v04/ui/town/TownScreen';
 import { overlays } from '../src/v04/ui/shell/overlay';
 import type { NavTarget } from '../src/v04/ui/rooms';
@@ -356,31 +356,32 @@ describe('the Town screen', () => {
       expect(dir().querySelector('[data-go="tavern"]')!.classList.contains('is-locked')).toBe(true);
     } finally { setFeature('acts', null); }
   });
-  it('building levels (docs/92): with the engine registered, each card shows "Lv N" and its next unlock; a ready level-up is the card action', () => {
-    const c = load('3h'); const now = Date.now(); const started: string[] = [];
-    const api = {
-      buildingLevel: () => 2,
-      nextBuildingLevel: (_c: CompanyState, id: string) => (id === 'headoffice' ? null : { level: 3, unlocks: ['careers'], cost: id === 'mixer' ? 1 : 1e15, requires: { clear: 3 }, timerMs: 0 }),
-      canUpgradeBuilding: (_c: CompanyState, id: string) => (id === 'mixer' ? { ok: true as const } : { ok: false as const, reason: 'Needs Dungeon 3' }),
-      startBuildingUpgrade: (x: CompanyState, id: string) => { started.push(id); return x; },
-      buildingLevels: () => [],
-      buildingUpgrade: (_c: CompanyState, id: string) => (id === 'blacksmith' ? { to: 3, doneAt: now + 90_000 } : undefined),
-    };
-    const acts: ((x: CompanyState) => CompanyState)[] = [];
+  it('building levels (docs/92): with the switch on, each card shows "Lv N" and H1\'s next-unlock line; a ready level-up is the card action', () => {
+    const now = Date.now();
+    const base = load('3h');
+    const c = { ...base, gold: 1e12, buildings: newBuildings() } as CompanyState; // rich: every met requirement is affordable
+    setFeature('buildingLevels', true);
     try {
-      registerBuildingLevels(api as never);
+      const acts: ((x: CompanyState) => CompanyState)[] = [];
       render(c, () => {}, (fn => { acts.push(fn as never); }) as Act, now);
       const card = (id: string) => document.querySelector(`.tw-card[data-hub="${id}"]`)!;
-      expect(card('mixer').querySelector('.tw-lv')!.textContent).toBe(' Lv 2');
-      expect(card('mixer').querySelector('.tw-act')!.textContent).toMatch(/^Expand · /); // ready: the card's one-tap action
-      expect(card('tavern').querySelector('.tw-lvline')!.textContent).toMatch(/^Lv 3 opens .+ · /); // short of gold: the price
-      expect(card('blacksmith').querySelector('.tw-lvline')!.textContent).toMatch(/^Lv 3 in 1:3\d$/); // upgrading: the countdown
-      expect(card('headoffice').querySelector('.tw-lvline')!.textContent).toBe('Top level');
-      reactAct(() => { card('mixer').querySelector<HTMLButtonElement>('.tw-act')!.click(); });
-      acts.at(-1)!(c); expect(started).toEqual(['mixer']);
-    } finally { registerBuildingLevels(null); }
+      expect(card('blacksmith').querySelector('.tw-lv')!.textContent).toBe('Lv 1'); // the sign on the thumbnail
+      const line = card('blacksmith').querySelector('.tw-lvline')!.textContent!;
+      expect(line).toBe(buildingCardLine(c, 'blacksmith', now).replace(/^Lv \d+ (?:→|·) /, '').replace(/ · [^·]+ gold$/, '')); // H1's words, minus the sign's "Lv 1" and the price the Expand button carries
+      expect(card('dungeons').querySelector('.tw-act')!.textContent).toMatch(/^(Defend|Resume)$/); // the lead: Defend leads on Dungeons
+      // Blacksmith Lv 2 needs Dungeon 1 cleared (the 3 h save has it): ready, so it is the card's one tap
+      expect(canUpgradeBuilding(c, 'blacksmith', now).ok).toBe(true);
+      const btn = card('blacksmith').querySelector<HTMLButtonElement>('.tw-act')!;
+      expect(btn.textContent).toMatch(/^Expand · /);
+      reactAct(() => { btn.click(); });
+      expect(buildingLevel(acts.at(-1)!(c), 'blacksmith')).toBe(2); // instant level (docs/92: 400 g, instant)
+      // a level whose requirement is missing says so, and keeps the card's own action
+      const notYet = BUILDING_IDS.find(id => { const n = nextBuildingLevel(c, id); return n && !canUpgradeBuilding(c, id, now).ok; });
+      if (notYet) expect(card(notYet).querySelector('.tw-lvline')!.textContent).toMatch(/needs Dungeon \d+ cleared|expanding/);
+    } finally { setFeature('buildingLevels', null); }
+    reactAct(() => root.unmount()); root = createRoot(host); // the switch is fixed for a build; a fresh mount reads it
     render(c, () => {}, undefined, now);
-    expect(document.querySelector('.tw-lv')).toBeNull(); // switch off / no engine: nothing
+    expect(document.querySelector('.tw-lv')).toBeNull(); // switch off: nothing
   });
   it('E9 leapfrog (preview): the clearance line has its place over the cards only while the switch is on', () => {
     setFeature('leapfrog', false);
