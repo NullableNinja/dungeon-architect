@@ -10,6 +10,7 @@ import type { CompanyState } from './company';
 import type { FeatureId } from './unlocks'; // type only: unlocks.ts imports this module
 import { deepestCleared } from './buyout';
 import { BUYOUT } from './data07';
+import { raidPot } from './data05';
 import { featureOn } from './features';
 import { abbreviate } from './format';
 import TABLE from '../content/buildings/levels.json';
@@ -38,25 +39,35 @@ export interface BuildingLevelInfo {
 export interface BuildingSlot { level: number; upgrading?: { to: number; doneAt: number } }
 export type BuildingsState = Partial<Record<BuildingId, BuildingSlot>>;
 
-interface RawLevel { level: number; unlocks: string[]; extras: string[]; label: string; cost: number; cleared: number | 'buyout'; minutes: number }
-const RAW = TABLE as unknown as { skipGemsPer5Min: number; buildings: Record<BuildingId, { name: string; base: string; levels: RawLevel[] }>; level1: Partial<Record<BuildingId, string[]>> };
+interface RawLevel { clear: number; pots: number; min: number; unlocks: string[]; extras: string[]; label: string }
+type RawBuilding = { name: string; base: string } & Partial<Record<'2' | '3' | '4' | '5', RawLevel>>;
+const RAW = TABLE as unknown as { skipGemsPer5Min: number; level1: Partial<Record<BuildingId, string[]>> } & Record<BuildingId, RawBuilding>;
 
-export const BUILDING_NAME: Record<BuildingId, string> = Object.fromEntries(BUILDING_IDS.map(id => [id, RAW.buildings[id].name])) as Record<BuildingId, string>;
+export const BUILDING_NAME: Record<BuildingId, string> = Object.fromEntries(BUILDING_IDS.map(id => [id, RAW[id].name])) as Record<BuildingId, string>;
 /** What a building does at Lv 1 ("Raids, staffing, supervisors"). */
-export const BUILDING_BASE: Record<BuildingId, string> = Object.fromEntries(BUILDING_IDS.map(id => [id, RAW.buildings[id].base])) as Record<BuildingId, string>;
+export const BUILDING_BASE: Record<BuildingId, string> = Object.fromEntries(BUILDING_IDS.map(id => [id, RAW[id].base])) as Record<BuildingId, string>;
 
-const TRACKS: Record<BuildingId, BuildingLevelInfo[]> = Object.fromEntries(BUILDING_IDS.map(id => [id, RAW.buildings[id].levels.map(l => ({
-  level: l.level, unlocks: l.unlocks as FeatureId[], extras: [...l.extras], label: l.label, cost: l.cost,
-  requires: { cleared: l.cleared === 'buyout' ? BUYOUT.unlockDungeon : l.cleared }, timerMs: l.minutes * 60_000,
-}))])) as Record<BuildingId, BuildingLevelInfo[]>;
+/** A level's fixed part; its gold is read when asked (`levelGold`), so it follows the economy switch. */
+interface TrackRow { level: number; unlocks: FeatureId[]; extras: string[]; label: string; pots: number; clear: number; timerMs: number }
+const ROWS: Record<BuildingId, TrackRow[]> = Object.fromEntries(BUILDING_IDS.map(id => [id, (['2', '3', '4', '5'] as const).map(k => {
+  const l = RAW[id][k]!;
+  return { level: Number(k), unlocks: l.unlocks as FeatureId[], extras: [...l.extras], label: l.label, pots: l.pots, clear: l.clear, timerMs: l.min * 60_000 };
+})])) as Record<BuildingId, TrackRow[]>;
+/**
+ * H1 h1-037 (the lead's ruling from Q2's measurement): a level costs `pots` first-raid pots of the new frontier, the
+ * dungeon after its requirement (as hero training and forging price off the frontier), so one table fits both economies.
+ */
+export const levelGold = (pots: number, clear: number): number => Math.round(pots * raidPot(clear + 1, 1, false));
+const info = (r: TrackRow): BuildingLevelInfo => ({ level: r.level, unlocks: r.unlocks, extras: r.extras, label: r.label, cost: levelGold(r.pots, r.clear), requires: { cleared: r.clear }, timerMs: r.timerMs });
+const TRACKS = { get: (id: BuildingId) => ROWS[id].map(info) };
 
 /** Levels 2..5 of a building, in order. */
-export const buildingTrack = (id: BuildingId): readonly BuildingLevelInfo[] => TRACKS[id];
+export const buildingTrack = (id: BuildingId): readonly BuildingLevelInfo[] => TRACKS.get(id);
 
 /** Every department a building level opens, as the unlock rule `isUnlocked` reads with the switch on. */
 export const BUILDING_RULES: ReadonlyMap<FeatureId, { building: BuildingId; level: number }> = new Map([
   ...BUILDING_IDS.flatMap(b => (RAW.level1[b] ?? []).map(f => [f as FeatureId, { building: b, level: 1 }] as const)),
-  ...BUILDING_IDS.flatMap(b => TRACKS[b].flatMap(l => l.unlocks.map(f => [f, { building: b, level: l.level }] as const))),
+  ...BUILDING_IDS.flatMap(b => ROWS[b].flatMap(l => l.unlocks.map(f => [f, { building: b, level: l.level }] as const))),
 ]);
 
 const slotOf = (c: CompanyState, id: BuildingId): BuildingSlot | undefined => c.buildings?.[id];
@@ -69,12 +80,13 @@ export const upgradingBuilding = (c: CompanyState): BuildingId | null => BUILDIN
 /** The next level on the track, or null at Lv 5. */
 export function nextBuildingLevel(c: CompanyState, id: BuildingId): BuildingLevelInfo | null {
   const lv = buildingLevel(c, id);
-  return TRACKS[id].find(l => l.level === lv + 1) ?? null;
+  const row = ROWS[id].find(l => l.level === lv + 1);
+  return row ? info(row) : null;
 }
 /** Whether an extra (`'rare_recruits'`, `'ladder_5'`, `'gear_tier_3'`…) is open; with the switch off, always true. */
 export function buildingExtra(c: CompanyState, extra: string): boolean {
   if (!buildingsOn()) return true;
-  return BUILDING_IDS.some(b => TRACKS[b].some(l => l.extras.includes(extra) && buildingLevel(c, b) >= l.level));
+  return BUILDING_IDS.some(b => ROWS[b].some(l => l.extras.includes(extra) && buildingLevel(c, b) >= l.level));
 }
 /** Tavern ladder classes open (Lv 1: 0, Lv 2: 2, Lv 3: 5, Lv 4: 8, Lv 5: 10); 10 with the switch off. */
 export function ladderClassesOpen(c: CompanyState): number {
@@ -98,10 +110,12 @@ export function canUpgradeBuilding(c: CompanyState, id: BuildingId, _now: number
   if (!buildingsOn()) return { ok: false, reason: 'off', line: 'Building levels are not open yet.' };
   const next = nextBuildingLevel(c, id);
   if (!next) return { ok: false, reason: 'max', line: `${BUILDING_NAME[id]} is at its top level.` };
-  const busy = upgradingBuilding(c);
-  if (busy) return { ok: false, reason: 'busy', line: busy === id ? `${BUILDING_NAME[id]} is already expanding.` : `${BUILDING_NAME[busy]} is expanding. One building at a time.` };
+  // The reason that matters most first: a requirement or the price still missing outranks the one-at-a-time slot.
+  if (buildingUpgrading(c, id)) return { ok: false, reason: 'busy', line: `${BUILDING_NAME[id]} is already expanding.` };
   if (deepestEver(c) < next.requires.cleared) return { ok: false, reason: 'requires', line: `Lv ${next.level} needs Dungeon ${next.requires.cleared} cleared` };
   if (c.gold < next.cost) return { ok: false, reason: 'gold', line: `Lv ${next.level} costs ${abbreviate(next.cost)} gold` };
+  const busy = upgradingBuilding(c);
+  if (busy) return { ok: false, reason: 'busy', line: `${BUILDING_NAME[busy]} is expanding. One building at a time.` };
   return { ok: true };
 }
 
@@ -194,3 +208,16 @@ export function dueUpgrade(c: CompanyState, now: number): BuildingId | null {
   if (!c.buildings) return null;
   return BUILDING_IDS.find(id => { const u = buildingUpgrading(c, id); return !!u && u.doneAt <= now; }) ?? null;
 }
+
+// H1 h1-036: the names K1's Expand section (ui/kit/expand/api.ts `BuildingLevelsApi`) codes against.
+/** The whole track, Lv 1 (the start: what the building does, free, nothing required) to Lv 5. */
+export const buildingLevels = (id: BuildingId): readonly BuildingLevelInfo[] => [
+  { level: 1, unlocks: (RAW.level1[id] ?? []) as FeatureId[], extras: [], label: BUILDING_BASE[id], cost: 0, requires: { cleared: 0 }, timerMs: 0 },
+  ...TRACKS.get(id),
+];
+/** The upgrade in progress, or undefined (as `buildingUpgrading`, which returns null). */
+export const buildingUpgrade = (c: CompanyState, id: BuildingId): { to: number; doneAt: number } | undefined => buildingUpgrading(c, id) ?? undefined;
+/** "Finish now" gems (as `buildingSkipCost`). */
+export const finishUpgradeCost = buildingSkipCost;
+/** Pay the gems and finish now (as `finishBuildingNow`). */
+export const finishBuildingUpgrade = finishBuildingNow;

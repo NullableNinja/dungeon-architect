@@ -4,7 +4,7 @@
 // @ts-ignore -- Node built-ins for the fixtures; the browser project has no Node types.
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { setFeature } from '../src/v04/engine/features';
+import { FEATURES, setFeature, type FeatureId as SwitchId } from '../src/v04/engine/features';
 import {
   BUILDING_IDS, BUILDING_NAME, BUILDING_RULES, MAX_BUILDING_LEVEL, bestExpansion, buildingCardLine, buildingExtra, buildingLevel, buildingSkipCost,
   buildingTrack, buildingUpgrading, canUpgradeBuilding, finishBuildingNow, finishBuildingUpgrades, heroRosterBonus, ladderClassesOpen,
@@ -18,8 +18,13 @@ import { buildingStep } from '../src/v04/engine/simulate';
 import type { CompanyState } from '../src/v04/engine/company';
 import type { DungeonState } from '../src/v04/engine/dungeon';
 import { unlockSnapshot } from './h1-unlocks-snapshot';
+import Q2 from './fixtures/building-levels-q2.json';
+import { raidPot } from '../src/v04/engine/data05';
+import { BUYOUT } from '../src/v04/engine/data07';
+import { abbreviate } from '../src/v04/engine/format';
 
 const NOW = Date.UTC(2026, 11, 27, 12), TODAY = '2026-12-27';
+const price = (id: BuildingId, level: number) => buildingTrack(id).find(l => l.level === level)!.cost;
 const load = (f: string) => decodeSave(readFileSync(`tests/fixtures/saves/${f}.json`, 'utf8'))!;
 /** A company whose deepest Head Office clear is `n`, with `gold`, and the slice at Lv 1 (or `levels`). */
 function at(n: number, gold: number, levels: Partial<Record<BuildingId, number>> = {}): CompanyState {
@@ -29,8 +34,11 @@ function at(n: number, gold: number, levels: Partial<Record<BuildingId, number>>
 }
 
 describe('switch off: nothing changes', () => {
-  beforeEach(() => setFeature('buildingLevels', false));
-  afterEach(() => setFeature('buildingLevels', null));
+  // The snapshot was taken with every switch at its test default (off); pin them all off so a switch the lead turns on
+  // live (v0.36.1's demo set) cannot move it.
+  const ALL = Object.keys(FEATURES) as SwitchId[];
+  beforeEach(() => { for (const id of ALL) setFeature(id, false); });
+  afterEach(() => { for (const id of ALL) setFeature(id, null); });
   it('the rollout on every golden save matches the pre-change code byte for byte', () => {
     const want = readFileSync('tests/fixtures/h1-unlocks-off.json', 'utf8');
     expect(JSON.stringify(unlockSnapshot()) + '\n').toBe(want);
@@ -55,14 +63,23 @@ describe('switch on', () => {
   beforeEach(() => setFeature('buildingLevels', true));
   afterEach(() => setFeature('buildingLevels', null));
 
-  it('the table is docs/92 row for row (cost, requirement, timer, what opens)', () => {
-    const row = (id: BuildingId) => buildingTrack(id).map(l => [l.level, l.unlocks.join('+'), l.cost, l.requires.cleared, l.timerMs / 60_000]);
-    expect(row('dungeons')).toEqual([[2, 'traps+board_shapes+incidents', 500, 1, 0], [3, 'stances+staffing_board', 60_000, 3, 15], [4, 'room_levels', 2.5e6, 4, 60], [5, 'remodel+divisions', 120e6, 5, 240]]);
-    expect(row('mixer')).toEqual([[2, 'temp_agency+merging', 8000, 2, 0], [3, 'careers', 90_000, 3, 15], [4, 'contracts', 3e6, 4, 60], [5, '', 400e6, 6, 240]]);
-    expect(row('tavern')).toEqual([[2, 'site_visits', 50_000, 3, 15], [3, 'case_files', 2e6, 4, 60], [4, '', 300e6, 6, 120], [5, '', 20e9, 8, 240]]);
-    expect(row('blacksmith')).toEqual([[2, 'treasury+forge', 400, 1, 0], [3, '', 70_000, 3, 15], [4, '', 80e6, 5, 60], [5, 'item_audits', 5e9, 7, 240]]);
-    expect(row('headoffice')).toEqual([[2, 'red_tape+branch_offices', 10_000, 2, 0], [3, 'strategy_board', 80_000, 3, 15], [4, 'directors', 3e6, 4, 60], [5, 'buyout', 150e6, 5, 240]]);
-    expect(row('noticeboard')).toEqual([[2, 'board_meetings', 40_000, 3, 0], [3, '', 1.5e6, 4, 15], [4, '', 60e6, 5, 60], [5, '', 3e9, 7, 120]]);
+  it("the table is Q2's pot table row for row (tests/fixtures/building-levels-q2.json), and every row says what it opens", () => {
+    const q2 = (Q2 as { levels: Record<string, Record<string, { clear: number; pots: number; min: number }>> }).levels;
+    const key: Record<BuildingId, string> = { dungeons: 'dungeons', mixer: 'mixer', tavern: 'tavern', blacksmith: 'blacksmith', headoffice: 'headOffice', noticeboard: 'noticeBoard' };
+    for (const id of BUILDING_IDS) for (const l of buildingTrack(id)) {
+      const want = q2[key[id]]![String(l.level)]!;
+      expect([l.requires.cleared, l.timerMs / 60_000], `${id} Lv ${l.level}`).toEqual([want.clear, want.min]);
+      // Gold = pots × the first-raid pot of the dungeon after its requirement (the lead's ruling), read when asked.
+      expect(l.cost, `${id} Lv ${l.level}`).toBe(Math.round(want.pots * raidPot(want.clear + 1, 1, false)));
+    }
+    const opens = (id: BuildingId) => buildingTrack(id).map(l => l.unlocks.join('+'));
+    expect(opens('dungeons')).toEqual(['traps+board_shapes+incidents', 'stances+staffing_board', 'room_levels', 'remodel+divisions']);
+    expect(opens('mixer')).toEqual(['temp_agency+merging', 'careers', 'contracts', '']);
+    expect(opens('tavern')).toEqual(['site_visits', 'case_files', '', '']);
+    expect(opens('blacksmith')).toEqual(['treasury+forge', '', '', 'item_audits']);
+    expect(opens('headoffice')).toEqual(['red_tape+branch_offices', 'strategy_board', 'directors', 'buyout']);
+    expect(opens('noticeboard')).toEqual(['board_meetings', '', '', '']);
+    expect(buildingTrack('headoffice')[3]!.requires.cleared).toBe(BUYOUT.unlockDungeon); // "Clear (buyout dungeon)"
     expect(BUILDING_IDS.every(id => buildingTrack(id).length === MAX_BUILDING_LEVEL - 1)).toBe(true);
     expect(BUILDING_NAME.mixer).toBe('Monster Mixer');
   });
@@ -113,10 +130,16 @@ describe('switch on', () => {
 
   it('canUpgradeBuilding: requirement, gold, one at a time, top level', () => {
     expect(canUpgradeBuilding(at(0, 1e9), 'blacksmith', NOW)).toEqual({ ok: false, reason: 'requires', line: 'Lv 2 needs Dungeon 1 cleared' });
-    expect(canUpgradeBuilding(at(1, 399), 'blacksmith', NOW)).toEqual({ ok: false, reason: 'gold', line: 'Lv 2 costs 400 gold' });
-    expect(canUpgradeBuilding(at(1, 400), 'blacksmith', NOW)).toEqual({ ok: true });
+    const b2 = price('blacksmith', 2);
+    expect(canUpgradeBuilding(at(1, b2 - 1), 'blacksmith', NOW)).toEqual({ ok: false, reason: 'gold', line: `Lv 2 costs ${abbreviate(b2)} gold` });
+    expect(canUpgradeBuilding(at(1, b2), 'blacksmith', NOW)).toEqual({ ok: true });
     const busy = startBuildingUpgrade(at(3, 1e9, { dungeons: 2 }), 'dungeons', NOW);
     expect(canUpgradeBuilding(busy, 'mixer', NOW)).toMatchObject({ ok: false, reason: 'busy', line: 'Dungeons is expanding. One building at a time.' });
+    // h1-037: the missing price or requirement outranks the one-at-a-time slot (Q2's GO-path guard reads the reason).
+    expect(canUpgradeBuilding({ ...busy, gold: 0 }, 'mixer', NOW)).toMatchObject({ ok: false, reason: 'gold' });
+    expect(canUpgradeBuilding(busy, 'tavern', NOW)).toMatchObject({ ok: false, reason: 'busy' });
+    expect(canUpgradeBuilding({ ...busy, dungeons: busy.dungeons.map(d => ({ ...d, cleared: false })) }, 'mixer', NOW)).toMatchObject({ ok: false, reason: 'requires' });
+    expect(canUpgradeBuilding(busy, 'dungeons', NOW)).toMatchObject({ ok: false, reason: 'busy', line: 'Dungeons is already expanding.' });
     expect(canUpgradeBuilding(at(9, 1e12, { tavern: 5 }), 'tavern', NOW)).toMatchObject({ ok: false, reason: 'max' });
     expect(nextBuildingLevel(at(0, 0, { tavern: 5 }), 'tavern')).toBeNull();
     expect(() => startBuildingUpgrade(at(0, 1e9), 'blacksmith', NOW)).toThrow('needs Dungeon 1');
@@ -125,41 +148,43 @@ describe('switch on', () => {
     expect(canUpgradeBuilding({ ...at(0, 1e12, { headoffice: 4 }), buyouts: 1 }, 'headoffice', NOW)).toEqual({ ok: true });
   });
   it('an instant level pays and finishes at once; a timed one finishes on the tick, not before', () => {
-    const c = at(1, 1000);
+    const c = at(1, price('blacksmith', 2) + 100);
     const done = startBuildingUpgrade(c, 'blacksmith', NOW);
-    expect(done.gold).toBe(600);
+    expect(done.gold).toBe(100);
     expect(buildingLevel(done, 'blacksmith')).toBe(2);
     expect(buildingUpgrading(done, 'blacksmith')).toBeNull();
 
-    const t = startBuildingUpgrade(at(3, 100_000, { mixer: 2 }), 'mixer', NOW);
-    expect(t.gold).toBe(10_000);
+    const t = startBuildingUpgrade(at(3, price('mixer', 3) + 10, { mixer: 2 }), 'mixer', NOW);
+    expect(t.gold).toBe(10);
     expect(buildingLevel(t, 'mixer')).toBe(2);
-    expect(buildingUpgrading(t, 'mixer')).toEqual({ to: 3, doneAt: NOW + 15 * 60_000 });
-    expect(finishBuildingUpgrades(t, NOW + 15 * 60_000 - 1)).toBe(t);
-    const fin = finishBuildingUpgrades(t, NOW + 15 * 60_000);
+    expect(buildingUpgrading(t, 'mixer')).toEqual({ to: 3, doneAt: NOW + 8 * 60_000 });
+    expect(finishBuildingUpgrades(t, NOW + 8 * 60_000 - 1)).toBe(t);
+    const fin = finishBuildingUpgrades(t, NOW + 8 * 60_000);
     expect(buildingLevel(fin, 'mixer')).toBe(3);
     expect(buildingUpgrading(fin, 'mixer')).toBeNull();
     expect(finishBuildingUpgrades(fin, NOW + 1e9)).toBe(fin);
   });
   it('Finish now: one gem per started 5 minutes left', () => {
-    const t = startBuildingUpgrade(at(3, 1e6, { mixer: 2 }), 'mixer', NOW);
-    expect(buildingSkipCost(t, 'mixer', NOW)).toBe(3);
-    expect(buildingSkipCost(t, 'mixer', NOW + 10 * 60_000 + 1)).toBe(1);
+    const t = startBuildingUpgrade(at(4, 1e12, { tavern: 2 }), 'tavern', NOW); // Tavern Lv 3: 10 min
+    expect(buildingSkipCost(t, 'tavern', NOW)).toBe(2);
+    expect(buildingSkipCost(t, 'tavern', NOW + 5 * 60_000 + 1)).toBe(1);
     expect(buildingSkipCost(t, 'dungeons', NOW)).toBe(0);
-    expect(() => finishBuildingNow({ ...t, gems: 2 }, 'mixer', NOW)).toThrow('3 gems');
-    const now = finishBuildingNow({ ...t, gems: 5 }, 'mixer', NOW);
-    expect(now.gems).toBe(2);
-    expect(buildingLevel(now, 'mixer')).toBe(3);
+    expect(() => finishBuildingNow({ ...t, gems: 1 }, 'tavern', NOW)).toThrow('2 gems');
+    const now = finishBuildingNow({ ...t, gems: 5 }, 'tavern', NOW);
+    expect(now.gems).toBe(3);
+    expect(buildingLevel(now, 'tavern')).toBe(3);
   });
   it('the Town card line: next unlock and cost, the missing requirement, the timer, the top', () => {
-    expect(buildingCardLine(at(3, 0, { mixer: 2 }), 'mixer', NOW)).toBe('Lv 2 → Lv 3 opens Rare recruits, Careers · 90.0K gold');
+    expect(buildingCardLine(at(3, 0, { mixer: 2 }), 'mixer', NOW)).toBe(`Lv 2 → Lv 3 opens Rare recruits, Careers · ${abbreviate(price('mixer', 3))} gold`);
     expect(buildingCardLine(at(2, 0, { mixer: 2 }), 'mixer', NOW)).toBe('Lv 2 · Lv 3 needs Dungeon 3 cleared');
-    const t = startBuildingUpgrade(at(4, 1e7, { tavern: 2 }), 'tavern', NOW);
-    expect(buildingCardLine(t, 'tavern', NOW)).toBe('Lv 2 → Lv 3 · 1 h left');
+    const t = startBuildingUpgrade(at(4, 1e12, { tavern: 2 }), 'tavern', NOW);
+    expect(buildingCardLine(t, 'tavern', NOW)).toBe('Lv 2 → Lv 3 · 10 min left');
+    const h = startBuildingUpgrade(at(8, 1e15, { tavern: 4 }), 'tavern', NOW);
+    expect(buildingCardLine(h, 'tavern', NOW)).toBe('Lv 4 → Lv 5 · 1 h 30 min left');
     expect(buildingCardLine(at(0, 0, { tavern: 5 }), 'tavern', NOW)).toBe('Lv 5 · top level');
   });
   it('a finished level fires the "New department opened" memo for each feature it opened', () => {
-    const c = baselineUnlocks(at(1, 1000));
+    const c = baselineUnlocks(at(1, 1e6, { dungeons: 2 }));
     expect(pendingAnnouncements(c)).not.toContain('treasury');
     const after = startBuildingUpgrade(c, 'blacksmith', NOW);
     expect(pendingAnnouncements(after)).toEqual(expect.arrayContaining<FeatureId>(['treasury', 'forge']));
@@ -178,20 +203,24 @@ describe('switch on', () => {
 
   describe('GO', () => {
     it('offers "Expand the <building> → Lv N: <unlock>" when affordable and the requirement is met; one tap does it', () => {
-      const c = at(1, 450);
+      const c = at(1, price('blacksmith', 2) + 50, { dungeons: 2 });
       const t = nextTask(c, NOW, TODAY, 12).find(x => x.id === 'expand:blacksmith')!;
       expect(t, nextTask(c, NOW, TODAY, 12).map(x => x.id).join(', ')).toBeTruthy();
       expect(t.title).toBe('Expand the Blacksmith → Lv 2: Treasury, The Forge');
       expect(t.tier).toBe('upgrade');
-      expect(t.sub).toBe('400 gold');
+      expect(t.sub).toBe(`${abbreviate(price('blacksmith', 2))} gold`);
       expect(t.go).toEqual({ apply: true });
       const after = t.apply!(c);
       expect(buildingLevel(after, 'blacksmith')).toBe(2);
       expect(nextTask(after, NOW, TODAY, 12).some(x => x.id.startsWith('expand:'))).toBe(false); // 50 gold left: nothing affordable
+      const timed = nextTask(at(3, 1e12, { dungeons: 2, mixer: 2, blacksmith: 2, headoffice: 2, tavern: 2, noticeboard: 2 }), NOW, TODAY, 12).find(x => x.id.startsWith('expand:'))!;
+      expect(timed.sub).toMatch(/ gold · 8 min$/);
     });
     it('the cheapest ready building; not offered when unaffordable, unmet, busy, or mid-raid', () => {
-      expect(nextTask(at(1, 1e4), NOW, TODAY, 12).find(x => x.id.startsWith('expand:'))!.id).toBe('expand:blacksmith'); // 400 < 500
-      expect(nextTask(at(1, 399), NOW, TODAY, 12).some(x => x.id.startsWith('expand:'))).toBe(false);
+      // Dungeons and Blacksmith Lv 2 cost the same at Clear 1: a tie goes to the building listed first.
+      expect(nextTask(at(1, 1e6), NOW, TODAY, 12).find(x => x.id.startsWith('expand:'))!.id).toBe('expand:dungeons');
+      expect(nextTask(at(2, 1e6, { dungeons: 2, blacksmith: 2 }), NOW, TODAY, 12).find(x => x.id.startsWith('expand:'))!.id).toBe('expand:mixer');
+      expect(nextTask(at(1, price('blacksmith', 2) - 1), NOW, TODAY, 12).some(x => x.id.startsWith('expand:'))).toBe(false);
       expect(nextTask(at(0, 1e9), NOW, TODAY, 12).some(x => x.id.startsWith('expand:'))).toBe(false);
       const busy = startBuildingUpgrade(at(3, 1e9, { mixer: 2 }), 'mixer', NOW);
       expect(nextTask(busy, NOW, TODAY, 12).some(x => x.id.startsWith('expand:'))).toBe(false);
@@ -218,8 +247,24 @@ describe('switch on', () => {
   });
   it('the simulated player finishes due levels and buys the cheapest ready one (booked as build)', () => {
     let spent = 0;
-    const c = buildingStep(at(1, 1000), NOW, (k, a) => { if (k === 'build') spent += a; });
+    const c = buildingStep(at(1, 1e6, { dungeons: 2 }), NOW, (k, a) => { if (k === 'build') spent += a; });
     expect(buildingLevel(c, 'blacksmith')).toBe(2);
-    expect(spent).toBe(400);
+    expect(spent).toBe(price('blacksmith', 2));
+  });
+});
+
+describe('the names the Expand section reads (K1)', () => {
+  beforeEach(() => setFeature('buildingLevels', true));
+  afterEach(() => setFeature('buildingLevels', null));
+  it('buildingLevels is Lv 1..5; buildingUpgrade, finishUpgradeCost and finishBuildingUpgrade match their originals', async () => {
+    const m = await import('../src/v04/engine/buildings');
+    expect(m.buildingLevels('headoffice').map(l => l.level)).toEqual([1, 2, 3, 4, 5]);
+    expect(m.buildingLevels('headoffice')[0]).toMatchObject({ unlocks: ['daily_briefing'], label: 'Rank, Daily Briefing', cost: 0 });
+    expect(m.buildingLevels('mixer').slice(1)).toEqual(buildingTrack('mixer'));
+    const t = startBuildingUpgrade(at(3, 1e6, { mixer: 2 }), 'mixer', NOW);
+    expect(m.buildingUpgrade(t, 'mixer')).toEqual(buildingUpgrading(t, 'mixer'));
+    expect(m.buildingUpgrade(t, 'tavern')).toBeUndefined();
+    expect(m.finishUpgradeCost(t, 'mixer', NOW)).toBe(buildingSkipCost(t, 'mixer', NOW));
+    expect(buildingLevel(m.finishBuildingUpgrade({ ...t, gems: 9 }, 'mixer', NOW), 'mixer')).toBe(3);
   });
 });

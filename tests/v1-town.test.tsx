@@ -16,7 +16,7 @@ import type { CompanyState } from '../src/v04/engine/company';
 import { raidsToClear } from '../src/v04/engine/dungeon';
 import { awaySummary } from '../src/v04/engine/away';
 import { artIdOf, standsIn, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partMotion, todoOf, townArtUrl, townFile, townPiece } from '../src/v04/ui/town/buildings';
-import { duringFirstDungeon, HUB, hubCards, hubShown, trainMax, trainMaxCost, type HubCard } from '../src/v04/ui/town/hub';
+import { TAVERN_ACT1, duringFirstDungeon, HUB, hubCards, hubShown, trainMax, trainMaxCost, type HubCard } from '../src/v04/ui/town/hub';
 import { claimBriefing, noticesSummary } from '../src/v04/ui/notices/summary';
 import { blacksmithCard } from '../src/v04/ui/blacksmithCard';
 import { resetTownMemory, TownScreen } from '../src/v04/ui/town/TownScreen';
@@ -154,7 +154,8 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
     expect(t.blacksmith).toEqual({ room: 'blacksmith' }); // S4's Blacksmith page (an alias of gear)
     expect(t.headoffice).toEqual({ room: 'hq' });
     expect(t.noticeboard).toEqual({ room: 'notices' }); // S6's Notice Board page
-    expect(Object.fromEntries(HUB.map(h => [h.id, h.art]))).toMatchObject({ dungeons: 'elevator', tavern: 'tavern', blacksmith: 'forge', headoffice: 'headoffice', mixer: 'lot' });
+    expect(Object.fromEntries(HUB.map(h => [h.id, h.art]))).toMatchObject({ dungeons: 'elevator', tavern: 'tavern', blacksmith: 'forge', headoffice: 'headoffice', mixer: 'mixer' });
+    expect(standsIn('mixer')).toBe(!townArtUrl('mixer')); // the lot stands in until A1's (Codex #93) facade lands
   });
   it('a badge only when something waits: the sum of its places’ to-dos', () => {
     const c = load('3h'); const now = Date.now();
@@ -334,6 +335,22 @@ describe('the Town screen', () => {
       expect(takeRemodelRequest()).toBe(true);
     } finally { for (const f of ['store', 'endless', 'bestiary', 'liveEvents'] as const) setFeature(f, null); }
     expect(standsIn('store')).toBe(!townPiece('store'));
+  });
+  it('C3 acts (preview): in Act 1 the Tavern stands closed "Under new management", no action, in the Directory too; switch off, unchanged', () => {
+    const c = { ...load('3h'), acts: { act: 1, seen: [] } } as unknown as CompanyState;
+    setFeature('acts', false);
+    try {
+      expect(hub(c, 'tavern').locked).toBeUndefined(); // live: the Tavern keeps its own rules
+      setFeature('acts', true);
+      const t = hub(c, 'tavern');
+      expect(t.locked).toBe(TAVERN_ACT1); expect(t.action).toBeNull(); expect(t.badge).toBe(0);
+      expect(ids(c)).toContain('tavern'); // on the street, fenced, after the walkthrough
+      expect(hub({ ...c, acts: { act: 2, seen: [] } } as unknown as CompanyState, 'tavern').locked).toBeUndefined(); // Act 2 opens it
+      render(c, () => {});
+      expect(document.querySelector('.tw-card[data-hub="tavern"]')!.classList.contains('is-locked')).toBe(true);
+      expect(document.querySelector('.tw-card[data-hub="tavern"] .tw-st')!.textContent).toBe(TAVERN_ACT1);
+      expect(dir().querySelector('[data-go="tavern"]')!.classList.contains('is-locked')).toBe(true);
+    } finally { setFeature('acts', null); }
   });
   it('E9 leapfrog (preview): the clearance line has its place over the cards only while the switch is on', () => {
     setFeature('leapfrog', false);

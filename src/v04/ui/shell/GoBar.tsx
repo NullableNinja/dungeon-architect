@@ -8,7 +8,7 @@
  * The bar is drawn above every sheet and full screen (a portal to <body>, over the scrims); sheets and full screens
  * stop above it (v2-gobar.css reads `html[data-gobar]`). It is the game's only bar (Tommy approved; live since v0.34, and the old tab bar and the `goBar` switch are gone, lead 2026-12-27).
  */
-import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useBack } from '../nav';
 import { createPortal } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
@@ -50,6 +50,36 @@ export interface GoHandlers {
   onFix?: () => void;
   /** H1 h1-031: the away sheet's own Collect all (bank the haul, close the sheet). */
   onCollect?: () => void;
+}
+
+// ---------------------------------------------------------------- one red primary per screen (lead, with S2, 2026-12-27)
+// GO is the one constant primary. A page button that does what GO's task does goes secondary; a page button for a
+// different action stays primary and marks itself `data-page-primary`, and GO then shows in its neutral style
+// (v2-gobar.css). GO publishes the task it shows; pages read it with `useCurrentGoTask` or `usePagePrimary`.
+let shownTask: GoTask | null = null;
+const taskListeners = new Set<() => void>();
+const subscribeTask = (f: () => void) => { taskListeners.add(f); return () => { taskListeners.delete(f); }; };
+/** The bar sets the task it shows (null when it is gone). Exported for tests. */
+export function publishGoTask(t: GoTask | null): void {
+  if (t?.id === shownTask?.id && t?.text === shownTask?.text && t?.disabled === shownTask?.disabled) return;
+  shownTask = t ? { ...t } : null;
+  for (const f of [...taskListeners]) f();
+}
+/** The task GO shows right now (null before the bar mounts). */
+export const currentGoTask = (): GoTask | null => shownTask;
+/** React: the task GO shows, kept current. */
+export const useCurrentGoTask = (): GoTask | null => useSyncExternalStore(subscribeTask, currentGoTask, () => null);
+/** GO's task ids that start or reopen a raid, for a page button that does the same ("Next raid", the Town's Defend). */
+export const GO_RAID_IDS: readonly string[] = ['defend', 'resume-raid'];
+/**
+ * A page's own red button. `same`: the GO task ids that do what this button does. When GO shows one of them the
+ * button is a duplicate: render it secondary (`primary` false). Otherwise keep it primary and spread `mark` on it, so
+ * GO turns neutral while it is on screen.
+ */
+export function usePagePrimary(same: readonly string[]): { primary: boolean; mark: { 'data-page-primary'?: '' } } {
+  const go = useCurrentGoTask();
+  const duplicate = !!go && !go.disabled && same.includes(go.id);
+  return { primary: !duplicate, mark: duplicate ? {} : { 'data-page-primary': '' } };
 }
 
 /** GO's pick: the task, the engine row behind it (when there is one), and the rows after it (long-press GO). */
@@ -179,6 +209,8 @@ function useSlimMark(slim: boolean) {
 export function GoBar({ task, onGo, list, onPick, canBack, onBack, onTown, atTown, townDot, inline }: GoBarProps) {
   useGoBarMark();
   useSlimMark(task.id === 'in-raid');
+  useEffect(() => { publishGoTask(task); }, [task]); // one red primary per screen: pages compare with GO's task
+  useEffect(() => () => publishGoTask(null), []);
   const lineId = useId();
   const menuId = useId();
   const [open, setOpen] = useState(false);

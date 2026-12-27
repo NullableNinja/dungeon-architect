@@ -140,6 +140,8 @@ export interface CompanyState {
   buildings?: import('./buildings').BuildingsState;
   /** v1.0 E6 (docs/74): the Dungeon 1 walkthrough, new companies only (absent = never started: nothing is hidden). */
   intro?: import('./intro/state').IntroState;
+  /** C3 (docs/90): the three acts (absent = a pre-acts save, migrated on first sync while `acts` is on). Repaired by `repairActs`. */
+  acts?: import('./acts/state').ActsState;
   /** v1.0 E3 live events (doc 72 §10): the event slice (absent = never started). Repaired by `repairLiveEvents`. */
   liveEvents?: import('./liveEvents/state').LiveEventsState;
   /** E1b economy v2 (doc 70 option D): 2 = this company runs economy v2 (started, or sold to investors, with the switch on). Absent = today's economy. */

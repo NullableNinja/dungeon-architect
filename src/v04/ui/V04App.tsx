@@ -77,6 +77,9 @@ import { StoryHost } from './bestiary/dossier/StoryHost'; // v1.0 E4b
 import { featureOn } from '../engine/features'; // v1.0 doc 78 §3.3
 // v1.0 E6 docs/74: the Dungeon 1 walkthrough, its own chunk, loaded only for a company in the walkthrough (it draws nothing otherwise).
 const IntroLayer = lazy(() => import('./intro/IntroLayer').then(m => ({ default: m.IntroLayer })));
+const ActsLayer = lazy(() => import('./acts/ActsLayer').then(m => ({ default: m.ActsLayer }))); // C3 docs/90: the acts' copy stays out of the entry
+import { actsSync } from '../engine/acts/sync'; // C3
+import { actsOn } from '../engine/acts/state'; // C3
 import { introActive, introAllows, introSync } from '../engine/intro/progress'; // v1.0 E6 (introAllows: the unlock memo waits, S6)
 import { readyForNext } from '../engine/progression'; // doc 72 §7.3: "What should I do next?" ranks Ready for Dungeon N first (read only while the Menu is open)
 import { departmentTour } from './guide/tours';
@@ -343,7 +346,7 @@ export function V04App() {
       if (!live.current) return current; // v0.9.2 R-001: read-only while another tab owns the company
       try {
         const now = Date.now();
-        let next = finishBuildingUpgrades(autoCareers(settleNotices(introSync(liveEventsTick(current.company, boardTick(markPresent(stampInterim(withStaffBanking(streakPresence(current.company, now), fn, now), now), now), now), clockOf(new Date(now)), now)), now)), now); // H1 h1-035 docs/92: due building levels finish // v1.0: autoCareers (Tommy: the first path is automatic); v1.0 E3: liveEventsTick; v1 E2: settleNotices; v1 E6: introSync; v1.0 R-061: a Board Meeting envelope that arrived is put on the desk; v1.0 readiness #1: the offline taper waits while you play; v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
+        let next = finishBuildingUpgrades(autoCareers(settleNotices(actsSync(introSync(liveEventsTick(current.company, boardTick(markPresent(stampInterim(withStaffBanking(streakPresence(current.company, now), fn, now), now), now), now), clockOf(new Date(now)), now))), now)), now); // H1 h1-035 docs/92: due building levels finish // C3: actsSync after introSync // v1.0: autoCareers (Tommy: the first path is automatic); v1.0 E3: liveEventsTick; v1 E2: settleNotices; v1 E6: introSync; v1.0 R-061: a Board Meeting envelope that arrived is put on the desk; v1.0 readiness #1: the offline taper waits while you play; v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
         // v1.0 automatic careers: one notice for every monster that started a career, then it is cleared.
         const careerText = careerNoticeText(next, m => m.name ?? monsterText(m.type).name);
         if (careerText) { window.setTimeout(() => pushToast(careerText), 0); next = clearCareerNotice(next); }
@@ -607,7 +610,7 @@ export function V04App() {
         ? <div className="v4-banner" role="alert">Your saved company comes from a newer version of the game. It has not been changed. Update this one to load it (Settings shows when a new version is ready). Playing here won’t save until you update, restore a backup or start a new company in Settings.</div>
         : <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you restore a backup or start a new company in Settings.</div>)}
       {saveFailed /* v0.9.2 R-004 */}
-      {room === 'town' && <TownScreen company={company} now={clock} today={today} onGo={go} act={act} onDefend={defend} />}
+      {room === 'town' && <TownScreen key={townKey} company={company} now={clock} today={today} onGo={go} act={act} onDefend={defend} />}
       {room === 'dungeons' && dungeons}
       <Suspense fallback={null}>
       {/* bundle budget (lead): the HQ desk is a lazy tab like Crew */}{room === 'hq' && <HqDeskScreen company={company} act={act} now={clock} today={today} groups={hqGroups(company, clock, today, companyBadge(company))}
@@ -644,6 +647,7 @@ export function V04App() {
     <FirstPaycheck company={company} act={act} now={clock} calm={calm && memo.length === 0 && !shiftOpen} />{/* Package D §6: the first paycheck */}
     <SpotlightHost />{/* v1.0 W4 R-050: tap-here tours (memos' Show me, the next-step helper) */}
     {introActive(company) && <Suspense fallback={null}><IntroLayer company={company} act={act} onDefend={defend} /></Suspense>}{/* v1.0 E6 docs/74: coach marks, premise, Skip tour */}
+    {actsOn() && <Suspense fallback={null}><ActsLayer company={company} act={act} /></Suspense>}{/* C3 docs/90: the acts' cards and beat lines */}
     {featureOn('bestiary') && <StoryHost company={company} act={act} onDungeons={() => go({ room: 'dungeons' })} hold={introActive(company)} />}{/* v1.0 E4b docs/75 §6: the story beat after a first clear; held while the walkthrough runs */}
     {ceremony !== null && <Ceremony rank={ceremony} onClose={closeCeremony} />}
     <Drawer open={settingsOpen} onClose={closeSettings} title="Settings">
