@@ -45,8 +45,8 @@ describe('the place table (town-d, LANGUAGE §2)', () => {
   it('every place opens an existing screen (the planned clinic has none yet)', () => {
     const t = Object.fromEntries(BUILDINGS.map(b => [b.id, b.target]));
     expect(t.tavern).toEqual({ room: 'tavern' }); // S5's Tavern page (adventurers); hiring is the Mixer's
-    expect(t.forge).toEqual({ room: 'gear', gear: 'forge' });
-    expect(t.treasury).toEqual({ room: 'gear', gear: 'treasury' });
+    expect(t.forge).toEqual({ room: 'blacksmith', section: 'forge' }); // S4: the Blacksmith page's sections
+    expect(t.treasury).toEqual({ room: 'blacksmith', section: 'treasury' });
     expect(t.headoffice).toEqual({ room: 'hq' }); // Package D: HQ's building opens the HQ desk
     expect(t.boardroom).toEqual({ room: 'hq', section: 'boardroom' }); // S5: Head Office page sections
     expect(t.shareholders).toEqual({ room: 'hq', section: 'investors' });
@@ -280,9 +280,9 @@ describe('the Town screen', () => {
     expect(resume.textContent).toBe('Resume');
     reactAct(() => { resume.click(); });
     expect(defended).toBe(1);
-    render({ ...c, siteVisit: { stage: 'over', day: 30 } } as unknown as CompanyState, t => went.push(t), (fn => { acts.push(fn); }) as Act, now);
+    render(load('v022-visit-over'), t => went.push(t), (fn => { acts.push(fn); }) as Act, now); // a real visit waiting to be filed
     const tav = document.querySelector<HTMLButtonElement>('.tw-card[data-hub="tavern"] .tw-act');
-    if (tav) { expect(tav.textContent).toMatch(/^(File the report|Continue · Day 30)$/); reactAct(() => { tav.click(); }); expect(went.at(-1)).toEqual({ room: 'competitor' }); }
+    if (tav) { expect(tav.textContent).toMatch(/^(File the report|Continue · Day \d+)$/); reactAct(() => { tav.click(); }); expect(went.at(-1)).toEqual({ room: 'competitor' }); }
   });
   it('the Town remembers the building you left from', () => {
     const c = load('3h');
@@ -301,7 +301,7 @@ describe('the Town screen', () => {
     const row = (id: string) => { const x = dir(); reactAct(() => { x.querySelector<HTMLButtonElement>(`[data-go="${id}"]`)!.click(); }); };
     row('tavern'); expect(went.at(-1)).toEqual({ room: 'tavern' });
     row('branches'); expect(went.at(-1)).toEqual({ room: 'hq', section: 'branches' });
-    row('forge'); expect(went.at(-1)).toEqual({ room: 'gear', gear: 'forge' });
+    row('forge'); expect(went.at(-1)).toEqual({ room: 'blacksmith', section: 'forge' });
     row('mergers'); expect(went.at(-1)).toEqual({ room: 'crew', section: 'mergers' }); // S3's Mixer sections
     row('training'); expect(went.at(-1)).toEqual({ room: 'crew', section: 'careers' });
     row('tempagency'); expect(went.at(-1)).toEqual({ room: 'crew', section: 'trials' });
