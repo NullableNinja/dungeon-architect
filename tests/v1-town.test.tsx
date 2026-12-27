@@ -37,8 +37,8 @@ describe('the place table (town-d, LANGUAGE §2)', () => {
     expect(BUILDINGS).toHaveLength(18);
     expect(DISTRICTS.map(d => d.name)).toEqual(['Main Street', 'Industrial Park', 'Uptown']);
     expect(BUILDINGS.map(b => `${b.district}:${b.name}`)).toEqual([
-      'main:Dungeons', 'main:Tavern', 'main:Branch Offices', 'main:Endless Dungeon', 'main:Competitor Analysis', 'main:Head Office', 'main:Events', 'main:Notice Board', 'main:HR',
-      'industrial:Forge', 'industrial:Treasury', 'industrial:Store', 'industrial:Temp Agency', 'industrial:Occupational Health',
+      'main:Dungeons', 'main:Tavern', 'main:Branch Offices', 'main:Endless Dungeon', 'main:Competitor Analysis', 'main:Head Office', 'main:Events', 'main:Notice Board', 'main:Mergers',
+      'industrial:Forge', 'industrial:Treasury', 'industrial:Store', 'industrial:Trial shifts', 'industrial:Occupational Health',
       'uptown:Bestiary', 'uptown:Boardroom', 'uptown:Careers', 'uptown:Investor Buyout',
     ]);
   });

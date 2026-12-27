@@ -87,6 +87,12 @@ describe('the rival ladder in Competitor Analysis (E9 engine, behind `rivalLadde
       const host = document.createElement('div'); document.body.appendChild(host);
       const root = createRoot(host);
       await rAct(async () => root.render(<TavernPage company={c} act={fn => { calls.push(fn); }} />));
+      // "Open the map" (Field Agents, Field Kit, the Album) opens the screen and sends nobody
+      const map = host.querySelector<HTMLButtonElement>('[data-ca-open]')!;
+      expect(map.textContent).toContain('Open the map');
+      expect(map.classList.contains('k-btn--primary')).toBe(false);
+      await rAct(async () => { map.click(); });
+      expect(calls).toHaveLength(0);
       await rAct(async () => (host.querySelector('[data-ca-primary]') as HTMLButtonElement).click());
       await vi.waitFor(() => expect(calls.length).toBe(1));
       const after = calls[0]!(c);

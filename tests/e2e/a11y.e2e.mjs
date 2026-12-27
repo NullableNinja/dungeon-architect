@@ -14,6 +14,61 @@ async function closeExplainers(page) {
   for (let i = 0; i < 6 && await okay.first().isVisible().catch(() => false); i++) { await okay.first().tap(); await dismissTip(page); }
 }
 
+/**
+ * The raid's control row is sticky over the board, so at some scroll positions a board tile sits half under it (axe
+ * target-size: "partially obscured"); the GO bar's height (v0.34) makes that likelier. A player scrolls; the check scrolls
+ * too (S3's clearOfFooter pattern, crew.e2e): it nudges the tile's scroller until no tile straddles the row's top edge.
+ */
+async function clearOfRaidControls(page) {
+  for (let i = 0; i < 6; i++) {
+    const nudged = await page.evaluate(step => {
+      // A board tile whose lower part is under something else (the sticky control row, or a card over the board).
+      for (const el of document.querySelectorAll('.v5-raid button[data-tile], .v5-raid [data-tile] button')) {
+        if (!el.checkVisibility()) continue;
+        const r = el.getBoundingClientRect();
+        if (r.height <= 0 || r.bottom <= 0 || r.top >= innerHeight) continue;
+        const hit = document.elementFromPoint(r.left + r.width / 2, Math.min(innerHeight - 1, r.bottom - 2));
+        if (!hit || el.contains(hit) || hit.contains(el)) continue;
+        const top = hit.getBoundingClientRect().top;
+        if (!(top > r.top && top < r.bottom)) continue;
+        let box = el.parentElement;
+        while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+        const sc = box ?? document.scrollingElement;
+        const before = sc.scrollTop;
+        sc.scrollBy(0, step % 2 === 0 ? r.bottom - top + 8 : -(r.height + 8)); // up and clear of it; else down out of view
+        return sc.scrollTop !== before;
+      }
+      return false;
+    }, i);
+    if (!nudged && i > 0) return;
+    await page.waitForTimeout(100);
+  }
+}
+
+/**
+ * S3's clearOfFooter (crew.e2e): the Monster Mixer is one long page under a sticky footer, so at some scroll positions a
+ * control sits half under it (axe target-size: "partially obscured"); the GO bar's height (v0.34) makes that likelier on a
+ * small phone. A player scrolls; the check nudges the page until no visible control straddles the footer's top edge.
+ */
+async function clearOfMixerFooter(page) {
+  for (let i = 0; i < 4; i++) {
+    const nudge = await page.evaluate(() => {
+      const foot = document.querySelector('[data-crew] .k-footbar');
+      if (!foot) return 0;
+      const top = foot.getBoundingClientRect().top;
+      for (const el of document.querySelectorAll('[data-crew] button, [data-crew] summary, [data-crew] input')) {
+        if (foot.contains(el) || !el.checkVisibility()) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top < top && r.bottom > top) return r.bottom - top + 8;
+      }
+      return 0;
+    });
+    if (!nudge) return;
+    await page.evaluate(dy => { let el = document.querySelector('[data-crew]'); while (el && !(el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement; (el ?? document.scrollingElement).scrollBy(0, dy); }, nudge);
+    await page.waitForTimeout(50);
+  }
+}
+
 async function checkHere(page, where) {
   await clearOfFooter(page); // v1.0 S3: nothing half under a sticky footer (the Mixer's)
   expect(serious(await runAxe(page)), `${where}: axe serious/critical`).toEqual([]);
@@ -33,6 +88,7 @@ test('every room and the main drawers pass axe (0 serious) with no text under 12
     await closeExplainers(page); // v0.13: a first-time card (e.g. a new Title) can pop up between rooms on a loaded runner
     await selectRoom(page, room);
     await closeExplainers(page);
+    if (room === 'Crew') await clearOfMixerFooter(page);
     await checkHere(page, `${info.project.name} ${room}`);
   }
   // Drawers: the Menu, Settings, the Handbook, Everything, a Personnel file, the Town directory and the wallet.
@@ -81,10 +137,12 @@ test('the raid: axe on the Incident Report and the board, and the live region re
   // R-033: the report takes focus and keeps Tab inside it.
   await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
   for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
-  expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]')), 'Tab stays in the report').toBe(true);
+  // K1 GO bar: the bar is drawn above every sheet and stays a Tab away ([data-focus-keep], focus.tsx).
+  expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"], [data-focus-keep]')), 'Tab stays in the report (or the GO bar)').toBe(true);
   await checkHere(page, `${info.project.name} Incident Report`);
   await button(report, /^open the doors$/i).tap();
   await closeExplainers(page);
+  await clearOfRaidControls(page);
   await checkHere(page, `${info.project.name} raid board`);
   // The board legend shows the ring patterns as well as colours (R-056).
   await page.locator('.v8b-legend-btn').tap();
@@ -166,6 +224,7 @@ test('UX pass 2: the Big Call card under Auto-continue passes axe, keeps focus a
   await expect(card).toBeVisible();
   await expect(card.locator('[data-big-call-timer]')).toBeVisible();
   await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-big-call]'))).toBe(true);
+  await clearOfRaidControls(page);
   await checkHere(page, `${info.project.name} Big Call`);
   await tapSize(card.locator('.ux2-bigcall-option'));
   // Unattended play never stalls: the card takes the Auto-path pick by itself.

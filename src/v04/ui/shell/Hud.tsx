@@ -1,7 +1,8 @@
 // The 52 px HUD (Package D §4, prototype 02; v2 look from the K1 kit's RankRing and WalletPill): the rank in its review ring (Career), the two currencies that matter on
 // this screen as ticket stubs with a +, and the menu (Settings, Handbook, Everything A to Z). Every other
 // currency is in the wallet sheet behind any +. Presentation only.
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { WalletSheetScreen } from '../lazyScreens';
 import type { CompanyState } from '../../engine/company';
 import { abbreviate } from '../../engine/format';
 import { rankTitle } from '../../engine/content';
@@ -97,62 +98,12 @@ export function useWallet(company: CompanyState, onGo?: (tab: WalletTab) => void
   return { kind, open: setKind, close, sheet: <WalletSheet company={company} kind={kind} onPick={setKind} onClose={close} onGo={onGo} /> };
 }
 
-export interface MenuItem { id: string; label: string; line: string; icon: UiIconName; run: () => void }
-/** The menu pop-over: anchored under its button, one line of explanation per item, tap outside to close. */
-export function Menu({ items }: { items: MenuItem[] }) {
-  const [open, setOpen] = useState(false);
-  const shown = useOverlay('menu', 'sheet', open);
-  const button = useRef<HTMLButtonElement>(null);
-  const pop = useRef<HTMLDivElement>(null);
-  const first = useRef<HTMLButtonElement>(null);
-  const close = () => setOpen(false);
-  useBack(shown, close);
-  useDialogFocus(shown, pop, first);
-  const onKey = (e: React.KeyboardEvent) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    e.preventDefault();
-    const all = [...(pop.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])];
-    const at = all.indexOf(document.activeElement as HTMLButtonElement);
-    all[(at + (e.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length]?.focus();
-  };
-  return <>
-    <button ref={button} type="button" className="ds-menu ds-press" aria-label="Menu" aria-haspopup="menu" aria-expanded={shown}
-      onClick={e => { play('tap'); haptic('tick', e.currentTarget); setOpen(o => !o); }}><span><Icon name="menu" /></span></button>
-    {shown && <div className="ds-scrim ds-scrim--clear" onClick={close}>
-      <div ref={pop} className="ds-popover" role="menu" aria-label="Menu" onClick={e => e.stopPropagation()} onKeyDown={onKey}>
-        {items.map((it, i) => <button key={it.id} ref={i === 0 ? first : undefined} type="button" role="menuitem" className="ds-opt ds-press" data-menu={it.id}
-          onClick={() => { play('tap'); close(); it.run(); }}>
-          {uiIconUrl(it.icon) ? <img src={uiIconUrl(it.icon)} alt="" /> : <UiIcon name={it.icon} />}<span><b>{it.label}</b><small>{it.line}</small></span><Icon name="next" /></button>)}
-      </div>
-    </div>}
-  </>;
-}
-
-/** Wallet rows that lead to a department still closed say when it opens (the same gate as CurrencySheet). */
-const ROW_FEATURE: Record<string, FeatureId> = {
-  'Merger paperwork': 'merging', 'Strategy Board nodes': 'strategy_board', 'Career Renewal': 'careers', 'Salvage spare gear': 'forge',
-  'Upgrade gear at the Forge': 'forge', 'Reforge affixes': 'forge', 'Item Audits': 'item_audits', 'The Daily Briefing': 'daily_briefing',
-  'Treasury chests': 'treasury', 'Hiring and Mythic Contracts': 'contracts', 'Change a career path': 'careers',
-};
-const gate = (c: CompanyState, r: WalletRow): WalletRow => { const f = ROW_FEATURE[r.label]; return !r.note && f && !isUnlocked(c, f) ? { ...r, note: opensAtLabel(f) } : r; };
-const ALL: readonly Currency[] = ['gold', 'souls', 'bones', 'gems'];
-
 /**
- * The wallet sheet behind every +: all four currencies with their balances, and for the chosen one "where to earn" and
- * "where to spend" with a link each (never a store: nothing is bought).
+ * The wallet sheet behind every + (K1, bundle budget): one implementation, S4's five-currency wallet (../WalletSheet), a
+ * chunk of its own loaded on the first tap (prefetched once the first screen has painted). Nothing renders while closed.
+ * Without `onGo` (mid-raid) the rows read as text and the sheet only informs.
  */
-export function WalletSheet({ company, kind, onPick, onClose, onGo }: { company: CompanyState; kind: Currency | null; onPick: (k: Currency) => void; onClose: () => void; onGo?: (tab: WalletTab) => void }) {
-  const k = kind ?? 'gold';
-  const guide = walletGuide(company, k);
-  const row = (r0: WalletRow) => { const r = gate(company, r0); return <li key={r.label}>{onGo ? <button type="button" className="v8-wallet-link ds-press" disabled={!!r.note} onClick={() => { onClose(); onGo(r.tab); }}>
-    <span>{r.label}</span>{r.note ? <small>{r.note}</small> : <span aria-hidden="true">›</span>}</button>
-    : <span className="v8-wallet-link is-static"><span>{r.label}</span>{r.note && <small>{r.note}</small>}</span>}</li>; };
-  return <Drawer open={kind !== null} onClose={onClose} title="Wallet">
-    <ul className="ds-wallet-list">{ALL.filter(c => c !== 'bones' || !currencyMerged()).map(c => /* E9: no Bones row once bones are gold */ <li key={c}><button type="button" className="ds-wallet-row ds-press" data-wallet-row={c} aria-pressed={c === k} onClick={() => { play('tap'); onPick(c); }}>
-      <UiIcon name={COIN_ICON[c]} /><span><b>{CURRENCY_NAMES[c]}</b><small>{walletGuide(company, c).blurb}</small></span><span className="ds-num">{abbreviate(held(company, c))}</span></button></li>)}</ul>
-    <h3 className="ds-cap-label" data-wallet={k}>{CURRENCY_NAMES[k]}: earn here</h3>
-    <ul className="v8-wallet-list">{guide.earn.map(row)}</ul>
-    <h3 className="ds-cap-label">{CURRENCY_NAMES[k]}: spend here</h3>
-    <ul className="v8-wallet-list">{guide.spend.filter(r => r.label !== 'Career Renewal' || renewalVisible(company)).map(row)}</ul>
-  </Drawer>;
+export function WalletSheet(p: { company: CompanyState; kind: Currency | null; onPick: (k: Currency) => void; onClose: () => void; onGo?: (tab: WalletTab) => void }) {
+  if (p.kind === null) return null;
+  return <Suspense fallback={null}><WalletSheetScreen {...p} /></Suspense>;
 }

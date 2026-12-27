@@ -12,7 +12,12 @@ import { dirname, join, relative, sep } from 'node:path';
 
 const TARGET = /[\\/]src[\\/]v04[\\/]ui[\\/]artFiles\.ts$/;
 /** The glob statement in artFiles.ts this plugin replaces (a change to it must update the plugin). */
-export const GLOB_STATEMENT = /const files = import\.meta\.glob\('\.\.\/art\/v05\/\*\*\/\*\.webp'[^;]*\) as Record<string, string>;/;
+export const GLOB_STATEMENT = /const files = import\.meta\.glob\(\[?'\.\.\/art\/v05\/\*\*\/\*\.webp'[^;]*\) as Record<string, string>;/;
+/**
+ * Groups that artFiles.ts leaves out of its glob (a `!` pattern) because one lazy chunk owns them and globs them itself:
+ * the Site Visit's portrait stages (siteVisit/visitArt.tsx). The table leaves them out too, so the entry stays smaller.
+ */
+export const LAZY_GROUPS = ['stages/portrait'];
 
 function walk(dir, root = dir) {
   return readdirSync(dir).flatMap(name => {
@@ -21,8 +26,14 @@ function walk(dir, root = dir) {
   });
 }
 
-/** Content hash in Vite's style: 8 base64url characters of SHA-256. */
-export const contentHash = bytes => createHash('sha256').update(bytes).digest('base64url').slice(0, 8);
+/**
+ * Content hash: 5 base64url characters of SHA-256 (30 bits). K1 (bundle budget, the lead, 2026-12-27): the hashes are the
+ * table's only incompressible part, and with ~2,400 files 8 characters (Vite's default) cost the entry chunk about 7 KB
+ * gzip more than 5. The hash only has to change when a file's bytes change (cache busting; names are unique per id):
+ * a changed image keeps its old 5-character hash with odds of about one in a billion.
+ */
+export const HASH_LENGTH = 5;
+export const contentHash = bytes => createHash('sha256').update(bytes).digest('base64url').slice(0, HASH_LENGTH);
 
 /**
  * Group the art files (paths relative to src/v04/art/v05, forward slashes) into the compact table.
@@ -31,7 +42,7 @@ export const contentHash = bytes => createHash('sha256').update(bytes).digest('b
 export function buildArtTable(files, readBytes, assetsDir = 'assets') {
   const groups = {};
   const emit = [];
-  for (const rel of files.filter(f => f.endsWith('.webp')).sort()) {
+  for (const rel of files.filter(f => f.endsWith('.webp') && !LAZY_GROUPS.includes(f.slice(0, f.lastIndexOf('/')))).sort()) {
     const cut = rel.lastIndexOf('/');
     const group = rel.slice(0, cut), id = rel.slice(cut + 1, -'.webp'.length);
     if (cut < 0 || /[\s:]/.test(id)) throw new Error(`art-table: unexpected art path ${rel}`);

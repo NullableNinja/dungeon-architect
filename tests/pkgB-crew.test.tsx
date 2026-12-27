@@ -243,6 +243,8 @@ describe('The monster file: every action is the engine call', () => {
     expect(live.c.bones).toBe(c8.bones - plan.bones);
   });
   it('Post: to the break room is unstation; to a dungeon is unstation then staffAll there', () => {
+    setFeature('goBar', false); // I1: the legacy-bar path (the in-page Back); the GO-bar path is the next test. goBar is on for everyone from v0.34
+    try {
     mount(<Live start={c8} />);
     const m = strongest.find(x => postOf(c8, x.uid) && !(c8.raid?.stage === 'battle' && postOf(c8, x.uid)!.n === c8.raid.dungeon))!;
     openFile(m.uid);
@@ -265,6 +267,7 @@ describe('The monster file: every action is the engine call', () => {
       click(open);
       expect(postOf(live.c, m.uid)).toEqual(postOf(staffAll(unstation(before, m.uid), { uids: [m.uid], only: n }).company, m.uid));
     }
+    } finally { setFeature('goBar', null); }
   });
   it('K1 one back pattern: under the GO bar the Post step has no in-page Back; Back closes the step, then the sheet', () => {
     setFeature('goBar', true);

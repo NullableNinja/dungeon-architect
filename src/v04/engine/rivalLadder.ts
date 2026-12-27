@@ -107,6 +107,11 @@ export function agentLevel(days: number): number {
  * The agent's ladder power for a trip: (company power ÷ the unlock-point company)^0.6 (never below 1), × +3% per agent
  * level past Seniority's cap (Seniority itself still applies inside the visit), × the Head Office fieldwork bonus.
  */
+/**
+ * Leapfrog's power room: the agent's power at the allowed top level, as a share of that level's rival power. A trip's
+ * foes are scaled by `bite`, so the room is `bite` too: at more, the agent would win levels past the cap (Q2's study).
+ */
+export const LEAPFROG_POWER = { get room() { return LADDER.bite; } };
 export function ladderPowerOf(c: CompanyState, agentDays: number, card?: string): number {
   const company = Math.max(1, companyPower(c) / REF_POWER()) ** LADDER.powerExp;
   const past = Math.max(0, agentLevel(agentDays) - VISIT.seniorityMax);
@@ -114,7 +119,9 @@ export function ladderPowerOf(c: CompanyState, agentDays: number, card?: string)
   // Diminishing returns (lead's ruling): +pct% × √levels, so the agent tracks the ladder instead of running ahead of it.
   const fieldwork = 1 + HQ_BONUSES.fieldwork.pct / 100 * Math.sqrt(c.rivalLadder?.hq?.fieldwork ?? 0);
   const hero = card && isHero(c, card) ? heroPowerMult(c, card) : 1 + VISIT.seniorityPct / 100 * past;
-  const p = company * hero * fieldwork;
+  // Leapfrog (the lead's lever): the agent stops at the rival's power at the highest level the villains' step allows.
+  const top = ladderLevelCap(c);
+  const p = Math.min(company * hero * fieldwork, top === Infinity ? Infinity : ladderScale(top) * LEAPFROG_POWER.room);
   return Number.isFinite(p) ? Math.round(p * 1e6) / 1e6 : 1;
 }
 
@@ -124,7 +131,7 @@ export const ladderOf = (c: Pick<CompanyState, 'rivalLadder'>): NonNullable<Comp
 /** The level the next trip runs. */
 export const nextLadderLevel = (c: Pick<CompanyState, 'rivalLadder'>): number => ladderLevel(ladderOf(c).current);
 /** Gold for a completed trip at `level` with the frontier dungeon `n`. */
-export { ladderGold, ladderIntel, ladderAutoAllowed } from './rivalLadderGold';
+export { ladderGold, ladderIntel, ladderAutoAllowed } from './rivalLadderPay';
 /** Intel for a completed trip at `level`. */
 /** What a trip at `level` adds on top of the Field Report when it is completed, and the milestones a first clear opens. */
 export interface LadderPay { level: number; completed: boolean; gold: number; intel: number; first: boolean; marketShare: number; crates: number; tickets: number }
@@ -142,17 +149,20 @@ export function ladderPay(c: Pick<CompanyState, 'rivalLadder'>, n: number, level
  * top); milestones add Market Share and tickets. A trip that falls short leaves `current` where it is.
  */
 export function recordLadder(c: CompanyState, pay: LadderPay): CompanyState {
-  const was = ladderOf(c);
+  const seen = ladderOf(c);
+  // Leapfrog (leapfrog.ts): the first trip filed with the switch on fixes the heroes' starting step at the villains'.
+  const was = leapfrogOn() && seen.lfBase === undefined ? { ...seen, lfBase: villainStep(c) } : seen;
   if (!pay.completed) return { ...c, rivalLadder: { ...was, current: was.current || pay.level } };
   const best = Math.max(was.best, pay.level);
-  return {
+  // Leapfrog's frontier gate: a new hero step may grant the Market Research clearance a held expansion waits for.
+  return releaseExpansion({
     ...c,
     rivalLadder: {
       ...was, best, current: ladderLevel(Math.max(was.current, pay.level + 1)),
       ...(pay.marketShare ? { marketShare: (was.marketShare ?? 0) + pay.marketShare } : {}),
       ...(pay.tickets ? { tickets: (was.tickets ?? 0) + pay.tickets } : {}),
     },
-  };
+  });
 }
 /** Choose which ladder level the next trip runs (any level up to the next unbeaten one). */
 export function setLadderLevel(c: CompanyState, level: number): CompanyState {
@@ -165,8 +175,11 @@ export function setLadderLevel(c: CompanyState, level: number): CompanyState {
 // ---------- Market Share and Head Office bonuses (gold) ----------
 /** The ladder's gold multiplier (Market Share + the ledger bonus), kept in a leaf module for the entry bundle. */
 export { ladderGoldMult } from './rivalLadderGold';
-import { LADDER_GOLD, LADDER_PAY, ladderGold, ladderIntel } from './rivalLadderGold';
+import { LADDER_GOLD } from './rivalLadderGold';
+import { LADDER_PAY, ladderGold, ladderIntel } from './rivalLadderPay';
 import { heroPowerMult, isHero } from './heroRoster'; // the hero roster (two sides)
+import { leapfrogOn } from './leapfrog';
+import { ladderLevelCap, releaseExpansion, villainStep } from './leapfrogHeroes';
 
 // ---------- Intel sinks (APIs; the Blacksmith, Mixer and Head Office screens wire them) ----------
 /** Intel held (the department's points). */
@@ -267,11 +280,15 @@ export const intelSinks = (c: Pick<CompanyState, 'rivalLadder'>) => ({
 // ---------- Head Office: Sell market intel (lead's ruling, 2026-12-27: the Intel drain) ----------
 /**
  * Intel sells for gold at a fixed rate, so a pile never sits idle, but a trip's whole Intel is worth at most 20% of that
- * trip's gold (it never beats raids or the capped buys). The rate is read at the player's frontier ladder level (best + 1):
- * gold per Intel falls as levels rise (trip gold stops at ×2.5, Intel keeps climbing), so every level the player can play
- * (≤ best + 1) is within the 20%. Scaled with the frontier pot, as trip gold is. `share` is 0.18 (a margin under 0.2).
+ * trip's gold (it never beats raids or the capped buys). A trip's Intel is the Site Visit's (days, elites, CEOs, stars,
+ * events: Q2's 40 h study, 8 seeds, median about 220 and at most about 1,100 a trip) plus the ladder's own, so the rate
+ * is priced on a whole trip's Intel bound: `tripIntel` (1,400) + ladderIntel at the player's frontier ladder level
+ * (best + 1), the most a playable level gives. The gold side is level 1's trip gold, the least any playable level pays,
+ * so a trip at any level the player can play (≤ best + 1, Farm and replays included) is within the 20%. Scaled with the
+ * frontier pot, as trip gold is. `share` is 0.18 (a margin under 0.2): the largest trip measured sells for at most about
+ * 13% of its gold, a median trip about 3% (less at higher levels, whose gold is up to 2.5× level 1's).
  */
-export const INTEL_SALE = { share: 0.18 } as const;
+export const INTEL_SALE = { share: 0.18, tripIntel: 1400 } as const;
 const hqFrontier = (c: CompanyState): number => {
   const hq = !c.division || c.division === 'hq' ? c.dungeons : c.divisions?.hq ?? c.dungeons;
   return (hq.filter(d => !d.cleared).at(-1) ?? hq.at(-1))?.n ?? 1;
@@ -279,7 +296,7 @@ const hqFrontier = (c: CompanyState): number => {
 /** Gold for one Intel at Head Office now. */
 export function intelSellRate(c: CompanyState): number {
   const l = ladderLevel((c.rivalLadder?.best ?? 0) + 1);
-  return INTEL_SALE.share * ladderGold(hqFrontier(c), l) / ladderIntel(l);
+  return INTEL_SALE.share * ladderGold(hqFrontier(c), 1) / (INTEL_SALE.tripIntel + ladderIntel(l));
 }
 /** Gold that selling `amount` Intel pays now. */
 export const intelSaleGold = (c: CompanyState, amount: number): number => Math.floor(Math.max(0, Math.floor(amount)) * intelSellRate(c));

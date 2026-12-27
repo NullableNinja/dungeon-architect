@@ -651,7 +651,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       {tile.kind === 'minion_room' && !raidView && <span className={`bs-staff ${!filled ? 'empty' : filled >= desks ? 'full' : ''}`} aria-hidden="true" data-badge={`${filled}/${desks}`} />}
       {step && <span className="bs-step" data-hope={hope?.tiles.get(i)?.hope} aria-hidden="true" data-badge={step} style={coin} />}
       {tile.kind === 'minion_room' && manageable && postDecor?.(`room:${i}`)}
-      {tileDecor?.(i)}{/* v1.0 E3 live events */}
+      {tileDecor && <span className="bs-decor" aria-hidden="true" style={{ display: 'contents' }}>{tileDecor(i)}</span>}{/* v1.0 E3 live events; S2: decoration only (the tile's aria-label is its name, so text inside was never read and failed axe label-content-name-mismatch) */}
     </Tag>);
   });
 

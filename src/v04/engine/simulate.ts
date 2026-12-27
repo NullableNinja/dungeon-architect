@@ -135,6 +135,11 @@ export interface SimPolicy {
   beforeSpend?: (c: CompanyState, ctx: PolicyContext) => CompanyState;
   /** Gold the policy player pays for tavern candidate `index` instead of `hireCostFor` (discount prototypes). */
   hirePrice?: (c: CompanyState, index: number) => number;
+  /**
+   * v1.0 Q2 (S3's recruit tiers, at the lead's request): replaces the hire itself (price, level, souls, or a free trial)
+   * for the candidate the player picked. Absent = `hireAt`, the shipped policy.
+   */
+  hire?: (c: CompanyState, index: number) => CompanyState;
   /** Replaces `mergeDuplicates` at the end of `spend` (its gold is booked as 'merge'). */
   merge?: (c: CompanyState, ctx: PolicyContext) => CompanyState;
   /** Runs after every raid (defections, vouchers). */
@@ -289,7 +294,7 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     // v0.7 roster: hire the highest-tier candidate whose tiered price (hireCostFor) fits the budget.
     if (wanted) {
       const pick = bestCandidate(c, policy?.hirePrice);
-      if (pick !== null) { const hired = attempt(() => hireAt(c, pick, policy?.hirePrice?.(c, pick))); if (hired) { c = track('hire', hired); continue; } }
+      if (pick !== null) { const hired = attempt(() => (policy?.hire ? policy.hire(c, pick) : hireAt(c, pick, policy?.hirePrice?.(c, pick)))); if (hired) { c = track('hire', hired); continue; } }
     }
     const core = [...CORES].filter(k => c.attributes[k] < rankCap(c.rank)).sort((a, b) => c.attributes[a] - c.attributes[b])[0];
     const coreCost = core ? attributeCost(c.attributes[core] + 1, c.rank) : Infinity;
@@ -352,7 +357,9 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
   const used = new Set<string>();
   // Each slot's items best-first, computed once (the inventory doesn't change while gear is handed out).
   const bySlot = Object.fromEntries(SLOTS.map(slot => [slot, c.inventory.filter(i => gearDef(i.defId).slot === slot).sort((a, b) => score(b) - score(a))]));
-  const crewOrder = byPower(c, c.monsters.map(m => m.uid));
+  // v1.0 Q2 (S3's free trial shifts): a monster on trial can't be geared until kept, so the player gears the crew only.
+  const onTrialNow = new Set(((c as { trials?: { uid: string }[] }).trials ?? []).map(t => t.uid));
+  const crewOrder = byPower(c, c.monsters.filter(m => !onTrialNow.has(m.uid)).map(m => m.uid));
   for (const uid of crewOrder) for (const slot of SLOTS) {
     const bestItem = bySlot[slot]!.find(i => !used.has(i.uid));
     if (bestItem) { used.add(bestItem.uid); if (c.monsters.find(x => x.uid === uid)!.gear[slot] !== bestItem.uid) c = equip(c, uid, bestItem.uid); }

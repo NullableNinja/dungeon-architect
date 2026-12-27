@@ -45,7 +45,7 @@ export interface LadderStudy {
   laterPerClassH: number | null;
   /** Everything earned in 40 h spent on one sink alone, through E9's own spend functions (lead: ≤ 8 forges, ≤ 25 recruits). */
   forges: number; recruits: number;
-  /** The most trips in a row with neither a buy nor a sale (lead: ≤ 15), and the Intel sold in all. */
+  /** The most trips in a row with a capped buy affordable but no buy and no sale (lead: ≤ 15), and the Intel sold in all. */
   maxQuietTrips: number; sold: number; canSell: boolean;
   /** The Head Office ledger's all-gold bonus if all the Intel earned were spent there, in percent (lead: ≤ 15 by 40 h). */
   ledgerPct: number;
@@ -72,7 +72,14 @@ type Sell = { sellIntel?: (c: CompanyState, amount: number) => CompanyState; int
 const SELL = RL as unknown as Sell;
 const days = (c: CompanyState) => c.siteVisits?.agents?.[AGENT]?.days ?? 0;
 
-export function ladderStudy(seed: string, hours: number, everyMin = 30, player: Omit<DriverOptions, 'activeHours'> = POLICIES.real!.o): LadderStudy {
+/** Optional hooks for studies built on this one (Q2's leapfrog study): read after every raid, act after every trip. */
+export interface LadderHooks {
+  /** After every raid, and after every trip (read-only). */
+  sample?: (c: CompanyState, h: number) => void;
+  /** After a trip is filed and its Intel spent: may change the company (e.g. hero training and gear). */
+  afterTrip?: (c: CompanyState, h: number, trip: LadderTrip) => CompanyState;
+}
+export function ladderStudy(seed: string, hours: number, everyMin = 30, player: Omit<DriverOptions, 'activeHours'> = POLICIES.real!.o, hooks: LadderHooks = {}): LadderStudy {
   setFeature('rivalLadder', true);
   const trips: LadderTrip[] = [], checkpoints: LadderCheckpoint[] = [];
   const classH: (number | null)[] = Array(LADDER.classes).fill(null);
@@ -93,6 +100,7 @@ export function ladderStudy(seed: string, hours: number, everyMin = 30, player: 
       ...player, activeHours: hours,
       between: (c0, at) => {
         last = c0; lastH = at.h;
+        hooks.sample?.(c0, at.h);
         while (at.h >= mark) { snap(c0, mark, trips.at(-1)?.level ?? 0); mark += 1; }
         if (!isEarned(c0, 'site_visits') || at.h * 60 < next) return;
         next = at.h * 60 + everyMin;
@@ -114,6 +122,9 @@ export function ladderStudy(seed: string, hours: number, everyMin = 30, player: 
         // A sink that refuses (a bonus at its max) is dropped for this trip.
         const open = new Set<Sink>(SINKS);
         let acted = false;
+        // Lead, 2026-12-27 (option (a)): a trip is "quiet" only when a capped buy is affordable and nothing is bought or
+        // sold (stuck Intel); saving toward a dearer buy is not quiet.
+        const couldBuy = intelHeld(c) >= nextCapped(c);
         for (let g = 0; g < 1000 && open.size; g++) {
           const id = [...open].sort((a, b) => price(c, a) - price(c, b))[0]!;
           if (intelHeld(c) < price(c, id)) break;
@@ -122,7 +133,10 @@ export function ladderStudy(seed: string, hours: number, everyMin = 30, player: 
         // Save toward the cheapest capped buy; sell only the surplus above it.
         const surplus = intelHeld(c) - nextCapped(c);
         if (SELL.sellIntel && surplus > 0 && Number.isFinite(surplus)) { c = SELL.sellIntel(c, Math.floor(surplus)); sold += Math.floor(surplus); acted = true; }
-        if (acted) quiet = 0; else { quiet += 1; maxQuietTrips = Math.max(maxQuietTrips, quiet); }
+        if (acted || !couldBuy) quiet = 0; else { quiet += 1; maxQuietTrips = Math.max(maxQuietTrips, quiet); }
+        if (hooks.afterTrip) c = hooks.afterTrip(c, at.h, trips.at(-1)!);
+        hooks.sample?.(c, at.h + TRIP_SECONDS / 3600);
+        last = c;
         return { company: c, seconds: TRIP_SECONDS };
       },
     });

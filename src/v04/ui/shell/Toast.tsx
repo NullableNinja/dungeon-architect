@@ -1,7 +1,7 @@
 // The toast (Package D §9): one line under the HUD, 2.6 s, through the one overlay queue: toasts take turns, repeats
 // with the same key collapse into one ("3 level-ups"), and they wait while a popup or a takeover holds the screen. Read
 // once through the app's live region (a11y/announce), the toast itself is not a live region (docs/47).
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { announce } from '../a11y/announce';
 import { overlays, useOverlayState } from './overlay';
 
@@ -25,16 +25,22 @@ export function pushToast(text: string, opts: { key?: string; name?: string; fac
 export function resetToasts(): void { for (const id of messages.keys()) overlays.release(id); messages.clear(); }
 
 /** The toast on screen now (one at a time). */
+/**
+ * The toast last said, app-wide (K1, v0.34): the raid view mounts its own ToastHost, so a toast that was already showing
+ * (and said) on the Town is not said again when GO opens the raid. Said twice, its toast priority would drop the raid's
+ * own line ("Rolled 6. …") from the one live region.
+ */
+let saidToast: string | null = null;
+
 export function ToastHost({ collapsed }: { collapsed?: (count: number, names: string[]) => string }) {
   const { toast } = useOverlayState();
   const m = toast ? messages.get(toast.id) : undefined;
   const count = toast?.count ?? 0;
   const text = m && count > 1 && collapsed ? collapsed(count, m.names) : m?.text;
   const id = toast?.id;
-  const said = useRef<string | null>(null);
   useEffect(() => {
     if (!id) return;
-    if (text && said.current !== `${id}:${text}`) { said.current = `${id}:${text}`; announce(text, { kind: 'toast' }); }
+    if (text && saidToast !== `${id}:${text}`) { saidToast = `${id}:${text}`; announce(text, { kind: 'toast' }); }
     const t = window.setTimeout(() => { messages.delete(id); overlays.release(id); }, TOAST_MS);
     return () => window.clearTimeout(t);
   }, [id, count]); // eslint-disable-line react-hooks/exhaustive-deps
