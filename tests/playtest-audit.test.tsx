@@ -18,11 +18,15 @@ describe('playtest audit fixes', () => {
     expect(introAutoCloseMs('continue', 4)!).toBeLessThanOrEqual(introAutoCloseMs('continue', 1)!);
     expect(introAutoCloseMs('continue', 4)!).toBeGreaterThanOrEqual(1500);
   });
-  it('the Incident Report says Auto-continue will open the doors', () => {
-    const c = startRaid(newCompany('pa-intro'), 1);
+  it('the Incident Report says Auto-continue will open the doors (on a cleared dungeon: Tommy, auto only after a clear)', () => {
+    const c0 = newCompany('pa-intro');
+    const c = startRaid({ ...c0, dungeons: [{ ...c0.dungeons[0]!, cleared: true }] }, 1);
     const auto = renderToStaticMarkup(<RaidView company={c} act={act} speed={4} onSpeed={() => {}} autopilot="continue" onAutopilot={() => {}} />);
     expect(auto).toContain('Incident Report');
     expect(auto).toContain('Auto-continue opens the doors');
+    const frontier = renderToStaticMarkup(<RaidView company={startRaid(c0, 1)} act={act} speed={4} onSpeed={() => {}} autopilot="continue" onAutopilot={() => {}} />);
+    expect(frontier).not.toContain('Auto-continue opens the doors');
+    expect(frontier).toContain('Auto-continue unlocks once you clear this dungeon');
     const manual = renderToStaticMarkup(<RaidView company={c} act={act} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />);
     expect(manual).not.toContain('Auto-continue opens the doors');
   });

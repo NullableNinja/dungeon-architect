@@ -35,6 +35,7 @@ async function openBoard(page) {
   await page.locator('[data-arrange-open]').tap();
   const board = page.locator('[data-staffing-board]');
   await expect(board).toBeVisible();
+  await expect(page.getByRole('dialog'), 'v1.0 S3: Arrange opens in place on the Mixer page, not in a sheet').toHaveCount(0);
   return board;
 }
 const centre = async loc => { const b = await loc.boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
@@ -110,7 +111,8 @@ test.describe('staffing drag-and-drop', () => {
       const a = await centre(from);
       await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(a.x + 10, a.y - 4, { steps: 2 });
       await expect(page.locator('[data-staffing-board].sb-carrying')).toBeVisible();
-      // (5,5) is the sheet's backdrop: the release's click lands on the scrim, the common ancestor of press and release.
+      // (5,5) is off the board (the HUD now that Arrange is inline on the Mixer page; it was a sheet's scrim): the release
+      // cancels, and its click must not land anywhere.
       await page.mouse.move(5, 5, { steps: 10 }); await page.mouse.up();
       await expect(page.locator('[data-staffing-board].sb-carrying')).toHaveCount(0);
       await page.waitForTimeout(150);

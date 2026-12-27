@@ -76,11 +76,16 @@ export type CompanySection = 'strategy_board' | 'directors' | 'case_files' | 'bu
 /** Sheets the app shell owns. */
 export type ShellSheet = 'settings' | 'briefing' | 'everything' | 'handbook';
 /** Where a link goes: a room, optionally a Gear section, a Company drawer or a shell sheet over it. */
-export interface NavTarget { room: Room | RoomAlias; gear?: GearSection; company?: CompanySection; sheet?: ShellSheet }
+export interface NavTarget {
+  room: Room | RoomAlias; gear?: GearSection; company?: CompanySection; sheet?: ShellSheet;
+  /** A section of the room's page (the six buildings, lead-approved 2026-12-27): the page scrolls to its `data-section` on open. */
+  section?: string;
+}
 
 /**
- * The six-buildings plan (Tommy, 2026-12-27): the Blacksmith is the gear building. `blacksmith` is an alias of the
- * `gear` room (S4), and `headoffice` of `hq` (S5), so links can say { room: roomOf('blacksmith') } or use BLACKSMITH; every existing `gear` link works.
+ * The six-buildings plan (Tommy, 2026-12-27): building names that are aliases of existing rooms, so links can say
+ * { room: roomOf('mixer') } or use MIXER / BLACKSMITH, and every existing link works. The Monster Mixer is `crew` (S3),
+ * the Blacksmith `gear` (S4), Head Office `hq` (S5). DEMO-1 merged the three streams' alias tables into this one.
  */
 // S5: Head Office is the `hq` room (the six buildings, 2026-12-26). DEMO-1 merged S4's and S5's alias tables.
 export const ROOM_ALIAS = { blacksmith: 'gear', headoffice: 'hq', mixer: 'crew' } as const satisfies Record<string, Room>; // S3: the Monster Mixer is the `crew` room
@@ -149,20 +154,20 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
         free: away.meaningful ? `Collect ${abbreviate(away.gold)}` : undefined },
       { id: 'crew', name: 'Monster Mixer', icon: 'crew', line: 'Recruit, post, careers and mergers; every monster’s file', target: { room: 'crew' },
         free: freeHire ? 'Free hire' : undefined, note: !freeHire && vouchers > 0 ? `${vouchers} voucher${vouchers === 1 ? '' : 's'}` : idle > 0 ? `${idle} idle` : undefined },
-      { id: 'hire', name: 'Tavern', icon: 'tavern', line: 'Adventurers and rival firms; monster hiring moved to the Monster Mixer', target: { room: 'hire' } },
+      { id: 'tavern', name: 'Tavern', icon: 'tavern', line: 'Adventurers, rival firms and Case Files', target: { room: 'tavern' } },
       { id: 'gear', name: 'Blacksmith', icon: 'blacksmith', line: 'Stockroom, Forge, Audits and Treasury; Equip best', target: { room: 'gear', gear: 'inventory' },
         note: gearBadge(c) ? 'Something to equip' : undefined },
       { id: 'forge', name: 'Forge', icon: 'bones', line: 'Upgrade the gear your crew wears', target: { room: 'gear', gear: 'forge' }, feature: 'forge', locked: lock('forge') },
       { id: 'treasury', name: 'Treasury', icon: 'chest', line: 'Chests of gear for gold and gems', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury', locked: lock('treasury') },
     ] },
     { id: 'office', title: 'Head office', rows: [
-      { id: 'company', name: 'Rank', icon: 'promotion', line: 'Promotion and company training', target: { room: 'company' },
+      { id: 'company', name: 'Rank', icon: 'promotion', line: 'Promotion and company training', target: { room: 'hq', section: 'rank' }, // S5: a Head Office section
         free: companyBadge ? 'Free' : undefined },
       { id: 'briefing', name: 'Briefing', icon: 'card', line: 'Three small jobs a day on the Notice Board', target: { room: 'notices' }, feature: 'daily_briefing',
         locked: lock('daily_briefing'), free: briefing > 0 ? `Claim ${briefing}` : undefined },
-      { id: 'strategy_board', name: 'Strategy Board', icon: 'soul', line: 'Souls buy permanent upgrades and Fine-Tuning', target: { room: 'company', company: 'strategy_board' }, feature: 'strategy_board',
+      { id: 'strategy_board', name: 'Strategy Board', icon: 'soul', line: 'Souls buy permanent upgrades and Fine-Tuning', target: { room: 'hq', section: 'boardroom' }, feature: 'strategy_board',
         locked: boardOpen ? undefined : opensAtLabel('strategy_board'), note: boardReady ? 'Ready' : undefined },
-      { id: 'directors', name: 'Board of Directors', icon: 'company', line: 'Lords you beat; seat one in a dungeon', target: { room: 'company', company: 'directors' }, feature: 'directors',
+      { id: 'directors', name: 'Board of Directors', icon: 'company', line: 'Lords you beat; seat one in a dungeon', target: { room: 'hq', section: 'boardroom' }, feature: 'directors',
         locked: lock('directors'), note: isUnlocked(c, 'directors') ? `${(c.directors ?? []).length} of ${THEME_IDS.length}` : undefined },
       { id: 'case_files', name: 'Case Files', icon: 'card', line: 'Every hero you down, on file; pages pay rewards', target: { room: 'company', company: 'case_files' }, feature: 'case_files',
         locked: lock('case_files'), free: pages > 0 ? `${pages} reward${pages === 1 ? '' : 's'}` : undefined },
@@ -172,7 +177,7 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
       // v1 docs/54: Competitor Analysis. A visit in progress is a to-do; vouchers are a note (visits are free either way).
       { id: 'site_visit', name: 'Competitor Analysis', icon: 'roll', line: 'Send a beaten hero on a 30-day Site Visit through a rival dungeon', target: { room: 'competitor' }, feature: 'site_visits', // S5: its own room
         locked: lock('site_visits'), note: c.siteVisit ? (c.siteVisit.stage === 'over' ? 'Report to file' : `Day ${c.siteVisit.day}`) : travel > 0 ? `${travel} voucher${travel === 1 ? '' : 's'}` : undefined },
-      { id: 'buyout', name: 'Investor Buyout', icon: 'gold', line: 'Sell the company for shares; start over faster', target: { room: 'company', company: 'buyout' }, feature: 'buyout',
+      { id: 'buyout', name: 'Investor Buyout', icon: 'gold', line: 'Sell the company for shares; start over faster', target: { room: 'hq', section: 'investors' }, feature: 'buyout',
         locked: lock('buyout'), note: offer > 0 ? `Offer: ${offer} shares` : undefined },
     ] },
     { id: 'help', title: 'Help and settings', rows: [
@@ -216,7 +221,7 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Backups and restore', where: 'Menu › Settings', target: { room: 'hq', sheet: 'settings' } },
   { name: 'Blacksmith (your gear, the Forge, the Treasury)', where: 'Town, or Head Office', target: { room: 'gear', gear: 'inventory' } },
   { name: 'Board Meeting envelopes', where: 'Town › Notice Board', target: { room: 'notices' }, feature: 'board_meetings' }, // v1.0 R-061; S6: the Notice Board
-  { name: 'Board of Directors', where: 'Head Office › Board of Directors', target: { room: 'company', company: 'directors' }, feature: 'directors' },
+  { name: 'Board of Directors', where: 'Head Office › Boardroom', target: { room: 'hq', section: 'boardroom' }, feature: 'directors' },
   { name: 'Boss rooms and staffing', where: 'Dungeons › tap a boss room', target: { room: 'dungeons' } },
   { name: 'Branch Offices (supervisors, Level up best)', where: 'Head Office › Branch Offices, or the Town', target: { room: 'branches' } }, // S5: its own room
   { name: 'Briefing (today’s three jobs)', where: 'Town › Notice Board', target: { room: 'notices' }, feature: 'daily_briefing' },
@@ -231,10 +236,10 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Exit Interview vouchers', where: 'Monster Mixer › Recruit', target: { room: 'crew' } },
   { name: 'Forge (upgrade, reforge, salvage, merge gear)', where: 'Blacksmith › Forge', target: { room: 'gear', gear: 'forge' }, feature: 'forge' },
   { name: 'Head Office (rank and departments)', where: 'Town, or the HQ button', target: { room: 'hq' } },
-  { name: 'Hiring Contracts', where: 'Town › Tavern', target: { room: 'hire' }, feature: 'contracts' },
+  { name: 'Hiring Contracts', where: 'Monster Mixer › Recruit', target: { room: 'crew' }, feature: 'contracts' },
   { name: 'Hiring monsters', where: 'Monster Mixer › Recruit', target: { room: 'crew' } },
   { name: 'Inventory', where: 'Blacksmith › Stockroom', target: { room: 'gear', gear: 'inventory' } },
-  { name: 'Investor Buyout', where: 'Head Office › Investor Buyout', target: { room: 'company', company: 'buyout' }, feature: 'buyout' },
+  { name: 'Investor Buyout', where: 'Head Office › Investors', target: { room: 'hq', section: 'investors' }, feature: 'buyout' },
   { name: 'Item Audits', where: 'Blacksmith › Audits', target: { room: 'gear', gear: 'inventory' }, feature: 'item_audits' },
   { name: 'Mergers (monsters)', where: 'Monster Mixer › open a monster', target: { room: 'crew' }, feature: 'merging' },
   { name: 'Monster Mixer (every monster’s file)', where: 'The Crew button, or the Town', target: { room: 'crew' } },
@@ -242,16 +247,15 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Orientation replay', where: 'Menu › Handbook', target: { room: 'hq', sheet: 'handbook' } },
   { name: 'Personnel files', where: 'Monster Mixer › tap a monster', target: { room: 'crew' } },
   { name: 'Raid in progress', where: 'Defend (Resume) on every screen', target: { room: 'dungeons' } },
-  { name: 'Rank, promotion and company training', where: 'Tap your rank (top left), or Head Office › Rank', target: { room: 'company' } },
+  { name: 'Rank, promotion and company training', where: 'Tap your rank (top left), or Head Office › Rank', target: { room: 'hq', section: 'rank' } },
   { name: 'Red Tape', where: 'During a raid, after the die lands', target: { room: 'dungeons' }, feature: 'red_tape' },
   { name: 'Remodel (change a floor plan)', where: 'Dungeons › Remodel chip', target: { room: 'dungeons' }, feature: 'remodel' },
   { name: 'Room and trap upgrades', where: 'Dungeons › tap a room or trap', target: { room: 'dungeons' } },
   { name: 'Settings (sound, vibration, motion, text)', where: 'Menu (top right) › Settings', target: { room: 'hq', sheet: 'settings' } },
   { name: 'Staffing plan', where: 'Dungeons › Staffing plan chip', target: { room: 'dungeons' } },
-  { name: 'Strategy Board and Fine-Tuning', where: 'Head Office › Strategy Board', target: { room: 'company', company: 'strategy_board' }, feature: 'strategy_board' },
+  { name: 'Strategy Board and Fine-Tuning', where: 'Head Office › Boardroom', target: { room: 'hq', section: 'boardroom' }, feature: 'strategy_board' },
   { name: 'Supervisors', where: 'Dungeons › Supervisor chip', target: { room: 'dungeons' } },
   { name: 'Tavern (adventurers, Competitor Analysis, Case Files)', where: 'Town › Tavern', target: { room: 'tavern' } }, // S5: the six buildings
-  { name: 'Tavern (adventurers)', where: 'Town › Tavern', target: { room: 'hire' } },
   { name: 'Temp Agency (temps for one raid)', where: 'Dungeons › Temp Agency chip', target: { room: 'dungeons' }, feature: 'temp_agency' },
   { name: 'Town (home): every building', where: 'The Town tab', target: { room: 'town' } },
   { name: 'Treasury (chests)', where: 'Blacksmith › Treasury, or the Town', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury' },

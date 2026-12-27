@@ -144,8 +144,10 @@ describe('the information architecture', () => {
     const names = EVERYTHING.map(e => e.name);
     expect([...names].sort((a, b) => a.localeCompare(b))).toEqual(names);
     const targets: NavTarget[] = EVERYTHING.map(e => e.target);
-    for (const room of ROOMS.filter(r => r !== 'hq')) expect(targets.some(t => t.room === room), room).toBe(true);
-    for (const id of ['strategy_board', 'directors', 'case_files', 'buyout'] as CompanySection[]) expect(targets.some(t => t.company === id), id).toBe(true);
+    for (const room of ROOMS.filter(r => r !== 'hq' && r !== 'hire')) expect(targets.some(t => t.room === room), room).toBe(true); // v1.0 S3: 'hire' is only a redirect to the Mixer's Recruit now
+    for (const id of ['case_files'] as CompanySection[]) expect(targets.some(t => t.company === id), id).toBe(true);
+    // the six buildings: Rank, the Boardroom and the Investors are Head Office sections (NavTarget.section), not Company drawers
+    for (const id of ['rank', 'boardroom', 'investors']) expect(targets.some(t => t.room === 'hq' && t.section === id), id).toBe(true);
     for (const id of ['inventory', 'forge', 'treasury'] as GearSection[]) expect(targets.some(t => t.gear === id), id).toBe(true);
     for (const id of ['settings', 'handbook'] as ShellSheet[]) expect(targets.some(t => t.sheet === id), id).toBe(true);
     // S6 (six buildings): the Briefing and Board Meetings live on the Notice Board page, not a sheet or a Company drawer.
@@ -158,7 +160,7 @@ describe('the information architecture', () => {
   it('Company HQ lists every department; closed ones say when they open; red badges mean free', () => {
     const c = newPlayerCompany('nav-hq');
     const rows = hqGroups(c, 0, TODAY).flatMap(g => g.rows);
-    for (const id of ['dungeons', 'crew', 'hire', 'gear', 'forge', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'buyout', 'handbook', 'everything', 'settings'])
+    for (const id of ['dungeons', 'crew', 'tavern', 'gear', 'forge', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'buyout', 'handbook', 'everything', 'settings'])
       expect(rows.some(r => r.id === id), id).toBe(true);
     expect(rows.find(r => r.id === 'forge')!.locked).toBe('Opens after Dungeon 1');
     expect(rows.find(r => r.id === 'case_files')!.locked).toBe('Opens after Dungeon 2') // v0.10 balance R-011: Case Files at the D2 clear;
@@ -310,11 +312,10 @@ describe('V04App navigation', () => {
 
   it('a drawer opened from a drawer replaces it on screen (never two deep), with a way back to the first', async () => {
     await mount(fixture('state-buyout'));
-    // Head Office shows the buyout inline (six buildings); the Investor Buyout drawer is still a stop of the A to Z index
-    await go('hq');
-    await vi.waitFor(() => expect(document.querySelector('[data-hq="everything"]')).not.toBeNull(), { timeout: 5000 });
-    await click(document.querySelector('[data-hq="everything"]'));
-    await click([...dialog('Everything, A to Z')!.querySelectorAll('button')].find(b => /^Investor Buyout/.test(b.textContent ?? '')));
+    // Head Office shows the buyout inline (six buildings); the Investor Buyout drawer is still on the Rank room (the HUD ring)
+    await click([...document.querySelectorAll<HTMLButtonElement>('button')].find(b => /Open Company$/.test(b.getAttribute('aria-label') ?? '')));
+    await vi.waitFor(() => expect(document.querySelector('[data-spot="buyout"]')).not.toBeNull(), { timeout: 5000 });
+    await click(document.querySelector('[data-spot="buyout"]'));
     await settle(20);
     const buyout = dialog('Investor Buyout')!;
     await click(buyout.querySelector('.v6h-help'));
@@ -429,6 +430,22 @@ describe('V04App navigation', () => {
     await reach('everything', () => !!dialog('Everything, A to Z'), 'Everything');
     await via(fromMenu('settings'), () => !!dialog('Settings'), 'Settings');
   }, 60_000);
+
+  it('NavTarget.section: the A to Z\'s Investor Buyout lands on Head Office and scrolls to its Investors section', async () => {
+    const scrolled: Element[] = [];
+    const was = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) { scrolled.push(this); } as typeof was;
+    try {
+      await mount(fixture('state-buyout'));
+      await go('hq');
+      await vi.waitFor(() => expect(document.querySelector('[data-hq="everything"]')).not.toBeNull(), { timeout: 5000 });
+      await click(document.querySelector('[data-hq="everything"]'));
+      await click([...dialog('Everything, A to Z')!.querySelectorAll('button')].find(b => /^Investor Buyout/.test(b.textContent ?? '')));
+      await settle(20);
+      expect(title()).toBe('Head Office');
+      await vi.waitFor(() => expect(scrolled.some(e => e.getAttribute('data-section') === 'investors')).toBe(true), { timeout: 4000 });
+    } finally { Element.prototype.scrollIntoView = was; }
+  }, 30_000);
 
   it('Head Office opens the Strategy Board on its own page: no drawer, no new room (the six buildings, 2026-12-26)', async () => {
     await mount(fixture('state-buyout'));

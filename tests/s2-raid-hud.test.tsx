@@ -13,8 +13,8 @@ import { overlays } from '../src/v04/ui/shell/overlay';
 import { FAMILY, PLATE_H, PLATE_TOP, placeStyle, worldOf, type Camera } from '../src/v04/ui/board/BoardStage';
 import { dungeonOf, layoutOf } from '../src/v04/engine/dungeon';
 import { oddsN8 } from '../src/v04/ui/RaidView';
-import { nextGateRead, nextGateReadChunks } from '../src/v04/ui/raid/odds';
-import { oddsOf, oddsSim, raidOddsLive, ODDS_SIMS } from '../src/v04/engine/odds';
+import { nextGateRead } from '../src/v04/ui/raid/odds';
+import { oddsOf, oddsSim, raidOddsLive, raidOddsStep, ODDS_SIMS } from '../src/v04/engine/odds';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -197,13 +197,16 @@ describe('S2 × Q3 perf: the HUD odds read in slices (one scratch raid per idle 
     const parts = Array.from({ length: ODDS_SIMS }, (_, i) => oddsSim(c, i));
     expect(oddsOf(parts)).toEqual(raidOddsLive({ ...c, raid: { ...c.raid! } }));
   });
-  it('the sliced read yields between scratch raids and lands on what nextGateRead says', () => {
-    const c = mid();
-    const g = nextGateReadChunks(c);
-    let slices = 0, s = g.next();
-    while (!s.done) { slices += 1; s = g.next(); }
-    const read = s.value;
-    if (read?.staffed) expect(slices).toBe(ODDS_SIMS);
-    expect(nextGateRead(c)).toEqual(read); // the cached result
+  it('H1 h1-020 (the lead\'s ruling): the render plays no scratch raid; idle time builds the read, then nextGateRead shows it', async () => {
+    const c = { ...mid(), monsters: [...mid().monsters] }; // its own crew objects: no read shared with another test
+    const before = raidOddsStep(c, 0);
+    expect(before.pending).toBe(true);
+    nextGateRead(c); // the HUD's read: the room's own read, no scratch raid
+    for (let i = 0; i < 200 && raidOddsStep(c, 0).pending; i++) await new Promise(r => setTimeout(r, 20));
+    const built = raidOddsStep(c, 0);
+    expect(built.pending).toBe(false);
+    expect(built.odds).toEqual(oddsOf(Array.from({ length: ODDS_SIMS }, (_, i) => oddsSim(c, i)))); // same seeds, same number
+    const read = nextGateRead(c);
+    if (read?.staffed) expect(read.sims).toBe(4);
   });
 });
