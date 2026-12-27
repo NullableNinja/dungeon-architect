@@ -10801,6 +10801,26 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-078 -->
+### 20261227-claude-demo1-078 — docs/43: three acts with soft gates (Tommy's choice, 2026-12-27)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1), on the lead's instruction. docs/43 is a lead-owned file.
+- Added the row "Three acts (ChatGPT C3): Tommy chose soft gates, 2026-12-27", in the lead's wording, after the existing three-acts row:
+  - Act 1 keeps the Tavern closed until the HQ D3 clear.
+  - Act 2 places no hard block on the monster frontier; GO and the beats push the rival ladder until best ≥ 10.
+  - Act 3: GO alternates sides.
+  - Preview-only under `acts: P`; E6 owns the wiring.
+- Docs only, no code. [Work log](worklogs/claude/20261227-claude-demo1-078.md).
+
+<!-- change: 20261227-claude-demo1-077 -->
+### 20261227-claude-demo1-077 — v0.35.6: I1 v1-ui 160c163c (H1 e94c46c0 B1/B2 + modal away sheet, S6 8c26ca7c, S2 4a160207 ClearanceLine on the Statement); the v0.35.4 release merged back
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 04391a2f (e137fa0c, v0.35.5, whose full live e2e was 184 passed, 2 skipped, 0 failed, plus release e4127420).
+- Merged: v1-ui @ 160c163c. TownScreen keeps one `featureOn` import. Version 0.35.6 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4128 passed, 0 failed.
+  - Entry JS 549,204; liveJs 816,742; allJs 921,684.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-077.md).
+
 <!-- change: 20261227-claude-demo1-076 -->
 ### 20261227-claude-demo1-076 — v0.35.5: I1 v1-ui 1b1ffbdc (Q3 d33f75d0: routes on the GO bar; I1's goBar leftovers fix)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base c6a3b4e9 (v0.35.4), whose full live e2e was 182 passed, 2 skipped, 0 failed.
@@ -12896,6 +12916,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.35.3.
 - Merged K1 89e3d09d, S2 1c1206b7, Q3 d33f75d0 and v1-build 0110561f. Fixed: TownScreen duplicate import; RaidView and s2-raid-hud without `featureOn('goBar')`. Entry JS 549,061; liveJs 816,133; allJs 921,069.
 - Gates: tsc 0; typecheck 0; vitest 4,122 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-054.md).
+<!-- change: 20261227-claude-v0353-live-001 -->
+### 20261227-claude-v0353-live-001 — v0.35.3 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.3 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages c44f4f9e (bundle index-uMnSGs0r.js) after 70 s. Live phone smoke: 182 passed .
 
 <!-- change: 20261227-claude-s6-051 -->
 ### 20261227-claude-s6-051 — S6: the Handbook's EXAMPLE label meets 4.5:1 (Q3 preview sweep)
@@ -12928,6 +12952,95 @@ Each commit must include at least one new change marker. Include date/time with 
     - #98 CS1: the paladin is redesigned;
     - #96: superseded by CS + trueScale, and it conflicts with art05.
 - Evidence: all validators PASS on the integrated scratch tree. Bundle: entry +264 B (571,904 / 575,000), and the art stays lazy. Captures are in `worklogs/claude/20261227-claude-v1-a1-033-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-033.md).
+
+<!-- change: 20261227-codex-character-scale-cs1-001 -->
+### 20261227-codex-character-scale-cs1-001 — CS1 true-scale character pilot
+
+- Date: 2026-12-27 UTC. Actor: Codex. Queue 44. Branch `codex/character-scale-cs1` into `claude/v1-a1`.
+- Delivers Slime Intern, Goblin Grunt, Ogre Bouncer, and one existing look for each of the eight hero classes. Five source strips are the approved row-two files. The new burgundy-shield Knight and five other hero pairs complete the lineup. Every pose rests on y720 in its 768 × 768 source cell.
+- Evidence: canonical validator `PASS: 11 looks`, normal processor output for all 11 with no anomalies, 11 successful outline bakes, zero remaining on the bake check, and both full-lineup galleries. Only the requested look assets and their derived metrics, caches and digests changed. [Work log](worklogs/codex/20261227-codex-character-scale-cs1-001.md).
+
+<!-- change: 20261227-codex-row2-pr98-sync-001 -->
+### 20261227-codex-row2-pr98-sync-001 — Reconcile art PR #98
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr98-sync-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs1-002 -->
+### 20261227-codex-character-scale-cs1-002 — Restore three CS1 identities
+- Date: 2026-12-27 UTC. Actor: Codex. PR #98 on `codex/character-scale-cs1` for review on `claude/v1-a1`.
+- Restored the female Paladin's gold sun halo, hammer and red cross shield, the Knight's blue fleur-de-lis shield, and the Cleric's navy, teal and cream palette. Kept the six visible alpha boxes and all true-scale measurements. The eight other CS1 master and runtime pairs match the previous revision.
+- The official CS1 source check passed 11 looks. A scratch union with the open CS2–CS6 stack passed 31 looks with all later lookup keys and outline digests intact. [Work log](worklogs/codex/20261227-codex-character-scale-cs1-002.md).
+
+<!-- change: 20261227-codex-row2-adjacent-001 -->
+### 20261227-codex-row2-adjacent-001 — Row 2 Basement tile icons and Soul artwork
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-basement-tiles-souls` into `claude/v1-a1`. Tommy's approved papercraft production rollout.
+- Repainted the three Basement trap, minion-room and vault tile cells, the Soul vial HUD icon and four Soul Gain frames. The art processor emitted five runtime files with the established tile geometry, IDs and effect timing.
+- The biome, UI-kit and FX validators passed. The decoded atlas check confirmed eight changed cells and 48 pixel-identical sibling cells. [Work log](worklogs/codex/20261227-codex-row2-adjacent-001.md).
+
+<!-- change: 20261227-codex-row2-pr99-sync-001 -->
+### 20261227-codex-row2-pr99-sync-001 — Reconcile art PR #99
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr99-sync-001.md).
+
+<!-- change: 20261227-codex-row2-pr99-remediation-001 -->
+### 20261227-codex-row2-pr99-remediation-001 — Basement stone trap and original teal Soul Gain
+- Date: 2026-12-27 UTC. Actor: Codex. Review fixes for PR #99 on `codex/row2-basement-tiles-souls`.
+- Matched the trap to Basement's cracked mossy stone and kept the original tile alpha mask. Restored the original teal Soul Gain source and runtime bytes at Tommy's direction. The submitted Soul HUD vial retains the existing purple HUD identity.
+- The biome and FX validators passed. The processor encoded two outputs and reused 28 byte-identical siblings. The trap was checked at 16, 24 and 48 px on cream and basalt. [Work log](worklogs/codex/20261227-codex-row2-pr99-remediation-001.md).
+
+<!-- change: 20261227-codex-row2-basement-001 -->
+### 20261227-codex-row2-basement-001 — Row 2 production art for Basement room battles and Dungeon Heart
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-basement-backgrounds` into `claude/v1-a1`. Tommy's approved papercraft production rollout.
+- Repainted all four ordinary Basement stage slots and final v3. The jammed copier occupies the Copy Room stage and the payroll time clock anchors Dungeon 1's final fight. The other rooms depict maintenance, custodial work and fuse repair.
+- The processor emitted five 960 × 640 runtime WebPs and updated their floor and place metadata. The Basement scene validator passed all 16 slots. The sampled first-session seeds exercised all four ordinary slots. Review uses the refreshed contact sheet and the [work log](worklogs/codex/20261227-codex-row2-basement-001.md).
+
+<!-- change: 20261227-codex-row2-pr97-sync-001 -->
+### 20261227-codex-row2-pr97-sync-001 — Reconcile art PR #97
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr97-sync-001.md).
+
+<!-- change: 20261227-codex-row2-crypt-001 -->
+### 20261227-codex-row2-crypt-001 — Row 2 Crypt Archive battles and Dungeon Heart
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-crypt-backgrounds` into `codex/row2-basement-backgrounds`. Tommy's approved papercraft production rollout.
+- Repainted four Crypt battle-room backdrops and the D2 final gate with archive scenes for expired contracts, bone inventory, shift handover, overflow paperwork and the jade Heart over the director's desk. A dedicated Crypt source now feeds the existing `crypt-battle` runtime asset.
+- Both native 390 × 844 screenshot pairs matched outside the arena. The Crypt asset validator passed all 16 slots and the processor emitted five changed backdrops. [Work log](worklogs/codex/20261227-codex-row2-crypt-001.md).
+
+<!-- change: 20261227-codex-row2-pr101-sync-001 -->
+### 20261227-codex-row2-pr101-sync-001 — Reconcile art PR #101
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr101-sync-001.md).
+
+<!-- change: 20261227-codex-row2-vault-001 -->
+### 20261227-codex-row2-vault-001 — Row 2 Vault Division battles and Dungeon Heart
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-vault-backgrounds` into `codex/row2-crypt-backgrounds`. Tommy's approved papercraft production rollout.
+- Repainted the four ordinary Vault stages and Dungeon 3's active final gate with the night deposit, coin sorter, key bank, Coin Laundry, and Infernal Audit. Dedicated ordinary and final v1 sources compile to the established IDs. The legacy art and portrait walks retain their existing assets.
+- The official processor emitted five backdrops and verified 32 unique Vault output slots. The scene validator passed all 16 slots. Both native 390 × 844 comparisons matched outside the arena. [Work log](worklogs/codex/20261227-codex-row2-vault-001.md).
+
+<!-- change: 20261227-codex-row2-pr104-sync-001 -->
+### 20261227-codex-row2-pr104-sync-001 — Reconcile art PR #104
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr104-sync-001.md).
+
+<!-- change: 20261227-codex-row2-sewer-001 -->
+### 20261227-codex-row2-sewer-001 — Row 2 Sewer Services battles and Dungeon Heart
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-sewer-backgrounds` into `codex/row2-vault-backgrounds`. Tommy's approved papercraft production rollout.
+- Repainted the four ordinary Sewer stages and Dungeon 4's active final gate with shift dispatch, a wastewater sampling desk, grate screenings, Lost Ducks Office and the Treatment Plant. The dedicated ordinary v1 and established final v4 sources keep their runtime IDs. Legacy and portrait artwork remain intact.
+- The official processor emitted five backdrops and checked 32 unique Sewer output slots. The scene validator passed all 16 slots. Both native 390 × 844 comparisons matched outside the arena. [Work log](worklogs/codex/20261227-codex-row2-sewer-001.md).
+
+<!-- change: 20261227-codex-row2-pr107-sync-001 -->
+### 20261227-codex-row2-pr107-sync-001 — Reconcile art PR #107
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr107-sync-001.md).
+
+<!-- change: 20261227-codex-row2-foundry-001 -->
+### 20261227-codex-row2-foundry-001 — Row 2 Foundry Works battles and Dungeon Heart
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-foundry-backgrounds` into `codex/row2-sewer-backgrounds`. Tommy's approved papercraft production rollout.
+- Repainted the four ordinary Foundry stages and Dungeon 5's active final gate with shift transfer, mold approval, slag sorting, tool returns and the Crucible Pour. The dedicated ordinary v1 and established final v3 sources keep their runtime IDs. Legacy and portrait artwork remain intact.
+- The official processor emitted five backdrops and checked 32 unique Foundry output slots. The scene validator passed all 16 slots. Both native 390 × 844 comparisons matched outside the arena. [Work log](worklogs/codex/20261227-codex-row2-foundry-001.md).
+
+<!-- change: 20261227-codex-row2-pr110-sync-001 -->
+### 20261227-codex-row2-pr110-sync-001 — Reconcile art PR #110
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr110-sync-001.md).
+
+<!-- change: 20261227-codex-row2-background-finish-001 -->
+### 20261227-codex-row2-background-finish-001 — Row 2 battle floors and the Basement payroll Heart
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-background-finish` into `codex/row2-foundry-backgrounds` (#110).
+- Added coherent textured paper floors to 25 Row 2 stages and enlarged the Basement Heart inside its existing payroll time clock. Each biome uses one floor hue, with original stage IDs and measured floor registration.
+- The official validator passed all 240 slots, the art writers encoded 25 stages, and the two 390 × 844 comparisons match outside the native arenas. [Work log](worklogs/codex/20261227-codex-row2-background-finish-001.md).
 
 <!-- change: 20261227-codex-row2-pr106-sync-001 -->
 ### 20261227-codex-row2-pr106-sync-001 — Reconcile art PR #106
@@ -13001,3 +13114,26 @@ Each commit must include at least one new change marker. Include date/time with 
   - `ui/shell/GoBar.tsx`: `goTaskOf` / `useGoTask` take `awayOpen`, and the sheet's action ("Collect all", else "Close") is checked first. It is read on the urgent render, not deferred. V04App passes the `awayOpen` it already gives Defend.
   - tests/k1-gobar.test.tsx: the app test that opens the raid-battle save now expects GO to clear the away sheet first, then Resume. Its toast test resets the toast queue (it read the coin toast that GO's Collect all queues).
 - Evidence: new case in tests/h1-go-loops.test.ts (raid-battle.json with the away sheet open: GO is the sheet's action and never resumes; closed: Resume as before) failed before; tsc 0; vitest 4133 passed; e2e both sizes 184 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-034.md).
+<!-- change: 20261227-claude-v1-a1-035 -->
+### 20261227-claude-v1-a1-035 — A1: re-review passed; merged the Row 2 background chain + #112, #99 basement tiles and #98 CS1
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), on Tommy's standing approval relayed by the lead. Branch `claude/v1-a1`.
+- Re-reviewed ChatGPT's fixes, and all pass:
+  - floor grain (std 8.3–9.1, from 1–3) and one floor hue per biome on all 25 stages;
+  - the Basement Heart is now a large paper heart;
+  - the trap is stone-toned, and the Soul fx stays the shipped teal wisp;
+  - the CS1 paladin, knight and cleric identities are restored.
+- Merged #112 (with #97, #101, #104, #107 and #110), #99 and #98. Ledger union 1,661 markers; the character-scale manifest has 31 looks; one lookMetrics row regenerated.
+- Evidence:
+  - all art validators PASS;
+  - vitest 4,063 passed;
+  - tsc 0;
+  - bundle entry 571,914 / 575,000, allJs 930,059 / 950,000;
+  - phone e2e 178 passed, 2 skipped.
+  - Captures are in `worklogs/claude/20261227-claude-v1-a1-035-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-035.md).
+
+
+<!-- change: 20261227-claude-v1-i1-057 -->
+### 20261227-claude-v1-i1-057 — I1: A1 c96c7894 (all of ChatGPT's art: 25 battle stages, basement tiles, CS1 true-scale masters) plus v1-build 7f462a89 merged; trueScale wiring confirmed; red-primary and odds-word rulings routed
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for Tommy's art preview.
+- Merged A1 c96c7894 and v1-build 7f462a89. Entry JS 549,412; liveJs 817,382; allJs 922,303.
+- Gates: tsc 0; typecheck 0; vitest 4,128 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-057.md).
