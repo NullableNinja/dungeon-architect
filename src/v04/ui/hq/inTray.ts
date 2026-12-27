@@ -62,7 +62,7 @@ export function inTray(c: CompanyState, now: number, today: string): TrayItem[] 
     if (c.daily!.claimed[i] || !objectiveDone(c, o)) return;
     out.push({ id: `briefing:${i}`, kind: 'briefing', verb: 'Claim', label: `Briefing: ${objectiveText(o)}`, detail: `+${DAILY_REWARD.perObjective} gems`, claim: x => claimObjective(ensureDaily(x, today), i) });
   });
-  if (c.tavern.candidates.length > 0 && hirePrice(c) === 0) out.push({ id: 'free_hire', kind: 'free_hire', verb: 'Go', label: 'A free hire at the Tavern', detail: 'Pick one of today’s candidates', go: { room: 'hire' } });
+  if (c.tavern.candidates.length > 0 && hirePrice(c) === 0) out.push({ id: 'free_hire', kind: 'free_hire', verb: 'Go', label: 'A free hire at the Monster Mixer', detail: 'Pick one of today’s candidates', go: { room: 'crew' } }); // S7: hiring is the Mixer's (the six buildings)
   const cap = rankCap(c.rank);
   const free = CORES.filter(core => c.attributes[core] + 1 <= cap && attributeCost(c.attributes[core] + 1, c.rank) === 0).length;
   if (free > 0) out.push({ id: 'free_training', kind: 'free_training', verb: 'Go', label: `${free} free training level${free === 1 ? '' : 's'}`, detail: 'Company training: the first level of each attribute is on the house', go: { room: 'company' } });

@@ -11047,3 +11047,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Hero gear is kept apart from the inventory. `ladderPowerOf` takes the agent's card, and the repair lives in the leaf `heroRepair.ts`.
 - The `HEROES` numbers are untuned (Q2).
 - tsc 0; full vitest 3740 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-029.md).
+
+<!-- change: 20261227-claude-v1-s5-044 -->
+### 20261227-claude-v1-s5-044 — S5: the in-tray's free hire points at the Monster Mixer (hiring left the Tavern)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S7.
+- "A free hire at the Monster Mixer" goes to `{ room: 'crew' }`. This sits on the merges of v1-build and v1-e9 (heroRoster, Farm).
+- [Work log](worklogs/claude/20261227-claude-v1-s5-044.md).
