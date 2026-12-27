@@ -11462,6 +11462,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged Q2 `claude/v1-q2` `f2f5b62` at the lead's request (with E9): Q2's current rival-ladder guard (same file I2 took in i2-050), the new two-sides-guard test, and sim tools (marcus.ts, rivalLadderStudy.ts). Gates: tsc 0; vitest 286 files / 3961 passed / 237 skipped / 46 todo / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head 1afb96f (with E9): 89 passed / 1 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-i2-052.md).
 
+<!-- change: 20261227-claude-s6-049 -->
+### 20261227-claude-s6-049 — S6: Help's hiring links go to the Monster Mixer (after S3's c42722a9)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, S3. I1 said to go ahead: S3's c42722a9 (hiring moves to the Monster Mixer; the stopgap 'hire' room retires) is on v1-ui.
+- moved.ts: Hire tab's row is now "Monster Mixer › Hire" and opens `{ room: 'crew' }`.
+- questions.ts PAGE_TARGET: tavern, contracts and vouchers open `{ room: 'crew' }`, as S3 asked (vouchers are spent on monster hires in the Mixer's Recruit section). The A to Z rows are S3's (f9e0a60c), not changed here.
+- e2e ROOM_ID.Tavern stays /^(tavern|hire)$/. It passes with I1's i1-034 'tavern', which wins on the next merge.
+- Gates: tsc 0; help-hub, v06-help and nav-depth: 147 passed. [Work log](worklogs/claude/20261227-claude-s6-049.md).
 <!-- change: 20261227-claude-v1-e9-036 -->
 ### 20261227-claude-v1-e9-036 — Q2's current rival-ladder guard file and study taken unchanged (v1-q2 41b64edb), so the branch is green on its own
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; S4's report). Full vitest 3929 passed, 0 failed. Two LONG failures remain, both on guards the lead re-ruled that Q2 is rewriting. [Work log](worklogs/claude/20261227-claude-v1-e9-036.md).
@@ -11517,3 +11524,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-044 -->
 ### 20261227-claude-v1-s3-044 — Merge all ready on the Mixer (best first, confirm lists who leaves); auto-merge skips trial recruits; preview e2e checked
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). `autoMergeMonsters` gains an opt-in `order: 'best'`; the default is unchanged. Fixes a throw when a trial recruit could become the keeper. Preview runs (GO bar) of crew, staffing-drag and a11y:23 pass 12/12 once v1-build/v1-ui restore `ROOM_TITLE` in session.mjs (DEMO-1 and I1 told). Gates: tsc 0; vitest 3,922 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-044.md).
+
+<!-- change: 20261227-claude-s6-050 -->
+### 20261227-claude-s6-050 — S6: merge claude/v1-build 1a9af3b9; e2e selectRoom's GO-bar branch checks the room by id (DEMO-1)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → DEMO-1, K1, I1.
+- Merged `claude/v1-build` 1a9af3b9 (K1's GO-bar selectRoom, I1's ROOM_ID.Tavern 'tavern'); the ledger keeps both sides.
+- DEMO-1: K1's GO_BAR branch still ended on `roomTitle` against ROOM_TITLE, which s6-046 had removed, so every GO-bar navigation threw. Now: `expectRoom(page, name === 'Company' ? 'company' : (ROOM_ID[name] ?? name.toLowerCase()))`, as on v1-demo.
+- Gates: tsc 0. Live phone a11y, crew and town: 12 passed. Preview (VITE_PREVIEW=1) phone a11y, crew and town: 11 passed, 1 failed. The failure is a11y:70 \"Tab stays in the report\", a GO-bar focus-trap check, not selectRoom; checked on the bare base in s6-050's work log. [Work log](worklogs/claude/20261227-claude-s6-050.md).
