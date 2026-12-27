@@ -10764,6 +10764,17 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-079 -->
+### 20261227-claude-demo1-079 — Tommy's preview build: all of ChatGPT's approved art (A1 c96c7894), C1–C4 (I2 f86bc78f), the C2 rival firms in the ladder (E9 5c5141aa)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Built on the local branch preview-wip from 7f462a89 (v0.35.6, the live candidate). This head is for /preview/ only, so there is no version bump (lead).
+- Merged: A1 c96c7894, a superset of de6f8093 (the backgrounds, #112 floors and Heart, #99 tiles, #98 CS1 and the earlier 9); I2 f86bc78f (C1–C4 behind P switches); E9 5c5141aa (a ladder trip plays the class's C2 firm, with milestones on 10th-level reports). Only the ledger conflicted (deduped).
+- True-scale check (the lead's ask): on the preview build with the raid-battle save, the battle overlay renders 9 `[data-true-scale]` fighters from strip art at relative heights, with 0 page errors.
+- Evidence:
+  - tsc 0; vitest 4249 passed, 0 failed.
+  - Entry JS 549,399; liveJs 839,334 / 950,000; allJs 944,267 / 1,100,000.
+  - Full live and preview e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-079.md).
+
 <!-- change: 20261227-claude-demo1-078 -->
 ### 20261227-claude-demo1-078 — docs/43: three acts with soft gates (Tommy's choice, 2026-12-27)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1), on the lead's instruction. docs/43 is a lead-owned file.
