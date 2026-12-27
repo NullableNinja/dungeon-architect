@@ -10801,6 +10801,21 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-076 -->
+### 20261227-claude-demo1-076 — v0.35.5: I1 v1-ui 1b1ffbdc (Q3 d33f75d0: routes on the GO bar; I1's goBar leftovers fix)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base c6a3b4e9 (v0.35.4), whose full live e2e was 182 passed, 2 skipped, 0 failed.
+- Merged: v1-ui @ 1b1ffbdc.
+- Resolutions:
+  - RaidView and s2-raid-hud keep v1-demo's (S2's) wording.
+  - perf-budget.e2e takes I1's GO-bar-only navigation and keeps H1's `away-collect`.
+  - TownScreen: both sides had removed a duplicate `featureOn` import, so the merge left none. One is restored, for S7's ClearanceLine.
+- Version 0.35.5 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4128 passed, 0 failed.
+  - Entry JS 549,213; liveJs 816,747 / 950,000; allJs 921,688 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-076.md).
+
 <!-- change: 20261227-claude-demo1-075 -->
 ### 20261227-claude-demo1-075 — v0.35.4: H1 b48eb290 (the away sheet is modal; "Close" case), S2 57f9919f (ClearanceLine in Dungeons, stamp on one line), S5 cf29e3b2 (Site Visit a11y); the v0.35.3 release merged back
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base d289f7a6 (the v0.35.3 release with the v0.35.2 live record), whose content d0ae54ad passed full live e2e: 182 passed, 2 skipped, 0 failed.
