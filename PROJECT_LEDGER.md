@@ -11717,3 +11717,70 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-i1-036 — I1: e2e selectRoom's GO-bar path checks data-room (ROOM_TITLE was removed by S6); preview failures 139 → 5
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`.
 - One test-helper line in tests/e2e/session.mjs. Preview (goBar on) e2e on phone + small: 173 passed, 5 failed (raid-room ×4, waiting on the lead's ruling; site-visit :246, routed to S5 and K1). Normal tabs, town and a11y: 84 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-036.md).
+<!-- change: 20261227-claude-v1-a1-023 -->
+### 20261227-claude-v1-a1-023 — A1: portrait stages PS2–PS5 (13 biomes) with the PS1 review rules
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request; Tommy approved PS1 (PR #94). Branch `claude/v1-a1`.
+- The validator adds PS2–PS5, and from PS2 the CEO room needs a plate.
+- `PORTRAIT.md` asks for the wall band, ceiling beam and edge pillars to stay level across all walks, and for a plate on the CEO room.
+- Evidence: PS1 strict PASS 12; `tests/test_portrait_stages.py` OK (3). [Work log](worklogs/claude/20261227-claude-v1-a1-023.md).
+
+<!-- change: 20261227-claude-v1-a1-024 -->
+### 20261227-claude-v1-a1-024 — ChatGPT queue: 39 PS1 merged; 40–43 portrait stages PS2–PS5 (GO) after 37 and 35, ahead of 31's pixel fixes
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-024.md).
+
+<!-- change: 20261227-claude-v1-a1-025 -->
+### 20261227-claude-v1-a1-025 — A1: trueScale, characters at true relative heights (size table, look metrics, sprite mode) and the CS character spec
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`.
+- `content/sizes.json`: size classes (0.45 to 1.8) for all 32 monster types and 8 hero classes, with hovers.
+- The processor writes `engine/lookMetrics.json`, where each look's art sits in its cell, so today's art scales.
+- `engine/trueScale.ts` holds the geometry. `art05.tsx` CharacterSprite and MonsterSprite gain `trueScale`: drawn at `--true-human` × factor, bottom-anchored, only with the switch on and when the caller asks.
+- `art-source/character-scale/`: CHARACTERS.md (1536×768, floor y = 720, a human 380 px) and validate.py; the processor replaces redrawn looks one for one.
+- Evidence:
+  - vitest `true-scale` 10; `test_character_scale` OK; the other art tests OK; `tsc` 0;
+  - full vitest 3915 passed and 1 failed: `perf-budget-bundle`, already over on v1-build (575,450 of 575,000); now 579,570 with lookMetrics and the code. Flagged.
+  [Work log](worklogs/claude/20261227-claude-v1-a1-025.md).
+
+<!-- change: 20261227-claude-v1-a1-026 -->
+### 20261227-claude-v1-a1-026 — features.ts: the `trueScale` switch (lead-owned file, separate commit)
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. The switch is off live and on in the preview build. [Work log](worklogs/claude/20261227-claude-v1-a1-026.md).
+
+<!-- change: 20261227-claude-v1-a1-027 -->
+### 20261227-claude-v1-a1-027 — A1: trueScale lazy-loaded out of the entry chunk (+290 B, was +4.1 KB); CHARACTERS.md follows Tommy's prompt (420 px human)
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`.
+- The drawing and its data load on the first trueScale sprite (new `ui/trueScaleSprite.tsx`, `loadTrueScale`); sprites draw fit-to-box until then.
+- The character spec now uses 768×768 frames, feet at 720, a human 420 px tall, huge capped at 693 for the edge margin, and a lineup sheet first.
+- Evidence:
+  - entry JS 575,740 against 575,450 without trueScale on the same tree; that baseline is already over 575,000;
+  - `true-scale` 10; `test_character_scale` OK; `tsc` 0;
+  - full vitest 3915 passed, 1 failed (the budget, as above).
+  [Work log](worklogs/claude/20261227-claude-v1-a1-027.md).
+
+<!-- change: 20261227-claude-v1-a1-028 -->
+### 20261227-claude-v1-a1-028 — ChatGPT queue item 44: true-scale characters CS1, right after 37 Monster Mixer
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-028.md).
+
+<!-- change: 20261227-claude-v1-a1-029 -->
+### 20261227-claude-v1-a1-029 — A1: look presentation (f / m / n) for every hero, monster and staff look, from the art
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request; Tommy wants names and titles to match the art. Branch `claude/v1-a1`.
+- `src/v04/content/lookPresentation.json` has 576 looks, tagged by eye from contact sheets; when in doubt, n.
+  - Heroes: 99 f, 63 m, 54 n. Monsters and staff: 17 f, 16 m, 327 n.
+- Evidence: `tests/look-presentation.test.ts` 4 passed; `tsc` 0. [Work log](worklogs/claude/20261227-claude-v1-a1-029.md).
+
+<!-- change: 20261227-claude-v1-a1-030 -->
+### 20261227-claude-v1-a1-030 — A1: content JSON moved to `content/looks/` (out of the eager content glob): entry JS −3.5 KB, under budget with trueScale
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`. Flagged by E6.
+- The moves: `content/lookPresentation.json` → `content/looks/presentation.json`, and `content/sizes.json` → `content/looks/sizes.json`. The `content/*.json` glob in content.ts, content05.ts and content07.ts does not recurse.
+- Evidence:
+  - `perf-budget-bundle` entry JS 578,405 before and 574,878 after, against 575,000: it now passes, trueScale included;
+  - `tsc` 0; trueScale and presentation tests 14 passed; `test_character_scale` OK.
+  [Work log](worklogs/claude/20261227-claude-v1-a1-030.md).
+
+<!-- change: 20261227-claude-v1-a1-031 -->
+### 20261227-claude-v1-a1-031 — A1: trueScale at −17 B in the entry against v1-demo (opt-in components outside art05; art05 deduped)
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`.
+- art05.tsx no longer carries trueScale; its only change is a dedupe (CharacterSprite renders through StripBox).
+- Callers use `TrueScaleMonster` and `TrueScaleCharacter` from `ui/trueScaleSprite.tsx`, with the same props, falling back to the fit-to-box sprite.
+- Evidence:
+  - on v1-demo f2b8ae18: entry JS 574,930 against 574,947, budget PASS;
+  - claude/v1-a1: `tsc` 0, full vitest 3991 passed, `true-scale` 10.
+  [Work log](worklogs/claude/20261227-claude-v1-a1-031.md).
