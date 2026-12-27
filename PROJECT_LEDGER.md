@@ -12988,3 +12988,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-059 — One red primary per screen: GO publishes its task, pages demote duplicates (`usePagePrimary`), GO turns neutral beside a different page primary
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's ruling with S2 via I1. The Town applies it; S2 applies it on the Statement. New e2e `k1-one-primary` (the Town has one red primary; the statement is an expected failure until S2) and the `redPrimaries` helper in session.mjs.
 - **Gates:** tsc 0; vitest 4133 passed, 0 failed; e2e live 188 passed, 2 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-059.md).
+
+<!-- change: 20261227-claude-v1-k1-060 -->
+### 20261227-claude-v1-k1-060 — Full screens keep their action row above the GO bar: the Performance review's Accept/Later and the battle's Skip (C1's B3 class at 360×740)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), from Q3's rerun via the lead. `.ds-takeover-cta` and `.s2-battle-dock` are sticky at their scroller's bottom while the bar is up. New e2e `k1-gobar-sticky` (both failed before, pass now). k1-one-primary now counts once the screen has settled.
+- **Gates:** tsc 0; vitest 4139 passed, 0 failed; e2e live 192 passed, 3 skipped (plus the settle fix, re-run 4/4). [Work log](worklogs/claude/20261227-claude-v1-k1-060.md).

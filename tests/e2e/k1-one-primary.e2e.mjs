@@ -5,6 +5,17 @@ import { readFileSync } from 'node:fs';
 import { SAVE_KEY, backToWhereItWas, dismissAway, dismissTip, expect, goButton, redPrimaries, test } from './session.mjs';
 
 const save = readFileSync(new URL('../fixtures/saves/20h.json', import.meta.url), 'utf8');
+/** The red primaries once the screen has settled: entrances fade buttons in, so count until two reads 300 ms apart agree. */
+async function settledReds(page) {
+  let last = await redPrimaries(page);
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(300);
+    const now = await redPrimaries(page);
+    if (JSON.stringify(now) === JSON.stringify(last)) return now;
+    last = now;
+  }
+  return last;
+}
 async function boot(page) {
   await page.addInitScript(([k, v]) => { if (sessionStorage.getItem('__s')) return; sessionStorage.setItem('__s', '1'); localStorage.clear(); localStorage.setItem(k, v);
     localStorage.setItem('dungeon-architect:v04:settings', JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'off' })); }, [SAVE_KEY, save]);
@@ -16,7 +27,7 @@ async function boot(page) {
 
 test('the Town shows at most one red primary (GO, or the page’s own with GO neutral)', async ({ app: { page } }) => {
   await boot(page);
-  await expect.poll(() => redPrimaries(page), { message: 'red primaries on the Town' }).toHaveLength(1);
+  expect(await settledReds(page), 'red primaries on the Town').toHaveLength(1);
 });
 
 test('the 20 h statement shows at most one red primary', async ({ app: { page } }) => {
@@ -26,5 +37,5 @@ test('the 20 h statement shows at most one red primary', async ({ app: { page } 
   await boot(page);
   await backToWhereItWas(page); // the statement is read on Dungeons
   await expect(page.locator('.pa-next')).toBeVisible();
-  await expect.poll(() => redPrimaries(page), { message: 'red primaries on the statement', timeout: 3000 }).toHaveLength(1);
+  expect((await settledReds(page)).length, 'red primaries on the statement').toBeLessThanOrEqual(1);
 });

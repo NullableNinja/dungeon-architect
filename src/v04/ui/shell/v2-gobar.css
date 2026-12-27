@@ -50,6 +50,15 @@ html[data-gobar] body main.v4-app.v6-raid-mode { padding-bottom: var(--gobar-h);
 /* A popup sits in a scrim that now ends at the bar, so it may only be as tall as that scrim (C1 B3, via Q3: the
    "5 new departments opened" memo's Got it landed under the bar). Its body scrolls; the action row stays on screen. */
 html[data-gobar] body .ds-popup { max-height: calc(100dvh - var(--gobar-h) - var(--s6)); }
+/* The same B3 class in full screens that end at the bar and scroll (Q3's rerun at 360×740): their action row is pinned to
+   the bottom of the scroller, so it shows above the bar without scrolling and the content scrolls under it. The fade
+   keeps the text that scrolls under the row from showing through. The Performance review (Stars.tsx) and every
+   takeover's CTA row; the battle's dock (Speed · Skip to the result; S2's RaidView). */
+html[data-gobar] body .ds-takeover > .ds-takeover-cta { position: sticky; bottom: calc(-1 * (var(--s5) + env(safe-area-inset-bottom))); z-index: 1;
+  margin-bottom: calc(-1 * (var(--s5) + env(safe-area-inset-bottom))); padding: var(--s3) 0 calc(var(--s5) + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--frame-dk) var(--s3)); }
+html[data-gobar] body .v5-battle-overlay > .s2-battle-dock { position: sticky; bottom: -14px; z-index: 2; margin-bottom: -14px; padding: 10px 0 14px;
+  background: linear-gradient(transparent, var(--frame-dk) 10px); }
 
 @media (max-width: 370px) { .k-gobar { gap: 4px; padding-inline: 4px; } .k-gobar-btn { font-size: var(--t-caption); } }
 @media (prefers-reduced-motion: reduce) { .k-gobar-btn.ds-press.is-pressed { transform: none; } }
