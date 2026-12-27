@@ -13879,3 +13879,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - playwright.config.mjs: `small740` (360×740) beside phone and small. The compact Town is held until S7 lazy-loads it. Entry JS 557,866 (unchanged).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,400 passed, 0 failed; e2e phone + small + small740 298 passed, 0 failed, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-065.md).
+
+<!-- change: 20261227-claude-v1-s3-060 -->
+### 20261227-claude-v1-s3-060 — bulk hire back with tiers live (plain hires: common and uncommon); Mixer coach targets; GO-bar double offset removed
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead's ruling on Tommy's question. Adds an opt-in `plain` to bulk.ts (the default is unchanged) and `mixer-hire` and `mixer-recruit` targets for E6. Gates: tsc 0; vitest 4,405 passed, 0 failures; crew, a11y, town and staffing-drag e2e 30/30; captures at 390×844 and 360×740. [Work log](worklogs/claude/20261227-claude-v1-s3-060.md).
