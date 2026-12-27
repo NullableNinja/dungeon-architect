@@ -16,6 +16,7 @@ import { ladderStudy, type LadderStudy } from './rivalLadderStudy';
 import type { CompanyState } from '../../src/v04/engine/company';
 import { setFeature } from '../../src/v04/engine/features';
 import { deepestCleared } from '../../src/v04/engine/buyout';
+import { stationedIn } from '../../src/v04/engine/dungeon';
 import { heroLevel, equipHero, forgeHeroGear, heroForgeCost, heroGear, heroGearChoices, heroOf, heroTrainCost, heroUpgradeCost, trainHero, upgradeHeroGear } from '../../src/v04/engine/heroRoster';
 import { heroCanTrain, sideCaps, type Leader } from '../../src/v04/engine/leapfrogView';
 
@@ -24,7 +25,8 @@ const SLOTS = ['weapon', 'armor', 'trinket'] as const;
 const RARITIES = ['absurd', 'mythic', 'legendary', 'epic', 'rare', 'uncommon', 'common'] as const;
 const LF = 'leapfrog' as Parameters<typeof setFeature>[0];
 
-export interface LeapSample { h: number; villain: number; hero: number; leading: Leader; heroesCapped: boolean; monstersCapped: boolean; started: boolean }
+/** E9's asks (2026-12-27): the top monster level, the median posted (stationed) monster level and the frontier dungeon. */
+export interface LeapSample { h: number; villain: number; hero: number; leading: Leader; heroesCapped: boolean; monstersCapped: boolean; started: boolean; topLevel: number; postedMedian: number; frontier: number; monsterCap: number }
 export interface LeapStudy {
   seed: string; hours: number; ladder: LadderStudy; samples: LeapSample[];
   /** Share of active time (from the first trip) each side led, and was even. */
@@ -34,6 +36,8 @@ export interface LeapStudy {
   /** The largest |villain − hero| at any sample after the first trip. */
   maxGap: number;
   heroLevelEnd: number; trained: number; forged: number; upgrades: number;
+  /** Active hours at each new deepest dungeon cleared, and the minutes between consecutive clears (E9's ask for option (b)). */
+  clearsH: number[]; minutesBetweenClears: number[];
 }
 
 /** The hero investments after a trip (Q2's driver). */
@@ -65,19 +69,28 @@ function invest(c0: CompanyState, counts: { trained: number; forged: number; upg
 
 export function leapfrogStudy(seed: string, hours = 40, everyMin = 10): LeapStudy {
   setFeature(LF, true);
-  const samples: LeapSample[] = [], villainEvents: number[] = [], heroEvents: number[] = [];
+  const samples: LeapSample[] = [], villainEvents: number[] = [], heroEvents: number[] = [], clearsH: number[] = [];
   const counts = { trained: 0, forged: 0, upgrades: 0 };
   let deepest = 0, heroLevelEnd = 0;
   const player = POLICIES.real!.o;
   try {
     const ladder = ladderStudy(seed, hours, everyMin, {
       ...player,
-      onRaid: (c, n, won, h) => { player.onRaid?.(c, n, won, h); if (won && n > deepest) villainEvents.push(h); deepest = Math.max(deepest, deepestCleared(c)); },
+      onRaid: (c, n, won, h) => {
+        player.onRaid?.(c, n, won, h);
+        if (won && n > deepest) villainEvents.push(h);
+        const d = deepestCleared(c);
+        if (d > deepest) clearsH.push(h);
+        deepest = Math.max(deepest, d);
+      },
     }, {
       afterTrip: c => invest(c, counts),
       sample: (c, h) => {
         const s = sideCaps(c);
-        samples.push({ h, villain: s.steps.villain, hero: s.steps.hero, leading: s.leading, heroesCapped: s.capped.heroes, monstersCapped: s.capped.monsters, started: c.rivalLadder?.lfBase !== undefined });
+        const posted = c.dungeons.flatMap(d => stationedIn(d)).map(uid => c.monsters.find(m => m.uid === uid)?.level ?? 0).sort((a, b) => a - b);
+        const frontier = (c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1)!).n;
+        samples.push({ h, villain: s.steps.villain, hero: s.steps.hero, leading: s.leading, heroesCapped: s.capped.heroes, monstersCapped: s.capped.monsters, started: c.rivalLadder?.lfBase !== undefined,
+          topLevel: Math.max(0, ...c.monsters.map(m => m.level)), postedMedian: posted.length ? posted[posted.length >> 1]! : 0, frontier, monsterCap: s.monsterCap });
         heroLevelEnd = heroLevel(c, AGENT);
       },
     });
@@ -101,6 +114,7 @@ export function leapfrogStudy(seed: string, hours = 40, everyMin = 10): LeapStud
       maxStallH: { whileHeroesCapped, whileMonstersCapped },
       maxGap: Math.max(0, ...live.map(x => Math.abs(x.villain - x.hero))),
       heroLevelEnd, ...counts,
+      clearsH, minutesBetweenClears: clearsH.slice(1).map((t, i) => Math.round((t - clearsH[i]!) * 600) / 10),
     };
   } finally { setFeature(LF, null); }
 }
