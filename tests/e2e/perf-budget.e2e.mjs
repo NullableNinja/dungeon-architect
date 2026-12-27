@@ -66,7 +66,12 @@ async function oneRun(browser, use, name) {
       const where = await page.evaluate(() => {
         const want = /^(open the doors|bring it on|skip tip|got it|skip tour|resume|file these|back to work|back to the dungeon)$/i;
         for (const b of document.querySelectorAll('button')) if (want.test((b.textContent ?? '').trim()) && b.getClientRects().length && !b.disabled) { b.click(); return 'tap'; }
-        if (!document.querySelector('.v5-raid')) document.querySelector('nav[aria-label="Main"] button.v10-defend')?.click();
+        if (!document.querySelector('.v5-raid')) {
+          const go = document.querySelector('nav[aria-label="Main"] .k-gobar-go'); // K1 GO bar: GO is Defend on Dungeons
+          if (!go) document.querySelector('nav[aria-label="Main"] button.v10-defend')?.click();
+          else if (/^(defend|resume-raid)$/.test(go.dataset.go ?? '')) go.click();
+          else document.querySelector('.tw-card[data-hub="dungeons"]')?.click();
+        }
         return document.querySelector('.v5-raid') ? 'raid' : 'outside';
       });
       sawRaid ||= where === 'raid';
