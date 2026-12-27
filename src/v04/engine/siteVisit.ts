@@ -13,6 +13,7 @@
 // Priya's rules (audits/2026-12-24-priya-retention.md §6): no energy; Travel Vouchers never expire and their clock
 // stops while the tray is full; a visit in progress waits on its day; losing costs nothing; the Field Report is a hard
 // stop and the next visit is never started for you; Auto never spends Red Tape or signs the Non-compete Clause.
+import { ladderGateLine } from './ladderGate'; // S5, building levels: the Tavern gates the ladder
 import { createRng, type SeededRng } from '../../engine/rng';
 import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
 import { CLASSES, MONSTERS, TUNING } from './data';
@@ -42,9 +43,10 @@ import {
   type Agent, type Buff, type BuildView, type DayLog, type FieldReport, type FoeSpec, type Fight, type HeroSnap, type IntelLines, type SiteVisitDept, type SiteVisitState, type Stage,
 } from './siteVisitCore';
 import { agentName, deptAt, siteVisitsOpen } from './siteVisitSave';
+import { ladderMilestoneLine, ladderRival, loadLadderFirms } from './rivalLadderFirms'; // C2: a ladder trip's firm (the catalog loads only while rivalLadder is on)
 import { ladderChapter, ladderFoeScale, ladderOn, ladderPay, ladderPowerOf, ladderTier, nextLadderLevel, recordLadder } from './rivalLadder'; // Tommy 2026-12-27: the rival ladder
 export { agentName }; // REX22-07: it lives with the save repair, which rebuilds a lost name
-import { addItems, agentOnRoster, baseGrade, chapSpecial, fieldStart, kitGradeOf, recruitHero, rosterOf, slotKey } from './siteVisitAgents';
+import { addItems, agentOnRoster, baseGrade, chapSpecial, fieldStart, kitGradeOf, recruitHero, rosterCap, rosterOf, slotKey } from './siteVisitAgents';
 import {
   TERM_FOES_PCT, TERM_INTEL_PCT, TERM_TOLL_PCT, briefsAt, cleanTerms, divisionCards, divisionStart, espionageReady, hasNode, industrySpec, nodeById, pinSlotsWith, progressBriefs, termsOpen,
   type TermId, type VisitFacts,
@@ -108,7 +110,14 @@ const chapterTheme = (chapter: number, offset = 0): ThemeId => ORIGINAL_THEME_ID
 export const visitTheme = (v: Pick<SiteVisitState, 'chapter'>) => chapterTheme(v.chapter);
 export const lordTheme = (v: Pick<SiteVisitState, 'chapter'>, day: number) => chapterTheme(v.chapter, Math.max(0, Math.floor(day / VISIT.bossDay) - 1));
 /** v2: the visit's rival (the chapter is the rival, docs/58 §3.2). */
-export const visitRival = (v: Pick<SiteVisitState, 'chapter'>) => rivalOf(v.chapter);
+void loadLadderFirms(); // C2: a no-op with the switch off (the live build never requests the catalog)
+/** The rival a visit plays: a ladder trip's C2 firm (name, premises, signs, CEO) over its chapter's fight; else the chapter's rival. */
+export const visitRival = (v: Pick<SiteVisitState, 'chapter'> & Partial<Pick<SiteVisitState, 'ladder'>>) =>
+  (v.ladder !== undefined ? ladderRival(v.ladder, rivalOf(v.chapter)) : rivalOf(v.chapter));
+/** The rival a Field Report names: a ladder trip's firm, else the chapter's rival. */
+export const reportRival = (r: Pick<FieldReport, 'chapter' | 'ladder'>) => (r.ladder ? ladderRival(r.ladder.level, rivalOf(r.chapter)) : rivalOf(r.chapter));
+/** A ladder trip's milestone line (the firm's, on its 10th-level CEO trip) once completed; null otherwise. */
+export const reportMilestone = (r: Pick<FieldReport, 'ladder'>) => (r.ladder?.completed ? ladderMilestoneLine(r.ladder.level) : null);
 /** The rival's numbers: its leaning over the v1 tuning (docs/58 §3.1). */
 export function tuneOf(chapter: number) {
   const t = rivalOf(chapter).tune;
@@ -134,7 +143,7 @@ export function startVisit(c: CompanyState, index: number, now: number, opts: St
   const a = applicants(c, now)[index] ?? fail('No applicant in that spot.');
   // v2 P8 (docs/58 §5.1 [C7]): the applicant joins the roster when their slot is free, and goes as a Field Agent.
   const dept = deptAt(c, now);
-  const free = dept && !agentOnRoster(dept, a.card) && !rosterOf(dept).some(x => slotKey(x.card) === slotKey(a.card)) && rosterOf(dept).length < FIELD.rosterMax;
+  const free = dept && !agentOnRoster(dept, a.card) && !rosterOf(dept).some(x => slotKey(x.card) === slotKey(a.card)) && rosterOf(dept).length < rosterCap(c);
   return beginVisit(free ? recruitHero(c, a, now).company : c, a, now, opts);
 }
 /** v2 P8: send a Field Agent from the roster (docs/58 §13.1: "Send Mei to Undertow"). */
@@ -148,6 +157,8 @@ export function beginVisit(c: CompanyState, agent: Agent, now: number, opts: Sta
   const dept = deptAt(c, now) ?? { vouchers: 0, nextAt: null, started: 0, filed: 0, chapters: 1, best: {}, agents: {}, intel: 0 };
   // Rival ladder: a trip at a ladder level plays that level's rival firm as its chapter.
   const ladder = ladderOn() && (opts.ladder !== undefined || opts.chapter === undefined) ? Math.max(1, Math.floor(opts.ladder ?? nextLadderLevel(c))) : undefined;
+  // building levels (docs/92): a level in a classification the Tavern has not opened can't be played (GO, Auto, old saves too)
+  { const gate = ladder !== undefined ? ladderGateLine(c, ladder) : null; if (gate) fail(gate); }
   const chapter = ladder !== undefined ? ladderChapter(ladder) : Math.max(1, Math.min(dept.chapters, CHAPTERS, Math.floor(opts.chapter ?? dept.chapters)));
   const no = dept.started;
   const seed = `sv${createRng(c.seed, `sv-visit:${no}`).nextUint32().toString(36)}`;
@@ -967,13 +978,13 @@ export const eliteIntro = (v: Pick<SiteVisitState, 'chapter' | 'day'>, foe: FoeS
  * A CEO's line at its phase card (copy): the day-30 CEO's phase 2, or the Overtime Acting CEO's (the copy's phase 3,
  * since the runtime CEO fights in two phases and the Acting CEO is its second fight). Undefined when the copy has none.
  */
-export const ceoPhaseQuote = (v: Pick<SiteVisitState, 'chapter' | 'day'>): string | undefined => {
-  const lines = rivalOf(v.chapter).ceo.lines;
+export const ceoPhaseQuote = (v: Pick<SiteVisitState, 'chapter' | 'day'> & Partial<Pick<SiteVisitState, 'ladder'>>): string | undefined => {
+  const lines = visitRival(v).ceo.lines;
   return v.day > VISIT.bossDay ? lines?.phase3 : lines?.phase2;
 };
 /** The CEO's phase card line: "Phase 2: Redundancy Round. Mortimer Coalbrook hits very hard." */
-export function phaseLine(v: Pick<SiteVisitState, 'chapter' | 'day'>, phase: 1 | 2): string {
-  const ceo = rivalOf(v.chapter).ceo;
+export function phaseLine(v: Pick<SiteVisitState, 'chapter' | 'day'> & Partial<Pick<SiteVisitState, 'ladder'>>, phase: 1 | 2): string {
+  const ceo = visitRival(v).ceo;
   const p = v.day > VISIT.bossDay ? ceo.phases[2 - phase]! : ceo.phases[phase - 1]!;
   return `Phase ${phase}: ${p.name}. ${ceo.name} ${p.hint}.`;
 }

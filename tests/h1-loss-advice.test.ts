@@ -120,6 +120,11 @@ describe('strengthNote', () => {
   it('a normal-build D1 loss with Long odds gets a concrete line; a state that is not Long gets none', async () => {
     const { nextRaidOdds, oddsBand } = await import('../src/v04/engine/advice');
     const { strengthNote } = await import('../src/v04/engine/strengthNote');
+    // H1 (v0.36.1): a normal-build company. With the walkthrough on (intro), Dungeon 1 is scripted and never lost, so
+    // there is no loss to explain; every other switch may be on.
+    const { setFeature } = await import('../src/v04/engine/features');
+    setFeature('intro', false);
+    try {
     let c = newPlayerCompany('h1-e'), seen = 0;
     for (let k = 0; k < 8 && !c.dungeons[0]!.cleared; k++) {
       const r = playRaid(c, 1); c = r.company;
@@ -137,6 +142,7 @@ describe('strengthNote', () => {
     }
     expect(seen).toBeGreaterThan(0);
     expect(strengthNote(newPlayerCompany('h1-e'), 1)).toBeNull(); // the teaching raid: not Long odds
+    } finally { setFeature('intro', null); }
   });
 });
 

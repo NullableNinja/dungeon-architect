@@ -23,6 +23,7 @@ import { isUnlocked, opensAtLabel, previewOnly, type FeatureId } from '../../eng
 import { vouchersHeld } from '../../engine/siteVisitSave';
 import { competitorStatus, ladderCard } from '../hq/competitorStatus';
 import { introAllows } from '../../engine/intro/progress';
+import { ACT_GATES, actsAllows } from '../../engine/acts/state';
 import { defendState, frontierOf, runFix } from '../defend';
 import type { NavTarget } from '../rooms';
 import { BUILDINGS, facadeOf, todoOf, type FacadeState, type TownArtId } from './buildings';
@@ -53,6 +54,8 @@ export interface HubCard {
   /** Things waiting inside (its places' to-dos): the badge shows only when this is above 0. */
   badge: number;
   action: HubAction | null;
+  /** Building levels (docs/92, preview `buildingLevels`): its level and next-unlock line (town/levels.ts). */
+  lv?: { level: number; line: string };
   /** A small secondary action beside the primary (the Dungeons card's Collect), never the loud button. */
   chip?: HubAction;
   /** The frame each `state` part of the facade shows (its place's state: the Treasury's crates, the Memo's notes). */
@@ -96,6 +99,8 @@ export function trainMaxCost(c: CompanyState): { levels: number; gold: number } 
   for (const core of CORES) for (let l = c.attributes[core] + 1; l <= after.attributes[core]; l++) { levels++; gold += attributeCost(l, c.rank); }
   return { levels, gold };
 }
+/** The Act 1 Tavern's closed sign (docs/90, E6). */
+export const TAVERN_ACT1 = `Under new management · opens after Dungeon ${ACT_GATES.dungeonsCleared}`;
 const SITE_VISIT: NavTarget = { room: 'competitor' };
 /** Hiring is the Monster Mixer's Recruit section (the lead, 2026-12-27; S3 moves every hire there). */
 const HIRE: NavTarget = { room: 'crew' };
@@ -115,7 +120,7 @@ export const HUB: readonly HubDef[] = [
       return { status: c.raid ? `Raid paused · Dungeon ${c.raid.dungeon}` : f('elevator').status, action, chip };
     } },
   // The staff club: recruiting (the Recruit section), the crew, HR's mergers, Careers and the Temp Agency.
-  { id: 'mixer', name: 'Monster Mixer', art: 'lot', places: ['mergers', 'training', 'tempagency'], extras: [], target: { room: 'crew' },
+  { id: 'mixer', name: 'Monster Mixer', art: 'mixer', places: ['mergers', 'training', 'tempagency'], extras: [], target: { room: 'crew' },
     card: (c, _now, _t, f) => {
       const front = frontierOf(c); const idle = breakRoom(c).length;
       const empty = c.raid?.dungeon === front.n ? 0 : emptyDesks(dungeonOf(c, front.n), c);
@@ -200,6 +205,9 @@ export function hubCards(c: CompanyState, now: number, today: string): HubCard[]
     const frames = h.art !== 'lot' && facades.has(h.art) ? f(h.art).frames : undefined;
     const card = { id: h.id, name: h.name, art: h.art, target: h.target, extra: h.extra, links, badge, frames };
     if (h.extra && !h.home) { const x = TOWN_EXTRAS.find(e => e.id === h.extra); if (!x || !shown(x)) return { ...card, hidden: true, status: '', action: null }; }
+    // C3 three acts (preview, `acts`; Tommy 2026-12-27): in Act 1 the Tavern is closed "Under new management" until the
+    // Dungeon 3 clear (E6's engine/acts/state.ts). With the switch off, actsAllows is always true: live is unchanged.
+    if (h.id === 'tavern' && !actsAllows(c, 'tavern')) return { ...card, locked: TAVERN_ACT1, status: TAVERN_ACT1, action: null, badge: 0 };
     const locked = h.feature && !isUnlocked(c, h.feature) ? opensAtLabel(h.feature) : undefined;
     if (locked) return { ...card, locked, status: locked, action: null, badge: 0 };
     const said = safe(() => h.card(c, now, today, f), { status: h.name, action: null as HubAction | null });
@@ -219,7 +227,11 @@ export const duringFirstDungeon = (c: CompanyState): boolean => !dungeonOf(c, 1)
 export function hubShown(c: CompanyState, cards: readonly HubCard[]): HubCard[] {
   const intro = duringFirstDungeon(c);
   // E6: the Mixer lights at b4 (its free hire), the Tavern at b11 (the heroes), the rest at the walkthrough's end.
-  const allowed = (h: HubCard) => h.id === 'dungeons' || introAllows(c, h.id === 'mixer' ? 'town_mixer' : h.id === 'tavern' ? 'town_heroes' : 'town_others');
+  // The Act 1 Tavern (closed by the acts, not the walkthrough) still stands on the street, fenced with its sign, once the
+  // walkthrough is over; `town_heroes` alone would hide it.
+  const actClosed = (h: HubCard) => h.id === 'tavern' && h.locked === TAVERN_ACT1;
+  const allowed = (h: HubCard) => h.id === 'dungeons' || (actClosed(h) ? introAllows(c, 'town_others')
+    : introAllows(c, h.id === 'mixer' ? 'town_mixer' : h.id === 'tavern' ? 'town_heroes' : 'town_others'));
   const out = cards.filter(h => !h.hidden && allowed(h) && !(intro && h.locked));
   // Never an empty Town: before the walkthrough's Tavern beat, Dungeons stands alone.
   return out.length ? out : cards.filter(h => h.id === 'dungeons');

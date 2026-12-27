@@ -33,7 +33,10 @@ import { repairFranchise } from './franchise'; // v0.8 franchise
 import { repairNemesis, repairRaidNemesis } from './nemesis'; // v1.0 docs/50
 import { isDirectiveId, repairBoardMeeting } from './boardMeeting'; // v1.0 R-061
 import { repairIntro } from './intro/state';
+import { repairActs } from './acts/state'; // C3 docs/90
 import { quietVeterans } from './intro/progress'; // v1.0 E6: established companies never see the orientation offer (intro on only) // v1.0 E6 docs/74
+import { repairBuildings } from './buildings'; // H1 h1-035 docs/92
+import { grandfatherBuildings } from './unlocks'; // H1 h1-039
 import { repairSiteVisit, repairSiteVisits } from './siteVisitSave'; // v1 docs/54 (v2: the light repair; the mode itself is a lazy chunk)
 import { repairPackageA } from './outcomeHooks'; // Package A seam
 import { withBestiary } from './bestiary/bestiary'; // v1 E4: the Bestiary slice (absent stays absent with the switch off)
@@ -42,13 +45,28 @@ import { repairLiveEvents } from './liveEvents/state'; // v1.0 E3 live events
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
+/**
+ * The save epoch (Tommy, 2026-12-27: everyone starts fresh for v1). Every save written carries it in the envelope. A save
+ * with no epoch or a lower one is not loaded: the stored copy moves to PRE_EPOCH_KEY (recoverable by hand) and the game
+ * starts a fresh company; a save code or backup from before it is refused with PRE_EPOCH_SAVE. Settings are other keys
+ * and are never touched. Raise it only by the owner's order.
+ */
+export const SAVE_EPOCH = 2;
+export const PRE_EPOCH_KEY = `${V04_SAVE_KEY}:pre-epoch-${SAVE_EPOCH}`;
+export const PRE_EPOCH_SAVE = 'This save is from before the v1 fresh start, so it can’t be loaded. Start a new company.';
+/** The envelope's epoch (0 when absent). */
+export const epochOf = (envelope: unknown): number => {
+  const e = (envelope as { epoch?: unknown } | null)?.epoch;
+  const n = typeof e === 'string' && e.trim() !== '' ? Number(e) : e;
+  return typeof n === 'number' && Number.isFinite(n) ? n : 0;
+};
 
 /**
  * v0.9.2 R-001: `rev` is the save's write counter, kept in the envelope (outside CompanyState) so a tab can tell that
  * another tab wrote since it last read. Optional: saves without it read as revision 0.
  */
 export function encodeSave(company: CompanyState, rev?: number): string {
-  return JSON.stringify(rev === undefined ? { format: FORMAT, version: 2, company } : { format: FORMAT, version: 2, rev, company });
+  return JSON.stringify(rev === undefined ? { format: FORMAT, version: 2, epoch: SAVE_EPOCH, company } : { format: FORMAT, version: 2, rev, epoch: SAVE_EPOCH, company });
 }
 
 /** REX22-02: decodeSave's message for a save written by a newer build (the app shows its own banner for it). */
@@ -69,6 +87,7 @@ export function decodeSave(text: string): CompanyState {
   }
   const envelope = { ...raw, version } as { format?: string; version?: number; company?: Record<string, unknown> };
   if (envelope?.format !== FORMAT || !envelope.company || (envelope.version !== 1 && envelope.version !== 2)) throw new Error('Not a Dungeon Architect save.');
+  if (epochOf(raw) < SAVE_EPOCH) throw new Error(PRE_EPOCH_SAVE); // the v1 fresh start
   const c = envelope.company as unknown as CompanyState & { lineup?: string[] };
   // v0.9.2 R-004 (REX-09): a null, negative or non-finite gold, souls or rank is repaired by sanitizeCompany (to 0, 0
   // and rank 1 at worst) instead of refusing the whole save; only a missing company or crew is refused.
@@ -208,9 +227,10 @@ export function repair(loaded: CompanyState): CompanyState {
   const directors = repairDirectors(c.directors);
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
-  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, intro: rawIntro, liveEvents: rawEvents, redTape: rawWalletTape, careerNotice: rawCareerNotice, rivalLadder: rawLadder, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, intro: rawIntro, acts: rawActs, liveEvents: rawEvents, redTape: rawWalletTape, careerNotice: rawCareerNotice, rivalLadder: rawLadder, buildings: rawBuildings, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
   const nemesis = repairNemesis(rawNemesis), boardMeeting = repairBoardMeeting(rawBoard); // v1.0 docs/50, R-061
   const siteVisit = repairSiteVisit(rawVisit), siteVisits = repairSiteVisits(rawVisits); // v1 docs/54
+  const acts = repairActs(rawActs); // C3: absent stays absent (migrated on first sync, acts on)
   const intro = repairIntro(rawIntro); // v1.0 E6 docs/74: absent stays absent (an old save never sees the walkthrough)
   const liveEvents = repairLiveEvents(rawEvents); // v1.0 E3: absent stays absent
   const lastActive = finite(rawActive) && (rawActive as number) >= 0 ? rawActive as number : undefined; // v1.0 readiness #1
@@ -220,6 +240,7 @@ export function repair(loaded: CompanyState): CompanyState {
   const milestones = repairMilestones(rawMilestones);
   const walletTape = repairWalletRedTape(rawWalletTape); // v1.0 E9: absent stays absent
   const careerNotice = repairCareerNotice(rawCareerNotice); // v1.0 automatic careers: the notice not yet shown
+  const buildings = repairBuildings(rawBuildings); // H1 h1-035: absent stays absent
   const rivalLadder = repairRivalLadder(rawLadder); // Tommy 2026-12-27: the rival ladder (absent stays absent)
   // v0.8 recruiting D2: Exit Interview vouchers, a whole number 0–3 (absent on older saves stays absent).
   const exitVouchers = rawVouchers === undefined ? undefined : Math.min(EXIT_INTERVIEW.cap, Math.max(0, Math.floor(count(rawVouchers))));
@@ -238,12 +259,14 @@ export function repair(loaded: CompanyState): CompanyState {
     ...(walletTape !== undefined ? { redTape: walletTape } : {}), // v1.0 E9 wallet Red Tape
     ...(careerNotice ? { careerNotice } : {}), // v1.0 automatic careers
     ...(rivalLadder ? { rivalLadder } : {}), // the rival ladder
+    ...(buildings ? { buildings } : {}), // H1 h1-035 docs/92
     ...(lossStreak > 0 ? { lossStreak } : {}), // v0.9.2 R-071
     ...(lastActive !== undefined ? { lastActive } : {}), // v1.0 readiness #1
     ...(activeStreak ? { activeStreak } : {}), // v1.0 W2 R-074
     ...(nemesis ? { nemesis } : {}), ...(boardMeeting ? { boardMeeting } : {}), // v1.0 docs/50, R-061
     ...(siteVisit ? { siteVisit } : {}), ...(siteVisits ? { siteVisits } : {}), // v1 docs/54
     ...(intro ? { intro } : {}), // v1.0 E6
+    ...(acts ? { acts } : {}), // C3
     ...(liveEvents ? { liveEvents } : {}), // v1.0 E3 live events
   });
   // v0.8 franchise: parked division tracks get the same floor-plan repair.
@@ -254,12 +277,33 @@ export function repair(loaded: CompanyState): CompanyState {
   // v1.0 E9: with `FEATURES.currencyMerge` on, bones fold into gold and gem dust into gems (identity while off).
   // v1.0 E9: with currencyMerge and liveEvents both on, the event Red Tape tray folds into the wallet (identity otherwise).
   // v1.0 (Tommy, 2026-12-26): a monster at Lv 10+ with no career gets its automatic path (careerAuto.ts), once.
-  return autoCareers(quietVeterans(repairEndless(withBestiary(applyEventTrayFold(applyCurrencyMerge(repairPackageA(migrateBranches(migrateBoardShapes(noted))))))))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
+  return grandfatherBuildings(autoCareers(quietVeterans(repairEndless(withBestiary(applyEventTrayFold(applyCurrencyMerge(repairPackageA(migrateBranches(migrateBoardShapes(noted)))))))))); // H1 h1-039: a save without the buildings slice keeps every department it opened // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
 }
 
-export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {
+/** Whether stored text is one of this game's saves from before SAVE_EPOCH (unreadable text is not: it keeps the error path). */
+export function isPreEpochSave(text: string | null): boolean {
+  if (!text) return false;
+  try { const raw = JSON.parse(text) as { format?: unknown; company?: unknown }; return raw?.format === FORMAT && !!raw.company && epochOf(raw) < SAVE_EPOCH; } catch { return false; }
+}
+/**
+ * The v1 fresh start: a stored save from before SAVE_EPOCH is copied to PRE_EPOCH_KEY (the first copy is kept) and
+ * removed, so the game opens on a fresh company. Idempotent; settings keys are untouched. True when it moved one.
+ */
+export function retirePreEpochSave(storage: Partial<Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>>): boolean {
+  try {
+    const text = storage.getItem?.(V04_SAVE_KEY) ?? null;
+    if (!isPreEpochSave(text) || !storage.setItem || !storage.removeItem) return false;
+    if ((storage.getItem?.(PRE_EPOCH_KEY) ?? null) === null) storage.setItem(PRE_EPOCH_KEY, text!);
+    storage.removeItem(V04_SAVE_KEY);
+    return true;
+  } catch { return false; }
+}
+
+export function loadSave(storage: Pick<Storage, 'getItem'> & Partial<Pick<Storage, 'setItem' | 'removeItem'>>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {
   let text: string | null;
+  retirePreEpochSave(storage); // Tommy 2026-12-27: saves from before the v1 epoch start fresh (kept in PRE_EPOCH_KEY)
   try { text = storage.getItem(V04_SAVE_KEY); } catch (e) { return { status: 'error', message: (e as Error).message }; }
+  if (isPreEpochSave(text)) return { status: 'empty' }; // read-only storage: the old save stays put but is not loaded
   if (text === null) return { status: 'empty' };
   try { return { status: 'ok', company: decodeSave(text) }; } catch (e) { return { status: 'error', message: (e as Error).message }; }
 }

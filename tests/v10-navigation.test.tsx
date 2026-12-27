@@ -6,6 +6,7 @@ import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setFeature } from '../src/v04/engine/features';
 import type { CompanyState } from '../src/v04/engine/company';
 import { awaySummary } from '../src/v04/engine/away';
 import { stationedIn } from '../src/v04/engine/dungeon';
@@ -28,6 +29,11 @@ const TODAY = '2026-12-24';
 const empty = () => ({ mini: [], mid: [], final: [] });
 /** Nobody posted in dungeon n (bosses and rooms). */
 const unstaff = (c: CompanyState, n: number): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === n ? { ...d, bosses: empty(), rooms: {} } : d)) });
+
+// v0.36.2: an established save lands in Act 2 and shows its arrival cards (live); this file guards navigation without them
+// (tests/v1-acts-ui covers the cards), so the acts are pinned off.
+beforeEach(() => { setFeature('acts', false); });
+afterEach(() => { setFeature('acts', null); });
 
 describe('Defend: states and targets', () => {
   it('a fresh company defends its frontier: the next party and its threat read on the button', () => {
@@ -195,8 +201,10 @@ describe('V04App navigation', () => {
       await click(b);
     }
   };
-  const mount = async (save?: string) => {
-    if (save) localStorage.setItem(V04_SAVE_KEY, save);
+  // v0.36.1 (lead): the intro walkthrough is live, so a brand-new company starts in it (v1-intro-* tests cover that).
+  // These tests are about an established player's navigation: with no save given they open the 0.5 h golden company.
+  const mount = async (save: string = fixture('0.5h')) => {
+    localStorage.setItem(V04_SAVE_KEY, save);
     const { V04App } = await import('../src/v04/ui/V04App');
     reactAct(() => root.render(<V04App />));
     await settle(10);
@@ -287,6 +295,10 @@ describe('V04App navigation', () => {
     // Head Office shows the buyout inline (six buildings); the Investor Buyout drawer is still on the Rank room (the HUD ring)
     await click([...document.querySelectorAll<HTMLButtonElement>('button')].find(b => /Open Company$/.test(b.getAttribute('aria-label') ?? '')));
     await vi.waitFor(() => expect(document.querySelector('[data-spot="buyout"]')).not.toBeNull(), { timeout: 5000 });
+    // v0.36.1: with the intro switch live, an established company's first Company visit can open its Case Files guide by
+    // itself; close whatever the game opened, as a player would, so this test starts from the room with no sheet.
+    for (let i = 0; i < 4 && document.querySelector('[role="dialog"]'); i++) await escape();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
     await click(document.querySelector('[data-spot="buyout"]'));
     await settle(20);
     const buyout = dialog('Investor Buyout')!;

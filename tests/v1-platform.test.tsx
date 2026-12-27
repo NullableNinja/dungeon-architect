@@ -53,7 +53,7 @@ describe('save codes: export and import', () => {
     const code = exportCode(company(), { at: 5 });
     expect(readCode(code.slice(0, code.length / 2) + '}')).toMatchObject({ ok: false, reason: 'damaged' });
     // Parses, but the crew is missing: decodeSave refuses it, exactly as it would a stored save.
-    expect(readCode('{"format":"dungeon-architect-v04","version":2,"company":{"seed":"x"}}')).toMatchObject({ ok: false, reason: 'damaged' });
+    expect(readCode('{"format":"dungeon-architect-v04","version":2,"epoch":2,"company":{"seed":"x"}}')).toMatchObject({ ok: false, reason: 'damaged' });
     for (const bad of ['', 'null', '[]', '{"format":"dungeon-architect-v04"}']) expect(readCode(bad).ok).toBe(false);
   });
 
@@ -71,7 +71,7 @@ describe('save codes: export and import', () => {
     const r = readCode(JSON.stringify({ ...env, version: SAVE_VERSION + 1 }));
     expect(r).toMatchObject({ ok: false, reason: 'newer' });
     expect(!r.ok && r.message).toMatch(/newer version/);
-    const v1 = { format: 'dungeon-architect-v04', version: 1, company: { seed: 'old', gold: 10, souls: 0, rank: 1, attributes: env.company.attributes, soulLevels: env.company.soulLevels, monsters: [], inventory: [] } };
+    const v1 = { format: 'dungeon-architect-v04', version: 1, epoch: 2, company: { seed: 'old', gold: 10, souls: 0, rank: 1, attributes: env.company.attributes, soulLevels: env.company.soulLevels, monsters: [], inventory: [] } };
     expect(readCode(JSON.stringify(v1)).ok).toBe(true);
   });
 

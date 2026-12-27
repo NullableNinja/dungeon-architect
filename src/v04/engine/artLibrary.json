@@ -4311,6 +4311,29 @@
     }
    }
   },
+  "mixer": {
+   "w": 600,
+   "h": 900,
+   "emblem": {
+    "x": 253,
+    "y": 458,
+    "w": 96,
+    "h": 155
+   },
+   "door": {
+    "x": 382,
+    "y": 680,
+    "w": 161,
+    "h": 190
+   },
+   "top": 29,
+   "lit": {
+    "x": 25,
+    "y": 156,
+    "w": 552,
+    "h": 737
+   }
+  },
   "noticeboard": {
    "w": 216,
    "h": 398,
@@ -4404,6 +4427,29 @@
   "skyline-near": {
    "w": 2048,
    "h": 420
+  },
+  "store": {
+   "w": 600,
+   "h": 900,
+   "emblem": {
+    "x": 253,
+    "y": 330,
+    "w": 93,
+    "h": 132
+   },
+   "door": {
+    "x": 48,
+    "y": 680,
+    "w": 130,
+    "h": 190
+   },
+   "top": 23,
+   "lit": {
+    "x": 60,
+    "y": 157,
+    "w": 475,
+    "h": 742
+   }
   },
   "tavern": {
    "w": 680,
@@ -4799,6 +4845,246 @@
   "nemesis_trophy",
   "stamp_nemesis_defeated"
  ],
+ "bestiary": {
+  "accessory_epic": {
+   "w": 160,
+   "h": 160,
+   "baked": true
+  },
+  "accessory_legendary": {
+   "w": 160,
+   "h": 160,
+   "baked": true
+  },
+  "accessory_mythic": {
+   "w": 160,
+   "h": 160,
+   "baked": true
+  },
+  "accessory_rare": {
+   "w": 160,
+   "h": 160,
+   "baked": true
+  },
+  "accessory_uncommon": {
+   "w": 160,
+   "h": 160,
+   "baked": true
+  },
+  "bio_frame": {
+   "w": 240,
+   "h": 260,
+   "window": {
+    "x": 12,
+    "y": 12,
+    "w": 216,
+    "h": 216
+   }
+  },
+  "folder_classified": {
+   "w": 216,
+   "h": 216
+  },
+  "frame_common": {
+   "w": 240,
+   "h": 260,
+   "window": {
+    "x": 12,
+    "y": 12,
+    "w": 216,
+    "h": 216
+   }
+  },
+  "frame_epic": {
+   "w": 240,
+   "h": 260,
+   "window": {
+    "x": 12,
+    "y": 12,
+    "w": 216,
+    "h": 216
+   }
+  },
+  "frame_legendary": {
+   "w": 240,
+   "h": 260,
+   "window": {
+    "x": 12,
+    "y": 12,
+    "w": 216,
+    "h": 216
+   }
+  },
+  "frame_mythic": {
+   "w": 240,
+   "h": 260,
+   "window": {
+    "x": 12,
+    "y": 12,
+    "w": 216,
+    "h": 216
+   }
+  },
+  "frame_rare": {
+   "w": 240,
+   "h": 260,
+   "window": {
+    "x": 12,
+    "y": 12,
+    "w": 216,
+    "h": 216
+   }
+  },
+  "frame_uncommon": {
+   "w": 240,
+   "h": 260,
+   "window": {
+    "x": 12,
+    "y": 12,
+    "w": 216,
+    "h": 216
+   }
+  },
+  "poster_paper": {
+   "w": 720,
+   "h": 1040
+  },
+  "wing_board": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "wing_crew": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "wing_grades": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "wing_sites": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "wing_visitors": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  }
+ },
+ "events": {
+  "banner-fire_drill": {
+   "w": 640,
+   "h": 240
+  },
+  "banner-rain_check": {
+   "w": 640,
+   "h": 240
+  },
+  "banner-shred_week": {
+   "w": 640,
+   "h": 240
+  },
+  "finale-shred_week": {
+   "w": 960,
+   "h": 640
+  },
+  "icon-brownie_point": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "icon-raffle_ticket": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "icon-swag_bag": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "icon-ticket_stub": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "jackpot-big_bin": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "jackpot-discretionary_fund": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "jackpot-filing_cabinet": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "jackpot-podium": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "jackpot-punch_bowl": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "shredder-bin": {
+   "w": 72,
+   "h": 128,
+   "frames": 9
+  },
+  "shredder-machine": {
+   "w": 680,
+   "h": 940
+  },
+  "shredder-memo": {
+   "w": 48,
+   "h": 48,
+   "baked": true
+  },
+  "shredder-mouth": {
+   "w": 176,
+   "h": 48
+  },
+  "shredder-peg": {
+   "w": 32,
+   "h": 16
+  },
+  "sticker-agenda_item": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "sticker-budget_line": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "sticker-confidential_bin": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "sticker-party_invite": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "sticker-receipt": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  }
+ },
  "portraitStages": {
   "basement": {
    "walk_1": {
