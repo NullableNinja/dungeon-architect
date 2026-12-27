@@ -10801,6 +10801,36 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-076 -->
+### 20261227-claude-demo1-076 — v0.35.5: I1 v1-ui 1b1ffbdc (Q3 d33f75d0: routes on the GO bar; I1's goBar leftovers fix)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base c6a3b4e9 (v0.35.4), whose full live e2e was 182 passed, 2 skipped, 0 failed.
+- Merged: v1-ui @ 1b1ffbdc.
+- Resolutions:
+  - RaidView and s2-raid-hud keep v1-demo's (S2's) wording.
+  - perf-budget.e2e takes I1's GO-bar-only navigation and keeps H1's `away-collect`.
+  - TownScreen: both sides had removed a duplicate `featureOn` import, so the merge left none. One is restored, for S7's ClearanceLine.
+- Version 0.35.5 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4128 passed, 0 failed.
+  - Entry JS 549,213; liveJs 816,747 / 950,000; allJs 921,688 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-076.md).
+
+<!-- change: 20261227-claude-demo1-075 -->
+### 20261227-claude-demo1-075 — v0.35.4: H1 b48eb290 (the away sheet is modal; "Close" case), S2 57f9919f (ClearanceLine in Dungeons, stamp on one line), S5 cf29e3b2 (Site Visit a11y); the v0.35.3 release merged back
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base d289f7a6 (the v0.35.3 release with the v0.35.2 live record), whose content d0ae54ad passed full live e2e: 182 passed, 2 skipped, 0 failed.
+- Merged: commits b48eb290 and 57f9919f, and s5 @ cf29e3b2.
+- Resolutions:
+  - paper.tsx: `aria-modal={modal ? 'true' : 'false'}`. H1's `modal` prop, without its GO_BAR_MODELESS test, because the goBar switch is retired.
+  - v08-away-goals takes H1's modal assertion.
+  - RaidView and s2-raid-hud take S2's own version of the raid.back removal, which matches demo1-074's.
+- Version 0.35.4 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4127 passed, 0 failed.
+  - Entry JS 549,218; liveJs 816,743 / 950,000; allJs 921,678 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-075.md).
+
 <!-- change: 20261227-claude-demo1-074 -->
 ### 20261227-claude-demo1-074 — v0.35.3: I1 round 50 (bf4b8318), S2 1c1206b7 (raid wallet 44 px, party name wraps), H1 b1f6e9b4 (GO never dead-loops on the Board Meeting or acts behind the away sheet), K1 89e3d09d (tall popups stay above the bar; GO shows the full task); the v0.35.2 release merged back
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 703137da (demo1-073 with the lead's C1 fixes), whose full live e2e was 178 passed, 2 skipped, 0 failed.
@@ -12812,6 +12842,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - perf-budget.e2e's runner now presses GO's `away-collect` too (it only pressed Defend or Resume, so it stuck behind the sheet).
   - Gates: tsc 0; vitest 4131 passed; e2e both sizes 178 passed (with the perf runner fixed), 2 skipped; perf-budget 20 h median 96 / 84 ms. [Work log](worklogs/claude/20261227-claude-h1-031.md).
 
+<!-- change: 20261227-claude-v1-k1-058 -->
+### 20261227-claude-v1-k1-058 — GO bar layout: a tall popup keeps its buttons above the bar (C1 B3); GO's task line shows the price (C1 finding #1)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), from Q3's triage of C1. `.ds-popup` is capped at the height above the bar; GO's task wraps to two lines inside the same 60 px button. New e2e `k1-gobar-layout` (both checks failed before, pass now).
+- **Gates:** tsc 0; vitest 4119 passed, 0 failed; e2e live 182 passed, 2 skipped. B2 (GO behind the away sheet) needs a lead ruling; the work log has the recommendation. [Work log](worklogs/claude/20261227-claude-v1-k1-058.md).
+<!-- change: 20261227-claude-v0352-live-001 -->
+### 20261227-claude-v0352-live-001 — v0.35.2 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.2 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 202e2731 (bundle index-Dxy5t-vu.js) after 70 s. Live phone smoke: 178 passed .
 <!-- change: 20261227-claude-h1-032 -->
 ### 20261227-claude-h1-032 — the away sheet is modal under every bar; GO on it reads "Collect all" or "Close" (the lead's B2 follow-up)
 - Date: 2026-12-27 UTC. Actor: Claude (H1). **Cross-file edit authorised by the lead** (R4 has no live session): the "While you were away" sheet's modality.
@@ -12819,10 +12857,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - `ui/AwayGoals.tsx`: the away sheet passes `modal`.
   - `ui/shell/GoBar.tsx`: the lead's B2 ruling, the sheet's primary action. GO reads "Collect all" when there is something to collect, else "Close" (`away-close`); both run `onCollect`, which banks (a no-op when empty) and closes the sheet.
 - Evidence: tests/v08-away-goals.test.tsx (the away sheet is aria-modal="true" with the GO bar on) and a new "Close" case in tests/h1-go-loops.test.ts both failed before; tsc 0; vitest 4132 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-032.md).
-<!-- change: 20261227-claude-v1-k1-058 -->
-### 20261227-claude-v1-k1-058 — GO bar layout: a tall popup keeps its buttons above the bar (C1 B3); GO's task line shows the price (C1 finding #1)
-- Date: 2026-12-27 UTC. Actor: Claude (K1), from Q3's triage of C1. `.ds-popup` is capped at the height above the bar; GO's task wraps to two lines inside the same 60 px button. New e2e `k1-gobar-layout` (both checks failed before, pass now).
-- **Gates:** tsc 0; vitest 4119 passed, 0 failed; e2e live 182 passed, 2 skipped. B2 (GO behind the away sheet) needs a lead ruling; the work log has the recommendation. [Work log](worklogs/claude/20261227-claude-v1-k1-058.md).
+<!-- change: 20261227-claude-v1-s2-039 -->
+### 20261227-claude-v1-s2-039 — S2/R2 (preview): the clearance line shows on the statement too (the Dungeons room shows it while a raid result is up); the Big Call stamp stays on one line; the raid's in-page back goes (the GO bar is permanent)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on the lead's items from Q3's sweep. [Work log](worklogs/claude/20261227-claude-v1-s2-039.md).
 
 <!-- change: 20261227-claude-v1-q3-015 -->
 ### 20261227-claude-v1-q3-015 — triage of ChatGPT's C1 playthrough on v0.35.1: three live GO bugs, C1's four findings still open
@@ -12866,10 +12903,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Q3 (v1-ui 047a4d9c, 390×844 and 360×740): the Handbook drawer's EXAMPLE `.v6-label` measured 4.45:1 (#cc3a17 on #fcefe7).
 - help.css: the existing `.v6h-example .v6-label` rule now uses the theme's text token `--v9-tomato-ink` (#a8300f), which is 6.02:1 on the same tint. No new selector (CSS baseline unchanged).
 - Gates: v1-system-lint and v06-help 57 passed. [Work log](worklogs/claude/20261227-claude-s6-051.md).
-
-<!-- change: 20261227-claude-v1-s2-039 -->
-### 20261227-claude-v1-s2-039 — S2/R2 (preview): the clearance line shows on the statement too (the Dungeons room shows it while a raid result is up); the Big Call stamp stays on one line; the raid's in-page back goes (the GO bar is permanent)
-- Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on the lead's items from Q3's sweep. [Work log](worklogs/claude/20261227-claude-v1-s2-039.md).
 
 <!-- change: 20261227-claude-v1-i1-055 -->
 ### 20261227-claude-v1-i1-055 — I1: H1 B1/B2 plus aria-modal away sheet, S5 Site Visit a11y, S6 Help links, S2 ClearanceLine on the Statement merged; all C1 GO bugs in
@@ -12943,3 +12976,4 @@ Each commit must include at least one new change marker. Include date/time with 
   - Bundle: entry 571,875 / 575,000; allJs 930,028 / 950,000.
   - Phone e2e: 178 passed, 2 skipped.
   - [Work log](worklogs/claude/20261227-claude-v1-a1-034.md).
+
