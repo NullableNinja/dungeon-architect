@@ -53,17 +53,27 @@ def thumbnail_difference(first, second):
 DEDICATED_V1_LEGACY = {
     ('basement', 'battle'),
     ('basement', 'boss_final'),
+    ('basement', 'boss_mid'),
+    ('basement', 'boss_mini'),
     ('crypt', 'battle'),
     ('crypt', 'boss_final'),
+    ('crypt', 'boss_mid'),
+    ('crypt', 'boss_mini'),
     ('foundry', 'battle'),
     ('foundry', 'boss_final'),
+    ('foundry', 'boss_mid'),
+    ('foundry', 'boss_mini'),
     ('kitchen', 'battle'),
     ('postal', 'battle'),
     ('sewer', 'battle'),
     ('sewer', 'boss_final'),
+    ('sewer', 'boss_mid'),
+    ('sewer', 'boss_mini'),
     ('tower', 'battle'),
     ('vault', 'battle'),
     ('vault', 'boss_final'),
+    ('vault', 'boss_mid'),
+    ('vault', 'boss_mini'),
 }
 
 
