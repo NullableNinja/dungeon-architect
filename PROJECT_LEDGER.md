@@ -10809,6 +10809,23 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-059 -->
+### 20261227-claude-demo1-059 — v0.34.2, corrected: S3 039786e2 (keep fee 1.0×), K1's −9 KB pass, E9 two sides (`leapfrog: P`), Q2 guards, release branch merged back
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 110cefa9 (demo1-058). That head carried S3 9c38dd51, the keep-fee change; the lead was told not to release it.
+- Merged:
+  - the release branch focused-ptolemy @ 87a333c3 (the v0.34.0 live record and 0.34.1);
+  - k1 @ ce7ba96d (the wallet and manage sheets as chunks, 5-character art hashes: −9,025 B);
+  - s3 @ 039786e2 (reverts 9c38dd51: keep fee 1.0×, `TRIAL_RULES = { max: 2, perRefresh: 1 }`, the same code as 357b87db);
+  - E9 @ 24552e4a (two sides; Q2 green 36/36, while a03c3358 is not yet confirmed);
+  - q2 @ 1b9b59e8 (the two-sides and recruit-tier guards, and the studies).
+- features.ts: `leapfrog: P` (on in preview, off live) as the lead's one-line approved change; `recruitTiers` stays P.
+- Evidence:
+  - tsc 0; vitest 4078 passed, 0 failed. On the first run tests/v1-intro-wiring "raid 1 is won…" failed once; it passed on the re-run and alone (about 600 ms), and E6 has been told.
+  - Entry JS 563,350 / 575,000.
+  - Full e2e, live build with the GO bar on (phone + small): 178 passed, 2 skipped, 0 failed (15.3 min).
+  - Preview e2e on 110cefa9: 177 passed, 1 failed (a11y:214, Big Call, S2's board framing, already known), 4 skipped. That run's test files changed under it during the merges, so the total is indicative.
+  - [Work log](worklogs/claude/20261227-claude-demo1-059.md).
+
 <!-- change: 20261227-claude-demo1-058 -->
 ### 20261227-claude-demo1-058 — v0.34.2: S5 PS1 portraits and Site Visit map fix, A1 trueScale and look tags, E6 names2, S3 trial limits (each self-funded on the entry)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base bb637b23 (0.34.1).
