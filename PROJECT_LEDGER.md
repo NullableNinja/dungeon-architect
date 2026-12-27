@@ -10441,6 +10441,58 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-036 — Q2: rival-ladder guards record the lead's rulings (inclusive +100% Market Share bound; the sim's trip driver)
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 67b2f861.
 - Guard text updated and the rulings passed to E9. The guards still wait on the engine. [Work log](worklogs/claude/20261227-claude-v1-q2-036.md).
+<!-- change: 20261227-claude-v1-q2-037 -->
+### 20261227-claude-v1-q2-037 — Q2: rival-ladder guards on E9's real API; guard 1 (formula, from L216) and guard 3 (30.1 h a class) fail on E9's befca546, reported
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 9b48491c; measured on a scratch merge with origin/claude/v1-e9 befca546.
+- Guards 2 and 4 pass, and so does the in-play half of guard 1. marcus `drive` gets an optional `between` hook. Ship gate #4: full suite on the ship config has 0 failures. [Work log](worklogs/claude/20261227-claude-v1-q2-037.md).
+<!-- change: 20261227-claude-v1-q2-038 -->
+### 20261227-claude-v1-q2-038 — Q2: ship gate #4 green: full suite 3,649 / 0 failed, LONG 172 / 0 failed (econV2 + currencyMerge on)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 67b2f861 (v1-build a5fdd43f).
+- No failures left for the economy gate. [Work log](worklogs/claude/20261227-claude-v1-q2-037.md), addendum.
+<!-- change: 20261227-claude-v1-q2-039 -->
+### 20261227-claude-v1-q2-039 — Q2: rival-ladder guards follow the lead's re-rulings (gold cap 2.5, class 1 in 6–12 h and classes 2+ in 20–45 h, ≤ 8 forges / ≤ 25 recruits, ledger ≤ +50% total / +15% by 40 h)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 6f03fc16.
+- On E9's befca546 these guards fail: class 1 takes 22.1 h, Intel buys 134 forges, the ledger reaches +30%. E9 is retuning. [Work log](worklogs/claude/20261227-claude-v1-q2-039.md).
+<!-- change: 20261227-claude-v1-q2-040 -->
+### 20261227-claude-v1-q2-040 — Q2: rival-ladder guards follow the lead's second set of rulings (class 1 15–25 h, Market Share +10–25%, first-try win bands, matched − best ≤ 15); the study lands, loaded lazily
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On a3f14877.
+- On E9's 9a8b71d5: the fast checks pass (10/10), and the 40 h set has 4 passed, 4 failed (99.5% first-try wins, matched − best 92, 12 forges, ledger +25%). E9 is retuning. [Work log](worklogs/claude/20261227-claude-v1-q2-040.md).
+<!-- change: 20261227-claude-v1-q2-041 -->
+### 20261227-claude-v1-q2-041 — Q2: the rival-ladder study records agent power; on E9's e9-024 Intel passes, and win rates (98%) and matched − best (85–93) fail
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On f2efb7cb.
+- The company outruns one level a trip early on (h7: best 9, matched 97). A target curve went to E9, and the lead has a question on the spec's ×28.7 per class. [Work log](worklogs/claude/20261227-claude-v1-q2-041.md).
+<!-- change: 20261227-claude-v1-q2-042 -->
+### 20261227-claude-v1-q2-042 — Q2: the rival ladder's 10th-level and class-first win-rate guards pool 32 seeds (lead)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 9da97beb.
+- Cached per-seed studies; ordinary levels and the other guards stay at 8 seeds. The lead's curve ruling went to E9. [Work log](worklogs/claude/20261227-claude-v1-q2-042.md).
+<!-- change: 20261227-claude-v1-q2-043 -->
+### 20261227-claude-v1-q2-043 — Q2: two-sides guards planned (leadership 25–75%, no stall > 30 min, gap ≤ 1 cap step, Farm ≤ 8 h and ≤ supervisor pay); scaffold as todos
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 5fa64f2e.
+- The proposed contract went to E9; the guards wait on E9's leapfrog module. [Work log](worklogs/claude/20261227-claude-v1-q2-043.md).
+<!-- change: 20261227-claude-v1-q2-044 -->
+### 20261227-claude-v1-q2-044 — Q2: two-sides guard 3 uses the lead's cap step (a dungeon cleared against a 10th-level milestone; gap ≤ 2)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On b60a28b1.
+- The definition went to E9. [Work log](worklogs/claude/20261227-claude-v1-q2-044.md).
+<!-- change: 20261227-claude-v1-q2-045 -->
+### 20261227-claude-v1-q2-045 — Q2: the rival ladder's jump guard reads the trip's foe scale; on E9's e9-025, class 1 (26.3 h) and the gap (16) are in tension, for the lead
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 69556340.
+- Fast checks 11/11. On the LONG set the win-rate, Intel, ledger, Market Share and pace-2+ guards pass. [Work log](worklogs/claude/20261227-claude-v1-q2-045.md).
+<!-- change: 20261227-claude-v1-q2-046 -->
+### 20261227-claude-v1-q2-046 — Q2: rival-ladder guards follow the lead's rulings (class 1 15–28 h; the gap guard skips the first 2 h after trips open; cheapest Intel buy ≤ 2 trips)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 19be800a.
+- Rerunning on E9's e9-026. [Work log](worklogs/claude/20261227-claude-v1-q2-046.md).
+<!-- change: 20261227-claude-v1-q2-047 -->
+### 20261227-claude-v1-q2-047 — Q2: Farm mode guards (≤ 8 h, ≤ supervisor away gold, every golden save) pass on E9's e9-027; the ladder study spends Intel in every sink
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 56378c9f.
+- On e9-026: class-first 62.5% (32 seeds) and the gap of 47 (L143) fail. The gap is for the lead. [Work log](worklogs/claude/20261227-claude-v1-q2-047.md).
+<!-- change: 20261227-claude-v1-q2-048 -->
+### 20261227-claude-v1-q2-048 — Q2: the rival-ladder gap guard is checked at class boundaries only (lead, option (a))
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 41b64edb.
+- matched − best ≤ 15 on each new class's first trip. [Work log](worklogs/claude/20261227-claude-v1-q2-048.md).
+<!-- change: 20261227-claude-v1-q2-049 -->
+### 20261227-claude-v1-q2-049 — Q2: rival-ladder Intel guards for the lead's "Sell market intel" sink (pile ≤ max(5 trips, next capped price); a buy or sale every ≤ 15 trips; a trip's Intel sells for ≤ 20% of its gold)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On db99ba5d.
+- The study saves toward the cheapest capped buy and sells the surplus. The rulings went to E9. [Work log](worklogs/claude/20261227-claude-v1-q2-049.md).
 
 <!-- change: 20261227-claude-v1-q3-011 -->
 ### 20261227-claude-v1-q3-011 — the navigation route table and depth test (Tommy's approved case study)
