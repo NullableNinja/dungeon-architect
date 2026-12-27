@@ -50,10 +50,44 @@ def thumbnail_difference(first, second):
     return sum(ImageStat.Stat(difference).mean) / 3
 
 
+DEDICATED_V1_LEGACY = {
+    ('basement', 'battle'),
+    ('basement', 'boss_final'),
+    ('basement', 'boss_mid'),
+    ('basement', 'boss_mini'),
+    ('crypt', 'battle'),
+    ('crypt', 'boss_final'),
+    ('crypt', 'boss_mid'),
+    ('crypt', 'boss_mini'),
+    ('foundry', 'battle'),
+    ('foundry', 'boss_final'),
+    ('foundry', 'boss_mid'),
+    ('foundry', 'boss_mini'),
+    ('kitchen', 'battle'),
+    ('kitchen', 'boss_final'),
+    ('kitchen', 'boss_mid'),
+    ('kitchen', 'boss_mini'),
+    ('postal', 'battle'),
+    ('postal', 'boss_final'),
+    ('postal', 'boss_mid'),
+    ('postal', 'boss_mini'),
+    ('sewer', 'battle'),
+    ('sewer', 'boss_final'),
+    ('sewer', 'boss_mid'),
+    ('sewer', 'boss_mini'),
+    ('tower', 'battle'),
+    ('tower', 'boss_final'),
+    ('tower', 'boss_mid'),
+    ('tower', 'boss_mini'),
+    ('vault', 'battle'),
+    ('vault', 'boss_final'),
+    ('vault', 'boss_mid'),
+    ('vault', 'boss_mini'),
+}
+
+
 def expected_file(biome, kind, variant):
-    dedicated = ((biome in ('basement', 'crypt', 'vault', 'sewer', 'foundry') and kind == 'battle')
-                 or (biome, kind) == ('vault', 'boss_final'))
-    if biome in NEW_DUNGEONS or variant != 1 or dedicated:
+    if biome in NEW_DUNGEONS or variant != 1 or (biome, kind) in DEDICATED_V1_LEGACY:
         return f'{biome}-{kind}-v{variant}.webp', False
     return f'../{biome}/{kind}.webp', True
 

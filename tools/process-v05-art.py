@@ -190,6 +190,21 @@ def scale_overrides() -> dict[tuple[str, str], dict]:
 
 
 SCALE_OVERRIDES: dict[tuple[str, str], dict] = {}
+# Fit-to-box view of a true-scale look (A1, 2026-12-27): the true-scale cell paints a tiny creature in its bottom
+# quarter, so a card or portrait that draws the whole cell shows it tiny. FIT_CROP[group][look] = [left, top, right,
+# bottom] of the art over BOTH cells (alpha > 40), as fractions of the cell; ui/art05.tsx (StripBox) zooms the strip so
+# the art fills the box as the old fit-to-box art did. trueScale callers ignore it. Written to engine/fitCrop.json.
+FIT_CROP: dict[str, dict[str, list[float]]] = {'characters': {}, 'monsters': {}}
+
+
+def record_fit_crop(group: str, look: str, strip: Image.Image) -> None:
+    size = strip.height
+    boxes = [strip.crop((x, 0, x + size, size)).getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox() for x in (0, size)]
+    boxes = [b for b in boxes if b]
+    if boxes:
+        l, t = min(b[0] for b in boxes), min(b[1] for b in boxes)
+        r, btm = max(b[2] for b in boxes), max(b[3] for b in boxes)
+        FIT_CROP[group][look] = [round(l / size, 3), round(t / size, 3), round(r / size, 3), round(btm / size, 3)]
 
 
 def character_scale(w: Writer, anomalies: list[str]) -> int:
@@ -203,6 +218,7 @@ def character_scale(w: Writer, anomalies: list[str]) -> int:
         strip = im.resize((512, 256), Image.LANCZOS)
         w.save(strip, out / group / f'{look}.webp')
         record_metrics(group, look, strip)
+        record_fit_crop(group, look, strip)
     return len(SCALE_OVERRIDES)
 
 
@@ -1125,6 +1141,8 @@ def main(argv: list[str] | None = None) -> None:
     (engine / 'artLibrary.json').write_text(json.dumps(library, indent=1) + '\n')
     metrics = {g: dict(sorted(v.items())) for g, v in LOOK_METRICS.items()}
     (engine / 'lookMetrics.json').write_text(json.dumps(metrics, separators=(',', ':')) + '\n')
+    crops = {g: dict(sorted(v.items())) for g, v in FIT_CROP.items()}
+    (engine / 'fitCrop.json').write_text(json.dumps(crops, separators=(',', ':')) + '\n')
     print(f'encoded {len(w.pending)}, unchanged {w.skipped}, removed {len(stale)} stale')
 
     total = sum(p.stat().st_size for p in written)

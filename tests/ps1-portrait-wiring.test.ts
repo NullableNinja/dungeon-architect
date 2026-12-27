@@ -33,7 +33,7 @@ describe('portrait stages PS1 wiring', () => {
     expect(secretRoom('postal').portrait?.floorY).toBe(1370);
   });
 
-  it('a premises without portrait panels keeps its 960×640 stages', () => {
-    expect(roomUrl(0, 8).portrait).toBeUndefined(); // A1: chapter 8 (executive) gets portrait panels last; PS2 filled chapters 1–4
+  it('since PS5 every premises draws its portrait panels: no 960×640 walk stage is left (A1, Row 2 PS3–PS5)', () => {
+    for (let ch = 1; ch <= 8; ch++) for (let i = 0; i < 16; i++) expect(roomUrl(i, ch).portrait, `chapter ${ch} room ${i}`).toBeDefined();
   });
 });
