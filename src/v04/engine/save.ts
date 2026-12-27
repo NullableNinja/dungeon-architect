@@ -33,6 +33,7 @@ import { repairFranchise } from './franchise'; // v0.8 franchise
 import { repairNemesis, repairRaidNemesis } from './nemesis'; // v1.0 docs/50
 import { isDirectiveId, repairBoardMeeting } from './boardMeeting'; // v1.0 R-061
 import { repairIntro } from './intro/state';
+import { repairActs } from './acts/state'; // C3 docs/90
 import { quietVeterans } from './intro/progress'; // v1.0 E6: established companies never see the orientation offer (intro on only) // v1.0 E6 docs/74
 import { repairSiteVisit, repairSiteVisits } from './siteVisitSave'; // v1 docs/54 (v2: the light repair; the mode itself is a lazy chunk)
 import { repairPackageA } from './outcomeHooks'; // Package A seam
@@ -208,9 +209,10 @@ export function repair(loaded: CompanyState): CompanyState {
   const directors = repairDirectors(c.directors);
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
-  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, intro: rawIntro, liveEvents: rawEvents, redTape: rawWalletTape, careerNotice: rawCareerNotice, rivalLadder: rawLadder, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, intro: rawIntro, acts: rawActs, liveEvents: rawEvents, redTape: rawWalletTape, careerNotice: rawCareerNotice, rivalLadder: rawLadder, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
   const nemesis = repairNemesis(rawNemesis), boardMeeting = repairBoardMeeting(rawBoard); // v1.0 docs/50, R-061
   const siteVisit = repairSiteVisit(rawVisit), siteVisits = repairSiteVisits(rawVisits); // v1 docs/54
+  const acts = repairActs(rawActs); // C3: absent stays absent (migrated on first sync, acts on)
   const intro = repairIntro(rawIntro); // v1.0 E6 docs/74: absent stays absent (an old save never sees the walkthrough)
   const liveEvents = repairLiveEvents(rawEvents); // v1.0 E3: absent stays absent
   const lastActive = finite(rawActive) && (rawActive as number) >= 0 ? rawActive as number : undefined; // v1.0 readiness #1
@@ -244,6 +246,7 @@ export function repair(loaded: CompanyState): CompanyState {
     ...(nemesis ? { nemesis } : {}), ...(boardMeeting ? { boardMeeting } : {}), // v1.0 docs/50, R-061
     ...(siteVisit ? { siteVisit } : {}), ...(siteVisits ? { siteVisits } : {}), // v1 docs/54
     ...(intro ? { intro } : {}), // v1.0 E6
+    ...(acts ? { acts } : {}), // C3
     ...(liveEvents ? { liveEvents } : {}), // v1.0 E3 live events
   });
   // v0.8 franchise: parked division tracks get the same floor-plan repair.
