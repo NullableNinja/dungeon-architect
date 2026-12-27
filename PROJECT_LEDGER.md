@@ -12738,3 +12738,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - The spec's two `test.fail()` markers live on `codex/c1`; its owner flips them when C1 merges.
 - [Work log](worklogs/claude/20261227-claude-v1-q3-017.md).
 
+
+<!-- change: 20261227-claude-v1-i1-054 -->
+### 20261227-claude-v1-i1-054 — I1: K1 B3 and GO caption, S2 raid wallet and party name, Q3 routes on the GO bar, v1-build merged; duplicate featureOn import and S2's goBar branch fixed after the switch's deletion
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.35.3.
+- Merged K1 89e3d09d, S2 1c1206b7, Q3 d33f75d0 and v1-build 0110561f. Fixed: TownScreen duplicate import; RaidView and s2-raid-hud without `featureOn('goBar')`. Entry JS 549,061; liveJs 816,133; allJs 921,069.
+- Gates: tsc 0; typecheck 0; vitest 4,122 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-054.md).
