@@ -10810,6 +10810,39 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-090 -->
+### 20261227-claude-demo1-090 — v0.36.2: H1 1cfd6cee (GO mirrors an open surface's primary) and E6 e67d1318 (the Act 1 Tavern mark waits), version 0.36.2
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-089 (c8625dbc: tsc 0; vitest 4380/0; live e2e 195/3/0; LONG 36; entry 556,897; allJs 958,324). The bump was the lead's order.
+- Merged:
+  - H1 1cfd6cee (h1-038, the overlay B2 extension): clean apart from the ledger.
+  - E6 e67d1318: `b11.heroes` waits while the acts keep the Tavern closed; the Forge coach mark stays inert behind buildingLevels P. This branch also carries E6's earlier acts flip, 1e95a956.
+- Conflicts:
+  - E6's own acts and intro test files took E6's newest side: v1-acts, v1-acts-ui, v1-intro-engine, v1-intro-staging.
+  - features.ts, v1-features (all seven live) and h1-loss-advice (H1's version) kept HEAD.
+- Ledger: no id lost against any parent; 1 duplicate block dropped.
+- Version 0.36.1 → 0.36.2.
+- Evidence: tsc 0. The 12 touched test files: 176 passed. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-090.md).
+
+<!-- change: 20261227-claude-demo1-089 -->
+### 20261227-claude-demo1-089 — v0.36.2 round: building levels (preview-only) from H1, K1, S3, S5, S7 and S2, merged onto v0.36.1
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Local branch v0362-wip on e05a4a77 (demo1-088). The version stays 0.36.1 until the lead asks for the bump.
+- Merged:
+  - release 7b5ab8a6 (the v0.36.1 release);
+  - H1 ecf6dfb4 (h1-037: building levels priced in pots of the new frontier);
+  - K1 71440452 (1264e385 and 55570140: the Expand interface stays a0e9693f's, adapted in fromEngine.ts);
+  - S3 ac34b9d7 (tiers gated by Mixer levels);
+  - S5 49c50397;
+  - S7 f5811d02 (the Town's Lv sign and Expand);
+  - S2 7f86aebf (s2-044: stacked-modal holds).
+- Not merged: E6's 74fe14b1. Its e6-034 change is already here through 03220f20, and the acts flip is already live.
+- Conflicts:
+  - features.ts kept HEAD: the seven live switches plus `buildingLevels: P`. S5 and S7 still had acts as P.
+  - newPlayer.ts: the same two imports in a different order (HEAD).
+  - v1-site-visit and v2-site-visit-meta-ui: S5's side (S5 owns them).
+  - tests/s2-dungeons-expand.test.tsx went back to S2's own version, because K1 returned to the a0e9693f interface. This undoes my demo1-086 port.
+- Ledger: no id lost against any parent; 8 duplicate blocks dropped.
+- Evidence: tsc 0; site-visit 43 passed; Expand 9 passed. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-089.md).
+
 <!-- change: 20261227-claude-demo1-088 -->
 ### 20261227-claude-demo1-088 — v0.36.1: the release (b431af61, v0.36.0's live record) and H1 786d71cc merged
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-087 (15af0a17, pushed green). Q2 OK'd E6's audit approach (relayed by the lead), which is the one in this build.
@@ -11802,6 +11835,34 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-s5-060 — S5's tests for the v0.36.1 demo set: Run Level N, the Market Intel chip and the ladder-on Tavern; the chapter-mode Site Visit numbers pinned with the ladder off
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → DEMO-1.
 - v1-competitor-room, v1-hq-desk, v1-tavern-page and v1-site-visit ×2 now pass with the switches on; no production code changed. [Work log](worklogs/claude/20261227-claude-v1-s5-060.md).
+
+<!-- change: 20261227-claude-v1-s5-061 -->
+### 20261227-claude-v1-s5-061 — S5: K1's building-levels Expand section at the top of the Tavern and Head Office (renders nothing until buildingLevels is on)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
+- `BuildingExpand` is placed with building="tavern" and building="headoffice". K1's kit/expand files come in byte-identical from a0e9693f, without K1's held one-primary commit. [Work log](worklogs/claude/20261227-claude-v1-s5-061.md).
+
+<!-- change: 20261227-claude-v1-s5-062 -->
+### 20261227-claude-v1-s5-062 — S5, building levels: the Tavern level gates the rival ladder ("Opens at Tavern Lv N") and adds hero roster slots (rosterCap); identity while buildingLevels is off
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I2, I1, E9, H1. On H1's engine (claude/v1-h1 4651e346).
+- Unopened classifications are locked on the strip, and Run Level N and Run it again wait for the Tavern. The roster cap is 16 plus heroRosterBonus, and reloads keep it. [Work log](worklogs/claude/20261227-claude-v1-s5-062.md).
+
+<!-- change: 20261227-claude-v1-s5-063 -->
+### 20261227-claude-v1-s5-063 — S5, building levels: the engine enforces the Tavern's ladder gate (beginVisit, setFarm; farmPay pays nothing past it) through a leaf, engine/ladderGate.ts
+- Date: 2026-12-27 UTC. Actor: Claude (S5), at E9's request. Branch: claude/v1-s5 → I1, E9 (review on v1-build).
+- GO, Auto and old saves can't step past "Opens at Tavern Lv N"; identity while buildingLevels is off. E9's migration flag (Tavern Lv 1 locks existing ladder players) goes to the lead and H1. [Work log](worklogs/claude/20261227-claude-v1-s5-063.md).
+
+<!-- change: 20261227-claude-v1-s5-064 -->
+### 20261227-claude-v1-s5-064 — S5, the lead's ruling: earned ladder progress is never locked: open classes = max(Tavern's, class of best + 1), in engine/ladderGate.ts for the engine and the UI
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I2, E9.
+- `ladderOpenClasses` replaces the raw Tavern count everywhere the gate is checked. Best 350 at Tavern Lv 1 → classes 1–4 open, 5+ gated. No migration is needed. [Work log](worklogs/claude/20261227-claude-v1-s5-064.md).
+
+<!-- change: 20261227-claude-v1-s5-065 -->
+### 20261227-claude-v1-s5-065 — S5: E9's review checks for the earned floor: level 401 says "Opens at Tavern Lv 3", and a farm on an earned level pays
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → E9. Tests only. [Work log](worklogs/claude/20261227-claude-v1-s5-065.md).
+
+<!-- change: 20261227-claude-v1-s5-066 -->
+### 20261227-claude-v1-s5-066 — S5: merged H1's h1-036/037; two chapter-mode Site Visit tests run with the ladder off (E9's C2 firms now play ladder trips)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, H1. Tests only. [Work log](worklogs/claude/20261227-claude-v1-s5-066.md).
 
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
@@ -13428,6 +13489,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for Tommy's art preview.
 - Merged A1 c96c7894 and v1-build 7f462a89. Entry JS 549,412; liveJs 817,382; allJs 922,303.
 - Gates: tsc 0; typecheck 0; vitest 4,128 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-057.md).
+
+<!-- change: 20261227-claude-v1-i1-058 -->
+### 20261227-claude-v1-i1-058 — I1: H1 a39efc07 merged (one odds word per raid: engine/odds oddsWord); K1 97dab8ba dropped before push (its expected-failure e2e passes on a transient count)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged H1 a39efc07. K1 97dab8ba was sent back with the settled-state log (2 red primaries) and the poll cause. Entry JS 549,407.
+- Gates (live build): tsc 0; typecheck 0; vitest 4,132 passed, 0 failed; e2e phone + small 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-058.md).
 <!-- change: 20261227-claude-h1-035 -->
 ### 20261227-claude-h1-035 — Building levels drive unlocks: the engine, the unlock rule and GO's Expand task (docs/92, behind `buildingLevels: P`)
 - Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's assignment of Tommy's approved docs/92 (claude/v1-lead-buildings 959c8060).
@@ -13483,6 +13550,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-063 -->
 ### 20261227-claude-v1-k1-063 — Ledger record for c7ce77ad (the v0.36.1 nav and feature tests), which went in without its own marker
 - Date: 2026-12-27 UTC. Actor: Claude (K1). c7ce77ad changed tests/v10-navigation.test.tsx and tests/v1-features.test.ts as described in k1-062; the ledger guard asked for a unique marker, so this records it. [Work log](worklogs/claude/20261227-claude-v1-k1-062.md).
+
+<!-- change: 20261227-claude-v1-k1-064 -->
+### 20261227-claude-v1-k1-064 — Building levels: the shared "Expand" section (kit/expand), placed on the Blacksmith, inert until the engine is registered
+- Date: 2026-12-27 UTC. Actor: Claude (K1), docs/92 (Tommy approved). The level track with unlocks named, cost, timer and requirement, Upgrade (disabled with the engine's reason), and a countdown with Finish now. It codes against H1's contract via `registerBuildingLevels`; it is a lazy chunk.
+- **Gates:** tsc 0; k1-expand 7/7; full vitest: the same 24 other-stream files as db5f0ced (58 failed, 4085 passed), nothing new; e2e live 193 passed, 3 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-064.md).
+
+
 <!-- change: 20261226-claude-v1-town-062 -->
 ### 20261226-claude-v1-town-062 — features.ts (lead-owned): the v0.36.1 demo set on (intro, names2, recruitTiers, trueScale, leapfrog, rivalLadder)
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction for v0.36.1 tonight.
@@ -13511,11 +13585,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-bake-be1-001 -->
 ### 20261227-claude-bake-be1-001 — bake the paper edge into ChatGPT's Bestiary B1 and Events E1 sprites (v0.36.0 release gate)
 - Date: 2026-12-27 UTC. Actor: Claude (lead). The v0.36.0 release stopped at its bake check: the 25 runtime sprites from PRs #89 (Bestiary B1, 10) and #90 (Events E1, 15) were merged without the baked die-cut edge. Ran tools/bake-paper-outline.py (25 baked, 2 left for the CSS fallback, lock 667); --check now exits 0. No other file changed. [Work log](worklogs/claude/20261227-claude-bake-be1-001.md).
-<!-- change: 20261227-claude-v1-i1-058 -->
-### 20261227-claude-v1-i1-058 — I1: H1 a39efc07 merged (one odds word per raid: engine/odds oddsWord); K1 97dab8ba dropped before push (its expected-failure e2e passes on a transient count)
-- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
-- Merged H1 a39efc07. K1 97dab8ba was sent back with the settled-state log (2 red primaries) and the poll cause. Entry JS 549,407.
-- Gates (live build): tsc 0; typecheck 0; vitest 4,132 passed, 0 failed; e2e phone + small 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-058.md).
 <!-- change: 20261227-claude-v1-e9-059 -->
 ### 20261227-claude-v1-e9-059 — v0.36.1 demo set live in features.ts (lead-owned, on the lead's instruction)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
@@ -13552,11 +13621,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-s2-042 — S2 for the lead (E3 inactive): the live-event strip's chips are 44 px targets (preview)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2). liveEvents.css: `.le-strip-name`, `.le-mult` and the strip head go from 36px to var(--tap). The board share holds: 55.9% at 390×844 and 49.3% at 360×740. [Work log](worklogs/claude/20261227-claude-v1-s2-042.md).
 
-<!-- change: 20261227-claude-v1-k1-064 -->
-### 20261227-claude-v1-k1-064 — Building levels: the shared "Expand" section (kit/expand), placed on the Blacksmith, inert until the engine is registered
-- Date: 2026-12-27 UTC. Actor: Claude (K1), docs/92 (Tommy approved). The level track with unlocks named, cost, timer and requirement, Upgrade (disabled with the engine's reason), and a countdown with Finish now. It codes against H1's contract via `registerBuildingLevels`; it is a lazy chunk.
-- **Gates:** tsc 0; k1-expand 7/7; full vitest: the same 24 other-stream files as db5f0ced (58 failed, 4085 passed), nothing new; e2e live 193 passed, 3 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-064.md).
-
 <!-- change: 20261227-claude-v1-k1-065 -->
 ### 20261227-claude-v1-k1-065 — The Expand section takes H1's buildings engine as is (buildingTrack, buildingUpgrading, buildingSkipCost, finishBuildingNow; the engine's `line` for refusals)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). The integration registers `engine/buildings` directly. k1-expand 7/7; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-k1-065.md).
@@ -13569,8 +13633,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - ActsLayer holds its cards while another aria-modal dialog (the away sheet) is open. tests/e2e/session.mjs (H1/Q6's harness): skipTour and a new act-card/beat handler armed on the context (every page, bare `page` included). tabs: a fresh Act 1 company records a Tavern skip (closed until D3).
 - Evidence: v1-acts-ui 5 passed; preview phone e2e on the failing specs 49 passed / 1 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-034.md).
 
+<!-- change: 20261227-claude-v1-e6-036 -->
+### 20261227-claude-v1-e6-036 — v0.36.2: the three acts on live (on claude/v1-demo 3b9b5d1b)
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead's order; lead-owned features.ts, one line. On a cherry-pick of e6-034 (arrival cards wait for other modals; e2e reads act cards on every page).
+- `acts: true`. v1-acts' switch-off block sets it off explicitly; v1-features' live set gains `acts`; v1-intro-engine/-ui and v10-navigation pin acts off (they guard the walkthrough alone / overlay-free navigation; v1-acts* cover the combination); v1-town: without the walkthrough a new company's Tavern waits for Act 2. e2e `featureOn` follows features.ts. The lead's Case Files report is the designed first-time explainer (not a button press), now reachable because the orientation coach is quieted: no change.
+- Evidence: tsc 0; vitest 4300 passed / 0 failed; LONG_GUARDS 60 passed; live e2e phone+small 193 passed / 3 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-036.md).
+
 <!-- change: 20261227-claude-v1-e6-035 -->
-### 20261227-claude-v1-e6-035 — v0.36.1: intro, acts and names2 on (Tommy wants them live); tests decided case by case
+### 20261227-claude-v1-e6-035 — (superseded by DEMO-1's v0.36.1 flip and e6-036 on claude/v1-demo) v0.36.1: intro, acts and names2 on (Tommy wants them live); tests decided case by case
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead's order; lead-owned features.ts, three lines. Q2's OK wanted on the audit round-trip change.
 - `intro`, `acts`, `names2` → true. audit-invariants runs `introSync` after each step as the app does (like `autoCareers`), so decode's one-time `quietVeterans` repair is modelled, not exempted; three round-trip guards compare against `quietVeterans(c)`. The v0.8 first-session, Interim Supervisor, normal-build loss, Town and navigation suites pin the walkthrough (and acts) off and guard that path; v1-intro-* / v1-acts* cover the live combination. e2e `featureOn` knows the three live switches.
 - Evidence: tsc 0; vitest 4280 passed / 0 failed; LONG_GUARDS 60 passed; live e2e phone+small 184 passed / 2 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-035.md).
@@ -13593,6 +13663,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - Defaults: tsc 0; vitest 4320 passed, 0 failed; phone e2e both sizes 193 passed, 3 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-036.md).
 
 
+
 <!-- change: 20261227-claude-h1-037 -->
 ### 20261227-claude-h1-037 — Building levels priced in pots of the new frontier (Q2's table); honest upgrade reasons
 - Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's pricing ruling from Q2's measurement (tests/fixtures/building-levels-q2.json, claude/v1-q2 e4d742ab).
@@ -13603,27 +13674,32 @@ Each commit must include at least one new change marker. Include date/time with 
   - Q2's LONG GO-path guard fails on 9 Lv 4–5 levels across the 8 seeds. The realistic player's held gold peaks at 0.14–0.99 of those prices, because the fast guard budgets gold earned rather than held.
   - Needs the lead's and Q2's ruling (lower pots, or a GO that saves for a ready expansion).
 - Evidence: Q2 fast guards 6/6; tsc 0; vitest 4326 passed, 0 failed; e2e both sizes 193 passed, 3 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-037.md).
-<!-- change: 20261227-claude-h1-038 -->
-### 20261227-claude-h1-038 — GO never acts behind a popup or takeover: it is the surface's own primary (B2 extension, the lead's ruling)
-- Date: 2026-12-27 UTC. Actor: Claude (H1). Q3, on the 40 h save at 360×740: with the Performance review takeover open, GO's Defend started a raid behind it.
-  - Ruling: while the overlay queue's modal lane is held at popup tier or above, GO's task is that surface's own primary action, and it never starts a raid or acts behind it.
-  - New `ui/shell/overlayPrimary.ts`: `useOverlayPrimary` reads the top popup or takeover's primary button (red primary, else the first of its action stack). It keeps the label and disabled state current with MutationObservers, and sets state only on change. `runOverlayPrimary` clicks it.
-  - `GoBar.tsx` (K1's): `goTaskOf({ overlay })` returns `overlay-primary` after the away sheet's route and before everything else; `runGoTask` runs it. No primary found: GO is disabled and named for the surface, never Defend.
-  - tests/e2e/perf-budget's runner taps it like away-collect.
-- Evidence:
-  - New tests/h1-go-overlay.test.tsx; all three cases failed before. The 40 h review: "Choose a perk" disabled, then "Accept · open the crate" takes the review, with Defend never called. A memo-style "Got it" popup. A popup without buttons.
-  - tsc 0; vitest 4329 passed, 0 failed; e2e both sizes 193 passed, 3 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-038.md).
-<!-- change: 20261227-claude-h1-039 -->
-### 20261227-claude-h1-039 — Building levels: a save from before the switch keeps every department it opened (grandfathered in repair)
-- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's ruling after I2 reverted the batch (claude/v1-features 1a4b346c): pre-switch fixtures read Lv 1 and their open departments locked (preview e2e 13 failed).
-  - `unlocks.ts` `grandfatherBuildings` runs last in `save.ts` `repair`. With the switch on and no `buildings` slice, each building gets the highest level among the departments the old schedule opened (rule met, or memo read).
-  - A department open only through use stays open at any level (`isEarned`), so it does not lift its building.
-  - Identity with the switch off, or when a slice exists. A new company is Lv 1.
-- Evidence:
-  - On 10 golden saves, nothing open under the old rules closes. The only additions are departments that share a building level with one that was open (e.g. Trial shifts with Mergers at Mixer Lv 2), each listed in the test. Minimality is tested too.
-  - tsc 0; vitest 4332 passed, 0 failed.
-  - Preview phone e2e on I2's 617c6276 with this patch: 95 passed, 2 skipped, 2 failed (was 13). Both are S7's Town specs: town:119 (the Blacksmith card's ready "Expand · 70.0K" is docs/92's rule) and town:135 (a Notice Board card shows in D1). Reported.
-  - [Work log](worklogs/claude/20261227-claude-h1-039.md).
+
+<!-- change: 20261227-claude-v1-k1-066 -->
+### 20261227-claude-v1-k1-066 — A toast already showing steps back while a popup or takeover holds the screen (the level-up toast no longer covers the unlock memo's title)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), Q3's C1 rerun via I1. In shell/overlay.ts `settle`, the toast returns to the front of the queue and shows again after. The stacked modals (a) are diagnosed and with the lead, H1 and S2.
+- **Gates:** tsc 0; k1-overlay-toast 3/3; vitest: only the known 24 flip files; e2e live 193 passed, 3 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-066.md).
+
+<!-- change: 20261227-claude-v1-k1-067 -->
+### 20261227-claude-v1-k1-067 — Building levels: the section's interface stays as the page owners copied it (a0e9693f); H1's engine is adapted in kit/expand/fromEngine.ts (registerBuildingsEngine)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). Supersedes k1-065. S2's, S3's and S5's copies and S7's Town cards merge cleanly; the integration makes one call, which also registers buildingExtra. k1-expand and k1-expand-engine 12/12; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-k1-067.md).
+
+<!-- change: 20261227-claude-v1-k1-068 -->
+### 20261227-claude-v1-k1-068 — Building levels: the Blacksmith's gear tier caps Treasury chest rarity (uncommon < Lv 3, rare Lv 3, epic Lv 4, none Lv 5); identity with the switch off
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's definition. engine/treasury.ts `chestCap` = the lower of dropCap and the building hook, which `registerBuildingsEngine` sets; pity is held. Q2 is asked to check early chest value.
+- **Gates:** tsc 0; k1-chest-tier 7/7, k1-expand-engine 6/6; vitest: only the known 24 flip files; e2e (chest and Blacksmith specs) 84 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-068.md).
+
+<!-- change: 20261227-claude-v1-k1-069 -->
+### 20261227-claude-v1-k1-069 — The Directory's A to Z locked rows pass contrast (the faded opacity removed; tokens only)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), at the lead's request. `.v10-index-row.locked` dropped `opacity: .8` (3.81:1 → the token's own contrast); new e2e `k1-index-contrast` (it fails on the old CSS). [Work log](worklogs/claude/20261227-claude-v1-k1-069.md).
+
+<!-- change: 20261227-claude-v1-s3-058 -->
+### 20261227-claude-v1-s3-058 — building levels: K1's shared Expand section at the top of the Monster Mixer (renders nothing until buildingLevels is on)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). K1 asked for this. `kit/expand/*` is copied verbatim from claude/v1-k1 a0e9693f so this branch builds on its own. Gates: tsc 0; vitest 4,131 passed, 0 failures; crew and a11y e2e 4/4. [Work log](worklogs/claude/20261227-claude-v1-s3-058.md).
+
+<!-- change: 20261227-claude-v1-s3-059 -->
+### 20261227-claude-v1-s3-059 — building levels gate the Mixer's tiers: rare at Lv 3, epic at Lv 4, legendary by merging at Lv 5
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead asked for it. Uses a `buildingGates.ts` registry that I2 wires to H1's `buildingExtra`; nothing changes unregistered or switched off. `mergeCeiling` lifts the Merger cap to legendary at Lv 5. Gates: tsc 0; vitest 4,140 passed, 0 failures (s3-building-gates 9/9). [Work log](worklogs/claude/20261227-claude-v1-s3-059.md).
 
 <!-- change: 20261226-claude-v1-town-064 -->
 ### 20261226-claude-v1-town-064 — merge `claude/v1-k1` (K1's Expand component, I1 rounds 53–54, ChatGPT art) into `claude/v1-town`
@@ -13660,6 +13736,48 @@ Each commit must include at least one new change marker. Include date/time with 
 - **town.e2e in preview:** Expand comes before Equip best, and the Notice Board is open in D1 at Head Office Lv 1.
 - **Gates:** tsc 0; town 32/32 on H1's real engine; town e2e 6/6 live and in preview; town and a11y e2e live 20/20. Not mine: preview a11y "Everything, A to Z" locked-row contrast (S6), and H1's own rollout test against the v0.36.1 flip. [Work log](worklogs/claude/20261226-claude-v1-town-067.md).
 
+<!-- change: 20261227-claude-v1-s2-044 -->
+### 20261227-claude-v1-s2-044 — S2/R2 (lead's rulings): the Incident Report waits while the overlay queue's modal lane holds a popup, takeover or game sheet; raid and statement toasts sit just above the GO bar
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), from Q3's and K1's 40 h report at 360×740. [Work log](worklogs/claude/20261227-claude-v1-s2-044.md).
+
+<!-- change: 20261227-claude-v1-s2-046 -->
+### 20261227-claude-v1-s2-046 — S2/R2 (lead's follow-up): any open sheet holds the raid's Incident Report, the player's own included
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2). `queueBusy` is now the whole modal lane. [Work log](worklogs/claude/20261227-claude-v1-s2-046.md).
+<!-- change: 20261227-claude-h1-038 -->
+### 20261227-claude-h1-038 — GO never acts behind a popup or takeover: it is the surface's own primary (B2 extension, the lead's ruling)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). Q3, on the 40 h save at 360×740: with the Performance review takeover open, GO's Defend started a raid behind it.
+  - Ruling: while the overlay queue's modal lane is held at popup tier or above, GO's task is that surface's own primary action, and it never starts a raid or acts behind it.
+  - New `ui/shell/overlayPrimary.ts`: `useOverlayPrimary` reads the top popup or takeover's primary button (red primary, else the first of its action stack). It keeps the label and disabled state current with MutationObservers, and sets state only on change. `runOverlayPrimary` clicks it.
+  - `GoBar.tsx` (K1's): `goTaskOf({ overlay })` returns `overlay-primary` after the away sheet's route and before everything else; `runGoTask` runs it. No primary found: GO is disabled and named for the surface, never Defend.
+  - tests/e2e/perf-budget's runner taps it like away-collect.
+- Evidence:
+  - New tests/h1-go-overlay.test.tsx; all three cases failed before. The 40 h review: "Choose a perk" disabled, then "Accept · open the crate" takes the review, with Defend never called. A memo-style "Got it" popup. A popup without buttons.
+  - tsc 0; vitest 4329 passed, 0 failed; e2e both sizes 193 passed, 3 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-038.md).
+
+<!-- change: 20261227-claude-v1-e6-037 -->
+### 20261227-claude-v1-e6-037 — docs/92 building levels: the walkthrough teaches the first expansion; the Tavern mark follows the acts
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session). Behind `buildingLevels: P` (H1's h1-035, merged in 390c0571).
+- New coach mark `b11.forge` ("The Forge is open: tap GO to expand the Blacksmith.") on GO while its top row is H1's `expand:blacksmith` (Lv 2 is instant, so one tap is the lesson); only with the switch on, the Blacksmith at Lv 1 and the expansion affordable. `b11.heroes` waits while the acts keep the Tavern closed (it rang a locked door in Act 1 with acts live).
+- Evidence: tsc 0; v1-intro-buildings 5 passed; vitest 4324 passed / 0 failed; live e2e phone+small 193 passed / 0 failed. Preview phone has 11 failures from `buildingLevels` gating (present without this commit; reported to H1/I2). [Work log](worklogs/claude/20261227-claude-v1-e6-037.md).
+
+<!-- change: 20261227-claude-lead-093 -->
+### 20261227-claude-lead-093 — docs/93 Town: hero facade + compact building line (Tommy-approved)
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Docs only.
+- Tommy approved ChatGPT's Town mockup; doc 93 records the design and the lead rulings (short labels, GO keeps the red primary, default selection, visibility rules, building-levels chip/Expand, 360 sizing, tablist a11y, Row 2 facades, `townCompact` switch). Mockup in docs/town-compact/. Owner S7.
+- Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261227-claude-lead-093.md).
+
+<!-- change: 20261227-claude-h1-039 -->
+### 20261227-claude-h1-039 — Building levels: a save from before the switch keeps every department it opened (grandfathered in repair)
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's ruling after I2 reverted the batch (claude/v1-features 1a4b346c): pre-switch fixtures read Lv 1 and their open departments locked (preview e2e 13 failed).
+  - `unlocks.ts` `grandfatherBuildings` runs last in `save.ts` `repair`. With the switch on and no `buildings` slice, each building gets the highest level among the departments the old schedule opened (rule met, or memo read).
+  - A department open only through use stays open at any level (`isEarned`), so it does not lift its building.
+  - Identity with the switch off, or when a slice exists. A new company is Lv 1.
+- Evidence:
+  - On 10 golden saves, nothing open under the old rules closes. The only additions are departments that share a building level with one that was open (e.g. Trial shifts with Mergers at Mixer Lv 2), each listed in the test. Minimality is tested too.
+  - tsc 0; vitest 4332 passed, 0 failed.
+  - Preview phone e2e on I2's 617c6276 with this patch: 95 passed, 2 skipped, 2 failed (was 13). Both are S7's Town specs: town:119 (the Blacksmith card's ready "Expand · 70.0K" is docs/92's rule) and town:135 (a Notice Board card shows in D1). Reported.
+  - [Work log](worklogs/claude/20261227-claude-h1-039.md).
+
 <!-- change: 20261226-claude-v1-town-068 -->
 ### 20261226-claude-v1-town-068 — merge `claude/v1-h1` (grandfathering, cec56423 and later) into `claude/v1-town`
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). The same union lines as -066 conflicted in `features.ts` and `newPlayer.ts`; ours is kept: `leapfrog: true` from v0.36.1, plus `acts` and `buildingLevels`. The ledger keeps both sides, with duplicate blocks removed. Gates: tsc 0. [Work log](worklogs/claude/20261226-claude-v1-town-068.md).
@@ -13685,3 +13803,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Measured at 360×740 in both mobile and desktop browser contexts: every action fits (146 of 146 px) and every name fits (108 of 108 px). Q3's 98 px measurement for "Monster Mixer" did not reproduce here; the step-down covers it either way.
 - No copy, balance or engine change.
 - Gates: tsc 0; vitest 4,344 passed, 0 failed; v1-system-lint 43/43; town, a11y and nav-depth e2e 32/32. [Work log](worklogs/claude/20261226-claude-v1-town-071.md).
+
+<!-- change: 20261227-claude-v1-town-072 -->
+### 20261227-claude-v1-town-072 — merge `claude/v1-lead-towncompact` fb8aea95 (doc 93, v0.36.2) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction to start the Town redesign (docs/93).
+- Conflicts: `newPlayer.ts` (import order only); `tests/v1-town.test.tsx` keeps both sides: v0.36.2's Act 2 Tavern under `acts`, and -069's rule that building levels never reveal the Notice Board in Dungeon 1. Ledger keeps both sides.
+- Gates: tsc 0; v1-town 32/32. [Work log](worklogs/claude/20261227-claude-v1-town-072.md).

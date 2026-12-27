@@ -34,10 +34,6 @@ const shownOf = (c: CompanyState, now = 0) => hubShown(c, hubCards(c, now, TODAY
 const ids = (c: CompanyState, now = 0) => shownOf(c, now).map(h => h.id);
 const hub = (c: CompanyState, id: string, now = 0): HubCard => hubCards(c, now, TODAY).find(h => h.id === id)!;
 
-// v0.36.1: the walkthrough and the acts (live) gate the Town by beat and act (tests/v1-intro-*, tests/v1-acts*); this file guards the Town's own rules, so both are pinned off.
-beforeEach(() => { setFeature('intro', false); setFeature('acts', false); });
-afterEach(() => { setFeature('intro', null); setFeature('acts', null); });
-
 describe('the place table (town-d, LANGUAGE §2)', () => {
   it('13 places, the 4 feature places and Competitor Analysis in three districts, in street order, with one name each', () => {
     expect(BUILDINGS).toHaveLength(18);
@@ -215,10 +211,13 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
     expect(ids(c)).toEqual(['dungeons']); // v0.36.1: the walkthrough (`intro`) is live; a new company's Town is Dungeons alone until b4
     setFeature('intro', false);
     try {
-      expect(ids(c)).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice']); // without it: the open ones (the Notice Board opens later)
+      expect(ids(c)).toEqual(['dungeons', 'mixer', 'blacksmith', 'headoffice']); // without it: the open ones (the Notice Board opens later; v0.36.2: the Tavern waits for Act 2)
       setFeature('buildingLevels', true); // the lead: building levels never reveal what Dungeon 1 hides
       expect(ids({ ...c, buildings: newBuildings() } as CompanyState)).not.toContain('noticeboard');
     } finally { setFeature('intro', null); setFeature('buildingLevels', null); }
+    setFeature('intro', false); setFeature('acts', false);
+    try { expect(ids(c)).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice']); } // and without the acts
+    finally { setFeature('intro', null); setFeature('acts', null); }
     expect(ids(load('3h'))).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard']);
   });
 });

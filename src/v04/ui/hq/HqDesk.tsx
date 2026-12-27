@@ -5,6 +5,7 @@
 // then Gear and Remodel, and search. Dungeons, Crew, the Tavern, the Forge, the Handbook and Settings live in the bar, the Town and the Menu (S6). Every HQ destination stays reachable by its `data-hq` id. Red means free and lives in the in-tray only (D1 rule 5: every red dot in
 // one place), so tiles and chips carry neutral counts. Clock out is gone: an empty in-tray says when it is a good place to
 // stop. Presentation only; every claim is the engine's own action.
+import { BuildingExpand } from '../kit/expand/BuildingExpand'; // K1, building levels (docs/92): nothing until buildingLevels is on
 import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { PAGE_IDS } from '../../engine/album';
@@ -275,6 +276,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
   if (rows.gear) elsewhere.push({ id: 'gear', name: 'Blacksmith', target: rows.gear.target, feature: rows.gear.feature });
   return <div className="v4-screen v10-hq hq-desk ho-page">
     <header className="hq-head"><h2>Head Office</h2><small>Your rank, income, board and investors</small></header>
+    <BuildingExpand company={c} act={act} building="headoffice" name="Head Office" />
     {introAllows(c, 'hq_other_rows') && <nav className="ho-jump k-chiprow" aria-label="Head Office sections">
       {([['ho-rank', 'Rank'], ['ho-branches', 'Branch Offices'], ['ho-board', 'Boardroom'], ['ho-investors', 'Investors'], ...(ladderOn() ? [['ho-intel', 'Market Intel']] as const : [])] as const).map(([id, name]) =>
         <button key={id} type="button" className="k-chip ds-press" data-ho-jump={id} onClick={() => jump(id)}><span>{name}</span></button>)}

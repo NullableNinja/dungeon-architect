@@ -128,4 +128,5 @@
 .ca-strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; }
 .ca-strip li { height: 8px; border-radius: var(--r-pill); background: var(--edge-dk); overflow: hidden; }
 .ca-strip li i { display: block; height: 100%; background: var(--v9-mustard); }
+.ca-strip li[data-locked] { background: transparent; box-shadow: inset 0 0 0 1px var(--edge-dk); } /* building levels: a classification the Tavern has not opened */
 .ca-farm { grid-column: 1 / -1; }

@@ -28,6 +28,7 @@ export const COACH_TARGETS = [
   'town-mixer', // Town: the Monster Mixer card, where monsters are hired (S7; S3's Mixer page, room 'crew' #mx-recruit)
   'mixer-recruit', // the Mixer page: a candidate card in its Recruit section ([data-mixer] #mx-recruit [data-candidate])
   'town-heroes', // Town: the adventurers' Tavern card, the hero side of the firm (opens at b11)
+  'go-bar', // the GO bar's GO button (K1) while its top row is the Blacksmith expansion (docs/92: the first expansion)
   'town-tavern', // deprecated alias of 'town-mixer' (hiring left the Tavern, 2026-12-27); the layer matches both
   'empty-room', // Dungeons board: the empty minion room
   'hq-career', // HQ: the control that opens the Career sheet (where the attributes live)
@@ -68,6 +69,11 @@ export const COACH_MARKS: readonly CoachMark[] = [
   { id: 'b8.boss', beat: 'b8', target: 'boss-post', line: 'Your strongest monster belongs here.', closeOn: 'target' },
   { id: 'b9.supervisor', beat: 'b9', target: 'supervisor', line: "I'll run the Basement while you're out.", closeOn: 'target', waits: true },
   // Tommy's framing (doc 43, "Two sides"): the corporation runs both sides and bills both. The hero side arrives here.
+  // docs/92 (building levels, `buildingLevels`): the first expansion, Blacksmith Lv 2 at the Dungeon 1 clear. GO's top
+  // row is "Expand the Blacksmith → Lv 2" (H1's nextTask), which upgrades it in one tap (Lv 2 is instant). Shown only
+  // while the switch is on, the Blacksmith is still Lv 1 and the expansion is affordable (progress.ts `markApplies`).
+  { id: 'b11.forge', beat: 'b11', target: 'go-bar', line: 'The Forge is open: tap GO to expand the Blacksmith.', closeOn: 'target', waits: true },
+  // Held while the acts keep the Tavern closed (Act 1, until the HQ Dungeon 3 clear): it never rings a locked door.
   { id: 'b11.heroes', beat: 'b11', target: 'town-heroes', line: 'The Tavern hires heroes: the other half of the business.', closeOn: 'target', waits: true },
 ];
 export const coachMark = (id: string): CoachMark | undefined => COACH_MARKS.find(m => m.id === id);
