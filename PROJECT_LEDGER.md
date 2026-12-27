@@ -13800,6 +13800,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - claude/v1-town is not merged into the art branch: its hub.ts and test merge cleanly (git merge-tree), so the integrators combine them. S7 adds the compact-Town label to compact.json, which exists only on its branch.
 - Evidence: 33 tests pass; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-a1-044.md).
 
+<!-- change: 20261227-codex-row2-v04-fit-to-frame-001 -->
+### 20261227-codex-row2-v04-fit-to-frame-001 — Restore the v0.4 fallback sprite footprint
+- Date 2026-12-27 UTC. Actor Codex. Branch `codex/row2-v04-fit-to-frame` from A1 `34d1708c`. R2G4 replaces held #146.
+- Verified all 19 fallback sprites at the original fit-to-frame size, centered and aligned to their old feet, and all six approved #146 backgrounds byte for byte. Stock processor and full outline checks passed. [Work log](worklogs/codex/20261227-codex-row2-v04-fit-to-frame-001.md).
+
 <!-- change: 20261227-codex-r2g-stamps-001 -->
 ### 20261227-codex-r2g-stamps-001 — Brighten the CONFIDENTIAL and PAST DUE ink stamps
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/r2g-stamps`.
