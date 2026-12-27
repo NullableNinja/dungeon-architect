@@ -154,7 +154,8 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
     expect(t.blacksmith).toEqual({ room: 'blacksmith' }); // S4's Blacksmith page (an alias of gear)
     expect(t.headoffice).toEqual({ room: 'hq' });
     expect(t.noticeboard).toEqual({ room: 'notices' }); // S6's Notice Board page
-    expect(Object.fromEntries(HUB.map(h => [h.id, h.art]))).toMatchObject({ dungeons: 'elevator', tavern: 'tavern', blacksmith: 'forge', headoffice: 'headoffice', mixer: 'lot' });
+    expect(Object.fromEntries(HUB.map(h => [h.id, h.art]))).toMatchObject({ dungeons: 'elevator', tavern: 'tavern', blacksmith: 'forge', headoffice: 'headoffice', mixer: 'mixer' });
+    expect(standsIn('mixer')).toBe(!townArtUrl('mixer')); // the lot stands in until A1's (Codex #93) facade lands
   });
   it('a badge only when something waits: the sum of its places’ to-dos', () => {
     const c = load('3h'); const now = Date.now();

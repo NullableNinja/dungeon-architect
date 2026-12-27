@@ -13252,3 +13252,20 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session, C3). Behind `acts`.
 - a1:2 fires on any first Mixer hire in Act 1 (tour-skippers too). The card/beat triggers, migration's seen-marking and the closed-act drop moved to lazy engine/acts/items.ts (`actsTidy`), imported only by ActsLayer.
 - Evidence: tsc 0; vitest 4270 passed / 0 failed; LONG_GUARDS 60 passed; entry JS 551,179 → 550,511 / 575,000; phone e2e 92 passed / 1 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-032.md).
+
+<!-- change: 20261226-claude-v1-town-058 -->
+### 20261226-claude-v1-town-058 — Town cards: "Monster Mixer" fits its card at 360 px (Q3)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). The thumbnail column goes from 36 to 32 px with a 6 px gap, and the card names get −0.02em letter-spacing. The Mixer's title is 108/108 px at 360 and 123/123 at 390, with no ellipsis. Gates: town and system-lint tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-058.md).
+
+<!-- change: 20261226-claude-v1-town-059 -->
+### 20261226-claude-v1-town-059 — V04App (lead-owned, one line): the bar's Town closes a feature opened in the Town (Q3)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). `<TownScreen key={townKey} …/>` uses the key `toTown` already bumps for the Menu. Tapping Town while on the Town remounts it, which closes an open feature (the Store) and the Directory; the street returns to the last building. A separate commit, per doc 78 §3. Verified in the preview build: the Store is open, Town is tapped, the overlay is gone and the seven cards show. [Work log](worklogs/claude/20261226-claude-v1-town-059.md).
+
+<!-- change: 20261226-claude-v1-town-060 -->
+### 20261226-claude-v1-town-060 — Town: ready for the Codex facades (#93 Monster Mixer, #91 Store/Bestiary/Endless)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), the lead's urgent ask ahead of A1's merge.
+- The Mixer card and facade read art id `mixer`.
+- `townArtUrl` also reads `town/repaint/<id>-<layer>.webp`, where #91 ships the S5 batch.
+- A facade whose files are in but whose boxes aren't yet in artLibrary.json draws on the S repaint canvas (600×900, full painted lit layer, door). The library's own entry wins when the processor writes one.
+- Until the files land, each place keeps its stand-in.
+- Gates: tsc 0; vitest 4,269 passed. Checked with the two branches' webps in a preview build: the Mixer and Store facades draw on the street with 0 errors (the webps not committed; A1 merges them). [Work log](worklogs/claude/20261226-claude-v1-town-060.md).

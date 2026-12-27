@@ -118,7 +118,7 @@ export const HUB: readonly HubDef[] = [
       return { status: c.raid ? `Raid paused · Dungeon ${c.raid.dungeon}` : f('elevator').status, action, chip };
     } },
   // The staff club: recruiting (the Recruit section), the crew, HR's mergers, Careers and the Temp Agency.
-  { id: 'mixer', name: 'Monster Mixer', art: 'lot', places: ['mergers', 'training', 'tempagency'], extras: [], target: { room: 'crew' },
+  { id: 'mixer', name: 'Monster Mixer', art: 'mixer', places: ['mergers', 'training', 'tempagency'], extras: [], target: { room: 'crew' },
     card: (c, _now, _t, f) => {
       const front = frontierOf(c); const idle = breakRoom(c).length;
       const empty = c.raid?.dungeon === front.n ? 0 : emptyDesks(dungeonOf(c, front.n), c);
