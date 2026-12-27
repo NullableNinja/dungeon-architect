@@ -11534,3 +11534,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-046 -->
 ### 20261227-claude-v1-s3-046 — v0.34 blocker: the Mixer's sticky footer sits above the GO bar (`--gobar-h`), not under it
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). CSS only, under `html[data-gobar]`: the footer, the Arrange tray, the scroll margins and the page's bottom padding are all offset by the bar. With the GO bar on: a11y "every room" passes at 360×640, and crew, staffing-drag and town pass; only a11y:71 (the raid's focus, not the Mixer) fails. With it off: 30/30. [Work log](worklogs/claude/20261227-claude-v1-s3-046.md).
+<!-- change: 20261227-claude-v1-k1-037 -->
+### 20261227-claude-v1-k1-037 — K1: under the GO bar the raid's roll was no longer announced (a toast said twice); fixed; offline and raid-room follow GO
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the v0.34 blocker.
+- ToastHost's said-once guard is now app-wide, because the raid view mounts its own host. New k1-gobar test. offline.e2e uses `tapDefend`; raid-room Classic records every announcement.
+- **Gates:** tsc 0; vitest 3908 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-037.md).

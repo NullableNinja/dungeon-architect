@@ -132,8 +132,14 @@ test('the Classic board works in the new layout', async ({ app }, info) => {
   info.annotations.push({ type: 'classic board share', description: `${m.vw}x${m.vh}: ${(m.share * 100).toFixed(1)}%` });
   expect(m.share).toBeGreaterThanOrEqual(m.screenH >= 800 ? (GO_BAR ? 0.5 : 0.55) : GO_BAR ? 0.35 : 0.4); // GO bar: lead ruling, as above
   expect(m.innerScroll).toBeLessThanOrEqual(1);
+  // Every announcement is recorded: under the GO bar (v0.34) the app opens on the Town first, so a queued toast (a level-up)
+  // can be announced right after the roll and replace it in the one live region. The roll must still have been said.
+  await page.evaluate(() => {
+    const live = document.getElementById('a11y-live'); window.__said = [];
+    new MutationObserver(() => window.__said.push(live.textContent ?? '')).observe(live, { childList: true, characterData: true, subtree: true });
+  });
   await button(page, /^(?:boss! )?roll dice$/i).tap();
-  await expect(page.locator('#a11y-live')).toHaveText(/Rolled \d/, { timeout: 10_000 });
+  await expect.poll(() => page.evaluate(() => window.__said.some(t => /Rolled \d/.test(t))), { timeout: 10_000 }).toBe(true);
 });
 
 // C8-01 (docs/audits/2026-12-26-v029-final-qa.md): the whole-board button (z-index 6000 inside the board) drew over the
