@@ -19,6 +19,8 @@ import { BRANCH_IDS, BRIEFS, BRIEF_KINDS, NODES_PER_BRANCH, TERM_IDS, cleanTerms
 
 // ---------------------------------------------------------------- the department and its vouchers
 export const siteVisitsOpen = (c: CompanyState) => isEarned(c, 'site_visits');
+/** A Competitor Analysis Field Report is waiting to be filed (the visit is over); H1's next task ranks "File the report" from this. Light: no visit engine. */
+export const visitReadyToFile = (c: Pick<CompanyState, 'siteVisit'>): boolean => c.siteVisit?.stage === 'over';
 /** The department at `now`: voucher arrivals since the last look are added (pure). */
 export function deptAt(c: CompanyState, now: number): SiteVisitDept | null {
   if (!siteVisitsOpen(c)) return c.siteVisits ?? null;

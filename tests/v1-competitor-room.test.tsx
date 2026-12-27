@@ -75,4 +75,11 @@ describe('Competitor Analysis, its own room', () => {
     expect(went.at(-1)).toEqual({ room: 'tavern' });
     await r.done();
   });
+  it('visitReadyToFile: true exactly when the Field Report waits (H1 ranks "File the report" from it)', async () => {
+    const { visitReadyToFile } = await import('../src/v04/engine/siteVisitSave');
+    expect(visitReadyToFile(load('v022-visit-over'))).toBe(true);
+    expect(visitReadyToFile(load('v022-visit-roll'))).toBe(false);
+    expect(visitReadyToFile(load('v022-40h'))).toBe(false);
+    expect(visitReadyToFile(load('fresh'))).toBe(false);
+  });
 });

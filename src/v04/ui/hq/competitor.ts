@@ -3,7 +3,7 @@
  * and engine/siteVisit stays in the Site Visit screen's own chunk.
  */
 import type { CompanyState } from '../../engine/company';
-import { deptAt, siteVisitsOpen } from '../../engine/siteVisitSave';
+import { deptAt, siteVisitsOpen, visitReadyToFile } from '../../engine/siteVisitSave';
 import { lockText } from './locks';
 
 /** A Site Visit runs this many days (docs/54: "a 30-day Site Visit"). */
@@ -14,7 +14,7 @@ export interface CompetitorStatus { stage: 'locked' | 'none' | 'visit' | 'report
 export function competitorStatus(c: CompanyState, now: number): CompetitorStatus {
   if (!siteVisitsOpen(c)) return { stage: 'locked', title: 'Not open yet', line: lockText('site_visits'), primary: 'Start a Site Visit', sub: '', block: lockText('site_visits'), day: 0 };
   const v = c.siteVisit;
-  if (v?.stage === 'over') return { stage: 'report', title: `${v.agent.name} is back`, line: 'Their Field Report is waiting: file it to bank what they learned.', primary: 'File the report', sub: 'Field Report', block: null, day: v.day };
+  if (v && visitReadyToFile(c)) return { stage: 'report', title: `${v.agent.name} is back`, line: 'Their Field Report is waiting: file it to bank what they learned.', primary: 'File the report', sub: 'Field Report', block: null, day: v.day };
   if (v) return { stage: 'visit', title: `${v.agent.name} is on day ${v.day} of ${VISIT_DAYS}`, line: 'A Site Visit through a rival dungeon. Pick up where they left off.', primary: `Continue · Day ${v.day}`, sub: `${Math.max(0, VISIT_DAYS - v.day)} days to go`, block: null, day: v.day };
   const d = deptAt(c, now), held = d?.vouchers ?? 0, best = Math.max(0, ...Object.values(d?.best ?? {}));
   return { stage: 'none', title: 'No visit running', line: `Send a beaten hero on a ${VISIT_DAYS}-day Site Visit through a rival dungeon.${best ? ` Your best: day ${best}.` : ''}`,
