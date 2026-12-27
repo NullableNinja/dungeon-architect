@@ -11876,3 +11876,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-031 -->
 ### 20261227-claude-v1-s2-031 — R2/S2 bundle: Special Projects' hub and views are a lazy chunk; only the chip ships in the entry (entryJs −3.6 KB gzip)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on K1's note. No behaviour change. entryJs 574,286 → 570,689 gzip. [Work log](worklogs/claude/20261227-claude-v1-s2-031.md).
+
+<!-- change: 20261227-claude-v1-s2-032 -->
+### 20261227-claude-v1-s2-032 — S2 × A1 trueScale (preview): battle fighters and board monster stands at true relative heights, lazily; live game unchanged
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on A1's request via I1. Lazy chunk, no CSS; the boss and the board itself are unchanged. [Work log](worklogs/claude/20261227-claude-v1-s2-032.md).
