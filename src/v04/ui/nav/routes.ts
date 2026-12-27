@@ -101,7 +101,7 @@ export const ROUTES: readonly Route[] = [
   { inv: 24, id: 'contracts', name: 'Hiring Contracts', building: 'mixer', kind: 'I', taps: 2, today: 'Tavern (bottom)', bar: true, target: 1, plan: 'Monster Mixer page', aka: ['Hiring Contracts'] },
   { inv: 59, id: 'staffing', name: 'Staffing plan', building: 'mixer', kind: 'S', taps: 2, today: 'Bar: Crew → Staffing plan', bar: false, target: 1, plan: 'Monster Mixer page', aka: ['Staffing plan'] },
   { inv: 60, id: 'arrange', name: 'Arrange posts', building: 'mixer', kind: 'S', taps: 3, today: 'Crew → Staffing plan → Arrange posts by drag', bar: false, target: 2, plan: 'Monster Mixer page → Arrange', todo: MIXER },
-  { inv: 61, id: 'post_idle', name: 'Post idle', building: 'mixer', kind: 'S', taps: 3, today: 'Crew → ⋯ → Staff every desk', bar: false, target: 0, plan: 'Monster Mixer card action', todo: `S7 ${P2}: Post idle on the Monster Mixer card` },
+  { inv: 61, id: 'post_idle', name: 'Post idle', building: 'mixer', kind: 'S', taps: 0, today: 'Town: the Monster Mixer card’s Post idle', bar: false, target: 0, plan: 'Monster Mixer card action' },
   { inv: 58, id: 'trial_shifts', name: 'Trial shifts', building: 'mixer', kind: 'S2', taps: 3, today: 'Dungeons → Office → Temp Agency chip', bar: false, target: 1, plan: 'Monster Mixer card', aka: ['Temp Agency', 'Temp Agency (temps for one raid)'],
     wrong: 'the Town’s Temp Agency lands on the bare Dungeons board', todo: `S3 ${P2}: temps become trial shifts on the Monster Mixer` },
   { inv: 66, id: 'monster_file', name: 'Monster file', building: 'mixer', kind: 'S', taps: 2, today: 'Crew → monster card', bar: false, target: 2, plan: 'Monster Mixer → monster sheet', aka: ['Personnel files'] },
@@ -126,7 +126,7 @@ export const ROUTES: readonly Route[] = [
   { inv: 30, id: 'item_audits', name: 'Item Audits', building: 'blacksmith', kind: 'S', taps: 4, today: 'HQ → Gear → Item file → Audit', bar: false, target: 2, plan: 'Blacksmith → item sheet → Audit', aka: ['Item Audits'], todo: BLACKSMITH },
   { inv: 31, id: 'forge', name: 'Forge', building: 'blacksmith', kind: 'T', taps: 3, today: 'HQ → Gear → Forge tab', bar: true, target: 1, plan: 'Blacksmith page, Forge section', aka: ['Forge', 'The Forge', 'Forge (upgrade, reforge, salvage, merge gear)'], todo: BLACKSMITH },
   { inv: 32, id: 'treasury', name: 'Treasury', building: 'blacksmith', kind: 'T', taps: 2, today: 'Bar: HQ → mini Treasury', bar: true, target: 1, plan: 'Blacksmith page, chests section', aka: ['Treasury', 'Treasury (chests)'] },
-  { inv: 69, id: 'equip_best', name: 'Equip best', building: 'blacksmith', kind: 'I', taps: 3, today: 'Crew → ⋯ → Auto-equip', bar: true, target: 0, plan: 'Blacksmith card action', aka: ['Auto-equip and loadouts'], todo: `S7 ${P2}: Equip best on the Blacksmith card` },
+  { inv: 69, id: 'equip_best', name: 'Equip best', building: 'blacksmith', kind: 'I', taps: 0, today: 'Town: the Blacksmith card’s Equip best', bar: true, target: 0, plan: 'Blacksmith card action', aka: ['Auto-equip and loadouts'] },
 
   // ---------- Head Office (today HQ) ----------
   { inv: 8, id: 'headoffice', name: 'Head Office', building: 'headoffice', kind: 'R', taps: 1, today: 'Bar: HQ', bar: true, target: 1, plan: 'Town card Head Office', aka: ['Head Office', 'Head Office (rank and departments)'] },
@@ -147,7 +147,7 @@ export const ROUTES: readonly Route[] = [
 
   // ---------- Notice Board ----------
   // S6 s6-032 (Notice Board page): Briefing lives at the Notice Board; the Memo names retire (DEMO-1 flipped the row on merge).
-  { inv: 33, id: 'briefing', name: 'Briefing', building: 'noticeboard', kind: 'S', taps: 1, today: 'Town → Notice Board', bar: true, target: 0, plan: 'Notice Board card (Claim)', aka: ['Briefing (today’s three jobs)'] },
+  { inv: 33, id: 'briefing', name: 'Briefing', building: 'noticeboard', kind: 'S', taps: 0, today: 'Town: the Notice Board card’s Claim (its page: Town → Notice Board)', bar: true, target: 0, plan: 'Notice Board card (Claim)', aka: ['Briefing (today’s three jobs)'] },
   { inv: 40, id: 'board_meeting', name: 'Board Meeting', building: 'noticeboard', kind: 'S', taps: 2, today: 'Bar: HQ → mini Board Meeting', bar: false, target: 0, plan: 'Notice Board card (Open)', aka: ['Board Meeting', 'Board Meeting envelopes'] },
 
   // ---------- Preview features (switches off in the live game: not reachable) ----------
@@ -164,12 +164,13 @@ export const AUTO_OVERLAYS = { inv: 73, bar: false } as const;
 export interface TownCard { building: 'dungeons' | 'mixer' | 'tavern' | 'blacksmith' | 'headoffice' | 'noticeboard' | 'store'; action: string | null; planned: string; todo?: string }
 const NO_CARD_ACTION = `S7 ${P2}: the Town hub (street plus place cards with one-tap actions)`;
 export const TOWN_CARDS: readonly TownCard[] = [
-  { building: 'dungeons', action: null, planned: 'Resume · Defend', todo: NO_CARD_ACTION },
-  { building: 'mixer', action: null, planned: 'Post idle', todo: NO_CARD_ACTION },
-  { building: 'tavern', action: null, planned: 'Send <hero>', todo: NO_CARD_ACTION },
-  { building: 'blacksmith', action: null, planned: 'Equip best', todo: NO_CARD_ACTION },
-  { building: 'headoffice', action: null, planned: 'Level up · price', todo: NO_CARD_ACTION },
-  { building: 'noticeboard', action: null, planned: 'Claim', todo: NO_CARD_ACTION },
+  // S7 (20261226-claude-v1-town-034): town/hub.ts, each card's one action with its price (the first that applies).
+  { building: 'dungeons', action: 'Resume · Defend (Collect as a small chip when takings wait)', planned: 'Resume · Defend' },
+  { building: 'mixer', action: 'Post idle · Free / Merge N / Careers N / Temp Agency', planned: 'Post idle' },
+  { building: 'tavern', action: 'File report / Continue · Day N / Send · N vouchers / Hire', planned: 'Send <hero>' },
+  { building: 'blacksmith', action: 'Equip best · N', planned: 'Equip best' },
+  { building: 'headoffice', action: 'Level up best · price / Promotion / Train ×Max · price', planned: 'Level up · price' },
+  { building: 'noticeboard', action: 'Claim · gems / Open · envelopes', planned: 'Claim' },
   { building: 'store', action: null, planned: 'Open', todo: `${NO_CARD_ACTION} (preview)` },
 ];
 
