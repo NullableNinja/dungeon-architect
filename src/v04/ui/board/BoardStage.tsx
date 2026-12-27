@@ -290,10 +290,13 @@ export function placeStyle(c: Camera, wx: number, wy: number, size: number, anch
   const z = Math.round(s.y);
   if (anchor === 'tap') {
     const sz = size * c.zoom * s.k, w = Math.max(TAP_MIN, sz), h = Math.max(TAP_MIN, sz * Math.cos((c.tilt * Math.PI) / 180));
-    // S2 (the one-line Dungeons header): a stop's box that the board's top edge would cut starts at the edge, so a tap
-    // box never reaches over the header above the board (its art is unchanged; the box stays TAP_MIN tall).
+    // S2: a tap box never pokes over the board's top or bottom edge. A stop on the board whose box the edge would cut
+    // keeps the box inside (the one-line Dungeons header sits right above the board). A stop whose centre is off the
+    // board puts its box wholly outside, clipped, so a sliver of it never sits under the next stop's box (K1's Big Call
+    // axe report); focusing it still pans the camera to it. The art is unchanged; boxes stay TAP_MIN tall.
     const top = s.y - h / 2;
-    return { transform: `translate(${r2(s.x - w / 2)}px, ${r2(top < 0 && top + h > 0 ? 0 : top)}px)`, width: Math.round(w), height: Math.round(h), zIndex: z + 2000, hidden };
+    const y = s.y < 0 ? Math.min(top, -h) : s.y > view.h ? Math.max(top, view.h) : top < 0 ? 0 : top + h > view.h && view.h >= h ? view.h - h : top;
+    return { transform: `translate(${r2(s.x - w / 2)}px, ${r2(y)}px)`, width: Math.round(w), height: Math.round(h), zIndex: z + 2000, hidden };
   }
   // A name plate stays whole on screen (clamped to the viewport's sides). Raid room: it sits under the party and the
   // stops' tap targets (their markers and step coins read over it), so a plate never covers a stop.
