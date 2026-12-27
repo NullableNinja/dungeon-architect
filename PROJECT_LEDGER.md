@@ -13766,3 +13766,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Docs only.
 - Decision (Tommy, 2026-12-27): Claude writes the intro script ("Claude writes it"); Tommy keeps canon approval. Narrator is Pip Ledgerworth, the Basement's Floor Manager. Every beat gets a line; five new beats close the dead ends (after the first battle, spend with GO, the hire, the next raid, the arrival).
 - Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261227-claude-lead-095.md).
+
+<!-- change: 20261227-claude-lead-096 -->
+### 20261227-claude-lead-096 — docs/96 raid screen declutter (three zones)
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Docs and one capture.
+- Tommy: the raid screen is cramped and chaotic. Ruling: three zones only (status band, board, one action); decisions replace the action zone with 2–3 one-line choices; quote strip and event strip leave the raid screen; gold, odds pill and dot strip leave too; GO slim during raids; board speed 1×/2× in the ⋯ menu. Owners S7 (chrome), S2 (board), S5 (banner/ticker), E6 (pointers). `raidCalm` switch.
+- Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261227-claude-lead-096.md).
