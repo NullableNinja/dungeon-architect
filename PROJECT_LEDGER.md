@@ -12144,3 +12144,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - bundle entry 571,914 / 575,000, allJs 930,059 / 950,000;
   - phone e2e 178 passed, 2 skipped.
   - Captures are in `worklogs/claude/20261227-claude-v1-a1-035-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-035.md).
+
+<!-- change: 20261227-claude-v1-a1-036 -->
+### 20261227-claude-v1-a1-036 — A1: merged ChatGPT's Town Mixer (#93), Town S5 Store (#91), Bestiary B1 (#89) and Events E1 (#90) for the demo
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), on the lead's urgent order for Tommy's demo. Branch `claude/v1-a1`.
+- Town: artLibrary now has `town.mixer` and `town.store`.
+  - #91's Bestiary and Endless facades were left out, since the lead cut S5 to the Store; the Store rows are folded into the canonical manifest.
+  - The Mixer card needs two lines of Town code, which I sent to S7.
+- Intake: 50 runtime files for Bestiary and Live Events. Their UIs look them up by name.
+- Evidence:
+  - Town validator: PASS (105; S5 and S7 strict 2 each).
+  - Intake: B1 PASS 19, E1 PASS 31.
+  - Processor: no anomalies.
+  - [Work log](worklogs/claude/20261227-claude-v1-a1-036.md).
