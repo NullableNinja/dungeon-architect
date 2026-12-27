@@ -12672,3 +12672,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - (2) platform/pwa.ts: registerServiceWorker threw "reading 'waiting'" when register() resolved to undefined (runners or policies that stub service workers). It now returns null, like the rejected path. New test in v1-platform; it failed before the guard and passes after.
 - Gates: tsc 0; v1-platform + v1-preview-hub pass. [Work log](worklogs/claude/20261227-claude-c1-fixes-001.md).
 
+
+<!-- change: 20261227-claude-v1-i1-053 -->
+### 20261227-claude-v1-i1-053 — I1: K1 621a9f07 (dead legacy-bar CSS), lead c1fix 995df7b0 and v1-build 50e14c33 merged; Q3's C1 bugs B1/B2 → H1 and B3 → K1 routed
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged K1 621a9f07, claude/v1-lead-c1fix 995df7b0 and v1-build 50e14c33. Entry JS 549,106; entry CSS 102,469; liveJs 816,220 / 950,000; allJs 921,164 / 1,100,000.
+- Gates (live build): tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-053.md).
