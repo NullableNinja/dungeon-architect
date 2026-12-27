@@ -1,12 +1,12 @@
 {
-  "version": "0.35.6",
-  "milestone": "GO fixes complete, away sheet modal, Site Visit a11y, routes on the GO bar",
+  "version": "0.36.0",
+  "milestone": "Demo: all ChatGPT art and code, Town facades, GO fixes, fresh saves",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "457099cb5015803ac6c974319360862a42c08338",
-  "sourceTree": "c00682e01dd3cb55b07d1170155c4dcc5afa9f00",
-  "automatedTests": { "passed": 4128, "total": 4128, "skipped": 246, "phoneSmoke": "180/180" },
+  "sourceCommit": "c505f4533135b77df7de5081fedaa584805d2087",
+  "sourceTree": "f67112b3abead5faf561b67980ff6a940a9f69e7",
+  "automatedTests": { "passed": , "total": , "skipped": , "phoneSmoke": "/" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "0631f86c"
+  "previousDeployment": "ab61adfa"
 }
