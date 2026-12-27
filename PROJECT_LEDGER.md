@@ -13993,6 +13993,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; vitest 4336 passed, 0 failed; LONG_GUARDS 62/62.
   - Phone e2e (normal build) was run after the push and reported.
   - [Work log](worklogs/claude/20261227-claude-h1-041.md).
+
+
 <!-- change: 20261226-claude-v1-town-068 -->
 ### 20261226-claude-v1-town-068 — merge `claude/v1-h1` (grandfathering, cec56423 and later) into `claude/v1-town`
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). The same union lines as -066 conflicted in `features.ts` and `newPlayer.ts`; ours is kept: `leapfrog: true` from v0.36.1, plus `acts` and `buildingLevels`. The ledger keeps both sides, with duplicate blocks removed. Gates: tsc 0. [Work log](worklogs/claude/20261226-claude-v1-town-068.md).
@@ -14279,3 +14281,27 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: the new tests/a1-fit-crop-callers; tsc 0; vitest 4,306 passed, 0 failed; bundle entry 555,454 / 575,000 (+60 B). Captures: `worklogs/claude/20261227-claude-v1-a1-040-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-040.md).
 - v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
+
+<!-- change: 20261227-claude-h1-042 -->
+### 20261227-claude-h1-042 — Re-land h1-038 without the raid render loop: GO mirrors only a settled, painted popup or takeover
+- Date: 2026-12-27 UTC. Actor: Claude (H1). URGENT from the lead and Q3: a render loop in raids, live in v0.36.2 (rolled back; DEMO-1 reverts h1-038 for v0.36.3). For v0.36.4.
+  - Cause, reproduced with Q3's runner on cea69fb2 (360×740, fresh): the Champion intro's takeover painted and unmounted every ~35 ms (the s2-044 loop, fixed by S2's s2-048). h1-038's GO mirrored each paint, so `data-gobar-slim` and the layout flipped every time, which kept the loop alive. Reverting h1-038 alone stopped it.
+  - Fix in `overlayPrimary.ts`:
+    - only a painted `aria-modal` popup or takeover counts, after it has stayed painted 150 ms, and it is dropped at once when it closes;
+    - the lane is read in an effect, not in render, and state is set only on a real change;
+    - a GO tap while one is painted runs its primary, even before GO's line settles.
+- Evidence:
+  - New render-count tests in tests/h1-go-overlay.test.tsx (they failed before): 50 unpainted ask/let-go cycles leave GO "in-raid" with at most 2 GoBar renders (was 200); a painted surface flapping every 30 ms never flips GO; a tap inside the settle window goes to the surface.
+  - Q3's runner with only this fix on cea69fb2: fresh 8 taps, 147 raid steps, no stall (it stalled before). On this branch: fresh 8 taps, 168 raid steps.
+  - tsc 0; vitest 4407 passed, 0 failed; e2e both sizes 197 passed, 3 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-042.md).
+<!-- change: 20261227-claude-h1-043 -->
+### 20261227-claude-h1-043 — Building levels stay lazy on v1-ui: the later callers read the core or the registry
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on I1's hold of h1-040: on claude/v1-ui cea69fb2, four new static importers put buildings.ts back in the entry (entry 557,746 → 558,721).
+  - `ladderClassesOpen` and `heroRosterBonus` (no table) move to buildingsCore; S5's ladder gate and the hero roster import the core.
+  - The registry gains `can`, `next` and `cardLine`. E6's walkthrough mark and S7's Town cards read it, with neutral answers before the table loads.
+- Evidence:
+  - perf-budget-bundle passes (buildings.ts stays out of the entry); entryJs 555,930.
+  - The lazy test's source check covers the four callers.
+  - tsc 0; vitest 4407 passed, 0 failed; e2e both sizes 197 passed, 3 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-043.md).

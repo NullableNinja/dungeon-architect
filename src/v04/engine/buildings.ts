@@ -18,7 +18,7 @@ import { abbreviate } from './format';
 import TABLE from '../content/buildings/levels.json';
 
 // H1 h1-040: the ids, the slice and the tick live in buildingsCore.ts (the entry); this module is the table and its rules.
-export { BUILDING_IDS, MAX_BUILDING_LEVEL, buildingsOn, buildingLevel, buildingUpgrading, upgradingBuilding, finishBuildingUpgrades, dueUpgrade, newBuildings, repairBuildings } from './buildingsCore';
+export { BUILDING_IDS, MAX_BUILDING_LEVEL, buildingsOn, buildingLevel, buildingUpgrading, upgradingBuilding, finishBuildingUpgrades, dueUpgrade, newBuildings, repairBuildings, ladderClassesOpen, heroRosterBonus } from './buildingsCore';
 export type { BuildingId, BuildingSlot, BuildingsState } from './buildingsCore';
 
 /** One step on a building's track (level 2..5). */
@@ -80,18 +80,6 @@ export function buildingExtra(c: CompanyState, extra: string): boolean {
   if (!buildingsOn()) return true;
   return BUILDING_IDS.some(b => ROWS[b].some(l => l.extras.includes(extra) && buildingLevel(c, b) >= l.level));
 }
-/** Tavern ladder classes open (Lv 1: 0, Lv 2: 2, Lv 3: 5, Lv 4: 8, Lv 5: 10); 10 with the switch off. */
-export function ladderClassesOpen(c: CompanyState): number {
-  if (!buildingsOn()) return 10;
-  return [0, 0, 2, 5, 8, 10][buildingLevel(c, 'tavern')] ?? 10;
-}
-/** Extra hero roster slots from the Tavern (Lv 3: +2, Lv 4: +4); 0 with the switch off. */
-export function heroRosterBonus(c: CompanyState): number {
-  if (!buildingsOn()) return 0;
-  const lv = buildingLevel(c, 'tavern');
-  return lv >= 4 ? 4 : lv >= 3 ? 2 : 0;
-}
-
 /** The deepest Head Office clear a company has ever made (a buyout counts as the buyout dungeon; as `everDeepest`). */
 const deepestEver = (c: CompanyState) => Math.max(deepestCleared(c), (c.buyouts ?? 0) > 0 ? BUYOUT.unlockDungeon : 0);
 
@@ -207,4 +195,4 @@ function tasks(c: CompanyState, now: number): { done: Task | null; expand: Task 
 }
 
 // H1 h1-040: loaded, the table opens the entry's hooks (unlock rules, names, the grandfather rule, GO's tasks).
-registerBuildingsTable({ rules: BUILDING_RULES, name: BUILDING_NAME, grandfather, tasks, best: bestExpansion, start: startBuildingUpgrade });
+registerBuildingsTable({ rules: BUILDING_RULES, name: BUILDING_NAME, grandfather, tasks, best: bestExpansion, start: startBuildingUpgrade, can: canUpgradeBuilding, next: nextBuildingLevel, cardLine: buildingCardLine });

@@ -43,7 +43,9 @@ describe('building levels: the table loads lazily', () => {
     expect(main).toMatch(/if \(featureOn\('buildingLevels'\)\) before\.push\(import\('\.\/v04\/engine\/buildings'\)\);/);
     expect(main).toMatch(/Promise\.allSettled\(before\)\.finally\(render\)/);
     // No entry module imports the table statically (the bundle test checks the build; this checks the sources).
-    for (const f of ['src/v04/engine/unlocks.ts', 'src/v04/engine/save.ts', 'src/v04/engine/newPlayer.ts', 'src/v04/engine/nextTask.ts', 'src/v04/engine/simulate.ts', 'src/v04/ui/V04App.tsx'])
-      expect(readFileSync(f, 'utf8'), f).not.toMatch(/from '\.\.?\/(engine\/)?buildings'/);
+    // h1-043: and the callers that came later (S5's ladder gate, the hero roster, E6's walkthrough mark, S7's Town cards).
+    for (const f of ['src/v04/engine/unlocks.ts', 'src/v04/engine/save.ts', 'src/v04/engine/newPlayer.ts', 'src/v04/engine/nextTask.ts', 'src/v04/engine/simulate.ts', 'src/v04/ui/V04App.tsx',
+      'src/v04/engine/rivalLadderFarm.ts', 'src/v04/engine/siteVisitAgents.ts', 'src/v04/engine/intro/progress.ts', 'src/v04/ui/town/levels.ts'])
+      expect(readFileSync(f, 'utf8'), f).not.toMatch(/from '(\.\.?\/)+(engine\/)?buildings'/);
   });
 });
