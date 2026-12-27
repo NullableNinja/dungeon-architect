@@ -5,7 +5,7 @@ import { decodeSave, encodeSave } from '../src/v04/engine/save'; // first: the e
 import type { CompanyState } from '../src/v04/engine/company';
 import { setFeature } from '../src/v04/engine/features';
 import { FARM, farmAway, farmHours, farmOnOpen, farmPay, setFarm } from '../src/v04/engine/rivalLadderFarm';
-import { ladderAutoAllowed, ladderGold, ladderIntel } from '../src/v04/engine/rivalLadderGold';
+import { ladderAutoAllowed, ladderGold, ladderIntel } from '../src/v04/engine/rivalLadderPay';
 import { awaySummary } from '../src/v04/engine/away';
 
 const H = 3_600_000;
