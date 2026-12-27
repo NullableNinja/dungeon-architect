@@ -14205,3 +14205,73 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-s5-075 — S5: the raid's named-speaker lines (the party's opening and mid-boss lines) become the speaker pop-up, once per speaker per raid, with the leader's sprite portrait
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. The Champion's intro keeps its own ceremony; no save field (the lines are raid log entries).
 - typecheck 0; vitest 4,430 passed, 0 failed; e2e phone 59 + small 46 passed; entry +418, all JS +492. [Work log](worklogs/claude/20261227-claude-v1-s5-075.md).
+<!-- change: 20261226-claude-v1-town-071 -->
+### 20261226-claude-v1-town-071 — Town card actions wrap instead of overflowing; names step down below 390 px
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on Q3's overflow report at 360×740.
+- `town.css`: a card's action label may now take up to two centred lines. Before, a long label such as the Blacksmith's "Upgrade +177 · 2,392 gold" or "Level up best · 871.6K" ran past the card's edge. On screens narrower than 390 px, building names drop to the body size (`--t-body`).
+- Measured at 360×740 in both mobile and desktop browser contexts: every action fits (146 of 146 px) and every name fits (108 of 108 px). Q3's 98 px measurement for "Monster Mixer" did not reproduce here; the step-down covers it either way.
+- No copy, balance or engine change.
+- Gates: tsc 0; vitest 4,344 passed, 0 failed; v1-system-lint 43/43; town, a11y and nav-depth e2e 32/32. [Work log](worklogs/claude/20261226-claude-v1-town-071.md).
+
+<!-- change: 20261227-claude-v1-s2-049 -->
+### 20261227-claude-v1-s2-049 — S2 (A1 / the lead): battle plates in a four-hero room fight; the back row's plates go over its heads, and a plate's HP is the HP left
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on A1's v022-raid-lord report. No fighter position, size or art changes. [Work log](worklogs/claude/20261227-claude-v1-s2-049.md).
+
+<!-- change: 20261227-claude-v1-k1-071 -->
+### 20261227-claude-v1-k1-071 — The Expand adapter stays lazy-safe for h1-040: the doc shows lazy registration, and a guard test bars a value import of the building table
+- Date: 2026-12-27 UTC. Actor: Claude (K1). No runtime change; tsc 0; 21/21 in the kit's Expand and chest tests. [Work log](worklogs/claude/20261227-claude-v1-k1-071.md).
+
+<!-- change: 20261227-claude-v1-i1-064 -->
+### 20261227-claude-v1-i1-064 — I1: S7 fa5540b3 (360 px card wraps), S2 dea38505 (battle plates) and K1 7ff90a69 merged; board layering routed to S2, bulk hire to S3
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- No conflicts. H1 c7e3384b is still held (h1-040 not rebased). Entry JS 557,866 (+19), all JS +51.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,400 passed, 0 failed; e2e phone + small 199 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview S2 specs 4 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-064.md).
+
+<!-- change: 20261227-claude-s6-052 -->
+### 20261227-claude-s6-052 — S6: locked A to Z rows meet 4.5:1 (no fade; S7's preview sweep with building levels)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` (fast-forwarded to v1-build f2e33a87) → S7, I1.
+- S7: in preview with H1's buildingLevels on, axe flagged the Everything, A to Z locked rows' caption (`div[data-locked] > small`) at 3.81:1, because `.v10-index-row.locked` faded the row to opacity .8.
+- system.css (system/**, held by S6 while R6 has no session): the fade is removed; the dashed outline still marks the row as locked. The caption's --ds-text-2 (#4e586f) on the paper (#f5e8cf) is 5.87:1.
+- Gates: v1-system-lint and v10-navigation 64 passed. [Work log](worklogs/claude/20261227-claude-s6-052.md).
+
+<!-- change: 20261227-claude-v1-i1-065 -->
+### 20261227-claude-v1-i1-065 — I1: the e2e gate gains a 360×740 project (small740), the lead's order; S6 04ca6ad8 merged; S7 e3dabbef held for size (+1.5 KB entry)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- playwright.config.mjs: `small740` (360×740) beside phone and small. The compact Town is held until S7 lazy-loads it. Entry JS 557,866 (unchanged).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,400 passed, 0 failed; e2e phone + small + small740 298 passed, 0 failed, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-065.md).
+
+<!-- change: 20261227-claude-v1-s3-060 -->
+### 20261227-claude-v1-s3-060 — bulk hire back with tiers live (plain hires: common and uncommon); Mixer coach targets; GO-bar double offset removed
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead's ruling on Tommy's question. Adds an opt-in `plain` to bulk.ts (the default is unchanged) and `mixer-hire` and `mixer-recruit` targets for E6. Gates: tsc 0; vitest 4,405 passed, 0 failures; crew, a11y, town and staffing-drag e2e 30/30; captures at 390×844 and 360×740. [Work log](worklogs/claude/20261227-claude-v1-s3-060.md).
+
+<!-- change: 20261227-claude-v1-k1-072 -->
+### 20261227-claude-v1-k1-072 — The unlock memo, paced (the lead's ruling for Tommy): one building per memo, never repeated, the rest taught in place and kept in "New"
+- Date: 2026-12-27 UTC. Actor: Claude (K1), leading.
+- **What changed:** new engine/unlockQueue.ts (`memoPick`, `queueRest`, `contextDue`, `queueSkipped`). The memo's Show me is a link and Got it stays secondary (GO is the one red button). Everything, A to Z opens on "New" (every unread department), and the Menu row counts them.
+- **Why:** Show me used to file only its own row, so the memo came back once per department.
+- **Tests:** k1-unlock-queue 10/10; e2e k1-unlock-memo replays the eight-unread save; captures at 390×844 in docs/audits/k1-072-unlock-memo. The V04App wiring is k1-073.
+- **Gates:** tsc 0; vitest 4410 passed, 0 failed; e2e 146 + 4 passed (k1-*, tabs, a11y, first-session, dungeons-first, nav-depth, town, qa-v011, pkga, results, crew). k1-gobar-layout lengthens the memo in-page now that a memo carries at most two departments.
+- [Work log](worklogs/claude/20261227-claude-v1-k1-072.md).
+
+<!-- change: 20261227-claude-v1-k1-073 -->
+### 20261227-claude-v1-k1-073 — V04App (lead-owned): the unlock memo's pacing and in-context teaching wired to engine/unlockQueue.ts
+- Date: 2026-12-27 UTC. Actor: Claude (K1). One memo per moment (start, Town, raid end, or a building on arrival); opening a memo queues the rest; Skip tour queues silently; Show me files the whole memo; A to Z's New wired. v10-guidance's V04App case follows the ruling. [Work log](worklogs/claude/20261227-claude-v1-k1-073.md).
+
+<!-- change: 20261227-claude-v1-k1-074 -->
+### 20261227-claude-v1-k1-074 — The guidance queue gets a quiet hold for E6's post-clear period; the unlock memo's Got it is its one primary again (h1-038 reverted)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's notes on the approved memo plan. `setGuideQuiet(reason, on)` holds every queued surface (memos, explainers, tours, tips, the shift report, the away sheet). Tests: k1-guide-quiet 4/4; vitest 4414 passed, 0 failed; e2e 19 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-074.md).
+
+<!-- change: 20261227-claude-v1-k1-075 -->
+### 20261227-claude-v1-k1-075 — V04App (lead-owned): the unlock memo, the first paycheck and the shift report wait out the quiet period
+- Date: 2026-12-27 UTC. Actor: Claude (K1). `calm` and `shiftCalm` include `!useGuideQuiet()`; no memo moment is spent while quiet. [Work log](worklogs/claude/20261227-claude-v1-k1-075.md).
+
+<!-- change: 20261227-claude-v1-k1-076 -->
+### 20261227-claude-v1-k1-076 — GO owns the only red: the Blacksmith's Equip best (and Forge upgrade) and the Bestiary's Claim / Claim all are gold
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's request from A1's captures. GearScreen Equip best uses `buy`; gear.css `[data-red] .g6-btn.primary` and bestiary.css `.b-primary` use the kit's gold tokens. v1-s4-gear's one-call check follows the colour. k1-one-primary adds both screens; the new checks fail on the old code.
+- **Gates:** tsc 0; vitest 4414 passed, 0 failed; e2e live (k1-one-primary, a11y, tabs, town) 90 passed; preview k1-one-primary 8/8. [Work log](worklogs/claude/20261227-claude-v1-k1-076.md).
+
+<!-- change: 20261227-claude-v1-i1-066 -->
+### 20261227-claude-v1-i1-066 — I1: S3 3f91a0ad (bulk hire back) and K1 b1e3c264 (paced unlock memo, quiet hold, GO owns the only red) merged; K1's +1,056 entry accepted by the lead as a one-off
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- No conflicts. Entry JS 559,026 (+1,160). The headroom left is reserved: more growth needs a matching trim.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,420 passed, 0 failed; e2e phone + small + small740 304 passed, 0 failed, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-066.md).

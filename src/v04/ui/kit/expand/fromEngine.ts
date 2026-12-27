@@ -1,9 +1,10 @@
 /**
  * K1, building levels (docs/92): H1's engine (src/v04/engine/buildings.ts) as the Expand section's api. The section's
  * interface (api.ts) is the one the page owners and S7's Town cards already use, unchanged; this maps H1's functions
- * onto it, so the integration needs one call:
- *   import * as BL from '../engine/buildings';
- *   registerBuildingsEngine(featureOn('buildingLevels') ? BL : null);
+ * onto it, so the integration needs one call, made where the engine is loaded lazily (h1-040: buildings.ts is a lazy
+ * chunk; a static import from the entry brings the building table back and fails the bundle test's MUST_STAY_LAZY):
+ *   if (featureOn('buildingLevels')) void import('../engine/buildings').then(BL => registerBuildingsEngine(BL));
+ * This file takes the engine as an argument and imports it as a type only, so importing it costs the entry nothing.
  * It also registers H1's `buildingExtra` and sets the Treasury chests' rarity cap from the Blacksmith's gear tiers.
  */
 import type { CompanyState } from '../../../engine/company';

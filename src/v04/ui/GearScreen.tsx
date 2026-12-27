@@ -260,8 +260,9 @@ function Inventory({ company, items, filter, setFilter, worn, act, selected, onP
     <ToolRow count={<span className="g6-count v6-num" data-full={full || undefined}>{filtered
       ? <>{items.length} of {total} items</>
       : <>{total} / {STOCKROOM} items{full ? <> · <b>Full</b></> : null}</>}</span>}>
-      {/* Lead's rule (Q1 playtest): when the game has diagnosed a fix, the fix is the red primary. */}
-      {total > 0 && <KitButton variant={equipChanges ? 'primary' : 'outline'} reason={company.raid ? 'Paused during a raid' : undefined} onClick={onEquipBest}
+      {/* Lead's rule (Q1 playtest): a diagnosed fix stands out. K1 (the lead, 2026-12-27): GO owns the only red, so the fix
+          is the gold call (buy), not a second red beside GO. */}
+      {total > 0 && <KitButton variant={equipChanges ? 'buy' : 'outline'} reason={company.raid ? 'Paused during a raid' : undefined} onClick={onEquipBest}
         aria-label={equipChanges ? `Equip best · ${equipChanges} better item${equipChanges === 1 ? '' : 's'} waiting` : 'Equip best gear'}>{equipChanges ? `Equip best · ${equipChanges}` : 'Equip best'}</KitButton>}
       <details className="gx-more">
         <summary aria-label="More gear actions"><i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" /></summary>
@@ -573,7 +574,8 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
   const pick = (uid: string) => setSheet({ uid, mode: 'item' });
   // The strongest item is the one worth auditing first (mastery lifts stats past level 100).
   const auditPick = useMemo(() => [...company.inventory].sort((x, y) => effectiveLevel(y) - effectiveLevel(x))[0] ?? null, [company.inventory]);
-  // One deep-red primary on the page: Equip best when better spares wait (the diagnosed fix), else the Forge's upgrade.
+  // The page's one stand-out call (gold since K1's one-red pass; GO owns the only red): Equip best when better spares
+  // wait (the diagnosed fix), else the Forge's upgrade.
   const red: 'stockroom' | 'forge' = equipChanges > 0 ? 'stockroom' : 'forge';
   // E6: the Dungeon 1 walkthrough is the only voice until its end; Gear waits (introAllows is true for every other company).
   if (!introAllows(company, 'gear_screen')) return <div className="v4-screen g6-screen gx" data-intro-hidden>
