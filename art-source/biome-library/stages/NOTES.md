@@ -8,25 +8,95 @@ Doc 56 keeps the variant 1 source bytes and floor estimates. The validator check
 - Reviewed the 16 previews at 390 px with two dark unit silhouettes. The deep Lost Property Cage and Steam Manifold keep their visible depth above the open foreground. The three-quarter angles, the management banners and the four distinct Heart rooms remain readable at phone size.
 - The preserved Basement final has its original y660 floor estimate, while the dominant derivative band peaks at y569. Its inspected floor remains open and its source stays unchanged.
 
+### Row 2 · Basement repaint
+
+| Slot | Scene | Floor row | Strongest band |
+|---|---|---:|---:|
+| Battle v1 | Boiler Annex, where the maintenance punch perforates the boiler's slips | 665 | 667 |
+| Battle v2 | Mop Closet Bullpen, where mops get their own workstation | 652 | 652 |
+| Battle v3 | Fuse Room, where a large plug is in the wrong socket | 674 | 675 |
+| Battle v4 | The Copy Room, where a wedged horn jams the staff card copier | 650 | 643 |
+| Final v3 | The Payroll Clock, where the Dungeon Heart feeds payroll slips and coins into drawers | 653 | 653 |
+
+The five 1536 × 1024 opaque masters keep the props above the arena's open floor. The largest strong-edge share on the floor is 0.2311%. The closest of the four room-stage thumbnail pairs differs by 22.88/255. The centered phone crop keeps the copier joke and the Heart's payroll chute in view.
+
+The normal room route can draw any of the four battle slots because it selects scenery by tile index. The title The Copy Room follows room order. Dungeon 1 tile 1 selects the copier backdrop, and its final gate always selects the payroll backdrop. The updated [Basement contact sheet](contact_basement.webp) shows the repaint alongside the retained scenes.
+
 ## SC-2 · Crypt Annex
 
 - New horizons run from y582 to y689. The largest peak offset is 17 px and the strongest floor-edge share is 0.76%. The closest same-kind pair differs by 24.69/255 in mean RGB distance.
 - Inspected 16 decoded scenes at 390 px with two dark silhouette stand-ins. The filing banks and lost-and-found counter are angled, with a gentler turn in the boardroom and window compositions. The ossuary, notary, embalming office and archive have separate deep room views. The final scene references the approved filing sarcophagus landmark.
 - The earlier Mini and Final references retain their documented floor estimates and emit horizon diagnostic notes. Their existing foregrounds meet the open-floor limit.
 
+### Row 2 · Crypt Annex repaint
+
+| Slot | Scene | Floor row | Strongest band |
+|---|---|---:|---:|
+| Battle v1 | Expired Contracts, with a seal press above a stack of overdue forms | 647 | 649 |
+| Battle v2 | Bone Inventory, with an inventory scale and shelves of urns | 644 | 652 |
+| Battle v3 | Shift Handover, with empty badge pegs, keys and a paper tray | 634 | 629 |
+| Battle v4 | The Overflow Ossuary, with overfilled drawers deep inside the arch | 668 | 667 |
+| Final v2 | The Director's Archive, with a jade Heart over the sarcophagus desk | 649 | 649 |
+
+The five opaque 1536 × 1024 masters put the office details above a clear actor lane. The strongest floor-edge share across the five is 0.0005%. The closest pair of ordinary room thumbnails differs by 23.05/255. The phone crop keeps the main prop and its paper work in frame.
+
+The ordinary v1 slot uses the dedicated `crypt-battle-v1.webp` source and still compiles to `crypt-battle`. The v0.4 artwork remains available as a separate fallback. Dungeon 2's final gate selects v2. See the [updated Crypt contact sheet](contact_crypt.webp).
+
 ## SC-3 · Vault Division
 
 - New floor starts run from y582 to y687. The largest distance from a measured horizon to the dominant band is 10 px, and the greatest strong-edge share on the foreground is 0.66%. The closest same-kind thumbnails differ by 22.05/255 in mean RGB distance.
 - Inspected all 16 rooms on decoded 390 px previews with two dark silhouette stand-ins. The Trading Floor keeps its entire blank ticker board in frame, the Gold Reserve has an oblique approach, and the Compound Interest Engine sits at the end of a much deeper hall than the other Heart rooms.
-- The preserved strongroom, teller’s cage and heart vault retain their documented estimates and emit diagnostic horizon notes. All four inherited foregrounds meet the open-floor limit.
+- The original strongroom, teller’s cage and heart vault used estimated floor bands. All four inherited foregrounds met the open-floor limit.
+
+### Row 2 · Vault Division repaint
+
+| Slot | Scene | Floor row | Strongest band |
+|---|---|---:|---:|
+| Battle v1 | Strongroom night deposit with a pouch jammed in the intake | 659 | 661 |
+| Battle v2 | Counting House with a coin sorter and clipped claim slips | 626 | 612 |
+| Battle v3 | Deposit Box Corridor with a key reconciliation board | 638 | 642 |
+| Battle v4 | Coin Laundry with a roller press and bills hung to dry | 608 | 610 |
+| Final v1 | Infernal Audit with a folded Heart suspended from a brass balance | 649 | 656 |
+
+The five 1536 × 1024 matte-paper WebPs use measured floor bands. The largest strong open-floor edge share is 0.001%, and the closest ordinary-room thumbnail pair differs by 25.53/255. Each bank mechanism and the audit Heart remain distinct in a 390 px cover crop.
+
+The ordinary and final v1 sources compile to the existing `vault-battle` and `vault-boss_final` IDs. Dungeon 3’s final gate selects v1. The original strongroom and heart vault paintings stay in the legacy library. See the [updated Vault contact sheet](contact_vault.webp).
 
 ## SC-4 · Sewer Services
 
 - New scenes use measured horizons y579–667. Maximum foreground edge share 0.616%, maximum horizon gap 22 px, closest same-kind pair 22.01/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The channels keep the unit lines clear above the open floor. The oblique galleries and receding tunnels use different depth and set silhouettes. The Treatment Plant keeps a smaller Heart at the far end of its cathedral.
 
+### Row 2 · Sewer Services repaint
+
+| Slot | Scene | Floor row | Strongest band |
+|---|---|---:|---:|
+| Battle v1 | Valve Junction shift dispatch with a valve manifold and clipped work orders | 614 | 613 |
+| Battle v2 | Overflow Channel sampling desk with sample jars and a split spout | 635 | 633 |
+| Battle v3 | Grate Gallery with a salvage screen and an umbrella caught by its handle | 620 | 619 |
+| Battle v4 | Lost Ducks Office with a hand-cranked tray for recovered rubber ducks | 614 | 608 |
+| Final v4 | Treatment Plant with a layered Heart in the pressure clarifier | 617 | 611 |
+
+The five 1536 × 1024 paintings keep tanks and wet work behind a dry, open actor floor. The largest strong floor-edge share is 0.0526%, and the closest ordinary-room thumbnail pair differs by 24.30/255. The phone cover crop preserves the central workplace mechanism in each scene.
+
+The dedicated `sewer-battle-v1.webp` source compiles to the existing `sewer-battle` asset. Dungeon 4’s final gate uses the repainted `sewer-boss_final-v4`. See the [updated Sewer contact sheet](contact_sewer.webp).
+
 ## SC-5 · Foundry Works
 
 - New scenes use measured horizons y579–673. Maximum foreground edge share 0.287%, maximum horizon gap 20 px, closest same-kind pair 22.23/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The three-quarter mill rooms keep the cogs, bellows and crucible prominent. Deep variants lead toward illuminated office and machinery silhouettes while the fight foreground stays empty.
+
+### Row 2 · Foundry Works repaint
+
+| Slot | Scene | Floor row | Strongest band |
+|---|---|---:|---:|
+| Battle v1 | Forge Floor shift transfer with a crane claw over the hearth | 637 | 639 |
+| Battle v2 | Casting Line mold approval with a lifted die and lever press | 638 | 635 |
+| Battle v3 | Slag Yard scrap triage with a tipper cart and sorting screen | 647 | 645 |
+| Battle v4 | Tool Crib return window with tool hooks and a handoff slot | 632 | 635 |
+| Final v3 | Crucible Pour with the folded Heart in a molten ribbon | 636 | 636 |
+
+The five 1536 × 1024 paintings keep the hearth and foundry machinery behind a dry, open actor floor. The largest strong floor-edge share is 0%, and the closest ordinary-room thumbnail pair differs by 27.84/255. The phone cover crop preserves the central workplace mechanism in each scene.
+
+The dedicated `foundry-battle-v1.webp` source compiles to the existing `foundry-battle` asset. Dungeon 5’s final gate uses the repainted `foundry-boss_final-v3`. See the [updated Foundry contact sheet](contact_foundry.webp).
 
 ## SC-6 · Arcane Tower
 
@@ -76,3 +146,19 @@ New floors start at y576–668. The maximum edge share is 0.00478 and the neares
 ## ND-7 · The Executive Floor
 
 The four fight kinds share the marble, glass and lava skyline materials. The wine cellar, private lift and Chairman’s study turn the camera. The corridor rooms pull it toward a bright destination. All 16 foreground bands were reviewed on 390 px previews with unit silhouettes.
+
+## Row 2 finish · Basement through Foundry
+
+The five ImageGen cardstock plates use softly layered flagstones. Each of the 25 openings uses its biome’s palette with room-specific lightness. The texture was registered to the existing actor floor rows. Compositing preserves pixels above the floor band before encoding, apart from the localized Basement clock-face edit.
+
+| Biome | Floor palette | Prior hue spread | Revised hue spread | Closest scene pair |
+|---|---|---:|---:|---:|
+| Basement | Smoked brown | 26.00° | 0.33° | 24.03/255 |
+| Crypt | Cool plum | 58.93° | 1.81° | 23.92/255 |
+| Vault | Muted wine | 135.10° | 0.34° | 22.05/255 |
+| Sewer | Ash violet | 175.46° | 3.71° | 22.01/255 |
+| Foundry | Cinder brown | 165.27° | 1.45° | 22.23/255 |
+
+Floor luminance standard deviation increased from 0.96–6.20 to 8.38–9.06 on the 0–255 scale. The maximum strong-edge share is 0.0287% and the furthest strongest band is 14 px from its registered floor row. The Basement Heart’s connected red silhouette grew from 170 × 140 to 253 × 196 source px and gained 82% area. The sculptural folds sit inside the existing payroll-clock clip and above the chute and card slot.
+
+See the refreshed [Basement](contact_basement.webp), [Crypt](contact_crypt.webp), [Vault](contact_vault.webp), [Sewer](contact_sewer.webp), [Foundry](contact_foundry.webp) and [Heart comparison](contact_all.webp) sheets.

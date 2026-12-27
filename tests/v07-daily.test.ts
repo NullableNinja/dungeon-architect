@@ -139,7 +139,7 @@ describe('save repair', () => {
   it('round-trips the briefing and drops a malformed one', () => {
     const c = ensureDaily(newCompany('save'), '2026-12-22');
     expect(decodeSave(encodeSave(c))).toEqual(c);
-    const wrap = (daily: unknown, extra: Record<string, unknown> = {}) => decodeSave(JSON.stringify({ format: 'dungeon-architect-v04', version: 2, company: { ...c, daily, ...extra } }));
+    const wrap = (daily: unknown, extra: Record<string, unknown> = {}) => decodeSave(JSON.stringify({ format: 'dungeon-architect-v04', version: 2, epoch: 2, company: { ...c, daily, ...extra } }));
     expect(wrap(null).daily).toBeNull();
     expect(wrap({ ...c.daily, date: 'yesterday' }).daily).toBeNull();
     expect(wrap({ ...c.daily, objectives: [{ kind: 'dance', target: 1, base: 0 }] }).daily).toBeNull();
@@ -148,7 +148,7 @@ describe('save repair', () => {
     expect(bad.streak).toBe(0);
     expect(bad.lastComplete).toBeNull();
     const { daily: _d, stats: _s, ...old } = c;
-    const repaired = decodeSave(JSON.stringify({ format: 'dungeon-architect-v04', version: 2, company: { ...old, counters: { ...c.counters, raidsWon: 4 } } }));
+    const repaired = decodeSave(JSON.stringify({ format: 'dungeon-architect-v04', version: 2, epoch: 2, company: { ...old, counters: { ...c.counters, raidsWon: 4 } } }));
     expect(repaired.daily).toBeNull();
     expect(repaired.stats).toEqual({ heroesDowned: 0, heroesDownedByClass: {}, raidsWon: 4, upgrades: 0, hires: 0, merges: 0, chestsOpened: 0, collects: 0, trapHits: 0 });
     const stats = wrap(c.daily, { stats: { heroesDowned: 'x', hires: 2.5, heroesDownedByClass: { knight: 3, goblin: 2 } } }).stats;
