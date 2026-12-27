@@ -45,7 +45,7 @@ export function SilentPartners({ company, act, onNotice, onDone }: { company: Co
   const block = buyoutBlock(company);
   const market = newMarketLine(company); // read before the sale: after it the company is on the new market
   const lead = (company.buyouts ?? 0) % INVESTOR_IDS.length, investor = investorText(INVESTOR_IDS[lead]!);
-  return <section className="em-room" aria-label="Silent Partners" data-partners>
+  return <section className="em-room" aria-label="Investor Buyout" data-partners>
     <div className="em-held" data-held={v.held}>
       <span><b>{v.held}</b></span>
       <span><strong>{v.held === 1 ? 'partner held' : 'partners held'}</strong><small>{v.held ? `${pct(v.multNow)} gold, XP and monster stats, for good` : 'None yet: a sale brings your first partners'}</small></span>

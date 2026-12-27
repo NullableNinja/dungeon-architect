@@ -28,6 +28,14 @@ import { mergerMoment } from './reward/moments';
 import { ROLE_NAMES } from './describe';
 import { MonsterTile, Num } from './crew/MonsterTile';
 import { FootBar, KitButton } from './kit';
+import { HiringBoard } from './TavernScreen';
+import { HiringContractCard } from './RosterUi';
+import { Preview, LockedChip } from './Unlocks';
+import { dismissTemps, emptyDesks, hireTemps, tempCount } from '../engine/dungeon';
+import { tempSalary, TEMPS } from '../engine/data05';
+import { isEarned } from '../engine/unlocks';
+import type { Tab as FileTab } from './crew/MonsterFile';
+import { takeCrewRequest } from './town/requests';
 import { MonsterFile, MergeLedger } from './crew/MonsterFile';
 import { Chip, CrewIcon, Popover, useLongPress } from './crew/Popover';
 import {
@@ -42,12 +50,15 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
   company: CompanyState; act: Act; onNotice?: (message: string) => void;
   /** Opens the Tavern (Package B: hiring from Crew). */ onHire?: () => void; freeHire?: boolean;
 }) {
-  const [filter, setFilter] = useState<Filter>(NO_FILTER);
+  // S7's Town (the navigation case study, Phase 1): Careers opens on career-ready only, HR on the merger review (one-shot)
+  const [filter, setFilter] = useState<Filter>(() => (takeCrewRequest('careers') ? { ...NO_FILTER, todo: 'career' } : NO_FILTER));
   const [sort, setSort] = useState<Sort>('power');
   const [selecting, setSelecting] = useState(false);
   const [sel, setSel] = useState<ReadonlySet<string>>(new Set());
   const [file, setFile] = useState<string | null>(null);
-  const [sheet, setSheet] = useState<'filter' | 'post' | 'merge' | 'automerge' | 'staffing' | 'fill' | 'help' | null>(null);
+  const [fileTab, setFileTab] = useState<FileTab>('gear');
+  const [mergersOpen, setMergersOpen] = useState(() => takeCrewRequest('merge')); // S7's HR place: the Mergers section, open
+  const [sheet, setSheet] = useState<'filter' | 'post' | 'merge' | 'fill' | 'help' | null>(null);
   const [pop, setPop] = useState<'sort' | 'actions' | null>(null);
   const sortBtn = useRef<HTMLButtonElement>(null), actionsBtn = useRef<HTMLButtonElement>(null);
 
@@ -69,7 +80,8 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
   const exitSelect = useCallback(() => { setSelecting(false); setSel(new Set()); }, []);
   useBack(selecting && !sheet && !file, exitSelect); // Back and Escape leave select mode
   const toggle = (uid: string) => setSel(s => { const n = new Set(s); if (n.has(uid)) n.delete(uid); else n.add(uid); return n; });
-  const onTap = useCallback((uid: string) => { if (selecting) toggle(uid); else setFile(uid); }, [selecting]);
+  const onTap = useCallback((uid: string) => { if (selecting) toggle(uid); else { setFileTab('gear'); setFile(uid); } }, [selecting]);
+  const openCareer = useCallback((uid: string) => { setFileTab('career'); setFile(uid); }, []);
   const press = useLongPress(uid => { setSelecting(true); setSel(s => new Set(s).add(uid)); });
   const picked = rows.filter(r => sel.has(r.uid));
 
@@ -100,15 +112,35 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
   const label = filterLabel(filter, shown.length);
   const sortLabel = SORTS.find(s => s.id === sort)!.label;
   const ready = rows.filter(r => r.todo === 'merge').length;
+  const careerReady = rows.filter(r => r.todo === 'career').length;
+  const postIdle = () => {
+    if (company.raid?.stage === 'battle') { onNotice('After the fight: nobody moves mid-fight.'); return; }
+    const res = staffAll(company);
+    if (!res.moves.length) { onNotice(rows.length - posted ? 'Every desk is taken. Grow rooms or merge duplicates.' : 'Nobody idle.'); return; }
+    act(c => staffAll(c).company, 'tap');
+    onNotice(`Posted ${res.moves.length} monster${res.moves.length === 1 ? '' : 's'}: the strongest to the most important desks.`);
+  };
   const quote = useStaffQuote(company);
-  return <div className="v4-screen v4-crew cr-room" data-crew>
+  return <div className="v4-screen v4-crew cr-room mx-room" data-crew data-mixer>
     <header className="cr-head">
-      <div className="cr-id"><h2 className="cr-title">Crew</h2><p className="cr-sum">{summary}</p></div>
-      {onHire && <button type="button" className="ds-btn ds-btn--secondary ds-press cr-hire" data-crew-hire onClick={onHire} aria-label={`Hire${freeHire ? ', a free hire waiting' : ''}: opens the Tavern`}>
+      <div className="cr-id"><h2 className="cr-title">Monster Mixer</h2><p className="cr-sum">{summary}</p></div>
+      {<button type="button" className="ds-btn ds-btn--secondary ds-press cr-hire" data-crew-hire onClick={() => jump('mx-recruit')} aria-label={`Hire${freeHire ? ', a free hire waiting' : ''}: the Recruit section`}>
         <UiIcon name="tavern" />Hire{freeHire && <span className="ds-badge ds-badge--dot" aria-hidden="true" />}</button>}
       <button ref={actionsBtn} type="button" className="ds-btn ds-btn--icon ds-press cr-more" data-crew-actions aria-label="Crew actions" aria-haspopup="menu" aria-expanded={pop === 'actions'}
         onClick={() => setPop(p => (p === 'actions' ? null : 'actions'))}><CrewIcon name="menu" /></button>
     </header>
+    {/* the six-buildings plan: one scrolling page, its jobs as sections (in-page anchors, not navigation) */}
+    <nav className="mx-jump" aria-label="Sections">
+      {SECTIONS.map(([id, label]) => <button key={id} type="button" className="cr-chip ds-press" data-mx-jump={id} onClick={() => jump(`mx-${id}`)}>{label}{id === 'careers' && careerReady ? <span className="cr-count">{careerReady}</span> : null}</button>)}
+    </nav>
+    <section id="mx-recruit" className="mx-sec" aria-labelledby="mx-recruit-h">
+      <h3 className="mx-h" id="mx-recruit-h">Recruit</h3>
+      <div className="tv-room mx-recruit"><HiringBoard company={company} act={act} heading="Candidates" /></div>
+      <TrialShifts company={company} act={act} onNotice={onNotice} />
+      {isUnlocked(company, 'contracts') ? <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview> : <LockedChip company={company} ids={['contracts']} />}
+    </section>
+    <section id="mx-crew" className="mx-sec" aria-labelledby="mx-crew-h">
+    <h3 className="mx-h" id="mx-crew-h">Your crew</h3>
     <div className="cr-tools" role="toolbar" aria-label="Filter, sort and select">
       <button type="button" className="cr-mode ds-press cr-filter" data-crew-filter aria-haspopup="dialog" onClick={() => setSheet('filter')}>
         <CrewIcon name="filter" /><span className="cr-mode-val"><span className="ds-sr">Showing </span><b>{label}</b><span className="ds-sr">. Filter</span></span><CrewIcon name="down" /></button>
@@ -126,6 +158,19 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
     <ShowMore shown={Math.min(limit, shown.length)} total={shown.length} onMore={more} noun="monsters" />
     {!shown.length && <div className="cr-empty"><UiIcon name="crew" /><p>{rows.length ? 'No monster matches.' : 'Nobody on the payroll yet.'}</p>
       {isFiltered(filter) && <button type="button" className="ds-btn ds-btn--secondary ds-press" onClick={() => setFilter(NO_FILTER)}>Clear the filter</button>}</div>}
+    </section>
+    <section id="mx-staffing" className="mx-sec" aria-label="Staffing"><StaffingPlan company={company} act={act} variant="inline" /></section>
+    <section id="mx-careers" className="mx-sec" aria-labelledby="mx-careers-h">
+      <h3 className="mx-h" id="mx-careers-h">Careers <small>{careerReady ? `${careerReady} ready to choose` : 'Lv 10 opens a career'}</small></h3>
+      {!isUnlocked(company, 'careers') ? <p className="cr-note">Careers open later: a monster at Lv 10 picks a path, free.</p>
+        : careerReady ? <div className="cr-grid" role="list" aria-label="Career-ready monsters">{rows.filter(r => r.todo === 'career').slice(0, 9).map(r => <div key={r.uid} role="listitem" className="cr-cell"><MonsterTile row={r} onTap={openCareer} /></div>)}</div>
+        : <p className="cr-note">Nobody is waiting on a career. Each monster picks a path, free, at Lv 10.</p>}
+      {careerReady > 9 && <button type="button" className="ds-btn ds-btn--secondary ds-press mx-more" onClick={() => { setFilter({ ...NO_FILTER, todo: 'career' }); jump('mx-crew'); }}>All {careerReady} in Your crew</button>}
+    </section>
+    {isUnlocked(company, 'merging') && <section id="mx-mergers" className="mx-sec" aria-label="Mergers">
+      <AutoMergeButton company={company} act={act} onNotice={onNotice} inline open={mergersOpen} onClose={() => setMergersOpen(false)} onOpen={() => setMergersOpen(true)}
+        closedLine={ready ? `${ready} three-of-a-kind ready · open to review` : 'No three of a kind yet'} />
+    </section>}
 
     {selecting
       ? <div className="cr-selbar" role="toolbar" aria-label="Selected monsters" data-crew-selbar>
@@ -135,7 +180,7 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
           <SelAct img={v05File('ui', 'ui-lock')} label={picked.length && picked.every(r => r.pinned) ? 'Unpin' : 'Pin'} why={picked.length ? null : 'Select monsters first'} onWhy={onNotice} onClick={pinAll} />
           <SelAct img={v05File('company', 'objective_merge')} label="Merge" why={mergeWhy} onWhy={onNotice} onClick={() => setSheet('merge')} />
         </div>
-      : <CrewFoot openDesks={openDesks} onPlan={() => setSheet('staffing')} />}
+      : <CrewFoot openDesks={openDesks} idle={rows.length - posted} onPost={postIdle} />}
 
     <Popover id="sort" open={pop === 'sort'} anchor={sortBtn} label="Sort by" radio options={SORTS.map(s => ({ id: s.id, label: s.label, line: s.line, checked: s.id === sort }))}
       onPick={id => setSort(id as Sort)} onClose={() => setPop(null)} />
@@ -149,7 +194,7 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
       ]}
       onPick={id => {
         if (id === 'equip') { let n = 0; try { n = autoEquip(company).changes.length; } catch { /* paused */ } act(c => autoEquip(c).company, 'level'); onNotice(n ? `Auto-equip: ${n} upgrade${n === 1 ? '' : 's'} issued.` : 'Everyone already has their best gear.'); }
-        if (id === 'merge') setSheet('automerge');
+        if (id === 'merge') { setMergersOpen(true); jump('mx-mergers'); }
         if (id === 'fill') setSheet('fill');
         if (id === 'help') setSheet('help');
         if (id === 'auto') { const on = !company.prefs.autoEquip; act(c => ({ ...c, prefs: { ...c.prefs, autoEquip: on } })); onNotice(`Auto-equip after each raid: ${on ? 'on' : 'off'}.`); }
@@ -177,11 +222,9 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
         }}><span className="cr-btn-stack"><span>Merge · {abbreviate(merge3.plan.preview.fee)} gold</span><small>{company.gold < merge3.plan.preview.fee ? `Need ${abbreviate(merge3.plan.preview.fee - company.gold)} more gold` : `${donors(merge3)} leave`}</small></span></button>
       </>}
     </Drawer>
-    <AutoMergeButton company={company} act={act} onNotice={onNotice} hideButton open={sheet === 'automerge'} onClose={() => setSheet(null)} />
-    <StaffingPlan company={company} act={act} variant="none" open={sheet === 'staffing'} onClose={() => setSheet(null)} />
     {quote && <StaffBill company={company} act={act} quote={quote} open={sheet === 'fill' && !quote.off} onClose={() => setSheet(null)} onNotice={onNotice} />}
     <Drawer open={!!file && company.monsters.some(m => m.uid === file)} onClose={() => setFile(null)} title="Personnel file" wide>
-      {file && company.monsters.some(m => m.uid === file) && <MonsterFile key={file} company={company} act={act} uid={file} order={shown.map(r => r.uid)} power={power} rows={rows} onGo={setFile} onNotice={onNotice} />}
+      {file && company.monsters.some(m => m.uid === file) && <MonsterFile key={`${file}:${fileTab}`} initialTab={fileTab} company={company} act={act} uid={file} order={shown.map(r => r.uid)} power={power} rows={rows} onGo={setFile} onNotice={onNotice} />}
     </Drawer>
     <HandbookDrawer open={sheet === 'help'} onClose={() => setSheet(null)} initial="crew" company={company} />
   </div>;
@@ -199,11 +242,34 @@ function SelAct({ img, label, why, onWhy, onClick }: { img?: string; label: stri
  * Staffing plan, which holds every fill (Staff every desk, post the idle, rebalance, Arrange posts, temps). Staff
  * every desk with its bill first is also in the Crew actions menu. K1's FootBar and KitButton.
  */
-function CrewFoot({ openDesks, onPlan }: { openDesks: number; onPlan: () => void }) {
+function CrewFoot({ openDesks, idle, onPost }: { openDesks: number; idle: number; onPost: () => void }) {
+  const n = Math.min(idle, openDesks);
   return <FootBar count={<span data-open-desks={openDesks}><Num v={openDesks} /></span>} label={`open desk${openDesks === 1 ? '' : 's'}`}>
-    <KitButton variant="primary" data-crew-staffing aria-haspopup="dialog" onClick={onPlan}>Staffing plan</KitButton>
+    <KitButton variant="primary" data-crew-post sub={n ? 'The strongest to the most important desks' : idle ? 'No open desk for them' : 'Nobody idle'} aria-disabled={!n || undefined} onClick={onPost}>
+      {n ? `Post ${n} idle` : 'Post idle'}</KitButton>
   </FootBar>;
 }
+
+/** The six-buildings plan: today's Temp Agency, as the Recruit section's trial shifts (desk cover at 70%, a salary a raid). */
+function TrialShifts({ company, act, onNotice }: { company: CompanyState; act: Act; onNotice: (m: string) => void }) {
+  if (!isEarned(company, 'temp_agency')) return null;
+  const rows = [...company.dungeons].reverse().map(d => ({ d, empty: emptyDesks(d, company), temps: tempCount(d, company) })).filter(r => r.empty || r.temps).slice(0, 4);
+  if (!rows.length) return null;
+  const run = (f: (c: CompanyState) => CompanyState, line: string) => { act(f, 'tap'); onNotice(line); };
+  return <div className="mx-trials" data-trial-shifts>
+    <h4 className="mx-h4">Trial shifts <small>cover crew at {Math.round(TEMPS.strength * 100)}% for a salary each raid; a real hire takes their desk</small></h4>
+    {rows.map(({ d, empty, temps }) => {
+      const raiding = company.raid?.dungeon === d.n;
+      return <div key={d.n} className="mx-trial" data-trial={d.n}>
+        <span><b>D{d.n} {dungeonName(d.n, themeText(d.theme).name)}</b><small>{empty ? `${empty} empty desk${empty === 1 ? '' : 's'}` : 'every desk covered'}{temps ? ` · ${temps} on trial` : ''} · {abbreviate(tempSalary(d.n))} gold each a raid{raiding ? ' · raid on' : ''}</small></span>
+        {empty > 0 && <button type="button" className="ds-btn ds-btn--secondary ds-press" disabled={raiding} onClick={() => run(c => hireTemps(c, d.n, true), `Trial shifts in D${d.n}'s boss rooms.`)}>Boss rooms</button>}
+        {temps > 0 && <button type="button" className="ds-btn ds-btn--ghost ds-press" disabled={raiding} onClick={() => run(c => dismissTemps(c, d.n), `Trial shifts in D${d.n} sent home.`)}>Send home</button>}
+      </div>;
+    })}
+  </div>;
+}
+const SECTIONS: readonly (readonly [string, string])[] = [['recruit', 'Recruit'], ['crew', 'Your crew'], ['staffing', 'Staffing'], ['careers', 'Careers'], ['mergers', 'Mergers']];
+const jump = (id: string) => { const el = document.getElementById(id); if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
 type Quote = { plan: ReturnType<typeof planStaffEveryDesk>; title: string; line: string; reason: string | null; off: boolean };
 /**
@@ -280,7 +346,8 @@ function FilterSheet({ open, rows, filter, company, onApply, onClose }: { open: 
       {rarities.map(k => <Chip key={k} on={f.rarity === k} onClick={() => setF({ ...f, rarity: f.rarity === k ? null : k })} count={count(r => r.rarity === k)}><span className="cr-rdot" data-r={k} aria-hidden="true" />{RARITY_LABEL[k]}</Chip>)}
     </div></div>}
     {(isUnlocked(company, 'merging') || isUnlocked(company, 'careers')) && <div className="cr-fsec" role="group" aria-labelledby="cr-f-todo"><span className="ds-cap-label" id="cr-f-todo">Something to do</span><div className="cr-chips">
-      <Chip on={f.todo} onClick={() => setF({ ...f, todo: !f.todo })} count={todo}>{isUnlocked(company, 'merging') && isUnlocked(company, 'careers') ? 'Merger or career ready' : isUnlocked(company, 'merging') ? 'Merger ready' : 'Career ready'}</Chip>
+      <Chip on={f.todo === true} onClick={() => setF({ ...f, todo: f.todo === true ? false : true })} count={todo}>{isUnlocked(company, 'merging') && isUnlocked(company, 'careers') ? 'Merger or career ready' : isUnlocked(company, 'merging') ? 'Merger ready' : 'Career ready'}</Chip>
+      {isUnlocked(company, 'merging') && isUnlocked(company, 'careers') && <Chip on={f.todo === 'career'} onClick={() => setF({ ...f, todo: f.todo === 'career' ? false : 'career' })} count={count(r => r.todo === 'career')}>Career ready</Chip>}
     </div></div>}
     <div className="cr-sheet-foot">
       <button type="button" className="ds-btn ds-btn--ghost ds-press" data-filter-clear onClick={() => setF(NO_FILTER)}>Clear all</button>

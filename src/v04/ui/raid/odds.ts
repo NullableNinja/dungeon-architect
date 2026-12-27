@@ -36,7 +36,7 @@ function applyOdds(read: GateThreat, odds: RaidOdds | null): GateThreat {
  */
 let last: { keys: unknown[]; read: GateThreat | null } | null = null;
 /** Raid fields that move the party or show a choice, and never change a boss fight. */
-const MOVE_ONLY = new Set(['log', 'pos', 'turn', 'moves', 'fork', 'offer', 'build', 'memo', 'battle', 'context', 'sack', 'pot', 'laps', 'burnt', 'netted', 'lastRoll', 'stage']);
+const MOVE_ONLY = new Set(['log', 'pos', 'turn', 'moves', 'fork', 'offer', 'build', 'memo', 'battle', 'context', 'sack', 'pot', 'laps', 'burnt', 'netted', 'lastRoll', 'stage', 'bones']); // H1 h1-020: bones picked up on the way change no fight
 export function nextGateRead(c: CompanyState, withCard = false): GateThreat | null {
   const g = nextGateReadChunks(c, withCard);
   for (;;) { const s = g.next(); if (s.done) return s.value; }

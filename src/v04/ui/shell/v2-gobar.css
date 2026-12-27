@@ -1,0 +1,54 @@
+/* =====================================================================================================================
+   K1: the ‹ Back · GO · Town bar (navigation case study, Phase 1; behind the `goBar` switch). Tokens only: every colour
+   comes from v2-tokens.css and theme09. The bar is fixed to the bottom of the 480 px app column and sits above every
+   sheet and full screen; while it is up (`html[data-gobar]`), scrims and full screens stop at its top edge.
+   ================================================================================================================== */
+html:root { --gobar-h: calc(var(--v2-bar-h) + env(safe-area-inset-bottom)); }
+
+.k-gobar { position: fixed; left: 50%; bottom: 0; z-index: 90; width: min(100%, 480px); translate: -50% 0;
+  display: grid; grid-template-columns: minmax(64px, 1fr) minmax(0, 2.4fr) minmax(64px, 1fr); align-items: stretch; gap: 6px;
+  min-height: var(--gobar-h); padding: 4px var(--panel-gap) calc(6px + env(safe-area-inset-bottom)); background: var(--v2-frame); }
+.k-gobar-btn { position: relative; min-height: 60px; margin: 0; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 4px 6px;
+  border: 0; border-radius: 12px; background: linear-gradient(var(--v2-tab-hi), var(--v2-tab-lo)); color: var(--v9-page-hi);
+  font: 800 var(--t-v2-tab)/1 var(--f-body); box-shadow: inset 0 1px 0 var(--v2-white-08), 0 2px 0 var(--v2-black); cursor: pointer; }
+.k-gobar-btn .ds-i, .k-gobar-btn .v4-ui-icon { width: 26px; height: 26px; }
+.k-gobar-btn .ds-i { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.k-gobar-btn[aria-disabled='true'] { color: var(--v2-cream-70); }
+.k-gobar-btn:focus-visible { outline: 3px solid var(--v9-ember-lt); outline-offset: 2px; }
+.k-gobar-btn.ds-press.is-pressed { transform: scale(var(--press-btn)); }
+
+/* GO: the one primary, deep red, its task on one line under it */
+.k-gobar-go { grid-auto-flow: row; background: linear-gradient(var(--role-action-hi), var(--role-action)); color: var(--v9-page-hi);
+  box-shadow: inset 0 1px 0 var(--v2-white-12), 0 2px 0 var(--role-action-edge); }
+.k-gobar-go > b { font: 900 var(--t-v2-title)/1 var(--f-display, var(--f-body)); letter-spacing: .04em; }
+.k-gobar-go > small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-caption)/1.15 var(--f-body); }
+.k-gobar-go .k-die { position: absolute; left: 8px; top: 50%; translate: 0 -50%; width: 24px; height: 24px; }
+.k-gobar-go[aria-disabled='true'] { background: linear-gradient(var(--v2-tab-hi), var(--v2-tab-lo)); box-shadow: inset 0 1px 0 var(--v2-white-06), 0 2px 0 var(--v2-black); }
+.k-gobar-go[aria-disabled='true'] > small { color: var(--v9-wax-hi); }
+
+/* Town: the right-thumb corner, gold, cream when it is the page on screen */
+.k-gobar-town { background: linear-gradient(var(--gold-frame), var(--gold-frame-dk)); color: var(--ink-strong); }
+.k-gobar-town[aria-current='page'] { background: var(--v2-card); box-shadow: inset 0 -4px 0 var(--gold-frame), 0 2px 0 var(--v2-black); }
+.k-gobar-town > .ds-badge { position: absolute; top: -4px; right: 4px; }
+
+/* the slot the bar leaves in the app's grid, so the page's last row is never under it */
+.k-gobar-spacer { height: var(--gobar-h); }
+
+/* While the bar is up: the old bar's dock rows and every scrim and full screen stop above it. */
+html[data-gobar] body .ds-scrim, html[data-gobar] body .ds-takeover, html[data-gobar] body .v5-overlay, html[data-gobar] body .er-overlay,
+html[data-gobar] body .pa-overlay, html[data-gobar] body .ed-overlay { bottom: var(--gobar-h); }
+html[data-gobar] body main.v4-app.v6-raid-mode { padding-bottom: var(--gobar-h); }
+
+@media (max-width: 370px) { .k-gobar { gap: 4px; padding-inline: 4px; } .k-gobar-btn { font-size: var(--t-caption); } }
+@media (prefers-reduced-motion: reduce) { .k-gobar-btn.ds-press.is-pressed { transform: none; } }
+
+/* Long-press GO: the next three tasks, a card above the bar (Back and Escape close it, as does a tap outside). */
+.k-gobar-more { position: absolute; left: var(--panel-gap); right: var(--panel-gap); bottom: calc(100% + 6px); display: grid; gap: 4px; padding: 8px;
+  border-radius: var(--panel-r); background: var(--v2-card); color: var(--ink-strong); box-shadow: 0 2px 0 var(--edge-dk), 0 8px 24px var(--v2-black-40); }
+.k-gobar-more-head { padding: 2px 6px; font: 800 var(--t-caption)/1.2 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--v9-ink-3); }
+.k-gobar-more-row { min-height: 48px; display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px 10px; text-align: start;
+  border: 0; border-radius: 10px; background: var(--v2-strip); color: inherit; font: 700 var(--t-v2-tab)/1.25 var(--f-body); cursor: pointer; }
+.k-gobar-more-row > span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--role-action); color: var(--v9-page-hi); font-weight: 900; }
+.k-gobar-more-row:first-of-type > span { background: var(--gold-frame); color: var(--ink-strong); }
+.k-gobar-more-row[aria-disabled='true'] { opacity: .6; }
+.k-gobar-more-row:focus-visible { outline: 3px solid var(--v9-ember-lt); outline-offset: 2px; }

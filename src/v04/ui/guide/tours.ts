@@ -88,15 +88,15 @@ export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | '
     { target: '.v5-board-viewport', line: 'This floor plan has its own shape. On a road the Heart waits at the end; on a loop the alarm calls it.' },
   ],
   branch_offices: [
-    { target: '[data-spot="branch-offices"]', line: 'Branch Offices: every supervisor on one desk. Level all buys the best value first.' },
+    { target: '[data-branch-offices]', line: 'Branch Offices: every supervisor on one desk. Level up best buys the best value first.' }, // S5: a Head Office section (six buildings)
   ],
   staffing_board: [
     { target: '[data-staffing-chip]', line: 'Your Staffing plan: every idle monster and every empty desk.' },
     { target: '[data-arrange-open]', line: 'Arrange posts: drag a monster onto a post, swap guards or bench them. Undo puts it back.' },
   ],
   town: [
-    { target: '[data-b="elevator"]', line: 'One place at a time. Swipe or tap the arrows to walk; Go in opens it. Dungeons is where raids start.' },
-    { target: '.tw-district', line: 'The Directory lists every place by district, with what is waiting at each.' },
+    { target: '[data-hub="dungeons"]', line: 'Six buildings, one job each. Tap a card to go in; its button does the job here. Raids start at Dungeons.' },
+    { target: '.tw-district', line: 'The Directory lists the six buildings and everything inside each one.' },
   ],
 };
 

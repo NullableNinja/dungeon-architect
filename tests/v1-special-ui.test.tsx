@@ -48,7 +48,8 @@ describe('the Board Meeting desk', () => {
   it('a sealed envelope: one named button; breaking the seal deals the minutes; adopting stamps a directive', async () => {
     const h = harness(boardTick(at('ui-bm', 3), Date.now()), (c, act) => <BoardMeetingPanel company={c} act={act} />);
     const env = document.querySelector<HTMLButtonElement>('[data-envelope]')!;
-    expect(env.getAttribute('aria-label')).toMatch(/Sealed envelope from the Board\. Break the seal/);
+    expect(env.getAttribute('aria-label')).toBeNull(); // S5: the name is the envelope's own words, then the action (WCAG 2.5.3)
+    expect(env.textContent).toMatch(/^Minutes of the Infernal Board For Management Seal intact\. Break the seal$/);
     expect(await axeRun(host)).toEqual([]);
     reactAct(() => { env.click(); });
     expect(document.querySelector('.sp-envelope.breaking')).toBeTruthy();
