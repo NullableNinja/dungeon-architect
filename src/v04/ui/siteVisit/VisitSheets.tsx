@@ -7,7 +7,7 @@ import { DoorBadge } from './doorways';
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import {
-  VISIT, VOUCHERS, autoEvent, autoHighlight, autoPick, autoPrizePick, currentEvent, eventChoiceOk, eventDiscount, maxHpOf, nextSeniorityAt, nextVoucherIn,
+  VISIT, VOUCHERS, autoEvent, autoHighlight, autoPick, autoPrizePick, currentEvent, eventChoiceOk, eventDiscount, maxHpOf, nextSeniorityAt, nextVoucherIn, visitRival,
   type Applicant, type FightRead, type FieldReport, type PickSource, type SiteVisitDept, type SiteVisitState,
 } from '../../engine/siteVisit';
 import { PRIZES, PRIZE_TIERS, REELS, eventById, oddsOf, priceOf, walkPast, type VisitEvent } from '../../engine/siteVisitEvents';
@@ -192,7 +192,7 @@ export function PickSheet({ v, auto, speed = 1, onPick, onReroll, onShred }: { v
 const KIND_KICK: Record<VisitEvent['kind'], string> = { treasure: 'Lost Property', shrine: 'Break Room', merchant: 'Procurement', mystery: 'Mystery', rare: 'Rare event', secret: 'Secret room' };
 const SHEET_DATA: Record<VisitEvent['kind'], string> = { treasure: 'treasure', shrine: 'break-room', merchant: 'shop', mystery: 'mystery', rare: 'rare', secret: 'secret' };
 /** The kicker over an event: its kind, or the rival's name for a signature event. */
-export const eventKicker = (v: SiteVisitState, e: VisitEvent) => (e.rival ? `${(RIVALS.find(r => r.id === e.rival) ?? rivalOf(v.chapter)).name} \u00b7 signature event` : e.family === 'petty' ? 'Lost Property \u00b7 Petty Cash' : KIND_KICK[e.kind]);
+export const eventKicker = (v: SiteVisitState, e: VisitEvent) => (e.rival ? `${(RIVALS.find(r => r.id === e.rival) ?? visitRival(v)).name} \u00b7 signature event` : e.family === 'petty' ? 'Lost Property \u00b7 Petty Cash' : KIND_KICK[e.kind]);
 /** CA-3 to CA-5 (20261226-claude-h1-002): an event's header vignette (512×384) above its kicker; inline, as older sheets only shrink. */
 const EVENT_HEAD: CSSProperties = { display: 'block', width: '100%', maxWidth: 280, aspectRatio: '4 / 3', objectFit: 'cover', margin: '0 auto 8px', borderRadius: 8, border: '2px solid var(--sv-ink)' };
 /** Today's event: a card per choice with its odds, its cost and what it does; Auto's choice outlined, taken after a read. */
@@ -355,7 +355,7 @@ export function RestSheet({ v, speed, onDone }: { v: SiteVisitState; speed: numb
 // ---------------------------------------------------------------- the CEO's door (Tommy's playtest)
 /** Before the CEO: the threat read, one fix, Go in, or File a partial report. Auto always goes in. */
 export function CeoDoorSheet({ v, read, auto, speed, onGo, onPartial }: { v: SiteVisitState; read: FightRead; auto: boolean; speed: number; onGo: () => void; onPartial: () => void }) {
-  const r = rivalOf(v.chapter);
+  const r = visitRival(v);
   const key = `${v.day}:ceodoor`;
   const wait = readMs(`${read.line} ${read.level === 'favoured' ? '' : read.fix}`, speed, PACE.choiceMs);
   useAutoTimer(auto, wait, onGo, key);
