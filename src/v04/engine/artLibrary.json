@@ -200,9 +200,9 @@
      "estimated": true
     },
     "battle": {
-     "floorTop": 0.5898,
-     "floorHeight": 0.4102,
-     "estimated": true
+     "floorTop": 0.6318,
+     "floorHeight": 0.3682,
+     "estimated": false
     }
    },
    "executive": {
@@ -966,27 +966,27 @@
    "crypt": {
     "battle": [
      {
-      "place": "The Vestry",
-      "floorTop": 0.5898,
-      "floorHeight": 0.4102,
-      "estimated": true
-     },
-     {
-      "place": "The Urn Store",
-      "floorTop": 0.584,
-      "floorHeight": 0.416,
+      "place": "Expired Contracts",
+      "floorTop": 0.6318,
+      "floorHeight": 0.3682,
       "estimated": false
      },
      {
-      "place": "The Filing Catacomb",
-      "floorTop": 0.6553,
-      "floorHeight": 0.3447,
+      "place": "Bone Inventory",
+      "floorTop": 0.6289,
+      "floorHeight": 0.3711,
+      "estimated": false
+     },
+     {
+      "place": "Shift Handover",
+      "floorTop": 0.6191,
+      "floorHeight": 0.3809,
       "estimated": false
      },
      {
       "place": "The Overflow Ossuary",
-      "floorTop": 0.6191,
-      "floorHeight": 0.3809,
+      "floorTop": 0.6523,
+      "floorHeight": 0.3477,
       "estimated": false
      }
     ],
@@ -1050,9 +1050,9 @@
       "estimated": true
      },
      {
-      "place": "The Great Filing Sarcophagus",
-      "floorTop": 0.5684,
-      "floorHeight": 0.4316,
+      "place": "The Director's Archive",
+      "floorTop": 0.6338,
+      "floorHeight": 0.3662,
       "estimated": false
      },
      {
