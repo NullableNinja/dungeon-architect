@@ -13608,14 +13608,25 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-043 -->
 ### 20261227-claude-v1-s2-043 — S2 (Dungeons page): K1's shared Expand section sits under the board-first header (renders nothing until buildingLevels registers the engine)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on K1's request. HomeScreen.tsx is S7's file (board-first branch, through I1). K1's a0e9693f is cherry-picked alone, not its tip with the features flip. [Work log](worklogs/claude/20261227-claude-v1-s2-043.md).
+<!-- change: 20261227-claude-v1-i1-058 -->
+### 20261227-claude-v1-i1-058 — I1: H1 a39efc07 merged (one odds word per raid: engine/odds oddsWord); K1 97dab8ba dropped before push (its expected-failure e2e passes on a transient count)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged H1 a39efc07. K1 97dab8ba was sent back with the settled-state log (2 red primaries) and the poll cause. Entry JS 549,407.
+- Gates (live build): tsc 0; typecheck 0; vitest 4,132 passed, 0 failed; e2e phone + small 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-058.md).
 <!-- change: 20261227-claude-v1-e6-034 -->
 ### 20261227-claude-v1-e6-034 — C3 acts: arrival cards wait for other modals; e2e harness reads act cards on every page
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session, C3). I2's preview e2e blocker (19 red with acts on).
 - ActsLayer holds its cards while another aria-modal dialog (the away sheet) is open. tests/e2e/session.mjs (H1/Q6's harness): skipTour and a new act-card/beat handler armed on the context (every page, bare `page` included). tabs: a fresh Act 1 company records a Tavern skip (closed until D3).
 - Evidence: v1-acts-ui 5 passed; preview phone e2e on the failing specs 49 passed / 1 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-034.md).
 
+<!-- change: 20261227-claude-v1-e6-036 -->
+### 20261227-claude-v1-e6-036 — v0.36.2: the three acts on live (on claude/v1-demo 3b9b5d1b)
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead's order; lead-owned features.ts, one line. On a cherry-pick of e6-034 (arrival cards wait for other modals; e2e reads act cards on every page).
+- `acts: true`. v1-acts' switch-off block sets it off explicitly; v1-features' live set gains `acts`; v1-intro-engine/-ui and v10-navigation pin acts off (they guard the walkthrough alone / overlay-free navigation; v1-acts* cover the combination); v1-town: without the walkthrough a new company's Tavern waits for Act 2. e2e `featureOn` follows features.ts. The lead's Case Files report is the designed first-time explainer (not a button press), now reachable because the orientation coach is quieted: no change.
+- Evidence: tsc 0; vitest 4300 passed / 0 failed; LONG_GUARDS 60 passed; live e2e phone+small 193 passed / 3 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-036.md).
+
 <!-- change: 20261227-claude-v1-e6-035 -->
-### 20261227-claude-v1-e6-035 — v0.36.1: intro, acts and names2 on (Tommy wants them live); tests decided case by case
+### 20261227-claude-v1-e6-035 — (superseded by DEMO-1's v0.36.1 flip and e6-036 on claude/v1-demo) v0.36.1: intro, acts and names2 on (Tommy wants them live); tests decided case by case
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead's order; lead-owned features.ts, three lines. Q2's OK wanted on the audit round-trip change.
 - `intro`, `acts`, `names2` → true. audit-invariants runs `introSync` after each step as the app does (like `autoCareers`), so decode's one-time `quietVeterans` repair is modelled, not exempted; three round-trip guards compare against `quietVeterans(c)`. The v0.8 first-session, Interim Supervisor, normal-build loss, Town and navigation suites pin the walkthrough (and acts) off and guard that path; v1-intro-* / v1-acts* cover the live combination. e2e `featureOn` knows the three live switches.
 - Evidence: tsc 0; vitest 4280 passed / 0 failed; LONG_GUARDS 60 passed; live e2e phone+small 184 passed / 2 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-035.md).
@@ -13723,3 +13734,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence:
   - New tests/h1-go-overlay.test.tsx; all three cases failed before. The 40 h review: "Choose a perk" disabled, then "Accept · open the crate" takes the review, with Defend never called. A memo-style "Got it" popup. A popup without buttons.
   - tsc 0; vitest 4329 passed, 0 failed; e2e both sizes 193 passed, 3 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-038.md).
+
+<!-- change: 20261227-claude-v1-e6-037 -->
+### 20261227-claude-v1-e6-037 — docs/92 building levels: the walkthrough teaches the first expansion; the Tavern mark follows the acts
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session). Behind `buildingLevels: P` (H1's h1-035, merged in 390c0571).
+- New coach mark `b11.forge` ("The Forge is open: tap GO to expand the Blacksmith.") on GO while its top row is H1's `expand:blacksmith` (Lv 2 is instant, so one tap is the lesson); only with the switch on, the Blacksmith at Lv 1 and the expansion affordable. `b11.heroes` waits while the acts keep the Tavern closed (it rang a locked door in Act 1 with acts live).
+- Evidence: tsc 0; v1-intro-buildings 5 passed; vitest 4324 passed / 0 failed; live e2e phone+small 193 passed / 0 failed. Preview phone has 11 failures from `buildingLevels` gating (present without this commit; reported to H1/I2). [Work log](worklogs/claude/20261227-claude-v1-e6-037.md).

@@ -50,7 +50,7 @@ describe('content contract (acts.json)', () => {
 describe('switch off: nothing changes', () => {
   beforeEach(() => { setFeature('acts', false); });
   afterEach(() => { setFeature('acts', null); });
-  it('ships on (v0.36.1, Tommy); off: no slice, no gate, no GO row, sync is identity', () => {
+  it('ships on (v0.36.2, Tommy); off: no slice, no gate, no GO row, sync is identity', () => {
     expect(FEATURES.acts).toBe(true);
     const c = base();
     expect(newPlayerCompany('v1-acts').acts).toBeUndefined();
@@ -71,7 +71,7 @@ describe('switch off: nothing changes', () => {
 });
 
 describe('switch on', () => {
-  // Without the walkthrough unless a case turns it on (it is live since v0.36.1; its premise carries Act 1's cards).
+  // v0.36.1: the walkthrough ships live; these cases set it on where they mean it, so it starts off (acts alone).
   beforeEach(() => { setFeature('acts', true); setFeature('intro', false); });
   afterEach(() => { setFeature('acts', null); setFeature('intro', null); });
 

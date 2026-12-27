@@ -32,7 +32,10 @@ export const ROOM_COACH_IDS: Partial<Record<CoachTarget, readonly string[]>> = {
 /** Other `data-intro` names a target still answers to (renamed targets keep their old anchors working). */
 export const INTRO_ALIASES: Partial<Record<CoachTarget, readonly CoachTarget[]>> = { 'town-mixer': ['town-tavern'] };
 /** Plain CSS for targets a room marks without `data-intro` (S3's Mixer page). */
-export const ROOM_SELECTORS: Partial<Record<CoachTarget, readonly string[]>> = { 'mixer-recruit': ['[data-mixer] #mx-recruit [data-candidate]'] };
+export const ROOM_SELECTORS: Partial<Record<CoachTarget, readonly string[]>> = {
+  'mixer-recruit': ['[data-mixer] #mx-recruit [data-candidate]'],
+  'go-bar': ['nav.k-gobar .k-gobar-go[data-go="expand:blacksmith"]'], // K1's GO bar, only while its top row is H1's Blacksmith expansion (docs/92)
+};
 export const introSelectors = (target: CoachTarget): string[] =>
   [target, ...(INTRO_ALIASES[target] ?? [])].map(t => `[data-intro="${t}"]`)
     .concat((ROOM_COACH_IDS[target] ?? []).map(id => `[data-coach="${id}"]`), ROOM_SELECTORS[target] ?? []);
