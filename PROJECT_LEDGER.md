@@ -11431,3 +11431,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e9-048 -->
 ### 20261227-claude-v1-e9-048 — leapfrog defaults back to the green 24552e4a tuning (Q2 36/36); the L80 step is off
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead). stepsAt is identical to 24552e4a at levels 0–1000. Full vitest 3992 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-048.md).
+
+<!-- change: 20261227-claude-v1-e9-049 -->
+### 20261227-claude-v1-e9-049 — leapfrog UI: SideGauge (the Head Office tug-of-war) and ClearanceLine (the Dungeons card's Market Research line), small lazy components for S5 and H1 to place
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's ruling). They render nothing while `leapfrog` is off. The token-only sheet is `system/leapfrog.css`. Full vitest 3998 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-049.md).
