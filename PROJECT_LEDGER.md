@@ -10785,6 +10785,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-081 -->
+### 20261227-claude-demo1-081 — preview drop 2: E6 848a79fa (C3 three acts, `acts: P`, Tommy's soft gates) via S7 8befdd39 (the Act 1 Tavern card closed until D3)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-080 (preview2-wip). The live e2e run on 83b73f5e was stopped to take these in the same drop.
+- Merged: S7 8befdd39, a fast-forward of E6 848a79fa. src/main.tsx keeps E9's `loadLadderFirms` and the names2 loader, and adds E6's acts task source (acts on: acts filter over leapfrog's row; acts off: leapfrog alone).
+- Evidence:
+  - tsc 0; vitest 4275 passed, 0 failed.
+  - Entry JS 551,597; liveJs 822,899 / 950,000; allJs 949,996 / 1,100,000.
+  - Live and preview e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-081.md).
+
 <!-- change: 20261227-claude-demo1-080 -->
 ### 20261227-claude-demo1-080 — preview drop 2: E9 b0734fb3 (the C2 firm catalog as its own chunk), I1 a48d942a (A1 de6f8093 via v1-ui); docs/43 navigation and UI rows
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 970ae882 (Tommy's preview head). On 970ae882 the live e2e was 184 passed, 2 skipped, 0 failed, and the preview e2e (VITE_PREVIEW=1) 184 passed, 4 skipped, 0 failed.
