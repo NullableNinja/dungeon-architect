@@ -13626,6 +13626,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - Bestiary `Pic` (.b-strip) and GearTile's wearer (.k-strip) apply art05's `fitStripStyle`; old looks are unchanged.
 - Evidence: the new tests/a1-fit-crop-callers; tsc 0; vitest 4,306 passed, 0 failed; bundle entry 555,454 / 575,000 (+60 B). Captures: `worklogs/claude/20261227-claude-v1-a1-040-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-040.md).
 
+<!-- change: 20261227-codex-row2-company-icons-001 -->
+### 20261227-codex-row2-company-icons-001 — Repaint Company icons and investors
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-company-icons`.
+- Repaints the isolated art atlases for investors, Strategy Board nodes, career badges, Case Files tabs and Briefing objectives. The existing icon IDs, poses, layout and writer metadata are preserved.
+- Validation: 80 runtime files. See the work log for source and processor checks.
+- [Work log](worklogs/codex/20261227-codex-row2-company-icons-001.md).
+
+<!-- change: 20261227-codex-row2-company-icons-sync-001 -->
+### 20261227-codex-row2-company-icons-sync-001 — Synchronize Company icons with integrated A1
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor.
+- Kept both ledger histories and compiled asset cache changes.
+- [Work log](worklogs/codex/20261227-codex-row2-company-icons-sync-001.md).
+
 <!-- change: 20261227-codex-row2-town-w3-001 -->
 ### 20261227-codex-row2-town-w3-001 — Repaint the eight remaining occupied Town facades
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-town-street-w3`.
