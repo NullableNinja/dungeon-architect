@@ -39,6 +39,8 @@ Codex art stack (art wire 2026-12-23; also skipped while a manifest is absent) -
                           animated parts cropped to their boxes, the tileable strips and interior bands; boxes in
                           artLibrary.json `town`
 - v1/<id>.webp            doc 48 v1.0 art (art-source/v1-library) at the runtime sizes of the pieces they replace
+- stages/portrait/<biome>-<panel>.webp  portrait stages (art-source/biome-library/PORTRAIT.md) 1170x1560, <= 350 KB;
+                          artLibrary.json `portraitStages`
 - <spec.runtime>/<stem>.webp  stream A1 intake libraries (art-source/<library>/spec.json: bestiary/, events/), at the
                           spec row's runtime size; boxes in artLibrary.json[spec.key]
 - competitor/<id>.webp    doc 58 section 15 (art-source/competitor-library): CEOs and busts (baked afterwards), doors,
@@ -942,6 +944,52 @@ def intake(w: Writer, anomalies: list[str]) -> dict:
     return {key: dict(sorted(section.items())) for key, section in sorted(meta.items())}
 
 
+PORTRAIT_MAX_BYTES = 350_000
+PORTRAIT_QUALITIES = (80, 76, 72, 68, 64, 60, 56)
+
+
+def _encode_under(im: Image.Image, path: Path) -> int:
+    """Encode an opaque stage at the highest quality in PORTRAIT_QUALITIES that fits PORTRAIT_MAX_BYTES."""
+    import io
+    for q in PORTRAIT_QUALITIES:
+        buf = io.BytesIO()
+        im.save(buf, 'WEBP', quality=q, method=6)
+        if buf.tell() <= PORTRAIT_MAX_BYTES or q == PORTRAIT_QUALITIES[-1]:
+            path.write_bytes(buf.getvalue())
+            return q
+
+
+def portrait_stages(w: Writer, anomalies: list[str]) -> dict:
+    """Portrait stages (art-source/biome-library/PORTRAIT.md, checked by validate.py --portrait):
+    portrait/<biome>/<panel>.png (1170x1560, opaque) -> stages/portrait/<biome>-<panel>.webp at the same size, at the
+    highest quality that fits 350 KB (encoded here, in order, so the size is known; cached like every other output).
+    meta[biome][panel] = { w, h, floorY, plate? } for the Competitor Analysis room."""
+    lib = root / 'art-source' / 'biome-library' / 'portrait'
+    if not (lib / 'manifest.json').exists():
+        return {}
+    meta: dict = {}
+    for e in json.loads((lib / 'manifest.json').read_text())['entries']:
+        im = Image.open(lib / e['file']).convert('RGB')
+        if im.size != (e['w'], e['h']):
+            anomalies.append(f"biome-library/portrait/{e['file']}: {im.size} is not {e['w']}x{e['h']}"); continue
+        path = out / 'stages' / 'portrait' / f"{e['biome']}-{e['panel']}.webp"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        rel = path.relative_to(out).as_posix()
+        key = 'portrait:' + hashlib.sha256(f'{im.size}|{PORTRAIT_QUALITIES}|{PORTRAIT_MAX_BYTES}|'.encode() + im.tobytes()).hexdigest()
+        w.paths.append(path)
+        w.keys[rel] = key
+        if w.cache.get(rel) == key and path.exists():
+            w.skipped += 1
+        else:
+            if _encode_under(im, path) == PORTRAIT_QUALITIES[-1] and path.stat().st_size > PORTRAIT_MAX_BYTES:
+                anomalies.append(f"biome-library/portrait/{e['file']}: {path.stat().st_size:,} bytes even at the lowest quality")
+        item = {'w': e['w'], 'h': e['h'], 'floorY': e['floor_y']}
+        if e.get('plate'):
+            item['plate'] = {k: e['plate'][k] for k in ('x', 'y', 'w', 'h')}
+        meta.setdefault(e['biome'], {})[e['panel']] = item
+    return {b: dict(p) for b, p in sorted(meta.items())}
+
+
 def scenery(w: Writer, anomalies: list[str]) -> None:
     for f in sorted((src / 'effects').glob('*.webp')):
         w.save(Image.open(f).convert('RGBA'), out / 'effects' / f.name, (256, 256))
@@ -992,6 +1040,9 @@ def main(argv: list[str] | None = None) -> None:
                    'paperKit': paper_kit(w, anomalies), 'boardKit': board_kits(w, anomalies, sorted(legacy_boards)),
                    'town': town(w, anomalies), 'competitor': competitor(w, anomalies), 'v1': v1_library(w, anomalies)}
         extra = intake(w, anomalies)
+        stages_p = portrait_stages(w, anomalies)
+        if stages_p:
+            extra['portraitStages'] = stages_p
         clash = set(extra) & set(library)
         if clash:
             raise SystemExit(f'intake spec keys clash with artLibrary.json sections: {sorted(clash)}')
