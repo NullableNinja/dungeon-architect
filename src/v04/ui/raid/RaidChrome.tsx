@@ -23,13 +23,13 @@ export function RaidModeChip({ label, auto, open, onOpen, fresh = false }: { lab
 /** Q1-017: `hint` (a returning player still at 1×) says the chip can go faster; display only. */
 export function RaidSpeedChip({ speed, open, onOpen, hint = false }: { speed: number; open: boolean; onOpen: () => void; hint?: boolean }) {
   return <button type="button" className="rr-mode-chip s2-chip" data-raid-speed-chip data-coach="raid.speed" data-intro="speed" data-hint={hint || undefined} aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
-    <small>{hint ? 'Try 4×' : 'Speed'}</small><b>{speed}×</b>
+    <small>{hint ? 'Try 4×' : 'Board'}</small><b>{speed}×</b>{/* the lead: the board's own speed (fights have theirs) */}
   </button>;
 }
 
 /** S2: the speed pop-over (one segment row; faster never changes a result). */
 export function RaidSpeedSheet({ open, onClose, speed, onSpeed, speeds = [1, 2, 4] }: { open: boolean; onClose: () => void; speed: number; onSpeed: (s: number) => void; speeds?: number[] }) {
-  return <Drawer open={open} onClose={onClose} title="Speed">
+  return <Drawer open={open} onClose={onClose} title="Board speed">
     <div className="rr-mode" data-raid-speed-sheet>
       <div className="rr-mode-speed">
         <p><b>Speed</b><small>Faster play never changes a result.</small></p>

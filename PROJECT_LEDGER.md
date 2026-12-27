@@ -13828,3 +13828,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-051 -->
 ### 20261227-claude-v1-s2-051 — S2 (Dungeons page): the Expand section leaves the board-first header (S7's HomeScreen.tsx); s2-050's chip replaces it
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261227-claude-v1-s2-051.md).
+
+<!-- change: 20261227-claude-v1-s2-052 -->
+### 20261227-claude-v1-s2-052 — S2 (the lead, from Tommy): a roll you can see (600 ms tumble, thunk on landing, the face holds 350 ms, steps of 180 ms along a lit path; autopilot too); the fights' own speed ("Battle 2×") apart from the board's ("Board 1×")
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). E6's walkthrough lock stays on the board only. [Work log](worklogs/claude/20261227-claude-v1-s2-052.md).

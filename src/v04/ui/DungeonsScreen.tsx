@@ -15,7 +15,7 @@ const ResultsStatement = statement.Component;
 export const prefetchStatement = (): Promise<void> => statement.fetch().then(() => undefined, () => { /* retried when shown */ });
 
 
-export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off', onAutopilot = () => {}, showRaid = true, onRaidOpen = () => {}, onClockOut, shiftStart = null }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot?: Autopilot; onAutopilot?: (a: Autopilot) => void; showRaid?: boolean; onRaidOpen?: (open: boolean) => void;
+export function DungeonsScreen({ company, act, speed, onSpeed, battleSpeed, onBattleSpeed, autopilot = 'off', onAutopilot = () => {}, showRaid = true, onRaidOpen = () => {}, onClockOut, shiftStart = null }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; /** the lead: fights' own speed */ battleSpeed?: number; onBattleSpeed?: (s: number) => void; autopilot?: Autopilot; onAutopilot?: (a: Autopilot) => void; showRaid?: boolean; onRaidOpen?: (open: boolean) => void;
   /** v1.0 UX pass 2 (readiness #15): Clock out, and when this shift started (the stop cue) */ onClockOut?: () => void; shiftStart?: number | null }) {
   const [focus, setFocus] = useState<number | undefined>(undefined);
   // v0.8 WP-04: explainers know the autopilot and whether a raid is on screen (calm moments only).
@@ -27,7 +27,7 @@ export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off'
   const calm = { autopilot, raidOnScreen: !!(company.raid && showRaid) || !!company.lastOutcome, overlay: shell.overlay, away: shell.away };
   return <CalmContext.Provider value={calm}>{dungeonsBody()}</CalmContext.Provider>;
   function dungeonsBody() {
-  if (company.raid && showRaid) return <RaidView company={company} act={act} speed={speed} onSpeed={onSpeed} autopilot={autopilot} onAutopilot={onAutopilot} onHQ={() => onRaidOpen(false)} />;
+  if (company.raid && showRaid) return <RaidView company={company} act={act} speed={speed} onSpeed={onSpeed} battleSpeed={battleSpeed} onBattleSpeed={onBattleSpeed} autopilot={autopilot} onAutopilot={onAutopilot} onHQ={() => onRaidOpen(false)} />;
   if (company.lastOutcome) return <Suspense fallback={null}><ResultsStatement company={company} act={act} autopilot={autopilot} onAutopilot={onAutopilot} openStations={n => { act(dismissOutcome); setFocus(n); }} onClockOut={onClockOut} shiftStart={shiftStart} /></Suspense>; // Package A 06
   return <HomeScreen company={company} act={act} focus={focus} onFocus={setFocus} />;
   } // end v0.8 WP-04
