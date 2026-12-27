@@ -12007,3 +12007,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-e4b-013 — Town places count as a sheet, so the GO bar's ‹ Back works inside them
 - Date: 2026-12-27 UTC. Actor: Claude (E4b), for the lead's navigation Phase 3; L6 told. One line in `town/TownScreen.tsx`: `useDrawerHold(!!feature)` (the bar's `canBack` counts open sheets).
 - Evidence: Bestiary and Town phone e2e green in the preview (10) and live (8) builds. [Work log](worklogs/claude/20261227-claude-v1-e4b-013.md).
+
+<!-- change: 20261227-claude-v1-e4b-014 -->
+### 20261227-claude-v1-e4b-014 — Bestiary: one back pattern under the GO bar (no "Back to the Bestiary" buttons)
+- Date: 2026-12-27 UTC. Actor: Claude (E4b), lead's navigation Phase 3.
+- Under `goBar` the wing's "‹ Bestiary" and the ceremony's "Back to the Bestiary" are hidden; the bar's ‹ Back closes the ceremony and steps wing → home (`useBack`). The e2e checks both.
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 4078 passed, 0 failed; Bestiary + Town phone e2e 10 passed (preview) and 8 (live). [Work log](worklogs/claude/20261227-claude-v1-e4b-014.md).
