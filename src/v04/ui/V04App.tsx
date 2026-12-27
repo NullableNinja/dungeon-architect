@@ -23,11 +23,10 @@ import { Explainer, HandbookDrawer, ScreenExplainer, setExplainerVisit } from '.
 import { PreviewHub, previewHubHidden } from './preview/PreviewHub'; // doc 78 §6: the "New in preview" hub (nothing unless a v1.0 switch is on)
 import { explainerDue, nextExplainer } from './help/seen';
 import { CHESTS, chestPrice } from '../engine/treasury';
-import { useBack } from './nav';
+import { backStack, useBack } from './nav';
+import { GoBar, GoBarSpacer, runGoTask, useGoTask } from './shell/GoBar'; // K1: the case study's ‹ Back · GO · Town bar (goBar switch)
 // v0.10 navigation (docs/42_NAVIGATION.md): rooms, the Defend button, Company HQ, focus management
 import { DefendButton, DefendFix, DefendRiskFix, EverythingIndex, MainBar, RoomBack, RoomHeader } from './Navigation';
-import { BranchOfficesRoom } from './hq/BranchOfficesRoom'; // S5: Branch Offices as a room (Tommy, 2026-12-26)
-import { CompetitorRoom } from './hq/CompetitorRoom'; // S5: Competitor Analysis as a room (Tommy: "Why can't I do competitor analysis?")
 import { BAR, barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
 import { coinsFor, Hud } from './shell/Hud';
@@ -82,7 +81,7 @@ import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
 import type { Act } from './act';
-import { CompanyScreen, CrewScreen, GearScreen, HqDeskScreen, NoticeBoardScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
+import { CompanyScreen, CrewScreen, GearScreen, BranchOfficesScreen, CompetitorScreen, HqDeskScreen, NoticeBoardScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { MUSIC_DEFAULT_VOLUME, setMusicSettings, useMusic, useStinger } from './music'; // doc 77: background music (the synths are a lazy chunk)
@@ -182,7 +181,8 @@ export function V04App() {
   // v0.10 navigation (docs/42): the room on screen. Package D / B: Home is the Town (the root); the Tavern, Gear and
   // Company are drill-ins that go back to where they were opened from (`back`).
   // A raid statement still on the desk (the app closed on it) opens where it is read: the Dungeons tab.
-  const [room, setRoomNow] = useState<Room>(() => (company.lastOutcome ? 'dungeons' : 'town'));
+  // K1 GO bar (case study rule 1): the game opens to the Town, always, even mid-raid (GO offers "Resume raid").
+  const [room, setRoomNow] = useState<Room>(() => (featureOn('goBar') ? 'town' : company.lastOutcome ? 'dungeons' : 'town'));
   const [back, setBack] = useState<Room | null>(null);
   // Playtest audit: every room opens at its top (the shared scroller kept the last room's scroll, e.g. Gear opened at the
   // bottom). v1.0 W8/W5 (docs/47 §7): the reset happens on the OLD room, before the new one renders. It used to run in a
@@ -199,9 +199,9 @@ export function V04App() {
   const [companySection, setCompanySection] = useState<{ id: CompanySection; key: number; from: Room } | null>(null);
   const [shellSheet, setShellSheet] = useState<'briefing' | 'everything' | 'handbook' | null>(null);
   const [bookPage, setBookPage] = useState<PageId | undefined>(undefined); // v1.0 S6: the Menu's search opens a Handbook page
-  const [raidOpen, setRaidOpen] = useState(true);
+  const [raidOpen, setRaidOpen] = useState(() => !featureOn('goBar'));
   // A NEW raid (new seed) opens raid mode; returning to HQ mid-raid stays in HQ until Return.
-  const lastRaid = useRef<string | undefined>(undefined);
+  const lastRaid = useRef<string | undefined>(featureOn('goBar') ? company.raid?.seed : undefined); // GO bar: a saved raid waits on GO
   useEffect(() => { const seed = company.raid?.seed; if (seed && seed !== lastRaid.current) setRaidOpen(true); lastRaid.current = seed; }, [company.raid?.seed]);
   // Package D §9: toasts go through the one overlay queue (shell/Toast.tsx); children still call onNotice(text).
   const setToast = useCallback((text: string | null) => { if (text) pushToast(text); }, []);
@@ -397,6 +397,13 @@ export function V04App() {
     else if (t.sheet) setShellSheet(t.sheet);
   }, []);
   const goBar = (item: BarItem) => go({ room: item });
+  // K1 GO bar (navigation case study, Phase 1): Town from anywhere in one tap. The app's own sheets close, the Menu
+  // remounts closed (townKey), and a room's own sheets close with the room.
+  const [townKey, setTownKey] = useState(0);
+  const toTown = useCallback(() => {
+    play('tap'); setShellSheet(null); setSettingsOpen(false); setWallet(null); setCompanySection(null); setRaidOpen(false);
+    setTownKey(k => k + 1); setBack(null); setRoom('town');
+  }, []);
   const up = useCallback((to: Room) => { play('tap'); setCompanySection(null); setBack(isTabRoot(to) ? null : PARENT[to]); setRoom(to); }, []);
   const upTo: Room | null = room === 'town' ? null : isTabRoot(room) ? 'town' : back ?? PARENT[room];
   // v0.8 WP-11: the dots follow the clock too (income becomes "worth collecting" while you look at the screen).
@@ -510,6 +517,14 @@ export function V04App() {
     act(c => runFix(c, f, Date.now()), 'level');
   };
   const today = localDateKey(new Date(clock));
+  // K1 GO bar (navigation case study, Phase 1, behind `goBar`): ‹ Back · GO · Town over every sheet and full screen.
+  // GO reads the Menu's "What should I do next?" engine off the urgent render; the Ready-for-Dungeon-N prompt stays in
+  // the Menu (it runs scratch raids), until H1's one next-task engine lands.
+  const goBarOn = featureOn('goBar');
+  const goTask = useGoTask(company, defendNow, clock, today, { raidOnScreen: raidMode, off: !goBarOn });
+  const goBarEl = goBarOn && goTask ? <GoBar key="go-bar" task={goTask.task} onGo={() => runGoTask(company, goTask.task, goTask.step, { act, go, onDefend: defend })}
+    canBack={room !== 'town' || raidMode || drawerOpen} onBack={() => { play('tap'); backStack.pop(); }} onTown={toTown}
+    atTown={room === 'town' && !raidMode && !drawerOpen} townDot={marks.hire ? 'a free hire' : undefined} /> : null;
   // Package D §10: the frequent free jobs (collect, post idle staff, a free hire, the Briefing) are the HQ desk's in-tray.
   // Package D §9: the away sheet is the game's own, so it waits its turn (after a promotion, before memos and toasts).
   const awayShown = useOverlay('away', 'sheet', awayOpen, { origin: 'game', tier: TIER.sheet + 1.5 });
@@ -528,6 +543,7 @@ export function V04App() {
     {away /* v0.8 WP-05 */}
     {tabLock /* v0.9.2 R-001 */}
     <RaidBack onBack={() => setRaidOpen(false)} />
+    {goBarEl}
     <IntroLayer company={company} act={act} onDefend={defend} />{/* v1.0 E6: the raid's coach marks (Roll, the trap, 2×, the alarm) */}
     <LiveEventsHost company={company} act={act} />{/* v1.0 E3 live events: the hub over the raid */}
   </main></CalmContext.Provider>;
@@ -536,7 +552,7 @@ export function V04App() {
   };
   // v1.0 S6 (doc 69 step 6): the Menu is the help hub: search, "What should I do next?", quick settings and the help rooms.
   // Package C (lead decision): Clock out stays retired from the Menu; the welcome-back sheet reports the time away.
-  const menu = <HelpMenu company={company} act={act} go={go} onResume={defend} ready={readyForNext} onSettings={() => setSettingsOpen(true)} onAtoZ={() => setShellSheet('everything')}
+  const menu = <HelpMenu key={townKey} company={company} act={act} go={go} onResume={defend} ready={readyForNext} onSettings={() => setSettingsOpen(true)} onAtoZ={() => setShellSheet('everything')}
     onHandbook={page => { setBookPage(page); setShellSheet('handbook'); }}
     quick={{ textSize: settings.textSize, sound: settings.sound, motion: settings.motion ?? motionMode() }}
     onQuick={patch => setSettings((s: typeof settings) => ({ ...s, ...patch }))} />;
@@ -559,8 +575,8 @@ export function V04App() {
       {room === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} onHire={() => go({ room: 'hire' })} freeHire={!!marks.hire} />}{/* Package B: hiring from Crew */}
       {room === 'company' && <CompanyScreen key={companySection?.key ?? 0} company={company} act={act} onNotice={setToast} section={companySection?.id}
         onSectionClose={() => { const from = companySection?.from; setCompanySection(null); if (from && from !== 'company') setRoom(from); }} />}
-      {room === 'branches' && <BranchOfficesRoom company={company} act={act} />}{/* S5: Branch Offices, its own room (Tommy) */}
-      {room === 'competitor' && <CompetitorRoom company={company} act={act} />}{/* S5: Competitor Analysis, its own room (Tommy) */}
+      {room === 'branches' && <BranchOfficesScreen company={company} act={act} />}{/* S5: Branch Offices, its own room (Tommy) */}
+      {room === 'competitor' && <CompetitorScreen company={company} act={act} />}{/* S5: Competitor Analysis, its own room (Tommy) */}
       {room === 'notices' && <NoticeBoardScreen company={company} act={act} today={today} onShow={showMe} onHandbook={page => { setBookPage(page); setShellSheet('handbook'); }} />}{/* S6: the Notice Board (six buildings) */}
       {room === 'gear' && <GearScreen key={gearSection.key} initialTab={gearSection.tab} company={company} act={act} onNotice={setToast} />}
       {room === 'hire' && <TavernScreen company={company} act={act} />}
@@ -571,7 +587,7 @@ export function V04App() {
     {/* Package D: the dock keeps only Defend's one-tap fix (the jobs are on the Town's buildings and HQ's To do now) */}
     <DefendFix fix={defendNow.fix ? { label: defendNow.fix.label, kind: defendNow.fix.kind, onFix: fix } : undefined} />
     <DefendRiskFix company={company} act={act} state={defendNow} room={room} />{/* Tommy via I1: Risky leads with the one best fix (K1; read on idle) */}
-    <MainBar current={barOf(room, upTo)} here={isTabRoot(room)} onGo={goBar} dots={dots} compact={!isTabRoot(room)} yieldFill={room === 'gear' || room === 'company' || room === 'crew'} defend={<DefendButton state={defendNow} onDefend={defend} />} hidden={BAR.filter(b => !introTabVisible(company, b.id)).map(b => b.id)} />{/* E6 walkthrough: tabs not yet taught are absent (K1) */}
+    {goBarOn ? <>{goBarEl}<GoBarSpacer /></> : <MainBar current={barOf(room, upTo)} here={isTabRoot(room)} onGo={goBar} dots={dots} compact={!isTabRoot(room)} yieldFill={room === 'gear' || room === 'company' || room === 'crew'} defend={<DefendButton state={defendNow} onDefend={defend} />} hidden={BAR.filter(b => !introTabVisible(company, b.id)).map(b => b.id)} />}{/* E6 walkthrough: tabs not yet taught are absent (K1) */}
     {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && screenReady(tab) && <ScreenExplainer screen={tab} company={company} act={act} /> /* v0.9.2 R-099: never over a Retry button */}
     <WalletSheet company={company} kind={wallet} onPick={setWallet} onClose={() => setWallet(null)} onGo={t => go(targetOfTab(t))} />
     {room === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}
