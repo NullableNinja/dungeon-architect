@@ -10939,3 +10939,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (lead), applying K1's exact diff (worklogs/claude/20261227-k1-focus-keep.patch on claude/v1-k1).
 - Every focus trap also cycles through `[data-focus-keep]` regions after its own roots. The GO bar carries the attribute, so a keyboard player reaches Town from a sheet as a finger does (case study rule 2). With goBar off nothing has the attribute, so nothing changes.
 - Checks: tsc 0; focus/sheet/GO-bar vitest slice 210 passed. tests/v10-navigation "Escape and Back close the top sheet first" fails the same way without this change (pre-existing; sent to I1/K1). [Work log](worklogs/claude/20261227-claude-focus-keep-001.md).
+
+<!-- change: 20261226-claude-v1-i2-049 -->
+### 20261226-claude-v1-i2-049 — I2 wiring: merge v1-build 2c8ac23 (GO bar e2e fixes); E9 hero roster held for bundle budget
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `2c8ac23` (S6 s6-038/039/040 fix the "Back to Company HQ" and Gear e2e assertions for the GO bar; focus traps keep the GO bar a Tab away). E9 `a574bb5` (hero roster) NOT merged: on this base it fails tests/perf-budget-bundle.test.ts, entryJs gzip 575,441 > 575,000 (v1-build alone passes); the local merge was dropped before any push and E9 was sent the failure. Gates: tsc 0; vitest 283 files / 3903 passed / 227 skipped / 37 todo / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-049.md).
