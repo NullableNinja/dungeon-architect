@@ -12610,3 +12610,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Removed:** the tab bar, Defend tab, dock, crumb and back-chip rules from system.css, v2-shell.css, v2-kit.css and projects.css, and the kit's unused KitBar and KitDefend. Entry and all CSS each −1,371 B.
 - **Evidence:** before/after screenshots at 390×844 (Town, Head Office, Blacksmith, raid, Competitor Analysis, Site Visit map) are byte-identical, and the SHA-256s are in the work log.
 - **Gates:** tsc 0; vitest 4115 passed, 0 failed; e2e live 178 passed, 2 skipped (a11y green). [Work log](worklogs/claude/20261227-claude-v1-k1-057.md).
+
+<!-- change: 20261227-claude-v1-k1-058 -->
+### 20261227-claude-v1-k1-058 — GO bar layout: a tall popup keeps its buttons above the bar (C1 B3); GO's task line shows the price (C1 finding #1)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), from Q3's triage of C1. `.ds-popup` is capped at the height above the bar; GO's task wraps to two lines inside the same 60 px button. New e2e `k1-gobar-layout` (both checks failed before, pass now).
+- **Gates:** tsc 0; vitest 4119 passed, 0 failed; e2e live 182 passed, 2 skipped. B2 (GO behind the away sheet) needs a lead ruling; the work log has the recommendation. [Work log](worklogs/claude/20261227-claude-v1-k1-058.md).
