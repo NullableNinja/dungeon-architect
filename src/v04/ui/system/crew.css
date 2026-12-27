@@ -136,6 +136,7 @@
 .fl-lv { position: absolute; left: 6px; bottom: 2px; padding: 2px 6px; border-radius: 4px; background: var(--ds-text); color: var(--ds-on-dark); font: 900 var(--t-caption)/1.1 var(--f-body); }
 .fl-id { display: grid; gap: 4px; align-content: start; min-width: 0; }
 .fl-name { margin: 0; font: 900 var(--t-defend)/1.05 var(--f-body); color: var(--ds-text); overflow-wrap: anywhere; }
+.fl-name .fl-renamebtn { display: inline-grid; vertical-align: middle; margin-left: var(--s1); width: var(--tap); height: var(--tap); color: var(--ds-text-2); }
 .fl-meta { margin: 0; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
 .fl-cap { font-weight: 600; }
 .fl-xp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; margin: 0; font: 800 var(--t-caption)/1 var(--f-body); color: var(--ds-text-2); }
@@ -300,6 +301,9 @@
   background: var(--surface-sheet); color: var(--ds-text); text-align: left; box-shadow: inset 0 0 0 1.5px var(--edge-dk), 0 3px 0 var(--edge-dk); cursor: pointer; }
 .mx-toggle b { display: block; font: 900 var(--t-h2)/1.15 var(--f-body); }
 .mx-toggle small { display: block; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
+.mx-togglerow { display: flex; gap: var(--s2); align-items: stretch; }
+.mx-togglerow .mx-toggle { flex: 1; min-width: 0; }
+.mx-togglerow .mx-arrange { flex: none; min-height: 56px; padding: 0 var(--s3); }
 .mx-chev { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-tab); font: 900 var(--t-h2)/1 var(--f-body); }
 .mx-body { display: grid; gap: var(--s2); padding: var(--s2) 0; }
 .mx-more { justify-self: start; min-height: var(--tap); }
@@ -329,3 +333,10 @@
    on the inline Arrange board, posts also clear the sticky break room above the footer */
 .mx-room :is(button, summary, input, a, [tabindex]) { scroll-margin-bottom: calc(var(--mx-foot, 72px) + var(--s2)); }
 .mx-room .sb-posts :is(button, [data-post], [data-guard]) { scroll-margin-bottom: calc(var(--mx-foot, 72px) + 150px); }
+/* v1.0 S3 (v0.34, the GO bar live): K1's bar is fixed over the bottom of the page, so the Mixer's sticky footer sits on
+   its top edge (and the Arrange tray and the scroll margins above that), never under it */
+html[data-gobar] .cr-room > .k-footbar { bottom: var(--gobar-h); }
+html[data-gobar] .mx-room .sb-tray { bottom: calc(var(--mx-foot, 72px) + var(--gobar-h)); }
+html[data-gobar] .mx-room :is(button, summary, input, a, [tabindex]) { scroll-margin-bottom: calc(var(--mx-foot, 72px) + var(--gobar-h) + var(--s2)); }
+html[data-gobar] .mx-room .sb-posts :is(button, [data-post], [data-guard]) { scroll-margin-bottom: calc(var(--mx-foot, 72px) + var(--gobar-h) + 150px); }
+html[data-gobar] .cr-room { padding-bottom: var(--gobar-h); } /* the page's last section can scroll clear of the footer and the bar */

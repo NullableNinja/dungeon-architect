@@ -139,13 +139,17 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
       <button ref={actionsBtn} type="button" className="ds-btn ds-btn--icon ds-press cr-more" data-crew-actions aria-label="Crew actions" aria-haspopup="menu" aria-expanded={pop === 'actions'}
         onClick={() => setPop(p => (p === 'actions' ? null : 'actions'))}><CrewIcon name="menu" /></button>
     </header>
+    {/* v1.0 S3 (the lead's merge UX: volume and turnover feed legendary-by-merge): every ready merger in one go, the
+        rarest and strongest first, after the Mergers section's confirm that lists who leaves */}
+    {isUnlocked(company, 'merging') && ready > 0 && <KitButton variant="secondary" wide data-merge-all sub={`${ready} ready · rarest first`}
+      onClick={() => { setMergersOpen(true); requestAnimationFrame(() => jump('mx-mergers')); }}>Merge all ready</KitButton>}
     {/* the six-buildings plan: one scrolling page, its jobs as sections (in-page anchors, not navigation) */}
     <nav className="mx-jump" aria-label="Sections">
       {SECTIONS.map(([id, label]) => <button key={id} type="button" className="cr-chip ds-press" data-mx-jump={id} onClick={() => jump(`mx-${id}`)}>{label}{id === 'careers' && careerReady ? <span className="cr-count">{careerReady}</span> : null}</button>)}
     </nav>
     <section id="mx-recruit" data-section="recruit" className="mx-sec" aria-labelledby="mx-recruit-h">
       <h3 className="mx-h" id="mx-recruit-h">Recruit</h3>
-      <div className="tv-room mx-recruit"><HiringBoard company={company} act={act} heading="Candidates" onMergers={() => { setMergersOpen(true); jump('mx-mergers'); }} /></div>
+      <div className="tv-room mx-recruit"><HiringBoard company={company} act={act} heading="Candidates" onMergers={() => { setMergersOpen(true); requestAnimationFrame(() => jump('mx-mergers')); }} /></div>
       <TrialShifts company={company} act={act} onNotice={onNotice} />
       {isUnlocked(company, 'contracts') ? <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview> : <LockedChip company={company} ids={['contracts']} />}
     </section>
@@ -178,7 +182,7 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
       {careerReady > 9 && <button type="button" className="ds-btn ds-btn--secondary ds-press mx-more" onClick={() => { setFilter({ ...NO_FILTER, todo: 'career' }); jump('mx-crew'); }}>All {careerReady} in Your crew</button>}
     </section>
     {isUnlocked(company, 'merging') && <section id="mx-mergers" data-section="mergers" className="mx-sec" aria-label="Mergers">
-      <AutoMergeButton company={company} act={act} onNotice={onNotice} inline open={mergersOpen} onClose={() => setMergersOpen(false)} onOpen={() => setMergersOpen(true)}
+      <AutoMergeButton company={company} act={act} onNotice={onNotice} inline order="best" open={mergersOpen} onClose={() => setMergersOpen(false)} onOpen={() => setMergersOpen(true)}
         closedLine={ready ? `${ready} three-of-a-kind ready · open to review` : 'No three of a kind yet'} />
     </section>}
 
@@ -204,7 +208,7 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
       ]}
       onPick={id => {
         if (id === 'equip') { let n = 0; try { n = autoEquip(company).changes.length; } catch { /* paused */ } act(c => autoEquip(c).company, 'level'); onNotice(n ? `Auto-equip: ${n} upgrade${n === 1 ? '' : 's'} issued.` : 'Everyone already has their best gear.'); }
-        if (id === 'merge') { setMergersOpen(true); jump('mx-mergers'); }
+        if (id === 'merge') { setMergersOpen(true); requestAnimationFrame(() => jump('mx-mergers')); }
         if (id === 'fill') setSheet('fill');
         if (id === 'help') setSheet('help');
         if (id === 'auto') { const on = !company.prefs.autoEquip; act(c => ({ ...c, prefs: { ...c.prefs, autoEquip: on } })); onNotice(`Auto-equip after each raid: ${on ? 'on' : 'off'}.`); }

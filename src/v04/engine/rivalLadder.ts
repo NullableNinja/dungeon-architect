@@ -267,11 +267,15 @@ export const intelSinks = (c: Pick<CompanyState, 'rivalLadder'>) => ({
 // ---------- Head Office: Sell market intel (lead's ruling, 2026-12-27: the Intel drain) ----------
 /**
  * Intel sells for gold at a fixed rate, so a pile never sits idle, but a trip's whole Intel is worth at most 20% of that
- * trip's gold (it never beats raids or the capped buys). The rate is read at the player's frontier ladder level (best + 1):
- * gold per Intel falls as levels rise (trip gold stops at ×2.5, Intel keeps climbing), so every level the player can play
- * (≤ best + 1) is within the 20%. Scaled with the frontier pot, as trip gold is. `share` is 0.18 (a margin under 0.2).
+ * trip's gold (it never beats raids or the capped buys). A trip's Intel is the Site Visit's (days, elites, CEOs, stars,
+ * events: Q2's 40 h study, 8 seeds, median about 220 and at most about 1,100 a trip) plus the ladder's own, so the rate
+ * is priced on a whole trip's Intel bound: `tripIntel` (1,400) + ladderIntel at the player's frontier ladder level
+ * (best + 1), the most a playable level gives. The gold side is level 1's trip gold, the least any playable level pays,
+ * so a trip at any level the player can play (≤ best + 1, Farm and replays included) is within the 20%. Scaled with the
+ * frontier pot, as trip gold is. `share` is 0.18 (a margin under 0.2): the largest trip measured sells for at most about
+ * 13% of its gold, a median trip about 3% (less at higher levels, whose gold is up to 2.5× level 1's).
  */
-export const INTEL_SALE = { share: 0.18 } as const;
+export const INTEL_SALE = { share: 0.18, tripIntel: 1400 } as const;
 const hqFrontier = (c: CompanyState): number => {
   const hq = !c.division || c.division === 'hq' ? c.dungeons : c.divisions?.hq ?? c.dungeons;
   return (hq.filter(d => !d.cleared).at(-1) ?? hq.at(-1))?.n ?? 1;
@@ -279,7 +283,7 @@ const hqFrontier = (c: CompanyState): number => {
 /** Gold for one Intel at Head Office now. */
 export function intelSellRate(c: CompanyState): number {
   const l = ladderLevel((c.rivalLadder?.best ?? 0) + 1);
-  return INTEL_SALE.share * ladderGold(hqFrontier(c), l) / ladderIntel(l);
+  return INTEL_SALE.share * ladderGold(hqFrontier(c), 1) / (INTEL_SALE.tripIntel + ladderIntel(l));
 }
 /** Gold that selling `amount` Intel pays now. */
 export const intelSaleGold = (c: CompanyState, amount: number): number => Math.floor(Math.max(0, Math.floor(amount)) * intelSellRate(c));
