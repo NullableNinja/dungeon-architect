@@ -13681,3 +13681,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs22`.
 - Verified the existing look IDs and both poses. Appended the source manifest and updated only the scoped sprite placement metrics, processor keys and outline lock.
 - [Work log](worklogs/codex/2026-12-27-codex-character-scale-cs22-001.md).
+
+<!-- change: 2026-12-27-codex-character-scale-cs24-001 -->
+### 2026-12-27-codex-character-scale-cs24-001 — Repaint 40 existing monster looks
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs24`.
+- Verified the existing look IDs and both poses. Appended the source manifest and updated only the scoped sprite placement metrics, processor keys and outline lock.
+- [Work log](worklogs/codex/2026-12-27-codex-character-scale-cs24-001.md).
