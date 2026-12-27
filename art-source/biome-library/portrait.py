@@ -100,6 +100,10 @@ def seam_warnings(walks):
 
 
 def validate(batch=None, strict=False):
+    if not (LIBRARY / 'manifest.json').exists():  # no PS batch delivered yet: nothing to check (the release gate runs this)
+        assert batch is None, f'{batch} has not been delivered'
+        print('PASS: 0 portrait stages (no batch delivered yet)')
+        return
     manifest = json.loads((LIBRARY / 'manifest.json').read_text(encoding='utf-8'))
     assert set(manifest) == {'schemaVersion', 'library', 'entries'}, 'invalid manifest keys'
     assert manifest['schemaVersion'] == 1 and manifest['library'] == 'portrait-stages', 'invalid manifest header'

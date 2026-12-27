@@ -173,6 +173,279 @@
       "batch": "PS1",
       "floor_y": 1370,
       "plate": null
+    },
+    {
+      "id": "sewer_walk_1",
+      "biome": "sewer",
+      "panel": "walk_1",
+      "file": "sewer/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 464,
+        "y": 679,
+        "w": 236,
+        "h": 68
+      }
+    },
+    {
+      "id": "sewer_walk_2",
+      "biome": "sewer",
+      "panel": "walk_2",
+      "file": "sewer/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 462,
+        "y": 696,
+        "w": 246,
+        "h": 58
+      }
+    },
+    {
+      "id": "sewer_walk_3",
+      "biome": "sewer",
+      "panel": "walk_3",
+      "file": "sewer/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 478,
+        "y": 686,
+        "w": 215,
+        "h": 61
+      }
+    },
+    {
+      "id": "sewer_walk_4",
+      "biome": "sewer",
+      "panel": "walk_4",
+      "file": "sewer/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 470,
+        "y": 702,
+        "w": 232,
+        "h": 49
+      }
+    },
+    {
+      "id": "sewer_secret",
+      "biome": "sewer",
+      "panel": "secret",
+      "file": "sewer/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "sewer_ceo",
+      "biome": "sewer",
+      "panel": "ceo",
+      "file": "sewer/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 499,
+        "y": 697,
+        "w": 172,
+        "h": 63
+      }
+    },
+    {
+      "id": "crypt_walk_1",
+      "biome": "crypt",
+      "panel": "walk_1",
+      "file": "crypt/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 469,
+        "y": 690,
+        "w": 240,
+        "h": 61
+      }
+    },
+    {
+      "id": "crypt_walk_2",
+      "biome": "crypt",
+      "panel": "walk_2",
+      "file": "crypt/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 466,
+        "y": 688,
+        "w": 240,
+        "h": 62
+      }
+    },
+    {
+      "id": "crypt_walk_3",
+      "biome": "crypt",
+      "panel": "walk_3",
+      "file": "crypt/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 464,
+        "y": 690,
+        "w": 242,
+        "h": 59
+      }
+    },
+    {
+      "id": "crypt_walk_4",
+      "biome": "crypt",
+      "panel": "walk_4",
+      "file": "crypt/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 466,
+        "y": 680,
+        "w": 238,
+        "h": 67
+      }
+    },
+    {
+      "id": "crypt_secret",
+      "biome": "crypt",
+      "panel": "secret",
+      "file": "crypt/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "crypt_ceo",
+      "biome": "crypt",
+      "panel": "ceo",
+      "file": "crypt/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 469,
+        "y": 679,
+        "w": 233,
+        "h": 72
+      }
+    },
+    {
+      "id": "vault_walk_1",
+      "biome": "vault",
+      "panel": "walk_1",
+      "file": "vault/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 435,
+        "y": 669,
+        "w": 299,
+        "h": 93
+      }
+    },
+    {
+      "id": "vault_walk_2",
+      "biome": "vault",
+      "panel": "walk_2",
+      "file": "vault/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 468,
+        "y": 679,
+        "w": 240,
+        "h": 81
+      }
+    },
+    {
+      "id": "vault_walk_3",
+      "biome": "vault",
+      "panel": "walk_3",
+      "file": "vault/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 459,
+        "y": 679,
+        "w": 252,
+        "h": 84
+      }
+    },
+    {
+      "id": "vault_walk_4",
+      "biome": "vault",
+      "panel": "walk_4",
+      "file": "vault/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 450,
+        "y": 683,
+        "w": 271,
+        "h": 73
+      }
+    },
+    {
+      "id": "vault_secret",
+      "biome": "vault",
+      "panel": "secret",
+      "file": "vault/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "vault_ceo",
+      "biome": "vault",
+      "panel": "ceo",
+      "file": "vault/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS2",
+      "floor_y": 1370,
+      "plate": {
+        "x": 433,
+        "y": 651,
+        "w": 304,
+        "h": 101
+      }
     }
   ]
 }

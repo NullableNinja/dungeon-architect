@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "library": "character-scale",
+  "entries": [
+    {
+      "look": "mimic_accountant_a_01",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_a_01.png",
+      "batch": "CS2"
+    },
+    {
+      "look": "kobold_trap_technician_01",
+      "kind": "monster",
+      "id": "kobold_trap_technician",
+      "file": "kobold_trap_technician_01.png",
+      "batch": "CS2"
+    },
+    {
+      "look": "minotaur_middle_manager_01",
+      "kind": "monster",
+      "id": "minotaur_middle_manager",
+      "file": "minotaur_middle_manager_01.png",
+      "batch": "CS2"
+    },
+    {
+      "look": "dragon_cfo_01",
+      "kind": "monster",
+      "id": "dragon_cfo",
+      "file": "dragon_cfo_01.png",
+      "batch": "CS2"
+    },
+    {
+      "look": "skeleton_clerk_a_01",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_01.png",
+      "batch": "CS3"
+    },
+    {
+      "look": "goblin_shaman_a_01",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_a_01.png",
+      "batch": "CS3"
+    },
+    {
+      "look": "orc_union_rep_01",
+      "kind": "monster",
+      "id": "orc_union_rep",
+      "file": "orc_union_rep_01.png",
+      "batch": "CS3"
+    },
+    {
+      "look": "mummy_records_clerk_01",
+      "kind": "monster",
+      "id": "mummy_records_clerk",
+      "file": "mummy_records_clerk_01.png",
+      "batch": "CS3"
+    },
+    {
+      "look": "hellhound_courier_01",
+      "kind": "monster",
+      "id": "hellhound_courier",
+      "file": "hellhound_courier_01.png",
+      "batch": "CS4"
+    },
+    {
+      "look": "spider_hr_a_01",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_a_01.png",
+      "batch": "CS4"
+    },
+    {
+      "look": "gargoyle_night_guard_01",
+      "kind": "monster",
+      "id": "gargoyle_night_guard",
+      "file": "gargoyle_night_guard_01.png",
+      "batch": "CS4"
+    },
+    {
+      "look": "gremlin_it_01",
+      "kind": "monster",
+      "id": "gremlin_it",
+      "file": "gremlin_it_01.png",
+      "batch": "CS4"
+    },
+    {
+      "look": "wisp_consultant_01",
+      "kind": "monster",
+      "id": "wisp_consultant",
+      "file": "wisp_consultant_01.png",
+      "batch": "CS5"
+    },
+    {
+      "look": "banshee_receptionist_01",
+      "kind": "monster",
+      "id": "banshee_receptionist",
+      "file": "banshee_receptionist_01.png",
+      "batch": "CS5"
+    },
+    {
+      "look": "beholder_auditor_01",
+      "kind": "monster",
+      "id": "beholder_auditor",
+      "file": "beholder_auditor_01.png",
+      "batch": "CS5"
+    },
+    {
+      "look": "werewolf_night_lead_01",
+      "kind": "monster",
+      "id": "werewolf_night_lead",
+      "file": "werewolf_night_lead_01.png",
+      "batch": "CS5"
+    },
+    {
+      "look": "brimstone_golem_doorman_01",
+      "kind": "monster",
+      "id": "brimstone_golem_doorman",
+      "file": "brimstone_golem_doorman_01.png",
+      "batch": "CS6"
+    },
+    {
+      "look": "cultist_compliance_officer_01",
+      "kind": "monster",
+      "id": "cultist_compliance_officer",
+      "file": "cultist_compliance_officer_01.png",
+      "batch": "CS6"
+    },
+    {
+      "look": "lich_accountant_01",
+      "kind": "monster",
+      "id": "lich_accountant",
+      "file": "lich_accountant_01.png",
+      "batch": "CS6"
+    },
+    {
+      "look": "plague_doctor_01",
+      "kind": "monster",
+      "id": "plague_doctor",
+      "file": "plague_doctor_01.png",
+      "batch": "CS6"
+    }
+  ]
+}
