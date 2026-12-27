@@ -10463,6 +10463,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Adds `FEATURES.rivalLadder` (on in the preview) and the optional `rivalLadder` state, which survives a Buyout.
 - tsc 0. [Work log](worklogs/claude/20261227-claude-v1-e9-017.md).
 
+
 <!-- change: 20261227-claude-v1-e9-018 -->
 ### 20261227-claude-v1-e9-018 — Competitor Analysis becomes a 1,000-level rival ladder (engine, behind `rivalLadder`)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Tommy, 2026-12-27).
@@ -10723,3 +10724,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - handbook.ts: the bones page now says "Town › Blacksmith: upgrades from rank 1…". moved.ts: Gear's row is now "Town › Blacksmith".
 - S5 was sent the exact HqDesk string (`<b>Gear</b>`, the data-hq="gear" button) to change in their file.
 - Gates: help-hub, v06-help and nav-depth: 144 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-s6-041.md).
+
+<!-- change: 20261227-claude-v1-k1-029 -->
+### 20261227-claude-v1-k1-029 — V04App: under goBar the Defend docks retire; GO gets the fix, the long-press list and the room (lead-owned)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's follow-ups 2 and 3. Everything is behind the `goBar` switch. The gates are those of k1-030. [Work log](worklogs/claude/20261227-claude-v1-k1-029.md).
+
+<!-- change: 20261227-claude-v1-k1-030 -->
+### 20261227-claude-v1-k1-030 — K1: long-press GO lists the next three tasks; GO carries Defend's fix; GO is Defend on the Dungeons page
+- Date: 2026-12-27 UTC. Actor: Claude (K1).
+- The "Next tasks" menu opens on a 450 ms hold or the menu key. Defend is the list's last row whenever GO names something else.
+- **Gates:** tsc 0; full vitest 3807 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-030.md).

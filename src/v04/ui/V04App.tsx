@@ -24,7 +24,7 @@ import { PreviewHub, previewHubHidden } from './preview/PreviewHub'; // doc 78 �
 import { explainerDue, nextExplainer } from './help/seen';
 import { CHESTS, chestPrice } from '../engine/treasury';
 import { backStack, useBack } from './nav';
-import { GoBar, GoBarSpacer, runGoTask, useGoTask } from './shell/GoBar'; // K1: the case study's ‹ Back · GO · Town bar (goBar switch)
+import { GoBar, GoBarSpacer, goList, runGoTask, useGoTask } from './shell/GoBar'; // K1: the case study's ‹ Back · GO · Town bar (goBar switch)
 // v0.10 navigation (docs/42_NAVIGATION.md): rooms, the Defend button, Company HQ, focus management
 import { DefendButton, DefendFix, DefendRiskFix, EverythingIndex, MainBar, RoomBack, RoomHeader } from './Navigation';
 import { BAR, barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
@@ -521,8 +521,11 @@ export function V04App() {
   // GO reads the Menu's "What should I do next?" engine off the urgent render; the Ready-for-Dungeon-N prompt stays in
   // the Menu (it runs scratch raids), until H1's one next-task engine lands.
   const goBarOn = featureOn('goBar');
-  const goTask = useGoTask(company, defendNow, clock, today, { raidOnScreen: raidMode, off: !goBarOn });
-  const goBarEl = goBarOn && goTask ? <GoBar key="go-bar" task={goTask.task} onGo={() => runGoTask(company, goTask.task, goTask.step, { act, go, onDefend: defend })}
+  const goTask = useGoTask(company, defendNow, clock, today, { raidOnScreen: raidMode, off: !goBarOn, room });
+  const goHandlers = { act, go, onDefend: defend, onFix: fix };
+  const goRows = goTask ? goList(goTask) : [];
+  const goBarEl = goBarOn && goTask ? <GoBar key="go-bar" task={goTask.task} onGo={() => runGoTask(company, goTask.task, goTask.step, goHandlers)}
+    list={goRows.map(r => r.task)} onPick={i => { const r = goRows[i]; if (r) runGoTask(company, r.task, r.step, goHandlers); }}
     canBack={room !== 'town' || raidMode || drawerOpen} onBack={() => { play('tap'); backStack.pop(); }} onTown={toTown}
     atTown={room === 'town' && !raidMode && !drawerOpen} townDot={marks.hire ? 'a free hire' : undefined} /> : null;
   // Package D §10: the frequent free jobs (collect, post idle staff, a free hire, the Briefing) are the HQ desk's in-tray.
@@ -585,8 +588,9 @@ export function V04App() {
     {/* v0.10: frequent free jobs sit right above Defend. HQ lists them all under "To do now"; on Dungeons the goals
         strip's Now cell already offers the top one, so the board keeps that height (only Defend's fix shows there). */}
     {/* Package D: the dock keeps only Defend's one-tap fix (the jobs are on the Town's buildings and HQ's To do now) */}
-    <DefendFix fix={defendNow.fix ? { label: defendNow.fix.label, kind: defendNow.fix.kind, onFix: fix } : undefined} />
-    <DefendRiskFix company={company} act={act} state={defendNow} room={room} />{/* Tommy via I1: Risky leads with the one best fix (K1; read on idle) */}
+    {/* K1 GO bar: GO carries the one next task (the fix included), so the Defend docks retire under the switch (lead) */}
+    {!goBarOn && <DefendFix fix={defendNow.fix ? { label: defendNow.fix.label, kind: defendNow.fix.kind, onFix: fix } : undefined} />}
+    {!goBarOn && <DefendRiskFix company={company} act={act} state={defendNow} room={room} />}{/* Tommy via I1: Risky leads with the one best fix (K1; read on idle) */}
     {goBarOn ? <>{goBarEl}<GoBarSpacer /></> : <MainBar current={barOf(room, upTo)} here={isTabRoot(room)} onGo={goBar} dots={dots} compact={!isTabRoot(room)} yieldFill={room === 'gear' || room === 'company' || room === 'crew'} defend={<DefendButton state={defendNow} onDefend={defend} />} hidden={BAR.filter(b => !introTabVisible(company, b.id)).map(b => b.id)} />}{/* E6 walkthrough: tabs not yet taught are absent (K1) */}
     {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && screenReady(tab) && <ScreenExplainer screen={tab} company={company} act={act} /> /* v0.9.2 R-099: never over a Retry button */}
     <WalletSheet company={company} kind={wallet} onPick={setWallet} onClose={() => setWallet(null)} onGo={t => go(targetOfTab(t))} />
