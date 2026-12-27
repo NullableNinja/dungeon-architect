@@ -29,7 +29,8 @@ img.b-sil, .b-strip.b-sil { filter: brightness(0) drop-shadow(0 0 2px var(--role
 .b-foot > :last-child { justify-self: end; }
 .b-foot b { font: 900 var(--t-h1)/1 var(--f-body); }
 .b-foot small { font: 700 var(--t-caption)/1 var(--f-body); color: var(--text-dim); }
-.b-primary { display: grid; justify-items: center; min-height: 48px; min-width: 132px; padding: 6px 16px; border: 0; border-radius: var(--r-pill, 99px); background: var(--role-action); color: var(--v9-on-dark); font: 900 var(--t-body)/1.1 var(--f-body); cursor: pointer; }
+/* K1 (the lead, 2026-12-27): GO owns the only red; Claim and Claim all are the kit's gold (as .k-btn--buy). */
+.b-primary { display: grid; justify-items: center; min-height: 48px; min-width: 132px; padding: 6px 16px; border: 0; border-radius: var(--r-pill, 99px); background: var(--gold-frame); color: var(--ink-strong); box-shadow: 0 4px 0 var(--gold-frame-dk), var(--lift-1); font: 900 var(--t-body)/1.1 var(--f-body); cursor: pointer; }
 .b-primary small { font: 700 var(--t-caption)/1.2 var(--f-body); opacity: .9; color: inherit; }
 .b-primary:disabled { opacity: .5; cursor: default; }
 .b-outline { min-height: 44px; padding: 6px 12px; border: 2px solid var(--edge-dk, currentColor); border-radius: var(--r-pill, 99px); background: transparent; color: var(--text); font: 800 var(--t-caption)/1 var(--f-body); }
