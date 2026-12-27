@@ -14385,3 +14385,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the API agreed with S2: BoardStage `choices?: { tile; tag; label }[]` and `onChoice?(tile)`.
 - New `src/v04/ui/raid/boardChoices.ts`: `redTapeChoices(company)` gives one choice per way the roll can go (−1, keep, +1), on its landing tile. A move stopped by a fork sits on the fork's first corridor tile, tagged "A fork". Each choice carries a short tag, plus "· 1 tape" for a bend, and a spoken label ("One more, for one Red Tape: move 4, lands on …"). No two choices share a tile. Not wired yet: it goes in RaidView once S2's props land, and S2 flips `NUDGE_ON_BOARD` in the same commit.
 - Gates: tsc 0; `tests/v1-raid-calm.test.tsx` 11/11 (2 new, on the raid-roll fixture's seeded die). [Work log](worklogs/claude/20261227-claude-v1-town-084.md).
+
+<!-- change: 20261227-claude-v1-town-085 -->
+### 20261227-claude-v1-town-085 — calm raid: S5's "+N gold" float placed on the status band (docs/96)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), at S5's request: S5 can't merge v1-town, so I cherry-picked their s5-077 (89e02412: `ui/system/GoldFloat.tsx`, `goldFloat.css`, and its test, with their ledger and work log) and placed it.
+- `raid/Calm.tsx`: `<GoldFloat gold={company.gold} />` in `section.rc-band`, after line 1. `raid/calm.css`: the band is `position: relative`, so the float anchors to it.
+- Gold stays hidden in the calm raid; a change rises from the band as "+N gold" ("−N" for a loss) and fades, or only fades under reduced motion.
+- The float is in the lazy `Calm` chunk (`Calm-*.js` and `Calm-*.css`), not the entry.
+- Gates: tsc 0; v1-raid-calm, s5-gold-float and lint 59/59 (1 new: a change of 500 floats "500" from the band, aria-hidden). [Work log](worklogs/claude/20261227-claude-v1-town-085.md).

@@ -7,7 +7,7 @@ import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-ins for the fixtures; the browser project has no Node types.
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
 import { decodeSave } from '../src/v04/engine/save';
@@ -149,5 +149,21 @@ describe('docs/96 with S2: the Red Tape choices on the board', () => {
   it('no raid: no choices', async () => {
     const { redTapeChoices } = await import('../src/v04/ui/raid/boardChoices');
     expect(redTapeChoices({ ...mid(), raid: undefined } as unknown as CompanyState)).toEqual([]);
+  });
+});
+
+describe('docs/96 with S5: gold hides, a change floats from the band', () => {
+  it('"+N gold" rises from the status band when gold changes (S5\'s GoldFloat, placed in the band)', () => {
+    vi.useFakeTimers();
+    try {
+      const c = mid();
+      mount(c);
+      expect(q('[data-gold-float]')).toBeNull();
+      mount({ ...c, gold: c.gold + 500 } as CompanyState);
+      reactAct(() => { vi.advanceTimersByTime(700); });
+      const f = q('.rc-band [data-gold-float]')!;
+      expect(f.getAttribute('data-gold-float')).toBe('500');
+      expect(f.getAttribute('aria-hidden')).toBe('true');
+    } finally { vi.useRealTimers(); }
   });
 });

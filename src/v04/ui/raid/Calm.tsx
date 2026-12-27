@@ -19,6 +19,7 @@ import type { Act } from '../act';
 import { EventRaidStrip } from '../liveEvents/RaidLayer';
 import { RedTapeCount } from '../RedTape';
 import { HeroFace } from '../art05';
+import { GoldFloat } from '../system/GoldFloat'; // S5 s5-077: doc 96's "+N gold" float
 import './calm.css';
 
 /** The speeds the calm raid offers: 1× and 2× only (docs/96: "Try 4×" is gone). */
@@ -113,6 +114,7 @@ export function CalmBand({ company, act, r, d, run, ahead, title, redTape, event
       {event && <CalmEventChip company={company} act={act} />}
       <button type="button" className="s2-menu-btn rc-menu" data-coach="raid.menu" aria-label="Raid menu" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><span aria-hidden="true">⋯</span></button>
     </div>
+    <GoldFloat gold={company.gold} />{/* S5: gold is hidden in the calm raid; a change rises from the band as "+N gold" */}
     <section className="rr-party rc-party-wrap" aria-label="Raiding party">
       <button type="button" className="rr-party-open rc-party" data-coach="raid.party" aria-haspopup="dialog" aria-expanded={partyOpen} onClick={onParty}>
         <span className="rc-heroes">{r.heroes.map(h => <span key={h.id} className={`rc-hero ${h.hp <= 0 ? 'down' : ''}`}>
