@@ -8,6 +8,7 @@ import { dungeonOf, layoutOf } from './dungeon';
 import { isBranchStart, walk } from './board';
 import { featureOn } from './features'; // v1.0 E6
 import { newIntro } from './intro/state'; // v1.0 E6
+import { buildingsOn, newBuildings } from './buildings'; // H1 h1-035 docs/92
 
 type ForkPolicy = 'outer' | 'shortcut' | 'landing';
 export interface FirstRaidReport { won: boolean; rolls: number; roomFights: number; trapHits: number }
@@ -55,7 +56,7 @@ export const SEED_TRIES = 48;
  * passes `goodFirstRaid`. Deterministic for a given seed.
  */
 export function newPlayerCompany(seed: string, now = 0): CompanyState {
-  return withIntro(pickFirstCompany(seed, now));
+  return withBuildings(withIntro(pickFirstCompany(seed, now)));
 }
 function pickFirstCompany(seed: string, now: number): CompanyState {
   for (let i = 0; i < SEED_TRIES; i++) {
@@ -68,6 +69,8 @@ function pickFirstCompany(seed: string, now: number): CompanyState {
 // The v0.8 coach chips ("1/4 Tap Roll …") stand down: the walkthrough is the one guide voice in D1 (docs/74 §8,
 // Q1-021). `orientation` in `seen` is the coach's own "finished" mark (help/seen.ts coachActive); `spot:first-home` is
 // the first-Home Spotlight's (guide/Cues.tsx FIRST_HOME_MARK, DEMO-2: it showed after Skip tour). Both stay quiet after a skip.
+/** H1 h1-035 (docs/92): with `buildingLevels` on, a new company starts every Town building at Lv 1. */
+const withBuildings = (c: CompanyState): CompanyState => (buildingsOn() ? { ...c, buildings: newBuildings() } : c);
 const INTRO_QUIET = ['orientation', 'spot:first-home'];
 const withIntro = (c: CompanyState): CompanyState => (featureOn('intro') ? { ...c, intro: newIntro(), seen: [...new Set([...(c.seen ?? []), ...INTRO_QUIET])] } : c);
 // end v0.8 WP-03

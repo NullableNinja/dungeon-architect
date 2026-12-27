@@ -42,6 +42,8 @@ export const FEATURES = {
   /** E9, the lead's item 3: leapfrog caps between the two sides (engine/leapfrog.ts). On in preview, off live: Q2's guards 36/36 with the
    * lead's wait tolerance and E6's names2 determinism fix (lead, 2026-12-27; v0.34.4). */
   leapfrog: true, // v0.36.1 demo set live (lead, 2026-12-27)
+  /** H1 h1-035 (docs/92, Tommy 2026-12-27): building levels drive unlocks (engine/buildings.ts, content/buildings/levels.json). */
+  buildingLevels: P,
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */

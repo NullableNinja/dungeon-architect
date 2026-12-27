@@ -158,6 +158,14 @@ describe('the app with the GO bar', () => {
     expect(document.querySelectorAll('nav[aria-label="Main"]')).toHaveLength(1); // the tab bar is gone, not doubled
     expect(document.querySelector('.ds-bar5')).toBeNull();
     expect(document.querySelector('[data-dock]')).toBeNull(); // the Defend docks retire: GO carries the fix
+    // H1 h1-034 (the lead's ruling): this save opens with "While you were away" up, and the open sheet's action comes
+    // first, above the raid in progress; GO's first tap banks the haul and closes the sheet, then GO resumes the raid.
+    await vi.waitFor(() => expect(goBtn().getAttribute('data-go')).toMatch(/^(away-collect|away-close|resume-raid)$/));
+    if (goBtn().getAttribute('data-go') !== 'resume-raid') {
+      expect(document.querySelector('[role="dialog"][aria-label="While you were away"]')).not.toBeNull();
+      await click(goBtn());
+      await vi.waitFor(() => expect(document.querySelector('[role="dialog"][aria-label="While you were away"]')).toBeNull());
+    }
     await vi.waitFor(() => expect(goBtn().getAttribute('data-go')).toBe('resume-raid'));
     expect(goBtn().textContent).toMatch(/Resume raid · D\d/);
     await click(goBtn());
@@ -185,6 +193,7 @@ describe('the app with the GO bar', () => {
 describe('a toast is said once, app-wide (the raid view mounts its own ToastHost)', () => {
   afterEach(() => { resetToasts(); announcer.reset(); document.body.innerHTML = ''; });
   it('a toast said on the Town is not said again when GO opens the raid, so the raid keeps its own line', async () => {
+    resetToasts(); // H1 h1-034: no toast left from the app test above (GO's Collect all there queues one)
     let now = 0;
     announcer.reset(() => now); // the announcer's own clock: past its gap, a second line is said at once
     const host = document.createElement('div'); document.body.appendChild(host);
