@@ -13806,3 +13806,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-070 -->
 ### 20261227-claude-v1-k1-070 — k1-one-primary counts after the screen settles (fonts, network, finite animations, then 500 ms stable); no assertion changed
 - Date: 2026-12-27 UTC. Actor: Claude (K1), at the lead's request (I2's flake report). Test only. Preview: 80/80 at 16 workers on 4 cores, retries 0; live: 36/36. [Work log](worklogs/claude/20261227-claude-v1-k1-070.md).
+
+<!-- change: 20261227-claude-v1-i1-062 -->
+### 20261227-claude-v1-i1-062 — I1: v1-build 69047201 (v0.36.2), H1 cec56423, S5 54959d02, S2 f559ac64 and K1 b35eaebc merged
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- No conflicts. On top of v1-build the streams add +56 entry JS and −104 all JS. Entry 557,746.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,395 passed, 0 failed; e2e phone + small 195 passed, 0 failed, 3 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-062.md).
