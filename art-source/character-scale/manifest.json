@@ -3109,6 +3109,146 @@
       "id": "bard",
       "file": "special_b_05.png",
       "batch": "CS19"
+    },
+    {
+      "look": "hydra_board_member_02",
+      "kind": "monster",
+      "id": "hydra_board_member",
+      "file": "hydra_board_member_02.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "hydra_board_member_03",
+      "kind": "monster",
+      "id": "hydra_board_member",
+      "file": "hydra_board_member_03.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "hydra_board_member_04",
+      "kind": "monster",
+      "id": "hydra_board_member",
+      "file": "hydra_board_member_04.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "hydra_board_member_05",
+      "kind": "monster",
+      "id": "hydra_board_member",
+      "file": "hydra_board_member_05.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "hydra_board_member_06",
+      "kind": "monster",
+      "id": "hydra_board_member",
+      "file": "hydra_board_member_06.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "dragon_cfo_02",
+      "kind": "monster",
+      "id": "dragon_cfo",
+      "file": "dragon_cfo_02.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "dragon_cfo_03",
+      "kind": "monster",
+      "id": "dragon_cfo",
+      "file": "dragon_cfo_03.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "dragon_cfo_04",
+      "kind": "monster",
+      "id": "dragon_cfo",
+      "file": "dragon_cfo_04.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "dragon_cfo_05",
+      "kind": "monster",
+      "id": "dragon_cfo",
+      "file": "dragon_cfo_05.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "dragon_cfo_06",
+      "kind": "monster",
+      "id": "dragon_cfo",
+      "file": "dragon_cfo_06.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "kraken_logistics_chief_02",
+      "kind": "monster",
+      "id": "kraken_logistics_chief",
+      "file": "kraken_logistics_chief_02.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "kraken_logistics_chief_03",
+      "kind": "monster",
+      "id": "kraken_logistics_chief",
+      "file": "kraken_logistics_chief_03.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "kraken_logistics_chief_04",
+      "kind": "monster",
+      "id": "kraken_logistics_chief",
+      "file": "kraken_logistics_chief_04.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "kraken_logistics_chief_05",
+      "kind": "monster",
+      "id": "kraken_logistics_chief",
+      "file": "kraken_logistics_chief_05.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "kraken_logistics_chief_06",
+      "kind": "monster",
+      "id": "kraken_logistics_chief",
+      "file": "kraken_logistics_chief_06.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "archdemon_vp_02",
+      "kind": "monster",
+      "id": "archdemon_vp",
+      "file": "archdemon_vp_02.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "archdemon_vp_03",
+      "kind": "monster",
+      "id": "archdemon_vp",
+      "file": "archdemon_vp_03.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "archdemon_vp_04",
+      "kind": "monster",
+      "id": "archdemon_vp",
+      "file": "archdemon_vp_04.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "archdemon_vp_05",
+      "kind": "monster",
+      "id": "archdemon_vp",
+      "file": "archdemon_vp_05.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "archdemon_vp_06",
+      "kind": "monster",
+      "id": "archdemon_vp",
+      "file": "archdemon_vp_06.png",
+      "batch": "CS20"
     }
   ]
 }
