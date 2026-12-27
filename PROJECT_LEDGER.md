@@ -12683,3 +12683,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Removed:** the tab bar, Defend tab, dock, crumb and back-chip rules from system.css, v2-shell.css, v2-kit.css and projects.css, and the kit's unused KitBar and KitDefend. Entry and all CSS each −1,371 B.
 - **Evidence:** before/after screenshots at 390×844 (Town, Head Office, Blacksmith, raid, Competitor Analysis, Site Visit map) are byte-identical, and the SHA-256s are in the work log.
 - **Gates:** tsc 0; vitest 4115 passed, 0 failed; e2e live 178 passed, 2 skipped (a11y green). [Work log](worklogs/claude/20261227-claude-v1-k1-057.md).
+<!-- change: 20261227-claude-v0351-live-001 -->
+### 20261227-claude-v0351-live-001 — v0.35.1 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.1 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages e6bc931e (bundle index-CfwgOIx3.js) after 70 s. Live phone smoke: 178 passed .
