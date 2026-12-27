@@ -12551,3 +12551,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-036 -->
 ### 20261227-claude-v1-s2-036 — S2 fix (preview): the clearance line goes to the Tavern's Competitor Analysis, not the Mixer
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on I1's report. navigateTo({ room: 'tavern', section: 'competitor' }), as S7's Town card. [Work log](worklogs/claude/20261227-claude-v1-s2-036.md).
+
+<!-- change: 20261227-claude-v1-s2-037 -->
+### 20261227-claude-v1-s2-037 — S2 raid chrome (preview): with E3's live-event strip up, the raid's rows close up so the board keeps ≥ 0.55; the duplicate GO-bar min-height rule goes (K1's stays)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's item via I1. Preview raid-room phone + small 10 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-037.md).
