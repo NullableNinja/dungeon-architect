@@ -10659,3 +10659,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-028 — K1: the GO bar on claude/v1-k1 (merge of claude/v1-k1-gobar after the six-tab revert); gates
 - Date: 2026-12-27 UTC. Actor: Claude (K1), per the lead. The `goBar` switch stays preview-only.
 - **Gates:** tsc 0 and vitest 3715 passed, 0 failed (identical src and tests at 263470ad); build 0; phone e2e 83 passed, 1 skipped; small 360×640 83 passed, 1 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-028.md).
+
+<!-- change: 20261227-claude-h1-023 -->
+### 20261227-claude-h1-023 — odds: the lead's ruling on h1-020 vs S2's 146cca23 (one live-read design: engine-queued, no generator)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). Lead's ruling: H1 owns odds; h1-020's design wins over S2's sliced generator. Merged `claude/v1-demo` ea5b243d.
+  - `engine/odds.ts`: `raidOddsStep(c, steps = 0)` returns the read for the raid as it stands once built, else the raid's newest finished read (at the doors, Defend's own). An unbuilt read is queued for the engine's idle pump, which moves `oddsVersion` when it is in. S2's `peekRaidOddsLive`/`primeRaidOddsLive` are gone; `oddsSim`/`oddsOf` are kept (cells use them).
+  - `ui/raid/odds.ts` (S2's file, by the ruling): `nextGateRead` is synchronous again (the room read cached per fight state, the whole-raid odds from `raidOddsStep(c, 0)`, no scratch raid in a render); the `nextGateReadChunks` generator is removed.
+  - `RaidView.tsx` HudAlarm: the read is a memo on the deferred company and `useOddsVersion()` (the chip repaints once the read is in); S2's idle slice loop is removed.
+  - Tests: S2's "slices sum to the live read" test is kept. S2's generator test is replaced by the same claim for this design (no scratch raid in the render; idle time builds the read; it equals the summed scratch raids).
+- Evidence: tsc 0; vitest 3888 passed (bundle budget included); perf-budget 20 h at 4× CPU, 9 runs: 63–140 ms (all ≤ 150). Phone e2e: the same 68 failures as a clean ea5b243d (inherited from v1-demo), none new. [Work log](worklogs/claude/20261227-claude-h1-023.md).
