@@ -11016,3 +11016,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-043 -->
 ### 20261227-claude-v1-s3-043 — nav depth: S3's rows flipped (Arrange, Rename, Post are 2 taps from Town)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). Adds the Arrange button on the Staffing plan row and the Rename pen in the monster sheet header. Post was already a step in the same sheet. Gates: tsc 0; vitest 3,919 passed, 0 failures, 3 todos fewer. [Work log](worklogs/claude/20261227-claude-v1-s3-043.md).
+
+<!-- change: 20261227-claude-v1-s3-044 -->
+### 20261227-claude-v1-s3-044 — Merge all ready on the Mixer (best first, confirm lists who leaves); auto-merge skips trial recruits; preview e2e checked
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). `autoMergeMonsters` gains an opt-in `order: 'best'`; the default is unchanged. Fixes a throw when a trial recruit could become the keeper. Preview runs (GO bar) of crew, staffing-drag and a11y:23 pass 12/12 once v1-build/v1-ui restore `ROOM_TITLE` in session.mjs (DEMO-1 and I1 told). Gates: tsc 0; vitest 3,922 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-044.md).

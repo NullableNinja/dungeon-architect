@@ -181,13 +181,13 @@ const signed = (n: number) => `${n > 0 ? '+' : ''}${n}%`;
  * (docs/proposals/pkg-B §7) puts the cost on top: who leaves, desks that go empty and crew power before and after,
  * then one row per Merger. Pinned monsters and raid defenders are left out; it stops at the first fee gold can't cover.
  */
-export function AutoMergeButton({ company, act, onNotice, initialOpen = false, open: openProp, onClose, hideButton = false, inline = false, closedLine, onOpen }: { company: CompanyState; act: Act; onNotice: (message: string) => void; initialOpen?: boolean; /** v1.0 S3: the Monster Mixer's Mergers section (expands in place) */ inline?: boolean; /** the closed toggle's line (the ledger is only worked out while open) */ closedLine?: string; /** controlled and inline: asked to open */ onOpen?: () => void;
+export function AutoMergeButton({ company, act, onNotice, initialOpen = false, open: openProp, onClose, hideButton = false, inline = false, closedLine, onOpen, order = 'cheap' }: { /** v1.0 S3: 'best' runs the rarest, strongest merges first (the Mixer) */ order?: 'cheap' | 'best'; company: CompanyState; act: Act; onNotice: (message: string) => void; initialOpen?: boolean; /** v1.0 S3: the Monster Mixer's Mergers section (expands in place) */ inline?: boolean; /** the closed toggle's line (the ledger is only worked out while open) */ closedLine?: string; /** controlled and inline: asked to open */ onOpen?: () => void;
   /** Package B prototype 02: opened from the Crew actions menu, with no button of its own (the plan is only worked out while open). */ open?: boolean; onClose?: () => void; hideButton?: boolean }) {
   const [openState, setOpenState] = useState(initialOpen);
   const open = openProp ?? openState;
   const setOpen = (v: boolean) => { if (openProp === undefined) setOpenState(v); else if (!v) onClose?.(); else onOpen?.(); };
   const live = inline ? open : !hideButton || open;
-  const ledger = useMemo(() => mergeLedger(live ? company : { ...company, monsters: [] }), [company, live]);
+  const ledger = useMemo(() => mergeLedger(live ? company : { ...company, monsters: [] }, { order }), [company, live, order]);
   const preview = ledger, fee = ledger.fees, n = ledger.merges.length;
   const reason = n ? '' : preview.stopped ? `Short of gold: ${preview.stopped}` : 'Nothing to merge: no three of a kind.';
   const why = n ? undefined : `${reason} Pinned monsters, raid defenders and the Item Audit crew are left out.`;
@@ -222,7 +222,7 @@ export function AutoMergeButton({ company, act, onNotice, initialOpen = false, o
       {preview.stopped && <p className="v61-note">Stops here. {preview.stopped}</p>}
       <p className="v72-total"><span>Total fee</span><b><UiIcon name="gold" />{abbreviate(fee)}</b></p>
       <button type="button" className="v4-primary v72-fill" data-merge-confirm onClick={() => {
-        act(withReward(c => autoMergeMonsters(c).company, autoMergerMoment), 'rankup'); // v1 juice R-028: the merge moment
+        act(withReward(c => autoMergeMonsters(c, { order }).company, autoMergerMoment), 'rankup'); // v1 juice R-028: the merge moment
         onNotice(`Auto-merge: ${n} promotion${n === 1 ? '' : 's'} filed for ${abbreviate(fee)} gold. ${ledger.leave} left the payroll.`);
         setOpen(false);
       }}>Confirm · {n} merger{n === 1 ? '' : 's'}<small>{ledger.leave} leave · {ledger.emptied ? `${ledger.emptied} desk${ledger.emptied === 1 ? '' : 's'} go empty` : 'no desk goes empty'} · {abbreviate(fee)} gold</small></button>

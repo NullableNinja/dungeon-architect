@@ -13,7 +13,7 @@ import { decodeSave } from '../src/v04/engine/save';
 import { equip, levelItem } from '../src/v04/engine/actions';
 import { applyForge, gearOptionsFor, optimiseFor, planForge, wornInOrder } from '../src/v04/engine/bulk';
 import { postOf, unstation } from '../src/v04/engine/dungeon';
-import { monsterPower, promoteAndPlace, staffAll } from '../src/v04/engine/staffing';
+import { autoMergeMonsters, monsterPower, promoteAndPlace, staffAll } from '../src/v04/engine/staffing';
 import type { MonsterInstance } from '../src/v04/engine/types';
 import type { Act } from '../src/v04/ui/act';
 import { CrewScreen } from '../src/v04/ui/CrewScreen';
@@ -292,6 +292,16 @@ describe('The monster file: every action is the engine call', () => {
     expect($('[data-arrange-open]')!.getAttribute('aria-expanded')).toBe('true');
     expect($('[data-arrange-quick]')).toBeNull();
     expect(dialog('Arrange posts')).toBeFalsy();
+  });
+  it.skipIf(V2_ACTIVE)('v1.0 S3 merge UX: Merge all ready opens the Mergers section (best first) and its confirm runs every merger', () => {
+    mount(<Live start={c8} />);
+    const btn = $('[data-merge-all]')!;
+    expect(btn).toBeTruthy();
+    click(btn);
+    expect($('[data-inline-panel="Auto-merge"]')).toBeTruthy();
+    expect($('[data-merge-ledger]')!.textContent).toContain('leave');
+    click($('[data-merge-confirm]'));
+    expect(live.c.monsters).toEqual(autoMergeMonsters(c8, { order: 'best' }).company.monsters);
   });
   it.skipIf(V2_ACTIVE)('the Merge tab previews the Merger auto-merge would make and merges it with promoteAndPlace', () => {
     const keeper = rosterRows(c8).find(r => r.todo === 'merge')!;

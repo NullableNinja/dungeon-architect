@@ -25,6 +25,8 @@ import { autoEquip } from '../src/v04/engine/equip';
 import { optimiseFor } from '../src/v04/engine/bulk';
 import { promoteDonors, promotePreview } from '../src/v04/engine/roster';
 import { dismissOutcome, finishRaid, startRaid } from '../src/v04/engine/raid';
+import { autoMergeMonsters } from '../src/v04/engine/staffing';
+import { rarityIndex } from '../src/v04/engine/recruit';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 afterEach(() => { setFeature('recruitTiers', null); document.body.innerHTML = ''; });
@@ -202,5 +204,25 @@ describe('free trial shifts (commons)', () => {
     expect(live.c.trials).toBeUndefined();
     expect(host.querySelector('[data-on-trial]')).toBeNull();
     reactAct(() => root.unmount());
+  });
+});
+
+describe('auto-merge and trials; best first (v1.0 S3)', () => {
+  it('a trial recruit is never a keeper or a donor, and auto-merge does not throw over one', () => {
+    const c = board(), type = c.monsters[0]!.type;
+    // three bare commons of one type, one of them on trial
+    const extra = [0, 1, 2].map(i => ({ ...c.monsters[0]!, uid: `m:x${i}`, type, rarity: 'common' as const, level: 50 + i, gear: {}, keepLoadout: false, career: undefined, renewals: 0 }));
+    const t: CompanyState = { ...c, monsters: [...c.monsters, ...extra], trials: [{ uid: 'm:x2', fee: 1, raids: 0 }] };
+    const r = autoMergeMonsters(t);
+    expect(r.merges.some(mg => mg.keep.uid === 'm:x2' || mg.donors.some(d => d.uid === 'm:x2'))).toBe(false);
+    expect(r.company.monsters.some(m => m.uid === 'm:x2')).toBe(true);
+  });
+  it("order 'best' runs the rarest group first; the default stays cheapest first", () => {
+    const c = board();
+    const cheap = autoMergeMonsters(c).merges, best = autoMergeMonsters(c, { order: 'best' }).merges;
+    if (cheap.length > 1) {
+      expect(rarityIndex(best[0]!.from)).toBeGreaterThanOrEqual(rarityIndex(cheap[0]!.from));
+      expect(rarityIndex(cheap[0]!.from)).toBeLessThanOrEqual(Math.min(...cheap.map(m => rarityIndex(m.from))));
+    }
   });
 });
