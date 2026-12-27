@@ -8,6 +8,7 @@ import { hireCostFor, lockedByRaid, onAuditCrew, promoteDonors, promoteFee, prom
 import { monsterStats } from './stats';
 import { isEarned } from './unlocks';
 import { BOSS_GATES, MONSTER_IDS, type BossGate, type MonsterId, type MonsterInstance, type MonsterRarity } from './types';
+import { onTrial } from './trialState'; // v1.0 S3
 
 /**
  * v0.8 WP-09 / WP-10 (designer brief 2026-12-23): one-tap staffing. Relocate a team to a newly opened dungeon, fill
@@ -314,18 +315,22 @@ const posted = (c: CompanyState, uid: string) => !!divisionPostOf(c, uid);
  * defending a raid are left alone. Stops at the first merge the gold can't pay for. Kept monsters left in the break room
  * go to the best open desk at the end.
  */
-export function autoMergeMonsters(c: CompanyState, opts: { includePinned?: boolean } = {}): AutoMergeResult {
+/** `order`: 'cheap' (default, unchanged) runs the cheapest merges first; 'best' (v1.0 S3, the Mixer's Merge all ready) the
+ * rarest first, then the group with the strongest keeper, so a short purse spends on the merges that matter most. */
+export function autoMergeMonsters(c: CompanyState, opts: { includePinned?: boolean; order?: 'cheap' | 'best' } = {}): AutoMergeResult {
   const merges: AutoMerge[] = [];
   let stopped: string | undefined;
   // Soak fix B: the open Item Audit's crew sits out (as the raid crew does): never a keeper, never a donor.
-  const eligible = (m: MonsterInstance) => !lockedByRaid(c, m.uid) && !onAuditCrew(c, m.uid) && (opts.includePinned || !m.keepLoadout) && !!promotionTarget(monsterRarity(m), c); // v1 E8: c = the caps
+  const eligible = (m: MonsterInstance) => !lockedByRaid(c, m.uid) && !onAuditCrew(c, m.uid) && (opts.includePinned || !m.keepLoadout) && !onTrial(c, m.uid) && !!promotionTarget(monsterRarity(m), c); // v1 E8: c = the caps; v1.0 S3: trial recruits sit out
   for (let guard = 0; guard < 500; guard++) {
     let group: MonsterInstance[] | null = null;
     // Cheapest first: rarity, then type in catalogue order.
     const groups = new Map<string, MonsterInstance[]>();
+    const topPower = (k: string) => Math.max(...groups.get(k)!.map(m => monsterPower(c, m)));
     for (const m of c.monsters) if (eligible(m)) { const k = `${monsterRarity(m)}|${m.type}`; groups.set(k, [...(groups.get(k) ?? []), m]); }
     const keys = [...groups.keys()].filter(k => groups.get(k)!.length >= 3).sort((a, b) => {
       const [ra, ta] = a.split('|'), [rb, tb] = b.split('|');
+      if (opts.order === 'best') return rarityIndex(rb as MonsterRarity) - rarityIndex(ra as MonsterRarity) || topPower(b) - topPower(a) || MONSTER_IDS.indexOf(ta as MonsterId) - MONSTER_IDS.indexOf(tb as MonsterId);
       return rarityIndex(ra as MonsterRarity) - rarityIndex(rb as MonsterRarity) || MONSTER_IDS.indexOf(ta as MonsterId) - MONSTER_IDS.indexOf(tb as MonsterId);
     });
     if (keys.length) group = groups.get(keys[0]!)!;
@@ -376,7 +381,7 @@ export interface MergeLedger {
   stopped?: string; company: CompanyState;
 }
 /** Everything the Auto-merge sheet shows before the tap, from the engine's own auto-merge (so the totals can't drift). */
-export function mergeLedger(c: CompanyState, opts: { includePinned?: boolean } = {}): MergeLedger {
+export function mergeLedger(c: CompanyState, opts: { includePinned?: boolean; order?: 'cheap' | 'best' } = {}): MergeLedger {
   const r = autoMergeMonsters(c, opts);
   const after = r.company;
   return {

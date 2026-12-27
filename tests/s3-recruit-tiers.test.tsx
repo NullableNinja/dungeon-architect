@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
 import { setFeature } from '../src/v04/engine/features';
-import { hirePrice, hireUnplaced } from '../src/v04/engine/actions';
+import { hirePrice, hireUnplaced, tavernOffers } from '../src/v04/engine/actions';
 import { hireCostFor, recruitLevel } from '../src/v04/engine/roster';
 import { postOf } from '../src/v04/engine/dungeon';
 import { monsterLevelCap } from '../src/v04/engine/careers';
@@ -22,8 +22,11 @@ import { HiringBoard } from '../src/v04/ui/TavernScreen';
 import { keepTrial, sendHome, startTrial, tickTrials, trialsOf, TRIAL_MAX } from '../src/v04/engine/trials';
 import { equip } from '../src/v04/engine/actions';
 import { autoEquip } from '../src/v04/engine/equip';
+import { optimiseFor } from '../src/v04/engine/bulk';
 import { promoteDonors, promotePreview } from '../src/v04/engine/roster';
 import { dismissOutcome, finishRaid, startRaid } from '../src/v04/engine/raid';
+import { autoMergeMonsters } from '../src/v04/engine/staffing';
+import { rarityIndex } from '../src/v04/engine/recruit';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 afterEach(() => { setFeature('recruitTiers', null); document.body.innerHTML = ''; });
@@ -117,7 +120,11 @@ describe('free trial shifts (commons)', () => {
     expect(m.level).toBe(1);
     expect(t.gold).toBe(c.gold);
     expect(t.stats).toEqual(c.stats); // no hire counted, no daily objective
-    expect(t.tavern).toEqual(hireUnplaced(c, 0).tavern); // the seat refills as a hire's does
+    // the lead's backstop: the seat stays empty until the normal refresh; the other seats keep their recruits
+    expect(t.tavern.candidates).toEqual(c.tavern.candidates.slice(1));
+    expect(t.tavern.rarities).toEqual(c.tavern.rarities!.slice(1));
+    expect(t.tavern.offers).toEqual(tavernOffers(c).slice(1));
+    expect(t.tavern.refresh).toBe(c.tavern.refresh);
     expect(trialsOf(t)).toEqual([{ uid: m.uid, fee, raids: 0 }]);
     expect(postOf(t, m.uid)).not.toBeNull(); // at work
     expect(() => startTrial(c, 2)).toThrow(/Only common/);
@@ -154,6 +161,10 @@ describe('free trial shifts (commons)', () => {
     expect(gone.monsters.some(m => m.uid === uid)).toBe(false);
     expect(gone.trials).toBeUndefined();
     expect(() => keepTrial({ ...t, gold: fee - 1 }, uid)).toThrow(/Not enough gold/);
+  });
+  it('Optimise for one monster leaves a trial recruit alone (no throw)', () => {
+    const t = startTrial(board(), 0), uid = t.monsters.at(-1)!.uid;
+    expect(optimiseFor(t, uid)).toEqual({ company: t, swaps: 0 });
   });
   it('until kept: no gear (by hand or Equip best) and no Mergers', () => {
     const t = startTrial(board(), 0), uid = t.monsters.at(-1)!.uid;
@@ -193,5 +204,25 @@ describe('free trial shifts (commons)', () => {
     expect(live.c.trials).toBeUndefined();
     expect(host.querySelector('[data-on-trial]')).toBeNull();
     reactAct(() => root.unmount());
+  });
+});
+
+describe('auto-merge and trials; best first (v1.0 S3)', () => {
+  it('a trial recruit is never a keeper or a donor, and auto-merge does not throw over one', () => {
+    const c = board(), type = c.monsters[0]!.type;
+    // three bare commons of one type, one of them on trial
+    const extra = [0, 1, 2].map(i => ({ ...c.monsters[0]!, uid: `m:x${i}`, type, rarity: 'common' as const, level: 50 + i, gear: {}, keepLoadout: false, career: undefined, renewals: 0 }));
+    const t: CompanyState = { ...c, monsters: [...c.monsters, ...extra], trials: [{ uid: 'm:x2', fee: 1, raids: 0 }] };
+    const r = autoMergeMonsters(t);
+    expect(r.merges.some(mg => mg.keep.uid === 'm:x2' || mg.donors.some(d => d.uid === 'm:x2'))).toBe(false);
+    expect(r.company.monsters.some(m => m.uid === 'm:x2')).toBe(true);
+  });
+  it("order 'best' runs the rarest group first; the default stays cheapest first", () => {
+    const c = board();
+    const cheap = autoMergeMonsters(c).merges, best = autoMergeMonsters(c, { order: 'best' }).merges;
+    if (cheap.length > 1) {
+      expect(rarityIndex(best[0]!.from)).toBeGreaterThanOrEqual(rarityIndex(cheap[0]!.from));
+      expect(rarityIndex(cheap[0]!.from)).toBeLessThanOrEqual(Math.min(...cheap.map(m => rarityIndex(m.from))));
+    }
   });
 });
