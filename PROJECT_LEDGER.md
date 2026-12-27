@@ -13429,6 +13429,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Repainted 15 registered stage slots across Basement, Crypt, Vault, Sewer, Foundry, preserving runtime IDs, floor geometry and the portrait library.
 - The official art writers and 80 affected asset checks plus the 240-slot inventory passed. [Work log](worklogs/codex/20261227-codex-row2-landscape-4-001.md).
 
+<!-- change: 20261227-codex-portrait-stages-ps4-001 -->
+### 20261227-codex-portrait-stages-ps4-001 — PS4 portrait stages for Foundry, The Server Pits, Arcane Tower, The Brand Pit
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/portrait-stages-ps4` into `codex/row2-landscape-4`.
+- Delivered 24 original modular portraits and compiled WebPs with strict floor and seam verification. [Proof sheet](art-source/biome-library/gallery/ps4.webp) · [Work log](worklogs/codex/20261227-codex-portrait-stages-ps4-001.md).
+
 <!-- change: 20261227-codex-row2-board-world-001 -->
 ### 20261227-codex-row2-board-world-001 — Row 2 board graphics for four biomes
 - Date: 2026-12-27 UTC. Actor: Codex. Repainted The Foundry, Arcane Tower, Level B13 and The Hold Line on `codex/row2-board-foundry-tower-parking-hold-line`.
