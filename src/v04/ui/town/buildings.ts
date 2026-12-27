@@ -153,7 +153,7 @@ export const BUILDINGS: readonly Building[] = [
   { id: 'endless', name: 'Endless Dungeon', district: 'main', target: null, extra: 'endless', state: extraState('endless') },
   // Tommy (2026-12-26): "Why can't I do competitor analysis?" It lived only in HQ › Company. Its own place, near the
   // start; the card is the visit (day, report to file) or the travel vouchers, a to-do when a report waits or a visit can start.
-  { id: 'competitor', name: 'Competitor Analysis', district: 'main', target: { room: 'company', company: 'site_visit' }, feature: 'site_visits',
+  { id: 'competitor', name: 'Competitor Analysis', district: 'main', target: { room: 'competitor' }, feature: 'site_visits',
     state: (c, now) => {
       const v = c.siteVisit; const n = !v && !previewOnly(c, 'site_visits') ? vouchersHeld(c, now) : 0;
       if (v) return v.stage === 'over'
