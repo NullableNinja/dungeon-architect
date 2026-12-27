@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-// S2 × K1, building levels (docs/92): the shared Expand section on the Dungeons page, right under the board-first
-// header. It renders nothing until the engine is registered (buildingLevels on), then names the Dungeons building.
+// S2 × K1, building levels (docs/92): the Dungeons page's Expand section. I2 / the lead: on the board-first page it takes no
+// board height (dungeons-first's board share), so it is a chip under the board ("Expand · Dungeons · Lv N") that opens the
+// section in its sheet. Nothing shows until the engine is registered (buildingLevels on).
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -28,20 +29,29 @@ const mount = async () => {
   for (let i = 0; i < 20; i++) await reactAct(async () => { await new Promise(r => setTimeout(r, 25)); });
 };
 
+const chip = () => host.querySelector<HTMLButtonElement>('[data-board-first] [data-dchip="expand"]');
 describe('the Expand section on the Dungeons page', () => {
-  it('renders nothing while the engine is not registered', async () => {
+  it('shows nothing while the engine is not registered', async () => {
     await mount();
     expect(host.querySelector('[data-board-first]')).toBeTruthy();
-    expect(host.querySelector('[data-board-first] .k-expand-step')).toBeNull();
+    expect(host.querySelector('[data-dungeon-chips]')).toBeTruthy();
+    expect(chip()).toBeNull();
+    expect(document.querySelector('.k-expand-step')).toBeNull();
   });
-  it('once registered, sits right under the header and expands the Dungeons building', async () => {
+  it('once registered: a chip under the board, never a section over it; the chip opens the section in a sheet', async () => {
     registerBuildingLevels(fake);
     await mount();
-    const head = host.querySelector('[data-board-first] > .df-head')!;
-    expect(head).toBeTruthy();
-    expect(host.querySelectorAll('[data-board-first] .k-expand-step')).toHaveLength(5);
-    expect(host.querySelector('[data-board-first] h2:not(.v10-home-name)')?.textContent).toBe('Expand Dungeons · Lv 1');
-    expect(head.nextElementSibling?.querySelector('.k-expand-step')).toBeTruthy(); // the section is the header's next sibling
+    expect(host.querySelector('[data-board-first] > .k-expand, [data-board-first] > * > .k-expand')).toBeNull(); // no board height taken
+    expect(document.querySelector('.k-expand-step')).toBeNull();
+    const c = chip()!;
+    expect(c).toBeTruthy();
+    expect(c.closest('[data-dungeon-chips]')).toBeTruthy();
+    expect(c.textContent).toContain('Dungeons · Lv 1');
+    expect(c.querySelector('.v8-goal-dot')).toBeTruthy(); // the next level can be bought
+    await reactAct(async () => { c.click(); });
+    for (let i = 0; i < 20 && !document.querySelector('.k-expand-step'); i++) await reactAct(async () => { await new Promise(r => setTimeout(r, 25)); });
+    expect(document.querySelectorAll('.k-expand-step')).toHaveLength(5);
+    expect(document.querySelector('.k-expand-h')?.textContent).toBe('Expand Dungeons · Lv 1');
     expect(seen).toContain('dungeons');
   });
 });
