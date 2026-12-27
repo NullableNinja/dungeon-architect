@@ -213,8 +213,11 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
     try { expect(ids(c)).toEqual(['dungeons', 'mixer', 'blacksmith', 'headoffice']); } // without it: the open ones (the Notice Board opens later; v0.36.2: the Tavern waits for Act 2)
     finally { setFeature('intro', null); }
     setFeature('intro', false); setFeature('acts', false);
-    try { expect(ids(c)).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice']); } // and without the acts
-    finally { setFeature('intro', null); setFeature('acts', null); }
+    try {
+      expect(ids(c)).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice']); // and without the acts
+      setFeature('buildingLevels', true); // the lead: building levels never reveal what Dungeon 1 hides
+      expect(ids({ ...c, buildings: newBuildings() } as CompanyState)).not.toContain('noticeboard');
+    } finally { setFeature('intro', null); setFeature('acts', null); setFeature('buildingLevels', null); }
     expect(ids(load('3h'))).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard']);
   });
 });
