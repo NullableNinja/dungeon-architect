@@ -12866,3 +12866,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-c2-sync-001 -->
 ### 20261227-codex-c2-sync-001 — Sync the C2 checkpoint with Doc 43
 - Date: 2026-12-27 UTC. Actor: Codex. Merged the documentation-only v1-build revision `8665e93d` into `codex/c2`, preserving both histories. C2 scope and level ordering stay within the approved queue contract. [Work log](worklogs/codex/20261227-codex-c2-sync-001.md).
+
+<!-- change: 20261227-codex-c3-001 -->
+### 20261227-codex-c3-001 — C3 three-act design and content
+- Codex on `codex/c3` for Claude's `claude/v1-build`. Scope is the design, act content and schema test.
+- Defense through the HQ Dungeon 3 clear, the Contractor Division through the level 10 CEO milestone, then Joint Operations. The design preserves earned access and states how GO and the two progression caps alternate.
+- Focused act contracts and bundle gate passed five tests. Engine and switch integration are assigned to Claude. [Work log](worklogs/codex/20261227-codex-c3-001.md).
+
+<!-- change: 20261227-codex-c3-sync-001 -->
+### 20261227-codex-c3-sync-001 — sync the three-act design to current v1-build
+- Merged the lead’s documentation revision 8665e93d and retained both ledger entries. Captured the proposed Market Research rule as pending owner approval. [Work log](worklogs/codex/20261227-codex-c3-sync-001.md).
