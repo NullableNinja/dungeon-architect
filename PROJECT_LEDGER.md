@@ -11056,3 +11056,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e9-039 -->
 ### 20261227-claude-v1-e9-039 — features.ts and company.ts (lead-owned): the `leapfrog` switch (off everywhere) and `rivalLadder.lfBase`
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's item 3). Three lines. [Work log](worklogs/claude/20261227-claude-v1-e9-039.md).
+
+<!-- change: 20261227-claude-v1-e9-040 -->
+### 20261227-claude-v1-e9-040 — leapfrog caps (engine, behind `leapfrog`, off): villains' monster level and crew grade follow the heroes' ladder step, heroes' level follows dungeons cleared; sideCaps for the gauge and GO
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's item 3).
+- New: `leapfrog.ts` (eager leaf), `leapfrogHeroes.ts`, `leapfrogView.ts` and `rivalLadderPay.ts` (lazy).
+- E8's `caps.ts` gets hooks only.
+- tsc 0; full vitest 3937 passed, 0 failed; entryJs 574,945 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-040.md).

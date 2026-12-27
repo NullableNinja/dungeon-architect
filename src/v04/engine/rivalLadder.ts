@@ -124,7 +124,7 @@ export const ladderOf = (c: Pick<CompanyState, 'rivalLadder'>): NonNullable<Comp
 /** The level the next trip runs. */
 export const nextLadderLevel = (c: Pick<CompanyState, 'rivalLadder'>): number => ladderLevel(ladderOf(c).current);
 /** Gold for a completed trip at `level` with the frontier dungeon `n`. */
-export { ladderGold, ladderIntel, ladderAutoAllowed } from './rivalLadderGold';
+export { ladderGold, ladderIntel, ladderAutoAllowed } from './rivalLadderPay';
 /** Intel for a completed trip at `level`. */
 /** What a trip at `level` adds on top of the Field Report when it is completed, and the milestones a first clear opens. */
 export interface LadderPay { level: number; completed: boolean; gold: number; intel: number; first: boolean; marketShare: number; crates: number; tickets: number }
@@ -142,7 +142,9 @@ export function ladderPay(c: Pick<CompanyState, 'rivalLadder'>, n: number, level
  * top); milestones add Market Share and tickets. A trip that falls short leaves `current` where it is.
  */
 export function recordLadder(c: CompanyState, pay: LadderPay): CompanyState {
-  const was = ladderOf(c);
+  const seen = ladderOf(c);
+  // Leapfrog (leapfrog.ts): the first trip filed with the switch on fixes the heroes' starting step at the villains'.
+  const was = leapfrogOn() && seen.lfBase === undefined ? { ...seen, lfBase: villainStep(c) } : seen;
   if (!pay.completed) return { ...c, rivalLadder: { ...was, current: was.current || pay.level } };
   const best = Math.max(was.best, pay.level);
   return {
@@ -165,8 +167,11 @@ export function setLadderLevel(c: CompanyState, level: number): CompanyState {
 // ---------- Market Share and Head Office bonuses (gold) ----------
 /** The ladder's gold multiplier (Market Share + the ledger bonus), kept in a leaf module for the entry bundle. */
 export { ladderGoldMult } from './rivalLadderGold';
-import { LADDER_GOLD, LADDER_PAY, ladderGold, ladderIntel } from './rivalLadderGold';
+import { LADDER_GOLD } from './rivalLadderGold';
+import { LADDER_PAY, ladderGold, ladderIntel } from './rivalLadderPay';
 import { heroPowerMult, isHero } from './heroRoster'; // the hero roster (two sides)
+import { leapfrogOn } from './leapfrog';
+import { villainStep } from './leapfrogHeroes';
 
 // ---------- Intel sinks (APIs; the Blacksmith, Mixer and Head Office screens wire them) ----------
 /** Intel held (the department's points). */
