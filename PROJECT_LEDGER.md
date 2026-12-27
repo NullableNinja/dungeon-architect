@@ -10406,9 +10406,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (80d5a425) and S7 (b8a19491). K1 c3ce9d10 is held per the lead.
 - Gates: tsc 0; vitest 3,710 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-029.md).
-
-- Merged claude/v1-build (03f02ab2) and S7 (63be486, with 53de5c9). Relayed the lead's navigation freeze to every room builder.
-- Gates: tsc 0; vitest 3,705 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped (perf-budget 20h green in the full run); a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-028.md).
 <!-- change: 20261227-claude-v1-q2-035 -->
 ### 20261227-claude-v1-q2-035 — Q2: rival-ladder guards scaffolded (todos until E9's engine lands); v1-hq-desk and v1-explain gates dropped after S5's and S6's fixes
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On v1-build a5fdd43f.
@@ -10464,3 +10461,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Crew reads `takeCrewRequest`: Careers opens on "Career ready N", and HR opens the merger review. TempAgency's sheet starts open on `takeTempAgencyRequest`.
 - Each request is one-shot and holds under StrictMode. No new navigation.
 - Gates: tsc 0; vitest 3,707 passed; phone e2e 164 passed. The 2 failures are load flakes that pass alone with and without this change. [Work log](worklogs/claude/20261227-claude-v1-s3-023.md).
+
+<!-- change: 20261227-claude-v1-i1-030 -->
+### 20261227-claude-v1-i1-030 — I1: v1-build 79a7443c (Q3 route table, S5 Board Meeting tab) and S3's Town requests; S6 Notice Board dropped (fails nav-depth)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (79a7443c) and S3 (4926b56e). Dropped S6's 036d6678 before pushing: it needs its routes.ts rows. Removed a stray i1-028 fragment from the ledger. K1's c3ce9d10 is still held.
+- Gates: tsc 0; vitest 3,801 passed, 0 failed; e2e phone + small 176 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-030.md).
