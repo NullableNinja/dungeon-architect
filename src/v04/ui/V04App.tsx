@@ -69,7 +69,7 @@ import { defaultBattleSpeed } from './raid/battleSpeed'; // the lead: board and 
 import type { Currency } from './CurrencySheet'; // v0.8 WP-14 (the wallet sheet is shell/Hud.tsx)
 import './v08.css'; // v0.8 QoL
 // v0.8 tiered rollout (docs/35_FEATURE_ROLLOUT.md)
-import { announceUnlocks, baselineUnlocks, isUnlocked, needsAnyBaseline, pendingAnnouncements, setShowAllFeatures, showAllFeatures, type FeatureId, type FeatureWhere } from '../engine/unlocks';
+import { announceUnlocks, baselineUnlocks, isUnlocked, needsAnyBaseline, setShowAllFeatures, showAllFeatures, type FeatureId, type FeatureWhere } from '../engine/unlocks';
 import { UnlockCard } from './Unlocks';
 import { anyDrawerOpenNow, useAnyDrawerOpen } from './paper';
 import { coachActive } from './help/seen';
@@ -84,7 +84,7 @@ import { actsOn } from '../engine/acts/state'; // C3
 import { introActive, introAllows, introSync } from '../engine/intro/progress'; // v1.0 E6 (introAllows: the unlock memo waits, S6)
 import { readyForNext } from '../engine/progression'; // doc 72 §7.3: "What should I do next?" ranks Ready for Dungeon N first (read only while the Menu is open)
 import { departmentTour } from './guide/tours';
-import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0 W4 R-023
+import { guideFree, useGuideHolder, useGuideQuiet, useGuideTurn } from './guide/queue'; // v1.0 W4 R-023; K1: E6's quiet period
 
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
@@ -108,6 +108,7 @@ import { markVisited, onReplay } from './polish/memoLog';
 import { FIRST_HOME_TOUR } from './guide/tours';
 import { emptyBossDesk } from './guide/Cues';
 import { featureUnlock } from '../engine/unlocks';
+import { contextDue, memoPick, queueRest, queueSkipped, SKIP_QUEUED_MARK, type Place } from '../engine/unlockQueue'; // K1: the unlock memo paced
 // Package D (docs/proposals/pkg-D §2): the feel library and the system's primitives
 import { cleanMotion, installPress, motionMode, recentPress, setMotionChoice, type MotionChoice } from './system/feel';
 import { collect as collectFx } from './system/collect'; // Package D §6: collect and the odometer
@@ -191,6 +192,19 @@ function initial(): { company: CompanyState; error: string | null } {
   }
   if (loaded.status === 'error') return { company: newPlayerCompany(freshSeed()), error: loaded.message }; // v0.8 WP-03
   return { company: newPlayerCompany(freshSeed()), error: null }; // v0.8 WP-03
+}
+
+/** K1: the buildings a room teaches queued departments for (engine/unlockQueue.ts Place; "Show me" for hiring lands in Crew). */
+function placesOfRoom(r: Room): Place[] {
+  switch (r) {
+    case 'dungeons': return ['home'];
+    case 'crew': return ['crew', 'hire'];
+    case 'hire': case 'tavern': return ['hire'];
+    case 'gear': return ['gear'];
+    case 'hq': case 'company': return ['company'];
+    case 'town': return ['town'];
+    default: return [];
+  }
 }
 
 export function V04App() {
@@ -464,26 +478,57 @@ export function V04App() {
   // Silent bookkeeping, not a player action: no sound, no vibration.
   useEffect(() => { if (needsAnyBaseline(company)) setState(cur => ({ ...cur, company: baselineUnlocks(cur.company) })); }, [company]); // v1.0 B7: and the explain-only memos
   // The "New department opened" memo waits for a calm moment: no raid on screen, no statement, no tour, no other
-  // drawer or overlay. It shows every department that opened since the last memo, then files them as read.
-  // E6 (via S6): during the Dungeon 1 walkthrough the unlock memo waits (it is the only guide voice; hidden means absent).
-  const pending = raidMode || !introAllows(company, 'unlock_memos') ? [] : pendingAnnouncements(company); // the memo never shows over a raid (`calm` below)
-  const pendingKey = pending.join(',');
+  // drawer or overlay. E6 (via S6): during the Dungeon 1 walkthrough the unlock memo waits (it is the only guide voice).
+  // K1 (the lead's ruling, 2026-12-27; engine/unlockQueue.ts): one memo per moment (app start, a return to Town, a raid
+  // end, or reaching a building) and one department per memo (two only from one building). A pop-up memo carries the
+  // most relevant new department and queues the rest; a queued one is taught once at its own place (Incidents at a raid
+  // end); every unread one waits in the Notice Board's Memos. Closing a memo in any way files all it carried.
+  const memoAllowed = !raidMode && introAllows(company, 'unlock_memos');
   const drawerOpen = useAnyDrawerOpen();
   const [memo, setMemo] = useState<FeatureId[]>([]);
   // v1.0 W4 (R-023): the memo also waits its turn in the guidance queue (no tour or explainer up), and holds it while open.
   const guide = useGuideHolder(), touring = useTour() !== null;
-  const calm = !raidMode && !(room === 'dungeons' && company.lastOutcome) && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null && !touring && (guide === null || guide.kind === 'memo');
+  // K1: E6's post-clear quiet period (guide/queue.ts setGuideQuiet) holds every memo; the waiting moment fires when it ends.
+  const hush = useGuideQuiet();
+  const calm = !hush && !raidMode && !(room === 'dungeons' && company.lastOutcome) && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null && !touring && (guide === null || guide.kind === 'memo');
   useGuideTurn('memo', 'unlocks', memo.length > 0);
+  // The moment a memo may use: the app opening, each arrival in a room, and each raid end. One memo uses it up.
+  const [moment, setMoment] = useState<{ kind: 'start' | 'arrive' | 'raid_end'; room: Room; n: number }>({ kind: 'start', room, n: 0 });
+  const lastRoom = useRef(room), wasRaid = useRef(!!company.raid);
   useEffect(() => {
-    if (memo.length || !pendingKey || !calm || drawerOpen) return;
-    const t = window.setTimeout(() => { if (!anyDrawerOpenNow() && guideFree('memo', 'unlocks')) setMemo(pendingKey.split(',') as FeatureId[]); }, 700);
+    if (room !== lastRoom.current) { lastRoom.current = room; setMoment(m => ({ kind: 'arrive', room, n: m.n + 1 })); }
+  }, [room]);
+  useEffect(() => {
+    const now = !!company.raid;
+    if (wasRaid.current && !now) setMoment(m => ({ kind: 'raid_end', room: roomRef.current, n: m.n + 1 }));
+    wasRaid.current = now;
+  }, [company.raid]);
+  // Skip the tour: what it opens goes quietly to the inbox (no memo).
+  useEffect(() => { if (company.intro?.skipped && !needsAnyBaseline(company) && !company.seen?.includes(SKIP_QUEUED_MARK)) setState(cur => ({ ...cur, company: queueSkipped(cur.company) })); }, [company]);
+  const usedMoment = useRef(-1);
+  const popupIds = memoAllowed && (moment.kind !== 'arrive' || moment.room === 'town') ? memoPick(company) : []; // pop-ups: start, Town, raid end
+  const ctxIds = memoAllowed && !popupIds.length && moment.kind !== 'start'
+    ? contextDue(company, moment.kind === 'raid_end' ? { kind: 'raid_end' } : { kind: 'place', places: placesOfRoom(moment.room) }) : [];
+  const dueKey = `${moment.n}|${(popupIds.length ? popupIds : ctxIds).join(',')}`;
+  useEffect(() => {
+    const [n, ids] = dueKey.split('|') as [string, string];
+    if (memo.length || !ids || !calm || drawerOpen || !memoAllowed || usedMoment.current === Number(n)) return;
+    const t = window.setTimeout(() => {
+      if (anyDrawerOpenNow() || !guideFree('memo', 'unlocks')) return;
+      const show = ids.split(',') as FeatureId[];
+      usedMoment.current = Number(n);
+      setMemo(show);
+      setState(cur => ({ ...cur, company: queueRest(cur.company, show) })); // silent bookkeeping: the rest wait at their place
+    }, 700);
     return () => window.clearTimeout(t);
-  }, [memo.length, pendingKey, calm, drawerOpen]);
+  }, [memo.length, dueKey, calm, drawerOpen, memoAllowed]);
   const closeMemo = () => { const ids = memo; setMemo([]); act(c => announceUnlocks(c, ids)); };
-  // v1.0 W4 (R-050, JUN-01): "Show me" files only its own row (the rest come back after the tour) and lands on a
-  // Spotlight over that department's control (v0.10 navigation: through go(), so rooms and sections line up).
+  // v1.0 W4 (R-050, JUN-01): "Show me" lands on a Spotlight over that department's control (through go(), so rooms and
+  // sections line up). K1: from the memo it files everything the memo carried (it never comes back); from the Notice
+  // Board's inbox it files its own row.
   const showMe = (where: FeatureWhere, id: FeatureId) => {
-    setMemo([]); act(c => markVisited(announceUnlocks(c, [id]), [id])); go(targetOfWhere(where)); // v1.0 polish R-057: visited
+    const ids = [...memo, id];
+    setMemo([]); act(c => markVisited(announceUnlocks(c, ids), [id])); go(targetOfWhere(where)); // v1.0 polish R-057: visited
     const steps = departmentTour(id);
     if (steps.length) startTour({ id: `dept:${id}`, steps });
   };
@@ -493,7 +538,7 @@ export function V04App() {
   // ---------- v1.0 polish (R-026): the shift report, on the next open after a shift ends ----------
   const shift = useShift(company, tabMode === 'live');
   const [shiftOpen, setShiftOpen] = useState(false);
-  const shiftCalm = !!shift.report && !raidMode && !company.raid && !company.lastOutcome && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null && !touring && memo.length === 0 && (guide === null || guide.kind === 'report');
+  const shiftCalm = !!shift.report && !hush && !raidMode && !company.raid && !company.lastOutcome && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null && !touring && memo.length === 0 && (guide === null || guide.kind === 'report');
   useGuideTurn('report', 'shift', shiftOpen);
   useEffect(() => {
     if (shiftOpen || !shiftCalm || drawerOpen) return;
@@ -640,7 +685,8 @@ export function V04App() {
     {room === 'gear' && (() => { const id = nextExplainer(company, ['forge', 'blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
     {/* v0.10: Company HQ's own sheets */}
     <Drawer open={shellSheet === 'briefing'} onClose={() => setShellSheet(null)} title="Briefing"><DailyBriefingPanel company={company} act={act} today={today} /></Drawer>
-    <Drawer open={shellSheet === 'everything'} onClose={() => setShellSheet(null)} title="Everything, A to Z"><EverythingIndex company={company} onGo={t => { setShellSheet(null); go(t); }} /></Drawer>
+    <Drawer open={shellSheet === 'everything'} onClose={() => setShellSheet(null)} title="Everything, A to Z"><EverythingIndex company={company} onGo={t => { setShellSheet(null); go(t); }}
+      onShow={(where, id) => { setShellSheet(null); showMe(where, id); }} onFile={id => act(c => announceUnlocks(c, [id]), 'tap')} />{/* K1: "New", the unread departments */}</Drawer>
     <LiveEventsHost company={company} act={act} launcher={room === 'town' && !company.raid} />{/* v1.0 E3 live events */}
     <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => { setShellSheet(null); setBookPage(undefined); }} company={company} initial={bookPage} onGo={go} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
     <ToastHost collapsed={levelUpLine} />

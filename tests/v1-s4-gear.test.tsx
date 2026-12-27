@@ -57,18 +57,20 @@ describe('S4 Blacksmith page', () => {
     expect(labels).toContain('Unlock');
     expect(labels.some(l => l?.startsWith('Sell'))).toBe(true);
   });
-  it('one deep-red primary per page: Equip best while better spares wait, else the Forge', () => {
+  // K1 (the lead, 2026-12-27): GO owns the only red, so the page's one stand-out call is gold (the kit's buy), not red.
+  it('one stand-out call per page: Equip best while better spares wait, else the Forge', () => {
     let c = { ...company(), prefs: { ...company().prefs, showAllFeatures: true } };
     c = { ...c, monsters: c.monsters.map(m => ({ ...m, gear: {} })) }; // nobody wears anything: every item is a better spare
     reactAct(() => root.render(<GearScreen company={c} act={noop} />));
-    expect(document.querySelector('#bs-inventory [data-variant="primary"]')?.textContent).toMatch(/^Equip best · \d+$/);
+    expect(document.querySelector('#bs-inventory [data-variant="buy"]')?.textContent).toMatch(/^Equip best · \d+$/);
+    expect(document.querySelector('#bs-inventory [data-variant="primary"]')).toBeNull(); // never a second red beside GO
     expect(document.querySelector('[data-red]')!.id).toBe('bs-inventory');
     reactAct(() => root.unmount()); root = createRoot(host);
     let settled = grantItem(newCompany('s4-settled'), bySlot('weapon'), 'rare', 4); // one item, worn: nothing better waits
     settled = { ...equip(settled, settled.monsters[0]!.uid, settled.inventory[0]!.uid), gold: 5000, bones: 400, prefs: { ...settled.prefs, showAllFeatures: true } };
     reactAct(() => root.render(<GearScreen company={settled} act={noop} />));
     expect([...document.querySelectorAll('[data-red]')].map(e => e.id)).toEqual(['bs-forge']);
-    expect(document.querySelector('#bs-inventory [data-variant="primary"]')).toBeNull(); // Equip best is the outline tool now
+    expect(document.querySelector('#bs-inventory [data-variant="buy"], #bs-inventory [data-variant="primary"]')).toBeNull(); // Equip best is the outline tool now
   });
   it('E5: the Treasury shows the Store entry only with the store switch on, and it opens the Store inside the Treasury', () => {
     const c = { ...company(), prefs: { ...company().prefs, showAllFeatures: true } };
