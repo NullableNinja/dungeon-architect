@@ -10810,6 +10810,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-088 -->
+### 20261227-claude-demo1-088 — v0.36.1: the release (b431af61, v0.36.0's live record) and H1 786d71cc merged
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-087 (15af0a17, pushed green). Q2 OK'd E6's audit approach (relayed by the lead), which is the one in this build.
+- Release claude/focused-ptolemy-0g8hln b431af61: only the ledger conflicted. The version stays 0.36.1.
+- H1 786d71cc: building levels (docs/92) behind `buildingLevels: P`, plus H1's fixes for the demo set.
+  - features.ts: HEAD's seven live switches plus H1's `buildingLevels: P`.
+  - tests/h1-loss-advice and tests/hero-roster take H1's side. H1 owns them: training stops at leapfrog's hero cap. This replaces my demo1-084/085 pins in those two files.
+- Ledger: no id lost against any parent; 1 duplicate block dropped.
+- Evidence: tsc 0. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-088.md).
+
 <!-- change: 20261227-claude-demo1-087 -->
 ### 20261227-claude-demo1-087 — v0.36.1: the seven demo switches live (E6 778ef09e: acts), version 0.36.1
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-086. The version bump was the lead's order.
@@ -13437,12 +13447,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - The card badge sits at left 10 px, on the thumbnail. At 18 px, after -058's narrower thumbnail, it overlapped "Tavern" and "Dungeons".
 - -060's work log said today's facades are 30–90 KB; they are 30–170 KB.
 - Confirmed with A1's processed art (claude/v1-a1 05e767d9, mixer 157+50 KB): the Mixer facade draws on the Town at 390×844, and the Store card shows in the preview build (`?features` is preview/test only by design). [Work log](worklogs/claude/20261226-claude-v1-town-061.md).
-
-<!-- change: 20261227-claude-v1-i1-057 -->
-### 20261227-claude-v1-i1-057 — I1: A1 c96c7894 (all of ChatGPT's art: 25 battle stages, basement tiles, CS1 true-scale masters) plus v1-build 7f462a89 merged; trueScale wiring confirmed; red-primary and odds-word rulings routed
-- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for Tommy's art preview.
-- Merged A1 c96c7894 and v1-build 7f462a89. Entry JS 549,412; liveJs 817,382; allJs 922,303.
-- Gates: tsc 0; typecheck 0; vitest 4,128 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-057.md).
 
 <!-- change: 20261227-claude-v1-k1-059 -->
 ### 20261227-claude-v1-k1-059 — One red primary per screen: GO publishes its task, pages demote duplicates (`usePagePrimary`), GO turns neutral beside a different page primary
