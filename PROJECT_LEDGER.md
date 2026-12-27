@@ -10956,3 +10956,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-a1-018 -->
 ### 20261227-claude-v1-a1-018 — ChatGPT queue: 35 is the Store only, 37 Town S7 Monster Mixer (GO), 38 Town S8 Notice Board kiosk (HOLD)
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), on the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-018.md).
+
+<!-- change: 20261227-claude-v1-a1-019 -->
+### 20261227-claude-v1-a1-019 — ChatGPT queue reordered: 37 Monster Mixer first, then 35 Store, 32, 33, 34; 28 and 36 on hold
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request; ChatGPT has usage again.
+- New order: 37 `mixer` (top priority), 35 `store`, 32 Bestiary B1, 33 Events E1, 34 Events facade, then 31's 7 pixel fixes.
+- On hold:
+  - 36, the `competitor` facade: Competitor Analysis now lives in the Tavern;
+  - 28, Competitor Analysis copy round 2: the rival ladder replaces the chapters;
+  - 38, as before.
+  [Work log](worklogs/claude/20261227-claude-v1-a1-019.md).
