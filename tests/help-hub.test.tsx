@@ -15,6 +15,7 @@ import { hireCostFor } from '../src/v04/engine/roster';
 import { postOf, station, unstation } from '../src/v04/engine/dungeon';
 import { defendState, frontierOf, previewRaid } from '../src/v04/ui/defend';
 import { crewPower, getStronger } from '../src/v04/engine/advice';
+import { V2_ACTIVE } from './econGate';
 import { bestFix } from '../src/v04/ui/raid/BestFix';
 import { levelAllPlan } from '../src/v04/engine/branches';
 import { decodeSave } from '../src/v04/engine/save';
@@ -334,7 +335,9 @@ describe('Q1 what-next spec: "Finish the raid" is one tap', () => {
 });
 
 describe("Tommy's playtest: Risky leads with the best fix; a branch that pays back within the hour ranks", () => {
-  it('when the next raid reads Risky, the answer leads with the engine\'s best fix (Get Stronger\'s pick)', () => {
+  // Q2 (lead's rule): the 1h save is an old-economy save; on v2's prices Get Stronger offers nothing it can afford, so this
+  // runs on today's economy only and the v2 twin below checks the order alone.
+  it.skipIf(V2_ACTIVE)('when the next raid reads Risky, a free power fix leads, then the engine\'s best fix (Get Stronger\'s pick)', () => {
     // H1 (h1-016, one odds read everywhere): 0.5h's next raid reads Even on the whole-raid read (50%); 1h's reads Risky
     // (0%). Its lost report is cleared so the after-a-loss row (h1-010) does not lead, and its one idle monster is posted
     // so the free post-idle row does not either; 5,000 gold so Get Stronger has a fix to compare with.
@@ -342,23 +345,45 @@ describe("Tommy's playtest: Risky leads with the best fix; a branch that pays ba
     const base = { ...c, lastOutcome: null };
     expect(previewRaid(base, frontierOf(base).n)?.threat).toBe('risky');
     const a = whatNext(c, NOW, TODAY);
-    expect(a.step!.id).toBe('risky:best-fix');
-    expect(a.step!.why).toMatch(/^The next raid reads Risky\./);
-    expect(a.step!.text).toBe(bestFix(c, frontierOf(base).n)!.title); // S2's one source: the raid card, Defend and Dungeons say the same
-    expect(a.step!.text).toBe(getStronger(base, frontierOf(base).n).find(x => x.kind !== 'replay')!.title);
-    expect(crewPower(a.step!.apply!(c), frontierOf(base).n)).toBeGreaterThan(crewPower(c, frontierOf(base).n));
+    // The lead's final rule (23:14): a free power fix leads a Risky raid when one exists ("Equip 1 upgrade · Free" on 1h),
+    // then Risky's bestFix, then chores.
+    expect(a.step!.id).toMatch(/^equip/);
+    expect(a.step!.free).toBe(true);
+    const r = a.more[0]!;
+    expect(r.id).toBe('risky:best-fix');
+    expect(r.why).toMatch(/^The next raid reads Risky\./);
+    expect(r.text).toBe(bestFix(c, frontierOf(base).n)!.title); // S2's one source: the raid card, Defend and Dungeons say the same
+    expect(r.text).toBe(getStronger(base, frontierOf(base).n).find(x => x.kind !== 'replay')!.title);
+    expect(crewPower(r.apply!(c), frontierOf(base).n)).toBeGreaterThan(crewPower(c, frontierOf(base).n));
   });
-  it('after a loss the odds fix leads; a Risky raid without one leads with the best fix (lead rulings)', () => {
+  it.runIf(V2_ACTIVE)('economy v2: a Risky raid leads with a free power fix, then bestFix; Get Stronger agrees when it has a fix', () => {
+    const c = { ...staffAllH1(fixture('1h')).company, lastOutcome: null, gold: 5000 };
+    const base = { ...c, lastOutcome: null }, n = frontierOf(base).n;
+    const a = whatNext(c, NOW, TODAY);
+    const rows = [a.step!, ...a.more];
+    expect(['collect', 'briefing'].includes(a.step!.id) || a.step!.id.startsWith('chair:')).toBe(false);
+    const best = bestFix(c, n);
+    const r = rows.find(x => x.id === 'risky:best-fix');
+    if (r) { expect(r.text).toBe(best!.title); if (r !== a.step) expect(a.step!.free).toBe(true); }
+    const gs = getStronger(base, n).find(x => x.kind !== 'replay');
+    if (gs && best) expect(best.title).toBe(gs.title);
+  });
+  it('after a loss the odds fix leads; a Risky raid without one leads with a free power fix, then the best fix (lead rulings)', () => {
     // 8h has a lost report up: by the lead's ruling (H1-010) the engine's odds fix leads, never a second Risky pick on top.
     const h8 = whatNext(fixture('8h'), NOW, TODAY);
     expect(h8.step!.id).toMatch(/^advice:/);
     expect([h8.step, ...h8.more].filter(s => s?.id.startsWith('risky:'))).toHaveLength(0);
-    // 20h reads Risky with no lost report: by the lead's ruling (on 1edd052) the best fix leads, never a chore like Collect.
+    // 20h reads Risky with no lost report.
     const c20 = fixture('20h'), b20 = { ...c20, lastOutcome: null };
     const h20 = whatNext(c20, NOW, TODAY);
     expect(previewRaid(b20, frontierOf(b20).n)?.threat).toBe('risky');
-    expect(h20.step!.id).toBe('risky:best-fix');
-    expect(h20.step!.text).toBe(bestFix(c20, frontierOf(b20).n)!.title);
+    // The lead's final rule: a free power fix (here Equip) leads, Risky's bestFix second; never Collect or the Chair.
+    expect(h20.step!.id).toMatch(/^(post-idle|boss-|free-hire|relocate:|equip|train-free)/);
+    // Here bestFix is that same Equip, so it is shown once, never twice; otherwise Risky's fix is the second row.
+    const best = bestFix(c20, frontierOf(b20).n)!.title;
+    if (h20.step!.text === best) expect([h20.step, ...h20.more].filter(s => s?.id === 'risky:best-fix')).toHaveLength(0);
+    else expect([h20.more[0]!.id, h20.more[0]!.text]).toEqual(['risky:best-fix', best]);
+    expect(['collect', 'briefing'].includes(h20.step!.id) || h20.step!.id.startsWith('chair:')).toBe(false);
   });
   it('a calm state (no Risky read, no loss) leads with a free power fix ahead of chores such as Collect', () => {
     const a = whatNext(newCompany('s6-calm', 0), NOW, TODAY);
@@ -466,7 +491,7 @@ describe('H1 h1-017 (Q1-033): with no loss waiting, a free power fix ranks befor
       if (a.step!.id.startsWith('risky:')) expect(a.step!.text, name).toBe(bestFix(c, frontierOf(c).n)!.title); // bestFix applies free-first by power
       const ids = [a.step!.id, ...a.more.map(m => m.id)];
       const b = ids.findIndex(id => id.startsWith('branch:'));
-      if (b > 0) for (const id of ids.slice(1, b)) expect(FREE.test(id) || id.startsWith('read-report') || id.startsWith('collect'), `${name}: ${id} before the branch`).toBe(true);
+      if (b > 0) for (const id of ids.slice(1, b)) expect(FREE.test(id) || id === 'risky:best-fix' || id.startsWith('read-report') || id.startsWith('collect'), `${name}: ${id} before the branch`).toBe(true);
     }
     expect(checked).toBeGreaterThan(2);
   });
