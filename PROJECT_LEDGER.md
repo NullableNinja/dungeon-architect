@@ -12655,3 +12655,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Removed:** the tab bar, Defend tab, dock, crumb and back-chip rules from system.css, v2-shell.css, v2-kit.css and projects.css, and the kit's unused KitBar and KitDefend. Entry and all CSS each −1,371 B.
 - **Evidence:** before/after screenshots at 390×844 (Town, Head Office, Blacksmith, raid, Competitor Analysis, Site Visit map) are byte-identical, and the SHA-256s are in the work log.
 - **Gates:** tsc 0; vitest 4115 passed, 0 failed; e2e live 178 passed, 2 skipped (a11y green). [Work log](worklogs/claude/20261227-claude-v1-k1-057.md).
+
+<!-- change: 20261227-claude-c1-fixes-001 -->
+### 20261227-claude-c1-fixes-001 — C1 findings that the lead owns: the preview pill tap target and service-worker registration resolving to nothing
+- Date: 2026-12-27 UTC. Actor: Claude (lead). From Q3's triage of ChatGPT's C1 playthrough (docs/qa/v1/c1-triage on claude/v1-q3).
+- (1) ui/preview: the "New · N" pill was a 24 px tap target. The button is now var(--tap) = 44 px tall; the visible 24 px pill is drawn by ::before, and top moves 48→38 px, so it looks and sits exactly as before. Measured at 390×844 on the 20 h preview save: box 66.9×44 at y 38; capture checked.
+- (2) platform/pwa.ts: registerServiceWorker threw "reading 'waiting'" when register() resolved to undefined (runners or policies that stub service workers). It now returns null, like the rejected path. New test in v1-platform; it failed before the guard and passes after.
+- Gates: tsc 0; v1-platform + v1-preview-hub pass. [Work log](worklogs/claude/20261227-claude-c1-fixes-001.md).
