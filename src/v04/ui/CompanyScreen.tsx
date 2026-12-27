@@ -76,7 +76,7 @@ export function CompanyScreen({ company, act, onNotice = () => {}, section, onSe
     <LockedChip company={company} ids={strategyBoardVisible(company) ? COMPANY_FEATURES.filter(id => id !== 'strategy_board') : COMPANY_FEATURES} />
     <NemesisWall company={company} />{/* v1.0 docs/50: the Nemesis on the HQ wall, once you have met it */}
     {/* One Boardroom (merge map); the dialog keeps the open section's name (Strategy Board / Board of Directors) */}
-    <Drawer open={!!board} onClose={() => { setBoard(null); (linked('directors') ?? linked('strategy_board'))?.(); }} title={board === 'directors' ? 'Board of Directors' : 'Strategy Board'} wide>
+    <Drawer open={!!board} onClose={() => { setBoard(null); (linked('directors') ?? linked('strategy_board'))?.(); }} title={board === 'directors' ? 'Board of Directors' : board === 'board_meeting' ? 'Board Meeting' : 'Strategy Board'} wide>
       {board && <Boardroom company={company} act={act} section={board} onSection={setBoard} />}</Drawer>
     <HandbookDrawer open={handbook} onClose={() => { setHandbook(false); linked('handbook')?.(); }} company={company} onReplayOrientation={() => { act(requestOrientation); setHandbook(false); }} />
     <SceneBanner id="bg_company" />
