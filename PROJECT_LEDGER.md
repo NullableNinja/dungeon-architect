@@ -11960,6 +11960,23 @@ Each commit must include at least one new change marker. Include date/time with 
     - #96: superseded by CS + trueScale, and it conflicts with art05.
 - Evidence: all validators PASS on the integrated scratch tree. Bundle: entry +264 B (571,904 / 575,000), and the art stays lazy. Captures are in `worklogs/claude/20261227-claude-v1-a1-033-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-033.md).
 
+<!-- change: 20261227-codex-character-scale-cs1-001 -->
+### 20261227-codex-character-scale-cs1-001 — CS1 true-scale character pilot
+
+- Date: 2026-12-27 UTC. Actor: Codex. Queue 44. Branch `codex/character-scale-cs1` into `claude/v1-a1`.
+- Delivers Slime Intern, Goblin Grunt, Ogre Bouncer, and one existing look for each of the eight hero classes. Five source strips are the approved row-two files. The new burgundy-shield Knight and five other hero pairs complete the lineup. Every pose rests on y720 in its 768 × 768 source cell.
+- Evidence: canonical validator `PASS: 11 looks`, normal processor output for all 11 with no anomalies, 11 successful outline bakes, zero remaining on the bake check, and both full-lineup galleries. Only the requested look assets and their derived metrics, caches and digests changed. [Work log](worklogs/codex/20261227-codex-character-scale-cs1-001.md).
+
+<!-- change: 20261227-codex-row2-pr98-sync-001 -->
+### 20261227-codex-row2-pr98-sync-001 — Reconcile art PR #98
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr98-sync-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs1-002 -->
+### 20261227-codex-character-scale-cs1-002 — Restore three CS1 identities
+- Date: 2026-12-27 UTC. Actor: Codex. PR #98 on `codex/character-scale-cs1` for review on `claude/v1-a1`.
+- Restored the female Paladin's gold sun halo, hammer and red cross shield, the Knight's blue fleur-de-lis shield, and the Cleric's navy, teal and cream palette. Kept the six visible alpha boxes and all true-scale measurements. The eight other CS1 master and runtime pairs match the previous revision.
+- The official CS1 source check passed 11 looks. A scratch union with the open CS2–CS6 stack passed 31 looks with all later lookup keys and outline digests intact. [Work log](worklogs/codex/20261227-codex-character-scale-cs1-002.md).
+
 <!-- change: 20261227-codex-row2-adjacent-001 -->
 ### 20261227-codex-row2-adjacent-001 — Row 2 Basement tile icons and Soul artwork
 - Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-basement-tiles-souls` into `claude/v1-a1`. Tommy's approved papercraft production rollout.
