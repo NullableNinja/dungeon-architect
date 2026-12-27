@@ -222,3 +222,18 @@ The floor coordinates and all runtime IDs remain as registered. The maximum stro
 - **Kitchen Division** has heart oven, The Pass, The Chef's Table.
 
 [Arcane Tower](contact_tower.webp) · [Level B13](contact_parking.webp) · [The Hold Line](contact_callcentre.webp) · [The Server Pits](contact_servers.webp) · [Inhuman Resources](contact_hr.webp) · [The Brand Pit](contact_marketing.webp) · [Hall of Litigation](contact_legal.webp) · [The Executive Floor](contact_executive.webp) · [Postal Division](contact_postal.webp) · [Kitchen Division](contact_kitchen.webp)
+
+## Row 2 landscape batch 7
+
+- **Arcane Tower** has observatory desk, The Grant Office, The Enchanted Mailroom, The Ethics Committee Nook, arcane door, The Summoning Circle, The Peer Review Lectern, The Hall of Mirrors.
+- **Level B13** has The Pay Machine, The Attendant’s Booth, The Lost Ticket Office, The Valet Stand, The Barrier Gate, The Car Wash, The Clamp Pound, The Loading Bay.
+- **The Hold Line** has The Team Leader’s Desk, The Quality Monitoring Booth, The Script Library, The Survey Kiosk, The Escalation Suite, The Training Room, The Hold Music Studio, The Wallboard Hall.
+- **The Server Pits** has The Helpdesk, The Ticket Spike Wall, The Patch Bench, The Backup Tape Cage, The Network Core, The Firewall, The Lava Chiller, The Server Cathedral.
+- **Inhuman Resources** has The Reception Desk, The Exit Interview Booth, The Benefits Counter, The Wellness Corner, The Disciplinary Hearing, The Team-Building Hall, The Policy Library, The Trust Fall Platform.
+- **The Brand Pit** has The Social Media Desk, The Focus Group Mirror, The Swag Cupboard, The Jingle Booth, The Pitch Room, The Photo Studio, The Neon Workshop, The Launch Stage.
+- **Hall of Litigation** has The Clerk’s Counter, The Notary Desk, The Evidence Locker, The Witness Stand, The Courtroom, The Jury Box, The Sealing Chamber, The Archive of Precedent.
+- **The Executive Floor** has The Assistant's Desk, The Cocktail Bar, The Private Lift, The Trophy Cabinet, The Boardroom, The Putting Green, The Helipad Lobby, The Portrait Gallery.
+- **Postal Division** has counter, The Weighing Station, The Pneumatic Exchange, The Returns Desk, registered mail gate, Pigeonhole Canyon, The Stamp Press, The Customs Hall.
+- **Kitchen Division** has range, The Expo Window, The Spice Pantry, The Staff Meal Table, dining room door, The Banquet Hall, The Butchery, The Grill Pit.
+
+[Arcane Tower](contact_tower.webp) · [Level B13](contact_parking.webp) · [The Hold Line](contact_callcentre.webp) · [The Server Pits](contact_servers.webp) · [Inhuman Resources](contact_hr.webp) · [The Brand Pit](contact_marketing.webp) · [Hall of Litigation](contact_legal.webp) · [The Executive Floor](contact_executive.webp) · [Postal Division](contact_postal.webp) · [Kitchen Division](contact_kitchen.webp)
