@@ -11409,3 +11409,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-044 — art-table plugin and artFiles: art groups only lazy screens draw become a chunk (`competitor`) (lead-owned, approved)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). `loadLazyArt()` expands them into the same table. The gates are those of k1-045. [Work log](worklogs/claude/20261227-claude-v1-k1-044.md).
 
+<!-- change: 20261227-claude-v1-k1-045 -->
+### 20261227-claude-v1-k1-045 — K1: the Competitor Analysis screen waits for its art group (S5's CompetitorRoom, one line); the bundle pass now −9,998 B
+- Date: 2026-12-27 UTC. Actor: Claude (K1).
+- **Entry JS gzip:** 565,962 → 564,989 / 575,000. **Gates:** tsc 0; vitest 3964 passed, 0 failed; live site-visit e2e 12 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-045.md).
