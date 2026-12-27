@@ -12293,3 +12293,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - `engine/nextTask.ts`, claim tier, after "File the report": `board-letter` ("Answer the Board's letter", while `letterAwaiting`), else `board-envelope` ("Open a sealed envelope" / "Open N sealed envelopes", while `envelopesHeld > 0`).
   - Both are Free and go `{ place: 'notices' }`. `StepGo`'s place gains `'notices'`. `boardMeeting` is already in the entry (raid.ts imports it).
 - Evidence: new test in tests/h1-next-task.test.ts (20 h with 2 envelopes held, then with a letter on offer) failed before; tsc 0; vitest 4093 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-030.md).
+
+<!-- change: 20261227-claude-v1-k1-052 -->
+### 20261227-claude-v1-k1-052 — v2-gobar.css: the Site Visit stops above the GO bar, so ‹ Back stays reachable (S5's option 1)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.1. **Gates:** site-visit e2e on phone and small, 12 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-052.md).
