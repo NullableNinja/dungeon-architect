@@ -13398,3 +13398,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-079 — Q2: building levels "not free" guard (no level affordable by half its requirement's time past Lv 2); Clear 3–4 Lv 3 pots raised
 - Date/Actor: 2026-12-27 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261227-claude-v1-q2-079.md).
+
+<!-- change: 20261227-claude-v1-q2-080 -->
+### 20261227-claude-v1-q2-080 — Q2: demo-set setup adds acts (missed in Q2-074); gate rerun on v1-demo 3b9b5d1b in progress; E6 778ef09e OK'd
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-080.md).
