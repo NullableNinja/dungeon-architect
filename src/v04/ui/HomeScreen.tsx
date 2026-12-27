@@ -14,7 +14,7 @@ import { UiIcon } from './art';
 import type { Act } from './act';
 import { withReward } from './reward/store'; // v0.8 WP-06
 import { claimMoment } from './reward/moments'; // v0.8 WP-06
-import { BoardStage } from './board/BoardStage'; // v0.12: Diorama or Classic (Settings › Board)
+import { BoardStage, boardStaging } from './board/BoardStage'; // v0.12: Diorama or Classic (Settings › Board)
 import { boardNoteLines, dismissBoardNote } from '../engine/reshape'; // v0.12
 import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { Drawer } from './paper';
@@ -50,7 +50,8 @@ import { needMore, nextDungeonReason } from '../engine/whyNot'; // v1.0 W4 R-018
 import { WhyNot } from './guide/Cues';
 import { DungeonsStrip } from './results/DungeonsStrip'; // Package A
 import { RankTrack } from './results/Stars'; // Package A 05: in the board-first header
-import { DungeonChips } from './dungeons/DungeonChips'; // S2 (six buildings): the Office's tools as chips under the board
+import { DungeonChips } from './dungeons/DungeonChips';
+import { Later } from './dungeons/Later'; // Q3 perf: the chips and Now mount a task after the board // S2 (six buildings): the Office's tools as chips under the board
 import { EndlessCard } from './endless/EndlessCard'; // E2: the Endless Dungeon's entry (doc 71 §0)
 const EndlessOverlay = lazy(() => import('./endless/EndlessScreen').then(m => ({ default: m.EndlessOverlay }))); // E2: its own chunk
 
@@ -109,6 +110,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const hasDirectors = (company.directors ?? []).length > 0 && isUnlocked(company, 'directors'); // v0.8 WP-11; rollout: the chair shows once the Board opens
   const isFrontier = d.n === frontier.n; // v0.10: Defend's target
   const desk = useDeskFold(); // v1.0 polish (R-063)
+  const [staging] = useState(boardStaging); // Q3 perf: after the statement's Back, the board is staged and the chips wait a task
   // The lead (Tommy's v0.33 shot: the board at the bottom ~20% under seven stacked blocks): the Dungeons room is board-first
   // on every real screen, whatever its height. The fold used to apply only up to 900 px tall, so taller phones got the old
   // stack. The stack now renders only where matchMedia is missing (jsdom unit tests written against it).
@@ -220,12 +222,12 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         {carrying && <p className="df-carry" role="status">Carrying {crew.carry!.name}: {crew.carry!.via === 'tap' ? 'tap' : 'drop on'} a post{crew.carry!.from ? ', or the break room to bench them' : ''}</p>}
         {raidHere && <p className="df-carry">Raid on: manage rooms between rolls</p>}
       </div>
-      {crew.open ? crew.tray : <>
+      {crew.open ? crew.tray : <Later hold={118} defer={staging}>
         <DungeonChips company={company} act={act} d={d} raidNo={raidNo} total={total} isFrontier={isFrontier} now={now} tourTarget={touring ? tourTarget : undefined}
           onSupervisor={openSupervisor} onRemodel={() => setRemodel(true)} onHome={onHome} />
         {/* the one best action, in thumb reach (the next-step engine's first row) */}
         <GoalsStrip company={company} act={act} onHome={onHome} desk={{ open: false, onToggle: () => {}, before: null, after: null, row: () => null }} />
-      </>}
+      </Later>}
       {crew.layers}
       <Drawer open={office} onClose={() => setOffice(false)} title={`${name} · Supervisor`}>{supervisorBody}</Drawer>
       {company.boardNote && <Drawer open={noteOpen} onClose={() => setNoteOpen(false)} title="Floor plans renovated">

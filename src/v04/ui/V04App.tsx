@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { setDefendHandler } from './help/runStep'; // H1 h1-021, h1-022
 import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { newCompany, type CompanyState } from '../engine/company';
@@ -510,9 +510,13 @@ export function V04App() {
     if (s.mode === 'resume') { play('tap'); setRaidOpen(true); setRoom('dungeons'); return; }
     if (s.mode === 'collect') closeAway();
     // The raid is about the dungeons: its statement shows there when it ends, and "‹ HQ" returns there.
-    setRoom('dungeons'); setCompanySection(null); setShellSheet(null);
-    act(c => runDefend(c, defendState(c, { awayPending: s.mode === 'collect' }), Date.now()), 'card');
-    setRaidOpen(true);
+    // Q3 perf budget (S2, the lead: Defend's collect and the raid's mount under 150 ms at 4× CPU): a transition, so React
+    // renders the raid screen in slices instead of one task on the tap (a second tap is a no-op: runDefend sees the raid).
+    startTransition(() => {
+      setRoom('dungeons'); setCompanySection(null); setShellSheet(null);
+      act(c => runDefend(c, defendState(c, { awayPending: s.mode === 'collect' }), Date.now()), 'card');
+      setRaidOpen(true);
+    });
   }, [act, awayOpen, closeAway]);
   // H1 h1-021: the Now card's and the Menu's "Resume the raid" rows go back in through Defend's Resume.
   useEffect(() => { setDefendHandler(defend); return () => setDefendHandler(null); }, [defend]); // H1 h1-022: nextTask's Defend row
