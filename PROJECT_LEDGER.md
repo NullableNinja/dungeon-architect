@@ -10801,6 +10801,12 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-071 -->
+### 20261227-claude-demo1-071 — docs/43: the leapfrog villain gate (Market Research clearance) is approved by Tommy
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1), on the lead's instruction. docs/43 is a lead-owned file.
+- The lead reports that Tommy approved the villain gate at about 12:10 UTC on 2026-12-27: the next frontier dungeon needs hero step ≥ villain step − 1. In docs/43_V1_PLAN.md the "Leapfrog needs a villain gate" row changes from "lead (pending Tommy)" to "approved by Tommy, 2026-12-27". `leapfrog` stays `P` (preview) until Tommy asks for it live.
+- Docs only; no code changed. Base b2ab7979 (the v0.35.1 release with the v0.35.0 live record). [Work log](worklogs/claude/20261227-claude-demo1-071.md).
+
 <!-- change: 20261227-claude-demo1-070 -->
 ### 20261227-claude-demo1-070 — v0.35.1: I1 v1-ui 0e3735fc (K1 a8bec80d liveJs/allJs budget, S2 c9f21f06 ClearanceLine target, S2 6d7a620c preview raid board share)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base f975c97c (v0.35.0), whose full live e2e was 178 passed, 2 skipped, 0 failed.
