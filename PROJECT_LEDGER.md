@@ -10810,6 +10810,26 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-089 -->
+### 20261227-claude-demo1-089 — v0.36.2 round: building levels (preview-only) from H1, K1, S3, S5, S7 and S2, merged onto v0.36.1
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Local branch v0362-wip on e05a4a77 (demo1-088). The version stays 0.36.1 until the lead asks for the bump.
+- Merged:
+  - release 7b5ab8a6 (the v0.36.1 release);
+  - H1 ecf6dfb4 (h1-037: building levels priced in pots of the new frontier);
+  - K1 71440452 (1264e385 and 55570140: the Expand interface stays a0e9693f's, adapted in fromEngine.ts);
+  - S3 ac34b9d7 (tiers gated by Mixer levels);
+  - S5 49c50397;
+  - S7 f5811d02 (the Town's Lv sign and Expand);
+  - S2 7f86aebf (s2-044: stacked-modal holds).
+- Not merged: E6's 74fe14b1. Its e6-034 change is already here through 03220f20, and the acts flip is already live.
+- Conflicts:
+  - features.ts kept HEAD: the seven live switches plus `buildingLevels: P`. S5 and S7 still had acts as P.
+  - newPlayer.ts: the same two imports in a different order (HEAD).
+  - v1-site-visit and v2-site-visit-meta-ui: S5's side (S5 owns them).
+  - tests/s2-dungeons-expand.test.tsx went back to S2's own version, because K1 returned to the a0e9693f interface. This undoes my demo1-086 port.
+- Ledger: no id lost against any parent; 8 duplicate blocks dropped.
+- Evidence: tsc 0; site-visit 43 passed; Expand 9 passed. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-089.md).
+
 <!-- change: 20261227-claude-demo1-088 -->
 ### 20261227-claude-demo1-088 — v0.36.1: the release (b431af61, v0.36.0's live record) and H1 786d71cc merged
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-087 (15af0a17, pushed green). Q2 OK'd E6's audit approach (relayed by the lead), which is the one in this build.
@@ -13518,41 +13538,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (K1), docs/92 (Tommy approved). The level track with unlocks named, cost, timer and requirement, Upgrade (disabled with the engine's reason), and a countdown with Finish now. It codes against H1's contract via `registerBuildingLevels`; it is a lazy chunk.
 - **Gates:** tsc 0; k1-expand 7/7; full vitest: the same 24 other-stream files as db5f0ced (58 failed, 4085 passed), nothing new; e2e live 193 passed, 3 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-064.md).
 
-<!-- change: 20261227-claude-v1-e6-031 -->
-### 20261227-claude-v1-e6-031 — C3 acts: merge claude/v1-features f86bc78f and claude/v1-build 7f462a89 before hand-back
-- Date: 2026-12-27 UTC. Actor: Claude (E6 session, C3). V04App import conflict kept both; ledger kept both sides, one duplicated e6-027 entry removed. tsc 0; vitest 4268 passed / 246 skipped / 43 todo / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-031.md).
-
-<!-- change: 20261226-claude-v1-town-057 -->
-### 20261226-claude-v1-town-057 — Town: the Act 1 Tavern stands closed "Under new management" (C3 three acts, preview `acts`)
-- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's go and E6's engine. The branch fast-forwarded to `claude/v1-e6` 848a79fa: v1-build plus E6's acts and I2's inert C1–C4 content.
-- With `acts` on and the company in Act 1 (`!actsAllows(c, 'tavern')`), the Tavern card is fenced: "Under new management · opens after Dungeon 3", no action, no badge. The Directory row shows the same, locked. Once the walkthrough is over it still stands on the street, rather than being hidden by `town_heroes`. Act 2 opens it.
-- With the switch off, `actsAllows` is always true, so live is unchanged.
-- Gates: tsc 0; vitest 4,269 passed; town and a11y e2e 20/20; town 6/6 in preview. [Work log](worklogs/claude/20261226-claude-v1-town-057.md).
-
-<!-- change: 20261226-claude-v1-town-058 -->
-### 20261226-claude-v1-town-058 — Town cards: "Monster Mixer" fits its card at 360 px (Q3)
-- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). The thumbnail column goes from 36 to 32 px with a 6 px gap, and the card names get −0.02em letter-spacing. The Mixer's title is 108/108 px at 360 and 123/123 at 390, with no ellipsis. Gates: town and system-lint tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-058.md).
-
-<!-- change: 20261226-claude-v1-town-059 -->
-### 20261226-claude-v1-town-059 — V04App (lead-owned, one line): the bar's Town closes a feature opened in the Town (Q3)
-- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). `<TownScreen key={townKey} …/>` uses the key `toTown` already bumps for the Menu. Tapping Town while on the Town remounts it, which closes an open feature (the Store) and the Directory; the street returns to the last building. A separate commit, per doc 78 §3. Verified in the preview build: the Store is open, Town is tapped, the overlay is gone and the seven cards show. [Work log](worklogs/claude/20261226-claude-v1-town-059.md).
-
-<!-- change: 20261226-claude-v1-town-060 -->
-### 20261226-claude-v1-town-060 — Town: ready for the Codex facades (#93 Monster Mixer, #91 Store/Bestiary/Endless)
-- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), the lead's urgent ask ahead of A1's merge.
-- The Mixer card and facade read art id `mixer`.
-- `townArtUrl` also reads `town/repaint/<id>-<layer>.webp`, where #91 ships the S5 batch.
-- A facade whose files are in but whose boxes aren't yet in artLibrary.json draws on the S repaint canvas (600×900, full painted lit layer, door). The library's own entry wins when the processor writes one.
-- Until the files land, each place keeps its stand-in.
-- Gates: tsc 0; vitest 4,269 passed. Checked with the two branches' webps in a preview build: the Mixer and Store facades draw on the street with 0 errors (the webps not committed; A1 merges them). [Work log](worklogs/claude/20261226-claude-v1-town-060.md).
-
-<!-- change: 20261226-claude-v1-town-061 -->
-### 20261226-claude-v1-town-061 — Town cards: the badge no longer clips the name's first letter; a work-log figure corrected
-- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7).
-- The card badge sits at left 10 px, on the thumbnail. At 18 px, after -058's narrower thumbnail, it overlapped "Tavern" and "Dungeons".
-- -060's work log said today's facades are 30–90 KB; they are 30–170 KB.
-- Confirmed with A1's processed art (claude/v1-a1 05e767d9, mixer 157+50 KB): the Mixer facade draws on the Town at 390×844, and the Store card shows in the preview build (`?features` is preview/test only by design). [Work log](worklogs/claude/20261226-claude-v1-town-061.md).
-
 <!-- change: 20261226-claude-v1-town-062 -->
 ### 20261226-claude-v1-town-062 — features.ts (lead-owned): the v0.36.1 demo set on (intro, names2, recruitTiers, trueScale, leapfrog, rivalLadder)
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction for v0.36.1 tonight.
@@ -13581,11 +13566,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-bake-be1-001 -->
 ### 20261227-claude-bake-be1-001 — bake the paper edge into ChatGPT's Bestiary B1 and Events E1 sprites (v0.36.0 release gate)
 - Date: 2026-12-27 UTC. Actor: Claude (lead). The v0.36.0 release stopped at its bake check: the 25 runtime sprites from PRs #89 (Bestiary B1, 10) and #90 (Events E1, 15) were merged without the baked die-cut edge. Ran tools/bake-paper-outline.py (25 baked, 2 left for the CSS fallback, lock 667); --check now exits 0. No other file changed. [Work log](worklogs/claude/20261227-claude-bake-be1-001.md).
-<!-- change: 20261227-claude-v1-i1-058 -->
-### 20261227-claude-v1-i1-058 — I1: H1 a39efc07 merged (one odds word per raid: engine/odds oddsWord); K1 97dab8ba dropped before push (its expected-failure e2e passes on a transient count)
-- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
-- Merged H1 a39efc07. K1 97dab8ba was sent back with the settled-state log (2 red primaries) and the poll cause. Entry JS 549,407.
-- Gates (live build): tsc 0; typecheck 0; vitest 4,132 passed, 0 failed; e2e phone + small 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-058.md).
 <!-- change: 20261227-claude-v1-e9-059 -->
 ### 20261227-claude-v1-e9-059 — v0.36.1 demo set live in features.ts (lead-owned, on the lead's instruction)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
@@ -13621,11 +13601,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-042 -->
 ### 20261227-claude-v1-s2-042 — S2 for the lead (E3 inactive): the live-event strip's chips are 44 px targets (preview)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2). liveEvents.css: `.le-strip-name`, `.le-mult` and the strip head go from 36px to var(--tap). The board share holds: 55.9% at 390×844 and 49.3% at 360×740. [Work log](worklogs/claude/20261227-claude-v1-s2-042.md).
-
-<!-- change: 20261227-claude-v1-k1-064 -->
-### 20261227-claude-v1-k1-064 — Building levels: the shared "Expand" section (kit/expand), placed on the Blacksmith, inert until the engine is registered
-- Date: 2026-12-27 UTC. Actor: Claude (K1), docs/92 (Tommy approved). The level track with unlocks named, cost, timer and requirement, Upgrade (disabled with the engine's reason), and a countdown with Finish now. It codes against H1's contract via `registerBuildingLevels`; it is a lazy chunk.
-- **Gates:** tsc 0; k1-expand 7/7; full vitest: the same 24 other-stream files as db5f0ced (58 failed, 4085 passed), nothing new; e2e live 193 passed, 3 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-064.md).
 
 <!-- change: 20261227-claude-v1-k1-065 -->
 ### 20261227-claude-v1-k1-065 — The Expand section takes H1's buildings engine as is (buildingTrack, buildingUpgrading, buildingSkipCost, finishBuildingNow; the engine's `line` for refusals)
