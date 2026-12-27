@@ -13637,3 +13637,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-competitor-illustration` into `codex/row2-competitor-wide`.
 - Adds 24 event vignettes, 56 UI icons and three kits across the report, Chaperone and elite artwork. The existing cell geometry, source alpha masks, stage keys and metadata carry through to the runtime.
 - The full Competitor source validator, 83 exact runtime keys and both ledger checks passed. [Proof gallery](docs/proposals/row2-art/competitor-illustration-contact.webp) · [Work log](worklogs/codex/20261227-codex-row2-competitor-illustration-001.md).
+
+<!-- change: 20261227-codex-row2-competitor-sprites-001 -->
+### 20261227-codex-row2-competitor-sprites-001 — Repaint Competitor Analysis agents, rivals and doorways
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-competitor-sprites` into `codex/row2-competitor-illustration`.
+- Repaints 16 field-agent strips and matching busts, eight CEO strips and matching busts, and 15 open archways. The current pose cells, character baselines, source alpha silhouettes, doorway openings and asset IDs carry through to the runtime. Forty-seven sprite textures use the baked paper edge, and Brimstone’s action retains its existing CSS outline.
+- The full Competitor source validator, 63 exact runtime keys and both ledger checks passed. [Proof gallery](docs/proposals/row2-art/competitor-sprites-contact.webp) · [Work log](worklogs/codex/20261227-codex-row2-competitor-sprites-001.md).
