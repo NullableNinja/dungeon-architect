@@ -13406,6 +13406,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex. Repainted The Server Pits, Inhuman Resources, the Brand Pit, Hall of Litigation and the Executive Floor on `codex/row2-board-late-hq`.
 - The five full board kits and tile atlases preserve their existing registration and IDs. Their classic views use the new kit floors. The scoped processor verified 230 outputs and both stock library validators passed. [Work log](worklogs/codex/20261227-codex-row2-board-world-002.md).
 
+<!-- change: 20261227-codex-row2-board-world-003 -->
+### 20261227-codex-row2-board-world-003 — Row 2 early boards, Divisions and shared graphics
+- Date: 2026-12-27 UTC. Actor: Codex. Completed the Basement, Crypt, Postal and Kitchen kits, the remaining classic backdrops for Foundry and Tower, and shared board, trap and fallback art on `codex/row2-board-early-divisions-shared`.
+- The six approved Basement and Crypt crops carry through byte-for-byte. Division stops and classic tiles retain their separate atlas order and alpha registration. The stock source validators and processor verified 278 scoped outputs. [Work log](worklogs/codex/20261227-codex-row2-board-world-003.md).
+
 <!-- change: 20261227-codex-row2-ui-w1-001 -->
 ### 20261227-codex-row2-ui-w1-001 — Row 2 HUD and stat icons
 - Date: 2026-12-27 UTC. Actor: Codex. Repainted 15 interface, 16 stat, and 4 resource icons in the approved Row 2 cut-paper style. The approved Souls vial stayed on its existing artwork. The official UI writer changed exactly 35 runtime crops and reused 67 outputs. The UI library validator passed. [Work log](worklogs/codex/20261227-codex-row2-ui-w1-001.md).
