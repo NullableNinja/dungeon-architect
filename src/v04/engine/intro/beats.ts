@@ -25,7 +25,9 @@ export const COACH_TARGETS = [
   'battle', // battle view: the crew line
   'speed', // battle: the speed chip (2×)
   'boss-room', // board: the Dungeon Heart
-  'town-tavern', // Town: the Tavern building
+  'town-mixer', // Town: the Monster Mixer card, where monsters are hired (S7; S3's Mixer page, room 'crew' #mx-recruit)
+  'mixer-recruit', // the Mixer page: a candidate card in its Recruit section ([data-mixer] #mx-recruit [data-candidate])
+  'town-tavern', // deprecated alias of 'town-mixer' (hiring left the Tavern, 2026-12-27); the layer matches both
   'empty-room', // Dungeons board: the empty minion room
   'hq-career', // HQ: the control that opens the Career sheet (where the attributes live)
   'hq-might', // Career sheet: the Might row's Upgrade
@@ -54,7 +56,8 @@ export const COACH_MARKS: readonly CoachMark[] = [
   { id: 'b1b.crew', beat: 'b1b', target: 'battle', line: 'Your crew fights by itself.', closeOn: 'any' },
   { id: 'b1b.speed', beat: 'b1b', target: 'speed', line: 'Tap 2× to speed fights up.', closeOn: 'target' },
   { id: 'b1c.alarm', beat: 'b1c', target: 'boss-room', line: 'The alarm pulls them to your boss room.', closeOn: 'any' },
-  { id: 'b4.tavern', beat: 'b4', target: 'town-tavern', line: 'The Tavern is where monsters apply.', closeOn: 'target' },
+  // Hiring moved to the Monster Mixer (lead, 2026-12-27); the id stays `b4.tavern` so saved progress keeps it.
+  { id: 'b4.tavern', beat: 'b4', target: 'town-mixer', line: 'The Monster Mixer is where monsters apply.', closeOn: 'target' },
   { id: 'b4.post', beat: 'b4', target: 'empty-room', line: 'Tap the empty room to post {name}.', closeOn: 'target' },
   { id: 'b5.career', beat: 'b5', target: 'hq-career', line: 'Might makes every monster hit harder.', closeOn: 'target' },
   { id: 'b5.might', beat: 'b5', target: 'hq-might', line: 'Upgrade Might: the first level is free.', closeOn: 'target' },

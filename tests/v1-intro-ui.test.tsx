@@ -149,3 +149,13 @@ describe('skipping silences every tour tip (DEMO-2)', () => {
     expect(firstHomeDue(newPlayerCompany('ui-firsthome'))).toBe(true);
   }, 60_000);
 });
+
+describe('hiring moved to the Monster Mixer (2026-12-27)', () => {
+  it('b4 rings the Mixer card, and the old Tavern anchor still answers', async () => {
+    const { introSelectors } = await import('../src/v04/ui/intro/api');
+    const sel = introSelectors('town-mixer');
+    expect(sel).toContain('[data-intro="town-mixer"]');
+    expect(sel).toContain('[data-intro="town-tavern"]');
+    expect(introSelectors('mixer-recruit')).toContain('[data-mixer] #mx-recruit [data-candidate]');
+  });
+});
