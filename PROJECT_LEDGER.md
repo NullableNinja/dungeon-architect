@@ -10426,3 +10426,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - credited on open (V04App's load line, lead-owned).
 - The trip-pay formulas move to the leaf `rivalLadderGold.ts`; the numbers are unchanged.
 - tsc 0; full vitest 3733 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-027.md).
+
+<!-- change: 20261227-claude-v1-e9-028 -->
+### 20261227-claude-v1-e9-028 — company.ts (lead-owned): `rivalLadder.heroes` and `rivalLadder.heroGear` (optional) for the hero roster
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's item 2). A type-only change in a separate small commit; an old save loads unchanged. [Work log](worklogs/claude/20261227-claude-v1-e9-028.md).
