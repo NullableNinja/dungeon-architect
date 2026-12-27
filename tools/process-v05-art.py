@@ -11,6 +11,10 @@
 - fx/<id>.webp          art-source/fx-library effects: horizontal strip of the entry's frames in manifest order,
                         each 160x160 (projectiles: body, trail = two simultaneous layers, not a sequence)
 - src/v04/engine/fx.json { id: { name, kind, frames, fps, loop, skillId, evolved, statusId, combo, element, anchor, parts? } }
+- characters/<look>.webp, monsters/<look>.webp from art-source/character-scale (CHARACTERS.md, true-scale redraws,
+                        1536x768 strips -> 512x256), replacing the old libraries' strip for each listed look
+- src/v04/engine/lookMetrics.json { characters|monsters: { look: [top, bottom] } }: where each look's art sits in its idle
+                        cell (fractions of the cell height, before the bake), for the trueScale sprite mode
 - src/v04/engine/monsterLooks.json { monsters: { monsterId: [ids] }, staff: [{ id, role }], hints: { id: actionHint } }
                         for ALL MONSTER_IDS in src/v04/engine/types.ts (the common eight and the 24 v0.7 types):
                         looks come from art-source/v05/monster-library and, when present, art-source/roster-library
@@ -162,6 +166,46 @@ def pose_strip(sheet: Image.Image, ch: dict, anomalies: list[str], size: int = 2
     return strip
 
 
+# trueScale (Tommy 2026-12-27): where each look's art sits in its idle cell, so the game can draw characters at their true
+# relative heights instead of fit-to-box. LOOK_METRICS[group][look] = [top, bottom] as fractions of the cell height
+# (alpha > 40), measured on the in-memory strip before any die-cut bake. Written to src/v04/engine/lookMetrics.json.
+LOOK_METRICS: dict[str, dict[str, list[float]]] = {'characters': {}, 'monsters': {}}
+
+
+def record_metrics(group: str, look: str, strip: Image.Image) -> None:
+    size = strip.height
+    box = strip.crop((0, 0, size, size)).getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+    if box:
+        LOOK_METRICS[group][look] = [round(box[1] / size, 4), round(box[3] / size, 4)]
+
+
+def scale_overrides() -> dict[tuple[str, str], dict]:
+    """art-source/character-scale (CHARACTERS.md): looks redrawn on the shared true-scale canvas replace the old strips
+    one for one. {(group, look): entry}; the old libraries skip these looks and character_scale() writes them."""
+    path = root / 'art-source' / 'character-scale' / 'manifest.json'
+    if not path.exists():
+        return {}
+    group = {'hero': 'characters', 'monster': 'monsters'}
+    return {(group[e['kind']], e['look']): e for e in json.loads(path.read_text())['entries']}
+
+
+SCALE_OVERRIDES: dict[tuple[str, str], dict] = {}
+
+
+def character_scale(w: Writer, anomalies: list[str]) -> int:
+    """Each true-scale strip (1536x768: idle, action) -> <group>/<look>.webp at the runtime 512x256, measured for
+    lookMetrics like every other look (the die-cut bake follows, as for the old strips)."""
+    lib = root / 'art-source' / 'character-scale'
+    for (group, look), e in SCALE_OVERRIDES.items():
+        im = Image.open(lib / e['file']).convert('RGBA')
+        if im.size != (1536, 768):
+            anomalies.append(f"character-scale/{e['file']}: {im.size} is not 1536x768"); continue
+        strip = im.resize((512, 256), Image.LANCZOS)
+        w.save(strip, out / group / f'{look}.webp')
+        record_metrics(group, look, strip)
+    return len(SCALE_OVERRIDES)
+
+
 def load_library(lib: Path):
     """(manifest, {sheetId: RGBA image}) for a library folder, or None while its manifest.json is absent."""
     if not (lib / 'manifest.json').exists():
@@ -180,7 +224,9 @@ def characters(w: Writer, anomalies: list[str]) -> dict[str, list[str]]:
         strip = pose_strip(sheets[ch['sheetId']], ch, anomalies)
         if strip is None:
             continue
-        w.save(strip, out / 'characters' / f"{ch['id']}.webp")
+        if ('characters', ch['id']) not in SCALE_OVERRIDES:
+            w.save(strip, out / 'characters' / f"{ch['id']}.webp")
+            record_metrics('characters', ch['id'], strip)
         if ch['classId'] not in by_class:
             anomalies.append(f"{ch['id']}: unknown class {ch['classId']}")
             continue
@@ -223,7 +269,9 @@ def monsters(w: Writer, anomalies: list[str]) -> dict:
                     if not m or m['type'] != ch['monsterId']:
                         anomalies.append(f"{ch['id']}: roster look ids must be <monsterId>_01.._06")
                         continue
-                w.save(strip, out / 'monsters' / f"{ch['id']}.webp")
+                if ('monsters', ch['id']) not in SCALE_OVERRIDES:
+                    w.save(strip, out / 'monsters' / f"{ch['id']}.webp")
+                    record_metrics('monsters', ch['id'], strip)
                 looks['monsters'][ch['monsterId']].append(ch['id'])
                 found[ch['monsterId']] = found.get(ch['monsterId'], 0) + 1
                 if ch.get('actionHint'):
@@ -1027,8 +1075,11 @@ def main(argv: list[str] | None = None) -> None:
     anomalies: list[str] = []
     with ProcessPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
         w = Writer(pool, cache)
+        SCALE_OVERRIDES.clear()
+        SCALE_OVERRIDES.update(scale_overrides())
         by_class = characters(w, anomalies)
         looks = monsters(w, anomalies)
+        character_scale(w, anomalies)
         dirs = directors(w, anomalies)
         comp = company(w, anomalies)
         fx_meta = fx(w, anomalies)
@@ -1062,6 +1113,8 @@ def main(argv: list[str] | None = None) -> None:
     (engine / 'fx.json').write_text(json.dumps(fx_meta, indent=1) + '\n')
     (engine / 'monsterLooks.json').write_text(json.dumps(looks, indent=1) + '\n')
     (engine / 'artLibrary.json').write_text(json.dumps(library, indent=1) + '\n')
+    metrics = {g: dict(sorted(v.items())) for g, v in LOOK_METRICS.items()}
+    (engine / 'lookMetrics.json').write_text(json.dumps(metrics, separators=(',', ':')) + '\n')
     print(f'encoded {len(w.pending)}, unchanged {w.skipped}, removed {len(stale)} stale')
 
     total = sum(p.stat().st_size for p in written)

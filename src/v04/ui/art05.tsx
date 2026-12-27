@@ -167,20 +167,7 @@ export function CharacterSprite({ look, classId, pose = 'idle', className = '', 
   look?: string | null; classId: ClassId; pose?: Pose; className?: string; style?: CSSProperties;
 }) {
   const strip = look ? characterStripUrl(look) : undefined;
-  if (strip) {
-    return <div
-      className={`v5-char v5-char-${pose} ${className}`}
-      data-pose={pose}
-      data-look={look}
-      data-art="strip"
-      {...bakedAttr('v05/characters', look)}
-      aria-hidden="true"
-      style={{
-        width: '100%', aspectRatio: '1', backgroundImage: `url("${strip}")`, backgroundRepeat: 'no-repeat',
-        backgroundSize: '200% 100%', backgroundPosition: pose === 'action' ? '100% 0%' : '0% 0%', ...stripVars(strip, pose), ...style,
-      }}
-    />;
-  }
+  if (strip) return <StripBox url={strip} look={look!} pose={pose} kind="v5-char" className={className} style={style} />;
   const variant = look ? heroVariantUrl(look) : undefined;
   return <div className={`v5-char v5-char-fallback ${className}`} data-pose={pose} data-look={look ?? classId} aria-hidden="true"
     {...(variant ? bakedAttr('v05/adventurers', look) : {})}
@@ -198,7 +185,7 @@ function StripBox({ url, look, pose, kind, className, style }: {
     data-pose={pose}
     data-look={look}
     data-art="strip"
-    {...(kind === 'v5-mon' ? bakedAttr('v05/monsters', look) : kind === 'v7-dir-art' ? bakedAttr('v05/directors', look.replace(/^director_/, '')) : {})}
+    {...(kind === 'v5-mon' ? bakedAttr('v05/monsters', look) : kind === 'v5-char' ? bakedAttr('v05/characters', look) : kind === 'v7-dir-art' ? bakedAttr('v05/directors', look.replace(/^director_/, '')) : {})}
     aria-hidden="true"
     style={{
       width: '100%', aspectRatio: '1', backgroundImage: `url("${url}")`, backgroundRepeat: 'no-repeat',

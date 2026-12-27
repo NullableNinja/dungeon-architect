@@ -214,7 +214,7 @@ describe.runIf(S && env.LONG_GUARDS)('the rival ladder in play (LONG_GUARDS: the
   }, 1_800_000);
   // Lead, 2026-12-27 (option (b)): a flat open-ended sink, "Sell market intel" at Head Office. The player saves toward the
   // cheapest capped buy and sells only the surplus. Supersedes the "cheapest buy ≤ 2 trips' Intel" check.
-  it('guard 4 (lead): Intel stays spendable: the pile ≤ max(5 trips’ Intel, the next capped price), and a buy or a sale at least every 15 trips', () => {
+  it('guard 4 (lead): Intel stays spendable: the pile ≤ max(5 trips’ Intel, the next capped price), and, once a capped buy is affordable, a buy or a sale within 15 trips (lead, option (a))', () => {
     for (const r of runs()) {
       const perTrip = r.checkpoints.at(-1)!.intelEarned / Math.max(1, r.trips.length);
       for (const k of r.checkpoints) expect(k.intel, `h${k.h}`).toBeLessThanOrEqual(Math.max(5 * perTrip, k.nextCapped));

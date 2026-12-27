@@ -45,7 +45,7 @@ export interface LadderStudy {
   laterPerClassH: number | null;
   /** Everything earned in 40 h spent on one sink alone, through E9's own spend functions (lead: ≤ 8 forges, ≤ 25 recruits). */
   forges: number; recruits: number;
-  /** The most trips in a row with neither a buy nor a sale (lead: ≤ 15), and the Intel sold in all. */
+  /** The most trips in a row with a capped buy affordable but no buy and no sale (lead: ≤ 15), and the Intel sold in all. */
   maxQuietTrips: number; sold: number; canSell: boolean;
   /** The Head Office ledger's all-gold bonus if all the Intel earned were spent there, in percent (lead: ≤ 15 by 40 h). */
   ledgerPct: number;
@@ -114,6 +114,9 @@ export function ladderStudy(seed: string, hours: number, everyMin = 30, player: 
         // A sink that refuses (a bonus at its max) is dropped for this trip.
         const open = new Set<Sink>(SINKS);
         let acted = false;
+        // Lead, 2026-12-27 (option (a)): a trip is "quiet" only when a capped buy is affordable and nothing is bought or
+        // sold (stuck Intel); saving toward a dearer buy is not quiet.
+        const couldBuy = intelHeld(c) >= nextCapped(c);
         for (let g = 0; g < 1000 && open.size; g++) {
           const id = [...open].sort((a, b) => price(c, a) - price(c, b))[0]!;
           if (intelHeld(c) < price(c, id)) break;
@@ -122,7 +125,7 @@ export function ladderStudy(seed: string, hours: number, everyMin = 30, player: 
         // Save toward the cheapest capped buy; sell only the surplus above it.
         const surplus = intelHeld(c) - nextCapped(c);
         if (SELL.sellIntel && surplus > 0 && Number.isFinite(surplus)) { c = SELL.sellIntel(c, Math.floor(surplus)); sold += Math.floor(surplus); acted = true; }
-        if (acted) quiet = 0; else { quiet += 1; maxQuietTrips = Math.max(maxQuietTrips, quiet); }
+        if (acted || !couldBuy) quiet = 0; else { quiet += 1; maxQuietTrips = Math.max(maxQuietTrips, quiet); }
         return { company: c, seconds: TRIP_SECONDS };
       },
     });
