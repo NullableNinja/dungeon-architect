@@ -10801,6 +10801,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-070 -->
+### 20261227-claude-demo1-070 — v0.35.1: I1 v1-ui 0e3735fc (K1 a8bec80d liveJs/allJs budget, S2 c9f21f06 ClearanceLine target, S2 6d7a620c preview raid board share)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base f975c97c (v0.35.0), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: v1-ui @ 0e3735fc (ledger auto-resolved). `leapfrog: P`. Version 0.35.1 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4127 passed, 0 failed.
+  - Entry JS 550,191 / 575,000; liveJs 818,099 / 950,000; allJs 923,194 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-070.md).
+
 <!-- change: 20261227-claude-demo1-069 -->
 ### 20261227-claude-demo1-069 — v0.35.0 additions: the lead's ticker fix (v1-lead-ticker 9f00f09b), K1's bundle pass 3c19db31, E9's gauge a11y d0c18af6; the v0.34.9 release merged back
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-068 (I1 d4176ced). The e2e run on d01a8718 was stopped to take these additions in the same round.
@@ -12606,6 +12616,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-054 — Bundle total-size pass: allJs −14,971 (937,647 → 922,676), entry −5,471, no behaviour change
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's bundle job. Raw content JSON ships minified (build plugin); lootPools stops being bundled twice; the Bestiary drops unused JSON keys; four live-events chunks become one; the game screens join the hub; a ladder trip loads the engine with the Site Visit screen.
 - **Gates:** tsc 0; vitest 4123 passed, 0 failed; e2e live 178 passed, 2 skipped; e2e preview 174 passed, 4 failed. The 4 preview failures are already on ef08fee1 (HQ axe on the SideGauge; raid board share 0.539). The rest of the −25 KB needs a lead decision (the work log lists it). [Work log](worklogs/claude/20261227-claude-v1-k1-054.md).
+<!-- change: 20261227-claude-v1-e9-055 -->
+### 20261227-claude-v1-e9-055 — SideGauge: the meter is named ("Hero lead") so axe passes on Head Office; an axe test covers the gauge and the clearance line
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead). Full vitest 4033 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-055.md).
 
 <!-- change: 20261227-claude-v1-k1-055 -->
 ### 20261227-claude-v1-k1-055 — Bundle budget split (lead's ruling): `liveJs` ≤ 950,000, `allJs` ≤ 1,100,000
@@ -12614,10 +12627,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-036 -->
 ### 20261227-claude-v1-s2-036 — S2 fix (preview): the clearance line goes to the Tavern's Competitor Analysis, not the Mixer
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on I1's report. navigateTo({ room: 'tavern', section: 'competitor' }), as S7's Town card. [Work log](worklogs/claude/20261227-claude-v1-s2-036.md).
-
-<!-- change: 20261227-claude-v1-e9-055 -->
-### 20261227-claude-v1-e9-055 — SideGauge: the meter is named ("Hero lead") so axe passes on Head Office; an axe test covers the gauge and the clearance line
-- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead). Full vitest 4033 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-055.md).
 
 <!-- change: 20261227-claude-v1-i1-050 -->
 ### 20261227-claude-v1-i1-050 — I1: lead's ticker fix with Q3's a11y waits, K1's total-size pass (−15 KB allJs; liveJs/allJs budgets), S2 ClearanceLine target, E9 SideGauge name
@@ -12662,3 +12671,4 @@ Each commit must include at least one new change marker. Include date/time with 
 - (1) ui/preview: the "New · N" pill was a 24 px tap target. The button is now var(--tap) = 44 px tall; the visible 24 px pill is drawn by ::before, and top moves 48→38 px, so it looks and sits exactly as before. Measured at 390×844 on the 20 h preview save: box 66.9×44 at y 38; capture checked.
 - (2) platform/pwa.ts: registerServiceWorker threw "reading 'waiting'" when register() resolved to undefined (runners or policies that stub service workers). It now returns null, like the rejected path. New test in v1-platform; it failed before the guard and passes after.
 - Gates: tsc 0; v1-platform + v1-preview-hub pass. [Work log](worklogs/claude/20261227-claude-c1-fixes-001.md).
+
