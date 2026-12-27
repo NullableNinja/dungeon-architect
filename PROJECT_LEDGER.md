@@ -13159,6 +13159,23 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged A1 de6f8093 and v1-build e137fa0c. Entry JS 549,377; liveJs 817,310 / 950,000; allJs 922,244 / 1,100,000.
 - Gates: tsc 0; typecheck 0; vitest 4,128 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-056.md).
 
+<!-- change: 20261227-claude-h1-033 -->
+### 20261227-claude-h1-033 — one odds word per raid, everywhere: `oddsWord` (Likely win · Even odds · Long odds)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ruling with S2, via I1: on v1-ui a48d942a the 20 h statement said "Long odds" while GO said "Defend · Risky".
+  - Two vocabularies named the same whole-raid odds level (h1-016): the forecast's (`FORECAST_LABEL`) and the threat read's (`THREAT_LABEL`, which Defend's status used).
+  - `engine/odds.ts`: `ODDS_WORD` and `oddsWord(level)` are the canonical band words, "Likely win", "Even odds", "Long odds".
+  - `FORECAST_LABEL` is `ODDS_WORD`. Defend's `THREAT_WORD` (its status, and so GO's Defend line) reads `ODDS_WORD`.
+  - The raid HUD's per-room chips (S2's N8 scale) are a different read and are unchanged.
+- Evidence: tests/h1-one-odds-word.test.ts (the canonical words; on 20 h, 8 h and 3 h GO's Defend line and the statement's forecast give the same word, with no "Risky" or "Favoured") failed before. v10-navigation's replay status now reads "Even odds · Replay · Bob" (a long party name drops, as C3 rules); tsc 0; vitest 4132 passed; e2e both sizes 184 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-033.md).
+
+<!-- change: 20261227-claude-h1-034 -->
+### 20261227-claude-h1-034 — GO: the open away sheet's action outranks a raid in progress (live bug, the lead's ruling)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead, from the live preview 970ae882: on the raid-battle save with "While you were away" open, GO read "Resume raid · D2".
+  - Cause: `goTaskOf` returned Resume before it checked the sheet, and Defend reads 'collect' only with no raid on, so the sheet was invisible to GO mid-raid.
+  - Ruling: the open modal sheet's action comes first, above resume, loss and Risky.
+  - `ui/shell/GoBar.tsx`: `goTaskOf` / `useGoTask` take `awayOpen`, and the sheet's action ("Collect all", else "Close") is checked first. It is read on the urgent render, not deferred. V04App passes the `awayOpen` it already gives Defend.
+  - tests/k1-gobar.test.tsx: the app test that opens the raid-battle save now expects GO to clear the away sheet first, then Resume. Its toast test resets the toast queue (it read the coin toast that GO's Collect all queues).
+- Evidence: new case in tests/h1-go-loops.test.ts (raid-battle.json with the away sheet open: GO is the sheet's action and never resumes; closed: Resume as before) failed before; tsc 0; vitest 4133 passed; e2e both sizes 184 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-034.md).
 <!-- change: 20261227-claude-v1-a1-035 -->
 ### 20261227-claude-v1-a1-035 — A1: re-review passed; merged the Row 2 background chain + #112, #99 basement tiles and #98 CS1
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), on Tommy's standing approval relayed by the lead. Branch `claude/v1-a1`.
@@ -13182,6 +13199,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for Tommy's art preview.
 - Merged A1 c96c7894 and v1-build 7f462a89. Entry JS 549,412; liveJs 817,382; allJs 922,303.
 - Gates: tsc 0; typecheck 0; vitest 4,128 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-057.md).
+<!-- change: 20261227-claude-h1-035 -->
+### 20261227-claude-h1-035 — Building levels drive unlocks: the engine, the unlock rule and GO's Expand task (docs/92, behind `buildingLevels: P`)
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's assignment of Tommy's approved docs/92 (claude/v1-lead-buildings 959c8060).
+  - New `buildingLevels: P` switch (features.ts, on the lead's instruction).
+  - Table in `content/buildings/levels.json`, row for row as docs/92, for Q2 to tune. New `engine/buildings.ts` (level, next, can/start/finish, Finish now at 1 gem per started 5 min, card line, repair, and queries for the extras).
+  - `unlocks.ts`: new `{ kind: 'building' }` rule. `ruleOf` replaces a table feature's rule with the switch on (old rule ignored; grandfathering and announcements still count).
+  - Slice `c.buildings` is created by `newPlayerCompany` only with the switch on. It is repaired on load, and an absent slice stays absent.
+  - `finishBuildingUpgrades` runs last in V04App's act tick. The "New department opened" memo fires through the existing `pendingAnnouncements`.
+  - GO: "Expand the <building> → Lv N: <label>" is the first upgrade-tier task (below resume, loss, Risky and claims; above free power; never mid-raid). An expired timer is a free claim, "Open the <building> Lv N".
+  - Sim: `buildingStep` in `spend()`, the identity with the switch off.
+- Not wired: recruit tiers, ladder classes, hero roster, gear tiers and the Notice Board extras exist only as queries (`buildingExtra`, `ladderClassesOpen`, `heroRosterBonus`). Their owners gate their own systems.
+- Evidence:
+  - tests/h1-building-levels.test.ts (18) covers every rule in docs/92. Its switch-off case compares the rollout on all 32 golden saves byte for byte with a snapshot taken from the pre-change code (tests/fixtures/h1-unlocks-off.json).
+  - tsc 0; vitest 4151 passed, 0 failed; LONG_GUARDS 62/62; e2e both sizes 184 passed, 2 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-035.md).
 
 <!-- change: 20261227-claude-v1-k1-059 -->
 ### 20261227-claude-v1-k1-059 — One red primary per screen: GO publishes its task, pages demote duplicates (`usePagePrimary`), GO turns neutral beside a different page primary
@@ -13274,3 +13306,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Notice Board page:** `<BuildingExpand building="noticeboard">` sits at the top of S6's `NoticeBoardRoom.tsx`, placed by S7 with the lead's OK because S6 is busy.
 - **Switch:** everything reads H1's engine only through K1's registry, so it is inert until `buildingLevels` registers it.
 - **Gates:** tsc 0; vitest: the town tests pass (32/32, including a stand-in engine registered through the registry), and the remaining failures are the 60 other streams' v0.36.1 flip failures. Town and a11y e2e 20/20. Entry 552,361 / 575,000. [Work log](worklogs/claude/20261226-claude-v1-town-065.md).
+
+<!-- change: 20261226-claude-v1-town-066 -->
+### 20261226-claude-v1-town-066 — merge `claude/v1-h1` 4651e346 (H1's building-levels engine) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction to build the Town side on H1's engine.
+- Union conflicts with E6's acts on four files, all keeping both sides:
+  - `features.ts`: `leapfrog: true`, `acts: P` and `buildingLevels: P`;
+  - `newPlayer.ts`: both imports;
+  - `save.ts`: the destructure takes `acts` and `buildings`;
+  - `V04App.tsx` (lead-owned): `finishBuildingUpgrades(…actsSync(introSync(…)))`.
+- Gates: tsc 0. [Work log](worklogs/claude/20261226-claude-v1-town-066.md).

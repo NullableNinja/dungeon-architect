@@ -110,8 +110,10 @@ describe('Defend: states and targets', () => {
   it('every dungeon cleared: Defend replays the deepest one', () => {
     const c0 = newPlayerCompany('nav-replay');
     const c = { ...c0, dungeons: c0.dungeons.map(d => ({ ...d, cleared: true })) };
-    const s = defendState(c, { party: 'Somebody', threat: 'even' });
-    expect(s.status).toBe('Even · Replay · Somebody');
+    // H1 h1-033: the one odds word (engine/odds.ts ODDS_WORD); a party name that would overflow the line drops (C3)
+    const s = defendState(c, { party: 'Bob', threat: 'even' });
+    expect(s.status).toBe('Even odds · Replay · Bob');
+    expect(defendState(c, { party: 'Somebody', threat: 'even' }).status).toBe('Even odds · Replay');
     expect(s.target).toBe(c.dungeons.at(-1)!.n);
   });
 });
