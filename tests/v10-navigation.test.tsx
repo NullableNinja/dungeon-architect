@@ -30,9 +30,10 @@ const empty = () => ({ mini: [], mid: [], final: [] });
 /** Nobody posted in dungeon n (bosses and rooms). */
 const unstaff = (c: CompanyState, n: number): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === n ? { ...d, bosses: empty(), rooms: {} } : d)) });
 
-// v0.36.1: a fresh company opens on the walkthrough's premise and Act 1's cards (live); this file guards navigation without them, so both are pinned off.
-beforeEach(() => { setFeature('intro', false); setFeature('acts', false); });
-afterEach(() => { setFeature('intro', null); setFeature('acts', null); });
+// v0.36.2: an established save lands in Act 2 and shows its arrival cards (live); this file guards navigation without them
+// (tests/v1-acts-ui covers the cards), so the acts are pinned off.
+beforeEach(() => { setFeature('acts', false); });
+afterEach(() => { setFeature('acts', null); });
 
 describe('Defend: states and targets', () => {
   it('a fresh company defends its frontier: the next party and its threat read on the button', () => {
@@ -115,8 +116,10 @@ describe('Defend: states and targets', () => {
   it('every dungeon cleared: Defend replays the deepest one', () => {
     const c0 = newPlayerCompany('nav-replay');
     const c = { ...c0, dungeons: c0.dungeons.map(d => ({ ...d, cleared: true })) };
-    const s = defendState(c, { party: 'Somebody', threat: 'even' });
-    expect(s.status).toBe('Even · Replay · Somebody');
+    // H1 h1-033: the one odds word (engine/odds.ts ODDS_WORD); a party name that would overflow the line drops (C3)
+    const s = defendState(c, { party: 'Bob', threat: 'even' });
+    expect(s.status).toBe('Even odds · Replay · Bob');
+    expect(defendState(c, { party: 'Somebody', threat: 'even' }).status).toBe('Even odds · Replay');
     expect(s.target).toBe(c.dungeons.at(-1)!.n);
   });
 });
@@ -198,8 +201,10 @@ describe('V04App navigation', () => {
       await click(b);
     }
   };
-  const mount = async (save?: string) => {
-    if (save) localStorage.setItem(V04_SAVE_KEY, save);
+  // v0.36.1 (lead): the intro walkthrough is live, so a brand-new company starts in it (v1-intro-* tests cover that).
+  // These tests are about an established player's navigation: with no save given they open the 0.5 h golden company.
+  const mount = async (save: string = fixture('0.5h')) => {
+    localStorage.setItem(V04_SAVE_KEY, save);
     const { V04App } = await import('../src/v04/ui/V04App');
     reactAct(() => root.render(<V04App />));
     await settle(10);
@@ -290,6 +295,10 @@ describe('V04App navigation', () => {
     // Head Office shows the buyout inline (six buildings); the Investor Buyout drawer is still on the Rank room (the HUD ring)
     await click([...document.querySelectorAll<HTMLButtonElement>('button')].find(b => /Open Company$/.test(b.getAttribute('aria-label') ?? '')));
     await vi.waitFor(() => expect(document.querySelector('[data-spot="buyout"]')).not.toBeNull(), { timeout: 5000 });
+    // v0.36.1: with the intro switch live, an established company's first Company visit can open its Case Files guide by
+    // itself; close whatever the game opened, as a player would, so this test starts from the room with no sheet.
+    for (let i = 0; i < 4 && document.querySelector('[role="dialog"]'); i++) await escape();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
     await click(document.querySelector('[data-spot="buyout"]'));
     await settle(20);
     const buyout = dialog('Investor Buyout')!;

@@ -8,7 +8,7 @@
  * The bar is drawn above every sheet and full screen (a portal to <body>, over the scrims); sheets and full screens
  * stop above it (v2-gobar.css reads `html[data-gobar]`). It is the game's only bar (Tommy approved; live since v0.34, and the old tab bar and the `goBar` switch are gone, lead 2026-12-27).
  */
-import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useBack } from '../nav';
 import { createPortal } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
@@ -52,6 +52,36 @@ export interface GoHandlers {
   onCollect?: () => void;
 }
 
+// ---------------------------------------------------------------- one red primary per screen (lead, with S2, 2026-12-27)
+// GO is the one constant primary. A page button that does what GO's task does goes secondary; a page button for a
+// different action stays primary and marks itself `data-page-primary`, and GO then shows in its neutral style
+// (v2-gobar.css). GO publishes the task it shows; pages read it with `useCurrentGoTask` or `usePagePrimary`.
+let shownTask: GoTask | null = null;
+const taskListeners = new Set<() => void>();
+const subscribeTask = (f: () => void) => { taskListeners.add(f); return () => { taskListeners.delete(f); }; };
+/** The bar sets the task it shows (null when it is gone). Exported for tests. */
+export function publishGoTask(t: GoTask | null): void {
+  if (t?.id === shownTask?.id && t?.text === shownTask?.text && t?.disabled === shownTask?.disabled) return;
+  shownTask = t ? { ...t } : null;
+  for (const f of [...taskListeners]) f();
+}
+/** The task GO shows right now (null before the bar mounts). */
+export const currentGoTask = (): GoTask | null => shownTask;
+/** React: the task GO shows, kept current. */
+export const useCurrentGoTask = (): GoTask | null => useSyncExternalStore(subscribeTask, currentGoTask, () => null);
+/** GO's task ids that start or reopen a raid, for a page button that does the same ("Next raid", the Town's Defend). */
+export const GO_RAID_IDS: readonly string[] = ['defend', 'resume-raid'];
+/**
+ * A page's own red button. `same`: the GO task ids that do what this button does. When GO shows one of them the
+ * button is a duplicate: render it secondary (`primary` false). Otherwise keep it primary and spread `mark` on it, so
+ * GO turns neutral while it is on screen.
+ */
+export function usePagePrimary(same: readonly string[]): { primary: boolean; mark: { 'data-page-primary'?: '' } } {
+  const go = useCurrentGoTask();
+  const duplicate = !!go && !go.disabled && same.includes(go.id);
+  return { primary: !duplicate, mark: duplicate ? {} : { 'data-page-primary': '' } };
+}
+
 /** GO's pick: the task, the engine row behind it (when there is one), and the rows after it (long-press GO). */
 export interface GoPick {
   task: GoTask; step?: NextStep; more?: Task[];
@@ -74,13 +104,14 @@ const isRaid = (t: Task) => t.tier === 'raid' || 'defend' in t.go || 'resume' in
  * controls are the task). On the Dungeons page GO is Defend (the case study's mock-up: "Dungeons · GO Defend · Even
  * odds"), and the engine's rows stay a long press away; elsewhere Defend is the list's last row.
  */
-export function goTaskOf(c: CompanyState, defend: DefendState, now: number, today: string, opts: { raidOnScreen?: boolean; room?: Room } = {}): GoPick {
+export function goTaskOf(c: CompanyState, defend: DefendState, now: number, today: string, opts: { raidOnScreen?: boolean; room?: Room; awayOpen?: boolean } = {}): GoPick {
+  // H1 h1-031/h1-032/h1-034 (Q3's B2, the lead's ruling): while "While you were away" is open, GO is that sheet's own
+  // action ("Collect all", else "Close") and nothing behind it, above a raid in progress, a loss or a Risky fix. Defend
+  // reads 'collect' only with no raid on, so the app also passes `awayOpen`.
+  if (opts.awayOpen || defend.mode === 'collect') return { task: awaySummary(c, now).meaningful ? { id: 'away-collect', text: 'Collect all' } : { id: 'away-close', text: 'Close' } };
   if (c.raid) return opts.raidOnScreen
     ? { task: { id: 'in-raid', text: `Raid in progress · D${c.raid.dungeon}`, disabled: true } }
     : { task: { id: 'resume-raid', text: `Resume raid · D${c.raid.dungeon}` } };
-  // H1 h1-031 (Q3's B2): while "While you were away" is up (Defend reads 'collect'), GO is that sheet's Collect all and
-  // nothing behind it.
-  if (defend.mode === 'collect') return { task: awaySummary(c, now).meaningful ? { id: 'away-collect', text: 'Collect all' } : { id: 'away-close', text: 'Close' } }; // h1-032: the sheet's primary
   const defendPick = defendTask(defend);
   // The Dungeon 1 walkthrough (E6) teaches Defend first: GO is Defend until the next-step helper is taught.
   // H1 h1-031 (Q3's B1): a go-there task whose place is already on screen is done as far as GO can take it (the player
@@ -123,17 +154,18 @@ export function runGoTask(c: CompanyState, task: GoTask, step: NextStep | undefi
  * GO's task, read off the urgent render (useDeferredValue): a Defend tap or a purchase paints first, then GO catches up,
  * so the bar never slows the tap that changed the company.
  */
-export function useGoTask(company: CompanyState, defend: DefendState, now: number, today: string, opts: { raidOnScreen?: boolean; off?: boolean; room?: Room }) {
+export function useGoTask(company: CompanyState, defend: DefendState, now: number, today: string, opts: { raidOnScreen?: boolean; off?: boolean; room?: Room; awayOpen?: boolean }) {
   const c = useDeferredValue(company);
   const d = useDeferredValue(defend);
   const minute = Math.floor(now / 60_000); // the engine's clock reads move per minute, not per tick
-  const { raidOnScreen, off, room } = opts;
+  const { raidOnScreen, off, room, awayOpen } = opts;
   const odds = useOddsVersion(); // H1: the odds-ranked fix after a loss arrives once its reads finish
   return useMemo(() => {
     if (off) return null; // the switch is off: no reads at all
+    if (awayOpen) return goTaskOf(company, defend, now, today, { awayOpen }); // h1-034: the sheet's action, at once (not deferred)
     try { return goTaskOf(c, d, now, today, { raidOnScreen, room }); }
     catch { return { task: defendTask(d) } as GoPick; } // never a broken bar: Defend stands in
-  }, [c, d, minute, today, raidOnScreen, off, room, odds]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [c, d, minute, today, raidOnScreen, off, room, odds, awayOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 export interface GoBarProps {
@@ -177,6 +209,8 @@ function useSlimMark(slim: boolean) {
 export function GoBar({ task, onGo, list, onPick, canBack, onBack, onTown, atTown, townDot, inline }: GoBarProps) {
   useGoBarMark();
   useSlimMark(task.id === 'in-raid');
+  useEffect(() => { publishGoTask(task); }, [task]); // one red primary per screen: pages compare with GO's task
+  useEffect(() => () => publishGoTask(null), []);
   const lineId = useId();
   const menuId = useId();
   const [open, setOpen] = useState(false);

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { quietVeterans } from '../src/v04/engine/intro/progress';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { layoutOf, newDungeon, station, stationedIn, type DungeonState } from '../src/v04/engine/dungeon';
 import { walk } from '../src/v04/engine/board';
@@ -7,6 +6,9 @@ import { abandonRaid, chooseBuild, chooseMemo, choosePath, finishRaid, nextDie, 
 import { simulateBattle } from '../src/v04/engine/battle';
 import { partiesToClear, heroLevel } from '../src/v04/engine/data05';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
+// v0.36.1 (the walkthrough live): decodeSave files an established company as past the orientation offer, as the app's
+// introSync does after every action, so a round trip is compared with the company as the app holds it.
+import { quietVeterans as asApp } from '../src/v04/engine/intro/progress';
 import { deepestCleared, investorBuyout } from '../src/v04/engine/buyout';
 import { tileText } from '../src/v04/engine/content05';
 import {
@@ -289,15 +291,14 @@ describe('v0.7b Expansion Divisions: progress, buyout, determinism and saves', (
   it('save round trip keeps every division field; old saves load into Headquarters', () => {
     let c = startRaid(openDivision('postal'), 1);
     c = rollDie(aimAt(c, corridorish(c.dungeons[0]!), 'sorting'));
-    // v0.36.1 (intro live): decodeSave quiets the orientation for an established company once (quietVeterans); compare like for like.
-    expect(decodeSave(encodeSave(c))).toEqual(quietVeterans(c));
+    expect(decodeSave(encodeSave(c))).toEqual(asApp(c));
     const twoParked = switchDivision(switchDivision(openDivision('postal'), 'hq', 0), 'kitchen', 0);
     const kitchen = rollDie(startRaid(station(twoParked, 1, { kind: 'boss', gate: 'final' }, [twoParked.monsters[1]!.uid]), 1));
     expect(Object.keys(kitchen.divisions!).sort()).toEqual(['hq', 'postal']);
-    expect(decodeSave(encodeSave(kitchen))).toEqual(quietVeterans(kitchen));
+    expect(decodeSave(encodeSave(kitchen))).toEqual(asApp(kitchen));
     const old = newCompany('old');
     const loaded = decodeSave(encodeSave(old));
-    expect(loaded).toEqual(quietVeterans(old));
+    expect(loaded).toEqual(old);
     expect(activeDivision(loaded)).toBe('hq');
     expect(loaded.division).toBeUndefined();
   });

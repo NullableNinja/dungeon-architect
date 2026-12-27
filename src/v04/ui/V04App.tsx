@@ -563,7 +563,7 @@ export function V04App() {
   // K1 GO bar (navigation case study, Phase 1; the only bar since the lead's 2026-12-27 ruling): ‹ Back · GO · Town over every sheet and full screen.
   // GO reads the Menu's "What should I do next?" engine off the urgent render; the Ready-for-Dungeon-N prompt stays in
   // the Menu (it runs scratch raids), until H1's one next-task engine lands.
-  const goTask = useGoTask(company, defendNow, clock, today, { raidOnScreen: raidMode, room });
+  const goTask = useGoTask(company, defendNow, clock, today, { raidOnScreen: raidMode, room, awayOpen }); // H1 h1-034: the away sheet's action first
   // H1 h1-031: GO's Collect all while the away sheet is up banks the haul and closes the sheet (as its own button).
   const goHandlers = { act, go, onDefend: defend, onFix: fix, onCollect: () => { act(c => collectAll(c, Date.now()), 'coin'); closeAwayAndFile(); } };
   const goRows = goTask ? goList(goTask) : [];
@@ -609,7 +609,7 @@ export function V04App() {
         ? <div className="v4-banner" role="alert">Your saved company comes from a newer version of the game. It has not been changed. Update this one to load it (Settings shows when a new version is ready). Playing here won’t save until you update, restore a backup or start a new company in Settings.</div>
         : <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you restore a backup or start a new company in Settings.</div>)}
       {saveFailed /* v0.9.2 R-004 */}
-      {room === 'town' && <TownScreen company={company} now={clock} today={today} onGo={go} act={act} onDefend={defend} />}
+      {room === 'town' && <TownScreen key={townKey} company={company} now={clock} today={today} onGo={go} act={act} onDefend={defend} />}
       {room === 'dungeons' && dungeons}
       <Suspense fallback={null}>
       {/* bundle budget (lead): the HQ desk is a lazy tab like Crew */}{room === 'hq' && <HqDeskScreen company={company} act={act} now={clock} today={today} groups={hqGroups(company, clock, today, companyBadge(company))}

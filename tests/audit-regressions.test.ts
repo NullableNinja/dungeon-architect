@@ -1,17 +1,20 @@
 /** Regression tests for the mechanics audit fixes (docs/27_MECHANICS_AUDIT.md). Each test failed before its fix. */
 import { describe, expect, it } from 'vitest';
-import { quietVeterans } from '../src/v04/engine/intro/progress';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { claimIncome, dungeonOf, hireManager, pendingIncome } from '../src/v04/engine/dungeon';
 import { addXp, grantItem, itemValue } from '../src/v04/engine/actions';
 import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, rollDie, startRaid } from '../src/v04/engine/raid';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
+import { quietVeterans } from '../src/v04/engine/intro/progress';
 import { monsterStats } from '../src/v04/engine/stats';
 import { CONTENT } from '../src/v04/engine/content';
 import { MAX_RANK } from '../src/v04/engine/data';
 
 const H = 3_600_000;
 const reload = (c: CompanyState) => decodeSave(encodeSave(c));
+/** v0.36.1 (the walkthrough live): the app files an established company as past the orientation offer after every action
+ * (introSync's quietVeterans), and decodeSave does the same on load; the company as the app holds it is the expected side. */
+const asApp = (c: CompanyState) => quietVeterans(c);
 function playOut(c: CompanyState, guard = 600): CompanyState {
   for (let i = 0; i < guard && c.raid; i++) {
     const r = c.raid;
@@ -146,8 +149,7 @@ describe('A-01: damaged saves load into a playable company', () => {
   it('well-formed saves are untouched (round trip identical)', () => {
     let c = overpowered(newCompany('same'));
     c = playOut(startRaid(c, 1));
-    // v0.36.1 (intro live): decodeSave quiets the orientation for an established company once (quietVeterans); compare like for like.
-    expect(reload(c)).toEqual(quietVeterans(c));
+    expect(reload(c)).toEqual(asApp(c));
   });
 });
 
@@ -179,8 +181,7 @@ describe('A-19: promoting an employee frees the donors\' posts in parked divisio
     const parked = Object.values(c.divisions ?? {}).flatMap(list => list ?? []);
     const posted = parked.flatMap(d => [...Object.values(d.rooms).flat(), ...d.bosses.mini, ...d.bosses.mid, ...d.bosses.final]);
     expect(posted).not.toContain('m:101');
-    // v0.36.1 (intro live): decodeSave quiets the orientation for an established company once (quietVeterans); compare like for like.
-    expect(reload(c)).toEqual(quietVeterans(c));
+    expect(reload(c)).toEqual(asApp(c));
   });
 });
 
@@ -213,8 +214,7 @@ describe('audit guards: seams that hold', () => {
     const straight = playOut(start);
     let c = start;
     for (let i = 0; i < 600 && c.raid; i++) c = reload(playOut(c, 1));
-    // v0.36.1 (intro live): decodeSave quiets the orientation for an established company once (quietVeterans); compare like for like.
-    expect(encodeSave(c)).toBe(encodeSave(quietVeterans(straight)));
+    expect(encodeSave(c)).toBe(encodeSave(asApp(straight)));
   });
   it('a knocked-out monster stays knocked out when moved to another post mid-raid', async () => {
     const { station } = await import('../src/v04/engine/dungeon');

@@ -9,8 +9,8 @@ export const SAVE_KEY = 'dungeon-architect:v04:company';
  * src/v04/engine/features.ts on; a normal build has them all off. Specs read a switch the way the game does.
  */
 export const PREVIEW = process.env.VITE_PREVIEW === '1';
-/** v0.36.1 (Tommy): switches on in every build (`true` in features.ts). */
-const LIVE_SWITCHES = new Set(['intro', 'acts', 'names2']);
+/** Switches on in every build (`true` in features.ts: the v0.36.1 demo set and v0.36.2's acts). */
+const LIVE_SWITCHES = new Set(['intro', 'names2', 'recruitTiers', 'trueScale', 'leapfrog', 'rivalLadder', 'acts']);
 export const featureOn = (id) => PREVIEW || LIVE_SWITCHES.has(id);
 
 /**
@@ -268,3 +268,24 @@ export async function checkScreen({ page, errors }, info, name) {
   await mkdir(dirname(path), { recursive: true });
   await page.screenshot({ path, fullPage: true, animations: 'disabled', scale: 'css' });
 }
+
+/**
+ * One red primary per screen (lead, with S2, 2026-12-27): the visible buttons drawn in deep red, GO included. A button
+ * counts when its own background, or its ::before / ::after (the paper skin paints there), is a saturated red. Returns
+ * a short label per button.
+ */
+export const redPrimaries = page => page.evaluate(() => {
+  const red = s => { const n = (s.match(/[\d.]+/g) || []).map(Number); if (n.length < 3 || (n.length > 3 && n[3] === 0)) return false; const [r, g, b] = n; return r >= 120 && r > 2 * g && r > 2 * b; };
+  const paints = cs => [cs.backgroundColor, ...(cs.backgroundImage.match(/rgba?\([^)]*\)/g) || [])];
+  const out = [];
+  for (const el of document.querySelectorAll('button, a[href], [role="button"]')) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 24 || r.height < 24 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) continue;
+    if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    const hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
+    if (!hit || !(hit === el || el.contains(hit))) continue; // covered (a sheet over it): not on screen
+    const layers = [getComputedStyle(el), getComputedStyle(el, '::before'), getComputedStyle(el, '::after')];
+    if (layers.some(cs => paints(cs).some(red))) out.push(`${[...el.classList].slice(0, 3).join('.')} "${(el.textContent || '').trim().slice(0, 28)}"`);
+  }
+  return out;
+});

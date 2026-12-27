@@ -4,8 +4,8 @@ import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-ins for fixtures and the source scan; the browser project has no Node types.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { setFeature } from '../src/v04/engine/features';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { setFeature } from '../src/v04/engine/features'; // v0.36.1: the legacy first-raid blocks pin `intro` off
 import { V04_SAVE_KEY, decodeSave, encodeSave } from '../src/v04/engine/save';
 import { resetGuide } from '../src/v04/ui/guide/queue';
 import { BUILD } from '../src/v04/ui/buildInfo';
@@ -42,11 +42,6 @@ const fixture = (name: string) => readFileSync(`tests/fixtures/saves/${name}.jso
 
 /** Names of the people and tools that build the game: never in a line a player reads. */
 const INTERNAL = /\b(Claude|ChatGPT|Codex|Anthropic|OpenAI)\b/;
-
-// v0.36.1: the Dungeon 1 walkthrough is live and replaces this first session (its staged raids, the supervisor at b9,
-// one guide voice: tests/v1-intro-*). This file guards the walkthrough-off path, so the switch is pinned off here.
-beforeEach(() => { setFeature('intro', false); });
-afterEach(() => { setFeature('intro', null); });
 
 describe('hotfix-001: Settings shows players a version, not a developer note', () => {
   let host: HTMLDivElement, root: Root;
@@ -257,6 +252,10 @@ describe('hotfix-005: the auto-merge sheet separates the count from the note', (
 });
 
 describe('hotfix-006: an Interim Supervisor seated an hour ago shows and pays what it earned', () => {
+  // v0.36.1 (the walkthrough live): this is the v0.8 first-raid and Interim Supervisor path, which runs with `intro` off; a
+  // new company now starts in the Dungeon 1 walkthrough (tests/v1-intro-*.test.ts), so the block pins the switch off.
+  beforeAll(() => setFeature('intro', false));
+  afterAll(() => setFeature('intro', null));
   const H = 3_600_000;
   /** A fresh company whose first raid was won outside the app (no clock-in), last active `ago` ms before now. */
   const seated = (now: number, ago: number): CompanyState => {
@@ -303,6 +302,10 @@ describe('hotfix-006: an Interim Supervisor seated an hour ago shows and pays wh
 });
 
 describe('hotfix-007: a fresh company\u2019s first raid is a guaranteed teaching win', () => {
+  // v0.36.1 (the walkthrough live): this is the v0.8 first-raid and Interim Supervisor path, which runs with `intro` off; a
+  // new company now starts in the Dungeon 1 walkthrough (tests/v1-intro-*.test.ts), so the block pins the switch off.
+  beforeAll(() => setFeature('intro', false));
+  afterAll(() => setFeature('intro', null));
   type Play = 'auto' | 'first' | 'last' | 'random';
   /** Play a new company's first raid to the end: Auto as the app's Auto-continue plays it, or by hand. */
   const firstRaid = (seed: string, how: Play) => {
