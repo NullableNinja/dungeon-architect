@@ -209,8 +209,11 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
     expect(duringFirstDungeon(c)).toBe(true);
     expect(ids(c)).toEqual(['dungeons']); // v0.36.1: the walkthrough (`intro`) is live; a new company's Town is Dungeons alone until b4
     setFeature('intro', false);
-    try { expect(ids(c)).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice']); } // without it: the open ones (the Notice Board opens later)
-    finally { setFeature('intro', null); }
+    try {
+      expect(ids(c)).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice']); // without it: the open ones (the Notice Board opens later)
+      setFeature('buildingLevels', true); // the lead: building levels never reveal what Dungeon 1 hides
+      expect(ids({ ...c, buildings: newBuildings() } as CompanyState)).not.toContain('noticeboard');
+    } finally { setFeature('intro', null); setFeature('buildingLevels', null); }
     expect(ids(load('3h'))).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard']);
   });
 });

@@ -13497,3 +13497,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-town-068 -->
 ### 20261226-claude-v1-town-068 — merge `claude/v1-h1` (grandfathering, cec56423 and later) into `claude/v1-town`
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). The same union lines as -066 conflicted in `features.ts` and `newPlayer.ts`; ours is kept: `leapfrog: true` from v0.36.1, plus `acts` and `buildingLevels`. The ledger keeps both sides, with duplicate blocks removed. Gates: tsc 0. [Work log](worklogs/claude/20261226-claude-v1-town-068.md).
+
+<!-- change: 20261226-claude-v1-town-069 -->
+### 20261226-claude-v1-town-069 — Town: building levels never reveal what Dungeon 1 hides (the Notice Board stays off the street in D1)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's ruling ("a real bug": levels only decide what's inside once a building is shown).
+- During Dungeon 1, a building that opens with a department (the Notice Board, Daily Briefing) stays hidden, even when building levels have unlocked it at Head Office Lv 1.
+- town.e2e's D1 step expects it hidden again under either switch set. The Blacksmith step keeps taking a ready Expand first (the lead: "update the spec to expect Expand").
+- Gates: tsc 0; town 32/32; town e2e 6/6 in preview; town and a11y e2e 20/20 live. [Work log](worklogs/claude/20261226-claude-v1-town-069.md).
