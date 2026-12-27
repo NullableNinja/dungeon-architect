@@ -13449,3 +13449,29 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-065 -->
 ### 20261227-claude-v1-k1-065 — The Expand section takes H1's buildings engine as is (buildingTrack, buildingUpgrading, buildingSkipCost, finishBuildingNow; the engine's `line` for refusals)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). The integration registers `engine/buildings` directly. k1-expand 7/7; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-k1-065.md).
+<!-- change: 20261226-claude-v1-town-062 -->
+### 20261226-claude-v1-town-062 — features.ts (lead-owned): the v0.36.1 demo set on (intro, names2, recruitTiers, trueScale, leapfrog, rivalLadder)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction for v0.36.1 tonight.
+- Six switches change from `P` (preview only) to `true`. A separate commit, per doc 78 §3.
+- With them on, 66 unit tests fail across many streams. S7's single failure is fixed in -063; the rest belong to their owners and are listed for the lead in the work log.
+- Town and Directory e2e (town, nav-depth, a11y, bestiary, tabs): 98/98. [Work log](worklogs/claude/20261226-claude-v1-town-062.md).
+
+<!-- change: 20261226-claude-v1-town-063 -->
+### 20261226-claude-v1-town-063 — v1-town test follows the live walkthrough (v0.36.1)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). With `intro` live, a new company's Town is Dungeons alone until the walkthrough's b4 (the intended behaviour). The Dungeon 1 test asserts that, and checks the hidden-while-closed rule with `intro` off. Gates: town 31/31. [Work log](worklogs/claude/20261226-claude-v1-town-063.md).
+
+<!-- change: 20261226-claude-v1-town-064 -->
+### 20261226-claude-v1-town-064 — merge `claude/v1-k1` (K1's Expand component, I1 rounds 53–54, ChatGPT art) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction to place K1's `BuildingExpand`.
+- Conflicts:
+  - the ledger: both sides kept;
+  - `features.ts`: K1's copy of the same v0.36.1 flip is taken, keeping E6's `acts: P`, which v1-k1 lacks.
+- Gates: tsc 0. [Work log](worklogs/claude/20261226-claude-v1-town-064.md).
+
+<!-- change: 20261226-claude-v1-town-065 -->
+### 20261226-claude-v1-town-065 — Building levels, the Town side: "Lv N" and the next unlock on each card; a ready level-up is its one-tap action; K1's Expand on the Notice Board page
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). docs/92, Tommy approved.
+- **Town cards and Directory rows (`town/levels.ts`):** each shows "Lv N" and one line: "Lv 3 opens Careers · 90K", "Lv 3 needs Dungeon 3 cleared", the countdown while it upgrades, or "Top level". A ready level-up becomes the card's action ("Expand · price"); Dungeons keeps Resume.
+- **Notice Board page:** `<BuildingExpand building="noticeboard">` sits at the top of S6's `NoticeBoardRoom.tsx`, placed by S7 with the lead's OK because S6 is busy.
+- **Switch:** everything reads H1's engine only through K1's registry, so it is inert until `buildingLevels` registers it.
+- **Gates:** tsc 0; vitest: the town tests pass (32/32, including a stand-in engine registered through the registry), and the remaining failures are the 60 other streams' v0.36.1 flip failures. Town and a11y e2e 20/20. Entry 552,361 / 575,000. [Work log](worklogs/claude/20261226-claude-v1-town-065.md).

@@ -19,6 +19,7 @@ import { artIdOf, standsIn, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partM
 import { TAVERN_ACT1, duringFirstDungeon, HUB, hubCards, hubShown, trainMax, trainMaxCost, type HubCard } from '../src/v04/ui/town/hub';
 import { claimBriefing, noticesSummary } from '../src/v04/ui/notices/summary';
 import { blacksmithCard } from '../src/v04/ui/blacksmithCard';
+import { registerBuildingLevels } from '../src/v04/ui/kit/expand/api';
 import { resetTownMemory, TownScreen } from '../src/v04/ui/town/TownScreen';
 import { overlays } from '../src/v04/ui/shell/overlay';
 import type { NavTarget } from '../src/v04/ui/rooms';
@@ -206,7 +207,10 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
   it('during Dungeon 1 a closed building is hidden; after it, every building shows (closed ones fenced)', () => {
     const c = newPlayerCompany('town-d1');
     expect(duringFirstDungeon(c)).toBe(true);
-    expect(ids(c)).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice']); // the Notice Board opens later
+    expect(ids(c)).toEqual(['dungeons']); // v0.36.1: the walkthrough (`intro`) is live; a new company's Town is Dungeons alone until b4
+    setFeature('intro', false);
+    try { expect(ids(c)).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice']); } // without it: the open ones (the Notice Board opens later)
+    finally { setFeature('intro', null); }
     expect(ids(load('3h'))).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard']);
   });
 });
@@ -351,6 +355,32 @@ describe('the Town screen', () => {
       expect(document.querySelector('.tw-card[data-hub="tavern"] .tw-st')!.textContent).toBe(TAVERN_ACT1);
       expect(dir().querySelector('[data-go="tavern"]')!.classList.contains('is-locked')).toBe(true);
     } finally { setFeature('acts', null); }
+  });
+  it('building levels (docs/92): with the engine registered, each card shows "Lv N" and its next unlock; a ready level-up is the card action', () => {
+    const c = load('3h'); const now = Date.now(); const started: string[] = [];
+    const api = {
+      buildingLevel: () => 2,
+      nextBuildingLevel: (_c: CompanyState, id: string) => (id === 'headoffice' ? null : { level: 3, unlocks: ['careers'], cost: id === 'mixer' ? 1 : 1e15, requires: { clear: 3 }, timerMs: 0 }),
+      canUpgradeBuilding: (_c: CompanyState, id: string) => (id === 'mixer' ? { ok: true as const } : { ok: false as const, reason: 'Needs Dungeon 3' }),
+      startBuildingUpgrade: (x: CompanyState, id: string) => { started.push(id); return x; },
+      buildingLevels: () => [],
+      buildingUpgrade: (_c: CompanyState, id: string) => (id === 'blacksmith' ? { to: 3, doneAt: now + 90_000 } : undefined),
+    };
+    const acts: ((x: CompanyState) => CompanyState)[] = [];
+    try {
+      registerBuildingLevels(api as never);
+      render(c, () => {}, (fn => { acts.push(fn as never); }) as Act, now);
+      const card = (id: string) => document.querySelector(`.tw-card[data-hub="${id}"]`)!;
+      expect(card('mixer').querySelector('.tw-lv')!.textContent).toBe(' Lv 2');
+      expect(card('mixer').querySelector('.tw-act')!.textContent).toMatch(/^Expand · /); // ready: the card's one-tap action
+      expect(card('tavern').querySelector('.tw-lvline')!.textContent).toMatch(/^Lv 3 opens .+ · /); // short of gold: the price
+      expect(card('blacksmith').querySelector('.tw-lvline')!.textContent).toMatch(/^Lv 3 in 1:3\d$/); // upgrading: the countdown
+      expect(card('headoffice').querySelector('.tw-lvline')!.textContent).toBe('Top level');
+      reactAct(() => { card('mixer').querySelector<HTMLButtonElement>('.tw-act')!.click(); });
+      acts.at(-1)!(c); expect(started).toEqual(['mixer']);
+    } finally { registerBuildingLevels(null); }
+    render(c, () => {}, undefined, now);
+    expect(document.querySelector('.tw-lv')).toBeNull(); // switch off / no engine: nothing
   });
   it('E9 leapfrog (preview): the clearance line has its place over the cards only while the switch is on', () => {
     setFeature('leapfrog', false);
