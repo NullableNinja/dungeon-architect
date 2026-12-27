@@ -22,6 +22,7 @@ import { withReward } from '../reward/store'; // v1.0 B8: the permanent-supervis
 import { permanentMoment } from '../reward/moments';
 import { BulkControl, useBulkMode } from './BulkControl';
 import './empire.css';
+import { takeBranchRequest } from './branchRequest';
 import { BranchOfficesRoom } from '../hq/BranchOfficesRoom'; // S5 for R5: the Lane 4 room
 
 /**
@@ -146,11 +147,10 @@ export function BranchSheet({ company, row }: { company: CompanyState; row: Bran
 }
 
 /** Company-room entry row (and the welcome-back sheet's "Open Branch Offices"). */
-let pendingOpen = false;
-export function requestBranchOffices() { pendingOpen = true; if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('da:empire-branches')); }
+export { requestBranchOffices } from './branchRequest'; // kept here for existing callers
 export function BranchOfficesButton({ company, act, defaultOpen = false }: { company: CompanyState; act: Act; defaultOpen?: boolean }) {
-  const [open, setOpen] = useState(() => { const o = defaultOpen || pendingOpen; pendingOpen = false; return o; });
-  useEffect(() => { const on = () => { pendingOpen = false; setOpen(true); }; window.addEventListener('da:empire-branches', on); return () => window.removeEventListener('da:empire-branches', on); }, []);
+  const [open, setOpen] = useState(() => { const o = takeBranchRequest(); return defaultOpen || o; });
+  useEffect(() => { const on = () => { takeBranchRequest(); setOpen(true); }; window.addEventListener('da:empire-branches', on); return () => window.removeEventListener('da:empire-branches', on); }, []);
   const supervised = company.dungeons.filter(d => d.manager).length, cleared = company.dungeons.filter(d => d.cleared).length;
   const ready = levelAllPlan(company, windowChoice, Date.now()).buys.length > 0;
   return <>

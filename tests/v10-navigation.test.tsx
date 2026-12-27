@@ -219,7 +219,7 @@ describe('V04App navigation', () => {
     await click(bar('dungeons'));
     expect(title()).toBe('Dungeons');
     await click(bar('crew'));
-    expect(title()).toBe('Crew');
+    expect(title()).toBe('Monster Mixer');
     expect(bar('crew').getAttribute('aria-current')).toBe('page');
     expect(bar('dungeons').getAttribute('aria-current')).toBeNull();
     expect(nav().querySelector('.v10-defend')).toBeTruthy(); // Defend on every screen
@@ -232,19 +232,19 @@ describe('V04App navigation', () => {
     await vi.waitFor(() => expect(document.querySelector('[data-hq="gear"]')).not.toBeNull(), { timeout: 5000 });
     await click(document.querySelector('[data-hq="gear"]'));
     await calm();
-    expect(title()).toBe('Gear');
+    expect(title()).toBe('Blacksmith');
     expect(bar('hq').getAttribute('aria-current')).toBe('true'); // opened from HQ, it sits under HQ
-    expect(document.querySelector('.v10-room-back')!.getAttribute('aria-label')).toBe('Back to Company HQ');
+    expect(document.querySelector('.v10-room-back')!.getAttribute('aria-label')).toBe('Back to Head Office');
     // A sheet over Gear: Escape closes it and the room stays.
     await click(document.querySelector('.v10-room-help'));
     expect(dialog('Employee Handbook')).toBeTruthy();
     await escape();
     expect(dialog('Employee Handbook')).toBeNull();
-    expect(title()).toBe('Gear');
+    expect(title()).toBe('Blacksmith');
     // Then one level at a time: the phone's Back (the same stack) and Escape.
     reactAct(() => { backStack.pop(); });
     await settle();
-    expect(title()).toBe('Company HQ');
+    expect(title()).toBe('Head Office');
     await escape();
     expect(title()).toBe('Town'); // a tab root goes back to the Town
     await escape(); // the root: nothing left to close, nothing changes
@@ -255,7 +255,7 @@ describe('V04App navigation', () => {
     expect(title()).toBe('Tavern');
     expect(bar('crew').getAttribute('aria-current')).toBe('true');
     await click(document.querySelector('.v10-room-back'));
-    expect(title()).toBe('Crew');
+    expect(title()).toBe('Monster Mixer');
   }, 30_000);
 
   it('drawers take focus, keep Tab inside, give it back on close, and never stack two deep', async () => {
@@ -366,10 +366,10 @@ describe('V04App navigation', () => {
     await click(document.querySelector('[data-hq="strategy_board"]'));
     await settle(20);
     expect(dialog('Strategy Board')).toBeTruthy();
-    expect(title()).toBe('Company');
+    expect(title()).toBe('Rank');
     await escape();
     expect(dialog('Strategy Board')).toBeNull();
-    expect(title()).toBe('Company HQ');
+    expect(title()).toBe('Head Office');
   }, 30_000);
 });
 
