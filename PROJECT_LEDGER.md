@@ -10608,6 +10608,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `claude/v1-build` `02a00e9` (v0.33.1) and E9 `befca54` (rival ladder engine behind the new `rivalLadder` switch, on in preview: 10 classes × 100 levels, agent power fixed at the trip start, Market Share every 10th level, survives a Buyout; leaf module keeps the entry lazy). `rivalLadder` is present in features.ts after the merge. Gates: tsc 0; vitest 273 files / 3728 passed / 228 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-046.md).
 - Merged claude/v1-build (80d5a425) and S7 (b8a19491). K1 c3ce9d10 is held per the lead.
 - Gates: tsc 0; vitest 3,710 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-029.md).
+<!-- change: 20261227-claude-demo1-050 -->
+### 20261227-claude-demo1-050 — remove two node_modules symlinks committed by mistake in demo1-049
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1).
+- What went wrong: demo1-049 was merged in a scratch worktree whose `node_modules` and `tests/e2e/node_modules` were symlinks to the main checkout. The ignore rule `node_modules/` (with a slash) matches directories only, not symlinks, so `git add -A` committed both links (in 1ad69cf9 and c0a12c5e), and they were pushed in 22d64674. A checkout of 22d64674 has `node_modules` as a link to an absolute path that does not exist elsewhere, so `npm ci` and the build break there.
+- Fix: both links are removed from the index, and `.gitignore` and `tests/e2e/.gitignore` also list `node_modules` without the slash, so a link is ignored too. No source change.
+- Evidence: after `npm ci` at the root and in tests/e2e, tsc 0. `git ls-files | grep node_modules` is empty. [Work log](worklogs/claude/20261227-claude-demo1-050.md).
+
 <!-- change: 20261227-claude-demo1-049 -->
 ### 20261227-claude-demo1-049 — v1-build 2c8ac234, K1, S7 Tavern card, S2 auto-after-clear, S5 rival ladder, H1 one live-odds design, S6 e2e hardening, S3 monster sheet, I2
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base f7de7087.
