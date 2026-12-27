@@ -11929,3 +11929,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-row2-pr104-sync-001 -->
 ### 20261227-codex-row2-pr104-sync-001 — Reconcile art PR #104
 - Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr104-sync-001.md).
+
+<!-- change: 20261227-codex-row2-sewer-001 -->
+### 20261227-codex-row2-sewer-001 — Row 2 Sewer Services battles and Dungeon Heart
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-sewer-backgrounds` into `codex/row2-vault-backgrounds`. Tommy's approved papercraft production rollout.
+- Repainted the four ordinary Sewer stages and Dungeon 4's active final gate with shift dispatch, a wastewater sampling desk, grate screenings, Lost Ducks Office and the Treatment Plant. The dedicated ordinary v1 and established final v4 sources keep their runtime IDs. Legacy and portrait artwork remain intact.
+- The official processor emitted five backdrops and checked 32 unique Sewer output slots. The scene validator passed all 16 slots. Both native 390 × 844 comparisons matched outside the arena. [Work log](worklogs/codex/20261227-codex-row2-sewer-001.md).
+
+<!-- change: 20261227-codex-row2-pr107-sync-001 -->
+### 20261227-codex-row2-pr107-sync-001 — Reconcile art PR #107
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr107-sync-001.md).

@@ -66,6 +66,20 @@ The ordinary and final v1 sources compile to the existing `vault-battle` and `va
 
 - New scenes use measured horizons y579–667. Maximum foreground edge share 0.616%, maximum horizon gap 22 px, closest same-kind pair 22.01/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The channels keep the unit lines clear above the open floor. The oblique galleries and receding tunnels use different depth and set silhouettes. The Treatment Plant keeps a smaller Heart at the far end of its cathedral.
 
+### Row 2 · Sewer Services repaint
+
+| Slot | Scene | Floor row | Strongest band |
+|---|---|---:|---:|
+| Battle v1 | Valve Junction shift dispatch with a valve manifold and clipped work orders | 614 | 613 |
+| Battle v2 | Overflow Channel sampling desk with sample jars and a split spout | 635 | 633 |
+| Battle v3 | Grate Gallery with a salvage screen and an umbrella caught by its handle | 620 | 619 |
+| Battle v4 | Lost Ducks Office with a hand-cranked tray for recovered rubber ducks | 614 | 608 |
+| Final v4 | Treatment Plant with a layered Heart in the pressure clarifier | 617 | 611 |
+
+The five 1536 × 1024 paintings keep tanks and wet work behind a dry, open actor floor. The largest strong floor-edge share is 0.0526%, and the closest ordinary-room thumbnail pair differs by 24.30/255. The phone cover crop preserves the central workplace mechanism in each scene.
+
+The dedicated `sewer-battle-v1.webp` source compiles to the existing `sewer-battle` asset. Dungeon 4’s final gate uses the repainted `sewer-boss_final-v4`. See the [updated Sewer contact sheet](contact_sewer.webp).
+
 ## SC-5 · Foundry Works
 
 - New scenes use measured horizons y579–673. Maximum foreground edge share 0.287%, maximum horizon gap 20 px, closest same-kind pair 22.23/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The three-quarter mill rooms keep the cogs, bellows and crucible prominent. Deep variants lead toward illuminated office and machinery silhouettes while the fight foreground stays empty.

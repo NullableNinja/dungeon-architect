@@ -729,14 +729,14 @@
       "biome": "sewer",
       "kind": "battle",
       "variant": 1,
-      "file": "../sewer/battle.webp",
-      "existing": true,
-      "place": "the valve junction",
+      "file": "sewer-battle-v1.webp",
+      "existing": false,
+      "place": "Valve Junction · Shift Dispatch",
       "camera": "straight",
       "floorBand": {
-        "y": 624,
-        "height": 400,
-        "estimated": true
+        "y": 614,
+        "height": 410,
+        "estimated": false
       }
     },
     {
@@ -749,8 +749,8 @@
       "place": "The Overflow Channel",
       "camera": "straight",
       "floorBand": {
-        "y": 636,
-        "height": 388,
+        "y": 635,
+        "height": 389,
         "estimated": false
       }
     },
@@ -764,8 +764,8 @@
       "place": "The Grate Gallery",
       "camera": "three_quarter",
       "floorBand": {
-        "y": 579,
-        "height": 445,
+        "y": 620,
+        "height": 404,
         "estimated": false
       }
     },
@@ -779,8 +779,8 @@
       "place": "Lost Ducks Office",
       "camera": "deep",
       "floorBand": {
-        "y": 585,
-        "height": 439,
+        "y": 614,
+        "height": 410,
         "estimated": false
       }
     },
@@ -959,8 +959,8 @@
       "place": "The Treatment Plant",
       "camera": "deep",
       "floorBand": {
-        "y": 593,
-        "height": 431,
+        "y": 617,
+        "height": 407,
         "estimated": false
       }
     },
