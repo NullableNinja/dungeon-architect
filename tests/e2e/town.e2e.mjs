@@ -125,6 +125,11 @@ test('a card’s action works on the card: Equip best on the Blacksmith', async 
   await dismissTip(page);
   await selectRoom(page, 'Town');
   const equip = page.locator('.tw-card[data-hub="blacksmith"] .tw-act');
+  // Building levels (docs/92, preview): a ready level-up is the card's one tap first. Expand (an instant level), then Equip best.
+  for (let i = 0; i < 4 && featureOn('buildingLevels') && /^Expand/.test(await equip.textContent()); i++) {
+    await equip.tap(); await page.waitForTimeout(200); // instant levels land at once; a timed one starts upgrading
+  }
+  if (featureOn('buildingLevels')) await expect(page.locator('.tw-card[data-hub="blacksmith"] .tw-lv')).not.toHaveText('Lv 1');
   await expect(equip).toHaveText(/^Equip best · \d+$/);
   await equip.tap();
   await expectRoom(page, 'town'); // done right here
@@ -152,7 +157,8 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'page'); // a new company's home is the Town
   await expectRoom(page, 'town');
   await expect(page.locator('.tw-slot.is-lot')).toHaveCount(0);
-  await expect(page.locator('.tw-card[data-hub="noticeboard"]')).toHaveCount(0); // closed during Dungeon 1: hidden
+  // closed during Dungeon 1: hidden. Building levels (docs/92, preview) open the Briefing at Head Office Lv 1, so it shows.
+  if (!featureOn('buildingLevels')) await expect(page.locator('.tw-card[data-hub="noticeboard"]')).toHaveCount(0);
   await checkScreen(app, info, 'town-fresh');
   await page.locator('.tw-district').tap();
   const dir = page.getByRole('dialog', { name: 'Town directory' });
