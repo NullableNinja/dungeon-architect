@@ -12945,3 +12945,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - With `acts` on and the company in Act 1 (`!actsAllows(c, 'tavern')`), the Tavern card is fenced: "Under new management · opens after Dungeon 3", no action, no badge. The Directory row shows the same, locked. Once the walkthrough is over it still stands on the street, rather than being hidden by `town_heroes`. Act 2 opens it.
 - With the switch off, `actsAllows` is always true, so live is unchanged.
 - Gates: tsc 0; vitest 4,269 passed; town and a11y e2e 20/20; town 6/6 in preview. [Work log](worklogs/claude/20261226-claude-v1-town-057.md).
+
+<!-- change: 20261226-claude-v1-town-058 -->
+### 20261226-claude-v1-town-058 — Town cards: "Monster Mixer" fits its card at 360 px (Q3)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). The thumbnail column goes from 36 to 32 px with a 6 px gap, and the card names get −0.02em letter-spacing. The Mixer's title is 108/108 px at 360 and 123/123 at 390, with no ellipsis. Gates: town and system-lint tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-058.md).
