@@ -8,6 +8,7 @@ import { lockText } from './locks';
 import { CLASSIFICATIONS, LADDER, isClassTop, ladderClassName, ladderGold, ladderIntel, ladderName, ladderOf, ladderOn, marketSharePct, nextLadderLevel } from '../../engine/rivalLadder';
 import { rosterOf } from '../../engine/siteVisitAgents';
 import { seniorityLevel } from '../../engine/siteVisitCore';
+import { FARM, farmPay, type FarmPay } from '../../engine/rivalLadderFarm';
 
 /** A Site Visit runs this many days (docs/54: "a 30-day Site Visit"). */
 export const VISIT_DAYS = 30;
@@ -54,4 +55,14 @@ export function ladderAgent(c: CompanyState, now: number): string | null {
   const free = rosterOf(d).filter(a => a.card !== away);
   if (!free.length) return null;
   return free.reduce((b, a) => (seniorityLevel(d?.agents[a.card]?.days ?? 0) > seniorityLevel(d?.agents[b.card]?.days ?? 0) ? a : b)).card;
+}
+
+// ---------------------------------------------------------------- Farm mode (E9; Tommy's "two sides"): set and forget
+export interface FarmRead { running: number | null; level: number; pending: FarmPay; perHour: number; maxHours: number }
+/** Farm mode's readout: the level farming (or the best cleared, to start), and what has piled up. Null before a clear. */
+export function farmRead(c: CompanyState, now: number): FarmRead | null {
+  if (!ladderOn()) return null;
+  const lad = ladderOf(c), running = c.rivalLadder?.farm?.level ?? null;
+  if (!lad.best && running === null) return null;
+  return { running, level: running ?? lad.best, pending: farmPay(c, now), perHour: FARM.tripsPerHour, maxHours: FARM.maxHours };
 }

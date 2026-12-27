@@ -10,7 +10,8 @@ import type { Act } from '../act';
 import { DialogScope } from '../focus';
 import { KitButton, LockChip } from '../kit';
 import { LiaisonDesk } from '../siteVisit/Liaison';
-import { competitorStatus, ladderAgent, ladderRead, VISIT_DAYS } from './competitor';
+import { competitorStatus, farmRead, ladderAgent, ladderRead, VISIT_DAYS } from './competitor';
+import { setFarm } from '../../engine/rivalLadderFarm';
 import { abbreviate } from '../../engine/format';
 import './boardroom.css';
 
@@ -31,6 +32,7 @@ export function CompetitorSection({ company: c, act, now = Date.now }: { company
   // opens the screen to watch; with nobody signed yet it opens the screen to recruit
   const ladder = s.stage === 'locked' ? null : ladderRead(c);
   const runLadder = ladder && s.stage === 'none' && !s.block;
+  const farm = ladder ? farmRead(c, now()) : null; // Farm mode: a cleared level on auto while you're away (the frontier stays by hand)
   const agent = runLadder ? ladderAgent(c, now()) : null;
   const primary = runLadder ? `Run Level ${ladder.level}` : s.primary;
   const sub = runLadder ? `+${abbreviate(ladder.gold)} gold · +${ladder.intel} Intel · Auto on` : s.block ?? s.sub;
@@ -55,6 +57,10 @@ export function CompetitorSection({ company: c, act, now = Date.now }: { company
         {ladder.sharePct > 0 && <small className="ca-share" data-market-share>Market Share +{ladder.sharePct}% gold, for good</small>}
       </>}
       {s.stage !== 'locked' && <KitButton variant="primary" wide className="bo-primary" data-ca-primary reason={s.block ?? undefined} sub={sub} onClick={go}>{primary}</KitButton>}
+      {farm && (farm.running !== null
+        ? <><small className="ca-farm" data-farming={farm.running}>Farming Level {farm.running} · {farm.perHour} trips an hour while you're away (up to {farm.maxHours} h){farm.pending.trips ? ` · ${farm.pending.trips} trip${farm.pending.trips === 1 ? '' : 's'} so far` : ''}</small>
+          <KitButton wide className="bo-primary" data-farm-stop onClick={() => act(x => setFarm(x, null, Date.now()), 'tap')}>Stop farming</KitButton></>
+        : <KitButton wide className="bo-primary" data-farm-start sub={`${farm.perHour} trips an hour while you're away · up to ${farm.maxHours} h`} onClick={() => act(x => { try { return setFarm(x, farm.level, Date.now()); } catch { return x; } }, 'tap')}>Farm Level {farm.level} · auto</KitButton>)}
     </section>
     {s.stage !== 'locked' && <LiaisonDesk company={c} />}{/* docs/58 §9.3: the Liaison wall, looks only */}
     {open && <DialogScope><Suspense fallback={null}><Screen company={c} act={act} onClose={() => setOpen(false)} /></Suspense></DialogScope>}
