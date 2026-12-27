@@ -11701,3 +11701,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-048 — K1: one back pattern, the shell's own duplicates (the title bar's ‹, the kit TitleBar's ‹) retire under the GO bar
 - Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.1. The bar's ‹ Back (the back stack) is the only back. `data-up` and `data-back` name where it goes.
 - **Gates:** tsc 0; vitest 4008 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-048.md).
+
+<!-- change: 20261227-claude-v1-k1-049 -->
+### 20261227-claude-v1-k1-049 — K1: evidence shot for the one back pattern (a drill-in title bar under the GO bar, 390×844)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). Evidence only. [Work log](worklogs/claude/20261227-claude-v1-k1-049.md).
