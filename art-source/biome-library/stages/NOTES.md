@@ -84,6 +84,20 @@ The dedicated `sewer-battle-v1.webp` source compiles to the existing `sewer-batt
 
 - New scenes use measured horizons y579–673. Maximum foreground edge share 0.287%, maximum horizon gap 20 px, closest same-kind pair 22.23/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The three-quarter mill rooms keep the cogs, bellows and crucible prominent. Deep variants lead toward illuminated office and machinery silhouettes while the fight foreground stays empty.
 
+### Row 2 · Foundry Works repaint
+
+| Slot | Scene | Floor row | Strongest band |
+|---|---|---:|---:|
+| Battle v1 | Forge Floor shift transfer with a crane claw over the hearth | 637 | 639 |
+| Battle v2 | Casting Line mold approval with a lifted die and lever press | 638 | 635 |
+| Battle v3 | Slag Yard scrap triage with a tipper cart and sorting screen | 647 | 645 |
+| Battle v4 | Tool Crib return window with tool hooks and a handoff slot | 632 | 635 |
+| Final v3 | Crucible Pour with the folded Heart in a molten ribbon | 636 | 636 |
+
+The five 1536 × 1024 paintings keep the hearth and foundry machinery behind a dry, open actor floor. The largest strong floor-edge share is 0%, and the closest ordinary-room thumbnail pair differs by 27.84/255. The phone cover crop preserves the central workplace mechanism in each scene.
+
+The dedicated `foundry-battle-v1.webp` source compiles to the existing `foundry-battle` asset. Dungeon 5’s final gate uses the repainted `foundry-boss_final-v3`. See the [updated Foundry contact sheet](contact_foundry.webp).
+
 ## SC-6 · Arcane Tower
 
 - New floor starts span y582–690. The maximum distance to the strongest horizon band is 22 px. Strong luminance edges cover at most 0.327% of the decoded floor sample. The closest same-kind thumbnails differ by 25.91/255 in mean RGB distance.

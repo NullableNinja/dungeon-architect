@@ -228,11 +228,6 @@
     }
    },
    "foundry": {
-    "battle": {
-     "floorTop": 0.582,
-     "floorHeight": 0.418,
-     "estimated": true
-    },
     "boss_mini": {
      "floorTop": 0.6152,
      "floorHeight": 0.3848,
@@ -247,6 +242,11 @@
      "floorTop": 0.6641,
      "floorHeight": 0.3359,
      "estimated": true
+    },
+    "battle": {
+     "floorTop": 0.6221,
+     "floorHeight": 0.3779,
+     "estimated": false
     }
    },
    "hr": {
@@ -1179,26 +1179,26 @@
     "battle": [
      {
       "place": "the forge floor",
-      "floorTop": 0.582,
-      "floorHeight": 0.418,
-      "estimated": true
+      "floorTop": 0.6221,
+      "floorHeight": 0.3779,
+      "estimated": false
      },
      {
       "place": "The Casting Line",
-      "floorTop": 0.6475,
-      "floorHeight": 0.3525,
+      "floorTop": 0.623,
+      "floorHeight": 0.377,
       "estimated": false
      },
      {
       "place": "The Slag Yard",
-      "floorTop": 0.6406,
-      "floorHeight": 0.3594,
+      "floorTop": 0.6318,
+      "floorHeight": 0.3682,
       "estimated": false
      },
      {
       "place": "The Tool Crib",
-      "floorTop": 0.583,
-      "floorHeight": 0.417,
+      "floorTop": 0.6172,
+      "floorHeight": 0.3828,
       "estimated": false
      }
     ],
@@ -1269,8 +1269,8 @@
      },
      {
       "place": "The Crucible Pour",
-      "floorTop": 0.6074,
-      "floorHeight": 0.3926,
+      "floorTop": 0.6211,
+      "floorHeight": 0.3789,
       "estimated": false
      },
      {
