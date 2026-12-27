@@ -11088,3 +11088,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-075 — Q2: v0.36.1 demo-set gate: ladder 21/21, two-sides+tiers green after an explicit switch-off fix; full-suite failures triaged as pinned
 - Date/Actor: 2026-12-27 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261227-claude-v1-q2-075.md).
+
+<!-- change: 20261227-claude-v1-q2-076 -->
+### 20261227-claude-v1-q2-076 — Q2: v0.36.1 demo-set gate complete: economy LONG 175/175 green; no real balance problem
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-076.md).
