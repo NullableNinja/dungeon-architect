@@ -10988,3 +10988,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-037 -->
 ### 20261227-claude-v1-s3-037 — company.ts: optional `trials` (free trial shifts), type only
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). Lead-approved, separate type-only commit. Old saves load with none. [Work log](worklogs/claude/20261227-claude-v1-s3-037.md).
+
+<!-- change: 20261227-claude-v1-s3-038 -->
+### 20261227-claude-v1-s3-038 — trial shifts, eager half: trialState.ts, and `finishRaid` ends trials (one line in S2's raid.ts)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). A tiny separate commit for S2's file, as the lead allowed. A save with no trials passes through unchanged. [Work log](worklogs/claude/20261227-claude-v1-s3-038.md).
