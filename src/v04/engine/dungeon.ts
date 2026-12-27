@@ -7,6 +7,7 @@ import { addTrapCost, alarmGates, bossSlots, boardSize, heroLevel, incomePerHour
 import { BOSS_GATES, THEME_IDS, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
 import { CHORD_LENGTH, boardLayout, shapeFamily, trapRunsOn, type BoardLayout, type ShapeId } from './board';
 import type { CompanyState } from './company';
+import { ladderGoldMult } from './rivalLadder'; // the rival ladder's Market Share
 import { talentBonus } from './talents';
 import { bump } from './lifetime';
 import { gemDustPerManagerHour } from './store/gemRules'; // E5 Store seam
@@ -490,7 +491,7 @@ export function claimIncome(c: CompanyState, n: number, now: number, addXp: (c: 
   const stamped = grantManagerGear(stamped0, n, income.items, `c${claims}`);
   const dust = (c.gemDust ?? 0) + income.gemDust;
   const gems = Math.floor(dust + 1e-9);
-  const banked: CompanyState = { ...bump(stamped, 'collects'), gold: stamped.gold + Math.round(income.gold * shareMult(c)), souls: stamped.souls + income.souls, gems: (c.gems ?? 0) + gems, gemDust: Math.max(0, dust - gems) };
+  const banked: CompanyState = { ...bump(stamped, 'collects'), gold: stamped.gold + Math.round(income.gold * shareMult(c) * ladderGoldMult(c)), souls: stamped.souls + income.souls, gems: (c.gems ?? 0) + gems, gemDust: Math.max(0, dust - gems) };
   // v0.7.2 training cap, applied to whoever worked the period (v0.8 X-04 banking passes the staff from before a move).
   const cap = trainingCapOf(c, n);
   const trainees = (worked?.uids ?? stationedIn(d)).filter(uid => (c.monsters.find(m => m.uid === uid)?.level ?? cap) < cap);

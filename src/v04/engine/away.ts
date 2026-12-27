@@ -1,3 +1,4 @@
+import { ladderGoldMult } from './rivalLadder'; // the rival ladder's Market Share
 import { addXp } from './actions';
 import { shareMult } from './buyout';
 import type { CompanyState } from './company';
@@ -41,7 +42,7 @@ export function awaySummary(c: CompanyState, now: number): AwaySummary {
     if (!inc.hours) continue;
     awayHours = Math.max(awayHours, Math.max(0, (now - d.lastClaim) / 3_600_000));
     hours = Math.max(hours, inc.hours);
-    const line = { n: d.n, hours: inc.hours, gold: Math.round(inc.gold * shareMult(c)), souls: inc.souls, xp: inc.xp, items: inc.items };
+    const line = { n: d.n, hours: inc.hours, gold: Math.round(inc.gold * shareMult(c) * ladderGoldMult(c)), souls: inc.souls, xp: inc.xp, items: inc.items };
     dungeons.push(line);
     gold += line.gold; souls += line.souls; items += line.items;
     // Gem dust carries from one claim to the next exactly as claimIncome banks it.

@@ -10336,3 +10336,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's request via the lead).
 - Adds `FEATURES.rivalLadder` (on in the preview) and the optional `rivalLadder` state, which survives a Buyout.
 - tsc 0. [Work log](worklogs/claude/20261227-claude-v1-e9-017.md).
+
+<!-- change: 20261227-claude-v1-e9-018 -->
+### 20261227-claude-v1-e9-018 — Competitor Analysis becomes a 1,000-level rival ladder (engine, behind `rivalLadder`)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Tommy, 2026-12-27).
+- **New `engine/rivalLadder.ts`:**
+  - the ladder: 10 classes × 100 levels, with the 8 firms rotating as themes;
+  - difficulty: ×1.015 a level, ×1.15 every 10th level, ×1.6 and one tier up at each class;
+  - agent power: company power^0.6 × an uncapped agent level × Field Training, fixed at the trip's start;
+  - pay for a completed trip: gold = max(expense claim, raidPot × (1 + L/100)), Intel by level, plus crates;
+  - first-clear milestones: +1 Market Share (+1% all gold) every 10th level, and a legendary ticket every 100th;
+  - Intel sinks: Head Office bonuses, the legendary forge, rare and epic recruits.
+- **Hooks:** Site Visit start, scale, tier, fight, report and filing, and the visit repair. Raid, Collect and away gold include Market Share.
+- With the switch off, nothing changes.
+- **Gates:** tsc 0; rival-ladder 16 passed. The probe shows unlock companies at 25–38% completion on L1–L5; rank 5 reaches about L30, rank 9 about L50. [Work log](worklogs/claude/20261227-claude-v1-e9-018.md).

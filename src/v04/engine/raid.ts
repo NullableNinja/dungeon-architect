@@ -20,6 +20,7 @@ import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type ItemInstance,
 import type { MemoEffect, StatusId } from './types'; // v0.8 events
 import type { CompanyState } from './company';
 import { earnBones } from './currency'; // v1.0 E9 currency merge
+import { ladderGoldMult } from './rivalLadder'; // the rival ladder's Market Share (+1% all gold each)
 import { addXp, grantItem, refreshTavern, tavernRarities } from './actions';
 import { hireCostFor } from './roster'; // v1.0 readiness #12
 import { autoEquip } from './equip';
@@ -791,7 +792,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   next = { ...next, souls: next.souls + souls };
   if (won) {
     const heroGold = r.heroes.reduce((t, h) => t + h.gold, 0);
-    gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100) * (1 + dungeonCareerPct(c, d, 'gold_pct') / 100) * shareMult(c) * pctMult(dm.goldPct) * (1 + streak / 100)); // v0.7 careers: gold_pct (v0.8 X-06: capped); buyout shares; v1.0 R-061; v1.0 W2 R-074 streak
+    gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100) * (1 + dungeonCareerPct(c, d, 'gold_pct') / 100) * shareMult(c) * ladderGoldMult(c) * pctMult(dm.goldPct) * (1 + streak / 100)); // rival ladder: Market Share; v0.7 careers: gold_pct (v0.8 X-06: capped); buyout shares; v1.0 R-061; v1.0 W2 R-074 streak
     const staged = introWinGold(c, n, r.raidNo, !d.cleared && d.raidsWon + 1 >= (r.division ? partiesToClear(n) : raidsToClear(c, n))); // v1.0 E6 docs/74 §6: a staged D1 win pays its row (clears: + the bonus)
     if (staged !== null) gold = staged;
     next = { ...next, gold: next.gold + gold };
@@ -799,7 +800,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     // Consolation: every hero your dungeon downed still pays out, so a losing streak keeps moving you forward.
     const staged = introLoss(c, n); // v1.0 E6 docs/74 §6
     const downed = r.heroes.filter(h => h.hp <= 0).length;
-    gold = abandoned ? 0 : staged ? staged.gold : Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c) * pctMult(dm.goldPct) * (1 + streak / 100)); // v1.0 E6: a staged D1 loss pays a flat consolation; ruling A-06: Leave forfeits consolation; v1.0 R-061; v1.0 W2 R-074 streak
+    gold = abandoned ? 0 : staged ? staged.gold : Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c) * ladderGoldMult(c) * pctMult(dm.goldPct) * (1 + streak / 100)); // rival ladder: Market Share; // v1.0 E6: a staged D1 loss pays a flat consolation; ruling A-06: Leave forfeits consolation; v1.0 R-061; v1.0 W2 R-074 streak
     next = { ...next, gold: next.gold + gold };
   }
   // Temp Agency payroll: every temp who fought or is still at a desk, taken from this raid's takings only.
