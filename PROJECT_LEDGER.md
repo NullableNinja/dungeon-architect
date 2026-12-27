@@ -12895,3 +12895,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-e9-056 — C2 rival-ladder firms wired: each level plays its class's firm (10 levels a firm, the 10th its CEO trip and milestone), with name, premises, signs and CEO lines over the chapter's fight; lazy only
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead, for Tommy's preview). It merges codex/c2 and v1-features.
 - Full vitest 4208 passed, 0 failed; entryJs 563,840; allJs 949,802 / 950,000. [Work log](worklogs/claude/20261227-claude-v1-e9-056.md).
+
+<!-- change: 20261226-claude-v1-i2-059 -->
+### 20261226-claude-v1-i2-059 — I2 wiring: merge E9 C2 rival-ladder firm wiring
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E9 `5c5141a` (C2 wired: each ladder level plays its class's C2 firm name, premises, signs and CEO lines over its unchanged chapter fight; the milestone line on a completed 10th-level trip; firms.json imported only by engine/rivalLadderFirms.ts in the lazy rivalLadder/Site Visit chunks, with a test that no eager module imports it). Clean merge. Gates: tsc 0; vitest 310 files / 4249 passed / 246 skipped / 43 todo / 0 failed; LONG_GUARDS incl. Q2 rival-ladder-guard 90 passed / 9 todo; perf-budget-bundle: entryJs 549,223 / 575,000, liveJs 838,674 / 950,000, allJs 943,604 / 1,100,000. Previous head f86bc78 (ChatGPT merge): live phone+small e2e 184 passed / 2 skipped / 0 failed; preview e2e 92 passed / 2 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-i2-059.md).
