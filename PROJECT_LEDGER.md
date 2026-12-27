@@ -10551,3 +10551,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-026 -->
 ### 20261227-claude-v1-s2-026 — S2 perf: "Back to the dungeon" renders as a transition and stages the board's stand-up art a frame later (121–135 ms at 4× CPU, was 265–343)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's request. Timing only; the finished board is unchanged. HomeScreen (S7's file): the chips' mount wrapper. [Work log](worklogs/claude/20261227-claude-v1-s2-026.md).
+
+<!-- change: 20261227-claude-v1-s2-027 -->
+### 20261227-claude-v1-s2-027 — S2 perf: the Defend tap's updates run as a transition (lead-owned V04App.tsx, its own commit): 95–121 ms at 4× CPU, was 146–173
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's request. No engine change. perf-budget phone 20 h: median 85, max 102 (was 131 and 210). Gates: tsc 0; vitest 3,829 passed; phone e2e 88 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-027.md).
