@@ -86,7 +86,7 @@ export function ShareCardButton({ r, label = 'Share card', primary = false }: { 
     {state === 'busy' ? 'Drawing the card\u2026' : state === 'shared' ? 'Shared' : state === 'downloaded' ? 'Saved the card' : state === 'failed' ? 'Could not draw it' : label}</button>;
 }
 
-export function FieldReportV2({ r, company, reduced, onFile }: { r: FieldReport; company: CompanyState; reduced: boolean; onFile: (then: 'map' | 'intel') => void }) {
+export function FieldReportV2({ r, company, reduced, onFile }: { r: FieldReport; company: CompanyState; reduced: boolean; onFile: (then: 'map' | 'intel' | 'again') => void }) {
   const [filing, setFiling] = useState(false);
   const stamp = uiKitUrl('stamp', r.home ? 'written_off' : 'approved');
   const rival = rivalOf(r.chapter);
@@ -117,7 +117,9 @@ export function FieldReportV2({ r, company, reduced, onFile }: { r: FieldReport;
     if (r.items?.length) out.push({ icon: <UiIcon name="chest" />, name: 'Field Kit filed', note: r.upgraded ? `${r.upgraded} came a grade better (Preferred Supplier)` : 'Into the inventory', value: r.items.length, prefix: 'x', data: 'items' });
     return out;
   }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
-  const file = (then: 'map' | 'intel') => { if (filing) return; setFiling(true); onFile(then); };
+  const file = (then: 'map' | 'intel' | 'again') => { if (filing) return; setFiling(true); onFile(then); };
+  // the rival ladder (S5): file, then send the same agent on the next level (a cleared trip moves on; a miss runs it again)
+  const again = r.ladder ? (r.ladder.completed ? Math.min(1000, r.ladder.level + 1) : r.ladder.level) : null;
   return <Sheet label="Field Report" data="report">
     <div className="sv-report-head" style={plate ? { backgroundImage: `url("${plate}")` } : undefined}>
       <span className="sv-report-logo"><RivalLogo rival={rival} size={56} /></span>
@@ -149,7 +151,8 @@ export function FieldReportV2({ r, company, reduced, onFile }: { r: FieldReport;
     <div className="sv-row sv-row-3">
       <ShareCardButton r={r} primary={false} />
       <button type="button" className="sv-btn" data-file-report disabled={filing} onClick={() => file('map')}>Back to the map</button>
-      <button type="button" className="sv-btn" data-primary data-spend-intel disabled={filing} onClick={() => file('intel')}>Spend Intel<small className="sv-btn-sub">{intelHeld(dept) + intel} held</small></button>
+      <button type="button" className="sv-btn" data-primary={again === null || undefined} data-spend-intel disabled={filing} onClick={() => file('intel')}>Spend Intel<small className="sv-btn-sub">{intelHeld(dept) + intel} held</small></button>
     </div>
+    {again !== null && <button type="button" className="sv-btn" data-primary data-run-again disabled={filing} onClick={() => file('again')}>Run it again<small className="sv-btn-sub">Level {again} · {r.agent.name}</small></button>}
   </Sheet>;
 }
