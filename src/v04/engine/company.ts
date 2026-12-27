@@ -90,6 +90,12 @@ export interface CompanyState {
   redTape?: number;
   /** v1.0 (Tommy, 2026-12-26): monsters that started a career automatically and are not yet announced (careerAuto.ts). */
   careerNotice?: { uid: string; career: string }[];
+  /**
+   * Competitor Analysis's rival ladder (Tommy, 2026-12-27; engine/rivalLadder.ts): the highest level cleared, the level
+   * the next trip runs, permanent Market Share (+1% all gold each), legendary recruit tickets and the Head Office Intel
+   * bonuses bought. Absent = never started. It survives a Buyout (the sale keeps every field it does not reset).
+   */
+  rivalLadder?: { best: number; current: number; marketShare?: number; tickets?: number; hq?: Partial<Record<'ledger' | 'fieldwork', number>> };
   /** v0.9.2 R-071 (REX-08): raids lost in a row, for Auto-continue's three-loss pause (absent = 0; a win clears it). */
   lossStreak?: number;
   /**

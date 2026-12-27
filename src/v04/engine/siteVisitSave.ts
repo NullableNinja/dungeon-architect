@@ -174,6 +174,8 @@ export function repairSiteVisit(raw: unknown): SiteVisitState | undefined {
   const v: SiteVisitState = {
     seed: raw.seed, no: int(raw.no, 0, 1e9), agent, chapter: int(raw.chapter, 1, VISIT.chapters, 1),
     seniority: int(raw.seniority, 0, VISIT.seniorityMax), day, stage, hp: 0, level: int(raw.level, 1, 999, 1), xp: int(raw.xp, 0, 1e9),
+    // Rival ladder (rivalLadder.ts): the trip's level (1–1,000) and the agent's power fixed at its start.
+    ...(num(raw.ladder, 1, 1000) !== null ? { ladder: Math.floor(raw.ladder as number) } : {}), ...(num(raw.ladderPower, 1, 1e300) !== null ? { ladderPower: raw.ladderPower as number } : {}),
     owned: repairOwned(raw.owned), revive: raw.revive === true, rerolls: int(raw.rerolls, 0, VISIT.rerolls + 6), redTape: int(raw.redTape, 0, VISIT.redTapeMax), cash: int(raw.cash, 0, 1e9),
     kinds: Array.isArray(raw.kinds) ? raw.kinds.slice(0, day).map(k => (KINDS.includes(k as DayKind) ? k as DayKind : 'enemy')) : [],
     picks: Array.isArray(raw.picks) ? raw.picks.filter((p): p is PickSource => PICK_SOURCES.includes(p as PickSource)).slice(0, 20) : [],
