@@ -38,7 +38,7 @@ import { CrewIcon } from './Popover';
 import { monsterRarity } from '../../engine/recruit';
 import { capNoteOf, mergeFor, nameOf, num, postingOf, RARITY_LABEL, rosterRows, type MergePlan, type Row } from './model';
 
-type Tab = 'overview' | 'gear' | 'career' | 'merge';
+export type Tab = 'overview' | 'gear' | 'career' | 'merge';
 const TABS: readonly { id: Tab; label: string }[] = [{ id: 'overview', label: 'Overview' }, { id: 'gear', label: 'Gear' }, { id: 'career', label: 'Career' }, { id: 'merge', label: 'Merge' }];
 const SLOT_NAME: Record<Slot, string> = { weapon: 'Weapon', armor: 'Armour', trinket: 'Trinket' };
 const PERCENT = new Set(['crit', 'critdmg', 'dodge', 'goldfind']);
@@ -54,12 +54,13 @@ const roleNote: Record<string, string> = {
   caster: 'Caster: hits with magic (MAG against the hero’s RES).', bruiser: 'Bruiser: hits one hero hard with weapons (ATK against DEF).',
 };
 
-export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, rows: rowsIn }: {
+export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, rows: rowsIn, initialTab = 'gear' }: {
   company: CompanyState; act: Act; uid: string; order: readonly string[]; power?: ReadonlyMap<string, number>; onGo: (uid: string) => void; onNotice: (m: string) => void;
   rows?: readonly Row[];
+  /** v1.0 S3: the Mixer's Careers section opens the file on Career (the approved default stays Gear) */ initialTab?: Tab;
 }) {
   const m = company.monsters.find(x => x.uid === uid)!;
-  const [tab, setTab] = useState<Tab>('gear');
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [sheet, setSheet] = useState<'post' | 'merge' | null>(null);
   const rows = useMemo(() => rowsIn ?? rosterRows(company, power), [rowsIn, company, power]);
   const list = order.includes(uid) ? order : company.monsters.map(x => x.uid);
