@@ -11472,6 +11472,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
 - -055's goBar gates on "Back to the map / dossier / visit" are removed. Escape and the phone's Back still pop one step each. [Work log](worklogs/claude/20261227-claude-v1-s5-056.md).
 
+<!-- change: 20261227-claude-v1-s5-057 -->
+### 20261227-claude-v1-s5-057 — S5: the Site Visit's exit reads "Back to the Tavern" (labelled by destination); E9's Villains ↔ Heroes gauge on Head Office
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The menu's exit and the menu buttons' labels name the Tavern, where the visit returns. `SideGauge` (lazy, behind leapfrog plus the ladder) sits under Rank. [Work log](worklogs/claude/20261227-claude-v1-s5-057.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
