@@ -113,6 +113,34 @@
       "id": "werewolf_night_lead",
       "file": "werewolf_night_lead_01.png",
       "batch": "CS5"
+    },
+    {
+      "look": "brimstone_golem_doorman_01",
+      "kind": "monster",
+      "id": "brimstone_golem_doorman",
+      "file": "brimstone_golem_doorman_01.png",
+      "batch": "CS6"
+    },
+    {
+      "look": "cultist_compliance_officer_01",
+      "kind": "monster",
+      "id": "cultist_compliance_officer",
+      "file": "cultist_compliance_officer_01.png",
+      "batch": "CS6"
+    },
+    {
+      "look": "lich_accountant_01",
+      "kind": "monster",
+      "id": "lich_accountant",
+      "file": "lich_accountant_01.png",
+      "batch": "CS6"
+    },
+    {
+      "look": "plague_doctor_01",
+      "kind": "monster",
+      "id": "plague_doctor",
+      "file": "plague_doctor_01.png",
+      "batch": "CS6"
     }
   ]
 }

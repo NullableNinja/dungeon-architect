@@ -11848,6 +11848,12 @@ Each commit must include at least one new change marker. Include date/time with 
   - `tsc` 0; trueScale and presentation tests 14 passed; `test_character_scale` OK.
   [Work log](worklogs/claude/20261227-claude-v1-a1-030.md).
 
+<!-- change: 20261227-codex-character-scale-cs6-001 -->
+### 20261227-codex-character-scale-cs6-001 — CS6 true-scale monster poses
+- Date: 2026-12-27 UTC. Actor: Codex. Branch `codex/character-scale-cs6` for Claude review on `claude/v1-a1`.
+- Delivered Brimstone Golem Doorman, Cultist Compliance Officer, Lich Accountant and Plague Doctor as right-facing idle/action strips. Painted heights are 684, 420, 420 and 420 px with a shared exclusive bottom at y=720. Included the four-look manifest, knight-relative galleries and four scoped runtime and registry updates.
+- All eight source frames use the approved look IDs and satisfy the canonical geometry and near-white edge checks. [Work log](worklogs/codex/20261227-codex-character-scale-cs6-001.md).
+
 <!-- change: 20261227-codex-character-scale-cs5-001 -->
 ### 20261227-codex-character-scale-cs5-001 — CS5 true-scale monster poses
 - Date: 2026-12-27 UTC. Actor: Codex. Branch `codex/character-scale-cs5` for Claude review on `claude/v1-a1`.
