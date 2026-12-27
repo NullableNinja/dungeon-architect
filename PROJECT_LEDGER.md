@@ -13439,3 +13439,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-063 -->
 ### 20261227-claude-v1-k1-063 — Ledger record for c7ce77ad (the v0.36.1 nav and feature tests), which went in without its own marker
 - Date: 2026-12-27 UTC. Actor: Claude (K1). c7ce77ad changed tests/v10-navigation.test.tsx and tests/v1-features.test.ts as described in k1-062; the ledger guard asked for a unique marker, so this records it. [Work log](worklogs/claude/20261227-claude-v1-k1-062.md).
+<!-- change: 20261226-claude-v1-town-062 -->
+### 20261226-claude-v1-town-062 — features.ts (lead-owned): the v0.36.1 demo set on (intro, names2, recruitTiers, trueScale, leapfrog, rivalLadder)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction for v0.36.1 tonight.
+- Six switches change from `P` (preview only) to `true`. A separate commit, per doc 78 §3.
+- With them on, 66 unit tests fail across many streams. S7's single failure is fixed in -063; the rest belong to their owners and are listed for the lead in the work log.
+- Town and Directory e2e (town, nav-depth, a11y, bestiary, tabs): 98/98. [Work log](worklogs/claude/20261226-claude-v1-town-062.md).
+
+<!-- change: 20261226-claude-v1-town-063 -->
+### 20261226-claude-v1-town-063 — v1-town test follows the live walkthrough (v0.36.1)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). With `intro` live, a new company's Town is Dungeons alone until the walkthrough's b4 (the intended behaviour). The Dungeon 1 test asserts that, and checks the hidden-while-closed rule with `intro` off. Gates: town 31/31. [Work log](worklogs/claude/20261226-claude-v1-town-063.md).
