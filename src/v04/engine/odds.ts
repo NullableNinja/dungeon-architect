@@ -137,15 +137,23 @@ function pump(): void {
 }
 /** `sims` scratch copies of the raid in `c` played to the end, each with its own dice and battle seed, plain choices. */
 function playFrom(c: CompanyState, sims: number): RaidOdds | null {
+  const parts: (OddsSim | null)[] = [];
+  for (let i = 0; i < sims; i++) parts.push(oddsSim(c, i));
+  return oddsOf(parts);
+}
+/** One scratch raid of `playFrom` (seed index `i`), so a screen can spread the reads over idle frames (S2, Q3 perf). */
+export interface OddsSim { won: boolean; worn: number }
+export function oddsSim(c: CompanyState, i: number): OddsSim | null {
   const r = c.raid!;
   const max = r.heroes.reduce((t, h) => t + h.maxHp, 0) || 1;
+  const { done, left } = playOut({ ...c, raid: { ...r, seed: `${r.seed}:h1-odds:${i}` } });
+  if (!done) return null;
+  return done.lastOutcome?.won ? { won: true, worn: 1 } : { won: false, worn: Math.min(1, Math.max(0, 1 - left / max)) };
+}
+/** `playFrom`'s sum of its scratch raids (stuck ones skipped). */
+export function oddsOf(parts: readonly (OddsSim | null)[]): RaidOdds | null {
   let wins = 0, worn = 0, ran = 0;
-  for (let i = 0; i < sims; i++) {
-    const { done, left } = playOut({ ...c, raid: { ...r, seed: `${r.seed}:h1-odds:${i}` } });
-    if (!done) continue;
-    ran += 1;
-    if (done.lastOutcome?.won) { wins += 1; worn += 1; } else worn += Math.min(1, Math.max(0, 1 - left / max));
-  }
+  for (const p of parts) { if (!p) continue; ran += 1; if (p.won) wins += 1; worn += p.worn; }
   return ran ? { win: wins / ran, worn: worn / ran } : null;
 }
 
@@ -224,6 +232,16 @@ function fileDoors(started: CompanyState, sims: number, odds: RaidOdds | null): 
   if (!started.raid) return;
   const cell = cellFor(started, sims);
   if (cell.done === undefined) { cell.done = odds; cell.next = sims; lastRead.set(started.raid.seed, odds); }
+}
+
+/** The cached live read only (undefined until read), and a read a screen assembled from `oddsSim` parts (S2, Q3 perf). */
+// H1 h1-020: backed by the fight-state cells, so S2's sliced HUD read is kept per boss-fight state (not per raid object)
+// and finds Defend's own read at the doors.
+export const peekRaidOddsLive = (c: CompanyState): RaidOdds | null | undefined => (c.raid ? cellFor(c, ODDS_SIMS).done : undefined);
+export function primeRaidOddsLive(c: CompanyState, odds: RaidOdds | null): void {
+  if (!c.raid) return;
+  const cell = cellFor(c, ODDS_SIMS);
+  if (cell.done === undefined) { cell.done = odds; cell.next = ODDS_SIMS; lastRead.set(c.raid.seed, odds); }
 }
 
 /** The three-level band every surface shows: Likely win / Favoured (≥ 75%), Even (≥ 50%), Long odds / Risky. */

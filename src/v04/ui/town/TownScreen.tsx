@@ -319,7 +319,7 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
               <span className="tw-dir-face" aria-hidden="true">{face}</span><span><b>{b.name}</b><small>{f.locked ?? 'Opens later'}</small></span><span /></div>;
             const t = stops[j]!.todo;
             return <button key={b.id} type="button" className={`tw-dir-row ds-press${j === cur ? ' is-here' : ''}`} data-go={b.id}
-              onClick={() => { setDirectory(false); play('tap'); window.setTimeout(() => go(j, false), 0); }}>
+              onClick={e => { setDirectory(false); lastPlace = b.id; enter(b, e.currentTarget); }}>{/* the case study: a Directory row opens the place in one tap */}
               <span className="tw-dir-face" aria-hidden="true">{face}</span>
               <span><b>{b.name}</b><small>{f.status}</small></span>
               {t ? <span className="tw-pip" aria-label={`${t} to do`}>{t}</span> : <span />}

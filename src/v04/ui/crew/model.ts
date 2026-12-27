@@ -89,14 +89,15 @@ export function capNoteOf(c: CompanyState, m: MonsterInstance, rarity: MonsterRa
 }
 
 export type Where = 'all' | 'duty' | 'break' | `d${number}`;
-export interface Filter { where: Where; role: Role | null; rarity: MonsterRarity | null; todo: boolean }
+/** `todo`: true = a Merger or a career ready; 'career' = a career ready only (the Town's Careers place opens on it). */
+export interface Filter { where: Where; role: Role | null; rarity: MonsterRarity | null; todo: boolean | 'career' }
 export const NO_FILTER: Filter = { where: 'all', role: null, rarity: null, todo: false };
 export const isFiltered = (f: Filter) => f.where !== 'all' || !!f.role || !!f.rarity || f.todo;
 export function matches(r: Row, f: Filter): boolean {
   if (f.where === 'duty' ? !r.post : f.where === 'break' ? !!r.post : f.where !== 'all' && r.post?.n !== Number(f.where.slice(1))) return false;
   if (f.role && r.role !== f.role) return false;
   if (f.rarity && r.rarity !== f.rarity) return false;
-  return !f.todo || !!r.todo;
+  return f.todo === 'career' ? r.todo === 'career' : !f.todo || !!r.todo;
 }
 /** The filter chip's value: "All 33", "Break room 9", "D5 · Tanks 3". */
 export function filterLabel(f: Filter, shown: number): string {
@@ -104,7 +105,7 @@ export function filterLabel(f: Filter, shown: number): string {
   if (f.where !== 'all') parts.push(f.where === 'duty' ? 'On duty' : f.where === 'break' ? 'Break room' : `D${f.where.slice(1)}`);
   if (f.role) parts.push(`${ROLE_NAMES[f.role]}s`);
   if (f.rarity) parts.push(RARITY_LABEL[f.rarity]);
-  if (f.todo) parts.push('To do');
+  if (f.todo) parts.push(f.todo === 'career' ? 'Career ready' : 'To do');
   return `${parts.length ? parts.join(' · ') : 'All'} ${shown}`;
 }
 export const RARITY_LABEL: Record<MonsterRarity, string> = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' };

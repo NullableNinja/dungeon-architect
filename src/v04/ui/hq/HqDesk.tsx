@@ -47,6 +47,7 @@ import { frontierOf } from '../defend'; // K1's kit: one lock style (L1), the pa
 import { EndlessCard } from '../endless/EndlessCard'; // E2: tiny and eager-safe; hides itself while the switch is off
 import { divisionsUnlocked } from '../../engine/divisions';
 import { featureOn } from '../../engine/features';
+import { competitorStatus } from './competitor';
 import './hq.css';
 
 const EndlessOverlay = lazy(() => import('../endless/EndlessScreen').then(m => ({ default: m.EndlessOverlay }))); // E2: its own chunk
@@ -155,7 +156,7 @@ export function nextHubTile(c: CompanyState, hub: readonly HubTile[]): HubTile |
 
 /** The rooms inside the departments, still one tap from HQ until the Boardroom and Memo rooms land (with their parent). */
 const FILED: readonly [id: string, under: string][] = [
-  ['strategy_board', 'Boardroom'], ['directors', 'Boardroom'], ['briefing', 'Memo'], ['board_meeting', 'Memo'], ['case_files', 'Memo'], ['site_visit', 'Rivals'], ['treasury', 'Town'],
+  ['strategy_board', 'Boardroom'], ['directors', 'Boardroom'], ['briefing', 'Memo'], ['board_meeting', 'Memo'], ['case_files', 'Memo'], ['treasury', 'Town'], // site_visit: its own room and row (S5, Tommy)
 ];
 
 
@@ -308,6 +309,9 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
       <UiIcon name={rows.gear.icon} /><span><b>Gear</b><small>Inventory, loadouts and auto-equip</small></span><span aria-hidden="true">›</span></button>}
     {isUnlocked(c, 'remodel') && <button type="button" className="hq-remodel ds-press" data-hq="remodel" disabled={raidHere} onClick={() => { play('tap'); setRemodel(true); }}>
       <UiIcon name="floor" /><span><b>Remodel Dungeon {front.n}</b><small>{raidHere ? 'Locked during the raid' : `${permitsLeft(front)} permit${permitsLeft(front) === 1 ? '' : 's'} · move rooms and traps on its floor plan`}</small></span><span aria-hidden="true">›</span></button>}
+    {/* Competitor Analysis (Tommy: "Why can't I do competitor analysis?"): a named row to its own room, not a mini tile under "Rivals" */}
+    {rows.site_visit && !rows.site_visit.locked && <button type="button" className="hq-remodel ds-press" data-hq="site_visit" onClick={() => go({ room: 'competitor' }, 'site_visits')}>
+      <UiIcon name={rows.site_visit.icon} /><span><b>Competitor Analysis</b><small>{competitorStatus(c, now).title}{rows.site_visit.note ? ` · ${rows.site_visit.note}` : ''}</small></span><span aria-hidden="true">›</span></button>}
     {endless && <DialogScope><Suspense fallback={null}><EndlessOverlay company={c} act={act} onClose={() => setEndless(false)} /></Suspense></DialogScope>}
     {remodel && <DialogScope><Suspense fallback={null}><FranchiseEditor company={c} act={act} n={front.n} onClose={() => setRemodel(false)} onGo={t => go(t)} /></Suspense></DialogScope>}
 
