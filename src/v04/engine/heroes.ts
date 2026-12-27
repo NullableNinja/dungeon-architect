@@ -159,7 +159,9 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
     members = classIds.map((classId, i) => {
       const personality = pick(personalities);
       const title = pick(classes.find(c => c.id === classId)?.titles ?? ['']);
-      const old = `${title} ${pick(firstNames)}`.trim(); // the draws stay, so every later roll of the party is unchanged
+      // Today's draws, exactly as before: no first-name draw for the champion leader (Q2: an extra draw here shifted every
+      // later roll of a leader party). names2 then renames from its own stream, so turning it on moves no other roll.
+      const old = i === 0 && leader ? leader.name : `${title} ${pick(firstNames)}`.trim();
       // names2: a name whose title agrees with it, and with the look it will get (looks are keyed by name, below).
       const n2 = names2();
       const name = i === 0 && leader ? leader.name : !n2 ? old

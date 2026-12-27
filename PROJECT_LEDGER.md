@@ -12164,3 +12164,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0342-live-001 — v0.34.2 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.2 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 8ee47b3d (bundle index-BTI7jj2d.js) after 80 s. Live phone smoke: 2 failed 176 passed 2 passed .
+
+<!-- change: 20261227-claude-v1-e6-027 -->
+### 20261227-claude-v1-e6-027 — names2: no extra rng draw for leader parties (live regression), plus a byte-identical baseline test
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session, names2). Q2 found it.
+- The names2 hooks in heroes.ts and party.ts drew a first name even for champion leaders, which shifted every later roll of those parties with the switch off too (live v0.34.2). The draws are now exactly as before; names2 renames from its own stream.
+- New test: with names2 off, raid, Nemesis and wave parties hash-match the pre-names2 code on the golden saves' seeds. With it on, only names and looks change.
+- Evidence: the baseline test fails without the fix and passes with it; tsc 0; vitest 4081 passed / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-027.md).

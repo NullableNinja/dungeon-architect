@@ -1,0 +1,47 @@
+{
+ "baseline-a": {
+  "raids": "4fe6156c7cf6e032",
+  "nemesis": "2e3cbe6850c433d4",
+  "waves": "cab512889b217d0c"
+ },
+ "baseline-b": {
+  "raids": "8ef2f88f8d3709a5",
+  "nemesis": "7e115d2d653c872f",
+  "waves": "16f256d211cbd1b2"
+ },
+ "baseline-c": {
+  "raids": "b60b702d7baaf783",
+  "nemesis": "bc3d5b98db7b5cc8",
+  "waves": "1700c372bd9ac28c"
+ },
+ "baseline-d": {
+  "raids": "89a5ac643031b4b6",
+  "nemesis": "97910f8df8ff1c45",
+  "waves": "c1e8a79e76ae3d60"
+ },
+ "baseline-e": {
+  "raids": "d1fcf83331578edb",
+  "nemesis": "089ac0002ed4b188",
+  "waves": "8b8ec4906ffbe22e"
+ },
+ "baseline-f": {
+  "raids": "56260cbafbdd20c2",
+  "nemesis": "15c4424aae92250e",
+  "waves": "f65ece98001fff70"
+ },
+ "golden-a": {
+  "raids": "999b7eb3d29dff81",
+  "nemesis": "9aae4497ed3e654b",
+  "waves": "04a7c05ec8d363bc"
+ },
+ "golden-a~b1": {
+  "raids": "49ddc942ccc2586c",
+  "nemesis": "9aae4497ed3e654b",
+  "waves": "61a0eb00c0f2db8a"
+ },
+ "golden-v022": {
+  "raids": "4b31929b7759194d",
+  "nemesis": "ecb0d08d2a51d611",
+  "waves": "c1ae4bb9be0323e9"
+ }
+}
