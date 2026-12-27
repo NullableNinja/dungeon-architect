@@ -162,3 +162,78 @@ The five ImageGen cardstock plates use softly layered flagstones. Each of the 25
 Floor luminance standard deviation increased from 0.96–6.20 to 8.38–9.06 on the 0–255 scale. The maximum strong-edge share is 0.0287% and the furthest strongest band is 14 px from its registered floor row. The Basement Heart’s connected red silhouette grew from 170 × 140 to 253 × 196 source px and gained 82% area. The sculptural folds sit inside the existing payroll-clock clip and above the chute and card slot.
 
 See the refreshed [Basement](contact_basement.webp), [Crypt](contact_crypt.webp), [Vault](contact_vault.webp), [Sewer](contact_sewer.webp), [Foundry](contact_foundry.webp) and [Heart comparison](contact_all.webp) sheets.
+
+## Row 2 · Arcane Tower, Level B13 and The Hold Line
+
+- **Arcane Tower** has four distinct room scenes for Crystal Library, Potion Lab, Scroll Copy Room and Spiral Stair Landing. The Orrery supplies its first selected Heart.
+- **Level B13** has four distinct room scenes for Bay 13B, Trolley Graveyard, Stairwell Landing and Endless Ramp. The Ticket Barrier supplies its first selected Heart.
+- **The Hold Line** has four distinct room scenes for Cubicle Farm, Headset Wall, Break-Out Booths and Endless Aisle. The Call Recording Archive supplies its first selected Heart.
+
+The floor coordinates and all runtime IDs remain as registered. The maximum strong foreground edge share is 0.0187% and the closest same-kind stage pair differs by 22.57/255. See the updated [Tower](contact_tower.webp), [Level B13](contact_parking.webp), [Hold Line](contact_callcentre.webp) and [Heart](contact_all.webp) sheets.
+
+## Row 2 landscape batch 2
+
+- **The Server Pits** has The Rack Aisle,The Cable Tray Crawl,The Cooling Loop,The Cold Aisle,The Root Directory.
+- **Inhuman Resources** has The Interview Room,The Training Video Lounge,The Complaints Filing,The Onboarding Corridor,The Mandatory Fun Ballroom.
+- **The Brand Pit** has The Mood Board Studio,The Mascot Costume Room,The Print Shop,The Billboard Alley,The Brand Shrine.
+
+[The Server Pits](contact_servers.webp) · [Inhuman Resources](contact_hr.webp) · [The Brand Pit](contact_marketing.webp)
+
+## Row 2 landscape batch 3
+
+- **Hall of Litigation** has The Law Library,The Contract Stacks,The Deposition Room,The Corridor of Appeals,The Infernal Contract.
+- **The Executive Floor** has The Open-Plan Lounge,The Golf Simulator,The Wine Cellar,The Glass Corridor,The Penthouse Terrace over the lava lake.
+- **Postal Division** has sorting hall,The Parcel Belt,The Dead Letter Office,The Franking Room,The Eternal Queue.
+- **Kitchen Division** has line,The Walk-in Cooler,The Pot Wash,The Pastry Station,The Hellfire Rotisserie.
+
+[Hall of Litigation](contact_legal.webp) · [The Executive Floor](contact_executive.webp) · [Postal Division](contact_postal.webp) · [Kitchen Division](contact_kitchen.webp)
+
+## Row 2 landscape batch 4
+
+- **Basement** has boiler heart, The Boiler Throne, The Founding Office.
+- **Crypt** has heart reliquary, The Hall of Overdue Notices, The Countess's Archive.
+- **Vault** has The Vault Door, The Gold Reserve, The Compound Interest Engine.
+- **Sewer** has heart pumpworks, The Cistern Sluice, The Sludge Throne.
+- **Foundry** has heart furnace, The Forge Hearth, The Overtime Engine.
+
+[Basement](contact_basement.webp) · [Crypt](contact_crypt.webp) · [Vault](contact_vault.webp) · [Sewer](contact_sewer.webp) · [Foundry](contact_foundry.webp)
+
+## Row 2 landscape batch 5
+
+- **Basement** has supervisor's kiosk, The Valve Desk, The Timecard Booth, The Break Room, pressure gate, The Pump Hall, The Facilities Office, The Steam Manifold.
+- **Crypt** has clerk's altar, The Reading Room, Lost and Found of Souls, The Notary's Niche, doors of arrears, The Chapel of Minutes, The Mausoleum Boardroom, The Embalming Office.
+- **Vault** has teller's cage, The Loan Office, The Appraisal Desk, The Petty Cash Window, double doors, The Trading Floor, The Mint Press, The Audit Chamber.
+- **Sewer** has inspection booth, The Pump Kiosk, The Flood Desk, The Lock Keeper's Hut, outflow gate, The Cistern, The Settling Tanks, The Clog Shrine.
+- **Foundry** has anvil office, The Punch Clock, The Quality Control Bench, The Safety Office, gear gate, The Crane Bay, The Bellows Hall, The Shift Manager's Gantry.
+
+[Basement](contact_basement.webp) · [Crypt](contact_crypt.webp) · [Vault](contact_vault.webp) · [Sewer](contact_sewer.webp) · [Foundry](contact_foundry.webp)
+
+## Row 2 landscape batch 6
+
+- **Arcane Tower** has heart orrery, The Rooftop Observatory, The Paradox Office.
+- **Level B13** has The Lowest Level, The Lift Shaft, The Reserved Space.
+- **The Hold Line** has The Switchboard, The Hold Queue, The Complaints Furnace.
+- **The Server Pits** has The Mainframe, The Data Lake, The Blue Screen Chamber.
+- **Inhuman Resources** has The Complaints Box, The Personnel Archive, The Performance Review Throne.
+- **The Brand Pit** has The Hype Engine, The Campaign War Room, The Red Carpet.
+- **Hall of Litigation** has The Supreme Bench, The Signing Chamber, The Vault of Fine Print.
+- **The Executive Floor** has The Corner Office, The Chairman's Study, The Bonus Pool.
+- **Postal Division** has heart of the sorter, The Sorting Engine, The Undeliverable Vault.
+- **Kitchen Division** has heart oven, The Pass, The Chef's Table.
+
+[Arcane Tower](contact_tower.webp) · [Level B13](contact_parking.webp) · [The Hold Line](contact_callcentre.webp) · [The Server Pits](contact_servers.webp) · [Inhuman Resources](contact_hr.webp) · [The Brand Pit](contact_marketing.webp) · [Hall of Litigation](contact_legal.webp) · [The Executive Floor](contact_executive.webp) · [Postal Division](contact_postal.webp) · [Kitchen Division](contact_kitchen.webp)
+
+## Row 2 landscape batch 7
+
+- **Arcane Tower** has observatory desk, The Grant Office, The Enchanted Mailroom, The Ethics Committee Nook, arcane door, The Summoning Circle, The Peer Review Lectern, The Hall of Mirrors.
+- **Level B13** has The Pay Machine, The Attendant’s Booth, The Lost Ticket Office, The Valet Stand, The Barrier Gate, The Car Wash, The Clamp Pound, The Loading Bay.
+- **The Hold Line** has The Team Leader’s Desk, The Quality Monitoring Booth, The Script Library, The Survey Kiosk, The Escalation Suite, The Training Room, The Hold Music Studio, The Wallboard Hall.
+- **The Server Pits** has The Helpdesk, The Ticket Spike Wall, The Patch Bench, The Backup Tape Cage, The Network Core, The Firewall, The Lava Chiller, The Server Cathedral.
+- **Inhuman Resources** has The Reception Desk, The Exit Interview Booth, The Benefits Counter, The Wellness Corner, The Disciplinary Hearing, The Team-Building Hall, The Policy Library, The Trust Fall Platform.
+- **The Brand Pit** has The Social Media Desk, The Focus Group Mirror, The Swag Cupboard, The Jingle Booth, The Pitch Room, The Photo Studio, The Neon Workshop, The Launch Stage.
+- **Hall of Litigation** has The Clerk’s Counter, The Notary Desk, The Evidence Locker, The Witness Stand, The Courtroom, The Jury Box, The Sealing Chamber, The Archive of Precedent.
+- **The Executive Floor** has The Assistant's Desk, The Cocktail Bar, The Private Lift, The Trophy Cabinet, The Boardroom, The Putting Green, The Helipad Lobby, The Portrait Gallery.
+- **Postal Division** has counter, The Weighing Station, The Pneumatic Exchange, The Returns Desk, registered mail gate, Pigeonhole Canyon, The Stamp Press, The Customs Hall.
+- **Kitchen Division** has range, The Expo Window, The Spice Pantry, The Staff Meal Table, dining room door, The Banquet Hall, The Butchery, The Grill Pit.
+
+[Arcane Tower](contact_tower.webp) · [Level B13](contact_parking.webp) · [The Hold Line](contact_callcentre.webp) · [The Server Pits](contact_servers.webp) · [Inhuman Resources](contact_hr.webp) · [The Brand Pit](contact_marketing.webp) · [Hall of Litigation](contact_legal.webp) · [The Executive Floor](contact_executive.webp) · [Postal Division](contact_postal.webp) · [Kitchen Division](contact_kitchen.webp)

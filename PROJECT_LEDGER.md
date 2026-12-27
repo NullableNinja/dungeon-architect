@@ -10810,6 +10810,73 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-097 -->
+### 20261227-claude-demo1-097 — v0.36.3: I1 round 60 (7f0ce36c, with S2 s2-048, the raid loop's real fix) merged; the h1-038 revert stays
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-096 (640d8213: vitest 4398/0, live e2e 195/3/0).
+- Why: S2 measured the loop's root cause in s2-044…047. The Champion intro Takeover saw itself in the modal lane and remounted forever: 192–240 flips per 2 s on cea69fb2, 0 with s2-048. s2-048 (S2 6ead6381) also fixes Champion raids opening with no intro and no Incident Report. The lead's order: merge it and keep the h1-038 revert, belt and braces.
+- Merged I1 7f0ce36c: S7 42029f42 (town-068..070) and S2 6ead6381 (s2-048).
+  - tests/v1-town took I1's side (the same checks in I1's order).
+  - The h1-038 revert holds: overlayPrimary.ts stays deleted, and GoBar has no overlay branch.
+- Ledger: no id lost against either parent; 1 duplicate dropped. v1-e6-035 keeps its full body.
+- Evidence: tsc 0; bake --check exit 0. Full gates and Q3's repro are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-097.md).
+
+<!-- change: 20261227-claude-demo1-096 -->
+### 20261227-claude-demo1-096 — v0.36.3: revert h1-038 (1cfd6cee), the raid render loop (the lead's order)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-095 (9364d4f1 = 88f7430d + A1 16346723 Row 2: vitest 4401/0, live e2e 195/3/0).
+- Why: Q3 found a raid render loop that traps Roll dice under the GO bar at 360×740 and re-renders the app every frame. The loop was confirmed live in v0.36.2, so live went back to v0.36.1. The lead traced it to h1-038: round 58, which has s2-044 but not h1-038, does not loop.
+- Reverted 1cfd6cee's code:
+  - GO's overlay-primary branch in shell/GoBar.tsx (goTaskOf, runGoTask, useGoTask);
+  - shell/overlayPrimary.ts (useOverlayPrimary);
+  - its perf-runner change in tests/e2e/perf-budget.e2e.mjs;
+  - its test, tests/h1-go-overlay.test.tsx, which tests only the reverted feature.
+- h1-038's ledger entry and work log stay as the record. Nothing else changed. GO is back to its v0.36.1 behaviour behind popups (the away sheet's Collect all and B1–B3 still hold). H1's proper fix is planned for v0.36.4.
+- Evidence: tsc 0. Full gates and Q3's 360×740 / 390×844 raid recheck are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-096.md).
+
+<!-- change: 20261227-claude-demo1-095 -->
+### 20261227-claude-demo1-095 — v0.36.3: A1's Row 2 art (16346723; Tommy approved it for live)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-094 (88f7430d, pushed: vitest 4396/0, live e2e 195/3/0, LONG 36, entry 557,765, allJs 958,987).
+- Merged A1 16346723: adcf79aa (Row 2 integration) plus the fit-crop follow-up. Tommy approved Row 2 for live (relayed by the lead).
+- Art data merged cleanly, and every file is A1's exactly: .process-cache.json, lookMetrics, artLibrary, fitCrop and paper-baked.lock. `python3 -I tools/bake-paper-outline.py --check` exits 0 (667 sprites, all baked).
+- tests/v1-features kept HEAD (the seven live switches). Ledger: no id lost against either parent.
+- Evidence: tsc 0. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-095.md).
+
+<!-- change: 20261227-claude-demo1-094 -->
+### 20261227-claude-demo1-094 — v0.36.3: version bump (the lead's order)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-093 (d8bbd955: tsc 0, vitest 4396 passed, 0 failed).
+- Version 0.36.2 → 0.36.3 (package.json, package-lock.json). S2's raid-dialog registration and I2's building-levels re-apply go in the next round. A1's Row 2 art (16346723) stays out until Tommy OKs it.
+- Evidence: the live e2e, LONG two-sides and bundle results for this head are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-094.md).
+
+<!-- change: 20261227-claude-demo1-093 -->
+### 20261227-claude-demo1-093 — v0.36.3 round: I1's round 59 (cea69fb2) merged
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-092 (07adfda0, pushed: vitest 4392/0, live e2e 195/3/0, LONG 36, entry 557,779, allJs 959,035).
+- Merged I1 cea69fb2: S5 54959d02 (ladderGate trim), S2 f559ac64 (s2-047, the Big Call waits for the modal lane) and K1 b35eaebc (k1-070, tests only). Only the ledger conflicted. The seven live switches and the version are unchanged.
+- Ledger: no id lost against either parent; 6 duplicate blocks dropped.
+- Evidence: tsc 0. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-093.md).
+
+<!-- change: 20261227-claude-demo1-092 -->
+### 20261227-claude-demo1-092 — v0.36.3 round: release 9aad6584, H1 cec56423 (grandfathering), S7 42029f42, S5 a817c3e7 (with I1 215ebe3e)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Local branch v0363-wip on 1521167f (demo1-091). The lead released v0.36.2 from 69047201 (release 9aad6584).
+- Merged:
+  - release 9aad6584;
+  - H1 cec56423 (h1-039: with buildingLevels on, a save from before the switch keeps every department it opened);
+  - S7 42029f42 (Town fixes);
+  - S5 a817c3e7, which carries I1's v1-ui 215ebe3e (round 58).
+- Conflicts:
+  - newPlayer.ts: import order only (HEAD).
+  - tests/v1-town "during Dungeon 1": both sides' checks kept. HEAD's Act 2 Tavern case comes first, then S7's case that building levels never reveal what Dungeon 1 hides, run with intro and acts off.
+  - v1-site-visit and v2-site-visit-meta-ui: S5's side.
+- Switches: the seven live; `buildingLevels: P`.
+- Ledger: no id lost against any parent; 48 duplicate blocks dropped, mostly from the parallel v1-ui history.
+- Evidence: tsc 0; v1-town 32 passed; site-visit 43 passed. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-092.md).
+
+<!-- change: 20261227-claude-demo1-091 -->
+### 20261227-claude-demo1-091 — v0.36.2: Q2's fixed-point test (E6 cce51ad8) and v0.36.1's live record (release c00845dd)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-090 (69047201, pushed green: vitest 4388/0, live e2e 195/3/0, LONG 36).
+- The lead's pick was E6 6f08b242 + cce51ad8 instead of e67d1318. 69047201 already carries e67d1318, and its four e6-037 files (beats.ts, progress.ts, ui/intro/api.ts, tests/v1-intro-buildings) are byte-identical to 6f08b242's, so 6f08b242 adds nothing. Only cce51ad8 (e6-038, tests only) was cherry-picked, and it applied cleanly.
+- Merged release claude/focused-ptolemy-0g8hln c00845dd (v0.36.1's live record): only the ledger conflicted. The version stays 0.36.2.
+- Ledger: no id lost against either parent.
+- Evidence: tsc 0; v1-intro-engine 15 passed. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-091.md).
+
 <!-- change: 20261227-claude-demo1-090 -->
 ### 20261227-claude-demo1-090 — v0.36.2: H1 1cfd6cee (GO mirrors an open surface's primary) and E6 e67d1318 (the Act 1 Tavern mark waits), version 0.36.2
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-089 (c8625dbc: tsc 0; vitest 4380/0; live e2e 195/3/0; LONG 36; entry 556,897; allJs 958,324). The bump was the lead's order.
@@ -13399,6 +13466,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Added coherent textured paper floors to 25 Row 2 stages and enlarged the Basement Heart inside its existing payroll time clock. Each biome uses one floor hue, with original stage IDs and measured floor registration.
 - The official validator passed all 240 slots, the art writers encoded 25 stages, and the two 390 × 844 comparisons match outside the native arenas. [Work log](worklogs/codex/20261227-codex-row2-background-finish-001.md).
 
+<!-- change: 20261227-codex-row2-board-world-004 -->
+### 20261227-codex-row2-board-world-004 — Row 2 Vault and Sewer board graphics
+- Date: 2026-12-27 UTC. Actor: Codex. Completed Vault Division and Sewer Services board art on `codex/row2-board-vault-sewer-finish` after the approved tile stack.
+- The two full modular kits and classic backdrops follow the exact existing runtime IDs and placement. The six prior reviewed tiles carry through byte-for-byte. The stock validators and processor verified 86 scoped outputs. [Work log](worklogs/codex/20261227-codex-row2-board-world-004.md).
+
 <!-- change: 20261227-claude-v1-a1-035 -->
 ### 20261227-claude-v1-a1-035 — A1: re-review passed; merged the Row 2 background chain + #112, #99 basement tiles and #98 CS1
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), on Tommy's standing approval relayed by the lead. Branch `claude/v1-a1`.
@@ -13565,12 +13637,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - Processor: no anomalies.
   - [Work log](worklogs/claude/20261227-claude-v1-a1-036.md).
 
+
 <!-- change: 20261226-claude-v1-town-061 -->
 ### 20261226-claude-v1-town-061 — Town cards: the badge no longer clips the name's first letter; a work-log figure corrected
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7).
 - The card badge sits at left 10 px, on the thumbnail. At 18 px, after -058's narrower thumbnail, it overlapped "Tavern" and "Dungeons".
 - -060's work log said today's facades are 30–90 KB; they are 30–170 KB.
 - Confirmed with A1's processed art (claude/v1-a1 05e767d9, mixer 157+50 KB): the Mixer facade draws on the Town at 390×844, and the Store card shows in the preview build (`?features` is preview/test only by design). [Work log](worklogs/claude/20261226-claude-v1-town-061.md).
+
+
+
 
 
 <!-- change: 20261227-claude-v1-e6-033 -->
@@ -13644,11 +13720,11 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-065 -->
 ### 20261227-claude-v1-k1-065 — The Expand section takes H1's buildings engine as is (buildingTrack, buildingUpgrading, buildingSkipCost, finishBuildingNow; the engine's `line` for refusals)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). The integration registers `engine/buildings` directly. k1-expand 7/7; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-k1-065.md).
-
-
 <!-- change: 20261227-claude-v1-s2-043 -->
 ### 20261227-claude-v1-s2-043 — S2 (Dungeons page): K1's shared Expand section sits under the board-first header (renders nothing until buildingLevels registers the engine)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on K1's request. HomeScreen.tsx is S7's file (board-first branch, through I1). K1's a0e9693f is cherry-picked alone, not its tip with the features flip. [Work log](worklogs/claude/20261227-claude-v1-s2-043.md).
+
+
 <!-- change: 20261227-claude-v1-e6-034 -->
 ### 20261227-claude-v1-e6-034 — C3 acts: arrival cards wait for other modals; e2e harness reads act cards on every page
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session, C3). I2's preview e2e blocker (19 red with acts on).
@@ -13796,7 +13872,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - New coach mark `b11.forge` ("The Forge is open: tap GO to expand the Blacksmith.") on GO while its top row is H1's `expand:blacksmith` (Lv 2 is instant, so one tap is the lesson); only with the switch on, the Blacksmith at Lv 1 and the expansion affordable. `b11.heroes` waits while the acts keep the Tavern closed (it rang a locked door in Act 1 with acts live).
 - Evidence: tsc 0; v1-intro-buildings 5 passed; vitest 4324 passed / 0 failed; live e2e phone+small 193 passed / 0 failed. Preview phone has 11 failures from `buildingLevels` gating (present without this commit; reported to H1/I2). [Work log](worklogs/claude/20261227-claude-v1-e6-037.md).
 
+<!-- change: 20261227-claude-v1-e6-038 -->
+### 20261227-claude-v1-e6-038 — Q2's seam: the veterans repair on load is a fixed point (test only)
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session). Q2 OK'd the audit round-trip approach (778ef09e) and asked for the fixed point.
+- v1-intro-engine: decode∘encode twice equals once on five golden saves and an established company. Evidence: tsc 0; the file 15 passed. [Work log](worklogs/claude/20261227-claude-v1-e6-038.md).
 
+<!-- change: 20261227-claude-v0361-live-001 -->
+### 20261227-claude-v0361-live-001 — v0.36.1 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.1 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages f8d165b1 (bundle index-rg5x5DV8.js) after 70 s. Live phone smoke: 1 failed 192 passed 1 passed .
 
 <!-- change: 20261227-claude-lead-093 -->
 ### 20261227-claude-lead-093 — docs/93 Town: hero facade + compact building line (Tommy-approved)
@@ -13871,7 +13955,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - `features.ts`: v1-build's side is taken: `acts: true` (live in v0.36.1) and `buildingLevels: P`. The ledger keeps both sides.
 - With acts live, the Act 1 Tavern sign (-057) is now part of the live game.
 - Gates: tsc 0; vitest 4,344 passed, 0 failed; town, a11y and nav-depth e2e 32/32 live; town 6/6 in preview. [Work log](worklogs/claude/20261226-claude-v1-town-070.md).
-
 <!-- change: 20261227-claude-v1-s2-048 -->
 ### 20261227-claude-v1-s2-048 — S2/R2 (lead, Q3's 300-tap matrix): the raid's Incident Report and Big Call hold the overlay queue's modal lane (the review waits for them); the Champion intro counts as the raid's own; fixes the s2-044 champion-intro loop
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2). New e2e s2-modal-stack (40 h, 360×740). [Work log](worklogs/claude/20261227-claude-v1-s2-048.md).
@@ -13879,6 +13962,246 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-i1-063 -->
 ### 20261227-claude-v1-i1-063 — I1: S7 42029f42 and S2 6ead6381 (stacked aria-modals and the Champion raid regression) merged; H1 h1-040 held (its lazy assert fails on v1-ui)
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- No conflicts. On top of v1-build the streams add +56 entry JS and −104 all JS. Entry 557,746.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,395 passed, 0 failed; e2e phone + small 195 passed, 0 failed, 3 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-062.md).
+<!-- change: 20261227-claude-v1-a1-038 -->
+### 20261227-claude-v1-a1-038 — A1: the release branch merged into claude/v1-a1 (the lead's bake of the B1/E1 sprites); the bake check joins A1's art gate
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`.
+- The cause was mine: 036 merged #89/#90 without running the bake, so v0.36.0 stopped at the bake check until the lead's c505f453.
+- A1's art gate is now: processor → `bake-paper-outline.py` → `bake-paper-outline.py --check` → validators.
+- Merge: the ledger union (1,860 markers). The switch guard now expects no `goBar` (retired by K1) and `LIVE = ['trueScale']`.
+- Evidence: bake check 667/667; validators PASS; tsc 0; vitest 4,301 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-a1-038.md).
+
+<!-- change: 20261227-codex-row2-director-library-001 -->
+### 20261227-codex-row2-director-library-001 — Row 2 Director library
+- Date: 2026-12-27 UTC. Actor: Codex. Repainted thirteen idle/action Director pairs and portraits and their seven newer supervisor busts on `codex/row2-director-library`.
+- The existing characters, IDs and framing carry through, with all 26 exact body-pose baselines verified before the existing runtime outline pass. Stock validation and exact scoped processing passed for 33 runtime outputs. [Work log](worklogs/codex/20261227-codex-row2-director-library-001.md).
+
+<!-- change: 20261227-codex-row2-paper-emblems-001 -->
+### 20261227-codex-row2-paper-emblems-001 — Repaint the 13 active Paper Material emblems
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-paper-emblems`.
+- Repaints the existing status, goal, and away-screen emblems in matte paper. Preserves the plate and hot-spot geometry, asset IDs and the active 128-pixel registry.
+- Validation: 13 runtime files. See the work log for source and processor checks.
+- [Work log](worklogs/codex/20261227-codex-row2-paper-emblems-001.md).
+
+<!-- change: 20261227-codex-row2-events-001 -->
+### 20261227-codex-row2-events-001 — Row 2 paper treatment for Live Events
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-events-art`.
+- Repainted the existing master images and compiled and verified the exact runtime and outline records under the canonical intake spec. The stock source validator passed.
+- [Work log](worklogs/codex/20261227-codex-row2-events-001.md).
+
+<!-- change: 20261227-codex-row2-fx-001 -->
+### 20261227-codex-row2-fx-001 — Matte paper effects for combat, careers and loot
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-fx-kit`.
+- Repainted the current eight effect atlases and retained the approved Soul effect. The official writer verified exact timing, effect IDs, running frame order and ground anchors.
+- Evidence: stock FX validator passed all 45 effects and all 164 padded cells. The scoped writer and both ledger guards passed.
+- [Work log](worklogs/codex/20261227-codex-row2-fx-001.md).
+
+<!-- change: 20261227-codex-row2-bestiary-001 -->
+### 20261227-codex-row2-bestiary-001 — Row 2 paper treatment for Bestiary
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-bestiary-art`.
+- Repainted the existing master images and compiled and verified the exact runtime and outline records under the canonical intake spec. The stock source validator passed.
+- [Work log](worklogs/codex/20261227-codex-row2-bestiary-001.md).
+
+<!-- change: 20261227-codex-row2-gear-001 -->
+### 20261227-codex-row2-gear-001 — Row 2 treatment for all current gear icons
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-gear-library`.
+- Repainted the existing 48 weapon, 48 armor and 48 trinket icons in nine source sheets. Preserved published master cells and existing item mappings.
+- Evidence: official writer regenerated all 144 existing gear textures, exact registry comparison and stock gear validator passed.
+- [Work log](worklogs/codex/20261227-codex-row2-gear-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs7-001 -->
+### 20261227-codex-character-scale-cs7-001 — CS7 true-scale hero poses
+- Date 2026-12-27 UTC. Actor Codex. Task CS7, branch `codex/character-scale-cs7`, based on A1 `b0fa028a`. Owned 32 character-scale masters and runtime counterparts, manifest, look metrics, processor cache, outline lock and two review sheets.
+- Four existing looks per hero class now have approved-style left-facing idle and action poses. The original looks were the identity, palette, gear and choreography guides. All 64 frames register at 420 px on the floor line y=720.
+- The CS7 and cumulative source gates pass 32 and 63 looks. The processor reported zero anomalies, all 32 outlines baked, and the synced checkout reports zero sprites waiting to bake. The package retains A1's 25 B1/E1 lock additions and 31 prior character registrations. [Work log](worklogs/codex/20261227-codex-character-scale-cs7-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs8-001 -->
+### 20261227-codex-character-scale-cs8-001 — First true-scale looks for nine more monster species
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs8`.
+- Repainted 18 idle/action sprites for nine existing look IDs. Installed their source entries and baked runtime strips on top of CS7.
+- Evidence: canonical CS8 source validator passed nine entries. Both official art steps produced nine outputs. Verified every baked file's digest and updated only those registry keys.
+- [Work log](worklogs/codex/20261227-codex-character-scale-cs8-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs9-001 -->
+### 20261227-codex-character-scale-cs9-001 — CS9 true-scale hero poses
+- Date 2026-12-27 UTC. Actor Codex. Task CS9 on `codex/character-scale-cs9`, after CS8 `33f10b80`. Owned 32 source/runtime pairs, their manifest/metrics/cache/outline rows, and two review sheets.
+- Four existing looks for each of the eight hero classes retain their palette, identity, and gear in both new left-facing poses. All 64 frames are registered at the 420 px hero height and floor y=720.
+- Scoped/cumulative source gates pass 32 and 104 looks. The processor reported zero anomalies, all 32 outlines baked, and the full library has zero waiting to bake. [Work log](worklogs/codex/20261227-codex-character-scale-cs9-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs10-001 -->
+### 20261227-codex-character-scale-cs10-001 — Repaint 48 existing alternate monster looks
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs10`.
+- Eight monster types received six additional true-scale looks each. Source art, runtime WebPs, measurements and the outline lock extend the cumulative CS9 topic in order.
+- Evidence: official validator passed 48 looks. Both stock art steps completed 48 exact outputs, and each baked digest re-matched on install.
+- [Work log](worklogs/codex/20261227-codex-character-scale-cs10-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs11-001 -->
+### 20261227-codex-character-scale-cs11-001 — CS11 true-scale hero poses
+- Date 2026-12-27 UTC. Actor Codex. Branch `codex/character-scale-cs11` after `53b7a826` on `codex/character-scale-cs10`. Scope 32 existing hero master/runtime pairs, their registry rows, and two review sheets.
+- The source gate passed 32 looks. Exact runtime/cache/metrics/lock scope and full outline checks passed. The 152 prior registrations remain intact. [Work log](worklogs/codex/20261227-codex-character-scale-cs11-001.md).
+
+<!-- change: 20261227-codex-row2-town-w1-001 -->
+### 20261227-codex-row2-town-w1-001 — Row 2 paper facades for the seven Town destinations
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-town-street-w1`.
+- Repainted the base and lit masters for the Elevator, Tavern, Forge, Head Office, Notice Board, Monster Mixer and Store. Existing silhouettes, anchors and hit areas were preserved.
+- Evidence: official Town writer verified 14 exact runtime outputs. Focused Town asset checks PASS (14). Whole inventory check pending. Strict full-library validation reports the pre-existing skyline-mid wrap. Focused checks passed all 14 changed layers.
+- [Work log](worklogs/codex/20261227-codex-row2-town-w1-001.md).
+
+<!-- change: 20261227-codex-row2-town-w2-001 -->
+### 20261227-codex-row2-town-w2-001 — Town sky, skyline and street materials
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-town-street-w2`.
+- Repainted the five Town parallax/background layers. New sources and compiled textures passed the detailed wrap checks. Strict S1 validation passed.
+- [Work log](worklogs/codex/20261227-codex-row2-town-w2-001.md).
+
+<!-- change: 20261227-codex-row2-landscape-1-001 -->
+### 20261227-codex-row2-landscape-1-001 — Row 2 stages for Arcane Tower, Level B13 and The Hold Line
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-1` into `claude/v1-a1`.
+- Repainted 12 ordinary rooms and the three first selected Hearts, preserving stage IDs, ground geometry and the original Tower fallback. The full Row 2 landscape list now has 40 of 240 completed stage slots.
+- The art writers emitted 15 runtime WebPs, all 48 affected stage slots and the 240-slot manifest inventory passed, and all 15 runtime files served their verified bytes. [Work log](worklogs/codex/20261227-codex-row2-landscape-1-001.md).
+
+<!-- change: 20261227-codex-row2-landscape-1-sync-001 -->
+### 20261227-codex-row2-landscape-1-sync-001 — Synchronize the first Row 2 landscape wave to A1
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-1` into `claude/v1-a1`.
+- Merged A1 `b0fa028a` with a ledger-only reconciliation. The fifteen source and runtime stages are byte-for-byte identical to `1b9a05a8`. [Work log](worklogs/codex/20261227-codex-row2-landscape-1-sync-001.md).
+
+<!-- change: 20261227-codex-row2-landscape-2-001 -->
+### 20261227-codex-row2-landscape-2-001 has Repaint 15 Row 2 landscape stages
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-2` into `codex/row2-landscape-1`.
+- Repainted 15 registered stage slots across The Server Pits, Inhuman Resources, The Brand Pit, preserving runtime IDs, floor geometry and the portrait library.
+- The official art writers and 48 affected asset checks plus the 240-slot inventory passed. [Work log](worklogs/codex/20261227-codex-row2-landscape-2-001.md).
+
+<!-- change: 20261227-codex-row2-landscape-3-001 -->
+### 20261227-codex-row2-landscape-3-001 has Repaint 20 Row 2 landscape stages
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-3` into `codex/row2-landscape-2`.
+- Repainted 20 registered stage slots across Hall of Litigation, The Executive Floor, Postal Division, Kitchen Division, preserving runtime IDs, floor geometry and the portrait library.
+- The official art writers and 64 affected asset checks plus the 240-slot inventory passed. [Work log](worklogs/codex/20261227-codex-row2-landscape-3-001.md).
+
+<!-- change: 20261227-codex-portrait-stages-ps3-001 -->
+### 20261227-codex-portrait-stages-ps3-001 — PS3 portrait stages for Level B13, Hall of Litigation, Kitchen Division
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/portrait-stages-ps3` into `codex/row2-landscape-3`.
+- Delivered 18 original modular portraits and compiled WebPs with strict floor and seam verification. [Proof sheet](art-source/biome-library/gallery/ps3.webp) · [Work log](worklogs/codex/20261227-codex-portrait-stages-ps3-001.md).
+
+<!-- change: 20261227-codex-row2-landscape-4-001 -->
+### 20261227-codex-row2-landscape-4-001 has Repaint 15 Row 2 landscape stages
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-4` into `codex/portrait-stages-ps3`.
+- Repainted 15 registered stage slots across Basement, Crypt, Vault, Sewer, Foundry, preserving runtime IDs, floor geometry and the portrait library.
+- The official art writers and 80 affected asset checks plus the 240-slot inventory passed. [Work log](worklogs/codex/20261227-codex-row2-landscape-4-001.md).
+
+<!-- change: 20261227-codex-portrait-stages-ps4-001 -->
+### 20261227-codex-portrait-stages-ps4-001 — PS4 portrait stages for Foundry, The Server Pits, Arcane Tower, The Brand Pit
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/portrait-stages-ps4` into `codex/row2-landscape-4`.
+- Delivered 24 original modular portraits and compiled WebPs with strict floor and seam verification. [Proof sheet](art-source/biome-library/gallery/ps4.webp) · [Work log](worklogs/codex/20261227-codex-portrait-stages-ps4-001.md).
+
+<!-- change: 20261227-codex-portrait-stages-ps5-001 -->
+### 20261227-codex-portrait-stages-ps5-001 — PS5 portrait stages for The Hold Line, Inhuman Resources, The Executive Floor
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/portrait-stages-ps5` into `codex/portrait-stages-ps4`.
+- Delivered 18 original modular portraits and compiled WebPs with strict floor and seam verification. [Proof sheet](art-source/biome-library/gallery/ps5.webp) · [Work log](worklogs/codex/20261227-codex-portrait-stages-ps5-001.md).
+
+<!-- change: 20261227-codex-row2-landscape-5-001 -->
+### 20261227-codex-row2-landscape-5-001 has Repaint 40 Row 2 landscape stages
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-5` into `codex/portrait-stages-ps5`.
+- Repainted 40 registered stage slots across Basement, Crypt, Vault, Sewer, Foundry, preserving runtime IDs, floor geometry and the portrait library.
+- The official art writers and 80 affected asset checks plus the 240-slot inventory passed. [Work log](worklogs/codex/20261227-codex-row2-landscape-5-001.md).
+
+<!-- change: 20261227-codex-row2-landscape-6-001 -->
+### 20261227-codex-row2-landscape-6-001 has Repaint 30 Row 2 landscape stages
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-6` into `codex/row2-landscape-5`.
+- Repainted 30 registered stage slots across Arcane Tower, Level B13, The Hold Line, The Server Pits, Inhuman Resources, The Brand Pit, Hall of Litigation, The Executive Floor, Postal Division, Kitchen Division, preserving runtime IDs, floor geometry and the portrait library.
+- The official art writers and 160 affected asset checks plus the 240-slot inventory passed. [Work log](worklogs/codex/20261227-codex-row2-landscape-6-001.md).
+
+<!-- change: 20261227-codex-row2-landscape-7-001 -->
+### 20261227-codex-row2-landscape-7-001 has Repaint 80 Row 2 landscape stages
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-7` into `codex/row2-landscape-6`.
+- Repainted 80 registered stage slots across Arcane Tower, Level B13, The Hold Line, The Server Pits, Inhuman Resources, The Brand Pit, Hall of Litigation, The Executive Floor, Postal Division, Kitchen Division, preserving runtime IDs, floor geometry and the portrait library.
+- The official art writers and 160 affected asset checks plus the 240-slot inventory passed. [Work log](worklogs/codex/20261227-codex-row2-landscape-7-001.md).
+
+<!-- change: 20261227-codex-row2-board-world-001 -->
+### 20261227-codex-row2-board-world-001 — Row 2 board graphics for four biomes
+- Date: 2026-12-27 UTC. Actor: Codex. Repainted The Foundry, Arcane Tower, Level B13 and The Hold Line on `codex/row2-board-foundry-tower-parking-hold-line`.
+- The four new tile atlases retain their existing cell and alpha registration. The deployed modular floor, route slabs, gates, props and decals share each biome’s new materials. The processor emitted 182 scoped outputs including two classic backdrops.
+- The official biome and board-kit validators and exact asset scope checks passed. The rest of the Row 2 board rollout remains in production. [Work log](worklogs/codex/20261227-codex-row2-board-world-001.md).
+
+<!-- change: 20261227-codex-row2-board-world-001-sync-001 -->
+### 20261227-codex-row2-board-world-001-sync-001 — Synchronize Row 2 four-board review with Claude A1
+- Date: 2026-12-27 UTC. Actor: Codex. PR #114 now includes Claude A1 through `b0fa028a`.
+- Kept both ledger histories and the exact published board pixels and runtime scope. [Work log](worklogs/codex/20261227-codex-row2-board-world-001-sync-001.md).
+
+<!-- change: 20261227-codex-row2-board-world-002 -->
+### 20261227-codex-row2-board-world-002 — Row 2 board graphics for the five later HQ biomes
+- Date: 2026-12-27 UTC. Actor: Codex. Repainted The Server Pits, Inhuman Resources, the Brand Pit, Hall of Litigation and the Executive Floor on `codex/row2-board-late-hq`.
+- The five full board kits and tile atlases preserve their existing registration and IDs. Their classic views use the new kit floors. The scoped processor verified 230 outputs and both stock library validators passed. [Work log](worklogs/codex/20261227-codex-row2-board-world-002.md).
+
+<!-- change: 20261227-codex-row2-board-world-003 -->
+### 20261227-codex-row2-board-world-003 — Row 2 early boards, Divisions and shared graphics
+- Date: 2026-12-27 UTC. Actor: Codex. Completed the Basement, Crypt, Postal and Kitchen kits, the remaining classic backdrops for Foundry and Tower, and shared board, trap and fallback art on `codex/row2-board-early-divisions-shared`.
+- The six approved Basement and Crypt crops carry through byte-for-byte. Division stops and classic tiles retain their separate atlas order and alpha registration. The stock source validators and processor verified 278 scoped outputs. [Work log](worklogs/codex/20261227-codex-row2-board-world-003.md).
+
+<!-- change: 20261227-codex-row2-ui-w1-001 -->
+### 20261227-codex-row2-ui-w1-001 — Row 2 HUD and stat icons
+- Date: 2026-12-27 UTC. Actor: Codex. Repainted 15 interface, 16 stat, and 4 resource icons in the approved Row 2 cut-paper style. The approved Souls vial stayed on its existing artwork. The official UI writer changed exactly 35 runtime crops and reused 67 outputs. The UI library validator passed. [Work log](worklogs/codex/20261227-codex-row2-ui-w1-001.md).
+
+<!-- change: 20261227-codex-row2-ui-w1-sync-001 -->
+### 20261227-codex-row2-ui-w1-sync-001 — Merge current A1 into the HUD repaint
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor.
+- Preserved both ledger histories through the A1 update. The 35 HUD outputs and their source artwork and cache keys were preserved.
+- [Work log](worklogs/codex/20261227-codex-row2-ui-w1-sync-001.md).
+
+<!-- change: 20261227-codex-row2-ui-w1-proof-001 -->
+### 20261227-codex-row2-ui-w1-proof-001 — Keep the HUD reference outside the art source inventory
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor.
+- Moved the review image with identical bytes and ran the full UI kit validator on the resulting tree. Validation passed.
+- [Work log](worklogs/codex/20261227-codex-row2-ui-w1-proof-001.md).
+
+<!-- change: 20261227-codex-row2-ui-w2-001 -->
+### 20261227-codex-row2-ui-w2-001 — Row 2 material on ranks, class emblems and reward chests
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-ui-kit-w2`.
+- Repainted 32 active art IDs using the current atlas, dimensions, and placements. Verified runtime registration and unchanged ground anchors for chests.
+- Evidence: stock UI writer regenerated 32 runtime outputs. UI kit validator passed.
+- [Work log](worklogs/codex/20261227-codex-row2-ui-w2-001.md).
+
+<!-- change: 20261227-codex-row2-ui-w2-sync-001 -->
+### 20261227-codex-row2-ui-w2-sync-001 — Merge the current HUD batch into ranks and rewards
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Preserved both histories, source and runtime art, and cache records.
+- [Work log](worklogs/codex/20261227-codex-row2-ui-w2-sync-001.md).
+
+<!-- change: 20261227-codex-row2-ui-supervisors-raider-001 -->
+### 20261227-codex-row2-ui-supervisors-raider-001 — Row 2 supervisors and Hostile Takeover
+- Date: 2026-12-27 UTC. Actor: Codex. Repainted six original supervisor busts and the Hostile Takeover two-pose master on `codex/row2-ui-supervisors-raider` above #123.
+- The stock UI validator passed all lossless source/runtime pairs. The two raider poses keep the y225 baseline and 190 px height. [Work log](worklogs/codex/20261227-codex-row2-ui-supervisors-raider-001.md).
+
+<!-- change: 20261227-claude-v1-a1-039 -->
+### 20261227-claude-v1-a1-039 — A1: Row 2 art integration: 30 of ChatGPT's PRs #113–#143 merged (#131 held); true-scale looks fill fit-to-box cards
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), on Tommy's direct instruction (about 19:20 UTC, relayed by the lead). Branch `claude/v1-a1`. **Not published: Tommy reviews the screenshots and commit first.**
+- Merged parent first:
+  - UI kit #113 → #123 → #128;
+  - boards #114 → #118 → #126, plus #121;
+  - landscapes and portraits #115 → #117 → #122 → #125 (PS3) → #129 → #132 (PS4) → #133 (PS5) → #136 → #139 → #143;
+  - Town #116 → #130;
+  - CS7–CS11 #119 → #120 → #127 → #138 → #140;
+  - #124, #134, #135, #137, #141 and #142.
+- Held: **#131**. Its plum seal bleeds into the ember seal's cell in `seals/seals.webp`.
+- Reconciliation:
+  - the ledger union: 1,896 markers;
+  - manifests, processor cache, lookMetrics and paper-baked lock united by asset id, the later PR winning.
+- A1 integration fix:
+  - `tools/process-v05-art.py` writes `engine/fitCrop.json`;
+  - `art05.tsx` StripBox zooms true-scale strips to fill a card, as the old art did (recruit cards, the Champion intro, rosters); trueScale scenes are unchanged;
+  - the hit-flash mask follows the zoom.
+- Tests updated for PS1–PS5 full coverage and CEO plates.
+- Evidence:
+  - processor: no anomalies; bake --check 667/667;
+  - every library validator PASS (CS1–CS11 each; PS1–PS5 strict; intake);
+  - tsc 0; vitest 4,304 passed, 0 failed; phone e2e 193 passed, 3 skipped;
+  - bundle: entry 555,394 / 575,000, liveJs 828,703 / 950,000, allJs 955,722 / 1,100,000;
+  - captures: `worklogs/claude/20261227-claude-v1-a1-039-shots/`.
+  - [Work log](worklogs/claude/20261227-claude-v1-a1-039.md).
+
+<!-- change: 20261227-claude-v1-a1-040 -->
+### 20261227-claude-v1-a1-040 — A1: true-scale looks fill the Bestiary pictures and gear wearer badges too
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`. Still held for Tommy's OK; not handed to DEMO-1.
+- Bestiary `Pic` (.b-strip) and GearTile's wearer (.k-strip) apply art05's `fitStripStyle`; old looks are unchanged.
+- Evidence: the new tests/a1-fit-crop-callers; tsc 0; vitest 4,306 passed, 0 failed; bundle entry 555,454 / 575,000 (+60 B). Captures: `worklogs/claude/20261227-claude-v1-a1-040-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-040.md).
 - v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
 
@@ -14042,3 +14365,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on Q3's no-go: their 300-tap runs stalled at Roll on the raid render loop that s2-048 (6ead6381) fixes.
 - Conflicts: `RaidView.tsx` (v1-ui's Big Call in the overlay queue's modal lane is kept; the `calm` switch line sits after it); `PROJECT_LEDGER.md` (both sides).
 - Gates: tsc 0; vitest 4,442 passed, 0 failed. E2E (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-gobar-layout, k1-gobar-sticky, k1-one-primary, results, s2-statement-scroll): 108/108 live; 110/111 in preview (the calm raid's known board axe item). [Work log](worklogs/claude/20261227-claude-v1-town-082.md).
+
+<!-- change: 20261227-claude-v1-town-083 -->
+### 20261227-claude-v1-town-083 — merge `claude/v1-build` 0d20bc10 (v0.36.3, s2-048) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction for Q3's compact-Town gate. The head already had s2-048 through v1-ui round 63 (-082); this brings v1-build itself. The only conflict was the ledger (both sides kept).
+- Gates: tsc 0; vitest 4,445 passed, 0 failed. E2E (a11y, first-session, raid-room, town, nav-depth, k1-one-primary): 75/75 live; 77/78 in preview (the calm raid's known board axe item, S2's). [Work log](worklogs/claude/20261227-claude-v1-town-083.md).
