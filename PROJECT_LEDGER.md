@@ -13844,3 +13844,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
+
+<!-- change: 20261226-claude-v1-town-071 -->
+### 20261226-claude-v1-town-071 — Town card actions wrap instead of overflowing; names step down below 390 px
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on Q3's overflow report at 360×740.
+- `town.css`: a card's action label may now take up to two centred lines. Before, a long label such as the Blacksmith's "Upgrade +177 · 2,392 gold" or "Level up best · 871.6K" ran past the card's edge. On screens narrower than 390 px, building names drop to the body size (`--t-body`).
+- Measured at 360×740 in both mobile and desktop browser contexts: every action fits (146 of 146 px) and every name fits (108 of 108 px). Q3's 98 px measurement for "Monster Mixer" did not reproduce here; the step-down covers it either way.
+- No copy, balance or engine change.
+- Gates: tsc 0; vitest 4,344 passed, 0 failed; v1-system-lint 43/43; town, a11y and nav-depth e2e 32/32. [Work log](worklogs/claude/20261226-claude-v1-town-071.md).
