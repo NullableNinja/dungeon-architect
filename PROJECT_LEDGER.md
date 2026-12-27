@@ -13405,3 +13405,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-codex-row2-board-world-002 — Row 2 board graphics for the five later HQ biomes
 - Date: 2026-12-27 UTC. Actor: Codex. Repainted The Server Pits, Inhuman Resources, the Brand Pit, Hall of Litigation and the Executive Floor on `codex/row2-board-late-hq`.
 - The five full board kits and tile atlases preserve their existing registration and IDs. Their classic views use the new kit floors. The scoped processor verified 230 outputs and both stock library validators passed. [Work log](worklogs/codex/20261227-codex-row2-board-world-002.md).
+
+<!-- change: 20261227-codex-row2-board-world-003 -->
+### 20261227-codex-row2-board-world-003 — Row 2 early boards, Divisions and shared graphics
+- Date: 2026-12-27 UTC. Actor: Codex. Completed the Basement, Crypt, Postal and Kitchen kits, the remaining classic backdrops for Foundry and Tower, and shared board, trap and fallback art on `codex/row2-board-early-divisions-shared`.
+- The six approved Basement and Crypt crops carry through byte-for-byte. Division stops and classic tiles retain their separate atlas order and alpha registration. The stock source validators and processor verified 278 scoped outputs. [Work log](worklogs/codex/20261227-codex-row2-board-world-003.md).
