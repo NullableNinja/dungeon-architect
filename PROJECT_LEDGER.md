@@ -13637,3 +13637,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor.
 - Kept both ledger histories and compiled asset cache changes.
 - [Work log](worklogs/codex/20261227-codex-row2-theme-sync-001.md).
+
+<!-- change: 20261227-codex-row2-theme-seal-isolation-001 -->
+### 20261227-codex-row2-theme-seal-isolation-001 — Isolate each scrapbook wax seal
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. PR #131.
+- Re-extracted the original wax shapes and isolated every seal inside its current slot. The theme writer recompiled the eight seal runtime files and the theme validator passed.
+- [Work log](worklogs/codex/20261227-codex-row2-theme-seal-isolation-001.md).
