@@ -34,13 +34,13 @@ export const MOVES: readonly Move[] = [
   { id: 'clock-out', was: 'Clock out', now: 'Nowhere: retired', line: 'Your time away is reported when you come back', group: 'Play', live: true },
   // S6 (six buildings, Tommy 2026-12-27): one name each (navigation case study, "One name each").
   { id: 'crew', was: 'Crew', now: 'Monster Mixer', line: 'Every monster’s file, careers and mergers', group: 'Company', target: { room: 'crew' }, live: true },
-  { id: 'gear-tab', was: 'Gear, Gear tab', now: 'Blacksmith', line: 'Your gear, the Forge and the Treasury in one place', group: 'Money', target: { room: 'gear', gear: 'inventory' }, live: true },
+  { id: 'gear-tab', was: 'Gear, Gear tab', now: 'Town › Blacksmith', line: 'Your gear, the Forge and the Treasury in one place', group: 'Money', target: { room: 'gear', gear: 'inventory' }, live: true },
   { id: 'hq', was: 'Company HQ', now: 'Head Office', line: 'The company and its money', group: 'Company', target: { room: 'hq' }, live: true },
   { id: 'company-tab', was: 'Company, Company tab', now: 'Head Office › Rank', line: 'Your rank, promotion and training', group: 'Company', target: { room: 'company' }, live: true },
   { id: 'memo', was: 'Memo from the Board', now: 'Notice Board', line: 'Today’s jobs and rewards', group: 'Company', target: { room: 'notices' }, live: true },
   { id: 'daily-briefing', was: 'Daily Shift Briefing', now: 'Notice Board › Briefing', line: 'Three jobs a day', group: 'Company', target: { room: 'notices' }, feature: 'daily_briefing', live: true },
   { id: 'board-meeting', was: 'Board Meeting drawer', now: 'Notice Board › Board Meetings', line: 'The envelope and its directive', group: 'Company', target: { room: 'notices' }, feature: 'board_meetings', live: true },
-  { id: 'rivals', was: 'Rivals, Site Visits', now: 'Competitor Analysis', line: 'Send a beaten hero through a rival dungeon', group: 'Play', target: { room: 'company', company: 'site_visit' }, feature: 'site_visits', live: true },
+  { id: 'rivals', was: 'Rivals, Site Visits', now: 'Competitor Analysis', line: 'Send a beaten hero through a rival dungeon', group: 'Play', target: { room: 'competitor' }, feature: 'site_visits', live: true },
   { id: 'silent-partners', was: 'Silent Partners, Buyout', now: 'Investor Buyout', line: 'Sell the company for partners; start over faster', group: 'Money', target: { room: 'company', company: 'buyout' }, feature: 'buyout', live: true },
   // The merge map (LANGUAGE §2b): hidden until each move lands (its switch, or `true` once its room rebuild is in).
   { id: 'overtime', was: 'Overtime', now: 'Endless Dungeon', line: 'Floor after floor; bank it and stop any time', group: 'Play', live: 'endless' },

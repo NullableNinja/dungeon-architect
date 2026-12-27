@@ -229,3 +229,16 @@
 .hq-attr-head { flex-wrap: wrap; }
 .hq-attr-head .k-chiprow { flex: 1 1 240px; min-width: 0; padding: 0; border: 0; }
 .hq-sheet .k-btn { white-space: normal; max-width: 100%; }
+
+/* Head Office (six buildings, 2026-12-26): one scrolling page of sections; jump chips; the rest as one chip row */
+.ho-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
+.ho-page > * { min-width: 0; }
+.ho-jump { position: sticky; top: 0; z-index: 2; margin: 0 calc(-1 * var(--s2)); padding: var(--s2); border: 0; background: var(--surface-sheet); }
+.ho-sec { display: grid; gap: var(--s3); min-width: 0; scroll-margin-top: var(--s7, 56px); }
+.ho-sec > .v4-screen { padding: 0; min-height: 0; }
+.ho-h { margin: 0; color: var(--ds-text); font: 400 var(--t-h1)/1.1 var(--f-brush); }
+.ho-h-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s2); }
+.ho-h-links { display: flex; gap: var(--s2); }
+.ho-link { min-height: var(--tap); padding: 0 var(--s2); border: 0; background: transparent; color: var(--role-crew-ink); font: 800 var(--t-caption)/1 var(--f-body); text-decoration: underline; cursor: pointer; }
+.ho-elsewhere .k-chiprow { padding-inline: 0; border: 0; flex-wrap: wrap; overflow: visible; }
+#ho-train .hq-sheet-why { display: none; } /* the rank card above already says it */

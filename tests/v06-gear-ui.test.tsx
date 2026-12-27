@@ -46,15 +46,15 @@ describe('Gear tab — inventory', () => {
     expect(html).toMatch(/aria-label="Equip best( gear| · \d+ better items? waiting)"/);
     expect(html).toContain('Auto-merge');
   });
-  it('S4: the docked item card shows the best item, its stats now → next and one Upgrade', () => {
-    const c = company();
+  it('S4: the Blacksmith is one page in sections (Stockroom first), with no item sheet open until a tile is tapped', () => {
+    const c = { ...company(), prefs: { autoEquip: true, showAllFeatures: true } };
     const html = renderToStaticMarkup(<GearScreen company={c} act={act} />);
-    expect(html).toContain('k-detail is-docked');
-    expect(html).toContain(`id="gx-item-title">${gearDef(c.inventory[0]!.defId).name}<`); // the rare weapon is the best item
-    expect(html).toContain('aria-pressed="true"');
-    expect(html).toContain('Affix');
-    expect(html).toContain('>Upgrade<');
-    expect(html).not.toContain('role="dialog"'); // the full file opens only on request
+    expect(html).toContain('data-page="blacksmith"');
+    for (const id of ['bs-inventory', 'bs-forge', 'bs-treasury']) expect(html).toContain(`id="${id}"`);
+    expect(html.indexOf('id="bs-inventory"')).toBeLessThan(html.indexOf('id="bs-forge"'));
+    expect(html.indexOf('id="bs-forge"')).toBeLessThan(html.indexOf('id="bs-treasury"'));
+    expect(html).not.toContain('role="tablist"');
+    expect(html).not.toContain('role="dialog"');
   });
 });
 
@@ -83,7 +83,7 @@ describe('Gear tab — treasury', () => {
       expect(html).toContain(chest.name);
       // Tommy (2026-12-26): the gold crate's picker starts on Max affordable, never a price above the wallet.
       const n = chest.currency === 'gold' ? planChests(c, chest.id, 'max').n : 1;
-      expect(html).toContain(n <= 1 ? `Open ${chest.name} for ${formatNumber(chestPrice(c, chest.id))} ${chest.currency}` : `Open ${n} ${chest.name}s for ${formatNumber(planChests(c, chest.id, 'max').cost)} ${chest.currency}`);
+      expect(html).toContain(n <= 1 ? `Open ${chest.name}` : `Open ${n} ${chest.name}s`); // v1.0 S4: the visible text names the chest (it is the button's name)
     }
     expect(html).toContain('At least 1 Rare or better');
     expect(html).toContain('Guaranteed Legendary within 7 chests');
@@ -100,10 +100,10 @@ describe('Gear tab — item drawer', () => {
     const cost = levelItemCost(weapon);
     expect(html).toContain(abbreviate(cost.bones));
     expect(html).toContain(abbreviate(cost.gold));
-    expect(html).toContain('Lv 5');
+    expect(html).toContain(`Lv ${weapon.level}`); // v1.0 S4: the sheet's meta line; next-level stats show as now → next
     const nextAtk = itemStats({ ...weapon, level: 5 }).atk!;
     expect(nextAtk).toBeGreaterThan(itemStats(weapon).atk!);
-    expect(html).toContain('class="affix"');
+    expect(html).toContain('Affix');
     expect(html).toContain('Worn by');
     expect(html).toContain('Salvage');
     expect(html).toContain('Reforge ATK');

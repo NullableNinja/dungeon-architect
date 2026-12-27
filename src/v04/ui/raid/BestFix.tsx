@@ -3,6 +3,7 @@
 // statement's fix and the pause card use), then the batch extras (vouchers, desks, a training round, the cheapest
 // level). One tap does it; a raid in progress keeps its turn. Reused by the first-raid card here, and offered to the
 // Defend tab (K1) and the Dungeons list (S7).
+import { useOddsVersion } from '../useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { useMemo } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { getStronger } from '../../engine/advice';
@@ -35,7 +36,8 @@ export const needsFix = (read: string | null | undefined) => read === 'risky' ||
  * (default) makes it the screen's one red primary; pass false where another primary must stay.
  */
 export function BestFix({ company, act, n, primary = true, onDone }: { company: CompanyState; act: Act; n: number; primary?: boolean; onDone?: () => void }) {
-  const fix = useMemo(() => bestFix(company, n), [company, n]);
+  const oddsV = useOddsVersion(); // H1 h1-020
+  const fix = useMemo(() => bestFix(company, n), [company, n, oddsV]);
   if (!fix) return null;
   return <KitButton variant={primary ? 'primary' : 'secondary'} wide className="s2-best-fix" data-best-fix sub={`${fix.cost} · makes this raid safer`}
     onClick={() => { act(fix.apply, 'level'); armTapShield(); onDone?.(); }}>Best fix: {fix.title}</KitButton>;

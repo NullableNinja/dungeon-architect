@@ -155,7 +155,7 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
     expect(t.mixer).toEqual({ room: 'crew' });
     expect(t.blacksmith).toEqual({ room: 'gear', gear: 'inventory' });
     expect(t.headoffice).toEqual({ room: 'hq' });
-    expect(t.noticeboard).toEqual({ room: 'town', sheet: 'briefing' });
+    expect(t.noticeboard).toEqual({ room: 'notices' }); // S6's Notice Board page
     expect(Object.fromEntries(HUB.map(h => [h.id, h.art]))).toMatchObject({ dungeons: 'elevator', tavern: 'tavern', blacksmith: 'forge', headoffice: 'headoffice', mixer: 'lot' });
   });
   it('a badge only when something waits: the sum of its places’ to-dos', () => {
@@ -167,10 +167,13 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
       expect(h.badge, h.id).toBe(homeTodo + h.links.reduce((n, l) => n + l.todo, 0));
     }
   });
-  it('the one-tap actions: Collect / Defend / Resume on Dungeons, Equip best, Level up best or Train ×Max, Claim', () => {
+  it('the one-tap actions: Defend / Resume on Dungeons (Collect a chip, never the primary), Equip best, Level up best or Train ×Max, Claim', () => {
     const c = load('3h'); const now = Date.now();
-    const d = hub(c, 'dungeons', now).action!;
-    expect(awaySummary(c, now).meaningful ? d.label : 'Collect').toBe('Collect');
+    const dc = hub(c, 'dungeons', now);
+    expect(dc.action!.label).not.toBe('Collect'); // the lead: Resume or Defend leads
+    expect(awaySummary(c, now).meaningful).toBe(true);
+    expect(dc.chip).toMatchObject({ kind: 'run', label: 'Collect' });
+    expect(hub({ ...c, raid: { dungeon: 2, turn: 3 } } as unknown as CompanyState, 'dungeons', now).chip).toBeUndefined();
     expect(hub({ ...c, raid: { dungeon: 2, turn: 3 } } as unknown as CompanyState, 'dungeons', now).action).toMatchObject({ kind: 'defend', label: 'Resume' });
     const calm = { ...c, lastAway: now } as CompanyState; const a = hub(calm, 'dungeons', now).action!;
     expect(['Defend', 'Resume'].includes(a.label) || a.kind !== 'defend').toBe(true);

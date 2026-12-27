@@ -52,6 +52,8 @@ export interface HubCard {
   /** Things waiting inside (its places' to-dos): the badge shows only when this is above 0. */
   badge: number;
   action: HubAction | null;
+  /** A small secondary action beside the primary (the Dungeons card's Collect), never the loud button. */
+  chip?: HubAction;
   /** The frame each `state` part of the facade shows (its place's state: the Treasury's crates, the Memo's notes). */
   frames?: Record<string, number>;
   /** Where the card body goes (the building's page); an `extra` opens a v1.0 feature instead. */
@@ -69,7 +71,7 @@ interface HubDef {
   target: NavTarget | null; extra?: string;
   /** The rollout department that opens the whole building (none: open from the first minute). */
   feature?: FeatureId;
-  card: (c: CompanyState, now: number, today: string, f: (id: TownArtId) => FacadeState) => { status: string; action: HubAction | null };
+  card: (c: CompanyState, now: number, today: string, f: (id: TownArtId) => FacadeState) => { status: string; action: HubAction | null; chip?: HubAction };
 }
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -109,11 +111,13 @@ export const HUB: readonly HubDef[] = [
   { id: 'dungeons', name: 'Dungeons', art: 'elevator', home: 'elevator', places: ['elevator'], extras: ['endless', 'remodel'], target: { room: 'dungeons' },
     card: (c, now, _t, f) => {
       const away = awaySummary(c, now); const d = defendState(c);
+      // The lead: Resume or Defend is always the card's primary; waiting takings are a small Collect chip beside it
+      // ("Collect never leads"). A blocked Defend shows its own one-tap fix, as the bar's Defend does.
       const action: HubAction = d.mode === 'resume' ? { kind: 'defend', label: 'Resume' }
-        : away.meaningful ? { kind: 'run', label: 'Collect', price: `+${abbreviate(away.gold)} gold`, run: (x, t) => collectAll(x, t), sound: 'coin' }
         : d.mode === 'blocked' && d.fix ? (d.fix.kind === 'hire' ? { kind: 'nav', label: d.fix.label, target: HIRE } : { kind: 'run', label: d.fix.label, price: 'Free', run: (x, t) => runFix(x, d.fix!, t), sound: 'level' })
         : { kind: 'defend', label: 'Defend' };
-      return { status: c.raid ? `Raid paused · Dungeon ${c.raid.dungeon}` : f('elevator').status, action };
+      const chip: HubAction | undefined = away.meaningful && !c.raid ? { kind: 'run', label: 'Collect', price: abbreviate(away.gold), run: (x, t) => collectAll(x, t), sound: 'coin' } : undefined;
+      return { status: c.raid ? `Raid paused · Dungeon ${c.raid.dungeon}` : f('elevator').status, action, chip };
     } },
   // The staff club: the crew, HR's mergers, Careers and the Temp Agency.
   { id: 'mixer', name: 'Monster Mixer', art: 'lot', places: ['mergers', 'training', 'tempagency'], extras: [], target: { room: 'crew' },
@@ -163,8 +167,9 @@ export const HUB: readonly HubDef[] = [
         : train?.levels ? { kind: 'run', label: 'Train ×Max', price: train.gold ? abbreviate(train.gold) : 'Free', run: x => trainMax(x), sound: 'level' } : null;
       return { status: [cleared ? `${abbreviate(totalTakings(c))}/h` : null, `Rank ${c.rank}`].filter(Boolean).join(' · '), action };
     } },
-  // Today's jobs and rewards: the Briefing, Board Meetings, (preview) live events.
-  { id: 'noticeboard', name: 'Notice Board', art: 'noticeboard', home: 'noticeboard', places: ['noticeboard'], extras: ['board_meeting', 'events'], target: { room: 'town', sheet: 'briefing' }, feature: 'daily_briefing',
+  // Today's jobs and rewards: S6's Notice Board page (the Briefing, Board Meetings, memos, (preview) live events). The card
+  // reads the engine directly: S6's notices.ts also loads the Help questions, which would push them into the entry bundle.
+  { id: 'noticeboard', name: 'Notice Board', art: 'noticeboard', home: 'noticeboard', places: ['noticeboard'], extras: ['board_meeting', 'events'], target: { room: 'notices' }, feature: 'daily_briefing', // S6's Notice Board page
     card: (c, now, today, f) => {
       const ready = c.daily?.date === today ? claimableCount(c) : 0;
       const env = isUnlocked(c, 'board_meetings') && !previewOnly(c, 'board_meetings') ? safe(() => envelopesHeld(c, now), 0) : 0;

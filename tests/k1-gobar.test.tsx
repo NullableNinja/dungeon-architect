@@ -12,7 +12,7 @@ import { featureOn, setFeature } from '../src/v04/engine/features';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { V04_SAVE_KEY } from '../src/v04/engine/save';
 import { defendState } from '../src/v04/ui/defend';
-import { GoBar, goTaskOf } from '../src/v04/ui/shell/GoBar';
+import { GO_MORE, GoBar, goList, goTaskOf, runGoTask } from '../src/v04/ui/shell/GoBar';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const TODAY = '2026-12-27';
@@ -72,6 +72,71 @@ describe('the GO bar', () => {
   });
 });
 
+describe('long-press GO and the Defend fix', () => {
+  let host: HTMLDivElement; let root: Root;
+  beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+  afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; vi.useRealTimers(); });
+
+  it('a press held on GO lists the next three tasks; the release is not a tap; a row runs that task; a tap outside closes it', () => {
+    vi.useFakeTimers();
+    const onGo = vi.fn(), onPick = vi.fn();
+    const list = [{ id: 'a', text: 'Post 9 idle monsters' }, { id: 'b', text: 'Merger ready · 429 gold' }, { id: 'c', text: 'Claim the Briefing' }];
+    reactAct(() => root.render(<GoBar task={list[0]!} onGo={onGo} list={list} onPick={onPick} canBack={false} onBack={() => {}} onTown={() => {}} atTown />));
+    const go = document.querySelector<HTMLButtonElement>('.k-gobar-go')!;
+    expect(go.getAttribute('aria-haspopup')).toBe('menu');
+    expect(go.getAttribute('aria-expanded')).toBe('false');
+    reactAct(() => { go.dispatchEvent(new Event('pointerdown', { bubbles: true })); });
+    reactAct(() => { vi.advanceTimersByTime(600); });
+    const menu = document.querySelector('[role="menu"][aria-label="Next tasks"]')!;
+    expect(menu).toBeTruthy();
+    expect(go.getAttribute('aria-expanded')).toBe('true');
+    expect([...menu.querySelectorAll('[role="menuitem"]')].map(b => b.textContent)).toEqual(['1Post 9 idle monsters', '2Merger ready · 429 gold', '3Claim the Briefing']);
+    reactAct(() => { go.dispatchEvent(new Event('pointerup', { bubbles: true })); go.click(); });
+    expect(onGo).not.toHaveBeenCalled(); // the hold opened the list; its release does not run GO
+    reactAct(() => { menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[1]!.click(); });
+    expect(onPick).toHaveBeenCalledWith(1);
+    expect(document.querySelector('[role="menu"]')).toBeNull();
+    // The keyboard's menu key (contextmenu) opens it too; a tap outside the bar closes it.
+    reactAct(() => { go.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); });
+    expect(document.querySelector('[role="menu"]')).not.toBeNull();
+    reactAct(() => { document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })); });
+    expect(document.querySelector('[role="menu"]')).toBeNull();
+    // A short tap is GO.
+    reactAct(() => { go.dispatchEvent(new Event('pointerdown', { bubbles: true })); vi.advanceTimersByTime(100); go.dispatchEvent(new Event('pointerup', { bubbles: true })); go.click(); });
+    expect(onGo).toHaveBeenCalledOnce();
+  });
+
+  it(`goList: GO's task first, then the engine's next rows, at most ${GO_MORE}`, () => {
+    const c = newCompany('k1-gobar-more');
+    const pick = goTaskOf(c, defendState(c), Date.now(), TODAY);
+    const rows = goList(pick);
+    expect(rows[0]!.task).toEqual(pick.task);
+    expect(rows.length).toBeLessThanOrEqual(GO_MORE);
+    expect(new Set(rows.map(r => r.task.id)).size).toBe(rows.length);
+  });
+
+  it('GO is Defend on the Dungeons page; elsewhere Defend is the long-press list\'s last row whenever GO names something else', () => {
+    const c = newCompany('k1-gobar-dungeons');
+    const d = { ...defendState(c), mode: 'start' as const, label: 'Defend', status: 'Even odds' };
+    const there = goTaskOf(c, d, Date.now(), TODAY, { room: 'dungeons' });
+    expect(there.task).toMatchObject({ id: 'defend', text: 'Defend · Even odds', disabled: false });
+    expect(goList(there)[0]!.task.id).toBe('defend');
+    const town = goTaskOf(c, d, Date.now(), TODAY, { room: 'town' });
+    const rows = goList(town);
+    expect(rows.at(-1)!.task.id).toBe('defend');
+    expect(rows.filter(r => r.task.id === 'defend')).toHaveLength(1);
+    expect(rows.length).toBeLessThanOrEqual(GO_MORE);
+  });
+
+  it('GO carries Defend\'s one-tap fix while Defend is blocked (the Defend docks retire under the GO bar)', () => {
+    const onFix = vi.fn(), onDefend = vi.fn();
+    const c = newCompany('k1-gobar-fix');
+    runGoTask(c, { id: 'defend-fix', text: 'Relocate the D1 team' }, undefined, { act: vi.fn(), go: vi.fn(), onDefend, onFix });
+    expect(onFix).toHaveBeenCalledOnce();
+    expect(onDefend).not.toHaveBeenCalled();
+  });
+});
+
 describe('the app with the GO bar on', () => {
   let host: HTMLDivElement; let root: Root;
   beforeEach(() => { setFeature('goBar', true); localStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
@@ -90,6 +155,7 @@ describe('the app with the GO bar on', () => {
     expect(title()).toBe('Town');
     expect(document.querySelectorAll('nav[aria-label="Main"]')).toHaveLength(1); // the tab bar is gone, not doubled
     expect(document.querySelector('.ds-bar5')).toBeNull();
+    expect(document.querySelector('[data-dock]')).toBeNull(); // the Defend docks retire: GO carries the fix
     await vi.waitFor(() => expect(goBtn().getAttribute('data-go')).toBe('resume-raid'));
     expect(goBtn().textContent).toMatch(/Resume raid · D\d/);
     await click(goBtn());
