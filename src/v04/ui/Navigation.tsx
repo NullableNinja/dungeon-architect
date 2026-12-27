@@ -36,7 +36,7 @@ export function RoomHeader({ room, up, onUp }: { room: Room; up: Room | null; on
   const info = ROOM[room];
   if (isTabRoot(room) || !up) return <div className="ds-titlebar is-root v10-room" data-room={room}><h1 className="ds-sr">{info.name}</h1></div>;
   return <div className="ds-titlebar v10-room" data-room={room}>
-    <button type="button" className="ds-back ds-press v10-room-back" onClick={() => onUp(up)} aria-label={`Back to ${ROOM[up].name}`}><Icon name="back" /><span>Back</span>{/* S6 (case study rule 6, "‹ Back"): the title keeps its full width at 360 px; the name says where (and contains "Back") */}</button>
+    <button type="button" className="ds-back ds-press v10-room-back" data-up={up} onClick={() => onUp(up)} aria-label={`Back to ${ROOM[up].name}`}><Icon name="back" /><span>Back</span>{/* S6 (case study rule 6, "‹ Back"): the title keeps its full width at 360 px; the name says where (and contains "Back") */}</button>
     <h1>{info.name}</h1>
     <HelpButton topic={info.help} className="ds-info ds-press v10-room-help" />
   </div>;

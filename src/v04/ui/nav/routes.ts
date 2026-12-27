@@ -109,7 +109,9 @@ export const ROUTES: readonly Route[] = [
   { inv: 72, id: 'crew_filter', name: 'Filter and sort', building: 'mixer', kind: 'S', taps: 2, today: 'Crew → Filter / Sort / ⋯', bar: false, target: 2, plan: 'Monster Mixer page → Filter' },
 
   // ---------- Tavern (adventurers) ----------
-  { inv: 23, id: 'tavern', name: 'Tavern', building: 'tavern', kind: 'D', taps: 1, today: 'Town → Tavern', bar: true, target: 1, plan: 'Town card Tavern', aka: ['Tavern (adventurers, Competitor Analysis, Case Files)'] }, // S5's Tavern page (DEMO-1 added the row on merge; the bare name 'Tavern' stays on the hire row until hiring leaves it)
+  // v1.0 S3: inventory row 23 was hiring at the Tavern; monster hiring is now the Monster Mixer's Recruit section (the mixer
+  // row), and the Tavern is the adventurers' place
+  { inv: 23, id: 'tavern', name: 'Tavern', building: 'tavern', kind: 'D', taps: 2, today: 'Town → the Tavern place → Go in', bar: true, target: 1, plan: 'Town card Tavern (Competitor Analysis on the card)', aka: ['Tavern', 'Tavern (adventurers, Competitor Analysis, Case Files)'] }, // DEMO-1: S5's Tavern page row folded in here (both are the adventurers' Tavern),
   { inv: 25, id: 'exit_interviews', name: 'Exit Interview vouchers', building: 'mixer', kind: 'I', taps: 1, today: 'Monster Mixer → Recruit', bar: true, target: 1, plan: 'Monster Mixer page, Recruit section', aka: ['Exit Interview vouchers'] },
   { inv: 39, id: 'case_files', name: 'Case Files', building: 'tavern', kind: 'S', taps: 2, today: 'Bar: HQ → mini Case Files', bar: false, target: 1, plan: 'Tavern page, Case Files section', aka: ['Case Files'] },
   { inv: 41, id: 'competitor', name: 'Competitor Analysis', building: 'tavern', kind: 'F', taps: 2, today: 'Bar: HQ → mini Competitor Analysis (filed under Rivals)', bar: false, target: 1, plan: 'Tavern card (Send / Continue)', aka: ['Competitor Analysis'] },

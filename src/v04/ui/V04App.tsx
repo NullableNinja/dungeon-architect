@@ -1,5 +1,5 @@
 import { Suspense, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { setDefendHandler } from './help/runStep'; // H1 h1-021, h1-022
+import { setDefendHandler, setNavHandler } from './help/runStep'; // H1 h1-021, h1-022, h1-025
 import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { newCompany, type CompanyState } from '../engine/company';
 import { newPlayerCompany } from '../engine/newPlayer'; // v0.8 WP-03
@@ -169,10 +169,16 @@ const freshSeed = () => `company-${Array.from(crypto.getRandomValues(new Uint32A
 
 /** v1.0 E2/E2b (docs/71 §5): an Endless slice without its Overtime farm takes Special Projects' tickets and best floor, once. */
 const overtimeFarm = (c: CompanyState, now: number): CompanyState => (c.endless && !c.endless.farm ? { ...c, endless: { ...c.endless, farm: farmFromProjects(c.projects, now) } } : c);
+/** The save as loaded when a rival-ladder farm was running (the absence is measured on it; taken once). */
+let farmOpen: { loaded: CompanyState; at: number } | null = null;
 function initial(): { company: CompanyState; error: string | null } {
   if (typeof window === 'undefined') return { company: newCompany('ssr'), error: null };
   const loaded = loadSave(window.localStorage);
-  if (loaded.status === 'ok') return { company: clockInOnOpen(settleNotices(overtimeFarm(loaded.company, Date.now()), Date.now()), Date.now()), error: null }; // v1 E2: ended Endless notices release on load
+  if (loaded.status === 'ok') {
+    const at = Date.now();
+    if (loaded.company.rivalLadder?.farm) farmOpen = { loaded: loaded.company, at }; // rival ladder Farm mode: credited after the first screen (below)
+    return { company: clockInOnOpen(settleNotices(overtimeFarm(loaded.company, at), at), at), error: null }; // v1 E2: ended Endless notices release on load
+  }
   if (loaded.status === 'error') return { company: newPlayerCompany(freshSeed()), error: loaded.message }; // v0.8 WP-03
   return { company: newPlayerCompany(freshSeed()), error: null }; // v0.8 WP-03
 }
@@ -181,6 +187,11 @@ export function V04App() {
   // v0.9.2 R-001: this tab's save writer, made before the company loads so both see the same stored revision.
   const [writer] = useState<CompanyWriter | null>(() => (typeof window === 'undefined' ? null : createCompanyWriter(window.localStorage)));
   const [{ company, error: loadError }, setState] = useState(initial);
+  // Rival ladder Farm mode (≤ 8 h away): its module loads lazily (the entry chunk's budget) and credits the absence once.
+  useEffect(() => {
+    const f = farmOpen; farmOpen = null;
+    if (f) void import('../engine/rivalLadderFarm').then(m => setState(s => ({ ...s, company: m.farmOnOpen(s.company, f.loaded, f.at) })));
+  }, []);
   // v0.10 navigation (docs/42): the room on screen. Package D / B: Home is the Town (the root); the Tavern, Gear and
   // Company are drill-ins that go back to where they were opened from (`back`).
   // A raid statement still on the desk (the app closed on it) opens where it is read: the Dungeons tab.
@@ -200,6 +211,8 @@ export function V04App() {
   setExplainerVisit(`${room}:${visit.current.n}`);
   const tab = TAB_OF[room]; // the v0.9 tab name of this room (null on Company HQ)
   const [companySection, setCompanySection] = useState<{ id: CompanySection; key: number; from: Room } | null>(null);
+  /** A building page's section to land on (NavTarget.section): scrolled to once its `data-section` element is drawn. */
+  const [pageSection, setPageSection] = useState<{ id: string; key: number } | null>(null);
   const [shellSheet, setShellSheet] = useState<'briefing' | 'everything' | 'handbook' | null>(null);
   const [bookPage, setBookPage] = useState<PageId | undefined>(undefined); // v1.0 S6: the Menu's search opens a Handbook page
   const [raidOpen, setRaidOpen] = useState(() => !featureOn('goBar'));
@@ -228,6 +241,18 @@ export function V04App() {
   if (typeof document !== 'undefined' && document.documentElement.dataset.motion !== motionMode()) setMotionChoice(settings.motion);
   useEffect(() => { setMotionChoice(settings.motion); }, [settings.motion]);
   useEffect(() => { installPress(); }, []);
+  // NavTarget.section: the page may be a lazy chunk, so look for its section for up to 3 s, then scroll it into view once
+  useEffect(() => {
+    if (!pageSection || typeof document === 'undefined') return;
+    let tries = 0, timer = 0;
+    const find = () => {
+      const el = document.querySelector(`[data-section="${pageSection.id}"]`);
+      if (el) { el.scrollIntoView?.({ block: 'start' }); return; }
+      if (++tries < 30) timer = window.setTimeout(find, 100);
+    };
+    find();
+    return () => window.clearTimeout(timer);
+  }, [pageSection, room]);
   useEffect(() => { setSoundEnabled(settings.sound); setHapticsEnabled(settings.haptics); setMusicSettings({ sound: settings.sound, music: settings.music, volume: settings.musicVolume }); try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage full: settings stay in memory */ } }, [settings]);
   // perf audit: coalesced saves (one write after a quiet moment; flushed when the page is hidden or closed).
   const saver = useRef<SaveScheduler<CompanyState> | null>(null);
@@ -399,6 +424,7 @@ export function V04App() {
     setBack(isTabRoot(t.room) ? null : roomRef.current !== t.room ? roomRef.current : PARENT[t.room]);
     if (t.gear) setGearSection(g => ({ tab: t.gear!, key: g.key + 1 }));
     setCompanySection(cur => (t.company ? { id: t.company, key: (cur?.key ?? 0) + 1, from: roomRef.current } : null));
+    setPageSection(cur => (t.section ? { id: t.section, key: (cur?.key ?? 0) + 1 } : null));
     setRoom(t.room);
     if (t.sheet === 'settings') setSettingsOpen(true);
     else if (t.sheet) setShellSheet(t.sheet);
@@ -524,6 +550,7 @@ export function V04App() {
   }, [act, awayOpen, closeAway]);
   // H1 h1-021: the Now card's and the Menu's "Resume the raid" rows go back in through Defend's Resume.
   useEffect(() => { setDefendHandler(defend); return () => setDefendHandler(null); }, [defend]); // H1 h1-022: nextTask's Defend row
+  useEffect(() => { setNavHandler(go); return () => setNavHandler(null); }, [go]); // H1 h1-025: the Now card's place rows
   const fix = () => {
     const f = defendNow.fix;
     if (!f) return;

@@ -129,7 +129,7 @@ describe('R-021 / R-022: Auto-continue statement', () => {
     if (!won.lastOutcome?.newDungeon) won = { ...won, dungeons: [...won.dungeons.map(d => ({ ...d, cleared: true })), ...(won.dungeons.some(d => d.n === 2) ? [] : [newDungeon(won.seed, 2, 0)])], lastOutcome: { ...won.lastOutcome!, cleared: true, newDungeon: 2 } };
     return { ...won, tavern: { ...won.tavern, candidates: [] } };
   };
-  it('Relocate team on a dungeon-cleared statement starts the countdown', () => {
+  it('Relocate team on a dungeon-cleared statement staffs the new dungeon; its raids wait for the player (auto only after a clear)', () => {
     vi.useFakeTimers();
     const c = clearedStatement();
     expect(relocateSource(c, 2)).toBe(1);
@@ -140,9 +140,10 @@ describe('R-021 / R-022: Auto-continue statement', () => {
     // v1 juice R-008: the clear's Grand Opening holds the statement (like a drawer) until it is filed.
     click(document.querySelector('[data-grand-continue]'));
     click(document.querySelector('[data-relocate]'));
-    expect(document.body.textContent).toContain('next raid in 4');
-    reactAct(() => { vi.advanceTimersByTime(1000); });
-    expect(document.body.textContent).toContain('next raid in 3');
+    // Tommy (2026-12-27): the new dungeon is the frontier, not cleared yet, so no countdown: the player starts it.
+    expect(document.querySelector('[data-auto-paused="frontier"]')?.textContent).toContain('Auto-continue unlocks once you clear this dungeon');
+    reactAct(() => { vi.advanceTimersByTime(5000); });
+    expect(document.body.textContent).not.toContain('next raid in');
   });
   it('the pause reason is a banner at the top of the statement', () => {
     const c = clearedStatement();

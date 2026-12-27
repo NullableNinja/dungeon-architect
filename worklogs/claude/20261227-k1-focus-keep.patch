@@ -1,0 +1,21 @@
+--- a/src/v04/ui/focus.tsx
++++ b/src/v04/ui/focus.tsx
+@@ -15,6 +15,9 @@
+  * still a Tab away).
+  */
+ type Trap = { roots: () => (HTMLElement | null)[]; fallback: HTMLElement };
++/** K1 GO bar (navigation case study, rule 2): regions every trap keeps a Tab away, after the trap's own roots. The
++ * ‹ Back · GO · Town bar is drawn above every sheet, so a keyboard player reaches Town from a sheet as a finger does. */
++const KEEP = '[data-focus-keep]';
+ const traps: Trap[] = [];
+ let listening = false;
+ function itemsOf(roots: HTMLElement[]): HTMLElement[] {
+@@ -24,7 +27,7 @@
+   if (e.key !== 'Tab') return;
+   const trap = traps.at(-1);
+   if (!trap) return;
+-  const roots = trap.roots().filter((r): r is HTMLElement => !!r && r.isConnected);
++  const roots = [...trap.roots(), ...document.querySelectorAll<HTMLElement>(KEEP)].filter((r): r is HTMLElement => !!r && r.isConnected);
+   if (!roots.length) return;
+   const items = itemsOf(roots);
+   const active = document.activeElement as HTMLElement | null;

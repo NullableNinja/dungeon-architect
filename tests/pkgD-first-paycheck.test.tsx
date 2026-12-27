@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { act as rAct } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { afterFirstSessionRaid, stampInterim } from '../src/v04/engine/firstSession';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
@@ -20,6 +20,9 @@ const HOUR = 3_600_000;
 function paidCompany(t0 = 1_000_000): CompanyState {
   return stampInterim(afterFirstSessionRaid(newPlayerCompany('paycheck', 0), 1, true), t0);
 }
+// The sheet is a lazy chunk (FirstPaycheckBody.tsx, for the entry budget): load it once, then let each render settle.
+beforeAll(async () => { await import('../src/v04/ui/hq/FirstPaycheckBody'); });
+const settle = () => new Promise(r => setTimeout(r, 0));
 beforeEach(() => { overlays.reset(); setMotionChoice('reduced'); });
 afterEach(() => { setMotionChoice(null); document.body.innerHTML = ''; });
 
@@ -50,7 +53,7 @@ describe('the pop-up', () => {
     let c = paidCompany(Date.now() - HOUR);
     const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
     const act = (fn: (x: CompanyState) => CompanyState) => { c = fn(c); };
-    await rAct(async () => root.render(<FirstPaycheck company={c} act={act} now={Date.now()} calm />));
+    await rAct(async () => { root.render(<FirstPaycheck company={c} act={act} now={Date.now()} calm />); await settle(); });
     const dialog = document.querySelector('[role="dialog"][aria-label="First paycheck"]')!;
     expect(dialog).toBeTruthy();
     expect(dialog.querySelector('[data-first-paycheck]')!.getAttribute('data-tier')).toBe('M');
@@ -68,7 +71,7 @@ describe('the pop-up', () => {
     const act = (fn: (x: CompanyState) => CompanyState) => { c = fn(c); };
     await rAct(async () => root.render(<FirstPaycheck company={c} act={act} now={Date.now()} calm={false} />));
     expect(document.querySelector('[aria-label="First paycheck"]')).toBeNull();
-    await rAct(async () => root.render(<FirstPaycheck company={c} act={act} now={Date.now()} calm />));
+    await rAct(async () => { root.render(<FirstPaycheck company={c} act={act} now={Date.now()} calm />); await settle(); });
     const gold = c.gold;
     await rAct(async () => { document.querySelector<HTMLButtonElement>('[aria-label="First paycheck"] [aria-label="Close"]')!.click(); });
     expect(c.gold).toBe(gold);

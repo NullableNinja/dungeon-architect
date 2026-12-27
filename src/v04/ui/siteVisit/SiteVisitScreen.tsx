@@ -28,6 +28,7 @@ import { announce } from '../a11y/announce';
 import { play } from '../sound';
 import { SFX2_MIN_GAP_MS } from '../../audio/paperSfx2'; // doc 62 §2: the walk's footstep pace
 import type { Act } from '../act';
+import { nextLadderLevel } from '../../engine/rivalLadder'; // S5: "Run it again" on the Field Report
 import { SideScrollBattle, foeName } from './SideScrollBattle';
 import { CeoDoorSheet, DoorSheet, EventChoiceSheet, MenuSheet, PickSheet, PrizeSheet, RestSheet, Sheet, SkipContext, readMs, waitLabel } from './VisitSheets';
 import { eventById } from '../../engine/siteVisitEvents';
@@ -334,7 +335,10 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         onPartial={() => { act(c => clockOut(c, { partial: true }), 'stamp'); setPhase('after'); }} />}
       {!menu && phase === 'play' && v.last?.kind === 'rest' && <RestSheet v={v} speed={speed} onDone={() => setPhase('sheet')} />}
       {!menu && phase === 'sheet' && v.stage === 'over' && report && <FieldReportV2 r={report} company={company} reduced={reduced}
-        onFile={then => { act(c => fileReport(c, Date.now()), 'field_report'); /* doc 62 §2 */ setFiled(true); setDesk({ view: then === 'intel' ? 'intel' : 'map', chapter: v.chapter }); setPhase('ready'); }} />}
+        onFile={then => {
+          // S5 (rival ladder): "Run it again" files, then sends the same agent on the ladder's next level at once
+          if (then === 'again') { const card = v.agent.card, when = Date.now(); act(c => { const f = fileReport(c, when); try { return startAgentVisit(f, card, when, { ladder: nextLadderLevel(f) }); } catch { return f; } }, 'field_report'); setFiled(false); setPhase('ready'); return; }
+          act(c => fileReport(c, Date.now()), 'field_report'); /* doc 62 §2 */ setFiled(true); setDesk({ view: then === 'intel' ? 'intel' : 'map', chapter: v.chapter }); setPhase('ready'); }} />}
       {modeOpen && <ModeSheet auto={prefs.auto} watch={watch} speed={prefs.speed} preset={v.preset ?? 'balanced'} onClose={() => setModeOpen(false)}
         onAuto={on => setPrefs(p => ({ ...p, auto: on }))} onWatch={on => { setWatch(on); if (on) setModeOpen(false); }}
         onSpeed={x => { setPrefs(p => ({ ...p, speed: x })); dropHint(); }} onPreset={p => act(c => setPreset(c, p, Date.now()))} />}

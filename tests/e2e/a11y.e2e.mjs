@@ -3,7 +3,7 @@
 // Runs with the phone smoke (playwright.config.mjs). The measuring helpers are shared with the manual a11y-probe.mjs.
 import { readFileSync } from 'node:fs';
 import { clearOfFooter, runAxe, tinyText } from './a11y-probe.mjs';
-import { barItem, button, defendButton, dismissAway, dismissTip, expect, mainNav, openMenuItem, SAVE_KEY, selectRoom, test } from './session.mjs';
+import { barItem, button, defendButton, dismissAway, dismissTip, expect, GO_BAR, mainNav, openMenuItem, resumeRaid, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
@@ -76,6 +76,7 @@ test('the raid: axe on the Incident Report and the board, and the live region re
   // This save comes back with supervisor income waiting. v1.0 QA V1-09: the away sheet shows first, alone; the
   // Incident Report waits under it and opens once the sheet is collected.
   await dismissAway(page);
+  await resumeRaid(page); // GO bar: a saved raid opens on the Town and GO resumes it (a no-op with the tab bar)
   await expect(report).toBeVisible();
   // R-033: the report takes focus and keeps Tab inside it.
   await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
@@ -137,7 +138,7 @@ test('dialog focus is taken, trapped and returned (Settings), and the readable-t
   // Still usable at the large size: no sideways scrolling, the bar and Defend in view.
   expect(await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(defendButton(page)).toBeInViewport();
-  await expect(barItem(page, 'Crew')).toBeInViewport();
+  await expect(barItem(page, GO_BAR ? 'Town' : 'Crew')).toBeInViewport();
 });
 
 // v1.0 UX pass 2 (20261225-claude-v1-ux-001): the Big Call card (focus taken and kept inside), the fight panel in the
@@ -161,6 +162,7 @@ test('UX pass 2: the Big Call card under Auto-continue passes axe, keeps focus a
   await expect(page.getByRole('dialog', { name: 'While you were away' })).toBeVisible({ timeout: 20_000 });
   await expect(card).toHaveCount(0);
   await dismissAway(page);
+  await resumeRaid(page); // GO bar: a saved raid opens on the Town and GO resumes it (a no-op with the tab bar)
   await expect(card).toBeVisible();
   await expect(card.locator('[data-big-call-timer]')).toBeVisible();
   await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-big-call]'))).toBe(true);
@@ -175,6 +177,7 @@ test('UX pass 2: the fight panel passes axe with no text under 12 px', async ({ 
   await seedUx2(page, save('raid-battle'));
   await page.goto('./');
   await dismissAway(page);
+  await resumeRaid(page); // GO bar: a saved raid opens on the Town and GO resumes it (a no-op with the tab bar)
   await expect(page.locator('[data-fight-panel]')).toBeVisible();
   await checkHere(page, `${info.project.name} fight panel`);
 });
@@ -188,6 +191,8 @@ test('UX pass 2: the 2-loss autopilot pause passes axe; its buttons are 44 px', 
   await seedUx2(page, JSON.stringify(lost), JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'continue' }));
   await page.goto('./');
   await dismissAway(page);
+  await resumeRaid(page); // GO bar: a saved raid opens on the Town and GO resumes it (a no-op with the tab bar)
+  if (GO_BAR) await selectRoom(page, 'Dungeons'); // the paused statement is read on Dungeons; the GO bar opens on the Town
   const pause = page.locator('[data-auto-paused="losses"]');
   await expect(pause).toBeVisible();
   await closeExplainers(page);
