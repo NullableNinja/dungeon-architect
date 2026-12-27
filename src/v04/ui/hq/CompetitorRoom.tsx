@@ -9,7 +9,7 @@ import type { CompanyState } from '../../engine/company';
 import type { Act } from '../act';
 import { DialogScope } from '../focus';
 import { KitButton, LockChip } from '../kit';
-import { LiaisonDesk } from '../siteVisit/Liaison';
+import { LiaisonDesk } from '../siteVisit/LiaisonDesk';
 import { competitorStatus, farmRead, ladderAgent, ladderRead, VISIT_DAYS } from './competitor';
 import { setFarm } from '../../engine/rivalLadderFarm';
 import { abbreviate } from '../../engine/format';

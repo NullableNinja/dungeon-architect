@@ -11164,6 +11164,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - With the ladder on, "Run Level N" sends an agent at once, so the map (agents, kit, Album) had no way in. `[data-ca-open]` opens it, and the e2e `enterDept` uses it in both builds.
 - PS1's portrait URLs left the entry's art table: artFiles.ts uses a `!` glob, art-table.mjs has `LAZY_GROUPS`, and visitArt.tsx has its own glob. [Work log](worklogs/claude/20261227-claude-v1-s5-050.md).
 
+<!-- change: 20261227-claude-v1-s5-051 -->
+### 20261227-claude-v1-s5-051 — S5: entry −1.8 KB: the promotion card loads in its own idle-warmed chunk; LiaisonDesk leaves Home's chip module (entry 573,140)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- `PromotionCard.tsx` is a shell over `PromotionCardBody.tsx`, warmed at idle and rendered synchronously once loaded. `LiaisonDesk.tsx` is split from `Liaison.tsx`. [Work log](worklogs/claude/20261227-claude-v1-s5-051.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
