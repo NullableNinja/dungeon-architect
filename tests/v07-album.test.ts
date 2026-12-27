@@ -130,12 +130,12 @@ describe('save repair', () => {
   it('round-trips the album and repairs missing or malformed fields to defaults', () => {
     const c = fileCard(fileCard(newCompany('save'), 'knight_a_01', 3), storyCardId(CONTENT05.parties.story[0]!));
     expect(decodeSave(encodeSave(c))).toEqual(c);
-    const text = JSON.stringify({ format: 'dungeon-architect-v04', version: 2, company: { ...c, album: { knight_a_01: 2.7, bad: -1, zero: 0, str: 'x' }, albumClaimed: ['knight', 'knight', 'nope', 4] } });
+    const text = JSON.stringify({ format: 'dungeon-architect-v04', version: 2, epoch: 2, company: { ...c, album: { knight_a_01: 2.7, bad: -1, zero: 0, str: 'x' }, albumClaimed: ['knight', 'knight', 'nope', 4] } });
     const fixed = decodeSave(text);
     expect(fixed.album).toEqual({ knight_a_01: 2 });
     expect(fixed.albumClaimed).toEqual(['knight']);
     const { album: _a, albumClaimed: _b, ...old } = c;
-    const repaired = decodeSave(JSON.stringify({ format: 'dungeon-architect-v04', version: 2, company: old }));
+    const repaired = decodeSave(JSON.stringify({ format: 'dungeon-architect-v04', version: 2, epoch: 2, company: old }));
     expect(repaired.album).toEqual({});
     expect(repaired.albumClaimed).toEqual([]);
   });
