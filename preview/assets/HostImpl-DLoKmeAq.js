@@ -1,1 +1,0 @@
-import{Oo as e,jo as t,xm as n}from"./index-BOm9rxEb.js";import{EventsHub as r}from"./EventsHub-py_x01hU.js";var i=e();function a({company:e,act:a}){return!n(`liveEvents`)||!e.liveEvents?.instance||t(e)?null:i.jsx(r,{company:e,act:a})}export{a as default};
