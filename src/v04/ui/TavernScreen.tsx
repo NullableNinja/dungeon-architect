@@ -95,7 +95,12 @@ function BulkHire({ company, act, onBatch }: { company: CompanyState; act: Act; 
   </section>;
 }
 
-export function TavernScreen({ company, act }: { company: CompanyState; act: Act }) {
+/**
+ * v1.0 S3: the monster hiring board (the candidates, Exit Interview vouchers, the ×1 / ×10 / Max order, the rate card,
+ * the welcome and reveal), shared by the Tavern and the Monster Mixer's Recruit section (the six-buildings plan moves
+ * monster hiring to the Mixer). `heading` names the section in the room that holds it.
+ */
+export function HiringBoard({ company, act, heading = 'Tonight’s candidates' }: { company: CompanyState; act: Act; heading?: string }) {
   const rarities = tavernRarities(company);
   // QA 61 #3: the rest is keyed by the recruit (slot + identity), not by the card's index: the hired recruit's card says
   // "Hired ✓"; the replacement who takes the seat shows its own action, resting (disabled) only through the double-tap window.
@@ -103,8 +108,6 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
   useEffect(() => { if (hired === null) return; const t = window.setTimeout(() => setHired(null), HIRE_COOLDOWN_MS); return () => window.clearTimeout(t); }, [hired]);
   const offers = tavernOffers(company);
   const whoAt = (i: number) => candidateKey(company.tavern.candidates[i], rarities[i], offers[i]);
-  const tavern = CONTENT.floors.tavern;
-  const line = tavern.barkeepLines[company.tavern.refresh % tavern.barkeepLines.length];
   const vouchers = exitVouchers(company); // v0.8 recruiting D2
   const [welcome, setWelcome] = useState<Welcome | null>(null); // v1 juice R-014: the "Welcome aboard" polaroid
   const [batch, setBatch] = useState<MonsterInstance[] | null>(null); // Package B: one reveal per ×N hire
@@ -119,9 +122,8 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
   const costs = company.tavern.candidates.map((type, i) => hireCostFor(company, type, rarities[i]));
   const freeCount = costs.filter(cost => cost === 0).length;
   const nextFrom = freeLeft > 0 && freeCount > freeLeft ? hireCostFor(company, 'goblin_grunt', 'common', company.monsters.length + freeLeft) : null; // the common rate: rarer recruits cost more
-  return <div className="v4-screen v4-tavern tv-room">
-    <SceneBanner id="bg_tavern" />
-    <h3 className="tv-head">Tonight’s candidates <small>new faces after every raid</small></h3>
+  return <>
+    <h3 className="tv-head">{heading} <small>new faces after every raid</small></h3>
     <div className="v4-candidates">
       {company.tavern.candidates.map((type, i) => {
         const text = monsterText(type), spec = MONSTERS[type];
@@ -145,12 +147,21 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
         <span>Each one makes a hire free. The recruit still counts toward head count.</span></p>}
     {ECON.liteR6 && introAllows(company, 'tavern_bulk') && <BulkHire company={company} act={act} onBatch={(h, vouchers) => { if (h.length > 1) { setBatch(h); return; } const w = welcomeFor(company, { ...company, monsters: [...company.monsters, ...h] }, vouchers > 0); if (w) setWelcome(w); }} />}
     {ECON.liteR6 && <RateCard company={company} />}
+    {welcome && <WelcomeAboard company={company} welcome={welcome} onDone={() => setWelcome(null)} />}
+    {batch && <HireReveal company={company} hired={batch} onClose={() => setBatch(null)} />}
+  </>;
+}
+
+export function TavernScreen({ company, act }: { company: CompanyState; act: Act }) {
+  const tavern = CONTENT.floors.tavern;
+  const line = tavern.barkeepLines[company.tavern.refresh % tavern.barkeepLines.length];
+  return <div className="v4-screen v4-tavern tv-room">
+    <SceneBanner id="bg_tavern" />
+    <HiringBoard company={company} act={act} />
     <div className="v4-tavern-board"><h2>{tavern.boardTitle}</h2><p>“{line}”</p>
       <small>{company.monsters.length} on staff · new hires report to the first open post · new faces after every real raid (a Leave before any fight doesn’t count)</small>
       </div>
     <StaffCameo roles={['hr recruiter', 'recruiter']} staffKey="recruiter#" fallbackLine="Every hire reports to the first open post. I do the paperwork." className="compact" />
-    {welcome && <WelcomeAboard company={company} welcome={welcome} onDone={() => setWelcome(null)} />}
-    {batch && <HireReveal company={company} hired={batch} onClose={() => setBatch(null)} />}
     {isUnlocked(company, 'contracts') ? <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview> : <LockedChip company={company} ids={['contracts']} />}{/* v0.8 rollout; v0.9.2 R-051 */}
   </div>;
 }

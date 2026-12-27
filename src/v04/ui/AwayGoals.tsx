@@ -1,6 +1,6 @@
 import { OFFLINE, offlinePayHours } from '../engine/data05';
 import { EMPIRE_RULES } from '../engine/branchRules'; // Package C rules batch 1: the in-tray
-import { requestBranchOffices } from './empire/BranchOffices'; // Package C step 4
+import { requestBranchOffices } from './empire/branchRequest'; // Package C step 4 (DEMO-1: the small module, bundle budget)
 import './empire/empire.css';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';

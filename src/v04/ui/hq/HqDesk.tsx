@@ -25,7 +25,7 @@ import { lockText } from './locks';
 export { lockText };
 import type { Act } from '../act';
 import { RankBadge, UiIcon, type UiIconName } from '../art';
-import { requestBranchOffices } from '../empire/BranchOffices';
+import { requestBranchOffices } from '../empire/branchRequest';
 import { claimMoment } from '../reward/moments';
 import { withReward } from '../reward/store';
 import { EVERYTHING, type HqGroup, type HqRow, type NavTarget } from '../rooms';

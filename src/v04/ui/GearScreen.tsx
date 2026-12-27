@@ -4,7 +4,7 @@ import { itemValue, levelItem, levelItemCost, mergeCandidates, mergeItems, sellI
 import { gearDef, monsterText, rankTitle } from '../engine/content';
 import { GEAR_MAX_LEVEL, RARITIES, UNLOCKS } from '../engine/data';
 import { autoEquip } from '../engine/equip';
-import { autoMerge, bulkCandidates, bulkSalvage, bulkSell, itemStats, reforgeCost, reforgeItem, rescaleAffix, salvageItem, salvageValue, type MergeRecord } from '../engine/forge';
+import { autoMerge, bulkCandidates, bulkSalvage, bulkSell, effectiveLevel, itemStats, reforgeCost, reforgeItem, rescaleAffix, salvageItem, salvageValue, type MergeRecord } from '../engine/forge';
 import { CHESTS, chestPrice, openChest, type ChestDef, type ChestId } from '../engine/treasury';
 import { applyForge, openChests, ownerPriority, planChests, planForge, type BulkSize } from '../engine/bulk'; // Package B bulk kit
 import { BulkControl, type BulkQuote } from './bulk/BulkControl';
@@ -12,7 +12,7 @@ import { abbreviate } from '../engine/format';
 import type { ItemInstance, MonsterInstance, Rarity, Slot, SubId } from '../engine/types';
 import { GearIcon, UiIcon, chestArtUrl, gearIconUrl } from './art';
 import { MonsterSprite, monsterStripUrl } from './art05';
-import { Chip, ChipRow, DetailPanel, ItemTile, KitButton, LockChip, SoftWallLine, PaperTabs, RarityWord, TileGrid, ToolRow, type StatDelta } from './kit'; // v1.0 K1 kit
+import { Chip, ChipRow, DetailPanel, ItemTile, KitButton, LockChip, SoftWallLine, RarityWord, TileGrid, ToolRow, type StatDelta } from './kit'; // v1.0 K1 kit
 import { Drawer } from './paper';
 import { AuditView } from './AuditView';
 import { HiringContractCard } from './RosterUi';
@@ -29,14 +29,13 @@ import { softWall } from '../engine/progression'; // v1 E1b (doc 70 §3.6.2)
 import { currencyLabel, formatNumber } from '../engine/currency'; // v1 E9: the words and numbers (LANGUAGE §3 N1–N2)
 import { introAllows } from '../engine/intro/progress'; // v1 E6: the Dungeon 1 walkthrough hides Gear until its end
 import { StoreEntryRow, StoreScreen } from './store/StoreScreen'; // v1 E5: the Store is a drill-in inside the Treasury (doc 73 §9) // v1.0 E9: bones fold into gold
-import { reducedMotion } from './system/feel';
 import './gear.css';
 
 /**
  * Gear tab (v0.6 design §13, §15, §17): inventory, the Forge (upgrade, reforge, salvage, merge, auto-merge; rank 3)
  * and the Treasury (chests bought with gold or gems). Replaces BlacksmithScreen.
  */
-export type GearTab = 'inventory' | 'forge' | 'treasury';
+export type GearTab = 'inventory' | 'forge' | 'audits' | 'treasury'; // the Blacksmith page's sections (a link scrolls to one)
 type SlotFilter = 'all' | Slot;
 type SortKey = 'rarity' | 'level' | 'newest';
 
@@ -130,19 +129,26 @@ function Cost({ bones, gold, gems }: { bones?: number; gold?: number; gems?: num
 }
 
 // ---------- item drawer ----------
-function ItemDrawer({ company, item, owner, act, onClose, onAudit }: { company: CompanyState; item: ItemInstance; owner?: MonsterInstance; act: Act; onClose: () => void; onAudit?: (uid: string) => void }) {
+/**
+ * The Blacksmith's one item sheet (the six-buildings plan: a detail opens as one sheet with every action inside, never a
+ * sheet on a sheet). K1's DetailPanel (art, name, rarity · level · wearer, stats now → next, the affix, the Upgrade),
+ * then every other action: Reforge, Audit, Merge, Lock, Salvage, Sell. The Audit runs inside this same sheet.
+ */
+function ItemSheet({ company, item, owner, act, onClose, onAudit }: { company: CompanyState; item: ItemInstance; owner?: MonsterInstance; act: Act; onClose: () => void; onAudit?: (uid: string) => void }) {
   const def = gearDef(item.defId);
   const open = smithOpen(company);
   const forge = isEarned(company, 'forge'); // v0.8 rollout: Forge actions appear with the Forge; v0.9.2 R-051 the real schedule
   const cost = upgradeCost(item);
   const maxed = item.level >= GEAR_MAX_LEVEL;
   const capWhy = capReason(company, item); // E8: the dungeon's grade or level cap (the engine refuses the tap otherwise)
-  const upgradeBlock = !upgradeOpen(company) ? upgradeReason() : maxed ? 'Already at max level' : capWhy ? capWhy : bonesHave(company) < cost.bones ? `Need ${abbreviate(cost.bones - bonesHave(company))} more ${MONEY.bones}` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more gold` : null;
-  const now = statRows(item);
-  const next = maxed ? [] : statRows(rescaleAffix({ ...item, level: item.level + 1 }));
-  const nextOf = new Map(next);
+  const frozen = itemFrozen(company, item);
+  const upgradeBlock = !upgradeOpen(company) ? upgradeReason() : maxed ? `Capped: Lv ${GEAR_MAX_LEVEL} is the most gear can reach` : capWhy ? capWhy
+    : bonesHave(company) < cost.bones ? `Need ${formatNumber(cost.bones - bonesHave(company))} more ${MONEY.bones}` : company.gold < cost.gold ? `Need ${formatNumber(cost.gold - company.gold)} more ${MONEY.gold}` : null;
+  const nextOf = new Map(maxed ? [] : statRows(rescaleAffix({ ...item, level: item.level + 1 })));
+  const stats: StatDelta[] = statRows(item).map(([stat, v]) => ({ label: STAT_SHORT[stat], from: `+${fmt(stat, v)}`, to: maxed ? undefined : `+${fmt(stat, nextOf.get(stat) ?? v)}`,
+    color: item.affix?.stat === stat ? 'spd' : undefined }));
   const rerollCost = reforgeCost(item);
-  const reforgeBlock = !open ? smithReason() : item.rarity === 'common' ? 'Commons hold no affix' : bonesHave(company) < rerollCost ? `Need ${abbreviate(rerollCost - bonesHave(company))} more ${MONEY.bones}` : null;
+  const reforgeBlock = !open ? smithReason() : item.rarity === 'common' ? 'Commons hold no affix' : bonesHave(company) < rerollCost ? `Need ${formatNumber(rerollCost - bonesHave(company))} more ${MONEY.bones}` : null;
   const salvage = salvageValue(item);
   const salvageBlock = !open ? smithReason() : item.locked ? 'Unlock it first' : owner ? `Worn by ${monsterName(owner)}` : null;
   const sellBlock = item.locked ? 'Unlock it first' : owner ? `Worn by ${monsterName(owner)}` : null;
@@ -151,50 +157,27 @@ function ItemDrawer({ company, item, owner, act, onClose, onAudit }: { company: 
   const mergeShown = spares.length >= 2 && !!nextRarity;
   const mergeBlock = !open ? smithReason() : nextRarity === 'absurd' && company.rank < UNLOCKS.absurdMerge ? `Absurd merges open at rank ${UNLOCKS.absurdMerge}`
     : nextRarity && !gearGradeOpen(company, nextRarity) ? whyCapped(company, 'gearGrade', nextRarity) ?? `${cap(nextRarity)} gear is over this dungeon's cap` : null; // E8
-  return <div className="g6-item" data-rarity={item.rarity} style={rarityStyle(item.rarity)}>
-    <header className="g6-item-head">
-      <GearIcon defId={item.defId} rarity={item.rarity} className="big" />
-      <div>
-        <span className="g6-rarity">{item.rarity} · {def.slot}</span>
-        <h3 className="g6-item-name">{def.name}</h3>
-        <span className="g6-item-level v6-num">Lv {item.level}/{GEAR_MAX_LEVEL}{item.locked ? ' · Locked' : ''}</span>
-      </div>
-    </header>
-    {def.description && <p className="g6-dim">{def.description}</p>}
-    <table className="g6-stats">
-      <thead><tr><th scope="col">Stat</th><th scope="col">Now</th>{!maxed && <th scope="col">Lv {item.level + 1}</th>}</tr></thead>
-      <tbody>{now.map(([stat, v]) => <tr key={stat} className={item.affix?.stat === stat ? 'affix' : ''}>
-        <th scope="row">{STAT_SHORT[stat]}</th><td className="v6-num">+{fmt(stat, v)}</td>
-        {!maxed && <td className="v6-num g6-next">+{fmt(stat, nextOf.get(stat) ?? v)}</td>}
-      </tr>)}</tbody>
-    </table>
-    {item.affix
-      ? <p className="g6-affix">Affix <b>+{fmt(item.affix.stat, item.affix.value)} {STAT_SHORT[item.affix.stat]}</b></p>
-      : <p className="g6-dim">No affix. Uncommon and better drops may roll one.</p>}
-    <div className="g6-wearer-line">{owner
-      ? <><span className="g6-mini"><MonsterSprite look={owner.look} type={owner.type} /></span>Worn by <b>{monsterName(owner)}</b></>
-      : 'In storage, not worn.'}</div>
-    <div className="g6-actions">
-      {forge && <button type="button" className="g6-btn primary" disabled={!!upgradeBlock} onClick={() => act(c => levelItem(c, item.uid), 'level')}>
-        <span>Upgrade</span><Cost bones={cost.bones} gold={cost.gold} />{upgradeBlock && <small>{upgradeBlock}</small>}
-      </button>}
+  const auditBlock = company.raid ? 'Not during a raid' : company.audit && company.audit.item !== item.uid ? 'Another audit is open' : null;
+  return <div className="g6-item" data-item-sheet>
+    <DetailPanel art={gearArt(item)} rarity={item.rarity} name={def.name} titleId="gx-item-title" stats={stats}
+      meta={<><RarityWord rarity={item.rarity} /> · {cap(def.slot)} · <span className="v6-num">{`Lv ${item.level}`}</span> · {owner
+        ? <><span className="g6-mini"><MonsterSprite look={owner.look} type={owner.type} /></span>Worn by {monsterName(owner)}</>
+        : 'In storage'}{item.locked ? ' · Locked' : ''}{frozen ? <> · <b className="g6-pity" title="Over this dungeon's cap: kept, but it does not level until the cap rises">Frozen</b></> : null}</>}
+      affix={item.affix ? <>Affix <b className="v6-num">+{fmt(item.affix.stat, item.affix.value)} {STAT_SHORT[item.affix.stat]}</b></> : undefined}
+      action={forge ? <KitButton variant="primary" wide reason={upgradeBlock ?? undefined} onClick={() => act(c => levelItem(c, item.uid), 'level')}
+        sub={maxed ? undefined : <Cost bones={cost.bones} gold={cost.gold} />}>Upgrade</KitButton> : undefined}>
+      {def.description && <p className="g6-dim">{def.description}</p>}
+      {forge && capWhy ? <LockChip what={capWhy} /> : forge && upgradeBlock && <p className="gx-why">{upgradeBlock}</p>}
       {forge && <SoftWallLine line={softWall(company, 'gear', item.uid).line} />}
-      {forge && <button type="button" className="g6-btn" disabled={!!reforgeBlock} onClick={() => act(c => reforgeItem(c, item.uid), 'rankup')}>
-        <span>{item.affix ? `Reforge ${STAT_SHORT[item.affix.stat]}` : 'Add affix'}</span><Cost bones={rerollCost} />{reforgeBlock && <small>{reforgeBlock}</small>}
-      </button>}
-      {onAudit && isEarned(company, 'item_audits') && <button type="button" className="g6-btn" disabled={!!company.raid || !!company.audit} onClick={() => onAudit(item.uid)}>
-        <span>Internal audit</span><small>{company.raid ? 'Not during a raid' : company.audit ? 'Another audit is open' : `Fight floors inside it for mastery${auditLabel(item) ? ` · ${auditLabel(item)}` : ''}${item.mastery ? ` · +${item.mastery} mastery` : ''}`}</small>
-      </button>}
-      {forge && mergeShown && <button type="button" className="g6-btn" disabled={!!mergeBlock} onClick={() => act(c => mergeItems(c, item.uid), 'rankup')}>
-        <span>Merge 3 → {nextRarity}</span>{mergeBlock && <small>{mergeBlock}</small>}
-      </button>}
-      <button type="button" className="g6-btn" onClick={() => act(c => toggleLock(c, item.uid), 'tap')}><span>{item.locked ? 'Unlock' : 'Lock'}</span></button>
-      {forge && <button type="button" className="g6-btn danger" disabled={!!salvageBlock} onClick={() => { onClose(); act(c => salvageItem(c, item.uid), 'coin'); }}>
-        <span>Salvage</span><Cost bones={salvage} />{salvageBlock && <small>{salvageBlock}</small>}
-      </button>}
-      <button type="button" className="g6-btn danger" disabled={!!sellBlock} onClick={() => { onClose(); act(c => sellItem(c, item.uid), 'coin'); }}>
-        <span>Sell</span><Cost gold={itemValue(item)} />{sellBlock && <small>{sellBlock}</small>}
-      </button>
+    </DetailPanel>
+    <div className="g6-actions">
+      {forge && <KitButton reason={reforgeBlock ?? undefined} onClick={() => act(c => reforgeItem(c, item.uid), 'rankup')} sub={<Cost bones={rerollCost} />}>{item.affix ? `Reforge ${STAT_SHORT[item.affix.stat]}` : 'Add affix'}</KitButton>}
+      {onAudit && isEarned(company, 'item_audits') && <KitButton reason={auditBlock ?? undefined} onClick={() => onAudit(item.uid)}
+        sub={company.audit?.item === item.uid ? `Floor ${company.audit.floor} · continue` : `Mastery floor by floor${auditLabel(item) ? ` · ${auditLabel(item)}` : ''}${item.mastery ? ` · +${item.mastery}` : ''}`}>Internal audit</KitButton>}
+      {forge && mergeShown && <KitButton reason={mergeBlock ?? undefined} onClick={() => act(c => mergeItems(c, item.uid), 'rankup')} sub={`3 copies → ${cap(nextRarity!)}`}>Merge</KitButton>}
+      <KitButton onClick={() => act(c => toggleLock(c, item.uid), 'tap')}>{item.locked ? 'Unlock' : 'Lock'}</KitButton>
+      {forge && <KitButton reason={salvageBlock ?? undefined} onClick={() => { onClose(); act(c => salvageItem(c, item.uid), 'coin'); }} sub={<Cost bones={salvage} />}>Salvage</KitButton>}
+      <KitButton reason={sellBlock ?? undefined} onClick={() => { onClose(); act(c => sellItem(c, item.uid), 'coin'); }} sub={<Cost gold={itemValue(item)} />}>Sell</KitButton>
     </div>
   </div>;
 }
@@ -263,10 +246,12 @@ function Inventory({ company, items, filter, setFilter, worn, act, selected, onP
     const id = requestAnimationFrame(() => startTransition(() => setWarm(true)));
     return () => cancelAnimationFrame(id);
   }, [warm]);
-  const drawn = warm ? limit : Math.min(limit, FIRST_CELLS);
+  // The Blacksmith is one page: the Stockroom opens on three rows so the Forge and Treasury are close; "Show all" opens the rest.
+  const [all, setAll] = useState(false);
+  const drawn = !all ? FIRST_CELLS : warm ? limit : Math.min(limit, FIRST_CELLS);
   const total = company.inventory.length, full = total >= STOCKROOM, filtered = slot !== 'all' || rarity !== 'any';
   const present = RARITIES.filter(r => company.inventory.some(i => i.rarity === r));
-  return <section className="g6-inventory gx-fill" aria-label="Inventory">
+  return <div className="g6-inventory">
     <ToolRow count={<span className="g6-count v6-num" data-full={full || undefined}>{filtered
       ? <>{items.length} of {total} items</>
       : <>{total} / {STOCKROOM} items{full ? <> · <b>Full</b></> : null}</>}</span>}>
@@ -295,13 +280,14 @@ function Inventory({ company, items, filter, setFilter, worn, act, selected, onP
         <svg className="k-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" /></svg>
       </label>
     </ChipRow>}
-    <div className="gx-scroll">{items.length ? <><TileGrid label="Items">{items.slice(0, drawn).map(i => {
+    <div>{items.length ? <><TileGrid label="Items">{items.slice(0, drawn).map(i => {
       const m = worn.get(i.uid);
       return <GearTile key={i.uid} item={i} wearer={m} selected={selected === i.uid} onPick={onPick} />;
-    })}</TileGrid><ShowMore shown={Math.min(limit, items.length)} total={items.length} onMore={more} noun="items" /></>
+    })}</TileGrid>{all ? <ShowMore shown={Math.min(limit, items.length)} total={items.length} onMore={more} noun="items" />
+      : items.length > FIRST_CELLS && <KitButton wide onClick={() => setAll(true)} data-show-all="">Show all {items.length} items</KitButton>}</>
       : total ? <p className="gx-note">Nothing matches. <button type="button" className="gx-link" onClick={() => setFilter({ ...filter, slot: 'all', rarity: 'any' })}>Show all</button></p>
       : <div className="gx-note gx-empty"><b>No gear yet</b><span>Heroes drop gear when your crew downs them{isUnlocked(company, 'treasury') ? ', and the Treasury sells chests' : ''}.</span></div>}</div>
-  </section>;
+  </div>;
 }
 
 /**
@@ -317,51 +303,8 @@ function GearTile({ item: i, wearer: m, selected, onPick }: { item: ItemInstance
   </ItemTile>;
 }
 
-/**
- * Below this window height the split (grid above a pinned card) leaves no full row of tiles: the room's chrome takes
- * ~340 px and the card ~275 px (measured at 390×844, 20h save), so Gear falls back to one scrolling page.
- */
-const SHORT_SCREEN = 820;
-function useShortScreen(): boolean {
-  const read = () => typeof window !== 'undefined' && window.innerHeight > 0 && window.innerHeight < SHORT_SCREEN;
-  const [short, setShort] = useState(read);
-  useEffect(() => { const on = () => setShort(read()); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
-  return short;
-}
-
 /** The kit draws art from a URL; GearIcon (its own frame) only where an item has no icon file. */
 const gearArt = (i: ItemInstance) => gearIconUrl(i.defId) ?? <GearIcon defId={i.defId} rarity={i.rarity} />;
-/** The kit's docked detail panel under the grid (the mock-up's bottom card): name, rarity, level, who wears it, stats now → next, the affix and one Upgrade. */
-function ItemPanel({ company, item, owner, act, onFile, demoted, docked = true }: { company: CompanyState; item: ItemInstance; owner?: MonsterInstance; act: Act; onFile: () => void;
-  /** Pinned under the grid (a tall phone); false on a short one, where it follows the grid in the page (H1, 360×640). */ docked?: boolean;
-  /** Equip best holds the room's one red primary (a diagnosed fix), so Upgrade steps down to secondary. */ demoted?: boolean }) {
-  const def = gearDef(item.defId);
-  const forge = isEarned(company, 'forge');
-  const cost = upgradeCost(item);
-  const maxed = item.level >= GEAR_MAX_LEVEL;
-  // E8: the dungeon's gear level cap (below Lv 100) says why and where it lifts, on the kit's lock chip.
-  const capWhy = capReason(company, item);
-  const wall = softWall(company, 'gear', item.uid).line; // E1b doc 70 §3.6.2: '' unless past the price wall or Ready
-  const frozen = itemFrozen(company, item);
-  const block = !upgradeOpen(company) ? upgradeReason() : maxed ? `Capped: Lv ${GEAR_MAX_LEVEL} is the most gear can reach` : capWhy ? capWhy : bonesHave(company) < cost.bones ? `Need ${abbreviate(cost.bones - bonesHave(company))} more ${MONEY.bones}` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more ${MONEY.gold}` : null;
-  const nextOf = new Map(maxed ? [] : statRows(rescaleAffix({ ...item, level: item.level + 1 })));
-  const stats: StatDelta[] = statRows(item).map(([stat, v]) => ({ label: STAT_SHORT[stat], from: `+${fmt(stat, v)}`, to: maxed ? undefined : `+${fmt(stat, nextOf.get(stat) ?? v)}`,
-    color: item.affix?.stat === stat ? 'spd' : undefined }));
-  return <DetailPanel docked={docked} art={gearArt(item)} rarity={item.rarity} name={def.name} titleId="gx-item-title" stats={stats}
-    meta={<><RarityWord rarity={item.rarity} /> · <span className="v6-num">Lv {item.level}</span> · {owner
-      ? <><span className="g6-mini"><MonsterSprite look={owner.look} type={owner.type} /></span>{monsterName(owner)}</>
-      : 'In storage'}{item.locked ? ' · Locked' : ''}{frozen ? <> · <b className="g6-pity" title="Over this dungeon's cap: kept, but it does not level until the cap rises">Frozen</b></> : null}</>}
-    affix={item.affix ? <>Affix <b className="v6-num">+{fmt(item.affix.stat, item.affix.value)} {STAT_SHORT[item.affix.stat]}</b></> : undefined}
-    action={<>
-      <KitButton variant="secondary" className="gx-file" onClick={onFile}>Item file ›</KitButton>
-      {forge && <KitButton variant={demoted ? 'secondary' : 'primary'} reason={block ?? undefined} onClick={() => act(c => levelItem(c, item.uid), 'level')}
-        sub={maxed ? undefined : <Cost bones={cost.bones} gold={cost.gold} />}>Upgrade</KitButton>}
-    </>}>
-    {forge && capWhy ? <LockChip what={capWhy} /> : forge && block && <p className="gx-why" data-why-capped={maxed || undefined}>{block}</p>}
-    {forge && <SoftWallLine line={wall} />}{/* E1b's soft wall (doc 70 §3.6.2), K1's SoftWallLine: nothing when '' */}
-  </DetailPanel>;
-}
-
 // ---------- forge ----------
 function Forge({ company, worn, act, onPick, onNotice = () => {} }: { company: CompanyState; worn: Map<string, MonsterInstance>; act: Act; onPick: (uid: string) => void; onNotice?: (m: string) => void }) {
   if (!upgradeOpen(company)) return <section className="gx-locked" aria-label="Forge locked">
@@ -432,7 +375,7 @@ const cheapest = (items: ItemInstance[]) => items.filter(i => i.level < GEAR_MAX
 function Treasury({ company, onOpen }: { company: CompanyState; onOpen: (id: ChestId, n: number) => void }) {
   const gradeCap = gearGradeCap(company), gradeWhy = whyCapped(company, 'gearGrade'); // E8: say it before the player opens a chest
   return <section className="g6-treasury" aria-label="Treasury">
-    <h3 className="gx-h">Treasury <small>chests of gear, paid in gold or gems</small></h3>
+    <h3 className="gx-h">Chests <small>gear, paid in gold or gems</small></h3>
     <div className="g6-chests">{CHESTS.map(chest => {
       const price = chestPrice(company, chest.id);
       const have = chest.currency === 'gold' ? company.gold : company.gems;
@@ -442,9 +385,9 @@ function Treasury({ company, onOpen }: { company: CompanyState; onOpen: (id: Che
       const quote = (size: BulkSize): BulkQuote => {
         const p = planChests(company, chest.id, size);
         const items = p.n * chest.items;
-        if (!p.n) return { line: <>Each crate costs {abbreviate(price)} gold.</>, commit: 'Open', reason: `Need ${abbreviate(price - have)} more gold` };
+        if (!p.n) return { line: <>Each {chest.name} costs {formatNumber(price)} {currencyLabel(chest.currency, { lower: true })}.</>, commit: `Open ${chest.name}`, reason: `Need ${formatNumber(price - have)} more ${currencyLabel(chest.currency, { lower: true })}` };
         return { line: <><b>{size === 'max' ? 'Max: ' : ''}{p.n} crate{p.n === 1 ? '' : 's'}</b> · {items} items · {abbreviate(p.cost)} gold</>,
-          commit: <>Open{p.n > 1 ? ` ×${p.n}` : ''} · <Cost gold={p.cost} /></>, reason: p.short ? `Need ${abbreviate(p.short)} more gold${size === '10' ? ' · try Max' : ''}` : null };
+          commit: <>{p.n > 1 ? `Open ${p.n} ${chest.name}s` : `Open ${chest.name}`} · <Cost gold={p.cost} /></>, /* the visible text is the button's name (axe label-in-name) */ reason: p.short ? `Need ${abbreviate(p.short)} more gold${size === '10' ? ' · try Max' : ''}` : null };
       };
       return <article key={chest.id} className="g6-chest-card" data-chest={chest.id}>
         <ChestArt id={chest.id} />
@@ -457,10 +400,9 @@ function Treasury({ company, onOpen }: { company: CompanyState; onOpen: (id: Che
           {left !== null && <p className="g6-pity v6-num">Guaranteed Legendary within {left} chest{left === 1 ? '' : 's'}</p>}
         </div>
         {bulk ? <div className="g6-chest-bulk"><BulkControl room={`chest-${chest.id}`} sizes={['1', '10', 'max']} initial="max" label={`How many ${chest.name}s`} quote={quote}
-            commitLabel={size => { const p = planChests(company, chest.id, size); const unit = currencyLabel(chest.currency, { lower: true }); /* never "Open 0 …": at 0 it names one chest's price */ return p.n <= 1 ? `Open ${chest.name} for ${formatNumber(price)} ${unit}` : `Open ${p.n} ${chest.name}s for ${formatNumber(p.cost)} ${unit}`; }}
             onCommit={size => onOpen(chest.id, planChests(company, chest.id, size).n)} /></div>
-          : <button type="button" className="g6-btn" disabled={have < price} onClick={() => onOpen(chest.id, 1)} aria-label={`Open ${chest.name} for ${formatNumber(price)} ${currencyLabel(chest.currency, { lower: true })}`}>
-          <span>Open</span><Cost gems={price} />
+          : <button type="button" className="g6-btn" disabled={have < price} onClick={() => onOpen(chest.id, 1)}>
+          <span>{`Open ${chest.name}`}</span><Cost gems={price} />
           {have < price && <small>Need {abbreviate(price - have)} more {chest.currency}</small>}
         </button>}
       </article>;
@@ -491,10 +433,9 @@ export function RevealGrid({ name, count, items, onEquip, onClose }: { name: str
 export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'inventory', initialItem = null }: {
   company: CompanyState; act: Act; onNotice?: (message: string) => void; initialTab?: GearTab; initialItem?: string | null;
 }) {
-  const [tab, setTab] = useState<GearTab>(initialTab);
   const [storeOpen, setStoreOpen] = useState(false); // E5: the Store drill-in inside the Treasury
-  const [selected, setSelected] = useState<string | null>(initialItem);
-  const [auditing, setAuditing] = useState<string | null>(null);
+  // The one sheet: an item's file, or its audit running inside the same sheet (never a sheet on a sheet).
+  const [sheet, setSheet] = useState<{ uid: string; mode: 'item' | 'audit' } | null>(initialItem ? { uid: initialItem, mode: 'item' } : null);
   const [reveal, setReveal] = useState<{ chest: ChestId; items: ItemInstance[] } | null>(null);
   const pending = useRef<{ chest: ChestId; opened: number; before: Set<string>; n: number } | null>(null);
   const [grid, setGrid] = useState<{ chest: ChestId; count: number; items: ItemInstance[] } | null>(null); // Package B ×N reveal
@@ -503,15 +444,17 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
   const busy = useRef(false);
   const closeReveal = () => { busy.current = false; setReveal(null); setGrid(null); };
   const worn = useMemo(() => wearers(company), [company]);
-  const short = useShortScreen();
   // The diagnosed fix: better spares are waiting (advice.ts uses the same read). Never during a raid.
   const equipChanges = useMemo(() => { if (company.raid) return 0; try { return autoEquip(company).changes.length; } catch { return 0; } }, [company]);
-  const [fileOpen, setFileOpen] = useState(!!initialItem); // a deep link to an item opens its file
-  const item = company.inventory.find(i => i.uid === selected) ?? null;
+  const item = sheet ? company.inventory.find(i => i.uid === sheet.uid) ?? null : null;
   const [filter, setFilter] = useState<GearFilter>(NO_FILTER);
   const items = useMemo(() => filterItems(company.inventory, filter), [company.inventory, filter]);
-  // The docked panel shows the picked item while the filter shows it, else the grid's first cell, so it is never empty.
-  const panelItem = item && items.includes(item) ? item : items[0] ?? null;
+  // A link to a section ("Show me" the Forge, the Treasury) scrolls the one page to it.
+  useEffect(() => {
+    if (initialTab === 'inventory') return;
+    const id = requestAnimationFrame(() => document.getElementById(`bs-${initialTab}`)?.scrollIntoView?.({ block: 'start', behavior: 'auto' }));
+    return () => cancelAnimationFrame(id);
+  }, [initialTab]);
 
   // Chest results: diff the inventory once the engine has counted the opening (act applies changes asynchronously).
   useEffect(() => {
@@ -553,34 +496,44 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     act(c => (n === 1 ? openChest(c, id).company : openChests(c, id, n).company), 'coin');
     window.setTimeout(() => { if (pending.current === mark) { pending.current = null; busy.current = false; } }, 1500);
   };
-  // v0.8 rollout (docs/35): the Forge and Treasury sections appear when they open; one quiet chip names the next.
-  const tabs: { id: GearTab; label: string }[] = [{ id: 'inventory', label: 'Inventory' }, { id: 'forge', label: 'Forge' }, { id: 'treasury', label: 'Treasury' }]
-    .filter(t => t.id === 'inventory' || isUnlocked(company, t.id as FeatureId)) as { id: GearTab; label: string }[];
-  const shown: GearTab = tabs.some(t => t.id === tab) ? tab : 'inventory';
-
-  // On a short phone the card follows the grid in the page: bring it into view when a tile is picked.
-  const pick = (uid: string) => { setSelected(uid); if (short) requestAnimationFrame(() => document.getElementById('gx-item-title')?.closest('.k-detail')?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' })); };
+  const pick = (uid: string) => setSheet({ uid, mode: 'item' });
+  // The strongest item is the one worth auditing first (mastery lifts stats past level 100).
+  const auditPick = useMemo(() => [...company.inventory].sort((x, y) => effectiveLevel(y) - effectiveLevel(x))[0] ?? null, [company.inventory]);
+  // One deep-red primary on the page: Equip best when better spares wait (the diagnosed fix), else the Forge's upgrade.
+  const red: 'stockroom' | 'forge' = equipChanges > 0 ? 'stockroom' : 'forge';
   // E6: the Dungeon 1 walkthrough is the only voice until its end; Gear waits (introAllows is true for every other company).
   if (!introAllows(company, 'gear_screen')) return <div className="v4-screen g6-screen gx" data-intro-hidden>
     <div className="gx-note gx-empty"><b>Gear opens after the walkthrough</b><span>Finish Dungeon 1 first. Heroes drop gear when your crew downs them.</span></div>
   </div>;
-  return <div className="v4-screen g6-screen gx" data-tab={shown} data-layout={shown === 'inventory' && !short ? 'split' : undefined}>
-    <PaperTabs label="Gear sections" value={shown} onChange={setTab} items={tabs.map(t => ({ id: t.id,
-      label: <>{t.label}{t.id === 'forge' && !smithOpen(company) && <span className="v92-tab-lock" title={`${smithReason()}: merging, reforging and salvage`}><LockGlyph /></span>}</> }))} />{/* v0.9.2 R-016: the lock means the rank 3 extras */}
-    {shown !== 'inventory' && <LockedChip company={company} ids={GEAR_FEATURES} />}{/* on the Inventory it sits in the ⋯ menu, so the grid starts high (mock-up) */}
-    {company.audit && !auditing && <button type="button" className="v6-handbook-row" onClick={() => setAuditing(company.audit!.item)}><span className="v6-label">Audit in progress</span><b>Floor {company.audit.floor} · tap to continue</b></button>}
-    {shown === 'inventory' && <Inventory company={company} items={items} filter={filter} setFilter={setFilter} equipChanges={equipChanges} worn={worn} act={act} selected={panelItem?.uid ?? null} onPick={pick} onEquipBest={equipBest} onMergeAll={mergeAll} onNotice={onNotice} />}
-    {shown === 'inventory' && panelItem && <ItemPanel company={company} item={panelItem} docked={!short} demoted={equipChanges > 0} owner={worn.get(panelItem.uid)} act={act} onFile={() => { setSelected(panelItem.uid); setFileOpen(true); }} />}
-    {shown === 'forge' && <Preview company={company} id="forge"><Forge company={company} worn={worn} act={act} onPick={uid => { setSelected(uid); setFileOpen(true); }} onNotice={onNotice} /></Preview>}
-    {shown === 'treasury' && storeOpen && <StoreScreen company={company} onBack={() => setStoreOpen(false)} />}{/* E5: the Store is a drill-in, "‹ Treasury" goes back */}
-    {shown === 'treasury' && !storeOpen && <StoreEntryRow company={company} onOpen={() => setStoreOpen(true)} />}{/* renders nothing while the store switch is off */}
-    {shown === 'treasury' && !storeOpen && isUnlocked(company, 'contracts') && <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview>}
-    {shown === 'treasury' && !storeOpen && <Preview company={company} id="treasury"><Treasury company={company} onOpen={open} /></Preview>}{/* v0.9.2 R-051: view-only under Show all */}
-    <Drawer open={fileOpen && !!item} onClose={() => setFileOpen(false)} title={item ? 'Item file' : ''}>
-      {fileOpen && item && <ItemDrawer company={company} item={item} owner={worn.get(item.uid)} act={act} onClose={() => setFileOpen(false)} onAudit={uid => { setFileOpen(false); setAuditing(uid); }} />}
-    </Drawer>
-    <Drawer open={!!auditing} onClose={() => setAuditing(null)} title="Internal audit" wide>
-      {auditing && <AuditView company={company} act={act} itemUid={company.audit?.item ?? auditing ?? undefined} onClose={() => setAuditing(null)} />}
+  // E5: the Store is a drill-in inside the Treasury; while it is open it is the page, and "‹ Treasury" goes back.
+  if (storeOpen) return <div className="v4-screen g6-screen gx" data-page="store"><StoreScreen company={company} onBack={() => setStoreOpen(false)} /></div>;
+  // The six-buildings plan (Tommy, 2026-12-27): the Blacksmith is everything gear on one scrolling page, in sections.
+  return <div className="v4-screen g6-screen gx" data-page="blacksmith">
+    <section id="bs-inventory" aria-labelledby="bs-h-stockroom" data-red={red === 'stockroom' || undefined}>
+      <h2 className="gx-h" id="bs-h-stockroom">Stockroom</h2>
+      <Inventory company={company} items={items} filter={filter} setFilter={setFilter} equipChanges={equipChanges} worn={worn} act={act} selected={null} onPick={pick} onEquipBest={equipBest} onMergeAll={mergeAll} onNotice={onNotice} />
+    </section>
+    {isUnlocked(company, 'forge') && <section id="bs-forge" aria-labelledby="bs-h-forge" data-red={red === 'forge' || undefined}>
+      <h2 className="gx-h" id="bs-h-forge">Forge {!smithOpen(company) && <small>{smithReason()}: merging, reforging and salvage</small>}</h2>
+      <Preview company={company} id="forge"><Forge company={company} worn={worn} act={act} onPick={pick} onNotice={onNotice} /></Preview>
+    </section>}
+    {isUnlocked(company, 'item_audits') && <section id="bs-audits" aria-labelledby="bs-h-audits">
+      <h2 className="gx-h" id="bs-h-audits">Audits <small>mastery past level 100</small></h2>
+      {company.audit
+        ? <KitButton wide onClick={() => setSheet({ uid: company.audit!.item, mode: 'audit' })} sub={`Floor ${company.audit.floor} · tap to continue`}>Audit in progress</KitButton>
+        : auditPick && <KitButton wide reason={company.raid ? 'Not during a raid' : undefined} onClick={() => setSheet({ uid: auditPick.uid, mode: 'audit' })}
+          sub={`${gearDef(auditPick.defId).name} · Lv ${effectiveLevel(auditPick)} · any item's sheet can start one too`}>Audit your best item</KitButton>}
+    </section>}
+    {isUnlocked(company, 'treasury') && <section id="bs-treasury" aria-labelledby="bs-h-treasury">
+      <h2 className="gx-h" id="bs-h-treasury">Treasury</h2>
+      <StoreEntryRow company={company} onOpen={() => setStoreOpen(true)} />{/* renders nothing while the store switch is off */}
+      {isUnlocked(company, 'contracts') && <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview>}
+      <Preview company={company} id="treasury"><Treasury company={company} onOpen={open} /></Preview>
+    </section>}
+    <LockedChip company={company} ids={GEAR_FEATURES} />
+    <Drawer open={!!sheet && !!item} onClose={() => setSheet(null)} title={sheet?.mode === 'audit' ? 'Internal audit' : item ? 'Item file' : ''} wide={sheet?.mode === 'audit'}>
+      {sheet?.mode === 'item' && item && <ItemSheet company={company} item={item} owner={worn.get(item.uid)} act={act} onClose={() => setSheet(null)} onAudit={uid => setSheet({ uid, mode: 'audit' })} />}
+      {sheet?.mode === 'audit' && item && <AuditView company={company} act={act} itemUid={company.audit?.item ?? item.uid} onClose={() => setSheet(null)} />}
     </Drawer>
     {/* v0.8 WP-06: ChestReveal replaced by the shared RewardReveal (see the effect above). */}
     {grid && <RevealGrid name={CHESTS.find(c => c.id === grid.chest)?.name ?? 'Chest'} count={grid.count} items={grid.items} onEquip={equipBest} onClose={closeReveal} />}

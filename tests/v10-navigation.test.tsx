@@ -249,13 +249,13 @@ describe('V04App navigation', () => {
     expect(title()).toBe('Town'); // a tab root goes back to the Town
     await escape(); // the root: nothing left to close, nothing changes
     expect(title()).toBe('Town');
-    // The title bar's back chip goes back to where the drill-in was opened from: Crew's "Hire" opens the Tavern.
+    // v1.0 S3 (the six-buildings plan): monster hiring is the Monster Mixer's Recruit section, so Crew's "Hire" stays on
+    // the page (it scrolls to the candidates) instead of drilling into the Tavern.
     await click(bar('crew'));
     await click(document.querySelector('[data-crew-hire]'));
-    expect(title()).toBe('Tavern');
-    expect(bar('crew').getAttribute('aria-current')).toBe('true');
-    await click(document.querySelector('.v10-room-back'));
     expect(title()).toBe('Monster Mixer');
+    expect(document.querySelector('[data-mixer] #mx-recruit [data-candidate]')).toBeTruthy();
+    expect(bar('crew').getAttribute('aria-current')).toBe('page'); // still on the room itself
   }, 30_000);
 
   it('drawers take focus, keep Tab inside, give it back on close, and never stack two deep', async () => {
@@ -344,10 +344,10 @@ describe('V04App navigation', () => {
     const room = (r: Room) => () => title() === ROOM[r].name;
     await via(() => click(bar('dungeons')), room('dungeons'), 'Dungeons');
     await via(() => click(bar('crew')), () => room('crew')() && !!document.querySelector('.v4-crew'), 'Crew');
-    await via(async () => { await click(bar('crew')); await calm(); await click(document.querySelector('[data-crew-hire]')); }, () => room('hire')() && !!document.querySelector('.v4-tavern'), 'Hire');
-    await reach('gear', () => room('gear')() && !!document.querySelector('.g6-screen'), 'Gear');
-    await via(async () => { await fromHq('gear')(); await calm(); await click([...document.querySelectorAll('[role="tab"]')].find(t => t.textContent === 'Forge')); },
-      () => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Forge', 'Forge');
+    await via(async () => { await click(bar('crew')); await calm(); await click(document.querySelector('[data-crew-hire]')); }, () => room('crew')() && !!document.querySelector('[data-mixer] #mx-recruit [data-candidate]'), 'Hire'); // v1.0 S3: hiring is the Mixer's Recruit section
+    await reach('gear', () => room('gear')() && !!document.querySelector('.g6-screen'), 'Blacksmith');
+    // v1.0 S4 (the Blacksmith page): the Forge is a section of the one page, not a tab.
+    await via(async () => { await fromHq('gear')(); await calm(); }, () => room('gear')() && !!document.querySelector('#bs-forge'), 'Forge');
     await reach('treasury', () => !!document.querySelector('section[aria-label="Treasury"], [role="region"][aria-label="Treasury"]'), 'Treasury');
     await reach('company', () => room('company')() && !!document.querySelector('.v4-company'), 'Company');
     await reach('strategy_board', () => !!dialog('Strategy Board') && room('company')(), 'Strategy Board');
