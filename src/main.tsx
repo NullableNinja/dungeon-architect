@@ -2,6 +2,7 @@ import { PREVIEW } from './previewIsolation'; // doc 78 §6: Tommy's preview bui
 import { setOddsBudget } from './v04/engine/odds';
 import { featureOn } from './v04/engine/features';
 import { setTaskSource } from './v04/engine/nextTask'; // H1 h1-027: a lazily registered GO task source
+import { loadLadderFirms } from './v04/engine/rivalLadderFirmStore'; // C2: the rival ladder's firms, fetched only while the switch is on
 import { loadNames2 } from './v04/engine/names2Hook'; // names2: its own chunk, loaded before the first render when on
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -43,6 +44,7 @@ if (!root) throw new Error('Missing application root');
 setOddsBudget(0); // H1 h1-020 (the lead's perf ruling): odds never block a paint; the rest runs in idle time
 // v1 E9 leapfrog: GO's Market Research clearance and ladder-trip rows (H1's contract), loaded only while the switch is on.
 if (featureOn('leapfrog')) void import('./v04/engine/leapfrogGo').then(m => setTaskSource(m.leapfrogGo));
+void loadLadderFirms(); // a no-op unless rivalLadder is on (preview), so the catalog is ready before the Tavern opens
 const render = () => createRoot(root).render(<StrictMode><ErrorBoundary><V04App /><RewardHost /><JuiceRoot /></ErrorBoundary></StrictMode>);
 // names2 (preview only until it ships): load the name pools first, so every party and recruit is named from them.
 if (featureOn('names2')) void loadNames2().catch(() => {}).finally(render); else render();
