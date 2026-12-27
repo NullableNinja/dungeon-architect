@@ -12170,3 +12170,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-row2-ui-w1-001 -->
 ### 20261227-codex-row2-ui-w1-001 — Row 2 HUD and stat icons
 - Date: 2026-12-27 UTC. Actor: Codex. Repainted 15 interface, 16 stat, and 4 resource icons in the approved Row 2 cut-paper style. The approved Souls vial stayed on its existing artwork. The official UI writer changed exactly 35 runtime crops and reused 67 outputs. The UI library validator passed. [Work log](worklogs/codex/20261227-codex-row2-ui-w1-001.md).
+
+<!-- change: 20261227-codex-row2-ui-w2-001 -->
+### 20261227-codex-row2-ui-w2-001 — Row 2 material on ranks, class emblems and reward chests
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-ui-kit-w2`.
+- Repainted 32 active art IDs using the current atlas, dimensions, and placements. Verified runtime registration and unchanged ground anchors for chests.
+- Evidence: stock UI writer regenerated 32 runtime outputs. UI kit validator passed.
+- [Work log](worklogs/codex/20261227-codex-row2-ui-w2-001.md).
