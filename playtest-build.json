@@ -1,12 +1,12 @@
 {
-  "version": "0.34.1",
-  "milestone": "Rival ladder engine, hero roster, Mixer fixes, GO bar polish",
+  "version": "0.34.2",
+  "milestone": "Portrait stages, Site Visit map fix, trial tuning, preview switches",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "87a333c360b5297b11ad7700bd98e369b2e85469",
-  "sourceTree": "a20ee80be559058c28a9e4b72537e37586851fb4",
-  "automatedTests": { "passed": 4001, "total": 4001, "skipped": 242, "phoneSmoke": "174/174" },
+  "sourceCommit": "ff50390f628409483175fa2c20386d70282c84c9",
+  "sourceTree": "41293fb9b7d37b2e388dadf4eb04d76e070e8d4f",
+  "automatedTests": { "passed": 4063, "total": 4063, "skipped": 242, "phoneSmoke": "174/174" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "6f3f4c39"
+  "previousDeployment": "7f331261"
 }
