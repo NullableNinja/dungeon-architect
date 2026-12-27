@@ -20,7 +20,8 @@ import { autoMergeMonsters, breakRoom, autoStaff } from '../../engine/staffing';
 import { dungeonOf, emptyDesks } from '../../engine/dungeon';
 import { CAREER_UNLOCK_LEVEL } from '../../engine/careers';
 import { isUnlocked, opensAtLabel, previewOnly, type FeatureId } from '../../engine/unlocks';
-import { siteVisitsOpen, visitReadyToFile, vouchersHeld } from '../../engine/siteVisitSave';
+import { vouchersHeld } from '../../engine/siteVisitSave';
+import { competitorStatus, ladderCard } from '../hq/competitorStatus';
 import { introAllows } from '../../engine/intro/progress';
 import { defendState, frontierOf, runFix } from '../defend';
 import type { NavTarget } from '../rooms';
@@ -135,15 +136,15 @@ export const HUB: readonly HubDef[] = [
   // Adventurers: S5's Tavern page (Competitor Analysis, Field Agents, Case Files). Its action is Competitor Analysis's.
   { id: 'tavern', name: 'Tavern', art: 'tavern', home: 'tavern', places: ['tavern', 'competitor'], extras: ['case_files', 'bestiary'], target: { room: 'tavern' },
     card: (c, now) => {
-      // S5's Competitor Analysis words ("File the report", "Continue · Day N", "Start a Site Visit"), read from the save
-      // here: S5's ui/hq/competitor.ts also loads the rival ladder's engine, 16 KB over the entry budget.
-      const v = c.siteVisit; const open = siteVisitsOpen(c);
-      const vouchers = open && !v ? safe(() => vouchersHeld(c, now), 0) : 0;
-      const report = open && !!v && safe(() => visitReadyToFile(c), false);
-      const action: HubAction | null = open && v ? { kind: 'nav', label: report ? 'File the report' : `Continue · Day ${v.day}`, target: SITE_VISIT }
-        : vouchers ? { kind: 'nav', label: 'Start a Site Visit', price: plural(vouchers, 'voucher'), target: SITE_VISIT } : null;
-      const status = open && v ? (report ? 'The visit is over · report to file' : `Day ${v.day} on the Site Visit`)
-        : vouchers ? `${plural(vouchers, 'travel voucher')} · a visit can start` : open ? 'Adventurers, rivals and Case Files' : 'Adventurers and Case Files';
+      // S5's own read (ui/hq/competitorStatus.ts, a leaf: no rival-ladder engine): the visit's primary while one runs or
+      // waits to be filed, else "Run Level N" (or "Farming · Level N") with the rival ladder on, else Start a Site Visit.
+      const s = competitorStatus(c, now); const ladder = s.stage === 'none' ? ladderCard(c) : null;
+      const vouchers = s.stage === 'none' ? safe(() => vouchersHeld(c, now), 0) : 0;
+      const action: HubAction | null = s.stage === 'report' || s.stage === 'visit' ? { kind: 'nav', label: s.primary, target: SITE_VISIT }
+        : ladder ? { kind: 'nav', label: ladder.farming ? `Farming · Level ${ladder.farming}` : `Run Level ${ladder.next}`, target: { room: 'tavern', section: 'competitor' } }
+        : vouchers ? { kind: 'nav', label: s.primary, price: plural(vouchers, 'voucher'), target: SITE_VISIT } : null;
+      const status = s.stage === 'report' ? 'The visit is over · report to file' : s.stage === 'visit' ? `Day ${s.day} on the Site Visit`
+        : vouchers ? `${plural(vouchers, 'travel voucher')} · a visit can start` : s.stage === 'locked' ? 'Adventurers and Case Files' : 'Adventurers, rivals and Case Files';
       return { status, action };
     } },
   // Everything gear: S4's Blacksmith page. Its card is S4's own read (ui/blacksmithCard.ts, engine-only): Equip best
