@@ -10371,3 +10371,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-043 — Q2: two-sides guards planned (leadership 25–75%, no stall > 30 min, gap ≤ 1 cap step, Farm ≤ 8 h and ≤ supervisor pay); scaffold as todos
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 5fa64f2e.
 - The proposed contract went to E9; the guards wait on E9's leapfrog module. [Work log](worklogs/claude/20261227-claude-v1-q2-043.md).
+<!-- change: 20261227-claude-v1-q2-044 -->
+### 20261227-claude-v1-q2-044 — Q2: two-sides guard 3 uses the lead's cap step (a dungeon cleared against a 10th-level milestone; gap ≤ 2)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On b60a28b1.
+- The definition went to E9. [Work log](worklogs/claude/20261227-claude-v1-q2-044.md).
