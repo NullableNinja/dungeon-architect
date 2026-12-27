@@ -2,6 +2,7 @@
 // sorts available from any screen and then the others become menus you can get to"). The information architecture as
 // data: rooms, their parents (for Back), the bottom bar, the Company HQ directory, the quick actions and the
 // "Everything" index. Presentation only: no rule, price or save field changes here.
+import { PLACES, type Place } from './nav/places'; // K1 Phase 3: the A to Z's one source
 import type { CompanyState } from '../engine/company';
 import { awaySummary } from '../engine/away';
 import { claimablePages } from '../engine/album';
@@ -211,53 +212,13 @@ export function quickActions(c: CompanyState, now: number, today: string): Quick
 
 // ---------- The Everything index (A to Z): every screen and panel, and where it lives ----------
 
-export interface IndexEntry { name: string; where: string; target: NavTarget; feature?: FeatureId }
+export interface IndexEntry { name: string; where: string; target: NavTarget; feature?: FeatureId; also?: readonly string[] }
 /**
- * Every screen, drawer and panel of v0.9.2 with its new address. Test `v10-navigation` checks that each old tab and
- * each Company / Gear drawer has an entry and that every target resolves to a room.
+ * Everything, A to Z: generated from nav/places.ts (Phase 3 of the navigation case study, K1), the one source of each
+ * place's name, how to get there and where its row goes; the route table (nav/routes.ts) takes the same names. Sorted by
+ * name. Test `v10-navigation` checks that each old tab and drawer can still be found (by name or by `also`) and that
+ * every target resolves to a room.
  */
-export const EVERYTHING: readonly IndexEntry[] = [
-  { name: 'Auto-equip and loadouts', where: 'Blacksmith › Equip best, or a monster’s file', target: { room: 'gear', gear: 'inventory' } },
-  { name: 'Backups and restore', where: 'Menu › Settings', target: { room: 'hq', sheet: 'settings' } },
-  { name: 'Blacksmith (your gear, the Forge, the Treasury)', where: 'Town, or Head Office', target: { room: 'gear', gear: 'inventory' } },
-  { name: 'Board Meeting envelopes', where: 'Town › Notice Board', target: { room: 'notices' }, feature: 'board_meetings' }, // v1.0 R-061; S6: the Notice Board
-  { name: 'Board of Directors', where: 'Head Office › Boardroom', target: { room: 'hq', section: 'boardroom' }, feature: 'directors' },
-  { name: 'Boss rooms and staffing', where: 'Dungeons › tap a boss room', target: { room: 'dungeons' } },
-  { name: 'Branch Offices (supervisors, Level up best)', where: 'Head Office › Branch Offices, or the Town', target: { room: 'branches' } }, // S5: its own room
-  { name: 'Briefing (today’s three jobs)', where: 'Town › Notice Board', target: { room: 'notices' }, feature: 'daily_briefing' },
-  { name: 'Careers', where: 'Monster Mixer › open a monster (level 10+)', target: { room: 'crew' }, feature: 'careers' },
-  { name: 'Case Files', where: 'Head Office › Case Files', target: { room: 'company', company: 'case_files' }, feature: 'case_files' },
-  { name: 'Collect supervisor income', where: 'Dungeons › Supervisor chip, or Collect near Defend', target: { room: 'dungeons' } },
-  { name: 'Competitor Analysis', where: 'Head Office › Competitor Analysis, or the Town', target: { room: 'competitor' }, feature: 'site_visits' }, // v1 docs/54; S5: its own room
-  { name: 'Defend (open for raids)', where: 'The red button, on every screen', target: { room: 'dungeons' } },
-  { name: 'Divisions', where: 'Dungeons › division tabs at the top', target: { room: 'dungeons' }, feature: 'divisions' },
-  { name: 'Dungeon portfolio (all dungeons)', where: 'Dungeons › All', target: { room: 'dungeons' } },
-  { name: 'Employee Handbook', where: 'Menu › Handbook, or ? on a screen', target: { room: 'hq', sheet: 'handbook' } },
-  { name: 'Exit Interview vouchers', where: 'Monster Mixer › Recruit', target: { room: 'crew' } },
-  { name: 'Forge (upgrade, reforge, salvage, merge gear)', where: 'Blacksmith › Forge', target: { room: 'gear', gear: 'forge' }, feature: 'forge' },
-  { name: 'Head Office (rank and departments)', where: 'Town, or the HQ button', target: { room: 'hq' } },
-  { name: 'Hiring Contracts', where: 'Monster Mixer › Recruit', target: { room: 'crew' }, feature: 'contracts' },
-  { name: 'Hiring monsters', where: 'Monster Mixer › Recruit', target: { room: 'crew' } },
-  { name: 'Inventory', where: 'Blacksmith › Stockroom', target: { room: 'gear', gear: 'inventory' } },
-  { name: 'Investor Buyout', where: 'Head Office › Investors', target: { room: 'hq', section: 'investors' }, feature: 'buyout' },
-  { name: 'Item Audits', where: 'Blacksmith › Audits', target: { room: 'gear', gear: 'inventory' }, feature: 'item_audits' },
-  { name: 'Mergers (monsters)', where: 'Monster Mixer › open a monster', target: { room: 'crew' }, feature: 'merging' },
-  { name: 'Monster Mixer (every monster’s file)', where: 'The Crew button, or the Town', target: { room: 'crew' } },
-  { name: 'Notice Board (Briefing, Board Meetings, memos)', where: 'Town › Notice Board', target: { room: 'notices' } }, // S6: six buildings
-  { name: 'Orientation replay', where: 'Menu › Handbook', target: { room: 'hq', sheet: 'handbook' } },
-  { name: 'Personnel files', where: 'Monster Mixer › tap a monster', target: { room: 'crew' } },
-  { name: 'Raid in progress', where: 'Defend (Resume) on every screen', target: { room: 'dungeons' } },
-  { name: 'Rank, promotion and company training', where: 'Tap your rank (top left), or Head Office › Rank', target: { room: 'hq', section: 'rank' } },
-  { name: 'Red Tape', where: 'During a raid, after the die lands', target: { room: 'dungeons' }, feature: 'red_tape' },
-  { name: 'Remodel (change a floor plan)', where: 'Dungeons › Remodel chip', target: { room: 'dungeons' }, feature: 'remodel' },
-  { name: 'Room and trap upgrades', where: 'Dungeons › tap a room or trap', target: { room: 'dungeons' } },
-  { name: 'Settings (sound, vibration, motion, text)', where: 'Menu (top right) › Settings', target: { room: 'hq', sheet: 'settings' } },
-  { name: 'Staffing plan', where: 'Dungeons › Staffing plan chip', target: { room: 'dungeons' } },
-  { name: 'Strategy Board and Fine-Tuning', where: 'Head Office › Boardroom', target: { room: 'hq', section: 'boardroom' }, feature: 'strategy_board' },
-  { name: 'Supervisors', where: 'Dungeons › Supervisor chip', target: { room: 'dungeons' } },
-  { name: 'Tavern (adventurers, Competitor Analysis, Case Files)', where: 'Town › Tavern', target: { room: 'tavern' } }, // S5: the six buildings
-  { name: 'Temp Agency (temps for one raid)', where: 'Dungeons › Temp Agency chip', target: { room: 'dungeons' }, feature: 'temp_agency' },
-  { name: 'Town (home): every building', where: 'The Town tab', target: { room: 'town' } },
-  { name: 'Treasury (chests)', where: 'Blacksmith › Treasury, or the Town', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury' },
-  { name: 'Wallet: where to earn and spend', where: 'Tap a currency at the top (all four are inside)', target: { room: 'town' } },
-];
+export const EVERYTHING: readonly IndexEntry[] = (Object.values(PLACES) as readonly Place[])
+  .map(p => ({ name: p.name, where: p.where, target: p.go, ...(p.feature ? { feature: p.feature } : {}), ...(p.also ? { also: p.also } : {}) }))
+  .sort((a, b) => a.name.localeCompare(b.name));
