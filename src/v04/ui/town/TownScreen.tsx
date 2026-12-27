@@ -18,7 +18,8 @@ import { TOWN_EXTRAS, type TownExtra } from './extras';
 import { PREVIEW_ENTRIES } from '../preview/PreviewHub';
 import type { PreviewEntry } from '../preview/types';
 import { useBack } from '../nav';
-import { featureOn } from '../../engine/features'; // S7 ClearanceLine (leapfrog)
+import { featureOn } from '../../engine/features';
+import { GO_RAID_IDS, usePagePrimary } from '../shell/GoBar'; // K1: one red primary per screen // S7 ClearanceLine (leapfrog)
 import { dismissOutcome } from '../../engine/raid';
 import { settlePettyCash } from '../../engine/pettyCash';
 import { useCue, useMusicRoute } from '../music/cues';
@@ -116,6 +117,7 @@ const Stop = memo(function Stop({ h, j, here, near, load, fresh, onTap }: { h: H
 const HubCardView = memo(function HubCardView({ h, here, ready, onOpen, onAct }: { h: HubCard; here: boolean; ready: string | null;
   onOpen: (h: HubCard, el: HTMLElement) => void; onAct: (h: HubCard, a: HubAction, el: HTMLElement) => void }) {
   const face = townArtUrl(artOf(h));
+  const raidBtn = usePagePrimary(GO_RAID_IDS); // one red primary per screen: Defend is secondary while GO is Defend (K1)
   // The lead: the whole card opens the building (its padding too), except its own buttons.
   return <article className={`tw-card${here ? ' is-here' : ''}${h.locked ? ' is-locked' : ''}${ready ? ' is-ready' : ''}`} data-hub={h.id}
     onClick={e => { if (!(e.target as HTMLElement).closest('button')) onOpen(h, e.currentTarget); }}>
@@ -126,8 +128,8 @@ const HubCardView = memo(function HubCardView({ h, here, ready, onOpen, onAct }:
       {h.badge > 0 && <span className="tw-pip"><span aria-hidden="true">{h.badge}</span><span className="ds-sr">, {h.badge} waiting</span></span>}
     </button>
     {(h.action || h.chip) && <div className="tw-acts">
-      {h.action && <KitButton variant={h.action.kind === 'defend' ? 'primary' : h.action.kind === 'run' ? 'buy' : 'secondary'} className="tw-act" data-act={h.id}
-        onClick={e => onAct(h, h.action!, e.currentTarget)}>{actionText(h.action)}</KitButton>}
+      {h.action && <KitButton variant={h.action.kind === 'defend' ? (raidBtn.primary ? 'primary' : 'secondary') : h.action.kind === 'run' ? 'buy' : 'secondary'} className="tw-act" data-act={h.id}
+        {...(h.action.kind === 'defend' ? raidBtn.mark : {})} onClick={e => onAct(h, h.action!, e.currentTarget)}>{actionText(h.action)}</KitButton>}
       {h.chip && <button type="button" className="tw-chip ds-press" data-town-collect={h.chip.label === 'Collect' ? '' : undefined}
         onClick={e => onAct(h, h.chip!, e.currentTarget)}><span>{h.chip.label}</span> <b>{h.chip.price}</b></button>}
     </div>}
