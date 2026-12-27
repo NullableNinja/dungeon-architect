@@ -13390,6 +13390,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merge: the ledger union (1,860 markers). The switch guard now expects no `goBar` (retired by K1) and `LIVE = ['trueScale']`.
 - Evidence: bake check 667/667; validators PASS; tsc 0; vitest 4,301 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-a1-038.md).
 
+<!-- change: 20261227-codex-row2-board-world-001 -->
+### 20261227-codex-row2-board-world-001 — Row 2 board graphics for four biomes
+- Date: 2026-12-27 UTC. Actor: Codex. Repainted The Foundry, Arcane Tower, Level B13 and The Hold Line on `codex/row2-board-foundry-tower-parking-hold-line`.
+- The four new tile atlases retain their existing cell and alpha registration. The deployed modular floor, route slabs, gates, props and decals share each biome’s new materials. The processor emitted 182 scoped outputs including two classic backdrops.
+- The official biome and board-kit validators and exact asset scope checks passed. The rest of the Row 2 board rollout remains in production. [Work log](worklogs/codex/20261227-codex-row2-board-world-001.md).
+
+<!-- change: 20261227-codex-row2-board-world-001-sync-001 -->
+### 20261227-codex-row2-board-world-001-sync-001 — Synchronize Row 2 four-board review with Claude A1
+- Date: 2026-12-27 UTC. Actor: Codex. PR #114 now includes Claude A1 through `b0fa028a`.
+- Kept both ledger histories and the exact published board pixels and runtime scope. [Work log](worklogs/codex/20261227-codex-row2-board-world-001-sync-001.md).
+
 <!-- change: 20261227-codex-row2-ui-w1-001 -->
 ### 20261227-codex-row2-ui-w1-001 — Row 2 HUD and stat icons
 - Date: 2026-12-27 UTC. Actor: Codex. Repainted 15 interface, 16 stat, and 4 resource icons in the approved Row 2 cut-paper style. The approved Souls vial stayed on its existing artwork. The official UI writer changed exactly 35 runtime crops and reused 67 outputs. The UI library validator passed. [Work log](worklogs/codex/20261227-codex-row2-ui-w1-001.md).
