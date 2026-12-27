@@ -44,7 +44,7 @@ import {
 import { agentName, deptAt, siteVisitsOpen } from './siteVisitSave';
 import { ladderChapter, ladderFoeScale, ladderOn, ladderPay, ladderPowerOf, ladderTier, nextLadderLevel, recordLadder } from './rivalLadder'; // Tommy 2026-12-27: the rival ladder
 export { agentName }; // REX22-07: it lives with the save repair, which rebuilds a lost name
-import { addItems, agentOnRoster, baseGrade, chapSpecial, fieldStart, kitGradeOf, recruitHero, rosterOf, slotKey } from './siteVisitAgents';
+import { addItems, agentOnRoster, baseGrade, chapSpecial, fieldStart, kitGradeOf, recruitHero, rosterCap, rosterOf, slotKey } from './siteVisitAgents';
 import {
   TERM_FOES_PCT, TERM_INTEL_PCT, TERM_TOLL_PCT, briefsAt, cleanTerms, divisionCards, divisionStart, espionageReady, hasNode, industrySpec, nodeById, pinSlotsWith, progressBriefs, termsOpen,
   type TermId, type VisitFacts,
@@ -134,7 +134,7 @@ export function startVisit(c: CompanyState, index: number, now: number, opts: St
   const a = applicants(c, now)[index] ?? fail('No applicant in that spot.');
   // v2 P8 (docs/58 §5.1 [C7]): the applicant joins the roster when their slot is free, and goes as a Field Agent.
   const dept = deptAt(c, now);
-  const free = dept && !agentOnRoster(dept, a.card) && !rosterOf(dept).some(x => slotKey(x.card) === slotKey(a.card)) && rosterOf(dept).length < FIELD.rosterMax;
+  const free = dept && !agentOnRoster(dept, a.card) && !rosterOf(dept).some(x => slotKey(x.card) === slotKey(a.card)) && rosterOf(dept).length < rosterCap(c);
   return beginVisit(free ? recruitHero(c, a, now).company : c, a, now, opts);
 }
 /** v2 P8: send a Field Agent from the roster (docs/58 §13.1: "Send Mei to Undertow"). */
