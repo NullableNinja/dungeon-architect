@@ -1,0 +1,1 @@
+import{Oo as e,jo as t,xm as n}from"./index-uBO4nnDb.js";import{EventsHub as r}from"./EventsHub-DjpoR9e8.js";var i=e();function a({company:e,act:a}){return!n(`liveEvents`)||!e.liveEvents?.instance||t(e)?null:i.jsx(r,{company:e,act:a})}export{a as default};
