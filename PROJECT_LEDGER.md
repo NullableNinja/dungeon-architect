@@ -13428,3 +13428,26 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - features.ts matches v1-build: the six demo-set switches stay preview-only. The flip-only hunks of v1-features and v1-town tests (c7ce77ad, 10cb2687) are reversed. audit-invariants runs `introSync` after each action, as the app does. i1-038's body is restored.
 - Gates (live build): tsc 0; typecheck 0; vitest 4,303 passed, 0 failed; e2e phone + small 193 passed, 0 failed, 3 skipped; a11y ×3 42 passed. Entry JS 552,649. [Work log](worklogs/claude/20261227-claude-v1-i1-059.md).
+
+<!-- change: 20261227-claude-v1-k1-064 -->
+### 20261227-claude-v1-k1-064 — Building levels: the shared "Expand" section (kit/expand), placed on the Blacksmith, inert until the engine is registered
+- Date: 2026-12-27 UTC. Actor: Claude (K1), docs/92 (Tommy approved). The level track with unlocks named, cost, timer and requirement, Upgrade (disabled with the engine's reason), and a countdown with Finish now. It codes against H1's contract via `registerBuildingLevels`; it is a lazy chunk.
+- **Gates:** tsc 0; k1-expand 7/7; full vitest: the same 24 other-stream files as db5f0ced (58 failed, 4085 passed), nothing new; e2e live 193 passed, 3 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-064.md).
+
+<!-- change: 20261227-claude-v1-k1-065 -->
+### 20261227-claude-v1-k1-065 — The Expand section takes H1's buildings engine as is (buildingTrack, buildingUpgrading, buildingSkipCost, finishBuildingNow; the engine's `line` for refusals)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). The integration registers `engine/buildings` directly. k1-expand 7/7; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-k1-065.md).
+
+<!-- change: 20261227-claude-v1-k1-066 -->
+### 20261227-claude-v1-k1-066 — A toast already showing steps back while a popup or takeover holds the screen (the level-up toast no longer covers the unlock memo's title)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), Q3's C1 rerun via I1. In shell/overlay.ts `settle`, the toast returns to the front of the queue and shows again after. The stacked modals (a) are diagnosed and with the lead, H1 and S2.
+- **Gates:** tsc 0; k1-overlay-toast 3/3; vitest: only the known 24 flip files; e2e live 193 passed, 3 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-066.md).
+
+<!-- change: 20261227-claude-v1-k1-067 -->
+### 20261227-claude-v1-k1-067 — Building levels: the section's interface stays as the page owners copied it (a0e9693f); H1's engine is adapted in kit/expand/fromEngine.ts (registerBuildingsEngine)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). Supersedes k1-065. S2's, S3's and S5's copies and S7's Town cards merge cleanly; the integration makes one call, which also registers buildingExtra. k1-expand and k1-expand-engine 12/12; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-k1-067.md).
+
+<!-- change: 20261227-claude-v1-k1-068 -->
+### 20261227-claude-v1-k1-068 — Building levels: the Blacksmith's gear tier caps Treasury chest rarity (uncommon < Lv 3, rare Lv 3, epic Lv 4, none Lv 5); identity with the switch off
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's definition. engine/treasury.ts `chestCap` = the lower of dropCap and the building hook, which `registerBuildingsEngine` sets; pity is held. Q2 is asked to check early chest value.
+- **Gates:** tsc 0; k1-chest-tier 7/7, k1-expand-engine 6/6; vitest: only the known 24 flip files; e2e (chest and Blacksmith specs) 84 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-068.md).
