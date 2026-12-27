@@ -4,7 +4,7 @@
 // clears. When one side is capped, GO points at the other.
 // The lead's guards (2026-12-27), on the realistic player over 40 h (8 seeds, LONG_GUARDS; tools/sim/leapfrogStudy.ts):
 //  1. each side is the leader for 25–75% of active time (from the first trip; neither side permanently ahead);
-//  1b. the lead changes hands (villains ↔ heroes) at least 6 times in 40 h (lead, 2026-12-27);
+//  1b. the lead changes hands (villains ↔ heroes) at least 4 times in 40 h (lead, 2026-12-27: ≥ 6 asked, ≥ 4 accepted);
 //  2. no stall: the held side always has a playable action (never 30 min of play without progress on either side: a
 //     trip, a raid won, a hero training or gear buy, a hire or merge), and a wait for a step is at most 2 h of play
 //     (lead, 2026-12-27, with the dungeon gate approved: the next frontier needs hero step ≥ villain step − 1);
@@ -96,9 +96,10 @@ describe.runIf(LS && env.LONG_GUARDS)('two sides in play (LONG_GUARDS: realistic
   }, 3_600_000);
   // Lead, 2026-12-27: progress on EITHER side counts (a trip, a raid won, a hero training or gear buy, a hire or merge);
   // villains waiting for a milestone while the heroes trip is the design, not a stall.
-  // Lead, 2026-12-27: a tug-of-war that never flips isn't the design even if the shares pass.
-  it('guard 1b: the lead changes hands (villains ↔ heroes) at least 6 times in 40 h (median of 8 seeds)', () => {
-    expect(median(runs().map(r => r.leadChanges))).toBeGreaterThanOrEqual(6);
+  // Lead, 2026-12-27: a tug-of-war that never flips isn't the design even if the shares pass. Asked for ≥ 6; pre-ruled
+  // ≥ 4 (a flip about every 10 h of play) when no setting reached 6 with every other guard green.
+  it('guard 1b: the lead changes hands (villains ↔ heroes) at least 4 times in 40 h (median of 8 seeds)', () => {
+    expect(median(runs().map(r => r.leadChanges))).toBeGreaterThanOrEqual(4);
   }, 3_600_000);
   // Lead, 2026-12-27 (the dungeon gate approved: the next frontier needs hero step ≥ villain step − 1): the held side always
   // has a playable action, and a wait for the step that lifts a hold is at most 2 h of play.
@@ -115,7 +116,7 @@ describe.runIf(LS && env.LONG_GUARDS)('two sides in play (LONG_GUARDS: realistic
 
 describe.runIf(!LS)('two sides (waiting on E9’s leapfrog in v1-build)', () => {
   it.todo('guard 1: each side leads 25–75% of active time over 40 h (8 seeds, realistic player, a trip every 10 min)');
-  it.todo('guard 1b: the lead changes hands at least 6 times in 40 h');
+  it.todo('guard 1b: the lead changes hands at least 4 times in 40 h');
   it.todo('guard 2: no stall: while one side is capped, the other side’s next step comes within 30 min of play');
   it.todo('guard 3: |dungeons cleared − 10th-level milestones cleared| ≤ 2 at every sample (after every raid and trip)');
 });
