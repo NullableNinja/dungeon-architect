@@ -13393,3 +13393,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-078 — Q2: building levels (doc 92): study, pot-priced cost and timer proposal, fast guards; LONG GO-path guard waits for H1
 - Date/Actor: 2026-12-27 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261227-claude-v1-q2-078.md).
+
+<!-- change: 20261227-claude-v1-q2-079 -->
+### 20261227-claude-v1-q2-079 — Q2: building levels "not free" guard (no level affordable by half its requirement's time past Lv 2); Clear 3–4 Lv 3 pots raised
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-079.md).

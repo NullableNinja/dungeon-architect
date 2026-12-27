@@ -16,7 +16,7 @@ import { raidPot } from '../src/v04/engine/data05';
 
 type Level = { clear: number; pots: number; min: number };
 type Table = Record<string, Record<string, Level>>;
-type Curve = Record<string, { tH: number; heldPots: number; winMinPots: number }>;
+type Curve = Record<string, { tH: number; heldPots: number; winMinPots: number; halfMaxPots: number }>;
 
 const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
 const LONG = env.LONG_GUARDS === '1';
@@ -72,6 +72,20 @@ describe(`building levels: the table against the measured curves (${SOURCE})`, (
       for (const [econ, curve] of Object.entries(ECONOMIES)) expect(minutes / 60, `${econ} Clear ${c}`).toBeLessThanOrEqual(0.5 * 0.5 * curve[c]!.tH);
     }
   });
+  // The lead (2026-12-27): a level must not be affordable long before its requirement (it should not feel free). Long
+  // before = by half the requirement's time. Lv 2s are the doc's cheap at-once steps (the requirement gates them), so the
+  // rule reads the levels past Lv 2: together at each requirement, and alone from Lv 4 (and Lv 3 from Clear 4 on).
+  it('not free: past Lv 2, a level is not affordable with the most gold any seed held by half its requirement\u2019s time', () => {
+    for (const c of clears) {
+      const past2 = rows.filter(r => r.clear === c && r.lv > 2);
+      if (!past2.length) continue;
+      const total = past2.reduce((t, r) => t + r.pots, 0);
+      for (const [econ, curve] of Object.entries(ECONOMIES)) {
+        expect(total, `${econ} Clear ${c}: its levels past Lv 2 together`).toBeGreaterThan(curve[c]!.halfMaxPots);
+        for (const r of past2.filter(x => x.lv >= 4 || x.clear >= 4)) expect(r.pots, `${econ} ${r.hub} Lv ${r.lv}`).toBeGreaterThan(curve[c]!.halfMaxPots);
+      }
+    }
+  });
   it('Lv 2 is instant (no timer); costs climb with the level in each building', () => {
     for (const r of rows.filter(x => x.lv === 2)) expect(r.min, `${r.hub}`).toBe(0);
     for (const [hub, ls] of Object.entries(TABLE)) for (let lv = 3; lv <= 5; lv++) {
@@ -111,9 +125,11 @@ describe.skipIf(!LONG || !hasEngine)('building levels LONG: the GO path through 
     try {
       for (const seed of SEEDS) {
         const reqAt: Record<string, number> = {}, affordAt: Record<string, number> = {}, doneAt: Record<string, number> = {};
+        const held: { h: number; g: number }[] = [];
         const r = drive(seed, {
           ...POLICIES.real!.o, activeHours: 20,
           between: (c0, at) => {
+            held.push({ h: at.h, g: c0.gold });
             let c = bld.finishBuildingUpgrades(c0, at.real) as typeof c0;
             for (const hub of HUBS) {
               const lvNow = bld.buildingLevel(c, hub);
@@ -138,6 +154,11 @@ describe.skipIf(!LONG || !hasEngine)('building levels LONG: the GO path through 
           expect(affordAt[key], `${seed} ${key}: affordable`).toBeDefined();
           expect(affordAt[key]!, `${seed} ${key}: affordable within 1.5× its requirement (Clear ${row.clear} at ${tReq.toFixed(2)} h)`).toBeLessThanOrEqual(1.5 * tReq + 0.05);
           if (row.lv === 2) expect(doneAt[key] ?? Infinity, `${seed} ${key}: Lv 2 reached by its requirement`).toBeLessThanOrEqual(tReq + 0.25);
+          if (row.lv >= 4 || (row.lv === 3 && row.clear >= 4)) {
+            const cost = row.pots * raidPot(row.clear + 1, 1, false);
+            const early = held.reduce((m, x) => (x.h <= tReq / 2 ? Math.max(m, x.g) : m), 0);
+            expect(early, `${seed} ${key}: not free (gold held by half its requirement's time below its cost)`).toBeLessThan(cost);
+          }
           expect(doneAt[key] ?? Infinity, `${seed} ${key}: no stall (finished by 1.5× plus its timer)`).toBeLessThanOrEqual(1.5 * tReq + row.min / 60 + 0.25);
         }
       }
