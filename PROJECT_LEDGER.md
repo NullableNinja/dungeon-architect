@@ -10810,6 +10810,12 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-094 -->
+### 20261227-claude-demo1-094 — v0.36.3: version bump (the lead's order)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-093 (d8bbd955: tsc 0, vitest 4396 passed, 0 failed).
+- Version 0.36.2 → 0.36.3 (package.json, package-lock.json). S2's raid-dialog registration and I2's building-levels re-apply go in the next round. A1's Row 2 art (16346723) stays out until Tommy OKs it.
+- Evidence: the live e2e, LONG two-sides and bundle results for this head are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-094.md).
+
 <!-- change: 20261227-claude-demo1-093 -->
 ### 20261227-claude-demo1-093 — v0.36.3 round: I1's round 59 (cea69fb2) merged
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-092 (07adfda0, pushed: vitest 4392/0, live e2e 195/3/0, LONG 36, entry 557,779, allJs 959,035).
