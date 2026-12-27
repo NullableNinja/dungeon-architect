@@ -10782,3 +10782,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - The fix: noticesSummary, claimBriefing and comingUp move to src/v04/ui/notices/summary.ts, which imports engine modules only. notices.ts re-exports them and keeps tipOfTheDay, the only read that needs help/.
 - New test: summary.ts imports only from ../../engine/.
 - Gates: tsc 0; v1-notice-board 7 passed. [Work log](worklogs/claude/20261227-claude-s6-042.md).
+<!-- change: 20261227-claude-two-sides-001 -->
+### 20261227-claude-two-sides-001 — Doc 43: two sides (the corporation runs both), auto only after a clear, rival-ladder tuning rulings
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Three decision rows in docs/43_V1_PLAN.md: Tommy's two-games-in-one direction (the corporation builds dungeons and recruits heroes, and wins either way; sides feed and leapfrog each other); auto-play only after a clear, on both sides; the lead's rival-ladder tuning rulings from Q2's sims. Spec: the "Two sides" section of the navigation case study. Docs only. [Work log](worklogs/claude/20261227-claude-two-sides-001.md).
