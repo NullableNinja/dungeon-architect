@@ -36,6 +36,7 @@ import { repairIntro } from './intro/state';
 import { repairActs } from './acts/state'; // C3 docs/90
 import { quietVeterans } from './intro/progress'; // v1.0 E6: established companies never see the orientation offer (intro on only) // v1.0 E6 docs/74
 import { repairBuildings } from './buildings'; // H1 h1-035 docs/92
+import { grandfatherBuildings } from './unlocks'; // H1 h1-039
 import { repairSiteVisit, repairSiteVisits } from './siteVisitSave'; // v1 docs/54 (v2: the light repair; the mode itself is a lazy chunk)
 import { repairPackageA } from './outcomeHooks'; // Package A seam
 import { withBestiary } from './bestiary/bestiary'; // v1 E4: the Bestiary slice (absent stays absent with the switch off)
@@ -276,7 +277,7 @@ export function repair(loaded: CompanyState): CompanyState {
   // v1.0 E9: with `FEATURES.currencyMerge` on, bones fold into gold and gem dust into gems (identity while off).
   // v1.0 E9: with currencyMerge and liveEvents both on, the event Red Tape tray folds into the wallet (identity otherwise).
   // v1.0 (Tommy, 2026-12-26): a monster at Lv 10+ with no career gets its automatic path (careerAuto.ts), once.
-  return autoCareers(quietVeterans(repairEndless(withBestiary(applyEventTrayFold(applyCurrencyMerge(repairPackageA(migrateBranches(migrateBoardShapes(noted))))))))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
+  return grandfatherBuildings(autoCareers(quietVeterans(repairEndless(withBestiary(applyEventTrayFold(applyCurrencyMerge(repairPackageA(migrateBranches(migrateBoardShapes(noted)))))))))); // H1 h1-039: a save without the buildings slice keeps every department it opened // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
 }
 
 /** Whether stored text is one of this game's saves from before SAVE_EPOCH (unreadable text is not: it keeps the error path). */

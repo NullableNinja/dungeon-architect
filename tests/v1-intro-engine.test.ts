@@ -18,16 +18,18 @@ const withD1 = (c: CompanyState, patch: Partial<ReturnType<typeof d1>>): Company
 const playRaid = (c: CompanyState, won: boolean) => introSync(finishRaid(introSync(startRaid(c, 1)), won));
 const fresh = () => newPlayerCompany('v1-intro');
 
-// The walkthrough on its own: the three acts (live since v0.36.1) are pinned off here; tests/v1-acts*.ts cover the two together
+// v0.36.1 (the lead's flip): the walkthrough ships live. The switch-off rules still hold, so this block turns it off.
+const SHIPPED_INTRO = FEATURES.intro;
+// v0.36.2: the walkthrough on its own; the three acts (live) are pinned off here. tests/v1-acts*.ts cover the two together
 // (the Tavern then waits for Act 2, and the premise carries Act 1's cards).
 beforeEach(() => { setFeature('acts', false); });
 afterEach(() => { setFeature('acts', null); });
 
 describe('switch off: nothing changes', () => {
-  beforeEach(() => { setFeature('intro', false); });
-  afterEach(() => { setFeature('intro', null); });
-  it('ships on (v0.36.1, Tommy); off, a new company carries no slice', () => {
-    expect(FEATURES.intro).toBe(true);
+  beforeEach(() => { FEATURES.intro = false; });
+  afterEach(() => { FEATURES.intro = SHIPPED_INTRO; });
+  it('ships live from v0.36.1; with the switch off a new company carries no slice', () => {
+    expect(SHIPPED_INTRO).toBe(true);
     expect(fresh().intro).toBeUndefined();
   });
   it('a slice present while the switch is off hides nothing', () => {
@@ -40,8 +42,8 @@ describe('switch off: nothing changes', () => {
 });
 
 describe('switch on', () => {
-  beforeEach(() => { setFeature('intro', true); });
-  afterEach(() => { setFeature('intro', null); });
+  beforeEach(() => { FEATURES.intro = true; });
+  afterEach(() => { FEATURES.intro = false; });
 
   it('a brand-new player company starts at b0 with only Defend; test companies and old saves have no slice', () => {
     const c = fresh();
@@ -213,8 +215,8 @@ describe('the data contract', () => {
 });
 
 describe('slice 2 additions', () => {
-  beforeEach(() => { setFeature('intro', true); });
-  afterEach(() => { setFeature('intro', null); });
+  beforeEach(() => { FEATURES.intro = true; });
+  afterEach(() => { FEATURES.intro = false; });
   it('closing the outcome card counts as closing the results (b2) and clear (b9) ceremonies', () => {
     let c = playRaid(markIntro(fresh(), BEAT_CARDS.premise), true);
     expect(introBeat(c)).toBe('b2');
@@ -239,9 +241,9 @@ describe('slice 2 additions', () => {
 });
 
 describe('established companies are never offered a tour (Q1, 20 h save)', () => {
-  afterEach(() => { setFeature('intro', null); });
+  afterEach(() => { FEATURES.intro = false; });
   it('rank 2+ or a cleared dungeon files the orientation offer as seen; new companies and the switch off are untouched', () => {
-    setFeature('intro', true);
+    FEATURES.intro = true;
     const vet = { ...newCompany('vet'), rank: 7 };
     expect(establishedCompany(vet)).toBe(true);
     const quiet = introSync(vet);
@@ -252,7 +254,7 @@ describe('established companies are never offered a tour (Q1, 20 h save)', () =>
     const fresh0 = newCompany('new');
     expect(establishedCompany(fresh0)).toBe(false);
     expect(introSync(fresh0)).toBe(fresh0);
-    setFeature('intro', false);
+    FEATURES.intro = false;
     expect(introSync(vet)).toBe(vet);
   });
 });

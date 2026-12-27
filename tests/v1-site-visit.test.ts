@@ -198,7 +198,6 @@ describe('fights run through the existing battle engine, unchanged', () => {
     const loaded = decodeSave(encodeSave(c)).siteVisit!;
     expect(JSON.stringify(dayBattle(loaded)!.events)).toBe(JSON.stringify(direct.events));
   });
-  // v0.36.1: the CEO's name is the chapter-mode rival's (doc 58 [C4]); the ladder's firms have their own guards.
   it('elites are a tougher monster plus an aide; day 30 is the rival\u2019s CEO (docs/58 [C4]) with one aide, in two phases', () => withLadderOff(() => {
     let c = beginVisit(at('elite'), agent('paladin'), 0);
     c = until(c, v => v.last?.kind === 'elite' && v.stage !== 'roll');
@@ -213,6 +212,7 @@ describe('fights run through the existing battle engine, unchanged', () => {
     expect(l[0]!.role).toBe('lord'); expect(l[0]!.lord).toBeUndefined(); expect(l[0]!.name).toBe('Mortimer Coalbrook'); expect(l).toHaveLength(2);
     expect(l[1]!.role).toBe('aide');
     if (visit(b).last!.fight!.won) expect(visit(b).last!.phases).toHaveLength(1);
+    // chapter mode: the ladder (on since v0.36.1) plays E9's C2 firms instead (rival-ladder tests)
   }));
 });
 

@@ -12,7 +12,7 @@ import { promotionTarget } from './roster';
 import { talentsOwned } from './talents';
 import { tempCount } from './dungeon';
 import type { MonsterId, MonsterRarity } from './types';
-import { BUILDING_NAME, BUILDING_RULES, buildingLevel, buildingsOn, type BuildingId } from './buildings'; // H1 h1-035 docs/92
+import { BUILDING_IDS, BUILDING_NAME, BUILDING_RULES, buildingLevel, buildingsOn, type BuildingId, type BuildingsState } from './buildings'; // H1 h1-035 docs/92
 
 export const FEATURE_IDS = [
   // The core loop: open from the first minute.
@@ -245,6 +245,24 @@ export function usedBefore(c: CompanyState, id: FeatureId): boolean {
 /** Opened by play: the schedule, grandfathering, or an announcement already made (so nothing ever closes again). */
 export function isEarned(c: CompanyState, id: FeatureId): boolean {
   return ruleMet(c, ruleOf(id)) || usedBefore(c, id) || has(c, announceMark(id));
+}
+/**
+ * H1 h1-039 (the lead's ruling, the earned-progress rule the ladder uses): a save with no `buildings` slice (any save
+ * from before `buildingLevels`, a real player's once it ships) gets, per building, the lowest level that keeps every
+ * department it opened under the old rules open. Nothing a player ever opened closes. Identity with the switch off,
+ * or when the slice is there (a new company is created with it, at Lv 1).
+ */
+export function grandfatherBuildings(c: CompanyState): CompanyState {
+  if (c.buildings || !buildingsOn()) return c;
+  const level = Object.fromEntries(BUILDING_IDS.map(id => [id, 1])) as Record<BuildingId, number>;
+  for (const f of FEATURE_UNLOCKS) {
+    const b = BUILDING_RULES.get(f.id);
+    // The level follows what the old schedule opened: its rule met, or its memo read. A department open only because it
+    // was used (`usedBefore`, e.g. a room upgraded before Room levels were taught) stays open at any level through
+    // `isEarned`, so it does not lift its building (and open that level's other departments with it).
+    if (b && (ruleMet(c, f.rule) || has(c, announceMark(f.id)))) level[b.building] = Math.max(level[b.building], b.level);
+  }
+  return { ...c, buildings: Object.fromEntries(BUILDING_IDS.map(id => [id, { level: level[id] }])) as BuildingsState };
 }
 /**
  * Whether the player sees this department now (`showAllFeatures` opens everything). Presentation only: v0.9.2 R-051

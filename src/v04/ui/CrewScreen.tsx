@@ -28,6 +28,7 @@ import { mergerMoment } from './reward/moments';
 import { ROLE_NAMES } from './describe';
 import { MonsterTile, Num } from './crew/MonsterTile';
 import { FootBar, KitButton } from './kit';
+import { BuildingExpand } from './kit/expand/BuildingExpand'; // K1 building levels (docs/92)
 import { HiringBoard } from './TavernScreen';
 import { HiringContractCard } from './RosterUi';
 import { Preview, LockedChip } from './Unlocks';
@@ -139,6 +140,9 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
       <button ref={actionsBtn} type="button" className="ds-btn ds-btn--icon ds-press cr-more" data-crew-actions aria-label="Crew actions" aria-haspopup="menu" aria-expanded={pop === 'actions'}
         onClick={() => setPop(p => (p === 'actions' ? null : 'actions'))}><CrewIcon name="menu" /></button>
     </header>
+    {/* K1 building levels (docs/92): the shared Expand section at the top of the page; it renders nothing until I2
+        registers H1's engine with buildingLevels on */}
+    <BuildingExpand company={company} act={act} building="mixer" name="Monster Mixer" />
     {/* v1.0 S3 (the lead's merge UX: volume and turnover feed legendary-by-merge): every ready merger in one go, the
         rarest and strongest first, after the Mergers section's confirm that lists who leaves */}
     {isUnlocked(company, 'merging') && ready > 0 && <KitButton variant="secondary" wide data-merge-all sub={`${ready} ready · rarest first`}
