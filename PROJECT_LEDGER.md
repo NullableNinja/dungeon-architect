@@ -13873,3 +13873,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s5-073 -->
 ### 20261227-claude-v1-s5-073 — V04App (lead-owned): mount the speaker pop-up's host (SpeakerHost) next to ToastHost
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. One import and two lines. [Work log](worklogs/claude/20261227-claude-v1-s5-073.md).
+
+<!-- change: 20261227-claude-v1-s5-074 -->
+### 20261227-claude-v1-s5-074 — S5: the floor-change banner ("Floor 2 / Deeper into <dungeon>") over the board once the token is still, then the ticker's lap card in the same words
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. One prop in S2's RaidView (`company` on RaidTicker).
+- typecheck 0; vitest 4,422 passed, 0 failed; e2e phone 13 passed; entry +159, all JS +108. [Work log](worklogs/claude/20261227-claude-v1-s5-074.md).

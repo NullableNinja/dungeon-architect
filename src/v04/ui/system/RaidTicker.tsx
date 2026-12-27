@@ -13,6 +13,7 @@ import { announce } from '../a11y/announce';
 import { dname } from '../../engine/nextStep';
 import { EventIconArt } from '../events/EventLayer';
 import { EMPTY_QUEUE, cardDurationMs, cardsForChange, cardsForEntry, queueReducer, readableAtSpeed, type EventCard } from '../events/eventCards';
+import { floorLine, floorText, type FloorLine } from '../events/floor';
 import './ticker.css';
 
 const LEAVE_MS = 160;
@@ -33,6 +34,24 @@ export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked,
   const [waiting, setWaiting] = useState(0);
   const [q, dispatch] = useReducer(queueReducer, EMPTY_QUEUE);
   const [leaving, setLeaving] = useState(false);
+  // S5 (the lead's rebalance): the floor change. A lap (the lift back to the lobby) shows the floor banner over the board
+  // once the token is still, for FLOOR_BANNER_MS; the strip holds meanwhile, then its lap card says the same words
+  // (floorLine), unannounced. S2 keeps the token's sink and drop-in.
+  const laps = useRef(r.laps);
+  const [floorDue, setFloorDue] = useState<number | null>(null);
+  const [floorUp, setFloorUp] = useState<number | null>(null);
+  useEffect(() => { if (r.laps > laps.current) setFloorDue(r.laps + 1); laps.current = r.laps; }, [r.laps]);
+  useEffect(() => {
+    if (floorDue === null || !ready || blocked) return;
+    setFloorUp(floorDue); setFloorDue(null);
+    announce(floorText(floorLine(floorDue, name)), { priority: 2 });
+  }, [floorDue, ready, blocked]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (floorUp === null) return;
+    const t = window.setTimeout(() => setFloorUp(null), FLOOR_BANNER_MS);
+    return () => window.clearTimeout(t);
+  }, [floorUp]);
+  const still = ready && floorUp === null && floorDue === null;
 
   useEffect(() => {
     const before = prev.current; prev.current = r;
@@ -47,14 +66,14 @@ export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked,
     if (cards.length) { pending.current.push(...cards); setWaiting(w => w + 1); }
   }, [r]);
   useEffect(() => {
-    if (!ready || blocked || !pending.current.length) return;
+    if (!still || blocked || !pending.current.length) return;
     dispatch({ type: 'push', cards: readableAtSpeed(pending.current, speed) }); pending.current = [];
-  }, [ready, blocked, waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [still, blocked, waiting]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (blocked) { dispatch({ type: 'flush' }); setLeaving(false); } }, [blocked]);
 
   const current = blocked ? null : q.current;
   const ms = current ? cardDurationMs(current, speed, autopilot, q.queue.length) : 0;
-  useEffect(() => { if (current) announce(`${current.headline}. ${current.why}`); }, [current?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (current && !current.key.endsWith(':lap')) announce(`${current.headline}. ${current.why}`); }, [current?.key]); // the floor banner announced the lap // eslint-disable-line react-hooks/exhaustive-deps
   // S5 (the lead's readability rule): a card holds its time, then waits for the board to be still: no headline change
   // while the die tumbles or the token hops (`ready` is false). A tap still moves on at once.
   const [expired, setExpired] = useState<string | null>(null);
@@ -63,7 +82,7 @@ export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked,
     const t = window.setTimeout(() => setExpired(current.key), ms);
     return () => window.clearTimeout(t);
   }, [current?.key, ms]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (current && expired === current.key && ready) setLeaving(true); }, [expired, ready, current?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (current && expired === current.key && still) setLeaving(true); }, [expired, still, current?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!leaving) return;
     const t = window.setTimeout(() => { setLeaving(false); dispatch({ type: 'next' }); }, LEAVE_MS);
@@ -71,8 +90,9 @@ export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked,
   }, [leaving]);
 
   // No wrapper: the strip stays a direct child of the raid screen (v05.css skips it under the battle overlay).
-  if (!current) return <>{children}</>;
-  return <button type="button" key={current.key} className={`v6-ticker w7-strip rr-ticker ds-ticker ds-ticker--${current.tone}${current.stamp ? ' is-big' : ''}${leaving ? ' is-leaving' : ''}`}
+  const banner = floorUp !== null && !blocked ? <FloorBanner line={floorLine(floorUp, name)} /> : null;
+  if (!current) return <>{children}{banner}</>;
+  return <>{banner}<button type="button" key={current.key} className={`v6-ticker w7-strip rr-ticker ds-ticker ds-ticker--${current.tone}${current.stamp ? ' is-big' : ''}${leaving ? ' is-leaving' : ''}`}
       style={{ '--ticker-ms': `${ms}ms` } as CSSProperties} data-ticker-card={current.key} data-testid="raid-ticker" data-a11y="announced" onClick={() => setLeaving(true)}>
       {/* No aria-label: the name is the visible text plus a hidden hint, so speech-input users can say what they see (WCAG 2.5.3). */}
       <span className="ds-ticker-art" aria-hidden="true"><EventIconArt card={current} /></span>
@@ -80,5 +100,11 @@ export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked,
       <span className="a11y-sr"> Tap for the next.</span>
       {current.stamp && <span className="ds-ticker-stamp" aria-hidden="true">{current.stamp}</span>}
       <i className="ds-ticker-timer" aria-hidden="true" />
-    </button>;
+    </button></>;
+}
+
+export const FLOOR_BANNER_MS = 1600;
+/** The floor banner: "Floor 2 / Deeper into Crypt Annex", over the board's top while the token is still (no flash). */
+function FloorBanner({ line }: { line: FloorLine }) {
+  return <div className="flr-banner" data-floor-banner aria-hidden="true"><b>{line.title}</b><span>{line.sub}</span></div>;
 }

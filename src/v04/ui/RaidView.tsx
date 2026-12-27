@@ -416,7 +416,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         premise={<><Premise company={company} raid={r} />{autopilot !== 'off' && newDungeonFirstRaid(r) && !d.cleared && <HandPlayInvite line="A new floor plan to learn. Play this first raid by hand: herd them over traps, away from campfires." action="Play this one by hand" onHand={() => onAutopilot('off')} />}</> /* v1.0 W4 R-007 */} />}
     </div>
     {/* v1.0 W7 (R-013, DANA-04): the strip says the joke first and the number second; v1 juice R-009: the landing's line waits for the landing */}
-    {/* Package D §7 (D2-09): the board's event cards take the ticker; the narration shows between them */}<RaidTicker raid={r} speed={speed} autopilot={level >= 1} ready={phase.kind === 'pause' || settled} blocked={settled && (r.stage === 'battle' || (level < 3 && (r.stage === 'pick' || r.stage === 'memo')))}>
+    {/* Package D §7 (D2-09): the board's event cards take the ticker; the narration shows between them */}<RaidTicker company={company} raid={r} speed={speed} autopilot={level >= 1} ready={phase.kind === 'pause' || settled} blocked={settled && (r.stage === 'battle' || (level < 3 && (r.stage === 'pick' || r.stage === 'memo')))}>
     <NarrationStrip r={r} entry={(phase.kind === 'dice' && diceTurn.current === r.log.at(-1)?.turn) || phase.kind === 'hop' ? r.log.at(-2) : r.log.at(-1)} fresh={popup?.key ?? null} kind={popup?.kind ?? r.log.at(-1)?.kind ?? 'start'} /></RaidTicker>
     <Coach company={company} act={act} />
     <EventRaidStrip company={company} act={act} />{/* v1.0 E3 live events: renders nothing unless an event runs on this (frontier) board */}
