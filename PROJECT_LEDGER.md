@@ -10298,3 +10298,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-035 — demo refresh for v0.33.1's core: S7's board-first Dungeons on every phone height, v1-ui
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-town @ 63be486a and v1-ui @ 8a2bdb1d; ledger only. S2 146cca23 was already in; whatNext stays S6's final file. Skipped: none.
 - Evidence: tsc 0; vitest 3705 passed, 0 failed; preview build OK; smoke clean; board share 0.62 at 390×844, 0.649 at 412×915, 0.656 at 430×932. [Work log](worklogs/claude/20261226-claude-demo1-035.md).
+
+<!-- change: 20261227-claude-v1-k1-025 -->
+### 20261227-claude-v1-k1-025 — features and V04App: the ‹ Back · GO · Town bar behind a new `goBar` switch (lead-owned, separate commit)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). This is a sketch for the navigation case study's Phase 1, held until Tommy approves (`claude/v1-k1-gobar`).
+- `goBar` is on in the preview build only. With it on, the game opens to the Town even mid-raid, the GO bar replaces the tab bar, and Town closes the app's sheets.
+- The gates are those of k1-026. [Work log](worklogs/claude/20261227-claude-v1-k1-025.md).
+

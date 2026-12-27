@@ -31,6 +31,8 @@ export const FEATURES = {
   econV2: P,
   /** E9: the five-currency merge (bones into gold, gem dust out). */
   currencyMerge: P,
+  /** K1, the navigation case study Phase 1: the ‹ Back · GO · Town bar in place of the tab bar (pending Tommy's approval). */
+  goBar: P,
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */
