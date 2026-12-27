@@ -71,7 +71,8 @@ export const OverlayTurn = createContext<string | null>(null);
  * focus back on close, and shows only the top sheet when one opens another. Package D §9: it takes its turn in the one
  * overlay queue, so a sheet never opens over a promotion or a memo, and the game's own sheets wait for it to close.
  */
-export function Drawer({ open, onClose, title, children, wide = false, inline = false, className = '' }: { open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; wide?: boolean;
+export function Drawer({ open, onClose, title, children, wide = false, inline = false, className = '', modal = false }: { open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; wide?: boolean;
+  /** H1 h1-032: modal under every bar (the away sheet: nothing behind it may act; GO is its own primary). */ modal?: boolean;
   /** Render in place instead of in a portal (a sheet mounted at the app root, which static-markup tests render). */ inline?: boolean; className?: string }) {
   const id = useId();
   const turn = useContext(OverlayTurn);
@@ -108,7 +109,7 @@ export function Drawer({ open, onClose, title, children, wide = false, inline = 
   };
   if (!shown) return null;
   const sheet = <div className={`ds-scrim v6-drawer-scrim${under ? ' is-under v10-under' : ''}`} onClick={onClose} inert={under || undefined} aria-hidden={under || undefined}>
-    <div ref={panel} className={`ds-sheet v6-drawer${wide ? ' wide' : ''}${className ? ` ${className}` : ''}`} role="dialog" aria-modal={GO_BAR_MODELESS() ? 'false' : 'true'} aria-label={typeof title === 'string' ? title : undefined} onClick={e => e.stopPropagation()}>
+    <div ref={panel} className={`ds-sheet v6-drawer${wide ? ' wide' : ''}${className ? ` ${className}` : ''}`} role="dialog" aria-modal={GO_BAR_MODELESS() && !modal ? 'false' : 'true'} aria-label={typeof title === 'string' ? title : undefined} onClick={e => e.stopPropagation()}>
       <div className="ds-handle" aria-hidden="true" onPointerDown={onHandleDown} onPointerMove={onHandleMove} onPointerUp={onHandleUp} onPointerCancel={onHandleUp} />
       <header className="ds-ov-head v6-drawer-head">
         {below && !GO_BAR_MODELESS() /* K1 Phase 3: under the GO bar its ‹ Back pops the top sheet; no second back */ && <button type="button" className="ds-crumb v10-drawer-back ds-press" onClick={onClose} aria-label={`Back to ${below.title}`}><Icon name="back" /><span>{below.title}</span></button>}

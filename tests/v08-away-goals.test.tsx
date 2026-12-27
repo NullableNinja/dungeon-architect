@@ -90,10 +90,10 @@ describe('v0.8 WP-05: While you were away and Collect all', () => {
     expect(html).toContain('While you were away');
     expect(html.match(/>Collect all</g)?.length).toBe(1);
     expect(html).toMatch(/data-slot="double-haul" hidden=""/);
-    // v0.34 (the GO bar is drawn above every sheet, outside it): sheets are dialogs but not modal, so screen readers
-    // reach Town too (K1, the lead's ruling); the legacy tab bar keeps them modal.
+    // v0.34: under the GO bar sheets are dialogs but not modal (K1). H1 h1-032 (the lead, Q3's B2): the away sheet is
+    // the exception, modal under every bar, so nothing behind it can act (GO's task is its own Collect all / Close).
     expect(html).toContain('role="dialog"');
-    expect(html).toContain(`aria-modal="${featureOn('goBar') ? 'false' : 'true'}"`);
+    expect(html).toContain('aria-modal="true"');
     expect(renderToStaticMarkup(<AwaySheet company={fourManaged()} act={act} open={false} onClose={() => {}} />)).toBe('');
   });
 });

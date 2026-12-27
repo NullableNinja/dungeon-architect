@@ -57,3 +57,14 @@ describe('B2: GO with the away sheet up', () => {
     expect(h.onDefend).not.toHaveBeenCalled();
   });
 });
+
+describe('B2 ruling: the sheet\'s primary action', () => {
+  it('with nothing to collect, GO on the away sheet reads "Close" (and still runs onCollect, which closes it)', () => {
+    const c = load('fresh');
+    const pick = goTaskOf(c, defendState(c, { awayPending: true }), NOW, TODAY, { room: 'town' });
+    expect(pick.task).toMatchObject({ id: 'away-close', text: 'Close' });
+    const h = { act: vi.fn(), go: vi.fn(), onDefend: vi.fn(), onFix: vi.fn(), onCollect: vi.fn() };
+    runGoTask(c, pick.task, pick.step, h);
+    expect(h.onCollect).toHaveBeenCalledTimes(1);
+  });
+});
