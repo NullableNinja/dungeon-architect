@@ -11005,3 +11005,11 @@ Each commit must include at least one new change marker. Include date/time with 
   - `StepGo` gains `{ place: 'tavern' }`; `stepTarget` maps it to `{ room: 'tavern' }`.
   - The Now card goes there through `navigateTo` (V04App registers `setNavHandler(go)`). GO and What-next go through runStep.
 - Evidence: new test in tests/h1-next-task.test.ts, which failed before (v022-visit-over listed no file-report); tsc 0; vitest 3909 passed; e2e both sizes 178 passed, 2 skipped, 0 failed; entry JS 574,599 / 575,000. [Work log](worklogs/claude/20261227-claude-h1-025.md).
+
+<!-- change: 20261227-claude-h1-026 -->
+### 20261227-claude-h1-026 — test: the Chair sweep reads odds as the browser does (DEMO-1: 5.4 s timeout with E9's roster)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). DEMO-1 reported that on 09df46dc + v1-features 1afb96fe, the "Director's Chair is a chore" test took 5.4–5.5 s (5 s default).
+  - Cause: the test, not nextTask. The sweep ran `nextTask(…, 6)` on all 31 saves with full odds reads (unit tests have no budget).
+  - nextTask itself on 31 saves: full odds 4.27 s with v1-features vs 4.39 s without; browser budget 549 ms vs 475 ms (worst save 53 ms). No real slowdown for the Now card.
+  - Fix: the sweep runs under `setOddsBudget(0)` (the rule does not depend on the odds); the 20 h check keeps its full read. Now about 0.9 s, on both trees.
+- Evidence: full vitest 3909 passed; the test 941 ms (this branch), 894 ms (with v1-features 1afb96fe merged). Test-only change: no e2e needed. [Work log](worklogs/claude/20261227-claude-h1-026.md).
