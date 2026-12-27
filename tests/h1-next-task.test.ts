@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { lossFix } from '../src/v04/engine/advice';
-import { nextTask, type TaskTier } from '../src/v04/engine/nextTask';
+import { nextTask, setTaskSource, type TaskTier } from '../src/v04/engine/nextTask';
 import { setOddsBudget } from '../src/v04/engine/odds';
 import { dismissOutcome } from '../src/v04/engine/raid';
 import { decodeSave } from '../src/v04/engine/save';
@@ -94,5 +94,29 @@ describe('the rules', () => {
       const list = nextTask(load(f), NOW, TODAY, 6);
       if (!load(f).raid) expect(list.some(t => t.tier === 'raid' || t.tier === 'upgrade' || t.tier === 'claim'), f).toBe(true);
     }
+  });
+});
+
+// H1 (20261227-claude-h1-027, the lead via E9): a lazily loaded source (leapfrog's Market Research clearance, behind its
+// switch) can add one task; it ranks first among the upgrades, ahead of Defend, and can retire the paid upgrade row.
+describe('a registered task source (leapfrog)', () => {
+  it('its row leads the upgrade tier and goes to the Tavern; replacesPaid drops the paid upgrade; null adds nothing', () => {
+    const c = load('20h');
+    const before = nextTask(c, NOW, TODAY, 10);
+    const row = { id: 'market-research', title: 'Market Research: rival level 4', sub: 'Expansion on hold', why: 'Expansion on hold: clear rival level 4 for Market Research', go: { place: 'tavern' as const } };
+    setTaskSource(x => (x === c ? row : null));
+    try {
+      const keep = nextTask(c, NOW, TODAY, 10);
+      expect(keep.slice(keep.findIndex(t => t.id === row.id) + 1).some(t => t.id.startsWith('advice:')), 'control: without replacesPaid the paid fix is listed').toBe(true);
+      setTaskSource(x => (x === c ? { ...row, replacesPaid: true } : null));
+      const list = nextTask(c, NOW, TODAY, 10);
+      const i = list.findIndex(t => t.id === 'market-research');
+      expect(i, list.map(t => t.id).join(', ')).toBeGreaterThanOrEqual(0);
+      expect(list[i]).toMatchObject({ tier: 'upgrade', title: 'Market Research: rival level 4', sub: 'Expansion on hold', go: { place: 'tavern' }, free: true });
+      expect(list.slice(i + 1).filter(t => t.id.startsWith('advice:')), 'no paid fix after it (a Branch buy is income, it stays)').toHaveLength(0);
+      expect(list.slice(0, i).every(t => t.tier !== 'upgrade' && t.tier !== 'raid'), 'first among the upgrades').toBe(true);
+      expect(nextTask(load('8h'), NOW, TODAY, 6).some(t => t.id === 'market-research'), 'null for other states').toBe(false);
+    } finally { setTaskSource(null); }
+    expect(nextTask(c, NOW, TODAY, 10).map(t => t.id)).toEqual(before.map(t => t.id));
   });
 });
