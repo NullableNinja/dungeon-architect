@@ -1,0 +1,1 @@
+import{Ls as e,ch as t,xo as n}from"./index-ByMa_OFZ.js";import{EventsHub as r}from"./EventsHub-CoReavk-.js";var i=e();function a({company:e,act:a}){return!t(`liveEvents`)||!e.liveEvents?.instance||n(e)?null:i.jsx(r,{company:e,act:a})}export{a as default};
