@@ -4,7 +4,7 @@
 // and E3 (board overlays). Presentation only: no rule, save or replay change.
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
 import { RaidView, battleStake } from '../src/v04/ui/RaidView';
@@ -109,12 +109,13 @@ describe('S2: board seams and the odds scale', () => {
     const w = (crewWins: number, staffed = true) => oddsN8({ staffed, crewWins, sims: 4 }).word;
     expect([w(4), w(3), w(2), w(1), w(0), w(4, false)]).toEqual(['Easy', 'Fair', 'Fair', 'Risky', 'Long odds', 'Empty']);
   });
-  it('the gold pill opens the wallet sheet (never a store), and walkthrough names sit beside the coach ids', () => {
+  it('the gold pill opens the wallet sheet (never a store), and walkthrough names sit beside the coach ids', async () => {
     mount(mid());
     const pill = document.querySelector('.s2-coin[data-currency="gold"]') as HTMLButtonElement;
     expect(pill.getAttribute('aria-label')).toMatch(/^Gold .+\. Open the wallet$/);
     reactAct(() => pill.click());
-    expect(document.querySelector('[data-wallet-row="gold"]')).toBeTruthy();
+    // K1 (bundle budget): the wallet sheet is a chunk of its own, loaded on the first tap.
+    await vi.waitFor(async () => { await reactAct(async () => { await new Promise(r => setTimeout(r, 10)); }); expect(document.querySelector('[data-wallet-row="gold"]')).toBeTruthy(); }, { timeout: 5000 });
     for (const n of ['roll', 'auto', 'speed', 'boss-room']) expect(document.querySelector(`[data-intro="${n}"]`), n).toBeTruthy();
   });
 });

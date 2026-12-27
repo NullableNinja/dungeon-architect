@@ -1,4 +1,4 @@
-import { createElement, lazy, useSyncExternalStore, type ComponentType } from 'react';
+import { createElement, lazy, Suspense, useSyncExternalStore, type ComponentType } from 'react';
 
 /**
  * Performance audit (docs/32): the Crew, Gear, Company and Hire tabs load as separate chunks, so a phone parses only
@@ -95,6 +95,16 @@ const branches = screen(() => import('./hq/BranchOfficesRoom'), m => m.BranchOff
 export const BranchOfficesScreen = branches.Component;
 const competitor = screen(() => import('./hq/CompetitorRoom'), m => m.CompetitorRoom);
 export const CompetitorScreen = competitor.Component;
+// K1 (bundle budget, the lead and I1, 2026-12-27): the wallet sheet behind every HUD "+" opens on a tap, so it is a chunk.
+const wallet = screen(() => import('./WalletSheet'), m => m.WalletSheet);
+export const WalletSheetScreen = wallet.Component;
+// K1 (bundle budget): a room's manage sheet opens on a tap (the board and the raid), so it is a chunk; nothing renders while
+// it is closed. HomeScreen and RaidView import `ManageDrawerLazy as ManageDrawer` (the props are the same).
+const manage = screen(() => import('./ManageDrawer'), m => m.ManageDrawer);
+const ManageDrawerScreen = manage.Component;
+export function ManageDrawerLazy(p: Parameters<typeof ManageDrawerScreen>[0]) {
+  return p.target ? createElement(Suspense, { fallback: null }, createElement(ManageDrawerScreen, p)) : null;
+}
 const BY_TAB = { crew, gear, company, hq, tavern } as const; // v1.0 S3: the `hire` stopgap retired; hiring is the Mixer’s
 /** v0.9.2 R-099: has this tab's chunk loaded (so its screen, not a Retry button, is on show)? */
 export const screenReady = (tab: string) => (tab in BY_TAB ? BY_TAB[tab as keyof typeof BY_TAB].ready() : true);
@@ -110,7 +120,7 @@ let prefetched = false;
 export function prefetchScreens(schedule: (run: () => void) => void = defaultSchedule): void {
   if (prefetched) return;
   prefetched = true;
-  schedule(() => { for (const s of [crew, gear, company, hq, tavern, notices, branches, competitor, remodel, reward, handbook, handbookPageSheet]) s.fetch().catch(() => { /* retried on first use */ }); });
+  schedule(() => { for (const s of [crew, gear, company, hq, tavern, notices, branches, competitor, remodel, reward, handbook, handbookPageSheet, wallet, manage]) s.fetch().catch(() => { /* retried on first use */ }); });
 }
 function defaultSchedule(run: () => void): void {
   if (typeof window === 'undefined') return;
