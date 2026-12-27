@@ -10535,6 +10535,24 @@ Each commit must include at least one new change marker. Include date/time with 
 - Each request is one-shot and holds under StrictMode. No new navigation.
 - Gates: tsc 0; vitest 3,707 passed; phone e2e 164 passed. The 2 failures are load flakes that pass alone with and without this change. [Work log](worklogs/claude/20261227-claude-v1-s3-023.md).
 
+<!-- change: 20261227-claude-demo1-045 -->
+### 20261227-claude-demo1-045 — six buildings: S5's Head Office page and S6's one-name sweep
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 46859ae9. Merged s5 @ 16ac33f0 (Head Office as one scrolling page: Rank, Branch Offices, Boardroom, Investors) and s6 @ d0caf0d3. S3 413e0a69 and S4 b7eb3c8e were already in.
+- Resolutions:
+  - HqDesk takes S5's page; its "elsewhere" chip says Blacksmith.
+  - rooms.ts keeps one ROOM_ALIAS table, `{ blacksmith: 'gear', headoffice: 'hq' }` (S4 and S5 each added one). It uses S5's hq line and S6's Blacksmith and Rank names.
+  - The back pill stays S6's "Back" (S6 is the later push).
+  - V04App keeps the lazy Branch Offices and Competitor screens and adds `roomOf`.
+  - v10-navigation: Buyout follows S5 (#ho-investors) and Briefing follows S6 (the Notice Board page); the Strategy Board is a section of Head Office.
+  - The e2e files keep the six-building names.
+- Ledger: deduped by change id (1 repeated block dropped); the id set is unchanged.
+- Still held: H1 39dd11a1 (odds.ts versus S2). Skipped: none.
+- Evidence:
+  - tsc 0; vitest 3850 passed, 0 failed (the bundle budget passes); preview build OK.
+  - Smoke clean (fresh, 20h, the five hub entries, no page errors).
+  - The Head Office page shows four sections and the jump chips scroll to them; Competitor Analysis, the Notice Board, deep links and the Directory are clean.
+  - [Work log](worklogs/claude/20261227-claude-demo1-045.md).
+
 <!-- change: 20261227-claude-demo1-044 -->
 ### 20261227-claude-demo1-044 — six buildings: Q3's Notice Board row, S7's Town hub updates, the S4 Blacksmith page, the S2 Dungeons page, the S3 Monster Mixer, S6, K1
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base ea5b243d, which the lead fast-forwarded to `claude/v1-build`. Merged q3 @ a06ca8f6, v1-town @ e0b769f6, s4 @ b7eb3c8e, s2 @ a93b9b2b, s3 @ 413e0a69, s6 @ d3a27564 and k1 @ 40c34313.
