@@ -11373,3 +11373,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex. Owned on `codex/c2` for review by Claude on `claude/v1-build`. Scope covers `src/v04/content/rivalLadder/` and `tests/rival-ladder-content.test.ts`.
 - Added the ten classifications and 100 firms in ladder order, with 200 biome premises, 800 signs, 100 CEOs, 300 dialogue lines and 100 firm milestones. Data follows the current classification names and the corporate dark-fantasy voice.
 - Added checks for class and firm order, schema, uniqueness, biome coverage and display limits. E9 and S5 own runtime integration. [Work log](worklogs/codex/20261227-codex-c2-001.md).
+
+<!-- change: 20261227-claude-leapfrog-gate-001 -->
+### 20261227-claude-leapfrog-gate-001 — Doc 43: the leapfrog villain gate, character scale, names v2, three acts
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Four decision rows: the Market Research clearance for the next frontier dungeon under leapfrog (lead ruling from E9 and Q2's sims, pending Tommy's confirmation), true character scale, names v2, and Tommy's three-act structure. Docs only. [Work log](worklogs/claude/20261227-claude-leapfrog-gate-001.md).
+
+<!-- change: 20261227-codex-c2-sync-001 -->
+### 20261227-codex-c2-sync-001 — Sync the C2 checkpoint with Doc 43
+- Date: 2026-12-27 UTC. Actor: Codex. Merged the documentation-only v1-build revision `8665e93d` into `codex/c2`, preserving both histories. C2 scope and level ordering stay within the approved queue contract. [Work log](worklogs/codex/20261227-codex-c2-sync-001.md).
