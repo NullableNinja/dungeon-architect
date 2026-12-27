@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "library": "character-scale",
+  "entries": [
+    {
+      "look": "slime_intern_a_01",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_01.png",
+      "batch": "CS1"
+    },
+    {
+      "look": "goblin_grunt_a_01",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_01.png",
+      "batch": "CS1"
+    },
+    {
+      "look": "knight_a_01",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_a_01.png",
+      "batch": "CS1"
+    },
+    {
+      "look": "mage_a_02",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_a_02.png",
+      "batch": "CS1"
+    },
+    {
+      "look": "cleric_a_01",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_a_01.png",
+      "batch": "CS1"
+    },
+    {
+      "look": "rogue_a_01",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_a_01.png",
+      "batch": "CS1"
+    },
+    {
+      "look": "ranger_a_02",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_a_02.png",
+      "batch": "CS1"
+    },
+    {
+      "look": "barbarian_a_06",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_a_06.png",
+      "batch": "CS1"
+    },
+    {
+      "look": "bard_a_02",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_a_02.png",
+      "batch": "CS1"
+    },
+    {
+      "look": "paladin_a_01",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_a_01.png",
+      "batch": "CS1"
+    },
+    {
+      "look": "ogre_bouncer_a_01",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_01.png",
+      "batch": "CS1"
+    }
+  ]
+}
