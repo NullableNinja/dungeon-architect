@@ -12537,3 +12537,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - It is lazy, and appears only while `leapfrog` is on. It sits on the Town, not on the Dungeons page, so it never repeats S2's line on one screen.
 - Bundle: entry +108 B, all JS +648 B (937,491 / 950,000).
 - Gates: tsc 0; vitest 4,120 passed; town and a11y e2e 20/20; town 6/6 in preview. [Work log](worklogs/claude/20261226-claude-v1-town-056.md).
+
+<!-- change: 20261227-claude-v1-s2-035 -->
+### 20261227-claude-v1-s2-035 — S2 × E9 leapfrog (preview): the Market Research clearance line under the Dungeons page header (lazy; nothing when the gate isn't holding)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on E9's request via I1. HomeScreen (S7's file): one lazy line. [Work log](worklogs/claude/20261227-claude-v1-s2-035.md).
