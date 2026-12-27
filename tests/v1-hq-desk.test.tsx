@@ -70,7 +70,8 @@ describe('the desk', () => {
       expect(host.querySelector(`[data-hq="${id}"]`), id).not.toBeNull();
     // Head Office (six buildings, 2026-12-26): one page of four sections with jump chips; no tile grid, no 13-block stack
     for (const id of ['ho-rank', 'ho-branches', 'ho-board', 'ho-investors']) expect(host.querySelector(`#${id}`), id).not.toBeNull();
-    expect([...host.querySelectorAll('[data-ho-jump]')].map(b => b.textContent)).toEqual(['Rank', 'Branch Offices', 'Boardroom', 'Investors']);
+    const { ladderOn } = await import('../src/v04/engine/rivalLadder'); // v0.36.1: the ladder adds Market Intel
+    expect([...host.querySelectorAll('[data-ho-jump]')].map(b => b.textContent)).toEqual(['Rank', 'Branch Offices', 'Boardroom', 'Investors', ...(ladderOn() ? ['Market Intel'] : [])]);
     expect(host.querySelector('.hq-tiles--hub')).toBeNull();
     expect(host.querySelector('#ho-board [data-boardroom]')).not.toBeNull();
     expect(host.querySelector('#ho-rank [data-career-sheet]')).not.toBeNull();

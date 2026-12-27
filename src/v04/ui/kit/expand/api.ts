@@ -9,27 +9,25 @@ import type { CompanyState } from '../../../engine/company';
 import type { FeatureId } from '../../../engine/unlocks';
 import type { HubId } from '../../town/hub';
 
-/** Where a level's requirement is shown: the engine's own words, or the deepest Head Office clear it needs. */
-export type LevelRequirement = string | { clear: number } | null | undefined;
-/** One row of the levels table (docs/92 "The table"): what the level opens, what it costs, how long it takes. */
-export interface BuildingLevelRow { level: number; unlocks: readonly FeatureId[]; cost: number; requires?: LevelRequirement; timerMs: number }
-export type UpgradeCheck = { ok: true } | { ok: false; reason: string };
-/** The building slice (docs/92 "Engine contract"). */
-export interface BuildingSlice { level: number; upgrading?: { to: number; doneAt: number } }
+/** H1's building ids (docs/92; HubId minus 'store'). */
+export type BuildingId = Exclude<HubId, 'store'>;
+/** One step of the track (H1's BuildingLevelInfo): the level it reaches, what it opens, cost, requirement, timer. */
+export interface BuildingLevelInfo {
+  level: number; unlocks: readonly FeatureId[]; extras: readonly string[]; label: string; cost: number;
+  requires: { cleared: number }; timerMs: number;
+}
+export type UpgradeCheck = { ok: true } | { ok: false; reason: 'off' | 'max' | 'busy' | 'requires' | 'gold'; line: string };
 
-/** H1's engine API as the section uses it (docs/92). `levels` and the finish-now pair are the section's additions. */
+/** H1's engine (src/v04/engine/buildings.ts) as the section uses it: register that module as is. */
 export interface BuildingLevelsApi {
-  buildingLevel(c: CompanyState, id: HubId): number;
-  nextBuildingLevel(c: CompanyState, id: HubId): BuildingLevelRow | null;
-  canUpgradeBuilding(c: CompanyState, id: HubId, now: number): UpgradeCheck;
-  startBuildingUpgrade(c: CompanyState, id: HubId, now: number): CompanyState;
-  /** The whole track for the building, levels 1 to 5 (the table's rows). */
-  buildingLevels(id: HubId): readonly BuildingLevelRow[];
-  /** The upgrade in progress, if any (`c.buildings[id].upgrading`). */
-  buildingUpgrade?(c: CompanyState, id: HubId): BuildingSlice['upgrading'] | undefined;
-  /** "Finish now": its price in gems at the standard gem-skip rate, and the action. Leave both out for no button. */
-  finishUpgradeCost?(c: CompanyState, id: HubId, now: number): number;
-  finishBuildingUpgrade?(c: CompanyState, id: HubId, now: number): CompanyState;
+  buildingTrack(id: BuildingId): readonly BuildingLevelInfo[]; // Lv 2..5
+  buildingLevel(c: CompanyState, id: BuildingId): number;
+  buildingUpgrading(c: CompanyState, id: BuildingId): { to: number; doneAt: number } | null;
+  nextBuildingLevel(c: CompanyState, id: BuildingId): BuildingLevelInfo | null;
+  canUpgradeBuilding(c: CompanyState, id: BuildingId, now: number): UpgradeCheck;
+  startBuildingUpgrade(c: CompanyState, id: BuildingId, now: number): CompanyState;
+  buildingSkipCost(c: CompanyState, id: BuildingId, now: number): number;
+  finishBuildingNow(c: CompanyState, id: BuildingId, now: number): CompanyState;
 }
 
 let api: BuildingLevelsApi | null = null;
@@ -60,8 +58,5 @@ export function countdownText(ms: number): string {
   const two = (n: number) => String(n).padStart(2, '0');
   return h ? `${h}:${two(m)}:${two(sec)}` : `${m}:${two(sec)}`;
 }
-/** A requirement in words: the engine's string, or "Dungeon N cleared". */
-export function requirementText(r: LevelRequirement): string | null {
-  if (!r) return null;
-  return typeof r === 'string' ? r : `Dungeon ${r.clear} cleared`;
-}
+/** A requirement in words: "Dungeon N cleared". */
+export const requirementText = (r: { cleared: number } | null | undefined): string | null => (r && r.cleared > 0 ? `Dungeon ${r.cleared} cleared` : null);

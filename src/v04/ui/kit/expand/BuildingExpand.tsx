@@ -6,12 +6,11 @@
 import { lazy, Suspense } from 'react';
 import type { CompanyState } from '../../../engine/company';
 import type { Act } from '../../act';
-import type { HubId } from '../../town/hub';
-import { useBuildingLevels } from './api';
+import { useBuildingLevels, type BuildingId } from './api';
 
 const ExpandSection = lazy(() => import('./ExpandSection'));
 
-export function BuildingExpand(props: { company: CompanyState; act: Act; building: HubId; name: string }) {
+export function BuildingExpand(props: { company: CompanyState; act: Act; building: BuildingId; name: string }) {
   const api = useBuildingLevels();
   if (!api) return null;
   return <Suspense fallback={null}><ExpandSection {...props} api={api} /></Suspense>;
