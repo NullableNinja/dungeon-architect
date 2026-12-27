@@ -23,8 +23,9 @@ LIBRARY = Path(__file__).resolve().parent
 REPO = LIBRARY.parents[1]
 RUNTIME = Path("src/v04/art/v05/town")
 LEGACY_BATCHES = ("T1", "T2", "T3")
-REPAINT_BATCHES = ("S1", "S2", "S3", "S4", "S5")
+REPAINT_BATCHES = ("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8")
 BATCHES = LEGACY_BATCHES + REPAINT_BATCHES
+STREET_BATCHES = LEGACY_BATCHES + ("S1", "S2", "S3")
 BUILDINGS = {
     "T1": {
         "elevator": (264, 586, True, (("dial", 3),)),
@@ -76,11 +77,22 @@ REPAINT_FACADES = {
     "S4": {
         "events": (600, 900, True, (("shred", 3),)),
     },
-    # S5 (the lead, 2026-12-26): the Store, the Bestiary and the Endless Dungeon get their places on the street
+    # S5 (the lead, 2026-12-26): the Store's place on the street (Bestiary and Endless dropped on 2026-12-27: they fold
+    # into the Tavern and Dungeons)
     "S5": {
         "store": (600, 900, True, ()),
-        "bestiary": (600, 900, True, ()),
-        "endless": (600, 900, True, ()),
+    },
+    # S6 (the lead and S7, 2026-12-26): the Competitor Analysis place, a rival's premises on the street
+    "S6": {
+        "competitor": (600, 900, True, ()),
+    },
+    # S7 (Tommy's six approved Town buildings, 2026-12-27): the Monster Mixer
+    "S7": {
+        "mixer": (600, 900, True, ()),
+    },
+    # S8 (same request; HOLD in the queue: S2's `memo` already draws the Notice Board place)
+    "S8": {
+        "notices": (600, 900, True, ()),
     },
 }
 REPAINT_SCENERY = {
@@ -106,6 +118,9 @@ REPAINT_SCENERY = {
     },
     "S4": {},
     "S5": {},
+    "S6": {},
+    "S7": {},
+    "S8": {},
 }
 REPAINT_TILEABLE = {"sky", "skyline-far", "skyline-mid", "skyline-near", "road", "fog", "bunting"}
 SEAM_HALF, SEAM_BAND, SEAM_WINDOW, SEAM_OUTER = 256, 32, 32, 160
@@ -438,6 +453,14 @@ def check_tree(expected_files, actual_files, label):
     assert not missing and not unexpected, (label, {"missing": missing, "unexpected": unexpected})
 
 
+def check_batch_order(delivered):
+    # T1–T3 and S1–S3 build the shared street in order. Later facades are independent additions.
+    street = delivered.intersection(STREET_BATCHES)
+    assert street and street == set(STREET_BATCHES[:len(street)]), "deliver T1–T3 and S1–S3 in order"
+    if delivered.difference(STREET_BATCHES):
+        assert street == set(STREET_BATCHES), "additional facades require the complete shared street"
+
+
 def validate(batch):
     manifest = json.loads((LIBRARY / "manifest.json").read_text(encoding="utf-8"))
     assert set(manifest) == {"schemaVersion", "library", "entries"}, "invalid manifest keys"
@@ -448,7 +471,7 @@ def validate(batch):
     repainted_ids = {row["id"] for row in entries if row["batch"] in REPAINT_BATCHES}
     delivered |= {key for key in LEGACY_BATCHES if "S1" in delivered
                   and {row["id"] for row in expected(key)} <= repainted_ids}
-    assert delivered and delivered == set(BATCHES[:len(delivered)]), "publish complete batches in T1–T3, S1–S3 order"
+    check_batch_order(delivered)
     assert manifest["schemaVersion"] == (2 if "S1" in delivered else 1), "invalid manifest schema version"
     assert batch is None or batch in delivered, f"{batch} has not been delivered"
     authored = [row for key in BATCHES if key in delivered for row in expected(key)]

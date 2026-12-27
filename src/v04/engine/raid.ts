@@ -21,6 +21,7 @@ import type { MemoEffect, StatusId } from './types'; // v0.8 events
 import type { CompanyState } from './company';
 import { earnBones } from './currency'; // v1.0 E9 currency merge
 import { ladderGoldMult } from './rivalLadderGold'; // the rival ladder's Market Share (+1% all gold each)
+import { expansionHeld } from './leapfrog'; // v1 E9 leapfrog: the frontier gate
 import { addXp, grantItem, refreshTavern, tavernRarities } from './actions';
 import { hireCostFor } from './roster'; // v1.0 readiness #12
 import { autoEquip } from './equip';
@@ -45,6 +46,7 @@ import { isNemesisSlot, nemesisHeroes, nemesisIdentity, nemesisLines, nemesisTra
 import { directiveMods, pctMult, raidDirectiveMods, spendDirective, type DirectiveId } from './boardMeeting'; // v1.0 R-061
 import { afterRaid } from './outcomeHooks'; // Package A seam (stars, Petty Cash)
 import { SKIP_TEXT, activeDivision, divisionBattleMods, divisionLanding, divisionParty, divisionRaidFields, heatTick, isDivisionTile, newDivisionDungeon, parcelGems, type BranchId, type SkipTile } from './divisions';
+import { tickTrials } from './trialState'; // v1.0 S3: free trial shifts end after one raid
 
 export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo' | 'fork';
 export type BattleContext = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
@@ -864,7 +866,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const voucherGold = interview && !exitVoucher ? overflowVoucherGold(next) : 0;
   if (voucherGold > 0) next = { ...next, gold: next.gold + voucherGold };
   let opened: number | null = null;
-  if (clearsNow && !next.dungeons.some(x => x.n === n + 1)) { next = { ...next, dungeons: [...next.dungeons, r.division ? newDivisionDungeon(next.seed, r.division, n + 1, d.lastClaim) : newDungeon(next.seed, n + 1, d.lastClaim)] }; opened = n + 1; } // v0.7b divisions
+  if ((clearsNow || (won && d.cleared && next.rivalLadder?.lfAt)) && !next.dungeons.some(x => x.n === n + 1) && (r.division || !expansionHeld(next, n))) { next = { ...next, dungeons: [...next.dungeons, r.division ? newDivisionDungeon(next.seed, r.division, n + 1, d.lastClaim) : newDungeon(next.seed, n + 1, d.lastClaim)] }; opened = n + 1; } // v0.7b divisions; v1 E9 leapfrog: the HQ frontier gate (Market Research); a won replay opens a held one (a save that played with leapfrog)
   const fee = opened ? Math.min(next.gold, franchiseFee(opened)) : 0; // v0.8 franchise: the fee for the new franchise (0 by default)
   if (fee > 0) next = { ...next, gold: next.gold - fee };
   // v1.0 docs/50: the Nemesis remembers this fight; R-061: a raid played to the end uses one raid of the directive.
@@ -890,13 +892,13 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const { lossStreak: lossRun, ...kept } = next; // v0.9.2 R-071: losses in a row live on the company, so a reload keeps them
   const losses = won ? 0 : (lossRun ?? 0) + 1;
   if (losses >= AUTOPILOT.pauseAfterLosses) outcome.autopilotPause = { losses }; // v1.0 readiness #2
-  const done: CompanyState = afterRaid({ // Package A seam: stars and the Petty Cash envelope (outcomeHooks.ts)
+  const done: CompanyState = tickTrials(afterRaid({ // v1.0 S3: tickTrials ends free trial shifts (none: unchanged). Package A seam: stars and the Petty Cash envelope (outcomeHooks.ts)
     ...kept, raid: null, lastOutcome: outcome, ...(won ? {} : { lossStreak: losses }),
     counters: { ...next.counters, raidsWon: next.counters.raidsWon + (won ? 1 : 0), raidsLost: next.counters.raidsLost + (won ? 0 : 1) },
     // v0.8 exploit fix X-03: the tavern only refreshes after a raid that got somewhere (the A-05 exit-toll test: not a
     // Leave before any fight or boss gate), so a turn-0 Leave can't re-roll the recruits for free.
     tavern: exitToll ? refreshTavern(next) : next.tavern,
-  }, r, c);
+  }, r, c));
   if (!done.prefs?.autoEquip) return done;
   const equipped = autoEquip(done);
   return { ...equipped.company, lastOutcome: { ...done.lastOutcome!, issued: equipped.changes.length } };

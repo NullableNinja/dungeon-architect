@@ -5,6 +5,7 @@
 // Choose an agent. A second test jumps a visit to day 30 and crosses the CEO's phase change.
 import { readFileSync } from 'node:fs';
 import { SAVE_KEY, dismissAway, dismissTip, expect, readCompany, selectRoom, test } from './session.mjs';
+import { runAxe } from './a11y-probe.mjs';
 
 const save = readFileSync(new URL('../fixtures/saves/8h.json', import.meta.url), 'utf8');
 const PREFS = 'dungeon-architect:site-visit:prefs';
@@ -36,11 +37,16 @@ async function checkSizes(page, where) {
  * The 8-hour save is old enough now that its "While you were away" sheet can arrive after the shared helper's 2 s wait
  * (it then covers HQ). Wait for it a little longer, then close it as a player would.
  */
-/** S5 (Tommy, 2026-12-26): Competitor Analysis is its own room; HQ's row opens it and its one red primary opens the screen. */
+/**
+ * S5 (Tommy, 2026-12-26): Competitor Analysis is a Tavern section; HQ's row opens it and its one red primary opens the
+ * screen. With the rival ladder on (the preview build) and an agent signed, the primary is "Run Level N" and sends the
+ * agent at once, so the map opens from its "Open the map" button instead (the same map in both builds).
+ */
 async function enterDept(page) {
   await page.locator('.v10-hq [data-hq="site_visit"]').tap();
   await expect(page.locator('[data-ca-primary]')).toBeVisible();
-  await page.locator('[data-ca-primary]').tap();
+  const map = page.locator('[data-ca-open]');
+  await ((await map.isVisible()) ? map : page.locator('[data-ca-primary]')).tap();
 }
 async function settleAway(page) {
   await page.getByRole('dialog', { name: 'While you were away' }).waitFor({ timeout: 8_000 }).catch(() => {});
@@ -313,6 +319,8 @@ test('Competitor Analysis (P9–P10): buy a Division node, file a report with it
   await page.locator('[data-tab="intel"]').tap();
   await expect(page.locator('[data-node]')).toHaveCount(24);
   await checkSizes(page, 'intelligence division');
+  // Q3's sweep (the lead, 2026-12-27): no axe violations on the Division (each node's name starts with its visible name and cost)
+  expect(await runAxe(page, { include: '[data-intel-division]' }), 'axe: intelligence division').toEqual([]);
   await page.locator('[data-node="fo_1"]').tap();
   await checkSizes(page, 'division node');
   await page.locator('[data-buy-node="fo_1"]').tap();
@@ -321,6 +329,7 @@ test('Competitor Analysis (P9–P10): buy a Division node, file a report with it
   await page.locator('[data-tab="briefs"]').tap();
   await expect(page.locator('[data-market-research]')).toBeVisible();
   await checkSizes(page, 'market research');
+  expect(await runAxe(page, { include: '[data-market-research]' }), 'axe: market research (fine print contrast on the plum page)').toEqual([]);
   await page.locator('[data-tab="records"]').tap();
   await expect(page.locator('[data-hall-of-records]')).toContainText('Your best day');
   await checkSizes(page, 'hall of records');

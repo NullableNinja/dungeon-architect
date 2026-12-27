@@ -45,7 +45,8 @@ import { BoardStage } from './board/BoardStage'; // v0.12: Diorama or Classic (S
 import { EventRaidStrip, armForAuto, useStickerDecor } from './liveEvents/RaidLayer'; // v1.0 E3 live events (off behind features.ts)
 import { keepBoardClear } from './board/sheetClear'; // QA 61 #1
 import { prefersReducedMotion } from './juice/motion';
-import { ManageDrawer, type ManageTarget } from './ManageDrawer';
+import type { ManageTarget } from './ManageDrawer';
+import { ManageDrawerLazy as ManageDrawer } from './lazyScreens'; // K1 (bundle budget): the manage sheet is a chunk, opened on a tap
 import { UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
 
@@ -62,7 +63,9 @@ import { cue } from './music/cues'; // E7 (doc 77)
 // v0.8 WP-08: threat read, numbers on choices
 import { ThreatList } from './Threat08';
 import { threatRead, type GateThreat } from '../engine/threat'; // S2: the alarm chip's odds
-import { nextGateReadChunks, oddsN8 } from './raid/odds';
+import { AUTO_LOCKED_LINE, autoAllowed } from '../engine/autoplay'; // Tommy: auto only after a clear
+import { nextGateRead, oddsN8 } from './raid/odds';
+import { useOddsVersion } from './useOddsVersion'; // H1 h1-020
 import { BestFix, bestFix, needsFix } from './raid/BestFix'; // I1: Risky → the single best fix
 import { landingQuote, memoQuotes, partyResists, skillNumbers, skillResisted } from '../engine/quotes';
 import { shrineEffect } from '../engine/raid';
@@ -301,7 +304,9 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   }, [level, settled, showIntro, drawerOpen, promo, takeBuild, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r, big, awayUp]);
 
   // Auto-continue must not stall on every new raid's Incident Report (playtest audit): open the doors after a short read.
-  const introMs = introAutoCloseMs(autopilot, speed);
+  // Tommy (auto only after a clear): on a dungeon not yet cleared, Auto-continue doesn't open the doors by itself.
+  const autoOk = autoAllowed(company, r.dungeon);
+  const introMs = introAutoCloseMs(autopilot === 'continue' && !autoOk ? 'path' : autopilot, speed);
   useEffect(() => {
     if (!showIntro || introMs === null || drawerOpen) return;
     const t = window.setTimeout(() => setShowIntro(false), introMs);
@@ -363,8 +368,8 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const battleUp = settled && r.stage === 'battle' && !!r.battle; // v1.0 QA V1-04: the screen under the battle overlay is skipped (v05.css)
   return <div className="v5-raid" data-battle-up={battleUp ? '' : undefined}>
     {/* S2 HUD line 0: back, the raid's title, the wallet and the raid menu */}
-    <div className="v6-raid-top s2-top"><button type="button" className="v4-secondary v6-hq s2-back" data-coach="raid.back" onClick={onHQ} title="The raid waits: the red button says Resume">‹ Dungeons</button>{/* v0.10 navigation */}
-      <span className="s2-title" data-coach="raid.title"><b>{r.info.name}</b><h1 className="v6-label v91-raid-title" title={raidTitle}><span aria-hidden="true">{raidKind} · D{r.dungeon}</span><span className="a11y-sr">{raidTitle}</span></h1>{/* v1.0 W5: the raid's one h1 */}</span>
+    <div className="v6-raid-top s2-top">{/* K1 Phase 3.1: the GO bar's ‹ Back leaves the raid (V04App's RaidBack); the title gets the room */}
+      <span className="s2-title" data-coach="raid.title"><b data-long={r.info.name.length > 22 || undefined}>{r.info.name}</b><h1 className="v6-label v91-raid-title" title={raidTitle}><span aria-hidden="true">{raidKind} · D{r.dungeon}</span><span className="a11y-sr">{raidTitle}</span></h1>{/* v1.0 W5: the raid's one h1 */}</span>
       <span className="v6-raid-wallet s2-wallet">{/* v0.9 WP-02 */}{introAllows(company, 'red_tape') && <RedTapeCount r={r} />}<button type="button" className="s2-amt s2-coin" data-currency="gold" aria-haspopup="dialog" aria-label={`Gold ${kitNum(company.gold)}. Open the wallet`} onClick={() => setWallet('gold')}><UiIcon name="gold" /><Odometer value={company.gold} sound /><span className="s2-plus" aria-hidden="true"><Icon name="plus" /></span></button></span>
       <button type="button" className="s2-menu-btn" data-coach="raid.menu" aria-label="Raid menu" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><span aria-hidden="true">⋯</span></button>
     </div>
@@ -403,7 +408,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         })}
       </div>}
       {/* S2: the first-raid card sits on the board; Open the doors (or Roll) starts the raid */}
-      {starting && !(champion && showIntro) && !awayUp && <PartyIntro r={r} company={company} act={act} line={!!hidden.partyLine} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} onThreat={() => setThreatOpen(true)} odds={<FirstOdds company={company} />} /* v0.8 WP-08; Staff it lives in the threat read (v1.0 W7 R-057) */
+      {starting && !(champion && showIntro) && !awayUp && <PartyIntro r={r} company={company} act={act} line={!!hidden.partyLine} auto={introMs !== null} autoLocked={autopilot === 'continue' && !autoOk} onGo={() => { setShowIntro(false); play('card'); }} onThreat={() => setThreatOpen(true)} odds={<FirstOdds company={company} />} /* v0.8 WP-08; Staff it lives in the threat read (v1.0 W7 R-057) */
         premise={<><Premise company={company} raid={r} />{autopilot !== 'off' && newDungeonFirstRaid(r) && !d.cleared && <HandPlayInvite line="A new floor plan to learn. Play this first raid by hand: herd them over traps, away from campfires." action="Play this one by hand" onHand={() => onAutopilot('off')} />}</> /* v1.0 W4 R-007 */} />}
     </div>
     {/* v1.0 W7 (R-013, DANA-04): the strip says the joke first and the number second; v1 juice R-009: the landing's line waits for the landing */}
@@ -515,18 +520,10 @@ function HudAlarm({ company, r, gates, run, ahead, onOpen, open, withCard = fals
   // Q3 (perf R-1): the read (battle previews) is never in the tap's task: the first render has none (initial value null)
   // and later turns follow one render behind (v1.0 QA V1-04).
   const later = useDeferredValue<CompanyState | null>(company, null);
-  // Q3 perf budget (20 h, 4× CPU): the read plays whole scratch raids (H1-016), so it runs in slices, one per idle
-  // callback after the commit (raid/odds nextGateReadChunks); the chip keeps its last word until the new one is ready.
-  const [t, setT] = useState<GateThreat | undefined>(undefined);
-  useEffect(() => {
-    if (!later) return;
-    const g = nextGateReadChunks(later, withCard);
-    let id = 0, live = true;
-    const idle = typeof window.requestIdleCallback === 'function'; // Safari has none
-    const step = () => { if (!live) return; const s = g.next(); if (s.done) setT(s.value ?? undefined); else id = idle ? window.requestIdleCallback(step, { timeout: 400 }) : window.setTimeout(step, 0); };
-    id = idle ? window.requestIdleCallback(step, { timeout: 400 }) : window.setTimeout(step, 0);
-    return () => { live = false; if (idle) window.cancelIdleCallback(id); else window.clearTimeout(id); };
-  }, [later, withCard]);
+  // H1 h1-020 (the lead's ruling): the boss-room read follows one render behind; the whole-raid odds are built in idle
+  // time (engine/odds.ts raidOddsStep) and the chip repaints when they are in (useOddsVersion).
+  const oddsV = useOddsVersion();
+  const t = useMemo(() => (later ? nextGateRead(later, withCard) ?? undefined : undefined), [later, withCard, oddsV]);
   const o = t ? oddsN8(t) : null, word = o?.word ?? null;
   // Named by its visible text (axe label-content-name-mismatch); the track's own label is read inside it.
   return <button type="button" className="s2-alarm" data-coach="raid.alarm" aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
@@ -610,7 +607,7 @@ function AlarmMeter({ r, gates, run = false, heartOnly = false }: { r: RaidState
  * full-screen form: who came, why, their HP, and your three boss rooms against them. Open the doors starts the raid,
  * and so does the dock's Roll (the board and the HUD stay live around it).
  */
-function PartyIntro({ r, company, act, onGo, onThreat, auto = false, odds = null, premise = null, line = false }: { r: RaidState; company: CompanyState; act: Act; onGo: () => void; /** opens the threat read */ onThreat?: () => void; auto?: boolean; /** E6 (doc 74 §8): the one-line party card */ line?: boolean; odds?: ReactNode /* v0.8 WP-08 */; premise?: ReactNode /* v1.0 W4 R-007 */ }) {
+function PartyIntro({ r, company, act, onGo, onThreat, auto = false, autoLocked = false, odds = null, premise = null, line = false }: { r: RaidState; company: CompanyState; act: Act; onGo: () => void; /** opens the threat read */ onThreat?: () => void; auto?: boolean; /** Auto-continue is on, but this dungeon isn't cleared yet */ autoLocked?: boolean; /** E6 (doc 74 §8): the one-line party card */ line?: boolean; odds?: ReactNode /* v0.8 WP-08 */; premise?: ReactNode /* v1.0 W4 R-007 */ }) {
   const threat = r.info.champion ? 'Extreme' : r.heroes.length >= 4 ? 'High' : r.heroes.length >= 2 ? 'Moderate' : 'Unusual';
   // v0.10 navigation (JUN-21) and R-033: Defend lands here, so the report takes focus and keeps Tab inside it; a tap on
   // the dock's Roll still starts the raid.
@@ -646,7 +643,7 @@ function PartyIntro({ r, company, act, onGo, onThreat, auto = false, odds = null
       <div className="s2-first-row">{/* v0.8 WP-08 */}{odds}
         {onThreat && <button type="button" className="s2-first-more" onClick={onThreat}>Threat read <span aria-hidden="true">›</span></button>}</div>
       </div><div className="s2-first-foot">
-        {auto && <p className="v5-autonext">Auto-continue opens the doors in a moment.</p>}
+        {auto && <p className="v5-autonext">Auto-continue opens the doors in a moment.</p>}{autoLocked && <p className="v5-autonext" data-auto-locked>{AUTO_LOCKED_LINE}</p>}
         <CardFix company={company} act={act} n={r.dungeon} go={go} onGo={onGo} />
       </div>
     </div>

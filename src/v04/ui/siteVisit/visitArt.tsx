@@ -10,18 +10,23 @@ import type { DayKind } from '../../engine/siteVisitData';
 import type { FoeSpec } from '../../engine/siteVisit';
 import type { ClassId, MonsterId, SkillId } from '../../engine/types';
 import { VISIT } from '../../engine/siteVisitData';
-import { premisesHalf, rivalOf } from '../../engine/siteVisitRivals';
+import { premisesHalf, rivalOf, type Rival } from '../../engine/siteVisitRivals';
 import { STAND_INS } from './standIns';
 import { eventById } from '../../engine/siteVisitEvents';
 import { v05File } from '../artFiles';
+import { TrueScaleCharacter, TrueScaleMonster } from '../trueScaleSprite'; // A1's trueScale (switch `trueScale`): scene actors only
+import { portraitStage, type PortraitPanel, type PortraitStage } from '../../engine/artLibrary';
 
 /**
  * v2 (docs/58 §3.2): the rival's premises by day half, drawn from the biome library's stages (standIns.ts). Room `i`
  * of the walk covers the days whose step lands in it; the day-30 room is the CEO's (the biome's final stage). Each room
  * hangs one of the rival's department signs.
  */
-export function roomUrl(i: number, chapter: number): { url: string | undefined; sign: string; biome: string; plate?: { x: number; y: number } } {
-  const r = rivalOf(chapter);
+/** A room's stage: its URL, sign and biome; `plate` is the sign plate's centre in the stage's own pixels (`stage`, 960 × 640
+ * for a landscape stage); `portrait` is set when a portrait panel (PS1+) draws the room. */
+export interface RoomArt { url: string | undefined; sign: string; biome: string; plate?: { x: number; y: number }; stage?: { w: number; h: number }; portrait?: PortraitStage }
+export function roomUrl(i: number, chapter: number, rival?: Rival): RoomArt {
+  const r = rival ?? rivalOf(chapter); // a ladder trip passes its C2 firm (premises and signs)
   // The days whose walk ends inside room i (day d stands at (d − 1) × DAY_W).
   const first = Math.ceil((i * ROOM_W) / DAY_W) + 1, last = Math.ceil(((i + 1) * ROOM_W) / DAY_W);
   const day = first;
@@ -33,25 +38,70 @@ export function roomUrl(i: number, chapter: number): { url: string | undefined; 
   for (let d = first; d <= last; d++) if (d % VISIT.bossDay === 0) ceo = true;
   const kind = ceo ? STAND_INS.ceoRoom : kinds[i % kinds.length]!;
   const signs = r.signs.slice(half * 4, half * 4 + 4);
+  const sign = ceo ? 'Corner Office' : signs[i % signs.length] ?? 'Reception';
+  // PS1+ (portrait stages): a premises with portrait panels draws them (walk_n, the CEO's office); the 960×640 stages stand
+  // in until its batch lands. The sign hangs on the panel's plate centre (signStyle with the panel's size); the CEO's
+  // office has no plate. The actors stand on the panel's floor row (floorStyle).
+  const panel: PortraitPanel | undefined = ceo ? 'ceo' : /^walk_[1-4]$/.test(String(kind)) ? kind as PortraitPanel : undefined;
+  const portrait = panel ? portraitPanel(biome, panel) : undefined;
+  if (portrait) {
+    const pl = portrait.meta.plate;
+    return { url: portrait.url, sign, biome, stage: { w: portrait.meta.w, h: portrait.meta.h }, portrait: portrait.meta, ...(pl ? { plate: { x: pl.x + pl.w / 2, y: pl.y + pl.h / 2 } } : {}) };
+  }
   const url = stageUrl(biome, kind) ?? stageUrl(biome, kinds[0]!);
   // A CA-1 walk panel draws a blank sign plate: the sign hangs on it (fixes-004).
   const n = /^walk_(\d)$/.exec(String(kind))?.[1], at = n && url ? STAND_INS.plates[biome]?.[Number(n) - 1] : undefined;
-  return { url, sign: ceo ? 'Corner Office' : signs[i % signs.length] ?? 'Reception', biome, ...(at ? { plate: { x: at[0], y: at[1] } } : {}) };
+  return { url, sign, biome, ...(at ? { plate: { x: at[0], y: at[1] } } : {}) };
 }
 /**
- * The sign's place on a walk panel's plate (CSS variables read by siteVisit.css's .sv-sign). A room draws its 960×640
- * stage 585 px wide (cover, bottom-aligned; the scene is never taller than 390 px), so a plate at (x, y) sits x × k from
- * the left and (640 − y) × k above the room's bottom. On a scene too short to show the plate the sign hangs at the top.
+ * A length on a stage drawn `cover`, bottom-centred, in a 585 px room: the stage scales by the larger of the room's width
+ * over the stage's width (k) and the room's height over the stage's height. `d` is in stage pixels; the result is CSS
+ * that is right at any scene height: d × k px while the width governs, d / h of the height (`unit`: cqh inside the room,
+ * % for an actor in the scene) once a tall scene makes the height govern. Negative lengths take the min.
  */
-export function signStyle(plate: { x: number; y: number }): Record<string, string> {
-  const k = ROOM_W / 960, up = ((640 - plate.y) * k).toFixed(1);
+export function coverLen(d: number, stage: { w: number; h: number }, unit: 'cqh' | '%'): string {
+  const px = `${(d * ROOM_W / stage.w).toFixed(1)}px`, rel = `${((d / stage.h) * 100).toFixed(2)}${unit}`;
+  return d >= 0 ? `max(${px}, ${rel})` : `min(${px}, ${rel})`;
+}
+/**
+ * The sign's place on a walk panel's plate (CSS variables read by siteVisit.css's .sv-sign): the plate's centre measured
+ * from the room's centre and from its bottom, scaled as the stage is (coverLen). The room is a size container, so 100cqh
+ * is its height. On a scene too short to show the plate the sign hangs at the top. A landscape stage is 960 × 640; a
+ * portrait panel (PS batches) passes its own size (1170 × 1560).
+ */
+export function signStyle(plate: { x: number; y: number }, stage: { w: number; h: number } = { w: 960, h: 640 }): Record<string, string> {
+  const up = coverLen(stage.h - plate.y, stage, 'cqh');
   // The sign's centre never rises above 30 px (where the plain sign hangs); its own chains show only once the plate is
-  // cropped off a short scene (the room is a size container: 100cqh is its height).
-  return { '--sv-sign-left': `${(plate.x * k).toFixed(1)}px`, '--sv-sign-top': `max(30px, calc(100% - ${up}px))`, '--sv-sign-shift': '-50%', '--sv-sign-tilt': '0deg',
-    '--sv-chain': `clamp(0px, calc(30px + ${up}px - 100cqh), 14px)` };
+  // cropped off a short scene.
+  return { '--sv-sign-left': `calc(50% + ${coverLen(plate.x - stage.w / 2, stage, 'cqh')})`, '--sv-sign-top': `max(30px, calc(100% - ${up}))`, '--sv-sign-shift': '-50%', '--sv-sign-tilt': '0deg',
+    '--sv-chain': `clamp(0px, calc(30px + ${up} - 100cqh), 14px)` };
+}
+/**
+ * Where the actors stand on a portrait room (CSS variable `--sv-floor`, read by .sv-actor and .sv-back): on the manifest's
+ * floor row (`floor_y`, the spec's "where characters stand"; Tommy approved feet on the baseboard line in the PS1 captures),
+ * (h − floorY) scaled as the panel is drawn (coverLen, in % of the scene), less the sprite's 6 px foot margin. A landscape
+ * room returns nothing (the stylesheet's 44 px).
+ */
+export function floorStyle(r: Pick<RoomArt, 'portrait'> | null | undefined): Record<string, string> | undefined {
+  if (!r?.portrait) return undefined;
+  const p = r.portrait;
+  return { '--sv-floor': `calc(${coverLen(p.h - p.floorY, p, '%')} - 6px)` };
+}
+/** A portrait panel's runtime file and metadata (stages/portrait/<biome>-<panel>.webp), or undefined until it lands. */
+// The portrait panels' URLs, in this lazy chunk only (artFiles.ts leaves them out of the entry's art table).
+const PORTRAIT_FILES = import.meta.glob('../../art/v05/stages/portrait/*.webp', { eager: true, query: '?url&no-inline', import: 'default' }) as Record<string, string>;
+export const portraitFile = (biome: string, panel: PortraitPanel): string | undefined => PORTRAIT_FILES[`../../art/v05/stages/portrait/${biome}-${panel}.webp`];
+export function portraitPanel(biome: string, panel: PortraitPanel): { url: string; meta: PortraitStage } | undefined {
+  const meta = portraitStage(biome, panel), url = portraitFile(biome, panel);
+  return meta && url ? { url, meta } : undefined;
 }
 /** The secret room's art (a Bullseye door): the premises' own secret panel (CA-1 to CA-5), else the sewer's (standIns.ts). */
 export const secretRoomUrl = (biome?: string) => (biome ? stageUrl(biome, STAND_INS.secretRoom.kind) : undefined) ?? stageUrl(STAND_INS.secretRoom.kit, STAND_INS.secretRoom.kind);
+/** The secret room as a room: the premises' portrait secret panel (PS1+), else the 960×640 secret stage. */
+export function secretRoom(biome?: string): { url: string | undefined; portrait?: PortraitStage } {
+  const p = biome ? portraitPanel(biome, 'secret') : undefined;
+  return p ? { url: p.url, portrait: p.meta } : { url: secretRoomUrl(biome) };
+}
 /** The room a day ends in: rooms are 585 px wide and the world walks 270 px a day. */
 export const ROOM_W = 585, DAY_W = 270;
 
@@ -113,6 +163,21 @@ export function FoeSprite({ foe, index, pose = 'idle', style }: { foe: FoeSpec; 
   const type = foe.art ?? foe.type;
   return <MonsterSprite look={pickMonsterLook(type, `sv:${type}:${index}`)} type={type} pose={pose} style={style} />;
 }
+/**
+ * A foe standing in the scene (SideScrollBattle): at true relative height while `trueScale` is on (A1's drop-ins, which
+ * fall back to fit-to-box when it is off). The Lord (a Director) has no strip and stays fit-to-box. Cards, portraits and
+ * sheets keep FoeSprite.
+ */
+export function SceneFoe({ foe, index, pose = 'idle' }: { foe: FoeSpec; index: number; pose?: 'idle' | 'action' }) {
+  if (foe.lord) return <DirectorSprite theme={foe.lord} crown={false} pose={pose} />;
+  if (foe.cls) return <span style={{ display: 'block', width: '100%', height: '100%', transform: 'scaleX(-1)' }}><TrueScaleCharacter look={foe.look ?? null} classId={foe.cls} pose={pose} /></span>;
+  const type = foe.art ?? foe.type;
+  return <TrueScaleMonster look={pickMonsterLook(type, `sv:${type}:${index}`)} type={type} pose={pose} />;
+}
+/** The contractor standing in the scene (the walk and the fight), at true scale while `trueScale` is on. */
+export const SceneAgent = ({ look, cls, pose = 'idle' }: { look: string; cls: ClassId; pose?: 'idle' | 'action' }) => <TrueScaleCharacter look={look} classId={cls} pose={pose} />;
+/** A monster standing in the scene (the Chaperone), at true scale while `trueScale` is on. */
+export const SceneMonster = TrueScaleMonster;
 /** A CEO's or elite's portrait for the map, the dossier and the intro cards (its roster stand-in, facing the card). */
 export function Portrait({ type }: { type: MonsterId }) {
   return <MonsterSprite look={pickMonsterLook(type, 'sv-portrait')} type={type} />;

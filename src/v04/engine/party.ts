@@ -1,6 +1,7 @@
 import { createRng } from '../../engine/rng';
 import { CHAMPION_CLASS, CLASSES, TUNING } from './data';
 import { CONTENT, type PersonalityEffect } from './content';
+import { names2 } from './names2Hook'; // names2 (its own chunk)
 import type { Combatant } from './battle';
 import { CHAMPION_IDS, CLASS_IDS, type ClassId, type ChampionId, type Stats } from './types';
 
@@ -46,9 +47,15 @@ export function generateParty(seed: string, floor: number, wave: number): Combat
     applyPersonality(stats, personality.statEffect);
     for (const key of Object.keys(stats) as (keyof Stats)[]) stats[key] = Math.round(stats[key] * 10) / 10;
     const title = pick(classes.find(c => c.id === classId)?.titles ?? ['']);
-    const name = champion
-      ? champions.find(c => c.id === championId)?.name ?? 'The Champion'
-      : rng.nextFloat() < 0.15 ? pick(firstNames) : `${title} ${pick(firstNames)} ${pick(personality.surnames)}`.trim();
+    // Today's draws, exactly as before: a champion draws nothing here (Q2). names2 renames from its own stream.
+    let name: string;
+    if (champion) name = champions.find(c => c.id === championId)?.name ?? 'The Champion';
+    else {
+      const short = rng.nextFloat() < 0.15;
+      const old = short ? pick(firstNames) : `${title} ${pick(firstNames)} ${pick(personality.surnames)}`.trim();
+      const fresh = names2()?.heroName2(`${seed}:${floor}:${wave}:${i}`, classId, personality.id) ?? null; // names2
+      name = !fresh ? old : short ? fresh.short : `${fresh.full} ${fresh.surname}`;
+    }
     party.push({
       id: `enemy:${i}`, side: 'enemy', name, kind: champion ? championId : classId, slot: i, role: spec.role, attack: spec.attack,
       special: spec.special, taunt: spec.taunt, targetsBack: spec.targetsBack, stats, hp: stats.hp, boss: champion, personality: personality.id,

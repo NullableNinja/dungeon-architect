@@ -1,7 +1,7 @@
 import { startTransition, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { CompanyState } from '../engine/company';
 import { itemValue, levelItem, levelItemCost, mergeCandidates, mergeItems, sellItem, toggleLock } from '../engine/actions';
-import { gearDef, monsterText, rankTitle } from '../engine/content';
+import { CONTENT, gearDef, monsterText, rankTitle } from '../engine/content';
 import { GEAR_MAX_LEVEL, RARITIES, UNLOCKS } from '../engine/data';
 import { autoEquip } from '../engine/equip';
 import { autoMerge, bulkCandidates, bulkSalvage, bulkSell, effectiveLevel, itemStats, reforgeCost, reforgeItem, rescaleAffix, salvageItem, salvageValue, type MergeRecord } from '../engine/forge';
@@ -29,6 +29,10 @@ import { softWall } from '../engine/progression'; // v1 E1b (doc 70 §3.6.2)
 import { currencyLabel, formatNumber } from '../engine/currency'; // v1 E9: the words and numbers (LANGUAGE §3 N1–N2)
 import { introAllows } from '../engine/intro/progress'; // v1 E6: the Dungeon 1 walkthrough hides Gear until its end
 import { StoreEntryRow, StoreScreen } from './store/StoreScreen'; // v1 E5: the Store is a drill-in inside the Treasury (doc 73 §9) // v1.0 E9: bones fold into gold
+import { featureOn } from '../engine/features';
+import { forgeHeroGear, heroForgeCost, heroGear, heroItemPct, heroUpgradeCost, upgradeHeroGear, wornByHero } from '../engine/heroRoster'; // v1 E9: hero gear (rival ladder)
+import { SLOTS } from '../engine/types';
+import { useBack } from './nav';
 import './gear.css';
 
 /**
@@ -429,13 +433,81 @@ export function RevealGrid({ name, count, items, onEquip, onClose }: { name: str
   </Takeover>;
 }
 
+// ---------- hero gear (E9's engine/heroRoster.ts, behind the rival ladder) ----------
+/** A hero's name from the Field Agent roster (the card id if the roster has lost it). */
+const heroName = (c: CompanyState, card: string) => c.siteVisits?.roster?.find(a => a.card === card)?.name ?? card;
+const pct = (n: number) => `+${n.toFixed(n < 10 ? 1 : 0)}%`;
+const goldShort = (c: CompanyState, cost: number) => (c.gold < cost ? `Need ${formatNumber(cost - c.gold)} more ${MONEY.gold}` : null);
+/** The next design for a slot: the hero's pieces walk the slot's designs in order, so a second weapon is a new one. */
+function heroDef(c: CompanyState, slot: Slot) {
+  const defs = CONTENT.gear.filter(g => g.slot === slot);
+  return defs[heroGear(c).filter(i => gearDef(i.defId).slot === slot).length % defs.length]!;
+}
+/**
+ * Hero gear: the Field Agents' own items, apart from the Stockroom (never equipped on monsters, salvaged, merged or
+ * stolen). Each row upgrades with gold; the forge makes a new piece. Equipping is on the hero's sheet in the Tavern.
+ * No deep-red here: the page's one primary stays with the Stockroom or the Forge.
+ */
+function HeroGear({ company, act, onPick }: { company: CompanyState; act: Act; onPick: (uid: string) => void }) {
+  const [slot, setSlot] = useState<Slot>('weapon');
+  const [rarity, setRarity] = useState<Rarity>('common');
+  const items = heroGear(company);
+  const forgeCost = heroForgeCost(company, rarity);
+  const def = heroDef(company, slot);
+  return <>
+    {items.length
+      ? <ul className="g6-forge-list" aria-label="Hero gear">{items.map(i => {
+        const who = wornByHero(company, i.uid), cost = heroUpgradeCost(company, i), maxed = i.level >= GEAR_MAX_LEVEL;
+        const name = gearDef(i.defId).name;
+        return <li key={i.uid} className="g6-forge-row" style={rarityStyle(i.rarity)} data-hero-item={i.uid}>
+          <button type="button" className="g6-forge-item" onClick={() => onPick(i.uid)} aria-label={`${name} details`}>
+            <GearIcon defId={i.defId} rarity={i.rarity} />
+            <span className="g6-forge-copy"><b>{name}</b><small>{who ? `Worn by ${heroName(company, who)}` : 'Not worn'} · Lv {i.level} · {pct(heroItemPct(i))} power</small></span>
+          </button>
+          <button type="button" className="g6-btn compact" disabled={maxed || company.gold < cost} onClick={() => act(c => upgradeHeroGear(c, i.uid), 'level')} aria-label={`Upgrade ${name}`}>
+            {maxed ? <span>Max</span> : <><span>Upgrade</span><Cost gold={cost} /></>}
+          </button>
+        </li>;
+      })}</ul>
+      : <p className="g6-dim">No hero gear yet. Forge a piece, then put it on a hero from their sheet in the Tavern.</p>}
+    {/* One row, as the Stockroom's: slot chips, then the rarity in the platform's own picker (seven chips do not fit a phone). */}
+    <ChipRow label="Hero gear to forge">{SLOTS.map(s => <Chip key={s} pressed={slot === s} onClick={() => setSlot(s)}>{cap(s)}</Chip>)}
+      <label className="k-chip is-menu gx-rarity" data-on>
+        <select value={rarity} onChange={e => setRarity(e.target.value as Rarity)} aria-label="Rarity to forge">
+          {RARITIES.map(r => <option key={r} value={r}>{cap(r)}</option>)}
+        </select>
+        <svg className="k-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" /></svg>
+      </label>
+    </ChipRow>
+    <KitButton wide reason={company.raid ? 'Not during a raid' : goldShort(company, forgeCost) ?? undefined} sub={<Cost gold={forgeCost} />}
+      onClick={() => act(c => forgeHeroGear(c, def.id, rarity), 'rankup')} data-hero-forge>{`Forge ${cap(rarity)} ${def.name}`}</KitButton>
+  </>;
+}
+/** The one sheet in hero mode: Upgrade (gold) only; no salvage, merge, lock or audit (hero gear has none). */
+function HeroItemSheet({ company, item, act }: { company: CompanyState; item: ItemInstance; act: Act }) {
+  const def = gearDef(item.defId), who = wornByHero(company, item.uid), maxed = item.level >= GEAR_MAX_LEVEL, cost = heroUpgradeCost(company, item);
+  const block = maxed ? `Capped: Lv ${GEAR_MAX_LEVEL} is the most gear can reach` : company.raid ? 'Not during a raid' : goldShort(company, cost);
+  const stats: StatDelta[] = [{ label: 'Hero power', from: pct(heroItemPct(item)), to: maxed ? undefined : pct(heroItemPct({ ...item, level: item.level + 1 })) }];
+  return <div className="g6-item" data-item-sheet data-hero-sheet>
+    <DetailPanel art={gearArt(item)} rarity={item.rarity} name={def.name} titleId="gx-item-title" stats={stats}
+      meta={<><RarityWord rarity={item.rarity} /> · {cap(def.slot)} · <span className="v6-num">{`Lv ${item.level}`}</span> · {who ? `Worn by ${heroName(company, who)}` : 'Not worn'}</>}
+      action={<KitButton variant="primary" wide reason={block ?? undefined} onClick={() => act(c => upgradeHeroGear(c, item.uid), 'level')}
+        sub={maxed ? undefined : <Cost gold={cost} />}>Upgrade</KitButton>}>
+      <p className="g6-dim">Hero gear is for your Field Agents on the rival ladder. Put it on a hero from their sheet in the Tavern.</p>
+    </DetailPanel>
+  </div>;
+}
+
 // ---------- screen ----------
 export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'inventory', initialItem = null }: {
   company: CompanyState; act: Act; onNotice?: (message: string) => void; initialTab?: GearTab; initialItem?: string | null;
 }) {
   const [storeOpen, setStoreOpen] = useState(false); // E5: the Store drill-in inside the Treasury
+  // K1 Phase 3.1 (one back): the Store drill-in is on the back stack, so the GO bar's ‹ Back (and the phone's) closes it;
+  // its own "‹ Treasury" is the kit TitleBar, which K1 hides under the GO bar.
+  useBack(storeOpen, () => setStoreOpen(false));
   // The one sheet: an item's file, or its audit running inside the same sheet (never a sheet on a sheet).
-  const [sheet, setSheet] = useState<{ uid: string; mode: 'item' | 'audit' } | null>(initialItem ? { uid: initialItem, mode: 'item' } : null);
+  const [sheet, setSheet] = useState<{ uid: string; mode: 'item' | 'audit' | 'hero' } | null>(initialItem ? { uid: initialItem, mode: 'item' } : null);
   const [reveal, setReveal] = useState<{ chest: ChestId; items: ItemInstance[] } | null>(null);
   const pending = useRef<{ chest: ChestId; opened: number; before: Set<string>; n: number } | null>(null);
   const [grid, setGrid] = useState<{ chest: ChestId; count: number; items: ItemInstance[] } | null>(null); // Package B ×N reveal
@@ -446,10 +518,11 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
   const worn = useMemo(() => wearers(company), [company]);
   // The diagnosed fix: better spares are waiting (advice.ts uses the same read). Never during a raid.
   const equipChanges = useMemo(() => { if (company.raid) return 0; try { return autoEquip(company).changes.length; } catch { return 0; } }, [company]);
-  const item = sheet ? company.inventory.find(i => i.uid === sheet.uid) ?? null : null;
+  const item = sheet ? (sheet.mode === 'hero' ? heroGear(company) : company.inventory).find(i => i.uid === sheet.uid) ?? null : null;
   const [filter, setFilter] = useState<GearFilter>(NO_FILTER);
   const items = useMemo(() => filterItems(company.inventory, filter), [company.inventory, filter]);
-  // A link to a section ("Show me" the Forge, the Treasury) scrolls the one page to it.
+  // A link to a section ("Show me" the Forge, the Treasury) scrolls the one page to it. S5's NavTarget `section`
+  // (V04App) scrolls to `data-section` instead: stockroom, forge, hero-gear, audits, treasury.
   useEffect(() => {
     if (initialTab === 'inventory') return;
     const id = requestAnimationFrame(() => document.getElementById(`bs-${initialTab}`)?.scrollIntoView?.({ block: 'start', behavior: 'auto' }));
@@ -509,30 +582,35 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
   if (storeOpen) return <div className="v4-screen g6-screen gx" data-page="store"><StoreScreen company={company} onBack={() => setStoreOpen(false)} /></div>;
   // The six-buildings plan (Tommy, 2026-12-27): the Blacksmith is everything gear on one scrolling page, in sections.
   return <div className="v4-screen g6-screen gx" data-page="blacksmith">
-    <section id="bs-inventory" aria-labelledby="bs-h-stockroom" data-red={red === 'stockroom' || undefined}>
+    <section id="bs-inventory" data-section="stockroom" aria-labelledby="bs-h-stockroom" data-red={red === 'stockroom' || undefined}>
       <h2 className="gx-h" id="bs-h-stockroom">Stockroom</h2>
       <Inventory company={company} items={items} filter={filter} setFilter={setFilter} equipChanges={equipChanges} worn={worn} act={act} selected={null} onPick={pick} onEquipBest={equipBest} onMergeAll={mergeAll} onNotice={onNotice} />
     </section>
-    {isUnlocked(company, 'forge') && <section id="bs-forge" aria-labelledby="bs-h-forge" data-red={red === 'forge' || undefined}>
+    {isUnlocked(company, 'forge') && <section id="bs-forge" data-section="forge" aria-labelledby="bs-h-forge" data-red={red === 'forge' || undefined}>
       <h2 className="gx-h" id="bs-h-forge">Forge {!smithOpen(company) && <small>{smithReason()}: merging, reforging and salvage</small>}</h2>
       <Preview company={company} id="forge"><Forge company={company} worn={worn} act={act} onPick={pick} onNotice={onNotice} /></Preview>
     </section>}
-    {isUnlocked(company, 'item_audits') && <section id="bs-audits" aria-labelledby="bs-h-audits">
+    {featureOn('rivalLadder') && <section id="bs-heroes" data-section="hero-gear" aria-labelledby="bs-h-heroes">
+      <h2 className="gx-h" id="bs-h-heroes">Hero gear <small>for your Field Agents, paid in {MONEY.gold}</small></h2>
+      <HeroGear company={company} act={act} onPick={uid => setSheet({ uid, mode: 'hero' })} />
+    </section>}
+    {isUnlocked(company, 'item_audits') && <section id="bs-audits" data-section="audits" aria-labelledby="bs-h-audits">
       <h2 className="gx-h" id="bs-h-audits">Audits <small>mastery past level 100</small></h2>
       {company.audit
         ? <KitButton wide onClick={() => setSheet({ uid: company.audit!.item, mode: 'audit' })} sub={`Floor ${company.audit.floor} · tap to continue`}>Audit in progress</KitButton>
         : auditPick && <KitButton wide reason={company.raid ? 'Not during a raid' : undefined} onClick={() => setSheet({ uid: auditPick.uid, mode: 'audit' })}
-          sub={`${gearDef(auditPick.defId).name} · Lv ${effectiveLevel(auditPick)} · any item's sheet can start one too`}>Audit your best item</KitButton>}
+          sub={`${gearDef(auditPick.defId).name} · Lv ${effectiveLevel(auditPick)}`}>Audit your best item</KitButton>}
     </section>}
-    {isUnlocked(company, 'treasury') && <section id="bs-treasury" aria-labelledby="bs-h-treasury">
+    {isUnlocked(company, 'treasury') && <section id="bs-treasury" data-section="treasury" aria-labelledby="bs-h-treasury">
       <h2 className="gx-h" id="bs-h-treasury">Treasury</h2>
       <StoreEntryRow company={company} onOpen={() => setStoreOpen(true)} />{/* renders nothing while the store switch is off */}
       {isUnlocked(company, 'contracts') && <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview>}
       <Preview company={company} id="treasury"><Treasury company={company} onOpen={open} /></Preview>
     </section>}
     <LockedChip company={company} ids={GEAR_FEATURES} />
-    <Drawer open={!!sheet && !!item} onClose={() => setSheet(null)} title={sheet?.mode === 'audit' ? 'Internal audit' : item ? 'Item file' : ''} wide={sheet?.mode === 'audit'}>
+    <Drawer open={!!sheet && !!item} onClose={() => setSheet(null)} title={sheet?.mode === 'audit' ? 'Internal audit' : sheet?.mode === 'hero' && item ? 'Hero gear' : item ? 'Item file' : ''} wide={sheet?.mode === 'audit'}>
       {sheet?.mode === 'item' && item && <ItemSheet company={company} item={item} owner={worn.get(item.uid)} act={act} onClose={() => setSheet(null)} onAudit={uid => setSheet({ uid, mode: 'audit' })} />}
+      {sheet?.mode === 'hero' && item && <HeroItemSheet company={company} item={item} act={act} />}
       {sheet?.mode === 'audit' && item && <AuditView company={company} act={act} itemUid={company.audit?.item ?? item.uid} onClose={() => setSheet(null)} />}
     </Drawer>
     {/* v0.8 WP-06: ChestReveal replaced by the shared RewardReveal (see the effect above). */}

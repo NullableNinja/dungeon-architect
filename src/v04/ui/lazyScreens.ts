@@ -1,4 +1,4 @@
-import { createElement, lazy, useSyncExternalStore, type ComponentType } from 'react';
+import { createElement, lazy, Suspense, useSyncExternalStore, type ComponentType } from 'react';
 
 /**
  * Performance audit (docs/32): the Crew, Gear, Company and Hire tabs load as separate chunks, so a phone parses only
@@ -66,7 +66,6 @@ const screen = lazyScreen;
 const crew = screen(() => import('./CrewScreen'), m => m.CrewScreen);
 const gear = screen(() => import('./GearScreen'), m => m.GearScreen);
 const company = screen(() => import('./CompanyScreen'), m => m.CompanyScreen);
-const hire = screen(() => import('./TavernScreen'), m => m.TavernScreen);
 // v1.0 W8 (docs/46_PLATFORM.md): the Remodel editor opens rarely (from D4, between raids), so it is a chunk of its own.
 const remodel = screen(() => import('./FranchiseEditor'), m => m.FranchiseEditor);
 export const FranchiseEditor = remodel.Component;
@@ -96,7 +95,25 @@ const branches = screen(() => import('./hq/BranchOfficesRoom'), m => m.BranchOff
 export const BranchOfficesScreen = branches.Component;
 const competitor = screen(() => import('./hq/CompetitorRoom'), m => m.CompetitorRoom);
 export const CompetitorScreen = competitor.Component;
-const BY_TAB = { crew, gear, company, hire, hq, tavern } as const;
+// K1 (bundle budget, the lead and I1, 2026-12-27): the wallet sheet behind every HUD "+" opens on a tap, so it is a chunk.
+const wallet = screen(() => import('./WalletSheet'), m => m.WalletSheet);
+export const WalletSheetScreen = wallet.Component;
+// K1 (bundle budget): a room's manage sheet opens on a tap (the board and the raid), so it is a chunk; nothing renders while
+// it is closed. HomeScreen and RaidView import `ManageDrawerLazy as ManageDrawer` (the props are the same).
+const manage = screen(() => import('./ManageDrawer'), m => m.ManageDrawer);
+const ManageDrawerScreen = manage.Component;
+export function ManageDrawerLazy(p: Parameters<typeof ManageDrawerScreen>[0]) {
+  return p.target ? createElement(Suspense, { fallback: null }, createElement(ManageDrawerScreen, p)) : null;
+}
+// v1.0 S3 (bundle split, K1 and S7's proposal; I1 scheduled it): the Staffing plan is a chunk, K1's ManageDrawerLazy
+// pattern. DungeonChips (S2) and HomeScreen (S7) import `StaffingPlanLazy as StaffingPlan` (the props are the same). A
+// closed plan with no button of its own (`variant="none"`) renders nothing and loads nothing; the others load on idle.
+const staffingPlan = screen(() => import('./StaffingPlan'), m => m.StaffingPlan);
+const StaffingPlanScreen = staffingPlan.Component;
+export function StaffingPlanLazy(p: Parameters<typeof StaffingPlanScreen>[0]) {
+  return p.variant === 'none' && !p.open ? null : createElement(Suspense, { fallback: null }, createElement(StaffingPlanScreen, p));
+}
+const BY_TAB = { crew, gear, company, hq, tavern } as const; // v1.0 S3: the `hire` stopgap retired; hiring is the Mixer’s
 /** v0.9.2 R-099: has this tab's chunk loaded (so its screen, not a Retry button, is on show)? */
 export const screenReady = (tab: string) => (tab in BY_TAB ? BY_TAB[tab as keyof typeof BY_TAB].ready() : true);
 /** Re-render the caller when a tab chunk finishes loading (pairs with `screenReady`). */
@@ -105,14 +122,13 @@ export function useScreenLoads(): number {
 }
 export const GearScreen = gear.Component;
 export const CompanyScreen = company.Component;
-export const TavernScreen = hire.Component;
 
 let prefetched = false;
 /** Download every tab chunk in the background (idempotent; a failed download is retried on first use). */
 export function prefetchScreens(schedule: (run: () => void) => void = defaultSchedule): void {
   if (prefetched) return;
   prefetched = true;
-  schedule(() => { for (const s of [crew, gear, company, hire, hq, tavern, notices, branches, competitor, remodel, reward, handbook, handbookPageSheet]) s.fetch().catch(() => { /* retried on first use */ }); });
+  schedule(() => { for (const s of [crew, gear, company, hq, tavern, notices, branches, competitor, remodel, reward, handbook, handbookPageSheet, wallet, manage, staffingPlan]) s.fetch().catch(() => { /* retried on first use */ }); });
 }
 function defaultSchedule(run: () => void): void {
   if (typeof window === 'undefined') return;

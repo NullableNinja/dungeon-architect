@@ -10,7 +10,7 @@ import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import { defendState } from '../src/v04/ui/defend';
 import { CompanyScreen } from '../src/v04/ui/CompanyScreen';
 import { BlacksmithScreen } from '../src/v04/ui/BlacksmithScreen';
-import { TavernScreen } from '../src/v04/ui/TavernScreen';
+import { HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hiring is the HiringBoard (the Mixer's Recruit; the Tavern is adventurers)
 import { CrewScreen } from '../src/v04/ui/CrewScreen';
 import { BattleView } from '../src/v04/ui/BattleView';
 import { cardText } from '../src/v04/ui/describe';
@@ -69,7 +69,7 @@ describe('screens', () => {
     expect(renderToStaticMarkup(<BlacksmithScreen company={company} act={act} />)).toMatch(/Manager/);
   });
   it('tavern shows three candidates with a hire price', () => {
-    const html = renderToStaticMarkup(<TavernScreen company={company} act={act} />);
+    const html = renderToStaticMarkup(<HiringBoard company={company} act={act} />);
     expect(html.match(/data-candidate/g)).toHaveLength(3);
     expect(html).toMatch(/Hire/);
   });

@@ -78,7 +78,7 @@ describe('the Career sheet', () => {
 describe('the promotion ceremony on the kit (PromotionCard)', () => {
   it('says the rank, the new title, every changed number but the cap (which is the lock chip), and the next goal', async () => {
     const { renderToStaticMarkup } = await import('react-dom/server');
-    const { PromotionCard } = await import('../src/v04/ui/hq/PromotionCard');
+    const { PromotionCardBody: PromotionCard } = await import('../src/v04/ui/hq/PromotionCardBody'); // the card (PromotionCard.tsx is its lazy shell)
     const { rankTitle } = await import('../src/v04/engine/content');
     const html = renderToStaticMarkup(<PromotionCard rank={8} still />);
     expect(html).toContain(`Promoted · rank 8 of ${MAX_RANK}`);

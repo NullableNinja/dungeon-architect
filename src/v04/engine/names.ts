@@ -1,6 +1,7 @@
 import { createRng } from '../../engine/rng';
 import { CONTENT, parseContentFile } from './content';
 import { pickMonsterLook } from './monsterLooks';
+import { names2 } from './names2Hook'; // names2 (its own chunk)
 import { SESSION_LINES } from './lineBag'; // v1.0 W7
 import type { MonsterId } from './types';
 
@@ -56,5 +57,6 @@ export function rollIdentity(type: MonsterId, key: string): MonsterIdentity {
   const name = EMPLOYEE_NAMES[Math.floor(rng.nextFloat() * EMPLOYEE_NAMES.length)]!;
   const personalities = CONTENT.adventurers.personalities;
   const personality = personalities.length ? personalities[Math.floor(rng.nextFloat() * personalities.length)]!.id : '';
-  return { name, look: pickMonsterLook(type, key), personality };
+  // names2: a species-flavoured name on its own stream (the personality and look rolls above are unchanged).
+  return { name: names2()?.monsterName2(type, key) ?? name, look: pickMonsterLook(type, key), personality };
 }

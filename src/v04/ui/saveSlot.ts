@@ -1,7 +1,7 @@
 import type { CompanyState } from '../engine/company';
 import { rankTitle } from '../engine/content';
 import { abbreviate } from '../engine/format';
-import { decodeSave, encodeSave, V04_SAVE_KEY } from '../engine/save';
+import { decodeSave, encodeSave, retirePreEpochSave, V04_SAVE_KEY } from '../engine/save';
 
 /**
  * v0.9.2 Team A, "saves and safety": the one place the app touches the company save in localStorage.
@@ -43,7 +43,8 @@ export interface CompanyWriter {
   adopt(): { company: CompanyState | null } | { error: string };
 }
 
-export function createCompanyWriter(storage: Slot, key = V04_SAVE_KEY): CompanyWriter {
+export function createCompanyWriter(storage: Slot & Partial<Pick<Storage, 'removeItem'>>, key = V04_SAVE_KEY): CompanyWriter {
+  if (key === V04_SAVE_KEY) retirePreEpochSave(storage); // the v1 fresh start, before the revision is read (else the first write reads as another tab's)
   const stored = () => storage.getItem(key);
   let rev = (() => { try { return readRev(stored()); } catch { return 0; } })();
   let stale = false;

@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { advanceRaid, bigCallCard, firstOffer } from './raid-actions.mjs';
-import { barItem, button, checkScreen, defendButton, dismissTip, expect, featureOn, mainNav, openMenuItem, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway } from './session.mjs';
+import { barItem, button, checkScreen, defendButton, dismissTip, expect, featureOn, mainNav, openMenuItem, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway, expectRoom, roomBack } from './session.mjs';
 
 const fixtureDirectory = process.env.C4_SAVE_DIR ?? fileURLToPath(new URL('../fixtures/saves/', import.meta.url));
 const fixtures = existsSync(fixtureDirectory)
@@ -76,7 +76,7 @@ async function walkTabs(app, info, prefix) {
   const outcome = button(page, /^back to the dungeon$/i);
   const statement = await outcome.isVisible();
   if (statement) await outcome.tap();
-  await expect(roomTitle(page)).toHaveText(statement ? 'Dungeons' : 'Town');
+  await expectRoom(page, statement ? 'dungeons' : 'town');
   await expect(barItem(page, statement ? 'Dungeons' : 'Town')).toHaveAttribute('aria-current', 'page');
   if (!statement) {
     await dismissExplainers(app, info, `${prefix}-town`);
@@ -88,10 +88,10 @@ async function walkTabs(app, info, prefix) {
   await dismissExplainers(app, info, `${prefix}-home`);
   await checkScreen(app, info, `${prefix}-home`);
   await expect(defendButton(page)).toBeVisible();
-  // Package D's shell: the HUD (rank, two currencies, Menu), the five slots and the raised Defend are all 44 px targets.
-  const headerButtons = page.locator('.ds-hud button, .v10-bar > button, .v10-bar .v10-defend');
-  await expect(headerButtons).toHaveCount(9);
-  await expect(mainNav(page).getByRole('button')).toHaveCount(5);
+  // Package D's HUD (rank, two currencies, Menu) and K1's GO bar (‹ Back · GO · Town) are all 44 px targets.
+  const headerButtons = page.locator('.ds-hud button, .k-gobar-btn');
+  await expect(headerButtons).toHaveCount(7);
+  await expect(mainNav(page).getByRole('button')).toHaveCount(3);
   for (const box of await Promise.all((await headerButtons.all()).map(b => b.boundingBox()))) {
     expect(box?.width ?? 0, 'nav tap width').toBeGreaterThanOrEqual(44);
     expect(box?.height ?? 0, 'nav tap height').toBeGreaterThanOrEqual(44);
@@ -130,7 +130,7 @@ async function walkTabs(app, info, prefix) {
   await checkScreen(app, info, `${prefix}-hq`);
   await openDrawer(app, info, prefix, 'Everything index', page.locator('.v10-hq [data-hq="everything"]'), { dialogName: 'Everything, A to Z' });
   await selectRoom(page, 'Blacksmith');
-  await expect(button(page, /^back to head office$/i)).toBeVisible();
+  await expect(roomBack(page, 'hq')).toBeVisible();
   await dismissExplainers(app, info, `${prefix}-gear`);
   await checkScreen(app, info, `${prefix}-gear`);
   // v1.0 S4 (the Blacksmith page): the Treasury is a section of the one page, not a tab. v0.8 rollout
@@ -143,7 +143,7 @@ async function walkTabs(app, info, prefix) {
     await checkScreen(app, info, `${prefix}-treasury`);
   }
 
-  // Package B: hiring moved to the Tavern in the Town (and stays one tap from Crew).
+  // v1.0 S3: the Tavern is the adventurers' place (monster hiring is the Monster Mixer's Recruit section).
   await selectRoom(page, 'Tavern');
   await dismissExplainers(app, info, `${prefix}-hire`);
   await checkScreen(app, info, `${prefix}-hire`);
@@ -182,14 +182,17 @@ async function backAndEscape(app, info) {
   await page.locator('.v10-room .v10-room-help').tap();
   const help = page.getByRole('dialog', { name: 'Employee Handbook' });
   await expect(help).toBeVisible();
-  await page.goBack();
+  // K1 GO bar: the bar stays above the sheet; its ‹ Back closes the sheet, then goes back one level at a time: the
+  // Blacksmith → Head Office (where it was opened) → the Town. The phone's Back and Escape run the same back stack.
+  const back = mainNav(page).locator('.k-gobar-back');
+  await back.tap();
   await expect(help).toBeHidden();
   await expect(roomTitle(page)).toHaveText('Blacksmith');
-  // Then up one level at a time: Gear → Company HQ (where it was opened) → the Town (the phone's Back, then Escape).
   await page.goBack();
   await expect(roomTitle(page)).toHaveText('Head Office');
   await page.keyboard.press('Escape');
   await expect(roomTitle(page)).toHaveText('Town');
+  await expect(back).toHaveAttribute('aria-disabled', 'true');
   await checkScreen(app, info, 'back-done');
 }
 

@@ -82,18 +82,70 @@ export async function readCompany(page) {
   return page.evaluate(key => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem(key) ?? 'null')?.company ?? null; }, SAVE_KEY);
 }
 
-/** Package D's shell: the four bar rooms around Defend (Town · Dungeons · DEFEND · Crew · HQ). */
-export const BAR_ROOMS = ['Town', 'Dungeons', 'Crew', 'HQ'];
-/** Package B: the buildings on the Town's street that open a room, by the room's name. */
-const TOWN_ROOMS = { Tavern: ['tavern', 'Tavern'] };
+/**
+ * K1, the navigation case study (Tommy approved 2026-12-27; live since v0.34, and since the lead's 2026-12-27 ruling the
+ * only bar, with no switch): the bar is ‹ Back · GO · Town. The specs keep one vocabulary: `barItem(page, 'Town')` is the
+ * Town button, `defendButton` is GO, `selectRoom` walks the Town to a room, and `tapDefend` / `resumeRaid` start or reopen
+ * a raid as a player would.
+ */
+/** GO, the bar's centre button; `data-go` names its task (defend, resume-raid, in-raid, defend-fix or an engine row). */
+export const goButton = page => mainNav(page).locator('.k-gobar-go');
+/** The bar's Town button (its name gains ", <what is waiting>" while it has a red dot). The bar has no other room item. */
+export const barItem = (page, name) => (/^town$/i.test(name)
+  ? mainNav(page).locator('.k-gobar-town')
+  : button(mainNav(page), new RegExp(`^${name}(?:, .+)?$`, 'i')));
+/** GO: Defend on the Dungeons page, Resume raid while one waits. */
+export const defendButton = page => goButton(page);
+/** A saved raid opens on the Town (rule 1) and GO resumes it. */
+export async function resumeRaid(page) {
+  await dismissTip(page);
+  const go = goButton(page);
+  await expect(go).toBeVisible();
+  if (await go.getAttribute('data-go') !== 'resume-raid') return; // no raid in progress (e.g. it ended on a statement)
+  await go.tap();
+  await expect(go).toHaveAttribute('data-go', 'in-raid');
+}
+/**
+ * The game opens to the Town, always (rule 1). A spec that loads a save to test where it was left (a raid in progress, a
+ * statement on the desk) goes back there the way a player does: GO resumes the raid; Dungeons shows the statement.
+ */
+export async function backToWhereItWas(page) {
+  await dismissTip(page);
+  const go = goButton(page);
+  await expect(go).toBeVisible();
+  if (await go.getAttribute('data-go') === 'resume-raid') {
+    await go.tap();
+    await expect(go).toHaveAttribute('data-go', 'in-raid');
+    return;
+  }
+  const c = await readCompany(page);
+  if (c?.lastOutcome) await selectRoom(page, 'Dungeons');
+}
+/** Start (or reopen) a raid: GO, which is Defend on the Dungeons page. */
+export async function tapDefend(page) {
+  await dismissTip(page);
+  const go = goButton(page);
+  if (!/^(defend|resume-raid)$/.test(await go.getAttribute('data-go') ?? '')) await selectRoom(page, 'Dungeons');
+  await expect(go).toHaveAttribute('data-go', /^(defend|resume-raid)$/);
+  await go.tap();
+}
+/** The Town hub's building (its Directory row) that opens each room. The Blacksmith and Rank open from Head Office's desk
+ * (the Blacksmith opens on the street only after Dungeon 1). */
+const GO_ROOMS = { Dungeons: 'dungeons', Crew: 'mixer', HQ: 'headoffice', Tavern: 'tavern' };
 /** HQ rows whose data-hq id differs from the room's name (v1.0 S4: the Blacksmith room keeps its 'gear' id). */
 const HQ_ROW = { Blacksmith: 'gear' };
-/** A bar item; its name gains ", <what is waiting>" while it has a red dot. */
-export const barItem = (page, name) => button(mainNav(page), new RegExp(`^${name}(?:, .+)?$`, 'i'));
-/** The red Defend button in the bar (its status line is its description, not its name). */
-export const defendButton = page => mainNav(page).getByRole('button', { name: /^(?:defend|resume)$/i });
 /** The room header's h1 ("where am I"). */
 export const roomTitle = page => page.locator('.v10-room h1');
+/**
+ * S6 (lead, 2026-12-27: role and test-id selectors, not copy): which room is on screen, by the title bar's data-room id
+ * (src/v04/ui/rooms.ts Room), so a rename never breaks a spec. Use this, not the title's text, to check where you are.
+ */
+export const expectRoom = (page, room) => expect(page.locator('.v10-room')).toHaveAttribute('data-room', room);
+/** The way up to `room`: the bar's ‹ Back (one back pattern, K1 Phase 3), while the title bar says it goes up to `room`
+ * (its data-up id; the label is copy). */
+export const roomBack = (page, room) => page.locator(`body:has(.v10-room[data-up="${room}"]) nav.k-gobar .k-gobar-back`);
+/** A room or Town place name, and the room id it opens. */
+export const ROOM_ID = { Town: 'town', Dungeons: 'dungeons', Crew: 'crew', HQ: 'hq', Gear: 'gear', Blacksmith: 'gear', Tavern: 'tavern', Company: 'hq', 'Branch Offices': 'branches' };
 
 /** Go into a Town place the way a keyboard or screen-reader player can: the Directory's row opens it in one tap (the
  * navigation case study, Phase 1; the row used to walk the street there, then Go in). `sign` is kept for callers. */
@@ -107,33 +159,25 @@ export async function enterBuilding(page, id, sign) { // eslint-disable-line no-
 }
 
 /**
- * Go to a room the way a player would: the Town, Dungeons, Crew and HQ from the bar; the Tavern through the Town's
- * street; Gear and Company through Company HQ. Checks the room header names the room and the bar marks the right item.
+ * Go to a room the way a player would: the Town from the bar; Dungeons, Crew, HQ and the Tavern through the Town's
+ * Directory; the Blacksmith through Head Office; Rank from the HUD's rank ring. Checks the room by its data-room id.
  */
-/** S6 (six buildings, one name each): a bar or HQ label and the room title it opens, where the two differ. */
-export const ROOM_TITLE = { HQ: 'Head Office', Crew: 'Monster Mixer', Gear: 'Blacksmith', Company: 'Rank' };
+export const ROOM_TITLE = { HQ: 'Head Office', Crew: 'Monster Mixer', Gear: 'Blacksmith', Company: 'Rank' }; // S3: restored (dropped in the K1 merge e52fbf0e)
 export async function selectRoom(page, name) {
   await dismissTip(page); // v1.0 W4: a tip may sit over the bar
-  if (BAR_ROOMS.includes(name)) {
-    const item = barItem(page, name);
-    await item.tap();
-    await expect(item).toHaveAttribute('aria-current', 'page');
-  } else if (TOWN_ROOMS[name]) {
-    await enterBuilding(page, ...TOWN_ROOMS[name]);
-    await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'true');
+  if (name === 'Town') {
+    await barItem(page, 'Town').tap();
+    await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'page');
+  } else if (GO_ROOMS[name]) {
+    await enterBuilding(page, GO_ROOMS[name]);
   } else if (name === 'Company') {
-    // the six buildings (2026-12-26): Company's rank and training are Head Office's Rank section, not a room under HQ
-    await selectRoom(page, 'HQ');
-    await page.locator('[data-ho-jump="ho-rank"]').tap();
-    await expect(page.locator('#ho-rank [data-career-sheet]')).toBeVisible();
-    await expect(roomTitle(page)).toHaveText('Head Office');
-    return;
+    await page.locator('.ds-hud button.ds-rank').tap(); // the HUD's rank ring opens Rank (Head Office's Rank card scrolls its own page)
   } else {
     await selectRoom(page, 'HQ');
     await page.locator(`.v10-hq [data-hq="${HQ_ROW[name] ?? name.toLowerCase()}"]`).tap();
-    await expect(barItem(page, 'HQ')).toHaveAttribute('aria-current', 'true');
   }
-  await expect(roomTitle(page)).toHaveText(ROOM_TITLE[name] ?? name);
+  // I1 (round 34): S6 checks rooms by data-room id; the rank ring may open the Rank room or Head Office's Rank section
+  await expectRoom(page, name === 'Company' ? /^(company|hq)$/ : ROOM_ID[name] ?? name.toLowerCase());
 }
 /** Package D: Settings, the Handbook and Everything A to Z live in the HUD's Menu (v1.0 S6: the help hub sheet). */
 export async function openMenuItem(page, name) {
@@ -198,3 +242,24 @@ export async function checkScreen({ page, errors }, info, name) {
   await mkdir(dirname(path), { recursive: true });
   await page.screenshot({ path, fullPage: true, animations: 'disabled', scale: 'css' });
 }
+
+/**
+ * One red primary per screen (lead, with S2, 2026-12-27): the visible buttons drawn in deep red, GO included. A button
+ * counts when its own background, or its ::before / ::after (the paper skin paints there), is a saturated red. Returns
+ * a short label per button.
+ */
+export const redPrimaries = page => page.evaluate(() => {
+  const red = s => { const n = (s.match(/[\d.]+/g) || []).map(Number); if (n.length < 3 || (n.length > 3 && n[3] === 0)) return false; const [r, g, b] = n; return r >= 120 && r > 2 * g && r > 2 * b; };
+  const paints = cs => [cs.backgroundColor, ...(cs.backgroundImage.match(/rgba?\([^)]*\)/g) || [])];
+  const out = [];
+  for (const el of document.querySelectorAll('button, a[href], [role="button"]')) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 24 || r.height < 24 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) continue;
+    if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    const hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
+    if (!hit || !(hit === el || el.contains(hit))) continue; // covered (a sheet over it): not on screen
+    const layers = [getComputedStyle(el), getComputedStyle(el, '::before'), getComputedStyle(el, '::after')];
+    if (layers.some(cs => paints(cs).some(red))) out.push(`${[...el.classList].slice(0, 3).join('.')} "${(el.textContent || '').trim().slice(0, 28)}"`);
+  }
+  return out;
+});

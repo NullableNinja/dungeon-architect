@@ -2,7 +2,9 @@
 // scroll. The header walks through the crew in the roster's order (arrows or a swipe), Post sits on the header, and each
 // tab has one primary at the bottom. Every action is an existing engine call (equip, unequip, the Forge's levelItem
 // through the bulk kit, staffAll / unstation, promoteAndPlace, the career actions); nothing here changes a rule.
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { onTrial } from '../../engine/trialState'; // v1.0 S3
+import { useBack } from '../nav';
 import type { CompanyState } from '../../engine/company';
 import { equip, levelItemCost, renameFee, renameMonster, NAME_MAX, unequip, xpToNext } from '../../engine/actions';
 import { applyForge, gearOptionsFor, planForge, type BulkSize, type GearOption } from '../../engine/bulk';
@@ -28,7 +30,6 @@ import { CareerPanel } from '../CareerPanel';
 import { HelpButton } from '../help/Help';
 import { PromotePanel } from '../RosterUi';
 import { ROLE_NAMES, STAT_NAMES, STAT_SHORT, specialFlavorFor } from '../describe';
-import { Drawer } from '../paper';
 import { mergerMoment } from '../reward/moments';
 import { withReward } from '../reward/store';
 import { Preview } from '../Unlocks';
@@ -62,6 +63,7 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
   const m = company.monsters.find(x => x.uid === uid)!;
   const [tab, setTab] = useState<Tab>(initialTab);
   const [sheet, setSheet] = useState<'post' | 'merge' | null>(null);
+  const [renameAsk, setRenameAsk] = useState(0); // v1.0 S3: the header's Rename opens the Overview's name form
   const rows = useMemo(() => rowsIn ?? rosterRows(company, power), [rowsIn, company, power]);
   const list = order.includes(uid) ? order : company.monsters.map(x => x.uid);
   const at = list.indexOf(uid);
@@ -90,20 +92,33 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
       onPointerUp={e => { const s = swipe.current; swipe.current = null; if (s !== null && Math.abs(e.clientX - s) > 50) go(e.clientX < s ? 1 : -1); }}>
       <span className="fl-polaroid" data-r={rarity}><PersonnelClip /><span className="fl-photo"><MonsterSprite look={m.look} type={m.type} style={BUST} /></span><span className="fl-lv">Lv {m.level}</span></span>
       <div className="fl-id">
-        <h3 className="fl-name">{nameOf(m)}</h3>
+        <h3 className="fl-name">{nameOf(m)}<button type="button" className="fl-icon fl-renamebtn ds-press" data-file-rename aria-label={`Rename ${nameOf(m)}`} onClick={() => { setSheet(null); setTab('overview'); setRenameAsk(n => n + 1); }}><CrewIcon name="pen" /></button></h3>
         <p className="fl-meta">{monsterText(m.type).name} · {ROLE_NAMES[MONSTERS[m.type].role]} · <span className="cr-rdot" data-r={rarity} aria-hidden="true" />{RARITY_LABEL[rarity]}{personality ? ` · ${personality}` : ''}{path ? ` · ${careerPathName(m.type, path.id)}` : ''}</p>
         <p className="fl-xp"><span>Lv {m.level}<span className="fl-cap"> / {cap}</span></span><span className="cr-meter" aria-hidden="true"><i style={{ ['--v' as string]: xp }} /></span><span>{row?.atCap ? 'max' : `${Math.round(xp * 100)}%`}</span></p>
+        {onTrial(company, uid) && <p className="fl-capwhy" data-trial-line>On a trial shift: keep them at the Monster Mixer’s Recruit before merging or gearing them.</p>}
         {row?.capNote && <p className={`fl-capwhy${row.capNote.startsWith('Frozen') ? ' is-frozen' : ''}`} data-cap-line>{row.capNote}</p>}
         <p className="fl-postrow"><span className={`fl-where${post ? '' : ' is-idle'}`}>{post ? `D${post.n} · ${post.place}` : 'Break room · no desk'}</span>
-          <button type="button" className="ds-btn ds-btn--secondary ds-press fl-post" data-file-post aria-haspopup="dialog" aria-label={`Post ${nameOf(m)} to a desk`} onClick={() => setSheet('post')}>
+          <button type="button" className="ds-btn ds-btn--secondary ds-press fl-post" data-file-post aria-expanded={sheet === 'post'} aria-controls="fl-step" aria-label={`Post ${nameOf(m)} to a desk`} onClick={() => setSheet('post')}>
             <img src={v05File('ui', 'emblem-relocate')} alt="" />Post</button></p>
       </div>
     </header>
+    {sheet === 'post' && <PostStep company={company} act={act} m={m} onClose={() => setSheet(null)} onNotice={onNotice} />}
+    {sheet === 'merge' && merge && 'plan' in merge && <section className="fl-step" id="fl-step" data-file-step="merge" aria-label={`Merge ${nameOf(merge.plan.keep)}?`}>
+      <StepHead title={`Merge ${nameOf(merge.plan.keep)}?`} onBack={() => setSheet(null)} />
+      <p className="fl-text">{merge.plan.donors.map(nameOf).join(' and ')} leave the payroll for +15% on {nameOf(merge.plan.keep)}{merge.plan.vouchers ? '. You get a free-hire voucher back' : ''}.</p>
+      <button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-merge-confirm-file onClick={() => {
+        const { keep, donors, includePinned } = merge.plan;
+        act(withReward(c => promoteAndPlace(c, keep.uid, donors.map(d => d.uid), { includePinned }), (b, a) => mergerMoment(b, a, keep.uid)), 'rankup');
+        setSheet(null); if (keep.uid !== uid) onGo(keep.uid);
+      }}>Merge · {abbreviate(merge.plan.preview.fee)} gold</button>
+      <button type="button" className="ds-btn ds-btn--ghost ds-press" onClick={() => setSheet(null)}>Keep all three</button>
+    </section>}
+    {!sheet && <>
     <div className="ds-seg fl-tabs" role="tablist" aria-label="File sections">
       {TABS.map(t => <button key={t.id} type="button" role="tab" id={`fl-tab-${t.id}`} aria-selected={tab === t.id} aria-controls="fl-panel" data-file-tab={t.id} onClick={() => setTab(t.id)}>{t.label}</button>)}
     </div>
     <div className="fl-panel" role="tabpanel" id="fl-panel" aria-labelledby={`fl-tab-${tab}`}>
-      {tab === 'overview' && <Overview company={company} act={act} m={m} onNotice={onNotice} />}
+      {tab === 'overview' && <Overview company={company} act={act} m={m} onNotice={onNotice} renameAsk={renameAsk} />}
       {tab === 'gear' && <Gear company={company} act={act} m={m} power={pw} onNotice={onNotice} />}
       {tab === 'career' && (isUnlocked(company, 'careers')
         ? <><p className="fl-small">A career is a free path of titles, each with a bonus. <HelpButton topic="careers" /></p><Preview company={company} id="careers"><CareerPanel company={company} monster={m} act={act} /></Preview></>
@@ -123,25 +138,15 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
       aria-disabled={company.gold < merge.plan.preview.fee || undefined} onClick={() => (company.gold < merge.plan.preview.fee ? onNotice(`The Merger paperwork costs ${abbreviate(merge.plan.preview.fee)} gold.`) : setSheet('merge'))}>
       <span className="cr-btn-stack"><span>Merge · {abbreviate(merge.plan.preview.fee)} gold</span><small>{company.gold < merge.plan.preview.fee ? `Need ${abbreviate(merge.plan.preview.fee - company.gold)} more gold` : `${merge.plan.donors.length} leave${merge.plan.vouchers ? ` · +${merge.plan.vouchers} voucher` : ''}`}</small></span></button></div>}
 
-    <PostSheet open={sheet === 'post'} company={company} act={act} m={m} onClose={() => setSheet(null)} onNotice={onNotice} />
-    <Drawer open={sheet === 'merge' && !!merge && 'plan' in merge} onClose={() => setSheet(null)} title={merge && 'plan' in merge ? `Merge ${nameOf(merge.plan.keep)}?` : 'Merger'}>
-      {merge && 'plan' in merge && <>
-        <p className="fl-text">{merge.plan.donors.map(nameOf).join(' and ')} leave the payroll for +15% on {nameOf(merge.plan.keep)}{merge.plan.vouchers ? '. You get a free-hire voucher back' : ''}.</p>
-        <button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-merge-confirm-file onClick={() => {
-          const { keep, donors, includePinned } = merge.plan;
-          act(withReward(c => promoteAndPlace(c, keep.uid, donors.map(d => d.uid), { includePinned }), (b, a) => mergerMoment(b, a, keep.uid)), 'rankup');
-          setSheet(null); if (keep.uid !== uid) onGo(keep.uid);
-        }}>Merge · {abbreviate(merge.plan.preview.fee)} gold</button>
-        <button type="button" className="ds-btn ds-btn--ghost ds-press" onClick={() => setSheet(null)}>Keep all three</button>
-      </>}
-    </Drawer>
+    </>}
   </div>;
 }
 
 // ---------------------------------------------------------------- Overview: four key stats large, the rest one tap away
-function Overview({ company, act, m, onNotice }: { company: CompanyState; act: Act; m: MonsterInstance; onNotice: (s: string) => void }) {
+function Overview({ company, act, m, onNotice, renameAsk = 0 }: { company: CompanyState; act: Act; m: MonsterInstance; onNotice: (s: string) => void; renameAsk?: number }) {
   const s = monsterStats(company, m), spec = MONSTERS[m.type];
-  const [renaming, setRenaming] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState<string | null>(() => (renameAsk ? nameOf(m) : null));
+  useEffect(() => { if (renameAsk) setRenaming(nameOf(m)); }, [renameAsk]); // eslint-disable-line react-hooks/exhaustive-deps
   const fee = renameFee(company);
   const magic = spec.attack === 'magic';
   const stat = (id: string, label: string, v: string) => <span className="fl-stat" key={label}>{statArt(id) ? <img src={statArt(id)} alt="" /> : <span />}<span><small>{label}</small><b>{v}</b></span></span>;
@@ -237,7 +242,17 @@ function ForgeDock({ company, act, m, onNotice }: { company: CompanyState; act: 
 const mOf = (c: CompanyState, uid: string) => c.monsters.find(x => x.uid === uid);
 
 // ---------------------------------------------------------------- Post: a sheet of desks
-function PostSheet({ open, company, act, m, onClose, onNotice }: { open: boolean; company: CompanyState; act: Act; m: MonsterInstance; onClose: () => void; onNotice: (s: string) => void }) {
+function StepHead({ title, onBack }: { title: string; onBack: () => void }) {
+  // K1 Phase 3.1 (one back pattern): the step is on the back stack, so Back (the GO bar's, the phone's, Escape) closes it
+  // first; it has no button of its own, and focus starts on the step's heading.
+  useBack(true, onBack);
+  const head = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { head.current?.focus(); }, []);
+  return <div className="fl-stephead"><h4 ref={head} tabIndex={-1}>{title}</h4></div>;
+}
+
+/** v1.0 S3: posting happens inside the monster sheet (no sheet on a sheet) */
+function PostStep({ company, act, m, onClose, onNotice }: { company: CompanyState; act: Act; m: MonsterInstance; onClose: () => void; onNotice: (s: string) => void }) {
   const post = postingOf(company, m.uid);
   const fighting = (n: number) => company.raid?.dungeon === n && company.raid.stage === 'battle';
   const stuck = post && fighting(post.n);
@@ -261,13 +276,14 @@ function PostSheet({ open, company, act, m, onClose, onNotice }: { open: boolean
       <span className={`cr-fit${mine ? ' is-here' : ''}`}>{chip}</span>
     </button>;
   });
-  return <Drawer open={open} onClose={onClose} title={`Post ${nameOf(m)}`}>
+  return <section className="fl-step" id="fl-step" data-file-step="post" aria-label={`Post ${nameOf(m)}`}>
+    <StepHead title={`Post ${nameOf(m)}`} onBack={onClose} />
     <p className="cr-caption">{nameOf(m)} takes the most important open desk there: the Dungeon Heart first, then the boss rooms, then the minion rooms.</p>
     {rows}
     <button type="button" className="cr-dest ds-press" data-post-to="0" aria-disabled={!post || stuck ? true : undefined}
       onClick={() => (!post ? onClose() : stuck ? onNotice('Nobody joins or leaves a dungeon mid-fight.') : run(c => unstation(c, m.uid), `${nameOf(m)} is in the break room.`))}>
       <span><b>Break room</b><small>Off duty, keeps gear. Doesn’t fight or earn.</small></span><span className={`cr-fit${post ? '' : ' is-here'}`}>{post ? 'Send' : 'Here'}</span></button>
-  </Drawer>;
+  </section>;
 }
 
 // ---------------------------------------------------------------- Merge: the honest preview (Package B §7)

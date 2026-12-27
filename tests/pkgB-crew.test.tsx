@@ -6,6 +6,7 @@ import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { backStack } from '../src/v04/ui/nav';
 // @ts-ignore -- Node built-in test fixture; the browser app deliberately has no Node type dependency.
 import { readFileSync } from 'node:fs';
 import type { CompanyState } from '../src/v04/engine/company';
@@ -13,7 +14,7 @@ import { decodeSave } from '../src/v04/engine/save';
 import { equip, levelItem } from '../src/v04/engine/actions';
 import { applyForge, gearOptionsFor, optimiseFor, planForge, wornInOrder } from '../src/v04/engine/bulk';
 import { postOf, unstation } from '../src/v04/engine/dungeon';
-import { monsterPower, promoteAndPlace, staffAll } from '../src/v04/engine/staffing';
+import { autoMergeMonsters, monsterPower, promoteAndPlace, staffAll } from '../src/v04/engine/staffing';
 import type { MonsterInstance } from '../src/v04/engine/types';
 import type { Act } from '../src/v04/ui/act';
 import { CrewScreen } from '../src/v04/ui/CrewScreen';
@@ -245,7 +246,14 @@ describe('The monster file: every action is the engine call', () => {
     const m = strongest.find(x => postOf(c8, x.uid) && !(c8.raid?.stage === 'battle' && postOf(c8, x.uid)!.n === c8.raid.dungeon))!;
     openFile(m.uid);
     click($('[data-file-post]'));
-    expect(dialog(`Post ${m.name}`)).toBeTruthy();
+    // v1.0 S3: no sheet on a sheet - posting is a step inside the one monster sheet
+    expect(dialog(`Post ${m.name}`)).toBeFalsy();
+    expect($('[data-file-step="post"]')!.getAttribute('aria-label')).toBe(`Post ${m.name}`);
+    expect(document.activeElement?.tagName).toBe('H4'); // focus starts on the step's heading
+    expect($('[data-file-tab]')).toBeNull();
+    reactAct(() => { backStack.pop(); }); // the GO bar's ‹ Back closes the step
+    expect($('[data-file-step]')).toBeNull();
+    click($('[data-file-post]'));
     click($('[data-post-to="0"]'));
     expect(live.c).toEqual(unstation(c8, m.uid));
     click($('[data-file-post]'));
@@ -257,6 +265,20 @@ describe('The monster file: every action is the engine call', () => {
       expect(postOf(live.c, m.uid)).toEqual(postOf(staffAll(unstation(before, m.uid), { uids: [m.uid], only: n }).company, m.uid));
     }
   });
+  it('K1 one back pattern: the Post step has no in-page Back; Back closes the step, then the sheet', () => {
+    {
+      mount(<Live start={c8} />);
+      const m = strongest.find(x => postOf(c8, x.uid))!;
+      openFile(m.uid);
+      click($('[data-file-post]'));
+      expect($('[data-file-step="post"]')).toBeTruthy();
+      expect($('[data-file-back]')).toBeNull();
+      expect(document.activeElement?.tagName).toBe('H4');
+      reactAct(() => { backStack.pop(); });
+      expect($('[data-file-step]')).toBeNull();
+      expect(dialog('Personnel file')).toBeTruthy(); // the step closed, the sheet stays
+    }
+  });
   it('Pin sets "Keep my loadout"; the Overview shows the four key stats and renames through the engine', () => {
     mount(<Live start={c8} />);
     const m = strongest[2]!;
@@ -266,6 +288,35 @@ describe('The monster file: every action is the engine call', () => {
     click($('[data-file-tab="overview"]'));
     expect($$('.fl-key .fl-stat')).toHaveLength(4);
     expect($('[data-file-primary="post"]')).toBeTruthy();
+  });
+  it('v1.0 S3 nav depth: Rename is the pen by the name on every tab (it opens the Overview\'s name form)', () => {
+    mount(<Live start={c8} />);
+    const m = strongest[1]!;
+    openFile(m.uid);
+    click($('[data-file-tab="gear"]'));
+    const pen = $('[data-file-rename]')!;
+    expect(pen.getAttribute('aria-label')).toBe(`Rename ${m.name}`);
+    click(pen);
+    expect($('[data-file-tab="overview"]')!.getAttribute('aria-selected')).toBe('true');
+    expect(($('input[aria-label="New name"]') as HTMLInputElement).value).toBe(m.name);
+  });
+  it('v1.0 S3 nav depth: Arrange straight from the Staffing plan row opens the board in place (no sheet)', () => {
+    mount(<Live start={c8} />);
+    click($('[data-arrange-quick]'));
+    expect($('[data-inline-panel="Staffing plan"]')).toBeTruthy();
+    expect($('[data-arrange-open]')!.getAttribute('aria-expanded')).toBe('true');
+    expect($('[data-arrange-quick]')).toBeNull();
+    expect(dialog('Arrange posts')).toBeFalsy();
+  });
+  it.skipIf(V2_ACTIVE)('v1.0 S3 merge UX: Merge all ready opens the Mergers section (best first) and its confirm runs every merger', () => {
+    mount(<Live start={c8} />);
+    const btn = $('[data-merge-all]')!;
+    expect(btn).toBeTruthy();
+    click(btn);
+    expect($('[data-inline-panel="Auto-merge"]')).toBeTruthy();
+    expect($('[data-merge-ledger]')!.textContent).toContain('leave');
+    click($('[data-merge-confirm]'));
+    expect(live.c.monsters).toEqual(autoMergeMonsters(c8, { order: 'best' }).company.monsters);
   });
   it.skipIf(V2_ACTIVE)('the Merge tab previews the Merger auto-merge would make and merges it with promoteAndPlace', () => {
     const keeper = rosterRows(c8).find(r => r.todo === 'merge')!;

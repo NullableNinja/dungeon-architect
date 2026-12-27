@@ -3,7 +3,7 @@
 // project, 360×640 in the small one), with nothing pushed off screen; the whole-board view and its way back; the
 // boss-room plates keeping their text inside the box and under the stops; the Classic board in the same layout.
 import { readFileSync } from 'node:fs';
-import { button, dismissAway, expect, SAVE_KEY, test } from './session.mjs';
+import { button, dismissAway, expect, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const SETTINGS_KEY = 'dungeon-architect:v04:settings';
@@ -14,6 +14,7 @@ async function load(page, { board = 'diorama' } = {}) {
   }, { key: SAVE_KEY, raw: save('raid-roll'), skey: SETTINGS_KEY, settings: JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'off', board }) });
   await page.goto('./');
   await dismissAway(page);
+  await backToWhereItWas(page); // GO bar (K1): the game opens to the Town; GO resumes the raid, Dungeons shows the statement
   const doors = button(page, /^open the doors$/i);
   await doors.waitFor({ timeout: 20_000 });
   await doors.tap();
@@ -22,10 +23,11 @@ async function load(page, { board = 'diorama' } = {}) {
 }
 /** The board's height on screen, above the control row, as a share of the viewport; and what else must stay on it. */
 const measure = page => page.evaluate(() => {
-  const vh = innerHeight, q = s => document.querySelector(s)?.getBoundingClientRect();
+  // v0.34: with the GO bar the raid screen ends at the bar, so the share is of the space above it.
+  const vh = innerHeight - (document.querySelector('nav.k-gobar')?.getBoundingClientRect().height ?? 0), q = s => document.querySelector(s)?.getBoundingClientRect();
   const board = q('.v5-raid .v5-board-viewport'), controls = q('.v5-raid-controls'), strip = q('.rr-ticker'), content = document.querySelector('.v4-content');
   const clear = Math.max(0, Math.min(vh, board.bottom, controls.top) - Math.max(0, board.top));
-  return { share: clear / vh, boardH: board.height, stripBottom: strip.bottom, controlsTop: controls.top, controlsBottom: controls.bottom, vh,
+  return { share: clear / vh, boardH: board.height, stripBottom: strip.bottom, controlsTop: controls.top, controlsBottom: controls.bottom, vh, screenH: innerHeight,
     innerScroll: content ? content.scrollHeight - content.clientHeight : 0, docWidth: document.scrollingElement.scrollWidth, vw: innerWidth };
 });
 
@@ -39,6 +41,7 @@ test('the board takes most of the raid screen, and nothing is pushed off it', as
     const m = await measure(page);
     info.annotations.push({ type: 'board share', description: `${w}x${h}: ${(m.share * 100).toFixed(1)}% (board ${Math.round(m.boardH)} px)` });
     // Before this change: 35.5% at 390x844, 37.3% at 412x915, 32.5% clear of the control row at 360x640.
+    // Under the GO bar the share is of the space above the bar; S2 (s2-029) freed the raid's room, so the floors are back.
     expect(m.share, `${w}x${h} board share`).toBeGreaterThanOrEqual(h >= 800 ? 0.55 : 0.4);
     expect(m.stripBottom, `${w}x${h}: the narration sits above the control row`).toBeLessThanOrEqual(m.controlsTop + 1);
     expect(m.controlsBottom, `${w}x${h}: the control row is on screen`).toBeLessThanOrEqual(m.vh + 1);
@@ -126,10 +129,16 @@ test('the Classic board works in the new layout', async ({ app }, info) => {
   await expect(page.locator('[data-board-zoom]')).toHaveCount(0);
   const m = await measure(page);
   info.annotations.push({ type: 'classic board share', description: `${m.vw}x${m.vh}: ${(m.share * 100).toFixed(1)}%` });
-  expect(m.share).toBeGreaterThanOrEqual(m.vh >= 800 ? 0.55 : 0.4);
+  expect(m.share).toBeGreaterThanOrEqual(m.screenH >= 800 ? 0.55 : 0.4);
   expect(m.innerScroll).toBeLessThanOrEqual(1);
+  // Every announcement is recorded: under the GO bar (v0.34) the app opens on the Town first, so a queued toast (a level-up)
+  // can be announced right after the roll and replace it in the one live region. The roll must still have been said.
+  await page.evaluate(() => {
+    const live = document.getElementById('a11y-live'); window.__said = [];
+    new MutationObserver(() => window.__said.push(live.textContent ?? '')).observe(live, { childList: true, characterData: true, subtree: true });
+  });
   await button(page, /^(?:boss! )?roll dice$/i).tap();
-  await expect(page.locator('#a11y-live')).toHaveText(/Rolled \d/, { timeout: 10_000 });
+  await expect.poll(() => page.evaluate(() => window.__said.some(t => /Rolled \d/.test(t))), { timeout: 10_000 }).toBe(true);
 });
 
 // C8-01 (docs/audits/2026-12-26-v029-final-qa.md): the whole-board button (z-index 6000 inside the board) drew over the
@@ -143,6 +152,7 @@ test('C8-01: a raid pop-up covers the whole-board button', async ({ app }) => {
   }, { key: SAVE_KEY, raw: save('raid-pick'), skey: SETTINGS_KEY, settings: JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'off' }) });
   await page.goto('./');
   await dismissAway(page);
+  await backToWhereItWas(page); // GO bar (K1): the game opens to the Town; GO resumes the raid, Dungeons shows the statement
   const doors = button(page, /^open the doors$/i);
   if (await doors.isVisible({ timeout: 5_000 }).catch(() => false)) await doors.tap();
   await expect(page.locator('.v5-overlay').first()).toBeVisible({ timeout: 20_000 });

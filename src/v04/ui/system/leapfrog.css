@@ -1,0 +1,31 @@
+/*
+ * E9 leapfrog (the lead's ruling, 2026-12-27): the Head Office gauge (system/SideGauge.tsx) and the Dungeons card's
+ * clearance line (system/ClearanceLine.tsx). Lazy with the components. Tokens only (tests/v1-system-lint.test.ts).
+ * Sections: 1 tokens · 2 motion modes · 3 the gauge and the line
+ */
+
+/* =====================================================================================================================
+   1. Tokens
+   ================================================================================================================== */
+:root { --lf-mark: var(--role-select); }
+
+/* =====================================================================================================================
+   2. Motion modes: under Reduced the marks simply change
+   ================================================================================================================== */
+:root[data-motion='reduced'] .lf-gauge-track i { transition: none; }
+
+/* =====================================================================================================================
+   3. The gauge and the line
+   ================================================================================================================== */
+.lf-gauge { display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); }
+.lf-gauge-ends { display: flex; justify-content: space-between; font-size: var(--t-body); font-weight: 700; }
+.lf-gauge-ends small { display: block; font-size: var(--t-caption); font-weight: 400; opacity: 0.75; }
+.lf-gauge-ends span:last-child { text-align: right; }
+.lf-gauge-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s1); }
+.lf-gauge-track i { height: var(--s2); border-radius: var(--r-pill); background: var(--lf-mark); opacity: 0.18; transition: opacity var(--m-base) var(--e-out); }
+.lf-gauge-track i[data-on] { opacity: 1; }
+.lf-gauge-track i[data-mark="0"] { outline: 1px dashed var(--lf-mark); outline-offset: 1px; }
+.lf-gauge-text { margin: 0; text-align: center; font-size: var(--t-body); font-weight: 700; }
+.lf-gauge-line, .lf-clearance { margin: 0; font-size: var(--t-caption); }
+.lf-clearance { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.lf-clearance-go { min-height: 44px; padding: 0 var(--s3); border-radius: var(--r-chit); font: inherit; font-weight: 700; background: var(--role-action); }

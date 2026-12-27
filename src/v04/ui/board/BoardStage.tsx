@@ -25,7 +25,8 @@
  * (painted once); stand-ups are flat overlay elements as before. A frame budget drops props and decals for the rest of
  * the mount on a device that cannot keep up while the board moves (kitArt.ts FrameBudget).
  */
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { featureOn } from '../../engine/features'; // A1 trueScale (preview)
 import { CONTENT05, tileText, trapText } from '../../engine/content05';
 import { capacity, layoutOf, tempsAt } from '../../engine/dungeon';
 import { roomName } from '../../engine/content07';
@@ -290,10 +291,13 @@ export function placeStyle(c: Camera, wx: number, wy: number, size: number, anch
   const z = Math.round(s.y);
   if (anchor === 'tap') {
     const sz = size * c.zoom * s.k, w = Math.max(TAP_MIN, sz), h = Math.max(TAP_MIN, sz * Math.cos((c.tilt * Math.PI) / 180));
-    // S2 (the one-line Dungeons header): a stop's box that the board's top edge would cut starts at the edge, so a tap
-    // box never reaches over the header above the board (its art is unchanged; the box stays TAP_MIN tall).
+    // S2: a tap box never pokes over the board's top or bottom edge. A stop on the board whose box the edge would cut
+    // keeps the box inside (the one-line Dungeons header sits right above the board). A stop whose centre is off the
+    // board puts its box wholly outside, clipped, so a sliver of it never sits under the next stop's box (K1's Big Call
+    // axe report); focusing it still pans the camera to it. The art is unchanged; boxes stay TAP_MIN tall.
     const top = s.y - h / 2;
-    return { transform: `translate(${r2(s.x - w / 2)}px, ${r2(top < 0 && top + h > 0 ? 0 : top)}px)`, width: Math.round(w), height: Math.round(h), zIndex: z + 2000, hidden };
+    const y = s.y < 0 ? Math.min(top, -h) : s.y > view.h ? Math.max(top, view.h) : top < 0 ? 0 : top + h > view.h && view.h >= h ? view.h - h : top;
+    return { transform: `translate(${r2(s.x - w / 2)}px, ${r2(y)}px)`, width: Math.round(w), height: Math.round(h), zIndex: z + 2000, hidden };
   }
   // A name plate stays whole on screen (clamped to the viewport's sides). Raid room: it sits under the party and the
   // stops' tap targets (their markers and step coins read over it), so a plate never covers a stop.
@@ -313,6 +317,10 @@ export function placeStyle(c: Camera, wx: number, wy: number, size: number, anch
  * slabs, rooms and tap targets first and its stand-up art (monsters, traps, props, the landmark) one frame later, so
  * the browser's style and paint come in two tasks. Set by the statement's Back; the finished board is unchanged.
  */
+// A1 trueScale (preview switch): the standing monsters at true relative heights (a stand-size change only; the board is
+// unchanged, doc 78 §3.6). Lazy, so the entry carries none of it. A human adventurer stands about 45 px on a stand.
+const TrueMonster = lazy(() => import('../trueScaleSprite'));
+const TRUE_STAND = { display: 'contents', ['--true-human' as string]: '45px' } as CSSProperties;
 let stageNext = false;
 export const stageNextBoard = () => { stageNext = true; };
 /** Whether the next home board mount is staged (the page under it can wait a task too). */
@@ -334,6 +342,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   const budget = useRef<FrameBudget | null>(null);
   if (!budget.current) budget.current = new FrameBudget();
   const [lean, setLean] = useState(false);
+  const trueScale = featureOn('trueScale'); // A1 (preview)
   const [staged, setStaged] = useState(() => { if (follow || !stageNext) return true; stageNext = false; return false; });
   useEffect(() => {
     if (staged) return;
@@ -580,7 +589,9 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       const staff = (d.rooms[String(i)] ?? []).map(uid => company.monsters.find(m => m.uid === uid)).filter((m): m is NonNullable<typeof m> => !!m);
       const lead = staff.find(m => (monsterHp[m.uid] ?? 1) > 0) ?? staff[0];
       const down = (lead ? monsterHp[lead.uid] ?? 1 : 1) <= 0;
-      if (lead) standups.push(stand(`m${i}`, p.x, foot, 74, () => <>{base}<MonsterSprite look={lead.look} type={lead.type} className={down ? 'down' : ''} /></>, 'bs-monster', `${lead.look}|${lead.type}|${down}|${art?.base}`));
+      if (lead) standups.push(stand(`m${i}`, p.x, foot, 74, () => <>{base}{trueScale
+        ? <span style={TRUE_STAND}><Suspense fallback={<MonsterSprite look={lead.look} type={lead.type} className={down ? 'down' : ''} />}><TrueMonster look={lead.look} type={lead.type} className={down ? 'down' : ''} /></Suspense></span>
+        : <MonsterSprite look={lead.look} type={lead.type} className={down ? 'down' : ''} />}</>, 'bs-monster', `${lead.look}|${lead.type}|${down}|${art?.base}|${trueScale}`));
     } else if (tile.kind === 'trap') { const triggered = token?.at === i; standups.push(stand(`t${i}`, p.x, foot, 60, () => <TrapIcon trap={tile.trap ?? 'spikes'} level={tile.level} triggered={triggered} />, 'bs-trap', `${tile.trap}|${tile.level}|${triggered}`)); }
     else if (tile.kind === 'vault') standups.push(stand(`v${i}`, p.x, foot, 54, () => <BoardTileIcon id="vault" kit={kit} />, 'bs-chest', kit));
   });
@@ -651,7 +662,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       {tile.kind === 'minion_room' && !raidView && <span className={`bs-staff ${!filled ? 'empty' : filled >= desks ? 'full' : ''}`} aria-hidden="true" data-badge={`${filled}/${desks}`} />}
       {step && <span className="bs-step" data-hope={hope?.tiles.get(i)?.hope} aria-hidden="true" data-badge={step} style={coin} />}
       {tile.kind === 'minion_room' && manageable && postDecor?.(`room:${i}`)}
-      {tileDecor?.(i)}{/* v1.0 E3 live events */}
+      {tileDecor && <span className="bs-decor" aria-hidden="true" style={{ display: 'contents' }}>{tileDecor(i)}</span>}{/* v1.0 E3 live events; S2: decoration only (the tile's aria-label is its name, so text inside was never read and failed axe label-content-name-mismatch) */}
     </Tag>);
   });
 

@@ -298,7 +298,7 @@ export function mergeDivisions(data: unknown, placeholder: DivisionText[]): Merg
 // ---------- reading the files ----------
 export const TEXT07_FILES = ['directors', 'talents', 'careers', 'caseFiles', 'daily', 'audit', 'buyout', 'divisions'] as const;
 export type Text07File = typeof TEXT07_FILES[number];
-const files = import.meta.glob('../content/*.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+const files = import.meta.glob(['../content/*.json', '!../content/lootPools.json' /* heroes.ts imports it as JSON (K1 bundle pass) */], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
 /** A v0.7 text file: undefined while it is absent, null when it is not valid JSON, else the parsed value. */
 export const readText07 = (name: Text07File): unknown => parseText07(files[`../content/${name}.json`]);
 /** Raw file text to a merge input: undefined (absent) stays undefined; text that is not JSON becomes null. */

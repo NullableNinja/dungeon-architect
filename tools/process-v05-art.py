@@ -11,6 +11,10 @@
 - fx/<id>.webp          art-source/fx-library effects: horizontal strip of the entry's frames in manifest order,
                         each 160x160 (projectiles: body, trail = two simultaneous layers, not a sequence)
 - src/v04/engine/fx.json { id: { name, kind, frames, fps, loop, skillId, evolved, statusId, combo, element, anchor, parts? } }
+- characters/<look>.webp, monsters/<look>.webp from art-source/character-scale (CHARACTERS.md, true-scale redraws,
+                        1536x768 strips -> 512x256), replacing the old libraries' strip for each listed look
+- src/v04/engine/lookMetrics.json { characters|monsters: { look: [top, bottom] } }: where each look's art sits in its idle
+                        cell (fractions of the cell height, before the bake), for the trueScale sprite mode
 - src/v04/engine/monsterLooks.json { monsters: { monsterId: [ids] }, staff: [{ id, role }], hints: { id: actionHint } }
                         for ALL MONSTER_IDS in src/v04/engine/types.ts (the common eight and the 24 v0.7 types):
                         looks come from art-source/v05/monster-library and, when present, art-source/roster-library
@@ -39,6 +43,8 @@ Codex art stack (art wire 2026-12-23; also skipped while a manifest is absent) -
                           animated parts cropped to their boxes, the tileable strips and interior bands; boxes in
                           artLibrary.json `town`
 - v1/<id>.webp            doc 48 v1.0 art (art-source/v1-library) at the runtime sizes of the pieces they replace
+- stages/portrait/<biome>-<panel>.webp  portrait stages (art-source/biome-library/PORTRAIT.md) 1170x1560, <= 350 KB;
+                          artLibrary.json `portraitStages`
 - <spec.runtime>/<stem>.webp  stream A1 intake libraries (art-source/<library>/spec.json: bestiary/, events/), at the
                           spec row's runtime size; boxes in artLibrary.json[spec.key]
 - competitor/<id>.webp    doc 58 section 15 (art-source/competitor-library): CEOs and busts (baked afterwards), doors,
@@ -160,6 +166,46 @@ def pose_strip(sheet: Image.Image, ch: dict, anomalies: list[str], size: int = 2
     return strip
 
 
+# trueScale (Tommy 2026-12-27): where each look's art sits in its idle cell, so the game can draw characters at their true
+# relative heights instead of fit-to-box. LOOK_METRICS[group][look] = [top, bottom] as fractions of the cell height
+# (alpha > 40), measured on the in-memory strip before any die-cut bake. Written to src/v04/engine/lookMetrics.json.
+LOOK_METRICS: dict[str, dict[str, list[float]]] = {'characters': {}, 'monsters': {}}
+
+
+def record_metrics(group: str, look: str, strip: Image.Image) -> None:
+    size = strip.height
+    box = strip.crop((0, 0, size, size)).getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+    if box:
+        LOOK_METRICS[group][look] = [round(box[1] / size, 4), round(box[3] / size, 4)]
+
+
+def scale_overrides() -> dict[tuple[str, str], dict]:
+    """art-source/character-scale (CHARACTERS.md): looks redrawn on the shared true-scale canvas replace the old strips
+    one for one. {(group, look): entry}; the old libraries skip these looks and character_scale() writes them."""
+    path = root / 'art-source' / 'character-scale' / 'manifest.json'
+    if not path.exists():
+        return {}
+    group = {'hero': 'characters', 'monster': 'monsters'}
+    return {(group[e['kind']], e['look']): e for e in json.loads(path.read_text())['entries']}
+
+
+SCALE_OVERRIDES: dict[tuple[str, str], dict] = {}
+
+
+def character_scale(w: Writer, anomalies: list[str]) -> int:
+    """Each true-scale strip (1536x768: idle, action) -> <group>/<look>.webp at the runtime 512x256, measured for
+    lookMetrics like every other look (the die-cut bake follows, as for the old strips)."""
+    lib = root / 'art-source' / 'character-scale'
+    for (group, look), e in SCALE_OVERRIDES.items():
+        im = Image.open(lib / e['file']).convert('RGBA')
+        if im.size != (1536, 768):
+            anomalies.append(f"character-scale/{e['file']}: {im.size} is not 1536x768"); continue
+        strip = im.resize((512, 256), Image.LANCZOS)
+        w.save(strip, out / group / f'{look}.webp')
+        record_metrics(group, look, strip)
+    return len(SCALE_OVERRIDES)
+
+
 def load_library(lib: Path):
     """(manifest, {sheetId: RGBA image}) for a library folder, or None while its manifest.json is absent."""
     if not (lib / 'manifest.json').exists():
@@ -178,7 +224,9 @@ def characters(w: Writer, anomalies: list[str]) -> dict[str, list[str]]:
         strip = pose_strip(sheets[ch['sheetId']], ch, anomalies)
         if strip is None:
             continue
-        w.save(strip, out / 'characters' / f"{ch['id']}.webp")
+        if ('characters', ch['id']) not in SCALE_OVERRIDES:
+            w.save(strip, out / 'characters' / f"{ch['id']}.webp")
+            record_metrics('characters', ch['id'], strip)
         if ch['classId'] not in by_class:
             anomalies.append(f"{ch['id']}: unknown class {ch['classId']}")
             continue
@@ -221,7 +269,9 @@ def monsters(w: Writer, anomalies: list[str]) -> dict:
                     if not m or m['type'] != ch['monsterId']:
                         anomalies.append(f"{ch['id']}: roster look ids must be <monsterId>_01.._06")
                         continue
-                w.save(strip, out / 'monsters' / f"{ch['id']}.webp")
+                if ('monsters', ch['id']) not in SCALE_OVERRIDES:
+                    w.save(strip, out / 'monsters' / f"{ch['id']}.webp")
+                    record_metrics('monsters', ch['id'], strip)
                 looks['monsters'][ch['monsterId']].append(ch['id'])
                 found[ch['monsterId']] = found.get(ch['monsterId'], 0) + 1
                 if ch.get('actionHint'):
@@ -420,6 +470,14 @@ def biome(w: Writer, anomalies: list[str]) -> dict:
     if lib is None:
         return meta
     manifest, sheets = lib
+    stage_manifest = root / 'art-source' / 'biome-library' / 'stages' / 'manifest.json'
+    dedicated_v1 = set()
+    if stage_manifest.exists():
+        dedicated_v1 = {
+            (stage['biome'], stage['kind'])
+            for stage in json.loads(stage_manifest.read_text())['entries']
+            if stage['variant'] == 1 and not stage['existing']
+        }
     themes = set(ts_ids('THEME_IDS'))
     for t in manifest.get('themes', []):
         if t.get('division'):
@@ -431,6 +489,8 @@ def biome(w: Writer, anomalies: list[str]) -> dict:
         theme, kind = e.get('themeId'), e.get('kind')
         if theme not in kits:
             anomalies.append(f"biome-library/{e['id']}: unknown theme {theme}"); continue
+        if (theme, kind) in dedicated_v1:
+            continue  # stage_variants owns this output and its floor metadata
         im = crop(sheets[e['sheetId']], e['frames'][0])
         if kind in STAGE_KINDS:
             w.save(im.convert('RGB'), out / 'stages' / f'{theme}-{kind}.webp', (960, 640), quality=80)
@@ -808,7 +868,7 @@ def competitor(w: Writer, anomalies: list[str]) -> dict:
 
 # full-size tileable strips (doc 59 T1, plus the repaint's skyline depths and fog: TOWN_ART_REQUEST section 5)
 TOWN_STRIPS = {'sky', 'ridge', 'road', 'bunting', 'skyline-far', 'skyline-mid', 'skyline-near', 'fog'}
-TOWN_REPAINT_BATCHES = ('S1', 'S2', 'S3', 'S4', 'S5')
+TOWN_REPAINT_BATCHES = ('S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8')
 
 
 def _bbox_union(images: list[Image.Image], pad: int = 2) -> tuple[int, int, int, int] | None:
@@ -942,6 +1002,52 @@ def intake(w: Writer, anomalies: list[str]) -> dict:
     return {key: dict(sorted(section.items())) for key, section in sorted(meta.items())}
 
 
+PORTRAIT_MAX_BYTES = 350_000
+PORTRAIT_QUALITIES = (80, 76, 72, 68, 64, 60, 56)
+
+
+def _encode_under(im: Image.Image, path: Path) -> int:
+    """Encode an opaque stage at the highest quality in PORTRAIT_QUALITIES that fits PORTRAIT_MAX_BYTES."""
+    import io
+    for q in PORTRAIT_QUALITIES:
+        buf = io.BytesIO()
+        im.save(buf, 'WEBP', quality=q, method=6)
+        if buf.tell() <= PORTRAIT_MAX_BYTES or q == PORTRAIT_QUALITIES[-1]:
+            path.write_bytes(buf.getvalue())
+            return q
+
+
+def portrait_stages(w: Writer, anomalies: list[str]) -> dict:
+    """Portrait stages (art-source/biome-library/PORTRAIT.md, checked by validate.py --portrait):
+    portrait/<biome>/<panel>.png (1170x1560, opaque) -> stages/portrait/<biome>-<panel>.webp at the same size, at the
+    highest quality that fits 350 KB (encoded here, in order, so the size is known; cached like every other output).
+    meta[biome][panel] = { w, h, floorY, plate? } for the Competitor Analysis room."""
+    lib = root / 'art-source' / 'biome-library' / 'portrait'
+    if not (lib / 'manifest.json').exists():
+        return {}
+    meta: dict = {}
+    for e in json.loads((lib / 'manifest.json').read_text())['entries']:
+        im = Image.open(lib / e['file']).convert('RGB')
+        if im.size != (e['w'], e['h']):
+            anomalies.append(f"biome-library/portrait/{e['file']}: {im.size} is not {e['w']}x{e['h']}"); continue
+        path = out / 'stages' / 'portrait' / f"{e['biome']}-{e['panel']}.webp"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        rel = path.relative_to(out).as_posix()
+        key = 'portrait:' + hashlib.sha256(f'{im.size}|{PORTRAIT_QUALITIES}|{PORTRAIT_MAX_BYTES}|'.encode() + im.tobytes()).hexdigest()
+        w.paths.append(path)
+        w.keys[rel] = key
+        if w.cache.get(rel) == key and path.exists():
+            w.skipped += 1
+        else:
+            if _encode_under(im, path) == PORTRAIT_QUALITIES[-1] and path.stat().st_size > PORTRAIT_MAX_BYTES:
+                anomalies.append(f"biome-library/portrait/{e['file']}: {path.stat().st_size:,} bytes even at the lowest quality")
+        item = {'w': e['w'], 'h': e['h'], 'floorY': e['floor_y']}
+        if e.get('plate'):
+            item['plate'] = {k: e['plate'][k] for k in ('x', 'y', 'w', 'h')}
+        meta.setdefault(e['biome'], {})[e['panel']] = item
+    return {b: dict(p) for b, p in sorted(meta.items())}
+
+
 def scenery(w: Writer, anomalies: list[str]) -> None:
     for f in sorted((src / 'effects').glob('*.webp')):
         w.save(Image.open(f).convert('RGBA'), out / 'effects' / f.name, (256, 256))
@@ -979,8 +1085,11 @@ def main(argv: list[str] | None = None) -> None:
     anomalies: list[str] = []
     with ProcessPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
         w = Writer(pool, cache)
+        SCALE_OVERRIDES.clear()
+        SCALE_OVERRIDES.update(scale_overrides())
         by_class = characters(w, anomalies)
         looks = monsters(w, anomalies)
+        character_scale(w, anomalies)
         dirs = directors(w, anomalies)
         comp = company(w, anomalies)
         fx_meta = fx(w, anomalies)
@@ -992,6 +1101,9 @@ def main(argv: list[str] | None = None) -> None:
                    'paperKit': paper_kit(w, anomalies), 'boardKit': board_kits(w, anomalies, sorted(legacy_boards)),
                    'town': town(w, anomalies), 'competitor': competitor(w, anomalies), 'v1': v1_library(w, anomalies)}
         extra = intake(w, anomalies)
+        stages_p = portrait_stages(w, anomalies)
+        if stages_p:
+            extra['portraitStages'] = stages_p
         clash = set(extra) & set(library)
         if clash:
             raise SystemExit(f'intake spec keys clash with artLibrary.json sections: {sorted(clash)}')
@@ -1011,6 +1123,8 @@ def main(argv: list[str] | None = None) -> None:
     (engine / 'fx.json').write_text(json.dumps(fx_meta, indent=1) + '\n')
     (engine / 'monsterLooks.json').write_text(json.dumps(looks, indent=1) + '\n')
     (engine / 'artLibrary.json').write_text(json.dumps(library, indent=1) + '\n')
+    metrics = {g: dict(sorted(v.items())) for g, v in LOOK_METRICS.items()}
+    (engine / 'lookMetrics.json').write_text(json.dumps(metrics, separators=(',', ':')) + '\n')
     print(f'encoded {len(w.pending)}, unchanged {w.skipped}, removed {len(stale)} stale')
 
     total = sum(p.stat().st_size for p in written)

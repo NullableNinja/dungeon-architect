@@ -86,9 +86,14 @@ describe(`every feature is at most ${MAX_FEATURE_TAPS} taps from Town, under one
 });
 
 describe(`Town is at most ${MAX_TOWN_TAPS} tap from every screen, sheet and full screen (the bar stays visible)`, () => {
-  const covered = [...ROUTES.filter(f => !f.bar).map(f => f.id), ...(AUTO_OVERLAYS.bar ? [] : ['automatic overlays'])];
-  if (BAR_ABOVE_SHEETS_LANDED) it('every row keeps the bar tappable', () => { expect(covered, 'rows that still cover the bar').toEqual([]); });
-  else {
+  const live = ROUTES.filter(f => !f.preview);
+  const covered = [...live.filter(f => !f.bar && !f.barException).map(f => f.id), ...(AUTO_OVERLAYS.bar ? [] : ['automatic overlays'])];
+  if (BAR_ABOVE_SHEETS_LANDED) {
+    it('every live place keeps the bar tappable, except a place with a ruling', () => { expect(covered, 'rows that cover the bar').toEqual([]); });
+    it('an exception names its ruling, and only covers the bar where it must', () => {
+      for (const f of live.filter(r => r.barException)) { expect(f.bar, f.id).toBe(false); expect(f.barException, f.id).toMatch(/ruling/); }
+    });
+  } else {
     it.todo(`${covered.length} surfaces cover the bar (2+ taps to Town): ${covered.join(', ')} (${BAR_TODO})`);
     it('rooms and inline places keep the bar (only sheets, full screens and what sits in them may cover it until K1 lands)', () => {
       expect(ROUTES.filter(f => !f.bar && (f.kind === 'R' || f.kind === 'D')).map(f => f.id)).toEqual([]);

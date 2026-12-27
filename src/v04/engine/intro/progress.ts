@@ -9,6 +9,7 @@ import { featureOn } from '../features';
 import { STARTER_MONSTERS } from '../data';
 import { BEAT_CARDS, BEAT_IDS, COACH_MARKS, beatIndex, coachMark, laterBeat, type BeatCard, type BeatId, type CoachMark, type CoachTarget } from './beats';
 import type { IntroState } from './state';
+import { actsAllows } from '../acts/state'; // C3: the Tavern's act gate
 
 // ---------- is the walkthrough running ----------
 
@@ -158,6 +159,8 @@ export const INTRO_OPENS = {
   // Hiring lives in the Monster Mixer from 2026-12-27: `town_mixer` lights its Town card at b4. `town_tavern` is kept for
   // the old Tavern card until the Town ships the Mixer; the adventurers' Tavern itself waits with `town_others`.
   town_mixer: 'b4', town_tavern: 'b4', town_others: 'end', tavern_bulk: 'end',
+  // The adventurers' Tavern (the hero side, Tommy's "two sides") opens with the Ready prompt, introduced by `b11.heroes`.
+  town_heroes: 'b11',
   // HQ: rank and Might only.
   hq_might: 'b5', hq_rank: 'b5', hq_other_attributes: 'end', hq_other_rows: 'end',
   // Dungeons: the boss-room post and the supervisor.
@@ -173,6 +176,7 @@ export const INTRO_FEATURES = Object.keys(INTRO_OPENS) as IntroFeature[];
  * off, no slice, done or skipped), so every other company is unaffected. Rooms consult this before `isUnlocked`.
  */
 export function introAllows(c: CompanyState, feature: IntroFeature): boolean {
+  if (feature === 'town_heroes' && !actsAllows(c, 'tavern')) return false; // C3 (Tommy 2026-12-27): with `acts` on, the Tavern waits for Act 2 (the HQ D3 clear)
   if (!introActive(c)) return true;
   const opens = INTRO_OPENS[feature];
   if (opens === 'end') return false;

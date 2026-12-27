@@ -5,6 +5,7 @@ import { finiteCap } from './finite'; // v0.9.2 R-002
 import { CONTENT } from './content';
 import { CONTENT05, type StoryParty } from './content05';
 import { applyPersonality } from './party';
+import { names2 } from './names2Hook'; // names2 (its own chunk)
 import { gearStats } from './economy';
 import { rollAffix } from './forge';
 import { gearDef } from './content';
@@ -158,7 +159,13 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
     members = classIds.map((classId, i) => {
       const personality = pick(personalities);
       const title = pick(classes.find(c => c.id === classId)?.titles ?? ['']);
-      const name = i === 0 && leader ? leader.name : `${title} ${pick(firstNames)}`.trim();
+      // Today's draws, exactly as before: no first-name draw for the champion leader (Q2: an extra draw here shifted every
+      // later roll of a leader party). names2 then renames from its own stream, so turning it on moves no other roll.
+      const old = i === 0 && leader ? leader.name : `${title} ${pick(firstNames)}`.trim();
+      // names2: a name whose title agrees with it, and with the look it will get (looks are keyed by name, below).
+      const n2 = names2();
+      const name = i === 0 && leader ? leader.name : !n2 ? old
+        : n2.heroName2(`${seed}:${n}:${raid}:${replay ? 'r' : 's'}:${i}`, classId, personality.id, full => pickAppearance(classId, `${seed}:${n}:${raid}:${replay ? 'r' : 's'}:${i}:${full}`)).full;
       return { name, classId, personalityId: personality.id, line: pick(personality.barks.enter), key: i === 0 && leader ? `champion:${leader.name}` : undefined };
     });
     members = dedupeLines(members, personalities); // v1.0 W7 (DANA-05): no two heroes in one party say the same line

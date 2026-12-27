@@ -38,7 +38,7 @@ import { isUnlocked } from './unlocks';
  * `staffing` (the Staffing plan), `boss` (point at an empty boss room on the plan), `chair` (the Director's Chair) and
  * `apply` (do the paid fix in place, as Get Stronger does).
  */
-export type StepGo = GoalLink | { staffing: true } | { boss: BossGate; n: number } | { chair: number } | { apply: true } | { resume: true } | { defend: true };
+export type StepGo = GoalLink | { staffing: true } | { boss: BossGate; n: number } | { chair: number } | { apply: true } | { resume: true } | { defend: true } | { place: 'tavern' | 'notices' };
 export interface NextStep {
   id: string;
   /** The action, short enough for the Now cell ("Post 9 idle monsters"). */

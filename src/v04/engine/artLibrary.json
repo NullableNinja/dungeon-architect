@@ -156,8 +156,8 @@
      "estimated": true
     },
     "battle": {
-     "floorTop": 0.6152,
-     "floorHeight": 0.3848,
+     "floorTop": 0.6494,
+     "floorHeight": 0.3506,
      "estimated": false
     }
    },
@@ -200,9 +200,9 @@
      "estimated": true
     },
     "battle": {
-     "floorTop": 0.5898,
-     "floorHeight": 0.4102,
-     "estimated": true
+     "floorTop": 0.6318,
+     "floorHeight": 0.3682,
+     "estimated": false
     }
    },
    "executive": {
@@ -228,11 +228,6 @@
     }
    },
    "foundry": {
-    "battle": {
-     "floorTop": 0.582,
-     "floorHeight": 0.418,
-     "estimated": true
-    },
     "boss_mini": {
      "floorTop": 0.6152,
      "floorHeight": 0.3848,
@@ -247,6 +242,11 @@
      "floorTop": 0.6641,
      "floorHeight": 0.3359,
      "estimated": true
+    },
+    "battle": {
+     "floorTop": 0.6221,
+     "floorHeight": 0.3779,
+     "estimated": false
     }
    },
    "hr": {
@@ -404,11 +404,6 @@
     }
    },
    "sewer": {
-    "battle": {
-     "floorTop": 0.6094,
-     "floorHeight": 0.3906,
-     "estimated": true
-    },
     "boss_mini": {
      "floorTop": 0.6094,
      "floorHeight": 0.3906,
@@ -423,6 +418,11 @@
      "floorTop": 0.6191,
      "floorHeight": 0.3809,
      "estimated": true
+    },
+    "battle": {
+     "floorTop": 0.5996,
+     "floorHeight": 0.4004,
+     "estimated": false
     }
    },
    "tower": {
@@ -458,15 +458,15 @@
      "floorHeight": 0.4023,
      "estimated": true
     },
-    "boss_final": {
-     "floorTop": 0.6289,
-     "floorHeight": 0.3711,
-     "estimated": true
-    },
     "battle": {
-     "floorTop": 0.6055,
-     "floorHeight": 0.3945,
-     "estimated": true
+     "floorTop": 0.6436,
+     "floorHeight": 0.3564,
+     "estimated": false
+    },
+    "boss_final": {
+     "floorTop": 0.6338,
+     "floorHeight": 0.3662,
+     "estimated": false
     }
    }
   },
@@ -755,26 +755,26 @@
     "battle": [
      {
       "place": "The Boiler Annex",
-      "floorTop": 0.6152,
-      "floorHeight": 0.3848,
-      "estimated": false
-     },
-     {
-      "place": "The Mop Closet Bullpen",
       "floorTop": 0.6494,
       "floorHeight": 0.3506,
       "estimated": false
      },
      {
-      "place": "The Fuse Room",
-      "floorTop": 0.6143,
-      "floorHeight": 0.3857,
+      "place": "The Mop Closet Bullpen",
+      "floorTop": 0.6367,
+      "floorHeight": 0.3633,
       "estimated": false
      },
      {
-      "place": "Lost Property Cage",
-      "floorTop": 0.5879,
-      "floorHeight": 0.4121,
+      "place": "The Fuse Room",
+      "floorTop": 0.6582,
+      "floorHeight": 0.3418,
+      "estimated": false
+     },
+     {
+      "place": "The Copy Room",
+      "floorTop": 0.6348,
+      "floorHeight": 0.3652,
       "estimated": false
      }
     ],
@@ -844,9 +844,9 @@
       "estimated": false
      },
      {
-      "place": "Main Boiler Floor",
-      "floorTop": 0.6309,
-      "floorHeight": 0.3691,
+      "place": "The Payroll Clock",
+      "floorTop": 0.6377,
+      "floorHeight": 0.3623,
       "estimated": false
      },
      {
@@ -966,27 +966,27 @@
    "crypt": {
     "battle": [
      {
-      "place": "The Vestry",
-      "floorTop": 0.5898,
-      "floorHeight": 0.4102,
-      "estimated": true
-     },
-     {
-      "place": "The Urn Store",
-      "floorTop": 0.584,
-      "floorHeight": 0.416,
+      "place": "Expired Contracts",
+      "floorTop": 0.6318,
+      "floorHeight": 0.3682,
       "estimated": false
      },
      {
-      "place": "The Filing Catacomb",
-      "floorTop": 0.6553,
-      "floorHeight": 0.3447,
+      "place": "Bone Inventory",
+      "floorTop": 0.6289,
+      "floorHeight": 0.3711,
+      "estimated": false
+     },
+     {
+      "place": "Shift Handover",
+      "floorTop": 0.6191,
+      "floorHeight": 0.3809,
       "estimated": false
      },
      {
       "place": "The Overflow Ossuary",
-      "floorTop": 0.6191,
-      "floorHeight": 0.3809,
+      "floorTop": 0.6523,
+      "floorHeight": 0.3477,
       "estimated": false
      }
     ],
@@ -1050,9 +1050,9 @@
       "estimated": true
      },
      {
-      "place": "The Great Filing Sarcophagus",
-      "floorTop": 0.5684,
-      "floorHeight": 0.4316,
+      "place": "The Director's Archive",
+      "floorTop": 0.6338,
+      "floorHeight": 0.3662,
       "estimated": false
      },
      {
@@ -1179,26 +1179,26 @@
     "battle": [
      {
       "place": "the forge floor",
-      "floorTop": 0.582,
-      "floorHeight": 0.418,
-      "estimated": true
+      "floorTop": 0.6221,
+      "floorHeight": 0.3779,
+      "estimated": false
      },
      {
       "place": "The Casting Line",
-      "floorTop": 0.6475,
-      "floorHeight": 0.3525,
+      "floorTop": 0.623,
+      "floorHeight": 0.377,
       "estimated": false
      },
      {
       "place": "The Slag Yard",
-      "floorTop": 0.6406,
-      "floorHeight": 0.3594,
+      "floorTop": 0.6318,
+      "floorHeight": 0.3682,
       "estimated": false
      },
      {
       "place": "The Tool Crib",
-      "floorTop": 0.583,
-      "floorHeight": 0.417,
+      "floorTop": 0.6172,
+      "floorHeight": 0.3828,
       "estimated": false
      }
     ],
@@ -1269,8 +1269,8 @@
      },
      {
       "place": "The Crucible Pour",
-      "floorTop": 0.6074,
-      "floorHeight": 0.3926,
+      "floorTop": 0.6211,
+      "floorHeight": 0.3789,
       "estimated": false
      },
      {
@@ -2026,27 +2026,27 @@
    "sewer": {
     "battle": [
      {
-      "place": "the valve junction",
-      "floorTop": 0.6094,
-      "floorHeight": 0.3906,
-      "estimated": true
+      "place": "Valve Junction \u00b7 Shift Dispatch",
+      "floorTop": 0.5996,
+      "floorHeight": 0.4004,
+      "estimated": false
      },
      {
       "place": "The Overflow Channel",
-      "floorTop": 0.6211,
-      "floorHeight": 0.3789,
+      "floorTop": 0.6201,
+      "floorHeight": 0.3799,
       "estimated": false
      },
      {
       "place": "The Grate Gallery",
-      "floorTop": 0.5654,
-      "floorHeight": 0.4346,
+      "floorTop": 0.6055,
+      "floorHeight": 0.3945,
       "estimated": false
      },
      {
       "place": "Lost Ducks Office",
-      "floorTop": 0.5713,
-      "floorHeight": 0.4287,
+      "floorTop": 0.5996,
+      "floorHeight": 0.4004,
       "estimated": false
      }
     ],
@@ -2123,8 +2123,8 @@
      },
      {
       "place": "The Treatment Plant",
-      "floorTop": 0.5791,
-      "floorHeight": 0.4209,
+      "floorTop": 0.6025,
+      "floorHeight": 0.3975,
       "estimated": false
      }
     ]
@@ -2238,27 +2238,27 @@
    "vault": {
     "battle": [
      {
-      "place": "the strongroom",
-      "floorTop": 0.6055,
-      "floorHeight": 0.3945,
-      "estimated": true
+      "place": "The Strongroom \u00b7 Night Deposit",
+      "floorTop": 0.6436,
+      "floorHeight": 0.3564,
+      "estimated": false
      },
      {
       "place": "The Counting House",
-      "floorTop": 0.5918,
-      "floorHeight": 0.4082,
+      "floorTop": 0.6113,
+      "floorHeight": 0.3887,
       "estimated": false
      },
      {
       "place": "Deposit Box Corridor",
-      "floorTop": 0.6699,
-      "floorHeight": 0.3301,
+      "floorTop": 0.623,
+      "floorHeight": 0.377,
       "estimated": false
      },
      {
       "place": "The Coin Laundry",
-      "floorTop": 0.666,
-      "floorHeight": 0.334,
+      "floorTop": 0.5938,
+      "floorHeight": 0.4062,
       "estimated": false
      }
     ],
@@ -2316,10 +2316,10 @@
     ],
     "boss_final": [
      {
-      "place": "the heart vault",
-      "floorTop": 0.6289,
-      "floorHeight": 0.3711,
-      "estimated": true
+      "place": "The Infernal Audit",
+      "floorTop": 0.6338,
+      "floorHeight": 0.3662,
+      "estimated": false
      },
      {
       "place": "The Vault Door",
@@ -4311,6 +4311,29 @@
     }
    }
   },
+  "mixer": {
+   "w": 600,
+   "h": 900,
+   "emblem": {
+    "x": 253,
+    "y": 458,
+    "w": 96,
+    "h": 155
+   },
+   "door": {
+    "x": 382,
+    "y": 680,
+    "w": 161,
+    "h": 190
+   },
+   "top": 29,
+   "lit": {
+    "x": 25,
+    "y": 156,
+    "w": 552,
+    "h": 737
+   }
+  },
   "noticeboard": {
    "w": 216,
    "h": 398,
@@ -4404,6 +4427,29 @@
   "skyline-near": {
    "w": 2048,
    "h": 420
+  },
+  "store": {
+   "w": 600,
+   "h": 900,
+   "emblem": {
+    "x": 253,
+    "y": 330,
+    "w": 93,
+    "h": 132
+   },
+   "door": {
+    "x": 48,
+    "y": 680,
+    "w": 130,
+    "h": 190
+   },
+   "top": 23,
+   "lit": {
+    "x": 60,
+    "y": 157,
+    "w": 475,
+    "h": 742
+   }
   },
   "tavern": {
    "w": 680,
@@ -4798,5 +4844,545 @@
   "incident_mandatory_fun",
   "nemesis_trophy",
   "stamp_nemesis_defeated"
- ]
+ ],
+ "bestiary": {
+  "accessory_epic": {
+   "w": 160,
+   "h": 160,
+   "baked": true
+  },
+  "accessory_legendary": {
+   "w": 160,
+   "h": 160,
+   "baked": true
+  },
+  "accessory_mythic": {
+   "w": 160,
+   "h": 160,
+   "baked": true
+  },
+  "accessory_rare": {
+   "w": 160,
+   "h": 160,
+   "baked": true
+  },
+  "accessory_uncommon": {
+   "w": 160,
+   "h": 160,
+   "baked": true
+  },
+  "bio_frame": {
+   "w": 240,
+   "h": 260,
+   "window": {
+    "x": 12,
+    "y": 12,
+    "w": 216,
+    "h": 216
+   }
+  },
+  "folder_classified": {
+   "w": 216,
+   "h": 216
+  },
+  "frame_common": {
+   "w": 240,
+   "h": 260,
+   "window": {
+    "x": 12,
+    "y": 12,
+    "w": 216,
+    "h": 216
+   }
+  },
+  "frame_epic": {
+   "w": 240,
+   "h": 260,
+   "window": {
+    "x": 12,
+    "y": 12,
+    "w": 216,
+    "h": 216
+   }
+  },
+  "frame_legendary": {
+   "w": 240,
+   "h": 260,
+   "window": {
+    "x": 12,
+    "y": 12,
+    "w": 216,
+    "h": 216
+   }
+  },
+  "frame_mythic": {
+   "w": 240,
+   "h": 260,
+   "window": {
+    "x": 12,
+    "y": 12,
+    "w": 216,
+    "h": 216
+   }
+  },
+  "frame_rare": {
+   "w": 240,
+   "h": 260,
+   "window": {
+    "x": 12,
+    "y": 12,
+    "w": 216,
+    "h": 216
+   }
+  },
+  "frame_uncommon": {
+   "w": 240,
+   "h": 260,
+   "window": {
+    "x": 12,
+    "y": 12,
+    "w": 216,
+    "h": 216
+   }
+  },
+  "poster_paper": {
+   "w": 720,
+   "h": 1040
+  },
+  "wing_board": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "wing_crew": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "wing_grades": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "wing_sites": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "wing_visitors": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  }
+ },
+ "events": {
+  "banner-fire_drill": {
+   "w": 640,
+   "h": 240
+  },
+  "banner-rain_check": {
+   "w": 640,
+   "h": 240
+  },
+  "banner-shred_week": {
+   "w": 640,
+   "h": 240
+  },
+  "finale-shred_week": {
+   "w": 960,
+   "h": 640
+  },
+  "icon-brownie_point": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "icon-raffle_ticket": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "icon-swag_bag": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "icon-ticket_stub": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "jackpot-big_bin": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "jackpot-discretionary_fund": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "jackpot-filing_cabinet": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "jackpot-podium": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "jackpot-punch_bowl": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "shredder-bin": {
+   "w": 72,
+   "h": 128,
+   "frames": 9
+  },
+  "shredder-machine": {
+   "w": 680,
+   "h": 940
+  },
+  "shredder-memo": {
+   "w": 48,
+   "h": 48,
+   "baked": true
+  },
+  "shredder-mouth": {
+   "w": 176,
+   "h": 48
+  },
+  "shredder-peg": {
+   "w": 32,
+   "h": 16
+  },
+  "sticker-agenda_item": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "sticker-budget_line": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "sticker-confidential_bin": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "sticker-party_invite": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  },
+  "sticker-receipt": {
+   "w": 128,
+   "h": 128,
+   "baked": true
+  }
+ },
+ "portraitStages": {
+  "basement": {
+   "walk_1": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 493,
+     "y": 706,
+     "w": 185,
+     "h": 63
+    }
+   },
+   "walk_2": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 499,
+     "y": 688,
+     "w": 172,
+     "h": 76
+    }
+   },
+   "walk_3": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 504,
+     "y": 699,
+     "w": 161,
+     "h": 54
+    }
+   },
+   "walk_4": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 510,
+     "y": 693,
+     "w": 148,
+     "h": 57
+    }
+   },
+   "secret": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370
+   },
+   "ceo": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370
+   }
+  },
+  "crypt": {
+   "walk_1": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 469,
+     "y": 690,
+     "w": 240,
+     "h": 61
+    }
+   },
+   "walk_2": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 466,
+     "y": 688,
+     "w": 240,
+     "h": 62
+    }
+   },
+   "walk_3": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 464,
+     "y": 690,
+     "w": 242,
+     "h": 59
+    }
+   },
+   "walk_4": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 466,
+     "y": 680,
+     "w": 238,
+     "h": 67
+    }
+   },
+   "secret": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370
+   },
+   "ceo": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 469,
+     "y": 679,
+     "w": 233,
+     "h": 72
+    }
+   }
+  },
+  "postal": {
+   "walk_1": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 510,
+     "y": 688,
+     "w": 224,
+     "h": 51
+    }
+   },
+   "walk_2": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 463,
+     "y": 702,
+     "w": 242,
+     "h": 50
+    }
+   },
+   "walk_3": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 490,
+     "y": 686,
+     "w": 190,
+     "h": 56
+    }
+   },
+   "walk_4": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 475,
+     "y": 675,
+     "w": 243,
+     "h": 69
+    }
+   },
+   "secret": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370
+   },
+   "ceo": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370
+   }
+  },
+  "sewer": {
+   "walk_1": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 464,
+     "y": 679,
+     "w": 236,
+     "h": 68
+    }
+   },
+   "walk_2": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 462,
+     "y": 696,
+     "w": 246,
+     "h": 58
+    }
+   },
+   "walk_3": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 478,
+     "y": 686,
+     "w": 215,
+     "h": 61
+    }
+   },
+   "walk_4": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 470,
+     "y": 702,
+     "w": 232,
+     "h": 49
+    }
+   },
+   "secret": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370
+   },
+   "ceo": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 499,
+     "y": 697,
+     "w": 172,
+     "h": 63
+    }
+   }
+  },
+  "vault": {
+   "walk_1": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 435,
+     "y": 669,
+     "w": 299,
+     "h": 93
+    }
+   },
+   "walk_2": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 468,
+     "y": 679,
+     "w": 240,
+     "h": 81
+    }
+   },
+   "walk_3": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 459,
+     "y": 679,
+     "w": 252,
+     "h": 84
+    }
+   },
+   "walk_4": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 450,
+     "y": 683,
+     "w": 271,
+     "h": 73
+    }
+   },
+   "secret": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370
+   },
+   "ceo": {
+    "w": 1170,
+    "h": 1560,
+    "floorY": 1370,
+    "plate": {
+     "x": 433,
+     "y": 651,
+     "w": 304,
+     "h": 101
+    }
+   }
+  }
+ }
 }

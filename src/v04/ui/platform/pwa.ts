@@ -49,6 +49,7 @@ export async function registerServiceWorker(opts: RegisterOptions = {}): Promise
   if (delay > 0) await new Promise<void>(resolve => win.setTimeout(resolve, delay));
   let reg: Reg;
   try { reg = await container.register('./sw.js', { scope: './' }); } catch { return null; } // private mode, blocked: the game still runs online
+  if (!reg) return null; // a runner or policy that stubs register() to resolve to nothing: same, the game runs online
   // A worker that installed while an older one controls this page is an update; the very first install is not.
   const watch = (w: Reg['installing']) => {
     if (!w) return;

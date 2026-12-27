@@ -248,3 +248,20 @@
 .tv-hero b { display: block; color: var(--ds-text); font: 800 var(--t-body)/1.2 var(--f-body); }
 .tv-hero small { color: var(--ds-text-2); font: 600 var(--t-caption)/1.25 var(--f-body); }
 .tv-hero[data-away] { box-shadow: inset 0 0 0 2px var(--v9-mustard); }
+/* the hero side (Tavern Heroes): a row opens the hero's sheet; Train buys Max affordable */
+/* Head Office · Market Intel: a bonus row is a hero row without the glyph column */
+.ho-bonus { grid-template-columns: minmax(0, 1fr) auto; }
+.ho-bonus-copy { min-width: 0; }
+.tv-hero-open { min-width: 0; min-height: var(--tap); padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.tv-train { min-width: 96px; padding-inline: var(--s3); }
+.tv-train .k-btn-sub { font: 700 var(--t-caption)/1.1 var(--f-body); }
+.tv-sheet { display: grid; gap: var(--s3); }
+.tv-sheet-head { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: var(--s2); margin: 0; }
+.tv-sheet-head b { display: block; color: var(--ds-text); font: 800 var(--t-body)/1.2 var(--f-body); }
+.tv-sheet-head small, .tv-slot small, .tv-spare small { color: var(--ds-text-2); font: 600 var(--t-caption)/1.25 var(--f-body); }
+.tv-slots, .tv-spares { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.tv-slot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+.tv-slot b { display: block; color: var(--ds-text); font: 800 var(--t-body)/1.2 var(--f-body); }
+.tv-spares { grid-column: 1 / -1; }
+.tv-spare { display: grid; width: 100%; min-height: var(--tap); padding: var(--s2); border: 0; border-radius: var(--r-card); background: var(--surface-sheet); text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1px var(--edge); }
+.tv-spare b { color: var(--ds-text); font: 800 var(--t-caption)/1.2 var(--f-body); }

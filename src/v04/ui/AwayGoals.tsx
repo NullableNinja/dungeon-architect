@@ -1,5 +1,5 @@
 import { OFFLINE, offlinePayHours } from '../engine/data05';
-import { resumeRaid, startDefend } from './help/runStep'; // H1 h1-021, h1-022
+import { navigateTo, resumeRaid, startDefend } from './help/runStep'; // H1 h1-021, h1-022, h1-025
 import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { EMPIRE_RULES } from '../engine/branchRules'; // Package C rules batch 1: the in-tray
 import { requestBranchOffices } from './empire/branchRequest'; // Package C step 4 (DEMO-1: the small module, bundle budget)
@@ -163,7 +163,7 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
     ? `${paid >= EMPIRE_RULES.trayHours ? `In-tray: ${Math.round(EMPIRE_RULES.trayHours * 60)} min of takings · full, waiting for you` : `In-tray ${Math.round(fullW)}% full · ${Math.round((EMPIRE_RULES.trayHours - paid) * 60)} min of room left`}. Branches fill it for ${Math.round(EMPIRE_RULES.trayHours * 60)} min after you leave, then wait. Nothing is lost.`
     : s.awayHours > OFFLINE.fullHours ? `Supervisors earn full pay while you play and for ${Math.round(OFFLINE.fullHours * 60)} min after you leave, then less and less: this stretch paid about ${Math.round(paid * 60)} min. They stop at ${s.capHours} h.` : null;
   const bar = tray || s.awayHours > OFFLINE.fullHours;
-  return <OverlayTurn.Provider value="away"><Drawer open onClose={onClose} title="While you were away" inline className="v8-away em-away">
+  return <OverlayTurn.Provider value="away"><Drawer open onClose={onClose} title="While you were away" inline modal className="v8-away em-away">{/* H1 h1-032: modal (the lead, Q3's B2) */}
         <p className="v1s4-away-why" data-away-why>{why}</p>
         {(news.length > 0 || shift) && <section className="v1p-news" aria-labelledby="v1p-news-h">
           <h3 className="v1p-news-h" id="v1p-news-h">Since you left</h3>
@@ -255,6 +255,7 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
     else if ('staffing' in g) play('tap');
     else if ('resume' in g) { play('tap'); resumeRaid(); } // H1 h1-021
     else if ('defend' in g) { play('tap'); startDefend(); } // H1 h1-022
+    else if ('place' in g) { play('tap'); navigateTo({ room: g.place }); } // H1 h1-025: File the report → the Tavern
     else if ('boss' in g) { play('tap'); onHome({ dungeon: g.n }); }
     else if ('chair' in g) { play('tap'); onHome({ dungeon: g.chair }); }
     else go(g);

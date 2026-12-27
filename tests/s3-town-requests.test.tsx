@@ -12,7 +12,7 @@ import { decodeSave } from '../src/v04/engine/save';
 import { CrewScreen } from '../src/v04/ui/CrewScreen';
 import { TempAgency } from '../src/v04/ui/TempAgency';
 import { overlays } from '../src/v04/ui/shell/overlay';
-import { requestCrew, requestTempAgency } from '../src/v04/ui/town/requests';
+import { requestCrew, requestTempAgency, takeCrewRequest } from '../src/v04/ui/town/requests';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const c8 = decodeSave(readFileSync('tests/fixtures/saves/8h.json', 'utf8'))! as CompanyState;
@@ -37,6 +37,19 @@ describe('S3 × S7: Town open requests', () => {
     mount(<CrewScreen company={{ ...c8, gold: 1e9 }} act={() => {}} />);
     expect(document.querySelector('[data-inline-panel="Auto-merge"] [data-merge-ledger]')).toBeTruthy();
     expect(dialog('Auto-merge')).toBeNull();
+  });
+  it("a hiring action ('recruit') lands on the Mixer's Recruit section, and is taken once", () => {
+    const seen: string[] = [];
+    const orig = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) { seen.push(this.id); } as typeof orig;
+    const raf = globalThis.requestAnimationFrame;
+    globalThis.requestAnimationFrame = ((f: FrameRequestCallback) => { f(0); return 1; }) as typeof raf;
+    try {
+      requestCrew('recruit');
+      mount(<CrewScreen company={c8} act={() => {}} />);
+      expect(seen).toContain('mx-recruit');
+      expect(takeCrewRequest('recruit')).toBe(false); // one-shot
+    } finally { Element.prototype.scrollIntoView = orig; globalThis.requestAnimationFrame = raf; }
   });
   it('the Temp Agency place opens its sheet, once', () => {
     const n = c8.dungeons.find(d => d.n === 5) ? 5 : c8.dungeons[0]!.n; // the 8 h save: Dungeon 5 has empty desks

@@ -118,7 +118,8 @@ export function StaffingBoard({ company, act, initialN }: { company: CompanyStat
         ...(p.from && trayRef.current ? [{ el: trayRef.current, data: 'bench' }] : []),
       ],
       ghost: () => ghostRef.current,
-      scroller: () => root.closest<HTMLElement>('.ds-ov-body'),
+      // v1.0 S3: in a drawer the sheet's body scrolls; inline on the Monster Mixer page, the nearest scrolling ancestor does
+      scroller: () => root.closest<HTMLElement>('.ds-ov-body') ?? scrollParent(root),
       onLift: p => pickUp(p),
       onHover: hit => setHover(hit ? hit.data : null),
       onDrop: (hit, p) => live.current.drop(hit ? hit.data : null, p),
@@ -201,4 +202,10 @@ export function StaffingBoard({ company, act, initialN }: { company: CompanyStat
       {carry?.via === 'drag' && carried && <><Portrait m={carried} /><small>{hovered && hover ? staffLines(hovered, carry.name, thereName(hover)).chip : carry.from ? 'move' : 'post'}</small></>}
     </div>, document.body)}
   </div>;
+}
+
+/** The nearest ancestor that scrolls vertically (the room's page when the board is inline). */
+function scrollParent(el: HTMLElement): HTMLElement | null {
+  for (let p = el.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight) return p;
+  return null;
 }

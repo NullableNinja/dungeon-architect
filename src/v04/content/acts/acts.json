@@ -1,0 +1,86 @@
+[
+  {
+    "id": "defensive-operations",
+    "name": "Defensive Operations",
+    "open_buildings": ["dungeons", "mixer", "blacksmith", "headoffice"],
+    "gate": { "dungeonsCleared": 3 },
+    "intro_cards": [
+      {
+        "title": "Defensive Operations",
+        "body": "The Board has issued three monsters, one dungeon and no contingency budget. Keep the adventurers from reaching the Heart."
+      },
+      {
+        "title": "External visitors",
+        "body": "Adventurers call it a raid. Finance calls it a recurring inspection. Put the crew on their posts before the next party arrives."
+      }
+    ],
+    "outro_card": {
+      "title": "Defense figures certified",
+      "body": "The Board has accepted the defense figures. It would like to know what the company could earn from the people who keep breaking in."
+    },
+    "beats": [
+      { "trigger": { "event": "defense_briefed" }, "speaker": "pip", "line": "Welcome to Defensive Operations. The stairs are the only part of the building with an exit plan." },
+      { "trigger": { "event": "raid_filed" }, "speaker": "pip", "line": "First raid filed. The incident report has a box for fire and a much larger box for outside fire." },
+      { "trigger": { "event": "mixer_hire_posted" }, "speaker": "pip", "line": "The new hire is on post. Their previous employer listed being impossible to dislodge as a concern." },
+      { "trigger": { "event": "might_trained" }, "speaker": "ceo", "line": "Might training approved. Replace the door hinges before anyone tries the new technique indoors." },
+      { "trigger": { "event": "hq_dungeon_cleared", "atLeast": { "dungeonsCleared": 2 } }, "speaker": "board", "line": "Two premises now meet the standard. The standard remains slightly below ground level." },
+      { "trigger": { "event": "hq_dungeon_cleared", "atLeast": { "dungeonsCleared": 3 } }, "speaker": "ceo", "line": "Three dungeons can defend themselves. I have called this recurring revenue in the Board papers." }
+    ]
+  },
+  {
+    "id": "contractor-division",
+    "name": "Contractor Division",
+    "open_buildings": ["dungeons", "mixer", "blacksmith", "headoffice", "tavern"],
+    "gate": { "ladderBest": 10 },
+    "intro_cards": [
+      {
+        "title": "Acquisition filed",
+        "body": "The Board has acquired a contractor division. The Tavern is open for hero recruitment. Several candidates already know the floor plan."
+      },
+      {
+        "title": "Field assignment",
+        "body": "Hire and equip a hero, then send them out through Competitor Analysis. Your dungeon supervisors will collect the usual takings."
+      }
+    ],
+    "outro_card": {
+      "title": "First market share booked",
+      "body": "Your contractors have cleared their first CEO assignment. The Board has lifted the hold on dungeon expansion."
+    },
+    "beats": [
+      { "trigger": { "event": "acquisition_filed" }, "speaker": "board", "line": "Motion carried. Adventurers may enter through the front door provided they submit an invoice." },
+      { "trigger": { "event": "first_hero_hired" }, "speaker": "pip", "line": "Our first contractor signed. They asked whether getting paid depended on finding a treasure chest." },
+      { "trigger": { "event": "hero_loadout_changed" }, "speaker": "ceo", "line": "Equipment approved. Ask them to bring the shield back without somebody else's crest on it." },
+      { "trigger": { "event": "field_report_filed", "atLeast": { "ladderBest": 1 } }, "speaker": "pip", "line": "First field report filed. Facilities would like a copy of the rival's keys and none of its mice." },
+      { "trigger": { "event": "rival_ceo_cleared", "atLeast": { "ladderBest": 10 } }, "speaker": "board", "line": "The first share of the market is ours. Give the rival a receipt for the part we are keeping." },
+      { "trigger": { "event": "acquisition_reviewed" }, "speaker": "ceo", "line": "The contractor division paid for its own acquisition. I would like that sentence underlined twice." }
+    ]
+  },
+  {
+    "id": "joint-operations",
+    "name": "Joint Operations",
+    "open_buildings": ["dungeons", "mixer", "tavern", "blacksmith", "headoffice", "notices", "store"],
+    "gate": null,
+    "intro_cards": [
+      {
+        "title": "Joint Operations",
+        "body": "Dungeon expansion is back on the books. Let a contractor trip set up your next dungeon upgrade, then clear a dungeon to develop the heroes."
+      },
+      {
+        "title": "Two divisions, one calendar",
+        "body": "GO points you toward the next assignment on the other side after you finish one. Both departments are open if you have a different plan."
+      }
+    ],
+    "outro_card": {
+      "title": "Joint accounts approved",
+      "body": "Both divisions turned in a completed assignment. Finance separated the receipts and found two income streams and only one missing stapler."
+    },
+    "beats": [
+      { "trigger": { "event": "joint_operations_opened" }, "speaker": "board", "line": "Both divisions are open. Refer disagreements about the same doorway to Facilities." },
+      { "trigger": { "event": "joint_defense_filed" }, "speaker": "pip", "line": "Defense filed. I had to scroll past our own contractor roster to find the incident form." },
+      { "trigger": { "event": "joint_trip_filed" }, "speaker": "pip", "line": "Field report filed. The rival's floor plan has made our own basement look like an investment." },
+      { "trigger": { "event": "hero_cap_raised" }, "speaker": "ceo", "line": "Dungeon figures released the hero training budget. Pay the instructors before they see the practice room." },
+      { "trigger": { "event": "dungeon_cap_raised" }, "speaker": "ceo", "line": "Field earnings released the dungeon training budget. I expect every improvement to show up on a claim form." },
+      { "trigger": { "event": "both_assignments_filed" }, "speaker": "board", "line": "Accounts accepted. Please keep the two sets of receipts in separate piles until the ink dries." }
+    ]
+  }
+]
