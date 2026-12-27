@@ -12597,9 +12597,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.9 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages a7375d04 (bundle index-DkJ-m-yJ.js) after 70 s. Live phone smoke: 178 passed .
 
-<!-- change: 20261227-claude-v1-k1-053 -->
-### 20261227-claude-v1-k1-053 — Reverts k1-052: the Site Visit stays a full takeover (lead's ruling, logged in doc 43)
-- Date: 2026-12-27 UTC. Actor: Claude (K1). **Gates:** the CSS is identical to b859d205's (e2e 178 passed, 2 skipped). [Work log](worklogs/claude/20261227-claude-v1-k1-053.md).
 <!-- change: 20261227-claude-v1-q3-014 -->
 ### 20261227-claude-v1-q3-014 — a11y e2e: measure only once the screen has loaded (live first-run flake); not reproduced
 - Date: 2026-12-27 UTC. Actor: Claude, stream Q3. The lead's report: two phone a11y tests failed on the live site's first
@@ -12648,4 +12645,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged S2 6d7a620c. Entry JS 550,195; liveJs 818,116 / 950,000; allJs 923,214 / 1,100,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,127 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. Preview raid-room + a11y: 24 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-051.md).
 
+<!-- change: 20261227-claude-v1-q3-015 -->
+### 20261227-claude-v1-q3-015 — triage of ChatGPT's C1 playthrough on v0.35.1: three live GO bugs, C1's four findings still open
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. Asked by the lead. [Report](docs/qa/v1/c1-triage/README.md).
+- **B1:** GO loops on "Open a sealed envelope": the task only navigates to the Notice Board. Owners H1 and R6.
+- **B2:** GO acts behind the open away sheet, which is not `aria-modal`. Owners H1, R4 and K1.
+- **B3:** a tall popup's buttons sit under the GO bar; the unlock memo's Got it cannot be tapped. Owners K1 and R6.
+- **C1's four findings** (preview pill, raid wallet, party name, GO price) still reproduce at both widths.
+- **Full vitest** on v1-build plus C1: 4,127 passed, 0 failed.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-015.md).
 
