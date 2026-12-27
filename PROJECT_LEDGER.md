@@ -11532,6 +11532,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
 - -055's goBar gates on "Back to the map / dossier / visit" are removed. Escape and the phone's Back still pop one step each. [Work log](worklogs/claude/20261227-claude-v1-s5-056.md).
 
+<!-- change: 20261227-claude-v1-s5-057 -->
+### 20261227-claude-v1-s5-057 — S5: the Site Visit's exit reads "Back to the Tavern" (labelled by destination); E9's Villains ↔ Heroes gauge on Head Office
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The menu's exit and the menu buttons' labels name the Tavern, where the visit returns. `SideGauge` (lazy, behind leapfrog plus the ladder) sits under Rank. [Work log](worklogs/claude/20261227-claude-v1-s5-057.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
@@ -12511,3 +12516,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged S5 205c9525: it contains aac69cab, its v2-gobar.css matches, and there are no GO-bar hides in siteVisit. Entry JS gzip -9 555,529 / 575,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,119 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-046.md).
+
+
+<!-- change: 20261227-claude-v1-i1-047 -->
+### 20261227-claude-v1-i1-047 — I1: S5 6c1a7ec4 merged (Site Visit backs kept, exit labelled "Back to the Tavern", E9 SideGauge on Head Office); allJs 937,647 / 950,000
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged S5 6c1a7ec4 in place of abb92396. Entry JS gzip -9 555,553 / 575,000; all JS 937,647 / 950,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-047.md).

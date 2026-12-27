@@ -246,6 +246,10 @@ export function PartnersCard({ company: c, onOpen, estimate }: { company: Compan
   </section>;
 }
 
+// E9 leapfrog (the lead's ruling): the Villains ↔ Heroes tug-of-war, lazy (it reads the hero roster and E8's caps); it
+// renders nothing while `leapfrog` is off.
+const SideGauge = lazy(() => import('../system/SideGauge'));
+
 export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, after }: { company: CompanyState; act: Act; now: number; today: string; groups: HqGroup[];
   onGo: (t: NavTarget, feature?: FeatureId) => void; onAtoZ: () => void; /** the New departments tray */ after?: ReactNode }) {
   const rows = useMemo(() => Object.fromEntries(groups.flatMap(g => g.rows).map(r => [r.id, r])), [groups]);
@@ -306,6 +310,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
       <h3 id="ho-rank-h" className="ho-h">Rank</h3>
       <RankCard company={c} onOpen={() => jump('ho-train')} />
       <div id="ho-train"><CareerSheet company={c} act={act} /></div>
+      <Suspense fallback={null}><SideGauge company={c} /></Suspense>
     </section>}
 
     {/* E6 walkthrough (doc 74): during Dungeon 1 only the rank shows; the rest of Head Office is absent, not greyed */}
