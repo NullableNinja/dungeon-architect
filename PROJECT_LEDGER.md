@@ -10394,3 +10394,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Field Training gives +15% × √levels (about +67% at 20).
 - `ladderFoeScale` = curve × `bite` × a one-trip spike on every 10th level and on a class's first level. All three are 1 until they're calibrated on Q2's study.
 - tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-024.md).
+
+<!-- change: 20261227-claude-v1-e9-025 -->
+### 20261227-claude-v1-e9-025 — rival ladder tuned on Q2's 40 h study: five of seven in-play guards pass; matched − best and class 1 pace in tension
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Settings:** Startups is a smooth climb (log rise 0.036 a level over L1–50, 0.016 over L51–100). `bite` 0.92, CEO spike 1.35, class-first spike 1.1.
+- **8 seeds × 40 h:**
+  - passing: first-try wins 88.5% ordinary, 57.1% 10th, 37.5% class-first; later classes 32.5 h; Market Share +10%; Intel and gold;
+  - failing: matched − best **18** (≤ 15) and class 1 **26.3 h** (≤ 25), which pull against each other through the cadence. That's the lead's call.
+- tsc 0; full vitest 3727 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-025.md).

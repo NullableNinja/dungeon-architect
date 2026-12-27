@@ -36,14 +36,18 @@ export const LADDER = {
   /** Agent power: company power relative to the unlock-point company, to this power (damped). */
   // Lead's ruling via Q2 (2026-12-27): classes 2–10 take 20–45 h each (0.6 measured 30.1 h); Startups is softened instead.
   powerExp: 0.6, refAttribute: 18, refRank: 2,
-  /** Startups (class 1, the onboarding hook, 6–12 h): gentler steps, ×2.2 across the class instead of ×17.8. */
-  startupStep: 1.005, startupTenth: 1.03,
+  /**
+   * Startups (class 1, the onboarding hook; lead's band 15–25 h): a smooth curve, steeper over levels 1–50 (where the
+   * company grows fastest, so it never runs far ahead of the one-level-a-trip cadence) and gentler over 51–100. Natural-log
+   * rise per level. Tuned on Q2's 40 h study (tools/sim/rivalLadderStudy.ts, 8 seeds).
+   */
+  startupEarly: 0.036, startupLate: 0.016, startupSplit: 50,
   /**
    * Lead's ruling via Q2 (2026-12-27): difficulty must bite. First-try wins 85–95% on ordinary levels, 45–70% on every
    * 10th (the CEO trip), 35–60% on a class's first level. `bite` scales every ladder trip's foes; the two spikes apply to
    * that one trip only (they never compound, unlike `tenth` and `classJump`). `rivalPower` (the sim's level choice) is unscaled.
    */
-  bite: 1, tenthSpike: 1, classSpike: 1,
+  bite: 0.92, tenthSpike: 1.35, classSpike: 1.1,
   /** Pay: gold × (1 + level/100) of the frontier's first-raid pot; Intel = intelBase × (1 + level × intelPerLevel). */
   // Q2's guard 1: a trip's gold stays under a raid's gold per minute: the level multiplier stops at ×2.5 (≈ 0.80× a raid).
   goldPerLevel: 0.01, goldCap: 2.5, intelBase: 20, intelPerLevel: 0.02,
@@ -74,7 +78,7 @@ export function ladderScale(level: number): number {
   const l = ladderLevel(level);
   // Startups (levels 1–100) climb gently; from level 101 every step is the spec's, on top of where Startups ended.
   const s = Math.min(l, LADDER.perClass);
-  const startups = LADDER.startupStep ** (s - 1) * LADDER.startupTenth ** Math.floor(s / 10);
+  const startups = Math.exp(LADDER.startupEarly * Math.min(s - 1, LADDER.startupSplit - 1) + LADDER.startupLate * Math.max(0, s - LADDER.startupSplit));
   if (l <= LADDER.perClass) return startups;
   return startups * LADDER.step ** (l - LADDER.perClass) * LADDER.tenth ** (Math.floor(l / 10) - LADDER.perClass / 10) * LADDER.classJump ** ladderClass(l);
 }

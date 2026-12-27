@@ -6,7 +6,7 @@ import type { CompanyState } from '../src/v04/engine/company';
 import { setFeature } from '../src/v04/engine/features';
 import {
   CLASSIFICATIONS, HQ_BONUSES, INTEL_PRICES, LADDER, agentLevel, buyHqBonus, companyPower, forgeLegendary, hqBonusCost, intelHeld, intelRecruit,
-  ladderChapter, ladderClass, ladderGold, ladderGoldMult, ladderIntel, ladderName, ladderPay, ladderPowerOf, ladderScale, ladderTier, nextLadderLevel,
+  ladderChapter, ladderClass, ladderFoeScale, ladderGold, ladderGoldMult, ladderIntel, ladderName, ladderPay, ladderPowerOf, ladderScale, ladderTier, nextLadderLevel,
   recordLadder, repairRivalLadder, setLadderLevel, useLegendaryTicket,
 } from '../src/v04/engine/rivalLadder';
 import { autoStep, beginVisit, fileReport, reportOf } from '../src/v04/engine/siteVisit';
@@ -37,11 +37,15 @@ describe('rival ladder: the levels', () => {
     expect(ladderName(1000)).toMatch(/^The Board 100 · /);
     expect(CHAPTERS).toBe(8);
   });
-  it('foes: Startups gentle (×1.005, ×1.03 every 10th); then +1.5% a level, ×1.15 every 10th, ×1.6 a class, one tier up a class; rising throughout', () => {
+  it('foes: Startups a smooth climb; then +1.5% a level, ×1.15 every 10th, ×1.6 a class, one tier up a class; rising throughout; one-trip spikes', () => {
     expect(ladderScale(1)).toBe(1);
-    expect(ladderScale(2) / ladderScale(1)).toBeCloseTo(1.005, 10);
-    expect(ladderScale(10) / ladderScale(9)).toBeCloseTo(1.005 * 1.03, 10);
-    expect(ladderScale(100)).toBeLessThan(2.5); // Startups: about ×2.2 across the class (the onboarding hook)
+    expect(ladderScale(2) / ladderScale(1)).toBeCloseTo(Math.exp(LADDER.startupEarly), 10);
+    expect(ladderScale(60) / ladderScale(59)).toBeCloseTo(Math.exp(LADDER.startupLate), 10);
+    expect(ladderScale(100)).toBeCloseTo(Math.exp(LADDER.startupEarly * 49 + LADDER.startupLate * 50), 10); // Startups: a smooth climb
+    // The one-trip spikes: a CEO trip (every 10th level) and a class's first level, never carried to the next level.
+    expect(ladderFoeScale(20) / ladderScale(20)).toBeCloseTo(LADDER.bite * LADDER.tenthSpike, 10);
+    expect(ladderFoeScale(101) / ladderScale(101)).toBeCloseTo(LADDER.bite * LADDER.classSpike, 10);
+    expect(ladderFoeScale(21) / ladderScale(21)).toBeCloseTo(LADDER.bite, 10);
     expect(ladderScale(101) / ladderScale(100)).toBeCloseTo(1.015 * 1.6, 10);
     expect(ladderScale(102) / ladderScale(101)).toBeCloseTo(1.015, 10);
     expect(ladderScale(110) / ladderScale(109)).toBeCloseTo(1.015 * 1.15, 10);
