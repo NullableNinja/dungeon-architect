@@ -10810,6 +10810,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-091 -->
+### 20261227-claude-demo1-091 — v0.36.2: Q2's fixed-point test (E6 cce51ad8) and v0.36.1's live record (release c00845dd)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-090 (69047201, pushed green: vitest 4388/0, live e2e 195/3/0, LONG 36).
+- The lead's pick was E6 6f08b242 + cce51ad8 instead of e67d1318. 69047201 already carries e67d1318, and its four e6-037 files (beats.ts, progress.ts, ui/intro/api.ts, tests/v1-intro-buildings) are byte-identical to 6f08b242's, so 6f08b242 adds nothing. Only cce51ad8 (e6-038, tests only) was cherry-picked, and it applied cleanly.
+- Merged release claude/focused-ptolemy-0g8hln c00845dd (v0.36.1's live record): only the ledger conflicted. The version stays 0.36.2.
+- Ledger: no id lost against either parent.
+- Evidence: tsc 0; v1-intro-engine 15 passed. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-091.md).
+
 <!-- change: 20261227-claude-demo1-090 -->
 ### 20261227-claude-demo1-090 — v0.36.2: H1 1cfd6cee (GO mirrors an open surface's primary) and E6 e67d1318 (the Act 1 Tavern mark waits), version 0.36.2
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-089 (c8625dbc: tsc 0; vitest 4380/0; live e2e 195/3/0; LONG 36; entry 556,897; allJs 958,324). The bump was the lead's order.
