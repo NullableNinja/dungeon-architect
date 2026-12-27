@@ -10,7 +10,7 @@ import {
   buildingTrack, buildingUpgrading, canUpgradeBuilding, finishBuildingNow, finishBuildingUpgrades, heroRosterBonus, ladderClassesOpen,
   nextBuildingLevel, repairBuildings, startBuildingUpgrade, type BuildingId,
 } from '../src/v04/engine/buildings';
-import { FEATURE_UNLOCKS, baselineUnlocks, isEarned, isUnlocked, opensAtLabel, pendingAnnouncements, ruleOf, type FeatureId } from '../src/v04/engine/unlocks';
+import { FEATURE_UNLOCKS, announceMark, baselineUnlocks, isEarned, isUnlocked, opensAtLabel, pendingAnnouncements, ruleMet, ruleOf, type FeatureId } from '../src/v04/engine/unlocks';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { nextTask } from '../src/v04/engine/nextTask';
@@ -193,7 +193,10 @@ describe('switch on', () => {
     const c = startBuildingUpgrade(at(3, 1e6, { mixer: 2 }), 'mixer', NOW);
     expect(decodeSave(encodeSave(c))!.buildings).toEqual(c.buildings);
     const { buildings: _b, ...old } = c;
-    expect(decodeSave(encodeSave(old as CompanyState))!.buildings).toBeUndefined();
+    expect(decodeSave(encodeSave(old as CompanyState))!.buildings).toBeDefined(); // h1-039: grandfathered, not left absent
+    setFeature('buildingLevels', false);
+    expect(decodeSave(encodeSave(old as CompanyState))!.buildings).toBeUndefined(); // the switch off: absent stays absent
+    setFeature('buildingLevels', true);
     expect(repairBuildings({ mixer: { level: 9 }, tavern: { level: 'x' }, nope: { level: 3 } })).toEqual({ mixer: { level: 5 }, tavern: { level: 1 } });
     expect(repairBuildings({ mixer: { level: 2, upgrading: { to: 3, doneAt: 5 } }, tavern: { level: 1, upgrading: { to: 2, doneAt: 5 } } }))
       .toEqual({ mixer: { level: 2, upgrading: { to: 3, doneAt: 5 } }, tavern: { level: 1 } });
@@ -266,5 +269,71 @@ describe('the names the Expand section reads (K1)', () => {
     expect(m.buildingUpgrade(t, 'tavern')).toBeUndefined();
     expect(m.finishUpgradeCost(t, 'mixer', NOW)).toBe(buildingSkipCost(t, 'mixer', NOW));
     expect(buildingLevel(m.finishBuildingUpgrade({ ...t, gems: 9 }, 'mixer', NOW), 'mixer')).toBe(3);
+  });
+});
+
+// H1 h1-039 (the lead's ruling): a save from before the switch keeps every department it opened.
+describe('grandfathering: a save with no buildings slice', () => {
+  const GOLDEN = ['0.5h', '1h', '3h', '8h', '20h', 'v022-40h', 'state-buyout', 'state-division', 'state-item-audit', 'state-director'];
+  const raw = (f: string) => readFileSync(`tests/fixtures/saves/${f}.json`, 'utf8');
+  const openWith = (on: boolean, f: string) => {
+    setFeature('buildingLevels', on);
+    try { const c = decodeSave(raw(f))!; return { c, open: FEATURE_UNLOCKS.filter(x => isEarned(c, x.id)).map(x => x.id) }; } finally { setFeature('buildingLevels', null); }
+  };
+  it('the golden saves keep every department they had open; the only additions share a level with one that was open', () => {
+    // A level opens its departments together, and the old schedule opened some of them at different moments (Mixer Lv 2:
+    // Mergers at three of a kind, Trial shifts at the Dungeon 3 clear). So the lowest level that keeps one open can
+    // open its partner too. Nothing ever closes.
+    const expected: Record<string, string[]> = { '0.5h': ['temp_agency'], '1h': ['temp_agency'], '3h': ['temp_agency', 'stances', 'site_visits'], '8h': ['divisions'], 'state-item-audit': ['temp_agency'], 'state-director': ['temp_agency'] };
+    for (const f of GOLDEN) {
+      const off = openWith(false, f), on = openWith(true, f);
+      expect(off.c.buildings, f).toBeUndefined(); // switch off: nothing is written
+      expect(on.c.buildings, f).toBeDefined();
+      expect(off.open.filter(x => !on.open.includes(x)), `${f}: closed`).toEqual([]);
+      const extra = on.open.filter(x => !off.open.includes(x));
+      expect(extra, f).toEqual(expected[f] ?? []);
+      for (const x of extra) {
+        const b = BUILDING_RULES.get(x)!;
+        // Its building stands at a level that an open department needed (that level, or a higher one, which includes it).
+        const lifts = [...BUILDING_RULES].filter(([id, r]) => id !== x && r.building === b.building && r.level >= b.level).map(([id]) => id);
+        expect(lifts.some(p => off.open.includes(p)), `${f} ${x}: opened with a department that was open`).toBe(true);
+      }
+    }
+  });
+  it('each building gets the lowest such level: one lower would leave a department the old schedule opened below its level', () => {
+    // A department open only because it was used stays open at any level (isEarned's grandfathering), so the level is
+    // set by what the old schedule opened: its rule met, or its memo read.
+    setFeature('buildingLevels', true);
+    try {
+      for (const f of GOLDEN) {
+        const c = decodeSave(raw(f))!;
+        for (const id of BUILDING_IDS) {
+          const lv = buildingLevel(c, id);
+          if (lv === 1) continue;
+          const needs = FEATURE_UNLOCKS.filter(x => { const r = BUILDING_RULES.get(x.id); return r?.building === id && r.level === lv && (ruleMet(c, x.rule) || (c.seen ?? []).includes(announceMark(x.id))); });
+          expect(needs.length, `${f} ${id} Lv ${lv}`).toBeGreaterThan(0);
+        }
+      }
+      // The 20 h save is well along: it is not left at Lv 1, and its Forge and Treasury stay open.
+      const c20 = decodeSave(raw('20h'))!;
+      expect(buildingLevel(c20, 'blacksmith')).toBeGreaterThanOrEqual(2);
+      expect(buildingLevel(c20, 'mixer')).toBeGreaterThanOrEqual(4); // its recruit tiers (an extra) stay with it
+      expect(isEarned(c20, 'forge') && isEarned(c20, 'treasury')).toBe(true);
+    } finally { setFeature('buildingLevels', null); }
+  });
+  it('a new company is Lv 1 everywhere, and a saved slice is kept as it is (never re-grandfathered)', () => {
+    setFeature('buildingLevels', true);
+    try {
+      const fresh = newPlayerCompany('h1-039', 0);
+      expect(BUILDING_IDS.map(id => buildingLevel(fresh, id))).toEqual([1, 1, 1, 1, 1, 1]);
+      expect(decodeSave(encodeSave(fresh))!.buildings).toEqual(fresh.buildings);
+      const mine = { ...decodeSave(raw('20h'))!, buildings: Object.fromEntries(BUILDING_IDS.map(id => [id, { level: 1 }])) };
+      expect(BUILDING_IDS.map(id => buildingLevel(decodeSave(encodeSave(mine))!, id))).toEqual([1, 1, 1, 1, 1, 1]);
+      // A brand-new company saved without the slice (created with the switch off) has nothing to keep: Lv 1.
+      setFeature('buildingLevels', false);
+      const bare = newPlayerCompany('h1-039b', 0);
+      setFeature('buildingLevels', true);
+      expect(BUILDING_IDS.map(id => buildingLevel(decodeSave(encodeSave(bare))!, id))).toEqual([1, 1, 1, 1, 1, 1]);
+    } finally { setFeature('buildingLevels', null); }
   });
 });
