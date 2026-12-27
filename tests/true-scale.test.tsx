@@ -1,7 +1,7 @@
 // trueScale (A1, Tommy 2026-12-27): characters at true relative heights instead of fit-to-box, behind the `trueScale`
 // switch. Checks the size table (content/looks/sizes.json), the look measurements the art processor writes
 // (engine/lookMetrics.json), the geometry, and that MonsterSprite / CharacterSprite change only when a caller asks.
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import sizes from '../src/v04/content/looks/sizes.json';
 import metrics from '../src/v04/engine/lookMetrics.json';
@@ -9,11 +9,11 @@ import { CLASS_IDS, MONSTER_IDS } from '../src/v04/engine/types';
 import { MONSTER_LOOKS as LOOKS } from '../src/v04/engine/monsterLooks';
 import { DEFAULT_METRICS, hoverOf, lookMetrics, sizeClassOf, spriteScale, trueScaleGeometry } from '../src/v04/engine/trueScale';
 import { setFeature } from '../src/v04/engine/features';
-import { CharacterSprite, MonsterSprite, loadTrueScale } from '../src/v04/ui/art05';
-import { trueScaleStyle } from '../src/v04/ui/trueScaleSprite';
+import { MonsterSprite } from '../src/v04/ui/art05';
+import { TrueScaleCharacter, TrueScaleMonster, trueScaleStyle } from '../src/v04/ui/trueScaleSprite';
 
 afterEach(() => setFeature('trueScale', null));
-beforeAll(async () => { await loadTrueScale(); }); // the drawing loads lazily (out of the entry chunk)
+
 
 describe('trueScale size table', () => {
   it('gives every monster type and hero class a known size class', () => {
@@ -82,18 +82,18 @@ describe('sprites', () => {
   const look = LOOKS.ogre_bouncer[0]!;
   it('keep fit-to-box unless the caller asks and the switch is on', () => {
     setFeature('trueScale', false);
-    expect(renderToStaticMarkup(<MonsterSprite look={look} type="ogre_bouncer" trueScale />)).not.toContain('data-true-scale');
+    expect(renderToStaticMarkup(<TrueScaleMonster look={look} type="ogre_bouncer" />)).toBe(renderToStaticMarkup(<MonsterSprite look={look} type="ogre_bouncer" />));
     setFeature('trueScale', true);
     expect(renderToStaticMarkup(<MonsterSprite look={look} type="ogre_bouncer" />)).not.toContain('data-true-scale');
   });
   it('draw at true scale, bottom-anchored, when asked with the switch on', () => {
     setFeature('trueScale', true);
-    const mon = renderToStaticMarkup(<MonsterSprite look={look} type="ogre_bouncer" className="sv-actor-art" trueScale />);
+    const mon = renderToStaticMarkup(<TrueScaleMonster look={look} type="ogre_bouncer" className="sv-actor-art" />);
     expect(mon).toContain('data-true-scale');
     expect(mon).toContain('class="v5-true sv-actor-art"');
     expect(mon).toContain('var(--true-human, 96px)');
     expect(mon).toContain('class="v5-mon v5-mon-idle"');
-    const hero = renderToStaticMarkup(<CharacterSprite look="knight_a_01" classId="knight" pose="action" trueScale />);
+    const hero = renderToStaticMarkup(<TrueScaleCharacter look="knight_a_01" classId="knight" pose="action" />);
     expect(hero).toContain('class="v5-char v5-char-action"');
     expect(hero).toContain('data-true-scale');
   });

@@ -11486,3 +11486,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - `perf-budget-bundle` entry JS 578,405 before and 574,878 after, against 575,000: it now passes, trueScale included;
   - `tsc` 0; trueScale and presentation tests 14 passed; `test_character_scale` OK.
   [Work log](worklogs/claude/20261227-claude-v1-a1-030.md).
+
+<!-- change: 20261227-claude-v1-a1-031 -->
+### 20261227-claude-v1-a1-031 — A1: trueScale at −17 B in the entry against v1-demo (opt-in components outside art05; art05 deduped)
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`.
+- art05.tsx no longer carries trueScale; its only change is a dedupe (CharacterSprite renders through StripBox).
+- Callers use `TrueScaleMonster` and `TrueScaleCharacter` from `ui/trueScaleSprite.tsx`, with the same props, falling back to the fit-to-box sprite.
+- Evidence:
+  - on v1-demo f2b8ae18: entry JS 574,930 against 574,947, budget PASS;
+  - claude/v1-a1: `tsc` 0, full vitest 3991 passed, `true-scale` 10.
+  [Work log](worklogs/claude/20261227-claude-v1-a1-031.md).
