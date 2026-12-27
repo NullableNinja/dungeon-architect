@@ -11473,3 +11473,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - `src/v04/content/lookPresentation.json` has 576 looks, tagged by eye from contact sheets; when in doubt, n.
   - Heroes: 99 f, 63 m, 54 n. Monsters and staff: 17 f, 16 m, 327 n.
 - Evidence: `tests/look-presentation.test.ts` 4 passed; `tsc` 0. [Work log](worklogs/claude/20261227-claude-v1-a1-029.md).
+
+<!-- change: 20261227-codex-character-scale-cs2-001 -->
+### 20261227-codex-character-scale-cs2-001 — CS2 true-scale crew
+
+- Date 2026-12-27 UTC. Codex with Career Copy. Tommy approved the wider rollout and this lineup. Topic `codex/character-scale-cs2` into `claude/v1-a1`.
+- Delivers the existing Mimic Accountant, Kobold Trap Technician, Minotaur Middle Manager and Dragon CFO looks as two-pose true-scale strips and baked runtime WebPs. Both Dragon poses stay at or below 690 painted pixels. The gallery compares these crew members to the CS1 Knight.
+- Canonical validator passed four looks and a 15-look CS1/CS2 source union. The processor reported zero anomalies, four successful new outline bakes and zero pending files on the full outline check. [Work log](worklogs/codex/20261227-codex-character-scale-cs2-001.md).
