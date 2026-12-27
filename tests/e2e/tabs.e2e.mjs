@@ -130,7 +130,7 @@ async function walkTabs(app, info, prefix) {
   await checkScreen(app, info, `${prefix}-hq`);
   await openDrawer(app, info, prefix, 'Everything index', page.locator('.v10-hq [data-hq="everything"]'), { dialogName: 'Everything, A to Z' });
   await selectRoom(page, 'Blacksmith');
-  await expect(button(page, /^back to company hq$/i)).toBeVisible();
+  await expect(button(page, /^back to head office$/i)).toBeVisible();
   await dismissExplainers(app, info, `${prefix}-gear`);
   await checkScreen(app, info, `${prefix}-gear`);
   // v1.0 S4 (the Blacksmith page): the Treasury is a section of the one page, not a tab. v0.8 rollout

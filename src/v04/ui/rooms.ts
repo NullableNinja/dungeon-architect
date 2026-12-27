@@ -56,7 +56,7 @@ export const ROOM: Record<Room, RoomInfo> = {
 export const PARENT: Record<Room, Room | null> = { town: null, dungeons: 'town', crew: 'town', hire: 'town', hq: 'town', gear: 'town', company: 'hq', branches: 'hq', competitor: 'hq', notices: 'town' };
 /** The bar item a room belongs under: a tab root is its own; a drill-in sits under the room it goes back to. */
 export const barOf = (room: Room, back: Room | null = PARENT[room]): BarItem => (isTabRoot(room) ? room : back ? barOf(back) : 'town');
-/** Root first, ending with `room` ("Dungeons › Company HQ › Gear" is shortened to "Company HQ › Gear" in the header). */
+/** Root first, ending with `room` ("Town › Head Office › Blacksmith" is shortened to "Head Office › Blacksmith" in the header). */
 export function trail(room: Room): Room[] {
   const out: Room[] = [];
   for (let r: Room | null = room; r; r = PARENT[r]) out.unshift(r);
