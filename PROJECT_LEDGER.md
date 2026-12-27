@@ -10591,6 +10591,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Copy: the HQ desk heading is Head Office; its tiles are Investor Buyout and Notice Board; minis are filed under Notice Board and Competitor Analysis. Buyout's region is Investor Buyout. The Briefing drawers are titled Briefing. The Town place Buyout is Investor Buyout.
 - Gates: tsc 0; vitest 272 files, 3713 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-s6-038.md).
 
+<!-- change: 20261227-claude-s6-039 -->
+### 20261227-claude-s6-039 — S6: the title bar's back pill reads Back (axe name match after Head Office); tabs e2e on the new names
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, K1, DEMO-1.
+- The problem: after the rename, the pill still showed "HQ" while its name said "Back to Head Office". axe flagged it serious (label-content-name-mismatch) on Blacksmith, and a pill reading "Head Office" cut the title at 360 px ("Notice Bo…").
+- The fix: the pill shows "‹ Back" (the case study's rule 6); its accessible name stays "Back to <room>".
+- tabs e2e: the back button is "back to head office".
+- Gates: tsc 0; vitest 3713 passed, 0 failed; phone a11y and tabs specs 39 passed. [Work log](worklogs/claude/20261227-claude-s6-039.md).
 <!-- change: 20261227-claude-v1-k1-025 -->
 ### 20261227-claude-v1-k1-025 — features and V04App: the ‹ Back · GO · Town bar behind a new `goBar` switch (lead-owned, separate commit)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). This is a sketch for the navigation case study's Phase 1, held until Tommy approves (`claude/v1-k1-gobar`).
@@ -10701,3 +10708,18 @@ Each commit must include at least one new change marker. Include date/time with 
   - **Mergers:** the review, inline.
 - No drawers for the plan or the mergers. Arrange stays one full-screen detail for now.
 - Gates: tsc 0; vitest 3,802 passed; phone e2e 176 passed / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-s3-025.md).
+<!-- change: 20261227-claude-s6-040 -->
+### 20261227-claude-s6-040 — S6: merge claude/v1-build 9be550b8 (Q3's route table, S5's Competitor room); the route table follows the one-name sweep
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, S7, DEMO-1, Q3.
+- Merged `claude/v1-build` 9be550b8, which already carries 036d6678 via DEMO-1. The ledger keeps both sides.
+- Conflicts: rooms.ts keeps both rooms. Competitor Analysis targets `{ room: 'competitor' }` (S5), where \"Head Office › Competitor Analysis, or the Town\", and the old Company entries are dropped. HqDesk FILED keeps S5's \"site_visit: its own room\" with the Notice Board names. town e2e keeps S7's one-tap Directory with the title Blacksmith.
+- Where did it go?: the Rivals row opens `{ room: 'competitor' }`.
+- Q3's src/v04/ui/nav/routes.ts: aliases moved to the new A to Z names. Todos removed where s6-036 and s6-038 fixed the name: Monster Mixer, Blacksmith, Head Office, Rank, Investor Buyout.
+- Gates: tsc 0; vitest 277 files, 3830 passed, 0 failed; nav-depth 87 passed, 36 todo. [Work log](worklogs/claude/20261227-claude-s6-040.md).
+
+<!-- change: 20261227-claude-s6-041 -->
+### 20261227-claude-s6-041 — S6: the last HQ › Gear in Help reads Town › Blacksmith (lead, after S4's rename)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6`. Lead note after S4's Gear → Blacksmith (claude/v1-s4 b7eb3c8e).
+- handbook.ts: the bones page now says "Town › Blacksmith: upgrades from rank 1…". moved.ts: Gear's row is now "Town › Blacksmith".
+- S5 was sent the exact HqDesk string (`<b>Gear</b>`, the data-hq="gear" button) to change in their file.
+- Gates: help-hub, v06-help and nav-depth: 144 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-s6-041.md).

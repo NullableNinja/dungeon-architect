@@ -76,7 +76,7 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
 
   // A card body opens its building in one tap; Back returns to the Town on that building.
   await body(page, 'blacksmith').tap();
-  await expect(roomTitle(page)).toHaveText('Gear');
+  await expect(roomTitle(page)).toHaveText('Blacksmith');
   await gotIt(page);
   await dismissTip(page);
   await page.goBack(); // the phone's Back: Gear goes back to where it was opened

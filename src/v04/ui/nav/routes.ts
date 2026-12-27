@@ -97,7 +97,7 @@ export const ROUTES: readonly Route[] = [
     todo: `S5 ${P2}: Edit by hand inside Remodel, one tap from the Dungeons page` },
 
   // ---------- Monster Mixer (today the Crew) ----------
-  { inv: 7, id: 'mixer', name: 'Monster Mixer', building: 'mixer', kind: 'R', taps: 1, today: 'Bar: Crew', bar: true, target: 1, plan: 'Town card Monster Mixer', aka: ['Monster Mixer (every monster’s file)'] },
+  { inv: 7, id: 'mixer', name: 'Monster Mixer', building: 'mixer', kind: 'R', taps: 1, today: 'Bar: Crew', bar: true, target: 1, plan: 'Town card Monster Mixer', aka: ['Monster Mixer (every monster’s file)'] }, // S6 s6-036: the room is titled Monster Mixer
   { inv: 23, id: 'hire', name: 'Hire monsters', building: 'mixer', kind: 'D', taps: 2, today: 'Town → next place → Go in (the Tavern)', bar: true, target: 1, plan: 'Monster Mixer card (Hire · trial shift)', aka: ['Tavern', 'Hiring and the Tavern'],
     todo: `R3 + S7 ${P2}: monster hiring moves to the Monster Mixer; the Tavern becomes the adventurers' place` },
   { inv: 24, id: 'contracts', name: 'Hiring Contracts', building: 'mixer', kind: 'I', taps: 2, today: 'Tavern (bottom)', bar: true, target: 1, plan: 'Monster Mixer page', aka: ['Hiring Contracts'] },
@@ -131,8 +131,8 @@ export const ROUTES: readonly Route[] = [
   { inv: 69, id: 'equip_best', name: 'Equip best', building: 'blacksmith', kind: 'I', taps: 0, today: 'Town: the Blacksmith card’s Equip best', bar: true, target: 0, plan: 'Blacksmith card action', aka: ['Auto-equip and loadouts'] },
 
   // ---------- Head Office (today HQ) ----------
-  { inv: 8, id: 'headoffice', name: 'Head Office', building: 'headoffice', kind: 'R', taps: 1, today: 'Bar: HQ', bar: true, target: 1, plan: 'Town card Head Office', aka: ['Head Office', 'Head Office (rank and departments)'] },
-  { inv: 9, id: 'rank', name: 'Rank', building: 'headoffice', kind: 'D', taps: 1, today: 'HUD rank ring (the Company room)', bar: true, target: 0, plan: 'Head Office card (Train ×Max)', aka: ['Rank, promotion and company training'] },
+  { inv: 8, id: 'headoffice', name: 'Head Office', building: 'headoffice', kind: 'R', taps: 1, today: 'Bar: HQ', bar: true, target: 1, plan: 'Town card Head Office', aka: ['Head Office', 'Head Office (rank and departments)'] }, // S6 s6-036: the room is titled Head Office (the bar's HQ label goes with K1's GO bar)
+  { inv: 9, id: 'rank', name: 'Rank', building: 'headoffice', kind: 'D', taps: 1, today: 'HUD rank ring (the Company room)', bar: true, target: 0, plan: 'Head Office card (Train ×Max)', aka: ['Rank, promotion and company training'] }, // S6 s6-036: the room is titled Rank
   { inv: 18, id: 'in_tray', name: 'In-tray', building: 'headoffice', kind: 'I', taps: 1, today: 'Bar: HQ', bar: true, target: 1, plan: 'Retired into GO (phase 3)' },
   { inv: 19, id: 'partners_card', name: 'Silent Partners card', building: 'headoffice', kind: 'I', taps: 1, today: 'Bar: HQ', bar: true, target: 1, plan: 'Head Office page, Investors section' },
   { inv: 20, id: 'new_departments', name: 'Tips and memos', building: 'headoffice', kind: 'I', taps: 1, today: 'Bar: HQ (scroll)', bar: true, target: 2, plan: 'Notice Board page' },
@@ -145,7 +145,7 @@ export const ROUTES: readonly Route[] = [
   { inv: 35, id: 'strategy_node', name: 'Strategy node', building: 'headoffice', kind: 'S2', taps: 3, today: 'Strategy Board → node', bar: false, target: 2, plan: 'Head Office → node sheet', todo: HEAD_OFFICE },
   { inv: 36, id: 'directors', name: 'Board of Directors', building: 'headoffice', kind: 'S', taps: 2, today: 'Bar: HQ → mini Directors', bar: false, target: 1, plan: 'Head Office page, Boardroom section', aka: ['Board of Directors'] },
   { inv: 37, id: 'director_file', name: 'Director file', building: 'headoffice', kind: 'S2', taps: 3, today: 'Directors → polaroid', bar: false, target: 2, plan: 'Head Office → director sheet', todo: HEAD_OFFICE },
-  { inv: 44, id: 'buyout', name: 'Investor Buyout', building: 'headoffice', kind: 'S', taps: 2, today: 'Bar: HQ → Partners card Open', bar: false, target: 1, plan: 'Head Office page, Investors section', aka: ['Investor Buyout'] },
+  { inv: 44, id: 'buyout', name: 'Investor Buyout', building: 'headoffice', kind: 'S', taps: 2, today: 'Bar: HQ → Partners card Open', bar: false, target: 1, plan: 'Head Office page, Investors section', aka: ['Investor Buyout'] }, // S6 s6-038 / S7: the Town sign says Investor Buyout
 
   // ---------- Notice Board (S6 s6-032: the building's page has landed) ----------
   { id: 'noticeboard', hub: true, name: 'Notice Board', building: 'noticeboard', kind: 'D', taps: 1, today: 'Town → Notice Board', bar: true, target: 1, plan: 'Town card Notice Board', aka: ['Notice Board', 'Notice Board (Briefing, Board Meetings, memos)'] },
