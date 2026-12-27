@@ -13512,3 +13512,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session). Behind `buildingLevels: P` (H1's h1-035, merged in 390c0571).
 - New coach mark `b11.forge` ("The Forge is open: tap GO to expand the Blacksmith.") on GO while its top row is H1's `expand:blacksmith` (Lv 2 is instant, so one tap is the lesson); only with the switch on, the Blacksmith at Lv 1 and the expansion affordable. `b11.heroes` waits while the acts keep the Tavern closed (it rang a locked door in Act 1 with acts live).
 - Evidence: tsc 0; v1-intro-buildings 5 passed; vitest 4324 passed / 0 failed; live e2e phone+small 193 passed / 0 failed. Preview phone has 11 failures from `buildingLevels` gating (present without this commit; reported to H1/I2). [Work log](worklogs/claude/20261227-claude-v1-e6-037.md).
+
+<!-- change: 20261227-claude-v1-e6-038 -->
+### 20261227-claude-v1-e6-038 — Q2's seam: the veterans repair on load is a fixed point (test only)
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session). Q2 OK'd the audit round-trip approach (778ef09e) and asked for the fixed point.
+- v1-intro-engine: decode∘encode twice equals once on five golden saves and an established company. Evidence: tsc 0; the file 15 passed. [Work log](worklogs/claude/20261227-claude-v1-e6-038.md).
