@@ -100,7 +100,7 @@ const Stop = memo(function Stop({ h, j, here, near, load, fresh, onTap }: { h: H
   return <div className={`tw-slot${here ? ' is-here' : ''}${lot ? ' is-lot' : ''}${near ? ' is-near' : ''}${fresh ? ' is-new' : ''}`} data-stop={j}>
     <button type="button" className="tw-b ds-press" data-b={h.id} tabIndex={here ? 0 : -1}
       style={{ '--ar': ar.toFixed(4), '--vis': vis.toFixed(3) } as CSSProperties}
-      aria-label={lot ? `${h.name}: ${h.locked}` : hubLabel(h)} onClick={e => onTap(j, e.currentTarget)}>
+      aria-label={lot ? `${h.name}: ${h.locked}` : here ? `Go into ${hubLabel(h)}` : `Walk to ${h.name}`} onClick={e => onTap(j, e.currentTarget)}>
       <span className="tw-pool" aria-hidden="true" style={piece?.door ? { left: `${((piece.door.x + piece.door.w / 2) / piece.w) * 100}%` } : undefined} />
       {load && <FacadeArt id={id} frames={h.frames} busy={h.badge > 0} lot={lot} near={near} />}
       {(lot || standIn(h)) && <span className="tw-standin" aria-hidden="true">{h.name}</span>}
@@ -113,16 +113,21 @@ const Stop = memo(function Stop({ h, j, here, near, load, fresh, onTap }: { h: H
 const HubCardView = memo(function HubCardView({ h, here, ready, onOpen, onAct }: { h: HubCard; here: boolean; ready: string | null;
   onOpen: (h: HubCard, el: HTMLElement) => void; onAct: (h: HubCard, a: HubAction, el: HTMLElement) => void }) {
   const face = townArtUrl(artOf(h));
-  return <article className={`tw-card${here ? ' is-here' : ''}${h.locked ? ' is-locked' : ''}${ready ? ' is-ready' : ''}`} data-hub={h.id}>
+  // The lead: the whole card opens the building (its padding too), except its own buttons.
+  return <article className={`tw-card${here ? ' is-here' : ''}${h.locked ? ' is-locked' : ''}${ready ? ' is-ready' : ''}`} data-hub={h.id}
+    onClick={e => { if (!(e.target as HTMLElement).closest('button')) onOpen(h, e.currentTarget); }}>
     <button type="button" className="tw-card-body ds-press" data-intro={h.id === 'tavern' ? 'town-tavern' : undefined} onClick={e => onOpen(h, e.currentTarget)}>
       <span className="tw-thumb" aria-hidden="true">{face && <img src={face} alt="" loading="lazy" decoding="async" draggable={false} />}
         {(h.locked || standIn(h)) && <i>{h.name}</i>}</span>
       <span className="tw-card-copy"><b className="tw-name">{h.name}</b><span className="tw-st">{ready ?? h.status}</span></span>
       {h.badge > 0 && <span className="tw-pip"><span aria-hidden="true">{h.badge}</span><span className="ds-sr">, {h.badge} waiting</span></span>}
     </button>
-    {h.action && <KitButton variant={h.action.kind === 'defend' ? 'primary' : h.action.kind === 'run' ? 'buy' : 'secondary'} className="tw-act" data-act={h.id}
-      data-town-collect={h.action.kind === 'run' && h.action.label === 'Collect' ? '' : undefined}
-      onClick={e => onAct(h, h.action!, e.currentTarget)}>{actionText(h.action)}</KitButton>}
+    {(h.action || h.chip) && <div className="tw-acts">
+      {h.action && <KitButton variant={h.action.kind === 'defend' ? 'primary' : h.action.kind === 'run' ? 'buy' : 'secondary'} className="tw-act" data-act={h.id}
+        onClick={e => onAct(h, h.action!, e.currentTarget)}>{actionText(h.action)}</KitButton>}
+      {h.chip && <button type="button" className="tw-chip ds-press" data-town-collect={h.chip.label === 'Collect' ? '' : undefined}
+        onClick={e => onAct(h, h.chip!, e.currentTarget)}><span>{h.chip.label}</span> <b>{h.chip.price}</b></button>}
+    </div>}
   </article>;
 });
 

@@ -133,7 +133,7 @@ const room = id => `.v10-room[data-room="${id}"] ~ :not(.v4-banner)`; // the roo
 const TABS = [
   ['dungeons', 'nav[aria-label="Main"] [data-bar="dungeons"]', room('dungeons')],
   ['crew', 'nav[aria-label="Main"] [data-bar="crew"]', '.v4-monster-list'],
-  ['tavern', '[data-crew-hire]', '.v4-tavern'],
+  ['tavern', '[data-crew-hire]', '[data-mixer] #mx-recruit'], // v1.0 S3: hiring is the Mixer's Recruit section
   ['hq', 'nav[aria-label="Main"] [data-bar="hq"]', '.v10-hq'],
   ['gear', null, room('gear')], // reached from HQ below
   ['company', '.v4-hud .ds-rank', '.v4-company'],

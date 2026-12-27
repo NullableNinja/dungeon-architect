@@ -11,7 +11,7 @@ import { setFeature } from '../src/v04/engine/features';
 import { postOf } from '../src/v04/engine/dungeon';
 import { setEconLiteR6 } from '../src/v04/engine/econ';
 import type { Act } from '../src/v04/ui/act';
-import { TavernScreen } from '../src/v04/ui/TavernScreen';
+import { HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hiring is the HiringBoard (the Mixer's Recruit; the Tavern is adventurers)
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 afterEach(() => { setFeature('intro', null); setEconLiteR6(true); document.body.innerHTML = ''; });
@@ -20,17 +20,17 @@ const walking = (c: CompanyState): CompanyState => ({ ...c, intro: { beat: 'b1' 
 describe('S3 × E6: the Tavern in the walkthrough', () => {
   it('walkthrough off: the bulk order shows', () => {
     setFeature('intro', false); setEconLiteR6(true);
-    expect(renderToStaticMarkup(<TavernScreen company={newCompany('s3-intro-off')} act={() => {}} />)).toContain('data-bulk="tavern"');
+    expect(renderToStaticMarkup(<HiringBoard company={newCompany('s3-intro-off')} act={() => {}} />)).toContain('data-bulk="tavern"');
   });
   it('walkthrough on: no bulk order, and a single hire stays unposted', () => {
     setFeature('intro', true); setEconLiteR6(true);
     const start = walking(newCompany('s3-intro-on'));
-    expect(renderToStaticMarkup(<TavernScreen company={start} act={() => {}} />)).not.toContain('data-bulk="tavern"');
+    expect(renderToStaticMarkup(<HiringBoard company={start} act={() => {}} />)).not.toContain('data-bulk="tavern"');
     const live = { c: start };
     function Live() {
       const [c, setC] = useState(start);
       const act: Act = fn => setC(cur => { try { live.c = fn(cur); return live.c; } catch { return cur; } });
-      return <TavernScreen company={c} act={act} />;
+      return <HiringBoard company={c} act={act} />;
     }
     const host = document.createElement('div'); document.body.appendChild(host);
     const root = createRoot(host);

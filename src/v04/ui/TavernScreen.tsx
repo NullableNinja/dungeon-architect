@@ -24,6 +24,8 @@ import { StaffCameo } from './StaffCameo';
 
 import { ROLE_NAMES, specialFlavorFor } from './describe';
 import type { Act } from './act';
+import { KitButton } from './kit';
+import { MIXER, type NavTarget } from './rooms';
 import { WelcomeAboard, welcomeFor, type Welcome } from './juice/WelcomeAboard'; // v1 juice R-014
 
 /** Playtest audit: how long a hired candidate's button rests, so a double-tap can't also hire their unseen replacement. */
@@ -95,7 +97,12 @@ function BulkHire({ company, act, onBatch }: { company: CompanyState; act: Act; 
   </section>;
 }
 
-export function TavernScreen({ company, act }: { company: CompanyState; act: Act }) {
+/**
+ * v1.0 S3: the monster hiring board (the candidates, Exit Interview vouchers, the ×1 / ×10 / Max order, the rate card,
+ * the welcome and reveal), shared by the Tavern and the Monster Mixer's Recruit section (the six-buildings plan moves
+ * monster hiring to the Mixer). `heading` names the section in the room that holds it.
+ */
+export function HiringBoard({ company, act, heading = 'Tonight’s candidates' }: { company: CompanyState; act: Act; heading?: string }) {
   const rarities = tavernRarities(company);
   // QA 61 #3: the rest is keyed by the recruit (slot + identity), not by the card's index: the hired recruit's card says
   // "Hired ✓"; the replacement who takes the seat shows its own action, resting (disabled) only through the double-tap window.
@@ -103,8 +110,6 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
   useEffect(() => { if (hired === null) return; const t = window.setTimeout(() => setHired(null), HIRE_COOLDOWN_MS); return () => window.clearTimeout(t); }, [hired]);
   const offers = tavernOffers(company);
   const whoAt = (i: number) => candidateKey(company.tavern.candidates[i], rarities[i], offers[i]);
-  const tavern = CONTENT.floors.tavern;
-  const line = tavern.barkeepLines[company.tavern.refresh % tavern.barkeepLines.length];
   const vouchers = exitVouchers(company); // v0.8 recruiting D2
   const [welcome, setWelcome] = useState<Welcome | null>(null); // v1 juice R-014: the "Welcome aboard" polaroid
   const [batch, setBatch] = useState<MonsterInstance[] | null>(null); // Package B: one reveal per ×N hire
@@ -119,9 +124,8 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
   const costs = company.tavern.candidates.map((type, i) => hireCostFor(company, type, rarities[i]));
   const freeCount = costs.filter(cost => cost === 0).length;
   const nextFrom = freeLeft > 0 && freeCount > freeLeft ? hireCostFor(company, 'goblin_grunt', 'common', company.monsters.length + freeLeft) : null; // the common rate: rarer recruits cost more
-  return <div className="v4-screen v4-tavern tv-room">
-    <SceneBanner id="bg_tavern" />
-    <h3 className="tv-head">Tonight’s candidates <small>new faces after every raid</small></h3>
+  return <>
+    <h3 className="tv-head">{heading} <small>new faces after every raid</small></h3>
     <div className="v4-candidates">
       {company.tavern.candidates.map((type, i) => {
         const text = monsterText(type), spec = MONSTERS[type];
@@ -145,12 +149,30 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
         <span>Each one makes a hire free. The recruit still counts toward head count.</span></p>}
     {ECON.liteR6 && introAllows(company, 'tavern_bulk') && <BulkHire company={company} act={act} onBatch={(h, vouchers) => { if (h.length > 1) { setBatch(h); return; } const w = welcomeFor(company, { ...company, monsters: [...company.monsters, ...h] }, vouchers > 0); if (w) setWelcome(w); }} />}
     {ECON.liteR6 && <RateCard company={company} />}
-    <div className="v4-tavern-board"><h2>{tavern.boardTitle}</h2><p>“{line}”</p>
-      <small>{company.monsters.length} on staff · new hires report to the first open post · new faces after every real raid (a Leave before any fight doesn’t count)</small>
-      </div>
-    <StaffCameo roles={['hr recruiter', 'recruiter']} staffKey="recruiter#" fallbackLine="Every hire reports to the first open post. I do the paperwork." className="compact" />
     {welcome && <WelcomeAboard company={company} welcome={welcome} onDone={() => setWelcome(null)} />}
     {batch && <HireReveal company={company} hired={batch} onClose={() => setBatch(null)} />}
-    {isUnlocked(company, 'contracts') ? <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview> : <LockedChip company={company} ids={['contracts']} />}{/* v0.8 rollout; v0.9.2 R-051 */}
+  </>;
+}
+
+/**
+ * The Tavern (v1.0 S3, the six-buildings plan, which Tommy approved: "Monster Mixer is where I recruit monsters; Tavern is
+ * adventurers"). Monster hiring, contracts and vouchers moved to the Monster Mixer's Recruit section (the same
+ * HiringBoard, reading the same company.tavern state, so every save carries over). The Tavern keeps the adventurers'
+ * side and points to the Mixer and Competitor Analysis.
+ */
+export function TavernScreen({ company, onGo }: { company: CompanyState; act?: Act; onGo?: (t: NavTarget) => void }) {
+  const tavern = CONTENT.floors.tavern;
+  const line = tavern.barkeepLines[company.tavern.refresh % tavern.barkeepLines.length];
+  const vouchers = exitVouchers(company);
+  const free = company.tavern.candidates.length > 0 && TUNING.freeHires > company.monsters.length;
+  const rivals = isUnlocked(company, 'site_visits');
+  return <div className="v4-screen v4-tavern tv-room" data-tavern-adventurers>
+    <SceneBanner id="bg_tavern" />
+    <p className="tv-moved" data-tavern-moved>Adventurers drink here: the heroes you beat and sign, and the trips to rival firms. <b>Monsters are hired at the Monster Mixer.</b></p>
+    <KitButton variant="primary" wide data-tavern-to-mixer sub={free ? 'A free hire is waiting' : vouchers ? `${vouchers} Exit Interview voucher${vouchers === 1 ? '' : 's'}: free hires` : 'Candidates, trial shifts and contracts'}
+      onClick={() => onGo?.(MIXER)}>Hire at the Monster Mixer</KitButton>
+    {rivals && <KitButton variant="secondary" wide data-tavern-to-rivals sub="Send a beaten hero on a Site Visit" onClick={() => onGo?.({ room: 'competitor' })}>Competitor Analysis</KitButton>}
+    <div className="v4-tavern-board"><h2>Adventurers’ Tavern</h2><p>“{line}”</p></div>
+    <StaffCameo roles={['bartender', 'barkeep', 'hr recruiter']} staffKey="barkeep#" fallbackLine="Heroes drink here between raids. Monsters apply at the Mixer." className="compact" />
   </div>;
 }

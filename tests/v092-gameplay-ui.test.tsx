@@ -34,7 +34,7 @@ import { Drawer } from '../src/v04/ui/paper';
 import { LevelUpToast, companyBadge } from '../src/v04/ui/V04App';
 import { buzz, noteGesture, setHapticsEnabled } from '../src/v04/ui/sound';
 import { awayText, walletTarget } from '../src/v04/ui/AwayGoals';
-import { TavernScreen } from '../src/v04/ui/TavernScreen';
+import { HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hiring is the HiringBoard (the Mixer's Recruit; the Tavern is adventurers)
 import { StaffingPlan } from '../src/v04/ui/StaffingPlan';
 import { TempAgency } from '../src/v04/ui/TempAgency';
 import { Gate } from '../src/v04/ui/Unlocks';
@@ -86,6 +86,9 @@ describe('R-005: Gear and Crew render the first 60 and page the rest', () => {
     const c = stocked(1681);
     mount(<GearScreen company={c} act={noop} />);
     const cells = () => [...document.querySelectorAll('.k-grid .k-tile--item')]; // v1.0 S4: K1's TileGrid/ItemTile
+    // v1.0 S4 (the Blacksmith page): the Stockroom opens on three rows; "Show all" hands over to the 60-at-a-time pages.
+    expect(cells()).toHaveLength(12);
+    click(document.querySelector('[data-show-all]'));
     expect(cells()).toHaveLength(60);
     // Sorting happens before paging: the first cells are the best rarity in the whole inventory.
     expect(cells().every(el => el.getAttribute('data-rarity') === 'legendary')).toBe(true);
@@ -94,11 +97,12 @@ describe('R-005: Gear and Crew render the first 60 and page the rest', () => {
     expect(cells()).toHaveLength(120);
     // Filters still work and start from a fresh page.
     click([...document.querySelectorAll('.k-chip')].find(b => b.textContent === 'Level'));
-    expect(cells()).toHaveLength(60);
+    expect(cells()).toHaveLength(60); // still showing all, from a fresh page
     expect(cells()[0]!.querySelector('.k-tile-lv')?.textContent).toBe('Lv 50');
   });
   it('a small inventory has no Show more', () => {
     mount(<GearScreen company={stocked(40)} act={noop} />);
+    click(document.querySelector('[data-show-all]'));
     expect(document.querySelectorAll('.k-grid .k-tile--item')).toHaveLength(40);
     expect(document.querySelector('[data-show-more]')).toBeNull();
   });
@@ -382,7 +386,7 @@ describe('R-012: Free only where it is free, and a Company badge for free traini
     // One free hire left (TUNING.freeHires is 5): four on staff.
     const c: CompanyState = { ...c0, monsters: [...c0.monsters, { ...c0.monsters[0]!, uid: 'm:extra' }].slice(0, 4), gold: 0 };
     expect(c.monsters).toHaveLength(4);
-    const html = renderToStaticMarkup(<TavernScreen company={c} act={noop} />);
+    const html = renderToStaticMarkup(<HiringBoard company={c} act={noop} />);
     const free = (html.match(/Hire · Free/g) ?? []).length;
     expect(free).toBe(c.tavern.candidates.length);
     expect((html.match(/Your last free hire/g) ?? []).length).toBe(free);
@@ -466,8 +470,8 @@ describe('R-036: no Temp Agency or voucher box before they open', () => {
     expect(document.body.textContent).toMatch(/Temps for D1/);
   });
   it('the Hire tab has no voucher box until the first voucher', () => {
-    expect(renderToStaticMarkup(<TavernScreen company={base('r036-v')} act={noop} />)).not.toContain('Exit Interview vouchers');
-    expect(renderToStaticMarkup(<TavernScreen company={{ ...base('r036-v'), exitVouchers: 1 }} act={noop} />)).toContain('Exit Interview vouchers: 1/');
+    expect(renderToStaticMarkup(<HiringBoard company={base('r036-v')} act={noop} />)).not.toContain('Exit Interview vouchers');
+    expect(renderToStaticMarkup(<HiringBoard company={{ ...base('r036-v'), exitVouchers: 1 }} act={noop} />)).toContain('Exit Interview vouchers: 1/');
   });
 });
 

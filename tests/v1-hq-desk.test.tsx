@@ -67,10 +67,12 @@ describe('the desk', () => {
     const { host, done } = await render(c, now);
     for (const id of ['gear', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'board_meeting', 'site_visit', 'buyout', 'everything'])
       expect(host.querySelector(`[data-hq="${id}"]`), id).not.toBeNull();
-    // Q1-010: only the open departments are tiles; the next one to open is one line
-    expect(host.querySelectorAll('.hq-tiles--hub > li')).toHaveLength(hub.filter(t => !t.locked).length);
-    expect(host.querySelectorAll('.hq-tile.is-locked:not(.is-mini)')).toHaveLength(0);
-    for (const t of hub) expect(!!host.querySelector(`.hq-tiles--hub [data-hq="${t.id}"]`), t.id).toBe(!t.locked);
+    // Head Office (six buildings, 2026-12-26): one page of four sections with jump chips; no tile grid, no 13-block stack
+    for (const id of ['ho-rank', 'ho-branches', 'ho-board', 'ho-investors']) expect(host.querySelector(`#${id}`), id).not.toBeNull();
+    expect([...host.querySelectorAll('[data-ho-jump]')].map(b => b.textContent)).toEqual(['Rank', 'Branch Offices', 'Boardroom', 'Investors']);
+    expect(host.querySelector('.hq-tiles--hub')).toBeNull();
+    expect(host.querySelector('#ho-board [data-boardroom]')).not.toBeNull();
+    expect(host.querySelector('#ho-rank [data-career-sheet]')).not.toBeNull();
     // no data-hq id appears twice (the e2e taps them by id)
     const ids = [...host.querySelectorAll('[data-hq]')].map(e => e.getAttribute('data-hq'));
     expect(ids.length).toBe(new Set(ids).size);
@@ -87,9 +89,9 @@ describe('the desk', () => {
     // Q1-010: no wall of padlocks; nothing locked is drawn as a tile, and one line names the next department to open
     expect(host.querySelectorAll('.hq-tile.is-locked')).toHaveLength(0);
     expect(host.querySelector('.hq-tiles--hub')).toBeNull();
-    expect(host.querySelector('[data-next-dept="branches"]')?.textContent).toBe('Next: Branch Offices · opens when you clear Dungeon 1');
-    expect(host.querySelectorAll('.hq-tile.is-mini.is-locked')).toHaveLength(0); // locked inner rooms collapse to one line
-    expect(host.querySelector('[data-more-shut]')?.textContent).toMatch(/^\d+ more open as you go deeper$/);
+    // Head Office: a section not open yet says when, in one lock line (never a greyed department)
+    expect(host.querySelector('#ho-board .k-lockchip')?.textContent).toMatch(/^Opens /);
+    expect(host.querySelector('#ho-investors')?.textContent).toContain('First offer when you clear Dungeon');
     if (!inTray(empty, now, TODAY).length) expect(host.querySelector('[data-stop-cue="desk"]')?.textContent).toMatch(/good place to stop/);
     await done();
   });
@@ -110,21 +112,17 @@ describe('search replaces Everything A to Z (and A to Z stays one tap away)', ()
     const c = load('state-buyout'), now = Date.now();
     const rows = hqGroups(c, now, TODAY).flatMap(g => g.rows);
     const forge = searchHq('forg', rows, c);
-    expect(forge.map(h => h.name)).toEqual(expect.arrayContaining(['The Forge']));
+    expect(forge.map(h => h.name)).toEqual(expect.arrayContaining(['Forge']));
     expect(searchHq('', rows, c)).toEqual([]);
     expect(searchHq('board', rows, c).length).toBeLessThanOrEqual(6);
     const fresh = load('fresh');
     expect(searchHq('buyout', hqGroups(fresh, now, TODAY).flatMap(g => g.rows), fresh)).toEqual([]); // closed: not offered
   });
-  it('a result goes straight to the place', async () => {
+  it('the index still finds a place; Head Office keeps A to Z one tap away (its search box retired with the 13-block HQ)', async () => {
     const c = load('state-buyout'), now = Date.now();
+    expect(searchHq('strategy', hqGroups(c, now, TODAY).flatMap(g => g.rows), c)[0]?.target).toEqual({ room: 'company', company: 'strategy_board' });
     const { host, went, done } = await render(c, now);
-    const input = host.querySelector<HTMLInputElement>('input[type="search"]')!;
-    await rAct(async () => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!; set.call(input, 'strategy'); input.dispatchEvent(new Event('input', { bubbles: true })); });
-    const hit = host.querySelector<HTMLButtonElement>('.hq-hit')!;
-    expect(hit.textContent).toMatch(/Strategy Board/);
-    await rAct(async () => hit.click());
-    expect(went[0]).toEqual({ room: 'company', company: 'strategy_board' });
+    expect(host.querySelector('input[type="search"]')).toBeNull();
     await rAct(async () => host.querySelector<HTMLButtonElement>('[data-hq="everything"]')!.click());
     expect(went).toContain('a-z');
     await done();
@@ -225,7 +223,7 @@ describe('the Remodel entry (S5)', () => {
       const r = await render(c, now);
       const row = r.host.querySelector('[data-hq="remodel"]');
       expect(!!row, name).toBe(isUnlocked(c, 'remodel'));
-      if (row) expect(row.textContent).toContain(`Remodel Dungeon ${frontierOf(c).n}`);
+      if (row) expect(row.textContent).toContain(`Remodel D${frontierOf(c).n}`); // a chip on Head Office until Dungeons takes it
       await r.done(); r.host.remove();
     }
   });

@@ -277,3 +277,34 @@
 /* the price in one line; "Why this price?" opens the reason */
 .tv-rate .tv-why summary { display: inline-flex; align-items: center; min-height: var(--tap); font: 800 var(--t-body)/1.2 var(--f-body); color: var(--role-crew-ink); text-decoration: underline; cursor: pointer; }
 .tv-rate .tv-why[open] summary { margin-bottom: var(--s1); }
+
+/* ---------------------------------------------------------------- the Monster Mixer (v1.0 S3, the six-buildings plan): one page, five sections */
+.mx-room .mx-jump { display: flex; gap: 6px; overflow-x: auto; margin: 0 -10px; padding: 2px 10px 4px; scrollbar-width: none; }
+.mx-room .mx-jump .cr-chip { flex: none; min-height: var(--tap); }
+.mx-sec { display: grid; gap: var(--s2); scroll-margin-top: var(--s2); padding-top: var(--s2); border-top: 1.5px solid var(--edge); }
+.mx-h { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); margin: 0; font: 900 var(--t-h1)/1.1 var(--f-body); color: var(--ds-text); }
+.mx-h small, .mx-h4 small { font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--ds-text-2); }
+.mx-h4 { display: grid; gap: 2px; margin: var(--s1) 0 0; font: 800 var(--t-title)/1.2 var(--f-body); color: var(--ds-text); }
+.mx-recruit { display: grid; gap: var(--s2); }
+.mx-recruit .tv-head { margin-top: 0; }
+.mx-trials { display: grid; gap: 6px; }
+.mx-trial { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px; padding: var(--s2); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+.mx-trial b { display: block; font: 800 var(--t-body)/1.2 var(--f-body); }
+.mx-trial small { display: block; font: 600 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
+.mx-trial .ds-btn { min-height: var(--tap); padding: 0 var(--s2); font-size: var(--t-body); }
+.mx-toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); width: 100%; min-height: 56px; padding: var(--s2) var(--s3); border: 0; border-radius: var(--r-card);
+  background: var(--surface-sheet); color: var(--ds-text); text-align: left; box-shadow: inset 0 0 0 1.5px var(--edge-dk), 0 3px 0 var(--edge-dk); cursor: pointer; }
+.mx-toggle b { display: block; font: 900 var(--t-h2)/1.15 var(--f-body); }
+.mx-toggle small { display: block; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
+.mx-chev { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-tab); font: 900 var(--t-h2)/1 var(--f-body); }
+.mx-body { display: grid; gap: var(--s2); padding: var(--s2) 0; }
+.mx-more { justify-self: start; min-height: var(--tap); }
+.mx-room .cr-title { font-size: var(--t-defend); white-space: nowrap; }
+/* the Mixer's Recruit: compact candidate cards (no hire line), so the hire buttons clear the sticky footer on a small phone */
+.mx-recruit .tv-card q { display: none; }
+.mx-recruit .tv-card .v5-portrait.big { width: 60px; height: 60px; }
+/* one deep-red primary on screen: in the Mixer the footer's Post idle is it, so the Recruit order's commit is secondary */
+.mx-recruit .g6-btn.primary.bk-commit { --pm-btn: var(--surface-sheet); --pm-btn-line: inset 0 0 0 1.5px var(--edge-dk); --pm-e: var(--edge-dk); color: var(--ds-text); text-shadow: none; }
+.mx-recruit .g6-btn.primary.bk-commit small { color: var(--ds-text-2); }
+.tv-moved { margin: var(--s2) 0 0; font: 600 var(--t-body)/1.4 var(--f-body); color: var(--ds-text); }
+.tv-room > .k-btn { margin-top: var(--s1); }
