@@ -30,21 +30,26 @@ export interface Move {
 export const MOVES: readonly Move[] = [
   // In the build since Package B / C (v0.29–v0.31).
   { id: 'home-tab', was: 'Home tab', now: 'Dungeons', line: 'The board and every dungeon, on the bottom bar', group: 'Play', target: { room: 'dungeons' }, live: true },
-  { id: 'hire-tab', was: 'Hire tab', now: 'Town › Tavern', line: 'Also Crew › Hire', group: 'Company', target: { room: 'hire' }, live: true },
-  { id: 'gear-tab', was: 'Gear tab', now: 'HQ › Gear', line: 'The Forge and Treasury are in the Town too', group: 'Company', target: { room: 'gear', gear: 'inventory' }, live: true },
-  { id: 'company-tab', was: 'Company tab', now: 'HQ › Company', line: 'Rank, training and every department', group: 'Company', target: { room: 'company' }, live: true },
+  { id: 'hire-tab', was: 'Hire tab', now: 'Town › Tavern', line: 'Also the Monster Mixer’s Hire button', group: 'Company', target: { room: 'hire' }, live: true },
   { id: 'clock-out', was: 'Clock out', now: 'Nowhere: retired', line: 'Your time away is reported when you come back', group: 'Play', live: true },
+  // S6 (six buildings, Tommy 2026-12-27): one name each (navigation case study, "One name each").
+  { id: 'crew', was: 'Crew', now: 'Monster Mixer', line: 'Every monster’s file, careers and mergers', group: 'Company', target: { room: 'crew' }, live: true },
+  { id: 'gear-tab', was: 'Gear, Gear tab', now: 'Blacksmith', line: 'Your gear, the Forge and the Treasury in one place', group: 'Money', target: { room: 'gear', gear: 'inventory' }, live: true },
+  { id: 'hq', was: 'Company HQ', now: 'Head Office', line: 'The company and its money', group: 'Company', target: { room: 'hq' }, live: true },
+  { id: 'company-tab', was: 'Company, Company tab', now: 'Head Office › Rank', line: 'Your rank, promotion and training', group: 'Company', target: { room: 'company' }, live: true },
+  { id: 'memo', was: 'Memo from the Board', now: 'Notice Board', line: 'Today’s jobs and rewards', group: 'Company', target: { room: 'notices' }, live: true },
+  { id: 'daily-briefing', was: 'Daily Shift Briefing', now: 'Notice Board › Briefing', line: 'Three jobs a day', group: 'Company', target: { room: 'notices' }, feature: 'daily_briefing', live: true },
+  { id: 'board-meeting', was: 'Board Meeting drawer', now: 'Notice Board › Board Meetings', line: 'The envelope and its directive', group: 'Company', target: { room: 'notices' }, feature: 'board_meetings', live: true },
+  { id: 'rivals', was: 'Rivals, Site Visits', now: 'Competitor Analysis', line: 'Send a beaten hero through a rival dungeon', group: 'Play', target: { room: 'company', company: 'site_visit' }, feature: 'site_visits', live: true },
+  { id: 'silent-partners', was: 'Silent Partners, Buyout', now: 'Investor Buyout', line: 'Sell the company for partners; start over faster', group: 'Money', target: { room: 'company', company: 'buyout' }, feature: 'buyout', live: true },
   // The merge map (LANGUAGE §2b): hidden until each move lands (its switch, or `true` once its room rebuild is in).
   { id: 'overtime', was: 'Overtime', now: 'Endless Dungeon', line: 'Floor after floor; bank it and stop any time', group: 'Play', live: 'endless' },
   { id: 'hostile-takeover', was: 'Hostile Takeover', now: 'Endless Dungeon', line: 'The raider is every 10th floor', group: 'Play', live: 'endless' },
   { id: 'nemesis', was: 'Nemesis', now: 'Endless Dungeon', line: 'Every 25th floor, with the same memory', group: 'Play', live: 'endless' },
-  { id: 'competitor-analysis', was: 'Competitor Analysis', now: 'Endless Dungeon', line: 'Rival firms become rival boards', group: 'Play', live: 'endless' },
-  { id: 'daily-briefing', was: 'Daily Briefing', now: 'Memo from the Board', line: 'Three goals a day', group: 'Company', live: false },
-  { id: 'board-meeting', was: 'Board Meeting', now: 'Memo from the Board', line: 'The envelope and its directive', group: 'Company', live: false },
   { id: 'case-files', was: 'Case Files', now: 'Bestiary', line: 'Pages to claim', group: 'Company', live: 'bestiary' },
-  { id: 'strategy-board', was: 'Strategy Board', now: 'Boardroom', line: 'A section of it', group: 'Company', live: false },
-  { id: 'item-audit', was: 'Item Audit', now: 'Forge', line: 'A section of it', group: 'Money', live: false },
-  { id: 'bones', was: 'Bones', now: 'Gold', line: 'The Forge costs gold now', group: 'Money', target: { room: 'gear', gear: 'forge' }, live: 'currencyMerge' },
+  { id: 'strategy-board', was: 'Strategy Board', now: 'Head Office › Boardroom', line: 'A section of it', group: 'Company', live: false },
+  { id: 'item-audit', was: 'Item Audit', now: 'Blacksmith', line: 'Open an item, then Audit', group: 'Money', live: false },
+  { id: 'bones', was: 'Bones', now: 'Gold', line: 'The Blacksmith’s Forge costs gold now', group: 'Money', target: { room: 'gear', gear: 'forge' }, live: 'currencyMerge' },
   { id: 'petty-cash', was: 'Petty Cash, Vending Machine', now: 'Live events', line: 'They come back by rotation', group: 'Money', live: 'liveEvents' },
 ];
 export const MOVE_GROUPS: readonly MoveGroup[] = ['Play', 'Company', 'Money'];

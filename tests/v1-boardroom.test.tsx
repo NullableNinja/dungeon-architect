@@ -27,7 +27,8 @@ describe('the Boardroom', () => {
     const c = load('20h');
     const r = await render(c);
     const tabs = [...r.host.querySelectorAll('[role="tab"]')].map(t => t.textContent);
-    expect(tabs).toEqual([`Directors ${directorsOf(c).length}/${THEME_IDS.length}`, expect.stringMatching(/^Strategy Board \d+\/40$/)]);
+    expect(tabs.slice(0, 2)).toEqual([`Directors ${directorsOf(c).length}/${THEME_IDS.length}`, expect.stringMatching(/^Strategy Board \d+\/40$/)]);
+    expect(tabs.slice(2).every(t => /^Board Meeting/.test(t))).toBe(true); // S5: the third tab once Board Meetings open
     await rAct(async () => (r.host.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1]!).click());
     expect(r.went).toEqual(['strategy_board']);
     await r.done();
@@ -114,5 +115,25 @@ describe('the Strategy Board section (Lane 4: board + Fine-Tuning)', () => {
     expect(r.host.querySelector('[data-compare]')!.textContent).toMatch(/A Fine-Tuning level costs from/);
     expect(r.host.querySelector('[data-tune-cheapest]')).not.toBeNull();
     await r.done();
+  });
+});
+
+describe('Board Meeting on the Boardroom page (S5, case study Phase 1)', () => {
+  it('a third tab once Board Meetings open, showing the Board Meeting itself; no tab before', async () => {
+    const { isUnlocked } = await import('../src/v04/engine/unlocks');
+    const saves = ['8h', '20h', 'v022-40h'].map(n => [n, load(n)] as const);
+    const open = saves.find(([, c]) => isUnlocked(c, 'board_meetings')), shut = saves.find(([, c]) => !isUnlocked(c, 'board_meetings'));
+    expect(open, 'a save with Board Meetings open').toBeTruthy();
+    const r = await render(open![1], 'board_meeting');
+    const tab = r.host.querySelector<HTMLButtonElement>('[data-tab="board_meeting"]')!;
+    expect(tab.textContent).toMatch(/^Board Meeting/);
+    expect(tab.getAttribute('aria-selected')).toBe('true');
+    expect(r.host.querySelector('[data-board-desk]')).toBeTruthy();
+    await r.done();
+    if (shut) {
+      const s = await render(shut[1]);
+      expect(s.host.querySelector('[data-tab="board_meeting"]')).toBeNull();
+      await s.done();
+    }
   });
 });
