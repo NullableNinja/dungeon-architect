@@ -437,7 +437,7 @@ describe('V04App navigation', () => {
     Element.prototype.scrollIntoView = function (this: Element) { scrolled.push(this); } as typeof was;
     try {
       await mount(fixture('state-buyout'));
-      await click(bar('hq'));
+      await go('hq'); // DEMO-1: the GO bar has no HQ tab (K1's helper)
       await vi.waitFor(() => expect(document.querySelector('[data-hq="everything"]')).not.toBeNull(), { timeout: 5000 });
       await click(document.querySelector('[data-hq="everything"]'));
       await click([...dialog('Everything, A to Z')!.querySelectorAll('button')].find(b => /^Investor Buyout/.test(b.textContent ?? '')));
