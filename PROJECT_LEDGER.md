@@ -10391,3 +10391,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-048 — Q2: the rival-ladder gap guard is checked at class boundaries only (lead, option (a))
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 41b64edb.
 - matched − best ≤ 15 on each new class's first trip. [Work log](worklogs/claude/20261227-claude-v1-q2-048.md).
+<!-- change: 20261227-claude-v1-q2-049 -->
+### 20261227-claude-v1-q2-049 — Q2: rival-ladder Intel guards for the lead's "Sell market intel" sink (pile ≤ max(5 trips, next capped price); a buy or sale every ≤ 15 trips; a trip's Intel sells for ≤ 20% of its gold)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On db99ba5d.
+- The study saves toward the cheapest capped buy and sells the surplus. The rulings went to E9. [Work log](worklogs/claude/20261227-claude-v1-q2-049.md).

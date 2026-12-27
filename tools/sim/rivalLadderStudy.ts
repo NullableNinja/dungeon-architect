@@ -3,8 +3,11 @@
  * (2026-12-27). The driver rule is the lead's ruling: whenever an agent is free (Auto on) a trip at the highest matched
  * level: the best cleared level, or best + 1 when rivalPower(best + 1) ≤ agent power × 1.1. Auto makes the choices.
  * About 4 minutes of player time a trip at 4×. "Free" is a cadence here: one trip every `everyMin` minutes of active
- * play (the trip itself is unlimited: no voucher is spent). Intel is spent greedily on Head Office's permanent bonuses,
- * cheapest first (the Blacksmith and Mixer sinks need the UI owners' grant callbacks, so they are read, not bought).
+ * play (the trip itself is unlimited: no voucher is spent).
+ * Intel (lead, 2026-12-27): every capped sink is bought greedily, cheapest first (Head Office's two bonuses, the
+ * Blacksmith's legendary forge, the Mixer's rare recruit; the item and the monster are not modelled). The player saves
+ * toward the cheapest capped buy and sells only the surplus above it at Head Office ("Sell market intel", E9's
+ * `sellIntel` at `intelSellRate`), when the engine has it.
  */
 import { drive, POLICIES, type DriverOptions } from './marcus';
 import type { CompanyState } from '../../src/v04/engine/company';
@@ -12,6 +15,7 @@ import { isEarned } from '../../src/v04/engine/unlocks';
 import { setFeature } from '../../src/v04/engine/features';
 import { HQ_BONUSES, intelPrice, forgeLegendary, intelRecruit, agentPower, buyHqBonus, classOf, hqBonusCost, intelHeld, intelSinks, ladderIntel, matchedLevel, marketSharePct, rivalPower, LADDER } from '../../src/v04/engine/rivalLadder';
 import { playTrip } from '../../src/v04/engine/rivalLadderPlay';
+import * as RL from '../../src/v04/engine/rivalLadder';
 import { frontierN } from '../../src/v04/engine/siteVisit';
 import { raidPot } from '../../src/v04/engine/data05';
 import { mainRaid } from './siteVisit';
@@ -23,9 +27,12 @@ export interface LadderCheckpoint {
   /** power: the agent's ladder power (E9's agentPower, the same units as rivalPower). */
   h: number; best: number; matched: number; power: number; attempted: number; share: number; ledger: number; fieldwork: number;
   intel: number; intelEarned: number; cheapest: number; trips: number; wins: number;
+  /** The cheapest capped buy that can still be made (a maxed bonus is skipped), in Intel. */
+  nextCapped: number;
 }
 /** vsRaid: the trip's gold per minute (TRIP_SECONDS) over a frontier raid's at 4× (doc 54 §8: slot 4, 70% wins, 1.25 min). */
-export interface LadderTrip { h: number; level: number; won: boolean; gold: number; intel: number; matched: number; n: number; vsRaid: number }
+/** sellPct: the trip's whole Intel at the sell rate, as a percent of the trip's gold (lead: ≤ 20); null without the sink. */
+export interface LadderTrip { h: number; level: number; won: boolean; gold: number; intel: number; matched: number; n: number; vsRaid: number; sellPct: number | null }
 export interface LadderStudy {
   seed: string; hours: number; everyMin: number; trips: LadderTrip[]; checkpoints: LadderCheckpoint[];
   /** The first hour each classification's first level was cleared (index = class). */
@@ -38,6 +45,8 @@ export interface LadderStudy {
   laterPerClassH: number | null;
   /** Everything earned in 40 h spent on one sink alone, through E9's own spend functions (lead: ≤ 8 forges, ≤ 25 recruits). */
   forges: number; recruits: number;
+  /** The most trips in a row with neither a buy nor a sale (lead: ≤ 15), and the Intel sold in all. */
+  maxQuietTrips: number; sold: number; canSell: boolean;
   /** The Head Office ledger's all-gold bonus if all the Intel earned were spent there, in percent (lead: ≤ 15 by 40 h). */
   ledgerPct: number;
 }
@@ -53,12 +62,21 @@ const SINKS: Sink[] = ['ledger', 'fieldwork', 'forge', 'rare'];
 const price = (c: CompanyState, k: Sink): number => (k === 'ledger' || k === 'fieldwork' ? hqBonusCost(c, k) : intelPrice(c, k));
 const buy = (c: CompanyState, k: Sink): CompanyState =>
   k === 'ledger' || k === 'fieldwork' ? buyHqBonus(c, k) : k === 'forge' ? forgeLegendary(c, x => x) : intelRecruit(c, 'rare', x => x);
+/** A capped sink that refuses no more: Head Office's bonuses stop at their max. */
+const maxed = (c: CompanyState, k: Sink): boolean => {
+  const max = k === 'ledger' || k === 'fieldwork' ? (HQ_BONUSES[k] as { max?: number }).max : undefined;
+  return max !== undefined && (c.rivalLadder?.hq?.[k] ?? 0) >= max;
+};
+const nextCapped = (c: CompanyState): number => Math.min(...SINKS.filter(k => !maxed(c, k)).map(k => price(c, k)));
+type Sell = { sellIntel?: (c: CompanyState, amount: number) => CompanyState; intelSellRate?: (c: CompanyState) => number };
+const SELL = RL as unknown as Sell;
 const days = (c: CompanyState) => c.siteVisits?.agents?.[AGENT]?.days ?? 0;
 
 export function ladderStudy(seed: string, hours: number, everyMin = 30, player: Omit<DriverOptions, 'activeHours'> = POLICIES.real!.o): LadderStudy {
   setFeature('rivalLadder', true);
   const trips: LadderTrip[] = [], checkpoints: LadderCheckpoint[] = [];
   const classH: (number | null)[] = Array(LADDER.classes).fill(null);
+  let quiet = 0, maxQuietTrips = 0, sold = 0;
   let next = 0, intelEarned = 0, maxAhead = -Infinity, maxBehind = -Infinity, wins = 0, mark = 1;
   const snap = (c: CompanyState, h: number, attempted: number) => {
     const L = c.rivalLadder ?? { best: 0, current: 1 };
@@ -66,7 +84,7 @@ export function ladderStudy(seed: string, hours: number, everyMin = 30, player: 
     checkpoints.push({
       h, best: L.best, matched: matchedLevel(c, days(c)), power: agentPower(c, days(c)), attempted, share: L.marketShare ?? 0, ledger: L.hq?.ledger ?? 0,
       fieldwork: L.hq?.fieldwork ?? 0, intel: intelHeld(c), intelEarned, cheapest: Math.min(s.headOffice, s.mixer, s.blacksmith),
-      trips: trips.length, wins,
+      trips: trips.length, wins, nextCapped: nextCapped(c),
     });
   };
   try {
@@ -87,17 +105,24 @@ export function ladderStudy(seed: string, hours: number, everyMin = 30, player: 
         let c = r.company;
         intelEarned += r.intel;
         const n = frontierN(c0), raidPerMin = mainRaid(n, 70).rePerMin[4] * raidPot(n, 1, false);
-        trips.push({ h: at.h, level, won: r.won, gold: r.gold, intel: r.intel, matched, n, vsRaid: r.gold / (TRIP_SECONDS / 60) / raidPerMin });
+        const rate = SELL.intelSellRate?.(c0);
+        trips.push({ h: at.h, level, won: r.won, gold: r.gold, intel: r.intel, matched, n, vsRaid: r.gold / (TRIP_SECONDS / 60) / raidPerMin,
+          sellPct: rate === undefined ? null : (r.gold > 0 ? 100 * r.intel * rate / r.gold : r.intel > 0 ? Infinity : 0) });
         if (r.won) { wins += 1; const k = classOf(level); if (classH[k] === null) classH[k] = at.h; }
         // Spend Intel greedily in every sink, cheapest first (E9's intelPrice): Head Office's two bonuses, the Blacksmith's
         // legendary forge and the Mixer's rare recruit (the item and the monster are not modelled: the grant is a no-op).
         // A sink that refuses (a bonus at its max) is dropped for this trip.
         const open = new Set<Sink>(SINKS);
+        let acted = false;
         for (let g = 0; g < 1000 && open.size; g++) {
           const id = [...open].sort((a, b) => price(c, a) - price(c, b))[0]!;
           if (intelHeld(c) < price(c, id)) break;
-          try { c = buy(c, id); } catch { open.delete(id); }
+          try { c = buy(c, id); acted = true; } catch { open.delete(id); }
         }
+        // Save toward the cheapest capped buy; sell only the surplus above it.
+        const surplus = intelHeld(c) - nextCapped(c);
+        if (SELL.sellIntel && surplus > 0 && Number.isFinite(surplus)) { c = SELL.sellIntel(c, Math.floor(surplus)); sold += Math.floor(surplus); acted = true; }
+        if (acted) quiet = 0; else { quiet += 1; maxQuietTrips = Math.max(maxQuietTrips, quiet); }
         return { company: c, seconds: TRIP_SECONDS };
       },
     });
@@ -114,7 +139,7 @@ export function ladderStudy(seed: string, hours: number, everyMin = 30, player: 
     // The ledger if every Intel earned went there, from level 0 (lead: ≤ +15% by 40 h).
     const fresh = end ? { ...end, rivalLadder: { ...(end.rivalLadder ?? { best: 0, current: 1 }), hq: { ...end.rivalLadder?.hq, ledger: 0 } } } : null;
     const ledgerPct = fresh?.siteVisits ? HQ_BONUSES.ledger.pct * buys(fresh, intelEarned, x => buyHqBonus(x, 'ledger')) : 0;
-    return { seed, hours, everyMin, trips, checkpoints, classH, maxAhead, maxBehind, class1H: t100 === undefined ? null : t100 - first, laterPerClassH, forges, recruits, ledgerPct };
+    return { seed, hours, everyMin, trips, checkpoints, classH, maxAhead, maxBehind, maxQuietTrips, sold, canSell: !!SELL.sellIntel, class1H: t100 === undefined ? null : t100 - first, laterPerClassH, forges, recruits, ledgerPct };
   } finally { setFeature('rivalLadder', null); }
 }
 export { ladderIntel, marketSharePct };

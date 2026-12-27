@@ -9,8 +9,9 @@
 //  3b. difficulty bites (lead, 2026-12-27): first-try wins 85–95% on ordinary levels, 45–70% on every 10th level (the CEO
 //     trip), 35–60% on a new class's first level (the last two over 32 seeds);
 //  3c. matched − best ≤ 15 at class boundaries only (lead, option (a));
-//  4. Intel stays spendable (no pile), and buys little (re-ruled): Intel earned in 40 h buys ≤ 8 legendary forges and
-//     ≤ 25 rare/epic Mixer recruits;
+//  4. Intel stays spendable and buys little (re-ruled): Intel earned in 40 h buys ≤ 8 legendary forges and ≤ 25 rare/epic
+//     Mixer recruits; a flat "Sell market intel" sink (≤ 20% of a trip's gold for its Intel) drains the surplus; the
+//     pile ≤ max(5 trips' Intel, the next capped price); a buy or a sale at least every 15 trips;
 //  5. the Head Office ledger (lead, 2026-12-27): ≤ +50% all gold in total, ≤ +15% by 40 h; separate from Market Share's +100%.
 // Gold cap (lead): trip gold = raid-1 pot × min(1 + L/100, 2.5), at most 0.8× a raid's gold per minute.
 // E9's engine (src/v04/engine/rivalLadder.ts) and Q2's study (tools/sim/rivalLadderStudy.ts) are loaded optionally, so this
@@ -38,10 +39,10 @@ interface RivalLadder {
 interface Study {
   TRIP_SECONDS: number;
   ladderStudy(seed: string, hours: number, everyMin?: number): {
-    trips: { h: number; level: number; won: boolean; vsRaid: number; matched: number }[];
-    checkpoints: { h: number; best: number; matched: number; share: number; intel: number; intelEarned: number; cheapest: number }[];
+    trips: { h: number; level: number; won: boolean; vsRaid: number; matched: number; sellPct: number | null }[];
+    checkpoints: { h: number; best: number; matched: number; share: number; intel: number; intelEarned: number; cheapest: number; nextCapped: number }[];
     classH: (number | null)[]; maxAhead: number; maxBehind: number;
-    class1H: number | null; laterPerClassH: number | null; forges: number; recruits: number; ledgerPct: number;
+    maxQuietTrips: number; canSell: boolean; class1H: number | null; laterPerClassH: number | null; forges: number; recruits: number; ledgerPct: number;
   };
 }
 const engine = Object.values(import.meta.glob('../src/v04/engine/rivalLadder.ts', { eager: true }))[0] as Partial<RivalLadder> | undefined;
@@ -211,11 +212,19 @@ describe.runIf(S && env.LONG_GUARDS)('the rival ladder in play (LONG_GUARDS: the
     }
     expect(checked).toBeGreaterThan(0);
   }, 1_800_000);
-  it('guard 4: Intel stays spendable: the cheapest buy costs at most 2 trips’ Intel (lead, 2026-12-27), and with greedy spending the pile stays within 5 trips’ Intel', () => {
+  // Lead, 2026-12-27 (option (b)): a flat open-ended sink, "Sell market intel" at Head Office. The player saves toward the
+  // cheapest capped buy and sells only the surplus. Supersedes the "cheapest buy ≤ 2 trips' Intel" check.
+  it('guard 4 (lead): Intel stays spendable: the pile ≤ max(5 trips’ Intel, the next capped price), and a buy or a sale at least every 15 trips', () => {
     for (const r of runs()) {
       const perTrip = r.checkpoints.at(-1)!.intelEarned / Math.max(1, r.trips.length);
-      for (const k of r.checkpoints.filter(k => k.h > r.trips[0]!.h)) expect(k.cheapest).toBeLessThanOrEqual(2 * perTrip);
-      expect(Math.max(...r.checkpoints.map(k => k.intel))).toBeLessThanOrEqual(5 * perTrip);
+      for (const k of r.checkpoints) expect(k.intel, `h${k.h}`).toBeLessThanOrEqual(Math.max(5 * perTrip, k.nextCapped));
+      expect(r.maxQuietTrips).toBeLessThanOrEqual(15);
+    }
+  }, 1_800_000);
+  it('guard 4 (lead): "Sell market intel" exists, and a trip’s whole Intel sells for at most 20% of that trip’s gold', () => {
+    for (const r of runs()) {
+      expect(r.canSell).toBe(true);
+      for (const t of r.trips) expect(t.sellPct!, `h${t.h.toFixed(1)} L${t.level}`).toBeLessThanOrEqual(20);
     }
   }, 1_800_000);
   it('guard 4 (lead): the Intel earned in 40 h buys at most 8 legendary forges, or at most 25 rare Mixer recruits', () => {
@@ -234,7 +243,7 @@ describe.runIf(!L)('the rival ladder (waiting on E9’s rivalLadder engine in v1
   it.todo('guard 2: Market Share ≤ +100% inclusive by level 1,000; only 10th levels pay; a realistic 40 h player has +10–25% (LONG, 8 seeds)');
   it.todo('guard 3: class 1 in 15–28 h of play, classes 2+ in 20–45 h each; attempted level − matched level ≤ 10 (LONG, 8 seeds)');
   it.todo('guard 3b: first-try wins 85–95% ordinary, 45–70% every 10th level, 35–60% a class’s first level; matched − best ≤ 15 (LONG, 8 seeds)');
-  it.todo('guard 4: the cheapest Intel buy costs at most a trip’s Intel; greedy spending keeps the pile within 5 trips’ Intel (LONG, 8 seeds)');
+  it.todo('guard 4: the pile ≤ max(5 trips’ Intel, the next capped price); a buy or sale every ≤ 15 trips; selling a trip’s Intel ≤ 20% of its gold (LONG, 8 seeds)');
   it.todo('guard 4: Intel earned in 40 h buys ≤ 8 legendary forges and ≤ 25 rare/epic recruits (LONG, 8 seeds)');
   it.todo('guard 5: the Head Office ledger ≤ +50% all gold in total, ≤ +15% by 40 h (fast + LONG)');
   it.todo('gold cap: a trip pays at most 2.5 raid-1 pots (min(1 + L/100, 2.5))');
