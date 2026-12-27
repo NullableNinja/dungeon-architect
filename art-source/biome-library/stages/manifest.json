@@ -1389,14 +1389,14 @@
       "biome": "tower",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../tower/boss_final.webp",
-      "existing": true,
+      "file": "tower-boss_final-v1.webp",
+      "existing": false,
       "place": "the heart orrery",
       "camera": "straight",
       "floorBand": {
         "y": 638,
         "height": 386,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1629,14 +1629,14 @@
       "biome": "postal",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../postal/boss_final.webp",
-      "existing": true,
+      "file": "postal-boss_final-v1.webp",
+      "existing": false,
       "place": "the heart of the sorter",
       "camera": "straight",
       "floorBand": {
         "y": 650,
         "height": 374,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1869,14 +1869,14 @@
       "biome": "kitchen",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../kitchen/boss_final.webp",
-      "existing": true,
+      "file": "kitchen-boss_final-v1.webp",
+      "existing": false,
       "place": "the heart oven",
       "camera": "straight",
       "floorBand": {
         "y": 600,
         "height": 424,
-        "estimated": true
+        "estimated": false
       }
     },
     {

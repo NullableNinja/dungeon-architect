@@ -207,3 +207,18 @@ The floor coordinates and all runtime IDs remain as registered. The maximum stro
 - **Foundry** has anvil office, The Punch Clock, The Quality Control Bench, The Safety Office, gear gate, The Crane Bay, The Bellows Hall, The Shift Manager's Gantry.
 
 [Basement](contact_basement.webp) · [Crypt](contact_crypt.webp) · [Vault](contact_vault.webp) · [Sewer](contact_sewer.webp) · [Foundry](contact_foundry.webp)
+
+## Row 2 landscape batch 6
+
+- **Arcane Tower** has heart orrery, The Rooftop Observatory, The Paradox Office.
+- **Level B13** has The Lowest Level, The Lift Shaft, The Reserved Space.
+- **The Hold Line** has The Switchboard, The Hold Queue, The Complaints Furnace.
+- **The Server Pits** has The Mainframe, The Data Lake, The Blue Screen Chamber.
+- **Inhuman Resources** has The Complaints Box, The Personnel Archive, The Performance Review Throne.
+- **The Brand Pit** has The Hype Engine, The Campaign War Room, The Red Carpet.
+- **Hall of Litigation** has The Supreme Bench, The Signing Chamber, The Vault of Fine Print.
+- **The Executive Floor** has The Corner Office, The Chairman's Study, The Bonus Pool.
+- **Postal Division** has heart of the sorter, The Sorting Engine, The Undeliverable Vault.
+- **Kitchen Division** has heart oven, The Pass, The Chef's Table.
+
+[Arcane Tower](contact_tower.webp) · [Level B13](contact_parking.webp) · [The Hold Line](contact_callcentre.webp) · [The Server Pits](contact_servers.webp) · [Inhuman Resources](contact_hr.webp) · [The Brand Pit](contact_marketing.webp) · [Hall of Litigation](contact_legal.webp) · [The Executive Floor](contact_executive.webp) · [Postal Division](contact_postal.webp) · [Kitchen Division](contact_kitchen.webp)
