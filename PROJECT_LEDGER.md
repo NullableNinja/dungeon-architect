@@ -13713,3 +13713,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-046 -->
 ### 20261227-claude-v1-s2-046 — S2/R2 (lead's follow-up): any open sheet holds the raid's Incident Report, the player's own included
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2). `queueBusy` is now the whole modal lane. [Work log](worklogs/claude/20261227-claude-v1-s2-046.md).
+<!-- change: 20261227-claude-h1-038 -->
+### 20261227-claude-h1-038 — GO never acts behind a popup or takeover: it is the surface's own primary (B2 extension, the lead's ruling)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). Q3, on the 40 h save at 360×740: with the Performance review takeover open, GO's Defend started a raid behind it.
+  - Ruling: while the overlay queue's modal lane is held at popup tier or above, GO's task is that surface's own primary action, and it never starts a raid or acts behind it.
+  - New `ui/shell/overlayPrimary.ts`: `useOverlayPrimary` reads the top popup or takeover's primary button (red primary, else the first of its action stack). It keeps the label and disabled state current with MutationObservers, and sets state only on change. `runOverlayPrimary` clicks it.
+  - `GoBar.tsx` (K1's): `goTaskOf({ overlay })` returns `overlay-primary` after the away sheet's route and before everything else; `runGoTask` runs it. No primary found: GO is disabled and named for the surface, never Defend.
+  - tests/e2e/perf-budget's runner taps it like away-collect.
+- Evidence:
+  - New tests/h1-go-overlay.test.tsx; all three cases failed before. The 40 h review: "Choose a perk" disabled, then "Accept · open the crate" takes the review, with Defend never called. A memo-style "Got it" popup. A popup without buttons.
+  - tsc 0; vitest 4329 passed, 0 failed; e2e both sizes 193 passed, 3 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-038.md).
