@@ -12179,3 +12179,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - `polish/ShiftReport.tsx`: the next step is `uxNextTask(…, 1)[0]` (was `uxNextSteps`), the row GO and the Now card show.
   - Left on the engine: `results/Statement.tsx` still takes its loss dock from `nextSteps(…)[0]` when it is an `advice:` row. That is the same `lossFix` nextTask's loss tier uses, so the two agree; it can move to nextTask if the lead wants every caller on it.
 - Evidence: tests/v1-polish.test.tsx (now the 20 h save, where the old ranking said "Seat a Director in the Chair" and nextTask says "Equip 19 upgrades") failed before; tsc 0; vitest 4079 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-028.md).
+
+<!-- change: 20261227-claude-v1-i1-042 -->
+### 20261227-claude-v1-i1-042 — I1: case study Phase 3 integrated (K1 generated A–Z and one back pattern; S7, S3, E3, S4, E4b; H1 ShiftReport on nextTask; S2 and S5 trueScale); two tests made goBar-on
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged K1 c7cb59e7, S7 15fdcfa5, S3 c0975db6, E3 592aaa07, S4 e98170cc, E4b d56d3507, S2 ef1f508c, S5 6a4489b6 and H1 3c8dc7b9. routes.ts merged row by row. pkgB-crew and crew.e2e adapted to the GO bar. Entry JS gzip -9 559,995 / 575,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,098 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-042.md).
