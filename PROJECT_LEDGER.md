@@ -11471,3 +11471,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's top priority.
 - New `tests/goNav.ts`: rooms open from the Town button and a building card. v10-navigation gains GO counterparts and keeps 3 legacy-bar tests pinned to goBar off. The e2e `GO_BAR` reads features.ts. raid-room's stopgap and a11y's scroll-clear follow the lead's ruling.
 - **Gates:** tsc 0; vitest 3908 passed, 0 failed (it was 14 failed on 02997415). [Work log](worklogs/claude/20261227-claude-v1-k1-036.md).
+
+<!-- change: 20261227-claude-leapfrog-gate-001 -->
+### 20261227-claude-leapfrog-gate-001 — Doc 43: the leapfrog villain gate, character scale, names v2, three acts
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Four decision rows: the Market Research clearance for the next frontier dungeon under leapfrog (lead ruling from E9 and Q2's sims, pending Tommy's confirmation), true character scale, names v2, and Tommy's three-act structure. Docs only. [Work log](worklogs/claude/20261227-claude-leapfrog-gate-001.md).
