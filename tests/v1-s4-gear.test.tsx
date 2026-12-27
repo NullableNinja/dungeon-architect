@@ -11,6 +11,7 @@ import type { Slot } from '../src/v04/engine/types';
 import type { Act } from '../src/v04/ui/act';
 import { GearScreen, STOCKROOM } from '../src/v04/ui/GearScreen';
 import { setFeature } from '../src/v04/engine/features';
+import { backStack } from '../src/v04/ui/nav';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -81,6 +82,10 @@ describe('S4 Blacksmith page', () => {
       expect(document.querySelector('section[aria-label="Store"]')).toBeTruthy();
       expect(document.querySelector('.g6-chest-card')).toBeNull(); // the drill-in is the page while it is open
       expect(document.body.textContent).toContain('Treasury'); // "‹ Treasury" goes back
+      // K1 Phase 3.1, one back: the bar's ‹ Back (the shared back stack) closes the drill-in too
+      reactAct(() => { backStack.pop(); });
+      expect(document.querySelector('section[aria-label="Store"]')).toBeNull();
+      expect(document.querySelector('[data-page="blacksmith"]')).toBeTruthy();
     } finally { setFeature('store', null); }
   });
 });

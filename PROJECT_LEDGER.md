@@ -12133,3 +12133,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx tsc --noEmit` 0. Full `npx vitest run` before the season test update: 4078 passed, 1 failed (that season test). After the update both files pass.
 - None.
 - [Work log](worklogs/claude/20261227-claude-e3-035.md).
+
+<!-- change: 20261227-claude-v1-s4-021 -->
+### 20261227-claude-v1-s4-021 — one back: the Blacksmith's Store drill-in is on the back stack
+- Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
+- `useBack(storeOpen)` lets the GO bar's ‹ Back close the Store drill-in. Its "‹ Treasury" is the kit TitleBar (K1). [Work log](worklogs/claude/20261227-claude-v1-s4-021.md).
