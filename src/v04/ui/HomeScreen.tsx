@@ -22,7 +22,6 @@ import { TempAgency } from './TempAgency';
 import { GoalsStrip, type HomeLink } from './AwayGoals'; // v0.8 WP-05 / WP-11
 import { tourWantsDesk, useDeskFold } from './polish/desk'; // v1.0 polish (R-063)
 import { useTour } from './guide/Spotlight';
-import { paperEmblemUrl } from './art05';
 import { useBoardStaff } from './dungeons/BoardStaff'; // Package A 03/04: staffing on the board
 import { takeRemodelRequest, useRemodelRequest } from './town/requests'; // Tommy: the Town's Remodel row
 import { introAllows } from '../engine/intro/progress'; // E6: one banner at a time
@@ -51,7 +50,7 @@ import { needMore, nextDungeonReason } from '../engine/whyNot'; // v1.0 W4 R-018
 import { WhyNot } from './guide/Cues';
 import { DungeonsStrip } from './results/DungeonsStrip'; // Package A
 import { RankTrack } from './results/Stars'; // Package A 05: in the board-first header
-import { ProjectsChip } from './results/Projects'; // Package A 07: floats on the board
+import { DungeonChips } from './dungeons/DungeonChips'; // S2 (six buildings): the Office's tools as chips under the board
 import { EndlessCard } from './endless/EndlessCard'; // E2: the Endless Dungeon's entry (doc 71 §0)
 const EndlessOverlay = lazy(() => import('./endless/EndlessScreen').then(m => ({ default: m.EndlessOverlay }))); // E2: its own chunk
 
@@ -63,7 +62,6 @@ function useNow(ms = 5000) {
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), ms); return () => window.clearInterval(t); }, [ms]);
   return now;
 }
-type OfficeTab = 'staff' | 'supervisor' | 'goals';
 const dname = (c: CompanyState, n: number) => { const d = dungeonOf(c, n); return dungeonName(d.n, themeText(d.theme).name); };
 
 /**
@@ -113,18 +111,14 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const desk = useDeskFold(); // v1.0 polish (R-063)
   // Package A prototype 03 (board first, change 20261225-claude-dungeons-first-001): on a phone the board is the screen;
   // the cards fold into the Office sheet and staffing happens on the board (the Break room tray).
-  const [officeOpen, setOfficeOpen] = useState(false);
-  const [officeTab, setOfficeTab] = useState<OfficeTab>('staff');
   const [staffing, setStaffing] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const run = useTour();
   const tourTarget = run?.tour.steps[run.index]?.target;
   const touring = desk.fold && tourWantsDesk(tourTarget) && !/data-remodel-open/.test(tourTarget ?? '');
-  const tourTab: OfficeTab = /data-goal|vg-next-open|data-next-steps/.test(tourTarget ?? '') ? 'goals' : 'staff';
-  useEffect(() => { if (touring) { setOfficeTab(tourTab); setOfficeOpen(true); } }, [touring, tourTab]);
   const raidHere = company.raid?.dungeon === d.n;
   const crew = useBoardStaff({ company, act, d, open: desk.fold && staffing && !raidHere });
-  const openSupervisor = () => { if (desk.fold) { setOfficeTab('supervisor'); setOfficeOpen(true); } else setOffice(true); };
+  const openSupervisor = () => setOffice(true);
   const go = (delta: number) => { const t = company.dungeons[index + delta]; if (t) { play('tap'); setN(t.n); onFocus?.(t.n); } };
   /* v0.8 WP-11: with Directors on the board, the chair takes the "Next party" chip's place (the PLAY button names the party). */
   const chips = <div className={`v6-home-chips${hasDirectors ? ' v7-home-row' : ''}`}>
@@ -188,26 +182,17 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const banner: 'now' | 'boardNote' | 'orientation' = nowShown ? 'now' : company.boardNote ? 'boardNote' : 'orientation';
   if (desk.fold) {
     // ---------- Package A prototype 03: board first (change 20261225-claude-dungeons-first-001) ----------
-    const remodelFab = isUnlocked(company, 'remodel') && <button type="button" className="df-fab" data-remodel-open disabled={raidHere} aria-label={raidHere ? 'Remodel: locked during the raid' : `Remodel ${name}`}
-      onClick={() => { play('tap'); setRemodel(true); }}>{paperEmblemUrl('remodel') ? <img src={paperEmblemUrl('remodel')} alt="" aria-hidden="true" /> : <UiIcon name="floor" />}<span>Remodel</span></button>; // Q1 Remodel item 7: one name, as the screen it opens
-    const officeFab = (dot: boolean) => <button type="button" className="df-fab" data-office-open aria-haspopup="dialog" aria-label={`Office: staff, supervisor and goals${dot ? ' (something to claim)' : ''}`}
-      onClick={() => { play('tap'); setOfficeOpen(true); }}><UiIcon name="company" /><span>Office</span>{dot && <i className="v8-goal-dot" aria-hidden="true" />}</button>;
     const relocateFrom = relocateSource(company, d.n);
-    const tabs: { id: OfficeTab; label: string }[] = [{ id: 'staff', label: 'Staff' }, { id: 'supervisor', label: 'Supervisor' }, { id: 'goals', label: 'Goals' }];
     const carrying = !!crew.carry;
     return <div className="v6-home df-home" data-fold data-board-first ref={crew.rootRef} data-staffing={crew.open || undefined} data-carrying={carrying || undefined}>
       <Explainer id="managers" company={company} act={act} when={explainerDue(company, 'managers')} />
       <ScreenExplainer screen="home" company={company} act={act} />
       <header className="df-head" aria-label="Dungeon">
         <button type="button" className="df-step" aria-label="Previous dungeon" disabled={index <= 0} onClick={() => go(-1)}>‹</button>
-        <button type="button" className="df-name" onClick={() => setPortfolio(true)} aria-label={`${name}. Dungeon ${d.n}, ${d.cleared ? 'cleared' : `raid ${raidNo} of ${total}`}. All dungeons`}>
-          <h2 className="v10-home-name">{name}</h2>
+        <button type="button" className="df-name" onClick={() => setPortfolio(true)}>{/* named by its visible text (axe label-content-name-mismatch) */}
+          <h2 className="v10-home-name">{name}</h2><small>D{d.n} · {d.cleared ? `Cleared · ${d.raidsWon}` : `Raid ${raidNo}/${total}`}</small><span className="a11y-sr">. All dungeons</span>
         </button>
         <button type="button" className="df-step" aria-label={index >= company.dungeons.length - 1 ? `Next dungeon. ${nextDungeonReason(d)}` : 'Next dungeon'} title={index >= company.dungeons.length - 1 ? nextDungeonReason(d) : undefined} disabled={index >= company.dungeons.length - 1} onClick={() => go(1)}>›</button>
-        {/* The header's second line: D and the raid count around Package A 05's rank track (theirs; HQ dungeons only). */}
-        <div className="df-line" data-stars-slot={d.n}><span>D{d.n}</span>
-          {activeDivision(company) === 'hq' ? <RankTrack company={company} act={act} n={d.n} /> : <span>{stationedIn(d).length} on staff</span>}
-          <span>{d.cleared ? `Cleared · ${d.raidsWon}` : `Raid ${raidNo} of ${total}`}</span></div>
       </header>
       <div className="v6-home-plan df-board">
         <BoardStage company={company} d={d} follow={false} scrollTail={24} {...crew.board}
@@ -217,8 +202,6 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
 >
             <UiIcon name="crew" /><span>{crew.open ? 'Done' : `Break room · ${crew.idle.length}`}</span><span className="a11y-sr">{crew.open ? ': close the break room' : ` idle, ${crew.openDesks} open desk${crew.openDesks === 1 ? '' : 's'} here. Staff on the board`}</span>{!crew.open && crew.idle.length > 0 && crew.openDesks > 0 && <i className="v8-goal-dot" aria-hidden="true" />}</button>}
         </div>
-        {/* top right: Package A 07's Special Projects chip (theirs; the board only places it) */}
-        {activeDivision(company) === 'hq' && !crew.open && <div className="df-float df-tr"><ProjectsChip company={company} act={act} /></div>}
         <div className="df-float df-bl">
           {!crew.open && banner === 'orientation' && <OrientationOffer company={company} act={act} compact />}{/* the one-time offer, folded onto the board */}
           {company.boardNote && !crew.open && banner === 'boardNote' && <span className="df-note" role="status" data-board-note>{/* v0.12 (docs/53 §7.1 decision 3): the note, folded to a pill on the board */}
@@ -227,30 +210,18 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
           {crew.undo && <button type="button" className="df-pill" data-staff-undo onClick={crew.undoLast} aria-label={`Undo: ${crew.undo.label}`}>Undo<small>{crew.undo.label}</small></button>}
           {!crew.open && relocateFrom !== null && <button type="button" className="v4-primary v8-relocate df-relocate" data-relocate={relocateFrom} onClick={() => act(c => relocateTeam(c, relocateFrom, d.n, Date.now()), 'level')}>
             Relocate team from {dname(company, relocateFrom)}<small>Strongest to the Heart first{isEarned(company, 'temp_agency') ? ' · temps cover the old desks' : ''}</small></button>}
-          {!crew.open && !isFrontier && crew.carry === null && stationedIn(d).length > 0 && !company.raid && <button type="button" className="df-pill df-replay" onClick={() => act(c => startRaid(c, d.n), 'card')} aria-label={`Replay raid: ${name}`}>Replay raid</button>}
         </div>
         {carrying && <p className="df-carry" role="status">Carrying {crew.carry!.name}: {crew.carry!.via === 'tap' ? 'tap' : 'drop on'} a post{crew.carry!.from ? ', or the break room to bench them' : ''}</p>}
         {raidHere && <p className="df-carry">Raid on: manage rooms between rolls</p>}
       </div>
-      {crew.open ? crew.tray : <GoalsStrip company={company} act={act} onHome={onHome}
-        desk={{ open: false, onToggle: () => setOfficeOpen(true), before: null, after: null, dot: !!d.manager && (income.gold > 0 || income.souls > 0) && awaySummary(company, now).meaningful,
-          row: dot => <span className="df-tools">{remodelFab}{officeFab(dot)}</span> }} />}
+      {crew.open ? crew.tray : <>
+        <DungeonChips company={company} act={act} d={d} raidNo={raidNo} total={total} isFrontier={isFrontier} now={now} tourTarget={touring ? tourTarget : undefined}
+          onSupervisor={openSupervisor} onRemodel={() => setRemodel(true)} onHome={onHome} />
+        {/* the one best action, in thumb reach (the next-step engine's first row) */}
+        <GoalsStrip company={company} act={act} onHome={onHome} desk={{ open: false, onToggle: () => {}, before: null, after: null, row: () => null }} />
+      </>}
       {crew.layers}
-      <Drawer open={officeOpen} onClose={() => setOfficeOpen(false)} title={`Office · ${name}`}>
-        <div className="df-tabs" role="tablist" aria-label="Office">
-          {tabs.map(t => <button key={t.id} type="button" role="tab" id={`df-tab-${t.id}`} aria-selected={officeTab === t.id} aria-controls="df-office-panel" onClick={() => setOfficeTab(t.id)}>{t.label}</button>)}
-        </div>
-        <div className="df-office" role="tabpanel" id="df-office-panel" aria-labelledby={`df-tab-${officeTab}`}>
-          {officeTab === 'staff' && <>
-            {!raidHere && <button type="button" className="ds-btn ds-btn--secondary ds-btn--wide" data-office-staff onClick={() => { setOfficeOpen(false); setStaffing(true); }}>Staff on the board<small>{crew.idle.length} idle · {crew.openDesks} open desk{crew.openDesks === 1 ? '' : 's'} here</small></button>}
-            {departments}{chips}
-            {divisionsUnlocked(company) && <DivisionSwitcher company={company} act={act} />}
-            {comingUp}
-          </>}
-          {officeTab === 'supervisor' && supervisorBody}
-          {officeTab === 'goals' && <GoalsStrip company={company} act={act} onHome={link => { setOfficeOpen(false); onHome(link); }} />}
-        </div>
-      </Drawer>
+      <Drawer open={office} onClose={() => setOffice(false)} title={`${name} · Supervisor`}>{supervisorBody}</Drawer>
       {company.boardNote && <Drawer open={noteOpen} onClose={() => setNoteOpen(false)} title="Floor plans renovated">
         <p>Every dungeon past the first now has its own board shape. The Basement keeps its original ring.</p>
         <ul>{boardNoteLines(company.boardNote).map(line => <li key={line}>{line}</li>)}</ul>

@@ -329,46 +329,39 @@ describe('JUN-12 / R-063 the Dungeons header folds into one desk row on a short 
     expect(document.querySelector('[data-staffing-chip]')).toBeTruthy();
     expect(document.querySelectorAll('.v8-goal').length).toBeGreaterThanOrEqual(2);
   });
-  // Package A prototype 03 (board first, change 20261225-claude-dungeons-first-001) replaces the More toggle: the row
-  // is Now, Edit and Office, and the Office sheet holds the cards (Staff, Supervisor and Goals tabs).
-  it('a short screen shows Now, Edit and Office; Office opens next party, supervisor, goals, the to-do list and staffing', () => {
+  // S2 (Tommy's six buildings): the Office sheet is gone. Under the board, every tool is a chip that opens its own sheet
+  // (Chair, Supervisor, Staffing, Remodel, Projects, Replay, Investor Buyout, Goals), and Now is the one best action.
+  it('a short screen shows the tool chips and Now; no Office sheet; each chip opens its own sheet', () => {
     shortScreen(true);
     const c = load('3h');
     render(c);
     expect(document.querySelector('.v1p-desk-toggle')).toBeNull();
+    expect(document.querySelector('[data-office-open]')).toBeNull();
     expect(document.querySelectorAll('.v1p-desk-row .v8-goal')).toHaveLength(1); // Now, one tap away
-    expect(document.querySelector('[data-staffing-chip]')).toBeNull();
-    const office = document.querySelector<HTMLButtonElement>('[data-office-open]')!;
-    expect(office.textContent).toMatch(/Office/);
-    reactAct(() => office.click());
-    const sheet = document.querySelector('.df-office')!.closest('[role="dialog"]')!;
-    for (const sel of ['.v6-home-chips', '[data-staffing-chip]', '[data-office-staff]']) expect(sheet.querySelector(sel), sel).toBeTruthy();
-    const tab = (name: string) => [...sheet.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(t => t.textContent === name)!;
-    reactAct(() => tab('Goals').click());
-    expect(tab('Goals').getAttribute('aria-selected')).toBe('true');
-    expect(sheet.querySelector('.df-office .v8-goal')).toBeTruthy();
-    reactAct(() => tab('Supervisor').click());
-    expect(sheet.querySelector('[role="tabpanel"]')!.textContent).toMatch(/supervisor|dungeon/i);
+    const chips = document.querySelector('[data-dungeon-chips]')!;
+    for (const sel of ['[data-dchip="supervisor"]', '[data-staffing-chip]', '[data-dchip="goals"]']) expect(chips.querySelector(sel), sel).toBeTruthy();
+    reactAct(() => chips.querySelector<HTMLButtonElement>('[data-dchip="supervisor"]')!.click());
+    expect(document.querySelector('[role="dialog"]')!.textContent).toMatch(/supervisor|dungeon/i);
   });
-  it('a tour that points into the panel opens it (memo Show me, next-step tours); the boss-room tour does not', () => {
+  it('a tour that points into a chip’s sheet opens that sheet (memo Show me, next-step tours); the boss-room tour does not', () => {
     for (const [id, steps] of Object.entries(DEPARTMENT_TOURS)) if (['daily_briefing', 'temp_agency', 'remodel'].includes(id)) expect(tourWantsDesk(steps[0]!.target), id).toBe(true);
     expect(tourWantsDesk(stepTour({ id: 'post-idle', text: '', why: '', cost: 'Free', free: true, go: { staffing: true } })[0]!.target)).toBe(true);
     expect(tourWantsDesk('[data-boss-room="mini"]')).toBe(false);
     shortScreen(true);
     render(load('3h'));
-    expect(document.querySelector('[data-staffing-chip]')).toBeNull();
-    reactAct(() => startTour({ id: 't', steps: [{ target: '[data-staffing-chip]', line: 'Staffing plan' }] }));
-    expect(document.querySelector('[data-staffing-chip]')).toBeTruthy();
+    expect(document.querySelector('[data-staffing-chip]')).toBeTruthy(); // on the page, no sheet to open
+    expect(document.querySelector('[data-goal="briefing"]')).toBeNull();
+    reactAct(() => startTour({ id: 't', steps: [{ target: '[data-goal="briefing"]', line: 'Daily Briefing' }] }));
+    expect(document.querySelector('[role="dialog"] [data-goal="briefing"]')).toBeTruthy(); // the Goals sheet opened for it
     reactAct(() => endTour());
-    expect(document.querySelector('[data-staffing-chip]')).toBeTruthy(); // stays open once a tour opened it
   });
-  it('axe finds no structural problem in the folded or the open desk', async () => {
+  it('axe finds no structural problem on the page or with a chip’s sheet open', async () => {
     shortScreen(true);
     render(load('20h'));
     const rules = ['aria-allowed-attr', 'aria-valid-attr-value', 'button-name', 'nested-interactive', 'duplicate-id-aria', 'list', 'listitem'];
-    const run = async () => (await axe.run(host, { runOnly: { type: 'rule', values: rules }, resultTypes: ['violations'] })).violations.map(v => v.id);
+    const run = async () => (await axe.run(document.body, { runOnly: { type: 'rule', values: rules }, resultTypes: ['violations'] })).violations.map(v => v.id);
     expect(await run()).toEqual([]);
-    reactAct(() => document.querySelector<HTMLButtonElement>('[data-office-open]')!.click());
+    reactAct(() => document.querySelector<HTMLButtonElement>('[data-dchip="goals"]')!.click());
     expect(await run()).toEqual([]);
   });
 });
