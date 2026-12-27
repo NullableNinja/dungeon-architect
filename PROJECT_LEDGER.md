@@ -13399,3 +13399,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor.
 - Preserved both ledger histories through the A1 update. The 35 HUD outputs and their source artwork and cache keys were preserved.
 - [Work log](worklogs/codex/20261227-codex-row2-ui-w1-sync-001.md).
+
+<!-- change: 20261227-codex-row2-ui-w1-proof-001 -->
+### 20261227-codex-row2-ui-w1-proof-001 — Keep the HUD reference outside the art source inventory
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor.
+- Moved the review image with identical bytes and ran the full UI kit validator on the resulting tree. Validation passed.
+- [Work log](worklogs/codex/20261227-codex-row2-ui-w1-proof-001.md).
