@@ -11052,3 +11052,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's priority (Tommy plays the preview).
 - `backToWhereItWas` resumes a saved raid through GO, or reads the statement on Dungeons. The raid's minimum heights lose the bar's height. In the raid view the bar is 52 px with 44 px targets.
 - **Gates:** tsc 0; vitest 3903 passed, 0 failed. Preview phone 86 passed, 3 failed, 2 skipped; preview small 86 passed, 3 failed, 2 skipped (the lead's raid-height ruling is pending, and one S3 failure predates this). [Work log](worklogs/claude/20261227-claude-v1-k1-034.md).
+
+<!-- change: 20261227-claude-v1-k1-035 -->
+### 20261227-claude-v1-k1-035 — paper.tsx: under the GO bar a sheet is a dialog but not modal, so screen readers reach Town (lead-owned, pre-approved)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). The gates are those of k1-036. [Work log](worklogs/claude/20261227-claude-v1-k1-035.md).
+
