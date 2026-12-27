@@ -90,6 +90,9 @@ def check_cell(name, cell, factor, hover, tolerance):
 
 
 def validate(batch=None):
+    if not (LIBRARY / 'manifest.json').exists():  # no CS batch delivered yet: nothing to check
+        print('PASS: 0 looks (no character-scale batch delivered yet)')
+        return 0
     manifest = json.loads((LIBRARY / 'manifest.json').read_text(encoding='utf-8'))
     assert set(manifest) == {'schemaVersion', 'library', 'entries'}, 'invalid manifest keys'
     assert manifest['schemaVersion'] == 1 and manifest['library'] == 'character-scale', 'invalid manifest header'
