@@ -10176,3 +10176,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - startBlock's raid rule is removed. A visit uses a Case Files hero and a chaperone snapshot, and never touches the crew, the dungeons or the raid, so visits and raids coexist.
 - Gates: tsc 0; vitest 3,705 passed; site-visit e2e 12 passed (phone and small). [Work log](worklogs/claude/20261226-claude-v1-s5-034.md).
+
+<!-- change: 20261227-claude-v1-s5-035 -->
+### 20261227-claude-v1-s5-035 — S5: Board Meeting as a third tab on the Boardroom page; the envelope's accessible name
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The Boardroom's "Board Meeting" tab (with the envelope count) shows the existing BoardMeetingPanel. No new room or drawer.
+- Two-line tabs keep the underline under the words.
+- The envelope button's name carries its printed words (WCAG 2.5.3; axe label-content-name-mismatch).
+- Gates: tsc 0; vitest 3,706 passed; phone e2e 83/83; small (tabs, a11y, site-visit) 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-035.md).
