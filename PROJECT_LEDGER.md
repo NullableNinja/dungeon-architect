@@ -11635,3 +11635,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-069 — Q2: two sides on E9's a03c3358 (L80 steps, levelsPerStep 20): 35/36, one seed waits 2.21 h; 24552e4a (36/36) recommended for the preview
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 1b9b59e8.
 - [Work log](worklogs/claude/20261227-claude-v1-q2-069.md).
+
+<!-- change: 20261226-claude-v1-i2-054 -->
+### 20261226-claude-v1-i2-054 — I2 wiring: merge v1-build 6994e49 and Q2 35417e7; E9 leapfrog held for bundle budget
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `6994e49` and Q2 `claude/v1-q2` `35417e7`. E9 `ae6f1dd` (leapfrog) NOT merged: on this base it pushes perf-budget-bundle entryJs to 575,223 > 575,000 (v1-build alone passes; E9 measured 574,614 on the older 8665e93), and its features.ts hunk conflicts with v1-build's goBar/recruitTiers lines (the merge script's take-v1-build rule dropped the `leapfrog` switch, so tsc failed until it was re-added). The local E9 and Q2 merges were dropped before any push; Q2 was re-merged alone. E9 sent both items. Gates: tsc 0; vitest 288 files / 4001 passed / 246 skipped / 47 todo / 0 failed; LONG_GUARDS 69 passed; perf-budget-bundle passes. [Work log](worklogs/claude/20261226-claude-v1-i2-054.md).
