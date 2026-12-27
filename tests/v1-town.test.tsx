@@ -280,7 +280,7 @@ describe('the Town screen', () => {
     expect(defended).toBe(1);
     render({ ...c, siteVisit: { stage: 'over', day: 30 } } as unknown as CompanyState, t => went.push(t), (fn => { acts.push(fn); }) as Act, now);
     const tav = document.querySelector<HTMLButtonElement>('.tw-card[data-hub="tavern"] .tw-act');
-    if (tav) { expect(tav.textContent).toBe('File report'); reactAct(() => { tav.click(); }); expect(went.at(-1)).toEqual({ room: 'company', company: 'site_visit' }); }
+    if (tav) { expect(tav.textContent).toBe('File report'); reactAct(() => { tav.click(); }); expect(went.at(-1)).toEqual({ room: 'competitor' }); }
   });
   it('the Town remembers the building you left from', () => {
     const c = load('3h');
@@ -303,7 +303,7 @@ describe('the Town screen', () => {
     row('mergers'); expect(went.at(-1)).toEqual({ room: 'crew' }); expect(takeCrewRequest('merge')).toBe(true);
     row('training'); expect(went.at(-1)).toEqual({ room: 'crew' }); expect(takeCrewRequest('careers')).toBe(true);
     row('tempagency'); expect(went.at(-1)).toEqual({ room: 'dungeons' }); expect(tempAgencyRequested()).toBe(true); expect(takeTempAgencyRequest()).toBe(true);
-    row('competitor'); expect(went.at(-1)).toEqual({ room: 'company', company: 'site_visit' });
+    row('competitor'); expect(went.at(-1)).toEqual({ room: 'competitor' });
     row('case_files'); expect(went.at(-1)).toEqual({ room: 'company', company: 'case_files' });
     row('board_meeting'); expect(went.at(-1)).toEqual({ room: 'company', company: 'board_meeting' });
   });
@@ -352,5 +352,17 @@ describe('the Town screen', () => {
       render({ ...c, intro: { beat: 'b4' } } as CompanyState, () => {}); // the walkthrough opens the Tavern (free hire)
       expect(here()).toBe('tavern');
     } finally { setFeature('intro', null); }
+  });
+  it('Tommy: "Why can\'t I do competitor analysis?" Its own place: the visit or the vouchers, a to-do when a report waits or a visit can start', () => {
+    const b = BUILDINGS.find(x => x.id === 'competitor')!;
+    expect(b.target).toEqual({ room: 'competitor' }); // S5: Competitor Analysis is its own room (the lead: the Town place opens it)
+    expect(facadeOf(b, newPlayerCompany('ca-fresh'), 0, TODAY).locked).toMatch(/^Opens after/); // D4's 3rd win
+    const open = setShowAllFeatures(load('3h'), true);
+    const idle = facadeOf(b, { ...open, siteVisit: undefined } as CompanyState, Date.now(), TODAY);
+    expect(idle.status).toMatch(/travel voucher|No travel vouchers/);
+    const over = facadeOf(b, { ...open, siteVisit: { stage: 'over', day: 30 } } as unknown as CompanyState, Date.now(), TODAY);
+    expect(over.free).toBe('Report to file'); expect(todoOf(over)).toBe(1);
+    const mid = facadeOf(b, { ...open, siteVisit: { stage: 'walk', day: 12 } } as unknown as CompanyState, Date.now(), TODAY);
+    expect(mid.status).toBe('Day 12 on the Site Visit'); expect(todoOf(mid)).toBe(0);
   });
 });

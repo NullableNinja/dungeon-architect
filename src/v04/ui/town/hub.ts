@@ -100,7 +100,8 @@ export function claimBriefing(c: CompanyState, today: string): CompanyState {
   return next;
 }
 
-const SITE_VISIT: NavTarget = { room: 'company', company: 'site_visit' };
+/** S5's Competitor Analysis room (its own room since 616419d4). */
+const SITE_VISIT: NavTarget = { room: 'competitor' };
 const HIRE: NavTarget = { room: 'hire' };
 
 export const HUB: readonly HubDef[] = [
