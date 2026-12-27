@@ -12166,3 +12166,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - intro, names2, recruitTiers and rivalLadder turned on here fail 61 non-art tests against this branch's older copies of their code;
   - acts and leapfrog are not on this branch.
 - Evidence: vitest 0 failures with trueScale on; tsc 0; bundle entry 573,129 / 575,000 (+8 B). [Work log](worklogs/claude/20261227-claude-v1-a1-037.md).
+
+<!-- change: 20261227-codex-row2-ui-w1-001 -->
+### 20261227-codex-row2-ui-w1-001 — Row 2 HUD and stat icons
+- Date: 2026-12-27 UTC. Actor: Codex. Repainted 15 interface, 16 stat, and 4 resource icons in the approved Row 2 cut-paper style. The approved Souls vial stayed on its existing artwork. The official UI writer changed exactly 35 runtime crops and reused 67 outputs. The UI library validator passed. [Work log](worklogs/codex/20261227-codex-row2-ui-w1-001.md).
