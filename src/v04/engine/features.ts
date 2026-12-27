@@ -35,8 +35,10 @@ export const FEATURES = {
   rivalLadder: P,
   /** E9, the lead's item 3: leapfrog caps between the two sides (engine/leapfrog.ts). Off everywhere until Q2's guards pass. */
   leapfrog: false,
-  /** K1, the navigation case study Phase 1: the ‹ Back · GO · Town bar in place of the tab bar (pending Tommy's approval). */
-  goBar: P,
+  /** K1, the navigation case study Phase 1: the ‹ Back · GO · Town bar in place of the tab bar (Tommy approved 2026-12-27; on for everyone from v0.34). */
+  goBar: true,
+  /** v1.0 S3 (doc 43, Tommy's model): Recruit tiers at the Monster Mixer (engine/recruitTiers.ts); no economy change until Q2 signs off. */
+  recruitTiers: P,
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */

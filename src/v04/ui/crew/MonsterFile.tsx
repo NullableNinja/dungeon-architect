@@ -3,6 +3,7 @@
 // tab has one primary at the bottom. Every action is an existing engine call (equip, unequip, the Forge's levelItem
 // through the bulk kit, staffAll / unstation, promoteAndPlace, the career actions); nothing here changes a rule.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { onTrial } from '../../engine/trialState'; // v1.0 S3
 import type { CompanyState } from '../../engine/company';
 import { equip, levelItemCost, renameFee, renameMonster, NAME_MAX, unequip, xpToNext } from '../../engine/actions';
 import { applyForge, gearOptionsFor, planForge, type BulkSize, type GearOption } from '../../engine/bulk';
@@ -61,6 +62,7 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
   const m = company.monsters.find(x => x.uid === uid)!;
   const [tab, setTab] = useState<Tab>(initialTab);
   const [sheet, setSheet] = useState<'post' | 'merge' | null>(null);
+  const [renameAsk, setRenameAsk] = useState(0); // v1.0 S3: the header's Rename opens the Overview's name form
   const rows = useMemo(() => rowsIn ?? rosterRows(company, power), [rowsIn, company, power]);
   const list = order.includes(uid) ? order : company.monsters.map(x => x.uid);
   const at = list.indexOf(uid);
@@ -89,9 +91,10 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
       onPointerUp={e => { const s = swipe.current; swipe.current = null; if (s !== null && Math.abs(e.clientX - s) > 50) go(e.clientX < s ? 1 : -1); }}>
       <span className="fl-polaroid" data-r={rarity}><PersonnelClip /><span className="fl-photo"><MonsterSprite look={m.look} type={m.type} style={BUST} /></span><span className="fl-lv">Lv {m.level}</span></span>
       <div className="fl-id">
-        <h3 className="fl-name">{nameOf(m)}</h3>
+        <h3 className="fl-name">{nameOf(m)}<button type="button" className="fl-icon fl-renamebtn ds-press" data-file-rename aria-label={`Rename ${nameOf(m)}`} onClick={() => { setSheet(null); setTab('overview'); setRenameAsk(n => n + 1); }}><CrewIcon name="pen" /></button></h3>
         <p className="fl-meta">{monsterText(m.type).name} · {ROLE_NAMES[MONSTERS[m.type].role]} · <span className="cr-rdot" data-r={rarity} aria-hidden="true" />{RARITY_LABEL[rarity]}{personality ? ` · ${personality}` : ''}{path ? ` · ${careerPathName(m.type, path.id)}` : ''}</p>
         <p className="fl-xp"><span>Lv {m.level}<span className="fl-cap"> / {cap}</span></span><span className="cr-meter" aria-hidden="true"><i style={{ ['--v' as string]: xp }} /></span><span>{row?.atCap ? 'max' : `${Math.round(xp * 100)}%`}</span></p>
+        {onTrial(company, uid) && <p className="fl-capwhy" data-trial-line>On a trial shift: keep them at the Monster Mixer’s Recruit before merging or gearing them.</p>}
         {row?.capNote && <p className={`fl-capwhy${row.capNote.startsWith('Frozen') ? ' is-frozen' : ''}`} data-cap-line>{row.capNote}</p>}
         <p className="fl-postrow"><span className={`fl-where${post ? '' : ' is-idle'}`}>{post ? `D${post.n} · ${post.place}` : 'Break room · no desk'}</span>
           <button type="button" className="ds-btn ds-btn--secondary ds-press fl-post" data-file-post aria-expanded={sheet === 'post'} aria-controls="fl-step" aria-label={`Post ${nameOf(m)} to a desk`} onClick={() => setSheet('post')}>
@@ -114,7 +117,7 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
       {TABS.map(t => <button key={t.id} type="button" role="tab" id={`fl-tab-${t.id}`} aria-selected={tab === t.id} aria-controls="fl-panel" data-file-tab={t.id} onClick={() => setTab(t.id)}>{t.label}</button>)}
     </div>
     <div className="fl-panel" role="tabpanel" id="fl-panel" aria-labelledby={`fl-tab-${tab}`}>
-      {tab === 'overview' && <Overview company={company} act={act} m={m} onNotice={onNotice} />}
+      {tab === 'overview' && <Overview company={company} act={act} m={m} onNotice={onNotice} renameAsk={renameAsk} />}
       {tab === 'gear' && <Gear company={company} act={act} m={m} power={pw} onNotice={onNotice} />}
       {tab === 'career' && (isUnlocked(company, 'careers')
         ? <><p className="fl-small">A career is a free path of titles, each with a bonus. <HelpButton topic="careers" /></p><Preview company={company} id="careers"><CareerPanel company={company} monster={m} act={act} /></Preview></>
@@ -139,9 +142,10 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
 }
 
 // ---------------------------------------------------------------- Overview: four key stats large, the rest one tap away
-function Overview({ company, act, m, onNotice }: { company: CompanyState; act: Act; m: MonsterInstance; onNotice: (s: string) => void }) {
+function Overview({ company, act, m, onNotice, renameAsk = 0 }: { company: CompanyState; act: Act; m: MonsterInstance; onNotice: (s: string) => void; renameAsk?: number }) {
   const s = monsterStats(company, m), spec = MONSTERS[m.type];
-  const [renaming, setRenaming] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState<string | null>(() => (renameAsk ? nameOf(m) : null));
+  useEffect(() => { if (renameAsk) setRenaming(nameOf(m)); }, [renameAsk]); // eslint-disable-line react-hooks/exhaustive-deps
   const fee = renameFee(company);
   const magic = spec.attack === 'magic';
   const stat = (id: string, label: string, v: string) => <span className="fl-stat" key={label}>{statArt(id) ? <img src={statArt(id)} alt="" /> : <span />}<span><small>{label}</small><b>{v}</b></span></span>;

@@ -53,3 +53,25 @@ html[data-gobar] body main.v4-app.v6-raid-mode { padding-bottom: var(--gobar-h);
 .k-gobar-more-row:first-of-type > span { background: var(--gold-frame); color: var(--ink-strong); }
 .k-gobar-more-row[aria-disabled='true'] { opacity: .6; }
 .k-gobar-more-row:focus-visible { outline: 3px solid var(--v9-ember-lt); outline-offset: 2px; }
+
+/* The raid fills the screen above the bar: its minimum heights (v06, raidroom, a11y landscape) lose the bar's height. */
+html[data-gobar] body .v6-raid-mode .v5-raid { min-height: calc(100dvh - 20px - var(--gobar-h)); }
+@media (orientation: portrait), (min-height: 541px) {
+  html[data-gobar] body .v6-raid-mode .v5-raid { min-height: calc(100dvh - 10px - var(--gobar-h)); }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  html[data-gobar] body .v6-raid-mode .v5-raid > .v5-board-wrap { height: calc(100dvh - 20px - var(--gobar-h)); }
+}
+
+/* In the raid view GO is idle (the raid's own controls are the task): the bar slims to 44 px targets, one line each. */
+html[data-gobar-slim]:root { --gobar-h: calc(52px + env(safe-area-inset-bottom)); }
+.k-gobar.is-raid { gap: 6px; padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+.k-gobar.is-raid .k-gobar-btn { min-height: 44px; grid-auto-flow: column; justify-content: center; align-items: center; gap: 6px; padding-block: 2px; }
+.k-gobar.is-raid .k-gobar-btn .ds-i, .k-gobar.is-raid .k-gobar-btn .v4-ui-icon { width: 20px; height: 20px; }
+.k-gobar.is-raid .k-gobar-go > b { font-size: var(--t-v2-tab); }
+.k-gobar.is-raid .k-gobar-go .k-die { display: none; }
+/* Short phones: the board's 240 px floor (raidroom.css) leaves the raid a couple of pixels too tall above the bar; under
+   the bar it may go 8 px lower so nothing scrolls (lead ruling 2026-12-27, until S2 frees room in the raid layout). */
+@media (max-height: 699px) {
+  html[data-gobar] body .v6-raid-mode .v5-raid > .v5-board-wrap, html[data-gobar] body .v6-raid-mode .v5-board-wrap .v5-board-viewport { min-height: 232px; }
+}

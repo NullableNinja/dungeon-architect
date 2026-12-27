@@ -55,6 +55,12 @@ describe('V1-09 the away sheet and the Incident Report take turns', () => {
     reactAct(() => collect.click());
     await settle(1100);
     expect(dialogs()).not.toContain('While you were away');
+    // v0.34 (the GO bar, rule 1): the game opens to the Town, so the raid waits on GO ("Resume raid"); one tap reopens
+    // it and the raid's report follows, never under the sheet.
+    const go = document.querySelector<HTMLButtonElement>('.k-gobar-go')!;
+    expect(go.getAttribute('data-go')).toBe('resume-raid');
+    reactAct(() => go.click());
+    await settle(1100);
     expect(document.querySelector('.v5-intro, .jc-champ')).not.toBeNull();
   }, 30_000);
 });

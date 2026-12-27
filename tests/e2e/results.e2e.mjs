@@ -3,7 +3,7 @@
 // raid in one tap. axe (serious/critical) and the 12 px text floor are checked on each statement.
 import { readFileSync } from 'node:fs';
 import { runAxe, tinyText } from './a11y-probe.mjs';
-import { button, checkScreen, dismissAway, dismissTip, expect, readCompany, SAVE_KEY, test } from './session.mjs';
+import { button, checkScreen, dismissAway, dismissTip, expect, readCompany, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
@@ -15,6 +15,7 @@ async function seed(page, raw) {
   await page.goto('./');
   await dismissAway(page);
   await dismissTip(page);
+  await backToWhereItWas(page); // GO bar (K1): the game opens to the Town; GO resumes the raid, Dungeons shows the statement
 }
 async function closeExplainers(page) {
   const okay = button(page, /^got it$/i);

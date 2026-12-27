@@ -23,6 +23,7 @@ import { divisionPostOf } from './divisions'; // soak fix A: posts in parked div
 import { bestiaryOnHire, bestiaryOnMerge } from './bestiary/hooks'; // E4 (docs/75 §4): no-ops without the bestiary slice
 import { endlessHolds } from './endless/hold'; // E2: monsters held by the Endless Dungeon are never merge donors
 import { capFor, crewGradeOpen, whyCapped, type CapsShape } from './caps'; // v1 E8 caps
+import { onTrial } from './trialState'; // v1.0 S3: trial recruits can't be merged until kept
 
 /**
  * v0.7 Expanded Roster (design §13) and ranked monsters (Tommy): tier-rolled tavern candidates, rarity-priced hires,
@@ -189,7 +190,7 @@ export function promoteDonors(c: CompanyState, keepUid: string, opts: { includeP
   if (!keep) return [];
   const rarity = monsterRarity(keep);
   return c.monsters
-    .filter(m => m.uid !== keepUid && m.type === keep.type && monsterRarity(m) === rarity && !lockedByRaid(c, m.uid) && !endlessHolds(c, m.uid) && !onAuditCrew(c, m.uid) && (opts.includePinned || !m.keepLoadout))
+    .filter(m => m.uid !== keepUid && m.type === keep.type && monsterRarity(m) === rarity && !lockedByRaid(c, m.uid) && !endlessHolds(c, m.uid) && !onAuditCrew(c, m.uid) && !onTrial(c, m.uid) && (opts.includePinned || !m.keepLoadout))
     .sort((a, b) => investment(a) - investment(b));
 }
 export interface PromotePreview { keep: MonsterInstance; donors: MonsterInstance[]; from: MonsterRarity; to: MonsterRarity; level: number; fee: number; result: MonsterInstance }
@@ -199,6 +200,7 @@ export function promotePreview(c: CompanyState, keepUid: string, donorUids: read
   const from = monsterRarity(keep!);
   const to = promotionTarget(from) ?? fail('A Merger reaches epic at most. Legendary and mythic come from contracts.');
   if (!crewGradeOpen(c, to!)) fail(whyCapped(c, 'crewGrade', to!)!); // v1 E8 caps
+  if (onTrial(c, keepUid)) fail(`${keep!.name ?? 'That recruit'} is on a trial shift. Keep them first.`); // v1.0 S3
   const ids = [...new Set(donorUids)];
   if (ids.length !== 2 || ids.includes(keepUid)) fail('A Merger takes the kept employee plus two others.') /* v0.8 WP-14 */;
   const donors = ids.map(uid => c.monsters.find(m => m.uid === uid) ?? fail('No such monster.'));
@@ -207,6 +209,7 @@ export function promotePreview(c: CompanyState, keepUid: string, donorUids: read
     if (lockedByRaid(c, d.uid)) fail(`${d.name ?? 'That employee'} is defending the dungeon under raid.`);
     if (endlessHolds(c, d.uid)) fail(`${d.name ?? 'That employee'} works in the Endless Dungeon. Give notice there first.`); // E2
     if (onAuditCrew(c, d.uid)) fail(`${d.name ?? 'That employee'} is on the Item Audit crew. Finish the audit first.`);
+    if (onTrial(c, d.uid)) fail(`${d.name ?? 'That recruit'} is on a trial shift. Keep them first.`); // v1.0 S3
     if (d.keepLoadout && !opts.includePinned) fail(`${d.name ?? 'That employee'} is pinned. Choose them explicitly to merge them.`);
   }
   const level = Math.max(keep!.level, ...donors.map(d => d.level));
