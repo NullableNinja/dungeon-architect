@@ -446,6 +446,916 @@
         "w": 304,
         "h": 101
       }
+    },
+    {
+      "id": "parking_walk_1",
+      "biome": "parking",
+      "panel": "walk_1",
+      "file": "parking/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 460,
+        "y": 707,
+        "w": 256,
+        "h": 57
+      }
+    },
+    {
+      "id": "parking_walk_2",
+      "biome": "parking",
+      "panel": "walk_2",
+      "file": "parking/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 460,
+        "y": 707,
+        "w": 250,
+        "h": 56
+      }
+    },
+    {
+      "id": "parking_walk_3",
+      "biome": "parking",
+      "panel": "walk_3",
+      "file": "parking/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 454,
+        "y": 676,
+        "w": 256,
+        "h": 77
+      }
+    },
+    {
+      "id": "parking_walk_4",
+      "biome": "parking",
+      "panel": "walk_4",
+      "file": "parking/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 460,
+        "y": 650,
+        "w": 256,
+        "h": 102
+      }
+    },
+    {
+      "id": "parking_secret",
+      "biome": "parking",
+      "panel": "secret",
+      "file": "parking/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "parking_ceo",
+      "biome": "parking",
+      "panel": "ceo",
+      "file": "parking/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 480,
+        "y": 697,
+        "w": 215,
+        "h": 62
+      }
+    },
+    {
+      "id": "legal_walk_1",
+      "biome": "legal",
+      "panel": "walk_1",
+      "file": "legal/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 460,
+        "y": 683,
+        "w": 250,
+        "h": 73
+      }
+    },
+    {
+      "id": "legal_walk_2",
+      "biome": "legal",
+      "panel": "walk_2",
+      "file": "legal/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 480,
+        "y": 707,
+        "w": 215,
+        "h": 49
+      }
+    },
+    {
+      "id": "legal_walk_3",
+      "biome": "legal",
+      "panel": "walk_3",
+      "file": "legal/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 471,
+        "y": 665,
+        "w": 224,
+        "h": 92
+      }
+    },
+    {
+      "id": "legal_walk_4",
+      "biome": "legal",
+      "panel": "walk_4",
+      "file": "legal/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 475,
+        "y": 676,
+        "w": 224,
+        "h": 83
+      }
+    },
+    {
+      "id": "legal_secret",
+      "biome": "legal",
+      "panel": "secret",
+      "file": "legal/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "legal_ceo",
+      "biome": "legal",
+      "panel": "ceo",
+      "file": "legal/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 475,
+        "y": 706,
+        "w": 230,
+        "h": 56
+      }
+    },
+    {
+      "id": "kitchen_walk_1",
+      "biome": "kitchen",
+      "panel": "walk_1",
+      "file": "kitchen/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 454,
+        "y": 683,
+        "w": 267,
+        "h": 85
+      }
+    },
+    {
+      "id": "kitchen_walk_2",
+      "biome": "kitchen",
+      "panel": "walk_2",
+      "file": "kitchen/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 445,
+        "y": 685,
+        "w": 276,
+        "h": 83
+      }
+    },
+    {
+      "id": "kitchen_walk_3",
+      "biome": "kitchen",
+      "panel": "walk_3",
+      "file": "kitchen/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 439,
+        "y": 690,
+        "w": 297,
+        "h": 73
+      }
+    },
+    {
+      "id": "kitchen_walk_4",
+      "biome": "kitchen",
+      "panel": "walk_4",
+      "file": "kitchen/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 434,
+        "y": 684,
+        "w": 287,
+        "h": 80
+      }
+    },
+    {
+      "id": "kitchen_secret",
+      "biome": "kitchen",
+      "panel": "secret",
+      "file": "kitchen/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "kitchen_ceo",
+      "biome": "kitchen",
+      "panel": "ceo",
+      "file": "kitchen/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 475,
+        "y": 706,
+        "w": 224,
+        "h": 62
+      }
+    },
+    {
+      "id": "foundry_walk_1",
+      "biome": "foundry",
+      "panel": "walk_1",
+      "file": "foundry/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 454,
+        "y": 650,
+        "w": 267,
+        "h": 101
+      }
+    },
+    {
+      "id": "foundry_walk_2",
+      "biome": "foundry",
+      "panel": "walk_2",
+      "file": "foundry/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 454,
+        "y": 671,
+        "w": 267,
+        "h": 75
+      }
+    },
+    {
+      "id": "foundry_walk_3",
+      "biome": "foundry",
+      "panel": "walk_3",
+      "file": "foundry/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 449,
+        "y": 646,
+        "w": 276,
+        "h": 106
+      }
+    },
+    {
+      "id": "foundry_walk_4",
+      "biome": "foundry",
+      "panel": "walk_4",
+      "file": "foundry/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 449,
+        "y": 646,
+        "w": 276,
+        "h": 106
+      }
+    },
+    {
+      "id": "foundry_secret",
+      "biome": "foundry",
+      "panel": "secret",
+      "file": "foundry/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "foundry_ceo",
+      "biome": "foundry",
+      "panel": "ceo",
+      "file": "foundry/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 439,
+        "y": 678,
+        "w": 301,
+        "h": 89
+      }
+    },
+    {
+      "id": "servers_walk_1",
+      "biome": "servers",
+      "panel": "walk_1",
+      "file": "servers/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 460,
+        "y": 675,
+        "w": 261,
+        "h": 76
+      }
+    },
+    {
+      "id": "servers_walk_2",
+      "biome": "servers",
+      "panel": "walk_2",
+      "file": "servers/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 460,
+        "y": 668,
+        "w": 265,
+        "h": 83
+      }
+    },
+    {
+      "id": "servers_walk_3",
+      "biome": "servers",
+      "panel": "walk_3",
+      "file": "servers/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 465,
+        "y": 650,
+        "w": 260,
+        "h": 100
+      }
+    },
+    {
+      "id": "servers_walk_4",
+      "biome": "servers",
+      "panel": "walk_4",
+      "file": "servers/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 465,
+        "y": 650,
+        "w": 245,
+        "h": 97
+      }
+    },
+    {
+      "id": "servers_secret",
+      "biome": "servers",
+      "panel": "secret",
+      "file": "servers/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "servers_ceo",
+      "biome": "servers",
+      "panel": "ceo",
+      "file": "servers/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 454,
+        "y": 648,
+        "w": 267,
+        "h": 114
+      }
+    },
+    {
+      "id": "tower_walk_1",
+      "biome": "tower",
+      "panel": "walk_1",
+      "file": "tower/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 449,
+        "y": 685,
+        "w": 272,
+        "h": 71
+      }
+    },
+    {
+      "id": "tower_walk_2",
+      "biome": "tower",
+      "panel": "walk_2",
+      "file": "tower/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 445,
+        "y": 687,
+        "w": 276,
+        "h": 70
+      }
+    },
+    {
+      "id": "tower_walk_3",
+      "biome": "tower",
+      "panel": "walk_3",
+      "file": "tower/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 471,
+        "y": 667,
+        "w": 228,
+        "h": 90
+      }
+    },
+    {
+      "id": "tower_walk_4",
+      "biome": "tower",
+      "panel": "walk_4",
+      "file": "tower/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 475,
+        "y": 662,
+        "w": 224,
+        "h": 91
+      }
+    },
+    {
+      "id": "tower_secret",
+      "biome": "tower",
+      "panel": "secret",
+      "file": "tower/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "tower_ceo",
+      "biome": "tower",
+      "panel": "ceo",
+      "file": "tower/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 434,
+        "y": 660,
+        "w": 312,
+        "h": 99
+      }
+    },
+    {
+      "id": "marketing_walk_1",
+      "biome": "marketing",
+      "panel": "walk_1",
+      "file": "marketing/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 480,
+        "y": 692,
+        "w": 210,
+        "h": 61
+      }
+    },
+    {
+      "id": "marketing_walk_2",
+      "biome": "marketing",
+      "panel": "walk_2",
+      "file": "marketing/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 480,
+        "y": 692,
+        "w": 210,
+        "h": 61
+      }
+    },
+    {
+      "id": "marketing_walk_3",
+      "biome": "marketing",
+      "panel": "walk_3",
+      "file": "marketing/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 465,
+        "y": 688,
+        "w": 240,
+        "h": 64
+      }
+    },
+    {
+      "id": "marketing_walk_4",
+      "biome": "marketing",
+      "panel": "walk_4",
+      "file": "marketing/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 471,
+        "y": 671,
+        "w": 234,
+        "h": 87
+      }
+    },
+    {
+      "id": "marketing_secret",
+      "biome": "marketing",
+      "panel": "secret",
+      "file": "marketing/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "marketing_ceo",
+      "biome": "marketing",
+      "panel": "ceo",
+      "file": "marketing/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS4",
+      "floor_y": 1370,
+      "plate": {
+        "x": 424,
+        "y": 648,
+        "w": 327,
+        "h": 130
+      }
+    },
+    {
+      "id": "callcentre_walk_1",
+      "biome": "callcentre",
+      "panel": "walk_1",
+      "file": "callcentre/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 486,
+        "y": 681,
+        "w": 235,
+        "h": 75
+      }
+    },
+    {
+      "id": "callcentre_walk_2",
+      "biome": "callcentre",
+      "panel": "walk_2",
+      "file": "callcentre/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 471,
+        "y": 682,
+        "w": 239,
+        "h": 70
+      }
+    },
+    {
+      "id": "callcentre_walk_3",
+      "biome": "callcentre",
+      "panel": "walk_3",
+      "file": "callcentre/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 475,
+        "y": 674,
+        "w": 246,
+        "h": 80
+      }
+    },
+    {
+      "id": "callcentre_walk_4",
+      "biome": "callcentre",
+      "panel": "walk_4",
+      "file": "callcentre/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 471,
+        "y": 658,
+        "w": 250,
+        "h": 101
+      }
+    },
+    {
+      "id": "callcentre_secret",
+      "biome": "callcentre",
+      "panel": "secret",
+      "file": "callcentre/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "callcentre_ceo",
+      "biome": "callcentre",
+      "panel": "ceo",
+      "file": "callcentre/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 475,
+        "y": 666,
+        "w": 220,
+        "h": 87
+      }
+    },
+    {
+      "id": "hr_walk_1",
+      "biome": "hr",
+      "panel": "walk_1",
+      "file": "hr/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 465,
+        "y": 686,
+        "w": 260,
+        "h": 73
+      }
+    },
+    {
+      "id": "hr_walk_2",
+      "biome": "hr",
+      "panel": "walk_2",
+      "file": "hr/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 471,
+        "y": 680,
+        "w": 254,
+        "h": 79
+      }
+    },
+    {
+      "id": "hr_walk_3",
+      "biome": "hr",
+      "panel": "walk_3",
+      "file": "hr/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 465,
+        "y": 650,
+        "w": 245,
+        "h": 110
+      }
+    },
+    {
+      "id": "hr_walk_4",
+      "biome": "hr",
+      "panel": "walk_4",
+      "file": "hr/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 465,
+        "y": 650,
+        "w": 240,
+        "h": 108
+      }
+    },
+    {
+      "id": "hr_secret",
+      "biome": "hr",
+      "panel": "secret",
+      "file": "hr/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "hr_ceo",
+      "biome": "hr",
+      "panel": "ceo",
+      "file": "hr/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 424,
+        "y": 704,
+        "w": 275,
+        "h": 89
+      }
+    },
+    {
+      "id": "executive_walk_1",
+      "biome": "executive",
+      "panel": "walk_1",
+      "file": "executive/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 434,
+        "y": 679,
+        "w": 312,
+        "h": 81
+      }
+    },
+    {
+      "id": "executive_walk_2",
+      "biome": "executive",
+      "panel": "walk_2",
+      "file": "executive/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 434,
+        "y": 683,
+        "w": 306,
+        "h": 74
+      }
+    },
+    {
+      "id": "executive_walk_3",
+      "biome": "executive",
+      "panel": "walk_3",
+      "file": "executive/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 471,
+        "y": 679,
+        "w": 250,
+        "h": 73
+      }
+    },
+    {
+      "id": "executive_walk_4",
+      "biome": "executive",
+      "panel": "walk_4",
+      "file": "executive/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 465,
+        "y": 667,
+        "w": 260,
+        "h": 87
+      }
+    },
+    {
+      "id": "executive_secret",
+      "biome": "executive",
+      "panel": "secret",
+      "file": "executive/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "executive_ceo",
+      "biome": "executive",
+      "panel": "ceo",
+      "file": "executive/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS5",
+      "floor_y": 1370,
+      "plate": {
+        "x": 424,
+        "y": 657,
+        "w": 297,
+        "h": 111
+      }
     }
   ]
 }

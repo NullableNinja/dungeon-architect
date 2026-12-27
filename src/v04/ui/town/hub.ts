@@ -54,6 +54,8 @@ export interface HubCard {
   /** Things waiting inside (its places' to-dos): the badge shows only when this is above 0. */
   badge: number;
   action: HubAction | null;
+  /** Building levels (docs/92, preview `buildingLevels`): its level and next-unlock line (town/levels.ts). */
+  lv?: { level: number; line: string };
   /** A small secondary action beside the primary (the Dungeons card's Collect), never the loud button. */
   chip?: HubAction;
   /** The frame each `state` part of the facade shows (its place's state: the Treasury's crates, the Memo's notes). */
@@ -230,7 +232,10 @@ export function hubShown(c: CompanyState, cards: readonly HubCard[]): HubCard[] 
   const actClosed = (h: HubCard) => h.id === 'tavern' && h.locked === TAVERN_ACT1;
   const allowed = (h: HubCard) => h.id === 'dungeons' || (actClosed(h) ? introAllows(c, 'town_others')
     : introAllows(c, h.id === 'mixer' ? 'town_mixer' : h.id === 'tavern' ? 'town_heroes' : 'town_others'));
-  const out = cards.filter(h => !h.hidden && allowed(h) && !(intro && h.locked));
+  // The lead (docs/92): building levels never reveal what Dungeon 1 hides. A building that opens with a department (the
+  // Notice Board's Daily Briefing) stays off the street during Dungeon 1 even when levels have unlocked that department.
+  const d1Closed = (h: HubCard) => intro && (!!h.locked || !!HUB.find(x => x.id === h.id)?.feature);
+  const out = cards.filter(h => !h.hidden && allowed(h) && !d1Closed(h));
   // Never an empty Town: before the walkthrough's Tavern beat, Dungeons stands alone.
   return out.length ? out : cards.filter(h => h.id === 'dungeons');
 }

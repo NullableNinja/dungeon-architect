@@ -69,14 +69,14 @@
       "biome": "basement",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../basement/boss_mini.webp",
-      "existing": true,
+      "file": "basement-boss_mini-v1.webp",
+      "existing": false,
       "place": "the supervisor's kiosk",
       "camera": "straight",
       "floorBand": {
         "y": 640,
         "height": 384,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -129,14 +129,14 @@
       "biome": "basement",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../basement/boss_mid.webp",
-      "existing": true,
+      "file": "basement-boss_mid-v1.webp",
+      "existing": false,
       "place": "the pressure gate",
       "camera": "straight",
       "floorBand": {
         "y": 596,
         "height": 428,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -189,14 +189,14 @@
       "biome": "basement",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../basement/boss_final.webp",
-      "existing": true,
+      "file": "basement-boss_final-v1.webp",
+      "existing": false,
       "place": "the boiler heart",
       "camera": "straight",
       "floorBand": {
         "y": 660,
         "height": 364,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -309,14 +309,14 @@
       "biome": "crypt",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../crypt/boss_mini.webp",
-      "existing": true,
+      "file": "crypt-boss_mini-v1.webp",
+      "existing": false,
       "place": "the clerk's altar",
       "camera": "straight",
       "floorBand": {
         "y": 640,
         "height": 384,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -369,14 +369,14 @@
       "biome": "crypt",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../crypt/boss_mid.webp",
-      "existing": true,
+      "file": "crypt-boss_mid-v1.webp",
+      "existing": false,
       "place": "the doors of arrears",
       "camera": "straight",
       "floorBand": {
         "y": 632,
         "height": 392,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -429,14 +429,14 @@
       "biome": "crypt",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../crypt/boss_final.webp",
-      "existing": true,
+      "file": "crypt-boss_final-v1.webp",
+      "existing": false,
       "place": "the heart reliquary",
       "camera": "straight",
       "floorBand": {
         "y": 616,
         "height": 408,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -549,14 +549,14 @@
       "biome": "vault",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../vault/boss_mini.webp",
-      "existing": true,
+      "file": "vault-boss_mini-v1.webp",
+      "existing": false,
       "place": "the teller's cage",
       "camera": "straight",
       "floorBand": {
         "y": 632,
         "height": 392,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -609,14 +609,14 @@
       "biome": "vault",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../vault/boss_mid.webp",
-      "existing": true,
+      "file": "vault-boss_mid-v1.webp",
+      "existing": false,
       "place": "the double doors",
       "camera": "straight",
       "floorBand": {
         "y": 612,
         "height": 412,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -789,14 +789,14 @@
       "biome": "sewer",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../sewer/boss_mini.webp",
-      "existing": true,
+      "file": "sewer-boss_mini-v1.webp",
+      "existing": false,
       "place": "the inspection booth",
       "camera": "straight",
       "floorBand": {
         "y": 624,
         "height": 400,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -849,14 +849,14 @@
       "biome": "sewer",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../sewer/boss_mid.webp",
-      "existing": true,
+      "file": "sewer-boss_mid-v1.webp",
+      "existing": false,
       "place": "the outflow gate",
       "camera": "straight",
       "floorBand": {
         "y": 607,
         "height": 417,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -909,14 +909,14 @@
       "biome": "sewer",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../sewer/boss_final.webp",
-      "existing": true,
+      "file": "sewer-boss_final-v1.webp",
+      "existing": false,
       "place": "the heart pumpworks",
       "camera": "straight",
       "floorBand": {
         "y": 634,
         "height": 390,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1029,14 +1029,14 @@
       "biome": "foundry",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../foundry/boss_mini.webp",
-      "existing": true,
+      "file": "foundry-boss_mini-v1.webp",
+      "existing": false,
       "place": "the anvil office",
       "camera": "straight",
       "floorBand": {
         "y": 630,
         "height": 394,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1089,14 +1089,14 @@
       "biome": "foundry",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../foundry/boss_mid.webp",
-      "existing": true,
+      "file": "foundry-boss_mid-v1.webp",
+      "existing": false,
       "place": "the gear gate",
       "camera": "straight",
       "floorBand": {
         "y": 628,
         "height": 396,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1149,14 +1149,14 @@
       "biome": "foundry",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../foundry/boss_final.webp",
-      "existing": true,
+      "file": "foundry-boss_final-v1.webp",
+      "existing": false,
       "place": "the heart furnace",
       "camera": "straight",
       "floorBand": {
         "y": 680,
         "height": 344,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1209,14 +1209,14 @@
       "biome": "tower",
       "kind": "battle",
       "variant": 1,
-      "file": "../tower/battle.webp",
-      "existing": true,
+      "file": "tower-battle-v1.webp",
+      "existing": false,
       "place": "the crystal library",
       "camera": "straight",
       "floorBand": {
         "y": 628,
         "height": 396,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1269,14 +1269,14 @@
       "biome": "tower",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../tower/boss_mini.webp",
-      "existing": true,
+      "file": "tower-boss_mini-v1.webp",
+      "existing": false,
       "place": "the observatory desk",
       "camera": "straight",
       "floorBand": {
         "y": 661,
         "height": 363,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1329,14 +1329,14 @@
       "biome": "tower",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../tower/boss_mid.webp",
-      "existing": true,
+      "file": "tower-boss_mid-v1.webp",
+      "existing": false,
       "place": "the arcane door",
       "camera": "straight",
       "floorBand": {
         "y": 628,
         "height": 396,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1389,14 +1389,14 @@
       "biome": "tower",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../tower/boss_final.webp",
-      "existing": true,
+      "file": "tower-boss_final-v1.webp",
+      "existing": false,
       "place": "the heart orrery",
       "camera": "straight",
       "floorBand": {
         "y": 638,
         "height": 386,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1449,14 +1449,14 @@
       "biome": "postal",
       "kind": "battle",
       "variant": 1,
-      "file": "../postal/battle.webp",
-      "existing": true,
+      "file": "postal-battle-v1.webp",
+      "existing": false,
       "place": "the sorting hall",
       "camera": "straight",
       "floorBand": {
         "y": 624,
         "height": 400,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1509,14 +1509,14 @@
       "biome": "postal",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../postal/boss_mini.webp",
-      "existing": true,
+      "file": "postal-boss_mini-v1.webp",
+      "existing": false,
       "place": "the counter",
       "camera": "straight",
       "floorBand": {
         "y": 632,
         "height": 392,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1569,14 +1569,14 @@
       "biome": "postal",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../postal/boss_mid.webp",
-      "existing": true,
+      "file": "postal-boss_mid-v1.webp",
+      "existing": false,
       "place": "the registered mail gate",
       "camera": "straight",
       "floorBand": {
         "y": 612,
         "height": 412,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1629,14 +1629,14 @@
       "biome": "postal",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../postal/boss_final.webp",
-      "existing": true,
+      "file": "postal-boss_final-v1.webp",
+      "existing": false,
       "place": "the heart of the sorter",
       "camera": "straight",
       "floorBand": {
         "y": 650,
         "height": 374,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1689,14 +1689,14 @@
       "biome": "kitchen",
       "kind": "battle",
       "variant": 1,
-      "file": "../kitchen/battle.webp",
-      "existing": true,
+      "file": "kitchen-battle-v1.webp",
+      "existing": false,
       "place": "the line",
       "camera": "straight",
       "floorBand": {
         "y": 624,
         "height": 400,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1749,14 +1749,14 @@
       "biome": "kitchen",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../kitchen/boss_mini.webp",
-      "existing": true,
+      "file": "kitchen-boss_mini-v1.webp",
+      "existing": false,
       "place": "the range",
       "camera": "straight",
       "floorBand": {
         "y": 638,
         "height": 386,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1809,14 +1809,14 @@
       "biome": "kitchen",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../kitchen/boss_mid.webp",
-      "existing": true,
+      "file": "kitchen-boss_mid-v1.webp",
+      "existing": false,
       "place": "the dining room door",
       "camera": "straight",
       "floorBand": {
         "y": 650,
         "height": 374,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1869,14 +1869,14 @@
       "biome": "kitchen",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../kitchen/boss_final.webp",
-      "existing": true,
+      "file": "kitchen-boss_final-v1.webp",
+      "existing": false,
       "place": "the heart oven",
       "camera": "straight",
       "floorBand": {
         "y": 600,
         "height": 424,
-        "estimated": true
+        "estimated": false
       }
     },
     {

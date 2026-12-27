@@ -10,6 +10,7 @@ import { STARTER_MONSTERS } from '../data';
 import { BEAT_CARDS, BEAT_IDS, COACH_MARKS, beatIndex, coachMark, laterBeat, type BeatCard, type BeatId, type CoachMark, type CoachTarget } from './beats';
 import type { IntroState } from './state';
 import { actsAllows } from '../acts/state'; // C3: the Tavern's act gate
+import { buildingLevel, buildingsOn, canUpgradeBuilding } from '../buildings'; // docs/92: the first expansion's marks
 
 // ---------- is the walkthrough running ----------
 
@@ -212,7 +213,17 @@ export function dueCoaches(c: CompanyState): CoachMark[] {
   const beat = introBeat(c);
   if (beat === 'done') return [];
   const at = beatIndex(beat);
-  return COACH_MARKS.filter(m => !marked(c.intro, m.id) && (m.beat === beat || (m.waits && at >= beatIndex(m.beat))));
+  return COACH_MARKS.filter(m => !marked(c.intro, m.id) && (m.beat === beat || (m.waits && at >= beatIndex(m.beat))) && markApplies(c, m.id));
+}
+/**
+ * Marks that only make sense in some states. The first expansion (docs/92) needs building levels on and a Blacksmith
+ * still at Lv 1 with the expansion affordable (once it is Lv 2 the lesson is learnt: "New department opened" says the rest). The Tavern's mark waits
+ * while the acts keep it closed (C3), so the walkthrough never rings a locked building.
+ */
+function markApplies(c: CompanyState, id: string): boolean {
+  if (id === 'b11.forge') return buildingsOn() && buildingLevel(c, 'blacksmith') < 2 && canUpgradeBuilding(c, 'blacksmith', Date.now()).ok;
+  if (id === 'b11.heroes') return actsAllows(c, 'tavern');
+  return true;
 }
 /** The line of a coach mark with `{name}` filled in (b4's hire). */
 export function coachLine(c: CompanyState, mark: CoachMark): string {

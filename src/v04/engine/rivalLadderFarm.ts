@@ -12,6 +12,7 @@
  * - `farmAway(c, now)`: credits it, records `rivalLadder.farmLast` for the away sheet, and restarts the clock.
  */
 import type { CompanyState } from './company';
+import { ladderClassesOpen } from './buildings'; // S5, building levels (docs/92): the Tavern gates the ladder
 import { featureOn } from './features';
 import { awaySummary } from './away';
 import { ladderGold, ladderIntel } from './rivalLadderPay';
@@ -31,6 +32,7 @@ export function setFarm(c: CompanyState, level: number | null, now: number): Com
   if (level === null) { const { farm: _off, ...rest } = lad; return { ...c, rivalLadder: rest }; }
   const l = Math.floor(level);
   if (!(l >= 1 && l <= lad.best)) throw new Error(lad.best ? `Farm any level you have cleared (1–${lad.best}).` : 'Clear a ladder level first, then farm it.');
+  const gate = ladderGateLine(c, l); if (gate) throw new Error(gate); // building levels: the Tavern opens the classification
   return { ...c, rivalLadder: { ...lad, farm: { level: l, since: Math.max(0, now) } } };
 }
 
@@ -46,7 +48,8 @@ export interface FarmPay { hours: number; trips: number; gold: number; intel: nu
 /** What the farm has earned at `now` (pure). Nothing with the switch off or no farm set. */
 export function farmPay(c: CompanyState, now: number): FarmPay {
   const farm = c.rivalLadder?.farm;
-  if (!featureOn('rivalLadder') || !farm) return { hours: 0, trips: 0, gold: 0, intel: 0 };
+  // building levels: a farm past the Tavern's gate (an old save) earns nothing; a pure read never throws
+  if (!featureOn('rivalLadder') || !farm || !ladderLevelOpen(c, farm.level)) return { hours: 0, trips: 0, gold: 0, intel: 0 };
   const hours = farmHours(c, now);
   const trips = Math.floor(hours * FARM.tripsPerHour + 1e-9);
   const raw = trips * ladderGold(frontierOf(c), farm.level);
@@ -76,3 +79,27 @@ function creditFarm(c: CompanyState, pay: FarmPay, now: number): CompanyState {
   };
   return next;
 }
+
+// ---------------------------------------------------------------- S5, building levels: the Tavern's ladder gate
+// It lives here (not in its own module) so it rides this shared lazy chunk: the Site Visit engine, the Tavern's UI and the
+// Farm all read it, and a module of its own built a 291 B chunk (I1's bundle rule). engine/ladderGate.ts re-exports it.
+/** Levels per classification (engine/rivalLadder LADDER.perClass; tests/v1-ladder-gate.test.ts keeps them equal). */
+export const LADDER_PER_CLASS = 100;
+/** The classification (0-based) of a ladder level. */
+export const classOfLevel = (level: number): number => Math.floor((Math.max(1, Math.floor(level)) - 1) / LADDER_PER_CLASS);
+/** The Tavern level that opens classification `k`: Lv 2 opens 1–2, Lv 3 3–5, Lv 4 6–8, Lv 5 9–10 (H1's table). */
+export const tavernLevelFor = (k: number): number => (k < 2 ? 2 : k < 5 ? 3 : k < 8 ? 4 : 5);
+/**
+ * Classifications open (0–10): the Tavern's (H1's ladderClassesOpen), but never fewer than the player has reached. The
+ * lead's ruling (2026-12-27): earned progress is never locked, so no migration: a best in classification k (0-based)
+ * keeps classes 0…k open, levels and Farm alike. A best on a class's last level (400) opens that class, not the next.
+ */
+export function ladderOpenClasses(c: CompanyState): number {
+  const best = Math.max(0, Math.floor(c.rivalLadder?.best ?? 0));
+  return Math.min(10, Math.max(ladderClassesOpen(c), best > 0 ? classOfLevel(Math.min(best, 10 * LADDER_PER_CLASS)) + 1 : 0));
+}
+/** Whether ladder level `level` is open (the Tavern's classes, or ones already reached). */
+export const ladderLevelOpen = (c: CompanyState, level: number): boolean => classOfLevel(level) < ladderOpenClasses(c);
+/** "Opens at Tavern Lv N" while the Tavern hasn't opened `level`, else null. */
+export const ladderGateLine = (c: CompanyState, level: number): string | null =>
+  (ladderLevelOpen(c, level) ? null : `Opens at Tavern Lv ${tavernLevelFor(classOfLevel(level))}`);

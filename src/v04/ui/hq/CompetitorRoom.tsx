@@ -56,10 +56,10 @@ export function CompetitorSection({ company: c, act, now = Date.now }: { company
       {ladder && <>
         <small className="ca-mile" data-ladder-milestone>Next milestone · {ladder.milestone}</small>
         <ol className="ca-strip" aria-label={`The rival ladder: best level ${ladder.best} of 1,000`}>{ladder.strip.map(k =>
-          <li key={k.name} title={k.name} data-done={k.done >= 1 || undefined}><i style={{ width: `${Math.round(k.done * 100)}%` }} /></li>)}</ol>
+          <li key={k.name} title={k.locked ? `${k.name}: the Tavern opens it` : k.name} data-done={k.done >= 1 || undefined} data-locked={k.locked || undefined}><i style={{ width: `${Math.round(k.done * 100)}%` }} /></li>)}</ol>
         {ladder.sharePct > 0 && <small className="ca-share" data-market-share>Market Share +{ladder.sharePct}% gold, for good</small>}
       </>}
-      {s.stage !== 'locked' && <KitButton variant="primary" wide className="bo-primary" data-ca-primary reason={s.block ?? undefined} sub={sub} onClick={go}>{primary}</KitButton>}
+      {s.stage !== 'locked' && <KitButton variant="primary" wide className="bo-primary" data-ca-primary reason={s.block ?? (runLadder ? ladder.gate : null) ?? undefined} sub={runLadder && ladder.gate ? ladder.gate : sub} onClick={go}>{primary}</KitButton>}
       {/* while "Run Level N" sends an agent at once, the map (Field Agents, Field Kit, the Album) stays one tap away */}
       {runLadder && agent && <KitButton wide className="bo-primary" data-ca-open sub="Field Agents, Field Kit and the Album" onClick={() => setOpen(true)}>Open the map</KitButton>}
       {farm && (farm.running !== null

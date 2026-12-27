@@ -7,6 +7,7 @@ import { act as reactAct, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { featureOn, setFeature } from '../src/v04/engine/features'; // v0.36.1: the share card test runs in chapter mode
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { newDungeon } from '../src/v04/engine/dungeon';
 import { pickAppearance } from '../src/v04/engine/appearances';
@@ -182,7 +183,8 @@ describe('the Site Visit screen, P10 (docs/58 §13)', () => {
 });
 
 describe('the share card (docs/58 §13.6) and the Liaison hooks (§9.3)', () => {
-  it('lays out a 1080×1350 card, inside its bounds, deterministically, with the Merger first and no tracking', () => {
+  // v0.36.1: the card names the chapter-mode rival (BRIMSTONE SOLUTIONS); with the rival ladder live, trips run the ladder.
+  it('lays out a 1080×1350 card, inside its bounds, deterministically, with the Merger first and no tracking', () => { const was = featureOn('rivalLadder'); setFeature('rivalLadder', false); try {
     const c = playOut(beginVisit(at('ui-share'), agent('mage'), 0));
     const r = reportOf(c, 0);
     const { input, art } = shareInput({ ...r, build: ['burnout', ...(r.build ?? [])] });
@@ -194,7 +196,7 @@ describe('the share card (docs/58 §13.6) and the Liaison hooks (§9.3)', () => 
     expect(text).toMatch(/BRIMSTONE SOLUTIONS/);
     expect(text).not.toMatch(/https?:|utm_/);
     expect(layoutVisitCard(input, {}).some(o => o.op === 'image')).toBe(false); // no art: paper shapes only
-  });
+  } finally { setFeature('rivalLadder', was); } });
   it('Market Intelligence shows the party after next on Home; the HQ wall shows trophies, defectors and the certificate', () => {
     const c = at('ui-li', { tree: { li: 6 }, chapters: 3, best: { 1: 33, 2: 30 } });
     reactAct(() => root.render(<><MarketIntelChip company={c} n={4} raidNo={4} total={10} cleared={false} /><LiaisonWall company={c} /></>));
