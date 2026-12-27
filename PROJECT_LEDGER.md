@@ -10891,3 +10891,19 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-027 -->
 ### 20261227-claude-v1-s2-027 — S2 perf: the Defend tap's updates run as a transition (lead-owned V04App.tsx, its own commit): 95–121 ms at 4× CPU, was 146–173
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's request. No engine change. perf-budget phone 20 h: median 85, max 102 (was 131 and 210). Gates: tsc 0; vitest 3,829 passed; phone e2e 88 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-027.md).
+
+<!-- change: 20261227-claude-v1-s5-038 -->
+### 20261227-claude-v1-s5-038 — S5: the Tavern, part 1: NavTarget `{ room: 'tavern' }` (lead-owned files, separate commit)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S7.
+- Room 'tavern' ("Tavern", parent Town), with an A to Z entry. It's a lazy chunk (lazyScreens), to keep the entry in budget.
+- Open: the `hire` room is still also named "Tavern" until S3's Monster Mixer takes hiring.
+- Gates are in -039. [Work log](worklogs/claude/20261227-claude-v1-s5-038.md).
+
+
+<!-- change: 20261227-claude-v1-s5-039 -->
+### 20261227-claude-v1-s5-039 — S5: the Tavern, part 2: adventurers only (Competitor Analysis · Adventurers · Case Files)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, S7, DEMO-1.
+- One page with jump chips. CompetitorSection is modular for the rival ladder. Field Agents are listed with Seniority, and the Case Files binder is inline.
+- Head Office's Competitor Analysis chip opens it. The binder's progress bar has an accessible name.
+- Gates: tsc 0; vitest 3,714 passed; phone 83 (full) plus 45 on the final build; small 45. [Work log](worklogs/claude/20261227-claude-v1-s5-039.md).
+
