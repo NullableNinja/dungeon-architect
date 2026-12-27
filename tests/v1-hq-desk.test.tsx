@@ -110,7 +110,7 @@ describe('search replaces Everything A to Z (and A to Z stays one tap away)', ()
     const c = load('state-buyout'), now = Date.now();
     const rows = hqGroups(c, now, TODAY).flatMap(g => g.rows);
     const forge = searchHq('forg', rows, c);
-    expect(forge.map(h => h.name)).toEqual(expect.arrayContaining(['The Forge']));
+    expect(forge.map(h => h.name)).toEqual(expect.arrayContaining(['Forge']));
     expect(searchHq('', rows, c)).toEqual([]);
     expect(searchHq('board', rows, c).length).toBeLessThanOrEqual(6);
     const fresh = load('fresh');

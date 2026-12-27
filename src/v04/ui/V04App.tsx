@@ -27,8 +27,6 @@ import { backStack, useBack } from './nav';
 import { GoBar, GoBarSpacer, goList, runGoTask, useGoTask } from './shell/GoBar'; // K1: the case study's ‹ Back · GO · Town bar (goBar switch)
 // v0.10 navigation (docs/42_NAVIGATION.md): rooms, the Defend button, Company HQ, focus management
 import { DefendButton, DefendFix, DefendRiskFix, EverythingIndex, MainBar, RoomBack, RoomHeader } from './Navigation';
-import { BranchOfficesRoom } from './hq/BranchOfficesRoom'; // S5: Branch Offices as a room (Tommy, 2026-12-26)
-import { CompetitorRoom } from './hq/CompetitorRoom'; // S5: Competitor Analysis as a room (Tommy: "Why can't I do competitor analysis?")
 import { BAR, barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
 import { coinsFor, Hud } from './shell/Hud';
@@ -83,7 +81,7 @@ import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
 import type { Act } from './act';
-import { CompanyScreen, CrewScreen, GearScreen, HqDeskScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
+import { CompanyScreen, CrewScreen, GearScreen, BranchOfficesScreen, CompetitorScreen, HqDeskScreen, NoticeBoardScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { MUSIC_DEFAULT_VOLUME, setMusicSettings, useMusic, useStinger } from './music'; // doc 77: background music (the synths are a lazy chunk)
@@ -112,7 +110,7 @@ import { LiveEventsHost } from './liveEvents/LiveEventsHost';
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
-const TAB_OF: Record<Room, Tab | null> = { town: null, dungeons: 'home', crew: 'crew', gear: 'gear', hire: 'hire', company: 'company', hq: null, branches: null, competitor: null };
+const TAB_OF: Record<Room, Tab | null> = { town: null, dungeons: 'home', crew: 'crew', gear: 'gear', hire: 'hire', company: 'company', hq: null, branches: null, competitor: null, notices: null };
 const NO_MARKS: Partial<Record<Tab, boolean>> = {}; // raid mode: no bar on screen (perf-001)
 const IN_RAID = Symbol('in raid'); // the Defend read's deferred value while a raid exists (perf-001), and before its first read (perf-003)
 const DEFER_FIRST_READ = typeof ResizeObserver === 'function' && typeof requestAnimationFrame === 'function';
@@ -571,7 +569,7 @@ export function V04App() {
         ? <div className="v4-banner" role="alert">Your saved company comes from a newer version of the game. It has not been changed. Update this one to load it (Settings shows when a new version is ready). Playing here won’t save until you update, restore a backup or start a new company in Settings.</div>
         : <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you restore a backup or start a new company in Settings.</div>)}
       {saveFailed /* v0.9.2 R-004 */}
-      {room === 'town' && <TownScreen company={company} now={clock} today={today} onGo={go} act={act} />}
+      {room === 'town' && <TownScreen company={company} now={clock} today={today} onGo={go} act={act} onDefend={defend} />}
       {room === 'dungeons' && dungeons}
       <Suspense fallback={null}>
       {/* bundle budget (lead): the HQ desk is a lazy tab like Crew */}{room === 'hq' && <HqDeskScreen company={company} act={act} now={clock} today={today} groups={hqGroups(company, clock, today, companyBadge(company))}
@@ -580,8 +578,9 @@ export function V04App() {
       {room === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} onHire={() => go({ room: 'hire' })} freeHire={!!marks.hire} />}{/* Package B: hiring from Crew */}
       {room === 'company' && <CompanyScreen key={companySection?.key ?? 0} company={company} act={act} onNotice={setToast} section={companySection?.id}
         onSectionClose={() => { const from = companySection?.from; setCompanySection(null); if (from && from !== 'company') setRoom(from); }} />}
-      {room === 'branches' && <BranchOfficesRoom company={company} act={act} />}{/* S5: Branch Offices, its own room (Tommy) */}
-      {room === 'competitor' && <CompetitorRoom company={company} act={act} />}{/* S5: Competitor Analysis, its own room (Tommy) */}
+      {room === 'branches' && <BranchOfficesScreen company={company} act={act} />}{/* S5: Branch Offices, its own room (Tommy) */}
+      {room === 'competitor' && <CompetitorScreen company={company} act={act} />}{/* S5: Competitor Analysis, its own room (Tommy) */}
+      {room === 'notices' && <NoticeBoardScreen company={company} act={act} today={today} onShow={showMe} onHandbook={page => { setBookPage(page); setShellSheet('handbook'); }} />}{/* S6: the Notice Board (six buildings) */}
       {room === 'gear' && <GearScreen key={gearSection.key} initialTab={gearSection.tab} company={company} act={act} onNotice={setToast} />}
       {room === 'hire' && <TavernScreen company={company} act={act} />}
       </Suspense>
@@ -598,7 +597,7 @@ export function V04App() {
     {room === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}
     {room === 'gear' && (() => { const id = nextExplainer(company, ['forge', 'blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
     {/* v0.10: Company HQ's own sheets */}
-    <Drawer open={shellSheet === 'briefing'} onClose={() => setShellSheet(null)} title="Daily Shift Briefing"><DailyBriefingPanel company={company} act={act} today={today} /></Drawer>
+    <Drawer open={shellSheet === 'briefing'} onClose={() => setShellSheet(null)} title="Briefing"><DailyBriefingPanel company={company} act={act} today={today} /></Drawer>
     <Drawer open={shellSheet === 'everything'} onClose={() => setShellSheet(null)} title="Everything, A to Z"><EverythingIndex company={company} onGo={t => { setShellSheet(null); go(t); }} /></Drawer>
     <LiveEventsHost company={company} act={act} launcher={room === 'town' && !company.raid} />{/* v1.0 E3 live events */}
     <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => { setShellSheet(null); setBookPage(undefined); }} company={company} initial={bookPage} onGo={go} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />

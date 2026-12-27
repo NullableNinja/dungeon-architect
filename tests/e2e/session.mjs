@@ -119,9 +119,11 @@ export async function tapDefend(page) {
   await expect(go).toHaveAttribute('data-go', /^(defend|resume-raid)$/);
   await go.tap();
 }
-/** GO-bar mode: the Town's street place that opens each room until the six building cards land (S7, phase 2). Gear and
- * Company open from Head Office's desk (the Forge place opens only after Dungeon 1). */
-const GO_ROOMS = { Dungeons: ['elevator', 'Dungeons'], HQ: ['headoffice', 'Head Office'], Tavern: ['tavern', 'Tavern'] };
+/** GO-bar mode: the Town hub's building (its Directory row) that opens each room. The Blacksmith and Rank open from Head
+ * Office's desk (the Blacksmith opens on the street only after Dungeon 1). */
+const GO_ROOMS = { Dungeons: 'dungeons', Crew: 'mixer', HQ: 'headoffice', Tavern: 'tavern' };
+/** HQ rows whose data-hq id differs from the room's name (v1.0 S4: the Blacksmith room keeps its 'gear' id). */
+const HQ_ROW = { Blacksmith: 'gear' };
 /** The room header's h1 ("where am I"). */
 export const roomTitle = page => page.locator('.v10-room h1');
 
@@ -140,26 +142,21 @@ export async function enterBuilding(page, id, sign) { // eslint-disable-line no-
  * Go to a room the way a player would: the Town, Dungeons, Crew and HQ from the bar; the Tavern through the Town's
  * street; Gear and Company through Company HQ. Checks the room header names the room and the bar marks the right item.
  */
+/** S6 (six buildings, one name each): a bar or HQ label and the room title it opens, where the two differ. */
+export const ROOM_TITLE = { HQ: 'Head Office', Crew: 'Monster Mixer', Gear: 'Blacksmith', Company: 'Rank' };
 export async function selectRoom(page, name) {
   await dismissTip(page); // v1.0 W4: a tip may sit over the bar
   if (GO_BAR) {
     if (name === 'Town') {
       await barItem(page, 'Town').tap();
       await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'page');
-    } else if (name === 'Crew') {
-      // Crew has no plain street place until the Monster Mixer card (S7, phase 2); HR opens it once mergers open, and
-      // the Menu's A to Z ("Personnel files") always does.
-      await openMenuItem(page, 'Everything, A to Z');
-      const index = page.getByRole('dialog', { name: 'Everything, A to Z' });
-      await index.locator('.v10-index-row', { hasText: 'Personnel files' }).tap();
-      await expect(index).toBeHidden();
     } else if (GO_ROOMS[name]) {
-      await enterBuilding(page, ...GO_ROOMS[name]);
+      await enterBuilding(page, GO_ROOMS[name]);
     } else {
       await selectRoom(page, 'HQ');
-      await page.locator(`.v10-hq [data-hq="${name.toLowerCase()}"]`).tap();
+      await page.locator(`.v10-hq [data-hq="${HQ_ROW[name] ?? name.toLowerCase()}"]`).tap();
     }
-    await expect(roomTitle(page)).toHaveText(name === 'HQ' ? 'Company HQ' : name);
+    await expect(roomTitle(page)).toHaveText(ROOM_TITLE[name] ?? name);
     return;
   }
   if (BAR_ROOMS.includes(name)) {
@@ -171,10 +168,10 @@ export async function selectRoom(page, name) {
     await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'true');
   } else {
     await selectRoom(page, 'HQ');
-    await page.locator(`.v10-hq [data-hq="${name.toLowerCase()}"]`).tap();
+    await page.locator(`.v10-hq [data-hq="${HQ_ROW[name] ?? name.toLowerCase()}"]`).tap();
     await expect(barItem(page, 'HQ')).toHaveAttribute('aria-current', 'true');
   }
-  await expect(roomTitle(page)).toHaveText(name === 'HQ' ? 'Company HQ' : name);
+  await expect(roomTitle(page)).toHaveText(ROOM_TITLE[name] ?? name);
 }
 /** Package D: Settings, the Handbook and Everything A to Z live in the HUD's Menu (v1.0 S6: the help hub sheet). */
 export async function openMenuItem(page, name) {

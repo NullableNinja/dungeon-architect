@@ -20,7 +20,7 @@ function sheets(dir = UI): string[] {
   return (readdirSync(dir) as string[]).flatMap((f: string) => { const p = `${dir}/${f}`; return statSync(p).isDirectory() ? sheets(p) : p.endsWith('.css') ? [p] : []; });
 }
 /** v1.0 S6: new token-only sheets outside those folders (each is linted as a system sheet). */
-const SYSTEM_FILES = [`${UI}/help/hub.css`];
+const SYSTEM_FILES = [`${UI}/help/hub.css`, `${UI}/notices/notices.css`];
 const isSystem = (p: string) => SYSTEM_FILES.includes(p) || SYSTEM_DIRS.some(d => p.startsWith(`${d}/`));
 const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 

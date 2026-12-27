@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-// Home is the Town (Redesign v2, town-d, Tommy's street mock-up): the place table (13 places in three districts, LANGUAGE
-// names, doc 59's art), places from the real company state, the street's stops (D1 hides closed places; after it one
-// empty lot), and the screen: one place per screen, ‹ › with to-do counts, the arrow keys, the place card's Go in and
-// Collect, and the Directory.
+// Home is the Town hub (the navigation case study, approved by Tommy 2026-12-27): the place table (the old places, LANGUAGE
+// names, doc 59's art, each folded into a building), the six buildings and their one-tap actions from the real company
+// state, and the screen: the street at the top, six building cards under it (body opens, action works on the card), the
+// arrows' counts, and the Directory (the six, each with the places it took in).
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-ins for the fixtures; the browser project has no Node types.
@@ -15,7 +15,7 @@ import type { CompanyState } from '../src/v04/engine/company';
 import { raidsToClear } from '../src/v04/engine/dungeon';
 import { awaySummary } from '../src/v04/engine/away';
 import { artIdOf, standsIn, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partMotion, todoOf, townArtUrl, townFile, townPiece } from '../src/v04/ui/town/buildings';
-import { duringFirstDungeon, startStop, todoSides, townStops } from '../src/v04/ui/town/places';
+import { claimBriefing, duringFirstDungeon, HUB, hubCards, hubShown, trainMax, trainMaxCost, type HubCard } from '../src/v04/ui/town/hub';
 import { resetTownMemory, TownScreen } from '../src/v04/ui/town/TownScreen';
 import { overlays } from '../src/v04/ui/shell/overlay';
 import { inTray } from '../src/v04/ui/hq/inTray';
@@ -27,17 +27,18 @@ import { takeCrewRequest, takeRemodelRequest, takeTempAgencyRequest, tempAgencyR
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const load = (name: string): CompanyState => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
 const TODAY = '2026-12-25';
-const stopsOf = (c: CompanyState, now = 0) => townStops(c, BUILDINGS.map(b => facadeOf(b, c, now, TODAY)));
-const ids = (c: CompanyState, now = 0) => stopsOf(c, now).map(s => (s.kind === 'lot' ? `lot:${s.b.id}` : s.b.id));
+const shownOf = (c: CompanyState, now = 0) => hubShown(c, hubCards(c, now, TODAY));
+const ids = (c: CompanyState, now = 0) => shownOf(c, now).map(h => h.id);
+const hub = (c: CompanyState, id: string, now = 0): HubCard => hubCards(c, now, TODAY).find(h => h.id === id)!;
 
 describe('the place table (town-d, LANGUAGE §2)', () => {
   it('13 places, the 4 feature places and Competitor Analysis in three districts, in street order, with one name each', () => {
     expect(BUILDINGS).toHaveLength(18);
     expect(DISTRICTS.map(d => d.name)).toEqual(['Main Street', 'Industrial Park', 'Uptown']);
     expect(BUILDINGS.map(b => `${b.district}:${b.name}`)).toEqual([
-      'main:Dungeons', 'main:Tavern', 'main:Branch Offices', 'main:Endless Dungeon', 'main:Competitor Analysis', 'main:Head Office', 'main:Events', 'main:Memo from the Board', 'main:HR',
+      'main:Dungeons', 'main:Tavern', 'main:Branch Offices', 'main:Endless Dungeon', 'main:Competitor Analysis', 'main:Head Office', 'main:Events', 'main:Notice Board', 'main:HR',
       'industrial:Forge', 'industrial:Treasury', 'industrial:Store', 'industrial:Temp Agency', 'industrial:Occupational Health',
-      'uptown:Bestiary', 'uptown:Boardroom', 'uptown:Careers', 'uptown:Buyout',
+      'uptown:Bestiary', 'uptown:Boardroom', 'uptown:Careers', 'uptown:Investor Buyout',
     ]);
   });
   it('every place opens an existing screen (the planned clinic has none yet)', () => {
@@ -49,7 +50,7 @@ describe('the place table (town-d, LANGUAGE §2)', () => {
     expect(t.boardroom).toEqual({ room: 'company', company: 'strategy_board' });
     expect(t.shareholders).toEqual({ room: 'company', company: 'buyout' });
     expect(t.elevator).toEqual({ room: 'dungeons' });
-    expect(t.noticeboard).toEqual({ room: 'town', sheet: 'briefing' });
+    expect(t.noticeboard).toEqual({ room: 'notices' }); // S6: the Notice Board page (six buildings)
     expect(t.clinic).toBeNull();
     expect(t.branches).toEqual({ room: 'branches' }); // S5: Branch Offices is its own room
   });
@@ -134,42 +135,90 @@ describe('places from the real state', () => {
   });
 });
 
-describe('the stops on the street', () => {
-  it('during Dungeon 1 closed places are hidden, and there is no lot (doc 74 R8)', () => {
+describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
+  it('six buildings in a fixed order, plus the Store in preview; every old place folds into exactly one', () => {
+    expect(HUB.map(h => h.name)).toEqual(['Dungeons', 'Monster Mixer', 'Tavern', 'Blacksmith', 'Head Office', 'Notice Board', 'Store']);
+    const folded = HUB.flatMap(h => h.places);
+    expect(new Set(folded).size).toBe(folded.length); // one building each
+    const at = (id: string) => HUB.find(h => (h.places as readonly string[]).includes(id) || (h.extras as readonly string[]).includes(id))!.id;
+    expect(['branches', 'boardroom', 'shareholders'].map(at)).toEqual(['headoffice', 'headoffice', 'headoffice']);
+    expect(['forge', 'treasury'].map(at)).toEqual(['blacksmith', 'blacksmith']);
+    expect(['mergers', 'training', 'tempagency'].map(at)).toEqual(['mixer', 'mixer', 'mixer']);
+    expect(['case_files', 'competitor'].map(at)).toEqual(['tavern', 'tavern']);
+    expect(['noticeboard', 'board_meeting'].map(at)).toEqual(['noticeboard', 'noticeboard']);
+    // every place on the old street is in a building (the planned clinic, and the feature places now in extras, aside)
+    for (const b of BUILDINGS) if (b.id !== 'clinic' && !b.extra) expect(folded, b.id).toContain(b.id);
+  });
+  it('the card bodies open the building pages; the art reuses today’s facades (the Mixer stands in until its own)', () => {
+    const t = Object.fromEntries(HUB.map(h => [h.id, h.target]));
+    expect(t.dungeons).toEqual({ room: 'dungeons' });
+    expect(t.mixer).toEqual({ room: 'crew' });
+    expect(t.blacksmith).toEqual({ room: 'gear', gear: 'inventory' });
+    expect(t.headoffice).toEqual({ room: 'hq' });
+    expect(t.noticeboard).toEqual({ room: 'notices' }); // S6's Notice Board page
+    expect(Object.fromEntries(HUB.map(h => [h.id, h.art]))).toMatchObject({ dungeons: 'elevator', tavern: 'tavern', blacksmith: 'forge', headoffice: 'headoffice', mixer: 'lot' });
+  });
+  it('a badge only when something waits: the sum of its places’ to-dos', () => {
+    const c = load('3h'); const now = Date.now();
+    for (const h of hubCards(c, now, TODAY)) {
+      if (h.locked || h.hidden) { expect(h.badge).toBe(0); continue; }
+      const home = HUB.find(x => x.id === h.id)!.home;
+      const homeTodo = home ? todoOf(facadeOf(BUILDINGS.find(b => b.id === home)!, c, now, TODAY)) : 0;
+      expect(h.badge, h.id).toBe(homeTodo + h.links.reduce((n, l) => n + l.todo, 0));
+    }
+  });
+  it('the one-tap actions: Defend / Resume on Dungeons (Collect a chip, never the primary), Equip best, Level up best or Train ×Max, Claim', () => {
+    const c = load('3h'); const now = Date.now();
+    const dc = hub(c, 'dungeons', now);
+    expect(dc.action!.label).not.toBe('Collect'); // the lead: Resume or Defend leads
+    expect(awaySummary(c, now).meaningful).toBe(true);
+    expect(dc.chip).toMatchObject({ kind: 'run', label: 'Collect' });
+    expect(hub({ ...c, raid: { dungeon: 2, turn: 3 } } as unknown as CompanyState, 'dungeons', now).chip).toBeUndefined();
+    expect(hub({ ...c, raid: { dungeon: 2, turn: 3 } } as unknown as CompanyState, 'dungeons', now).action).toMatchObject({ kind: 'defend', label: 'Resume' });
+    const calm = { ...c, lastAway: now } as CompanyState; const a = hub(calm, 'dungeons', now).action!;
+    expect(['Defend', 'Resume'].includes(a.label) || a.kind !== 'defend').toBe(true);
+    const bs = hub(c, 'blacksmith', now).action;
+    if (bs) { expect(bs.label).toBe('Equip best'); expect(bs.kind).toBe('run'); }
+    const ho = hub(load('20h'), 'headoffice', now).action!;
+    expect(['Level up best', 'Train ×Max', 'Promotion']).toContain(ho.label);
+    // the Notice Board's Claim pays every finished job, once
+    const n = hub(c, 'noticeboard', now).action;
+    if (n?.label === 'Claim' && n.kind === 'run') { const after = n.run(c, now); expect(after.gems).toBeGreaterThan(c.gems); expect(hub(after, 'noticeboard', now).action?.label).not.toBe('Claim'); }
+  });
+  it('Train ×Max buys the cheapest next level while gold and the cap allow, and says its summed price', () => {
+    const c = { ...load('3h'), gold: 1e6 } as CompanyState;
+    const cost = trainMaxCost(c); const after = trainMax(c);
+    expect(cost.levels).toBeGreaterThan(0);
+    expect(c.gold - after.gold).toBeCloseTo(cost.gold, 0);
+    expect(trainMaxCost(after).levels).toBe(0); // nothing left it can afford
+    expect(trainMax({ ...c, gold: 0 } as CompanyState)).toEqual({ ...c, gold: 0 }); // nothing affordable: nothing changes
+  });
+  it('claimBriefing claims only finished jobs and never throws', () => {
+    const c = newPlayerCompany('hub-brief');
+    expect(() => claimBriefing(c, TODAY)).not.toThrow();
+  });
+  it('the copy follows LANGUAGE §2: no bones, no desks, no shares on a card', () => {
+    for (const name of ['fresh', '3h', '8h', '20h']) for (const h of hubCards(setShowAllFeatures(load(name), true), Date.now(), TODAY)) {
+      const words = [h.status, h.action?.label, h.action?.price, ...h.links.map(l => `${l.name} ${l.line}`)].filter(Boolean).join(' · ');
+      expect(words, `${name} ${h.id}`).not.toMatch(/\bbones?\b|\bdesks?\b|\bshares?\b|\bElevator\b/i);
+    }
+  });
+  it('during Dungeon 1 a closed building is hidden; after it, every building shows (closed ones fenced)', () => {
     const c = newPlayerCompany('town-d1');
     expect(duringFirstDungeon(c)).toBe(true);
-    const list = ids(c);
-    expect(list.some(id => id.startsWith('lot:'))).toBe(false);
-    expect(list).toContain('tavern');
-    expect(list).not.toContain('forge');
-    expect(startStop(stopsOf(c))).toBe(list.indexOf('tavern')); // the free hire is the next step
-  });
-  it('after Dungeon 1: every open place, then one empty lot for the next to open', () => {
-    const c = load('3h');
-    expect(duringFirstDungeon(c)).toBe(false);
-    const list = ids(c);
-    const lots = list.filter(id => id.startsWith('lot:'));
-    expect(lots).toHaveLength(1);
-    expect(list.at(-1)).toBe(lots[0]);
-    expect(lots[0]).not.toBe('lot:clinic'); // a real department opens before the planned clinic
-    const s = stopsOf(c);
-    const t = todoSides(s, 0);
-    expect(t.left).toBe(0);
-    expect(t.total).toBe(s.reduce((n, x) => n + x.todo, 0));
+    expect(ids(c)).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice']); // the Notice Board opens later
+    expect(ids(load('3h'))).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard']);
   });
 });
 
 describe('E6: the Dungeon 1 walkthrough gates the Town (introAllows)', () => {
-  it('while the walkthrough runs, only the Tavern (from its beat) or Dungeons alone; the street is never empty', () => {
+  it('while the walkthrough runs, only the Tavern (from its beat) or Dungeons alone; the Town is never empty', () => {
     setFeature('intro', true);
     try {
       const c = newPlayerCompany('town-intro');
-      const early = ids({ ...c, intro: { beat: 'b0' } } as CompanyState);
-      expect(early).toEqual(['elevator']); // before the Tavern beat: Dungeons stands alone
-      const b4 = ids({ ...c, intro: { beat: 'b4' } } as CompanyState);
-      expect(b4).toContain('tavern');
-      expect(b4.filter(id => id !== 'tavern')).toEqual([]); // every other place waits for the end
-      expect(ids({ ...c, intro: { beat: 'b4', done: true } } as CompanyState).length).toBeGreaterThan(1);
+      expect(ids({ ...c, intro: { beat: 'b0' } } as CompanyState)).toEqual(['dungeons']);
+      expect(ids({ ...c, intro: { beat: 'b4' } } as CompanyState)).toEqual(['dungeons', 'tavern']);
+      expect(ids({ ...c, intro: { beat: 'b4', done: true } } as CompanyState).length).toBeGreaterThan(2);
     } finally { setFeature('intro', null); }
   });
 });
@@ -178,147 +227,133 @@ describe('the Town screen', () => {
   let host: HTMLDivElement, root: Root;
   beforeEach(() => { overlays.reset(); resetTownMemory(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
   afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; });
-  const render = (c: CompanyState, onGo: (t: NavTarget) => void, act?: Act, now = 0) =>
-    reactAct(() => root.render(<TownScreen company={c} now={now} today={TODAY} onGo={onGo} act={act} />));
-  const card = () => document.querySelector('.tw-ticket b')!.textContent;
+  const render = (c: CompanyState, onGo: (t: NavTarget) => void, act?: Act, now = 0, onDefend?: () => void) =>
+    reactAct(() => root.render(<TownScreen company={c} now={now} today={TODAY} onGo={onGo} act={act} onDefend={onDefend} />));
+  const here = () => document.querySelector('.tw-slot.is-here .tw-b')!.getAttribute('data-b');
   const key = (k: string) => reactAct(() => { document.querySelector('.tw-scene')!.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); });
+  const body = (id: string) => document.querySelector<HTMLButtonElement>(`.tw-card[data-hub="${id}"] .tw-card-body`)!;
+  const dir = () => { reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); }); return document.querySelector('[role="dialog"][aria-label="Town directory"]')!; };
 
-  it('one stop per open place, one in the tab order; it opens on the next step; the arrow keys and ‹ › walk; Go in opens it', () => {
-    const went: NavTarget[] = [];
-    const c = newPlayerCompany('town-ui');
-    render(c, t => went.push(t));
-    expect(document.querySelector('section[aria-label="Town"]')).toBeTruthy();
-    const n = ids(c).length;
-    expect(document.querySelectorAll('.tw-slot')).toHaveLength(n);
-    expect([...document.querySelectorAll<HTMLButtonElement>('.tw-b')].filter(b => b.tabIndex === 0)).toHaveLength(1); // roving focus
-    expect(card()).toBe('Tavern'); // the free hire
-    expect(document.querySelector('.tw-ticket .tw-go')!.getAttribute('data-intro')).toBe('town-tavern'); // E6's coach mark anchors here
-    expect(document.querySelector('.tw-line')!.textContent).toMatch(new RegExp(`^${ids(c).indexOf('tavern') + 1} of ${n} · `));
-    key('Home');
-    expect(card()).toBe('Dungeons');
-    const prev = document.querySelector<HTMLButtonElement>('.k-arrow[data-dir="prev"]')!;
-    expect(prev.getAttribute('aria-disabled')).toBe('true'); // the kit's StreetArrow: dimmed, a tap does nothing
-    reactAct(() => { prev.click(); });
-    expect(card()).toBe('Dungeons');
-    reactAct(() => { document.querySelector<HTMLButtonElement>('.k-arrow[data-dir="next"]')!.click(); });
-    expect(card()).toBe('Tavern');
-    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-go')!.click(); });
-    expect(went).toEqual([{ room: 'hire' }]);
-    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-b[data-b="tavern"]')!.click(); }); // the place in the middle goes in too
-    expect(went).toEqual([{ room: 'hire' }, { room: 'hire' }]);
-    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-b[data-b="elevator"]')!.click(); }); // a neighbour: walk to it
-    expect(card()).toBe('Dungeons');
-    expect(went).toHaveLength(2);
-  });
-  it('the arrows count the to-dos that way; the head counts them all', () => {
-    const c = newPlayerCompany('town-todo');
-    render(c, () => {});
-    key('Home');
-    const s = stopsOf(c); const t = todoSides(s, 0);
-    const pip = document.querySelector('.k-arrow[data-dir="next"] .k-arrow-count');
-    expect(pip?.textContent ?? '0').toBe(String(t.right));
-    expect(document.querySelector('.tw-line')!.textContent).toMatch(t.total ? new RegExp(`${t.total} to do$`) : /All caught up$/);
-  });
-  it('the Town remembers where you left it; the Directory lists open places and walks to one', () => {
+  it('the street shows the buildings and a card each under it, in the fixed order; one facade in the tab order', () => {
     const c = load('3h');
     render(c, () => {});
-    key('End'); // the empty lot
-    expect(card()).toBe('Empty lot');
-    expect(document.querySelector('.tw-ticket .tw-go')!.textContent).toBe('Directory');
+    expect(document.querySelector('section[aria-label="Town"]')).toBeTruthy();
+    expect([...document.querySelectorAll('.tw-b')].map(b => b.getAttribute('data-b'))).toEqual(ids(c));
+    expect([...document.querySelectorAll('.tw-card')].map(b => b.getAttribute('data-hub'))).toEqual(ids(c));
+    expect([...document.querySelectorAll<HTMLButtonElement>('.tw-b')].filter(b => b.tabIndex === 0)).toHaveLength(1); // roving focus
+    expect(here()).toBe('dungeons');
+    expect(body('tavern').getAttribute('data-intro')).toBe('town-tavern'); // E6's coach mark anchors on the Tavern
+  });
+  it('a card body opens its building in one tap; the facade in the middle does too; a neighbour walks', () => {
+    const went: NavTarget[] = [];
+    render(load('3h'), t => went.push(t));
+    reactAct(() => { body('headoffice').click(); }); expect(went.at(-1)).toEqual({ room: 'hq' });
+    reactAct(() => { body('mixer').click(); }); expect(went.at(-1)).toEqual({ room: 'crew' });
+    reactAct(() => { body('blacksmith').click(); }); expect(went.at(-1)).toEqual({ room: 'gear', gear: 'inventory' });
+    const n = went.length;
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-b[data-b="mixer"]')!.click(); }); // the street remembers blacksmith: mixer is a neighbour
+    expect(went).toHaveLength(n);
+    expect(here()).toBe('mixer');
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-b[data-b="mixer"]')!.click(); }); // now in the middle: goes in
+    expect(went.at(-1)).toEqual({ room: 'crew' });
+  });
+  it('the arrow keys and ‹ › walk the street; the arrows count what waits that way; the head counts it all', () => {
+    const c = load('3h'); const now = Date.now();
+    render(c, () => {}, undefined, now);
+    key('Home'); expect(here()).toBe('dungeons');
+    const prev = document.querySelector<HTMLButtonElement>('.k-arrow[data-dir="prev"]')!;
+    expect(prev.getAttribute('aria-disabled')).toBe('true');
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.k-arrow[data-dir="next"]')!.click(); });
+    expect(here()).toBe('mixer');
     key('Home');
+    const cards = shownOf(c, now); const right = cards.slice(1).reduce((n, h) => n + h.badge, 0), total = cards.reduce((n, h) => n + h.badge, 0);
+    expect(document.querySelector('.k-arrow[data-dir="next"] .k-arrow-count')?.textContent ?? '0').toBe(String(right));
+    expect(document.querySelector('.tw-line')!.textContent).toBe(total ? `${total} waiting` : 'All caught up');
+  });
+  it('the actions work on the card: Collect banks the takings, Defend is the app’s own, a nav action opens its place', () => {
+    const c = load('3h'); const now = Date.now();
+    const acts: unknown[] = []; const went: NavTarget[] = []; let defended = 0;
+    render(c, t => went.push(t), (fn => { acts.push(fn); }) as Act, now, () => { defended++; });
+    const collect = document.querySelector<HTMLButtonElement>('[data-town-collect]');
+    if (awaySummary(c, now).meaningful) { reactAct(() => { collect!.click(); }); expect(acts).toHaveLength(1); }
+    render({ ...c, raid: { dungeon: 3, turn: 2 } } as unknown as CompanyState, t => went.push(t), (fn => { acts.push(fn); }) as Act, now, () => { defended++; });
+    const resume = document.querySelector<HTMLButtonElement>('.tw-card[data-hub="dungeons"] .tw-act')!;
+    expect(resume.textContent).toBe('Resume');
+    reactAct(() => { resume.click(); });
+    expect(defended).toBe(1);
+    render({ ...c, siteVisit: { stage: 'over', day: 30 } } as unknown as CompanyState, t => went.push(t), (fn => { acts.push(fn); }) as Act, now);
+    const tav = document.querySelector<HTMLButtonElement>('.tw-card[data-hub="tavern"] .tw-act');
+    if (tav) { expect(tav.textContent).toBe('File report'); reactAct(() => { tav.click(); }); expect(went.at(-1)).toEqual({ room: 'competitor' }); }
+  });
+  it('the Town remembers the building you left from', () => {
+    const c = load('3h');
+    render(c, () => {});
+    reactAct(() => { body('headoffice').click(); });
     reactAct(() => root.unmount()); root = createRoot(host);
     render(c, () => {});
-    expect(card()).toBe('Dungeons'); // back where the player left the street
-    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
-    const dir = document.querySelector('[role="dialog"][aria-label="Town directory"]')!;
-    const open = stopsOf(c).filter(s => s.kind === 'place');
-    expect(dir.querySelectorAll('[data-go]')).toHaveLength(open.length);
-    expect(dir.querySelectorAll('[data-closed]').length).toBeGreaterThan(0); // after D1, closed places say when they open
+    expect(here()).toBe('headoffice');
   });
-  it('during Dungeon 1 the Directory hides closed places', () => {
+  it('the Directory: the six, each opening directly, and under each the places it took in (data-go keeps their ids)', () => {
+    const c = setShowAllFeatures(load('3h'), true);
+    const went: NavTarget[] = [];
+    render(c, t => went.push(t), (() => {}) as Act);
+    const d = dir();
+    expect([...d.querySelectorAll('.tw-dir-row')].map(r => r.getAttribute('data-go'))).toEqual(ids(c));
+    const row = (id: string) => { const x = dir(); reactAct(() => { x.querySelector<HTMLButtonElement>(`[data-go="${id}"]`)!.click(); }); };
+    row('tavern'); expect(went.at(-1)).toEqual({ room: 'hire' });
+    row('branches'); expect(went.at(-1)).toEqual({ room: 'branches' });
+    row('forge'); expect(went.at(-1)).toEqual({ room: 'gear', gear: 'forge' });
+    row('mergers'); expect(went.at(-1)).toEqual({ room: 'crew' }); expect(takeCrewRequest('merge')).toBe(true);
+    row('training'); expect(went.at(-1)).toEqual({ room: 'crew' }); expect(takeCrewRequest('careers')).toBe(true);
+    row('tempagency'); expect(went.at(-1)).toEqual({ room: 'dungeons' }); expect(tempAgencyRequested()).toBe(true); expect(takeTempAgencyRequest()).toBe(true);
+    row('competitor'); expect(went.at(-1)).toEqual({ room: 'competitor' });
+    row('case_files'); expect(went.at(-1)).toEqual({ room: 'company', company: 'case_files' });
+    row('board_meeting'); expect(went.at(-1)).toEqual({ room: 'company', company: 'board_meeting' });
+  });
+  it('during Dungeon 1 the Directory says more buildings open later', () => {
     render(newPlayerCompany('town-dir-d1'), () => {});
-    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
-    const dir = document.querySelector('[role="dialog"][aria-label="Town directory"]')!;
-    expect(dir.querySelectorAll('[data-closed]')).toHaveLength(0);
-    expect(dir.textContent).toMatch(/More places open as you clear dungeons/);
+    expect(dir().textContent).toMatch(/More buildings open as you clear dungeons/);
   });
-  it('Dungeons with takings waiting: the card shows them with Collect, which banks them', () => {
-    const c = load('3h'); const now = Date.now();
-    const away = awaySummary(c, now);
-    expect(away.meaningful).toBe(true); // the 3 h save comes back to takings
-    const acts: unknown[] = [];
-    render(c, () => {}, (fn => { acts.push(fn); }) as Act, now);
-    key('Home');
-    expect(card()).toBe('Dungeons');
-    const collect = document.querySelector<HTMLButtonElement>('[data-town-collect]');
-    if (!away.meaningful) { expect(collect).toBeNull(); return; }
-    expect(document.querySelector('.tw-take')!.textContent).toMatch(/gold/);
-    reactAct(() => { collect!.click(); });
-    expect(acts).toHaveLength(1);
-  });
-  it('Tommy: every feature two taps from the Town. Switched-on features have a Directory row that opens them in the Town', () => {
+  it('the Store (preview) shows only while its switch is on and opens full screen in the Town; Remodel sits under Dungeons', () => {
     setFeature('store', true); setFeature('endless', false); setFeature('bestiary', false); setFeature('liveEvents', false);
     try {
       const c = setShowAllFeatures(load('3h'), true);
+      expect(ids(c)).toContain('store');
       const went: NavTarget[] = [];
       render(c, t => went.push(t), (() => {}) as Act);
-      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
-      const dir = document.querySelector('[role="dialog"][aria-label="Town directory"]')!;
-      expect(dir.querySelector('[data-extra="store"]')).toBeTruthy();
-      expect(dir.querySelector('[data-extra="endless"]')).toBeNull(); // its switch is off: no row
-      reactAct(() => { dir.querySelector<HTMLButtonElement>('[data-extra="store"]')!.click(); });
-      expect(document.querySelector('.tw-feature[role="dialog"][aria-label="Store"]')).toBeTruthy(); // full screen, in the Town
+      expect(dir().querySelector('[data-go="endless"]')).toBeNull(); // its switch is off: no link
+      reactAct(() => { body('store').click(); });
+      expect(document.querySelector('.tw-feature[role="dialog"][aria-label="Store"]')).toBeTruthy();
       reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-feature .ds-back')!.click(); });
       expect(document.querySelector('.tw-feature')).toBeNull();
-      // Remodel: Dungeons opens with Remodel already open
-      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
-      const dir2 = document.querySelector('[role="dialog"][aria-label="Town directory"]')!;
-      reactAct(() => { dir2.querySelector<HTMLButtonElement>('[data-extra="remodel"]')!.click(); });
+      const d = dir();
+      reactAct(() => { d.querySelector<HTMLButtonElement>('[data-go="remodel"]')!.click(); });
       expect(went.at(-1)).toEqual({ room: 'dungeons' });
       expect(takeRemodelRequest()).toBe(true);
     } finally { for (const f of ['store', 'endless', 'bestiary', 'liveEvents'] as const) setFeature(f, null); }
+    expect(standsIn('store')).toBe(!townPiece('store'));
   });
-  it('Tommy: the feature places are on the street only while their switches are on; Go in opens them in the Town', async () => {
-    setFeature('store', true); setFeature('endless', false); setFeature('bestiary', false); setFeature('liveEvents', false);
-    try {
-      const c = load('3h');
-      expect(ids(c)).toContain('store');
-      expect(ids(c)).not.toContain('endless');
-      expect(standsIn('store')).toBe(!townPiece('store')); // the lot stands in until A1's facade lands
-      render(c, () => {}, (() => {}) as Act);
-      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
-      reactAct(() => { document.querySelector<HTMLButtonElement>('[role="dialog"] [data-go="store"]')!.click(); });
-      expect(document.querySelector('.tw-feature[aria-label="Store"]')).toBeTruthy(); // the case study: the row opens it in one tap
-      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-feature .ds-back')!.click(); });
-      await reactAct(async () => { await new Promise(r => setTimeout(r, 0)); });
-      key('End'); key('Home');
-      for (let i = 0; i < 20 && card() !== 'Store'; i++) key('ArrowRight');
-      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-ticket .tw-go')!.click(); }); // Go in does the same
-      expect(document.querySelector('.tw-feature[aria-label="Store"]')).toBeTruthy();
-    } finally { for (const f of ['store', 'endless', 'bestiary', 'liveEvents'] as const) setFeature(f, null); }
-  });
-  it('the lead (DEMO-1): with a raid statement up, Remodel and Temp Agency close it first; the Dungeons place keeps it', () => {
+  it('the lead (DEMO-1): with a raid statement up, Remodel and Temp Agency close it first; the Dungeons card keeps it', () => {
     const c = { ...setShowAllFeatures(load('3h'), true), lastOutcome: { dungeon: 1 } } as unknown as CompanyState;
     const acted: unknown[] = []; const went: NavTarget[] = [];
     render(c, t => went.push(t), (fn => { acted.push(fn); }) as Act);
-    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
-    reactAct(() => { document.querySelector<HTMLButtonElement>('[role="dialog"] [data-extra="remodel"]')!.click(); });
+    const d = dir();
+    reactAct(() => { d.querySelector<HTMLButtonElement>('[data-go="remodel"]')!.click(); });
     expect(acted).toHaveLength(1); // the statement closed
     expect(went.at(-1)).toEqual({ room: 'dungeons' });
     takeRemodelRequest();
-    const n = acted.length;
-    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-b[data-b="elevator"]')?.click(); }); // walk or go in: never closes it
-    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-b[data-b="elevator"]')?.click(); });
-    expect(acted).toHaveLength(n);
+    reactAct(() => { body('dungeons').click(); });
+    expect(acted).toHaveLength(1);
+    expect(went.at(-1)).toEqual({ room: 'dungeons' });
   });
-  it('E6: a place that opens with something free while the Town is up takes the street to it (the Tavern at b4)', () => {
+  it('E6: a building that opens with something free while the Town is up takes the street to it (the Tavern at b4)', () => {
     setFeature('intro', true);
     try {
       const c = newPlayerCompany('town-b4');
       render({ ...c, intro: { beat: 'b0' } } as CompanyState, () => {});
-      expect(card()).toBe('Dungeons'); // before the Tavern beat, Dungeons stands alone
+      expect(here()).toBe('dungeons');
       render({ ...c, intro: { beat: 'b4' } } as CompanyState, () => {}); // the walkthrough opens the Tavern (free hire)
-      expect(card()).toBe('Tavern');
+      expect(here()).toBe('tavern');
     } finally { setFeature('intro', null); }
   });
   it('Tommy: "Why can\'t I do competitor analysis?" Its own place: the visit or the vouchers, a to-do when a report waits or a visit can start', () => {
@@ -332,16 +367,5 @@ describe('the Town screen', () => {
     expect(over.free).toBe('Report to file'); expect(todoOf(over)).toBe(1);
     const mid = facadeOf(b, { ...open, siteVisit: { stage: 'walk', day: 12 } } as unknown as CompanyState, Date.now(), TODAY);
     expect(mid.status).toBe('Day 12 on the Site Visit'); expect(todoOf(mid)).toBe(0);
-  });
-  it('the case study, Phase 1: a Directory row opens its place in one tap; HR, Careers and Temp Agency open their own thing', () => {
-    const c = setShowAllFeatures(load('3h'), true);
-    const went: NavTarget[] = [];
-    render(c, t => went.push(t), (() => {}) as Act);
-    const row = (id: string) => { reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
-      reactAct(() => { document.querySelector<HTMLButtonElement>(`[role="dialog"] [data-go="${id}"]`)!.click(); }); };
-    row('tavern'); expect(went.at(-1)).toEqual({ room: 'hire' });
-    row('mergers'); expect(went.at(-1)).toEqual({ room: 'crew' }); expect(takeCrewRequest('merge')).toBe(true);
-    row('training'); expect(went.at(-1)).toEqual({ room: 'crew' }); expect(takeCrewRequest('careers')).toBe(true);
-    row('tempagency'); expect(went.at(-1)).toEqual({ room: 'dungeons' }); expect(tempAgencyRequested()).toBe(true); expect(takeTempAgencyRequest()).toBe(true);
   });
 });
