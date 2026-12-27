@@ -10351,3 +10351,13 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-demo1-038 — demo: merge the lead's navigation docs (Doc 43 decisions, nav inventory) from claude/v1-build
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged claude/v1-build @ a5fdd43f (docs and ledger only). Still held: S7 b8a19491 and S3 e6456aee (navigation Phase 1; the lead's word asked), K1 c3ce9d10.
 - Evidence: tsc 0; no source change, so f5d31733's vitest (3709 passed, 0 failed) and smoke stand. [Work log](worklogs/claude/20261227-claude-demo1-038.md).
+
+<!-- change: 20261227-claude-v0331-001 -->
+### 20261227-claude-v0331-001 — Version 0.33.1
+- Date: 2026-12-27 UTC. Actor: Claude (lead). package.json and package-lock.json go to 0.33.1 for the live release built from claude/v1-demo 5747022b.
+- What's in it, against 0.33.0:
+  - Competitor Analysis has its own room (Town place + HQ row), and starting a visit no longer waits for a raid in progress;
+  - Dungeons is board-first on every phone height;
+  - the raid odds read is split into idle slices (the 20 h perf margin);
+  - the advice order: lossFix leads after a loss; on a Risky raid, a free power fix leads, then bestFix, then chores.
+- Also records the 0.33.0 live result: published as 01cb9284 (gh-pages 8f2a0c97); the live smoke failed only the perf-budget 20 h test, so no live record commit was pushed then. [Work log](worklogs/claude/20261227-claude-v0331-001.md).
