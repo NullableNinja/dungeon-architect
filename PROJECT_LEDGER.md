@@ -12785,3 +12785,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-039 -->
 ### 20261227-claude-v1-s2-039 — S2/R2 (preview): the clearance line shows on the statement too (the Dungeons room shows it while a raid result is up); the Big Call stamp stays on one line; the raid's in-page back goes (the GO bar is permanent)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on the lead's items from Q3's sweep. [Work log](worklogs/claude/20261227-claude-v1-s2-039.md).
+
+<!-- change: 20261227-claude-v0353-live-001 -->
+### 20261227-claude-v0353-live-001 — v0.35.3 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.3 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages c44f4f9e (bundle index-uMnSGs0r.js) after 70 s. Live phone smoke: 182 passed .
