@@ -29,6 +29,10 @@ export interface BuildingsTable {
   best: (c: CompanyState, now: number) => { id: BuildingId; next: { level: number; label: string; cost: number; timerMs: number } } | null;
   /** Pay and start it (throws a player-facing line on a no). */
   start: (c: CompanyState, id: BuildingId, now: number) => CompanyState;
+  /** H1 h1-043: for callers in the entry (the walkthrough, the Town cards), so they need not import the table. */
+  can: (c: CompanyState, id: BuildingId, now: number) => { ok: boolean };
+  next: (c: CompanyState, id: BuildingId) => { level: number; cost: number; label: string; timerMs: number } | null;
+  cardLine: (c: CompanyState, id: BuildingId, now: number) => string;
 }
 let table: BuildingsTable | null = null;
 /** Called by buildings.ts when it loads. */
@@ -59,6 +63,19 @@ export function finishBuildingUpgrades(c: CompanyState, now: number): CompanySta
 export function dueUpgrade(c: CompanyState, now: number): BuildingId | null {
   if (!c.buildings) return null;
   return BUILDING_IDS.find(id => { const u = buildingUpgrading(c, id); return !!u && u.doneAt <= now; }) ?? null;
+}
+
+// H1 h1-043: table-free queries other systems gate on (the ladder, the hero roster), so they stay in the entry's part.
+/** Tavern ladder classes open (Lv 1: 0, Lv 2: 2, Lv 3: 5, Lv 4: 8, Lv 5: 10); 10 with the switch off. */
+export function ladderClassesOpen(c: CompanyState): number {
+  if (!buildingsOn()) return 10;
+  return [0, 0, 2, 5, 8, 10][buildingLevel(c, 'tavern')] ?? 10;
+}
+/** Extra hero roster slots from the Tavern (Lv 3: +2, Lv 4: +4); 0 with the switch off. */
+export function heroRosterBonus(c: CompanyState): number {
+  if (!buildingsOn()) return 0;
+  const lv = buildingLevel(c, 'tavern');
+  return lv >= 4 ? 4 : lv >= 3 ? 2 : 0;
 }
 
 /** The slice a new company starts with (the switch on): every building at Lv 1. */
