@@ -61,8 +61,8 @@ import { buzz, play } from './sound';
 import { cue } from './music/cues'; // E7 (doc 77)
 // v0.8 WP-08: threat read, numbers on choices
 import { ThreatList } from './Threat08';
-import { threatRead } from '../engine/threat'; // S2: the alarm chip's odds
-import { nextGateRead, oddsN8 } from './raid/odds';
+import { threatRead, type GateThreat } from '../engine/threat'; // S2: the alarm chip's odds
+import { nextGateReadChunks, oddsN8 } from './raid/odds';
 import { BestFix, bestFix, needsFix } from './raid/BestFix'; // I1: Risky → the single best fix
 import { landingQuote, memoQuotes, partyResists, skillNumbers, skillResisted } from '../engine/quotes';
 import { shrineEffect } from '../engine/raid';
@@ -515,7 +515,18 @@ function HudAlarm({ company, r, gates, run, ahead, onOpen, open, withCard = fals
   // Q3 (perf R-1): the read (battle previews) is never in the tap's task: the first render has none (initial value null)
   // and later turns follow one render behind (v1.0 QA V1-04).
   const later = useDeferredValue<CompanyState | null>(company, null);
-  const t = useMemo(() => (later ? nextGateRead(later, withCard) ?? undefined : undefined), [later, withCard]); // one room, cached across plain moves
+  // Q3 perf budget (20 h, 4× CPU): the read plays whole scratch raids (H1-016), so it runs in slices, one per idle
+  // callback after the commit (raid/odds nextGateReadChunks); the chip keeps its last word until the new one is ready.
+  const [t, setT] = useState<GateThreat | undefined>(undefined);
+  useEffect(() => {
+    if (!later) return;
+    const g = nextGateReadChunks(later, withCard);
+    let id = 0, live = true;
+    const idle = typeof window.requestIdleCallback === 'function'; // Safari has none
+    const step = () => { if (!live) return; const s = g.next(); if (s.done) setT(s.value ?? undefined); else id = idle ? window.requestIdleCallback(step, { timeout: 400 }) : window.setTimeout(step, 0); };
+    id = idle ? window.requestIdleCallback(step, { timeout: 400 }) : window.setTimeout(step, 0);
+    return () => { live = false; if (idle) window.cancelIdleCallback(id); else window.clearTimeout(id); };
+  }, [later, withCard]);
   const o = t ? oddsN8(t) : null, word = o?.word ?? null;
   // Named by its visible text (axe label-content-name-mismatch); the track's own label is read inside it.
   return <button type="button" className="s2-alarm" data-coach="raid.alarm" aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>

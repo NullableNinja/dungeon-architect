@@ -10257,6 +10257,29 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged q3 @ 58f1f006, h1 @ ce6d397b, q2 @ bf9befb0, e8 @ d966d52d and s6 @ 60db0f6e; ledger only. E4b and E9 were already in. Skipped: none.
 - Evidence: tsc 0; vitest 3703 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-033.md).
 
+<!-- change: 20261226-claude-v1-s2-021 -->
+### 20261226-claude-v1-s2-021 — engine/odds.ts: one scratch raid per call (oddsSim, oddsOf, peek/prime the live read), so a screen can spread the read
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2), on the lead's perf request; an H1-owned file in its own commit. Additive; same seeds, same results. [Work log](worklogs/claude/20261226-claude-v1-s2-021.md).
+
+<!-- change: 20261226-claude-v1-s2-022 -->
+### 20261226-claude-v1-s2-022 — S2: the raid HUD's odds read in idle slices; the statement warms the board layout (perf margin at 4× CPU)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2), on the lead's request. Presentation and timing only. 20 h longest raid task 85–125 ms at small size (was 202–258). Gates: tsc 0; vitest 3,687 passed; phone e2e 84 passed. [Work log](worklogs/claude/20261226-claude-v1-s2-022.md).
+<!-- change: 20261226-claude-v1-q3-010 -->
+### 20261226-claude-v1-q3-010 — baseline §15: the small-screen runs filled in
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3.
+- Small screen (360×640): fresh 100 and 106 ms; 20 h 211 and 255 ms.
+- Only 2 runs each: the other three did not start because I moved the local config away mid-run.
+- 20 h stays over the line on small, from the odds read (§14).
+- [Work log](worklogs/claude/20261226-claude-v1-q3-010.md).
+
+
+<!-- change: 20261226-claude-demo1-034 -->
+### 20261226-claude-demo1-034 — demo refresh: S2's raid perf margin (the odds read sliced over idle), Q3
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-s2 @ 146cca23 and v1-q3 @ baf61e65; ledger only. Skipped: none.
+- Evidence: tsc 0; vitest 3705 passed, 0 failed; preview build OK; smoke clean; the 20h odds read is unchanged. [Work log](worklogs/claude/20261226-claude-demo1-034.md).
+
+
+
 <!-- change: 20261226-claude-v1-town-030 -->
 ### 20261226-claude-v1-town-030 — merge `claude/v1-build` into `claude/v1-town`
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-030.md).
@@ -10267,6 +10290,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - The board-first layout applied only up to 900 px tall. It now applies on every real screen.
 - `dungeons-first.e2e` tests 412×915 and 430×932, where the board share is above 55%.
 - Gates: tsc 0; vitest green; full phone e2e 84 passed and 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-town-031.md).
+<!-- change: 20261226-claude-v1-i1-027 -->
+### 20261226-claude-v1-i1-027 — I1: S6's final What-next order on Risky (free power fix, then best fix, then chores) over v1-build 2cd23e27
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Fast-forwarded to claude/v1-build 2cd23e27, then merged S6 542a8fc0. whatNext.ts conflict: took S6's final-rule block over the superseded a52a7c6 that v1-build carried.
+- Gates: tsc 0; vitest 3,701 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-027.md).
+
+<!-- change: 20261226-claude-demo1-035 -->
+### 20261226-claude-demo1-035 — demo refresh for v0.33.1's core: S7's board-first Dungeons on every phone height, v1-ui
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-town @ 63be486a and v1-ui @ 8a2bdb1d; ledger only. S2 146cca23 was already in; whatNext stays S6's final file. Skipped: none.
+- Evidence: tsc 0; vitest 3705 passed, 0 failed; preview build OK; smoke clean; board share 0.62 at 390×844, 0.649 at 412×915, 0.656 at 430×932. [Work log](worklogs/claude/20261226-claude-demo1-035.md).
 
 <!-- change: 20261226-claude-v1-town-032 -->
 ### 20261226-claude-v1-town-032 — merge `claude/v1-build` into `claude/v1-town`
