@@ -10801,6 +10801,22 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-072 -->
+### 20261227-claude-demo1-072 — v0.35.2: I1 v1-ui 047a4d9c (K1 ad2ebc0b: the legacy tab bar and the goBar switch deleted; TownScreen keeps featureOn for S7's ClearanceLine), K1 621a9f07 (dead CSS, −1.4 KB)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 59b01e3e.
+- Merged: v1-ui @ 047a4d9c and K1 commit 621a9f07. Only the ledger conflicted. `leapfrog: P`. Version 0.35.2 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4119 passed, 0 failed. The count is lower because K1 deleted the legacy tab-bar tests with the tab bar.
+  - Entry JS 549,082 / 575,000; entry CSS 102,439; liveJs 816,234 / 950,000; allJs 921,191 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-072.md).
+
+<!-- change: 20261227-claude-demo1-071 -->
+### 20261227-claude-demo1-071 — docs/43: the leapfrog villain gate (Market Research clearance) is approved by Tommy
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1), on the lead's instruction. docs/43 is a lead-owned file.
+- The lead reports that Tommy approved the villain gate at about 12:10 UTC on 2026-12-27: the next frontier dungeon needs hero step ≥ villain step − 1. In docs/43_V1_PLAN.md the "Leapfrog needs a villain gate" row changes from "lead (pending Tommy)" to "approved by Tommy, 2026-12-27". `leapfrog` stays `P` (preview) until Tommy asks for it live.
+- Docs only; no code changed. Base b2ab7979 (the v0.35.1 release with the v0.35.0 live record). [Work log](worklogs/claude/20261227-claude-demo1-071.md).
+
 <!-- change: 20261227-claude-demo1-070 -->
 ### 20261227-claude-demo1-070 — v0.35.1: I1 v1-ui 0e3735fc (K1 a8bec80d liveJs/allJs budget, S2 c9f21f06 ClearanceLine target, S2 6d7a620c preview raid board share)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base f975c97c (v0.35.0), whose full live e2e was 178 passed, 2 skipped, 0 failed.
@@ -12644,6 +12660,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged S2 6d7a620c. Entry JS 550,195; liveJs 818,116 / 950,000; allJs 923,214 / 1,100,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,127 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. Preview raid-room + a11y: 24 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-051.md).
+<!-- change: 20261227-claude-v0350-live-001 -->
+### 20261227-claude-v0350-live-001 — v0.35.0 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 8293f2d3 (bundle index-DuD6HaoY.js) after 70 s. Live phone smoke: 178 passed .
 
 <!-- change: 20261227-claude-v1-k1-056 -->
 ### 20261227-claude-v1-k1-056 — The legacy tab bar and the `goBar` switch are deleted (lead's ruling; includes lead-owned files)
