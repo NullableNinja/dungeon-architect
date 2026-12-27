@@ -27,7 +27,7 @@ const RARITIES = ['absurd', 'mythic', 'legendary', 'epic', 'rare', 'uncommon', '
 const LF = 'leapfrog' as Parameters<typeof setFeature>[0];
 
 /** E9's asks (2026-12-27): the top monster level, the median posted (stationed) monster level and the frontier dungeon. */
-export interface LeapSample { h: number; villain: number; hero: number; leading: Leader; heroesCapped: boolean; monstersCapped: boolean; started: boolean; topLevel: number; postedMedian: number; frontier: number; monsterCap: number }
+export interface LeapSample { h: number; villain: number; hero: number; leading: Leader; heroesCapped: boolean; monstersCapped: boolean; expansionHeld: boolean; started: boolean; topLevel: number; postedMedian: number; frontier: number; monsterCap: number }
 export interface LeapStudy {
   seed: string; hours: number; ladder: LadderStudy; samples: LeapSample[];
   /** Share of active time (from the first trip) each side led, and was even. */
@@ -41,7 +41,7 @@ export interface LeapStudy {
   /**
    * Lead, 2026-12-27 (with the dungeon gate approved): the longest wait, in hours of active play, from a moment a side is
    * held to the step that lifts it. Heroes held at their cap wait for the next dungeon clear; the villains (monsters at
-   * the cap, or the next frontier gated because hero < villain) wait for the next hero step.
+   * the cap, or the next frontier held by E9's gate, `sideCaps().capped.expansion`) wait for the next hero step.
    */
   maxWaitH: number;
   /** How many times the side ahead changed (villains ↔ heroes; stretches of 'even' in between don't count), from the first trip. */
@@ -107,7 +107,7 @@ export function leapfrogStudy(seed: string, hours = 40, everyMin = 10): LeapStud
         lastHires = hires; lastMerges = merges;
         const posted = c.dungeons.flatMap(d => stationedIn(d)).map(uid => c.monsters.find(m => m.uid === uid)?.level ?? 0).sort((a, b) => a - b);
         const frontier = (c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1)!).n;
-        samples.push({ h, villain: s.steps.villain, hero: s.steps.hero, leading: s.leading, heroesCapped: s.capped.heroes, monstersCapped: s.capped.monsters, started: c.rivalLadder?.lfBase !== undefined,
+        samples.push({ h, villain: s.steps.villain, hero: s.steps.hero, leading: s.leading, heroesCapped: s.capped.heroes, monstersCapped: s.capped.monsters, expansionHeld: !!(s.capped as { expansion?: boolean }).expansion, started: c.rivalLadder?.lfBase !== undefined,
           topLevel: Math.max(0, ...c.monsters.map(m => m.level)), postedMedian: posted.length ? posted[posted.length >> 1]! : 0, frontier, monsterCap: s.monsterCap });
         heroLevelEnd = heroLevel(c, AGENT);
       },
@@ -134,7 +134,7 @@ export function leapfrogStudy(seed: string, hours = 40, everyMin = 10): LeapStud
     let whileHeroesCapped = 0, whileMonstersCapped = 0, maxWaitH = 0;
     for (const x of live) {
       if (x.heroesCapped) whileHeroesCapped = Math.max(whileHeroesCapped, nextAfter(clearsH, x.h) - x.h);
-      if (x.monstersCapped || x.hero < x.villain) whileMonstersCapped = Math.max(whileMonstersCapped, nextAfter(heroSteps, x.h) - x.h);
+      if (x.monstersCapped || x.expansionHeld) whileMonstersCapped = Math.max(whileMonstersCapped, nextAfter(heroSteps, x.h) - x.h);
     }
     maxWaitH = Math.max(whileHeroesCapped, whileMonstersCapped);
     let leadChanges = 0, ahead: Leader | null = null;
