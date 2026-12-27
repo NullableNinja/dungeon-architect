@@ -10,6 +10,8 @@ import { dismissOutcome } from '../src/v04/engine/raid';
 import { decodeSave } from '../src/v04/engine/save';
 import { staffAll } from '../src/v04/engine/staffing';
 import { uxNextTask } from '../src/v04/ui/ux2/nowSteps';
+import { stepTarget } from '../src/v04/ui/help/runStep';
+import { visitReadyToFile } from '../src/v04/engine/siteVisitSave';
 import type { CompanyState } from '../src/v04/engine/company';
 
 const NOW = Date.UTC(2026, 11, 26, 12), TODAY = '2026-12-26';
@@ -71,6 +73,15 @@ describe('the rules', () => {
     }
     const h20 = nextTask(load('20h'), NOW, TODAY);
     expect(h20[0]!.id.startsWith('chair:'), `20 h leads with ${h20[0]!.id}`).toBe(false);
+  });
+  it('a Competitor Analysis Field Report waiting: File the report is claimable, and goes to the Tavern (S5, the lead)', () => {
+    const c = load('v022-visit-over');
+    expect(visitReadyToFile(c), 'the fixture has a report to file').toBe(true);
+    const list = nextTask(c, NOW, TODAY, 6);
+    const file = list.find(t => t.id === 'file-report');
+    expect(file, list.map(t => t.id).join(', ')).toMatchObject({ title: 'File the report', tier: 'claim', free: true, go: { place: 'tavern' } });
+    expect(stepTarget(file!)).toEqual({ room: 'tavern' });
+    for (const f of ['8h', '20h']) expect(nextTask(load(f), NOW, TODAY, 6).some(t => t.id === 'file-report'), f).toBe(visitReadyToFile(load(f)));
   });
   it('nothing urgent: Defend is still a task (GO never goes blank)', () => {
     for (const f of ['v022-40h', 'state-buyout']) {
