@@ -10801,6 +10801,21 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-064 -->
+### 20261227-claude-demo1-064 — v0.34.7: the release branch merged back, I1 v1-ui e924c546 (K1 sheet crumb, H1 nextTask contract, S2 Phase 3.1/3.3, S5 Head Office "Next up")
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 64be9ea9 (v0.34.6), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: the release branch focused-ptolemy (latest) and v1-ui @ e924c546.
+- Resolutions:
+  - features.ts keeps `leapfrog: P` (the lead: keep P; Q2 36/36). v1-ui carried my demo1-060 `false`.
+  - rooms.ts keeps the one alias table.
+- Version 0.34.7 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4117 passed, 0 failed.
+  - Two-sides LONG_GUARDS 36/36.
+  - Entry JS 561,023 / 575,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-064.md).
+
 <!-- change: 20261227-claude-demo1-063 -->
 ### 20261227-claude-demo1-063 — v0.34.6: I1 v1-ui 746cde19 (case study Phase 3: S2, S3, S4, S5, H1, E3, E4b, S7, K1), S7 87b2db84 (Tavern card, Blacksmith section links), K1 b859d205 (no nested Back crumb under the GO bar)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base dfffb615 (v0.34.5), whose full live e2e was 178 passed, 2 skipped, 0 failed.
