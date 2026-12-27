@@ -11114,3 +11114,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-051 — I2 wiring: merge E9 hero roster within the bundle budget
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged E9 `10c4ee5` (merges v1-build 2c8ac23; hero roster with entry budget fixed: perf-budget-bundle 574,814 / 575,000, hero repair runs on read, Farm credit a lazy import; lead-owned V04App e9-033 drops farmAway from the load line for a mount-time dynamic import; hero power cap, ladder sizes, Field Training price, Sell market intel). Gates: tsc 0; vitest 285 files / 3929 passed / 237 skipped / 40 todo / 0 failed (with Q2's guard file, i2-050); LONG_GUARDS 69 passed. Phone e2e at the previous head fab661e: 89 passed / 1 skipped / 0 failed (S6's GO-bar fixes cleared the 34). [Work log](worklogs/claude/20261226-claude-v1-i2-051.md).
+
+<!-- change: 20261226-claude-v1-i2-052 -->
+### 20261226-claude-v1-i2-052 — I2 wiring: merge Q2 rival-ladder and two-sides guards
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged Q2 `claude/v1-q2` `f2f5b62` at the lead's request (with E9): Q2's current rival-ladder guard (same file I2 took in i2-050), the new two-sides-guard test, and sim tools (marcus.ts, rivalLadderStudy.ts). Gates: tsc 0; vitest 286 files / 3961 passed / 237 skipped / 46 todo / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head 1afb96f (with E9): 89 passed / 1 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-i2-052.md).
