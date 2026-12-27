@@ -12,7 +12,7 @@ import { BulkControl, type BulkQuote } from './bulk/BulkControl';
 import { abbreviate } from '../engine/format';
 import type { ItemInstance, MonsterInstance, Rarity, Slot, SubId } from '../engine/types';
 import { GearIcon, UiIcon, chestArtUrl, gearIconUrl } from './art';
-import { MonsterSprite, monsterStripUrl } from './art05';
+import { MonsterSprite, fitStripStyle, monsterStripUrl } from './art05';
 import { Chip, ChipRow, DetailPanel, ItemTile, KitButton, LockChip, SoftWallLine, RarityWord, TileGrid, ToolRow, type StatDelta } from './kit'; // v1.0 K1 kit
 import { Drawer } from './paper';
 import { AuditView } from './AuditView';
@@ -299,10 +299,10 @@ function Inventory({ company, items, filter, setFilter, worn, act, selected, onP
  * One Inventory tile: K1's ItemTile (art, "Lv 21", the affix diamond, the rarity letter, the wearer's face), named
  * "Lv 21 M, <name>, <Rarity>…" so its name starts with its visible text (WCAG 2.5.3). The lock rides in as an overlay.
  */
-function GearTile({ item: i, wearer: m, selected, onPick }: { item: ItemInstance; wearer?: MonsterInstance; selected: boolean; onPick: (uid: string) => void }) {
+export function GearTile({ item: i, wearer: m, selected, onPick }: { item: ItemInstance; wearer?: MonsterInstance; selected: boolean; onPick: (uid: string) => void }) {
   const strip = m?.look ? monsterStripUrl(m.look) : undefined;
   return <ItemTile art={gearArt(i)} level={i.level} rarity={i.rarity} name={`${gearDef(i.defId).name}${i.locked ? ', locked' : ''}`} selected={selected} onClick={() => onPick(i.uid)}
-    wearer={m ? (strip ? <span className="k-strip" style={{ backgroundImage: `url("${strip}")` }} /> : <MonsterSprite look={m.look} type={m.type} />) : undefined}
+    wearer={m ? (strip ? <span className="k-strip" style={{ backgroundImage: `url("${strip}")`, ...fitStripStyle('monsters', m.look, 'idle') }} /> : <MonsterSprite look={m.look} type={m.type} />) : undefined} /* A1: a true-scale look fills the badge */
     wearerName={m ? monsterName(m) : undefined}>
     {i.locked && <span className="gx-lock-badge" aria-hidden="true"><LockGlyph /></span>}
   </ItemTile>;
