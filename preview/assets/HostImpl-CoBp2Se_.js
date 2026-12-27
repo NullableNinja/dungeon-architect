@@ -1,1 +1,0 @@
-import{Nm as e,Po as t,jo as n}from"./index-C3KGyBIb.js";import{EventsHub as r}from"./EventsHub-CRLsTGA2.js";var i=n();function a({company:n,act:a}){return!e(`liveEvents`)||!n.liveEvents?.instance||t(n)?null:i.jsx(r,{company:n,act:a})}export{a as default};
