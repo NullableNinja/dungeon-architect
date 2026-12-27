@@ -7,7 +7,7 @@ import { setFeature } from '../src/v04/engine/features';
 import {
   CLASSIFICATIONS, HQ_BONUSES, INTEL_PRICES, LADDER, agentLevel, buyHqBonus, companyPower, forgeLegendary, hqBonusCost, intelHeld, intelRecruit,
   ladderChapter, ladderClass, ladderFoeScale, ladderGold, ladderGoldMult, ladderIntel, ladderName, ladderPay, ladderPowerOf, ladderScale, ladderTier, nextLadderLevel,
-  recordLadder, repairRivalLadder, setLadderLevel, useLegendaryTicket, intelSellRate, intelSaleGold, sellIntel,
+  recordLadder, repairRivalLadder, setLadderLevel, useLegendaryTicket, intelSellRate, intelSaleGold, sellIntel, INTEL_SALE,
 } from '../src/v04/engine/rivalLadder';
 import { autoStep, beginVisit, fileReport, reportOf } from '../src/v04/engine/siteVisit';
 import { siteCompany } from '../tools/sim/siteVisit';
@@ -249,7 +249,9 @@ describe('rival ladder: Sell market intel (lead 2026-12-27)', () => {
       const c = held(0, best);
       for (const l of [1, Math.max(1, best), Math.min(1000, best + 1)]) {
         const frontier = c.dungeons.filter(d => !d.cleared).at(-1)?.n ?? c.dungeons.at(-1)!.n;
-        expect(ladderIntel(l) * intelSellRate(c)).toBeLessThanOrEqual(0.2 * ladderGold(frontier, l) + 1e-6);
+        // A whole trip's Intel: the ladder's plus the Site Visit's (Q2's study: at most about 1,100 a trip).
+        expect((ladderIntel(l) + INTEL_SALE.tripIntel) * intelSellRate(c)).toBeLessThanOrEqual(0.2 * ladderGold(frontier, l) + 1e-6);
+        expect((ladderIntel(l) + 1100) * intelSellRate(c)).toBeLessThanOrEqual(0.15 * ladderGold(frontier, l) + 1e-6);
       }
     }
   });
