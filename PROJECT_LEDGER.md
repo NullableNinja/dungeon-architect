@@ -10747,6 +10747,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `claude/v1-build` `02a00e9` (v0.33.1) and E9 `befca54` (rival ladder engine behind the new `rivalLadder` switch, on in preview: 10 classes × 100 levels, agent power fixed at the trip start, Market Share every 10th level, survives a Buyout; leaf module keeps the entry lazy). `rivalLadder` is present in features.ts after the merge. Gates: tsc 0; vitest 273 files / 3728 passed / 228 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-046.md).
 - Merged claude/v1-build (80d5a425) and S7 (b8a19491). K1 c3ce9d10 is held per the lead.
 - Gates: tsc 0; vitest 3,710 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-029.md).
+<!-- change: 20261227-claude-demo1-051 -->
+### 20261227-claude-demo1-051 — v1-build 4d4da099, H1 (Chair test fix), I2 (E9 hero roster, Q2 guard), K1 GO-reads-nextTask, S6 e2e hardening, S5 Tavern hero side; the GO bar stays preview-only
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 03cdf58a.
+- Merged: v1-build @ 4d4da099, h1 @ c69a269e, v1-features @ dc517da8, k1 @ 61f98cbe, s6 @ 8aeb223b and s5 @ 76eabaaf. Per the lead, `claude/focused-ptolemy-0g8hln` (v0.34.0, goBar on) is NOT merged: 02997415 fails 14 vitest tests, which K1 owns and is fixing. My earlier local round with it is kept on the local branch demo-next-red and was not pushed.
+- Resolutions:
+  - The e2e town spec keeps v1-demo's newer steps: the GO_BAR guards, `expectRoom` and the Tavern → `tavern` room id.
+  - routes.ts, rooms.ts and HqDesk keep v1-demo's navigation, except S5's Investor Buyout link, which now opens Head Office's Investors section.
+- Evidence:
+  - tsc 0; vitest 3977 passed, 0 failed. H1's c69a269e fixes the Chair test timeout I reported (the sweep now runs with the odds budget at 0).
+  - Bundle: entry JS 574,230 / 575,000.
+  - Full e2e, live build (phone + small): 178 passed, 2 skipped, 0 failed. The preview-build e2e total is reported to the lead separately.
+  - [Work log](worklogs/claude/20261227-claude-demo1-051.md).
+
 <!-- change: 20261227-claude-demo1-050 -->
 ### 20261227-claude-demo1-050 — remove two node_modules symlinks committed by mistake in demo1-049
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1).
