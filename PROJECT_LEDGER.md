@@ -10982,3 +10982,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-a1-022 -->
 ### 20261227-claude-v1-a1-022 — ChatGPT queue item 39: portrait stages PS1, after 37 and before 35
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-022.md).
+
+<!-- change: 20261227-codex-portrait-stages-ps1-001 -->
+### 20261227-codex-portrait-stages-ps1-001 — PS1: portrait Basement and Postal rooms
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/portrait-stages-ps1` into `claude/v1-a1`. Queue item 39, ready for pilot review.
+- Delivered six opaque 1170 × 1560 paintings per biome, the dedicated portrait manifest, processor-generated WebPs and phone crop and seam proofs. All floors are at y=1370. Walk plates have measured boxes.
+- The strict gate printed `PASS: 12 portrait stages`. The highest runtime 24 px join difference was 1.088 against the 18 limit. The 585 × 780 and 585 × 470 proofs use the actual runtime backgrounds and shipped sprites. [Work log](worklogs/codex/20261227-codex-portrait-stages-ps1-001.md).

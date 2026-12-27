@@ -154,7 +154,9 @@ for sid,s in sheets.items():
  seen.add(s['file'])
 assert set(e['sheetId'] for e in entries.values())==set(sheets)
 stage_root = root / 'stages'
-assert seen == {p.relative_to(root).as_posix() for p in root.rglob('*.webp') if not p.is_relative_to(stage_root)}
+gallery_root = root / 'gallery'
+assert seen == {p.relative_to(root).as_posix() for p in root.rglob('*.webp')
+                if not p.is_relative_to(stage_root) and not p.is_relative_to(gallery_root)}
 for theme,kit in themes.items():
  assert kit['status'] in ('existing','proposed') and len(kit['name'])<=24
  if kit['status']=='proposed': assert 0<len(kit['description'])<=110
