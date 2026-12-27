@@ -1,12 +1,12 @@
 {
-  "version": "0.34.2",
-  "milestone": "Portrait stages, Site Visit map fix, trial tuning, preview switches",
+  "version": "0.34.3",
+  "milestone": "GO leapfrog source, Town links to sections, Projects lazy",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "ff50390f628409483175fa2c20386d70282c84c9",
-  "sourceTree": "41293fb9b7d37b2e388dadf4eb04d76e070e8d4f",
-  "automatedTests": { "passed": 4063, "total": 4063, "skipped": 242, "phoneSmoke": "174/174" },
+  "sourceCommit": "f02977045402910347b26c20912d0198d10e765b",
+  "sourceTree": "14c00d1efcdf13aee7424633cbc4e57d9d41e39c",
+  "automatedTests": { "passed": 4091, "total": 4091, "skipped": 246, "phoneSmoke": "174/174" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "7f331261"
+  "previousDeployment": "8ee47b3d"
 }
