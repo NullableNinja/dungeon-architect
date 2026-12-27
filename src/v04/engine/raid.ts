@@ -21,6 +21,7 @@ import type { MemoEffect, StatusId } from './types'; // v0.8 events
 import type { CompanyState } from './company';
 import { earnBones } from './currency'; // v1.0 E9 currency merge
 import { ladderGoldMult } from './rivalLadderGold'; // the rival ladder's Market Share (+1% all gold each)
+import { expansionHeld } from './leapfrog'; // v1 E9 leapfrog: the frontier gate
 import { addXp, grantItem, refreshTavern, tavernRarities } from './actions';
 import { hireCostFor } from './roster'; // v1.0 readiness #12
 import { autoEquip } from './equip';
@@ -865,7 +866,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const voucherGold = interview && !exitVoucher ? overflowVoucherGold(next) : 0;
   if (voucherGold > 0) next = { ...next, gold: next.gold + voucherGold };
   let opened: number | null = null;
-  if (clearsNow && !next.dungeons.some(x => x.n === n + 1)) { next = { ...next, dungeons: [...next.dungeons, r.division ? newDivisionDungeon(next.seed, r.division, n + 1, d.lastClaim) : newDungeon(next.seed, n + 1, d.lastClaim)] }; opened = n + 1; } // v0.7b divisions
+  if ((clearsNow || (won && d.cleared && next.rivalLadder?.lfBase !== undefined)) && !next.dungeons.some(x => x.n === n + 1) && (r.division || !expansionHeld(next, n))) { next = { ...next, dungeons: [...next.dungeons, r.division ? newDivisionDungeon(next.seed, r.division, n + 1, d.lastClaim) : newDungeon(next.seed, n + 1, d.lastClaim)] }; opened = n + 1; } // v0.7b divisions; v1 E9 leapfrog: the HQ frontier gate (Market Research); a won replay opens a held one (a save that played with leapfrog)
   const fee = opened ? Math.min(next.gold, franchiseFee(opened)) : 0; // v0.8 franchise: the fee for the new franchise (0 by default)
   if (fee > 0) next = { ...next, gold: next.gold - fee };
   // v1.0 docs/50: the Nemesis remembers this fight; R-061: a raid played to the end uses one raid of the directive.

@@ -49,9 +49,9 @@ describe('the tier table (data for E1/Q2)', () => {
     expect(RECRUIT_TIERS.find(t => t.id === 'legendary')!.line).toBe('Earned: events, the Store, or merge up');
     expect(RECRUIT_TIERS.filter(t => t.way === 'events').map(t => t.line)).toEqual(['Events only', 'Events only']);
   });
-  it('quotes: common keeps for 1.5× the cheapest hire (the lead after Q2) at level 1; uncommon at the common price; rare/epic at today’s price, +2/+4 levels, with souls', () => {
+  it('quotes: common keeps for the cheapest hire (1.0×, the lead after Q2) at level 1; uncommon at the common price; rare/epic at today’s price, +2/+4 levels, with souls', () => {
     const c = board(), type = c.tavern.candidates[0]!, base = recruitLevel(c, 'tavern');
-    expect(tierQuote(c, 0)).toEqual({ tier: 'common', gold: Math.round(hirePrice(c) * 1.5), souls: 0, level: 1, forSale: true });
+    expect(tierQuote(c, 0)).toEqual({ tier: 'common', gold: Math.round(hirePrice(c) * 1), souls: 0, level: 1, forSale: true });
     expect(tierQuote(c, 1)).toEqual({ tier: 'uncommon', gold: hireCostFor(c, type, 'common'), souls: 0, level: base, forSale: true });
     expect(tierQuote(c, 2)).toEqual({ tier: 'rare', gold: hireCostFor(c, type, 'rare'), souls: 5, level: base + 2, forSale: true });
     expect(tierQuote(c, 3)).toEqual({ tier: 'epic', gold: hireCostFor(c, type, 'epic'), souls: 15, level: base + 4, forSale: true });

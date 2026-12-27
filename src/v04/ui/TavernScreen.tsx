@@ -107,7 +107,7 @@ const TIER_NAME: Record<string, string> = { common: 'Common', uncommon: 'Uncommo
 function TierStrip() {
   return <ul className="mx-tiers" data-recruit-tiers aria-label="Recruit tiers">
     {RECRUIT_TIERS.map(t => <li key={t.id} data-tier={t.id} className={t.gold ? '' : 'is-locked'}><b>{TIER_NAME[t.id]}</b>
-      <span>{t.way === 'trial' ? 'One free trial shift a raid, then a keep fee · Lv 1' : t.way === 'buy' ? `Hire${t.souls ? ' · gold and souls' : ''}${typeof t.level === 'number' && t.level > 0 ? ` · +${t.level} levels` : ''}` : t.line}</span></li>)}
+      <span>{t.way === 'trial' ? 'One free trial shift a raid, then the usual hire price to keep · Lv 1' : t.way === 'buy' ? `Hire${t.souls ? ' · gold and souls' : ''}${typeof t.level === 'number' && t.level > 0 ? ` · +${t.level} levels` : ''}` : t.line}</span></li>)}
   </ul>;
 }
 const tierLabel = (q: TierQuote) => (q.tier === 'common' ? `Lv 1 · keep for ${q.gold ? `${abbreviate(q.gold)} gold` : 'free'}` : `Arrives at Lv ${q.level}`); // the rarity badge names the tier
