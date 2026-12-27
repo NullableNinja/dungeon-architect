@@ -52,7 +52,6 @@
 .pa-top { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; }
 .pa-top h2 { margin: 0; font: 400 1.4rem/1 var(--f-brush, var(--v9-brush)); color: var(--ds-on-dark, var(--v9-on-dark)); }
 .pa-top h2 small { display: block; font: 800 .75rem/1.2 var(--f-body, var(--v9-body)); letter-spacing: .1em; text-transform: uppercase; color: var(--v9-ember-lt); }
-.pa-icon.v4-secondary { min-width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; }
 .pa-boss { flex: none; display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgb(0 0 0 / .3); }
 .pa-boss-mid { min-width: 0; }
 .pa-nums-line { display: flex; justify-content: space-between; gap: 6px; font: 800 .8rem/1.2 var(--f-body, var(--v9-body)); }

@@ -12466,3 +12466,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Removed:** MainBar, DefendButton, the Defend docks, `BAR`/`barOf`, every goBar-off branch (title-bar back chips, the sheet crumb, in-page backs, HQ's old in-tray list) and the switch itself. The `legacyBar()` tests are rewritten to the GO bar or deleted along with the components they tested; the e2e helpers are GO-only. The `incidents` tour now targets GO.
 - **Bundle:** entry −1,087, allJs −2,013.
 - **Gates:** tsc 0; vitest 4116 passed, 0 failed; e2e live 178 passed, 2 skipped. e2e preview 174 passed, 4 failed; these 4 failed before this change too (SideGauge axe; board share 0.539). Lead-owned files: V04App.tsx, rooms.ts, paper.tsx, features.ts. [Work log](worklogs/claude/20261227-claude-v1-k1-056.md).
+
+<!-- change: 20261227-claude-v1-k1-057 -->
+### 20261227-claude-v1-k1-057 — Dead legacy-bar CSS removed, with no visual change (lead's job)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), routed through I1.
+- **Removed:** the tab bar, Defend tab, dock, crumb and back-chip rules from system.css, v2-shell.css, v2-kit.css and projects.css, and the kit's unused KitBar and KitDefend. Entry and all CSS each −1,371 B.
+- **Evidence:** before/after screenshots at 390×844 (Town, Head Office, Blacksmith, raid, Competitor Analysis, Site Visit map) are byte-identical, and the SHA-256s are in the work log.
+- **Gates:** tsc 0; vitest 4115 passed, 0 failed; e2e live 178 passed, 2 skipped (a11y green). [Work log](worklogs/claude/20261227-claude-v1-k1-057.md).
