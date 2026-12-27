@@ -3,6 +3,7 @@
 // S5) shows the tug-of-war; ClearanceLine (the Dungeons card) says what a held expansion needs and goes to the Tavern.
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { decodeSave } from '../src/v04/engine/save'; // first: the engine's import order
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
@@ -34,6 +35,10 @@ describe('SideGauge', () => {
     expect(host.querySelectorAll('[data-mark]').length).toBe(5);
     expect(host.querySelectorAll('[data-mark][data-on]').length).toBe(1);
     expect(host.querySelector('[role="meter"]')!.getAttribute('aria-valuetext')).toBe('Villains lead by 1');
+    // axe (the lead, 2026-12-27): a meter needs an accessible name; its value is hero steps minus villain steps.
+    const meter = host.querySelector('[role="meter"]')!;
+    expect(meter.getAttribute('aria-label')).toBe('Hero lead');
+    expect([meter.getAttribute('aria-valuemin'), meter.getAttribute('aria-valuemax'), meter.getAttribute('aria-valuenow')]).toEqual(['-2', '2', '-1']);
   });
   it('words both sides and even', () => {
     expect([gaugeText(2), gaugeText(0), gaugeText(-1)]).toEqual(['Villains lead by 2', 'Even', 'Heroes lead by 1']);
@@ -63,5 +68,17 @@ describe('ClearanceLine', () => {
     setFeature('leapfrog', false);
     render(<ClearanceLine company={company(0, 2)} />);
     expect(host.innerHTML).toBe('');
+  });
+});
+
+describe('axe (the lead, 2026-12-27: the preview\u2019s Head Office failed on the gauge)', () => {
+  const run = async () => (await axe.run(host, { rules: { region: { enabled: false }, 'color-contrast': { enabled: false } } })).violations.map(v => v.id);
+  it('the gauge and the clearance line pass axe', async () => {
+    render(<SideGauge company={company(0)} />);
+    expect(await run()).toEqual([]);
+    const c = company(0, 2), c2 = { ...c, dungeons: [...c.dungeons, { ...c.dungeons[0]!, n: 2, cleared: true }] };
+    render(<ClearanceLine company={c2} onOpen={() => {}} />);
+    expect(host.querySelector('[data-clearance-line]')).not.toBeNull();
+    expect(await run()).toEqual([]);
   });
 });
