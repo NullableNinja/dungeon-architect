@@ -1289,6 +1289,174 @@
       "id": "paladin",
       "file": "paladin_b_01.png",
       "batch": "CS11"
+    },
+    {
+      "look": "goblin_grunt_a_08",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_08.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "goblin_grunt_a_09",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_09.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "goblin_grunt_a_10",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_10.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "goblin_grunt_a_11",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_11.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "goblin_grunt_a_12",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_12.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "goblin_grunt_b_01",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_01.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "slime_intern_a_08",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_08.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "slime_intern_a_09",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_09.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "slime_intern_a_10",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_10.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "slime_intern_a_11",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_11.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "slime_intern_a_12",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_12.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "slime_intern_b_01",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_01.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "ogre_bouncer_a_08",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_08.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "ogre_bouncer_a_09",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_09.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "ogre_bouncer_a_10",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_10.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "ogre_bouncer_a_11",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_11.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "ogre_bouncer_a_12",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_12.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "ogre_bouncer_b_01",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_01.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "skeleton_clerk_a_08",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_08.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "skeleton_clerk_a_09",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_09.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "skeleton_clerk_a_10",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_10.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "skeleton_clerk_a_11",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_11.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "skeleton_clerk_a_12",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_12.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "skeleton_clerk_b_01",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_01.png",
+      "batch": "CS12"
     }
   ]
 }
