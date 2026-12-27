@@ -13970,3 +13970,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-077 — The memo's Got it secondary (GO inert behind it); k1-one-primary's Statement repointed to a loss (S5's won banner); the loss fix is gold
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's notes and S5's change. The memo carries no red and always shows Got it. The Statement's `.pa-fix-primary` takes the kit's gold (tokens only, statementFix.css).
 - **Gates:** tsc 0; vitest 4414 passed, 0 failed; e2e (k1-one-primary, k1-unlock-memo, results, a11y, first-session) 28 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-077.md).
+
+<!-- change: 20261227-claude-v1-s3-061 -->
+### 20261227-claude-v1-s3-061 — the room sheet staffs in place: hire for this room, move here inline, apply at once with Undo (no Save); no "Tavern" in hire copy
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead's rulings on Tommy's question. Rewrites `StaffPicker` in ManageDrawer.tsx (S2 told) and moves stale "Hire at the Tavern" copy to the Monster Mixer across 15 files. Gates: tsc 0; vitest 4,410 passed, 0 failures (s3-room-sheet 5/5); e2e 47 passed, 1 skipped; captures at 390×844 and 360×740. [Work log](worklogs/claude/20261227-claude-v1-s3-061.md).

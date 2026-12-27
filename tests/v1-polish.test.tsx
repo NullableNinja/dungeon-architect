@@ -241,7 +241,7 @@ describe('R-047 Since you left headlines', () => {
   });
   it('one thing ready: a free hire, then today’s Briefing, then an empty Director’s Chair', () => {
     const fresh = newPlayerCompany('news-fresh');
-    expect(sinceYouLeft(fresh, summary({}), today).at(-1)).toEqual({ id: 'hire', text: '1 free hire at the Tavern.' });
+    expect(sinceYouLeft(fresh, summary({}), today).at(-1)).toEqual({ id: 'hire', text: '1 free hire at the Monster Mixer.' });
     const noHire = { ...c3, tavern: { ...c3.tavern, candidates: [] } };
     const brief = sinceYouLeft(noHire, summary({}), today).at(-1);
     expect(brief?.id === 'briefing' || brief === undefined).toBe(true);
