@@ -6,7 +6,7 @@ import { decodeSave } from '../src/v04/engine/save';
 import type { CompanyState } from '../src/v04/engine/company';
 import { setEconLiteR6 } from '../src/v04/engine/econ';
 import { applyHires, hireMany, openDeskCount, idleCount, planHires, planStaffEveryDesk, quoteHires, staffEveryDesk } from '../src/v04/engine/bulk';
-import { TavernScreen } from '../src/v04/ui/TavernScreen';
+import { HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hiring is the HiringBoard (the Mixer's Recruit; the Tavern is adventurers)
 import { StaffingPlan } from '../src/v04/ui/StaffingPlan';
 import type { Act } from '../src/v04/ui/act';
 import { V2_ACTIVE } from './econGate';
@@ -55,7 +55,7 @@ describe('Package B bulk hiring (needs R1)', () => {
   });
   it.skipIf(V2_ACTIVE)('the Tavern shows the rate card and the ×1 / ×10 / Max control; Crew\u2019s Staffing plan opens on Staff every desk', () => {
     const c = load('8h');
-    const tavern = renderToStaticMarkup(<TavernScreen company={c} act={act} />);
+    const tavern = renderToStaticMarkup(<HiringBoard company={c} act={act} />);
     expect(tavern).toContain('data-rate-card');
     expect(tavern).toContain('back-office');
     expect(tavern).toContain('data-bulk="tavern"');
@@ -64,7 +64,7 @@ describe('Package B bulk hiring (needs R1)', () => {
     expect(plan).toContain("post 9 idle · hire 7 of 60 · 965 gold"); // 8 h: 1,167 gold pays 7 of the 60 hires
     setEconLiteR6(false);
     try {
-      const off = renderToStaticMarkup(<TavernScreen company={c} act={act} />);
+      const off = renderToStaticMarkup(<HiringBoard company={c} act={act} />);
       expect(off).not.toContain('data-rate-card');
       expect(off).not.toContain('data-bulk="tavern"'); // "×10 hire must not ship before R1"
     } finally { setEconLiteR6(true); }

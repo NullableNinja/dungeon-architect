@@ -10581,7 +10581,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - Smoke clean (fresh, 20h, the five hub entries, no page errors). The FAB is hidden in the walkthrough and in a raid.
   - Head Office, Competitor Analysis, the Notice Board, deep links, the Directory and the odds read are clean.
   - [Work log](worklogs/claude/20261227-claude-demo1-047.md).
-
 <!-- change: 20261227-claude-demo1-046 -->
 ### 20261227-claude-demo1-046 — H1's nextTask (with the lead's odds pick), S6's What-next on nextTask, the lead's doc 43 commit
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base ae93f127. Merged h1 @ a67f8ab2, s6 @ a237f428 and v1-build @ a6614f96. H1's head replaces the held 39dd11a1, with H1's odds design per the lead.
@@ -10925,3 +10924,29 @@ Each commit must include at least one new change marker. Include date/time with 
 - Head Office's Competitor Analysis chip opens it. The binder's progress bar has an accessible name.
 - Gates: tsc 0; vitest 3,714 passed; phone 83 (full) plus 45 on the final build; small 45. [Work log](worklogs/claude/20261227-claude-v1-s5-039.md).
 
+
+<!-- change: 20261227-claude-v1-s3-026 -->
+### 20261227-claude-v1-s3-026 — merge `claude/v1-build` (ea5b243d) into `claude/v1-s3`
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-026.md).
+
+<!-- change: 20261227-claude-v1-s3-027 -->
+### 20261227-claude-v1-s3-027 — rooms.ts: the mixer alias; hiring links go to the Monster Mixer; routes rows flipped (lead-owned, small)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3), at the lead's request.
+- **rooms.ts:**
+  - `ROOM_ALIAS { blacksmith, mixer }` with `MIXER`;
+  - `LEGACY_TAB.hire` now opens the crew room (every "hire" link goes to the Mixer);
+  - the Tavern line is "Adventurers and rival firms";
+  - the A to Z and HQ rows follow.
+- V04App gives the Tavern `onGo`.
+- **routes.ts:** row 23 is the Tavern (the adventurers' place). Hiring, contracts and vouchers move to the Mixer, Careers loses its todo, and Mergers and trial shifts wait only on the Town signs (S7). [Work log](worklogs/claude/20261227-claude-v1-s3-027.md).
+
+<!-- change: 20261227-claude-v1-s3-028 -->
+### 20261227-claude-v1-s3-028 — S3: the Tavern is the adventurers' place; monster hiring is the Monster Mixer's
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Lands with S7's Town cards and E6's walkthrough line.
+- The Tavern page points to the Mixer ("Hire at the Monster Mixer", with free-hire and voucher state) and to Competitor Analysis. No candidates or contracts.
+- Old saves carry over: the Mixer reads the same `company.tavern`. The hiring tests render `HiringBoard`.
+- Gates: tsc 0; vitest 3,840 passed (help-hub fixed in 027); phone e2e 110 passed. The 68 failures (tabs, town, a11y) are S6's Head Office / Blacksmith renames and also fail on bare v1-build. [Work log](worklogs/claude/20261227-claude-v1-s3-028.md).
+
+<!-- change: 20261227-claude-v1-s3-029 -->
+### 20261227-claude-v1-s3-029 — S3: the Town's hiring actions land on the Mixer's Recruit section (requestCrew('recruit'))
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Adds 'recruit' to S7's CrewRequest, with S7's OK. The Mixer takes it once and scrolls to #mx-recruit. Test added. [Work log](worklogs/claude/20261227-claude-v1-s3-029.md).

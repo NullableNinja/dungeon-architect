@@ -161,7 +161,7 @@ describe('the information architecture', () => {
     expect(rows.find(r => r.id === 'forge')!.locked).toBe('Opens after Dungeon 1');
     expect(rows.find(r => r.id === 'case_files')!.locked).toBe('Opens after Dungeon 2') // v0.10 balance R-011: Case Files at the D2 clear;
     expect(rows.find(r => r.id === 'briefing')!.locked).toBe('Opens after 10 raids');
-    expect(rows.find(r => r.id === 'hire')!.free).toBe('Free hire'); // the first hire is free
+    expect(rows.find(r => r.id === 'crew')!.free).toBe('Free hire'); // the first hire is free (v1.0 S3: hiring is the Monster Mixer's)
     const all = hqGroups(setShowAllFeatures(c, true), 0, TODAY).flatMap(g => g.rows);
     expect(all.filter(r => r.locked)).toEqual([]);
   });

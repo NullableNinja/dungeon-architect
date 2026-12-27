@@ -306,3 +306,5 @@
 /* one deep-red primary on screen: in the Mixer the footer's Post idle is it, so the Recruit order's commit is secondary */
 .mx-recruit .g6-btn.primary.bk-commit { --pm-btn: var(--surface-sheet); --pm-btn-line: inset 0 0 0 1.5px var(--edge-dk); --pm-e: var(--edge-dk); color: var(--ds-text); text-shadow: none; }
 .mx-recruit .g6-btn.primary.bk-commit small { color: var(--ds-text-2); }
+.tv-moved { margin: var(--s2) 0 0; font: 600 var(--t-body)/1.4 var(--f-body); color: var(--ds-text); }
+.tv-room > .k-btn { margin-top: var(--s1); }
