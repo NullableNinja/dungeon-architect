@@ -30,9 +30,10 @@ const empty = () => ({ mini: [], mid: [], final: [] });
 /** Nobody posted in dungeon n (bosses and rooms). */
 const unstaff = (c: CompanyState, n: number): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === n ? { ...d, bosses: empty(), rooms: {} } : d)) });
 
-// v0.36.1: a fresh company opens on the walkthrough's premise and Act 1's cards (live); this file guards navigation without them, so both are pinned off.
-beforeEach(() => { setFeature('intro', false); setFeature('acts', false); });
-afterEach(() => { setFeature('intro', null); setFeature('acts', null); });
+// v0.36.2: an established save lands in Act 2 and shows its arrival cards (live); this file guards navigation without them
+// (tests/v1-acts-ui covers the cards), so the acts are pinned off.
+beforeEach(() => { setFeature('acts', false); });
+afterEach(() => { setFeature('acts', null); });
 
 describe('Defend: states and targets', () => {
   it('a fresh company defends its frontier: the next party and its threat read on the button', () => {

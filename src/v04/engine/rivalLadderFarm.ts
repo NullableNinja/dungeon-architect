@@ -15,6 +15,7 @@ import type { CompanyState } from './company';
 import { featureOn } from './features';
 import { awaySummary } from './away';
 import { ladderGold, ladderIntel } from './rivalLadderPay';
+import { ladderGateLine, ladderLevelOpen } from './ladderGate'; // S5, building levels (a leaf: no ladder engine here)
 
 export const FARM = { maxHours: 8, tripsPerHour: 6 } as const;
 const HOUR = 3_600_000;
@@ -31,6 +32,7 @@ export function setFarm(c: CompanyState, level: number | null, now: number): Com
   if (level === null) { const { farm: _off, ...rest } = lad; return { ...c, rivalLadder: rest }; }
   const l = Math.floor(level);
   if (!(l >= 1 && l <= lad.best)) throw new Error(lad.best ? `Farm any level you have cleared (1–${lad.best}).` : 'Clear a ladder level first, then farm it.');
+  const gate = ladderGateLine(c, l); if (gate) throw new Error(gate); // building levels: the Tavern opens the classification
   return { ...c, rivalLadder: { ...lad, farm: { level: l, since: Math.max(0, now) } } };
 }
 
@@ -46,7 +48,8 @@ export interface FarmPay { hours: number; trips: number; gold: number; intel: nu
 /** What the farm has earned at `now` (pure). Nothing with the switch off or no farm set. */
 export function farmPay(c: CompanyState, now: number): FarmPay {
   const farm = c.rivalLadder?.farm;
-  if (!featureOn('rivalLadder') || !farm) return { hours: 0, trips: 0, gold: 0, intel: 0 };
+  // building levels: a farm past the Tavern's gate (an old save) earns nothing; a pure read never throws
+  if (!featureOn('rivalLadder') || !farm || !ladderLevelOpen(c, farm.level)) return { hours: 0, trips: 0, gold: 0, intel: 0 };
   const hours = farmHours(c, now);
   const trips = Math.floor(hours * FARM.tripsPerHour + 1e-9);
   const raw = trips * ladderGold(frontierOf(c), farm.level);
