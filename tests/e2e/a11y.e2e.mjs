@@ -2,7 +2,7 @@
 // the phone sizes; no text under 12 px; dialog focus (take, trap, return); the live region; the readable-text setting.
 // Runs with the phone smoke (playwright.config.mjs). The measuring helpers are shared with the manual a11y-probe.mjs.
 import { readFileSync } from 'node:fs';
-import { runAxe, tinyText } from './a11y-probe.mjs';
+import { clearOfFooter, runAxe, tinyText } from './a11y-probe.mjs';
 import { barItem, button, defendButton, dismissAway, dismissTip, expect, mainNav, openMenuItem, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
@@ -15,6 +15,7 @@ async function closeExplainers(page) {
 }
 
 async function checkHere(page, where) {
+  await clearOfFooter(page); // v1.0 S3: nothing half under a sticky footer (the Mixer's)
   expect(serious(await runAxe(page)), `${where}: axe serious/critical`).toEqual([]);
   expect(await page.evaluate(tinyText), `${where}: text under 12 px`).toEqual([]);
 }

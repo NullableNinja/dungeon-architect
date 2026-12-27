@@ -208,3 +208,26 @@ function report(save, room, tiny, axe, lay, total) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await main();
+
+/**
+ * v1.0 S3: a page with the kit's sticky FootBar (the Monster Mixer) scrolls its controls under it; one straddling the
+ * footer's top edge is a sliver axe calls an obscured target. The player scrolls it clear; so does a scan, first.
+ */
+export async function clearOfFooter(page) {
+  for (let i = 0; i < 4; i++) {
+    const nudge = await page.evaluate(() => {
+      const foot = document.querySelector('.k-footbar');
+      if (!foot) return 0;
+      const top = foot.getBoundingClientRect().top;
+      for (const el of foot.parentElement.querySelectorAll('button, summary, input')) { // the footer's own page only
+        if (foot.contains(el) || !el.checkVisibility()) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top < top && r.bottom > top) return r.bottom - top + 8;
+      }
+      return 0;
+    });
+    if (!nudge) return;
+    await page.evaluate(dy => { let el = document.querySelector('.k-footbar')?.parentElement; while (el && !(el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement; (el ?? document.scrollingElement).scrollBy(0, dy); }, nudge);
+    await page.waitForTimeout(50);
+  }
+}
