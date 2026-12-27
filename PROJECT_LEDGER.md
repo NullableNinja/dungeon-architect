@@ -14429,3 +14429,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-070 — I2 wiring: hold K1's Expand registration: the Dungeons Expand breaks board-first in preview
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Took out the registerBuildingsEngine line from i2-068 (S3's registerBuildingGates stays). With the engine registered, S2's Expand section under the Dungeons header (3d0a0d46) renders in preview and the board falls below Tommy's board-first share: dungeons-first.e2e.mjs:88 412x915 0.384 (> 0.55) and :99 fresh 0.213 (> 0.55). Preview e2e on d513ea05 was 96 passed, 2 skipped, 2 failed; live 98/1/0. The Expand sections stay blank until S2 places or collapses the Dungeons one; H1's grandfathered engine, S7's Town levels and S3's gates are unaffected. [Work log](worklogs/claude/20261226-claude-v1-i2-070.md).
+<!-- change: 20261227-claude-v0362-live-001 -->
+### 20261227-claude-v0362-live-001 — v0.36.2 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.2 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages a6fce097 (bundle index-B4TjE0Ic.js) after 80 s. Live phone smoke: 2 failed 193 passed 2 passed .
