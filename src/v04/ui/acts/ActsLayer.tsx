@@ -5,7 +5,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
-import { actsBusy, actsDue, markActs, type ActItem } from '../../engine/acts/sync';
+import { actsBusy } from '../../engine/acts/sync';
+import { actsDue, markActs, type ActItem } from '../../engine/acts/items';
 import { SPEAKER, beatOf, cardsOf } from '../../engine/acts/content';
 import { cardDue, dueCoaches, introActive } from '../../engine/intro';
 import { DisplayHeading, KitButton, Panel } from '../kit';
