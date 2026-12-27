@@ -12687,6 +12687,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.35.1.
 - Merged K1 ad2ebc0b and v1-build f975c97c. Restored TownScreen's featureOn import, folded into the merge. Entry JS 549,108; liveJs 816,202 / 950,000; allJs 921,152 / 1,100,000.
 - Gates: tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e live 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 178 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-052.md).
+
 <!-- change: 20261227-claude-v1-k1-057 -->
 ### 20261227-claude-v1-k1-057 — Dead legacy-bar CSS removed, with no visual change (lead's job)
 - Date: 2026-12-27 UTC. Actor: Claude (K1), routed through I1.
@@ -12704,3 +12705,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - (1) ui/preview: the "New · N" pill was a 24 px tap target. The button is now var(--tap) = 44 px tall; the visible 24 px pill is drawn by ::before, and top moves 48→38 px, so it looks and sits exactly as before. Measured at 390×844 on the 20 h preview save: box 66.9×44 at y 38; capture checked.
 - (2) platform/pwa.ts: registerServiceWorker threw "reading 'waiting'" when register() resolved to undefined (runners or policies that stub service workers). It now returns null, like the rejected path. New test in v1-platform; it failed before the guard and passes after.
 - Gates: tsc 0; v1-platform + v1-preview-hub pass. [Work log](worklogs/claude/20261227-claude-c1-fixes-001.md).
+
+
+<!-- change: 20261227-claude-v1-i1-053 -->
+### 20261227-claude-v1-i1-053 — I1: K1 621a9f07 (dead legacy-bar CSS), lead c1fix 995df7b0 and v1-build 50e14c33 merged; Q3's C1 bugs B1/B2 → H1 and B3 → K1 routed
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged K1 621a9f07, claude/v1-lead-c1fix 995df7b0 and v1-build 50e14c33. Entry JS 549,106; entry CSS 102,469; liveJs 816,220 / 950,000; allJs 921,164 / 1,100,000.
+- Gates (live build): tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-053.md).
