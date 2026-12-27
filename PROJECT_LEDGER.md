@@ -12571,3 +12571,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged S7 90dac07e and S2 5769e4aa. allJs is now gated like the entry. S2 was told its line targets 'hire' (now the Mixer); the RaidTicker fix went to the lead for R6. Entry JS 555,696; all JS 938,229 / 950,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,123 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-049.md).
+
+<!-- change: 20261227-claude-v0349-live-001 -->
+### 20261227-claude-v0349-live-001 — v0.34.9 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.9 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages a7375d04 (bundle index-DkJ-m-yJ.js) after 70 s. Live phone smoke: 178 passed .
