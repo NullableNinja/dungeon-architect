@@ -12538,3 +12538,26 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0347-live-001 — v0.34.7 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.7 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 954401ac (bundle index-Csak1swQ.js) after 70 s. Live phone smoke: 178 passed .
+<!-- change: 20261227-claude-v1-i1-048 -->
+### 20261227-claude-v1-i1-048 — I1: v1-build 3c21537b merged; Q3 95607584 dropped (its load-wait exposes an intermittent .v6-ticker label-content-name-mismatch in the phone fight-panel axe check)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged v1-build 3c21537b. Q3 was dropped before push after an A/B (2/6 failures with it, 6/6 passes without); routed to Q3 and the ticker's owner. Entry JS gzip -9 555,554 / 575,000; all JS 937,772 / 950,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-048.md).
+
+<!-- change: 20261226-claude-v1-town-056 -->
+### 20261226-claude-v1-town-056 — Town: E9's clearance line over the building cards (preview, `leapfrog`)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), via I1.
+- While the frontier gate holds the next dungeon, the Town shows E9's `ClearanceLine` ("Expansion on hold: clear rival level N for Market Research") across the cards, with "Go to the Tavern" opening its Competitor Analysis section.
+- It is lazy, and appears only while `leapfrog` is on. It sits on the Town, not on the Dungeons page, so it never repeats S2's line on one screen.
+- Bundle: entry +108 B, all JS +648 B (937,491 / 950,000).
+- Gates: tsc 0; vitest 4,120 passed; town and a11y e2e 20/20; town 6/6 in preview. [Work log](worklogs/claude/20261226-claude-v1-town-056.md).
+
+<!-- change: 20261227-claude-v1-s2-035 -->
+### 20261227-claude-v1-s2-035 — S2 × E9 leapfrog (preview): the Market Research clearance line under the Dungeons page header (lazy; nothing when the gate isn't holding)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on E9's request via I1. HomeScreen (S7's file): one lazy line. [Work log](worklogs/claude/20261227-claude-v1-s2-035.md).
+
+<!-- change: 20261227-claude-v1-i1-049 -->
+### 20261227-claude-v1-i1-049 — I1: E9's ClearanceLine on the Town (S7 90dac07e) and the Dungeons page (S2 5769e4aa), preview-only; entry +142 B, allJs +457 B
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged S7 90dac07e and S2 5769e4aa. allJs is now gated like the entry. S2 was told its line targets 'hire' (now the Mixer); the RaidTicker fix went to the lead for R6. Entry JS 555,696; all JS 938,229 / 950,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,123 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-049.md).
