@@ -24,6 +24,9 @@ import { handbookPage } from '../src/v04/ui/help/handbook';
 import { pickAppearance } from '../src/v04/engine/appearances';
 import { CLASS_IDS, type ClassId } from '../src/v04/engine/types';
 import { mainRaid, study } from '../tools/sim/siteVisit';
+import { setFeature, featureOn } from '../src/v04/engine/features';
+/** The classic chapter mode (doc 54): with the rival ladder on (v0.36.1) trips run the ladder, whose numbers have their own guards (rival-ladder*.test.ts). */
+const withLadderOff = (fn: () => void) => { const was = featureOn('rivalLadder'); setFeature('rivalLadder', false); try { fn(); } finally { setFeature('rivalLadder', was); } };
 
 const HOUR = 3_600_000;
 /** A company at Dungeon 4 with `wins` wins, D1–D3 cleared, and a few Case Files cards. */
@@ -291,7 +294,7 @@ describe('the Field Report (doc 54 §6): gold in raid pots of the frontier, soul
     expect(filed.siteVisits!.agents['card-ranger']!.days).toBe(days);
     expect(filed.siteVisits!.best['1']).toBe(r.day);
   });
-  it('the Lord pays a Supply Crate and an Exit Interview referral with a voucher; intel strips the Nemesis counter', () => {
+  it('the Lord pays a Supply Crate and an Exit Interview referral with a voucher; intel strips the Nemesis counter', () => withLadderOff(() => {
     const base: CompanyState = { ...at('lord-pay'), nemesis: { met: 1, at: 4, beaten: 1, escaped: 0, counter: { kind: 'trap', trap: 'spikes' } }, exitVouchers: 1 };
     const c = clockOut(beginVisit(base, agent('knight'), 0));
     const won = { ...c, siteVisit: { ...visit(c), tally: { ...visit(c).tally, fixedElites: 2, bosses: 1 } } };
@@ -307,7 +310,7 @@ describe('the Field Report (doc 54 §6): gold in raid pots of the frontier, soul
     expect(filed.siteVisits!.chapters).toBe(2); // the next chapter opens
     // The referral tray keeps its cap.
     expect(fileReport({ ...won, exitVouchers: EXIT_INTERVIEW.cap }, 0).exitVouchers).toBe(EXIT_INTERVIEW.cap);
-  });
+  }));
   it('losing costs nothing: the report pays everything earned before the day you were sent home', () => {
     let c = beginVisit(at('lose'), agent('mage'), 0);
     c = { ...c, siteVisit: { ...visit(c), day: 30, stage: 'morning', hp: 1 } };
@@ -437,14 +440,14 @@ describe('saves: optional fields with repair; golden saves round-trip', () => {
 describe('the doc 54 numbers on this engine (tools/sim/siteVisit.ts, 30 seeds × 8 classes)', () => {
   // Over 1,920 visits (240 seeds) a first visit under Auto beats the Lord 19.7%; the doc's 26% is the model's player, who
   // signs the Non-compete Clause (26.2% on this engine when Auto signs it). Auto never signs (doc 54 §7.3), so the band is 15–35%.
-  it('a first visit beats the Lord about a fifth to a quarter of the time; gold a minute stays below raiding at every speed', () => {
+  it('a first visit beats the Lord about a fifth to a quarter of the time; gold a minute stays below raiding at every speed', () => withLadderOff(() => {
     const row = study('guard', 30);
     const raid = mainRaid(10);
     expect(row.boss30).toBeGreaterThanOrEqual(15); expect(row.boss30).toBeLessThanOrEqual(35);
     expect(row.pass10).toBeGreaterThan(90);
     for (const speed of [1, 2, 4] as const) expect(row.rePerMin[speed]).toBeLessThan(raid.rePerMin[speed]);
     for (const cls of CLASS_IDS) expect(row.byClass[cls]).toBeLessThan(60);
-  }, 60_000);
+  }), 60_000);
   it('next day and clock out keep the visit\u2019s rules', () => {
     let c = beginVisit(at('dusk'), agent('knight'), 0);
     c = until(c, v => v.stage === 'dusk');
