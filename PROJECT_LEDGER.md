@@ -10523,7 +10523,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - **The fix:** `ladderGoldMult` and `repairRivalLadder` move to `rivalLadderGold.ts`, so raid, Collect, away and save.ts no longer pull the lazy Site Visit chunk into the entry. The reference power is computed lazily, which fixes a load-order cycle.
 - **For Q2:** `rivalPower`, `agentPower`, `classOf`, `matchedLevel`, `marketSharePct`, `milestonePct` and `intelSinks`; plus `tripPay` and `playTrip` (deterministic, seeded, files the trip) in `rivalLadderPlay.ts`.
 - **Gates:** tsc 0; full vitest 3727 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-020.md).
-
 <!-- change: 20261227-claude-s6-031 -->
 ### 20261227-claude-s6-031 — S6: the Notice Board page (six buildings), its read and its sheet
 - Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, S7, DEMO-1. Lead brief: Tommy approved the six buildings.
@@ -11039,3 +11038,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (K1), on the lead's and H1's spec (h1-022).
 - GO shows `title · sub` and runs the task with `runStep` (the Defend handler covers resume and defend). It is Defend on the Dungeons page and when the engine's first task is the next raid. It reads `useOddsVersion` and no longer reads `whatNext`.
 - **Gates:** tsc 0; vitest 3903 passed, 0 failed; entry JS 573,459 / 575,000 gzip; preview phone, five core specs, 48 of 48. [Work log](worklogs/claude/20261227-claude-v1-k1-033.md).
+
+<!-- change: 20261227-claude-v1-s2-028 -->
+### 20261227-claude-v1-s2-028 — Auto-continue only after a clear (Tommy): engine autoAllowed(c, n); the statement and the Incident Report wait on the frontier
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's brief. A buyout's re-clear counts; in-raid autopilot and cleared dungeons are unchanged. Gates: tsc 0; vitest 3,834 passed; phone e2e 88 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-028.md).
+
+<!-- change: 20261227-claude-v1-s2-029 -->
+### 20261227-claude-v1-s2-029 — S2 raid chrome: the raid fits above K1's GO bar (no tile under the dock); the tile decor slot is aria-hidden
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on K1's preview a11y report via I1. CSS nets −1,023 bytes (dead first-card rules removed). [Work log](worklogs/claude/20261227-claude-v1-s2-029.md).
