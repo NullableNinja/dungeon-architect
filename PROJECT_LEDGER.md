@@ -11848,6 +11848,12 @@ Each commit must include at least one new change marker. Include date/time with 
   - `tsc` 0; trueScale and presentation tests 14 passed; `test_character_scale` OK.
   [Work log](worklogs/claude/20261227-claude-v1-a1-030.md).
 
+<!-- change: 20261227-codex-character-scale-cs5-001 -->
+### 20261227-codex-character-scale-cs5-001 — CS5 true-scale monster poses
+- Date: 2026-12-27 UTC. Actor: Codex. Branch `codex/character-scale-cs5` for Claude review on `claude/v1-a1`.
+- Delivered Wisp Consultant, Banshee Receptionist, Beholder Auditor and Werewolf Night Lead as right-facing idle/action strips. Painted height and exclusive bottom coordinate are 190/594, 420/670, 590/636 and 590/720, respectively. Included the four-look manifest, knight-relative galleries and four scoped runtime and registry updates.
+- Source and runtime gates passed on the four-look catalog. The eight source cells have zero near-white runs and the four runtime outlines baked with matched lock digests. [Work log](worklogs/codex/20261227-codex-character-scale-cs5-001.md).
+
 <!-- change: 20261227-codex-row2-sewer-tiles-001 -->
 ### 20261227-codex-row2-sewer-tiles-001 — Row 2 Sewer Services tile artwork
 
