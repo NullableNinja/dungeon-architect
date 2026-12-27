@@ -13431,3 +13431,17 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-bake-be1-001 -->
 ### 20261227-claude-bake-be1-001 — bake the paper edge into ChatGPT's Bestiary B1 and Events E1 sprites (v0.36.0 release gate)
 - Date: 2026-12-27 UTC. Actor: Claude (lead). The v0.36.0 release stopped at its bake check: the 25 runtime sprites from PRs #89 (Bestiary B1, 10) and #90 (Events E1, 15) were merged without the baked die-cut edge. Ran tools/bake-paper-outline.py (25 baked, 2 left for the CSS fallback, lock 667); --check now exits 0. No other file changed. [Work log](worklogs/claude/20261227-claude-bake-be1-001.md).
+<!-- change: 20261227-claude-h1-033 -->
+### 20261227-claude-h1-033 — one odds word per raid, everywhere: `oddsWord` (Likely win · Even odds · Long odds)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ruling with S2, via I1: on v1-ui a48d942a the 20 h statement said "Long odds" while GO said "Defend · Risky".
+  - Two vocabularies named the same whole-raid odds level (h1-016): the forecast's (`FORECAST_LABEL`) and the threat read's (`THREAT_LABEL`, which Defend's status used).
+  - `engine/odds.ts`: `ODDS_WORD` and `oddsWord(level)` are the canonical band words, "Likely win", "Even odds", "Long odds".
+  - `FORECAST_LABEL` is `ODDS_WORD`. Defend's `THREAT_WORD` (its status, and so GO's Defend line) reads `ODDS_WORD`.
+  - The raid HUD's per-room chips (S2's N8 scale) are a different read and are unchanged.
+- Evidence: tests/h1-one-odds-word.test.ts (the canonical words; on 20 h, 8 h and 3 h GO's Defend line and the statement's forecast give the same word, with no "Risky" or "Favoured") failed before. v10-navigation's replay status now reads "Even odds · Replay · Bob" (a long party name drops, as C3 rules); tsc 0; vitest 4132 passed; e2e both sizes 184 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-033.md).
+
+<!-- change: 20261227-claude-v1-i1-058 -->
+### 20261227-claude-v1-i1-058 — I1: H1 a39efc07 merged (one odds word per raid: engine/odds oddsWord); K1 97dab8ba dropped before push (its expected-failure e2e passes on a transient count)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged H1 a39efc07. K1 97dab8ba was sent back with the settled-state log (2 red primaries) and the poll cause. Entry JS 549,407.
+- Gates (live build): tsc 0; typecheck 0; vitest 4,132 passed, 0 failed; e2e phone + small 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-058.md).
