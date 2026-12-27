@@ -35,12 +35,13 @@ test('one building per memo, never repeated, the rest taught in place and kept i
   test.setTimeout(120_000);
   await boot(page);
 
-  // 1. The app opens on one memo: Trap building and Workplace Incidents, both on the Dungeons board. Got it is its one
-  //    red primary; Show me is a link, not a red button. The other six are queued.
+  // 1. The app opens on one memo: Trap building and Workplace Incidents, both on the Dungeons board. No red in it (GO
+  //    behind is inert): Got it is secondary and always there (no dead end); Show me is a link. The other six are queued.
   await expect(memo(page)).toBeVisible({ timeout: 10_000 });
   expect(await items(page)).toEqual(['traps', 'incidents']);
   expect(await memo(page).locator('.v8u-show').first().evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
-  await expect(memo(page).locator('.ds-btn--primary, .k-btn--primary, .v4-primary')).toHaveText(['Got it']);
+  await expect(memo(page).locator('.ds-btn--primary, .k-btn--primary, .v4-primary')).toHaveCount(0);
+  await expect(memo(page).getByRole('button', { name: 'Got it' })).toBeVisible();
   await shot(page, info, '1-first-memo');
   await gotIt(page);
   expect(await seen(page)).toEqual(expect.arrayContaining(['unlock:traps', 'unlock:incidents',

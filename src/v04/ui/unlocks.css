@@ -32,7 +32,7 @@
 .v8u-copy b { font-size: .98rem; }
 .v8u-nudge { color: var(--unlock-muted); font-size: .8rem; }
 .v8u-show { min-height: 44px; min-width: 88px; padding: 8px 10px; border: 0; border-radius: var(--unlock-radius); font-weight: 800; cursor: pointer; }
-/* K1 (the lead's ruling, 2026-12-27): one red primary, the memo's Got it. "Show me" is a link. */
+/* K1 (the lead's ruling, 2026-12-27): no red in the memo (GO behind it is inert); Got it is secondary, "Show me" a link. */
 .v8u-show { background: transparent; color: var(--role-crew-ink); text-decoration: underline; text-underline-offset: 3px; }
 .v8u-show:focus-visible { outline: 2px solid var(--unlock-accent); outline-offset: 2px; }
 .v8u-show:not(:disabled):active { transform: translateY(2px); }
