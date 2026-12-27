@@ -47,9 +47,11 @@ describe('content contract (acts.json)', () => {
   });
 });
 
-describe('switch off (live): nothing changes', () => {
-  it('ships preview-only; no slice, no gate, no GO row, sync is identity', () => {
-    expect(FEATURES.acts).toBe(false);
+describe('switch off: nothing changes', () => {
+  beforeEach(() => { setFeature('acts', false); });
+  afterEach(() => { setFeature('acts', null); });
+  it('ships on (v0.36.2, Tommy); off: no slice, no gate, no GO row, sync is identity', () => {
+    expect(FEATURES.acts).toBe(true);
     const c = base();
     expect(newPlayerCompany('v1-acts').acts).toBeUndefined();
     expect(actNow(c)).toBeNull();

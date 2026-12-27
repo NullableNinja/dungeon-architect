@@ -43,7 +43,7 @@ export const FEATURES = {
    * lead's wait tolerance and E6's names2 determinism fix (lead, 2026-12-27; v0.34.4). */
   leapfrog: true,
   /** C3 (Tommy, 2026-12-27; docs/90): the three acts, soft gates (engine/acts). Preview only. */
-  acts: P,
+  acts: true, // v0.36.2 (Tommy, 2026-12-27): live
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */

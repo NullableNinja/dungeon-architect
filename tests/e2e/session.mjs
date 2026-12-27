@@ -9,7 +9,9 @@ export const SAVE_KEY = 'dungeon-architect:v04:company';
  * src/v04/engine/features.ts on; a normal build has them all off. Specs read a switch the way the game does.
  */
 export const PREVIEW = process.env.VITE_PREVIEW === '1';
-export const featureOn = (_id) => PREVIEW;
+/** Switches on in every build (`true` in features.ts: the v0.36.1 demo set and v0.36.2's acts). */
+const LIVE_SWITCHES = new Set(['intro', 'names2', 'recruitTiers', 'trueScale', 'leapfrog', 'rivalLadder', 'acts']);
+export const featureOn = (id) => PREVIEW || LIVE_SWITCHES.has(id);
 
 /**
  * H1: E6's Dungeon 1 walkthrough opens a fresh company on its premise card, over every control. A returning player
