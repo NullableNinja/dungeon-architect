@@ -107,8 +107,11 @@ export function agentLevel(days: number): number {
  * The agent's ladder power for a trip: (company power ÷ the unlock-point company)^0.6 (never below 1), × +3% per agent
  * level past Seniority's cap (Seniority itself still applies inside the visit), × the Head Office fieldwork bonus.
  */
-/** Leapfrog's power room: the agent's power at the allowed top level, as a share of that level's rival power. */
-export const LEAPFROG_POWER = { room: 1 };
+/**
+ * Leapfrog's power room: the agent's power at the allowed top level, as a share of that level's rival power. A trip's
+ * foes are scaled by `bite`, so the room is `bite` too: at more, the agent would win levels past the cap (Q2's study).
+ */
+export const LEAPFROG_POWER = { get room() { return LADDER.bite; } };
 export function ladderPowerOf(c: CompanyState, agentDays: number, card?: string): number {
   const company = Math.max(1, companyPower(c) / REF_POWER()) ** LADDER.powerExp;
   const past = Math.max(0, agentLevel(agentDays) - VISIT.seniorityMax);

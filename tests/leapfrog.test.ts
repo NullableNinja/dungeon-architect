@@ -6,7 +6,7 @@ import { capFor, capRow, crewGradeOpen, monsterLevelCapFor, setCaps, whyCapped }
 import { LEAPFROG, leapfrogDungeon } from '../src/v04/engine/leapfrog';
 import { LEAPFROG_HEROES, heroLevelCap, heroStep, ladderLevelCap, villainStep } from '../src/v04/engine/leapfrogHeroes';
 import { leapfrogMonsterLevel } from '../src/v04/engine/leapfrog';
-import { ladderPowerOf, rivalPower } from '../src/v04/engine/rivalLadder';
+import { LADDER, ladderPowerOf, rivalPower } from '../src/v04/engine/rivalLadder';
 import { capSteps, leader, sideCaps } from '../src/v04/engine/leapfrogView';
 import { heroCapped, heroGearChoices, heroLevel, heroPowerMult, trainHero } from '../src/v04/engine/heroRoster';
 import { recordLadder } from '../src/v04/engine/rivalLadder';
@@ -50,7 +50,8 @@ describe('leapfrog: the steps', () => {
     const v = villainStep(at(0));
     expect(capSteps(at(0, v))).toEqual({ villain: v, hero: v });
     expect(leader(at(0, v))).toBe('even');
-    expect(capSteps(at(29, v)).hero).toBe(v + 2);
+    expect(capSteps(at(29, v)).hero).toBe(v + 5);
+    expect(capSteps(at(104, v)).hero).toBe(v + 20 + 2); // 2 levels a step past level 100
     expect(leader(at(29, v))).toBe('heroes');
     expect(leader(at(0, v - 1))).toBe('villains');
     expect(leader(at(0))).toBe('even');
@@ -59,27 +60,27 @@ describe('leapfrog: the steps', () => {
 
 describe('leapfrog: the villains\u2019 caps follow the heroes', () => {
   it('monster level (fitted to real play) and crew grade stop one step past the heroes\u2019; E8\u2019s caps still apply on top', () => {
-    const c = at(10, 2); // heroes at step 3: the villains follow dungeon 3 + 1 + 1
-    const row = capRow(3 + 1 + LEAPFROG.slack);
-    expect(leapfrogDungeon(c)).toBe(5);
-    expect(capFor(c, 'monsterLevel')).toBe(leapfrogMonsterLevel(5));
-    expect(leapfrogMonsterLevel(5)).toBe(Math.round(16 + 1.45 * 5 + 2)); // Q2's fit: the top monster ≈ 16 + 1.45 × the frontier
-    expect(monsterLevelCapFor(c, { level: 1, renewals: 0 })).toBe(Math.min(monsterLevelCapFor({ ...c, rivalLadder: undefined }, { level: 1, renewals: 0 }), leapfrogMonsterLevel(5)));
+    const c = at(10, 2); // heroes at step 2 + 10 / 5 = 4: the villains follow dungeon 4 + 1 + 1
+    const row = capRow(4 + 1 + LEAPFROG.slack);
+    expect(leapfrogDungeon(c)).toBe(6);
+    expect(capFor(c, 'monsterLevel')).toBe(leapfrogMonsterLevel(6));
+    expect(leapfrogMonsterLevel(6)).toBe(Math.round(16 + 1.45 * 6 + 2)); // Q2's fit: the top monster ≈ 16 + 1.45 × the frontier
+    expect(monsterLevelCapFor(c, { level: 1, renewals: 0 })).toBe(Math.min(monsterLevelCapFor({ ...c, rivalLadder: undefined }, { level: 1, renewals: 0 }), leapfrogMonsterLevel(6)));
     expect(crewGradeOpen(c, row.crewGrade)).toBe(true);
     expect(crewGradeOpen(c, 'mythic')).toBe(false);
     setCaps(true);
     const e8 = capFor({ ...c, rivalLadder: undefined }, 'monsterLevel');
-    expect(capFor(c, 'monsterLevel')).toBe(Math.min(e8, leapfrogMonsterLevel(5)));
+    expect(capFor(c, 'monsterLevel')).toBe(Math.min(e8, leapfrogMonsterLevel(6)));
   });
   it('the cap line names the ladder level that lifts it; the GO line too', () => {
     const c = at(10, 2);
     const cap = capFor(c, 'monsterLevel');
-    expect(whyCapped(c, 'monsterLevel')).toMatch(new RegExp(`^Crew levels past ${cap} open at rival ladder level \\d+$`));
-    expect(whyCapped(c, 'crewGrade', 'mythic')).toMatch(/^Mythic crew open at rival ladder level \d+$/);
+    expect(whyCapped(c, 'monsterLevel')).toBe(`Crew levels past ${cap} open with rival ladder progress`);
+    expect(whyCapped(c, 'crewGrade', 'mythic')).toBe('Mythic crew open with rival ladder progress');
     const held = { ...c, monsters: c.monsters.map(m => ({ ...m, level: cap })) };
     const s = sideCaps(held);
     expect(s.capped.monsters).toBe(true);
-    expect(s.line).toBe(`Monsters are held at level ${cap}: reach rival ladder level 20 to raise it`);
+    expect(s.line).toBe(`Monsters are held at level ${cap}: reach rival ladder level 15 to raise it`); // the next hero step: 3 × 5
   });
 });
 
@@ -102,7 +103,7 @@ describe('leapfrog: the heroes\u2019 cap follows the villains', () => {
     const c = at(0, v);
     const top = ladderLevelCap(c);
     expect(top).toBe((LEAPFROG.slack + 1) * LEAPFROG.levelsPerStep - 1); // heroes may hold step ≤ villains + slack
-    expect(ladderPowerOf(c, 0, hero.card)).toBeLessThanOrEqual(rivalPower(top) + 1e-6);
+    expect(ladderPowerOf(c, 0, hero.card)).toBeLessThanOrEqual(rivalPower(top) * LADDER.bite + 1e-6); // the room is bite: no win past the cap
     expect(sideCaps({ ...c, rivalLadder: { ...c.rivalLadder!, best: top } }).capped.heroes).toBe(true);
     setFeature('leapfrog', false);
     expect(ladderLevelCap(c)).toBe(Infinity);

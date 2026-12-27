@@ -2,7 +2,7 @@ import { GEAR_MAX_LEVEL, MAX_RANK, MONSTER_LEVEL_CAP } from './data';
 import { featureOn, setFeature } from './features';
 import { bestCleared, type Milestones } from './milestones';
 import type { CompanyState } from './company';
-import { ladderLevelFor, leapfrogDungeon, leapfrogMonsterLevel } from './leapfrog'; // v1 E9 leapfrog: the villains' caps also follow the rival ladder
+import { leapfrogDungeon, leapfrogMonsterLevel } from './leapfrog'; // v1 E9 leapfrog: the villains' caps also follow the rival ladder
 import { MONSTER_RARITIES, RARITY_IDS, type ItemInstance, type MonsterInstance, type MonsterRarity, type Rarity } from './types';
 
 /**
@@ -171,8 +171,8 @@ export function whyCapped(c: CapsShape, kind: CapKind, want?: string | number): 
   const lf = lfDungeon(c, kind, true);
   if (!capsOn(c) && !lf) return null;
   const n = lf || capDungeon(c);
-  // v1 E9 leapfrog: when the heroes' ladder step holds the cap, the line names the ladder level that lifts it.
-  const where = (d: number) => (lf ? `rival ladder level ${ladderLevelFor(c, d)}` : `Dungeon ${d}`);
+  // v1 E9 leapfrog: when the heroes' ladder step holds the cap, the ladder lifts it (leapfrogView's GO line names the level).
+  const where = (d: number) => (lf ? 'with rival ladder progress' : `at Dungeon ${d}`);
   switch (kind) {
     case 'crewGrade': case 'tavernTier': case 'gearGrade': {
       const ladder: readonly string[] = kind === 'gearGrade' ? RARITY_IDS : MONSTER_RARITIES;
@@ -182,15 +182,15 @@ export function whyCapped(c: CapsShape, kind: CapKind, want?: string | number): 
       if (need <= gradeIndex(kind, capRow(n)[kind])) return null;
       const at = firstFrom(n, r => gradeIndex(kind, r[kind]) >= need);
       if (!at) return null;
-      return kind === 'crewGrade' ? `${title(target)} crew open at ${where(at)}`
-        : kind === 'gearGrade' ? `${title(target)} gear opens at Dungeon ${at}` : `${title(target)} hires join the Tavern at ${where(at)}`;
+      return kind === 'crewGrade' ? `${title(target)} crew open ${where(at)}`
+        : kind === 'gearGrade' ? `${title(target)} gear opens at Dungeon ${at}` : `${title(target)} hires join the Tavern ${where(at)}`;
     }
     case 'monsterLevel': case 'gearLevel': {
       const cap = capFor(c, kind);
       const need = typeof want === 'number' ? want : cap + 1;
       if (need <= cap || (kind === 'gearLevel' && need > GEAR_MAX_LEVEL)) return null;
       const at = firstFrom(n, r => r[kind] >= need);
-      return at ? `${kind === 'monsterLevel' ? 'Crew' : 'Gear'} levels past ${cap} open at ${where(at)}` : null;
+      return at ? `${kind === 'monsterLevel' ? 'Crew' : 'Gear'} levels past ${cap} open ${where(at)}` : null;
     }
     case 'rank': {
       // An old save may already be over the cap: name the rank it would file for next, not the cap's next step.

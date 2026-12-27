@@ -17,17 +17,18 @@ import { featureOn } from './features';
 /**
  * `monsterBase` + `monsterPerDungeon` × n: the villains' monster level cap at leapfrog dungeon n, fitted to real play
  * (Q2's 8 × 40 h study: the top monster runs at about 16 + 1.45 × the frontier, so the base carries a margin of 2; E8's
- * rows run 3–4× ahead and never bind). `levelsPerStep`: ladder levels per hero step.
+ * rows run 3–4× ahead and never bind). `levelsPerStep`: ladder levels per hero step in class 1 (lead: 5), and
+ * `levelsPerStepLate` after level 100, where the ladder's pace drops (Q2's leapfrog study: 2 keeps the gap ≤ 2).
  */
-export const LEAPFROG = { slack: 1, levelsPerStep: 10, monsterBase: 18, monsterPerDungeon: 1.45 };
+export const LEAPFROG = { slack: 1, levelsPerStep: 5, levelsPerStepLate: 2, monsterBase: 18, monsterPerDungeon: 1.45 };
 export type LeapfrogShape = Partial<Pick<CompanyState, 'rivalLadder'>>;
 export const leapfrogOn = () => featureOn('leapfrog') && featureOn('rivalLadder');
+/** Hero steps a best ladder level gives. */
+export const stepsAt = (best: number) => (best <= 100 ? Math.floor(best / LEAPFROG.levelsPerStep) : Math.floor(100 / LEAPFROG.levelsPerStep) + Math.floor((best - 100) / LEAPFROG.levelsPerStepLate));
 /** The dungeon whose cap the villains' monster level and crew grade follow (heroes' step + 1 + slack); null while off or before the first trip. */
 export function leapfrogDungeon(c: LeapfrogShape): number | null {
   const l = c.rivalLadder;
-  return leapfrogOn() && l?.lfBase !== undefined ? l.lfBase + Math.floor(l.best / LEAPFROG.levelsPerStep) + 1 + LEAPFROG.slack : null;
+  return leapfrogOn() && l?.lfBase !== undefined ? l.lfBase + stepsAt(l.best) + 1 + LEAPFROG.slack : null;
 }
 /** The villains' monster level cap at leapfrog dungeon `n` (before renewal stars). */
 export const leapfrogMonsterLevel = (n: number) => Math.round(LEAPFROG.monsterBase + LEAPFROG.monsterPerDungeon * n);
-/** The rival ladder level that lifts the villains' caps to dungeon `n`'s (the inverse of leapfrogDungeon). */
-export const ladderLevelFor = (c: LeapfrogShape, n: number) => Math.max(0, n - 1 - LEAPFROG.slack - (c.rivalLadder?.lfBase ?? 0)) * LEAPFROG.levelsPerStep;
