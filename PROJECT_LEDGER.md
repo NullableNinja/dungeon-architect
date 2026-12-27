@@ -13389,3 +13389,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - A1's art gate is now: processor → `bake-paper-outline.py` → `bake-paper-outline.py --check` → validators.
 - Merge: the ledger union (1,860 markers). The switch guard now expects no `goBar` (retired by K1) and `LIVE = ['trueScale']`.
 - Evidence: bake check 667/667; validators PASS; tsc 0; vitest 4,301 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-a1-038.md).
+
+<!-- change: 20261227-codex-row2-fx-001 -->
+### 20261227-codex-row2-fx-001 — Matte paper effects for combat, careers and loot
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-fx-kit`.
+- Repainted the current eight effect atlases and retained the approved Soul effect. The official writer verified exact timing, effect IDs, running frame order and ground anchors.
+- Evidence: stock FX validator passed all 45 effects and all 164 padded cells. The scoped writer and both ledger guards passed.
+- [Work log](worklogs/codex/20261227-codex-row2-fx-001.md).
