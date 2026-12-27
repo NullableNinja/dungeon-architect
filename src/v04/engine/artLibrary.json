@@ -458,15 +458,15 @@
      "floorHeight": 0.4023,
      "estimated": true
     },
-    "boss_final": {
-     "floorTop": 0.6289,
-     "floorHeight": 0.3711,
-     "estimated": true
-    },
     "battle": {
-     "floorTop": 0.6055,
-     "floorHeight": 0.3945,
-     "estimated": true
+     "floorTop": 0.6436,
+     "floorHeight": 0.3564,
+     "estimated": false
+    },
+    "boss_final": {
+     "floorTop": 0.6338,
+     "floorHeight": 0.3662,
+     "estimated": false
     }
    }
   },
@@ -2238,27 +2238,27 @@
    "vault": {
     "battle": [
      {
-      "place": "the strongroom",
-      "floorTop": 0.6055,
-      "floorHeight": 0.3945,
-      "estimated": true
+      "place": "The Strongroom \u00b7 Night Deposit",
+      "floorTop": 0.6436,
+      "floorHeight": 0.3564,
+      "estimated": false
      },
      {
       "place": "The Counting House",
-      "floorTop": 0.5918,
-      "floorHeight": 0.4082,
+      "floorTop": 0.6113,
+      "floorHeight": 0.3887,
       "estimated": false
      },
      {
       "place": "Deposit Box Corridor",
-      "floorTop": 0.6699,
-      "floorHeight": 0.3301,
+      "floorTop": 0.623,
+      "floorHeight": 0.377,
       "estimated": false
      },
      {
       "place": "The Coin Laundry",
-      "floorTop": 0.666,
-      "floorHeight": 0.334,
+      "floorTop": 0.5938,
+      "floorHeight": 0.4062,
       "estimated": false
      }
     ],
@@ -2316,10 +2316,10 @@
     ],
     "boss_final": [
      {
-      "place": "the heart vault",
-      "floorTop": 0.6289,
-      "floorHeight": 0.3711,
-      "estimated": true
+      "place": "The Infernal Audit",
+      "floorTop": 0.6338,
+      "floorHeight": 0.3662,
+      "estimated": false
      },
      {
       "place": "The Vault Door",
