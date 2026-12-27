@@ -13860,3 +13860,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-071 -->
 ### 20261227-claude-v1-k1-071 — The Expand adapter stays lazy-safe for h1-040: the doc shows lazy registration, and a guard test bars a value import of the building table
 - Date: 2026-12-27 UTC. Actor: Claude (K1). No runtime change; tsc 0; 21/21 in the kit's Expand and chest tests. [Work log](worklogs/claude/20261227-claude-v1-k1-071.md).
+
+<!-- change: 20261227-claude-v1-i1-064 -->
+### 20261227-claude-v1-i1-064 — I1: S7 fa5540b3 (360 px card wraps), S2 dea38505 (battle plates) and K1 7ff90a69 merged; board layering routed to S2, bulk hire to S3
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- No conflicts. H1 c7e3384b is still held (h1-040 not rebased). Entry JS 557,866 (+19), all JS +51.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,400 passed, 0 failed; e2e phone + small 199 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview S2 specs 4 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-064.md).
