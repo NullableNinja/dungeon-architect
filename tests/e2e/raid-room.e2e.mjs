@@ -3,7 +3,7 @@
 // project, 360×640 in the small one), with nothing pushed off screen; the whole-board view and its way back; the
 // boss-room plates keeping their text inside the box and under the stops; the Classic board in the same layout.
 import { readFileSync } from 'node:fs';
-import { button, dismissAway, expect, GO_BAR, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
+import { button, dismissAway, expect, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const SETTINGS_KEY = 'dungeon-architect:v04:settings';
@@ -23,7 +23,7 @@ async function load(page, { board = 'diorama' } = {}) {
 }
 /** The board's height on screen, above the control row, as a share of the viewport; and what else must stay on it. */
 const measure = page => page.evaluate(() => {
-  // v0.34 (lead ruling, stopgap): with the GO bar the raid screen ends at the bar, so the share is of the space above it.
+  // v0.34: with the GO bar the raid screen ends at the bar, so the share is of the space above it.
   const vh = innerHeight - (document.querySelector('nav.k-gobar')?.getBoundingClientRect().height ?? 0), q = s => document.querySelector(s)?.getBoundingClientRect();
   const board = q('.v5-raid .v5-board-viewport'), controls = q('.v5-raid-controls'), strip = q('.rr-ticker'), content = document.querySelector('.v4-content');
   const clear = Math.max(0, Math.min(vh, board.bottom, controls.top) - Math.max(0, board.top));
@@ -41,9 +41,8 @@ test('the board takes most of the raid screen, and nothing is pushed off it', as
     const m = await measure(page);
     info.annotations.push({ type: 'board share', description: `${w}x${h}: ${(m.share * 100).toFixed(1)}% (board ${Math.round(m.boardH)} px)` });
     // Before this change: 35.5% at 390x844, 37.3% at 412x915, 32.5% clear of the control row at 360x640.
-    // Lead ruling (2026-12-27): under the GO bar 0.50 / 0.35 of the space above the bar until S2 frees about 30 px in the
-    // raid layout; then back to 0.55 / 0.40.
-    expect(m.share, `${w}x${h} board share`).toBeGreaterThanOrEqual(GO_BAR ? (h >= 800 ? 0.5 : 0.35) : h >= 800 ? 0.55 : 0.4);
+    // Under the GO bar the share is of the space above the bar; S2 (s2-029) freed the raid's room, so the floors are back.
+    expect(m.share, `${w}x${h} board share`).toBeGreaterThanOrEqual(h >= 800 ? 0.55 : 0.4);
     expect(m.stripBottom, `${w}x${h}: the narration sits above the control row`).toBeLessThanOrEqual(m.controlsTop + 1);
     expect(m.controlsBottom, `${w}x${h}: the control row is on screen`).toBeLessThanOrEqual(m.vh + 1);
     expect(m.innerScroll, `${w}x${h}: the raid fits without scrolling`).toBeLessThanOrEqual(1);
@@ -130,7 +129,7 @@ test('the Classic board works in the new layout', async ({ app }, info) => {
   await expect(page.locator('[data-board-zoom]')).toHaveCount(0);
   const m = await measure(page);
   info.annotations.push({ type: 'classic board share', description: `${m.vw}x${m.vh}: ${(m.share * 100).toFixed(1)}%` });
-  expect(m.share).toBeGreaterThanOrEqual(m.screenH >= 800 ? (GO_BAR ? 0.5 : 0.55) : GO_BAR ? 0.35 : 0.4); // GO bar: lead ruling, as above
+  expect(m.share).toBeGreaterThanOrEqual(m.screenH >= 800 ? 0.55 : 0.4);
   expect(m.innerScroll).toBeLessThanOrEqual(1);
   // Every announcement is recorded: under the GO bar (v0.34) the app opens on the Town first, so a queued toast (a level-up)
   // can be announced right after the roll and replace it in the one live region. The roll must still have been said.
