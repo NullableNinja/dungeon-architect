@@ -11071,3 +11071,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-071 — Q2: DEMO-1's two-sides failure traced to E6's names2 hook in heroes.ts (one extra RNG draw for a party's leader, even with names2 off); reverting heroes.ts alone gives 36/36
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 94987f1f.
 - The fix went to E6, DEMO-1 and the lead. [Work log](worklogs/claude/20261227-claude-v1-q2-071.md).
+<!-- change: 20261227-claude-v1-q2-072 -->
+### 20261227-claude-v1-q2-072 — Q2: two-sides wait guard tolerance (median ≤ 2 h, no seed over 2.25 h; lead); DEMO-1's bdbf7566 passes 36/36
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 1a9fcb4a.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-072.md).
