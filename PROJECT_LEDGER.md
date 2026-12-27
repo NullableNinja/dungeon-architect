@@ -12771,3 +12771,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.35.3.
 - Merged K1 89e3d09d, S2 1c1206b7, Q3 d33f75d0 and v1-build 0110561f. Fixed: TownScreen duplicate import; RaidView and s2-raid-hud without `featureOn('goBar')`. Entry JS 549,061; liveJs 816,133; allJs 921,069.
 - Gates: tsc 0; typecheck 0; vitest 4,122 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-054.md).
+
+<!-- change: 20261227-claude-s6-051 -->
+### 20261227-claude-s6-051 — S6: the Handbook's EXAMPLE label meets 4.5:1 (Q3 preview sweep)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → Q3, I1.
+- Q3 (v1-ui 047a4d9c, 390×844 and 360×740): the Handbook drawer's EXAMPLE `.v6-label` measured 4.45:1 (#cc3a17 on #fcefe7).
+- help.css: the existing `.v6h-example .v6-label` rule now uses the theme's text token `--v9-tomato-ink` (#a8300f), which is 6.02:1 on the same tint. No new selector (CSS baseline unchanged).
+- Gates: v1-system-lint and v06-help 57 passed. [Work log](worklogs/claude/20261227-claude-s6-051.md).
