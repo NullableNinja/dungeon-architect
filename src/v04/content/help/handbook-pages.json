@@ -51,13 +51,13 @@
     {
       "id": "promotion",
       "title": "File for a promotion",
-      "body": "Open Company for your performance review. Spend gold on all 5 core attributes until each reaches 10 times your rank. Win the required number of raids overall, then claim the promotion. Each promotion raises the caps and pays 20 gems. Rank 2 opens Fine-Tuning on the Strategy Board, and rank 3 opens the rest of the Forge.",
+      "body": "Open Rank at Head Office for your performance review. Spend gold on all 5 core attributes until each reaches 10 times your rank. Win the required number of raids overall, then claim the promotion. Each promotion raises the caps and pays 20 gems. Rank 2 opens Fine-Tuning on the Strategy Board, and rank 3 opens the rest of the Forge.",
       "example": "At rank 1, raise all 5 core attributes to 10 and win 1 raid. Then claim Shift Supervisor."
     },
     {
       "id": "blacksmith",
       "title": "Merge, reforge and salvage",
-      "body": "Find the Forge in Gear. After clearing Dungeon 1, spend gold and bones to raise gear levels. At rank 3 you can merge 3 matching copies at the same rarity, reforge a bonus stat or salvage gear for bones. Auto-merge handles eligible stacks. Absurd merges open at rank 9. Locked and worn gear stays out of merges and salvage.",
+      "body": "Find the Forge at the Blacksmith. After clearing Dungeon 1, spend gold and bones to raise gear levels. At rank 3 you can merge 3 matching copies at the same rarity, reforge a bonus stat or salvage gear for bones. Auto-merge handles eligible stacks. Absurd merges open at rank 9. Locked and worn gear stays out of merges and salvage.",
       "example": "Merge 3 unlocked, unworn common copies of one item into 1 uncommon copy. Equipment issue requires fewer forms now."
     },
     {
@@ -70,18 +70,18 @@
       "id": "tavern",
       "title": "Hire employees",
       "body": "Open Hire to see available monsters. Hires are free while you employ fewer than 5 monsters. Later hires cost gold, and the price rises. A new hire takes the first open post in the newest dungeon or waits in the break room. Candidates change after raids, and higher ranks open more types.",
-      "example": "Hire a guard for an empty boss post. Open their file in Crew if you want to move them later."
+      "example": "Hire a guard for an empty boss post. Open their file at the Monster Mixer if you want to move them later."
     },
     {
       "id": "crew",
       "title": "Open a personnel file",
-      "body": "Open a monster’s file in Crew to see its level, stats, post and gear. Issue a weapon, armor and trinket. Auto-equip (Crew actions) puts the newest dungeon and key posts first. Pin a monster to protect your picks. Monsters earn XP from fighting and working under a supervisor. Unassigned crew wait in the break room.",
+      "body": "Open a monster’s file at the Monster Mixer to see its level, stats, post and gear. Issue a weapon, armor and trinket. Auto-equip (Crew actions) puts the newest dungeon and key posts first. Pin a monster to protect your picks. Monsters earn XP from fighting and working under a supervisor. Unassigned crew wait in the break room.",
       "example": "Pin the gear on your toughest guard, then let Auto-equip handle the rest of the issue sheet."
     },
     {
       "id": "forge",
       "title": "Spend bones at the Forge",
-      "body": "The party’s steps earn bones, and trap hits, battles and downed heroes add more. You keep these on a win or a loss. Clear Dungeon 1 to open gear upgrades in Gear. Spend bones and gold to reach level 100. At rank 3 you can merge, reforge or salvage. Rare gear and above carry a bonus stat called an affix.",
+      "body": "The party’s steps earn bones, and trap hits, battles and downed heroes add more. You keep these on a win or a loss. Clear Dungeon 1 to open gear upgrades at the Blacksmith. Spend bones and gold to reach level 100. At rank 3 you can merge, reforge or salvage. Rare gear and above carry a bonus stat called an affix.",
       "example": "In Dungeon 1, 6 steps pay 12 bones before the first trap or fight. That’s materials on the books."
     },
     {
@@ -99,13 +99,13 @@
     {
       "id": "branch_offices",
       "title": "Branch Offices",
-      "body": "Each cleared dungeon is a branch. In HQ › Company, Branch Offices shows each supervisor’s gold per hour, shift progress and next ×2 at every 10th level. Buy ×1, ×10, Next or Max. Level all buys the best value inside the payback window you choose (15 min, 1 h, 8 h or any time). Supervisors earn full pay for 30 minutes after you leave, then it tapers.",
+      "body": "Each cleared dungeon is a branch. At Head Office, Branch Offices shows each supervisor’s gold per hour, shift progress and next ×2 at every 10th level. Buy ×1, ×10, Next or Max. Level all buys the best value inside the payback window you choose (15 min, 1 h, 8 h or any time). Supervisors earn full pay for 30 minutes after you leave, then it tapers.",
       "example": "Set Level all to 1 h. It buys upgrades that pay for themselves within the hour. The supervisors can keep their calculators."
     },
     {
       "id": "silent_partners",
       "title": "Silent Partners",
-      "body": "Sell in Silent Partners under HQ › Company. From Dungeon 5 you can compare your offer with two deeper forecasts. Each share adds +2% gold, XP, bones and monster stats. Worth waiting means selling now adds under 25%. Keep monsters, gear, gems, souls, the Strategy Board and Directors. Gold, rank, training, monster levels and dungeons reset.",
+      "body": "Sell in the Investor Buyout at Head Office. From Dungeon 5 you can compare your offer with two deeper forecasts. Each share adds +2% gold, XP, bones and monster stats. Worth waiting means selling now adds under 25%. Keep monsters, gear, gems, souls, the Strategy Board and Directors. Gold, rank, training, monster levels and dungeons reset.",
       "example": "Clear Dungeon 5 for an offer of 3 shares. Clear Dungeon 8 and the offer rises to 18. The partners will wait."
     },
     {

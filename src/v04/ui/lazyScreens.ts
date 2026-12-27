@@ -85,6 +85,14 @@ const hq = screen(() => import('./hq/HqDesk'), m => m.HqDesk);
 export const HqDeskScreen = hq.Component;
 
 export const CrewScreen = crew.Component;
+// S6 (six buildings, Tommy 2026-12-27): the Notice Board, a Town building and a chunk of its own.
+const notices = screen(() => import('./notices/NoticeBoardRoom'), m => m.NoticeBoardRoom);
+export const NoticeBoardScreen = notices.Component;
+// DEMO-1 (bundle budget, K1's GO bar landing): S5's Branch Offices and Competitor Analysis rooms load as chunks too.
+const branches = screen(() => import('./hq/BranchOfficesRoom'), m => m.BranchOfficesRoom);
+export const BranchOfficesScreen = branches.Component;
+const competitor = screen(() => import('./hq/CompetitorRoom'), m => m.CompetitorRoom);
+export const CompetitorScreen = competitor.Component;
 const BY_TAB = { crew, gear, company, hire, hq } as const;
 /** v0.9.2 R-099: has this tab's chunk loaded (so its screen, not a Retry button, is on show)? */
 export const screenReady = (tab: string) => (tab in BY_TAB ? BY_TAB[tab as keyof typeof BY_TAB].ready() : true);
@@ -101,7 +109,7 @@ let prefetched = false;
 export function prefetchScreens(schedule: (run: () => void) => void = defaultSchedule): void {
   if (prefetched) return;
   prefetched = true;
-  schedule(() => { for (const s of [crew, gear, company, hire, hq, remodel, reward, handbook, handbookPageSheet]) s.fetch().catch(() => { /* retried on first use */ }); });
+  schedule(() => { for (const s of [crew, gear, company, hire, hq, notices, branches, competitor, remodel, reward, handbook, handbookPageSheet]) s.fetch().catch(() => { /* retried on first use */ }); });
 }
 function defaultSchedule(run: () => void): void {
   if (typeof window === 'undefined') return;
