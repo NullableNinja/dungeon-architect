@@ -11067,3 +11067,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - `engine/nextTask.ts`: `chair:` leaves FREE_POWER (the Risky rule's free fix, and the free upgrades) and joins the claim/chores tier.
   - A Risky free fix is power that changes the fight odds (post idle, a boss room, a free hire or level, equip, relocate).
 - Evidence: tests/h1-next-task.test.ts, new test (no `chair:` task outside the claim tier on any save; 20 h no longer leads with the Chair) failed on the old ranking; tsc 0; vitest 3904 passed; phone e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-024.md).
+
+<!-- change: 20261227-claude-v1-s3-031 -->
+### 20261227-claude-v1-s3-031 — Monster sheet: Post and Merge are steps inside the one file sheet (no sheet on a sheet)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). MonsterFile.tsx no longer opens a second Drawer for Post or Merge. They are in-sheet steps with a Back button, and the engine calls are unchanged. Gates: tsc 0; vitest green (2 load timeouts pass when re-run alone); crew and staffing-drag e2e 10/10. [Work log](worklogs/claude/20261227-claude-v1-s3-031.md).
+
+<!-- change: 20261227-claude-v1-s3-032 -->
+### 20261227-claude-v1-s3-032 — merge `claude/v1-build` (2c8ac234) into `claude/v1-s3` (S5's Tavern room arrives; rooms.ts and routes.ts resolved as I1 did on v1-ui)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. Code conflicts in rooms.ts (both A-to-Z Tavern rows kept) and routes.ts (S3 trial_shifts and exit_interviews, S5 tavern hub, S3 row 23 kept as id hire, as I1 did on v1-ui). [Work log](worklogs/claude/20261227-claude-v1-s3-032.md).
+
+<!-- change: 20261227-claude-v1-s3-033 -->
+### 20261227-claude-v1-s3-033 — retire the Tavern stopgap: `{ room: 'hire' }` opens the Mixer's Recruit; the Tavern is S5's room
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Small lead-file commit: V04App, rooms.ts and lazyScreens.ts, plus routes.ts and TavernScreen.tsx. The Town's Tavern card and building now target `tavern` (a one-line change each in S7's files). Gates: tsc 0; vitest green; a11y, crew, town and staffing-drag e2e 30/30. [Work log](worklogs/claude/20261227-claude-v1-s3-033.md).
+
+<!-- change: 20261227-claude-v1-s3-034 -->
+### 20261227-claude-v1-s3-034 — e2e: a shared `clearOfFooter` before axe, so no control is half under the Mixer's sticky footer
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Test helper only: moved from crew.e2e into a11y-probe.mjs and used by a11y.e2e `checkHere`. This answers K1's preview finding on `button[data-bulk-size="max"]`. a11y, crew, town and staffing-drag e2e 30/30. [Work log](worklogs/claude/20261227-claude-v1-s3-034.md).
