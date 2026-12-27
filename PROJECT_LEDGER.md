@@ -11062,3 +11062,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's top priority.
 - New `tests/goNav.ts`: rooms open from the Town button and a building card. v10-navigation gains GO counterparts and keeps 3 legacy-bar tests pinned to goBar off. The e2e `GO_BAR` reads features.ts. raid-room's stopgap and a11y's scroll-clear follow the lead's ruling.
 - **Gates:** tsc 0; vitest 3908 passed, 0 failed (it was 14 failed on 02997415). [Work log](worklogs/claude/20261227-claude-v1-k1-036.md).
+
+<!-- change: 20261227-claude-v1-k1-037 -->
+### 20261227-claude-v1-k1-037 — K1: under the GO bar the raid's roll was no longer announced (a toast said twice); fixed; offline and raid-room follow GO
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the v0.34 blocker.
+- ToastHost's said-once guard is now app-wide, because the raid view mounts its own host. New k1-gobar test. offline.e2e uses `tapDefend`; raid-room Classic records every announcement.
+- **Gates:** tsc 0; vitest 3908 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-037.md).
