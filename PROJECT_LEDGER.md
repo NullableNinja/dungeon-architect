@@ -13824,3 +13824,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-050 -->
 ### 20261227-claude-v1-s2-050 — S2 (Dungeons page, I2's report): building levels as an "Expand" chip under the board that opens the section in a sheet; no board height taken
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2). Preview dungeons-first and the full preview phone e2e pass with the engine registered. [Work log](worklogs/claude/20261227-claude-v1-s2-050.md).
+
+<!-- change: 20261227-claude-v1-s2-051 -->
+### 20261227-claude-v1-s2-051 — S2 (Dungeons page): the Expand section leaves the board-first header (S7's HomeScreen.tsx); s2-050's chip replaces it
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261227-claude-v1-s2-051.md).
