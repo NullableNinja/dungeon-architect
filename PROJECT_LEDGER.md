@@ -13753,3 +13753,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-e6-038 — Q2's seam: the veterans repair on load is a fixed point (test only)
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session). Q2 OK'd the audit round-trip approach (778ef09e) and asked for the fixed point.
 - v1-intro-engine: decode∘encode twice equals once on five golden saves and an established company. Evidence: tsc 0; the file 15 passed. [Work log](worklogs/claude/20261227-claude-v1-e6-038.md).
+
+<!-- change: 20261227-claude-v0361-live-001 -->
+### 20261227-claude-v0361-live-001 — v0.36.1 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.1 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages f8d165b1 (bundle index-rg5x5DV8.js) after 70 s. Live phone smoke: 1 failed 192 passed 1 passed .
