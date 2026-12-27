@@ -12401,3 +12401,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-052 — v2-gobar.css: the Site Visit stops above the GO bar, so ‹ Back stays reachable (S5's option 1)
 - Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.1. **Gates:** site-visit e2e on phone and small, 12 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-052.md).
 
+
+<!-- change: 20261227-claude-v1-i1-044 -->
+### 20261227-claude-v1-i1-044 — I1: S2 + S7 StaffingPlanLazy swap (−4.9 KB), S3, H1 (Board Meeting rows in nextTask), K1 (.sv-root above the bar) and v1-build dfffb615 merged
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged S2 3575f5b5, S7 87b2db84, S3 da7fa368, H1 a0676550, K1 fb43f4d8 and v1-build dfffb615 (leapfrog: P). Entry JS gzip -9 555,542 / 575,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,118 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-044.md).
