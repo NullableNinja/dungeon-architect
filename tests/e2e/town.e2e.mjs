@@ -4,7 +4,7 @@
 // that building; a card's action works on the card; the Directory lists the six and the places inside each; during
 // Dungeon 1 closed buildings are hidden. The frame-time probe is tests/e2e/town-perf-probe.mjs (a measurement, not a gate).
 import { readFileSync } from 'node:fs';
-import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, GO_BAR, mainNav, roomTitle, SAVE_KEY, selectRoom, test, expectRoom, roomBack, ROOM_ID } from './session.mjs';
+import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, mainNav, roomTitle, SAVE_KEY, selectRoom, test, expectRoom, roomBack, ROOM_ID } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 /**
@@ -109,10 +109,11 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await roomBack(page, 'town').tap();
   await expectRoom(page, 'town');
 
-  // Head Office takes in Branch Offices: its link opens the room (S5) straight from the Directory.
+  // Head Office takes in Branch Offices: its link opens the Head Office page on its Branch Offices section (S5).
   await page.locator('.tw-district').tap();
   await page.getByRole('dialog', { name: 'Town directory' }).locator('[data-go="branches"]').tap();
-  await expectRoom(page, 'branches');
+  await expectRoom(page, 'hq');
+  await expect(page.locator('[data-section="branches"]')).toBeInViewport();
 });
 
 test('a card’s action works on the card: Equip best on the Blacksmith', async ({ app }) => {

@@ -113,6 +113,10 @@ export interface CompanyState {
   rivalLadder?: { best: number; current: number; farm?: { level: number; since: number }; farmLast?: { at: number; hours: number; trips: number; gold: number; intel: number };
     /** The hero roster (heroRoster.ts): gold-trained levels and worn gear per hero card, and the forged hero gear. */
     heroes?: Record<string, { trained?: number; gear?: Partial<Record<import('./types').Slot, string>> }>; heroGear?: ItemInstance[];
+    /** Leapfrog (leapfrog.ts): the villains' step when the first ladder trip was filed; absent = no leapfrog cap yet. */
+    lfBase?: number;
+    /** Leapfrog: the dungeon the heroes' step opens for the villains (leapfrogSteps.ts, written with each ladder trip). */
+    lfAt?: number;
     marketShare?: number; tickets?: number; forged?: number; recruited?: number; hq?: Partial<Record<'ledger' | 'fieldwork', number>> };
   /** v0.9.2 R-071 (REX-08): raids lost in a row, for Auto-continue's three-loss pause (absent = 0; a win clears it). */
   lossStreak?: number;
@@ -134,6 +138,8 @@ export interface CompanyState {
   branchRules?: number;
   /** v1.0 E6 (docs/74): the Dungeon 1 walkthrough, new companies only (absent = never started: nothing is hidden). */
   intro?: import('./intro/state').IntroState;
+  /** C3 (docs/90): the three acts (absent = a pre-acts save, migrated on first sync while `acts` is on). Repaired by `repairActs`. */
+  acts?: import('./acts/state').ActsState;
   /** v1.0 E3 live events (doc 72 §10): the event slice (absent = never started). Repaired by `repairLiveEvents`. */
   liveEvents?: import('./liveEvents/state').LiveEventsState;
   /** E1b economy v2 (doc 70 option D): 2 = this company runs economy v2 (started, or sold to investors, with the switch on). Absent = today's economy. */

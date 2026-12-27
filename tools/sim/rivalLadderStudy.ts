@@ -72,7 +72,14 @@ type Sell = { sellIntel?: (c: CompanyState, amount: number) => CompanyState; int
 const SELL = RL as unknown as Sell;
 const days = (c: CompanyState) => c.siteVisits?.agents?.[AGENT]?.days ?? 0;
 
-export function ladderStudy(seed: string, hours: number, everyMin = 30, player: Omit<DriverOptions, 'activeHours'> = POLICIES.real!.o): LadderStudy {
+/** Optional hooks for studies built on this one (Q2's leapfrog study): read after every raid, act after every trip. */
+export interface LadderHooks {
+  /** After every raid, and after every trip (read-only). */
+  sample?: (c: CompanyState, h: number) => void;
+  /** After a trip is filed and its Intel spent: may change the company (e.g. hero training and gear). */
+  afterTrip?: (c: CompanyState, h: number, trip: LadderTrip) => CompanyState;
+}
+export function ladderStudy(seed: string, hours: number, everyMin = 30, player: Omit<DriverOptions, 'activeHours'> = POLICIES.real!.o, hooks: LadderHooks = {}): LadderStudy {
   setFeature('rivalLadder', true);
   const trips: LadderTrip[] = [], checkpoints: LadderCheckpoint[] = [];
   const classH: (number | null)[] = Array(LADDER.classes).fill(null);
@@ -93,6 +100,7 @@ export function ladderStudy(seed: string, hours: number, everyMin = 30, player: 
       ...player, activeHours: hours,
       between: (c0, at) => {
         last = c0; lastH = at.h;
+        hooks.sample?.(c0, at.h);
         while (at.h >= mark) { snap(c0, mark, trips.at(-1)?.level ?? 0); mark += 1; }
         if (!isEarned(c0, 'site_visits') || at.h * 60 < next) return;
         next = at.h * 60 + everyMin;
@@ -126,6 +134,9 @@ export function ladderStudy(seed: string, hours: number, everyMin = 30, player: 
         const surplus = intelHeld(c) - nextCapped(c);
         if (SELL.sellIntel && surplus > 0 && Number.isFinite(surplus)) { c = SELL.sellIntel(c, Math.floor(surplus)); sold += Math.floor(surplus); acted = true; }
         if (acted || !couldBuy) quiet = 0; else { quiet += 1; maxQuietTrips = Math.max(maxQuietTrips, quiet); }
+        if (hooks.afterTrip) c = hooks.afterTrip(c, at.h, trips.at(-1)!);
+        hooks.sample?.(c, at.h + TRIP_SECONDS / 3600);
+        last = c;
         return { company: c, seconds: TRIP_SECONDS };
       },
     });

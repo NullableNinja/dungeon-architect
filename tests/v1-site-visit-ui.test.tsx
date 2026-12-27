@@ -101,7 +101,7 @@ describe('the Site Visit screen', () => {
     reactAct(() => { pins[3]!.click(); });
     expect(q('[data-sheet="dossier"]')!.textContent).toMatch(/Gildmaw Capital/);
     expect(q<HTMLButtonElement>('[data-choose-agent]')!.disabled).toBe(true);
-    reactAct(() => { q<HTMLButtonElement>('[data-dossier-close]')!.click(); });
+    reactAct(() => { q<HTMLButtonElement>('[data-dossier-close]')!.click(); }); // the lead's ruling (docs/43): the visit keeps its own labelled backs
     reactAct(() => { pins[0]!.click(); });
     const dossier = q('[data-sheet="dossier"]')!;
     expect(dossier.textContent).toMatch(/Brimstone Solutions/);
@@ -244,7 +244,7 @@ describe('the Site Visit screen', () => {
     expect(h2.get().siteVisit!.owned[other.dataset.card!]).toBe(1);
   });
 
-  it('the controls: Auto, 1×/2×/4× and the menu (reduced motion, clock out, back to HQ); 44 px and 12 px in the stylesheet', async () => {
+  it('the controls: Auto, 1×/2×/4× and the menu (reduced motion, clock out, back to the Tavern); 44 px and 12 px in the stylesheet', async () => {
     vi.useFakeTimers();
     const h = screen(at('controls'), { auto: false, speed: 1 });
     startHere();

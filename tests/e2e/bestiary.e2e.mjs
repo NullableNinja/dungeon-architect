@@ -64,6 +64,15 @@ if (PREVIEW) test('the Bestiary from its Town place, 20h save: home, a wing, a f
   await check(page, 'Claim all ceremony');
   await cer.getByRole('button', { name: 'Claim all' }).tap();
   await expect.poll(async () => (await readCompany(page)).gems).toBe(before + 85);
+  // Navigation case study Phase 3: one back pattern. No "Back to the Bestiary" buttons; the bar's ‹ Back closes the
+  // ceremony, then steps from the wing to the Bestiary home, still inside the room.
+  await expect(cer.getByRole('button', { name: 'Back to the Bestiary' })).toHaveCount(0);
+  await expect(room.getByRole('button', { name: 'Back to the Bestiary' })).toHaveCount(0);
+  await mainNav(page).locator('.k-gobar-back').tap();
+  await expect(cer).toBeHidden();
+  await expect(room).toBeVisible();
+  if (await room.getByRole('tab').count()) await mainNav(page).locator('.k-gobar-back').tap();
+  await expect(room.locator('.b-grid .b-card')).toHaveCount(5);
 });
 
 if (PREVIEW) test('a fresh company: the Bestiary opens with Day One at 3 of 6 and nothing to claim', async ({ app }) => {

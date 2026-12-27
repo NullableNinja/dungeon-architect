@@ -71,6 +71,8 @@ it('useWallet + WalletPills (for the raid HUD): a pill opens the sheet; without 
   rAct(() => createRoot(host).render(<RaidHud />));
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   rAct(() => { (host.querySelector('[data-currency="souls"]') as HTMLElement).click(); });
+  // K1 (bundle budget): the sheet is a chunk of its own, loaded on the first tap.
+  await vi.waitFor(async () => { await rAct(async () => { await new Promise(r => setTimeout(r, 10)); }); expect(document.querySelector('[role="dialog"]')).not.toBeNull(); }, { timeout: 5000 });
   const sheet = document.querySelector('[role="dialog"]')!;
   expect(sheet.getAttribute('aria-label')).toBe('Wallet');
   expect(sheet.querySelector('[data-wallet-row="souls"]')!.getAttribute('aria-pressed')).toBe('true');
@@ -78,17 +80,7 @@ it('useWallet + WalletPills (for the raid HUD): a pill opens the sheet; without 
   expect(sheet.querySelectorAll('.v8-wallet-link.is-static').length).toBeGreaterThan(0);
 });
 
-it('MainBar hides walkthrough tabs (absent, slot kept) and always shows Defend', async () => {
-  const { MainBar } = await import('../src/v04/ui/Navigation');
-  const host = document.createElement('div'); document.body.appendChild(host);
-  rAct(() => createRoot(host).render(<MainBar current="town" here onGo={() => {}} dots={{}} defend={<button type="button" className="v10-defend">Defend</button>} hidden={['crew', 'hq']} />));
-  const nav = host.querySelector('nav')!;
-  expect([...nav.querySelectorAll('[data-bar]')].map(b => b.getAttribute('data-bar'))).toEqual(['town', 'dungeons']);
-  expect(nav.querySelectorAll('[data-bar-hidden]')).toHaveLength(2);
-  expect(nav.children).toHaveLength(5);
-  expect(nav.querySelector('.v10-defend')).toBeTruthy();
-});
-
+// K1 (lead, 2026-12-27): the old tab bar (MainBar) and its Defend docks are gone with the `goBar` switch; GO carries the fix.
 it('the Tavern never shows a Gems pill (lead, Q1-009): souls, which is what contracts cost with the Store on', async () => {
   const { coinsFor } = await import('../src/v04/ui/shell/Hud');
   const { setFeature } = await import('../src/v04/engine/features');
@@ -115,49 +107,3 @@ it('coinsFor with the currency merge on (E9, S4): the Forge shows souls, never B
   } finally { setFeature('currencyMerge', null); }
 });
 
-it('DefendRiskFix: while Defend reads Risky the dock leads with the best fix, read off the hot path; one tap applies it', async () => {
-  vi.useFakeTimers();
-  try {
-    const { DefendRiskFix } = await import('../src/v04/ui/Navigation');
-    const { bestFix } = await import('../src/v04/ui/raid/BestFix');
-    const c = newCompany('k1-riskfix');
-    const want = bestFix(c, 1);
-    const act = vi.fn();
-    const host = document.createElement('div'); document.body.appendChild(host);
-    const root = createRoot(host);
-    const base = { label: 'Defend', status: 'Risky', target: 1 } as const;
-    rAct(() => root.render(<DefendRiskFix company={c} act={act} state={{ ...base, mode: 'start', threat: 'risky' }} />));
-    expect(host.querySelector('[data-best-fix]')).toBeNull(); // not computed in the render that the Defend tap paints
-    rAct(() => { vi.advanceTimersByTime(400); });
-    if (!want) { expect(host.querySelector('[data-best-fix]')).toBeNull(); return; }
-    const chip = host.querySelector('[data-best-fix]')!;
-    expect(chip.textContent).toBe(`Fix${want.title} · ${want.cost}`);
-    rAct(() => { (chip as HTMLElement).click(); });
-    expect(act).toHaveBeenCalledOnce();
-    rAct(() => root.render(<DefendRiskFix company={c} act={act} state={{ ...base, mode: 'start', threat: 'favoured' }} />));
-    rAct(() => { vi.advanceTimersByTime(400); });
-    expect(host.querySelector('[data-best-fix]')).toBeNull();
-  } finally { vi.useRealTimers(); }
-});
-
-it('DefendRiskFix yields (lead): never on the Dungeons room, never beside the same fix as the primary', async () => {
-  vi.useFakeTimers();
-  try {
-    const { DefendRiskFix } = await import('../src/v04/ui/Navigation');
-    const c = newCompany('k1-riskfix');
-    const host = document.createElement('div'); document.body.appendChild(host);
-    const root = createRoot(host);
-    const state = { label: 'Defend', status: 'Risky', target: 1, mode: 'start', threat: 'risky' } as const;
-    rAct(() => root.render(<DefendRiskFix company={c} act={() => {}} state={state} room="dungeons" />));
-    rAct(() => { vi.advanceTimersByTime(400); });
-    expect(host.querySelector('[data-best-fix]')).toBeNull();
-    const primary = document.createElement('button'); primary.className = 's2-best-fix'; document.body.appendChild(primary);
-    rAct(() => root.render(<DefendRiskFix company={{ ...c }} act={() => {}} state={state} room="town" />));
-    rAct(() => { vi.advanceTimersByTime(400); });
-    expect(host.querySelector('[data-best-fix]')).toBeNull();
-    primary.remove();
-    rAct(() => root.render(<DefendRiskFix company={{ ...c }} act={() => {}} state={state} room="town" />));
-    rAct(() => { vi.advanceTimersByTime(400); });
-    expect(host.querySelector('[data-dock="best-fix"] [data-best-fix]')).toBeTruthy();
-  } finally { vi.useRealTimers(); }
-});

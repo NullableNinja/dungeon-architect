@@ -15,7 +15,7 @@ import { decodeSave } from '../src/v04/engine/save';
 import { startTakeover, takeoverRoll, PROJECTS } from '../src/v04/engine/projects';
 import { overlays } from '../src/v04/ui/shell/overlay';
 import { armTapShield, resetTapShield } from '../src/v04/ui/shell/tapShield';
-import { TakeoverView } from '../src/v04/ui/results/Projects';
+import { TakeoverView } from '../src/v04/ui/results/ProjectsViews';
 import type { Act } from '../src/v04/ui/act';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
