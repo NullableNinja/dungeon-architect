@@ -7,7 +7,7 @@ import { setFeature } from '../src/v04/engine/features';
 import {
   CLASSIFICATIONS, HQ_BONUSES, INTEL_PRICES, LADDER, agentLevel, buyHqBonus, companyPower, forgeLegendary, hqBonusCost, intelHeld, intelRecruit,
   ladderChapter, ladderClass, ladderFoeScale, ladderGold, ladderGoldMult, ladderIntel, ladderName, ladderPay, ladderPowerOf, ladderScale, ladderTier, nextLadderLevel,
-  recordLadder, repairRivalLadder, setLadderLevel, useLegendaryTicket,
+  recordLadder, repairRivalLadder, setLadderLevel, useLegendaryTicket, intelSellRate, intelSaleGold, sellIntel,
 } from '../src/v04/engine/rivalLadder';
 import { autoStep, beginVisit, fileReport, reportOf } from '../src/v04/engine/siteVisit';
 import { siteCompany } from '../tools/sim/siteVisit';
@@ -39,19 +39,17 @@ describe('rival ladder: the levels', () => {
   });
   it('foes: Startups a smooth climb; then +1.5% a level, ×1.15 every 10th, ×1.6 a class, one tier up a class; rising throughout; one-trip spikes', () => {
     expect(ladderScale(1)).toBe(1);
-    expect(ladderScale(2) / ladderScale(1)).toBeCloseTo(LADDER.startupEarly, 10);
-    expect(ladderScale(62) / ladderScale(61)).toBeCloseTo(LADDER.startupLate, 10);
-    expect(ladderScale(10) / ladderScale(9)).toBeCloseTo(LADDER.startupEarly * LADDER.tenth, 10);
-    expect(ladderScale(18)).toBeCloseTo(2.36, 1); // Q2's target from agent power at 4.7 h + L/6
-    expect(ladderScale(100)).toBeCloseTo(9, 0);
-    expect(ladderScale(200) / ladderScale(100)).toBeGreaterThan(3.5); expect(ladderScale(200) / ladderScale(100)).toBeLessThan(4.5); // a class ≈ ×4
+    expect(ladderScale(2) / ladderScale(1)).toBeCloseTo(Math.exp(LADDER.startupEarly), 10);
+    expect(ladderScale(60) / ladderScale(59)).toBeCloseTo(Math.exp(LADDER.startupLate), 10);
+    expect(ladderScale(100)).toBeCloseTo(Math.exp(LADDER.startupEarly * 49 + LADDER.startupLate * 50), 10); // Startups: a smooth climb
     // The one-trip spikes: a CEO trip (every 10th level) and a class's first level, never carried to the next level.
     expect(ladderFoeScale(20) / ladderScale(20)).toBeCloseTo(LADDER.bite * LADDER.tenthSpike, 10);
     expect(ladderFoeScale(101) / ladderScale(101)).toBeCloseTo(LADDER.bite * LADDER.classSpike, 10);
     expect(ladderFoeScale(21) / ladderScale(21)).toBeCloseTo(LADDER.bite, 10);
-    expect(ladderScale(101) / ladderScale(100)).toBeCloseTo(LADDER.step * LADDER.classJump, 10);
-    expect(ladderScale(102) / ladderScale(101)).toBeCloseTo(LADDER.step, 10);
-    expect(ladderScale(110) / ladderScale(109)).toBeCloseTo(LADDER.step * LADDER.tenth, 10);
+    expect(ladderScale(101) / ladderScale(100)).toBeCloseTo(1.015 * 1.6, 10);
+    expect(ladderScale(102) / ladderScale(101)).toBeCloseTo(1.015, 10);
+    expect(ladderScale(110) / ladderScale(109)).toBeCloseTo(1.015 * 1.15, 10);
+    expect(ladderScale(200) / ladderScale(101)).toBeCloseTo(1.015 ** 99 * 1.15 ** 10, 6); // a full spec class after Startups
     expect(ladderScale(1001)).toBe(ladderScale(1000));
     for (let l = 2; l <= LADDER.top; l++) expect(ladderScale(l)).toBeGreaterThan(ladderScale(l - 1));
     expect(Number.isFinite(ladderScale(1000))).toBe(true);
@@ -241,5 +239,35 @@ describe("rival ladder: Q2's guard contract", () => {
     expect(a.company.siteVisit).toBeUndefined();
     expect(a.company.rivalLadder?.best ?? 0).toBe(a.won ? 1 : 0);
     expect(a.gold).toBeGreaterThan(0);
+  });
+});
+
+describe('rival ladder: Sell market intel (lead 2026-12-27)', () => {
+  const held = (n: number, best = 0): CompanyState => { const c = siteCompany('ladder-sell'); return { ...c, rivalLadder: { best, current: best + 1 }, siteVisits: { ...c.siteVisits!, intelPoints: n } }; };
+  it("a trip's whole Intel sells for at most 20% of that trip's gold, at every level the player can play", () => {
+    for (const best of [0, 9, 50, 99, 149, 400, 999]) {
+      const c = held(0, best);
+      for (const l of [1, Math.max(1, best), Math.min(1000, best + 1)]) {
+        const frontier = c.dungeons.filter(d => !d.cleared).at(-1)?.n ?? c.dungeons.at(-1)!.n;
+        expect(ladderIntel(l) * intelSellRate(c)).toBeLessThanOrEqual(0.2 * ladderGold(frontier, l) + 1e-6);
+      }
+    }
+  });
+  it('sells a whole amount up to all held (Max) for gold; refuses more than held or less than 1', () => {
+    const c = held(1000, 30);
+    const out = sellIntel(c, 400);
+    expect(out.siteVisits!.intelPoints).toBe(600);
+    expect(out.gold).toBe(c.gold + intelSaleGold(c, 400));
+    expect(intelSaleGold(c, 400)).toBeGreaterThan(0);
+    expect(sellIntel(c, 1000).siteVisits!.intelPoints).toBe(0);
+    expect(() => sellIntel(c, 1001)).toThrow(/hold 1000/);
+    expect(() => sellIntel(c, 0)).toThrow(/at least 1/);
+  });
+  it('the cheapest Head Office price skips a bonus at its top level (Q2)', () => {
+    const c = held(0);
+    const top = { ...c, rivalLadder: { ...c.rivalLadder!, hq: { fieldwork: HQ_BONUSES.fieldwork.max } } };
+    expect(intelSinks(top).headOffice).toBe(hqBonusCost(top, 'ledger'));
+    const both = { ...c, rivalLadder: { ...c.rivalLadder!, hq: { fieldwork: HQ_BONUSES.fieldwork.max, ledger: HQ_BONUSES.ledger.max } } };
+    expect(intelSinks(both).headOffice).toBe(Infinity);
   });
 });

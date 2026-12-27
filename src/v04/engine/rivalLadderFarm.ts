@@ -58,12 +58,21 @@ export function farmPay(c: CompanyState, now: number): FarmPay {
 /** Credit the farm: gold to the wallet, Intel to the department; the clock restarts at `now`. */
 export function farmAway(c: CompanyState, now: number): { company: CompanyState } & FarmPay {
   const pay = farmPay(c, now);
-  if (!pay.trips || !c.rivalLadder?.farm) return { company: c, ...pay };
+  return { company: creditFarm(c, pay, now), ...pay };
+}
+/**
+ * The game's open (V04App, which loads this module lazily, after the first screen, for the entry chunk's budget): the
+ * pay is measured on the save as loaded (`loaded`, before the open stamps the player present) and credited onto the
+ * company as it is now.
+ */
+export const farmOnOpen = (cur: CompanyState, loaded: CompanyState, openedAt: number): CompanyState => creditFarm(cur, farmPay(loaded, openedAt), openedAt);
+function creditFarm(c: CompanyState, pay: FarmPay, now: number): CompanyState {
+  if (!pay.trips || !c.rivalLadder?.farm) return c;
   const lad = c.rivalLadder;
   const next: CompanyState = {
     ...c, gold: c.gold + pay.gold,
     ...(c.siteVisits ? { siteVisits: { ...c.siteVisits, intelPoints: (c.siteVisits.intelPoints ?? 0) + pay.intel } } : {}),
     rivalLadder: { ...lad, farm: { ...lad.farm!, since: now }, farmLast: { at: now, hours: pay.hours, trips: pay.trips, gold: pay.gold, intel: c.siteVisits ? pay.intel : 0 } },
   };
-  return { company: next, ...pay };
+  return next;
 }
