@@ -85,6 +85,34 @@
       "id": "gremlin_it",
       "file": "gremlin_it_01.png",
       "batch": "CS4"
+    },
+    {
+      "look": "wisp_consultant_01",
+      "kind": "monster",
+      "id": "wisp_consultant",
+      "file": "wisp_consultant_01.png",
+      "batch": "CS5"
+    },
+    {
+      "look": "banshee_receptionist_01",
+      "kind": "monster",
+      "id": "banshee_receptionist",
+      "file": "banshee_receptionist_01.png",
+      "batch": "CS5"
+    },
+    {
+      "look": "beholder_auditor_01",
+      "kind": "monster",
+      "id": "beholder_auditor",
+      "file": "beholder_auditor_01.png",
+      "batch": "CS5"
+    },
+    {
+      "look": "werewolf_night_lead_01",
+      "kind": "monster",
+      "id": "werewolf_night_lead",
+      "file": "werewolf_night_lead_01.png",
+      "batch": "CS5"
     }
   ]
 }
