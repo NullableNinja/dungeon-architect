@@ -3,7 +3,7 @@
 // CEO's Corner Office. Pure and data-driven: which day kinds get a door and which manifest ids draw it live in
 // standIns.ts (`doors`), so CA-2 to CA-5's doors draw by manifest id the day their batch lands, and until then a biome
 // with no door art gets the CSS stand-in arch. Nothing here reads a random stream or changes a visit.
-import { fixedKind, type SiteVisitState } from '../../engine/siteVisit';
+import { fixedKind, visitRival, type SiteVisitState } from '../../engine/siteVisit';
 import { rivalOf } from '../../engine/siteVisitRivals';
 import { STAND_INS } from './standIns';
 import { DAY_W, ROOM_W, caUrl, roomUrl } from './visitArt';
@@ -45,7 +45,7 @@ export function doorwaysIn(v: DoorView, from: number, to: number): Doorway[] {
     const kind = doorKindAt(v, d);
     if (!kind) continue;
     const x = (d - 1) * DAY_W + DOOR_X;
-    const biome = roomUrl(Math.floor((x + DOOR_W / 2) / ROOM_W), v.chapter).biome;
+    const biome = roomUrl(Math.floor((x + DOOR_W / 2) / ROOM_W), v.chapter, visitRival(v)).biome;
     const a = doorArt(kind, biome, rival);
     out.push({ day: d, kind, x, biome, ...(a ?? {}) });
   }

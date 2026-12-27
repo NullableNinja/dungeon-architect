@@ -8,6 +8,7 @@ import { dungeonOf, layoutOf } from './dungeon';
 import { isBranchStart, walk } from './board';
 import { featureOn } from './features'; // v1.0 E6
 import { newIntro } from './intro/state'; // v1.0 E6
+import { newActs } from './acts/state'; // C3
 
 type ForkPolicy = 'outer' | 'shortcut' | 'landing';
 export interface FirstRaidReport { won: boolean; rolls: number; roomFights: number; trapHits: number }
@@ -69,5 +70,7 @@ function pickFirstCompany(seed: string, now: number): CompanyState {
 // Q1-021). `orientation` in `seen` is the coach's own "finished" mark (help/seen.ts coachActive); `spot:first-home` is
 // the first-Home Spotlight's (guide/Cues.tsx FIRST_HOME_MARK, DEMO-2: it showed after Skip tour). Both stay quiet after a skip.
 const INTRO_QUIET = ['orientation', 'spot:first-home'];
-const withIntro = (c: CompanyState): CompanyState => (featureOn('intro') ? { ...c, intro: newIntro(), seen: [...new Set([...(c.seen ?? []), ...INTRO_QUIET])] } : c);
+const withIntro = (c: CompanyState): CompanyState => withActs(featureOn('intro') ? { ...c, intro: newIntro(), seen: [...new Set([...(c.seen ?? []), ...INTRO_QUIET])] } : c);
+/** C3 (docs/90): with `acts` on, a brand-new company starts in Act 1 (its premise card is the walkthrough's when that runs). */
+const withActs = (c: CompanyState): CompanyState => (featureOn('acts') ? { ...c, acts: newActs(!!c.intro) } : c);
 // end v0.8 WP-03

@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
 import { setMotionChoice } from '../src/v04/ui/system/feel';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { dismissOutcome, finishRaid, startRaid } from '../src/v04/engine/raid';
 import { decodeSave } from '../src/v04/engine/save';
@@ -17,7 +17,7 @@ import { PROJECTS, startTakeover, takeoverRoll } from '../src/v04/engine/project
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import { HomeScreen } from '../src/v04/ui/HomeScreen';
 import { ReviewCeremony } from '../src/v04/ui/results/Stars';
-import { ProjectsHub, TakeoverView } from '../src/v04/ui/results/Projects';
+import { ProjectsHub, TakeoverView } from '../src/v04/ui/results/ProjectsViews';
 import { PKG_A_ART, artUrl, type PkgAArt } from '../src/v04/ui/results/artSlots';
 import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
 beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
@@ -127,5 +127,18 @@ describe('art and size floors', () => {
       const css = readFileSync(`src/v04/ui/results/${f}.css`, 'utf8') as string;
       for (const m of css.matchAll(/(?:font-size:\s*|font:\s*\d+\s+)([\d.]+)rem/g)) expect(Number(m[1]), `${f}.css ${m[0]}`).toBeGreaterThanOrEqual(0.75);
     }
+  });
+});
+
+import { backStack } from '../src/v04/ui/nav';
+describe('K1 Phase 3.1 (one back pattern): the project views have no back of their own', () => {
+  it('the GO bar’s ‹ Back is the only back: the view registers on the back stack and draws no in-page ‹', () => {
+    const c: CompanyState = startTakeover({ ...save('20h'), raid: null, lastOutcome: null }, 0);
+    const onClose = vi.fn();
+    const a = mount(<TakeoverView company={c} act={noop} onClose={onClose} />);
+    expect(document.querySelector('[aria-label^="Back to the Dungeons"]')).toBeNull();
+    reactAct(() => { backStack.pop(); });
+    expect(onClose).toHaveBeenCalledOnce();
+    a.done();
   });
 });

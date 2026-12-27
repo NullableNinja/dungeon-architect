@@ -1,6 +1,7 @@
 // E4b (docs/75 §7): typed views of the Bestiary content (`engine/bestiary/content.json`, schema v1). Read only by the
 // lazy Bestiary chunk and the story sheet, so the main bundle never carries the ~150 KB of prose.
-import raw from '../../../engine/bestiary/content.json';
+// Named imports, so the build drops the file's unused top-level keys (status, design, voice, artNeeds ...; K1 bundle pass).
+import { grades, heroes, layerRules, layers, lords, monsters, pages, sites, story } from '../../../engine/bestiary/content.json';
 import type { ClassId, MonsterId, ThemeId } from '../../../engine/types';
 import { v05File } from '../../artFiles';
 
@@ -51,7 +52,7 @@ interface Content {
   lords: LordBio[]; sites: SiteReport[];
   story: { premise: string; beats: StoryBeat[]; cycleTwo: { hook: string; rule: string } };
 }
-export const BESTIARY = raw as unknown as Content;
+export const BESTIARY = { layers, layerRules, grades, pages, monsters, heroes, lords, sites, story } as unknown as Content;
 
 const byId = <T extends { id: string }>(list: readonly T[]) => new Map(list.map(x => [x.id, x]));
 const MONSTERS = byId(BESTIARY.monsters), CLASSES = byId(BESTIARY.heroes.classes), CHAMPIONS = byId(BESTIARY.heroes.champions);

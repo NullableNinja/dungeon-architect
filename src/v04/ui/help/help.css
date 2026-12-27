@@ -31,7 +31,7 @@
 .v6h-index button > span:last-child { color: var(--hot); font-weight: 900; }
 .v6h-page .v6h-page-body { margin: 0; font-size: .92rem; line-height: 1.45; }
 .v6h-example { margin: 0; padding: 8px 10px; background: #b3122e14; border-left: 3px solid var(--crimson); font-size: .86rem; line-height: 1.4; }
-.v6h-example .v6-label { display: block; margin-bottom: 2px; color: var(--crimson); }
+.v6h-example .v6-label { display: block; margin-bottom: 2px; color: var(--v9-tomato-ink, var(--crimson)); } /* Q3: 4.5:1 on the example tint (tomato was 4.45) */
 
 /* ---------- first-time explainer ---------- */
 .v6h-explainer { display: grid; gap: 12px; justify-items: start; }

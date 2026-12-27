@@ -8,7 +8,7 @@ import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { featureOn, setFeature } from '../src/v04/engine/features';
+import { FEATURES } from '../src/v04/engine/features';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { V04_SAVE_KEY } from '../src/v04/engine/save';
 import { defendState } from '../src/v04/ui/defend';
@@ -25,8 +25,8 @@ describe('the GO bar', () => {
   beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
   afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; });
 
-  it('is on in the live game (v0.34, Tommy approved the case study and asked for it live)', () => {
-    expect(featureOn('goBar')).toBe(true);
+  it('is the only bar: the switch is gone (lead, 2026-12-27, after v0.34 shipped it to everyone)', () => {
+    expect('goBar' in FEATURES).toBe(false);
   });
 
   it('three buttons in a Main landmark over the sheets: Back, GO with its task, Town (marked when it is the page)', () => {
@@ -139,10 +139,10 @@ describe('long-press GO and the Defend fix', () => {
   });
 });
 
-describe('the app with the GO bar on', () => {
+describe('the app with the GO bar', () => {
   let host: HTMLDivElement; let root: Root;
-  beforeEach(() => { setFeature('goBar', true); localStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
-  afterEach(() => { reactAct(() => root.unmount()); host.remove(); localStorage.clear(); document.body.innerHTML = ''; setFeature('goBar', null); });
+  beforeEach(() => { localStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+  afterEach(() => { reactAct(() => root.unmount()); host.remove(); localStorage.clear(); document.body.innerHTML = ''; });
   const settle = async (ms = 0) => { for (let i = 0; i < 4; i++) await reactAct(async () => { await new Promise(r => setTimeout(r, ms)); }); };
   const click = async (el: Element | null | undefined) => { expect(el).toBeTruthy(); reactAct(() => { (el as HTMLElement).click(); }); await settle(); };
   const title = () => document.querySelector('.v10-room h1')?.textContent;
@@ -158,6 +158,14 @@ describe('the app with the GO bar on', () => {
     expect(document.querySelectorAll('nav[aria-label="Main"]')).toHaveLength(1); // the tab bar is gone, not doubled
     expect(document.querySelector('.ds-bar5')).toBeNull();
     expect(document.querySelector('[data-dock]')).toBeNull(); // the Defend docks retire: GO carries the fix
+    // H1 h1-034 (the lead's ruling): this save opens with "While you were away" up, and the open sheet's action comes
+    // first, above the raid in progress; GO's first tap banks the haul and closes the sheet, then GO resumes the raid.
+    await vi.waitFor(() => expect(goBtn().getAttribute('data-go')).toMatch(/^(away-collect|away-close|resume-raid)$/));
+    if (goBtn().getAttribute('data-go') !== 'resume-raid') {
+      expect(document.querySelector('[role="dialog"][aria-label="While you were away"]')).not.toBeNull();
+      await click(goBtn());
+      await vi.waitFor(() => expect(document.querySelector('[role="dialog"][aria-label="While you were away"]')).toBeNull());
+    }
     await vi.waitFor(() => expect(goBtn().getAttribute('data-go')).toBe('resume-raid'));
     expect(goBtn().textContent).toMatch(/Resume raid · D\d/);
     await click(goBtn());
@@ -185,6 +193,7 @@ describe('the app with the GO bar on', () => {
 describe('a toast is said once, app-wide (the raid view mounts its own ToastHost)', () => {
   afterEach(() => { resetToasts(); announcer.reset(); document.body.innerHTML = ''; });
   it('a toast said on the Town is not said again when GO opens the raid, so the raid keeps its own line', async () => {
+    resetToasts(); // H1 h1-034: no toast left from the app test above (GO's Collect all there queues one)
     let now = 0;
     announcer.reset(() => now); // the announcer's own clock: past its gap, a second line is said at once
     const host = document.createElement('div'); document.body.appendChild(host);

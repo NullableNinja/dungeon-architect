@@ -163,7 +163,7 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
     ? `${paid >= EMPIRE_RULES.trayHours ? `In-tray: ${Math.round(EMPIRE_RULES.trayHours * 60)} min of takings · full, waiting for you` : `In-tray ${Math.round(fullW)}% full · ${Math.round((EMPIRE_RULES.trayHours - paid) * 60)} min of room left`}. Branches fill it for ${Math.round(EMPIRE_RULES.trayHours * 60)} min after you leave, then wait. Nothing is lost.`
     : s.awayHours > OFFLINE.fullHours ? `Supervisors earn full pay while you play and for ${Math.round(OFFLINE.fullHours * 60)} min after you leave, then less and less: this stretch paid about ${Math.round(paid * 60)} min. They stop at ${s.capHours} h.` : null;
   const bar = tray || s.awayHours > OFFLINE.fullHours;
-  return <OverlayTurn.Provider value="away"><Drawer open onClose={onClose} title="While you were away" inline className="v8-away em-away">
+  return <OverlayTurn.Provider value="away"><Drawer open onClose={onClose} title="While you were away" inline modal className="v8-away em-away">{/* H1 h1-032: modal (the lead, Q3's B2) */}
         <p className="v1s4-away-why" data-away-why>{why}</p>
         {(news.length > 0 || shift) && <section className="v1p-news" aria-labelledby="v1p-news-h">
           <h3 className="v1p-news-h" id="v1p-news-h">Since you left</h3>

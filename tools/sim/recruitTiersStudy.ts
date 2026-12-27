@@ -22,7 +22,7 @@ export type TierPlayer = 'off' | 'on' | 'cycler' | 'notrial';
 export interface TierRun {
   seed: string; player: TierPlayer; hours: number;
   hires: number; merges: number; hiresPerH: number; mergesPerH: number;
-  /** Frontier desks filled (stationed ÷ stationed + empty), at 8 h and at the end. */
+  /** Frontier desks filled (stationed ÷ stationed + empty): the mean of every sample in hour 7–8 and in the last hour. */
   desks8: number; desksEnd: number;
   /** The first hour a legendary appeared while merges rose (merge-made), and merge-made legendaries by the end. */
   firstMergeLegendaryH: number | null; mergeLegendaries: number;
@@ -53,6 +53,7 @@ function worthKeeping(c: CompanyState, uid: string, fee: number): boolean {
   const d = c.dungeons.filter(x => !x.cleared).at(-1) ?? c.dungeons.at(-1)!;
   return fuel || emptyDesks(d, c) > 0;
 }
+const mean = (xs: number[]) => (xs.length ? Math.round(1000 * xs.reduce((a, b) => a + b, 0) / xs.length) / 1000 : 0);
 const legendaries = (c: CompanyState) => c.monsters.filter(m => monsterRarity(m) === 'legendary').length;
 
 export function tierStudy(seed: string, player: TierPlayer, hours = 40): TierRun {
@@ -72,7 +73,8 @@ export function tierStudy(seed: string, player: TierPlayer, hours = 40): TierRun
       return hireTier(c, i, { place: true });
     },
   };
-  let desks8: number | null = null, firstMergeLegendaryH: number | null = null, mergeLegendaries = 0;
+  const d8: number[] = [], dEnd: number[] = [];
+  let firstMergeLegendaryH: number | null = null, mergeLegendaries = 0;
   let lastMerges = 0, lastLeg = 0, last: CompanyState | null = null;
   try {
     const r = drive(seed, {
@@ -91,7 +93,8 @@ export function tierStudy(seed: string, player: TierPlayer, hours = 40): TierRun
         const merges = c.stats?.merges ?? 0, leg = legendaries(c);
         if (leg > lastLeg && merges > lastMerges) { mergeLegendaries += leg - lastLeg; firstMergeLegendaryH ??= at.h; }
         lastMerges = merges; lastLeg = leg;
-        if (desks8 === null && at.h >= 8) desks8 = deskShare(c);
+        if (at.h >= 7 && at.h < 8) d8.push(deskShare(c));
+        if (at.h >= hours - 1) dEnd.push(deskShare(c));
         last = c;
         return c === c0 ? undefined : { company: c, seconds: 0 };
       },
@@ -100,7 +103,7 @@ export function tierStudy(seed: string, player: TierPlayer, hours = 40): TierRun
     const hires = end?.stats?.hires ?? 0, merges = end?.stats?.merges ?? 0, h = r.activeHours;
     return {
       seed, player, hours: h, hires, merges, hiresPerH: hires / h, mergesPerH: merges / h,
-      desks8: desks8 ?? (end ? deskShare(end) : 0), desksEnd: end ? deskShare(end) : 0,
+      desks8: mean(d8), desksEnd: mean(dEnd),
       firstMergeLegendaryH, mergeLegendaries, deepest: r.final.deepest ?? 0,
       trialsStarted, trialsKept, trialsSent, soulBlocks,
     };

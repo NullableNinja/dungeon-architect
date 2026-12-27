@@ -64,7 +64,7 @@ export function useStickerDecor(c: CompanyState): ((tile: number) => ReactNode) 
   }, [stickers, instance, hitKey]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-const RaidStripLazy = lazy(() => import('./RaidStrip'));
+const RaidStripLazy = lazy(() => import('./lazyCore').then(m => ({ default: m.RaidStrip })));
 /** The strip over the roll controls (lazy chunk). Renders nothing unless an event runs on this frontier board. */
 export function EventRaidStrip({ company, act }: { company: CompanyState; act: Act }) {
   if (!eventRaidOn(company)) return null;

@@ -21,6 +21,8 @@ import { CONTENT, gearDef } from './content';
 import { GEAR_MAX_LEVEL } from './data';
 import type { ItemInstance, Rarity, Slot } from './types';
 import { repairHeroes } from './heroRepair';
+import { leapfrogOn } from './leapfrog';
+import { heroLevelCap } from './leapfrogHeroes';
 
 export const HEROES = {
   /** +3% power a level past Seniority's cap (10), the same step as Seniority itself. */
@@ -93,13 +95,22 @@ export const heroTrainCost = (c: CompanyState, card: string): number => Math.rou
 export function trainHero(c: CompanyState, card: string): CompanyState {
   on();
   if (!isHero(c, card)) throw new Error('Only a hero on the roster can train.');
+  if (heroCapped(c, card)) throw new Error(`Hero levels past ${heroLevelCap(c)} open with the next dungeon cleared.`);
   const cost = heroTrainCost(c, card);
   if (c.gold < cost) throw new Error(`Training costs ${cost} gold.`);
   const rec = heroOf(c, card);
   return put({ ...c, gold: c.gold - cost }, card, { ...rec, trained: (rec.trained ?? 0) + 1 });
 }
+/** Leapfrog: the hero is at its level cap (10 + 5 a dungeon cleared); false while leapfrog is off. */
+export const heroCapped = (c: CompanyState, card: string): boolean => leapfrogOn() && heroLevel(c, card) >= heroLevelCap(c);
 
 // ---------- gear ----------
+/** The gear the Blacksmith can forge for a hero, by slot (every gear design; `forgeHeroGear` takes any of them). */
+export const heroGearChoices = (): Record<Slot, string[]> => {
+  const out = { weapon: [], armor: [], trinket: [] } as Record<Slot, string[]>;
+  for (const g of CONTENT.gear) out[gearDef(g.id).slot].push(g.id);
+  return out;
+};
 /** The hero gear held (forged items, worn or spare). */
 export const heroGear = (c: CompanyState): ItemInstance[] => ladderOf(c).heroGear ?? [];
 /** Gold to forge a hero item of `rarity`. */
@@ -159,9 +170,12 @@ export const heroItemPct = (item: Pick<ItemInstance, 'rarity' | 'level'>): numbe
 export function heroPowerMult(c: CompanyState, card: string | undefined): number {
   if (!card) return 1;
   const rec = heroOf(c, card);
-  const past = Math.max(0, tripLevel(heroDays(c, card)) - HEROES.seniorityCap);
+  // Leapfrog: levels past the hero's cap do not count (trip levels first, then trained ones). Infinity while off.
+  const cap = heroLevelCap(c), trip = Math.min(tripLevel(heroDays(c, card)), cap);
+  const past = Math.max(0, trip - HEROES.seniorityCap);
+  const trained = Math.min(rec.trained ?? 0, Math.max(0, cap - trip));
   const items = Object.values(rec.gear ?? {}).map(uid => heroGear(c).find(i => i.uid === uid)).filter((i): i is ItemInstance => !!i);
-  const raw = HEROES.levelPct / 100 * (rec.trained ?? 0) + items.reduce((t, i) => t + heroItemPct(i), 0) / 100;
+  const raw = HEROES.levelPct / 100 * trained + items.reduce((t, i) => t + heroItemPct(i), 0) / 100;
   return (1 + HEROES.levelPct / 100 * past) * (1 + heroInvestBonus(raw));
 }
 

@@ -1,5 +1,5 @@
 import type { CompanyState } from './company';
-import { decodeSave, encodeSave } from './save';
+import { decodeSave, encodeSave, epochOf, PRE_EPOCH_SAVE, SAVE_EPOCH } from './save';
 
 /**
  * v1.0 W8 (docs/46_PLATFORM.md): the save code a player can copy out of Settings and paste back in, on this device or
@@ -18,7 +18,7 @@ export interface ExportNote { at: number; build?: string; playMs?: number }
 export interface CodeSummary { rank: number; dungeon: number; raids: number; gold: number; crew: number; playMs: number | null; exportedAt: number | null }
 export type ImportResult =
   | { ok: true; company: CompanyState; summary: CodeSummary }
-  | { ok: false; reason: 'empty' | 'not-a-save' | 'newer' | 'damaged'; message: string };
+  | { ok: false; reason: 'empty' | 'not-a-save' | 'newer' | 'damaged' | 'pre-epoch'; message: string };
 
 /** The code for a company: its save envelope with an `exported` note. */
 export function exportCode(company: CompanyState, note: ExportNote): string {
@@ -51,6 +51,7 @@ export function readCode(text: string): ImportResult {
   if (typeof version === 'number' && version > SAVE_VERSION) {
     return { ok: false, reason: 'newer', message: 'That code comes from a newer version of the game. Update this one first (Settings shows when a new version is ready), then import it.' };
   }
+  if (epochOf(envelope) < SAVE_EPOCH) return { ok: false, reason: 'pre-epoch', message: 'That code is from before the v1 fresh start, so it can’t be imported. Every company starts new in this version.' };
   let company: CompanyState;
   try { company = decodeSave(body); } catch (e) { return { ok: false, reason: 'damaged', message: `That save code can’t be loaded (${(e as Error).message})` }; }
   const note = readNote(envelope.exported);

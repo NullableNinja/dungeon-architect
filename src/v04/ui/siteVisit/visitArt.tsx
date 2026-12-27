@@ -10,10 +10,11 @@ import type { DayKind } from '../../engine/siteVisitData';
 import type { FoeSpec } from '../../engine/siteVisit';
 import type { ClassId, MonsterId, SkillId } from '../../engine/types';
 import { VISIT } from '../../engine/siteVisitData';
-import { premisesHalf, rivalOf } from '../../engine/siteVisitRivals';
+import { premisesHalf, rivalOf, type Rival } from '../../engine/siteVisitRivals';
 import { STAND_INS } from './standIns';
 import { eventById } from '../../engine/siteVisitEvents';
 import { v05File } from '../artFiles';
+import { TrueScaleCharacter, TrueScaleMonster } from '../trueScaleSprite'; // A1's trueScale (switch `trueScale`): scene actors only
 import { portraitStage, type PortraitPanel, type PortraitStage } from '../../engine/artLibrary';
 
 /**
@@ -24,8 +25,8 @@ import { portraitStage, type PortraitPanel, type PortraitStage } from '../../eng
 /** A room's stage: its URL, sign and biome; `plate` is the sign plate's centre in the stage's own pixels (`stage`, 960 × 640
  * for a landscape stage); `portrait` is set when a portrait panel (PS1+) draws the room. */
 export interface RoomArt { url: string | undefined; sign: string; biome: string; plate?: { x: number; y: number }; stage?: { w: number; h: number }; portrait?: PortraitStage }
-export function roomUrl(i: number, chapter: number): RoomArt {
-  const r = rivalOf(chapter);
+export function roomUrl(i: number, chapter: number, rival?: Rival): RoomArt {
+  const r = rival ?? rivalOf(chapter); // a ladder trip passes its C2 firm (premises and signs)
   // The days whose walk ends inside room i (day d stands at (d − 1) × DAY_W).
   const first = Math.ceil((i * ROOM_W) / DAY_W) + 1, last = Math.ceil(((i + 1) * ROOM_W) / DAY_W);
   const day = first;
@@ -162,6 +163,21 @@ export function FoeSprite({ foe, index, pose = 'idle', style }: { foe: FoeSpec; 
   const type = foe.art ?? foe.type;
   return <MonsterSprite look={pickMonsterLook(type, `sv:${type}:${index}`)} type={type} pose={pose} style={style} />;
 }
+/**
+ * A foe standing in the scene (SideScrollBattle): at true relative height while `trueScale` is on (A1's drop-ins, which
+ * fall back to fit-to-box when it is off). The Lord (a Director) has no strip and stays fit-to-box. Cards, portraits and
+ * sheets keep FoeSprite.
+ */
+export function SceneFoe({ foe, index, pose = 'idle' }: { foe: FoeSpec; index: number; pose?: 'idle' | 'action' }) {
+  if (foe.lord) return <DirectorSprite theme={foe.lord} crown={false} pose={pose} />;
+  if (foe.cls) return <span style={{ display: 'block', width: '100%', height: '100%', transform: 'scaleX(-1)' }}><TrueScaleCharacter look={foe.look ?? null} classId={foe.cls} pose={pose} /></span>;
+  const type = foe.art ?? foe.type;
+  return <TrueScaleMonster look={pickMonsterLook(type, `sv:${type}:${index}`)} type={type} pose={pose} />;
+}
+/** The contractor standing in the scene (the walk and the fight), at true scale while `trueScale` is on. */
+export const SceneAgent = ({ look, cls, pose = 'idle' }: { look: string; cls: ClassId; pose?: 'idle' | 'action' }) => <TrueScaleCharacter look={look} classId={cls} pose={pose} />;
+/** A monster standing in the scene (the Chaperone), at true scale while `trueScale` is on. */
+export const SceneMonster = TrueScaleMonster;
 /** A CEO's or elite's portrait for the map, the dossier and the intro cards (its roster stand-in, facing the card). */
 export function Portrait({ type }: { type: MonsterId }) {
   return <MonsterSprite look={pickMonsterLook(type, 'sv-portrait')} type={type} />;

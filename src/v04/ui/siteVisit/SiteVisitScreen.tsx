@@ -32,13 +32,13 @@ import { nextLadderLevel } from '../../engine/rivalLadder'; // S5: "Run it again
 import { SideScrollBattle, foeName } from './SideScrollBattle';
 import { CeoDoorSheet, DoorSheet, EventChoiceSheet, MenuSheet, PickSheet, PrizeSheet, RestSheet, Sheet, SkipContext, readMs, waitLabel } from './VisitSheets';
 import { eventById } from '../../engine/siteVisitEvents';
-import { AgentSprite, CardArt, DAY_W, DayIcon, FoeSprite, ROOM_W, floorStyle, linedUrl, roomUrl, secretRoom, signStyle, tapeUrl } from './visitArt';
+import { CardArt, SceneAgent, DAY_W, DayIcon, FoeSprite, ROOM_W, floorStyle, linedUrl, roomUrl, secretRoom, signStyle, tapeUrl } from './visitArt';
 import { doorwaysIn } from './doorways';
 import { CompetitorMap, DossierSheet, MapTopBar } from './CompetitorMap';
 import { MergerScene, setLine } from './BuildSheets';
 import { AgentsSheet, type FieldActions } from './FieldAgents';
 import { autoEquip, equip, mergeAll, recruitHero, recruitReferral, setChaperone, train } from '../../engine/siteVisitAgents';
-import { nextVoucherIn, secondOpinion, startIndustry } from '../../engine/siteVisit';
+import { nextVoucherIn, secondOpinion, startIndustry, visitRival } from '../../engine/siteVisit';
 import { abbreviate as abbr } from '../../engine/format';
 import { briefsAt, buyNode, claimBrief, hasNode, type TermId } from '../../engine/siteVisitMeta';
 import { FieldReportV2 } from './FieldReport';
@@ -156,7 +156,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
     } else if (phase === 'after') {
       // Sent home by the CEO: its last word (under the banner and in the notes) stays up long enough to read.
       const lead = v.last?.fight?.foes[0];
-      const said = v.stage === 'over' && v.ended?.home && v.last?.kind === 'boss' && lead?.role === 'lord' && !lead.lord ? rivalOf(v.chapter).ceo.lines?.victory : undefined;
+      const said = v.stage === 'over' && v.ended?.home && v.last?.kind === 'boss' && lead?.role === 'lord' && !lead.lord ? visitRival(v).ceo.lines?.victory : undefined;
       after(Math.max(s(PACE.bannerMs) + 300, said ? readMs(said, speed, s(PACE.introMs)) : 0), () => setPhase('sheet'));
     }
     else if (phase === 'sheet') {
@@ -218,7 +218,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
   const ghost = v ? dept?.best[String(v.chapter)] ?? 0 : 0;
   const dossier = v && hasNode(dept, 'an_3') ? foeDossier(v) : null;
 
-  const rival = rivalOf(v?.chapter ?? desk.chapter);
+  const rival = v ? visitRival(v) : rivalOf(desk.chapter); // C2: a ladder trip's firm
   const rootProps = { className: `sv-root ${reduced ? 'sv-rm' : ''}`, role: 'dialog', 'aria-modal': true, 'aria-label': 'Competitor Analysis', ref: box, tabIndex: -1, style: t, 'data-site-visit': '', 'data-phase': phase, 'data-stage': v?.stage ?? 'department' } as const;
   // v2 P8: the Field Agents page's actions (each a pure engine step on the company).
   const hire = (i: number) => applicants(company, Date.now())[i];
@@ -269,7 +269,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
     <div className="sv-app">
       <header className="sv-hud">
         <div className="sv-topline">
-          <button type="button" className="sv-icon-btn" aria-label="Menu: reduced motion, clock out, back to HQ" aria-haspopup="dialog" onClick={() => setMenu(m => !m)} data-menu>
+          <button type="button" className="sv-icon-btn" aria-label="Menu: reduced motion, clock out, back to the Tavern" aria-haspopup="dialog" onClick={() => setMenu(m => !m)} data-menu>
             <svg viewBox="0 0 24 24" fill="none" stroke="#F8F1E3" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           </button>
           <DayTrack v={v} phase={phase} />
@@ -281,7 +281,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         <World offset={offset} v={v} walking={phase === 'walk'} speed={speed} doors={!playing} secret={phase === 'secret'} />
         <div className="sv-floorshade" />
         {!(playing && battle) && <div className={`sv-actor sv-flip ${phase === 'walk' && !reduced ? 'sv-walking' : ''} ${v.stage === 'over' && v.ended?.home ? 'sv-ko' : ''}`} style={{ left: 34 }} data-unit="hero-idle" aria-hidden="true">
-          <div className="sv-shadow" /><div className="sv-spr"><AgentSprite look={v.agent.look} cls={v.agent.cls} /></div>
+          <div className="sv-shadow" /><div className="sv-spr"><SceneAgent look={v.agent.look} cls={v.agent.cls} /></div>
         </div>}
         {playing && battle && fightNow && phase !== 'intro' && phase !== 'phase' && <SideScrollBattle key={`${v.seed}:${v.last!.day}:${idx}`} battle={battle} foes={fightNow.foes} agent={v.agent} speed={speed} reduced={reduced} width={width} owned={fightNow.hero.owned}
           onHeroHp={setHeroHp} onDone={() => {
@@ -347,7 +347,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         <h2>Field notes</h2>
         <div className="sv-sheet-sub">Day {v.day} at {rival.name}. Petty cash {v.cash} &middot; Red Tape {v.redTape}{v.keycards ? ` \u00b7 Keycards ${v.keycards}` : ''}{v.opinions ? ' \u00b7 Second Opinion ready' : ''}</div>
         <ol className="sv-diary" data-diary-list>{notes.map((n, i) => <li key={`${n.d}:${i}`}><b>Day {n.d}</b> {n.s}</li>)}</ol>
-        <div className="sv-row"><button type="button" className="sv-btn" data-primary data-diary-close onClick={() => setDiary(false)}>Back to the visit</button></div>
+        <div className="sv-row"><button type="button" className="sv-btn" data-primary data-diary-close onClick={() => setDiary(false)}>Back to the visit</button></div>{/* the lead's ruling (docs/43): the Site Visit is a takeover with its own exits; this back is also a useBack step (Escape, the phone's Back) */}
       </Sheet>}
       {menu && <MenuSheet v={v} reduced={reduced} onReduced={setReduced} onClose={() => setMenu(false)} onLeave={onClose}
         onClockOut={() => { act(clockOut, 'stamp'); setMenu(false); setPhase('after'); }} preset={v.preset ?? 'balanced'} onPreset={p => act(c => setPreset(c, p, Date.now()))} />}
@@ -358,7 +358,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
 
 /** v2 P9, Foe Dossier (Analysis 3): the next fight the track can show, by name (the rival's elites and CEO are on file). */
 function foeDossier(v: SiteVisitState): string | null {
-  const r = rivalOf(v.chapter);
+  const r = visitRival(v);
   for (let d = v.day + 1; d <= v.day + 5; d++) {
     const k = previewKind(v, d) ?? fixedKind(d);
     if (k === 'elite') { const e = r.elites[((d - 1) % VISIT.bossDay) + 1 === 10 ? 0 : 1]!; return `Foe Dossier, day ${d}: ${e.name} and an aide${v.terms?.includes('aides') ? ' or two' : ''}. ${e.traitText}.`; }
@@ -389,7 +389,7 @@ function World({ offset, v, walking, speed, doors, secret = false }: { offset: n
   const rooms = Array.from({ length: 4 }, (_, k) => first + k);
   const here = agentRoom(offset), hidden = secret ? secretRoom(roomUrl(here, chapter).biome) : null;
   return <div className="sv-world" aria-hidden="true" style={{ transform: `translateX(${-offset}px)`, transition: walking ? `transform ${Math.round(PACE.walkMs / speed)}ms ease-in-out` : 'none' }}>
-    {rooms.map(i => { const r = roomUrl(i, chapter); return <div key={i} className="sv-room" data-portrait={r.portrait ? '' : undefined} style={{ left: i * ROOM_W, ...(r.url ? { backgroundImage: `url("${r.url}")` } : {}) }}>
+    {rooms.map(i => { const r = roomUrl(i, chapter, visitRival(v)); return <div key={i} className="sv-room" data-portrait={r.portrait ? '' : undefined} style={{ left: i * ROOM_W, ...(r.url ? { backgroundImage: `url("${r.url}")` } : {}) }}>
       <span className="sv-sign" style={r.plate ? signStyle(r.plate, r.stage) as CSSProperties : undefined}>{r.sign.toUpperCase()}</span></div>; })}
     {/* PS1+: the Bullseye's secret room replaces the room the agent stands in while its event plays. */}
     {hidden?.url && <div className="sv-room sv-room-secret" data-portrait={hidden.portrait ? '' : undefined} style={{ left: here * ROOM_W, backgroundImage: `url("${hidden.url}")`, zIndex: 1 }} />}{/* above the walk rooms (inline: no older sheet gains a selector) */}
@@ -493,7 +493,7 @@ function IntroCard({ v, seed, read, onSkip }: { v: SiteVisitState; seed: string;
   const foe = v.last?.fight?.foes[0];
   if (!foe) return null;
   const kind = v.last!.kind;
-  const r = rivalOf(v.chapter);
+  const r = visitRival(v);
   const lord = foe.lord;
   const ceo = foe.role === 'lord' && !lord;
   const acting = ceo && v.day > VISIT.bossDay;
@@ -523,7 +523,7 @@ function traitText(v: SiteVisitState, foe: FoeSpec): string {
 }
 /** The CEO's phase card between two chained fights (docs/58 §8.3): the new special in one line. */
 function PhaseCard({ v, phase, onSkip }: { v: SiteVisitState; phase: 2; onSkip: () => void }) {
-  const r = rivalOf(v.chapter);
+  const r = visitRival(v);
   const line = phaseLine(v, phase);
   const quote = ceoPhaseQuote(v);
   return <button type="button" className="sv-intro sv-phasecard" data-phase-card={phase} onClick={onSkip} aria-label={`${line}${quote ? ` "${quote}"` : ''} Tap to go on.`}>
@@ -545,7 +545,7 @@ function Banner({ v }: { v: SiteVisitState }) {
     text = 'SENT HOME'; tone = 'lose'; sub = `Day ${v.day}`;
     // Sent home by the CEO: its last word under the banner (the copy's victory line; the notes have it too).
     const lead = log?.fight?.foes[0];
-    if (log?.kind === 'boss' && lead?.role === 'lord' && !lead.lord) said = rivalOf(v.chapter).ceo.lines?.victory ?? '';
+    if (log?.kind === 'boss' && lead?.role === 'lord' && !lead.lord) said = visitRival(v).ceo.lines?.victory ?? '';
   }
   else if (log?.fight) {
     text = log.kind === 'boss' ? (log.fight.foes[0]?.lord ? 'LORD DOWN' : 'CEO DOWN') : log.kind === 'elite' || log.kind === 'ambush' ? (log.fight.foes[0]?.cls ? 'NEMESIS DOWN' : 'ELITE DOWN') : 'VICTORY';
@@ -557,3 +557,5 @@ function Banner({ v }: { v: SiteVisitState }) {
 }
 
 export { maxHpOf };
+/** K1 bundle pass: the Competitor room starts a ladder trip through this chunk, so the engine and the screen it opens are one download. */
+export { startAgentVisit } from '../../engine/siteVisit';

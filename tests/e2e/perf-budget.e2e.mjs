@@ -67,10 +67,13 @@ async function oneRun(browser, use, name) {
         const want = /^(open the doors|bring it on|skip tip|got it|skip tour|resume|file these|back to work|back to the dungeon)$/i;
         for (const b of document.querySelectorAll('button')) if (want.test((b.textContent ?? '').trim()) && b.getClientRects().length && !b.disabled) { b.click(); return 'tap'; }
         if (!document.querySelector('.v5-raid')) {
-          const go = document.querySelector('nav[aria-label="Main"] .k-gobar-go'); // K1 GO bar: GO is Defend on Dungeons
-          if (!go) document.querySelector('nav[aria-label="Main"] button.v10-defend')?.click();
-          else if (/^(defend|resume-raid)$/.test(go.dataset.go ?? '')) go.click();
-          else document.querySelector('.tw-card[data-hub="dungeons"]')?.click();
+          // K1 GO bar (the only bar since ad2ebc0b): GO is Defend on the Dungeons page and Resume while a raid waits;
+          // elsewhere, the Town's Dungeons card (its button) opens the Dungeons page, and Town gets there first.
+          const go = document.querySelector('nav.k-gobar .k-gobar-go');
+          const card = document.querySelector('.tw-card[data-hub="dungeons"] .tw-card-body');
+          if (go && /^(defend|resume-raid|away-collect)$/.test(go.dataset.go ?? '')) go.click(); // H1 h1-031: with the away sheet up GO is its Collect all
+          else if (card) card.click();
+          else document.querySelector('nav.k-gobar .k-gobar-town')?.click();
         }
         return document.querySelector('.v5-raid') ? 'raid' : 'outside';
       });

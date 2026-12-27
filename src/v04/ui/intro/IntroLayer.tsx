@@ -16,6 +16,8 @@ import { useGuideTurn } from '../guide/queue';
 import { DisplayHeading, KitButton, Panel } from '../kit';
 import './intro.css';
 import { cue } from '../music';
+import { actsOn } from '../../engine/acts/state';
+import { ACTS } from '../../engine/acts/content'; // C3: lazy like this layer
 
 type Update = (fn: (c: CompanyState) => CompanyState) => void;
 export interface IntroLayerProps {
@@ -62,11 +64,13 @@ export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
 /** b0: a joke, a job, a button. */
 function PremiseCard({ onDefend, onSkip }: { onDefend: () => void; onSkip: () => void }) {
   const title = useId();
-  return <section className="ix-card ix-premise k-frame" role="dialog" aria-modal="true" aria-labelledby={title}>
+  // C3 (docs/90): with the acts on, Act 1's opening cards are the premise, so the player dismisses one premise, not two.
+  const lines = actsOn() ? ACTS[0]!.intro_cards : null;
+  return <section className="ix-card ix-premise k-frame" role="dialog" aria-modal="true" aria-labelledby={title} {...(lines ? { 'data-act-card': 'a1.intro' } : {})}>
     <Panel as="div" className="ix-card-body">
-      <small className="ix-card-from">Head Office</small>
-      <DisplayHeading level={1} size="title" id={title} className="ix-card-title">{PREMISE.title}</DisplayHeading>
-      <p className="ix-card-line">{PREMISE.line}</p>
+      <small className="ix-card-from">{lines ? 'Act 1 · Head Office' : 'Head Office'}</small>
+      <DisplayHeading level={1} size="title" id={title} className="ix-card-title">{lines ? lines[0]!.title : PREMISE.title}</DisplayHeading>
+      {lines ? lines.map(l => <p key={l.title} className="ix-card-line">{l.body}</p>) : <p className="ix-card-line">{PREMISE.line}</p>}
     </Panel>
     <div className="ix-card-actions">
       <KitButton variant="primary" wide autoFocus className="ix-go" data-intro="defend" onClick={onDefend}>{PREMISE.action}</KitButton>
