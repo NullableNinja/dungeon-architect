@@ -13890,3 +13890,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Size (I1):** the line, the detail card, the panel, `goTaskHub` (moved out of `hub.ts`), `panTo`, `compact.json` and `compact.css` (moved out of `town.css`) are now the lazy `town/Compact.tsx` chunk, fetched at start only with `townCompact` on. The shared card helpers move to `town/cardArt.ts`. Entry JS for the Town part: +468 B gzip over the pre-compact base (557,793 → 558,261).
 - `newPlayer.ts`: imports in v1-ui's order (buildings, then acts), so the merge conflict stops recurring (I1).
 - Gates: tsc 0; vitest 4,413 passed, 0 failed (v1-town 43); e2e town, a11y and nav-depth in both builds (see -079 for the full run). [Work log](worklogs/claude/20261227-claude-v1-town-078.md).
+
+<!-- change: 20261227-claude-v1-town-079 -->
+### 20261227-claude-v1-town-079 — calm raid: its band, action zone and menu in their own chunk (docs/96)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on I1's 0.5 KB-per-push rule.
+- `raid/Calm.tsx` becomes a lazy chunk, fetched at start only with `raidCalm` on. It now holds:
+  - the status band (`CalmBand`: line 1, the party line, the document mark);
+  - its own ⋯ menu (Party file, Threat read, Board speed 1×/2×, Board legend, Leave) and the step from 4× down to 2×;
+  - the action zone (`CalmAction`, which takes the moment and works out the prompt).
+- `RaidView.tsx` keeps only the wiring. `PartyPanel` gains `drawerOnly`, and the party file is split out as `PartyFile`.
+- Entry JS for the raid part: +463 B over the same base. Head total: 557,793 → 558,724 (+931; Town +468, raid +463). No behaviour change from -077.
+- Gates: tsc 0; vitest 4,413 passed, 0 failed (v1-raid-calm 9, v1-town 43). E2E (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-gobar-layout, k1-gobar-sticky, k1-one-primary, results, s2-statement-scroll): 70/70 live; 69/70 in preview, where the remaining failure is -077's known S2/E3 board axe item. [Work log](worklogs/claude/20261227-claude-v1-town-079.md).

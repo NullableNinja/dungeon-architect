@@ -7,7 +7,7 @@ import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-ins for the fixtures; the browser project has no Node types.
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
 import { decodeSave } from '../src/v04/engine/save';
@@ -19,6 +19,13 @@ import { overlays } from '../src/v04/ui/shell/overlay';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
+// The band and the action zone are their own chunk (React.lazy): resolve it once, so every render below draws them at once.
+beforeAll(async () => {
+  setFeature('raidCalm', true);
+  const h = document.createElement('div'); document.body.appendChild(h); const r = createRoot(h);
+  await reactAct(async () => { r.render(<RaidView company={mid()} act={() => {}} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />); await import('../src/v04/ui/raid/Calm'); await new Promise(res => setTimeout(res, 0)); });
+  reactAct(() => r.unmount()); h.remove(); setFeature('raidCalm', null); overlays.reset();
+});
 beforeEach(() => { overlays.reset(); localStorage.clear(); setFeature('raidCalm', true); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; overlays.reset(); setFeature('raidCalm', null); });
 const mount = (c: CompanyState, speed = 1, onSpeed: (s: number) => void = () => {}) =>
