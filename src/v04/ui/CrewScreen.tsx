@@ -58,6 +58,8 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
   const [file, setFile] = useState<string | null>(null);
   const [fileTab, setFileTab] = useState<FileTab>('gear');
   const [mergersOpen, setMergersOpen] = useState(() => takeCrewRequest('merge')); // S7's HR place: the Mergers section, open
+  const [toRecruit] = useState(() => takeCrewRequest('recruit')); // S7's hiring actions: land on the Recruit section
+  useEffect(() => { if (!toRecruit) return; const id = requestAnimationFrame(() => jump('mx-recruit')); return () => cancelAnimationFrame(id); }, [toRecruit]);
   const [sheet, setSheet] = useState<'filter' | 'post' | 'merge' | 'fill' | 'help' | null>(null);
   const [pop, setPop] = useState<'sort' | 'actions' | null>(null);
   const sortBtn = useRef<HTMLButtonElement>(null), actionsBtn = useRef<HTMLButtonElement>(null);

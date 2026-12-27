@@ -245,7 +245,14 @@ describe('The monster file: every action is the engine call', () => {
     const m = strongest.find(x => postOf(c8, x.uid) && !(c8.raid?.stage === 'battle' && postOf(c8, x.uid)!.n === c8.raid.dungeon))!;
     openFile(m.uid);
     click($('[data-file-post]'));
-    expect(dialog(`Post ${m.name}`)).toBeTruthy();
+    // v1.0 S3: no sheet on a sheet - posting is a step inside the one monster sheet
+    expect(dialog(`Post ${m.name}`)).toBeFalsy();
+    expect($('[data-file-step="post"]')!.getAttribute('aria-label')).toBe(`Post ${m.name}`);
+    expect(document.activeElement).toBe($('[data-file-back]'));
+    expect($('[data-file-tab]')).toBeNull();
+    click($('[data-file-back]'));
+    expect($('[data-file-step]')).toBeNull();
+    click($('[data-file-post]'));
     click($('[data-post-to="0"]'));
     expect(live.c).toEqual(unstation(c8, m.uid));
     click($('[data-file-post]'));

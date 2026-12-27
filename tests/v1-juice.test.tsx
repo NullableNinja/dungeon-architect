@@ -27,7 +27,7 @@ import { anyDrawerOpenNow } from '../src/v04/ui/paper';
 import { onSfx, play, setSoundEnabled, type Sfx } from '../src/v04/ui/sound';
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import { RaidView } from '../src/v04/ui/RaidView';
-import { TavernScreen } from '../src/v04/ui/TavernScreen';
+import { HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hiring is the HiringBoard (the Mixer's Recruit; the Tavern is adventurers)
 import type { Act } from '../src/v04/ui/act';
 import type { MonsterInstance } from '../src/v04/engine/types';
 import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
@@ -337,10 +337,10 @@ describe('R-014 Welcome aboard', () => {
     vi.useFakeTimers();
     let c: CompanyState = { ...newCompany('welcome'), gold: 10_000 };
     const act: Act = fn => { c = fn(c); };
-    mount(<TavernScreen company={c} act={act} />);
+    mount(<HiringBoard company={c} act={act} />);
     click(host.querySelector('[data-candidate] .v4-buy'));
     advance(1);
-    mount(<TavernScreen company={c} act={act} />);
+    mount(<HiringBoard company={c} act={act} />);
     const card = document.querySelector('[data-welcome]')!;
     expect(card).toBeTruthy();
     const m = c.monsters.at(-1)!;

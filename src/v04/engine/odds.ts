@@ -72,7 +72,7 @@ let budgetMs: number | null = null;
 /** The browser sets 0 at boot (main.tsx): no scratch raid inside a task. Null (tests, simulators): every read at once. */
 export function setOddsBudget(ms: number | null): void { budgetMs = ms; }
 /** Reads still being built: the cell, and where its result goes. */
-const jobs = new Map<Cell, { c: CompanyState; key: string }>();
+const jobs = new Map<Cell, { c: CompanyState; key: string } | null>();
 const jobOf = new WeakMap<CompanyState, Map<string, Cell>>();
 let jobCount = 0;
 /** Moves whenever the deferred reads are all in. */
@@ -111,7 +111,7 @@ function pump(): void {
     if (next.done) { pumping = false; return; }
     const [cell, to] = next.value;
     if (stepCell(cell)) {
-      jobs.delete(cell); setCache(to.c, to.key, cell.done!);
+      jobs.delete(cell); if (to) setCache(to.c, to.key, cell.done!);
       const now = Date.now();
       if (!jobs.size && (bumps = bumps.filter(b => now - b < 5000)).length < 8) { bumps.push(now); version += 1; for (const fn of [...listeners]) fn(); }
     }
@@ -152,6 +152,8 @@ export function oddsOf(parts: readonly (OddsSim | null)[]): RaidOdds | null {
  */
 interface Cell { c: CompanyState; sims: number; next: number; wins: number; worn: number; ran: number; done: RaidOdds | null | undefined }
 const cells = new Map<string, Cell>();
+/** The newest finished read per raid (its seed): shown while the read for the raid's new state is still being built. */
+const lastRead = new Map<string, RaidOdds | null>();
 const CELLS_KEPT = 48;
 /** Raid fields that move the party or show a choice, and never change a boss fight (as ui/raid/odds.ts nextGateRead). */
 const MOVE_ONLY = new Set(['log', 'pos', 'turn', 'moves', 'fork', 'offer', 'build', 'memo', 'battle', 'context', 'sack', 'pot', 'laps', 'burnt', 'netted', 'lastRoll', 'stage', 'bones']);
@@ -183,6 +185,7 @@ function stepCell(cell: Cell): boolean {
   cell.next += 1;
   if (cell.next < cell.sims) return false;
   cell.done = cell.ran ? { win: cell.wins / cell.ran, worn: cell.worn / cell.ran } : null;
+  if (cell.c.raid) { lastRead.set(cell.c.raid.seed, cell.done); if (lastRead.size > CELLS_KEPT) lastRead.delete(lastRead.keys().next().value!); }
   return true;
 }
 /** Every play-out at once (tests, and any caller that must have the number now). */
@@ -197,17 +200,22 @@ export function raidOddsLive(c: CompanyState, sims = ODDS_SIMS): RaidOdds | null
 function fileDoors(started: CompanyState, sims: number, odds: RaidOdds | null): void {
   if (!started.raid) return;
   const cell = cellFor(started, sims);
-  if (cell.done === undefined) { cell.done = odds; cell.next = sims; }
+  if (cell.done === undefined) { cell.done = odds; cell.next = sims; lastRead.set(started.raid.seed, odds); }
 }
 
-/** The cached live read only (undefined until read), and a read a screen assembled from `oddsSim` parts (S2, Q3 perf). */
-// H1 h1-020: backed by the fight-state cells, so S2's sliced HUD read is kept per boss-fight state (not per raid object)
-// and finds Defend's own read at the doors.
-export const peekRaidOddsLive = (c: CompanyState): RaidOdds | null | undefined => (c.raid ? cellFor(c, ODDS_SIMS).done : undefined);
-export function primeRaidOddsLive(c: CompanyState, odds: RaidOdds | null): void {
-  if (!c.raid) return;
-  const cell = cellFor(c, ODDS_SIMS);
-  if (cell.done === undefined) { cell.done = odds; cell.next = ODDS_SIMS; }
+/**
+ * The HUD's read (the lead's ruling, h1-020): plays at most `steps` scratch raids now (the HUD asks for none) and queues
+ * the rest for the idle pump, which moves `oddsVersion` when it is done. Returns the read for the raid as it stands once
+ * complete, else the raid's newest finished read (`pending`), else null. At the doors it is Defend's own read.
+ */
+export function raidOddsStep(c: CompanyState, steps = 0, sims = ODDS_SIMS): { odds: RaidOdds | null; pending: boolean } {
+  const r = c.raid;
+  if (!r || !r.heroes.some(h => h.hp > 0)) return { odds: null, pending: false };
+  const cell = cellFor(c, sims);
+  for (let i = 0; i < steps && cell.done === undefined; i++) stepCell(cell);
+  if (cell.done !== undefined) return { odds: cell.done, pending: false };
+  if (!jobs.has(cell)) { jobs.set(cell, null); pump(); }
+  return { odds: lastRead.get(r.seed) ?? null, pending: true };
 }
 
 /** The three-level band every surface shows: Likely win / Favoured (≥ 75%), Even (≥ 50%), Long odds / Risky. */

@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { getStronger } from '../src/v04/engine/advice';
-import { nextRaidOdds, oddsVersion, peekRaidOddsLive, raidOddsLive, setOddsBudget, subscribeOdds } from '../src/v04/engine/odds';
+import { nextRaidOdds, oddsVersion, raidOddsLive, raidOddsStep, setOddsBudget, subscribeOdds } from '../src/v04/engine/odds';
 import { dismissOutcome, rollDie, startRaid } from '../src/v04/engine/raid';
 import { decodeSave } from '../src/v04/engine/save';
 import type { CompanyState } from '../src/v04/engine/company';
@@ -27,11 +27,11 @@ describe('live raid odds', () => {
     const base = dismissOutcome(load('8h')), n = frontier(base);
     const doors = nextRaidOdds(base, n);
     const started = startRaid(base, n);
-    expect(peekRaidOddsLive(started)).toEqual(doors); // no scratch raid needed at the doors
+    expect(raidOddsStep(started, 0)).toEqual({ odds: doors, pending: false }); // no scratch raid needed at the doors
     const moved = rollDie(started, 0);
     const fightSame = moved.raid!.gatesDone === started.raid!.gatesDone && JSON.stringify(moved.raid!.heroes) === JSON.stringify(started.raid!.heroes);
     expect(fightSame, 'a plain roll changes no fight input here').toBe(true);
-    expect(peekRaidOddsLive(moved)).toEqual(doors);
+    expect(raidOddsStep(moved, 0)).toEqual({ odds: doors, pending: false });
   });
 });
 
