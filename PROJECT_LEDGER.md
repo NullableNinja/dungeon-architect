@@ -11673,6 +11673,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - `--sv-fine-ink`: light on `.sv-tabpage`, dark on `.sv-sheet`. The node buttons have no aria-label any more (name from content, effect via aria-describedby). The Division tab has a visually hidden h2. [Work log](worklogs/claude/20261227-claude-v1-s5-058.md).
 
+<!-- change: 20261227-claude-v1-s5-059 -->
+### 20261227-claude-v1-s5-059 — features.ts (lead-owned, on the lead's instruction): v0.36.1 demo set live: intro, names2, recruitTiers, trueScale, leapfrog and rivalLadder default on
+- Date: 2026-12-27 UTC. Actor: Claude (S5) for the lead. Branch: claude/v1-s5 → DEMO-1.
+- Six switches go from P to true. Other streams' tests that fail with them on are listed in the work log for DEMO-1. [Work log](worklogs/claude/20261227-claude-v1-s5-059.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
