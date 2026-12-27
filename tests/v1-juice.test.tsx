@@ -31,6 +31,11 @@ import { HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hi
 import type { Act } from '../src/v04/ui/act';
 import type { MonsterInstance } from '../src/v04/engine/types';
 import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
+// v0.36.1 (S3): this file tests the legacy Tavern board; Recruit tiers (live from v0.36.1) are tests/s3-recruit-tiers.test.tsx
+import { afterAll as afterAllTiers, beforeAll as pinTiersOff } from 'vitest';
+import { setFeature as setTiers } from '../src/v04/engine/features';
+pinTiersOff(() => setTiers('recruitTiers', false));
+afterAllTiers(() => setTiers('recruitTiers', null));
 beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

@@ -262,3 +262,34 @@ describe('trial pacing and desks (the lead after Q2’s guard)', () => {
     expect(postOf(gone, 'm:spare')?.n).toBe(n);
   });
 });
+
+describe('v0.36.1: tiers live (vouchers, the walkthrough)', () => {
+  afterEach(() => { setFeature('intro', null); });
+  it('a voucher never buys a tier that is not for sale (legendary and up show no voucher button)', () => {
+    setFeature('recruitTiers', true);
+    const html = renderToStaticMarkup(<HiringBoard company={{ ...board(), exitVouchers: 2 }} act={() => {}} />);
+    const card = (r: string) => html.split('<article').find(x => x.includes(`data-rarity="${r}" class="v4-candidate`))!.split('</article>')[0]!;
+    expect(card('legendary')).not.toContain('data-voucher-hire');
+    expect(card('mythic')).not.toContain('data-voucher-hire');
+    expect(card('rare')).toContain('data-voucher-hire');
+  });
+  it('during the Dungeon 1 walkthrough a common is a plain hire (no trial), so b4 stays done', () => {
+    setFeature('recruitTiers', true); setFeature('intro', true);
+    const start: CompanyState = { ...board(), intro: { beat: 'b4' } as unknown as CompanyState['intro'] };
+    const html = renderToStaticMarkup(<HiringBoard company={start} act={() => {}} />);
+    expect(html).not.toContain('data-trial-start');
+    const live = { c: start };
+    function Live() {
+      const [c, setC] = useState(start);
+      const act: Act = fn => setC(cur => { live.c = fn(cur); return live.c; });
+      return <HiringBoard company={c} act={act} />;
+    }
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    reactAct(() => root.render(<Live />));
+    reactAct(() => host.querySelector<HTMLButtonElement>('[data-rarity="common"] .v4-buy')!.click());
+    expect(live.c).toEqual(hireTier(start, 0)); // a real hire, unplaced for the "post X" beat
+    expect(trialsOf(live.c)).toEqual([]);
+    reactAct(() => root.unmount());
+  });
+});

@@ -34,7 +34,7 @@ export const FEATURES = {
   /** Competitor Analysis as a 1,000-level rival ladder of 30-day trips (Tommy, 2026-12-27; engine/rivalLadder.ts). */
   rivalLadder: P,
   /** v1.0 S3 (doc 43, Tommy's model): Recruit tiers at the Monster Mixer (engine/recruitTiers.ts); no economy change until Q2 signs off. */
-  recruitTiers: P,
+  recruitTiers: true, // live from v0.36.1 (the lead, for Tommy); Q2's guards green on 357b87db
   /** A1 (Tommy, 2026-12-27): characters at true relative heights (content/looks/sizes.json) where a caller asks for `trueScale`. */
   trueScale: P,
   /** names2 (lead, from Tommy 2026-12-27): new name pools, tagged hero names and titles that match them (engine/names2.ts). New names only. */
