@@ -4,10 +4,14 @@
  * keepTrial and sendHome live in trials.ts, loaded with the Monster Mixer.
  */
 import type { CompanyState, TrialShift } from './company';
-import { unstation } from './dungeon';
+import { postOf, unstation } from './dungeon';
+import { staffAll } from './staffing';
 
 export const onTrial = (c: Pick<CompanyState, 'trials'>, uid: string): boolean =>
   Array.isArray(c.trials) && c.trials.some(t => !!t && t.uid === uid);
+/** The shift is over and they're not kept: off duty (Post idle and the staffing plan pass them over). */
+export const trialOver = (c: Pick<CompanyState, 'trials'>, uid: string): boolean =>
+  Array.isArray(c.trials) && c.trials.some(t => !!t && t.uid === uid && !!t.ended);
 
 /** The trials a save holds, repaired: well-formed, one per monster still on the payroll. */
 export function trialsOf(c: Pick<CompanyState, 'trials' | 'monsters'>): TrialShift[] {
@@ -24,18 +28,23 @@ export const withTrials = (c: CompanyState, trials: TrialShift[]): CompanyState 
 
 /**
  * The end of a raid (one line in `finishRaid`): every running trial has worked its shift; it ends, and the monster goes
- * to the break room to wait for keep or send home. A save with no trials comes back unchanged (the same object).
+ * to the break room to wait for keep or send home. Its desk refills at once from idle crew (the Post idle rule; the lead:
+ * a seat never waits for the board). A save with no trials comes back unchanged (the same object).
  */
 export function tickTrials(c: CompanyState): CompanyState {
   const trials = trialsOf(c);
   if (!trials.length) return c;
   let next: CompanyState = c;
+  const desks = new Set<number>();
   const ticked = trials.map(t => {
     if (t.ended) return t;
     const raids = t.raids + 1;
     if (raids < 1) return { ...t, raids };
-    next = unstation(next, t.uid);
+    const at = postOf(next, t.uid);
+    if (at) { desks.add(at.n); next = unstation(next, t.uid); }
     return { ...t, raids, ended: true };
   });
-  return withTrials(next, ticked);
+  next = withTrials(next, ticked);
+  for (const n of desks) next = staffAll(next, { only: n }).company;
+  return next;
 }

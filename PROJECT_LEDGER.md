@@ -11806,3 +11806,308 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-c2-sync-001 -->
 ### 20261227-codex-c2-sync-001 — Sync the C2 checkpoint with Doc 43
 - Date: 2026-12-27 UTC. Actor: Codex. Merged the documentation-only v1-build revision `8665e93d` into `codex/c2`, preserving both histories. C2 scope and level ordering stay within the approved queue contract. [Work log](worklogs/codex/20261227-codex-c2-sync-001.md).
+
+<!-- change: 20261227-claude-demo1-059 -->
+### 20261227-claude-demo1-059 — v0.34.2, corrected: S3 039786e2 (keep fee 1.0×), K1's −9 KB pass, E9 two sides (`leapfrog: P`), Q2 guards, release branch merged back
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 110cefa9 (demo1-058). That head carried S3 9c38dd51, the keep-fee change; the lead was told not to release it.
+- Merged:
+  - the release branch focused-ptolemy @ 87a333c3 (the v0.34.0 live record and 0.34.1);
+  - k1 @ ce7ba96d (the wallet and manage sheets as chunks, 5-character art hashes: −9,025 B);
+  - s3 @ 039786e2 (reverts 9c38dd51: keep fee 1.0×, `TRIAL_RULES = { max: 2, perRefresh: 1 }`, the same code as 357b87db);
+  - E9 @ 24552e4a (two sides; Q2 green 36/36, while a03c3358 is not yet confirmed);
+  - q2 @ 1b9b59e8 (the two-sides and recruit-tier guards, and the studies).
+- features.ts: `leapfrog: P` (on in preview, off live) as the lead's one-line approved change; `recruitTiers` stays P.
+- Evidence:
+  - tsc 0; vitest 4078 passed, 0 failed. On the first run tests/v1-intro-wiring "raid 1 is won…" failed once; it passed on the re-run and alone (about 600 ms), and E6 has been told.
+  - Entry JS 563,350 / 575,000.
+  - Full e2e, live build with the GO bar on (phone + small): 178 passed, 2 skipped, 0 failed (15.3 min).
+  - Preview e2e on 110cefa9: 177 passed, 1 failed (a11y:214, Big Call, S2's board framing, already known), 4 skipped. That run's test files changed under it during the merges, so the total is indicative.
+  - [Work log](worklogs/claude/20261227-claude-demo1-059.md).
+
+<!-- change: 20261227-claude-demo1-058 -->
+### 20261227-claude-demo1-058 — v0.34.2: S5 PS1 portraits and Site Visit map fix, A1 trueScale and look tags, E6 names2, S3 trial limits (each self-funded on the entry)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base bb637b23 (0.34.1).
+- Merged: s5 @ 4201106e, a1 @ ddc2cb2a, e6 @ dbfd3436 and s3 @ 9c38dd51. The version is bumped to 0.34.2 on the lead's instruction ("that round is v0.34.1, or v0.34.2 if the K1-only round ships first").
+- Resolutions:
+  - features.ts keeps `goBar: true` and `recruitTiers`, and adds `trueScale: P` and `names2: P`.
+  - S5's conflicts go to v1-demo's side, except tests/e2e/session.mjs, which takes I1's `/^(company|hq)$/` Company check.
+  - nav-depth: the Trial shifts and Mergers todos are removed (S7's one-name places have landed), and the stale aliases "Temp Agency" and "HR" are dropped.
+- Not yet in: K1's −9,025 B entry pass, which has not been pushed.
+- Evidence:
+  - tsc 0; vitest 4060 passed, 0 failed (plus the 3 nav-depth rows now passing).
+  - Entry JS 571,639 / 575,000 (S5, A1 and E6 net negative); entry CSS 104,249.
+  - Full e2e, live build with the GO bar on (phone + small): 178 passed, 2 skipped, 0 failed (16.7 min).
+  - [Work log](worklogs/claude/20261227-claude-demo1-058.md).
+
+<!-- change: 20261227-claude-demo1-057 -->
+### 20261227-claude-demo1-057 — version 0.34.1 (the lead's instruction): the K1-only round on top of v0.34.0
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). The lead said: "Ship the K1-only round as v0.34.1 when e2e is 0 failed (bump to 0.34.1)." This commit only changes package.json and package-lock.json, from 0.34.0 to 0.34.1, on 6994e496 (demo1-056).
+- Evidence:
+  - tsc 0; vitest 4001 passed, 0 failed after the bump.
+  - Full live e2e on 6994e496 (goBar on): 178 passed, 2 skipped, 0 failed. The version string does not change behaviour.
+  - [Work log](worklogs/claude/20261227-claude-demo1-057.md).
+
+<!-- change: 20261227-claude-v1-s5-046 -->
+### 20261227-claude-v1-s5-046 — S5: Competitor Analysis rooms lose the divider post and take portrait stages when they exist (sign on the plate, actors on the floor); the sign follows `cover` at any scene height
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Wired from A1's intake (fbffa6a7).
+- `stages/portrait/<biome>-<panel>.webp` plus `artLibrary.json portraitStages` win over the landscape stage, which stays as the fallback. `--sv-floor` puts actors on the panel's floor. On today's 608 px scenes the sign hung below its plate; it now sits on it.
+- [Work log](worklogs/claude/20261227-claude-v1-s5-046.md).
+
+<!-- change: 20261227-claude-v1-s5-047 -->
+### 20261227-claude-v1-s5-047 — S5: Head Office · Market Intel: one tap sells all Intel held (E9's sellIntel), while the rival ladder is on
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- `#ho-intel` (data-section "intel", with a jump chip) shows "You hold N Intel" and the rate, plus "Sell all · N Intel" with "+gold" underneath. It is disabled with 0 Intel.
+- Gates: full vitest green, e2e phone 89 passed, e2e small 48 passed. [Work log](worklogs/claude/20261227-claude-v1-s5-047.md).
+
+<!-- change: 20261227-claude-v1-s5-048 -->
+### 20261227-claude-v1-s5-048 — S5: one portrait-stage implementation: the lead's PS1 wiring (claude/v1-ps1-wire) merged with S5's maths; feet on the floor_y row
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → DEMO-1 and I1, in place of claude/v1-ps1-wire.
+- Kept: PR #94's panels and metadata, `portraitPanel`/`secretRoom`, the CEO and secret rooms, and ps1-portrait-wiring. Also kept: no divider post, and signStyle/floorStyle at any scene height. Feet stand on `floor_y`, as Tommy approved.
+- Dropped: `portraitStyle` and its CSS-variable rules (a second implementation of the same maths). [Work log](worklogs/claude/20261227-claude-v1-s5-048.md).
+
+<!-- change: 20261227-claude-v1-s5-049 -->
+### 20261227-claude-v1-s5-049 — S5: Market Intel lists the Head Office Intel bonuses (buyHqBonus) as buy rows, cheapest first
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- Each row shows "Name · Lv n/max", the effect, and Buy +1 with the Intel price. A maxed bonus goes last. Rows are disabled when Intel is short or at the top level. [Work log](worklogs/claude/20261227-claude-v1-s5-049.md).
+
+<!-- change: 20261227-claude-v1-s5-050 -->
+### 20261227-claude-v1-s5-050 — S5: GO-bar build Site Visit e2e fixed: "Open the map" beside "Run Level N" (the map stayed unreachable with an agent signed); portrait-stage URLs move to the Site Visit chunk (entry 574,944)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1 (cc K1).
+- With the ladder on, "Run Level N" sends an agent at once, so the map (agents, kit, Album) had no way in. `[data-ca-open]` opens it, and the e2e `enterDept` uses it in both builds.
+- PS1's portrait URLs left the entry's art table: artFiles.ts uses a `!` glob, art-table.mjs has `LAZY_GROUPS`, and visitArt.tsx has its own glob. [Work log](worklogs/claude/20261227-claude-v1-s5-050.md).
+
+<!-- change: 20261227-claude-v1-s5-051 -->
+### 20261227-claude-v1-s5-051 — S5: entry −1.8 KB: the promotion card loads in its own idle-warmed chunk; LiaisonDesk leaves Home's chip module (entry 573,140)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- `PromotionCard.tsx` is a shell over `PromotionCardBody.tsx`, warmed at idle and rendered synchronously once loaded. `LiaisonDesk.tsx` is split from `Liaison.tsx`. [Work log](worklogs/claude/20261227-claude-v1-s5-051.md).
+
+<!-- change: 20261226-claude-v1-a1-015 -->
+### 20261226-claude-v1-a1-015 — A1: Town S6 brief: the Competitor Analysis facade
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`.
+- No existing competitor-library piece fits the Town camera: the doors are archways and the surfaces are interiors.
+- New batch S6: `competitor`, 600×900, base and lit, with emblem and door. Added to the validator, the processor and compose_repaint, with its brief in the town-library README.
+- Evidence: Town validator PASS 101 (unchanged); `tests/test_town_art_pipeline.py` OK. [Work log](worklogs/claude/20261226-claude-v1-a1-015.md).
+
+<!-- change: 20261226-claude-v1-a1-016 -->
+### 20261226-claude-v1-a1-016 — ChatGPT queue item 36: Town S6, the Competitor Analysis facade
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). This is a lead-owned file, so it is a separate commit. Item 36 is GO after 35. [Work log](worklogs/claude/20261226-claude-v1-a1-016.md).
+
+<!-- change: 20261227-claude-v1-a1-017 -->
+### 20261227-claude-v1-a1-017 — A1: Town S5 cut to the Store; S7 Monster Mixer; S8 Notice Board kiosk (HOLD)
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`. Follows Tommy's six approved Town buildings.
+- Mapping to existing art: Dungeons `elevator`, Tavern `tavern`, Blacksmith `forge`, Head Office `headoffice`, and Notice Board S2's `memo`.
+- Changes:
+  - S5 is now `store` only;
+  - new S7 `mixer`;
+  - new S8 `notices`, held because `memo` already draws that place.
+- Evidence: Town validator PASS 101 (unchanged); `tests/test_town_art_pipeline.py` OK. [Work log](worklogs/claude/20261227-claude-v1-a1-017.md).
+
+<!-- change: 20261227-claude-v1-a1-018 -->
+### 20261227-claude-v1-a1-018 — ChatGPT queue: 35 is the Store only, 37 Town S7 Monster Mixer (GO), 38 Town S8 Notice Board kiosk (HOLD)
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), on the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-018.md).
+
+<!-- change: 20261227-claude-v1-a1-019 -->
+### 20261227-claude-v1-a1-019 — ChatGPT queue reordered: 37 Monster Mixer first, then 35 Store, 32, 33, 34; 28 and 36 on hold
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request; ChatGPT has usage again.
+- New order: 37 `mixer` (top priority), 35 `store`, 32 Bestiary B1, 33 Events E1, 34 Events facade, then 31's 7 pixel fixes.
+- On hold:
+  - 36, the `competitor` facade: Competitor Analysis now lives in the Tavern;
+  - 28, Competitor Analysis copy round 2: the rival ladder replaces the chapters;
+  - 38, as before.
+  [Work log](worklogs/claude/20261227-claude-v1-a1-019.md).
+
+<!-- change: 20261227-claude-v1-a1-020 -->
+### 20261227-claude-v1-a1-020 — ChatGPT queue: 31's Town pixel fixes move up to right after 35 Store
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request; the game now opens on the Town. New order: 37, 35, 31's fixes, 32, 33, 34. [Work log](worklogs/claude/20261227-claude-v1-a1-020.md).
+
+<!-- change: 20261227-claude-v1-a1-021 -->
+### 20261227-claude-v1-a1-021 — A1: portrait stages PS1 intake (brief, `validate.py --portrait`, processor step)
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Tommy found the Competitor Analysis stages cropped. Branch `claude/v1-a1`.
+- `art-source/biome-library/PORTRAIT.md`: PS1 covers Basement and Postal, panels `walk_1`–`walk_4`, `secret` and `ceo`, 1170×1560 opaque, with `floor_y` and `plate`.
+- `validate.py --portrait --batch PS1 --strict` checks the sizes, opacity, metadata, a runtime of at most 350 KB, and the walk seams (mean RGB difference of at most 18 over the 24 px edges; strict fails it).
+- The processor writes `stages/portrait/*.webp` at most 350 KB and `artLibrary.json` `portraitStages`.
+- Evidence: `tests/test_portrait_stages.py` OK (3); the biome validator's normal run is unchanged. [Work log](worklogs/claude/20261227-claude-v1-a1-021.md).
+
+<!-- change: 20261227-claude-v1-a1-022 -->
+### 20261227-claude-v1-a1-022 — ChatGPT queue item 39: portrait stages PS1, after 37 and before 35
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-022.md).
+
+<!-- change: 20261227-codex-portrait-stages-ps1-001 -->
+### 20261227-codex-portrait-stages-ps1-001 — PS1: portrait Basement and Postal rooms
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/portrait-stages-ps1` into `claude/v1-a1`. Queue item 39, ready for pilot review.
+- Delivered six opaque 1170 × 1560 paintings per biome, the dedicated portrait manifest, processor-generated WebPs and phone crop and seam proofs. All floors are at y=1370. Walk plates have measured boxes.
+- The strict gate printed `PASS: 12 portrait stages`. The highest runtime 24 px join difference was 1.088 against the 18 limit. The 585 × 780 and 585 × 470 proofs use the actual runtime backgrounds and shipped sprites. [Work log](worklogs/codex/20261227-codex-portrait-stages-ps1-001.md).
+
+<!-- change: 20261227-claude-ps1-wire-001 -->
+### 20261227-claude-ps1-wire-001 — Portrait stages PS1 wired into Competitor Analysis (review build for PR #94)
+- Date: 2026-12-27 UTC. Actor: Claude (lead). On top of PR #94 (codex/portrait-stages-ps1 33c96a67). PR #94 is not merged; Tommy reviews the captures before PS2.
+- Art processor run: no change to the runtime WebPs; artLibrary.json gains `portraitStages` (w, h, floorY, plate) for the 12 panels. Strict gate: `validate.py --portrait --batch PS1 --strict` → PASS: 12 portrait stages.
+- engine/artLibrary.ts: `PortraitStage`, `PortraitPanel`, `portraitStage()`. ui/siteVisit/visitArt.tsx: walk rooms and the day-30 CEO office draw the premises' portrait panels when present (else the 960×640 stages); `secretRoom()` serves the portrait secret panel; `portraitStyle()` places the sign on the plate's centre. SiteVisitScreen: the secret room replaces the agent's room while its event plays; the scene stands the sprites on the panel's floor row. siteVisit.css: portrait rooms drop the divider post; cover, bottom-anchored, s = max(585/w, height/h).
+- Checks: tsc 0; tests/ps1-portrait-wiring.test.ts (new) and site-visit-sign (plate may come from the portrait metadata): 19 passed. Captures (585×780 and 585×470 per biome, the same walk room, agent and foes) and two-order scroll strips in worklogs/claude/20261227-claude-ps1-wire-001/. [Work log](worklogs/claude/20261227-claude-ps1-wire-001.md).
+
+<!-- change: 20261227-claude-v1-a1-023 -->
+### 20261227-claude-v1-a1-023 — A1: portrait stages PS2–PS5 (13 biomes) with the PS1 review rules
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request; Tommy approved PS1 (PR #94). Branch `claude/v1-a1`.
+- The validator adds PS2–PS5, and from PS2 the CEO room needs a plate.
+- `PORTRAIT.md` asks for the wall band, ceiling beam and edge pillars to stay level across all walks, and for a plate on the CEO room.
+- Evidence: PS1 strict PASS 12; `tests/test_portrait_stages.py` OK (3). [Work log](worklogs/claude/20261227-claude-v1-a1-023.md).
+
+<!-- change: 20261227-claude-v1-a1-024 -->
+### 20261227-claude-v1-a1-024 — ChatGPT queue: 39 PS1 merged; 40–43 portrait stages PS2–PS5 (GO) after 37 and 35, ahead of 31's pixel fixes
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-024.md).
+
+<!-- change: 20261227-claude-v1-a1-025 -->
+### 20261227-claude-v1-a1-025 — A1: trueScale, characters at true relative heights (size table, look metrics, sprite mode) and the CS character spec
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`.
+- `content/sizes.json`: size classes (0.45 to 1.8) for all 32 monster types and 8 hero classes, with hovers.
+- The processor writes `engine/lookMetrics.json`, where each look's art sits in its cell, so today's art scales.
+- `engine/trueScale.ts` holds the geometry. `art05.tsx` CharacterSprite and MonsterSprite gain `trueScale`: drawn at `--true-human` × factor, bottom-anchored, only with the switch on and when the caller asks.
+- `art-source/character-scale/`: CHARACTERS.md (1536×768, floor y = 720, a human 380 px) and validate.py; the processor replaces redrawn looks one for one.
+- Evidence:
+  - vitest `true-scale` 10; `test_character_scale` OK; the other art tests OK; `tsc` 0;
+  - full vitest 3915 passed and 1 failed: `perf-budget-bundle`, already over on v1-build (575,450 of 575,000); now 579,570 with lookMetrics and the code. Flagged.
+  [Work log](worklogs/claude/20261227-claude-v1-a1-025.md).
+
+<!-- change: 20261227-claude-v1-a1-026 -->
+### 20261227-claude-v1-a1-026 — features.ts: the `trueScale` switch (lead-owned file, separate commit)
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. The switch is off live and on in the preview build. [Work log](worklogs/claude/20261227-claude-v1-a1-026.md).
+
+<!-- change: 20261227-claude-v1-a1-027 -->
+### 20261227-claude-v1-a1-027 — A1: trueScale lazy-loaded out of the entry chunk (+290 B, was +4.1 KB); CHARACTERS.md follows Tommy's prompt (420 px human)
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`.
+- The drawing and its data load on the first trueScale sprite (new `ui/trueScaleSprite.tsx`, `loadTrueScale`); sprites draw fit-to-box until then.
+- The character spec now uses 768×768 frames, feet at 720, a human 420 px tall, huge capped at 693 for the edge margin, and a lineup sheet first.
+- Evidence:
+  - entry JS 575,740 against 575,450 without trueScale on the same tree; that baseline is already over 575,000;
+  - `true-scale` 10; `test_character_scale` OK; `tsc` 0;
+  - full vitest 3915 passed, 1 failed (the budget, as above).
+  [Work log](worklogs/claude/20261227-claude-v1-a1-027.md).
+
+<!-- change: 20261227-claude-v1-a1-028 -->
+### 20261227-claude-v1-a1-028 — ChatGPT queue item 44: true-scale characters CS1, right after 37 Monster Mixer
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. This is a lead-owned file, so it is a separate commit. [Work log](worklogs/claude/20261227-claude-v1-a1-028.md).
+
+<!-- change: 20261227-claude-v1-a1-029 -->
+### 20261227-claude-v1-a1-029 — A1: look presentation (f / m / n) for every hero, monster and staff look, from the art
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request; Tommy wants names and titles to match the art. Branch `claude/v1-a1`.
+- `src/v04/content/lookPresentation.json` has 576 looks, tagged by eye from contact sheets; when in doubt, n.
+  - Heroes: 99 f, 63 m, 54 n. Monsters and staff: 17 f, 16 m, 327 n.
+- Evidence: `tests/look-presentation.test.ts` 4 passed; `tsc` 0. [Work log](worklogs/claude/20261227-claude-v1-a1-029.md).
+
+<!-- change: 20261227-claude-v1-a1-030 -->
+### 20261227-claude-v1-a1-030 — A1: content JSON moved to `content/looks/` (out of the eager content glob): entry JS −3.5 KB, under budget with trueScale
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`. Flagged by E6.
+- The moves: `content/lookPresentation.json` → `content/looks/presentation.json`, and `content/sizes.json` → `content/looks/sizes.json`. The `content/*.json` glob in content.ts, content05.ts and content07.ts does not recurse.
+- Evidence:
+  - `perf-budget-bundle` entry JS 578,405 before and 574,878 after, against 575,000: it now passes, trueScale included;
+  - `tsc` 0; trueScale and presentation tests 14 passed; `test_character_scale` OK.
+  [Work log](worklogs/claude/20261227-claude-v1-a1-030.md).
+
+<!-- change: 20261226-claude-v0340-live-001 -->
+### 20261226-claude-v0340-live-001 — v0.34.0 verified live
+- Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.34.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 6f3f4c39 (bundle index-BBFZ3sfD.js) after 70 s. Live phone smoke: 178 passed .
+
+<!-- change: 20261227-claude-v1-s3-051 -->
+### 20261227-claude-v1-s3-051 — revert 050: the keep fee back to 1.0× (recruit tiers green at 357b87db's numbers)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead re-ruled the band to ≤ 3.5× and cancelled the 1.5× pre-ruling; Q2 has 5/5 green on 357b87db. No commons cap. [Work log](worklogs/claude/20261227-claude-v1-s3-051.md).
+
+<!-- change: 20261227-claude-v1-q2-054 -->
+### 20261227-claude-v1-q2-054 — Q2: rival ladder 21/21 on E9's a4d0a56f and cleared for the preview; recruit tiers fail hires/h (6.1× off, band 1.0–2.5×)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On a7fc2cc6.
+- DEMO-1 is told. The recruit-tier study's desk measure is now averaged over the hour. [Work log](worklogs/claude/20261227-claude-v1-q2-054.md).
+
+<!-- change: 20261227-claude-v1-q2-055 -->
+### 20261227-claude-v1-q2-055 — Q2: recruit tiers on S3's backstop (85422a8a): hires/h 4.6× off (band ≤ 2.5×) and one seed's desks 0.909 fail; TRIAL_MAX 2 next
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 861c7b44.
+- 3 of 5 pass. [Work log](worklogs/claude/20261227-claude-v1-q2-055.md).
+
+<!-- change: 20261227-claude-v1-q2-056 -->
+### 20261227-claude-v1-q2-056 — Q2: two-sides (leapfrog) study and guards; on E9's 4fa27284 the first seed has villains leading 77% and the gap at 12, and neither side ever capped
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 267255ff.
+- The study is built on the ladder study's new optional hooks, with Q2's hero driver. The 8-seed run is in progress. [Work log](worklogs/claude/20261227-claude-v1-q2-056.md).
+
+<!-- change: 20261227-claude-v1-q2-057 -->
+### 20261227-claude-v1-q2-057 — Q2: two sides on E9's 4fa27284, 8 seeds: villains lead 80.5% and the gap reaches 12–14; neither cap binds (monster cap 75–190 against real levels of 19–57)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On efe0ac84.
+- The study logs monster levels, the frontier and the time between clears, for E9's tune. [Work log](worklogs/claude/20261227-claude-v1-q2-057.md).
+
+<!-- change: 20261227-claude-v1-q2-058 -->
+### 20261227-claude-v1-q2-058 — Q2: two-sides no-stall guard counts progress on either side (lead); the fitted monster cap (a) approved, the dungeon gate (b) rejected
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 619754ed.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-058.md).
+
+<!-- change: 20261227-claude-v1-q2-059 -->
+### 20261227-claude-v1-q2-059 — Q2: two-sides no-stall re-ruled with the dungeon gate (a playable action always, and a wait for a step ≤ 2 h)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 89f11460.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-059.md).
+
+<!-- change: 20261227-claude-v1-q2-060 -->
+### 20261227-claude-v1-q2-060 — Q2: two-sides baseline sweep (no gate): at levelsPerStep 6 the lead shares pass (villains 27%, heroes 52%), the gap is 4–6; the stall measure starts at the first trip
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 35dadcec.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-060.md).
+
+<!-- change: 20261227-claude-v1-q2-061 -->
+### 20261227-claude-v1-q2-061 — Q2: two-sides lead-change guard (≥ 6 in 40 h); on E9's d6f0ae64 villains lead 0–4% and heroes 54–81%, with gap, stall and wait passing
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 0960efc6.
+- The gate goes first, then the step rates (the lead). [Work log](worklogs/claude/20261227-claude-v1-q2-061.md).
+
+<!-- change: 20261227-claude-v1-q2-062 -->
+### 20261227-claude-v1-q2-062 — Q2: two-sides study reads E9's dungeon gate (`capped.expansion`); grid and recruit-tier reruns in progress
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 0061acee.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-062.md).
+
+<!-- change: 20261227-claude-v1-q2-063 -->
+### 20261227-claude-v1-q2-063 — Q2: two-sides grid on E9's gate: 7/1/3 passes shares (villains 36%, heroes 31%), gap 2, stall and wait, and fails lead changes (4, needs ≥ 6); the recruit-tier desk guard uses the median of per-seed differences
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 9e9fafeb.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-063.md).
+
+<!-- change: 20261227-claude-v1-q2-064 -->
+### 20261227-claude-v1-q2-064 — Q2: recruit tiers green, 5/5 on S3's 357b87db (hires/h re-ruled to ≤ 3.5× off; measured 3.02×)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On a1555ce9.
+- Keep fee 1.0×, TRIAL_MAX 2. [Work log](worklogs/claude/20261227-claude-v1-q2-064.md).
+
+<!-- change: 20261227-claude-v1-q2-065 -->
+### 20261227-claude-v1-q2-065 — Q2: two sides: 7/1/3 passes every guard on 8 seeds (villains 36%, heroes 31%, 4 lead changes, gap 2, wait ≤ 1.8 h); guard 1b set to ≥ 4 (lead); recommended to E9 as the default
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 238fe34d.
+- E9's 24552e4a defaults fail guard 1 (villains 24%). Out of sample, seed 14 waits 2.40 h under 7/1/3. [Work log](worklogs/claude/20261227-claude-v1-q2-065.md).
+
+<!-- change: 20261227-claude-v1-q2-066 -->
+### 20261227-claude-v1-q2-066 — Q2: two-sides guard 1 also scored half-even (each side's lead + ½ even 35–65%); 7/1/3 is the default (lead)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 093890da.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-066.md).
+
+<!-- change: 20261227-claude-v1-q2-067 -->
+### 20261227-claude-v1-q2-067 — Q2: two-sides final guards (lead): lead + ½ even 35–65%, ≥ 6 lead changes, gap ≤ 2, stall ≤ 0.5 h, wait ≤ 2 h; E9 keeps 24552e4a plus the L80 step
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 5d7bef1f.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-067.md).
+
+<!-- change: 20261227-claude-v1-q2-068 -->
+### 20261227-claude-v1-q2-068 — Q2: two sides GREEN on E9's 24552e4a under the lead's final guards (36/36: Farm, lead + ½ even, ≥ 6 changes, gap ≤ 2, stall and wait)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 8e3f2dce.
+- The lead and DEMO-1 are told. [Work log](worklogs/claude/20261227-claude-v1-q2-068.md).
+
+<!-- change: 20261227-claude-v1-q2-069 -->
+### 20261227-claude-v1-q2-069 — Q2: two sides on E9's a03c3358 (L80 steps, levelsPerStep 20): 35/36, one seed waits 2.21 h; 24552e4a (36/36) recommended for the preview
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 1b9b59e8.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-069.md).
+
+<!-- change: 20261226-claude-v1-i2-054 -->
+### 20261226-claude-v1-i2-054 — I2 wiring: merge v1-build 6994e49 and Q2 35417e7; E9 leapfrog held for bundle budget
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `6994e49` and Q2 `claude/v1-q2` `35417e7`. E9 `ae6f1dd` (leapfrog) NOT merged: on this base it pushes perf-budget-bundle entryJs to 575,223 > 575,000 (v1-build alone passes; E9 measured 574,614 on the older 8665e93), and its features.ts hunk conflicts with v1-build's goBar/recruitTiers lines (the merge script's take-v1-build rule dropped the `leapfrog` switch, so tsc failed until it was re-added). The local E9 and Q2 merges were dropped before any push; Q2 was re-merged alone. E9 sent both items. Gates: tsc 0; vitest 288 files / 4001 passed / 246 skipped / 47 todo / 0 failed; LONG_GUARDS 69 passed; perf-budget-bundle passes. [Work log](worklogs/claude/20261226-claude-v1-i2-054.md).
+
+<!-- change: 20261226-claude-v1-i2-055 -->
+### 20261226-claude-v1-i2-055 — I2 wiring: give the intro-wiring rehearsal a 30 s timeout
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `tests/v1-intro-wiring.test.ts`: the "raid 1 is won on every legal input" case gets a 30 s timeout (E6 found DEMO-1's one v0.34.2 failure was the 5 s default under load; the property held 900/900 and the test runs ~0.3 s alone). 3 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-055.md).
+
+<!-- change: 20261226-claude-v1-i2-056 -->
+### 20261226-claude-v1-i2-056 — I2 wiring: merge v1-build v0.34.2 and E9 leapfrog (base side on K1 art conflicts)
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `bdbf756` (v0.34.2 corrected: DEMO-1 already integrated a K1 −9 KB pass, E9 leapfrog P and Q2 guards) and E9 `3ec7eda` (leapfrog P with the green tuning, SideGauge, ClearanceLine; carries K1 86228c4d). E9's branch conflicted with v1-build in five files (scripts/art-table.mjs, hq/inTray.ts, nav/routes.ts, tests/e2e/session.mjs, tests/v1-art-table.test.ts): K1 86228c4d is not in v1-build, which uses DEMO-1's own lazy-art scheme (portrait stages) instead of K1's competitor splitTable. Took v1-build's side of every conflict, plus v1-build's artFiles.ts and CompetitorRoom.tsx (K1's loadLazyArt leftovers, inert without its art-table), so the base's integration stays whole and E9's own work lands on top. Gates: tsc 0; vitest 297 files / 4087 passed / 246 skipped / 45 todo / 0 failed; LONG_GUARDS 69 passed; perf-budget-bundle passes; build entry JS 563,765 B gzip. [Work log](worklogs/claude/20261226-claude-v1-i2-056.md).
+
+<!-- change: 20261226-claude-v1-i2-057 -->
+### 20261226-claude-v1-i2-057 — I2 wiring: merge E9 leapfrog GO wiring
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E9 `18b3336` (GO wiring for leapfrog: H1 h1-027 cherry-picked unchanged as 87c8390c, and main.tsx registering the lazy leapfrogGo via setTaskSource behind `leapfrog`). main.tsx conflict with v1-build's names2 loader resolved keeping both: the leapfrog GO source is registered first, then v1-build's render/names2 logic. No duplicate h1-027 ledger id. Gates: tsc 0; vitest 297 files / 4090 passed / 246 skipped / 45 todo / 0 failed; LONG_GUARDS 69 passed. Phone + small e2e at the previous head bf87a11: 178 passed / 2 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-i2-057.md).

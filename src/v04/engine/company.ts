@@ -101,6 +101,8 @@ export interface CompanyState {
   redTape?: number;
   /** v1.0 S3 (recruitTiers, doc 43): free trial shifts at the Monster Mixer, kept for a fee or sent home. Rules and repair in trials.ts (absent = none). */
   trials?: TrialShift[];
+  /** v1.0 S3: trials started since the board's last refresh (`tavern.refresh`), for the per-raid cap in recruitTiers.ts (absent = none). */
+  trialPace?: { refresh: number; n: number };
   /** v1.0 (Tommy, 2026-12-26): monsters that started a career automatically and are not yet announced (careerAuto.ts). */
   careerNotice?: { uid: string; career: string }[];
   /**
