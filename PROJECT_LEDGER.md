@@ -11847,3 +11847,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-050 -->
 ### 20261227-claude-v1-s3-050 — trials: keep fee 1.5× the cheapest hire (the lead's pre-ruling after Q2's 3.02×)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). Data only; `max` 2 never bound. Next, only if still over 2.5×: at most 2 new commons per refresh (pre-ruled). Gates: tsc 0; vitest 3,999 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-050.md).
+
+<!-- change: 20261226-claude-v0340-live-001 -->
+### 20261226-claude-v0340-live-001 — v0.34.0 verified live
+- Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.34.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 6f3f4c39 (bundle index-BBFZ3sfD.js) after 70 s. Live phone smoke: 178 passed .
