@@ -110,6 +110,24 @@ export async function resumeRaid(page) {
   await go.tap();
   await expect(go).toHaveAttribute('data-go', 'in-raid');
 }
+/**
+ * GO-bar mode: the game opens to the Town, always (rule 1). A spec that loads a save to test where it was left (a raid in
+ * progress, a statement on the desk) goes back there the way a player does: GO resumes the raid; Dungeons shows the
+ * statement. A no-op with the tab bar, which opens on the raid or the statement itself.
+ */
+export async function backToWhereItWas(page) {
+  if (!GO_BAR) return;
+  await dismissTip(page);
+  const go = goButton(page);
+  await expect(go).toBeVisible();
+  if (await go.getAttribute('data-go') === 'resume-raid') {
+    await go.tap();
+    await expect(go).toHaveAttribute('data-go', 'in-raid');
+    return;
+  }
+  const c = await readCompany(page);
+  if (c?.lastOutcome) await selectRoom(page, 'Dungeons');
+}
 /** Start (or reopen) a raid: the bar's Defend, or GO, which is Defend on the Dungeons page under the GO bar. */
 export async function tapDefend(page) {
   await dismissTip(page);

@@ -10949,3 +10949,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (K1), on the lead's and H1's spec (h1-022).
 - GO shows `title · sub` and runs the task with `runStep` (the Defend handler covers resume and defend). It is Defend on the Dungeons page and when the engine's first task is the next raid. It reads `useOddsVersion` and no longer reads `whatNext`.
 - **Gates:** tsc 0; vitest 3903 passed, 0 failed; entry JS 573,459 / 575,000 gzip; preview phone, five core specs, 48 of 48. [Work log](worklogs/claude/20261227-claude-v1-k1-033.md).
+
+<!-- change: 20261227-claude-v1-k1-034 -->
+### 20261227-claude-v1-k1-034 — K1: the preview e2e under the GO bar, from 16 failures to 3 (phone); the raid fits above the bar; a slim bar in the raid view
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's priority (Tommy plays the preview).
+- `backToWhereItWas` resumes a saved raid through GO, or reads the statement on Dungeons. The raid's minimum heights lose the bar's height. In the raid view the bar is 52 px with 44 px targets.
+- **Gates:** tsc 0; vitest 3903 passed, 0 failed. Preview phone 86 passed, 3 failed, 2 skipped; preview small 86 passed, 3 failed, 2 skipped (the lead's raid-height ruling is pending, and one S3 failure predates this). [Work log](worklogs/claude/20261227-claude-v1-k1-034.md).

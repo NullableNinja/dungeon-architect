@@ -80,7 +80,8 @@ test('the raid: axe on the Incident Report and the board, and the live region re
   // R-033: the report takes focus and keeps Tab inside it.
   await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
   for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
-  expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]')), 'Tab stays in the report').toBe(true);
+  // K1 GO bar: the bar is drawn above every sheet and stays a Tab away ([data-focus-keep], focus.tsx).
+  expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"], [data-focus-keep]')), 'Tab stays in the report (or the GO bar)').toBe(true);
   await checkHere(page, `${info.project.name} Incident Report`);
   await button(report, /^open the doors$/i).tap();
   await closeExplainers(page);
