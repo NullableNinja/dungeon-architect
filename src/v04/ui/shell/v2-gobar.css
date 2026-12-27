@@ -28,6 +28,11 @@ html:root { --gobar-h: calc(var(--v2-bar-h) + env(safe-area-inset-bottom)); }
 .k-gobar-go .k-die { position: absolute; left: 8px; top: 50%; translate: 0 -50%; width: 24px; height: 24px; }
 .k-gobar-go[aria-disabled='true'] { background: linear-gradient(var(--v2-tab-hi), var(--v2-tab-lo)); box-shadow: inset 0 1px 0 var(--v2-white-06), 0 2px 0 var(--v2-black); }
 .k-gobar-go[aria-disabled='true'] > small { color: var(--v9-wax-hi); }
+/* One red primary per screen (lead, with S2): while a page shows its own primary for a different action
+   (`data-page-primary`, shell/GoBar.tsx usePagePrimary), GO steps back to a dark tab with a red keyline. Still live. */
+html:has([data-page-primary]) .k-gobar-go:not([aria-disabled='true']) { background: linear-gradient(var(--v2-tab-hi), var(--v2-tab-lo));
+  box-shadow: inset 0 0 0 2px var(--role-action), 0 2px 0 var(--v2-black); }
+html:has([data-page-primary]) .k-gobar-go:not([aria-disabled='true']) > small { color: var(--v9-wax-hi); }
 
 /* Town: the right-thumb corner, gold, cream when it is the page on screen */
 .k-gobar-town { background: linear-gradient(var(--gold-frame), var(--gold-frame-dk)); color: var(--ink-strong); }
