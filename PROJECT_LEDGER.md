@@ -11178,3 +11178,27 @@ Each commit must include at least one new change marker. Include date/time with 
   - nextTask itself on 31 saves: full odds 4.27 s with v1-features vs 4.39 s without; browser budget 549 ms vs 475 ms (worst save 53 ms). No real slowdown for the Now card.
   - Fix: the sweep runs under `setOddsBudget(0)` (the rule does not depend on the odds); the 20 h check keeps its full read. Now about 0.9 s, on both trees.
 - Evidence: full vitest 3909 passed; the test 941 ms (this branch), 894 ms (with v1-features 1afb96fe merged). Test-only change: no e2e needed. [Work log](worklogs/claude/20261227-claude-h1-026.md).
+
+<!-- change: 20261227-claude-v1-s3-035 -->
+### 20261227-claude-v1-s3-035 — features.ts: the `recruitTiers` switch (on in preview, off live)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Small lead-file commit, as the lead asked. [Work log](worklogs/claude/20261227-claude-v1-s3-035.md).
+
+<!-- change: 20261227-claude-v1-s3-036 -->
+### 20261227-claude-v1-s3-036 — Recruit tiers at the Monster Mixer behind `recruitTiers` (tier table as data in engine/recruitTiers.ts)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The tier table and `tierQuote`/`hireTier` are pure, and prices start from today's Tavern prices. With the switch on, HiringBoard shows tier prices and levels, legendary is locked with Open Mergers, mythic and absurd read "Events only", and a seven-tier strip appears. Live is unchanged. The free common trial (a save field) is not built yet, and Q2 needs to add its guard. Gates: tsc 0; vitest 3,909 passed, 0 failures; crew and a11y e2e 4/4. [Work log](worklogs/claude/20261227-claude-v1-s3-036.md).
+
+<!-- change: 20261227-claude-v1-s3-037 -->
+### 20261227-claude-v1-s3-037 — company.ts: optional `trials` (free trial shifts), type only
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Lead-approved, separate type-only commit. Old saves load with none. [Work log](worklogs/claude/20261227-claude-v1-s3-037.md).
+
+<!-- change: 20261227-claude-v1-s3-038 -->
+### 20261227-claude-v1-s3-038 — trial shifts, eager half: trialState.ts, and `finishRaid` ends trials (one line in S2's raid.ts)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). A tiny separate commit for S2's file, as the lead allowed. A save with no trials passes through unchanged. [Work log](worklogs/claude/20261227-claude-v1-s3-038.md).
+
+<!-- change: 20261227-claude-v1-s3-039 -->
+### 20261227-claude-v1-s3-039 — free trial shifts for commons (trials.ts): Try free, Keep for the fee, Send home; no merge or gear until kept
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Behind `recruitTiers`. At most 3 at once; a trial isn't a hire until kept. Guard lines in roster.ts, equip.ts and actions.ts. The Mixer sections also get `data-section`. Gates: tsc 0; vitest 3,916 passed, 0 failures (bundle budget green). [Work log](worklogs/claude/20261227-claude-v1-s3-039.md).
+
+<!-- change: 20261227-claude-v1-s3-040 -->
+### 20261227-claude-v1-s3-040 — Arrange inline: the drag board opens in place in the Mixer's Staffing section (no sheet)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The break room sticks above the measured footer (`--mx-foot`), and StaffingBoard falls back to the nearest scroller. The Mixer page gets `scroll-margin-bottom` so focus is never hidden under the footer. Gates: tsc 0; vitest 3,916 passed, 0 failures; staffing-drag 6/6; crew, a11y and town 24/24. [Work log](worklogs/claude/20261227-claude-v1-s3-040.md).

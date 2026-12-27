@@ -3,6 +3,7 @@
 // tab has one primary at the bottom. Every action is an existing engine call (equip, unequip, the Forge's levelItem
 // through the bulk kit, staffAll / unstation, promoteAndPlace, the career actions); nothing here changes a rule.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { onTrial } from '../../engine/trialState'; // v1.0 S3
 import type { CompanyState } from '../../engine/company';
 import { equip, levelItemCost, renameFee, renameMonster, NAME_MAX, unequip, xpToNext } from '../../engine/actions';
 import { applyForge, gearOptionsFor, planForge, type BulkSize, type GearOption } from '../../engine/bulk';
@@ -92,6 +93,7 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
         <h3 className="fl-name">{nameOf(m)}</h3>
         <p className="fl-meta">{monsterText(m.type).name} · {ROLE_NAMES[MONSTERS[m.type].role]} · <span className="cr-rdot" data-r={rarity} aria-hidden="true" />{RARITY_LABEL[rarity]}{personality ? ` · ${personality}` : ''}{path ? ` · ${careerPathName(m.type, path.id)}` : ''}</p>
         <p className="fl-xp"><span>Lv {m.level}<span className="fl-cap"> / {cap}</span></span><span className="cr-meter" aria-hidden="true"><i style={{ ['--v' as string]: xp }} /></span><span>{row?.atCap ? 'max' : `${Math.round(xp * 100)}%`}</span></p>
+        {onTrial(company, uid) && <p className="fl-capwhy" data-trial-line>On a trial shift: keep them at the Monster Mixer’s Recruit before merging or gearing them.</p>}
         {row?.capNote && <p className={`fl-capwhy${row.capNote.startsWith('Frozen') ? ' is-frozen' : ''}`} data-cap-line>{row.capNote}</p>}
         <p className="fl-postrow"><span className={`fl-where${post ? '' : ' is-idle'}`}>{post ? `D${post.n} · ${post.place}` : 'Break room · no desk'}</span>
           <button type="button" className="ds-btn ds-btn--secondary ds-press fl-post" data-file-post aria-expanded={sheet === 'post'} aria-controls="fl-step" aria-label={`Post ${nameOf(m)} to a desk`} onClick={() => setSheet('post')}>

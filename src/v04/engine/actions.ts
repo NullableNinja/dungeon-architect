@@ -19,6 +19,7 @@ import { bestiaryOnHire } from './bestiary/hooks'; // E4 (docs/75 §4): no-op wi
 import { capFor, capsOn, clampGearGrade, crewGradeCap, crewGradeOpen, gearGradeOpen, gearLevelCapFor, rankCapped, tavernTierCap, whyCapped, type CapsShape } from './caps'; // v1 E8 caps
 import { monsterLevelCap } from './careers'; // v1 E8 caps
 import { RARITY_IDS, type MonsterRarity, type Affix, type CoreId, type ItemInstance, type MonsterId, type Rarity, type Slot, type SubId } from './types';
+import { onTrial } from './trialState'; // v1.0 S3
 
 const fail = (message: string): never => { throw new Error(message); };
 // v0.10-int: a price that is not a finite, non-negative number is refused (it used to pass `gold < NaN` and charge NaN);
@@ -154,6 +155,7 @@ export function grantItem(c: CompanyState, defId: string, rarity: Rarity, level 
 export function equip(c: CompanyState, monsterUid: string, itemUid: string): CompanyState {
   const item = c.inventory.find(i => i.uid === itemUid) ?? fail('No such item.');
   if (!c.monsters.some(m => m.uid === monsterUid)) fail('No such monster.');
+  if (onTrial(c, monsterUid)) fail('Trial recruits work in their own clothes. Keep them first.'); // v1.0 S3
   const slot = gearDef(item!.defId).slot;
   return { ...c, monsters: c.monsters.map(m => {
     const gear = Object.fromEntries(Object.entries(m.gear).filter(([, uid]) => uid !== itemUid)) as Partial<Record<Slot, string>>;
