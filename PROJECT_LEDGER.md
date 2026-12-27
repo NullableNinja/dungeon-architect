@@ -10810,6 +10810,18 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-087 -->
+### 20261227-claude-demo1-087 — v0.36.1: the seven demo switches live (E6 778ef09e: acts), version 0.36.1
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-086. The version bump was the lead's order.
+- E6 778ef09e merged; it turns intro, acts and names2 on. features.ts: HEAD's six switches plus `acts: true`. tests/v1-features lists all seven as live: intro, acts, names2, recruitTiers, trueScale, leapfrog, rivalLadder.
+- Conflicts:
+  - E6's own files, written for acts on, took E6's side: v1-acts, v1-acts-ui, v1-intro-engine, v1-intro-staging.
+  - The round-trip and legacy-path files kept HEAD, verified with the six switches: audit-invariants, audit-regressions, v07b-divisions, hotfix-v031, v08-review-fixes.
+  - E6's file-wide pin in v1-town meets S7's walkthrough-Town case, which now turns intro on itself.
+- Ledger: no id lost against either parent; 2 duplicate blocks dropped.
+- Version 0.36.0 → 0.36.1 (package.json, package-lock.json).
+- Evidence: tsc 0. The 17 test files E6 touched: 265 passed after the v1-town fix. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-087.md).
+
 <!-- change: 20261227-claude-demo1-086 -->
 ### 20261227-claude-demo1-086 — v0.36.1: E9 a42e3623, K1 23ac75fa and S2 3d0a0d46 merged; S2's Expand test follows K1 065's API
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-085 (3b9b5d1b, pushed green).
@@ -13426,15 +13438,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-061 — The live service worker precaches only chunks the live game can load (one shared rule with the budget's liveJs)
 - Date: 2026-12-27 UTC. Actor: Claude (K1), on the lead's platform file with the lead's go-ahead, routed through I1. New `scripts/live-chunks.mjs` is shared by sw-precache and perf-budget-bundle. The live build leaves 12 preview-only chunks (105 KB gzip) out of both the precache and the background art fetch; the preview build leaves nothing out.
 - **Gates:** vitest 4139 passed, 0 failed; e2e live 192 passed, 3 skipped (offline green); the preview build's sw check passes. [Work log](worklogs/claude/20261227-claude-v1-k1-061.md).
-<!-- change: 20261227-claude-v1-e9-056 -->
-### 20261227-claude-v1-e9-056 — C2 rival-ladder firms wired: each level plays its class's firm (10 levels a firm, the 10th its CEO trip and milestone), with name, premises, signs and CEO lines over the chapter's fight; lazy only
-- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead, for Tommy's preview). It merges codex/c2 and v1-features.
-- Full vitest 4208 passed, 0 failed; entryJs 563,840; allJs 949,802 / 950,000. [Work log](worklogs/claude/20261227-claude-v1-e9-056.md).
-<!-- change: 20261227-claude-v0354-live-001 -->
-### 20261227-claude-v0354-live-001 — v0.35.4 verified live
-- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.4 release verification, branch claude/focused-ptolemy-0g8hln.
-- GitHub Pages served gh-pages 095f5fac (bundle index-DQ3tbT8f.js) after 70 s. Live phone smoke: 182 passed .
-
 <!-- change: 20261227-claude-v1-e6-033 -->
 ### 20261227-claude-v1-e6-033 — The v1 fresh start: a save epoch (Tommy's order; ships to live and main)
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead-assigned URGENT; lead-owned save code by the lead's order. Built on claude/v1-demo 970ae882 (one cherry-pickable commit).
