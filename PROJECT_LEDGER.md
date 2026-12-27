@@ -11024,3 +11024,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - The save keeps only the hero records' shape. `heroRoster.ts` repairs on read (WeakMap).
 - The new `farmOnOpen(cur, loaded, openedAt)` covers the lazy open path.
 - 19 targeted tests pass. The one full-suite failure is v1-build's older copy of Q2's 10th-level jump guard; Q2's current file passes. [Work log](worklogs/claude/20261227-claude-v1-e9-032.md).
+
+<!-- change: 20261227-claude-v1-e9-033 -->
+### 20261227-claude-v1-e9-033 — V04App (lead-owned): the Farm credit loads lazily after the first screen
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). About 10 lines; the module loads only when a farm is running. [Work log](worklogs/claude/20261227-claude-v1-e9-033.md).
