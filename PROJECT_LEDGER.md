@@ -10801,6 +10801,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-073 -->
+### 20261227-claude-demo1-073 — v0.35.2 addition: the lead's C1 fixes (v1-lead-c1fix 995df7b0: preview pill 44 px tap target, the service-worker registration resolving to nothing); the v0.35.1 release merged back
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 0110561f (demo1-072), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: focused-ptolemy (the v0.35.1 live record) and commit 995df7b0. Only the ledger conflicted. Still 0.35.2.
+- Evidence:
+  - tsc 0; vitest 4120 passed, 0 failed.
+  - Entry JS 549,095; liveJs 816,214; allJs 921,154.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-073.md).
+
 <!-- change: 20261227-claude-demo1-072 -->
 ### 20261227-claude-demo1-072 — v0.35.2: I1 v1-ui 047a4d9c (K1 ad2ebc0b: the legacy tab bar and the goBar switch deleted; TownScreen keeps featureOn for S7's ClearanceLine), K1 621a9f07 (dead CSS, −1.4 KB)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 59b01e3e.
