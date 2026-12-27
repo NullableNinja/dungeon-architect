@@ -10790,3 +10790,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - whatNext.ts is now a thin wrapper, down from 240 to 124 lines: the step and the rows under it are `uxNextTask(c, now, today, 3)`. Kept: Ready for Dungeon N above everything, the raid's wait reason, the event row third, the report row second, the loss context line and the promotion Wait bar. Removed: riskyFix, bossFix and spareGuard, defendFix, oddsFixLeads, FREE_FIX and RISKY_FREE, and branchRow. That ranking lives in engine/nextTask.
 - help-hub: the order-pinning tests are replaced by one contract (What-next's rows equal uxNextTask's on every fixture) plus Q1's behaviours (Defend blocked: one fix that unblocks it; Risky: never a claim first; after a loss: the loss fix).
 - Gates: tsc 0; vitest 282 files, 3898 passed, 0 failed; entry JS 574,700 gzip (budget 575,000; H1 measured 574,976 before); perf-budget-bundle passes. [Work log](worklogs/claude/20261227-claude-s6-043.md).
+
+<!-- change: 20261227-claude-s6-044 -->
+### 20261227-claude-s6-044 — S6: the Menu sheet's body (answer card, search) is a lazy chunk (lead: bundle budget)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → lead, DEMO-1, I1. The lead approved option (a).
+- New src/v04/ui/help/HubSheet.tsx holds HelpHub, NextCard, the Wait bar, hub.css and the lazy HubMore. HelpMenu.tsx keeps only the HUD button, the drawer and the lazy Where did it go? sheet. The sheet is prefetched on idle after mount, and again on pointerdown.
+- Entry JS gzip: 574,700 → 573,775 (−925 B; −1,201 B since H1's 574,976). I estimated 2–3 KB; the answer's whatNext stays in the entry through K1's GoBar.
+- Gates: tsc 0; vitest 282 files, 3898 passed, 0 failed; perf-budget-bundle passes. [Work log](worklogs/claude/20261227-claude-s6-044.md).
