@@ -10992,3 +10992,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/portrait-stages-ps1` into `claude/v1-a1`. Queue item 39, ready for pilot review.
 - Delivered six opaque 1170 × 1560 paintings per biome, the dedicated portrait manifest, processor-generated WebPs and phone crop and seam proofs. All floors are at y=1370. Walk plates have measured boxes.
 - The strict gate printed `PASS: 12 portrait stages`. The highest runtime 24 px join difference was 1.088 against the 18 limit. The 585 × 780 and 585 × 470 proofs use the actual runtime backgrounds and shipped sprites. [Work log](worklogs/codex/20261227-codex-portrait-stages-ps1-001.md).
+
+<!-- change: 20261227-claude-v1-a1-023 -->
+### 20261227-claude-v1-a1-023 — A1: portrait stages PS2–PS5 (13 biomes) with the PS1 review rules
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request; Tommy approved PS1 (PR #94). Branch `claude/v1-a1`.
+- The validator adds PS2–PS5, and from PS2 the CEO room needs a plate.
+- `PORTRAIT.md` asks for the wall band, ceiling beam and edge pillars to stay level across all walks, and for a plate on the CEO room.
+- Evidence: PS1 strict PASS 12; `tests/test_portrait_stages.py` OK (3). [Work log](worklogs/claude/20261227-claude-v1-a1-023.md).
