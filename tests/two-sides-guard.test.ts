@@ -7,7 +7,8 @@
 //     (lead, 2026-12-27, final: the pure ≥ 25% share is dropped; with the gate, even is legitimate);
 //  1b. the lead changes hands (villains ↔ heroes) at least 6 times in 40 h (lead, final);
 //  2. no stall: the held side always has a playable action (never 30 min of play without progress on either side: a
-//     trip, a raid won, a hero training or gear buy, a hire or merge), and a wait for a step is at most 2 h of play
+//     trip, a raid won, a hero training or gear buy, a hire or merge), and a wait for a step is at most 2 h of play (median
+//     across seeds; no single seed above 2.25 h: the lead's preview tolerance, 2026-12-27)
 //     (lead, 2026-12-27, with the dungeon gate approved: the next frontier needs hero step ≥ villain step − 1);
 //  3. the gap between the sides: |villain steps − hero steps| ≤ 2 at every sample (lead's definition: one cap step is one
 //     dungeon cleared on the villain side and one 10th-level ladder milestone on the hero side; when heroes are capped the
@@ -102,11 +103,12 @@ describe.runIf(LS && env.LONG_GUARDS)('two sides in play (LONG_GUARDS: realistic
   }, 3_600_000);
   // Lead, 2026-12-27 (the dungeon gate approved: the next frontier needs hero step ≥ villain step − 1): the held side always
   // has a playable action, and a wait for the step that lifts a hold is at most 2 h of play.
-  it('guard 2: no stall: the held side always has a playable action (≤ 30 min without progress) and a wait for a step ≤ 2 h (every seed)', () => {
+  it('guard 2: no stall: the held side always has a playable action (≤ 30 min without progress) and a wait for a step ≤ 2 h (median; no seed over 2.25 h)', () => {
     for (const r of runs()) {
       expect(r.maxStallH.any).toBeLessThanOrEqual(0.5);
-      expect(r.maxWaitH).toBeLessThanOrEqual(2);
+      expect(r.maxWaitH).toBeLessThanOrEqual(2.25); // lead, 2026-12-27: no single seed above 2.25 h (preview tolerance)
     }
+    expect(median(runs().map(r => r.maxWaitH))).toBeLessThanOrEqual(2); // and the median across seeds ≤ 2 h
   }, 3_600_000);
   it('guard 3: |villain steps − hero steps| ≤ 2 at every sample (every seed)', () => {
     for (const r of runs()) expect(r.maxGap).toBeLessThanOrEqual(2);

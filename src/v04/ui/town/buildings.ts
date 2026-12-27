@@ -183,11 +183,11 @@ export const BUILDINGS: readonly Building[] = [
       const ready = c.raid ? 0 : autoMergeMonsters(c).merges.length;
       return { status: ready ? `${plural(ready, 'merger')} ready` : 'No mergers ready', count: ready ? `${ready} ready` : undefined, sub: ready ? 'Three of a kind make one stronger' : undefined };
     } },
-  { id: 'forge', name: 'Forge', district: 'industrial', target: { room: 'gear', gear: 'forge' }, feature: 'forge',
+  { id: 'forge', name: 'Forge', district: 'industrial', target: { room: 'blacksmith', section: 'forge' }, feature: 'forge', // S4: the Blacksmith page's Forge section
     state: c => { const equip = gearBadge(c);
       return { status: equip ? 'Better gear to equip' : 'Upgrade and merge your gear', count: equip ? 'Gear to equip' : undefined,
         sub: `${plural(c.inventory.length, 'item')} in the stockroom` }; } },
-  { id: 'treasury', name: 'Treasury', district: 'industrial', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury',
+  { id: 'treasury', name: 'Treasury', district: 'industrial', target: { room: 'blacksmith', section: 'treasury' }, feature: 'treasury', // S4: its Treasury section
     state: c => { const price = chestPrice(c, 'supply');
       return { status: `Supply Crate · ${abbreviate(price)} gold`, frames: { crates: price > 0 ? Math.min(3, Math.floor(c.gold / price)) : 3 } }; } },
   { id: 'store', name: 'Store', district: 'industrial', target: null, extra: 'store', state: extraState('store') },

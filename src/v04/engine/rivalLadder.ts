@@ -152,17 +152,17 @@ export function recordLadder(c: CompanyState, pay: LadderPay): CompanyState {
   const seen = ladderOf(c);
   // Leapfrog (leapfrog.ts): the first trip filed with the switch on fixes the heroes' starting step at the villains'.
   const was = leapfrogOn() && seen.lfBase === undefined ? { ...seen, lfBase: villainStep(c) } : seen;
-  if (!pay.completed) return { ...c, rivalLadder: { ...was, current: was.current || pay.level } };
+  if (!pay.completed) return stampLeapfrog({ ...c, rivalLadder: { ...was, current: was.current || pay.level } });
   const best = Math.max(was.best, pay.level);
   // Leapfrog's frontier gate: a new hero step may grant the Market Research clearance a held expansion waits for.
-  return releaseExpansion({
+  return releaseExpansion(stampLeapfrog({
     ...c,
     rivalLadder: {
       ...was, best, current: ladderLevel(Math.max(was.current, pay.level + 1)),
       ...(pay.marketShare ? { marketShare: (was.marketShare ?? 0) + pay.marketShare } : {}),
       ...(pay.tickets ? { tickets: (was.tickets ?? 0) + pay.tickets } : {}),
     },
-  });
+  }));
 }
 /** Choose which ladder level the next trip runs (any level up to the next unbeaten one). */
 export function setLadderLevel(c: CompanyState, level: number): CompanyState {
@@ -179,6 +179,7 @@ import { LADDER_GOLD } from './rivalLadderGold';
 import { LADDER_PAY, ladderGold, ladderIntel } from './rivalLadderPay';
 import { heroPowerMult, isHero } from './heroRoster'; // the hero roster (two sides)
 import { leapfrogOn } from './leapfrog';
+import { stampLeapfrog } from './leapfrogSteps';
 import { ladderLevelCap, releaseExpansion, villainStep } from './leapfrogHeroes';
 
 // ---------- Intel sinks (APIs; the Blacksmith, Mixer and Head Office screens wire them) ----------

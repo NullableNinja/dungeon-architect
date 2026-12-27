@@ -41,9 +41,9 @@ export const FEATURES = {
   trueScale: P,
   /** names2 (lead, from Tommy 2026-12-27): new name pools, tagged hero names and titles that match them (engine/names2.ts). New names only. */
   names2: P,
-  /** E9, the lead's item 3: leapfrog caps between the two sides (engine/leapfrog.ts). The lead approved P once Q2's guards are green; on the
-   * v0.34.3 merge LONG_GUARDS guard 2 reads a 2.06 h wait (limit 2 h), so it stays off until Q2 re-runs it on this tree (DEMO-1). */
-  leapfrog: false,
+  /** E9, the lead's item 3: leapfrog caps between the two sides (engine/leapfrog.ts). On in preview, off live: Q2's guards 36/36 with the
+   * lead's wait tolerance and E6's names2 determinism fix (lead, 2026-12-27; v0.34.4). */
+  leapfrog: P,
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */

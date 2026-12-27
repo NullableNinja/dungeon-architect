@@ -4,7 +4,7 @@ import { supervisorRuleText } from '../engine/branches'; // Package C C-13 copy 
 import { themeText } from '../engine/content05';
 import { dungeonName, managerCost, managerLevelCost, managerMult } from '../engine/data05';
 import { claimIncome, dungeonOf, hireManager, levelUpManager, pendingIncome, raidsToClear, stationedIn, trainingCapOf } from '../engine/dungeon';
-import { StaffingPlan } from './StaffingPlan';
+import { StaffingPlanLazy as StaffingPlan } from './lazyScreens'; // K1 bundle split (S3): the panel is a chunk of its own
 import { addXp } from '../engine/actions';
 import { abbreviate } from '../engine/format';
 import { generateRaidParty } from '../engine/heroes';
