@@ -189,14 +189,14 @@
       "biome": "basement",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../basement/boss_final.webp",
-      "existing": true,
+      "file": "basement-boss_final-v1.webp",
+      "existing": false,
       "place": "the boiler heart",
       "camera": "straight",
       "floorBand": {
         "y": 660,
         "height": 364,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -429,14 +429,14 @@
       "biome": "crypt",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../crypt/boss_final.webp",
-      "existing": true,
+      "file": "crypt-boss_final-v1.webp",
+      "existing": false,
       "place": "the heart reliquary",
       "camera": "straight",
       "floorBand": {
         "y": 616,
         "height": 408,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -909,14 +909,14 @@
       "biome": "sewer",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../sewer/boss_final.webp",
-      "existing": true,
+      "file": "sewer-boss_final-v1.webp",
+      "existing": false,
       "place": "the heart pumpworks",
       "camera": "straight",
       "floorBand": {
         "y": 634,
         "height": 390,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1149,14 +1149,14 @@
       "biome": "foundry",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../foundry/boss_final.webp",
-      "existing": true,
+      "file": "foundry-boss_final-v1.webp",
+      "existing": false,
       "place": "the heart furnace",
       "camera": "straight",
       "floorBand": {
         "y": 680,
         "height": 344,
-        "estimated": true
+        "estimated": false
       }
     },
     {
