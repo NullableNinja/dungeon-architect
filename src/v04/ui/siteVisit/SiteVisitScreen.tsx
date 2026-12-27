@@ -32,7 +32,7 @@ import { nextLadderLevel } from '../../engine/rivalLadder'; // S5: "Run it again
 import { SideScrollBattle, foeName } from './SideScrollBattle';
 import { CeoDoorSheet, DoorSheet, EventChoiceSheet, MenuSheet, PickSheet, PrizeSheet, RestSheet, Sheet, SkipContext, readMs, waitLabel } from './VisitSheets';
 import { eventById } from '../../engine/siteVisitEvents';
-import { AgentSprite, CardArt, DAY_W, DayIcon, FoeSprite, ROOM_W, floorStyle, linedUrl, roomUrl, secretRoom, signStyle, tapeUrl } from './visitArt';
+import { CardArt, SceneAgent, DAY_W, DayIcon, FoeSprite, ROOM_W, floorStyle, linedUrl, roomUrl, secretRoom, signStyle, tapeUrl } from './visitArt';
 import { doorwaysIn } from './doorways';
 import { CompetitorMap, DossierSheet, MapTopBar } from './CompetitorMap';
 import { MergerScene, setLine } from './BuildSheets';
@@ -281,7 +281,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         <World offset={offset} v={v} walking={phase === 'walk'} speed={speed} doors={!playing} secret={phase === 'secret'} />
         <div className="sv-floorshade" />
         {!(playing && battle) && <div className={`sv-actor sv-flip ${phase === 'walk' && !reduced ? 'sv-walking' : ''} ${v.stage === 'over' && v.ended?.home ? 'sv-ko' : ''}`} style={{ left: 34 }} data-unit="hero-idle" aria-hidden="true">
-          <div className="sv-shadow" /><div className="sv-spr"><AgentSprite look={v.agent.look} cls={v.agent.cls} /></div>
+          <div className="sv-shadow" /><div className="sv-spr"><SceneAgent look={v.agent.look} cls={v.agent.cls} /></div>
         </div>}
         {playing && battle && fightNow && phase !== 'intro' && phase !== 'phase' && <SideScrollBattle key={`${v.seed}:${v.last!.day}:${idx}`} battle={battle} foes={fightNow.foes} agent={v.agent} speed={speed} reduced={reduced} width={width} owned={fightNow.hero.owned}
           onHeroHp={setHeroHp} onDone={() => {
