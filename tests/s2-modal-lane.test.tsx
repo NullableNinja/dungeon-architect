@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
 import { decodeSave } from '../src/v04/engine/save';
-import { RaidView, type Autopilot } from '../src/v04/ui/RaidView';
+import { RAID_DIALOGS, RaidView, type Autopilot } from '../src/v04/ui/RaidView';
 import { resetBigCalls } from '../src/v04/ui/ux2/BigCall';
 import { overlays } from '../src/v04/ui/shell/overlay';
 
@@ -107,4 +107,62 @@ describe('the Big Call and the modal lane (the lead: the same rule)', () => {
       expect(bigCall()!.querySelector('[data-big-call-timer="8"]')).toBeTruthy(); // its countdown starts only now
     });
   }
+});
+
+describe('the raid dialogs are in the queue, so a game takeover (the performance review) waits for them (Q3: 7 stacks in 6 runs)', () => {
+  it('the Incident Report holds the modal lane; the review takes its turn only after Open the doors', () => {
+    mount(startRaid(newCompany('s2-lane'), 1));
+    expect(card()).toBeTruthy();
+    expect(overlays.snapshot().modal.map(m => m.id)).toEqual([RAID_DIALOGS[0]]);
+    reactAct(() => overlays.request('takeover:pkga-review:1', 'takeover', { origin: 'game' }));
+    expect(overlays.isShown('takeover:pkga-review:1')).toBe(false); // waits: no second aria-modal over the report
+    const go = [...document.querySelectorAll<HTMLButtonElement>('.v5-intro button')].find(b => b.textContent === 'Open the doors')!;
+    reactAct(() => go.click());
+    expect(card()).toBeNull();
+    expect(overlays.isShown('takeover:pkga-review:1')).toBe(true);
+    expect(overlays.snapshot().modal.map(m => m.id)).toEqual(['takeover:pkga-review:1']);
+  });
+  it('a sheet the player opens from the report still opens over it (a stacked sheet, not a queued popup), and the report keeps its place', () => {
+    mount(startRaid(newCompany('s2-lane'), 1));
+    reactAct(() => overlays.request('test:threat', 'sheet', { origin: 'player' }));
+    expect(overlays.isShown('test:threat')).toBe(true);
+    expect(card()).toBeNull();
+    expect(overlays.isShown(RAID_DIALOGS[0])).toBe(true); // still holds the lane underneath
+    reactAct(() => overlays.request('takeover:pkga-review:1', 'takeover', { origin: 'game' }));
+    reactAct(() => overlays.release('test:threat'));
+    expect(card()).toBeTruthy(); // back first; the review still waits
+    expect(overlays.isShown('takeover:pkga-review:1')).toBe(false);
+  });
+  it('the Big Call holds the lane too while it is up', async () => {
+    resetBigCalls();
+    reactAct(() => root.render(<RaidView company={decodeSave(readFileSync('tests/fixtures/saves/raid-fork.json', 'utf8') as string)} act={() => {}} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />));
+    await reactAct(async () => { await new Promise(r => setTimeout(r, 50)); });
+    expect(document.querySelector('[data-big-call]')).toBeTruthy();
+    reactAct(() => overlays.request('takeover:pkga-review:1', 'takeover', { origin: 'game' }));
+    expect(overlays.isShown('takeover:pkga-review:1')).toBe(false);
+  });
+});
+
+describe('the Champion intro is its own Takeover in the queue, and the raid counts it as its own', () => {
+  it('stays up (no hide-and-remount loop), holds the lane, and the review waits for it; then the Incident Report follows', async () => {
+    const c = startRaid(newCompany('s2-champ'), 1);
+    const champ = { ...c, raid: { ...c.raid!, seed: `${c.raid!.seed}:champ-test`, info: { ...c.raid!.info, champion: true } } } as CompanyState;
+    mount(champ);
+    for (let i = 0; i < 10; i++) await reactAct(async () => { await new Promise(r => setTimeout(r, 20)); }); // its card mounts a frame after the board
+    const intro = document.querySelector('[data-champion-intro]');
+    expect(intro).toBeTruthy();
+    expect(overlays.snapshot().modal.map(m => m.id)).toEqual([`takeover:champion:${champ.raid!.seed}`]);
+    await reactAct(async () => { await new Promise(r => setTimeout(r, 100)); });
+    expect(document.querySelector('[data-champion-intro]')).toBe(intro); // the same node: never unmounted
+    reactAct(() => overlays.request('takeover:pkga-review:1', 'takeover', { origin: 'game' }));
+    expect(overlays.isShown('takeover:pkga-review:1')).toBe(false);
+    reactAct(() => (document.querySelector('[data-champion-go]') as HTMLButtonElement).click());
+    await reactAct(async () => { await new Promise(r => setTimeout(r, 50)); });
+    expect(document.querySelector('[data-champion-intro]')).toBeNull();
+    // the review was waiting first, so it takes the turn; the Incident Report waits behind it, then shows
+    expect(overlays.isShown('takeover:pkga-review:1')).toBe(true);
+    expect(card()).toBeNull();
+    reactAct(() => overlays.release('takeover:pkga-review:1'));
+    expect(card()).toBeTruthy();
+  });
 });
