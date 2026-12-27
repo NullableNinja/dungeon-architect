@@ -1,12 +1,12 @@
 {
-  "version": "0.34.3",
-  "milestone": "GO leapfrog source, Town links to sections, Projects lazy",
+  "version": "0.34.4",
+  "milestone": "Names determinism fix, full bundle pass, Back in Town places, leapfrog preview",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "f02977045402910347b26c20912d0198d10e765b",
-  "sourceTree": "14c00d1efcdf13aee7424633cbc4e57d9d41e39c",
-  "automatedTests": { "passed": 4091, "total": 4091, "skipped": 246, "phoneSmoke": "174/174" },
+  "sourceCommit": "0a66d1162b6e6903a99722b6d73da98f5ea11031",
+  "sourceTree": "81b567deecd6450b5a0e05a1597c9c535b8f1317",
+  "automatedTests": { "passed": 4096, "total": 4096, "skipped": 246, "phoneSmoke": "174/174" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "8ee47b3d"
+  "previousDeployment": "cd49913a"
 }
