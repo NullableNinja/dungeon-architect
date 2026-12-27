@@ -10801,6 +10801,22 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-072 -->
+### 20261227-claude-demo1-072 — v0.35.2: I1 v1-ui 047a4d9c (K1 ad2ebc0b: the legacy tab bar and the goBar switch deleted; TownScreen keeps featureOn for S7's ClearanceLine), K1 621a9f07 (dead CSS, −1.4 KB)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 59b01e3e.
+- Merged: v1-ui @ 047a4d9c and K1 commit 621a9f07. Only the ledger conflicted. `leapfrog: P`. Version 0.35.2 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4119 passed, 0 failed. The count is lower because K1 deleted the legacy tab-bar tests with the tab bar.
+  - Entry JS 549,082 / 575,000; entry CSS 102,439; liveJs 816,234 / 950,000; allJs 921,191 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-072.md).
+
+<!-- change: 20261227-claude-demo1-071 -->
+### 20261227-claude-demo1-071 — docs/43: the leapfrog villain gate (Market Research clearance) is approved by Tommy
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1), on the lead's instruction. docs/43 is a lead-owned file.
+- The lead reports that Tommy approved the villain gate at about 12:10 UTC on 2026-12-27: the next frontier dungeon needs hero step ≥ villain step − 1. In docs/43_V1_PLAN.md the "Leapfrog needs a villain gate" row changes from "lead (pending Tommy)" to "approved by Tommy, 2026-12-27". `leapfrog` stays `P` (preview) until Tommy asks for it live.
+- Docs only; no code changed. Base b2ab7979 (the v0.35.1 release with the v0.35.0 live record). [Work log](worklogs/claude/20261227-claude-demo1-071.md).
+
 <!-- change: 20261227-claude-demo1-070 -->
 ### 20261227-claude-demo1-070 — v0.35.1: I1 v1-ui 0e3735fc (K1 a8bec80d liveJs/allJs budget, S2 c9f21f06 ClearanceLine target, S2 6d7a620c preview raid board share)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base f975c97c (v0.35.0), whose full live e2e was 178 passed, 2 skipped, 0 failed.
@@ -12648,6 +12664,30 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 8293f2d3 (bundle index-DuD6HaoY.js) after 70 s. Live phone smoke: 178 passed .
 
+<!-- change: 20261227-claude-v1-k1-056 -->
+### 20261227-claude-v1-k1-056 — The legacy tab bar and the `goBar` switch are deleted (lead's ruling; includes lead-owned files)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), routed through I1 for v0.35.0.
+- **Removed:** MainBar, DefendButton, the Defend docks, `BAR`/`barOf`, every goBar-off branch (title-bar back chips, the sheet crumb, in-page backs, HQ's old in-tray list) and the switch itself. The `legacyBar()` tests are rewritten to the GO bar or deleted along with the components they tested; the e2e helpers are GO-only. The `incidents` tour now targets GO.
+- **Bundle:** entry −1,087, allJs −2,013.
+- **Gates:** tsc 0; vitest 4116 passed, 0 failed; e2e live 178 passed, 2 skipped. e2e preview 174 passed, 4 failed; these 4 failed before this change too (SideGauge axe; board share 0.539). Lead-owned files: V04App.tsx, rooms.ts, paper.tsx, features.ts. [Work log](worklogs/claude/20261227-claude-v1-k1-056.md).
+
+
+<!-- change: 20261227-claude-v1-i1-052 -->
+### 20261227-claude-v1-i1-052 — I1: K1 ad2ebc0b (legacy tab bar and the goBar switch deleted) and v1-build f975c97c merged; TownScreen keeps featureOn for the ClearanceLine; live and preview e2e both green
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.35.1.
+- Merged K1 ad2ebc0b and v1-build f975c97c. Restored TownScreen's featureOn import, folded into the merge. Entry JS 549,108; liveJs 816,202 / 950,000; allJs 921,152 / 1,100,000.
+- Gates: tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e live 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 178 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-052.md).
+<!-- change: 20261227-claude-v1-k1-057 -->
+### 20261227-claude-v1-k1-057 — Dead legacy-bar CSS removed, with no visual change (lead's job)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), routed through I1.
+- **Removed:** the tab bar, Defend tab, dock, crumb and back-chip rules from system.css, v2-shell.css, v2-kit.css and projects.css, and the kit's unused KitBar and KitDefend. Entry and all CSS each −1,371 B.
+- **Evidence:** before/after screenshots at 390×844 (Town, Head Office, Blacksmith, raid, Competitor Analysis, Site Visit map) are byte-identical, and the SHA-256s are in the work log.
+- **Gates:** tsc 0; vitest 4115 passed, 0 failed; e2e live 178 passed, 2 skipped (a11y green). [Work log](worklogs/claude/20261227-claude-v1-k1-057.md).
+<!-- change: 20261227-claude-v0351-live-001 -->
+### 20261227-claude-v0351-live-001 — v0.35.1 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.1 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages e6bc931e (bundle index-CfwgOIx3.js) after 70 s. Live phone smoke: 178 passed .
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -13025,3 +13065,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source b2ab79791d1d7f70623a5f994912743820a429a9 (tree da1252a11ed13c86bcd67d87f3a662a3a2ee57b5) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 4127 tests (246 skipped), phone smoke 174/174. Previous deployment 8293f2d3.
 - Milestone: Budget split, preview raid fit, clearance line target
 - Evidence: [work log](worklogs/claude/20261227-claude-v0351-publish-001.md); live verification follows.
+
+<!-- change: 20261227-claude-v0352-publish-001 -->
+### 20261227-claude-v0352-publish-001 — Publish v0.35.2 to GitHub Pages
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.2 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 1574e184043c68f8b2f4eb7ae0b4cf437143fb84 (tree 10b0503c708247fe7ee68955f2a0a6e7d016b210) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 4119 tests (246 skipped), phone smoke 174/174. Previous deployment e6bc931e.
+- Milestone: Old tab bar removed, dead CSS (-1.4 KB), villain gate approved
+- Evidence: [work log](worklogs/claude/20261227-claude-v0352-publish-001.md); live verification follows.

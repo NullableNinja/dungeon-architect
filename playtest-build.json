@@ -1,12 +1,12 @@
 {
-  "version": "0.35.1",
-  "milestone": "Budget split, preview raid fit, clearance line target",
+  "version": "0.35.2",
+  "milestone": "Old tab bar removed, dead CSS (-1.4 KB), villain gate approved",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "b2ab79791d1d7f70623a5f994912743820a429a9",
-  "sourceTree": "da1252a11ed13c86bcd67d87f3a662a3a2ee57b5",
-  "automatedTests": { "passed": 4127, "total": 4127, "skipped": 246, "phoneSmoke": "174/174" },
+  "sourceCommit": "1574e184043c68f8b2f4eb7ae0b4cf437143fb84",
+  "sourceTree": "10b0503c708247fe7ee68955f2a0a6e7d016b210",
+  "automatedTests": { "passed": 4119, "total": 4119, "skipped": 246, "phoneSmoke": "174/174" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "8293f2d3"
+  "previousDeployment": "e6bc931e"
 }

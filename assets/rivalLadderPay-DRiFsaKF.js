@@ -1,1 +1,0 @@
-import{Tg as e}from"./index-CfwgOIx3.js";var t={top:1e3,goldPerLevel:.01,goldCap:2.5,intelBase:20,intelPerLevel:.02},n=e=>Math.max(1,Math.min(t.top,Math.floor(Number.isFinite(e)?e:1))),r=(r,i)=>Math.round(e(r,1,!1)*Math.min(t.goldCap,1+t.goldPerLevel*n(i))),i=e=>Math.round(t.intelBase*(1+t.intelPerLevel*n(e)));export{r as n,i as r,t};
