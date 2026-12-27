@@ -2,6 +2,7 @@
 // (Auto takes the highlighted card after 2.2 s unless you tap one first), Lost Property and the Break Room, Procurement,
 // the mysteries (odds shown before you commit), the menu and the Field Report. Choices made by Auto wait a visible beat
 // that never speeds up, so a person can always overrule it.
+import { useBack } from '../nav';
 import { DoorBadge } from './doorways';
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
@@ -63,6 +64,7 @@ export function ApplicantsSheet({ company, dept, chapter, list, now, onStart, on
   company: CompanyState; dept: SiteVisitDept | null; chapter: number; list: Applicant[]; now: number; onStart: (index: number, chapter: number) => void; onClose: () => void; block: string | null;
   /** v2 P7: pin cards to an agent (docs/58 §6.5). */ onPins?: (card: string, pins: string[]) => void;
 }) {
+  useBack(true, onClose); // K1 Phase 3.1: a step in the mode, on the back stack
   const [pick, setPick] = useState(0);
   const [pinning, setPinning] = useState(false);
   const a = list[pick];
@@ -95,7 +97,7 @@ export function ApplicantsSheet({ company, dept, chapter, list, now, onStart, on
     {last && <p className="sv-fine" data-last-report>Last report: {last.agent.name} reached day {last.day} and filed {abbreviate(last.gold)} gold.</p>}
     {block && <p className="sv-fine" role="status">{block}</p>}
     <div className="sv-row">
-      <button type="button" className="sv-btn" data-applicants-back onClick={onClose}>Back to the dossier</button>
+      <button type="button" className="sv-btn" data-applicants-back onClick={onClose}>Back to the dossier</button>{/* the lead's ruling (docs/43): the Site Visit is a takeover with its own exits; this back is also a useBack step (Escape, the phone's Back) */}
       <button type="button" className="sv-btn" data-primary data-start-visit disabled={!!block || !a} onClick={() => onStart(pick, chapter)}>Start the visit</button>
     </div>
   </Sheet>;
@@ -385,8 +387,8 @@ export function MenuSheet({ v, reduced, onReduced, onClockOut, onLeave, onClose,
     {onPreset && <PresetPicker value={preset ?? 'balanced'} onChange={onPreset} />}
     {v && <div className="sv-menu-row"><span>Clock out<small>{canClock ? 'File the Field Report now. Everything earned so far is paid.' : 'Available between events (morning or end of day).'}</small></span>
       <button type="button" className="sv-btn" data-clock-out disabled={!canClock} onClick={onClockOut}>Clock out</button></div>}
-    <div className="sv-menu-row"><span>Back to HQ<small>{v ? 'The visit waits on this day. Nothing is lost.' : 'Close Competitor Analysis.'}</small></span>
-      <button type="button" className="sv-btn" data-leave onClick={onLeave}>Back to HQ</button></div>
+    <div className="sv-menu-row"><span>Back to the Tavern<small>{v ? 'The visit waits on this day. Nothing is lost.' : 'Close Competitor Analysis.'}</small></span>
+      <button type="button" className="sv-btn" data-leave onClick={onLeave}>Back to the Tavern</button></div>
     <p className="sv-fine">Keys: Space next day, 1 to 3 pick a card, A Auto.</p>
     <div className="sv-row"><button type="button" className="sv-btn" data-primary onClick={onClose}>Close</button></div>
   </Sheet>;

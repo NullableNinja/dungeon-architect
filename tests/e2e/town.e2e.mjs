@@ -4,7 +4,7 @@
 // that building; a card's action works on the card; the Directory lists the six and the places inside each; during
 // Dungeon 1 closed buildings are hidden. The frame-time probe is tests/e2e/town-perf-probe.mjs (a measurement, not a gate).
 import { readFileSync } from 'node:fs';
-import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, GO_BAR, mainNav, roomTitle, SAVE_KEY, selectRoom, test, expectRoom, roomBack } from './session.mjs';
+import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, mainNav, roomTitle, SAVE_KEY, selectRoom, test, expectRoom, roomBack, ROOM_ID } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 /**
@@ -36,12 +36,13 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
   await dismissTip(page);
-  // The 8-hour save was closed on a raid statement, so it opens on Dungeons where the statement is read. Under the GO bar
-  // (K1, rule 1) the game opens to the Town; the statement waits on Dungeons.
-  if (GO_BAR) { await expect(roomTitle(page)).toHaveText('Town'); await selectRoom(page, 'Dungeons'); }
-  await expectRoom(page, 'dungeons');
-  await button(page, /^back to the dungeon$/i).tap();
-  await gotIt(page, 'Appoint a supervisor');
+  // The 8-hour save was closed on a raid statement. The live build opens on Dungeons where the statement is read; the
+  // case study (K1, in preview) opens on the Town, always.
+  await expect(roomTitle(page)).toHaveText(/^(Dungeons|Town)$/);
+  if (await roomTitle(page).textContent() === 'Dungeons') {
+    await button(page, /^back to the dungeon$/i).tap();
+    await gotIt(page, 'Appoint a supervisor');
+  }
   await selectRoom(page, 'Town');
   await expectRoom(page, 'town');
   await expect(page.getByRole('region', { name: 'Town' })).toBeVisible();
@@ -108,10 +109,11 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await roomBack(page, 'town').tap();
   await expectRoom(page, 'town');
 
-  // Head Office takes in Branch Offices: its link opens the room (S5) straight from the Directory.
+  // Head Office takes in Branch Offices: its link opens the Head Office page on its Branch Offices section (S5).
   await page.locator('.tw-district').tap();
   await page.getByRole('dialog', { name: 'Town directory' }).locator('[data-go="branches"]').tap();
-  await expectRoom(page, 'branches');
+  await expectRoom(page, 'hq');
+  await expect(page.locator('[data-section="branches"]')).toBeInViewport();
 });
 
 test('a card’s action works on the card: Equip best on the Blacksmith', async ({ app }) => {

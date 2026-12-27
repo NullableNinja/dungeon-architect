@@ -225,6 +225,17 @@ must replace their old rules, not add new ones beside them.
   879,461 and 141,913, they are now **all JS ≤ 950,000** and **all CSS ≤ 156,000**, about 10% headroom.
 - Entry CSS has only 1.5% headroom left.
 
+**The lead split the JS total (2026-12-27, K1 k1-055): the budget is what a player can download.**
+- **`liveJs` ≤ 950,000** counts every chunk the live build can load: the entry and every lazy chunk, except chunks made only
+  of code behind a switch that is off live (`PREVIEW_ONLY` in the test maps each switch to its paths). A preview-only
+  chunk that a counted chunk imports statically still counts, because it downloads with it. A switch that goes live
+  brings its chunks back into the count.
+- **`allJs` ≤ 1,100,000** is a second ceiling on everything, preview chunks included, so preview code can't grow unchecked.
+- The live and preview bundles stay one build; the live build does not fold the switches.
+- After K1's total-size pass (k1-054): `liveJs` 816,930 · `allJs` 922,676 · 59 chunks, 13 of them preview-only (Bestiary,
+  StoryBeat, EventsHub, lazyCore, SeasonRoom, SeasonPreviewLink, register, EndlessScreen, IntroLayer, names2, SideGauge,
+  leapfrogGo, leapfrogView).
+
 The JS budget has about 8% headroom. The render budget is the C10 level plus about 25%; the
 regression it guards against roughly doubles it.
 

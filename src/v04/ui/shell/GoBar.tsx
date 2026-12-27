@@ -6,7 +6,7 @@
  *   one next-task engine (H1's `nextTask`, through ux2's `uxNextTask`), else Defend.
  * - Town (right-thumb corner): Town from anywhere, in one tap.
  * The bar is drawn above every sheet and full screen (a portal to <body>, over the scrims); sheets and full screens
- * stop above it (v2-gobar.css reads `html[data-gobar]`). It sits behind the `goBar` feature switch until Tommy approves.
+ * stop above it (v2-gobar.css reads `html[data-gobar]`). It is the game's only bar (Tommy approved; live since v0.34, and the old tab bar and the `goBar` switch are gone, lead 2026-12-27).
  */
 import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useBack } from '../nav';
@@ -18,6 +18,7 @@ import { dismissOutcome } from '../../engine/raid';
 import type { Act } from '../act';
 import type { DefendState } from '../defend';
 import type { Task } from '../../engine/nextTask';
+import { awaySummary } from '../../engine/away';
 import { uxNextTask } from '../ux2/nowSteps';
 import { useOddsVersion } from '../useOddsVersion';
 import { runStep, stepTarget } from '../help/runStep';
@@ -47,6 +48,8 @@ export interface GoHandlers {
   onDefend: () => void;
   /** Defend's one-tap fix while it is blocked (what the Defend dock ran). */
   onFix?: () => void;
+  /** H1 h1-031: the away sheet's own Collect all (bank the haul, close the sheet). */
+  onCollect?: () => void;
 }
 
 /** GO's pick: the task, the engine row behind it (when there is one), and the rows after it (long-press GO). */
@@ -75,9 +78,15 @@ export function goTaskOf(c: CompanyState, defend: DefendState, now: number, toda
   if (c.raid) return opts.raidOnScreen
     ? { task: { id: 'in-raid', text: `Raid in progress · D${c.raid.dungeon}`, disabled: true } }
     : { task: { id: 'resume-raid', text: `Resume raid · D${c.raid.dungeon}` } };
+  // H1 h1-031 (Q3's B2): while "While you were away" is up (Defend reads 'collect'), GO is that sheet's Collect all and
+  // nothing behind it.
+  if (defend.mode === 'collect') return { task: awaySummary(c, now).meaningful ? { id: 'away-collect', text: 'Collect all' } : { id: 'away-close', text: 'Close' } }; // h1-032: the sheet's primary
   const defendPick = defendTask(defend);
   // The Dungeon 1 walkthrough (E6) teaches Defend first: GO is Defend until the next-step helper is taught.
-  const tasks = introAllows(c, 'next_step') ? uxNextTask(c, now, today, GO_MORE) : [];
+  // H1 h1-031 (Q3's B1): a go-there task whose place is already on screen is done as far as GO can take it (the player
+  // chooses there), so it is not offered again; GO moves on.
+  const here = (t: Task) => !!opts.room && !('apply' in t.go) && !('collect' in t.go) && stepTarget(t)?.room === opts.room;
+  const tasks = introAllows(c, 'next_step') ? uxNextTask(c, now, today, GO_MORE + 1).filter(t => !here(t)).slice(0, GO_MORE) : [];
   const rows = tasks.filter(t => !isRaid(t));
   if (opts.room === 'dungeons') return { task: defendPick, more: rows.slice(0, GO_MORE - 1) };
   const first = tasks[0];
@@ -102,6 +111,7 @@ export function goList(p: GoPick): { task: GoTask; step?: NextStep }[] {
 export function runGoTask(c: CompanyState, task: GoTask, step: NextStep | undefined, h: GoHandlers): void {
   if (task.disabled) return;
   if (task.id === 'defend-fix') { h.onFix?.(); return; }
+  if (task.id === 'away-collect' || task.id === 'away-close') { h.onCollect?.(); return; } // H1 h1-031, h1-032
   if (task.id === 'resume-raid' || task.id === 'defend' || !step) { h.onDefend(); return; }
   if (step.id.startsWith('event:')) { openEvents('week', 'Go'); return; }
   // A finished report covers the board: a row that needs the board files it first.

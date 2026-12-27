@@ -18,7 +18,7 @@ export function SideGauge({ company }: { company: CompanyState }) {
   return <section className="lf-gauge" data-side-gauge data-leading={s.leading} aria-label="Villains and heroes">
     <div className="lf-gauge-ends"><span>Villains<small>{s.steps.villain} dungeons cleared</small></span>
       <span>Heroes<small>{s.steps.hero} rival steps</small></span></div>
-    <div className="lf-gauge-track" role="meter" aria-valuemin={-SPAN} aria-valuemax={SPAN} aria-valuenow={-lead} aria-valuetext={text}>
+    <div className="lf-gauge-track" role="meter" aria-label="Hero lead" aria-valuemin={-SPAN} aria-valuemax={SPAN} aria-valuenow={-lead} aria-valuetext={text}>
       {Array.from({ length: 2 * SPAN + 1 }, (_, i) => <i key={i} data-mark={SPAN - i} data-on={SPAN - i === lead || undefined} />)}
     </div>
     <p className="lf-gauge-text" data-gauge-text>{text}</p>

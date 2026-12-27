@@ -2,6 +2,7 @@
 // dossier. Eight paper pins on the game's own company map, each with the chapter, the rival, the CEO's stand-in, three
 // dossier stars, a lock or the CLEARED stamp, and a pulsing outline on the current pin; a strip under the map shows the
 // campaign's progress. Tapping a pin opens the dossier, whose one primary action is Choose an agent. Copy is draft.
+import { useBack } from '../nav';
 import type { CSSProperties } from 'react';
 import type { SiteVisitDept } from '../../engine/siteVisit';
 import { VISIT } from '../../engine/siteVisitData';
@@ -77,6 +78,7 @@ export function DossierSheet({ dept, chapter, onChoose, onClose, terms = [], onT
   const objectives = [`Beat the CEO on day ${VISIT.bossDay}`, 'Reach day 45 in Overtime', r.star.text];
   const known = phaseTwoKnown(dept, chapter);
   const premises = r.premises[0] === r.premises[1] ? `${BIOME_NAME[r.premises[0]] ?? r.premises[0]}, all ${VISIT.bossDay} days` : `${BIOME_NAME[r.premises[0]] ?? r.premises[0]} (days 1\u201315), ${BIOME_NAME[r.premises[1]] ?? r.premises[1]} (16\u201330)`;
+  useBack(true, onClose); // K1 Phase 3.1: a step in the mode, on the back stack (phone Back, Escape, the GO bar's Back)
   return <Sheet label={`${r.name}: the dossier`} data="dossier">
     <div className="sv-kick"><span>Chapter {r.chapter} &middot; Site Visit dossier</span></div>
     <h2><LogoDot r={r} /> {r.name}</h2>
@@ -101,7 +103,7 @@ export function DossierSheet({ dept, chapter, onChoose, onClose, terms = [], onT
     </fieldset>}
     <div className="sv-fine" data-dossier-best>{p.best ? `Personal best here: day ${p.best}.` : !p.open ? `Opens when you beat chapter ${r.chapter - 1}'s CEO.` : 'No visit filed yet.'}{p.open && p.cleared ? ' Visit again any time.' : ''}</div>
     <div className="sv-row">
-      <button type="button" className="sv-btn" data-dossier-close onClick={onClose}>Back to the map</button>
+      <button type="button" className="sv-btn" data-dossier-close onClick={onClose}>Back to the map</button>{/* the lead's ruling (docs/43): the Site Visit is a takeover with its own exits; this back is also a useBack step (Escape, the phone's Back) */}
       <button type="button" className="sv-btn" data-primary data-choose-agent disabled={!p.open} onClick={onChoose}>Choose an agent</button>
     </div>
   </Sheet>;
@@ -114,7 +116,7 @@ export function MapTopBar({ dept, onMenu }: { dept: SiteVisitDept | null; onMenu
   return <header className="sv-topbar">
     <h1>Competitor Analysis<small>Chapter {ch} of {CHAPTERS} &middot; pick a rival to visit</small></h1>
     <span className="sv-chip-intel" role="img" aria-label={`Intel: ${intel}`}><IntelIcon /><b>{abbreviate(intel)}</b></span>
-    <button type="button" className="sv-icon-btn" aria-label="Menu: reduced motion, back to HQ" aria-haspopup="dialog" onClick={onMenu} data-menu>
+    <button type="button" className="sv-icon-btn" aria-label="Menu: reduced motion, back to the Tavern" aria-haspopup="dialog" onClick={onMenu} data-menu>
       <svg viewBox="0 0 24 24" fill="none" stroke="#F8F1E3" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
     </button>
   </header>;

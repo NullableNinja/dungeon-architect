@@ -85,7 +85,7 @@ export const chapterOf = (page: PageId): Chapter | undefined => CHAPTERS.find(ch
 export const PAGE_TARGET: Partial<Record<PageId, NavTarget>> = {
   raids: { room: 'dungeons' }, stations: { room: 'dungeons' }, staffing_board: { room: 'dungeons' }, traps: { room: 'dungeons' },
   room_levels: { room: 'dungeons' }, remodel: { room: 'dungeons' }, temp_agency: { room: 'dungeons' }, divisions: { room: 'dungeons' },
-  tavern: { room: 'hire' }, contracts: { room: 'hire' }, vouchers: { room: 'hire' }, crew: { room: 'crew' }, ranked_monsters: { room: 'crew' }, careers: { room: 'crew' },
+  tavern: { room: 'crew' }, contracts: { room: 'crew' }, vouchers: { room: 'crew' }, /* S3 c42722a9: hiring, contracts and vouchers are the Monster Mixer's */ crew: { room: 'crew' }, ranked_monsters: { room: 'crew' }, careers: { room: 'crew' },
   forge: { room: 'gear', gear: 'forge' }, blacksmith: { room: 'gear', gear: 'forge' }, treasury: { room: 'gear', gear: 'treasury' }, item_audits: { room: 'gear', gear: 'inventory' },
   town: { room: 'town' }, promotion: { room: 'company' }, managers: { room: 'dungeons' },
   strategy_board: { room: 'company', company: 'strategy_board' }, directors: { room: 'company', company: 'directors' },
