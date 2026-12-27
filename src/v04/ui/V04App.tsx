@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { setDefendHandler } from './help/runStep'; // H1 h1-021, h1-022
 import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { newCompany, type CompanyState } from '../engine/company';
@@ -83,7 +83,7 @@ import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
 import type { Act } from './act';
-import { CompanyScreen, CrewScreen, GearScreen, BranchOfficesScreen, CompetitorScreen, HqDeskScreen, NoticeBoardScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
+import { CompanyScreen, CrewScreen, GearScreen, BranchOfficesScreen, CompetitorScreen, HqDeskScreen, NoticeBoardScreen, TavernPageScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { MUSIC_DEFAULT_VOLUME, setMusicSettings, useMusic, useStinger } from './music'; // doc 77: background music (the synths are a lazy chunk)
@@ -112,7 +112,7 @@ import { LiveEventsHost } from './liveEvents/LiveEventsHost';
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
-const TAB_OF: Record<Room, Tab | null> = { town: null, dungeons: 'home', crew: 'crew', gear: 'gear', hire: 'hire', company: 'company', hq: null, branches: null, competitor: null, notices: null };
+const TAB_OF: Record<Room, Tab | null> = { town: null, dungeons: 'home', crew: 'crew', gear: 'gear', hire: 'hire', company: 'company', hq: null, branches: null, competitor: null, notices: null, tavern: null };
 const NO_MARKS: Partial<Record<Tab, boolean>> = {}; // raid mode: no bar on screen (perf-001)
 const IN_RAID = Symbol('in raid'); // the Defend read's deferred value while a raid exists (perf-001), and before its first read (perf-003)
 const DEFER_FIRST_READ = typeof ResizeObserver === 'function' && typeof requestAnimationFrame === 'function';
@@ -510,9 +510,13 @@ export function V04App() {
     if (s.mode === 'resume') { play('tap'); setRaidOpen(true); setRoom('dungeons'); return; }
     if (s.mode === 'collect') closeAway();
     // The raid is about the dungeons: its statement shows there when it ends, and "‹ HQ" returns there.
-    setRoom('dungeons'); setCompanySection(null); setShellSheet(null);
-    act(c => runDefend(c, defendState(c, { awayPending: s.mode === 'collect' }), Date.now()), 'card');
-    setRaidOpen(true);
+    // Q3 perf budget (S2, the lead: Defend's collect and the raid's mount under 150 ms at 4× CPU): a transition, so React
+    // renders the raid screen in slices instead of one task on the tap (a second tap is a no-op: runDefend sees the raid).
+    startTransition(() => {
+      setRoom('dungeons'); setCompanySection(null); setShellSheet(null);
+      act(c => runDefend(c, defendState(c, { awayPending: s.mode === 'collect' }), Date.now()), 'card');
+      setRaidOpen(true);
+    });
   }, [act, awayOpen, closeAway]);
   // H1 h1-021: the Now card's and the Menu's "Resume the raid" rows go back in through Defend's Resume.
   useEffect(() => { setDefendHandler(defend); return () => setDefendHandler(null); }, [defend]); // H1 h1-022: nextTask's Defend row
@@ -587,6 +591,7 @@ export function V04App() {
       {room === 'branches' && <BranchOfficesScreen company={company} act={act} />}{/* S5: Branch Offices, its own room (Tommy) */}
       {room === 'competitor' && <CompetitorScreen company={company} act={act} />}{/* S5: Competitor Analysis, its own room (Tommy) */}
       {room === 'notices' && <NoticeBoardScreen company={company} act={act} today={today} onShow={showMe} onHandbook={page => { setBookPage(page); setShellSheet('handbook'); }} />}{/* S6: the Notice Board (six buildings) */}
+      {room === 'tavern' && <TavernPageScreen company={company} act={act} />}{/* S5: the Tavern (six buildings), a lazy chunk like HQ */}
       {room === 'gear' && <GearScreen key={gearSection.key} initialTab={gearSection.tab} company={company} act={act} onNotice={setToast} />}
       {room === 'hire' && <TavernScreen company={company} act={act} onGo={go} />}
       </Suspense>

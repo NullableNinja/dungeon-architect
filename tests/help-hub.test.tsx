@@ -30,7 +30,7 @@ import * as LE from '../src/v04/engine/liveEvents';
 import { closeEvents, eventsFrom, openEvents } from '../src/v04/ui/liveEvents/store';
 import { whatNext } from '../src/v04/ui/help/whatNext';
 import { runStep, stepTarget } from '../src/v04/ui/help/runStep';
-import { HelpHub, NextCard } from '../src/v04/ui/help/HelpMenu';
+import { HelpHub, NextCard } from '../src/v04/ui/help/HubSheet';
 import { HubMore, SearchResults } from '../src/v04/ui/help/HubMore';
 import { MovedList } from '../src/v04/ui/help/Moved';
 import { LockedChip } from '../src/v04/ui/Unlocks';

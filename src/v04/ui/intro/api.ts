@@ -29,8 +29,13 @@ export const ROOM_COACH_IDS: Partial<Record<CoachTarget, readonly string[]>> = {
   fork: ['raid.fork'],
 };
 /** The CSS selectors of a target, in priority order (the layer tries each in turn). */
+/** Other `data-intro` names a target still answers to (renamed targets keep their old anchors working). */
+export const INTRO_ALIASES: Partial<Record<CoachTarget, readonly CoachTarget[]>> = { 'town-mixer': ['town-tavern'] };
+/** Plain CSS for targets a room marks without `data-intro` (S3's Mixer page). */
+export const ROOM_SELECTORS: Partial<Record<CoachTarget, readonly string[]>> = { 'mixer-recruit': ['[data-mixer] #mx-recruit [data-candidate]'] };
 export const introSelectors = (target: CoachTarget): string[] =>
-  [`[data-intro="${target}"]`, ...(ROOM_COACH_IDS[target] ?? []).map(id => `[data-coach="${id}"]`)];
+  [target, ...(INTRO_ALIASES[target] ?? [])].map(t => `[data-intro="${t}"]`)
+    .concat((ROOM_COACH_IDS[target] ?? []).map(id => `[data-coach="${id}"]`), ROOM_SELECTORS[target] ?? []);
 /** All of a target's selectors as one CSS selector list (tests and e2e). */
 export const introSelector = (target: CoachTarget) => introSelectors(target).join(', ');
 

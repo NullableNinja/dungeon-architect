@@ -51,7 +51,6 @@ export const BAR_ABOVE_SHEETS_LANDED = false;
 export const BAR_TODO = 'K1 phase 1 (v0.33.1): the bar is drawn above every sheet and full screen';
 
 const P1 = 'phase 1 (v0.33.1)', P2 = 'phase 2';
-const OFFICE_CHIPS = `S7 + S2 ${P2}: the Office sheet becomes chips on the Dungeons page`;
 const MIXER = `S3 + S7 ${P2}: the Crew becomes the Monster Mixer page`;
 const BLACKSMITH = `S7 ${P2}: the Blacksmith page (S4, landed) one tap from Town, by its Town card`;
 const HEAD_OFFICE = `S5 ${P2}: the HQ drawers become sections of the Head Office page`;
@@ -79,20 +78,20 @@ export const ROUTES: readonly Route[] = [
   { inv: 14, id: 'collect', name: 'Collect supervisor income', building: 'dungeons', kind: 'I', taps: 1, today: 'Town Dungeons card: Collect', bar: true, target: 0, plan: 'Dungeons card action', aka: ['Collect supervisor income'] },
   { inv: 15, id: 'fix_docks', name: 'Fix docks', building: 'dungeons', kind: 'I', taps: 1, today: 'Above the bar', bar: true, target: 1, plan: 'Retired into GO (phase 3)' },
   { inv: 16, id: 'now_cell', name: 'Now card', building: 'dungeons', kind: 'I', taps: 1, today: 'Bar: Dungeons → tap', bar: true, target: 1, plan: 'Reads the GO engine' },
-  { inv: 17, id: 'rank_track', name: 'Rank track', building: 'dungeons', kind: 'I', taps: 1, today: 'Bar: Dungeons (header line)', bar: true, target: 1, plan: 'Dungeons page header' },
+  { inv: 17, id: 'rank_track', name: 'Rank track', building: 'dungeons', kind: 'I', taps: 1, today: 'Bar: Dungeons (first chip under the board)', bar: true, target: 1, plan: 'Dungeons page header' },
   { inv: 50, id: 'portfolio', name: 'Dungeon portfolio', building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → tap the dungeon name', bar: false, target: 1, plan: 'Dungeons page', aka: ['Dungeon portfolio (all dungeons)'] },
   { inv: 51, id: 'other_dungeons', name: 'Other dungeons', building: 'dungeons', kind: 'I', taps: 2, today: 'Dungeons → ‹ / ›', bar: true, target: 2, plan: 'Dungeons page ‹ / ›' },
-  { inv: 52, id: 'replay', name: 'Replay raid', building: 'dungeons', kind: 'I', taps: 3, today: 'Dungeons → ‹ → Replay raid', bar: true, target: 2, plan: 'Dungeons page → Replay raid',
+  { inv: 52, id: 'replay', name: 'Replay raid', building: 'dungeons', kind: 'I', taps: 3, today: 'Dungeons → ‹ → Replay chip', bar: true, target: 2, plan: 'Dungeons page → Replay raid',
     todo: `S2 ${P2}: Replay on the Dungeons page` },
   { inv: 53, id: 'manage', name: 'Room and trap upgrades', building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → tap a tile', bar: false, target: 2, plan: 'Dungeons → room sheet', aka: ['Room and trap upgrades', 'Boss rooms and staffing'] },
   { inv: 54, id: 'break_room', name: 'Break room', building: 'dungeons', kind: 'I', taps: 2, today: 'Dungeons → Break room pill', bar: true, target: 2, plan: 'Dungeons page' },
   { inv: 55, id: 'projects', name: 'Special Projects', building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → Projects chip', bar: false, target: 2, plan: 'Dungeons page chip' },
-  { inv: 56, id: 'office', name: 'Office sheet', building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → Office', bar: false, target: 1, plan: 'Retired into chips on the Dungeons page' },
-  { inv: 57, id: 'supervisors', name: 'Supervisors', building: 'dungeons', kind: 'T', taps: 3, today: 'Dungeons → Office → Supervisor tab', bar: false, target: 2, plan: 'Dungeons page chip', aka: ['Supervisors'], todo: OFFICE_CHIPS },
-  { inv: 38, id: 'directors_chair', name: 'Director’s Chair', building: 'dungeons', kind: 'S2', taps: 3, today: 'Dungeons → Office → chair chip', bar: false, target: 2, plan: 'Dungeons page chip', todo: OFFICE_CHIPS },
-  { inv: 62, id: 'divisions', name: 'Divisions', building: 'dungeons', kind: 'T', taps: 3, today: 'Dungeons → Office → Staff tab → switch', bar: false, target: 1, plan: 'Dungeons page', aka: ['Divisions'], todo: OFFICE_CHIPS },
-  { inv: 63, id: 'market_intel', name: 'Market Intelligence chip', building: 'dungeons', kind: 'T', taps: 2, today: 'Dungeons → Office', bar: false, target: 2, plan: 'Dungeons page chip' },
-  { inv: 64, id: 'remodel', name: 'Remodel', building: 'dungeons', kind: 'F', taps: 2, today: 'Dungeons → Remodel', bar: false, target: 2, plan: 'Dungeons page chip', aka: ['Remodel (change a floor plan)'] },
+  { inv: 56, id: 'office', name: 'Office sheet', building: 'dungeons', kind: 'S', taps: null, today: 'Retired (S2, 20261227-claude-v1-s2-024): its tools are chips under the board', bar: false, target: 1, plan: 'Retired into chips on the Dungeons page' },
+  { inv: 57, id: 'supervisors', name: 'Supervisors', building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → Supervisor chip', bar: false, target: 2, plan: 'Dungeons page chip', aka: ['Supervisors'] },
+  { inv: 38, id: 'directors_chair', name: 'Director’s Chair', building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → Chair chip', bar: false, target: 2, plan: 'Dungeons page chip' },
+  { inv: 62, id: 'divisions', name: 'Divisions', building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → Divisions chip', bar: false, target: 1, plan: 'Dungeons page', aka: ['Divisions'] },
+  { inv: 63, id: 'market_intel', name: 'Market Intelligence chip', building: 'dungeons', kind: 'I', taps: 1, today: 'Dungeons (chip under the board)', bar: true, target: 2, plan: 'Dungeons page chip' },
+  { inv: 64, id: 'remodel', name: 'Remodel', building: 'dungeons', kind: 'F', taps: 2, today: 'Dungeons → Remodel chip', bar: false, target: 2, plan: 'Dungeons page chip', aka: ['Remodel (change a floor plan)'] },
   { inv: 65, id: 'remodel_editor', name: 'Remodel editor', building: 'dungeons', kind: 'F', taps: 3, today: 'Remodel → Edit by hand', bar: false, target: 2, plan: 'Dungeons → Remodel (the editor in place)',
     todo: `S5 ${P2}: Edit by hand inside Remodel, one tap from the Dungeons page` },
 
@@ -113,7 +112,8 @@ export const ROUTES: readonly Route[] = [
   // ---------- Tavern (adventurers) ----------
   // v1.0 S3: inventory row 23 was hiring at the Tavern; monster hiring is now the Monster Mixer's Recruit section (the mixer
   // row), and the Tavern is the adventurers' place
-  { inv: 23, id: 'tavern', name: 'Tavern', building: 'tavern', kind: 'D', taps: 2, today: 'Town → the Tavern place → Go in', bar: true, target: 1, plan: 'Town card Tavern (Competitor Analysis on the card)', aka: ['Tavern', 'Tavern (adventurers)'] },
+  { inv: 23, id: 'hire', name: 'Tavern', building: 'tavern', kind: 'D', taps: 2, today: 'Town → the Tavern place → Go in', bar: true, target: 1, plan: 'Town card Tavern (Competitor Analysis on the card)', aka: ['Tavern', 'Tavern (adventurers)'] },
+  { id: 'tavern', hub: true, name: 'Tavern page', building: 'tavern', kind: 'D', taps: 1, today: 'Town → Tavern', bar: true, target: 1, plan: 'Town card Tavern', aka: ['Tavern (adventurers, Competitor Analysis, Case Files)'] }, // S5's Tavern page (DEMO-1 added the row on merge; the bare name 'Tavern' stays on the hire row until hiring leaves it)
   { inv: 25, id: 'exit_interviews', name: 'Exit Interview vouchers', building: 'mixer', kind: 'I', taps: 1, today: 'Monster Mixer → Recruit', bar: true, target: 1, plan: 'Monster Mixer page, Recruit section', aka: ['Exit Interview vouchers'] },
   { inv: 39, id: 'case_files', name: 'Case Files', building: 'tavern', kind: 'S', taps: 2, today: 'Bar: HQ → mini Case Files', bar: false, target: 1, plan: 'Tavern page, Case Files section', aka: ['Case Files'] },
   { inv: 41, id: 'competitor', name: 'Competitor Analysis', building: 'tavern', kind: 'F', taps: 2, today: 'Bar: HQ → mini Competitor Analysis (filed under Rivals)', bar: false, target: 1, plan: 'Tavern card (Send / Continue)', aka: ['Competitor Analysis'] },
