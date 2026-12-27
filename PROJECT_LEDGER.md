@@ -10801,6 +10801,21 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-075 -->
+### 20261227-claude-demo1-075 — v0.35.4: H1 b48eb290 (the away sheet is modal; "Close" case), S2 57f9919f (ClearanceLine in Dungeons, stamp on one line), S5 cf29e3b2 (Site Visit a11y); the v0.35.3 release merged back
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base d289f7a6 (the v0.35.3 release with the v0.35.2 live record), whose content d0ae54ad passed full live e2e: 182 passed, 2 skipped, 0 failed.
+- Merged: commits b48eb290 and 57f9919f, and s5 @ cf29e3b2.
+- Resolutions:
+  - paper.tsx: `aria-modal={modal ? 'true' : 'false'}`. H1's `modal` prop, without its GO_BAR_MODELESS test, because the goBar switch is retired.
+  - v08-away-goals takes H1's modal assertion.
+  - RaidView and s2-raid-hud take S2's own version of the raid.back removal, which matches demo1-074's.
+- Version 0.35.4 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4127 passed, 0 failed.
+  - Entry JS 549,218; liveJs 816,743 / 950,000; allJs 921,678 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-075.md).
+
 <!-- change: 20261227-claude-demo1-074 -->
 ### 20261227-claude-demo1-074 — v0.35.3: I1 round 50 (bf4b8318), S2 1c1206b7 (raid wallet 44 px, party name wraps), H1 b1f6e9b4 (GO never dead-loops on the Board Meeting or acts behind the away sheet), K1 89e3d09d (tall popups stay above the bar; GO shows the full task); the v0.35.2 release merged back
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 703137da (demo1-073 with the lead's C1 fixes), whose full live e2e was 178 passed, 2 skipped, 0 failed.
@@ -11617,6 +11632,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-s5-057 — S5: the Site Visit's exit reads "Back to the Tavern" (labelled by destination); E9's Villains ↔ Heroes gauge on Head Office
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - The menu's exit and the menu buttons' labels name the Tavern, where the visit returns. `SideGauge` (lazy, behind leapfrog plus the ladder) sits under Rank. [Work log](worklogs/claude/20261227-claude-v1-s5-057.md).
+
+<!-- change: 20261227-claude-v1-s5-058 -->
+### 20261227-claude-v1-s5-058 — S5: Q3's Site Visit a11y fixes: tab-page fine print at ≥ 4.5:1; Division nodes named by their visible "<name> <cost>" (the effect is the description); axe on both screens in the e2e
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- `--sv-fine-ink`: light on `.sv-tabpage`, dark on `.sv-sheet`. The node buttons have no aria-label any more (name from content, effect via aria-describedby). The Division tab has a visually hidden h2. [Work log](worklogs/claude/20261227-claude-v1-s5-058.md).
 
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
@@ -12755,6 +12775,21 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0352-live-001 — v0.35.2 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.2 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 202e2731 (bundle index-Dxy5t-vu.js) after 70 s. Live phone smoke: 178 passed .
+<!-- change: 20261227-claude-h1-032 -->
+### 20261227-claude-h1-032 — the away sheet is modal under every bar; GO on it reads "Collect all" or "Close" (the lead's B2 follow-up)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). **Cross-file edit authorised by the lead** (R4 has no live session): the "While you were away" sheet's modality.
+  - `ui/paper.tsx` Drawer: a `modal` prop keeps `aria-modal="true"` under the GO bar, where sheets are otherwise modeless (K1). The Drawer already has the dialog role and traps focus, keeping the GO bar one Tab away.
+  - `ui/AwayGoals.tsx`: the away sheet passes `modal`.
+  - `ui/shell/GoBar.tsx`: the lead's B2 ruling, the sheet's primary action. GO reads "Collect all" when there is something to collect, else "Close" (`away-close`); both run `onCollect`, which banks (a no-op when empty) and closes the sheet.
+- Evidence: tests/v08-away-goals.test.tsx (the away sheet is aria-modal="true" with the GO bar on) and a new "Close" case in tests/h1-go-loops.test.ts both failed before; tsc 0; vitest 4132 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-032.md).
+<!-- change: 20261227-claude-v1-s2-039 -->
+### 20261227-claude-v1-s2-039 — S2/R2 (preview): the clearance line shows on the statement too (the Dungeons room shows it while a raid result is up); the Big Call stamp stays on one line; the raid's in-page back goes (the GO bar is permanent)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on the lead's items from Q3's sweep. [Work log](worklogs/claude/20261227-claude-v1-s2-039.md).
+
+<!-- change: 20261227-claude-v0353-live-001 -->
+### 20261227-claude-v0353-live-001 — v0.35.3 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.3 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages c44f4f9e (bundle index-uMnSGs0r.js) after 70 s. Live phone smoke: 182 passed .
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -13147,3 +13182,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source d289f7a6e4c7d85f05a42c4872dd2b66583ae147 (tree a55b2a3ef4484ccd351416b4ef69c9a0a2faf835) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 4125 tests (246 skipped), phone smoke 178/178. Previous deployment 202e2731.
 - Milestone: GO fixes: envelope loop, away sheet, popups above the bar; raid wallet and names
 - Evidence: [work log](worklogs/claude/20261227-claude-v0353-publish-001.md); live verification follows.
+
+<!-- change: 20261227-claude-v0354-publish-001 -->
+### 20261227-claude-v0354-publish-001 — Publish v0.35.4 to GitHub Pages
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.4 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source e4127420b12b384f26a31ffa45328948738773bc (tree 2a8398c9f355c9b6fe9d151a877d571ddf05fe0f) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 4127 tests (246 skipped), phone smoke 178/178. Previous deployment c44f4f9e.
+- Milestone: Away sheet modal, clearance line in Dungeons, Site Visit a11y
+- Evidence: [work log](worklogs/claude/20261227-claude-v0354-publish-001.md); live verification follows.

@@ -1,12 +1,12 @@
 {
-  "version": "0.35.3",
-  "milestone": "GO fixes: envelope loop, away sheet, popups above the bar; raid wallet and names",
+  "version": "0.35.4",
+  "milestone": "Away sheet modal, clearance line in Dungeons, Site Visit a11y",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "d289f7a6e4c7d85f05a42c4872dd2b66583ae147",
-  "sourceTree": "a55b2a3ef4484ccd351416b4ef69c9a0a2faf835",
-  "automatedTests": { "passed": 4125, "total": 4125, "skipped": 246, "phoneSmoke": "178/178" },
+  "sourceCommit": "e4127420b12b384f26a31ffa45328948738773bc",
+  "sourceTree": "2a8398c9f355c9b6fe9d151a877d571ddf05fe0f",
+  "automatedTests": { "passed": 4127, "total": 4127, "skipped": 246, "phoneSmoke": "178/178" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "202e2731"
+  "previousDeployment": "c44f4f9e"
 }
