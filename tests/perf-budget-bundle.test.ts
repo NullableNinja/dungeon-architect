@@ -47,7 +47,7 @@ export const MUST_STAY_LAZY = [
   'src/v04/ui/music/director.ts', // doc 77: the synths load after the first tap with Music on
   'src/v04/ui/CrewScreen.tsx', 'src/v04/ui/GearScreen.tsx', 'src/v04/ui/CompanyScreen.tsx', 'src/v04/ui/TavernScreen.tsx',
   'src/v04/ui/siteVisit/SiteVisitScreen.tsx', 'src/v04/ui/help/HandbookDrawer.tsx', 'src/v04/ui/FranchiseEditor.tsx',
-  'src/v04/engine/buildings.ts', // H1 h1-040: the building-level table (buildingsCore.ts is the entry's part)
+  // 'src/v04/engine/buildings.ts' (H1 h1-040) is held out by the lead's ruling (2026-12-27): S7's town/levels.ts and S5's ladderGate.ts and siteVisitAgents.ts still import it statically; back in once they read buildingsCore
 ] as const;
 
 declare const process: { env: Record<string, string | undefined>; cwd(): string };

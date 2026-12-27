@@ -13920,3 +13920,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Took v1-build's switch set and test fixes, plus `buildingLevels: P`. Kept K1's k1-067 Expand kit, and with it S2's own s2-dungeons-expand test. This push adds +156 entry JS and +396 all JS (entry 556,462).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,357 passed, 0 failed; e2e phone + small 195 passed, 0 failed, 3 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-061.md).
+
+<!-- change: 20261226-claude-v1-i2-071 -->
+### 20261226-claude-v1-i2-071 — I2 wiring: building levels with H1 c7e3384b; S3 gates register after the lazy table; buildings.ts lazy assert held out
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Building levels with H1 c7e3384b (h1-039 grandfathering, h1-040 lazy table, h1-041 Q2's pots and sim seeding), S7 42029f42/fa5540b3, K1 7ff90a69, S5 a817c3e7 and v1-build 69047201 (v0.36.2). S3's Mixer gates now register in main.tsx after the lazy import('./v04/engine/buildings'), not statically in V04App. MUST_STAY_LAZY: 'src/v04/engine/buildings.ts' held out by the lead's ruling, because S7's town/levels.ts and S5's ladderGate.ts and siteVisitAgents.ts import it statically (entry 558,395 of 575,000). K1's Expand registration is still held for S2's board-first fix. [Work log](worklogs/claude/20261226-claude-v1-i2-071.md).
