@@ -10836,6 +10836,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - The room title, HQ row and A-to-Z entries read Blacksmith, and the HQ "The Forge" row reads Forge. This is lead-approved, in rooms.ts (lead-owned).
 - In routes.ts, the blacksmith and forge todos are removed. Item file and Item Audits stay todo (3 taps) until S7's Town card lands. Test titles are updated with S7's agreement. [Work log](worklogs/claude/20261227-claude-v1-s4-016.md).
 
+<!-- change: 20261227-claude-v1-s2-023 -->
+### 20261227-claude-v1-s2-023 — S2 board chrome: a stop's tap box the top edge would cut starts at the edge (never over the header)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). Positioning of tap hit areas only; no art or geometry change. [Work log](worklogs/claude/20261227-claude-v1-s2-023.md).
+
+<!-- change: 20261227-claude-v1-s2-024 -->
+### 20261227-claude-v1-s2-024 — S2: the Dungeons page, board first: one header line, the Office's tools as chips under the board, the Office sheet retired
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's brief (six buildings approved). HomeScreen's board-first branch (S7's file) via I1. Board share 0.606 at 390×844 and 0.480 at 360×640. Gates: tsc 0; vitest 3,704 passed; phone e2e 83 passed; small dungeons-first and pkga 9 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-024.md).
 <!-- change: 20261227-claude-v1-s3-024 -->
 ### 20261227-claude-v1-s3-024 — merge `claude/v1-build` (79a7443c) into `claude/v1-s3`
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-024.md).
@@ -10852,13 +10859,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - No drawers for the plan or the mergers. Arrange stays one full-screen detail for now.
 - Gates: tsc 0; vitest 3,802 passed; phone e2e 176 passed / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-s3-025.md).
 
-<!-- change: 20261227-claude-v1-s2-023 -->
-### 20261227-claude-v1-s2-023 — S2 board chrome: a stop's tap box the top edge would cut starts at the edge (never over the header)
-- Date: 2026-12-27 UTC. Actor: Claude (stream S2). Positioning of tap hit areas only; no art or geometry change. [Work log](worklogs/claude/20261227-claude-v1-s2-023.md).
-
-<!-- change: 20261227-claude-v1-s2-024 -->
-### 20261227-claude-v1-s2-024 — S2: the Dungeons page, board first: one header line, the Office's tools as chips under the board, the Office sheet retired
-- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's brief (six buildings approved). HomeScreen's board-first branch (S7's file) via I1. Board share 0.606 at 390×844 and 0.480 at 360×640. Gates: tsc 0; vitest 3,704 passed; phone e2e 83 passed; small dungeons-first and pkga 9 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-024.md).
 <!-- change: 20261227-claude-s6-040 -->
 ### 20261227-claude-s6-040 — S6: merge claude/v1-build 9be550b8 (Q3's route table, S5's Competitor room); the route table follows the one-name sweep
 - Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, S7, DEMO-1, Q3.
@@ -11062,3 +11062,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → S5, S7. S5's lead-approved `{ room, section }` (claude/v1-s5 1003671d) scrolls to `[data-section=x]` on open.
 - The Notice Board's sections are briefing, board_meetings, memos, tip and events (events only in preview). So `{ room: 'notices', section: 'board_meetings' }` lands on the envelopes.
 - Gates: tsc 0; v1-notice-board 7 passed (it asserts the four live ids). [Work log](worklogs/claude/20261227-claude-s6-047.md).
+
+<!-- change: 20261227-claude-v1-s3-030 -->
+### 20261227-claude-v1-s3-030 — merge `claude/v1-build` (3f28e771) into `claude/v1-s3` (rooms.ts and routes.ts resolved: each side's own rows kept)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-030.md).
+
+<!-- change: 20261227-claude-v1-s3-031 -->
+### 20261227-claude-v1-s3-031 — Monster sheet: Post and Merge are steps inside the one file sheet (no sheet on a sheet)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). MonsterFile.tsx no longer opens a second Drawer for Post or Merge. They are in-sheet steps with a Back button, and the engine calls are unchanged. Gates: tsc 0; vitest green (2 load timeouts pass when re-run alone); crew and staffing-drag e2e 10/10. [Work log](worklogs/claude/20261227-claude-v1-s3-031.md).

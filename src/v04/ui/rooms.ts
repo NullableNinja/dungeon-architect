@@ -89,6 +89,7 @@ export const roomOf = (id: Room | RoomAlias): Room => (id in ROOM_ALIAS ? ROOM_A
 export const BLACKSMITH: NavTarget = { room: ROOM_ALIAS.blacksmith };
 export const MIXER: NavTarget = { room: ROOM_ALIAS.mixer };
 
+
 /** The v0.9 five tabs and where each now lives (WalletTab, GoalTab and FeatureWhere still speak in tabs). */
 export type LegacyTab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
 export const LEGACY_TAB: Record<LegacyTab, Room> = { home: 'dungeons', crew: 'crew', gear: 'gear', hire: 'crew', company: 'company' }; // v1.0 S3: hiring is the Monster Mixer's
