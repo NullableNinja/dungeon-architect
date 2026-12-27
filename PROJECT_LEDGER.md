@@ -10810,6 +10810,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-097 -->
+### 20261227-claude-demo1-097 — v0.36.3: I1 round 60 (7f0ce36c, with S2 s2-048, the raid loop's real fix) merged; the h1-038 revert stays
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-096 (640d8213: vitest 4398/0, live e2e 195/3/0).
+- Why: S2 measured the loop's root cause in s2-044…047. The Champion intro Takeover saw itself in the modal lane and remounted forever: 192–240 flips per 2 s on cea69fb2, 0 with s2-048. s2-048 (S2 6ead6381) also fixes Champion raids opening with no intro and no Incident Report. The lead's order: merge it and keep the h1-038 revert, belt and braces.
+- Merged I1 7f0ce36c: S7 42029f42 (town-068..070) and S2 6ead6381 (s2-048).
+  - tests/v1-town took I1's side (the same checks in I1's order).
+  - The h1-038 revert holds: overlayPrimary.ts stays deleted, and GoBar has no overlay branch.
+- Ledger: no id lost against either parent; 1 duplicate dropped. v1-e6-035 keeps its full body.
+- Evidence: tsc 0; bake --check exit 0. Full gates and Q3's repro are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-097.md).
+
 <!-- change: 20261227-claude-demo1-096 -->
 ### 20261227-claude-demo1-096 — v0.36.3: revert h1-038 (1cfd6cee), the raid render loop (the lead's order)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-095 (9364d4f1 = 88f7430d + A1 16346723 Row 2: vitest 4401/0, live e2e 195/3/0).
@@ -13907,10 +13917,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - `features.ts`: v1-build's side is taken: `acts: true` (live in v0.36.1) and `buildingLevels: P`. The ledger keeps both sides.
 - With acts live, the Act 1 Tavern sign (-057) is now part of the live game.
 - Gates: tsc 0; vitest 4,344 passed, 0 failed; town, a11y and nav-depth e2e 32/32 live; town 6/6 in preview. [Work log](worklogs/claude/20261226-claude-v1-town-070.md).
-<!-- change: 20261227-claude-v1-s2-047 -->
-### 20261227-claude-v1-s2-047 — S2/R2 (lead's ruling): the Big Call waits while the overlay queue's modal lane holds anything; its countdown and the autopilot's pick never run unseen
-- Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), the follow-up to s2-044. [Work log](worklogs/claude/20261227-claude-v1-s2-047.md).
-
 <!-- change: 20261227-claude-v1-s2-048 -->
 ### 20261227-claude-v1-s2-048 — S2/R2 (lead, Q3's 300-tap matrix): the raid's Incident Report and Big Call hold the overlay queue's modal lane (the review waits for them); the Champion intro counts as the raid's own; fixes the s2-044 champion-intro loop
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2). New e2e s2-modal-stack (40 h, 360×740). [Work log](worklogs/claude/20261227-claude-v1-s2-048.md).
