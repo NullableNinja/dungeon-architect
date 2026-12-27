@@ -20,25 +20,52 @@ async function closeExplainers(page) {
  * too (S3's clearOfFooter pattern, crew.e2e): it nudges the tile's scroller until no tile straddles the row's top edge.
  */
 async function clearOfRaidControls(page) {
-  for (let i = 0; i < 4; i++) {
-    const nudged = await page.evaluate(() => {
-      const row = document.querySelector('.v5-raid-controls');
-      if (!row) return false;
-      const top = row.getBoundingClientRect().top;
+  for (let i = 0; i < 6; i++) {
+    const nudged = await page.evaluate(step => {
+      // A board tile whose lower part is under something else (the sticky control row, or a card over the board).
       for (const el of document.querySelectorAll('.v5-raid button[data-tile], .v5-raid [data-tile] button')) {
         if (!el.checkVisibility()) continue;
         const r = el.getBoundingClientRect();
-        if (r.top < top && r.bottom > top) {
-          let box = el.parentElement;
-          while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
-          (box ?? document.scrollingElement).scrollBy(0, r.bottom - top + 8);
-          return true;
-        }
+        if (r.height <= 0 || r.bottom <= 0 || r.top >= innerHeight) continue;
+        const hit = document.elementFromPoint(r.left + r.width / 2, Math.min(innerHeight - 1, r.bottom - 2));
+        if (!hit || el.contains(hit) || hit.contains(el)) continue;
+        const top = hit.getBoundingClientRect().top;
+        if (!(top > r.top && top < r.bottom)) continue;
+        let box = el.parentElement;
+        while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+        const sc = box ?? document.scrollingElement;
+        const before = sc.scrollTop;
+        sc.scrollBy(0, step % 2 === 0 ? r.bottom - top + 8 : -(r.height + 8)); // up and clear of it; else down out of view
+        return sc.scrollTop !== before;
       }
       return false;
-    });
-    if (!nudged) return;
+    }, i);
+    if (!nudged && i > 0) return;
     await page.waitForTimeout(100);
+  }
+}
+
+/**
+ * S3's clearOfFooter (crew.e2e): the Monster Mixer is one long page under a sticky footer, so at some scroll positions a
+ * control sits half under it (axe target-size: "partially obscured"); the GO bar's height (v0.34) makes that likelier on a
+ * small phone. A player scrolls; the check nudges the page until no visible control straddles the footer's top edge.
+ */
+async function clearOfMixerFooter(page) {
+  for (let i = 0; i < 4; i++) {
+    const nudge = await page.evaluate(() => {
+      const foot = document.querySelector('[data-crew] .k-footbar');
+      if (!foot) return 0;
+      const top = foot.getBoundingClientRect().top;
+      for (const el of document.querySelectorAll('[data-crew] button, [data-crew] summary, [data-crew] input')) {
+        if (foot.contains(el) || !el.checkVisibility()) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top < top && r.bottom > top) return r.bottom - top + 8;
+      }
+      return 0;
+    });
+    if (!nudge) return;
+    await page.evaluate(dy => { let el = document.querySelector('[data-crew]'); while (el && !(el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement; (el ?? document.scrollingElement).scrollBy(0, dy); }, nudge);
+    await page.waitForTimeout(50);
   }
 }
 
@@ -61,6 +88,7 @@ test('every room and the main drawers pass axe (0 serious) with no text under 12
     await closeExplainers(page); // v0.13: a first-time card (e.g. a new Title) can pop up between rooms on a loaded runner
     await selectRoom(page, room);
     await closeExplainers(page);
+    if (room === 'Crew') await clearOfMixerFooter(page);
     await checkHere(page, `${info.project.name} ${room}`);
   }
   // Drawers: the Menu, Settings, the Handbook, Everything, a Personnel file, the Town directory and the wallet.
