@@ -12667,3 +12667,10 @@ Each commit must include at least one new change marker. Include date/time with 
   perf-budget 16/16; perf-v1-probe times every tap.
 - [Work log](worklogs/claude/20261227-claude-v1-q3-016.md).
 
+<!-- change: 20261227-claude-v1-q3-017 -->
+### 20261227-claude-v1-q3-017 — C1 triage: the raid wallet and party-name findings fixed by S2 (s2-038)
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. [Report](docs/qa/v1/c1-triage/README.md) updated from S2's evidence
+  (not re-run by Q3).
+- The spec's two `test.fail()` markers live on `codex/c1`; its owner flips them when C1 merges.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-017.md).
+

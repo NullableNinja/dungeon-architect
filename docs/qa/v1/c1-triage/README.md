@@ -29,11 +29,13 @@ its bug as an expected failure after its setup passes.
 | Finding | 390×844 | 360×640 | Owner |
 |---|---|---|---|
 | The preview hub pill is under 44 px | still fails | still fails | the lead (`ui/preview`, hubfab) |
-| The raid wallet button is 32 px tall | still fails | still fails | S2 (`raid/raidHud.css`) |
-| The first party name clips ("The One-Man Committee") | still fails | still fails | S2 |
+| The raid wallet button is 32 px tall | still fails | still fails | S2 (`raid/raidHud.css`). **Fixed** in `claude/v1-s2` 1c1206b7 (s2-038): `--tap` tall |
+| The first party name clips ("The One-Man Committee") | still fails | still fails | S2. **Fixed** in s2-038: the name may wrap to 2 lines and fits at both widths |
 | GO hides the quoted gold ("Train 2 levels…") | still fails | still fails | K1 (`shell/v2-gobar.css`) |
 
-All four still reproduce (8 of 8 expected failures).
+All four reproduced (8 of 8 expected failures) on 50e14c33. Since then S2's s2-038 fixes the wallet and the party name;
+S2 checked them with a copy of the spec that has `test.fail()` removed. The spec lives on `codex/c1` (read only for Q3), so
+its owner should flip those two markers when C1 merges.
 
 ## 3. The full suite on v1-build plus C1
 
