@@ -13664,3 +13664,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs18`.
 - Verified the existing look IDs and both poses. Appended the source manifest and updated only the scoped sprite placement metrics, processor keys and outline lock.
 - [Work log](worklogs/codex/2026-12-27-codex-character-scale-cs18-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs19-001 -->
+### 20261227-codex-character-scale-cs19-001 — CS19 true-scale hero poses
+- Date 2026-12-27 UTC. Actor Codex. Branch `codex/character-scale-cs19` after `a034f805` on `codex/character-scale-cs18`. Scope 17 existing hero master/runtime pairs, their registry rows, and two review sheets.
+- The source gate passed 17 looks. Exact runtime/cache/metrics/card-fit/lock scope and full outline checks passed. The 427 prior registrations remain intact. [Work log](worklogs/codex/20261227-codex-character-scale-cs19-001.md).
