@@ -1,0 +1,1 @@
+import{Eo as e,Ms as t,Wg as n}from"./index-DgesL_WO.js";import{EventsHub as r}from"./EventsHub-C2Q21DIE.js";var i=t();function a({company:t,act:a}){return!n(`liveEvents`)||!t.liveEvents?.instance||e(t)?null:i.jsx(r,{company:t,act:a})}export{a as default};

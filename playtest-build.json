@@ -1,12 +1,12 @@
 {
-  "version": "0.34.4",
-  "milestone": "Names determinism fix, full bundle pass, Back in Town places, leapfrog preview",
+  "version": "0.34.6",
+  "milestone": "One back pattern, A-Z from places, every hint from GO, Blacksmith links",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "0a66d1162b6e6903a99722b6d73da98f5ea11031",
-  "sourceTree": "81b567deecd6450b5a0e05a1597c9c535b8f1317",
-  "automatedTests": { "passed": 4096, "total": 4096, "skipped": 246, "phoneSmoke": "174/174" },
+  "sourceCommit": "abcb72038a79da4ab39a2e02837d024fab3a9d5f",
+  "sourceTree": "040a3eb96f3347b46663b4d061b9324b1f96441b",
+  "automatedTests": { "passed": 4111, "total": 4111, "skipped": 246, "phoneSmoke": "174/174" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "cd49913a"
+  "previousDeployment": "7648e8a5"
 }
