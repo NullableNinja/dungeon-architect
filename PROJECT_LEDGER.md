@@ -11982,3 +11982,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-051 -->
 ### 20261227-claude-v1-k1-051 — rooms.ts: the unused `quickActions` ranking deleted (lead-owned, approved)
 - Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.3. **Gates:** tsc 0; vitest 4069 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-051.md).
+
+<!-- change: 20261227-claude-v1-k1-052 -->
+### 20261227-claude-v1-k1-052 — v2-gobar.css: the Site Visit stops above the GO bar, so ‹ Back stays reachable (S5's option 1)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.1. **Gates:** site-visit e2e on phone and small, 12 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-052.md).
