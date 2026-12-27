@@ -20,7 +20,6 @@ import type { PreviewEntry } from '../preview/types';
 import { useBack } from '../nav';
 import { featureOn } from '../../engine/features'; // S7 ClearanceLine (leapfrog); I1 kept it when K1 deleted goBar
 import { dismissOutcome } from '../../engine/raid';
-import { featureOn } from '../../engine/features';
 import { settlePettyCash } from '../../engine/pettyCash';
 import { useCue, useMusicRoute } from '../music/cues';
 import { readyForNext } from '../../engine/progression';

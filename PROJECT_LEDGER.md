@@ -10801,6 +10801,21 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-074 -->
+### 20261227-claude-demo1-074 — v0.35.3: I1 round 50 (bf4b8318), S2 1c1206b7 (raid wallet 44 px, party name wraps), H1 b1f6e9b4 (GO never dead-loops on the Board Meeting or acts behind the away sheet), K1 89e3d09d (tall popups stay above the bar; GO shows the full task); the v0.35.2 release merged back
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 703137da (demo1-073 with the lead's C1 fixes), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: focused-ptolemy @ 1574e184, v1-ui @ bf4b8318, s2 @ 1c1206b7, h1 @ b1f6e9b4 and k1 @ 89e3d09d.
+- Fixes:
+  - V04App: kept the goBar-less `useGoTask` call and took H1's `onCollect` handler.
+  - S2's 1c1206b7 still read `featureOn('goBar')`, a switch K1 retired, so tsc failed. RaidView now drops the in-page ‹ Dungeons for good (the GO bar's ‹ Back leaves the raid). tests/s2-raid-hud asserts that it is absent instead of toggling the retired switch; this follows the removal and skips nothing.
+  - TownScreen: removed a duplicate `featureOn` import from the merge.
+- Version 0.35.3 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4125 passed, 0 failed.
+  - Entry JS 549,153; liveJs 816,210 / 950,000; allJs 921,146 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-074.md).
+
 <!-- change: 20261227-claude-demo1-073 -->
 ### 20261227-claude-demo1-073 — v0.35.2 addition: the lead's C1 fixes (v1-lead-c1fix 995df7b0: preview pill 44 px tap target, the service-worker registration resolving to nothing); the v0.35.1 release merged back
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 0110561f (demo1-072), whose full live e2e was 178 passed, 2 skipped, 0 failed.
