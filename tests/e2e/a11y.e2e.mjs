@@ -14,6 +14,34 @@ async function closeExplainers(page) {
   for (let i = 0; i < 6 && await okay.first().isVisible().catch(() => false); i++) { await okay.first().tap(); await dismissTip(page); }
 }
 
+/**
+ * The raid's control row is sticky over the board, so at some scroll positions a board tile sits half under it (axe
+ * target-size: "partially obscured"); the GO bar's height (v0.34) makes that likelier. A player scrolls; the check scrolls
+ * too (S3's clearOfFooter pattern, crew.e2e): it nudges the tile's scroller until no tile straddles the row's top edge.
+ */
+async function clearOfRaidControls(page) {
+  for (let i = 0; i < 4; i++) {
+    const nudged = await page.evaluate(() => {
+      const row = document.querySelector('.v5-raid-controls');
+      if (!row) return false;
+      const top = row.getBoundingClientRect().top;
+      for (const el of document.querySelectorAll('.v5-raid button[data-tile], .v5-raid [data-tile] button')) {
+        if (!el.checkVisibility()) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top < top && r.bottom > top) {
+          let box = el.parentElement;
+          while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+          (box ?? document.scrollingElement).scrollBy(0, r.bottom - top + 8);
+          return true;
+        }
+      }
+      return false;
+    });
+    if (!nudged) return;
+    await page.waitForTimeout(100);
+  }
+}
+
 async function checkHere(page, where) {
   await clearOfFooter(page); // v1.0 S3: nothing half under a sticky footer (the Mixer's)
   expect(serious(await runAxe(page)), `${where}: axe serious/critical`).toEqual([]);
@@ -86,6 +114,7 @@ test('the raid: axe on the Incident Report and the board, and the live region re
   await checkHere(page, `${info.project.name} Incident Report`);
   await button(report, /^open the doors$/i).tap();
   await closeExplainers(page);
+  await clearOfRaidControls(page);
   await checkHere(page, `${info.project.name} raid board`);
   // The board legend shows the ring patterns as well as colours (R-056).
   await page.locator('.v8b-legend-btn').tap();
@@ -167,6 +196,7 @@ test('UX pass 2: the Big Call card under Auto-continue passes axe, keeps focus a
   await expect(card).toBeVisible();
   await expect(card.locator('[data-big-call-timer]')).toBeVisible();
   await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-big-call]'))).toBe(true);
+  await clearOfRaidControls(page);
   await checkHere(page, `${info.project.name} Big Call`);
   await tapSize(card.locator('.ux2-bigcall-option'));
   // Unattended play never stalls: the card takes the Auto-path pick by itself.
