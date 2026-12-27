@@ -13145,3 +13145,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-063 -->
 ### 20261227-claude-v1-k1-063 — Ledger record for c7ce77ad (the v0.36.1 nav and feature tests), which went in without its own marker
 - Date: 2026-12-27 UTC. Actor: Claude (K1). c7ce77ad changed tests/v10-navigation.test.tsx and tests/v1-features.test.ts as described in k1-062; the ledger guard asked for a unique marker, so this records it. [Work log](worklogs/claude/20261227-claude-v1-k1-062.md).
+
+<!-- change: 20261227-claude-v1-k1-064 -->
+### 20261227-claude-v1-k1-064 — Building levels: the shared "Expand" section (kit/expand), placed on the Blacksmith, inert until the engine is registered
+- Date: 2026-12-27 UTC. Actor: Claude (K1), docs/92 (Tommy approved). The level track with unlocks named, cost, timer and requirement, Upgrade (disabled with the engine's reason), and a countdown with Finish now. It codes against H1's contract via `registerBuildingLevels`; it is a lazy chunk.
+- **Gates:** tsc 0; k1-expand 7/7; full vitest: the same 24 other-stream files as db5f0ced (58 failed, 4085 passed), nothing new; e2e live 193 passed, 3 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-064.md).
