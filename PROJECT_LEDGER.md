@@ -11116,6 +11116,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Kept: PR #94's panels and metadata, `portraitPanel`/`secretRoom`, the CEO and secret rooms, and ps1-portrait-wiring. Also kept: no divider post, and signStyle/floorStyle at any scene height. Feet stand on `floor_y`, as Tommy approved.
 - Dropped: `portraitStyle` and its CSS-variable rules (a second implementation of the same maths). [Work log](worklogs/claude/20261227-claude-v1-s5-048.md).
 
+<!-- change: 20261227-claude-v1-s5-049 -->
+### 20261227-claude-v1-s5-049 — S5: Market Intel lists the Head Office Intel bonuses (buyHqBonus) as buy rows, cheapest first
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- Each row shows "Name · Lv n/max", the effect, and Buy +1 with the Intel price. A maxed bonus goes last. Rows are disabled when Intel is short or at the top level. [Work log](worklogs/claude/20261227-claude-v1-s5-049.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
