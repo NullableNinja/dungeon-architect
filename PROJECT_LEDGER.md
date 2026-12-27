@@ -10193,6 +10193,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (S6). Branch `claude/v1-s6`. Docs only; s6-028 was committed without the ledger guard passing (its work log said "Change ID:" without the leading "- "). Fixed here, with no history rewrite.
 - Gates: ledger guard PASS. [Work log](worklogs/claude/20261226-claude-s6-029.md).
 
+<!-- change: 20261226-claude-v1-i1-027 -->
+### 20261226-claude-v1-i1-027 — I1: S6's final What-next order on Risky (free power fix, then best fix, then chores) over v1-build 2cd23e27
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Fast-forwarded to claude/v1-build 2cd23e27, then merged S6 542a8fc0. whatNext.ts conflict: took S6's final-rule block over the superseded a52a7c6 that v1-build carried.
+- Gates: tsc 0; vitest 3,701 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-027.md).
+
 <!-- change: 20261226-claude-demo1-032 -->
 ### 20261226-claude-demo1-032 — demo refresh: S7's Competitor Analysis Town place, S6's final Risky rule, v1-features
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-town @ 53de5c96, v1-features @ 7c13463b and v1-s6 @ 542a8fc0 (whatNext is S6's file: free power fix, then the best fix, then chores; the lossFix after a loss). Skipped: none.
@@ -10394,3 +10400,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Two-line tabs keep the underline under the words.
 - The envelope button's name carries its printed words (WCAG 2.5.3; axe label-content-name-mismatch).
 - Gates: tsc 0; vitest 3,706 passed; phone e2e 83/83; small (tabs, a11y, site-visit) 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-035.md).
+
+<!-- change: 20261227-claude-v1-i1-028 -->
+### 20261227-claude-v1-i1-028 — I1: v1-build 03f02ab2 (S2 20h perf fix, S6 final order) and S7's cleared fixes (Competitor Analysis place, board-first on tall phones); navigation freeze relayed
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (03f02ab2) and S7 (63be486, with 53de5c9). Relayed the lead's navigation freeze to every room builder.
+- Gates: tsc 0; vitest 3,705 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped (perf-budget 20h green in the full run); a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-028.md).
