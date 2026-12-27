@@ -1,12 +1,12 @@
 {
-  "version": "0.34.9",
-  "milestone": "Head Office Next up, Site Visit back steps, leapfrog gauge (preview)",
+  "version": "0.35.0",
+  "milestone": "Raid ticker screen-reader fix, -15 KB bundle pass, leapfrog gauge and clearance (preview)",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "cff5ca8e8ee3db466be9482c5dc2280f6ce4c059",
-  "sourceTree": "9b01a87e701f9f52d8fcb28a5af3350cff9d019f",
-  "automatedTests": { "passed": 4120, "total": 4120, "skipped": 246, "phoneSmoke": "174/174" },
+  "sourceCommit": "f975c97c432879ddeabf1c9fca001bbdf3834467",
+  "sourceTree": "a370c08ac5b8dadad5c42bd2863c5c952bdcd0f8",
+  "automatedTests": { "passed": 4127, "total": 4127, "skipped": 246, "phoneSmoke": "174/174" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "954401ac"
+  "previousDeployment": "a7375d04"
 }
