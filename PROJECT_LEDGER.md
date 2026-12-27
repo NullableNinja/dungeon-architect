@@ -13389,3 +13389,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - A1's art gate is now: processor → `bake-paper-outline.py` → `bake-paper-outline.py --check` → validators.
 - Merge: the ledger union (1,860 markers). The switch guard now expects no `goBar` (retired by K1) and `LIVE = ['trueScale']`.
 - Evidence: bake check 667/667; validators PASS; tsc 0; vitest 4,301 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-a1-038.md).
+
+<!-- change: 20261227-codex-row2-events-001 -->
+### 20261227-codex-row2-events-001 — Row 2 paper treatment for Live Events
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-events-art`.
+- Repainted the existing master images and compiled and verified the exact runtime and outline records under the canonical intake spec. The stock source validator passed.
+- [Work log](worklogs/codex/20261227-codex-row2-events-001.md).
