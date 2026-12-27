@@ -11039,3 +11039,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-063 — Q2: two-sides grid on E9's gate: 7/1/3 passes shares (villains 36%, heroes 31%), gap 2, stall and wait, and fails lead changes (4, needs ≥ 6); the recruit-tier desk guard uses the median of per-seed differences
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 9e9fafeb.
 - [Work log](worklogs/claude/20261227-claude-v1-q2-063.md).
+<!-- change: 20261227-claude-v1-q2-064 -->
+### 20261227-claude-v1-q2-064 — Q2: recruit tiers green, 5/5 on S3's 357b87db (hires/h re-ruled to ≤ 3.5× off; measured 3.02×)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On a1555ce9.
+- Keep fee 1.0×, TRIAL_MAX 2. [Work log](worklogs/claude/20261227-claude-v1-q2-064.md).

@@ -3,7 +3,7 @@
 // break the legendary-by-merge pace. Bands signed off by the lead (2026-12-27; Tommy wants "high volume, loads of
 // turnover" at the bottom), the realistic 40 h player (marcus `drive`, tools/sim/recruitTiersStudy.ts), 8 seeds, the
 // switch on against off on the same seeds (medians of the per-seed ratios):
-//  - hires per active hour 1.0–2.5× off; monsters consumed by merges per hour ≥ 1.0× off;
+//  - hires per active hour 1.0–3.5× off (re-ruled from 2.5×, 2026-12-27); monsters consumed by merges per hour ≥ 1.0× off;
 //  - frontier desks filled at 8 h and at the end ≥ off − 5 points;
 //  - the first merge-made legendary at 0.75–1.5× off's hour; merge-made legendaries at 40 h ≤ 1.5× off;
 //  - free trials: a player cycling 3 trials every raid (never keeping) is at most 5% deeper at 40 h than one who never
@@ -29,10 +29,12 @@ describe.runIf(S && env.LONG_GUARDS)('recruit tiers in play (LONG_GUARDS: realis
   const cache = new Map<string, Run>();
   const run = (seed: string, p: 'off' | 'on' | 'cycler' | 'notrial') => { const k = `${p}:${seed}`; let r = cache.get(k); if (!r) { r = S!.tierStudy(seed, p); cache.set(k, r); } return r; };
   const ratio = (f: (r: Run) => number, a: 'on' | 'cycler' = 'on', b: 'off' | 'notrial' = 'off') => median(SEEDS.map(s => f(run(s, a)) / Math.max(1e-9, f(run(s, b)))));
-  it('turnover: hires per active hour 1.0–2.5× off', () => {
+  // Lead, 2026-12-27 (re-ruled from 2.5×): Tommy asked for high volume and turnover at the bottom; the merge, legendary
+  // and depth guards show it doesn't leak into power.
+  it('turnover: hires per active hour 1.0–3.5× off', () => {
     const r = ratio(x => x.hiresPerH);
     expect(r).toBeGreaterThanOrEqual(1.0);
-    expect(r).toBeLessThanOrEqual(2.5);
+    expect(r).toBeLessThanOrEqual(3.5);
   }, 3_600_000);
   it('turnover: monsters consumed by merges per hour ≥ 1.0× off', () => {
     expect(ratio(x => x.mergesPerH)).toBeGreaterThanOrEqual(1.0);
@@ -56,7 +58,7 @@ describe.runIf(S && env.LONG_GUARDS)('recruit tiers in play (LONG_GUARDS: realis
 });
 
 describe.runIf(!S)('recruit tiers (waiting on S3’s recruitTiers and trials in v1-build)', () => {
-  it.todo('turnover: hires per active hour 1.0–2.5× off; merges per hour ≥ 1.0× off; frontier desks ≥ off − 5 points');
+  it.todo('turnover: hires per active hour 1.0–3.5× off; merges per hour ≥ 1.0× off; frontier desks ≥ off − 5 points');
   it.todo('merge pace: the first merge-made legendary at 0.75–1.5× off; merge-made legendaries at 40 h ≤ 1.5× off');
   it.todo('free trials: cycling trials (never keeping) ≤ 5% deeper at 40 h than never starting one');
 });
