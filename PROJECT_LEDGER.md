@@ -10801,6 +10801,21 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-075 -->
+### 20261227-claude-demo1-075 — v0.35.4: H1 b48eb290 (the away sheet is modal; "Close" case), S2 57f9919f (ClearanceLine in Dungeons, stamp on one line), S5 cf29e3b2 (Site Visit a11y); the v0.35.3 release merged back
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base d289f7a6 (the v0.35.3 release with the v0.35.2 live record), whose content d0ae54ad passed full live e2e: 182 passed, 2 skipped, 0 failed.
+- Merged: commits b48eb290 and 57f9919f, and s5 @ cf29e3b2.
+- Resolutions:
+  - paper.tsx: `aria-modal={modal ? 'true' : 'false'}`. H1's `modal` prop, without its GO_BAR_MODELESS test, because the goBar switch is retired.
+  - v08-away-goals takes H1's modal assertion.
+  - RaidView and s2-raid-hud take S2's own version of the raid.back removal, which matches demo1-074's.
+- Version 0.35.4 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4127 passed, 0 failed.
+  - Entry JS 549,218; liveJs 816,743 / 950,000; allJs 921,678 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-075.md).
+
 <!-- change: 20261227-claude-demo1-074 -->
 ### 20261227-claude-demo1-074 — v0.35.3: I1 round 50 (bf4b8318), S2 1c1206b7 (raid wallet 44 px, party name wraps), H1 b1f6e9b4 (GO never dead-loops on the Board Meeting or acts behind the away sheet), K1 89e3d09d (tall popups stay above the bar; GO shows the full task); the v0.35.2 release merged back
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 703137da (demo1-073 with the lead's C1 fixes), whose full live e2e was 178 passed, 2 skipped, 0 failed.
