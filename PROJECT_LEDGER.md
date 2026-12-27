@@ -13814,3 +13814,16 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-town-073 — `townCompact: P` (docs/93)
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction. One line in lead-owned `features.ts`, in its own commit: the switch for doc 93's Town (hero facade, a compact line of six tabs, one detail card). Preview builds only until Q3's checks pass.
 - Gates: tsc 0. [Work log](worklogs/claude/20261227-claude-v1-town-073.md).
+
+<!-- change: 20261227-claude-v1-town-074 -->
+### 20261227-claude-v1-town-074 — docs/93: the compact Town (hero facade, a line of tabs, one detail card), behind `townCompact: P`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), building the lead's doc 93 (Tommy approved the design 2026-12-27).
+- **Hero facade:** the street becomes the hero band (`clamp(300px, 56dvh, 520px)`; on a short screen it gives way first, down to 240 px). One building fills it. The whole facade, sign included, is shown and letterboxed on the street and sky. The ‹ › arrows keep their waiting counts, and a tab or an arrow pans the facade in 220 ms (ease-out; instant under Reduced motion).
+- **Line:** a `tablist` of one tab per building shown, in the fixed order. Each tab has a facade icon, a short label (Dungeons, Mixer, Tavern, Forge, Office, Notices; the copy is in `content/town/compact.json`) and a waiting badge. Its accessible name is the label plus what waits ("Tavern, 4 waiting"), and arrow keys, Home and End move along the line. The tabs share the width by their labels and scroll sideways only when they don't fit.
+- **Detail card:** the `tabpanel`. It shows the icon, the full name, the Lv chip (under `buildingLevels`) and one status line, plus the building's one action, always the cream secondary style (GO keeps the only red primary). The card body opens the building.
+- **Default selection:** GO's building (`goTaskHub`: next-step, `advice:` and goal ids), else the last picked, else Dungeons. On a cold open GO publishes after the Town draws; the Town then takes GO's building once, unless the player has already moved.
+- **Visibility unchanged:** walkthrough-hidden places stay out of the line. The Act 1 Tavern shows its own facade, dimmed, with an "Under new management" notice, and reads "Tavern, closed" in the line.
+- **Building levels:** a ready level-up now counts as waiting (tab badge, arrows, header); `levels.ts` applies this in both layouts.
+- Measured with the Store present (preview: seven tabs): at 390×844 the line fits (362/362); at 360×740 it scrolls (354 needed in 332). Six tabs fit at 360. Tabs are 54 px tall; no text is under 12 px; no label is truncated.
+- Captures: `docs/town-compact/shots/` at 390×844 and 360×740 (Dungeons, Mixer, the closed Act 1 Tavern, a ready building level).
+- Gates: tsc 0; vitest 4,401 passed, 0 failed (v1-town 42, 10 new); lint 43/43; bundle entry within budget; e2e town, a11y and nav-depth 32/32 in preview (compact on) and 32/32 live (compact off). [Work log](worklogs/claude/20261227-claude-v1-town-074.md).
