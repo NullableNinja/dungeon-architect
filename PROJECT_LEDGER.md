@@ -10335,3 +10335,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Room titles: hq is Head Office, crew Monster Mixer, gear Blacksmith, company Rank. Tavern, Dungeons, Branch Offices and Notice Board are unchanged. HQ rows: Monster Mixer, Blacksmith, Rank.
 - A to Z: every "where" is rewritten in the new names (Head Office ›, Monster Mixer ›, Blacksmith ›, Town › Notice Board). New entries: Blacksmith, Head Office, Monster Mixer. Retired aliases: (Site Visits), (Franchise Builder). Sorted A to Z.
 - BAR labels (Town · Dungeons · Crew · HQ) are left for K1's GO bar. [Work log](worklogs/claude/20261227-claude-s6-036.md).
+
+<!-- change: 20261227-claude-s6-037 -->
+### 20261227-claude-s6-037 — V04App: the shell's Briefing drawer is titled Briefing
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Lead-owned file (V04App.tsx) in its own commit. One name each: the drawer is titled "Briefing" (was "Daily Shift Briefing"). [Work log](worklogs/claude/20261227-claude-s6-037.md).
