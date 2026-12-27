@@ -13,7 +13,7 @@ import type { HubId } from '../../town/hub';
 import { setBuildingChestCap } from '../../../engine/treasury';
 import { registerBuildingLevels, type BuildingLevelRow, type BuildingLevelsApi } from './api';
 
-type BuildingId = Exclude<HubId, 'store'>;
+type BuildingId = Exclude<HubId, 'store' | 'events'>; // DEMO-1 (v0.36.4 merge): A1's Events Town place is a hub, not a building with levels (engine BUILDING_IDS)
 /** One track step as H1's engine returns it (BuildingLevelInfo). */
 export interface EngineLevel { level: number; unlocks: readonly FeatureId[]; extras: readonly string[]; label: string; cost: number; requires: { cleared: number }; timerMs: number }
 /** The part of H1's engine the shell reads (its own names). */
