@@ -10335,3 +10335,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ 48f08819; ledger only.
 - Held during the navigation freeze: K1 c3ce9d10 (six-slot bar, the lead's no), S7 b8a19491 (navigation Phase 1) and S3 e6456aee (its Crew hook). Asked the lead about the last two.
 - Evidence: tsc 0; vitest 3709 passed, 0 failed; preview build OK; smoke clean; board share 0.62–0.656; Competitor Analysis opens from the Town and from HQ. [Work log](worklogs/claude/20261227-claude-demo1-037.md).
+
+<!-- change: 20261227-claude-nav-decisions-001 -->
+### 20261227-claude-nav-decisions-001 — Doc 43: Tommy's six-buildings navigation, Mixer recruiting, the Competitor Analysis rival ladder
+- Date: 2026-12-27 UTC. Actor: Claude (lead).
+- docs/43_V1_PLAN.md gains five decision rows: the approved navigation case study (six buildings, ‹ Back · GO · Town, open to Town, ≤ 2 taps), the Monster Mixer recruiting model, the Competitor Analysis rival ladder (which supersedes the 2026-12-26 merge-map note on rivals), automatic first careers, and caps for v2 companies only.
+- Docs only. [Work log](worklogs/claude/20261227-claude-nav-decisions-001.md).
+
+<!-- change: 20261227-claude-nav-inventory-001 -->
+### 20261227-claude-nav-inventory-001 — Navigation inventory (72 features, tap depths) committed for the route-table test
+- Date: 2026-12-27 UTC. Actor: Claude (lead). A read-only code audit of claude/v1-build 2cd23e27 (normal build) that the navigation case study rests on: what the game opens to, the bar, all 72 features with their shortest path, tap depth, kind and file:line, nesting hot spots, duplicate routes and name drift.
+- Added as docs/qa/v1/nav-inventory-2026-12-26.md so Q3's route table (tests/nav-routes.ts) can reconcile row by row. Docs only. [Work log](worklogs/claude/20261227-claude-nav-inventory-001.md).
