@@ -13677,3 +13677,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - `features.ts`: v1-build's side is taken: `acts: true` (live in v0.36.1) and `buildingLevels: P`. The ledger keeps both sides.
 - With acts live, the Act 1 Tavern sign (-057) is now part of the live game.
 - Gates: tsc 0; vitest 4,344 passed, 0 failed; town, a11y and nav-depth e2e 32/32 live; town 6/6 in preview. [Work log](worklogs/claude/20261226-claude-v1-town-070.md).
+
+<!-- change: 20261226-claude-v1-town-071 -->
+### 20261226-claude-v1-town-071 — Town card actions wrap instead of overflowing; names step down below 390 px
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on Q3's overflow report at 360×740.
+- `town.css`: a card's action label may now take up to two centred lines. Before, a long label such as the Blacksmith's "Upgrade +177 · 2,392 gold" or "Level up best · 871.6K" ran past the card's edge. On screens narrower than 390 px, building names drop to the body size (`--t-body`).
+- Measured at 360×740 in both mobile and desktop browser contexts: every action fits (146 of 146 px) and every name fits (108 of 108 px). Q3's 98 px measurement for "Monster Mixer" did not reproduce here; the step-down covers it either way.
+- No copy, balance or engine change.
+- Gates: tsc 0; vitest 4,344 passed, 0 failed; v1-system-lint 43/43; town, a11y and nav-depth e2e 32/32. [Work log](worklogs/claude/20261226-claude-v1-town-071.md).
