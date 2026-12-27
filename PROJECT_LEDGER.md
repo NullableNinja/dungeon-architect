@@ -11703,6 +11703,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I2, E9.
 - `ladderOpenClasses` replaces the raw Tavern count everywhere the gate is checked. Best 350 at Tavern Lv 1 → classes 1–4 open, 5+ gated. No migration is needed. [Work log](worklogs/claude/20261227-claude-v1-s5-064.md).
 
+<!-- change: 20261227-claude-v1-s5-065 -->
+### 20261227-claude-v1-s5-065 — S5: E9's review checks for the earned floor: level 401 says "Opens at Tavern Lv 3", and a farm on an earned level pays
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → E9. Tests only. [Work log](worklogs/claude/20261227-claude-v1-s5-065.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).

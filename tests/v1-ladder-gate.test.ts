@@ -56,8 +56,11 @@ describe('the engine gates the ladder by the Tavern level', () => {
     const c = at('earned', 1, 350);
     expect(ladderOpenClasses(c)).toBe(4);
     expect(beginVisit(c, agent('knight'), 0, { ladder: 400 }).siteVisit?.ladder).toBe(400);
-    expect(() => beginVisit(c, agent('knight'), 0, { ladder: 401 })).toThrow(/^Opens at Tavern Lv /);
-    expect(setFarm(c, 350, 0).rivalLadder?.farm?.level).toBe(350);
+    expect(() => beginVisit(c, agent('knight'), 0, { ladder: 401 })).toThrow('Opens at Tavern Lv 3');
+    const farming = setFarm(c, 350, 0);
+    expect(farming.rivalLadder?.farm?.level).toBe(350);
+    const pay = farmPay(farming, 8 * 3_600_000); // a farm on an earned level pays (trips and Intel; gold is capped by the away pay)
+    expect(pay.trips).toBeGreaterThan(0); expect(pay.intel).toBeGreaterThan(0);
     expect(ladderOpenClasses(at('none', 1, 0))).toBe(0);
     // a best on a class's last level opens that class, not the next
     expect(ladderOpenClasses(at('edge', 1, 400))).toBe(4);
