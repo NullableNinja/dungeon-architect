@@ -12,7 +12,7 @@ import type { HubId } from '../../town/hub';
 import { setBuildingChestCap } from '../../../engine/treasury';
 import { registerBuildingLevels, type BuildingLevelRow, type BuildingLevelsApi } from './api';
 
-type BuildingId = Exclude<HubId, 'store'>;
+type BuildingId = Exclude<HubId, 'store' | 'events'>; // A1 (046): the Events hub (#144) is a place, not a levelled building
 /** One track step as H1's engine returns it (BuildingLevelInfo). */
 export interface EngineLevel { level: number; unlocks: readonly FeatureId[]; extras: readonly string[]; label: string; cost: number; requires: { cleared: number }; timerMs: number }
 /** The part of H1's engine the shell reads (its own names). */
@@ -29,7 +29,7 @@ export interface BuildingsEngine {
   buildingExtra(c: CompanyState, extra: string): boolean;
 }
 
-const isBuilding = (id: HubId): id is BuildingId => id !== 'store';
+const isBuilding = (id: HubId): id is BuildingId => id !== 'store' && id !== 'events';
 
 /** H1's engine as the section's api. */
 export function buildingLevelsFrom(e: BuildingsEngine): BuildingLevelsApi {

@@ -12,7 +12,7 @@ import { KitButton, StreetArrow, StreetHead } from '../kit';
 import type { NavTarget } from '../rooms';
 import type { Act } from '../act';
 import type { TownBox, TownPiece } from '../../engine/artLibrary';
-import { artIdOf, standsIn, partMotion, townArtUrl, townFile, townPiece, type FacadeState, type TownArtId } from './buildings';
+import { artIdOf, stageArtId, standsIn, partMotion, townArtUrl, townFile, townPiece, type FacadeState, type TownArtId } from './buildings';
 import { withLevels } from './levels';
 import { duringFirstDungeon, hubCards, hubShown, startHub, type HubAction, type HubCard, type HubId, type HubLink } from './hub';
 import { TOWN_EXTRAS, type TownExtra } from './extras';
@@ -90,7 +90,7 @@ function FacadeArt({ id, frames, busy, lot, near }: { id: string; frames?: Facad
 }
 
 /** The art a building draws: its own facade, else the lot as a stand-in with its name on the board. */
-const artOf = (h: HubCard): string => (h.locked ? 'lot' : artIdOf(h.art));
+const artOf = (h: HubCard): string => (h.locked ? 'lot' : stageArtId(artIdOf(h.art), h.lv?.level)); // BL1: the facade for the building's level
 const standIn = (h: HubCard): boolean => !h.locked && (h.art === 'lot' || standsIn(h.art)); // the Mixer and S5 facades stand in until their files land
 /** The accessible name: the building, then what its card says (WCAG 2.5.3). */
 const hubLabel = (h: HubCard): string => [h.name, h.status, h.badge ? `${h.badge} waiting` : null].filter(Boolean).join('. ');
