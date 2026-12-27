@@ -10284,6 +10284,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-s2 @ 146cca23 and v1-q3 @ baf61e65; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3705 passed, 0 failed; preview build OK; smoke clean; the 20h odds read is unchanged. [Work log](worklogs/claude/20261226-claude-demo1-034.md).
 
+
 <!-- change: 20261226-claude-v1-town-030 -->
 ### 20261226-claude-v1-town-030 — merge `claude/v1-build` into `claude/v1-town`
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-030.md).
@@ -10294,6 +10295,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - The board-first layout applied only up to 900 px tall. It now applies on every real screen.
 - `dungeons-first.e2e` tests 412×915 and 430×932, where the board share is above 55%.
 - Gates: tsc 0; vitest green; full phone e2e 84 passed and 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-town-031.md).
+
+<!-- change: 20261227-claude-v1-i1-028 -->
+### 20261227-claude-v1-i1-028 — I1: v1-build 03f02ab2 (S2 20h perf fix, S6 final order) and S7's cleared fixes (Competitor Analysis place, board-first on tall phones); navigation freeze relayed
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (03f02ab2) and S7 (63be486, with 53de5c9). Relayed the lead's navigation freeze to every room builder.
+- Gates: tsc 0; vitest 3,705 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped (perf-budget 20h green in the full run); a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-028.md).
+
 <!-- change: 20261226-claude-demo1-035 -->
 ### 20261226-claude-demo1-035 — demo refresh for v0.33.1's core: S7's board-first Dungeons on every phone height, v1-ui
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-town @ 63be486a and v1-ui @ 8a2bdb1d; ledger only. S2 146cca23 was already in; whatNext stays S6's final file. Skipped: none.
@@ -10395,8 +10403,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - The envelope button's name carries its printed words (WCAG 2.5.3; axe label-content-name-mismatch).
 - Gates: tsc 0; vitest 3,706 passed; phone e2e 83/83; small (tabs, a11y, site-visit) 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-035.md).
 
-<!-- change: 20261227-claude-v1-i1-028 -->
-### 20261227-claude-v1-i1-028 — I1: v1-build 03f02ab2 (S2 20h perf fix, S6 final order) and S7's cleared fixes (Competitor Analysis place, board-first on tall phones); navigation freeze relayed
+<!-- change: 20261226-claude-v1-town-032 -->
+### 20261226-claude-v1-town-032 — merge `claude/v1-build` into `claude/v1-town`
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-032.md).
+
+<!-- change: 20261226-claude-v1-town-033 -->
+### 20261226-claude-v1-town-033 — Navigation Phase 1 (S7): Directory rows open in one tap; HR, Careers and Temp Agency open their own thing
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's go-ahead.
+- A Directory row now does what Go in does.
+- HR opens the merger review, Careers opens Crew filtered to who has something to do, and Temp Agency opens the Office with its chip.
+- The Boardroom already opens S5's Boardroom.
+- The request hooks are in `town/requests.ts`; S3 adds one line each.
+- Gates: tsc 0; vitest 3,704 passed; town and tabs e2e 68/68. [Work log](worklogs/claude/20261226-claude-v1-town-033.md).
+
+<!-- change: 20261227-claude-v1-i1-029 -->
+### 20261227-claude-v1-i1-029 — I1: v1-build 80d5a425 (Competitor Analysis room, Site Visit fix) and S7 one-tap Directory rows; K1's 6-tab bar held; six-buildings program tracked
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (03f02ab2) and S7 (63be486, with 53de5c9). Relayed the lead's navigation freeze to every room builder.
 - Gates: tsc 0; vitest 3,705 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped (perf-budget 20h green in the full run); a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-028.md).
@@ -10509,3 +10530,5 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-046 — I2 wiring: merge v1-build v0.33.1 and E9 rival ladder engine
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `02a00e9` (v0.33.1) and E9 `befca54` (rival ladder engine behind the new `rivalLadder` switch, on in preview: 10 classes × 100 levels, agent power fixed at the trip start, Market Share every 10th level, survives a Buyout; leaf module keeps the entry lazy). `rivalLadder` is present in features.ts after the merge. Gates: tsc 0; vitest 273 files / 3728 passed / 228 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-046.md).
+- Merged claude/v1-build (80d5a425) and S7 (b8a19491). K1 c3ce9d10 is held per the lead.
+- Gates: tsc 0; vitest 3,710 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-029.md).
