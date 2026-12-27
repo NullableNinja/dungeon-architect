@@ -162,7 +162,7 @@ describe('rival ladder: Intel sinks', () => {
     expect(repairRivalLadder({ best: 1, current: 2, hq: { ledger: 99 } })?.hq?.ledger).toBe(50);
     const before = ladderPowerOf(c, 0);
     c = buyHqBonus(c, 'fieldwork');
-    expect(ladderPowerOf(c, 0)).toBeCloseTo(before * 1.05, 6);
+    expect(ladderPowerOf(c, 0)).toBeCloseTo(before * 1.15, 6);
   });
   it('the legendary forge and the Intel recruit pay first, then hand over; short Intel or the switch off refuses', () => {
     let granted = 0;

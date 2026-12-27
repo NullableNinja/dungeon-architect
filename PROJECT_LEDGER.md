@@ -10387,3 +10387,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Field Training stops at 20 levels (+100% agent power); it was uncapped at about 78 levels by 40 h.
 - Class 1 pace waits on the lead's ruling about cadence.
 - tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-023.md).
+
+<!-- change: 20261227-claude-v1-e9-024 -->
+### 20261227-claude-v1-e9-024 — rival ladder: Field Training with diminishing returns; difficulty levers (bite, CEO and new-class spikes) for the win-rate bands
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- Field Training gives +15% × √levels (about +67% at 20).
+- `ladderFoeScale` = curve × `bite` × a one-trip spike on every 10th level and on a class's first level. All three are 1 until they're calibrated on Q2's study.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-024.md).

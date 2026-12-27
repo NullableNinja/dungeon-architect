@@ -38,6 +38,12 @@ export const LADDER = {
   powerExp: 0.6, refAttribute: 18, refRank: 2,
   /** Startups (class 1, the onboarding hook, 6–12 h): gentler steps, ×2.2 across the class instead of ×17.8. */
   startupStep: 1.005, startupTenth: 1.03,
+  /**
+   * Lead's ruling via Q2 (2026-12-27): difficulty must bite. First-try wins 85–95% on ordinary levels, 45–70% on every
+   * 10th (the CEO trip), 35–60% on a class's first level. `bite` scales every ladder trip's foes; the two spikes apply to
+   * that one trip only (they never compound, unlike `tenth` and `classJump`). `rivalPower` (the sim's level choice) is unscaled.
+   */
+  bite: 1, tenthSpike: 1, classSpike: 1,
   /** Pay: gold × (1 + level/100) of the frontier's first-raid pot; Intel = intelBase × (1 + level × intelPerLevel). */
   // Q2's guard 1: a trip's gold stays under a raid's gold per minute: the level multiplier stops at ×2.5 (≈ 0.80× a raid).
   goldPerLevel: 0.01, goldCap: 2.5, intelBase: 20, intelPerLevel: 0.02,
@@ -72,6 +78,9 @@ export function ladderScale(level: number): number {
   if (l <= LADDER.perClass) return startups;
   return startups * LADDER.step ** (l - LADDER.perClass) * LADDER.tenth ** (Math.floor(l / 10) - LADDER.perClass / 10) * LADDER.classJump ** ladderClass(l);
 }
+/** A ladder trip's foe multiplier: the curve × the overall bite × a one-trip spike on CEO and new-class levels. */
+export const ladderFoeScale = (level: number): number =>
+  ladderScale(level) * LADDER.bite * (isTenth(level) ? LADDER.tenthSpike : 1) * ((ladderLevel(level) - 1) % LADDER.perClass === 0 && ladderLevel(level) > 1 ? LADDER.classSpike : 1);
 /** The extra monster tier a level's foes start at (one per classification; the in-trip tier still rises every 12 days). */
 export const ladderTier = (level: number): number => ladderClass(level);
 
@@ -96,7 +105,8 @@ export function agentLevel(days: number): number {
 export function ladderPowerOf(c: CompanyState, agentDays: number): number {
   const company = Math.max(1, companyPower(c) / REF_POWER()) ** LADDER.powerExp;
   const past = Math.max(0, agentLevel(agentDays) - VISIT.seniorityMax);
-  const fieldwork = 1 + HQ_BONUSES.fieldwork.pct / 100 * (c.rivalLadder?.hq?.fieldwork ?? 0);
+  // Diminishing returns (lead's ruling): +pct% × √levels, so the agent tracks the ladder instead of running ahead of it.
+  const fieldwork = 1 + HQ_BONUSES.fieldwork.pct / 100 * Math.sqrt(c.rivalLadder?.hq?.fieldwork ?? 0);
   const p = company * (1 + VISIT.seniorityPct / 100 * past) * fieldwork;
   return Number.isFinite(p) ? Math.round(p * 1e6) / 1e6 : 1;
 }
@@ -181,7 +191,7 @@ export const HQ_BONUSES = {
   // priced so 40 h of Intel buys about +15% at most (it reached +30% at the old base of 50).
   ledger: { name: 'Market Intelligence', pct: LADDER_GOLD.ledgerPct, base: 1200, max: 50, line: '+1% all gold a level, up to +50%' },
   // Q2's flag: uncapped it reached ~78 levels (+390%) by 40 h; it stops at 20 (+100%), so company growth leads the climb.
-  fieldwork: { name: 'Field Training', pct: 5, base: 40, max: 20, line: '+5% agent power on the ladder a level, up to +100%' },
+  fieldwork: { name: 'Field Training', pct: 15, base: 40, max: 20, line: '+15% × √levels agent power on the ladder (about +67% at 20)' },
 } as const;
 export type HqBonusId = keyof typeof HQ_BONUSES;
 export const hqBonusCost = (c: Pick<CompanyState, 'rivalLadder'>, id: HqBonusId): number => HQ_BONUSES[id].base * ((c.rivalLadder?.hq?.[id] ?? 0) + 1);
