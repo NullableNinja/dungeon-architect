@@ -1,5 +1,5 @@
 import { autoCareers } from './careerAuto'; // v1.0 automatic careers
-import { buildingsOn, buildingsTable, finishBuildingUpgrades } from './buildingsCore'; // H1 h1-035 (h1-040: the table loads lazily)
+import { buildingsOn, buildingsTable, finishBuildingUpgrades, seedBuildings } from './buildingsCore'; // H1 h1-035 (h1-040: the table loads lazily)
 import { currencyMerged } from './currency'; // v1.0 E9: rank gear by its gold part with the merge on
 import { RARITY_MULT, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
@@ -535,7 +535,7 @@ const emptyHour = (hour: number): HourStats => ({
 export function simulatePacing(seed: string, maxHours: number, options: SimOptions = SIM_DEFAULTS): PacingReport {
   const opts = simOptions(options);
   const crew = opts.crew;
-  let c = opts.start ?? newCompany(seed, 0);
+  let c = opts.start ?? seedBuildings(newCompany(seed, 0)); // H1 h1-041: as newPlayerCompany (a start save is grandfathered on load)
   let seconds = 0, losses = 0, raids = 0, wins = 0, passive = 0, active = 0;
   let firstWin: number | null = null;
   const rankHours: Record<number, number> = { 1: 0 };

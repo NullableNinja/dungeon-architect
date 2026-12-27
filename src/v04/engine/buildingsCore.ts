@@ -63,6 +63,8 @@ export function dueUpgrade(c: CompanyState, now: number): BuildingId | null {
 
 /** The slice a new company starts with (the switch on): every building at Lv 1. */
 export const newBuildings = (): BuildingsState => Object.fromEntries(BUILDING_IDS.map(id => [id, { level: 1 }])) as BuildingsState;
+/** H1 h1-041: a new company, player's or simulated, starts with the slice while the switch is on (Q2: the sim's had none, so it bought nothing). */
+export const seedBuildings = (c: CompanyState): CompanyState => (buildingsOn() && !c.buildings ? { ...c, buildings: newBuildings() } : c);
 
 /** Save repair: a well-formed slice is kept (levels 1..5, a pending upgrade above the level); anything else drops. */
 export function repairBuildings(raw: unknown): BuildingsState | undefined {

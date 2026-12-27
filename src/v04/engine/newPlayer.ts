@@ -8,7 +8,7 @@ import { dungeonOf, layoutOf } from './dungeon';
 import { isBranchStart, walk } from './board';
 import { featureOn } from './features'; // v1.0 E6
 import { newIntro } from './intro/state'; // v1.0 E6
-import { buildingsOn, newBuildings } from './buildingsCore'; // H1 h1-035 docs/92 (h1-040: the entry's part)
+import { seedBuildings } from './buildingsCore'; // H1 h1-035 docs/92 (h1-040: the entry's part)
 import { newActs } from './acts/state'; // C3
 
 type ForkPolicy = 'outer' | 'shortcut' | 'landing';
@@ -71,7 +71,7 @@ function pickFirstCompany(seed: string, now: number): CompanyState {
 // Q1-021). `orientation` in `seen` is the coach's own "finished" mark (help/seen.ts coachActive); `spot:first-home` is
 // the first-Home Spotlight's (guide/Cues.tsx FIRST_HOME_MARK, DEMO-2: it showed after Skip tour). Both stay quiet after a skip.
 /** H1 h1-035 (docs/92): with `buildingLevels` on, a new company starts every Town building at Lv 1. */
-const withBuildings = (c: CompanyState): CompanyState => (buildingsOn() ? { ...c, buildings: newBuildings() } : c);
+const withBuildings = seedBuildings;
 const INTRO_QUIET = ['orientation', 'spot:first-home'];
 const withIntro = (c: CompanyState): CompanyState => withActs(featureOn('intro') ? { ...c, intro: newIntro(), seen: [...new Set([...(c.seen ?? []), ...INTRO_QUIET])] } : c);
 /** C3 (docs/90): with `acts` on, a brand-new company starts in Act 1 (its premise card is the walkthrough's when that runs). */

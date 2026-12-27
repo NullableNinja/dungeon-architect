@@ -12,6 +12,7 @@
  */
 import { addXp } from '../../src/v04/engine/actions';
 import { newCompany, type CompanyState } from '../../src/v04/engine/company';
+import { seedBuildings } from '../../src/v04/engine/buildingsCore'; // H1 h1-041
 import { claimIncome, dungeonOf } from '../../src/v04/engine/dungeon';
 import { claimObjective, ensureDaily, objectiveDone } from '../../src/v04/engine/daily';
 import { BUYOUT, buyoutShares, deepestCleared, investorBuyout, partnerRules } from '../../src/v04/engine/buyout';
@@ -139,7 +140,7 @@ const IN_KINDS = new Set<string>(GOLD_IN);
 function driveRun(seed: string, o: DriverOptions): DriverResult {
   const opts = simOptions(o.sim ?? {});
   const schedule = o.schedule ?? CONTINUOUS;
-  let c = newCompany(seed, 0);
+  let c = seedBuildings(newCompany(seed, 0)); // H1 h1-041: as newPlayerCompany, so the sim buys building levels while the switch is on
   let active = 0; // seconds of active play
   let real = 0; // ms of real time
   let losses = 0, raids = 0, wins = 0;
