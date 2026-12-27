@@ -320,7 +320,7 @@ describe('the Town screen', () => {
   });
   it('Tommy: "Why can\'t I do competitor analysis?" Its own place: the visit or the vouchers, a to-do when a report waits or a visit can start', () => {
     const b = BUILDINGS.find(x => x.id === 'competitor')!;
-    expect(b.target).toEqual({ room: 'company', company: 'site_visit' });
+    expect(b.target).toEqual({ room: 'competitor' }); // S5: Competitor Analysis is its own room (the lead: the Town place opens it)
     expect(facadeOf(b, newPlayerCompany('ca-fresh'), 0, TODAY).locked).toMatch(/^Opens after/); // D4's 3rd win
     const open = setShowAllFeatures(load('3h'), true);
     const idle = facadeOf(b, { ...open, siteVisit: undefined } as CompanyState, Date.now(), TODAY);
