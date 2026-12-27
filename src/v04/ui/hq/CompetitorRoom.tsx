@@ -41,7 +41,8 @@ export function CompetitorSection({ company: c, act, now = Date.now }: { company
   const go = () => {
     if (runLadder && agent) {
       const level = ladder.level, when = Date.now();
-      void import('../../engine/siteVisit').then(m => { act(x => { try { return m.startAgentVisit(x, agent, when, { ladder: level }); } catch { return x; } }, 'card'); setOpen(true); });
+      void import('../siteVisit/SiteVisitScreen').then(m => // the screen's chunk carries the engine (K1 bundle pass)
+         { act(x => { try { return m.startAgentVisit(x, agent, when, { ladder: level }); } catch { return x; } }, 'card'); setOpen(true); });
       return;
     }
     setOpen(true);
