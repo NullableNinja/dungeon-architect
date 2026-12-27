@@ -1269,14 +1269,14 @@
       "biome": "tower",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../tower/boss_mini.webp",
-      "existing": true,
+      "file": "tower-boss_mini-v1.webp",
+      "existing": false,
       "place": "the observatory desk",
       "camera": "straight",
       "floorBand": {
         "y": 661,
         "height": 363,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1329,14 +1329,14 @@
       "biome": "tower",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../tower/boss_mid.webp",
-      "existing": true,
+      "file": "tower-boss_mid-v1.webp",
+      "existing": false,
       "place": "the arcane door",
       "camera": "straight",
       "floorBand": {
         "y": 628,
         "height": 396,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1509,14 +1509,14 @@
       "biome": "postal",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../postal/boss_mini.webp",
-      "existing": true,
+      "file": "postal-boss_mini-v1.webp",
+      "existing": false,
       "place": "the counter",
       "camera": "straight",
       "floorBand": {
         "y": 632,
         "height": 392,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1569,14 +1569,14 @@
       "biome": "postal",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../postal/boss_mid.webp",
-      "existing": true,
+      "file": "postal-boss_mid-v1.webp",
+      "existing": false,
       "place": "the registered mail gate",
       "camera": "straight",
       "floorBand": {
         "y": 612,
         "height": 412,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1749,14 +1749,14 @@
       "biome": "kitchen",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../kitchen/boss_mini.webp",
-      "existing": true,
+      "file": "kitchen-boss_mini-v1.webp",
+      "existing": false,
       "place": "the range",
       "camera": "straight",
       "floorBand": {
         "y": 638,
         "height": 386,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1809,14 +1809,14 @@
       "biome": "kitchen",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../kitchen/boss_mid.webp",
-      "existing": true,
+      "file": "kitchen-boss_mid-v1.webp",
+      "existing": false,
       "place": "the dining room door",
       "camera": "straight",
       "floorBand": {
         "y": 650,
         "height": 374,
-        "estimated": true
+        "estimated": false
       }
     },
     {
