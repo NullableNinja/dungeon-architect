@@ -215,6 +215,9 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
     setFeature('intro', false); setFeature('acts', false);
     try { expect(ids(c)).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice']); } // and without the acts
     finally { setFeature('intro', null); setFeature('acts', null); }
+    setFeature('intro', false); setFeature('buildingLevels', true); // S7 (the lead): building levels never reveal what Dungeon 1 hides
+    try { expect(ids({ ...c, buildings: newBuildings() } as CompanyState)).not.toContain('noticeboard'); }
+    finally { setFeature('intro', null); setFeature('buildingLevels', null); }
     expect(ids(load('3h'))).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard']);
   });
 });
