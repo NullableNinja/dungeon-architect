@@ -10810,6 +10810,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-086 -->
+### 20261227-claude-demo1-086 — v0.36.1: E9 a42e3623, K1 23ac75fa and S2 3d0a0d46 merged; S2's Expand test follows K1 065's API
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-085 (3b9b5d1b, pushed green).
+- E9 a42e3623 flipped the same six switches and fixed the same tests (e9-059..062). For the 22 conflicted test files, plus the 5 that E9 merged cleanly (audit-regressions, s3-tavern-intro, v07b-divisions, v1-town, v10-navigation), HEAD was taken: it was verified green (vitest 4299/0 and live e2e 193/0), and mixing the two sets of pins would have doubled them. features.ts kept HEAD, which has acts. E9's ledger entries and work logs are kept as their record.
+- K1 23ac75fa (the Expand section on H1's engine as is) and S2 3d0a0d46 (the Expand section on Dungeons; one red primary on the Statement):
+  - In the Expand files, S2 carries an older copy of K1 064 (170a70de, byte-identical), so K1's newer side was kept.
+  - tests/s2-dungeons-expand.test.tsx: its fake now uses K1 065's API (buildingTrack Lv 2..5 and the rest).
+- Ledger: no id lost against any parent; 1 duplicate block dropped.
+- Evidence: tsc 0; s2-dungeons-expand and k1-expand 9 passed. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-086.md).
+
 <!-- change: 20261227-claude-demo1-085 -->
 ### 20261227-claude-demo1-085 — v0.36.1 base: the leapfrog, ladder and hero-roster tests follow the live demo set
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-084. Test-only.
@@ -13488,11 +13498,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-e9-062 — v2-site-visit-meta-ui runs with the ladder live; the share-card test names chapter 1
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
 - The file-level ladder-off pin is removed, and the share card's visit passes `chapter: 1` (the lead). 9/9. [Work log](worklogs/claude/20261227-claude-v1-e9-062.md).
-
-<!-- change: 20261227-claude-v1-k1-059 -->
-### 20261227-claude-v1-k1-059 — One red primary per screen: GO publishes its task, pages demote duplicates (`usePagePrimary`), GO turns neutral beside a different page primary
-- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's ruling with S2 via I1. The Town applies it; S2 applies it on the Statement. New e2e `k1-one-primary` (the Town has one red primary; the statement is an expected failure until S2) and the `redPrimaries` helper in session.mjs.
-- **Gates:** tsc 0; vitest 4133 passed, 0 failed; e2e live 188 passed, 2 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-059.md).
 
 <!-- change: 20261227-claude-v1-s2-040 -->
 ### 20261227-claude-v1-s2-040 — S2/R2: one red primary per screen on the Statement (GO owns it): Next raid goes secondary while GO shows Defend or Resume raid
