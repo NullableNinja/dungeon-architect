@@ -69,19 +69,13 @@ function startedFor(c: CompanyState, n: number): CompanyState | null {
  * (unit tests, simulators) every read completes at once, exactly as before.
  */
 let budgetMs: number | null = null;
-let usedMs = 0, taskOpen = false;
+/** The browser sets 0 at boot (main.tsx): no scratch raid inside a task. Null (tests, simulators): every read at once. */
 export function setOddsBudget(ms: number | null): void { budgetMs = ms; }
-const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-function canSpend(): boolean {
-  if (budgetMs === null) return true;
-  if (!taskOpen) { taskOpen = true; usedMs = 0; setTimeout(() => { taskOpen = false; }, 0); }
-  return usedMs < budgetMs;
-}
-interface NextJob { c: CompanyState; key: string; cell: Cell | null }
-const jobs = new Map<string, NextJob>();
-const jobOf = new WeakMap<CompanyState, Map<string, NextJob>>();
+/** Reads still being built: the cell, and where its result goes. */
+const jobs = new Map<Cell, { c: CompanyState; key: string }>();
+const jobOf = new WeakMap<CompanyState, Map<string, Cell>>();
 let jobCount = 0;
-/** Moves whenever a deferred read finishes. */
+/** Moves whenever the deferred reads are all in. */
 let version = 0;
 const listeners = new Set<() => void>();
 export const oddsVersion = (): number => version;
@@ -90,18 +84,15 @@ export function subscribeOdds(fn: () => void): () => void { listeners.add(fn); r
 export const oddsDeferrals = (): number => jobCount;
 function budgetedNext(c: CompanyState, n: number, sims: number, key: string): RaidOdds | null {
   let byKey = jobOf.get(c); if (!byKey) jobOf.set(c, byKey = new Map());
-  let job = byKey.get(key);
-  if (!job) {
+  let cell = byKey.get(key);
+  if (!cell) {
     const started = startedFor(c, n);
     if (!started) { setCache(c, key, null); return null; }
-    job = { c, key, cell: cellFor(started, sims) };
-    byKey.set(key, job);
+    byKey.set(key, cell = cellFor(started, sims));
   }
-  const cell = job.cell!;
-  while (cell.done === undefined && canSpend()) { const t0 = clock(); stepCell(cell); usedMs += clock() - t0; }
-  if (cell.done !== undefined) { setCache(c, key, cell.done); byKey.delete(key); return cell.done; }
+  if (cell.done !== undefined) { setCache(c, key, cell.done); return cell.done; }
   jobCount += 1;
-  jobs.set(`${idOf(c)}:${key}`, job);
+  jobs.set(cell, { c, key });
   pump();
   return null;
 }
@@ -109,13 +100,6 @@ function setCache(c: CompanyState, key: string, odds: RaidOdds | null) { let m =
 /** Screens read again when the deferred reads are in; at most 8 times in 5 s, so a caller that builds a new company on
  * every render (and so a new read) can never loop. */
 let bumps: number[] = [];
-function notify(): void {
-  const now = clock();
-  bumps = bumps.filter(t => now - t < 5000);
-  if (bumps.length >= 8) return;
-  bumps.push(now); version += 1;
-  for (const fn of [...listeners]) fn();
-}
 let pumping = false;
 function pump(): void {
   if (pumping) return;
@@ -123,13 +107,13 @@ function pump(): void {
   const g = globalThis as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
   const later = (fn: () => void) => (g.requestIdleCallback ? g.requestIdleCallback(fn, { timeout: 500 }) : setTimeout(fn, 16));
   const run = () => {
-    const first = jobs.entries().next();
-    if (first.done) { pumping = false; return; }
-    const [id, job] = first.value, cell = job.cell!;
-    stepCell(cell);
-    if (cell.done !== undefined) {
-      jobs.delete(id); setCache(job.c, job.key, cell.done); jobOf.get(job.c)?.delete(job.key);
-      if (!jobs.size) notify();
+    const next = jobs.entries().next();
+    if (next.done) { pumping = false; return; }
+    const [cell, to] = next.value;
+    if (stepCell(cell)) {
+      jobs.delete(cell); setCache(to.c, to.key, cell.done!);
+      const now = Date.now();
+      if (!jobs.size && (bumps = bumps.filter(b => now - b < 5000)).length < 8) { bumps.push(now); version += 1; for (const fn of [...listeners]) fn(); }
     }
     later(run);
   };
@@ -164,13 +148,11 @@ export function oddsOf(parts: readonly (OddsSim | null)[]): RaidOdds | null {
  * H1 (20261226-claude-h1-020, the lead's perf ruling): keyed on what a fight reads (`liveKey`: the raid minus where the
  * party walks and what is on screen, plus the crew's objects), not on the raid object every step replaces, so it plays
  * again only when the party's HP, the rooms passed or the crew change. `nextRaidOdds` files its read under the started
- * raid's key, so at the doors the HUD reuses Defend's read. A read is built one scratch raid at a time (`raidOddsStep`).
+ * raid's key, so at the doors the HUD reuses Defend's read. A read is built one scratch raid at a time (S2's slices).
  */
 interface Cell { c: CompanyState; sims: number; next: number; wins: number; worn: number; ran: number; done: RaidOdds | null | undefined }
 const cells = new Map<string, Cell>();
 const CELLS_KEPT = 48;
-/** The newest finished read per raid (its seed), shown while the read for the raid's new state is still being built. */
-const lastRead = new Map<string, RaidOdds | null>();
 /** Raid fields that move the party or show a choice, and never change a boss fight (as ui/raid/odds.ts nextGateRead). */
 const MOVE_ONLY = new Set(['log', 'pos', 'turn', 'moves', 'fork', 'offer', 'build', 'memo', 'battle', 'context', 'sack', 'pot', 'laps', 'burnt', 'netted', 'lastRoll', 'stage', 'bones']);
 const ids = new WeakMap<object, number>();
@@ -196,15 +178,11 @@ function cellFor(c: CompanyState, sims: number): Cell {
 /** Play the cell's next scratch raid; true when the read is complete. */
 function stepCell(cell: Cell): boolean {
   if (cell.done !== undefined) return true;
-  const r = cell.c.raid!;
-  const max = r.heroes.reduce((t, h) => t + h.maxHp, 0) || 1;
-  const { done, left } = playOut({ ...cell.c, raid: { ...r, seed: `${r.seed}:h1-odds:${cell.next}` } });
+  const p = oddsSim(cell.c, cell.next);
+  if (p) { cell.ran += 1; cell.wins += p.won ? 1 : 0; cell.worn += p.worn; }
   cell.next += 1;
-  if (done) { cell.ran += 1; if (done.lastOutcome?.won) { cell.wins += 1; cell.worn += 1; } else cell.worn += Math.min(1, Math.max(0, 1 - left / max)); }
   if (cell.next < cell.sims) return false;
   cell.done = cell.ran ? { win: cell.wins / cell.ran, worn: cell.worn / cell.ran } : null;
-  lastRead.set(r.seed, cell.done);
-  if (lastRead.size > CELLS_KEPT) lastRead.delete(lastRead.keys().next().value!);
   return true;
 }
 /** Every play-out at once (tests, and any caller that must have the number now). */
@@ -215,23 +193,11 @@ export function raidOddsLive(c: CompanyState, sims = ODDS_SIMS): RaidOdds | null
   while (!stepCell(cell)) { /* one scratch raid each */ }
   return cell.done ?? null;
 }
-/**
- * The HUD's read, built a little at a time: plays at most `steps` scratch raids (0 = none) toward the read for the raid
- * as it stands, and returns that read once complete, else the raid's newest finished read (`pending` true), else null.
- */
-export function raidOddsStep(c: CompanyState, steps = 1, sims = ODDS_SIMS): { odds: RaidOdds | null; pending: boolean } {
-  const r = c.raid;
-  if (!r || !r.heroes.some(h => h.hp > 0)) return { odds: null, pending: false };
-  const cell = cellFor(c, sims);
-  for (let i = 0; i < steps && cell.done === undefined; i++) stepCell(cell);
-  if (cell.done !== undefined) return { odds: cell.done, pending: false };
-  return { odds: lastRead.get(r.seed) ?? null, pending: true };
-}
 /** `nextRaidOdds` at the doors: the started raid's read, filed under its live key so the HUD's first read is free. */
 function fileDoors(started: CompanyState, sims: number, odds: RaidOdds | null): void {
   if (!started.raid) return;
   const cell = cellFor(started, sims);
-  if (cell.done === undefined) { cell.done = odds; cell.next = sims; lastRead.set(started.raid.seed, odds); }
+  if (cell.done === undefined) { cell.done = odds; cell.next = sims; }
 }
 
 /** The cached live read only (undefined until read), and a read a screen assembled from `oddsSim` parts (S2, Q3 perf). */
@@ -241,7 +207,7 @@ export const peekRaidOddsLive = (c: CompanyState): RaidOdds | null | undefined =
 export function primeRaidOddsLive(c: CompanyState, odds: RaidOdds | null): void {
   if (!c.raid) return;
   const cell = cellFor(c, ODDS_SIMS);
-  if (cell.done === undefined) { cell.done = odds; cell.next = ODDS_SIMS; lastRead.set(c.raid.seed, odds); }
+  if (cell.done === undefined) { cell.done = odds; cell.next = ODDS_SIMS; }
 }
 
 /** The three-level band every surface shows: Likely win / Favoured (≥ 75%), Even (≥ 50%), Long odds / Risky. */

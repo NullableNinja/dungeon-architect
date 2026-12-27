@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { setResumeHandler } from './help/runStep'; // H1 h1-021
+import { setDefendHandler } from './help/runStep'; // H1 h1-021, h1-022
 import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { newCompany, type CompanyState } from '../engine/company';
 import { newPlayerCompany } from '../engine/newPlayer'; // v0.8 WP-03
@@ -507,7 +507,7 @@ export function V04App() {
     setRaidOpen(true);
   }, [act, awayOpen, closeAway]);
   // H1 h1-021: the Now card's and the Menu's "Resume the raid" rows go back in through Defend's Resume.
-  useEffect(() => { setResumeHandler(() => { if (latest.current.raid) defend(); }); return () => setResumeHandler(null); }, [defend]);
+  useEffect(() => { setDefendHandler(defend); return () => setDefendHandler(null); }, [defend]); // H1 h1-022: nextTask's Defend row
   const fix = () => {
     const f = defendNow.fix;
     if (!f) return;

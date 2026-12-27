@@ -18,7 +18,7 @@ import { NextCard } from '../kit';
 import { bestFix } from '../raid/BestFix'; // S2 / R2: the fix is the primary (Q1-001)
 import { nextSteps } from '../../engine/nextStep';
 import { localDateKey } from '../../engine/daily';
-import { strengthNote } from '../../engine/advice';
+import { strengthNote } from '../../engine/strengthNote';
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';

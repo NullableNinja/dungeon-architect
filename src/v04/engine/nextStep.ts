@@ -38,7 +38,7 @@ import { isUnlocked } from './unlocks';
  * `staffing` (the Staffing plan), `boss` (point at an empty boss room on the plan), `chair` (the Director's Chair) and
  * `apply` (do the paid fix in place, as Get Stronger does).
  */
-export type StepGo = GoalLink | { staffing: true } | { boss: BossGate; n: number } | { chair: number } | { apply: true } | { resume: true };
+export type StepGo = GoalLink | { staffing: true } | { boss: BossGate; n: number } | { chair: number } | { apply: true } | { resume: true } | { defend: true };
 export interface NextStep {
   id: string;
   /** The action, short enough for the Now cell ("Post 9 idle monsters"). */
@@ -58,11 +58,11 @@ export const NEXT_STEPS_MAX = 3;
 
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' };
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const frontierOf = (c: CompanyState): DungeonState => c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1)!;
-const dname = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
+export const frontierOf = (c: CompanyState): DungeonState => c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1)!;
+export const dname = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
 const coreName = (id: string) => CONTENT.company.attributes.find(a => a.id === id)?.name ?? id;
 const fighting = (c: CompanyState, n: number) => c.raid?.dungeon === n && c.raid.stage === 'battle';
-const costText = (a: Advice) => (a.cost?.gold ? `${abbreviate(a.cost.gold)} gold` : a.cost?.souls ? `${abbreviate(a.cost.souls)} souls` : 'Free');
+export const costText = (a: Advice) => (a.cost?.gold ? `${abbreviate(a.cost.gold)} gold` : a.cost?.souls ? `${abbreviate(a.cost.souls)} souls` : 'Free');
 
 /** The free rows, in rank order; stops once it has `max` (the Now cell asks for one, so the costly checks wait). */
 function freeSteps(c: CompanyState, now: number, today: string, max: number): NextStep[] {
@@ -131,7 +131,7 @@ export function nextSteps(c: CompanyState, now: number, today: string, max = NEX
   // (nothing else can happen on that dungeon, and a raid on blocks Competitor Analysis visits). The app resumes it.
   if (c.raid) {
     const d = c.dungeons.find(x => x.n === c.raid!.dungeon);
-    const resume: NextStep = { id: 'resume-raid', text: `Resume the raid at ${d ? dname(d) : `Dungeon ${c.raid.dungeon}`}`, why: 'A party is inside, waiting for you.', cost: 'Free', free: true, go: { resume: true } };
+    const resume: NextStep = { id: 'resume-raid', text: `Resume the raid at ${d ? dname(d) : `Dungeon ${c.raid.dungeon}`}`, why: 'A party is inside.', cost: 'Free', free: true, go: { resume: true } };
     return [resume, ...nextStepsAfter(c, now, today, max).filter(r => r.id !== resume.id)].slice(0, max);
   }
   // H1 (20261226-claude-h1-010, the lead's ruling): after a lost raid the fix that moves the odds most comes first,

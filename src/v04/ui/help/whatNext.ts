@@ -26,11 +26,11 @@ import type { RaidOutcome } from '../../engine/raid';
 import { idleMonsters, monsterPower } from '../../engine/staffing';
 import { CORES, type BossGate } from '../../engine/types';
 import { rollReason } from '../../engine/whyNot';
-import { levelAllPlan } from '../../engine/branches';
 import { eventsSummary, todaysJobLine } from '../../engine/liveEvents/summary'; // E3: the file itself, not the index (bundle budget)
 import { defendState, frontierOf, previewRaid, runFix } from '../defend';
 import { uxNextSteps } from '../ux2/nowSteps';
-import { bestFix } from '../raid/BestFix'; // S2: one best-fix source for the Menu, the raid card, Defend and Dungeons
+import { bestFix } from '../raid/BestFix';
+import { branchTask } from '../../engine/nextTask'; // S2: one best-fix source for the Menu, the raid card, Defend and Dungeons
 
 export interface Waiting { text: string; progress: number }
 export type AnswerKind = 'ready' | 'raid' | 'report' | 'step' | 'caught-up';
@@ -118,18 +118,8 @@ function eventRow(c: CompanyState): NextStep | null {
   return null;
 }
 
-/** The Branch Office buy that pays back soonest, if within an hour and affordable (levelAllPlan, one buy). */
-function branchRow(c: CompanyState, now: number): NextStep | null {
-  let b;
-  try { b = levelAllPlan(c, 1, now, 1).buys[0]; } catch { return null; }
-  if (!b || !Number.isFinite(b.payback)) return null;
-  const mins = Math.max(1, Math.round(b.payback * 60));
-  const back = mins < 60 ? `${mins} min` : '1 h';
-  const where = dname(c, b.n);
-  const text = b.kind === 'hire' ? `Hire the ${where} supervisor` : b.kind === 'promote' ? `Promote the ${where} branch` : `Level up the ${where} branch`;
-  return { id: `branch:${b.kind}:${b.n}`, text, why: `+${abbreviate(b.gain)} gold an hour. Pays back in ${back}.`, cost: `${abbreviate(b.cost)} gold`,
-    detail: `+${abbreviate(b.gain)}/h · pays back in ${back}`, free: false, go: { apply: true }, apply: x => { try { return levelAllPlan(x, 1, Date.now(), 1).after; } catch { return x; } } };
-}
+/** The Branch Office buy that pays back soonest (H1 h1-022: the engine's, nextTask ranks the same row). */
+const branchRow = (c: CompanyState, now: number): NextStep | null => branchTask(c, now);
 
 /** Q1-006: Defend greyed out ("Staff Crypt Annex first"): one thing only, Defend's own one-tap fix. */
 function defendFix(c: CompanyState, now: number): NextStep | null {
