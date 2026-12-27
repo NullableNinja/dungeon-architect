@@ -12572,3 +12572,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-055 -->
 ### 20261227-claude-v1-k1-055 — Bundle budget split (lead's ruling): `liveJs` ≤ 950,000, `allJs` ≤ 1,100,000
 - Date: 2026-12-27 UTC. Actor: Claude (K1). **Measured:** liveJs 816,930 · allJs 922,676 · 13 of 59 chunks preview-only. Logged in docs/43 and in the baseline doc's §9. [Work log](worklogs/claude/20261227-claude-v1-k1-055.md).
+
+<!-- change: 20261227-claude-v1-s2-036 -->
+### 20261227-claude-v1-s2-036 — S2 fix (preview): the clearance line goes to the Tavern's Competitor Analysis, not the Mixer
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on I1's report. navigateTo({ room: 'tavern', section: 'competitor' }), as S7's Town card. [Work log](worklogs/claude/20261227-claude-v1-s2-036.md).

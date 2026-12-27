@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // S2 × E9 leapfrog (preview): the Market Research clearance line on the Dungeons page, under the board-first header.
-// Lazy, and only while leapfrog's gate holds the next dungeon; its button goes to the Tavern.
+// Lazy, and only while leapfrog's gate holds the next dungeon; its button goes to the Tavern's Competitor Analysis.
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -9,6 +9,7 @@ import { setFeature } from '../src/v04/engine/features';
 import { clearanceLevel } from '../src/v04/engine/leapfrogView';
 import { stampLeapfrog } from '../src/v04/engine/leapfrogSteps';
 import { HomeScreen } from '../src/v04/ui/HomeScreen';
+import { setNavHandler } from '../src/v04/ui/help/runStep';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -30,16 +31,15 @@ describe('the clearance line on the Dungeons page', () => {
     setFeature('leapfrog', true);
     const c = gated();
     expect(clearanceLevel(c)).not.toBeNull();
-    let tab: unknown = null;
-    const on = (e: Event) => { tab = (e as CustomEvent).detail; };
-    window.addEventListener('da:v08-tab', on); // AwayGoals' TAB_EVENT
+    let target: unknown = null;
+    setNavHandler(t => { target = t; }); // the app's own navigation (V04App registers it)
     await mount(c);
     const line = host.querySelector('[data-board-first] [data-clearance-line]');
     expect(line).toBeTruthy();
     expect(line!.previousElementSibling?.classList.contains('df-head')).toBe(true); // right under the header
     reactAct(() => (host.querySelector('[data-clearance-go]') as HTMLButtonElement).click());
-    window.removeEventListener('da:v08-tab', on);
-    expect(tab).toBe('hire');
+    setNavHandler(null);
+    expect(target).toEqual({ room: 'tavern', section: 'competitor' }); // not 'hire' (now the Mixer's Recruit, S3)
   });
   it('renders nothing with the switch off', async () => {
     setFeature('leapfrog', false);
