@@ -12,7 +12,7 @@
  * A paid row never ranks above a free blocker.
  */
 import { hirePrice } from './actions';
-import { getStronger, type Advice } from './advice';
+import { getStronger, lossFix, lostDungeon, type Advice } from './advice';
 import { claimablePages } from './album';
 import { awaySummary } from './away';
 import type { CompanyState } from './company';
@@ -129,9 +129,10 @@ function freeSteps(c: CompanyState, now: number, today: string, max: number): Ne
 export function nextSteps(c: CompanyState, now: number, today: string, max = NEXT_STEPS_MAX): NextStep[] {
   // H1 (20261226-claude-h1-010, the lead's ruling): after a lost raid the fix that moves the odds most comes first,
   // ahead of the supervisor, the Briefing and every other non-combat row.
-  const lost = c.lastOutcome && !c.lastOutcome.won && !c.lastOutcome.abandoned ? c.lastOutcome.dungeon : null;
-  let fix: Advice | undefined;
-  if (lost !== null && !c.raid) { try { fix = getStronger(c, lost, 1).find(a => a.kind !== 'replay'); } catch { fix = undefined; } }
+  // h1-018 (the lead's ruling): the same loss, and the same fix, as the statement's "biggest fix" (`lossFix`), also once
+  // the report is filed (`lostDungeon` reads `lossStreak` then). With no fix at all, the Menu heads with `strengthNote`.
+  const lost = lostDungeon(c);
+  const fix = lost !== null ? lossFix(c, lost) ?? undefined : undefined;
   if (fix) {
     const first: NextStep = { id: `advice:${fix.kind}`, text: fix.title, why: `The fix that moves the odds most for the next raid. ${fix.detail}`.trim(), cost: costText(fix), free: !fix.cost, go: { apply: true }, apply: fix.apply };
     return [first, ...nextStepsAfter(c, now, today, max).filter(r => r.id !== first.id && !(fix!.kind === 'staff' && fix!.title.startsWith('Post ') && r.id === 'post-idle') && !(fix!.kind === 'equip' && r.id === 'equip'))].slice(0, max);

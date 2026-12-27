@@ -90,6 +90,8 @@ export function spareGuard(c: CompanyState, n: number, gate: BossGate): { uid: s
 
 /** Free rows that make the dungeon stronger (the engine's free blockers): a Risky pick never outranks these. */
 const FREE_FIX = /^(post-idle|boss-|free-hire|relocate:|defend-|chair:|equip|train-free)/;
+/** The free power fixes that may lead a Risky raid (the lead's final rule): equip, Best team, post idle, a free hire. The Chair is a chore. */
+const RISKY_FREE = /^(post-idle|boss-|free-hire|relocate:|equip|train-free)/;
 
 /**
  * Defend reads Risky (or Long odds): S2's `bestFix(c, n)` (raid/BestFix.tsx: Get Stronger's top row, then the batch
@@ -175,12 +177,28 @@ export function whatNext(c: CompanyState, now: number, today: string, opts: What
   const risky = blocked ? null : riskyFix(c);
   // The lead's ruling (H1-010): after a loss the engine already leads with the odds fix (`advice:<kind>`, Get Stronger's
   // pick); that row is the best fix, so Risky does not stack a second one on top of it.
-  const oddsFixLeads = !!c.lastOutcome && !c.lastOutcome.won && !!rows[0]?.id.startsWith('advice:');
-  if (risky && !oddsFixLeads && !(rows[0] && FREE_FIX.test(rows[0].id))) rows = [risky, ...rows.filter(r => r.id !== risky.id && !r.id.startsWith('advice:'))];
+  // H1 h1-018: also once the report is filed (`lossStreak` then).
+  const oddsFixLeads = lossWaiting && !!rows[0]?.id.startsWith('advice:');
+  // The lead's final rule (23:14, agreed with H1): on a Risky raid with no loss waiting, a free power fix leads when one
+  // exists (equip, Best team, post idle, a free hire), then Risky's bestFix, then chores (Collect, Briefing, Chair).
+  // After a loss the lossFix leads; Collect never leads a Risky or lost state.
+  if (risky && !oddsFixLeads) {
+    const rest = rows.filter(r => r.id !== risky.id && !r.id.startsWith('advice:'));
+    const at = lossWaiting ? -1 : rest.findIndex(r => RISKY_FREE.test(r.id));
+    const free = at >= 0 ? rest[at]! : null, others = rest.filter((_, i) => i !== at);
+    rows = !free ? [risky, ...rest] : free.text === risky.text ? [free, ...others] : [free, risky, ...others]; // never the same fix twice
+  }
+  // ...and when the raid is not Risky and no loss waits, a free power fix leads ahead of chores such as Collect.
+  else if (!risky && !lossWaiting) { const at = rows.findIndex(r => FREE_FIX.test(r.id)); if (at > 0) rows = [rows[at]!, ...rows.filter((_, i) => i !== at)]; }
   // Tommy's playtest: a Branch Office buy that pays back within an hour ranks right under the leading fix (it is shown
   // as the first "Also worth doing" row), so it is never pushed out of view by the smaller free jobs.
   const branch = branchRow(c, now);
-  if (branch) rows = rows.length ? [rows[0]!, branch, ...rows.slice(1)] : [branch];
+  if (branch) {
+    // Under the lead fix, after any free power fixes that follow it (H1 h1-017: free before paid with no loss waiting).
+    let at = 1;
+    while (!lossWaiting && at < rows.length && (FREE_FIX.test(rows[at]!.id) || rows[at]!.id === 'risky:best-fix')) at++; // Risky's fix stays second
+    rows = rows.length ? [...rows.slice(0, at), branch, ...rows.slice(at)] : [branch];
+  }
   // Doc 72 §7.3 (E3): the week's event ranks below Ready and the frontier fixes: third, never the answer itself.
   const event = eventRow(c);
   if (event) rows = rows.length >= 2 ? [...rows.slice(0, 2), event, ...rows.slice(2)] : [...rows, event];
