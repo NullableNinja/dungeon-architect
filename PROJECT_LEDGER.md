@@ -13864,3 +13864,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-074 -->
 ### 20261227-claude-v1-k1-074 — The guidance queue gets a quiet hold for E6's post-clear period; the unlock memo's Got it is its one primary again (h1-038 reverted)
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's notes on the approved memo plan. `setGuideQuiet(reason, on)` holds every queued surface (memos, explainers, tours, tips, the shift report, the away sheet). Tests: k1-guide-quiet 4/4; vitest 4414 passed, 0 failed; e2e 19 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-074.md).
+
+<!-- change: 20261227-claude-v1-k1-075 -->
+### 20261227-claude-v1-k1-075 — V04App (lead-owned): the unlock memo, the first paycheck and the shift report wait out the quiet period
+- Date: 2026-12-27 UTC. Actor: Claude (K1). `calm` and `shiftCalm` include `!useGuideQuiet()`; no memo moment is spent while quiet. [Work log](worklogs/claude/20261227-claude-v1-k1-075.md).

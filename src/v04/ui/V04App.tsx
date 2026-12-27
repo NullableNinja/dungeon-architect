@@ -83,7 +83,7 @@ import { actsOn } from '../engine/acts/state'; // C3
 import { introActive, introAllows, introSync } from '../engine/intro/progress'; // v1.0 E6 (introAllows: the unlock memo waits, S6)
 import { readyForNext } from '../engine/progression'; // doc 72 §7.3: "What should I do next?" ranks Ready for Dungeon N first (read only while the Menu is open)
 import { departmentTour } from './guide/tours';
-import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0 W4 R-023
+import { guideFree, useGuideHolder, useGuideQuiet, useGuideTurn } from './guide/queue'; // v1.0 W4 R-023; K1: E6's quiet period
 
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
@@ -483,7 +483,9 @@ export function V04App() {
   const [memo, setMemo] = useState<FeatureId[]>([]);
   // v1.0 W4 (R-023): the memo also waits its turn in the guidance queue (no tour or explainer up), and holds it while open.
   const guide = useGuideHolder(), touring = useTour() !== null;
-  const calm = !raidMode && !(room === 'dungeons' && company.lastOutcome) && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null && !touring && (guide === null || guide.kind === 'memo');
+  // K1: E6's post-clear quiet period (guide/queue.ts setGuideQuiet) holds every memo; the waiting moment fires when it ends.
+  const hush = useGuideQuiet();
+  const calm = !hush && !raidMode && !(room === 'dungeons' && company.lastOutcome) && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null && !touring && (guide === null || guide.kind === 'memo');
   useGuideTurn('memo', 'unlocks', memo.length > 0);
   // The moment a memo may use: the app opening, each arrival in a room, and each raid end. One memo uses it up.
   const [moment, setMoment] = useState<{ kind: 'start' | 'arrive' | 'raid_end'; room: Room; n: number }>({ kind: 'start', room, n: 0 });
@@ -531,7 +533,7 @@ export function V04App() {
   // ---------- v1.0 polish (R-026): the shift report, on the next open after a shift ends ----------
   const shift = useShift(company, tabMode === 'live');
   const [shiftOpen, setShiftOpen] = useState(false);
-  const shiftCalm = !!shift.report && !raidMode && !company.raid && !company.lastOutcome && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null && !touring && memo.length === 0 && (guide === null || guide.kind === 'report');
+  const shiftCalm = !!shift.report && !hush && !raidMode && !company.raid && !company.lastOutcome && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null && !touring && memo.length === 0 && (guide === null || guide.kind === 'report');
   useGuideTurn('report', 'shift', shiftOpen);
   useEffect(() => {
     if (shiftOpen || !shiftCalm || drawerOpen) return;
