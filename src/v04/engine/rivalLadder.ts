@@ -54,7 +54,7 @@ export const LADDER = {
   bite: 0.95, tenthSpike: 1.4, classSpike: 1.25,
   /** Pay: gold × (1 + level/100) of the frontier's first-raid pot; Intel = intelBase × (1 + level × intelPerLevel). */
   // Q2's guard 1: a trip's gold stays under a raid's gold per minute: the level multiplier stops at ×2.5 (≈ 0.80× a raid).
-  goldPerLevel: 0.01, goldCap: 2.5, intelBase: 20, intelPerLevel: 0.02,
+  goldPerLevel: LADDER_PAY.goldPerLevel, goldCap: LADDER_PAY.goldCap, intelBase: LADDER_PAY.intelBase, intelPerLevel: LADDER_PAY.intelPerLevel,
   /** Market Share: +1% all gold each, from the first clear of every 10th level. */
   marketSharePct: 1,
 } as const;
@@ -125,9 +125,8 @@ export const ladderOf = (c: Pick<CompanyState, 'rivalLadder'>): NonNullable<Comp
 /** The level the next trip runs. */
 export const nextLadderLevel = (c: Pick<CompanyState, 'rivalLadder'>): number => ladderLevel(ladderOf(c).current);
 /** Gold for a completed trip at `level` with the frontier dungeon `n`. */
-export const ladderGold = (n: number, level: number): number => Math.round(raidPot(n, 1, false) * Math.min(LADDER.goldCap, 1 + LADDER.goldPerLevel * ladderLevel(level)));
+export { ladderGold, ladderIntel, ladderAutoAllowed } from './rivalLadderGold';
 /** Intel for a completed trip at `level`. */
-export const ladderIntel = (level: number): number => Math.round(LADDER.intelBase * (1 + LADDER.intelPerLevel * ladderLevel(level)));
 /** What a trip at `level` adds on top of the Field Report when it is completed, and the milestones a first clear opens. */
 export interface LadderPay { level: number; completed: boolean; gold: number; intel: number; first: boolean; marketShare: number; crates: number; tickets: number }
 export function ladderPay(c: Pick<CompanyState, 'rivalLadder'>, n: number, level: number, completed: boolean): LadderPay {
@@ -167,7 +166,7 @@ export function setLadderLevel(c: CompanyState, level: number): CompanyState {
 // ---------- Market Share and Head Office bonuses (gold) ----------
 /** The ladder's gold multiplier (Market Share + the ledger bonus), kept in a leaf module for the entry bundle. */
 export { ladderGoldMult } from './rivalLadderGold';
-import { LADDER_GOLD } from './rivalLadderGold';
+import { LADDER_GOLD, LADDER_PAY, ladderGold, ladderIntel } from './rivalLadderGold';
 
 // ---------- Intel sinks (APIs; the Blacksmith, Mixer and Head Office screens wire them) ----------
 /** Intel held (the department's points). */

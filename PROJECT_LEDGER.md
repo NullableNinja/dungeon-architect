@@ -10415,3 +10415,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - passing: first-try wins 93.6% ordinary, 58.0% 10th, 50.0% class-first; class 1 23.1 h; later classes 27.6 h; Market Share +14%; Intel and gold;
   - failing: matched − best 55 (≤ 15). One level a trip at six trips an hour can't keep up with the company, so that's the lead's call.
 - tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-026.md).
+
+<!-- change: 20261227-claude-v1-e9-027 -->
+### 20261227-claude-v1-e9-027 — rival ladder: Auto only after a clear; Farm mode (a cleared level on a loop while away, ≤ 8 h, gold ≤ the supervisors' away pay)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's "two sides", the lead's item 1).
+- **Auto only after a clear:** `ladderAutoAllowed`. The frontier is played by hand.
+- **Farm mode** (`rivalLadderFarm.ts`, a leaf):
+  - `setFarm`, `farmPay`, `farmHours` and `farmAway`;
+  - one trip per 10 minutes at the farm level's pay, capped at 8 h, with gold never above the supervisors' away pay;
+  - credited on open (V04App's load line, lead-owned).
+- The trip-pay formulas move to the leaf `rivalLadderGold.ts`; the numbers are unchanged.
+- tsc 0; full vitest 3733 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-027.md).

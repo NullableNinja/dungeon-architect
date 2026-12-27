@@ -95,7 +95,7 @@ export interface CompanyState {
    * the next trip runs, permanent Market Share (+1% all gold each), legendary recruit tickets and the Head Office Intel
    * bonuses bought. Absent = never started. It survives a Buyout (the sale keeps every field it does not reset).
    */
-  rivalLadder?: { best: number; current: number; marketShare?: number; tickets?: number; forged?: number; recruited?: number; hq?: Partial<Record<'ledger' | 'fieldwork', number>> };
+  rivalLadder?: { best: number; current: number; farm?: { level: number; since: number }; farmLast?: { at: number; hours: number; trips: number; gold: number; intel: number }; marketShare?: number; tickets?: number; forged?: number; recruited?: number; hq?: Partial<Record<'ledger' | 'fieldwork', number>> };
   /** v0.9.2 R-071 (REX-08): raids lost in a row, for Auto-continue's three-loss pause (absent = 0; a win clears it). */
   lossStreak?: number;
   /**
