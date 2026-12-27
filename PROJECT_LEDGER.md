@@ -10801,6 +10801,29 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-061 -->
+### 20261227-claude-demo1-061 — v0.34.4: E6's names2 determinism fix, I1's v1-ui (art-table unified, K1 bundle pass), I2, Q2 guards, E4b GO-bar Back fix, E3 Escape/back fixes; `leapfrog: P`
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 6a7d6eec (v0.34.3). Also records 6a7d6eec's full live e2e: 178 passed, 2 skipped, 0 failed.
+- Merged:
+  - the release branch @ f0297704 (the v0.34.3 release with the v0.34.2 live record);
+  - v1-features @ bf87a118;
+  - q2 @ 1a9fcb4a, then a35ba21a (the lead's wait tolerance: median ≤ 2 h, no seed above 2.25 h);
+  - e6 @ 05cb37bb (no extra first-name draw for party leaders, names2 on its own stream, the v1-names2-baseline test);
+  - v1-ui @ 2e1814a4 (I1: K1 86228c4d and S2 6f945c96, with scripts/art-table.mjs unified as S5's SKIP_GROUPS plus K1's LAZY_GROUPS);
+  - e4b @ d56d3507 (3a3fc60d: the GO bar's Back works inside Town place overlays);
+  - e3 @ 592aaa07.
+- Resolutions:
+  - art-table.mjs and its test take v1-ui's versions, per I1.
+  - The merge silently dropped K1's `loadLazyArt` from ui/artFiles.ts and hq/CompetitorRoom.tsx (v1-art-table and perf-budget failed), so both are restored from v1-ui.
+  - The in-tray takes v1-ui's line; routes.ts and rooms.ts keep v1-demo's.
+- features.ts: `leapfrog: P`, cleared by the lead after Q2's 36/36. The version is 0.34.4 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4096 passed, 0 failed.
+  - `LONG_GUARDS=1 tests/two-sides-guard.test.ts`: 36 passed.
+  - Entry JS 558,945 / 575,000.
+  - Full live e2e and an a11y :78/:127 flake check: totals in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-061.md).
+
 <!-- change: 20261227-claude-demo1-060 -->
 ### 20261227-claude-demo1-060 — v0.34.3: the v0.34.2 release merged back, E9 18e9220c (two sides, switch off), H1 task source, Q2 guards, S7 section links, S2 Projects lazy
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base bdbf7566. The lead shipped v0.34.2 from I1's 15a4f1f8, so this round is 0.34.3 (bumped on the lead's instruction).
