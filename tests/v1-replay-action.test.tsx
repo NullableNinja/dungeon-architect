@@ -96,13 +96,9 @@ describe('Replay on a cleared dungeon (the lead\'s rulings)', () => {
     m.done();
   });
 
-  it('the main action is never a chip, and the chip row wraps instead of scrolling chips off-screen', () => {
+  it('the main action is never a chip', () => {
     const { c, d } = base();
     const chips = renderToStaticMarkup(<DungeonChips company={c} act={noop} d={d} raidNo={1} total={1} isFrontier={false} now={Date.now()} onSupervisor={noop} onRemodel={noop} onHome={noop} />);
     expect(chips).not.toContain('data-dchip="replay"');
-    const css = readFileSync('src/v04/ui/system/dungeonsfirst.css', 'utf8');
-    const rule = css.match(/\.s2-dchips \{[^}]*\}/)![0];
-    expect(rule).toContain('flex-wrap: wrap');
-    expect(rule).not.toMatch(/overflow-x:\s*auto/);
   });
 });

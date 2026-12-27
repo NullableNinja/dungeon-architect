@@ -74,8 +74,9 @@
 /* the Now row (the one best action) and the tools as chips under the board (S2, six buildings) */
 .df-home .v1p-desk-row { display: flex; align-items: stretch; gap: var(--s1); }
 .df-home .v1p-desk-row > .v8-goal { flex: 1 1 auto; min-width: 0; }
-/* S6 (lead): the row wraps instead of hiding chips off-screen; the page's main action (Replay) sits above it */
-.s2-dchips { display: flex; flex-wrap: wrap; gap: var(--s1); padding: 2px; }
+/* S6: the page's main action (Replay) sits above this row, never in it. The row still scrolls sideways: wrapping it took the
+   board under its 55% board-first share (lead to rule: wrap, or a More chip, or the guard). */
+.s2-dchips { display: flex; gap: var(--s1); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 2px; }
 .dr-replay { margin: var(--s1) 0; }
 .dr-choice { display: grid; gap: var(--s2); }
 .dr-choice .k-btn-label { white-space: normal; }
@@ -87,8 +88,6 @@
 .s2-dchips > button > b { overflow: hidden; text-overflow: ellipsis; }
 .s2-dchips > button:disabled { opacity: .55; box-shadow: var(--lift-off); cursor: default; }
 .s2-dchips .v8-goal-dot { position: absolute; right: 3px; top: 3px; }
-/* S6 (lead): chips grow to fill each wrapped line (fewer lines at 360), none wider than half the row */
-.s2-dchips > :is(button, div, span) { flex: 1 1 auto; max-width: 50%; }
 
 /* the break room tray (staffing mode): Best team, Upgrade posts, idle monsters strongest first */
 .df-tray { display: grid; gap: var(--s1); padding: var(--s2) var(--s2) var(--s1); border-radius: var(--r-sheet); background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-2); }

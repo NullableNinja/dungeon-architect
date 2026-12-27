@@ -1,5 +1,5 @@
 // S6 (lead-routed, 2026-12-27; Tommy couldn't find Replay): on a cleared dungeon's page Replay is the main action, a big
-// button above the chips, and is there even with nobody posted. No chip sits off-screen: the row wraps. Runs on the
+// button above the chips, and is there even with nobody posted. Runs on the
 // phone (390×844), small (360×640) and small740 (360×740) projects.
 import { readFileSync } from 'node:fs';
 import { SAVE_KEY, button, dismissAway, dismissTip, expect, selectRoom, test } from './session.mjs';
@@ -22,7 +22,7 @@ async function openCleared(page, save, back) {
   for (let i = 0; i < back; i++) { await button(page, 'Previous dungeon').tap(); await closeExplainers(page); }
 }
 
-test('a cleared, staffed dungeon leads with Replay above the chips, and every chip is on screen', async ({ app }) => {
+test('a cleared, staffed dungeon leads with Replay above the chips, fully on screen', async ({ app }) => {
   const { page } = app;
   await openCleared(page, '8h', 1); // the 8-hour save: Dungeon 5 is cleared and staffed, the frontier is 6
   const replay = page.locator('[data-replay]');
@@ -30,11 +30,10 @@ test('a cleared, staffed dungeon leads with Replay above the chips, and every ch
   await expect(replay).toHaveAttribute('data-replay', 'go');
   await expect(replay).toContainText(/gold a raid/);
   await expect(page.locator('[data-dchip="replay"]')).toHaveCount(0); // never a chip
-  const vw = page.viewportSize().width;
+  const vw = page.viewportSize().width, vh = page.viewportSize().height;
   const rb = await replay.boundingBox(); const row = await page.locator('[data-dungeon-chips]').boundingBox();
   expect(rb.y + rb.height).toBeLessThanOrEqual(row.y + 1); // above the chip row
-  for (const box of await page.locator('[data-dungeon-chips] > *').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, w: r.width }; })))
-    if (box.w > 0) { expect(box.l).toBeGreaterThanOrEqual(-1); expect(box.r).toBeLessThanOrEqual(vw + 1); }
+  expect(rb.x).toBeGreaterThanOrEqual(0); expect(rb.x + rb.width).toBeLessThanOrEqual(vw + 1); expect(rb.y + rb.height).toBeLessThanOrEqual(vh); // fully on screen
 });
 
 test('with nobody posted, Replay is still there and opens the staffing tray', async ({ app }) => {
