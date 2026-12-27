@@ -31,13 +31,13 @@ export interface ArtLibrary {
   boardKit?: Record<string, string[]>;
   /** Doc 59: the Town's pieces (town/<id>-base.webp ...) with their 2x canvas, lit overlay box and animated part boxes. */
   town?: Record<string, TownPiece>;
-  /** PS batches (art-source/biome-library/PORTRAIT.md): portrait Competitor Analysis rooms per biome and panel
-   * (stages/portrait/<biome>-<panel>.webp), with the floor-and-wall row and, on walk panels, the blank sign plate. */
+  /** Portrait stages (PS1+, art-source/biome-library/portrait): stages/portrait/<biome>-<panel>.webp, 1170×1560, with the floor row and the walk panels' sign plate. */
   portraitStages?: Record<string, Partial<Record<PortraitPanel, PortraitStage>>>;
 }
+/** A portrait stage panel: four walk rooms that tile in any order, the secret room and the CEO's office. */
 export type PortraitPanel = 'walk_1' | 'walk_2' | 'walk_3' | 'walk_4' | 'secret' | 'ceo';
-/** A portrait stage in its master's pixels (1170 × 1560): `floorY` is the row where the floor meets the back wall. */
-export interface PortraitStage { w: number; h: number; floorY: number; plate?: TownBox }
+/** A portrait panel's canvas, its floor row (characters stand on it) and its blank sign plate (a box, walk panels and the CEO's office). */
+export interface PortraitStage { w: number; h: number; floorY: number; plate?: { x: number; y: number; w: number; h: number } }
 /** A box on a Town piece's 2x canvas. */
 export interface TownBox { x: number; y: number; w: number; h: number }
 export interface TownPiece {
@@ -73,6 +73,8 @@ export function trapLook(trap: TrapId, level = 1): string | null {
   return pick;
 }
 
+/** A biome's portrait panel metadata, or null until its batch lands (callers fall back to the 960×640 stages). */
+export const portraitStage = (biome: string, panel: PortraitPanel): PortraitStage | null => ART_LIBRARY.portraitStages?.[biome]?.[panel] ?? null;
 /** Floor band of a kit's stage, or null when the stage has no metadata. */
 export const stageFloor = (kit: string, kind: StageKind): StageFloor | null => ART_LIBRARY.biome.stages[kit]?.[kind] ?? null;
 /** Tile ids a kit's atlas covers (16 per kit: the ten tiles, three gates and three fillers). */
@@ -106,5 +108,3 @@ export function stageVariantFor(kit: string, kind: StageKind, dungeon: number, t
   const list = stageVariants(kit, kind);
   return list.length ? list[sceneVariant(list.length, kind, dungeon, tile)]! : null;
 }
-/** A biome's portrait stage metadata (PS batches), or null: callers fall back to the landscape stage. */
-export const portraitStage = (biome: string, panel: PortraitPanel): PortraitStage | null => ART_LIBRARY.portraitStages?.[biome]?.[panel] ?? null;

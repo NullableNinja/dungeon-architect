@@ -4,6 +4,24 @@ from pathlib import Path
 import hashlib, json, re
 from collections import Counter
 from PIL import Image, ImageStat
+import sys
+
+# Portrait stages (PORTRAIT.md): `validate.py --portrait [--batch PS1] [--strict]` runs only those checks.
+if '--portrait' in sys.argv[1:]:
+    import argparse
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.dont_write_bytecode = True
+    import portrait
+    command = argparse.ArgumentParser(description=portrait.__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    command.add_argument('--portrait', action='store_true', required=True)
+    command.add_argument('--batch', choices=tuple(portrait.BATCHES))
+    command.add_argument('--strict', action='store_true', help='fail the walk seam rule')
+    args = command.parse_args()
+    try:
+        portrait.validate(args.batch, args.strict)
+    except (AssertionError, KeyError, OSError, TypeError, ValueError) as failure:
+        command.exit(1, f'FAIL: {failure}\n')
+    sys.exit(0)
 
 # DIVISION_IDS (excluding HQ) from divisionsText.ts and DIVISION_TILE_IDS from types.ts.
 DIVISION_TILES = {'postal': ('sorting', 'dead_letter'), 'kitchen': ('walk_in', 'grill')}
@@ -136,7 +154,9 @@ for sid,s in sheets.items():
  seen.add(s['file'])
 assert set(e['sheetId'] for e in entries.values())==set(sheets)
 stage_root = root / 'stages'
-assert seen == {p.relative_to(root).as_posix() for p in root.rglob('*.webp') if not p.is_relative_to(stage_root)}
+gallery_root = root / 'gallery'
+assert seen == {p.relative_to(root).as_posix() for p in root.rglob('*.webp')
+                if not p.is_relative_to(stage_root) and not p.is_relative_to(gallery_root)}
 for theme,kit in themes.items():
  assert kit['status'] in ('existing','proposed') and len(kit['name'])<=24
  if kit['status']=='proposed': assert 0<len(kit['description'])<=110

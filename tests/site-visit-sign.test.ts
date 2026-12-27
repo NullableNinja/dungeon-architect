@@ -9,12 +9,12 @@ describe('the department sign on a CA-1 walk panel', () => {
   it('every walk panel room knows its plate; a stage room has none', () => {
     const undertow = Array.from({ length: 8 }, (_, i) => roomUrl(i, 2)).filter(r => /-walk_\d/.test(r.url ?? ''));
     expect(undertow.length).toBeGreaterThan(0);
-    for (const r of undertow) expect(r.plate).toBeDefined();
+    for (const r of undertow) expect(r.plate ?? r.portrait?.plate).toBeDefined(); // PS1: a portrait panel's plate is in its metadata
     // Since CA-5 every rival walks panels with plates (20261226-claude-h1-002); the CEO's Corner Office is a stage, with none.
-    for (let ch = 1; ch <= 8; ch++) for (let i = 0; i < 16; i++) { const r = roomUrl(i, ch); if (/-walk_\d/.test(r.url ?? '')) expect(r.plate, `chapter ${ch} room ${i}`).toBeDefined(); }
+    for (let ch = 1; ch <= 8; ch++) for (let i = 0; i < 16; i++) { const r = roomUrl(i, ch); if (/-walk_\d/.test(r.url ?? '')) expect(r.plate ?? r.portrait?.plate, `chapter ${ch} room ${i}`).toBeDefined(); }
     const corner = Array.from({ length: 16 }, (_, i) => roomUrl(i, 1)).find(r => r.sign === 'Corner Office');
     expect(corner).toBeDefined();
-    expect(corner!.plate).toBeUndefined();
+    expect(corner!.plate).toBeUndefined(); // the 960×640 boss stage has none (PS1's CEO office has none either)
   });
   it('the sign is centred on the plate: the stage is drawn cover, bottom-centred, in a 585 px room, at any scene height', () => {
     const [x, y] = STAND_INS.plates.sewer![0]!;
