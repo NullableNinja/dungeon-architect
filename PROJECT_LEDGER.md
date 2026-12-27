@@ -10627,3 +10627,13 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-028 — K1: the GO bar on claude/v1-k1 (merge of claude/v1-k1-gobar after the six-tab revert); gates
 - Date: 2026-12-27 UTC. Actor: Claude (K1), per the lead. The `goBar` switch stays preview-only.
 - **Gates:** tsc 0 and vitest 3715 passed, 0 failed (identical src and tests at 263470ad); build 0; phone e2e 83 passed, 1 skipped; small 360×640 83 passed, 1 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-028.md).
+<!-- change: 20261227-claude-v1-q3-013 -->
+### 20261227-claude-v1-q3-013 — route table: the Notice Board gets its building row (replaces DEMO-1's NOT_A_PLACE workaround)
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. Follows DEMO-1's merge fix 9be550b8.
+- **New row:** `noticeboard` (`hub: true`), 1 tap from Town with the bar visible. Briefing and Board Meeting are sections
+  of its page (1 tap each).
+- **NOT_A_PLACE** is back to Occupational Health only. The test allows a row with no inventory number only for a building
+  hub; the other buildings get one as their pages land.
+- **Gates:** nav-depth 88 passed / 41 todo; tsc 0.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-013.md).
+

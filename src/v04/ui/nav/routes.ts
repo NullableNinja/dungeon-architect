@@ -40,6 +40,8 @@ export interface Route {
   wrong?: string;
   /** Behind a switch that is off in the live game. */
   preview?: boolean;
+  /** A building's own page (one of the six, as it lands): a place, but not an inventory feature, so it has no `inv`. */
+  hub?: boolean;
   /** Who fixes today's break, in which phase. */
   todo?: string;
 }
@@ -145,10 +147,11 @@ export const ROUTES: readonly Route[] = [
   { inv: 37, id: 'director_file', name: 'Director file', building: 'headoffice', kind: 'S2', taps: 3, today: 'Directors → polaroid', bar: false, target: 2, plan: 'Head Office → director sheet', todo: HEAD_OFFICE },
   { inv: 44, id: 'buyout', name: 'Investor Buyout', building: 'headoffice', kind: 'S', taps: 2, today: 'Bar: HQ → Partners card Open', bar: false, target: 1, plan: 'Head Office page, Investors section', aka: ['Investor Buyout'] },
 
-  // ---------- Notice Board ----------
+  // ---------- Notice Board (S6 s6-032: the building's page has landed) ----------
+  { id: 'noticeboard', hub: true, name: 'Notice Board', building: 'noticeboard', kind: 'D', taps: 1, today: 'Town → Notice Board', bar: true, target: 1, plan: 'Town card Notice Board', aka: ['Notice Board', 'Notice Board (Briefing, Board Meetings, memos)'] },
   // S6 s6-032 (Notice Board page): Briefing lives at the Notice Board; the Memo names retire (DEMO-1 flipped the row on merge).
-  { inv: 33, id: 'briefing', name: 'Briefing', building: 'noticeboard', kind: 'S', taps: 1, today: 'Town → Notice Board', bar: true, target: 0, plan: 'Notice Board card (Claim)', aka: ['Briefing (today’s three jobs)'] },
-  { inv: 40, id: 'board_meeting', name: 'Board Meeting', building: 'noticeboard', kind: 'S', taps: 2, today: 'Bar: HQ → mini Board Meeting', bar: false, target: 0, plan: 'Notice Board card (Open)', aka: ['Board Meeting', 'Board Meeting envelopes'] },
+  { inv: 33, id: 'briefing', name: 'Briefing', building: 'noticeboard', kind: 'I', taps: 1, today: 'Town → Notice Board', bar: true, target: 0, plan: 'Notice Board card (Claim)', aka: ['Briefing (today’s three jobs)'] },
+  { inv: 40, id: 'board_meeting', name: 'Board Meeting', building: 'noticeboard', kind: 'I', taps: 1, today: 'Town → Notice Board (envelopes section)', bar: true, target: 0, plan: 'Notice Board card (Open)', aka: ['Board Meeting', 'Board Meeting envelopes'] },
 
   // ---------- Preview features (switches off in the live game: not reachable) ----------
   { id: 'endless', name: 'Endless Dungeon', building: 'dungeons', kind: 'F', taps: null, today: 'Town place (switch on)', bar: false, target: 2, plan: 'Dungeons page chip', aka: ['Endless Dungeon'], preview: true },
@@ -174,6 +177,4 @@ export const TOWN_CARDS: readonly TownCard[] = [
 ];
 
 /** Names in the code that are not places (a planned building with no screen yet). */
-// DEMO-1 (merging S6's Notice Board page onto Q3's table): the Notice Board is a building hub, like Town itself. Its features
-// (Briefing, Board Meeting, memos) carry building: 'noticeboard'. Q3 or S6 may give the building its own row later.
-export const NOT_A_PLACE: readonly string[] = ['Occupational Health', 'Notice Board', 'Notice Board (Briefing, Board Meetings, memos)'];
+export const NOT_A_PLACE: readonly string[] = ['Occupational Health'];
