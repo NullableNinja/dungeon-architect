@@ -280,12 +280,12 @@
     "boss_mini": {
      "floorTop": 0.623,
      "floorHeight": 0.377,
-     "estimated": true
+     "estimated": false
     },
     "boss_mid": {
      "floorTop": 0.6348,
      "floorHeight": 0.3652,
-     "estimated": true
+     "estimated": false
     },
     "boss_final": {
      "floorTop": 0.5859,
@@ -368,12 +368,12 @@
     "boss_mini": {
      "floorTop": 0.6172,
      "floorHeight": 0.3828,
-     "estimated": true
+     "estimated": false
     },
     "boss_mid": {
      "floorTop": 0.5977,
      "floorHeight": 0.4023,
-     "estimated": true
+     "estimated": false
     },
     "boss_final": {
      "floorTop": 0.6348,
@@ -434,12 +434,12 @@
     "boss_mini": {
      "floorTop": 0.6455,
      "floorHeight": 0.3545,
-     "estimated": true
+     "estimated": false
     },
     "boss_mid": {
      "floorTop": 0.6133,
      "floorHeight": 0.3867,
-     "estimated": true
+     "estimated": false
     },
     "boss_final": {
      "floorTop": 0.623,
@@ -1419,7 +1419,7 @@
       "place": "the range",
       "floorTop": 0.623,
       "floorHeight": 0.377,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Expo Window",
@@ -1445,7 +1445,7 @@
       "place": "the dining room door",
       "floorTop": 0.6348,
       "floorHeight": 0.3652,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Banquet Hall",
@@ -1843,7 +1843,7 @@
       "place": "the counter",
       "floorTop": 0.6172,
       "floorHeight": 0.3828,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Weighing Station",
@@ -1869,7 +1869,7 @@
       "place": "the registered mail gate",
       "floorTop": 0.5977,
       "floorHeight": 0.4023,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "Pigeonhole Canyon",
@@ -2161,7 +2161,7 @@
       "place": "the observatory desk",
       "floorTop": 0.6455,
       "floorHeight": 0.3545,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Grant Office",
@@ -2187,7 +2187,7 @@
       "place": "the arcane door",
       "floorTop": 0.6133,
       "floorHeight": 0.3867,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Summoning Circle",
