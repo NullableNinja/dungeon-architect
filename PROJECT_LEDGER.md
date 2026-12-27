@@ -13171,3 +13171,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-e9-056 — C2 rival-ladder firms wired: each level plays its class's firm (10 levels a firm, the 10th its CEO trip and milestone), with name, premises, signs and CEO lines over the chapter's fight; lazy only
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead, for Tommy's preview). It merges codex/c2 and v1-features.
 - Full vitest 4208 passed, 0 failed; entryJs 563,840; allJs 949,802 / 950,000. [Work log](worklogs/claude/20261227-claude-v1-e9-056.md).
+<!-- change: 20261227-claude-v0354-live-001 -->
+### 20261227-claude-v0354-live-001 — v0.35.4 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.4 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 095f5fac (bundle index-DQ3tbT8f.js) after 70 s. Live phone smoke: 182 passed .
