@@ -13619,3 +13619,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - bundle: entry 555,394 / 575,000, liveJs 828,703 / 950,000, allJs 955,722 / 1,100,000;
   - captures: `worklogs/claude/20261227-claude-v1-a1-039-shots/`.
   - [Work log](worklogs/claude/20261227-claude-v1-a1-039.md).
+
+<!-- change: 20261227-claude-v1-a1-040 -->
+### 20261227-claude-v1-a1-040 — A1: true-scale looks fill the Bestiary pictures and gear wearer badges too
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`. Still held for Tommy's OK; not handed to DEMO-1.
+- Bestiary `Pic` (.b-strip) and GearTile's wearer (.k-strip) apply art05's `fitStripStyle`; old looks are unchanged.
+- Evidence: the new tests/a1-fit-crop-callers; tsc 0; vitest 4,306 passed, 0 failed; bundle entry 555,454 / 575,000 (+60 B). Captures: `worklogs/claude/20261227-claude-v1-a1-040-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-040.md).
