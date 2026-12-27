@@ -157,8 +157,7 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'page'); // a new company's home is the Town
   await expectRoom(page, 'town');
   await expect(page.locator('.tw-slot.is-lot')).toHaveCount(0);
-  // closed during Dungeon 1: hidden. Building levels (docs/92, preview) open the Briefing at Head Office Lv 1, so it shows.
-  if (!featureOn('buildingLevels')) await expect(page.locator('.tw-card[data-hub="noticeboard"]')).toHaveCount(0);
+  await expect(page.locator('.tw-card[data-hub="noticeboard"]')).toHaveCount(0); // closed during Dungeon 1: hidden (building levels never reveal it, the lead)
   await checkScreen(app, info, 'town-fresh');
   await page.locator('.tw-district').tap();
   const dir = page.getByRole('dialog', { name: 'Town directory' });
