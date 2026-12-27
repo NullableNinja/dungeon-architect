@@ -10785,6 +10785,64 @@ Each commit must include at least one new change marker. Include date/time with 
 - e9-026's refit broke the gap (47).
 - On 8 seeds: gap 13–15; class 1 median ≈ 26.9 h; first-try wins ≈ 90% ordinary and ≈ 60% on 10th levels; Market Share +10–11%.
 - tsc 0; ladder unit tests 32 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-031.md).
+<!-- change: 20261227-claude-demo1-053 -->
+### 20261227-claude-demo1-053 — e2e: selectRoom's GO-bar branch checks the room by id (ROOM_TITLE was retired)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1).
+- Cause: S6's hardening (8aeb223b) removed `ROOM_TITLE` from tests/e2e/session.mjs, but K1's GO_BAR branch of `selectRoom` still used it. With goBar live in 0.34.0, every GO-bar navigation threw "ROOM_TITLE is not defined" (a11y, crew, dungeons-first, bestiary…).
+- Fix: `expectRoom(page, name === 'Company' ? 'company' : (ROOM_ID[name] ?? name.toLowerCase()))`. S6 and K1 have been told.
+- Evidence: phone dungeons-first, a11y, crew and bestiary: 16 passed. Full e2e totals are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-053.md).
+
+<!-- change: 20261227-claude-demo1-052 -->
+### 20261227-claude-demo1-052 — v0.34 round: I2 (E9 rival ladder, Farm, hero roster + Q2 guards) and K1's GO-bar-live test fixes on top of the lead's 0.34.0
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 1a9af3b9.
+- Merged: v1-features @ 3caee79e (E9 c77bbea and Q2 a7fc2cc) and k1 @ e5d1d0cb. k1 carries the lead's 02997415 (0.34.0, goBar true) and K1's fixes for the 14 unit tests.
+- Resolutions:
+  - routes.ts, rooms.ts and town.e2e keep v1-demo's newer navigation: the `tavern` row, S5's Investors section link and `roomBack`.
+  - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
+- Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
+- Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-057 -->
+### 20261227-claude-demo1-057 — version 0.34.1 (the lead's instruction): the K1-only round on top of v0.34.0
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). The lead said: "Ship the K1-only round as v0.34.1 when e2e is 0 failed (bump to 0.34.1)." This commit only changes package.json and package-lock.json, from 0.34.0 to 0.34.1, on 6994e496 (demo1-056).
+- Evidence:
+  - tsc 0; vitest 4001 passed, 0 failed after the bump.
+  - Full live e2e on 6994e496 (goBar on): 178 passed, 2 skipped, 0 failed. The version string does not change behaviour.
+  - [Work log](worklogs/claude/20261227-claude-demo1-057.md).
+
+<!-- change: 20261227-claude-demo1-056 -->
+### 20261227-claude-demo1-056 — K1 b02fe4fe (the v0.34.0 release head: a11y e2e and GO-bar CSS follow-up) on the v0.34 candidate
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base f2b8ae18. Merged k1 @ b02fe4fe, which is also `claude/focused-ptolemy-0g8hln`, the v0.34.0 release branch.
+- Held for the bundle budget (not raised, per the lead): S5 5648649e, A1 bc77628a and E6 a48d0b4b. Measured entry gzip per merge: f2b8ae18 574,947 → +K1 574,948 → +S5 575,254 → +A1 575,484 → +E6 575,754 (limit 575,000). The merged tree is kept locally as round-held d15d68e2; it also needs nav-depth flips for Trial shifts, Mergers and one stale alias.
+- Evidence:
+  - tsc 0; vitest 4001 passed, 0 failed.
+  - Full e2e, live build with the GO bar on (phone + small): 178 passed, 2 skipped, 0 failed (15.6 min).
+  - [Work log](worklogs/claude/20261227-claude-demo1-056.md).
+
+<!-- change: 20261227-claude-demo1-055 -->
+### 20261227-claude-demo1-055 — v0.34.0 candidate: the GO bar live for everyone, with K1's, S3's and my e2e fixes; full live e2e 0 failed
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Built on the local branch v034-wip:
+  - demo1-052: I2 3caee79e and K1 e5d1d0cb, which carries 0.34.0 02997415;
+  - demo1-053: the selectRoom GO_BAR room-id check;
+  - then a9689ec5 and v1-build 8665e93d;
+  - S3 @ 28e90625: the Mixer's sticky footer sits above the GO bar (`--gobar-h`), the stopgap `hire` room is retired, recruit tiers are added behind a switch, and Merge all is in;
+  - K1 @ d32c5c82: the raid's roll is announced again under the GO bar.
+- Resolution: features.ts keeps `goBar: true` (0.34.0) and adds S3's `recruitTiers: P`.
+- Evidence:
+  - tsc 0; vitest 4001 passed, 0 failed.
+  - Full e2e, live build with the GO bar on (phone + small): 178 passed, 2 skipped, 0 failed (15.5 min). This clears the five failures found in demo1-052/053: offline:16, raid-room:126 and a11y:50 on small.
+  - Not included: K1's b02fe4fe (an a11y e2e and GO-bar CSS follow-up), which goes in the next round.
+  - [Work log](worklogs/claude/20261227-claude-demo1-055.md).
+
+<!-- change: 20261227-claude-demo1-054 -->
+### 20261227-claude-demo1-054 — I2's E9 rival ladder, Farm mode and hero roster with Q2's guards, for the preview (goBar stays preview-only; not for a live release)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 1a9af3b9. Merged v1-features @ 3caee79e (E9 c77bbea and Q2 a7fc2cc), with the ledger deduped (63a4fe09).
+- Not included: the v0.34 round (K1 e5d1d0cb with 0.34.0). It is kept locally on v034-wip (f50101d4, demo1-052/053) until K1's fixes for offline.e2e:16, raid-room.e2e:126 and a11y.e2e:50 (small), plus S3's Mixer footer fix above the GO bar, are in. The lead will ship that as v0.34.0.
+- Also carried: demo1-053's e2e fix (selectRoom's GO_BAR branch checks the room by id, because ROOM_TITLE was retired). It is test-only and runs only with the GO bar on (preview e2e); S3 reported the crash on v1-build.
+- Evidence:
+  - tsc 0; vitest 3977 passed, 0 failed.
+  - Full e2e, live build (phone + small): 178 passed, 2 skipped, 0 failed (15.2 min).
+  - [Work log](worklogs/claude/20261227-claude-demo1-054.md).
+
 <!-- change: 20261227-claude-demo1-051 -->
 ### 20261227-claude-demo1-051 — v1-build 4d4da099, H1 (Chair test fix), I2 (E9 hero roster, Q2 guard), K1 GO-reads-nextTask, S6 e2e hardening, S5 Tavern hero side; the GO bar stays preview-only
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 03cdf58a.
@@ -10974,6 +11032,14 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-028 — K1: the GO bar on claude/v1-k1 (merge of claude/v1-k1-gobar after the six-tab revert); gates
 - Date: 2026-12-27 UTC. Actor: Claude (K1), per the lead. The `goBar` switch stays preview-only.
 - **Gates:** tsc 0 and vitest 3715 passed, 0 failed (identical src and tests at 263470ad); build 0; phone e2e 83 passed, 1 skipped; small 360×640 83 passed, 1 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-028.md).
+<!-- change: 20261227-claude-h1-023 -->
+### 20261227-claude-h1-023 — odds: the lead's ruling on h1-020 vs S2's 146cca23 (one live-read design: engine-queued, no generator)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). Lead's ruling: H1 owns odds; h1-020's design wins over S2's sliced generator. Merged `claude/v1-demo` ea5b243d.
+  - `engine/odds.ts`: `raidOddsStep(c, steps = 0)` returns the read for the raid as it stands once built, else the raid's newest finished read (at the doors, Defend's own). An unbuilt read is queued for the engine's idle pump, which moves `oddsVersion` when it is in. S2's `peekRaidOddsLive`/`primeRaidOddsLive` are gone; `oddsSim`/`oddsOf` are kept (cells use them).
+  - `ui/raid/odds.ts` (S2's file, by the ruling): `nextGateRead` is synchronous again (the room read cached per fight state, the whole-raid odds from `raidOddsStep(c, 0)`, no scratch raid in a render); the `nextGateReadChunks` generator is removed.
+  - `RaidView.tsx` HudAlarm: the read is a memo on the deferred company and `useOddsVersion()` (the chip repaints once the read is in); S2's idle slice loop is removed.
+  - Tests: S2's "slices sum to the live read" test is kept. S2's generator test is replaced by the same claim for this design (no scratch raid in the render; idle time builds the read; it equals the summed scratch raids).
+- Evidence: tsc 0; vitest 3888 passed (bundle budget included); perf-budget 20 h at 4× CPU, 9 runs: 63–140 ms (all ≤ 150). Phone e2e: the same 68 failures as a clean ea5b243d (inherited from v1-demo), none new. [Work log](worklogs/claude/20261227-claude-h1-023.md).
 <!-- change: 20261227-claude-v1-k1-029 -->
 ### 20261227-claude-v1-k1-029 — V04App: under goBar the Defend docks retire; GO gets the fix, the long-press list and the room (lead-owned)
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's follow-ups 2 and 3. Everything is behind the `goBar` switch. The gates are those of k1-030. [Work log](worklogs/claude/20261227-claude-v1-k1-029.md).
@@ -10985,14 +11051,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates:** tsc 0; full vitest 3807 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-030.md).
 
 
-<!-- change: 20261227-claude-h1-023 -->
-### 20261227-claude-h1-023 — odds: the lead's ruling on h1-020 vs S2's 146cca23 (one live-read design: engine-queued, no generator)
-- Date: 2026-12-27 UTC. Actor: Claude (H1). Lead's ruling: H1 owns odds; h1-020's design wins over S2's sliced generator. Merged `claude/v1-demo` ea5b243d.
-  - `engine/odds.ts`: `raidOddsStep(c, steps = 0)` returns the read for the raid as it stands once built, else the raid's newest finished read (at the doors, Defend's own). An unbuilt read is queued for the engine's idle pump, which moves `oddsVersion` when it is in. S2's `peekRaidOddsLive`/`primeRaidOddsLive` are gone; `oddsSim`/`oddsOf` are kept (cells use them).
-  - `ui/raid/odds.ts` (S2's file, by the ruling): `nextGateRead` is synchronous again (the room read cached per fight state, the whole-raid odds from `raidOddsStep(c, 0)`, no scratch raid in a render); the `nextGateReadChunks` generator is removed.
-  - `RaidView.tsx` HudAlarm: the read is a memo on the deferred company and `useOddsVersion()` (the chip repaints once the read is in); S2's idle slice loop is removed.
-  - Tests: S2's "slices sum to the live read" test is kept. S2's generator test is replaced by the same claim for this design (no scratch raid in the render; idle time builds the read; it equals the summed scratch raids).
-- Evidence: tsc 0; vitest 3888 passed (bundle budget included); perf-budget 20 h at 4× CPU, 9 runs: 63–140 ms (all ≤ 150). Phone e2e: the same 68 failures as a clean ea5b243d (inherited from v1-demo), none new. [Work log](worklogs/claude/20261227-claude-h1-023.md).
 <!-- change: 20261227-claude-v1-q3-013 -->
 ### 20261227-claude-v1-q3-013 — route table: the Notice Board gets its building row (replaces DEMO-1's NOT_A_PLACE workaround)
 - Date: 2026-12-27 UTC. Actor: Claude, stream Q3. Follows DEMO-1's merge fix 9be550b8.
@@ -11459,7 +11517,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-052 — I2 wiring: merge Q2 rival-ladder and two-sides guards
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged Q2 `claude/v1-q2` `f2f5b62` at the lead's request (with E9): Q2's current rival-ladder guard (same file I2 took in i2-050), the new two-sides-guard test, and sim tools (marcus.ts, rivalLadderStudy.ts). Gates: tsc 0; vitest 286 files / 3961 passed / 237 skipped / 46 todo / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head 1afb96f (with E9): 89 passed / 1 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-i2-052.md).
-
 <!-- change: 20261227-claude-s6-049 -->
 ### 20261227-claude-s6-049 — S6: Help's hiring links go to the Monster Mixer (after S3's c42722a9)
 - Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, S3. I1 said to go ahead: S3's c42722a9 (hiring moves to the Monster Mixer; the stopgap 'hire' room retires) is on v1-ui.
@@ -11491,6 +11548,34 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-leapfrog-gate-001 — Doc 43: the leapfrog villain gate, character scale, names v2, three acts
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Four decision rows: the Market Research clearance for the next frontier dungeon under leapfrog (lead ruling from E9 and Q2's sims, pending Tommy's confirmation), true character scale, names v2, and Tommy's three-act structure. Docs only. [Work log](worklogs/claude/20261227-claude-leapfrog-gate-001.md).
 
+<!-- change: 20261227-claude-v1-e9-037 -->
+### 20261227-claude-v1-e9-037 — Sell market intel recalibrated on a whole trip's Intel (Site Visit + ladder, ≤ 1,400 + ladderIntel), gold at level 1: ≤ 18% of any playable trip's gold
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Q2's LONG run measured 141–397%). tsc 0; rival-ladder 21 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-037.md).
+
+<!-- change: 20261227-claude-v1-e9-038 -->
+### 20261227-claude-v1-e9-038 — Q2's latest rival-ladder guard and study (-050, quiet trips per the lead's option (a)) taken unchanged
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead). Full vitest 3929 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-038.md).
+<!-- change: 20261227-claude-v1-q2-050 -->
+### 20261227-claude-v1-q2-050 — Q2: rival-ladder quiet trips count only stuck Intel (lead, option (a)); on E9's 10c4ee5b 19 of 21 pass, and the sell rate (about 145% of trip gold) fails; recruit-tier guards planned
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On f2f5b62b.
+- Not cleared for the preview until E9's sell-rate fix passes. Recruit-tier guards are todos. [Work log](worklogs/claude/20261227-claude-v1-q2-050.md).
+<!-- change: 20261227-claude-v1-q2-051 -->
+### 20261227-claude-v1-q2-051 — Q2: recruit-tier bands signed off (hires/h 1.0–2.5× off, merge consumption ≥ 1.0× off; the rest as proposed)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 89b41635.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-051.md).
+<!-- change: 20261227-claude-v1-q2-052 -->
+### 20261227-claude-v1-q2-052 — Q2: recruit-tier guards add S3's free trials (the cycling free-labour exploit ≤ +5% depth at 40 h, band pending)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 315fd433.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-052.md).
+<!-- change: 20261227-claude-v1-q2-053 -->
+### 20261227-claude-v1-q2-053 — Q2: recruit-tier guards built (sim hook `SimPolicy.hire`, trial-safe gear loop, 4-player study); one seed shows hires/h at 5.9× off (band 1.0–2.5×)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 2f9840ce.
+- Full suite 3,900 passed / 0 failed. The 8-seed run with S3's branch is in progress. [Work log](worklogs/claude/20261227-claude-v1-q2-053.md).
+
+<!-- change: 20261226-claude-v1-i2-053 -->
+### 20261226-claude-v1-i2-053 — I2 wiring: merge E9 038, v1-build and Q2 a7fc2cc
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E9 `c77bbea` (E9 038: takes Q2's ladder guard and study), the latest `claude/v1-build`, and Q2 `claude/v1-q2` `a7fc2cc` (recruit-tier guards, sim hire hook, trial-safe gear loop, study). The E9 conflict in tests/rival-ladder-guard.test.ts and tools/sim/rivalLadderStudy.ts was resolved to Q2's branch head a7fc2cc (Q2 owns both). Gates: tsc 0; vitest 286 files / 3961 passed / 242 skipped / 51 todo / 0 failed; LONG_GUARDS 69 passed; perf-budget-bundle passes. [Work log](worklogs/claude/20261226-claude-v1-i2-053.md).
 <!-- change: 20261227-claude-v1-k1-035 -->
 ### 20261227-claude-v1-k1-035 — paper.tsx: under the GO bar a sheet is a dialog but not modal, so screen readers reach Town (lead-owned, pre-approved)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). The gates are those of k1-036. [Work log](worklogs/claude/20261227-claude-v1-k1-035.md).
@@ -11535,3 +11620,23 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead for v0.34.
 - Merged v1-build, K1, S3 and S6. Two v10-navigation tests adapted to the GO bar. h1-025 and s3-040 restored from their sources. Entry JS gzip -9 574,970 / 575,000.
 - Gates (goBar on): tsc 0; vitest 4,004 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-037.md).
+
+<!-- change: 20261227-claude-v1-s3-045 -->
+### 20261227-claude-v1-s3-045 — merge `claude/v1-build` (8665e93d) into `claude/v1-s3` (GO bar live)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-045.md).
+
+<!-- change: 20261227-claude-v1-s3-046 -->
+### 20261227-claude-v1-s3-046 — v0.34 blocker: the Mixer's sticky footer sits above the GO bar (`--gobar-h`), not under it
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). CSS only, under `html[data-gobar]`: the footer, the Arrange tray, the scroll margins and the page's bottom padding are all offset by the bar. With the GO bar on: a11y "every room" passes at 360×640, and crew, staffing-drag and town pass; only a11y:71 (the raid's focus, not the Mixer) fails. With it off: 30/30. [Work log](worklogs/claude/20261227-claude-v1-s3-046.md).
+<!-- change: 20261227-claude-v1-k1-038 -->
+### 20261227-claude-v1-k1-038 — K1: v0.34 gates, live build (goBar on) phone and small e2e 0 failed; preview 1 failure left (S2's board framing)
+- Date: 2026-12-27 UTC. Actor: Claude (K1).
+- Under the bar on short phones the raid board's floor is 232 px. a11y scrolls the Mixer clear of its footer and board tiles clear of anything over them before axe.
+- **Gates:** tsc 0; vitest 3909 passed, 0 failed.
+  - Live build: phone 89 passed, 1 skipped, 0 failed; small 89 passed, 1 skipped, 0 failed.
+  - Preview build: everything passes except phone a11y "Big Call" (a board tile half outside the board viewport; reported to S2). [Work log](worklogs/claude/20261227-claude-v1-k1-038.md).
+
+<!-- change: 20261226-claude-v0340-live-001 -->
+### 20261226-claude-v0340-live-001 — v0.34.0 verified live
+- Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.34.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 6f3f4c39 (bundle index-BBFZ3sfD.js) after 70 s. Live phone smoke: 178 passed .
