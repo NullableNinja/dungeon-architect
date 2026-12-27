@@ -46,10 +46,10 @@ export const TOWN_EXTRAS: readonly TownExtra[] = [
   // The lead (Tommy's audit): the HQ-only Memo pieces, until S6's Memo room takes them.
   { id: 'case_files', name: 'Case Files', line: c => { const n = safe(() => claimablePages(c).length); return n ? `${plural(n, 'page')} to claim` : 'Every hero you down, on file'; },
     todo: c => safe(() => claimablePages(c).length), shown: c => isUnlocked(c, 'case_files'),
-    open: { kind: 'nav', target: { room: 'company', company: 'case_files' } } },
+    open: { kind: 'nav', target: { room: 'tavern', section: 'case_files' } } }, // S5: the Tavern page's Case Files
   { id: 'board_meeting', name: 'Board Meeting', line: c => { const n = safe(() => envelopesHeld(c, Date.now())); return n ? `${plural(n, 'sealed envelope')} to open` : 'The Board’s envelopes and Directives'; },
     todo: c => (previewOnly(c, 'board_meetings') ? 0 : safe(() => envelopesHeld(c, Date.now()))), shown: c => isUnlocked(c, 'board_meetings'),
-    open: { kind: 'nav', target: { room: 'company', company: 'board_meeting' } } },
+    open: { kind: 'nav', target: { room: 'notices', section: 'board_meetings' } } }, // S6: the Notice Board's Board Meetings
   { id: 'remodel', name: 'Remodel', line: () => 'Rearrange your frontier dungeon’s rooms', todo: () => 0, shown: c => isUnlocked(c, 'remodel'),
     open: { kind: 'nav', target: { room: 'dungeons' }, prepare: requestRemodel } },
 ];
