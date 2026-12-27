@@ -20,6 +20,7 @@ import type { Act } from '../src/v04/ui/act';
 import type { ClassId } from '../src/v04/engine/types';
 // @ts-ignore -- Node built-in, test only.
 import { readFileSync } from 'node:fs';
+import { backStack } from '../src/v04/ui/nav';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const AXE_RULES = ['aria-allowed-attr', 'aria-allowed-role', 'aria-prohibited-attr', 'aria-required-children', 'aria-required-parent', 'aria-valid-attr-value',
@@ -84,7 +85,8 @@ describe('1. rival dossiers on the dossier sheet', () => {
       expect(q('[data-sheet="dossier"] [data-dossier-text]')!.textContent).toBe(r.dossier);
       expect(q('[data-sheet="dossier"] .sv-sheet-sub')!.textContent).toBe(r.line);
       if (r.chapter === 1) expect(await axeNow()).toEqual([]);
-      click('[data-dossier-close]');
+      expect(q('[data-dossier-close]')).toBeNull(); // K1 Phase 3.1: under the GO bar its ‹ Back closes the step (the in-page back hides)
+      reactAct(() => { backStack.pop(); });
     }
   }, 60_000);
 });

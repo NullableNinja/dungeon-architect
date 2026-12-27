@@ -20,6 +20,7 @@ import { CompanyScreen } from '../src/v04/ui/CompanyScreen';
 import { EVERYTHING, hqGroups } from '../src/v04/ui/rooms';
 import type { Act } from '../src/v04/ui/act';
 import type { ClassId } from '../src/v04/engine/types';
+import { backStack } from '../src/v04/ui/nav';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const AXE_RULES = ['aria-allowed-attr', 'aria-allowed-role', 'aria-prohibited-attr', 'aria-required-children', 'aria-required-parent', 'aria-valid-attr-value',
@@ -101,7 +102,8 @@ describe('the Site Visit screen', () => {
     reactAct(() => { pins[3]!.click(); });
     expect(q('[data-sheet="dossier"]')!.textContent).toMatch(/Gildmaw Capital/);
     expect(q<HTMLButtonElement>('[data-choose-agent]')!.disabled).toBe(true);
-    reactAct(() => { q<HTMLButtonElement>('[data-dossier-close]')!.click(); });
+    expect(q('[data-dossier-close]')).toBeNull(); // K1 Phase 3.1: under the GO bar its ‹ Back closes the step (the in-page back hides)
+    reactAct(() => { backStack.pop(); });
     reactAct(() => { pins[0]!.click(); });
     const dossier = q('[data-sheet="dossier"]')!;
     expect(dossier.textContent).toMatch(/Brimstone Solutions/);

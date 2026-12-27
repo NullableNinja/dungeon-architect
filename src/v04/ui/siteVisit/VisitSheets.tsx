@@ -2,6 +2,7 @@
 // (Auto takes the highlighted card after 2.2 s unless you tap one first), Lost Property and the Break Room, Procurement,
 // the mysteries (odds shown before you commit), the menu and the Field Report. Choices made by Auto wait a visible beat
 // that never speeds up, so a person can always overrule it.
+import { featureOn } from '../../engine/features';
 import { useBack } from '../nav';
 import { DoorBadge } from './doorways';
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -97,7 +98,7 @@ export function ApplicantsSheet({ company, dept, chapter, list, now, onStart, on
     {last && <p className="sv-fine" data-last-report>Last report: {last.agent.name} reached day {last.day} and filed {abbreviate(last.gold)} gold.</p>}
     {block && <p className="sv-fine" role="status">{block}</p>}
     <div className="sv-row">
-      <button type="button" className="sv-btn" data-applicants-back onClick={onClose}>Back to the dossier</button>
+      {!featureOn('goBar') && <button type="button" className="sv-btn" data-applicants-back onClick={onClose}>Back to the dossier</button>}{/* K1 Phase 3.1: under the GO bar its ‹ Back pops this step (useBack); the in-page back hides */}
       <button type="button" className="sv-btn" data-primary data-start-visit disabled={!!block || !a} onClick={() => onStart(pick, chapter)}>Start the visit</button>
     </div>
   </Sheet>;

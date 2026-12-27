@@ -11417,6 +11417,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - 3.3: `uxNextTask(c, now, today, 3)` rows on Head Office under `goBar`; the in-tray remains with the bar off.
 - 3.1: the dossier, Field Agents and applicants sheets use `useBack`. The in-mode backs stay visible until the Site Visit stops above the GO bar, which is K1's call. [Work log](worklogs/claude/20261227-claude-v1-s5-054.md).
 
+<!-- change: 20261227-claude-v1-s5-055 -->
+### 20261227-claude-v1-s5-055 — S5, K1 Phase 3.1 done: under the GO bar the Site Visit's in-page backs hide (the bar's ‹ Back pops each step); K1's "Site Visit stops above the bar" merged with it
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
+- "Back to the map" (dossier), "Back to the dossier" (agents and applicants) and "Back to the visit" (diary) hide under `goBar`. The report's file button and Back to HQ / work stay. [Work log](worklogs/claude/20261227-claude-v1-s5-055.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).

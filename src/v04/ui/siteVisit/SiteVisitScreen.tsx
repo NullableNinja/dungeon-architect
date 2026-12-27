@@ -3,6 +3,7 @@
 // scene on our stage art, the d20 reveal, the fights in the scene, the field notes, the build row and the controls
 // (Auto, 1×/2×/4×, Next day). The engine (siteVisit.ts) decides everything; this only paces it. A day is committed the
 // moment it resolves, so closing the screen mid-fight skips nothing and re-rolls nothing.
+import { featureOn } from '../../engine/features';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import '@fontsource/anton/latin-400.css';
@@ -347,7 +348,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         <h2>Field notes</h2>
         <div className="sv-sheet-sub">Day {v.day} at {rival.name}. Petty cash {v.cash} &middot; Red Tape {v.redTape}{v.keycards ? ` \u00b7 Keycards ${v.keycards}` : ''}{v.opinions ? ' \u00b7 Second Opinion ready' : ''}</div>
         <ol className="sv-diary" data-diary-list>{notes.map((n, i) => <li key={`${n.d}:${i}`}><b>Day {n.d}</b> {n.s}</li>)}</ol>
-        <div className="sv-row"><button type="button" className="sv-btn" data-primary data-diary-close onClick={() => setDiary(false)}>Back to the visit</button></div>
+        {!featureOn('goBar') && <div className="sv-row"><button type="button" className="sv-btn" data-primary data-diary-close onClick={() => setDiary(false)}>Back to the visit</button></div>}{/* K1 Phase 3.1: under the GO bar its ‹ Back pops this step (useBack); the in-page back hides */}
       </Sheet>}
       {menu && <MenuSheet v={v} reduced={reduced} onReduced={setReduced} onClose={() => setMenu(false)} onLeave={onClose}
         onClockOut={() => { act(clockOut, 'stamp'); setMenu(false); setPhase('after'); }} preset={v.preset ?? 'balanced'} onPreset={p => act(c => setPreset(c, p, Date.now()))} />}
