@@ -12,7 +12,8 @@ import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { newDungeon } from '../src/v04/engine/dungeon';
 import { introAllows, introSync, skipIntro } from '../src/v04/engine/intro';
 import { ACT_GATES, actNow, actsAllows, repairActs, type ActsState } from '../src/v04/engine/acts/state';
-import { ACT_ITEMS, actsDue, actsFilterTask, actsGoTask, actsSync, impliedAct, markActs, migrateActs } from '../src/v04/engine/acts/sync';
+import { actsFilterTask, actsGoTask, actsSync, impliedAct, migrateActs } from '../src/v04/engine/acts/sync';
+import { ACT_ITEMS, actsDue, actsTidy, markActs } from '../src/v04/engine/acts/items';
 import { ACTS } from '../src/v04/engine/acts/content';
 
 const base = () => newCompany('v1-acts', 0);
@@ -95,7 +96,8 @@ describe('switch on', () => {
       expect(actsAllows(c, 'tavern')).toBe(true);
       const m = actsSync(c);
       expect(m.acts?.act).toBe(2);
-      expect(m.acts?.seen).toEqual(expect.arrayContaining(ACT_ITEMS.filter(i => i.act === 1).map(i => i.id)));
+      expect(m.acts?.migrated).toBe(true);
+      expect(actsTidy(m, m.acts!).seen).toEqual(expect.arrayContaining(ACT_ITEMS.filter(i => i.act === 1).map(i => i.id)));
       expect(actsDue(m)?.id).toBe('a2.intro'); // the arrival memo only
     });
     it('a save still inside the walkthrough starts Act 1 (the Tavern was closed there too)', () => {
@@ -103,7 +105,7 @@ describe('switch on', () => {
       const c = { ...base(), intro: { beat: 'b3' as const } };
       expect(impliedAct(c)).toBe(1);
       expect(actsAllows(c, 'tavern')).toBe(false);
-      const m = migrateActs(won(c));
+      const m = actsTidy(won(c), migrateActs(won(c)));
       expect(m.seen).toEqual(expect.arrayContaining(['a1.intro', 'a1:1'])); // premise and the raid already filed
     });
     it('a skipped or finished walkthrough had the Tavern open: Act 2', () => {
@@ -114,8 +116,9 @@ describe('switch on', () => {
     it('ladder level 10 done goes straight to Act 3; attained beats are marked seen', () => {
       const c = ladder(hero(cleared(base(), 4)), 12);
       expect(impliedAct(c)).toBe(3);
-      const m = actsSync(c).acts!;
+      const m = actsTidy(c, actsSync(c).acts!);
       expect(m.act).toBe(3);
+      expect(m.migrated).toBeUndefined();
       for (const it of ACT_ITEMS.filter(i => i.act < 3)) expect(m.seen).toContain(it.id);
       expect(actsDue({ ...c, acts: m })?.id).toBe('a3.intro');
     });
@@ -184,6 +187,25 @@ describe('switch on', () => {
     expect(drain(actsSync(won(decodeSave(encodeSave(c))!))).shown).toEqual([]);
   });
 
+  it('the Mixer beat fires on any first Mixer hire (a tour-skipper too), once', () => {
+    let c = actsSync(newPlayerCompany('v1-acts'));
+    c = drain(c).c;
+    expect(c.acts?.seen).not.toContain('a1:2');
+    c = actsSync({ ...c, stats: { ...c.stats, hires: 1 } });
+    const r = drain(c);
+    expect(r.shown).toEqual(['a1:2']);
+    expect(drain(actsSync({ ...r.c, stats: { ...r.c.stats, hires: 2 } })).shown).toEqual([]);
+  });
+  it('a live act change drops the closed act\'s beats that never happened, when the layer next shows something', () => {
+    let c = drain(actsSync(newPlayerCompany('v1-acts'))).c;
+    c = actsSync(cleared(c, 3));
+    expect(c.acts?.act).toBe(2);
+    const r = drain(c);
+    expect(r.shown).toEqual(['a1:4', 'a1:5', 'a1.outro', 'a2.intro', 'a2:0']);
+    expect(r.c.acts?.seen).toEqual(expect.arrayContaining(['a1:1', 'a1:2', 'a1:3'])); // dropped, never shown
+    expect(drain(actsSync({ ...r.c, stats: { ...r.c.stats, hires: 1 } })).shown).toEqual([]); // a hire in Act 2 is not Act 1's beat
+  });
+
   describe('GO', () => {
     it('Act 1: no acts row, and leapfrog\'s Tavern rows are dropped while the Tavern is closed', () => {
       const c = newPlayerCompany('v1-acts');
@@ -229,6 +251,9 @@ describe('bundle: the copy is lazy', () => {
   it('only lazy modules import acts.json / engine/acts/content', () => {
     const hits = execSync("grep -rlE \"from .*(acts/content|acts/acts\\.json)\" src || true", { encoding: 'utf8' }).trim().split('\n').filter(Boolean).sort();
     expect(hits).toEqual(['src/v04/engine/acts/content.ts', 'src/v04/ui/acts/ActsLayer.tsx', 'src/v04/ui/intro/IntroLayer.tsx']);
+    const items = execSync("grep -rlE \"from .*acts/items'\" src || true", { encoding: 'utf8' }).trim().split('\n').filter(Boolean).sort();
+    expect(items).toEqual(['src/v04/ui/acts/ActsLayer.tsx']); // and content.ts's type-only import
+    expect(readFileSync('src/v04/engine/acts/content.ts', 'utf8')).toMatch(/import type \{ ActItem \} from '\.\/items'/);
     expect(readFileSync('src/v04/ui/V04App.tsx', 'utf8')).toMatch(/lazy\(\(\) => import\('\.\/acts\/ActsLayer'\)/);
   });
 });
