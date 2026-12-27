@@ -13506,3 +13506,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence:
   - With the seven forced on, both items and the snapshot pass. 73 other tests in 28 files still fail that way; most assume those switches are off. List sent to the lead.
   - Defaults: tsc 0; vitest 4320 passed, 0 failed; phone e2e both sizes 193 passed, 3 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-036.md).
+
+<!-- change: 20261227-claude-v1-e6-037 -->
+### 20261227-claude-v1-e6-037 — docs/92 building levels: the walkthrough teaches the first expansion; the Tavern mark follows the acts
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session). Behind `buildingLevels: P` (H1's h1-035, merged in 390c0571).
+- New coach mark `b11.forge` ("The Forge is open: tap GO to expand the Blacksmith.") on GO while its top row is H1's `expand:blacksmith` (Lv 2 is instant, so one tap is the lesson); only with the switch on, the Blacksmith at Lv 1 and the expansion affordable. `b11.heroes` waits while the acts keep the Tavern closed (it rang a locked door in Act 1 with acts live).
+- Evidence: tsc 0; v1-intro-buildings 5 passed; vitest 4324 passed / 0 failed; live e2e phone+small 193 passed / 0 failed. Preview phone has 11 failures from `buildingLevels` gating (present without this commit; reported to H1/I2). [Work log](worklogs/claude/20261227-claude-v1-e6-037.md).
