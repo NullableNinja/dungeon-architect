@@ -11627,10 +11627,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-leapfrog-gate-001 -->
 ### 20261227-claude-leapfrog-gate-001 — Doc 43: the leapfrog villain gate, character scale, names v2, three acts
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Four decision rows: the Market Research clearance for the next frontier dungeon under leapfrog (lead ruling from E9 and Q2's sims, pending Tommy's confirmation), true character scale, names v2, and Tommy's three-act structure. Docs only. [Work log](worklogs/claude/20261227-claude-leapfrog-gate-001.md).
-<!-- change: 20261227-claude-v1-s2-029 -->
-### 20261227-claude-v1-s2-029 — S2 raid chrome: the raid fits above K1's GO bar (no tile under the dock); the tile decor slot is aria-hidden
-- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on K1's preview a11y report via I1. CSS nets −1,023 bytes (dead first-card rules removed). [Work log](worklogs/claude/20261227-claude-v1-s2-029.md).
-
 <!-- change: 20261227-claude-v1-e9-044 -->
 ### 20261227-claude-v1-e9-044 — leapfrog: a won replay opens a held frontier only on a save that played with leapfrog (off = today's rule exactly)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`, after merging v1-build 8665e93d). Full vitest 3992 passed, 0 failed; entryJs 574,534 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-044.md).
@@ -11858,11 +11854,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
 - Added for S5's NavTarget `section` scroll; attributes only. [Work log](worklogs/claude/20261227-claude-v1-s4-019.md).
 
-<!-- change: 20261227-claude-v1-s4-020 -->
-### 20261227-claude-v1-s4-020 — merge claude/v1-e9 a55095cd; Hero gear uses heroUpgradeCost(company, item)
-- Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
-- Takes E9's green head, which carries the new hero upgrade price. The two call sites change in the merge commit. [Work log](worklogs/claude/20261227-claude-v1-s4-020.md).
-
 <!-- change: 20261226-claude-v0340-live-001 -->
 ### 20261226-claude-v0340-live-001 — v0.34.0 verified live
 - Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.34.0 release verification, branch claude/focused-ptolemy-0g8hln.
@@ -11893,11 +11884,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-051 -->
 ### 20261227-claude-v1-s3-051 — revert 050: the keep fee back to 1.0× (recruit tiers green at 357b87db's numbers)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead re-ruled the band to ≤ 3.5× and cancelled the 1.5× pre-ruling; Q2 has 5/5 green on 357b87db. No commons cap. [Work log](worklogs/claude/20261227-claude-v1-s3-051.md).
-
-<!-- change: 20261227-claude-v1-i1-036 -->
-### 20261227-claude-v1-i1-036 — I1: e2e selectRoom's GO-bar path checks data-room (ROOM_TITLE was removed by S6); preview failures 139 → 5
-- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`.
-- One test-helper line in tests/e2e/session.mjs. Preview (goBar on) e2e on phone + small: 173 passed, 5 failed (raid-room ×4, waiting on the lead's ruling; site-visit :246, routed to S5 and K1). Normal tabs, town and a11y: 84 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-036.md).
 
 <!-- change: 20261227-claude-v1-a1-023 -->
 ### 20261227-claude-v1-a1-023 — A1: portrait stages PS2–PS5 (13 biomes) with the PS1 review rules
@@ -12020,23 +12006,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-043 — K1: the manage sheet is a chunk (HomeScreen and RaidView imports; S7 and S2 cc'd); the bundle pass so far −9,025 B
 - Date: 2026-12-27 UTC. Actor: Claude (K1).
 - **Entry JS gzip:** 574,987 → 565,962 / 575,000. **Gates:** tsc 0; vitest 3963 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-043.md).
-<!-- change: 20261227-claude-v1-e9-044 -->
-### 20261227-claude-v1-e9-044 — leapfrog: a won replay opens a held frontier only on a save that played with leapfrog (off = today's rule exactly)
-- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`, after merging v1-build 8665e93d). Full vitest 3992 passed, 0 failed; entryJs 574,534 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-044.md).
-
-<!-- change: 20261227-claude-v1-e9-045 -->
-### 20261227-claude-v1-e9-045 — Q2's current rivalLadderStudy.ts (v1-q2 0061acee, with LadderHooks) taken unchanged, so a merge sees no conflict
-- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Q2's request). [Work log](worklogs/claude/20261227-claude-v1-e9-045.md).
-
-<!-- change: 20261227-claude-v1-e9-046 -->
-### 20261227-claude-v1-e9-046 — leapfrog tuned to the lead's targets: a hero step every 18 levels + every 10th, 3 for clearing class 1, then one a level; heroes may lead by 2. All guards pass on Q2's 8 seeds
-- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's rulings). Behind `leapfrog` (off).
-- Side shares 37–63%, lead changes median 8, gap 2, no progress ≤ 0.34 h, wait ≤ 1.77 h. On fresh seeds 9–16 the wait reaches 2.5 h.
-- tsc 0; full vitest 3992 passed, 0 failed; entryJs 574,574 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-046.md).
-<!-- change: 20261227-claude-v1-s3-051 -->
-### 20261227-claude-v1-s3-051 — revert 050: the keep fee back to 1.0× (recruit tiers green at 357b87db's numbers)
-- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead re-ruled the band to ≤ 3.5× and cancelled the 1.5× pre-ruling; Q2 has 5/5 green on 357b87db. No commons cap. [Work log](worklogs/claude/20261227-claude-v1-s3-051.md).
-
 <!-- change: 20261227-claude-v1-q2-054 -->
 ### 20261227-claude-v1-q2-054 — Q2: rival ladder 21/21 on E9's a4d0a56f and cleared for the preview; recruit tiers fail hires/h (6.1× off, band 1.0–2.5×)
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On a7fc2cc6.
@@ -12115,23 +12084,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-cs-validate-001 — character-scale validator passes when no batch is delivered yet
 - Date: 2026-12-27 UTC. Actor: Claude (lead). art-source/character-scale/validate.py read manifest.json unconditionally, so the release gate (every art-source validator) failed before any CS art existed. It now prints "PASS: 0 looks" and exits 0 when there's no manifest; every check still runs once a batch lands. All art validators pass. [Work log](worklogs/claude/20261227-claude-cs-validate-001.md).
 
-<!-- change: 20261227-claude-v1-e9-047 -->
-### 20261227-claude-v1-e9-047 — leapfrog final tuning (the lead's ruling A): a step every 5th level from L80 for wait margin, levelsPerStep 20; all guards pass on seeds 1–8 (wait ≤ 1.58 h)
-- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). Behind `leapfrog` (off).
-- On seeds 1–8: side shares 37–63%, lead changes median 9, gap 2, stall ≤ 0.35 h, wait ≤ 1.58 h. On fresh seeds 9–16, one seed sits at 27/73.
-- tsc 0; full vitest 3992 passed, 0 failed; entryJs 574,612 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-047.md).
-
-<!-- change: 20261227-claude-v1-e9-048 -->
-### 20261227-claude-v1-e9-048 — leapfrog defaults back to the green 24552e4a tuning (Q2 36/36); the L80 step is off
-- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead). stepsAt is identical to 24552e4a at levels 0–1000. Full vitest 3992 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-048.md).
-
-<!-- change: 20261227-claude-v1-e9-049 -->
-### 20261227-claude-v1-e9-049 — leapfrog UI: SideGauge (the Head Office tug-of-war) and ClearanceLine (the Dungeons card's Market Research line), small lazy components for S5 and H1 to place
-- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's ruling). They render nothing while `leapfrog` is off. The token-only sheet is `system/leapfrog.css`. Full vitest 3998 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-049.md).
-
-<!-- change: 20261227-claude-v1-e9-050 -->
-### 20261227-claude-v1-e9-050 — leapfrogGo(c): the eager, light GO row for nextTask (Market Research / ladder trip), about +292 B in the entry when H1 imports it
-- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; H1's contract, with `level` in place of `why`). Full vitest 4001 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-050.md).
 <!-- change: 20261227-claude-h1-027 -->
 ### 20261227-claude-h1-027 — nextTask: a lazily registered task source (for leapfrog's Market Research clearance, behind its switch)
 - Date: 2026-12-27 UTC. Actor: Claude (H1). The lead via E9: GO offers "Market Research: rival level N" while the frontier gate holds the next dungeon.
