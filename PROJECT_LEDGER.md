@@ -12085,3 +12085,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-068 — Q2: two sides GREEN on E9's 24552e4a under the lead's final guards (36/36: Farm, lead + ½ even, ≥ 6 changes, gap ≤ 2, stall and wait)
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 8e3f2dce.
 - The lead and DEMO-1 are told. [Work log](worklogs/claude/20261227-claude-v1-q2-068.md).
+
+<!-- change: 20261227-claude-v1-i1-041 -->
+### 20261227-claude-v1-i1-041 — I1: S3 StaffingPlanLazy, S5 competitorStatus leaf and v1-build bdbf7566 (leapfrog behind its switch) merged; K1's Phase 3 lists routed
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged S3 61d7f288, S5 39c01745 and v1-build bdbf7566. lazyScreens.ts is a union of K1's and S3's lazy blocks. Entry JS gzip -9 559,051 / 575,000.
+- Gates (live build, goBar on): tsc 0; vitest 4,087 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-041.md).
