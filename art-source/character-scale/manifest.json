@@ -2990,6 +2990,125 @@
       "id": "chimera_liaison",
       "file": "chimera_liaison_06.png",
       "batch": "CS18"
+    },
+    {
+      "look": "special_a_08",
+      "kind": "hero",
+      "id": "knight",
+      "file": "special_a_08.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_04",
+      "kind": "hero",
+      "id": "knight",
+      "file": "special_b_04.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_10",
+      "kind": "hero",
+      "id": "knight",
+      "file": "special_b_10.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_12",
+      "kind": "hero",
+      "id": "knight",
+      "file": "special_b_12.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_a_09",
+      "kind": "hero",
+      "id": "mage",
+      "file": "special_a_09.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_a_12",
+      "kind": "hero",
+      "id": "mage",
+      "file": "special_a_12.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_02",
+      "kind": "hero",
+      "id": "mage",
+      "file": "special_b_02.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_09",
+      "kind": "hero",
+      "id": "mage",
+      "file": "special_b_09.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_07",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "special_b_07.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_11",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "special_b_11.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_a_11",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "special_a_11.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_01",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "special_b_01.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_06",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "special_b_06.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_a_10",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "special_a_10.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_03",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "special_b_03.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_08",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "special_b_08.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_05",
+      "kind": "hero",
+      "id": "bard",
+      "file": "special_b_05.png",
+      "batch": "CS19"
     }
   ]
 }
