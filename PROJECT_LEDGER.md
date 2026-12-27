@@ -10403,3 +10403,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - passing: first-try wins 88.5% ordinary, 57.1% 10th, 37.5% class-first; later classes 32.5 h; Market Share +10%; Intel and gold;
   - failing: matched − best **18** (≤ 15) and class 1 **26.3 h** (≤ 25), which pull against each other through the cadence. That's the lead's call.
 - tsc 0; full vitest 3727 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-025.md).
+
+<!-- change: 20261227-claude-v1-e9-026 -->
+### 20261227-claude-v1-e9-026 — rival ladder refit to company growth (the lead's ruling): 6 of 7 in-play guards pass; matched − best is structural
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Same shape, refit sizes:**
+  - classes 2–10: ×1.004 a level, ×1.08 every 10th, ×1.3 a class start (about ×4.2 a class);
+  - Startups: ×1.047 to L18, then ×1.0079, with ×1.08 every 10th (L100 ≈ 9);
+  - bite 0.95; CEO spike 1.4; class-first spike 1.25.
+- **8 seeds × 40 h:**
+  - passing: first-try wins 93.6% ordinary, 58.0% 10th, 50.0% class-first; class 1 23.1 h; later classes 27.6 h; Market Share +14%; Intel and gold;
+  - failing: matched − best 55 (≤ 15). One level a trip at six trips an hour can't keep up with the company, so that's the lead's call.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-026.md).
