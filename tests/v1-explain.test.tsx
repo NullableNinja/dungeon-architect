@@ -31,6 +31,7 @@ import { PENDING_TOURS, departmentTour } from '../src/v04/ui/guide/tours';
 import { archiveOf } from '../src/v04/ui/polish/memoLog';
 import { targetOfWhere } from '../src/v04/ui/rooms';
 import { TownScreen } from '../src/v04/ui/town/TownScreen';
+import { BranchOfficesRoom } from '../src/v04/ui/hq/BranchOfficesRoom';
 import { CompanyScreen } from '../src/v04/ui/CompanyScreen';
 import { StaffingPlan } from '../src/v04/ui/StaffingPlan';
 import { UnlockCard } from '../src/v04/ui/Unlocks';
@@ -43,7 +44,6 @@ import { onSfx, setSoundEnabled, type Sfx } from '../src/v04/ui/sound';
 import { setMotionChoice } from '../src/v04/ui/system/feel';
 import { Ceremony, PROMOTION_CUES, PROMOTION_CUES_REDUCED } from '../src/v04/ui/V04App';
 import type { Act } from '../src/v04/ui/act';
-import { V2_ACTIVE } from './econGate';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const fixture = (name: string) => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
@@ -66,7 +66,7 @@ beforeAll(async () => { prefetchScreens(run => run()); await import('../src/v04/
 beforeAll(async () => { await preloadSpotlight(); }, 60_000);
 
 describe('B7 Handbook pages', () => {
-  it.skipIf(V2_ACTIVE)('twelve new pages: registered, within the limits, no emoji, and the house-voice copy in handbook.json is used', () => {
+  it('twelve new pages: registered, within the limits, no emoji, and the house-voice copy in handbook.json is used', () => {
     expect(NEW_PAGES).toHaveLength(12);
     expect(HANDBOOK_SOURCE.rejected).toEqual([]);
     for (const id of NEW_PAGES) {
@@ -255,8 +255,8 @@ describe('B7 "Show me" lands on a highlighted control', () => {
     reactAct(() => { (document.querySelector('.vg-spot-next') as HTMLButtonElement).click(); });
     expect(document.querySelector('[data-spotlit="true"]')).toBe(document.querySelector('.tw-district'));
   });
-  it('Branch Offices: its row on HQ › Company', () => {
-    expect(lands('branch_offices', <CompanyScreen company={c8()} act={noop} />).getAttribute('data-spot')).toBe('branch-offices');
+  it('Branch Offices: its section on Head Office (the six buildings; the Company drawer is gone)', () => {
+    expect(lands('branch_offices', <BranchOfficesRoom company={c8()} act={noop} />).hasAttribute('data-branch-offices')).toBe(true);
   });
   it('Arrange posts: the Staffing plan chip, then (after tapping it) the Arrange posts button', async () => {
     const chip = lands('staffing_board', <StaffingPlan company={c8()} act={noop} />);

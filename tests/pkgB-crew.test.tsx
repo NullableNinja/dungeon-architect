@@ -73,6 +73,11 @@ describe('Org Chart model: filters, sorting, grouping', () => {
     expect(rows.filter(r => matches(r, { ...NO_FILTER, todo: true })).every(r => r.todo)).toBe(true);
     expect(filterLabel(NO_FILTER, 33)).toBe('All 33');
     expect(filterLabel({ ...NO_FILTER, where: 'break', role: 'tank' }, 2)).toBe('Break room · Tanks 2');
+    // v1.0 S3: the Town's Careers place opens on career-ready only (no Merger keepers)
+    const careerOnly = rows.filter(r => matches(r, { ...NO_FILTER, todo: 'career' }));
+    expect(careerOnly.every(r => r.todo === 'career')).toBe(true);
+    expect(careerOnly.length).toBe(rows.filter(r => r.todo === 'career').length);
+    expect(filterLabel({ ...NO_FILTER, todo: 'career' }, careerOnly.length)).toBe(`Career ready ${careerOnly.length}`);
   });
   it('the Merger stamp sits on the keeper of each three of a kind: the strongest, as auto-merge keeps', () => {
     const keepers = rows.filter(r => r.todo === 'merge');
@@ -423,15 +428,29 @@ describe('Crew actions and the dock: engine calls', () => {
       expect(live.c.gold).toBe(staffEveryDesk(start).company.gold);
     } else expect(opt.getAttribute('aria-disabled')).toBe('true');
   });
-  it('v1.0 S3 footer (the mock-up words): the open desks and the Staffing plan, the one primary, which opens the plan', () => {
+  it('v1.0 S3 Monster Mixer: one page of sections; the footer is the open desks and Post idle (staffAll), the one primary', () => {
     const start = { ...c8, raid: null };
     mount(<Live start={start} />);
+    for (const id of ['mx-recruit', 'mx-crew', 'mx-staffing', 'mx-careers', 'mx-mergers']) expect($(`[data-mixer] #${id}`), id).toBeTruthy();
+    expect($('#mx-recruit [data-candidate]')).toBeTruthy(); // monster hiring moved here
+    expect(dialog('Staffing plan')).toBeNull(); // sections, never drawers
     const foot = $('[data-open-desks]')!.closest('.k-footbar')!; // K1's FootBar
     expect($('[data-open-desks]')!.getAttribute('data-open-desks')).toBe(String(openDeskCount(start)));
     expect(foot.textContent).toMatch(new RegExp(`${num(openDeskCount(start))} open desks?`));
     expect($$('.ds-btn--primary, .k-btn--primary').length).toBe(1); // one deep-red primary on screen
-    click($('[data-crew-staffing]'));
-    expect(dialog('Staffing plan')).toBeTruthy();
+    click($('[data-crew-post]'));
+    expect(live.c.monsters.map(m => m.uid)).toEqual(staffAll(start).company.monsters.map(m => m.uid));
+    const idle = start.monsters.find(m => !postOf(start, m.uid))!;
+    expect(postOf(live.c, idle.uid)).toEqual(postOf(staffAll(start).company, idle.uid));
+  });
+  it('v1.0 S3 Monster Mixer: Staffing and Mergers expand in place (no drawer)', () => {
+    mount(<Live start={{ ...c8, raid: null, gold: 1e9 }} />);
+    click($('[data-mx-toggle="staffing"]'));
+    expect($('[data-inline-panel="Staffing plan"]')).toBeTruthy();
+    expect(dialog('Staffing plan')).toBeNull();
+    click($('[data-mx-toggle="mergers"]'));
+    expect($('[data-inline-panel="Auto-merge"] [data-merge-ledger]')).toBeTruthy();
+    expect(dialog('Auto-merge')).toBeNull();
   });
   it('v1.0 S3 card: name, "Lv · role", labelled Power and the dungeon tag; the footer line is the cap slot', () => {
     mount(<Live start={c8} />);

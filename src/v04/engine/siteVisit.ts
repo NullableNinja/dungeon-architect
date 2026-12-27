@@ -124,7 +124,8 @@ export interface StartOptions { chapter?: number; terms?: TermId[]; ladder?: num
 export function startBlock(c: CompanyState): string | null {
   if (!siteVisitsOpen(c)) return 'Competitor Analysis opens after 3 wins in Dungeon 4.';
   if (c.siteVisit) return 'A Site Visit is already in progress.';
-  if (c.raid) return 'Finish the raid in progress first.';
+  // S5 (lead, Tommy's greyed "Send Yara to Brimstone"): no raid rule. A visit takes a Case Files hero and a chaperone
+  // snapshot (siteVisitAgents chaperoneFor); it never touches the crew, the dungeons or c.raid, and raids never read the visit.
   return null;
 }
 /** Hire applicant `index` (of `applicants`) and send them on a Site Visit. */

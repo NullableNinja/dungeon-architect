@@ -2,6 +2,7 @@
 // and invites hand play, with one line on why the raid was lost and the one fix that helps most. The streak is the
 // company's own `lossStreak` (R-071, saved), so nothing new is stored. Presentation only: the fix is the very same
 // Get Stronger function the card below offers, and "Try this one by hand" turns the autopilot off.
+import { useOddsVersion } from '../useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { armTapShield } from '../shell/tapShield'; // REX29-03
 import type { CompanyState } from '../../engine/company';
 import { getStronger } from '../../engine/advice';
@@ -33,6 +34,7 @@ export function lossPauseRead(c: CompanyState, o: RaidOutcome): { why: string; f
 
 /** The pause card at the top of the statement. `onHand` turns the autopilot off and starts the raid. */
 export function LossPause({ company, o, streak, act, onHand }: { company: CompanyState; o: RaidOutcome; streak: number; act: Act; onHand: () => void }) {
+  useOddsVersion(); // H1 h1-020
   const { why, fix } = lossPauseRead(company, o);
   return <section className="ux2-loss-pause" role="status" data-auto-paused="losses" aria-label="Autopilot paused">
     <p className="ux2-loss-head"><b>Autopilot paused:</b> {streak} raids lost in a row. You can herd better than autopilot.</p>

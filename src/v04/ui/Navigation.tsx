@@ -1,6 +1,7 @@
 // The shell's navigation (docs/42_NAVIGATION.md, rebuilt on Package D's shell, prototype 02): the title bar on drill-ins
 // ("where am I" and the way back), the five-slot bar (Town · Dungeons · DEFEND · Crew · HQ) with the raised Defend, its
 // one-tap fix, the Company HQ directory and the "Everything, A to Z" index. Presentation only.
+import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
 import { featureUnlock, isUnlocked, opensAtLabel, type FeatureId } from '../engine/unlocks';
@@ -35,7 +36,7 @@ export function RoomHeader({ room, up, onUp }: { room: Room; up: Room | null; on
   const info = ROOM[room];
   if (isTabRoot(room) || !up) return <div className="ds-titlebar is-root v10-room" data-room={room}><h1 className="ds-sr">{info.name}</h1></div>;
   return <div className="ds-titlebar v10-room" data-room={room}>
-    <button type="button" className="ds-back ds-press v10-room-back" onClick={() => onUp(up)} aria-label={`Back to ${ROOM[up].name}`}><Icon name="back" /><span>{up === 'hq' ? 'HQ' : ROOM[up].name}</span></button>
+    <button type="button" className="ds-back ds-press v10-room-back" onClick={() => onUp(up)} aria-label={`Back to ${ROOM[up].name}`}><Icon name="back" /><span>Back</span>{/* S6 (case study rule 6, "‹ Back"): the title keeps its full width at 360 px; the name says where (and contains "Back") */}</button>
     <h1>{info.name}</h1>
     <HelpButton topic={info.help} className="ds-info ds-press v10-room-help" />
   </div>;
@@ -59,7 +60,7 @@ export function DefendButton({ state, onDefend }: { state: DefendState; onDefend
 }
 
 /** The Town tab's icon: a stand-in sticker until doc 59's art lands (listed in the art request). */
-const TOWN_TAB_ICON = v05File('tiles', 'basement-start');
+export const TOWN_TAB_ICON = v05File('tiles', 'basement-start');
 /**
  * The bottom bar: Town · Dungeons · DEFEND · Crew · HQ. `aria-current="page"` on the room's own tab, "true" on the tab a
  * drill-in belongs to. `compact` on drill-ins; `yieldFill` where the drill-in's own primary is tomato (doc 51 M-c).
@@ -101,6 +102,7 @@ export function DefendFix({ fix }: { fix?: { label: string; kind: string; onFix:
 export function DefendRiskFix({ company, act, state, room }: { company: CompanyState; act: Act; state: DefendState;
   /** the room on show: the Dungeons room never gets the dock (its board's Now cell names the same fix; lead, S2's 360×640 board) */ room?: Room }) {
   const risky = state.mode === 'start' && needsFix(state.threat) && room !== 'dungeons';
+  const oddsV = useOddsVersion(); // H1 h1-020
   const [fix, setFix] = useState<BestFixRow | null>(null);
   useEffect(() => {
     if (!risky) { setFix(null); return; }
@@ -110,7 +112,7 @@ export function DefendRiskFix({ company, act, state, room }: { company: CompanyS
     const idle = typeof window.requestIdleCallback === 'function'; // Safari has none
     const id = idle ? window.requestIdleCallback(run, { timeout: 1500 }) : window.setTimeout(run, 300);
     return () => { live = false; if (idle) window.cancelIdleCallback(id); else window.clearTimeout(id); };
-  }, [risky, company, state.target]);
+  }, [risky, company, state.target, oddsV]);
   if (!risky || !fix) return null;
   // data-dock="best-fix": hidden under 700 px of viewport height (shell/v2-shell.css), where the room needs the space
   return <div className="ds-dock" role="group" aria-label="Quick actions" data-dock="best-fix">

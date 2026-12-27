@@ -19,8 +19,6 @@ import { MAX_RANK } from '../src/v04/engine/data';
 import { claimable, claimAll, inTray } from '../src/v04/ui/hq/inTray';
 import { hqGroups } from '../src/v04/ui/rooms';
 import { V2_ACTIVE } from './econGate';
-import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
-import { partnerRules } from '../src/v04/engine/buyout';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const fixture = (name: string) => readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8');
@@ -69,10 +67,12 @@ describe('the desk', () => {
     const { host, done } = await render(c, now);
     for (const id of ['gear', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'board_meeting', 'site_visit', 'buyout', 'everything'])
       expect(host.querySelector(`[data-hq="${id}"]`), id).not.toBeNull();
-    // Q1-010: only the open departments are tiles; the next one to open is one line
-    expect(host.querySelectorAll('.hq-tiles--hub > li')).toHaveLength(hub.filter(t => !t.locked).length);
-    expect(host.querySelectorAll('.hq-tile.is-locked:not(.is-mini)')).toHaveLength(0);
-    for (const t of hub) expect(!!host.querySelector(`.hq-tiles--hub [data-hq="${t.id}"]`), t.id).toBe(!t.locked);
+    // Head Office (six buildings, 2026-12-26): one page of four sections with jump chips; no tile grid, no 13-block stack
+    for (const id of ['ho-rank', 'ho-branches', 'ho-board', 'ho-investors']) expect(host.querySelector(`#${id}`), id).not.toBeNull();
+    expect([...host.querySelectorAll('[data-ho-jump]')].map(b => b.textContent)).toEqual(['Rank', 'Branch Offices', 'Boardroom', 'Investors']);
+    expect(host.querySelector('.hq-tiles--hub')).toBeNull();
+    expect(host.querySelector('#ho-board [data-boardroom]')).not.toBeNull();
+    expect(host.querySelector('#ho-rank [data-career-sheet]')).not.toBeNull();
     // no data-hq id appears twice (the e2e taps them by id)
     const ids = [...host.querySelectorAll('[data-hq]')].map(e => e.getAttribute('data-hq'));
     expect(ids.length).toBe(new Set(ids).size);
@@ -89,9 +89,9 @@ describe('the desk', () => {
     // Q1-010: no wall of padlocks; nothing locked is drawn as a tile, and one line names the next department to open
     expect(host.querySelectorAll('.hq-tile.is-locked')).toHaveLength(0);
     expect(host.querySelector('.hq-tiles--hub')).toBeNull();
-    expect(host.querySelector('[data-next-dept="branches"]')?.textContent).toBe('Next: Branch Offices · opens when you clear Dungeon 1');
-    expect(host.querySelectorAll('.hq-tile.is-mini.is-locked')).toHaveLength(0); // locked inner rooms collapse to one line
-    expect(host.querySelector('[data-more-shut]')?.textContent).toMatch(/^\d+ more open as you go deeper$/);
+    // Head Office: a section not open yet says when, in one lock line (never a greyed department)
+    expect(host.querySelector('#ho-board .k-lockchip')?.textContent).toMatch(/^Opens /);
+    expect(host.querySelector('#ho-investors')?.textContent).toContain('First offer when you clear Dungeon');
     if (!inTray(empty, now, TODAY).length) expect(host.querySelector('[data-stop-cue="desk"]')?.textContent).toMatch(/good place to stop/);
     await done();
   });
@@ -112,21 +112,17 @@ describe('search replaces Everything A to Z (and A to Z stays one tap away)', ()
     const c = load('state-buyout'), now = Date.now();
     const rows = hqGroups(c, now, TODAY).flatMap(g => g.rows);
     const forge = searchHq('forg', rows, c);
-    expect(forge.map(h => h.name)).toEqual(expect.arrayContaining(['The Forge']));
+    expect(forge.map(h => h.name)).toEqual(expect.arrayContaining(['Forge']));
     expect(searchHq('', rows, c)).toEqual([]);
     expect(searchHq('board', rows, c).length).toBeLessThanOrEqual(6);
     const fresh = load('fresh');
     expect(searchHq('buyout', hqGroups(fresh, now, TODAY).flatMap(g => g.rows), fresh)).toEqual([]); // closed: not offered
   });
-  it('a result goes straight to the place', async () => {
+  it('the index still finds a place; Head Office keeps A to Z one tap away (its search box retired with the 13-block HQ)', async () => {
     const c = load('state-buyout'), now = Date.now();
+    expect(searchHq('strategy', hqGroups(c, now, TODAY).flatMap(g => g.rows), c)[0]?.target).toEqual({ room: 'company', company: 'strategy_board' });
     const { host, went, done } = await render(c, now);
-    const input = host.querySelector<HTMLInputElement>('input[type="search"]')!;
-    await rAct(async () => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!; set.call(input, 'strategy'); input.dispatchEvent(new Event('input', { bubbles: true })); });
-    const hit = host.querySelector<HTMLButtonElement>('.hq-hit')!;
-    expect(hit.textContent).toMatch(/Strategy Board/);
-    await rAct(async () => hit.click());
-    expect(went[0]).toEqual({ room: 'company', company: 'strategy_board' });
+    expect(host.querySelector('input[type="search"]')).toBeNull();
     await rAct(async () => host.querySelector<HTMLButtonElement>('[data-hq="everything"]')!.click());
     expect(went).toContain('a-z');
     await done();
@@ -159,7 +155,7 @@ describe('Package C career review track on the desk (Package D rest)', () => {
 });
 
 describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)', () => {
-  it.skipIf(V2_ACTIVE)('before the first offer: the card is there, says when the investors come and what a partner does', async () => {
+  it('before the first offer: the card is there, says when the investors come and what a partner does', async () => {
     const c = load('fresh'), now = Date.now();
     const p = partnersEstimate(c);
     expect(p.unlocked).toBe(false);
@@ -170,22 +166,6 @@ describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)',
     expect(card.textContent).toMatch(new RegExp(`each partner adds \\+${partnerPct()}% to all gold, XP and monster stats`)); // the live rule (v2: +3%)
     expect(card.querySelector('[data-sell-now]')).toBeNull();
     await r.done(); r.host.remove();
-  });
-  // Economy v2 twin (lead ruling 2026-12-26, Q2 20261226-claude-v1-q2-033): under v2 the partner copy states v2's partner
-  // numbers (partnerRules(): +3% a partner, option D's offers), so today's BUYOUT numbers in the test no longer hold.
-  it('under economy v2, before the first offer the card says when the investors come and what a v2 partner adds', async () => {
-    ECON_V2.enabled = true;
-    try {
-      const c = load('fresh'), now = Date.now(), p = partnerRules();
-      expect(partnersEstimate(c).unlocked).toBe(false);
-      const r = await render(c, now);
-      const card = r.host.querySelector('[data-partners-card]')!;
-      expect(card).not.toBeNull();
-      expect(card.textContent).toContain(`Dungeon ${p.unlockDungeon}`);
-      expect(card.textContent).toMatch(new RegExp(`each partner adds \\+${p.sharePct}% to all gold, XP and monster stats`));
-      expect(card.querySelector('[data-sell-now]')).toBeNull();
-      await r.done(); r.host.remove();
-    } finally { resetEconV2Override(); }
   });
   it.skipIf(V2_ACTIVE).each(['20h', '8h', 'state-buyout'])('%s: the count, the live "Sell now: +N partners" estimate and when it is worth selling', async name => {
     const c = load(name), now = Date.now();
@@ -243,7 +223,7 @@ describe('the Remodel entry (S5)', () => {
       const r = await render(c, now);
       const row = r.host.querySelector('[data-hq="remodel"]');
       expect(!!row, name).toBe(isUnlocked(c, 'remodel'));
-      if (row) expect(row.textContent).toContain(`Remodel Dungeon ${frontierOf(c).n}`);
+      if (row) expect(row.textContent).toContain(`Remodel D${frontierOf(c).n}`); // a chip on Head Office until Dungeons takes it
       await r.done(); r.host.remove();
     }
   });
