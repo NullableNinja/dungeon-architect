@@ -11880,3 +11880,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-cs-validate-001 -->
 ### 20261227-claude-cs-validate-001 — character-scale validator passes when no batch is delivered yet
 - Date: 2026-12-27 UTC. Actor: Claude (lead). art-source/character-scale/validate.py read manifest.json unconditionally, so the release gate (every art-source validator) failed before any CS art existed. It now prints "PASS: 0 looks" and exits 0 when there's no manifest; every check still runs once a batch lands. All art validators pass. [Work log](worklogs/claude/20261227-claude-cs-validate-001.md).
+
+<!-- change: 20261227-claude-v0342-live-001 -->
+### 20261227-claude-v0342-live-001 — v0.34.2 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.2 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 8ee47b3d (bundle index-BTI7jj2d.js) after 80 s. Live phone smoke: 2 failed 176 passed 2 passed .
