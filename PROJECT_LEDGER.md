@@ -12473,3 +12473,15 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-053 -->
 ### 20261227-claude-v1-k1-053 — Reverts k1-052: the Site Visit stays a full takeover (lead's ruling, logged in doc 43)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). **Gates:** the CSS is identical to b859d205's (e2e 178 passed, 2 skipped). [Work log](worklogs/claude/20261227-claude-v1-k1-053.md).
+
+<!-- change: 20261227-claude-v1-q3-014 -->
+### 20261227-claude-v1-q3-014 — a11y e2e: measure only once the screen has loaded (live first-run flake); not reproduced
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. The lead's report: two phone a11y tests failed on the live site's first
+  run only, on v0.34.2 and v0.34.6.
+- **Against live, cold browser cache:** 20/20 plain runs and 20/20 throttled runs passed. Not reproduced.
+- **Change:** `a11y.e2e.mjs` waits for fonts, network idle (capped) and on-screen images before each axe and tiny-text
+  check. No check is loosened.
+- **Gates:** a11y.e2e 14/14 against live and 14/14 locally.
+- **Open:** the failure text from the lead's log, to rule out a cold-CDN chunk 404.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-014.md).
+
