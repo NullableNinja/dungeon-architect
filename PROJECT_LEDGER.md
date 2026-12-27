@@ -14166,3 +14166,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: the new tests/a1-fit-crop-callers; tsc 0; vitest 4,306 passed, 0 failed; bundle entry 555,454 / 575,000 (+60 B). Captures: `worklogs/claude/20261227-claude-v1-a1-040-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-040.md).
 - v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
+
+<!-- change: 20261227-claude-v0362-live-001 -->
+### 20261227-claude-v0362-live-001 — v0.36.2 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.2 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages a6fce097 (bundle index-B4TjE0Ic.js) after 80 s. Live phone smoke: 2 failed 193 passed 2 passed .
