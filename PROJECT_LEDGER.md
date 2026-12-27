@@ -9981,7 +9981,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - seller 63.5%.
 - The econ sim takes `ECON2_FEATURES`.
 - Gates: tsc 0; vitest 3684 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-021.md).
-
 <!-- change: 20261226-claude-v1-i2-042 -->
 ### 20261226-claude-v1-i2-042 — I2 wiring: merge v1-build 8a64f0a and E8 rank goal fix
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
@@ -10106,10 +10105,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `63ad545` (S5 unclipped attribute prices, H1 h1-016/017; includes E9's automatic careers via DEMO-1) and E9 (fast-forward of the same; automatic careers: Lv 10+ monsters with no career get a path after every action and once on load; first change free, then 30 gems). Gates: tsc 0; vitest 270 files / 3686 passed / 225 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed (incl. v10-balance doc 41 band with careers). [Work log](worklogs/claude/20261226-claude-v1-i2-043.md).
 
-<!-- change: 20261226-claude-v1-i2-044 -->
-### 20261226-claude-v1-i2-044 — I2 wiring: merge E1b hero step x1.53
-- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
-- Merged E1b `c27bf9b` (lead ruling #4: late hero step back to ×1.53 behind the switch; never-seller wall 48.8% / 49.8% over its 45% floor with both switches on). Gates: tsc 0; vitest 270 files / 3686 passed / 225 skipped / 7 todo / 0 failed (a first run under e2e load timed out help-hub and v092-saves-safety; both pass alone 67/67 and in the clean rerun); LONG_GUARDS 69 passed. Phone e2e at 7b3097f (= v1-build 63ad545): 83/84 normal and 82 + 1 skip / 84 preview; the one failure in each is Q3's new perf-budget.e2e.mjs (no main-thread task over 200 ms at 4× CPU), which still fails run alone (20h raid) in this container: reported to the lead and Q3 as likely environment-bound. [Work log](worklogs/claude/20261226-claude-v1-i2-044.md).
 
 <!-- change: 20261226-claude-demo1-028 -->
 ### 20261226-claude-demo1-028 — demo refresh: S5's free first career change, E1b ×1.53, H1, Q2, v1-features
@@ -10163,21 +10158,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (ef1c1323) and S5 (d1328cdb). S6 1edd052 is held for the Risky ruling. Restored `20261226-claude-v1-s5-029`, which v1-build carried with -028's lines.
 - Gates on 5f55a171: tsc 0; vitest 3,694 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-026.md).
+<!-- change: 20261226-claude-v1-i2-044 -->
+### 20261226-claude-v1-i2-044 — I2 wiring: merge E1b hero step x1.53
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E1b `c27bf9b` (lead ruling #4: late hero step back to ×1.53 behind the switch; never-seller wall 48.8% / 49.8% over its 45% floor with both switches on). Gates: tsc 0; vitest 270 files / 3686 passed / 225 skipped / 7 todo / 0 failed (a first run under e2e load timed out help-hub and v092-saves-safety; both pass alone 67/67 and in the clean rerun); LONG_GUARDS 69 passed. Phone e2e at 7b3097f (= v1-build 63ad545): 83/84 normal and 82 + 1 skip / 84 preview; the one failure in each is Q3's new perf-budget.e2e.mjs (no main-thread task over 200 ms at 4× CPU), which still fails run alone (20h raid) in this container: reported to the lead and Q3 as likely environment-bound. [Work log](worklogs/claude/20261226-claude-v1-i2-044.md).
+
 <!-- change: 20261226-claude-demo1-031 -->
 ### 20261226-claude-demo1-031 — demo refresh: v1-ui round 25, v1-features; the s5-029 ledger block matches v1-ui's
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-ui @ f7336408 (5f55a171) and v1-features @ 4a66474c; ledger only. s5-028, -029 and -030 are byte-identical to v1-ui's. Skipped: none.
 - Evidence: tsc 0; vitest 3701 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-031.md).
 
-<!-- change: 20261226-claude-v1-town-029 -->
-### 20261226-claude-v1-town-029 — Tommy: Competitor Analysis is a Town place; Case Files and Board Meeting in the Directory
-- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), on the lead's urgent request.
-- The Competitor Analysis place shows the visit or the vouchers. It is a to-do when a report waits or a visit can start. Go in opens it in the Company room until S5 gives it a room.
-- New Directory rows for Case Files and Board Meeting, with badges. The Boardroom place no longer double-counts envelopes.
-- Gates: tsc 0; vitest 3,702 passed; town e2e green. [Work log](worklogs/claude/20261226-claude-v1-town-029.md).
-<!-- change: 20261226-claude-v1-i2-045 -->
-### 20261226-claude-v1-i2-045 — I2 wiring: merge v1-build and E4b Nemesis line rotation
-- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
-- Merged `claude/v1-build` (latest) and E4b `4580b1a` (economy v2 line-pool fix: the Nemesis mid-raid line rotates six asides by raids against it; text only in engine/nemesis.ts). Gates: tsc 0; vitest 270 files / 3695 passed / 227 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-045.md).
 <!-- change: 20261226-claude-s6-028 -->
 ### 20261226-claude-s6-028 — S6: merge H1 h1-018 (7b681e49); a Risky raid leads with a free power fix, then the best fix (lead's final rule)
 - Date: 2026-12-26 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, DEMO-1. Supersedes s6-027's "Risky always leads".
@@ -10192,6 +10182,24 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-029 — S6: s6-028's work log Change ID line in the guard's format
 - Date: 2026-12-26 UTC. Actor: Claude (S6). Branch `claude/v1-s6`. Docs only; s6-028 was committed without the ledger guard passing (its work log said "Change ID:" without the leading "- "). Fixed here, with no history rewrite.
 - Gates: ledger guard PASS. [Work log](worklogs/claude/20261226-claude-s6-029.md).
+
+<!-- change: 20261226-claude-v1-i1-027 -->
+### 20261226-claude-v1-i1-027 — I1: S6's final What-next order on Risky (free power fix, then best fix, then chores) over v1-build 2cd23e27
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Fast-forwarded to claude/v1-build 2cd23e27, then merged S6 542a8fc0. whatNext.ts conflict: took S6's final-rule block over the superseded a52a7c6 that v1-build carried.
+- Gates: tsc 0; vitest 3,701 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-027.md).
+
+<!-- change: 20261226-claude-v1-town-029 -->
+### 20261226-claude-v1-town-029 — Tommy: Competitor Analysis is a Town place; Case Files and Board Meeting in the Directory
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), on the lead's urgent request.
+- The Competitor Analysis place shows the visit or the vouchers. It is a to-do when a report waits or a visit can start. Go in opens it in the Company room until S5 gives it a room.
+- New Directory rows for Case Files and Board Meeting, with badges. The Boardroom place no longer double-counts envelopes.
+- Gates: tsc 0; vitest 3,702 passed; town e2e green. [Work log](worklogs/claude/20261226-claude-v1-town-029.md).
+
+<!-- change: 20261226-claude-v1-i2-045 -->
+### 20261226-claude-v1-i2-045 — I2 wiring: merge v1-build and E4b Nemesis line rotation
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` (latest) and E4b `4580b1a` (economy v2 line-pool fix: the Nemesis mid-raid line rotates six asides by raids against it; text only in engine/nemesis.ts). Gates: tsc 0; vitest 270 files / 3695 passed / 227 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-045.md).
 
 <!-- change: 20261226-claude-demo1-032 -->
 ### 20261226-claude-demo1-032 — demo refresh: S7's Competitor Analysis Town place, S6's final Risky rule, v1-features
