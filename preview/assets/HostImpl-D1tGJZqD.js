@@ -1,1 +1,0 @@
-import{Ao as e,Js as t,Rh as n}from"./index-DPD8Jwek.js";import{EventsHub as r}from"./EventsHub-DP_nsFlj.js";var i=t();function a({company:t,act:a}){return!n(`liveEvents`)||!t.liveEvents?.instance||e(t)?null:i.jsx(r,{company:t,act:a})}export{a as default};
