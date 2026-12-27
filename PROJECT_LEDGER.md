@@ -11910,3 +11910,14 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-row2-pr106-sync-001 -->
 ### 20261227-codex-row2-pr106-sync-001 — Reconcile art PR #106
 - Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr106-sync-001.md).
+
+<!-- change: 20261227-codex-row2-vault-tiles-001 -->
+### 20261227-codex-row2-vault-tiles-001 — Row 2 Vault Division tile artwork
+
+- Date: 2026-12-27 UTC. Codex. Topic `codex/row2-vault-tiles` into `claude/v1-a1` at `bc77628a`.
+- Repaints the three existing Vault Division staffed-room, trap and vault tokens in the audited treasury’s oxblood and brass. Each existing key keeps its prior source frame and alpha bounds.
+- The full biome validator passed. The scoped processor encoded three crops, reusing the 13 other runtime crops byte for byte. The decoded source and phone contact checks passed. [Work log](worklogs/codex/20261227-codex-row2-vault-tiles-001.md).
+
+<!-- change: 20261227-codex-row2-pr108-sync-001 -->
+### 20261227-codex-row2-pr108-sync-001 — Reconcile art PR #108
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr108-sync-001.md).
