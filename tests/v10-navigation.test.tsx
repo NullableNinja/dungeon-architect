@@ -261,7 +261,9 @@ describe('V04App navigation', () => {
     await click(document.querySelector('[data-hq="gear"]'));
     await calm();
     expect(title()).toBe('Blacksmith');
-    expect(document.querySelector('.v10-room-back')!.getAttribute('aria-label')).toBe('Back to Head Office'); // opened from Head Office
+    // Opened from Head Office: under the GO bar (one back pattern) the bar's ‹ Back goes there; no second back in the title bar.
+    expect(document.querySelector('.v10-room')!.getAttribute('data-up')).toBe('hq');
+    expect(document.querySelector('.v10-room-back')).toBeNull();
     // A sheet over Gear: Escape closes it and the room stays.
     await click(document.querySelector('.v10-room-help'));
     expect(dialog('Employee Handbook')).toBeTruthy();

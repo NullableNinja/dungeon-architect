@@ -11696,3 +11696,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-047 — K1: nav/places.ts, one name per place, the source of the A–Z and the route table's names; drift test
 - Date: 2026-12-27 UTC. Actor: Claude (K1). The A–Z has 38 entries (aliases collapsed into search words).
 - **Gates:** tsc 0; vitest 4005 passed, 0 failed; entry JS 565,581 / 575,000 (+504 B). [Work log](worklogs/claude/20261227-claude-v1-k1-047.md).
+
+<!-- change: 20261227-claude-v1-k1-048 -->
+### 20261227-claude-v1-k1-048 — K1: one back pattern, the shell's own duplicates (the title bar's ‹, the kit TitleBar's ‹) retire under the GO bar
+- Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.1. The bar's ‹ Back (the back stack) is the only back. `data-up` and `data-back` name where it goes.
+- **Gates:** tsc 0; vitest 4008 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-048.md).

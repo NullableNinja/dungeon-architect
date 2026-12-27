@@ -124,7 +124,11 @@ describe('K1 kit components', () => {
     expect(host.querySelector('.k-footcount')!.textContent).toBe('72 empty posts');
     click(host.querySelector('.k-place .k-btn--primary')); expect(go).toHaveBeenCalledOnce();
     click(host.querySelector('[aria-label="Next place: Treasury"]')); expect(next).toHaveBeenCalledOnce();
-    click(host.querySelector('[aria-label="Back to Town"]')); expect(back).toHaveBeenCalledOnce();
+    // K1 Phase 3 (one back pattern): under the GO bar the title bar draws no ‹ of its own; it names where Back goes and
+    // the back stack (the bar's ‹ Back, the phone's Back, Escape) runs its onBack.
+    expect(host.querySelector('.k-titlebar')!.getAttribute('data-back')).toBe('Town');
+    expect(host.querySelector('.k-titlebar .k-back')).toBeNull();
+    rAct(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }); expect(back).toHaveBeenCalledOnce();
   });
   it('WalletPill: the whole pill opens the wallet; the + can be turned off (LANGUAGE §6b)', () => {
     const open = vi.fn();
