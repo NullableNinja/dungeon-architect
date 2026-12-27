@@ -10763,6 +10763,21 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-055 -->
+### 20261227-claude-demo1-055 — v0.34.0 candidate: the GO bar live for everyone, with K1's, S3's and my e2e fixes; full live e2e 0 failed
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Built on the local branch v034-wip:
+  - demo1-052: I2 3caee79e and K1 e5d1d0cb, which carries 0.34.0 02997415;
+  - demo1-053: the selectRoom GO_BAR room-id check;
+  - then a9689ec5 and v1-build 8665e93d;
+  - S3 @ 28e90625: the Mixer's sticky footer sits above the GO bar (`--gobar-h`), the stopgap `hire` room is retired, recruit tiers are added behind a switch, and Merge all is in;
+  - K1 @ d32c5c82: the raid's roll is announced again under the GO bar.
+- Resolution: features.ts keeps `goBar: true` (0.34.0) and adds S3's `recruitTiers: P`.
+- Evidence:
+  - tsc 0; vitest 4001 passed, 0 failed.
+  - Full e2e, live build with the GO bar on (phone + small): 178 passed, 2 skipped, 0 failed (15.5 min). This clears the five failures found in demo1-052/053: offline:16, raid-room:126 and a11y:50 on small.
+  - Not included: K1's b02fe4fe (an a11y e2e and GO-bar CSS follow-up), which goes in the next round.
+  - [Work log](worklogs/claude/20261227-claude-demo1-055.md).
+
 <!-- change: 20261227-claude-demo1-054 -->
 ### 20261227-claude-demo1-054 — I2's E9 rival ladder, Farm mode and hero roster with Q2's guards, for the preview (goBar stays preview-only; not for a live release)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 1a9af3b9. Merged v1-features @ 3caee79e (E9 c77bbea and Q2 a7fc2cc), with the ledger deduped (63a4fe09).
