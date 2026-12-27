@@ -31,8 +31,8 @@ import { GoBar, GoBarSpacer, goList, runGoTask, useGoTask } from './shell/GoBar'
 import { DefendButton, DefendFix, DefendRiskFix, EverythingIndex, MainBar, RoomBack, RoomHeader } from './Navigation';
 import { BAR, barOf, hqGroups, isTabRoot, PARENT, roomOf, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
-import { coinsFor, Hud } from './shell/Hud';
-import { WalletSheet } from './CurrencySheet'; // v1.0 S4: the five-currency wallet (Gold, Souls, Red Tape, Partners, Gems)
+import { coinsFor, Hud } from './shell/Hud'; // the HUD (its WalletSheet is imported below)
+import { WalletSheet } from './shell/Hud'; // v1.0 S4's five-currency wallet (Gold, Souls, Red Tape, Partners, Gems); K1: a lazy chunk, opened on a tap
 import { HelpMenu } from './help/HelpMenu'; // v1.0 S6: the Menu as the help hub
 import type { PageId } from './help/handbookCore';
 import { TownScreen } from './town/TownScreen';
