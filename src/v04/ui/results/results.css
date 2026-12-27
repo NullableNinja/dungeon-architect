@@ -47,7 +47,7 @@
 .pa-face { width: 34px; height: 34px; margin-right: -10px; border-radius: 50%; overflow: hidden; background: var(--surface-sheet, var(--v9-page-hi)); box-shadow: 0 0 0 2px #fff; }
 .pa-face .v5-char { width: 160%; margin: -8% 0 0 -30%; }
 .pa-up-text { min-width: 0; }
-.pa-up-text b { display: block; font: 900 .85rem/1.2 var(--f-body, var(--v9-body)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pa-up-text b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font: 900 .85rem/1.2 var(--f-body, var(--v9-body)); overflow: hidden; overflow-wrap: anywhere; } /* Q3: the party's name wraps beside the odds stamp */
 .pa-up-text small { display: block; font: 700 .78rem/1.2 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); }
 .pa-verdict { font: 400 1.05rem/1 var(--f-brush, var(--v9-brush)); color: var(--role-crew-ink, var(--v9-teal-dk)); border: 2px solid currentColor; border-radius: 4px; padding: 3px 6px; rotate: -3deg; white-space: nowrap; }
 .pa-verdict[data-level='even'] { color: var(--role-reward-ink, var(--v9-mustard-ink)); }

@@ -337,9 +337,10 @@ function WhyFix({ company, act, why, nextRaid, inDock = false, dockTitle, note }
   </section>;
 }
 
+/** The button's caption. H1 h1-033 (one odds word): the band word exactly as GO and the next card show it, never re-cased. */
 function nextSub(o: RaidOutcome, f: NextForecast | null): string {
   if (!f) return o.newDungeon ? 'A brand-new floor plan' : '';
-  return `${!o.won && f.partyName === o.partyName ? 'Retry' : 'Raid'} ${f.raidNo} · ${f.label.toLowerCase()}`;
+  return `${!o.won && f.partyName === o.partyName ? 'Retry' : 'Raid'} ${f.raidNo} · ${f.label}`;
 }
 
 /** The big Next raid button. Under Auto-continue it fills like a bar and carries a Stop chip. */
