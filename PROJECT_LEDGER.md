@@ -12411,3 +12411,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-053 -->
 ### 20261227-claude-v1-k1-053 — Reverts k1-052: the Site Visit stays a full takeover (lead's ruling, logged in doc 43)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). **Gates:** the CSS is identical to b859d205's (e2e 178 passed, 2 skipped). [Work log](worklogs/claude/20261227-claude-v1-k1-053.md).
+
+<!-- change: 20261227-claude-v1-i1-045 -->
+### 20261227-claude-v1-i1-045 — I1: K1 aac69cab merged (the Site Visit stays a full takeover, per the lead); S5 abb92396 held
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged K1 aac69cab (reverts fb43f4d8). S5 abb92396 is held because it hides the Site Visit backs against the ruling. Entry JS gzip -9 555,529 / 575,000.
+- Gates (live build, goBar on): tsc 0; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-045.md).
