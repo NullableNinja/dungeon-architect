@@ -71,9 +71,10 @@ describe('switch on', () => {
     expect(introTabVisible(c, 'dungeons')).toBe(true);
     expect(introTabVisible(c, 'hq')).toBe(false);
     expect(introAllows(c, 'town_tavern')).toBe(true);
+    expect(introAllows(c, 'town_mixer')).toBe(true);
     expect(introAllows(c, 'town_others')).toBe(false);
     expect(introAllows(c, 'odds_chip')).toBe(false);
-    expect(coachDue(c, 'town-tavern')?.id).toBe('b4.tavern');
+    expect(coachDue(c, 'town-mixer')?.id).toBe('b4.tavern');
 
     // The hire is posted (the Tavern posts it at the best desk) → b5: HQ with Might.
     c = introSync(hire(c, 0));
