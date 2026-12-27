@@ -22,7 +22,8 @@ import { simulatePacing } from '../src/v04/engine/simulate';
 import { StrategyBoard, FineTuningRow } from '../src/v04/ui/StrategyBoard';
 import { CompanyScreen } from '../src/v04/ui/CompanyScreen';
 import { CareerPanel } from '../src/v04/ui/CareerPanel';
-import { walletGuide, CurrencySheet } from '../src/v04/ui/CurrencySheet';
+import { walletGuide } from '../src/v04/ui/CurrencySheet';
+import { CurrencySheet } from '../src/v04/ui/WalletSheet'; // K1: the sheets are a chunk of their own
 import { LeaveConfirm } from '../src/v04/ui/RaidView';
 import { CaseFilesBinder } from '../src/v04/ui/CaseFiles';
 import { caseFilesArtUrl, companyArtUrl, v1ArtUrl } from '../src/v04/ui/art05';

@@ -17,7 +17,7 @@ import { PROJECTS, startTakeover, takeoverRoll } from '../src/v04/engine/project
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import { HomeScreen } from '../src/v04/ui/HomeScreen';
 import { ReviewCeremony } from '../src/v04/ui/results/Stars';
-import { ProjectsHub, TakeoverView } from '../src/v04/ui/results/Projects';
+import { ProjectsHub, TakeoverView } from '../src/v04/ui/results/ProjectsViews';
 import { PKG_A_ART, artUrl, type PkgAArt } from '../src/v04/ui/results/artSlots';
 import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
 beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
