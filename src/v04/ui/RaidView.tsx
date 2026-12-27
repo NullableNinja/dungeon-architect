@@ -45,7 +45,8 @@ import { BoardStage } from './board/BoardStage'; // v0.12: Diorama or Classic (S
 import { EventRaidStrip, armForAuto, useStickerDecor } from './liveEvents/RaidLayer'; // v1.0 E3 live events (off behind features.ts)
 import { keepBoardClear } from './board/sheetClear'; // QA 61 #1
 import { prefersReducedMotion } from './juice/motion';
-import { ManageDrawer, type ManageTarget } from './ManageDrawer';
+import type { ManageTarget } from './ManageDrawer';
+import { ManageDrawerLazy as ManageDrawer } from './lazyScreens'; // K1 (bundle budget): the manage sheet is a chunk, opened on a tap
 import { UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
 
