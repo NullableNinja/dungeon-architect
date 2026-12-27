@@ -13400,3 +13400,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-codex-row2-board-world-001-sync-001 — Synchronize Row 2 four-board review with Claude A1
 - Date: 2026-12-27 UTC. Actor: Codex. PR #114 now includes Claude A1 through `b0fa028a`.
 - Kept both ledger histories and the exact published board pixels and runtime scope. [Work log](worklogs/codex/20261227-codex-row2-board-world-001-sync-001.md).
+
+<!-- change: 20261227-codex-row2-board-world-002 -->
+### 20261227-codex-row2-board-world-002 — Row 2 board graphics for the five later HQ biomes
+- Date: 2026-12-27 UTC. Actor: Codex. Repainted The Server Pits, Inhuman Resources, the Brand Pit, Hall of Litigation and the Executive Floor on `codex/row2-board-late-hq`.
+- The five full board kits and tile atlases preserve their existing registration and IDs. Their classic views use the new kit floors. The scoped processor verified 230 outputs and both stock library validators passed. [Work log](worklogs/codex/20261227-codex-row2-board-world-002.md).
