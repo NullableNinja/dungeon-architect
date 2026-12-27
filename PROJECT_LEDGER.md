@@ -12109,3 +12109,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-049 -->
 ### 20261227-claude-v1-k1-049 — K1: evidence shot for the one back pattern (a drill-in title bar under the GO bar, 390×844)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). Evidence only. [Work log](worklogs/claude/20261227-claude-v1-k1-049.md).
+
+<!-- change: 20261226-claude-v1-town-052 -->
+### 20261226-claude-v1-town-052 — Town: one back pattern under the GO bar (the feature overlay's ‹ Town hides)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), K1's phase 3.1 via I1. A preview feature opened full screen in the Town (the Store, the Bestiary, the Endless Dungeon) shows no back button of its own while `goBar` is on. It is on the back stack (`useBack`), so the bar's ‹ Back closes it. With the switch off, ‹ Town stays. Gates: tsc 0; vitest passes (town 29/29). [Work log](worklogs/claude/20261226-claude-v1-town-052.md).
+
+<!-- change: 20261226-claude-v1-town-053 -->
+### 20261226-claude-v1-town-053 — Town: the feature overlay counts as an open sheet, so the GO bar's ‹ Back is live over it
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), from E4b's report.
+- `useDrawerHold(!!feature)` sits beside the overlay's existing `useBack`. V04App's canBack now sees a sheet open in the Town, so the bar's ‹ Back closes the overlay (or steps back inside the entry first). Battle playback and memos also wait for it.
+- Gates: tsc 0; town 29/29. [Work log](worklogs/claude/20261226-claude-v1-town-053.md).
