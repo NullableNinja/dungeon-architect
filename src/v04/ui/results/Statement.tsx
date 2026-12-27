@@ -52,6 +52,7 @@ import { NemesisStatement, directiveRow } from '../special/Special';
 import { FirstLossPointer, HandPlayInvite } from '../guide/Cues';
 import { AUTO_LOSS_PAUSE, LossPause, lossPauseRead } from '../ux2/LossPause';
 import { armTapShield } from '../shell/tapShield'; // REX29-03
+import { GO_RAID_IDS, usePagePrimary } from '../shell/GoBar'; // K1: one red primary per screen
 import { StopCue, stopReason } from '../ux2/StopCue';
 import { Term } from '../help/Help';
 import { markSeen } from '../help/seen';
@@ -336,17 +337,22 @@ function WhyFix({ company, act, why, nextRaid, inDock = false, dockTitle, note }
   </section>;
 }
 
+/** The button's caption. H1 h1-033 (one odds word): the band word exactly as GO and the next card show it, never re-cased. */
 function nextSub(o: RaidOutcome, f: NextForecast | null): string {
   if (!f) return o.newDungeon ? 'A brand-new floor plan' : '';
-  return `${!o.won && f.partyName === o.partyName ? 'Retry' : 'Raid'} ${f.raidNo} · ${f.label.toLowerCase()}`;
+  return `${!o.won && f.partyName === o.partyName ? 'Retry' : 'Raid'} ${f.raidNo} · ${f.label}`;
 }
 
 /** The big Next raid button. Under Auto-continue it fills like a bar and carries a Stop chip. */
 function NextButton({ label, sub, countdown, onGo, onStop, secondary = false }: { label: string; sub: string; countdown: number; onGo: () => void; onStop?: () => void; /** a fix is the primary (Q1-001) */ secondary?: boolean }) {
   const auto = countdown > 0;
   const filled = auto ? ((AUTO_NEXT_SECONDS - countdown + 1) / AUTO_NEXT_SECONDS) * 100 : 0;
+  // K1 / lead ruling (one red primary per screen, GO owns it): while GO shows Defend or Resume raid this button does the
+  // same thing, so it goes secondary; otherwise it stays red and marks itself so GO turns neutral.
+  const page = usePagePrimary(GO_RAID_IDS);
+  const red = !secondary && page.primary;
   return <div className="pa-next-wrap">
-    <button type="button" className={`${secondary ? 'v4-secondary' : 'v4-primary'} pa-next`} data-auto-next={auto ? countdown : undefined} onClick={onGo}
+    <button type="button" className={`${red ? 'v4-primary' : 'v4-secondary'} pa-next`} {...(red ? page.mark : {})} data-auto-next={auto ? countdown : undefined} onClick={onGo}
       aria-label={auto ? `${label}: starts when the bar fills, in ${countdown} seconds. Tap to start now` : undefined}>
       {auto && <span className="pa-fill" aria-hidden="true" style={{ width: `${filled}%` }} />}
       <span className="pa-next-label"><b>{label}</b>{auto ? <small className="v5-autonext">Auto-continue · next raid in {countdown}…</small> : sub && <small>{sub}</small>}</span>
