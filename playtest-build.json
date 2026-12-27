@@ -1,12 +1,12 @@
 {
-  "version": "0.35.2",
-  "milestone": "Old tab bar removed, dead CSS (-1.4 KB), villain gate approved",
+  "version": "0.35.3",
+  "milestone": "GO fixes: envelope loop, away sheet, popups above the bar; raid wallet and names",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "1574e184043c68f8b2f4eb7ae0b4cf437143fb84",
-  "sourceTree": "10b0503c708247fe7ee68955f2a0a6e7d016b210",
-  "automatedTests": { "passed": 4119, "total": 4119, "skipped": 246, "phoneSmoke": "174/174" },
+  "sourceCommit": "d289f7a6e4c7d85f05a42c4872dd2b66583ae147",
+  "sourceTree": "a55b2a3ef4484ccd351416b4ef69c9a0a2faf835",
+  "automatedTests": { "passed": 4125, "total": 4125, "skipped": 246, "phoneSmoke": "178/178" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "e6bc931e"
+  "previousDeployment": "202e2731"
 }

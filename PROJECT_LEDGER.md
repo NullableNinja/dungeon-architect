@@ -10801,6 +10801,31 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-074 -->
+### 20261227-claude-demo1-074 — v0.35.3: I1 round 50 (bf4b8318), S2 1c1206b7 (raid wallet 44 px, party name wraps), H1 b1f6e9b4 (GO never dead-loops on the Board Meeting or acts behind the away sheet), K1 89e3d09d (tall popups stay above the bar; GO shows the full task); the v0.35.2 release merged back
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 703137da (demo1-073 with the lead's C1 fixes), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: focused-ptolemy @ 1574e184, v1-ui @ bf4b8318, s2 @ 1c1206b7, h1 @ b1f6e9b4 and k1 @ 89e3d09d.
+- Fixes:
+  - V04App: kept the goBar-less `useGoTask` call and took H1's `onCollect` handler.
+  - S2's 1c1206b7 still read `featureOn('goBar')`, a switch K1 retired, so tsc failed. RaidView now drops the in-page ‹ Dungeons for good (the GO bar's ‹ Back leaves the raid). tests/s2-raid-hud asserts that it is absent instead of toggling the retired switch; this follows the removal and skips nothing.
+  - TownScreen: removed a duplicate `featureOn` import from the merge.
+- Version 0.35.3 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4125 passed, 0 failed.
+  - Entry JS 549,153; liveJs 816,210 / 950,000; allJs 921,146 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-074.md).
+
+<!-- change: 20261227-claude-demo1-073 -->
+### 20261227-claude-demo1-073 — v0.35.2 addition: the lead's C1 fixes (v1-lead-c1fix 995df7b0: preview pill 44 px tap target, the service-worker registration resolving to nothing); the v0.35.1 release merged back
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 0110561f (demo1-072), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: focused-ptolemy (the v0.35.1 live record) and commit 995df7b0. Only the ledger conflicted. Still 0.35.2.
+- Evidence:
+  - tsc 0; vitest 4120 passed, 0 failed.
+  - Entry JS 549,095; liveJs 816,214; allJs 921,154.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-073.md).
+
 <!-- change: 20261227-claude-demo1-072 -->
 ### 20261227-claude-demo1-072 — v0.35.2: I1 v1-ui 047a4d9c (K1 ad2ebc0b: the legacy tab bar and the goBar switch deleted; TownScreen keeps featureOn for S7's ClearanceLine), K1 621a9f07 (dead CSS, −1.4 KB)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 59b01e3e.
@@ -12677,6 +12702,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.35.1.
 - Merged K1 ad2ebc0b and v1-build f975c97c. Restored TownScreen's featureOn import, folded into the merge. Entry JS 549,108; liveJs 816,202 / 950,000; allJs 921,152 / 1,100,000.
 - Gates: tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e live 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 178 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-052.md).
+
 <!-- change: 20261227-claude-v1-k1-057 -->
 ### 20261227-claude-v1-k1-057 — Dead legacy-bar CSS removed, with no visual change (lead's job)
 - Date: 2026-12-27 UTC. Actor: Claude (K1), routed through I1.
@@ -12687,6 +12713,48 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0351-live-001 — v0.35.1 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.1 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages e6bc931e (bundle index-CfwgOIx3.js) after 70 s. Live phone smoke: 178 passed .
+
+<!-- change: 20261227-claude-c1-fixes-001 -->
+### 20261227-claude-c1-fixes-001 — C1 findings that the lead owns: the preview pill tap target and service-worker registration resolving to nothing
+- Date: 2026-12-27 UTC. Actor: Claude (lead). From Q3's triage of ChatGPT's C1 playthrough (docs/qa/v1/c1-triage on claude/v1-q3).
+- (1) ui/preview: the "New · N" pill was a 24 px tap target. The button is now var(--tap) = 44 px tall; the visible 24 px pill is drawn by ::before, and top moves 48→38 px, so it looks and sits exactly as before. Measured at 390×844 on the 20 h preview save: box 66.9×44 at y 38; capture checked.
+- (2) platform/pwa.ts: registerServiceWorker threw "reading 'waiting'" when register() resolved to undefined (runners or policies that stub service workers). It now returns null, like the rejected path. New test in v1-platform; it failed before the guard and passes after.
+- Gates: tsc 0; v1-platform + v1-preview-hub pass. [Work log](worklogs/claude/20261227-claude-c1-fixes-001.md).
+
+
+<!-- change: 20261227-claude-v1-i1-053 -->
+### 20261227-claude-v1-i1-053 — I1: K1 621a9f07 (dead legacy-bar CSS), lead c1fix 995df7b0 and v1-build 50e14c33 merged; Q3's C1 bugs B1/B2 → H1 and B3 → K1 routed
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged K1 621a9f07, claude/v1-lead-c1fix 995df7b0 and v1-build 50e14c33. Entry JS 549,106; entry CSS 102,469; liveJs 816,220 / 950,000; allJs 921,164 / 1,100,000.
+- Gates (live build): tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-053.md).
+
+<!-- change: 20261227-claude-v1-s2-038 -->
+### 20261227-claude-v1-s2-038 — S2 raid HUD (C1 triage): the gold wallet is a 44 px target; the party name wraps instead of clipping; the in-page back goes under the GO bar
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on Q3's C1 report. Q3's phone-findings for both items pass at phone and small (preview). [Work log](worklogs/claude/20261227-claude-v1-s2-038.md).
+
+<!-- change: 20261227-claude-h1-031 -->
+### 20261227-claude-h1-031 — GO never dead-loops or acts behind the away sheet (Q3's B1 and B2, from the C1 playthrough of v0.35.1)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). Q3's triage (docs/qa/v1/c1-triage on claude/v1-q3 9b2d883a). The lead is copied.
+- **B1, the loop:** "Open a sealed envelope" only went to the Notice Board, so every GO tap re-offered it (300 taps, no progress on 8 h, 20 h and 40 h).
+  - `engine/nextTask.ts`: the envelope task opens the envelope (`openEnvelope`, go `{ apply: true }`), and is not offered while it cannot be opened (`openBlock`: a directive still in force).
+  - `ui/shell/GoBar.tsx` (K1's): a go-there task whose place is already on screen is not offered again; "Answer the Board's letter" is the player's choice, so on the Notice Board GO moves on.
+- **B2, GO behind the away sheet:** 4 GO taps equipped gear and spent 368K gold with "While you were away" still up.
+  - GoBar: while Defend reads 'collect' (the away sheet is up), GO's task is "Collect all" and nothing else. V04App passes `onCollect`, which banks the haul and closes the sheet (as the sheet's own button does).
+  - The aria-modal part is R4's, via I1.
+- Evidence: tests/h1-go-loops.test.ts (4 cases) failed before. Browser walk on the 20 h save at 390×844 (normal build):
+  - the first tap read "Collect all" (702,748 → 911,891 gold, sheet closed);
+  - then Equip, Strategy Board, training, "Open a sealed envelope" (opened), training, "Answer the Board's letter" (to the Notice Board), "Seat a Director in the Chair", Defend, the raid: no repeat, no page errors.
+  - perf-budget.e2e's runner now presses GO's `away-collect` too (it only pressed Defend or Resume, so it stuck behind the sheet).
+  - Gates: tsc 0; vitest 4131 passed; e2e both sizes 178 passed (with the perf runner fixed), 2 skipped; perf-budget 20 h median 96 / 84 ms. [Work log](worklogs/claude/20261227-claude-h1-031.md).
+
+<!-- change: 20261227-claude-v1-k1-058 -->
+### 20261227-claude-v1-k1-058 — GO bar layout: a tall popup keeps its buttons above the bar (C1 B3); GO's task line shows the price (C1 finding #1)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), from Q3's triage of C1. `.ds-popup` is capped at the height above the bar; GO's task wraps to two lines inside the same 60 px button. New e2e `k1-gobar-layout` (both checks failed before, pass now).
+- **Gates:** tsc 0; vitest 4119 passed, 0 failed; e2e live 182 passed, 2 skipped. B2 (GO behind the away sheet) needs a lead ruling; the work log has the recommendation. [Work log](worklogs/claude/20261227-claude-v1-k1-058.md).
+<!-- change: 20261227-claude-v0352-live-001 -->
+### 20261227-claude-v0352-live-001 — v0.35.2 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.2 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 202e2731 (bundle index-Dxy5t-vu.js) after 70 s. Live phone smoke: 178 passed .
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -13072,3 +13140,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 1574e184043c68f8b2f4eb7ae0b4cf437143fb84 (tree 10b0503c708247fe7ee68955f2a0a6e7d016b210) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 4119 tests (246 skipped), phone smoke 174/174. Previous deployment e6bc931e.
 - Milestone: Old tab bar removed, dead CSS (-1.4 KB), villain gate approved
 - Evidence: [work log](worklogs/claude/20261227-claude-v0352-publish-001.md); live verification follows.
+
+<!-- change: 20261227-claude-v0353-publish-001 -->
+### 20261227-claude-v0353-publish-001 — Publish v0.35.3 to GitHub Pages
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.3 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source d289f7a6e4c7d85f05a42c4872dd2b66583ae147 (tree a55b2a3ef4484ccd351416b4ef69c9a0a2faf835) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 4125 tests (246 skipped), phone smoke 178/178. Previous deployment 202e2731.
+- Milestone: GO fixes: envelope loop, away sheet, popups above the bar; raid wallet and names
+- Evidence: [work log](worklogs/claude/20261227-claude-v0353-publish-001.md); live verification follows.
