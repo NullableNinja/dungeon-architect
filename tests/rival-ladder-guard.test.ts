@@ -3,9 +3,11 @@
 //  1. a trip's gold per minute stays below a frontier raid's, at every frontier (doc 54 §8's raid: slot 4, 70% wins, at
 //     4×; a trip is about 4 min of player time at 4×);
 //  2. Market Share is at most +100% by level 1,000 (inclusive; only first clears of 10th levels pay), and a realistic
-//     40 h player has about +5–15%;
-//  3. ladder pace (re-ruled 2026-12-27): class 1 (Startups) cleared in 6–12 h of play, classes 2–10 in 20–45 h each; the
-//     rival never more than ~10 levels past the company (the level a trip attempts minus E9's matchedLevel);
+//     40 h player has +10–25% (re-ruled 2026-12-27);
+//  3. ladder pace (re-ruled twice, 2026-12-27): one trip = one level; class 1 (Startups) cleared in 15–25 h of play,
+//     classes 2–10 in 20–45 h each; the rival never more than ~10 levels past the company (attempted − matchedLevel);
+//  3b. difficulty bites (lead, 2026-12-27): first-try wins 85–95% on ordinary levels, 45–70% on every 10th level (the CEO
+//     trip), 35–60% on a new class's first level; matched − best ≤ 15 levels;
 //  4. Intel stays spendable (no pile), and buys little (re-ruled): Intel earned in 40 h buys ≤ 8 legendary forges and
 //     ≤ 25 rare/epic Mixer recruits;
 //  5. the Head Office ledger (lead, 2026-12-27): ≤ +50% all gold in total, ≤ +15% by 40 h; separate from Market Share's +100%.
@@ -35,13 +37,15 @@ interface Study {
   ladderStudy(seed: string, hours: number, everyMin?: number): {
     trips: { h: number; level: number; won: boolean; vsRaid: number; matched: number }[];
     checkpoints: { h: number; best: number; matched: number; share: number; intel: number; intelEarned: number; cheapest: number }[];
-    classH: (number | null)[]; maxAhead: number;
+    classH: (number | null)[]; maxAhead: number; maxBehind: number;
     class1H: number | null; laterPerClassH: number | null; forges: number; recruits: number; ledgerPct: number;
   };
 }
 const engine = Object.values(import.meta.glob('../src/v04/engine/rivalLadder.ts', { eager: true }))[0] as Partial<RivalLadder> | undefined;
 const L: RivalLadder | null = engine?.LADDER && engine.rivalPower && engine.milestonePct && engine.classOf && engine.ladderGold && engine.HQ_BONUSES && engine.buyHqBonus ? engine as RivalLadder : null;
-const sim = Object.values(import.meta.glob('../tools/sim/rivalLadderStudy.ts', { eager: true }))[0] as Study | undefined;
+// Lazy: the study imports E9's engine, so it is loaded only when the engine is here.
+const simLoad = Object.values(import.meta.glob('../tools/sim/rivalLadderStudy.ts'))[0];
+const sim = L && simLoad ? await simLoad() as Study : undefined;
 const S: Study | null = L && sim?.ladderStudy ? sim : null;
 const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
 /** E9's switch id (cast: it is not in this branch's FeatureId union until E9's engine lands). */
@@ -127,23 +131,46 @@ describe.runIf(S && env.LONG_GUARDS)('the rival ladder in play (LONG_GUARDS: the
   it('guard 1: no trip the player plays pays a raid’s gold per minute', () => {
     for (const r of runs()) expect(Math.max(...r.trips.map(t => t.vsRaid))).toBeLessThan(1);
   }, 1_800_000);
-  it('guard 2: Market Share at 40 h is +5–15% (median of 8 seeds)', () => {
+  it('guard 2: Market Share at 40 h is +10–25% (median of 8 seeds; re-ruled 2026-12-27)', () => {
     const shares = runs().map(r => r.checkpoints.at(-1)!.share).sort((a, b) => a - b);
     const med = (shares[3]! + shares[4]!) / 2;
-    expect(med).toBeGreaterThanOrEqual(5);
-    expect(med).toBeLessThanOrEqual(15);
+    expect(med).toBeGreaterThanOrEqual(10);
+    expect(med).toBeLessThanOrEqual(25);
   }, 1_800_000);
-  it('guard 3 (re-ruled): class 1 cleared in 6–12 h of play (median), classes 2+ at 20–45 h a class, no trip more than 10 levels past the matched level', () => {
+  it('guard 3 (re-ruled): class 1 cleared in 15–25 h of play (median), classes 2+ at 20–45 h a class, no trip more than 10 levels past the matched level', () => {
     const med = (xs: number[]) => { const v = [...xs].sort((a, b) => a - b); return (v[(v.length - 1) >> 1]! + v[v.length >> 1]!) / 2; };
     for (const r of runs()) expect(r.maxAhead).toBeLessThanOrEqual(10);
-    // A run that never clears level 100 in 40 h counts as 40 h (over the band).
+    // A run that never clears level 100 in 40 h counts as 40 h (over the band). One trip is one level (Tommy).
     const c1 = med(runs().map(r => r.class1H ?? 40));
-    expect(c1).toBeGreaterThanOrEqual(6);
-    expect(c1).toBeLessThanOrEqual(12);
+    expect(c1).toBeGreaterThanOrEqual(15);
+    expect(c1).toBeLessThanOrEqual(25);
     // Classes 2+: hours per 100 levels past level 100 when 10+ were cleared, else the whole run's pace.
     const later = med(runs().map(r => r.laterPerClassH ?? (40 - r.trips[0]!.h) / Math.max(1, r.checkpoints.at(-1)!.best) * 100));
     expect(later).toBeGreaterThanOrEqual(20);
     expect(later).toBeLessThanOrEqual(45);
+  }, 1_800_000);
+  it('guard 3b (lead): difficulty bites: first-try wins 85–95% on ordinary levels, 45–70% on 10th levels, 35–60% on a class’s first level', () => {
+    const pools: Record<'ordinary' | 'tenth' | 'classFirst', [number, number]> = { ordinary: [0, 0], tenth: [0, 0], classFirst: [0, 0] };
+    for (const r of runs()) {
+      const seen = new Set<number>();
+      for (const t of r.trips) {
+        if (seen.has(t.level)) continue;
+        seen.add(t.level);
+        const p = t.level > 1 && t.level % 100 === 1 ? pools.classFirst : t.level % 10 === 0 ? pools.tenth : pools.ordinary;
+        p[0] += t.won ? 1 : 0; p[1] += 1;
+      }
+    }
+    const pct = ([w, n]: [number, number]) => 100 * w / Math.max(1, n);
+    expect(pct(pools.ordinary)).toBeGreaterThanOrEqual(85);
+    expect(pct(pools.ordinary)).toBeLessThanOrEqual(95);
+    expect(pct(pools.tenth)).toBeGreaterThanOrEqual(45);
+    expect(pct(pools.tenth)).toBeLessThanOrEqual(70);
+    expect(pools.classFirst[1]).toBeGreaterThan(0);
+    expect(pct(pools.classFirst)).toBeGreaterThanOrEqual(35);
+    expect(pct(pools.classFirst)).toBeLessThanOrEqual(60);
+  }, 1_800_000);
+  it('guard 3c (lead): the company never runs more than 15 levels past the ladder (matched − best ≤ 15 at every trip)', () => {
+    for (const r of runs()) expect(r.maxBehind).toBeLessThanOrEqual(15);
   }, 1_800_000);
   it('guard 4: Intel stays spendable: the cheapest buy costs at most a trip’s Intel, and with greedy spending the pile stays within 5 trips’ Intel', () => {
     for (const r of runs()) {
@@ -165,8 +192,9 @@ describe.runIf(S && env.LONG_GUARDS)('the rival ladder in play (LONG_GUARDS: the
 
 describe.runIf(!L)('the rival ladder (waiting on E9’s rivalLadder engine in v1-build)', () => {
   it.todo('guard 1: a trip’s gold per minute < a frontier raid’s at every frontier D1–D200, every level 1–1,000');
-  it.todo('guard 2: Market Share ≤ +100% inclusive by level 1,000; only 10th levels pay; a realistic 40 h player has +5–15% (LONG, 8 seeds)');
-  it.todo('guard 3: class 1 in 6–12 h of play, classes 2+ in 20–45 h each; attempted level − matched level ≤ 10 (LONG, 8 seeds)');
+  it.todo('guard 2: Market Share ≤ +100% inclusive by level 1,000; only 10th levels pay; a realistic 40 h player has +10–25% (LONG, 8 seeds)');
+  it.todo('guard 3: class 1 in 15–25 h of play, classes 2+ in 20–45 h each; attempted level − matched level ≤ 10 (LONG, 8 seeds)');
+  it.todo('guard 3b: first-try wins 85–95% ordinary, 45–70% every 10th level, 35–60% a class’s first level; matched − best ≤ 15 (LONG, 8 seeds)');
   it.todo('guard 4: the cheapest Intel buy costs at most a trip’s Intel; greedy spending keeps the pile within 5 trips’ Intel (LONG, 8 seeds)');
   it.todo('guard 4: Intel earned in 40 h buys ≤ 8 legendary forges and ≤ 25 rare/epic recruits (LONG, 8 seeds)');
   it.todo('guard 5: the Head Office ledger ≤ +50% all gold in total, ≤ +15% by 40 h (fast + LONG)');
