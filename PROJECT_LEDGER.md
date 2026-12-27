@@ -11597,3 +11597,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Route table:** the Item file row drops to 2 taps; the Boardroom loses its `wrong`.
 - **Bundle:** S5's `competitor.ts` would put the entry bundle 16 KB over budget, so the card reads the save; "Run Level N" waits for a leaf read.
 - Gates: tsc 0; vitest 4,001 passed; town, a11y, nav-depth and tabs e2e 92/94 before the Branch Offices step fix, then town 6/6 live and in preview. [Work log](worklogs/claude/20261226-claude-v1-town-051.md).
+
+<!-- change: 20261226-claude-v1-town-052 -->
+### 20261226-claude-v1-town-052 — Town: one back pattern under the GO bar (the feature overlay's ‹ Town hides)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), K1's phase 3.1 via I1. A preview feature opened full screen in the Town (the Store, the Bestiary, the Endless Dungeon) shows no back button of its own while `goBar` is on. It is on the back stack (`useBack`), so the bar's ‹ Back closes it. With the switch off, ‹ Town stays. Gates: tsc 0; vitest passes (town 29/29). [Work log](worklogs/claude/20261226-claude-v1-town-052.md).
