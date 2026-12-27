@@ -12731,3 +12731,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - then Equip, Strategy Board, training, "Open a sealed envelope" (opened), training, "Answer the Board's letter" (to the Notice Board), "Seat a Director in the Chair", Defend, the raid: no repeat, no page errors.
   - perf-budget.e2e's runner now presses GO's `away-collect` too (it only pressed Defend or Resume, so it stuck behind the sheet).
   - Gates: tsc 0; vitest 4131 passed; e2e both sizes 178 passed (with the perf runner fixed), 2 skipped; perf-budget 20 h median 96 / 84 ms. [Work log](worklogs/claude/20261227-claude-h1-031.md).
+
+<!-- change: 20261227-claude-v1-k1-058 -->
+### 20261227-claude-v1-k1-058 — GO bar layout: a tall popup keeps its buttons above the bar (C1 B3); GO's task line shows the price (C1 finding #1)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), from Q3's triage of C1. `.ds-popup` is capped at the height above the bar; GO's task wraps to two lines inside the same 60 px button. New e2e `k1-gobar-layout` (both checks failed before, pass now).
+- **Gates:** tsc 0; vitest 4119 passed, 0 failed; e2e live 182 passed, 2 skipped. B2 (GO behind the away sheet) needs a lead ruling; the work log has the recommendation. [Work log](worklogs/claude/20261227-claude-v1-k1-058.md).
