@@ -10810,6 +10810,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-090 -->
+### 20261227-claude-demo1-090 — v0.36.2: H1 1cfd6cee (GO mirrors an open surface's primary) and E6 e67d1318 (the Act 1 Tavern mark waits), version 0.36.2
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-089 (c8625dbc: tsc 0; vitest 4380/0; live e2e 195/3/0; LONG 36; entry 556,897; allJs 958,324). The bump was the lead's order.
+- Merged:
+  - H1 1cfd6cee (h1-038, the overlay B2 extension): clean apart from the ledger.
+  - E6 e67d1318: `b11.heroes` waits while the acts keep the Tavern closed; the Forge coach mark stays inert behind buildingLevels P. This branch also carries E6's earlier acts flip, 1e95a956.
+- Conflicts:
+  - E6's own acts and intro test files took E6's newest side: v1-acts, v1-acts-ui, v1-intro-engine, v1-intro-staging.
+  - features.ts, v1-features (all seven live) and h1-loss-advice (H1's version) kept HEAD.
+- Ledger: no id lost against any parent; 1 duplicate block dropped.
+- Version 0.36.1 → 0.36.2.
+- Evidence: tsc 0. The 12 touched test files: 176 passed. Full gates are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-090.md).
+
 <!-- change: 20261227-claude-demo1-089 -->
 ### 20261227-claude-demo1-089 — v0.36.2 round: building levels (preview-only) from H1, K1, S3, S5, S7 and S2, merged onto v0.36.1
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Local branch v0362-wip on e05a4a77 (demo1-088). The version stays 0.36.1 until the lead asks for the bump.
@@ -13608,11 +13621,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-043 -->
 ### 20261227-claude-v1-s2-043 — S2 (Dungeons page): K1's shared Expand section sits under the board-first header (renders nothing until buildingLevels registers the engine)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on K1's request. HomeScreen.tsx is S7's file (board-first branch, through I1). K1's a0e9693f is cherry-picked alone, not its tip with the features flip. [Work log](worklogs/claude/20261227-claude-v1-s2-043.md).
-<!-- change: 20261227-claude-v1-i1-058 -->
-### 20261227-claude-v1-i1-058 — I1: H1 a39efc07 merged (one odds word per raid: engine/odds oddsWord); K1 97dab8ba dropped before push (its expected-failure e2e passes on a transient count)
-- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
-- Merged H1 a39efc07. K1 97dab8ba was sent back with the settled-state log (2 red primaries) and the poll cause. Entry JS 549,407.
-- Gates (live build): tsc 0; typecheck 0; vitest 4,132 passed, 0 failed; e2e phone + small 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-058.md).
 <!-- change: 20261227-claude-v1-e6-034 -->
 ### 20261227-claude-v1-e6-034 — C3 acts: arrival cards wait for other modals; e2e harness reads act cards on every page
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session, C3). I2's preview e2e blocker (19 red with acts on).
