@@ -12586,3 +12586,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged claude/v1-lead-ticker 9f00f09b, K1 a8bec80d, S2 c9f21f06 and E9 d0c18af6. Entry JS 550,198 / 575,000; liveJs 818,129 / 950,000; allJs 923,221 / 1,100,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,127 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-050.md).
+
+<!-- change: 20261227-claude-v1-s2-037 -->
+### 20261227-claude-v1-s2-037 — S2 raid chrome (preview): with E3's live-event strip up, the raid's rows close up so the board keeps ≥ 0.55; the duplicate GO-bar min-height rule goes (K1's stays)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's item via I1. Preview raid-room phone + small 10 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-037.md).
