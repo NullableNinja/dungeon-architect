@@ -10801,6 +10801,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-070 -->
+### 20261227-claude-demo1-070 — v0.35.1: I1 v1-ui 0e3735fc (K1 a8bec80d liveJs/allJs budget, S2 c9f21f06 ClearanceLine target, S2 6d7a620c preview raid board share)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base f975c97c (v0.35.0), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: v1-ui @ 0e3735fc (ledger auto-resolved). `leapfrog: P`. Version 0.35.1 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4127 passed, 0 failed.
+  - Entry JS 550,191 / 575,000; liveJs 818,099 / 950,000; allJs 923,194 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-070.md).
+
 <!-- change: 20261227-claude-demo1-069 -->
 ### 20261227-claude-demo1-069 — v0.35.0 additions: the lead's ticker fix (v1-lead-ticker 9f00f09b), K1's bundle pass 3c19db31, E9's gauge a11y d0c18af6; the v0.34.9 release merged back
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-068 (I1 d4176ced). The e2e run on d01a8718 was stopped to take these additions in the same round.
@@ -12601,6 +12611,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-ticker-name-001 -->
 ### 20261227-claude-ticker-name-001 — raid ticker: accessible name contains its visible text
 - Date: 2026-12-27 UTC. Actor: Claude (lead; owns system/RaidTicker.tsx from Package D). The ticker button's aria-label ("Headline. Why Tap for the next.") didn't contain its visible text ("Headline" + "Why" with no space), so axe's label-content-name-mismatch (WCAG 2.5.3) fired whenever the a11y check caught a ticker card on screen. That's I1's finding, exposed by Q3's settled() waits (-014). Fix: no aria-label; the name is the visible text with a space between headline and why, plus a hidden "Tap for the next." (.a11y-sr). Test: pkgD-ticker asserts there's no aria-label and the name contains "headline why" and ends with the hint (failed before the fix). Evidence: phone a11y.e2e ×6 with Q3's waits, 42/42 passed; tsc 0. [Work log](worklogs/claude/20261227-claude-ticker-name-001.md).
+
 <!-- change: 20261227-claude-v1-k1-054 -->
 ### 20261227-claude-v1-k1-054 — Bundle total-size pass: allJs −14,971 (937,647 → 922,676), entry −5,471, no behaviour change
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's bundle job. Raw content JSON ships minified (build plugin); lootPools stops being bundled twice; the Bestiary drops unused JSON keys; four live-events chunks become one; the game screens join the hub; a ladder trip loads the engine with the Site Visit screen.
@@ -12608,6 +12619,34 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e9-055 -->
 ### 20261227-claude-v1-e9-055 — SideGauge: the meter is named ("Hero lead") so axe passes on Head Office; an axe test covers the gauge and the clearance line
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead). Full vitest 4033 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-055.md).
+
+<!-- change: 20261227-claude-v1-k1-055 -->
+### 20261227-claude-v1-k1-055 — Bundle budget split (lead's ruling): `liveJs` ≤ 950,000, `allJs` ≤ 1,100,000
+- Date: 2026-12-27 UTC. Actor: Claude (K1). **Measured:** liveJs 816,930 · allJs 922,676 · 13 of 59 chunks preview-only. Logged in docs/43 and in the baseline doc's §9. [Work log](worklogs/claude/20261227-claude-v1-k1-055.md).
+
+<!-- change: 20261227-claude-v1-s2-036 -->
+### 20261227-claude-v1-s2-036 — S2 fix (preview): the clearance line goes to the Tavern's Competitor Analysis, not the Mixer
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on I1's report. navigateTo({ room: 'tavern', section: 'competitor' }), as S7's Town card. [Work log](worklogs/claude/20261227-claude-v1-s2-036.md).
+
+<!-- change: 20261227-claude-v1-i1-050 -->
+### 20261227-claude-v1-i1-050 — I1: lead's ticker fix with Q3's a11y waits, K1's total-size pass (−15 KB allJs; liveJs/allJs budgets), S2 ClearanceLine target, E9 SideGauge name
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged claude/v1-lead-ticker 9f00f09b, K1 a8bec80d, S2 c9f21f06 and E9 d0c18af6. Entry JS 550,198 / 575,000; liveJs 818,129 / 950,000; allJs 923,221 / 1,100,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,127 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-050.md).
+
+<!-- change: 20261227-claude-v1-s2-037 -->
+### 20261227-claude-v1-s2-037 — S2 raid chrome (preview): with E3's live-event strip up, the raid's rows close up so the board keeps ≥ 0.55; the duplicate GO-bar min-height rule goes (K1's stays)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's item via I1. Preview raid-room phone + small 10 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-037.md).
+
+<!-- change: 20261227-claude-v1-i1-051 -->
+### 20261227-claude-v1-i1-051 — I1: S2 6d7a620c merged (preview raid board share); preview raid-room + a11y 24/24
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged S2 6d7a620c. Entry JS 550,195; liveJs 818,116 / 950,000; allJs 923,214 / 1,100,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,127 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. Preview raid-room + a11y: 24 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-051.md).
+<!-- change: 20261227-claude-v0350-live-001 -->
+### 20261227-claude-v0350-live-001 — v0.35.0 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 8293f2d3 (bundle index-DuD6HaoY.js) after 70 s. Live phone smoke: 178 passed .
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -12979,3 +13018,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source f975c97c432879ddeabf1c9fca001bbdf3834467 (tree a370c08ac5b8dadad5c42bd2863c5c952bdcd0f8) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 4127 tests (246 skipped), phone smoke 174/174. Previous deployment a7375d04.
 - Milestone: Raid ticker screen-reader fix, -15 KB bundle pass, leapfrog gauge and clearance (preview)
 - Evidence: [work log](worklogs/claude/20261227-claude-v0350-publish-001.md); live verification follows.
+
+<!-- change: 20261227-claude-v0351-publish-001 -->
+### 20261227-claude-v0351-publish-001 — Publish v0.35.1 to GitHub Pages
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.1 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source b2ab79791d1d7f70623a5f994912743820a429a9 (tree da1252a11ed13c86bcd67d87f3a662a3a2ee57b5) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 4127 tests (246 skipped), phone smoke 174/174. Previous deployment 8293f2d3.
+- Milestone: Budget split, preview raid fit, clearance line target
+- Evidence: [work log](worklogs/claude/20261227-claude-v0351-publish-001.md); live verification follows.

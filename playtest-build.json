@@ -1,12 +1,12 @@
 {
-  "version": "0.35.0",
-  "milestone": "Raid ticker screen-reader fix, -15 KB bundle pass, leapfrog gauge and clearance (preview)",
+  "version": "0.35.1",
+  "milestone": "Budget split, preview raid fit, clearance line target",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "f975c97c432879ddeabf1c9fca001bbdf3834467",
-  "sourceTree": "a370c08ac5b8dadad5c42bd2863c5c952bdcd0f8",
+  "sourceCommit": "b2ab79791d1d7f70623a5f994912743820a429a9",
+  "sourceTree": "da1252a11ed13c86bcd67d87f3a662a3a2ee57b5",
   "automatedTests": { "passed": 4127, "total": 4127, "skipped": 246, "phoneSmoke": "174/174" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "a7375d04"
+  "previousDeployment": "8293f2d3"
 }
