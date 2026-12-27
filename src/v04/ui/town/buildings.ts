@@ -24,6 +24,7 @@ import { frontierOf } from '../defend';
 import { inTray } from '../hq/inTray';
 import { DEFAULT_WINDOW, levelAllPlan, totalTakings } from '../../engine/branches';
 import { TOWN_EXTRAS } from './extras';
+import { requestCrew, requestTempAgency } from './requests';
 import { vouchersHeld } from '../../engine/siteVisitSave';
 import { todaysJobLine } from '../../engine/liveEvents/summary';
 import type { NavTarget } from '../rooms';
@@ -181,7 +182,7 @@ export const BUILDINGS: readonly Building[] = [
         sub: ready ? 'Claim it before the day ends' : (() => { const j = todaysJobLine(c); return j && !j.done ? `Today’s Job: ${j.text} · ${j.progress} of ${j.target}` : undefined; })(),
         meter: { label: `${claimed} of ${all} jobs claimed`, value: all ? claimed / all : 0 }, frames: { notes: Math.min(3, Math.max(0, all - claimed)) } };
     } },
-  { id: 'mergers', name: 'HR', district: 'main', target: { room: 'crew' }, feature: 'merging',
+  { id: 'mergers', name: 'HR', district: 'main', target: { room: 'crew' }, prepare: () => requestCrew('merge'), feature: 'merging', // opens the merger review
     state: c => {
       const ready = c.raid ? 0 : autoMergeMonsters(c).merges.length;
       return { status: ready ? `${plural(ready, 'merger')} ready` : 'No mergers ready', count: ready ? `${ready} ready` : undefined, sub: ready ? 'Three of a kind make one stronger' : undefined };
@@ -194,7 +195,7 @@ export const BUILDINGS: readonly Building[] = [
     state: c => { const price = chestPrice(c, 'supply');
       return { status: `Supply Crate · ${abbreviate(price)} gold`, frames: { crates: price > 0 ? Math.min(3, Math.floor(c.gold / price)) : 3 } }; } },
   { id: 'store', name: 'Store', district: 'industrial', target: null, extra: 'store', state: extraState('store') },
-  { id: 'tempagency', name: 'Temp Agency', district: 'industrial', target: { room: 'dungeons' }, feature: 'temp_agency',
+  { id: 'tempagency', name: 'Temp Agency', district: 'industrial', target: { room: 'dungeons' }, prepare: requestTempAgency, feature: 'temp_agency', // opens the Temp Agency
     state: c => { const f = frontierOf(c); const empty = c.raid?.dungeon === f.n ? 0 : emptyDesks(dungeonOf(c, f.n), c);
       return { status: empty ? `${plural(empty, 'empty post')} at Dungeon ${f.n}` : 'Every post is filled', sub: empty ? 'A temp fills a post for one raid' : undefined }; } },
   { id: 'clinic', name: 'Occupational Health', district: 'industrial', target: null,
@@ -206,7 +207,7 @@ export const BUILDINGS: readonly Building[] = [
       const env = isUnlocked(c, 'board_meetings') && !previewOnly(c, 'board_meetings') ? envelopesHeld(c, now) : 0;
       return { status: `${abbreviate(c.souls)} souls for the Strategy Board`, frames: { envelope: env ? 1 : 2 } };
     } },
-  { id: 'training', name: 'Careers', district: 'uptown', target: { room: 'crew' }, feature: 'careers',
+  { id: 'training', name: 'Careers', district: 'uptown', target: { room: 'crew' }, prepare: () => requestCrew('careers'), feature: 'careers', // Crew, filtered to career-ready
     state: c => { const n = c.monsters.filter(m => !m.career && m.level >= CAREER_UNLOCK_LEVEL).length;
       return { status: n ? `${plural(n, 'career')} to choose` : 'No careers to choose', count: n ? `${n} ready` : undefined, frames: { desks: n ? 2 : 1 } }; } },
   { id: 'shareholders', name: 'Buyout', district: 'uptown', target: { room: 'company', company: 'buyout' }, feature: 'buyout',
