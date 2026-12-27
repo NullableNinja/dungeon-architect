@@ -13692,3 +13692,21 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; vitest 4332 passed, 0 failed.
   - Preview phone e2e on I2's 617c6276 with this patch: 95 passed, 2 skipped, 2 failed (was 13). Both are S7's Town specs: town:119 (the Blacksmith card's ready "Expand · 70.0K" is docs/92's rule) and town:135 (a Notice Board card shows in D1). Reported.
   - [Work log](worklogs/claude/20261227-claude-h1-039.md).
+
+<!-- change: 20261227-claude-v1-k1-066 -->
+### 20261227-claude-v1-k1-066 — A toast already showing steps back while a popup or takeover holds the screen (the level-up toast no longer covers the unlock memo's title)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), Q3's C1 rerun via I1. In shell/overlay.ts `settle`, the toast returns to the front of the queue and shows again after. The stacked modals (a) are diagnosed and with the lead, H1 and S2.
+- **Gates:** tsc 0; k1-overlay-toast 3/3; vitest: only the known 24 flip files; e2e live 193 passed, 3 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-066.md).
+
+<!-- change: 20261227-claude-v1-k1-067 -->
+### 20261227-claude-v1-k1-067 — Building levels: the section's interface stays as the page owners copied it (a0e9693f); H1's engine is adapted in kit/expand/fromEngine.ts (registerBuildingsEngine)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). Supersedes k1-065. S2's, S3's and S5's copies and S7's Town cards merge cleanly; the integration makes one call, which also registers buildingExtra. k1-expand and k1-expand-engine 12/12; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-k1-067.md).
+
+<!-- change: 20261227-claude-v1-k1-068 -->
+### 20261227-claude-v1-k1-068 — Building levels: the Blacksmith's gear tier caps Treasury chest rarity (uncommon < Lv 3, rare Lv 3, epic Lv 4, none Lv 5); identity with the switch off
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's definition. engine/treasury.ts `chestCap` = the lower of dropCap and the building hook, which `registerBuildingsEngine` sets; pity is held. Q2 is asked to check early chest value.
+- **Gates:** tsc 0; k1-chest-tier 7/7, k1-expand-engine 6/6; vitest: only the known 24 flip files; e2e (chest and Blacksmith specs) 84 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-068.md).
+
+<!-- change: 20261227-claude-v1-k1-069 -->
+### 20261227-claude-v1-k1-069 — The Directory's A to Z locked rows pass contrast (the faded opacity removed; tokens only)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), at the lead's request. `.v10-index-row.locked` dropped `opacity: .8` (3.81:1 → the token's own contrast); new e2e `k1-index-contrast` (it fails on the old CSS). [Work log](worklogs/claude/20261227-claude-v1-k1-069.md).
