@@ -10763,6 +10763,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-057 -->
+### 20261227-claude-demo1-057 — version 0.34.1 (the lead's instruction): the K1-only round on top of v0.34.0
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). The lead said: "Ship the K1-only round as v0.34.1 when e2e is 0 failed (bump to 0.34.1)." This commit only changes package.json and package-lock.json, from 0.34.0 to 0.34.1, on 6994e496 (demo1-056).
+- Evidence:
+  - tsc 0; vitest 4001 passed, 0 failed after the bump.
+  - Full live e2e on 6994e496 (goBar on): 178 passed, 2 skipped, 0 failed. The version string does not change behaviour.
+  - [Work log](worklogs/claude/20261227-claude-demo1-057.md).
+
 <!-- change: 20261227-claude-demo1-056 -->
 ### 20261227-claude-demo1-056 — K1 b02fe4fe (the v0.34.0 release head: a11y e2e and GO-bar CSS follow-up) on the v0.34 candidate
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base f2b8ae18. Merged k1 @ b02fe4fe, which is also `claude/focused-ptolemy-0g8hln`, the v0.34.0 release branch.
