@@ -1,0 +1,1 @@
+import{_h as e}from"./index-B4TjE0Ic.js";var t=e=>Math.floor((Math.max(1,Math.floor(e))-1)/100),n=e=>e<2?2:e<5?3:e<8?4:5;function r(n){let r=Math.max(0,Math.floor(n.rivalLadder?.best??0));return Math.min(10,Math.max(e(n),r>0?t(Math.min(r,1e3))+1:0))}var i=(e,n)=>t(n)<r(e),a=(e,r)=>i(e,r)?null:`Opens at Tavern Lv ${n(t(r))}`;export{i as n,r,a as t};
