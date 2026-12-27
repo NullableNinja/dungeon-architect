@@ -12124,3 +12124,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-031 -->
 ### 20261227-claude-v1-s2-031 — R2/S2 bundle: Special Projects' hub and views are a lazy chunk; only the chip ships in the entry (entryJs −3.6 KB gzip)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on K1's note. No behaviour change. entryJs 574,286 → 570,689 gzip. [Work log](worklogs/claude/20261227-claude-v1-s2-031.md).
+
+<!-- change: 20261227-claude-h1-029 -->
+### 20261227-claude-h1-029 — the statement's loss dock reads nextTask: every next-step screen now has one ranking source
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead: "one source, even where they agree today".
+  - `results/Statement.tsx`: the dock's fix is `nextTask(…, 1)[0]` when its tier is `loss` (was `nextSteps(…)[0]` when it was an `advice:` row). Both are `lossFix`, so the shown fix does not change.
+  - With h1-028 (Shift report), no UI file ranks with `nextSteps` / `uxNextSteps` any more (nowSteps' batching aside).
+- Evidence: a source-contract test in tests/h1-next-task.test.ts (no UI file calls nextSteps/uxNextSteps). It failed on Statement.tsx before; tsc 0; vitest 4092 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-029.md).

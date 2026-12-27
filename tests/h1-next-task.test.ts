@@ -120,3 +120,15 @@ describe('a registered task source (leapfrog)', () => {
     expect(nextTask(c, NOW, TODAY, 10).map(t => t.id)).toEqual(before.map(t => t.id));
   });
 });
+
+// H1 (20261227-claude-h1-029, the lead: "one source, even where they agree today"): every next-step surface reads
+// nextTask. The engine's nextSteps is nextTask's input, never a screen's.
+describe('nextTask is the one ranking source for the screens', () => {
+  it('no UI file ranks with nextSteps / uxNextSteps (Statement\'s loss dock, the Shift report, the Now card, What-next)', () => {
+    const files: string[] = [];
+    const walk = (d: string) => { for (const e of readdirSync(d, { withFileTypes: true }) as { name: string; isDirectory(): boolean }[]) { const p = `${d}/${e.name}`; if (e.isDirectory()) walk(p); else if (/\.tsx?$/.test(e.name)) files.push(p); } };
+    walk('src/v04/ui');
+    const offenders = files.filter(f => f !== 'src/v04/ui/ux2/nowSteps.ts' && /\b(uxNextSteps|nextSteps)\s*\(/.test(readFileSync(f, 'utf8')));
+    expect(offenders).toEqual([]);
+  });
+});
