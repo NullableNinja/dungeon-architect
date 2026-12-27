@@ -13783,3 +13783,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-069 — I2 wiring: Town test: v1-build's pins plus S7's building-levels case
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - tests/v1-town.test.tsx: v1-build's file (DEMO-1's v0.36.1 pins: intro and acts off per test, intro on for the D1 case) plus S7 f5811d02's new building-levels Town test and its buildings import. Taking S7's whole file in the merge had dropped DEMO-1's pins (the D1 case failed with acts live: no Tavern). [Work log](worklogs/claude/20261226-claude-v1-i2-069.md).
+
+<!-- change: 20261226-claude-v1-i2-070 -->
+### 20261226-claude-v1-i2-070 — I2 wiring: hold K1's Expand registration: the Dungeons Expand breaks board-first in preview
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Took out the registerBuildingsEngine line from i2-068 (S3's registerBuildingGates stays). With the engine registered, S2's Expand section under the Dungeons header (3d0a0d46) renders in preview and the board falls below Tommy's board-first share: dungeons-first.e2e.mjs:88 412x915 0.384 (> 0.55) and :99 fresh 0.213 (> 0.55). Preview e2e on d513ea05 was 96 passed, 2 skipped, 2 failed; live 98/1/0. The Expand sections stay blank until S2 places or collapses the Dungeons one; H1's grandfathered engine, S7's Town levels and S3's gates are unaffected. [Work log](worklogs/claude/20261226-claude-v1-i2-070.md).

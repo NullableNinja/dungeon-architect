@@ -114,9 +114,7 @@ import { ladderRoot, useLadder } from './system/ladder'; // Package D §7: the r
 import { Segment } from './system/primitives';
 import { clockOf, liveEventsTick } from './liveEvents/eager'; // v1.0 E3 live events: a stub; the tick loads lazily while the switch is on (bundle budget)
 import { LiveEventsHost } from './liveEvents/LiveEventsHost';
-import * as BL from '../engine/buildings'; // H1 h1-035 docs/92
 import { finishBuildingUpgrades, buildingsOn, buildingExtra } from '../engine/buildings'; // H1 h1-035 docs/92
-import { registerBuildingsEngine } from './kit/expand/fromEngine'; // K1 k1-067/068: Expand sections, Town levels, Blacksmith chest cap
 import { registerBuildingGates } from '../engine/buildingGates'; // S3 s3-059: the Mixer's tier gates
 registerBuildingGates({ on: buildingsOn, extra: buildingExtra }); // I2: inert with `buildingLevels` off (gates.on() reads the switch)
 
@@ -249,7 +247,6 @@ export function V04App() {
   if (typeof document !== 'undefined' && document.documentElement.dataset.motion !== motionMode()) setMotionChoice(settings.motion);
   useEffect(() => { setMotionChoice(settings.motion); }, [settings.motion]);
   useEffect(() => { installPress(); }, []);
-  useEffect(() => registerBuildingsEngine(featureOn('buildingLevels') ? BL : null), []); // I2: K1's Expand, behind `buildingLevels`
   // NavTarget.section: the page may be a lazy chunk, so look for its section for up to 3 s, then scroll it into view once
   useEffect(() => {
     if (!pageSection || typeof document === 'undefined') return;
