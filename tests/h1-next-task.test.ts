@@ -1,0 +1,73 @@
+// H1 (20261226-claude-h1-022, the lead's ruling on Tommy's approved navigation case study): one next-task engine behind
+// GO, the Now card, What-next, the in-tray and the fix dock. Ranked: resume a raid · the loss fix · on Risky a free
+// power fix, then the best fix · claimables · the best one-tap upgrade · start the next raid.
+// @ts-ignore -- Node built-ins for the fixtures; the browser project has no Node types.
+import { readFileSync, readdirSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { lossFix } from '../src/v04/engine/advice';
+import { nextTask, type TaskTier } from '../src/v04/engine/nextTask';
+import { dismissOutcome } from '../src/v04/engine/raid';
+import { decodeSave } from '../src/v04/engine/save';
+import { staffAll } from '../src/v04/engine/staffing';
+import { uxNextTask } from '../src/v04/ui/ux2/nowSteps';
+import type { CompanyState } from '../src/v04/engine/company';
+
+const NOW = Date.UTC(2026, 11, 26, 12), TODAY = '2026-12-26';
+const load = (f: string) => decodeSave(readFileSync(`tests/fixtures/saves/${f}.json`, 'utf8'))!;
+const TIERS: TaskTier[] = ['resume', 'loss', 'risky', 'claim', 'upgrade', 'raid'];
+const SAVES: string[] = (readdirSync('tests/fixtures/saves') as string[]).filter(f => f.endsWith('.json')).map(f => f.replace(/\.json$/, '')).sort();
+
+describe('nextTask on every golden save', () => {
+  it.each(SAVES)('%s: ranked by tier, unique, runnable, cached', (f: string) => {
+    const c = load(f);
+    const list = nextTask(c, NOW, TODAY, 3);
+    expect(list.length, 'GO always has a task').toBeGreaterThan(0);
+    expect(list.length).toBeLessThanOrEqual(3);
+    const tiers = list.map(t => TIERS.indexOf(t.tier));
+    expect([...tiers].sort((a, b) => a - b), 'in rank order').toEqual(tiers);
+    expect(new Set(list.map(t => t.id)).size, 'no task twice').toBe(list.length);
+    for (const t of list) {
+      expect(t.title.length, t.id).toBeGreaterThan(0);
+      expect(t.sub.length, t.id).toBeGreaterThan(0);
+      expect(t.text).toBe(t.title);
+      if ('apply' in t.go) { expect(t.apply, `${t.id} does it in one tap`).toBeTypeOf('function'); expect(() => t.apply!(c)).not.toThrow(); }
+    }
+    expect(nextTask(c, NOW, TODAY, 3), 'cached per state').toBe(list);
+    if (c.raid) expect(list[0]).toMatchObject({ id: 'resume-raid', tier: 'resume', go: { resume: true } });
+    else expect(list.some(t => t.id === 'resume-raid')).toBe(false);
+    const ux = uxNextTask(c, NOW, TODAY, 3);
+    expect(ux.map(t => t.tier)).toEqual(list.map(t => t.tier));
+  });
+});
+
+describe('the rules', () => {
+  it('after a loss (8 h, the report up or filed), the first task is the statement\'s fix', () => {
+    const c = load('8h');
+    expect(c.lastOutcome && !c.lastOutcome.won).toBe(true);
+    for (const x of [c, { ...dismissOutcome(c), lossStreak: 1 }]) { // a real loss sets lossStreak (this fixture predates it)
+      const [first] = nextTask(x, NOW, TODAY);
+      expect(first).toMatchObject({ tier: 'loss', title: lossFix(x)!.title, go: { apply: true } });
+    }
+  });
+  it('Risky with a free power fix listed: that fix comes first, ahead of a paid best fix and of Collect (1 h)', () => {
+    const c: CompanyState = { ...staffAll(load('1h')).company, lastOutcome: null, lossStreak: 0, gold: 5000 };
+    const list = nextTask(c, NOW, TODAY);
+    expect(list[0]!.tier).toBe('risky');
+    expect(list[0]!.free, `${list[0]!.id} is free`).toBe(true);
+    const collect = list.findIndex(t => t.id === 'collect');
+    if (collect >= 0) expect(collect).toBeGreaterThan(0);
+  });
+  it('a fresh company: the empty boss room (Risky) leads; Defend is offered last when there is room', () => {
+    const list = nextTask(load('fresh'), NOW, TODAY, 3);
+    expect(list[0]!.tier).toBe('risky');
+    expect(list[0]!.id).toMatch(/^boss-desk:|^free-hire|^post-idle/);
+    const big = nextTask(load('fresh'), NOW, TODAY, 6);
+    expect(big.at(-1)!.tier === 'raid' || big.length === 6).toBe(true);
+  });
+  it('nothing urgent: Defend is still a task (GO never goes blank)', () => {
+    for (const f of ['v022-40h', 'state-buyout']) {
+      const list = nextTask(load(f), NOW, TODAY, 6);
+      if (!load(f).raid) expect(list.some(t => t.tier === 'raid' || t.tier === 'upgrade' || t.tier === 'claim'), f).toBe(true);
+    }
+  });
+});

@@ -10135,6 +10135,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - The statement's "biggest fix", `nextSteps`' first row, whatNext's `oddsFixLeads` and HelpMenu's strengthNote all read these; ux2 `batchStep` no longer rebatches that `advice:train` row into a training round.
   - S6's whatNext.ts and HelpMenu.tsx: one line each (told S6).
 - Evidence: the new 20 h test failed on the old code (report up: "Train 2 levels: all five to Lv 60"; filed: the Chair); tsc 0; full vitest 3695 passed; LONG_GUARDS 62 passed; phone e2e 83 passed, 1 skipped. [Work log](worklogs/claude/20261226-claude-h1-018.md).
+
+<!-- change: 20261226-claude-h1-019 -->
+### 20261226-claude-h1-019 — the live build ignores `?features=` (preview build and vitest only), for v0.33.1
+- Date: 2026-12-26 UTC. Actor: Claude (H1). The lead's ruling on my v0.33 readiness note: a shared link could switch store, currencyMerge or econV2 on in the live game and change a save.
+  - `features.ts` (lead's file, at the lead's request): `fromQuery` applies only when `QUERY_SWITCHES` (`VITE_PREVIEW=1` or vitest's `MODE === 'test'`).
+  - `bestiary.e2e.mjs`: the Bestiary walk (which loads `?features=bestiary`) runs in the preview build, where it passes on both sizes. The normal build now checks that `?features=bestiary,store,endless,liveEvents` leaves those places out of the Town directory. That check failed on 15086596 and passes now.
+- Evidence: tsc 0; full vitest 3695 passed; phone e2e both sizes 164 passed, 2 skipped (the normal Hire-handbook skip on each size). [Work log](worklogs/claude/20261226-claude-h1-019.md).
 <!-- change: 20261226-claude-v1-e4b-012 -->
 ### 20261226-claude-v1-e4b-012 — The Nemesis's mid-raid line rotates (no repeat in a session under economy v2)
 - Date: 2026-12-26 UTC. Actor: Claude (E4b), lead assignment via Q2.
@@ -10166,6 +10173,26 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-031 — demo refresh: v1-ui round 25, v1-features; the s5-029 ledger block matches v1-ui's
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-ui @ f7336408 (5f55a171) and v1-features @ 4a66474c; ledger only. s5-028, -029 and -030 are byte-identical to v1-ui's. Skipped: none.
 - Evidence: tsc 0; vitest 3701 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-031.md).
+
+<!-- change: 20261226-claude-h1-020 -->
+### 20261226-claude-h1-020 — perf: odds never block a paint (live raid odds per gate state; loss advice finished in idle time)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's urgent ruling on S2's profile and Q3's A/B. h1-016's `raidOddsLive` replayed 4 whole scratch raids on every raid step (20 h longest task 189–210 ms at 4× CPU), and the loss advice ran ~7 odds reads in the statement's first paint.
+  - `engine/odds.ts`: live reads are keyed on what a fight reads (the raid minus moves and screens, `bones` included, plus the crew objects), with the sims in the key (fixes I1's sims bug). They are built one scratch raid at a time (`raidOddsStep`). `nextRaidOdds` files the doors read, so the HUD's first read is free.
+  - `setOddsBudget(0)` (main.tsx, browser only): no scratch raid runs inside a task. A pending read returns null, and every surface falls back to its pre-odds read. Reads finish one scratch raid per idle callback, then `oddsVersion` moves (at most 8 times in 5 s).
+  - `advice.ts`: the power order is cached per state, each candidate's applied company is kept, and an unfinished ranking or strengthNote is never cached or shown. `ui/useOddsVersion.ts` is read by the statement, loss pause, Menu, Now, the best-fix dock, the Defend dock and the Defend read.
+- Evidence (4× CPU, 3 runs each):
+  - 20 h raid longest task: 74 / 92 / 117 ms (perf-budget), 84 / 82 / 123 (probe); v1-build 2cd23e27: 172 / 297 / 166.
+  - 8 h loss statement visible at 989 / 740 / 715 ms after reload (v1-build: 1193 / 1276 / 1439), its render task 94–128 ms (v1-build: 287–469, then 570–810 for strengthNote).
+  - Unit tests: tests/h1-odds-budget.test.ts.
+  - Gates: tsc 0; vitest 3713 passed; LONG 62 passed; e2e both sizes 164 passed, 2 skipped. [Work log](worklogs/claude/20261226-claude-h1-020.md).
+
+<!-- change: 20261226-claude-h1-021 -->
+### 20261226-claude-h1-021 — a raid in progress or paused: "Resume the raid" comes first everywhere
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ruling on Tommy's v0.33 screenshot: a paused raid ("Resume Raid in…"), and Now said "Seat a Director in the Chair · Free".
+  - `nextSteps` leads with `resume-raid` ("Resume the raid at <dungeon>", go `{ resume: true }`) whenever `c.raid` is set.
+  - runStep and the Now card go back in through Defend's Resume (`setResumeHandler`, registered by V04App).
+  - whatNext uses the same words.
+- Evidence: tests/h1-resume-first.test.ts (7 raid saves) failed before the change; help-hub updated to the new words. Gates as h1-020. [Work log](worklogs/claude/20261226-claude-h1-021.md).
 
 <!-- change: 20261226-claude-v1-town-029 -->
 ### 20261226-claude-v1-town-029 — Tommy: Competitor Analysis is a Town place; Case Files and Board Meeting in the Directory
@@ -10233,12 +10260,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - [Work log](worklogs/claude/20261226-claude-v1-q3-009.md).
 
 
-<!-- change: 20261226-claude-h1-019 -->
-### 20261226-claude-h1-019 — the live build ignores `?features=` (preview build and vitest only), for v0.33.1
-- Date: 2026-12-26 UTC. Actor: Claude (H1). The lead's ruling on my v0.33 readiness note: a shared link could switch store, currencyMerge or econV2 on in the live game and change a save.
-  - `features.ts` (lead's file, at the lead's request): `fromQuery` applies only when `QUERY_SWITCHES` (`VITE_PREVIEW=1` or vitest's `MODE === 'test'`).
-  - `bestiary.e2e.mjs`: the Bestiary walk (which loads `?features=bestiary`) runs in the preview build, where it passes on both sizes. The normal build now checks that `?features=bestiary,store,endless,liveEvents` leaves those places out of the Town directory. That check failed on 15086596 and passes now.
-- Evidence: tsc 0; full vitest 3695 passed; phone e2e both sizes 164 passed, 2 skipped (the normal Hire-handbook skip on each size). [Work log](worklogs/claude/20261226-claude-h1-019.md).
 <!-- change: 20261226-claude-v1-q2-034 -->
 ### 20261226-claude-v1-q2-034 — Q2: ship gate #3 green on LONG (172/172) with econV2 + currencyMerge on; smoke 89.9 / 83.0%, wall 48.8 / 49.8%, rank catch-up ≤ 0.32 h
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 608f84d1 (E1b c27bf9b0, ×1.53) + E9 16367dcb.
@@ -10787,6 +10808,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Removed: the departments grid, the stacked rows, the search box, and the duplicate Branch Offices drawer on Company.
 - The in-tray and one "Elsewhere" chip row stay until their buildings take them.
 - Gates: tsc 0; vitest 3,711 passed; phone e2e 83/83; small 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-037.md).
+
 <!-- change: 20261227-claude-s6-042 -->
 ### 20261227-claude-s6-042 — S6: the Notice Board summary is a leaf module (notices/summary.ts) for the Town card's bundle budget
 - Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → S7, I1.
@@ -10797,3 +10819,29 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-two-sides-001 -->
 ### 20261227-claude-two-sides-001 — Doc 43: two sides (the corporation runs both), auto only after a clear, rival-ladder tuning rulings
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Three decision rows in docs/43_V1_PLAN.md: Tommy's two-games-in-one direction (the corporation builds dungeons and recruits heroes, and wins either way; sides feed and leapfrog each other); auto-play only after a clear, on both sides; the lead's rival-ladder tuning rulings from Q2's sims. Spec: the "Two sides" section of the navigation case study. Docs only. [Work log](worklogs/claude/20261227-claude-two-sides-001.md).
+
+<!-- change: 20261227-claude-h1-022 -->
+### 20261227-claude-h1-022 — nextTask: the one next-task engine behind GO (Now card wired; What-next and the fix dock to follow)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ruling on Tommy's approved navigation case study.
+  - `engine/nextTask.ts`: `nextTask(c, now, today, max = 3): Task[]`. `Task` extends NextStep with `title`, `sub` and `tier`.
+  - Ranked: resume a raid · the loss fix (`lossFix`) · on Risky (an empty boss room or Long odds) a free power fix, else the best fix · claimables (Collect, Briefing, Case Files, promotion) · upgrades (free power, the Branch buy that pays back soonest, the best paid fix) · `Defend <dungeon>` (go `{ defend: true }`).
+  - Cached per state, and never cached from unfinished odds reads.
+  - `uxNextTask` (ui/ux2/nowSteps.ts) adds the Now card's batching; the Now card reads it.
+  - `branchTask` and `relocateStep` are now the engine's (whatNext and the Now card call them). runStep and the Now card run `{ resume }` and `{ defend }` through one Defend handler (`setDefendHandler`).
+  - Bundle: `strengthNote` moved to `engine/strengthNote.ts` (only the lazy statement reads it) and the odds budget code was compacted. The entry JS is 574,976 / 575,000 gzip; v1-build is 572,636.
+- Evidence: tests/h1-next-task.test.ts (all 31 golden saves: tier order, unique, every apply runs, cached; plus the rules); tsc 0; vitest 3845 passed; LONG 62 passed; e2e both sizes 176 passed, 2 skipped. [Work log](worklogs/claude/20261227-claude-h1-022.md).
+
+<!-- change: 20261227-claude-s6-043 -->
+### 20261227-claude-s6-043 — S6: merge H1 h1-022 (nextTask, a67f8ab2) and v1-build 46859ae9; What-next reads the one next-task engine
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, H1, DEMO-1.
+- Merged `claude/v1-build` 46859ae9 and `claude/v1-h1` a67f8ab2 (merge, not rebase). The ledger keeps both sides; no duplicate change ids.
+- whatNext.ts is now a thin wrapper, down from 240 to 124 lines: the step and the rows under it are `uxNextTask(c, now, today, 3)`. Kept: Ready for Dungeon N above everything, the raid's wait reason, the event row third, the report row second, the loss context line and the promotion Wait bar. Removed: riskyFix, bossFix and spareGuard, defendFix, oddsFixLeads, FREE_FIX and RISKY_FREE, and branchRow. That ranking lives in engine/nextTask.
+- help-hub: the order-pinning tests are replaced by one contract (What-next's rows equal uxNextTask's on every fixture) plus Q1's behaviours (Defend blocked: one fix that unblocks it; Risky: never a claim first; after a loss: the loss fix).
+- Gates: tsc 0; vitest 282 files, 3898 passed, 0 failed; entry JS 574,700 gzip (budget 575,000; H1 measured 574,976 before); perf-budget-bundle passes. [Work log](worklogs/claude/20261227-claude-s6-043.md).
+
+<!-- change: 20261227-claude-s6-044 -->
+### 20261227-claude-s6-044 — S6: the Menu sheet's body (answer card, search) is a lazy chunk (lead: bundle budget)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → lead, DEMO-1, I1. The lead approved option (a).
+- New src/v04/ui/help/HubSheet.tsx holds HelpHub, NextCard, the Wait bar, hub.css and the lazy HubMore. HelpMenu.tsx keeps only the HUD button, the drawer and the lazy Where did it go? sheet. The sheet is prefetched on idle after mount, and again on pointerdown.
+- Entry JS gzip: 574,700 → 573,775 (−925 B; −1,201 B since H1's 574,976). I estimated 2–3 KB; the answer's whatNext stays in the entry through K1's GoBar.
+- Gates: tsc 0; vitest 282 files, 3898 passed, 0 failed; perf-budget-bundle passes. [Work log](worklogs/claude/20261227-claude-s6-044.md).

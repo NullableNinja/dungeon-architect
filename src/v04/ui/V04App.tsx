@@ -1,4 +1,6 @@
 import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { setDefendHandler } from './help/runStep'; // H1 h1-021, h1-022
+import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { newCompany, type CompanyState } from '../engine/company';
 import { newPlayerCompany } from '../engine/newPlayer'; // v0.8 WP-03
 import { clockInOnOpen, stampInterim } from '../engine/firstSession'; // v0.8 WP-03; v0.31 hotfix 006: clock in on open
@@ -497,9 +499,10 @@ export function V04App() {
   const deferred = useDeferredValue<CompanyState | typeof IN_RAID>(company.raid ? IN_RAID : company, DEFER_FIRST_READ ? IN_RAID : undefined);
   const later = deferred === IN_RAID ? company : deferred;
   const front = frontierOf(later.lastOutcome ? dismissOutcome(later) : later);
+  const oddsV = useOddsVersion(); // H1 h1-020: the Defend read once its odds are in
   const preview = useMemo(() => (deferred === IN_RAID || later.raid ? null : previewRaid(later, front.n)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [deferred === IN_RAID, !!later.raid, front.n, front.raidsWon, front.cleared, later.seed, later.counters.raids, later.dungeons, later.monsters, later.inventory, later.attributes, later.soulLevels, later.talents, later.rank, later.directors, later.division]);
+    [deferred === IN_RAID, !!later.raid, front.n, front.raidsWon, front.cleared, later.seed, later.counters.raids, later.dungeons, later.monsters, later.inventory, later.attributes, later.soulLevels, later.talents, later.rank, later.directors, later.division, oddsV]);
   const defendNow = defendState(company, { awayPending: awayOpen, threat: preview?.threat, party: preview?.party });
   const defend = useCallback(() => {
     const s = defendState(latest.current, { awayPending: awayOpen });
@@ -511,6 +514,8 @@ export function V04App() {
     act(c => runDefend(c, defendState(c, { awayPending: s.mode === 'collect' }), Date.now()), 'card');
     setRaidOpen(true);
   }, [act, awayOpen, closeAway]);
+  // H1 h1-021: the Now card's and the Menu's "Resume the raid" rows go back in through Defend's Resume.
+  useEffect(() => { setDefendHandler(defend); return () => setDefendHandler(null); }, [defend]); // H1 h1-022: nextTask's Defend row
   const fix = () => {
     const f = defendNow.fix;
     if (!f) return;
