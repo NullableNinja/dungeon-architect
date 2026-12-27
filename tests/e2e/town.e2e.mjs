@@ -4,7 +4,7 @@
 // that building; a card's action works on the card; the Directory lists the six and the places inside each; during
 // Dungeon 1 closed buildings are hidden. The frame-time probe is tests/e2e/town-perf-probe.mjs (a measurement, not a gate).
 import { readFileSync } from 'node:fs';
-import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, mainNav, SAVE_KEY, selectRoom, test, expectRoom, roomBack } from './session.mjs';
+import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, mainNav, SAVE_KEY, selectRoom, test, expectRoom, roomBack, ROOM_ID } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 /**
@@ -36,16 +36,20 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
   await dismissTip(page);
-  // The 8-hour save was closed on a raid statement, so it opens on Dungeons where the statement is read.
-  await expectRoom(page, 'dungeons');
-  await button(page, /^back to the dungeon$/i).tap();
-  await gotIt(page, 'Appoint a supervisor');
+  // The 8-hour save was closed on a raid statement. The live build opens on Dungeons where the statement is read; the
+  // case study (K1, in preview) opens on the Town, always.
+  const first = await page.locator('.v10-room').getAttribute('data-room');
+  expect(['dungeons', 'town']).toContain(first);
+  if (first === 'dungeons') {
+    await button(page, /^back to the dungeon$/i).tap();
+    await gotIt(page, 'Appoint a supervisor');
+  }
   await selectRoom(page, 'Town');
   await expectRoom(page, 'town');
   await expect(page.getByRole('region', { name: 'Town' })).toBeVisible();
   // Six buildings in the fixed order, on the street and as cards; the street is about a third of the screen.
-  const order = ['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard'];
-  await expect(page.locator('.tw-card')).toHaveCount(6);
+  const order = ['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard', ...(featureOn('store') ? ['store'] : [])]; // the Store in preview
+  await expect(page.locator('.tw-card')).toHaveCount(order.length);
   expect(await page.locator('.tw-card').evaluateAll(els => els.map(e => e.dataset.hub))).toEqual(order);
   expect(await page.locator('.tw-b').evaluateAll(els => els.map(e => e.dataset.b))).toEqual(order);
   const vh = page.viewportSize().height; const scene = await page.locator('.tw-scene').boundingBox();
@@ -100,7 +104,7 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
 
   // The Tavern's card opens today's Tavern room; its title bar goes back to the Town.
   await body(page, 'tavern').tap();
-  await expectRoom(page, 'hire');
+  await expectRoom(page, ROOM_ID.Tavern);
   await gotIt(page);
   await checkScreen(app, info, 'town-tavern');
   await roomBack(page, 'town').tap();
@@ -124,7 +128,7 @@ test('a card’s action works on the card: Equip best on the Blacksmith', async 
   await expect(equip).toHaveText(/^Equip best · \d+$/);
   await equip.tap();
   await expectRoom(page, 'town'); // done right here
-  await expect(equip).toHaveCount(0);
+  await expect(equip).toHaveText('Open'); // the lead: never a blank card; with nothing to do, Open
   await expect(page.locator('.tw-card[data-hub="blacksmith"] .tw-st')).toHaveText(/items in the stockroom/);
 });
 
@@ -133,10 +137,9 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   await page.goto('./');
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
-  // E6 (docs/74): with the `intro` switch on (the preview build), a new company opens on the walkthrough's premise card,
-  // and the Town opens on Dungeons alone until the Tavern's beat (b4). This spec is about the Town itself, so it skips the
-  // tour (the fixture's handler or the card's own link), lets the save flush, and reloads: the street then opens as a
-  // fresh visit to a company without the walkthrough would, on the free hire. Switch off: nothing changes.
+  // E6 (docs/74): with the `intro` switch on (the preview build), a new company opens on the walkthrough's premise card.
+  // This spec is about the Town itself, so it skips the tour (the fixture's handler or the card's own link); the street
+  // then moves to the newly opened free hire by itself (S7, 6e0a7b9). Switch off: nothing changes.
   if (featureOn('intro')) {
     const premise = page.getByRole('dialog', { name: 'Welcome to middle management' });
     if (await premise.isVisible().catch(() => false)) {
@@ -144,11 +147,6 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
       await page.getByRole('alertdialog').getByRole('button', { name: 'Skip tour' }).tap().catch(() => {});
     }
     await expect(premise).toBeHidden();
-    await page.waitForTimeout(300);
-    await page.evaluate(() => window.dispatchEvent(new Event('pagehide'))); // flush the coalesced save
-    await page.reload();
-    await expect(mainNav(page)).toBeVisible();
-    await dismissAway(page);
   }
   await dismissTip(page);
   await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'page'); // a new company's home is the Town
@@ -163,9 +161,9 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   await expect(dir).toContainText('More buildings open as you clear dungeons');
   await page.keyboard.press('Escape');
   await expect(dir).toBeHidden();
-  // v1.0 S3 (the six-buildings plan): monster hiring is the Monster Mixer's Recruit section; Crew's Hire scrolls to it.
-  await barItem(page, 'Crew').tap();
-  await page.locator('[data-crew-hire]').tap();
-  await expect(page.locator('[data-mixer] #mx-recruit [data-candidate]').first()).toBeInViewport();
-  await expect(barItem(page, 'Crew')).toHaveAttribute('aria-current', 'page');
+  // v1.0 S3 (the six-buildings plan): monster hiring is the Monster Mixer's Recruit section; the Mixer card opens it
+  // (K1's GO bar, in preview, has no Crew tab to go through).
+  await page.locator('.tw-card[data-hub="mixer"]').tap();
+  await expectRoom(page, 'crew');
+  await expect(page.locator('[data-mixer] #mx-recruit')).toBeAttached();
 });

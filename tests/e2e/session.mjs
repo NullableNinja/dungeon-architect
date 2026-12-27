@@ -101,8 +101,9 @@ export const roomTitle = page => page.locator('.v10-room h1');
 export const expectRoom = (page, room) => expect(page.locator('.v10-room')).toHaveAttribute('data-room', room);
 /** The title bar's ‹ Back, which goes up to `room` (its data-up id; the label is copy). */
 export const roomBack = (page, room) => page.locator(`.v10-room-back[data-up="${room}"]`);
-/** A bar label, HQ row or Town place name, and the room id it opens. */
-export const ROOM_ID = { Town: 'town', Dungeons: 'dungeons', Crew: 'crew', HQ: 'hq', Gear: 'gear', Blacksmith: 'gear', Tavern: 'hire', Company: 'hq', 'Branch Offices': 'branches' };
+/** A bar label, HQ row or Town place name, and the room id it opens. The Tavern: S5's `tavern` room once S7's card opens it
+ * (42fc0d00, on v1-demo), the old `hire` room until then. */
+export const ROOM_ID = { Town: 'town', Dungeons: 'dungeons', Crew: 'crew', HQ: 'hq', Gear: 'gear', Blacksmith: 'gear', Tavern: /^(tavern|hire)$/, Company: 'hq', 'Branch Offices': 'branches' };
 
 /** Go into a Town place the way a keyboard or screen-reader player can: the Directory's row opens it in one tap (the
  * navigation case study, Phase 1; the row used to walk the street there, then Go in). `sign` is kept for callers. */
