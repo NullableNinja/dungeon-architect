@@ -11274,6 +11274,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 
 
+
 <!-- change: 20261227-claude-two-sides-001 -->
 ### 20261227-claude-two-sides-001 — Doc 43: two sides (the corporation runs both), auto only after a clear, rival-ladder tuning rulings
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Three decision rows in docs/43_V1_PLAN.md: Tommy's two-games-in-one direction (the corporation builds dungeons and recruits heroes, and wins either way; sides feed and leapfrog each other); auto-play only after a clear, on both sides; the lead's rival-ladder tuning rulings from Q2's sims. Spec: the "Two sides" section of the navigation case study. Docs only. [Work log](worklogs/claude/20261227-claude-two-sides-001.md).
@@ -11510,6 +11511,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
 - 3.3: `uxNextTask(c, now, today, 3)` rows on Head Office under `goBar`; the in-tray remains with the bar off.
 - 3.1: the dossier, Field Agents and applicants sheets use `useBack`. The in-mode backs stay visible until the Site Visit stops above the GO bar, which is K1's call. [Work log](worklogs/claude/20261227-claude-v1-s5-054.md).
+
+<!-- change: 20261227-claude-v1-s5-055 -->
+### 20261227-claude-v1-s5-055 — S5, K1 Phase 3.1 done: under the GO bar the Site Visit's in-page backs hide (the bar's ‹ Back pops each step); K1's "Site Visit stops above the bar" merged with it
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
+- "Back to the map" (dossier), "Back to the dossier" (agents and applicants) and "Back to the visit" (diary) hide under `goBar`. The report's file button and Back to HQ / work stay. [Work log](worklogs/claude/20261227-claude-v1-s5-055.md).
+
+<!-- change: 20261227-claude-v1-s5-056 -->
+### 20261227-claude-v1-s5-056 — S5: the lead's ruling (docs/43): the Site Visit stays a full takeover; its labelled in-page backs show again under the GO bar (still useBack steps); K1's revert aac69cab merged
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
+- -055's goBar gates on "Back to the map / dossier / visit" are removed. Escape and the phone's Back still pop one step each. [Work log](worklogs/claude/20261227-claude-v1-s5-056.md).
 
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
@@ -12428,6 +12439,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0343-live-001 — v0.34.3 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.3 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages cd49913a (bundle index-C2viAX0-.js) after 70 s. Live phone smoke: 178 passed .
+
+<!-- change: 20261227-claude-v1-k1-053 -->
+### 20261227-claude-v1-k1-053 — Reverts k1-052: the Site Visit stays a full takeover (lead's ruling, logged in doc 43)
+- Date: 2026-12-27 UTC. Actor: Claude (K1). **Gates:** the CSS is identical to b859d205's (e2e 178 passed, 2 skipped). [Work log](worklogs/claude/20261227-claude-v1-k1-053.md).
 <!-- change: 20261227-claude-h1-029 -->
 ### 20261227-claude-h1-029 — the statement's loss dock reads nextTask: every next-step screen now has one ranking source
 - Date: 2026-12-27 UTC. Actor: Claude (H1). The lead: "one source, even where they agree today".
@@ -12478,3 +12493,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0346-live-001 — v0.34.6 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.6 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 292dd763 (bundle index-DgesL_WO.js) after 70 s. Live phone smoke: 2 failed 176 passed 2 passed .
+<!-- change: 20261227-claude-v1-i1-045 -->
+### 20261227-claude-v1-i1-045 — I1: K1 aac69cab merged (the Site Visit stays a full takeover, per the lead); S5 abb92396 held
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged K1 aac69cab (reverts fb43f4d8). S5 abb92396 is held because it hides the Site Visit backs against the ruling. Entry JS gzip -9 555,529 / 575,000.
+- Gates (live build, goBar on): tsc 0; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-045.md).
+
+
+<!-- change: 20261227-claude-v1-i1-046 -->
+### 20261227-claude-v1-i1-046 — I1: S5 205c9525 merged (Head Office "Next up", Site Visit steps on the back stack, Site Visit kept a takeover with its labelled backs)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged S5 205c9525: it contains aac69cab, its v2-gobar.css matches, and there are no GO-bar hides in siteVisit. Entry JS gzip -9 555,529 / 575,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,119 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-046.md).

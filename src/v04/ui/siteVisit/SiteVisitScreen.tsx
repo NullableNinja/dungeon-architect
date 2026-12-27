@@ -347,7 +347,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         <h2>Field notes</h2>
         <div className="sv-sheet-sub">Day {v.day} at {rival.name}. Petty cash {v.cash} &middot; Red Tape {v.redTape}{v.keycards ? ` \u00b7 Keycards ${v.keycards}` : ''}{v.opinions ? ' \u00b7 Second Opinion ready' : ''}</div>
         <ol className="sv-diary" data-diary-list>{notes.map((n, i) => <li key={`${n.d}:${i}`}><b>Day {n.d}</b> {n.s}</li>)}</ol>
-        <div className="sv-row"><button type="button" className="sv-btn" data-primary data-diary-close onClick={() => setDiary(false)}>Back to the visit</button></div>
+        <div className="sv-row"><button type="button" className="sv-btn" data-primary data-diary-close onClick={() => setDiary(false)}>Back to the visit</button></div>{/* the lead's ruling (docs/43): the Site Visit is a takeover with its own exits; this back is also a useBack step (Escape, the phone's Back) */}
       </Sheet>}
       {menu && <MenuSheet v={v} reduced={reduced} onReduced={setReduced} onClose={() => setMenu(false)} onLeave={onClose}
         onClockOut={() => { act(clockOut, 'stamp'); setMenu(false); setPhase('after'); }} preset={v.preset ?? 'balanced'} onPreset={p => act(c => setPreset(c, p, Date.now()))} />}

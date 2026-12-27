@@ -101,7 +101,7 @@ describe('the Site Visit screen', () => {
     reactAct(() => { pins[3]!.click(); });
     expect(q('[data-sheet="dossier"]')!.textContent).toMatch(/Gildmaw Capital/);
     expect(q<HTMLButtonElement>('[data-choose-agent]')!.disabled).toBe(true);
-    reactAct(() => { q<HTMLButtonElement>('[data-dossier-close]')!.click(); });
+    reactAct(() => { q<HTMLButtonElement>('[data-dossier-close]')!.click(); }); // the lead's ruling (docs/43): the visit keeps its own labelled backs
     reactAct(() => { pins[0]!.click(); });
     const dossier = q('[data-sheet="dossier"]')!;
     expect(dossier.textContent).toMatch(/Brimstone Solutions/);
