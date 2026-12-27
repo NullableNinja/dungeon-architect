@@ -10379,3 +10379,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-045 — Q2: the rival ladder's jump guard reads the trip's foe scale; on E9's e9-025, class 1 (26.3 h) and the gap (16) are in tension, for the lead
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 69556340.
 - Fast checks 11/11. On the LONG set the win-rate, Intel, ledger, Market Share and pace-2+ guards pass. [Work log](worklogs/claude/20261227-claude-v1-q2-045.md).
+<!-- change: 20261227-claude-v1-q2-046 -->
+### 20261227-claude-v1-q2-046 — Q2: rival-ladder guards follow the lead's rulings (class 1 15–28 h; the gap guard skips the first 2 h after trips open; cheapest Intel buy ≤ 2 trips)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 19be800a.
+- Rerunning on E9's e9-026. [Work log](worklogs/claude/20261227-claude-v1-q2-046.md).

@@ -4,7 +4,7 @@
 //     4×; a trip is about 4 min of player time at 4×);
 //  2. Market Share is at most +100% by level 1,000 (inclusive; only first clears of 10th levels pay), and a realistic
 //     40 h player has +10–25% (re-ruled 2026-12-27);
-//  3. ladder pace (re-ruled twice, 2026-12-27): one trip = one level; class 1 (Startups) cleared in 15–25 h of play,
+//  3. ladder pace (re-ruled three times, 2026-12-27): one trip = one level; class 1 (Startups) cleared in 15–28 h of play,
 //     classes 2–10 in 20–45 h each; the rival never more than ~10 levels past the company (attempted − matchedLevel);
 //  3b. difficulty bites (lead, 2026-12-27): first-try wins 85–95% on ordinary levels, 45–70% on every 10th level (the CEO
 //     trip), 35–60% on a new class's first level; matched − best ≤ 15 levels;
@@ -153,13 +153,13 @@ describe.runIf(S && env.LONG_GUARDS)('the rival ladder in play (LONG_GUARDS: the
     expect(med).toBeGreaterThanOrEqual(10);
     expect(med).toBeLessThanOrEqual(25);
   }, 1_800_000);
-  it('guard 3 (re-ruled): class 1 cleared in 15–25 h of play (median), classes 2+ at 20–45 h a class, no trip more than 10 levels past the matched level', () => {
+  it('guard 3 (re-ruled): class 1 cleared in 15–28 h of play (median), classes 2+ at 20–45 h a class, no trip more than 10 levels past the matched level', () => {
     const med = (xs: number[]) => { const v = [...xs].sort((a, b) => a - b); return (v[(v.length - 1) >> 1]! + v[v.length >> 1]!) / 2; };
     for (const r of runs()) expect(r.maxAhead).toBeLessThanOrEqual(10);
     // A run that never clears level 100 in 40 h counts as 40 h (over the band). One trip is one level (Tommy).
     const c1 = med(runs().map(r => r.class1H ?? 40));
     expect(c1).toBeGreaterThanOrEqual(15);
-    expect(c1).toBeLessThanOrEqual(25);
+    expect(c1).toBeLessThanOrEqual(28); // lead, 2026-12-27: option (a)
     // Classes 2+: hours per 100 levels past level 100 when 10+ were cleared, else the whole run's pace.
     const later = med(runs().map(r => r.laterPerClassH ?? (40 - r.trips[0]!.h) / Math.max(1, r.checkpoints.at(-1)!.best) * 100));
     expect(later).toBeGreaterThanOrEqual(20);
@@ -193,13 +193,23 @@ describe.runIf(S && env.LONG_GUARDS)('the rival ladder in play (LONG_GUARDS: the
     expect(pct(p.classFirst)).toBeGreaterThanOrEqual(35);
     expect(pct(p.classFirst)).toBeLessThanOrEqual(60);
   }, 3_600_000);
-  it('guard 3c (lead): the company never runs more than 15 levels past the ladder (matched − best ≤ 15 at every trip)', () => {
-    for (const r of runs()) expect(r.maxBehind).toBeLessThanOrEqual(15);
+  // Lead, 2026-12-27: the gap guard skips the first 2 h after trips open (the company's head start when Competitor
+  // Analysis unlocks); after that, matched − best ≤ 15 at every trip.
+  it('guard 3c (lead): from 2 h after trips open, the company never runs more than 15 levels past the ladder', () => {
+    for (const r of runs()) {
+      const open = r.trips[0]!.h;
+      let best = 0, worst = 0, at = '';
+      for (const t of r.trips) {
+        if (t.h >= open + 2 && t.matched - best > worst) { worst = t.matched - best; at = `h${t.h.toFixed(1)} L${t.level}`; }
+        if (t.won) best = Math.max(best, t.level);
+      }
+      expect(worst, at).toBeLessThanOrEqual(15);
+    }
   }, 1_800_000);
-  it('guard 4: Intel stays spendable: the cheapest buy costs at most a trip’s Intel, and with greedy spending the pile stays within 5 trips’ Intel', () => {
+  it('guard 4: Intel stays spendable: the cheapest buy costs at most 2 trips’ Intel (lead, 2026-12-27), and with greedy spending the pile stays within 5 trips’ Intel', () => {
     for (const r of runs()) {
       const perTrip = r.checkpoints.at(-1)!.intelEarned / Math.max(1, r.trips.length);
-      for (const k of r.checkpoints.filter(k => k.h > r.trips[0]!.h)) expect(k.cheapest).toBeLessThanOrEqual(perTrip);
+      for (const k of r.checkpoints.filter(k => k.h > r.trips[0]!.h)) expect(k.cheapest).toBeLessThanOrEqual(2 * perTrip);
       expect(Math.max(...r.checkpoints.map(k => k.intel))).toBeLessThanOrEqual(5 * perTrip);
     }
   }, 1_800_000);
@@ -217,7 +227,7 @@ describe.runIf(S && env.LONG_GUARDS)('the rival ladder in play (LONG_GUARDS: the
 describe.runIf(!L)('the rival ladder (waiting on E9’s rivalLadder engine in v1-build)', () => {
   it.todo('guard 1: a trip’s gold per minute < a frontier raid’s at every frontier D1–D200, every level 1–1,000');
   it.todo('guard 2: Market Share ≤ +100% inclusive by level 1,000; only 10th levels pay; a realistic 40 h player has +10–25% (LONG, 8 seeds)');
-  it.todo('guard 3: class 1 in 15–25 h of play, classes 2+ in 20–45 h each; attempted level − matched level ≤ 10 (LONG, 8 seeds)');
+  it.todo('guard 3: class 1 in 15–28 h of play, classes 2+ in 20–45 h each; attempted level − matched level ≤ 10 (LONG, 8 seeds)');
   it.todo('guard 3b: first-try wins 85–95% ordinary, 45–70% every 10th level, 35–60% a class’s first level; matched − best ≤ 15 (LONG, 8 seeds)');
   it.todo('guard 4: the cheapest Intel buy costs at most a trip’s Intel; greedy spending keeps the pile within 5 trips’ Intel (LONG, 8 seeds)');
   it.todo('guard 4: Intel earned in 40 h buys ≤ 8 legendary forges and ≤ 25 rare/epic recruits (LONG, 8 seeds)');
