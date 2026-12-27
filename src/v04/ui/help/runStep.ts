@@ -14,6 +14,7 @@ import { stepTour } from '../guide/tours';
 export function stepTarget(s: NextStep): NavTarget | null {
   const g = s.go;
   if ('apply' in g || 'collect' in g || 'resume' in g || 'defend' in g) return null;
+  if ('place' in g) return { room: g.place }; // H1 h1-025: "File the report" opens the Tavern
   if ('tab' in g) return targetOfTab(g.tab);
   if ('briefing' in g) return { room: 'hq', sheet: 'briefing' };
   return { room: 'dungeons' }; // staffing, a boss room, the Chair, a tile, an office or a dungeon: all on the board
@@ -40,3 +41,7 @@ let defendHandler: (() => void) | null = null;
 export function setDefendHandler(fn: (() => void) | null): void { defendHandler = fn; }
 export function startDefend(): void { defendHandler?.(); }
 export const resumeRaid = startDefend;
+/** H1 (h1-025): a row that names a place (the Tavern) from the Now card: the app's own navigation, registered by V04App. */
+let navHandler: ((t: NavTarget) => void) | null = null;
+export function setNavHandler(fn: ((t: NavTarget) => void) | null): void { navHandler = fn; }
+export function navigateTo(t: NavTarget): void { navHandler?.(t); }

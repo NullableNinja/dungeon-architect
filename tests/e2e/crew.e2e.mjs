@@ -163,6 +163,10 @@ for (const name of ['3h', '20h']) test(`the Org Chart and the monster file, ${na
   await file.locator('[aria-label="Next monster"]').tap();
   await expect(file.locator('.fl-pos')).toHaveText(/^2 \/ /);
   await file.locator('[data-file-post]').tap();
-  await expect(page.getByRole('dialog', { name: /^Post / })).toBeVisible();
-  await check(page, `${name} post sheet`);
+  // v1.0 S3: posting is a step inside the one monster sheet, never a second sheet
+  await expect(file.locator('[data-file-step="post"]')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await check(page, `${name} post step`);
+  await file.locator('[data-file-back]').tap();
+  await expect(file.locator('[data-file-tab="overview"]')).toBeVisible();
 });

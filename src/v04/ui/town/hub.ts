@@ -6,9 +6,10 @@
 import type { CompanyState } from '../../engine/company';
 import { awaySummary, collectAll } from '../../engine/away';
 import { abbreviate } from '../../engine/format';
-import { autoEquip } from '../../engine/equip';
 import { levelAll, levelAllPlan, totalTakings } from '../../engine/branches';
-import { claimableCount, claimObjective, ensureDaily, objectiveDone } from '../../engine/daily';
+import { DAILY_REWARD } from '../../engine/daily';
+import { claimBriefing, noticesSummary } from '../notices/summary';
+import { blacksmithCard } from '../blacksmithCard';
 import { buyAttribute, hirePrice } from '../../engine/actions';
 import { attributeCost, canPromote, rankCap } from '../../engine/economy';
 import { MAX_RANK } from '../../engine/data';
@@ -71,7 +72,7 @@ interface HubDef {
   target: NavTarget | null; extra?: string;
   /** The rollout department that opens the whole building (none: open from the first minute). */
   feature?: FeatureId;
-  card: (c: CompanyState, now: number, today: string, f: (id: TownArtId) => FacadeState) => { status: string; action: HubAction | null; chip?: HubAction };
+  card: (c: CompanyState, now: number, today: string, f: (id: TownArtId) => FacadeState) => { status: string; action: HubAction | null; chip?: HubAction; badge?: number };
 }
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -95,16 +96,10 @@ export function trainMaxCost(c: CompanyState): { levels: number; gold: number } 
   for (const core of CORES) for (let l = c.attributes[core] + 1; l <= after.attributes[core]; l++) { levels++; gold += attributeCost(l, c.rank); }
   return { levels, gold };
 }
-/** Claim every finished Briefing job (the Notice Board's Claim). */
-export function claimBriefing(c: CompanyState, today: string): CompanyState {
-  let next = ensureDaily(c, today);
-  next.daily?.objectives.forEach((o, i) => { if (!next.daily!.claimed[i] && objectiveDone(next, o)) next = safe(() => claimObjective(next, i), next); });
-  return next;
-}
-
-/** S5's Competitor Analysis room (its own room since 616419d4). */
 const SITE_VISIT: NavTarget = { room: 'competitor' };
-const HIRE: NavTarget = { room: 'hire' };
+/** Hiring is the Monster Mixer's Recruit section (the lead, 2026-12-27; S3 moves every hire there). */
+const HIRE: NavTarget = { room: 'crew' };
+const hire = (label: string, price?: string): HubAction => ({ kind: 'nav', label, price, target: HIRE, prepare: () => requestCrew('recruit') });
 
 export const HUB: readonly HubDef[] = [
   // Where the work happens: the boards, raids and Defend, Remodel and (preview) the Endless Dungeon.
@@ -114,46 +109,47 @@ export const HUB: readonly HubDef[] = [
       // The lead: Resume or Defend is always the card's primary; waiting takings are a small Collect chip beside it
       // ("Collect never leads"). A blocked Defend shows its own one-tap fix, as the bar's Defend does.
       const action: HubAction = d.mode === 'resume' ? { kind: 'defend', label: 'Resume' }
-        : d.mode === 'blocked' && d.fix ? (d.fix.kind === 'hire' ? { kind: 'nav', label: d.fix.label, target: HIRE } : { kind: 'run', label: d.fix.label, price: 'Free', run: (x, t) => runFix(x, d.fix!, t), sound: 'level' })
+        : d.mode === 'blocked' && d.fix ? (d.fix.kind === 'hire' ? hire(d.fix.label) : { kind: 'run', label: d.fix.label, price: 'Free', run: (x, t) => runFix(x, d.fix!, t), sound: 'level' })
         : { kind: 'defend', label: 'Defend' };
       const chip: HubAction | undefined = away.meaningful && !c.raid ? { kind: 'run', label: 'Collect', price: abbreviate(away.gold), run: (x, t) => collectAll(x, t), sound: 'coin' } : undefined;
       return { status: c.raid ? `Raid paused · Dungeon ${c.raid.dungeon}` : f('elevator').status, action, chip };
     } },
-  // The staff club: the crew, HR's mergers, Careers and the Temp Agency.
+  // The staff club: recruiting (the Recruit section), the crew, HR's mergers, Careers and the Temp Agency.
   { id: 'mixer', name: 'Monster Mixer', art: 'lot', places: ['mergers', 'training', 'tempagency'], extras: [], target: { room: 'crew' },
-    card: c => {
+    card: (c, _now, _t, f) => {
       const front = frontierOf(c); const idle = breakRoom(c).length;
       const empty = c.raid?.dungeon === front.n ? 0 : emptyDesks(dungeonOf(c, front.n), c);
       const merges = c.raid || !isUnlocked(c, 'merging') ? 0 : safe(() => autoMergeMonsters(c).merges.length, 0);
       const careers = isUnlocked(c, 'careers') ? c.monsters.filter(m => !m.career && m.level >= CAREER_UNLOCK_LEVEL).length : 0;
-      // Hiring stays at the Tavern until the Mixer's page takes it (one place offers it, never two).
+      const candidates = c.tavern.candidates.length, freeHire = candidates > 0 && hirePrice(c) === 0;
+      // The lead's order: Post idle first, then a hire, then mergers and careers, then the Temp Agency.
       const action: HubAction | null = idle > 0 && empty > 0 ? { kind: 'run', label: 'Post idle', price: 'Free', run: x => autoStaff(x, frontierOf(x).n), sound: 'tap' }
+        : freeHire ? hire('Hire', 'Free')
         : merges ? { kind: 'nav', label: `Merge ${merges}`, target: { room: 'crew' }, prepare: () => requestCrew('merge') }
         : careers ? { kind: 'nav', label: `Careers ${careers}`, target: { room: 'crew' }, prepare: () => requestCrew('careers') }
-        : empty > 0 && isUnlocked(c, 'temp_agency') ? { kind: 'nav', label: 'Temp Agency', target: { room: 'dungeons' }, prepare: requestTempAgency } : null;
-      return { status: `${plural(c.monsters.length, 'monster')} · ${idle} idle`, action };
+        : empty > 0 && isUnlocked(c, 'temp_agency') ? { kind: 'nav', label: 'Temp Agency', target: { room: 'dungeons' }, prepare: requestTempAgency }
+        : candidates ? hire('Hire', `${abbreviate(hirePrice(c))} gold`) : null;
+      // Its badge: the free hire (once the Tavern's to-do) plus its places' to-dos.
+      const badge = (freeHire ? 1 : 0) + (['mergers', 'training', 'tempagency'] as const).reduce((n, id) => n + todoOf(f(id)), 0);
+      return { status: `${plural(c.monsters.length, 'monster')} · ${idle} idle`, action, badge };
     } },
-  // Adventurers: the heroes you beat, their Case Files, Competitor Analysis. Until its page lands, the card body opens
-  // today's Tavern room (monster applicants), which the Monster Mixer's page takes over.
-  { id: 'tavern', name: 'Tavern', art: 'tavern', home: 'tavern', places: ['tavern', 'competitor'], extras: ['case_files', 'bestiary'], target: HIRE,
-    card: (c, now, _t, f) => {
+  // Adventurers: S5's Tavern page (Competitor Analysis, Field Agents, Case Files). Its action is Competitor Analysis's.
+  { id: 'tavern', name: 'Tavern', art: 'tavern', home: 'tavern', places: ['tavern', 'competitor'], extras: ['case_files', 'bestiary'], target: { room: 'tavern' },
+    card: (c, now) => {
       const v = c.siteVisit; const visits = isUnlocked(c, 'site_visits') && !previewOnly(c, 'site_visits');
       const vouchers = visits && !v ? safe(() => vouchersHeld(c, now), 0) : 0;
-      const freeHire = c.tavern.candidates.length > 0 && hirePrice(c) === 0;
       const action: HubAction | null = visits && v ? (v.stage === 'over' ? { kind: 'nav', label: 'File report', target: SITE_VISIT } : { kind: 'nav', label: 'Continue', price: `Day ${v.day}`, target: SITE_VISIT })
-        : vouchers ? { kind: 'nav', label: 'Send', price: plural(vouchers, 'voucher'), target: SITE_VISIT }
-        : c.tavern.candidates.length ? { kind: 'nav', label: 'Hire', price: freeHire ? 'Free' : `${abbreviate(hirePrice(c))} gold`, target: HIRE } : null;
+        : vouchers ? { kind: 'nav', label: 'Send', price: plural(vouchers, 'voucher'), target: SITE_VISIT } : null;
       const status = visits && v ? (v.stage === 'over' ? 'The visit is over · report to file' : `Day ${v.day} on the Site Visit`)
-        : vouchers ? `${plural(vouchers, 'travel voucher')} · a visit can start` : f('tavern').status;
+        : vouchers ? `${plural(vouchers, 'travel voucher')} · a visit can start` : visits ? 'Adventurers, rivals and Case Files' : 'Adventurers and Case Files';
       return { status, action };
     } },
-  // Everything gear: the stockroom, the Forge and the Treasury's chests.
-  { id: 'blacksmith', name: 'Blacksmith', art: 'forge', places: ['forge', 'treasury'], extras: [], target: { room: 'gear', gear: 'inventory' },
+  // Everything gear: S4's Blacksmith page. Its card is S4's own read (ui/blacksmithCard.ts, engine-only): Equip best
+  // when better spares wait, else the Forge's best affordable upgrade, so the card and the page never disagree.
+  { id: 'blacksmith', name: 'Blacksmith', art: 'forge', places: ['forge', 'treasury'], extras: [], target: { room: 'blacksmith' },
     card: c => {
-      // The same count as Gear's own Equip best and the fix dock (autoEquip), so the card and the room never disagree.
-      const better = c.raid ? 0 : safe(() => autoEquip(c).changes.length, 0);
-      return { status: better ? `${plural(better, 'upgrade')} to equip` : `${plural(c.inventory.length, 'item')} in the stockroom`,
-        action: better ? { kind: 'run', label: 'Equip best', price: String(better), run: x => autoEquip(x).company, sound: 'tap' } : null };
+      const b = blacksmithCard(c);
+      return { status: b.status, action: b.action ? { kind: 'run', label: b.action.label, run: x => b.action!.apply(x), sound: 'tap' } : null };
     } },
   // The company and its money: rank and training, Branch Offices, the Boardroom, the Investor Buyout.
   { id: 'headoffice', name: 'Head Office', art: 'headoffice', home: 'headoffice', places: ['headoffice', 'branches', 'boardroom', 'shareholders'], extras: [], target: { room: 'hq' },
@@ -167,15 +163,14 @@ export const HUB: readonly HubDef[] = [
         : train?.levels ? { kind: 'run', label: 'Train ×Max', price: train.gold ? abbreviate(train.gold) : 'Free', run: x => trainMax(x), sound: 'level' } : null;
       return { status: [cleared ? `${abbreviate(totalTakings(c))}/h` : null, `Rank ${c.rank}`].filter(Boolean).join(' · '), action };
     } },
-  // Today's jobs and rewards: S6's Notice Board page (the Briefing, Board Meetings, memos, (preview) live events). The card
-  // reads the engine directly: S6's notices.ts also loads the Help questions, which would push them into the entry bundle.
-  { id: 'noticeboard', name: 'Notice Board', art: 'noticeboard', home: 'noticeboard', places: ['noticeboard'], extras: ['board_meeting', 'events'], target: { room: 'notices' }, feature: 'daily_briefing', // S6's Notice Board page
-    card: (c, now, today, f) => {
-      const ready = c.daily?.date === today ? claimableCount(c) : 0;
-      const env = isUnlocked(c, 'board_meetings') && !previewOnly(c, 'board_meetings') ? safe(() => envelopesHeld(c, now), 0) : 0;
-      const action: HubAction | null = ready ? { kind: 'run', label: 'Claim', price: `${ready * 5} gems`, run: x => claimBriefing(x, today), sound: 'coin' }
-        : env ? { kind: 'nav', label: 'Open', price: plural(env, 'envelope'), target: { room: 'company', company: 'board_meeting' } } : null;
-      return { status: f('noticeboard').status, action };
+  // Today's jobs and rewards: S6's Notice Board page (the Briefing, Board Meetings, memos, (preview) live events). Its
+  // line, its count and its Claim are S6's own leaf read (ui/notices/summary.ts, engine-only), so card and page agree.
+  { id: 'noticeboard', name: 'Notice Board', art: 'noticeboard', home: 'noticeboard', places: ['noticeboard'], extras: ['board_meeting', 'events'], target: { room: 'notices' }, feature: 'daily_briefing',
+    card: (c, now, today) => {
+      const s = noticesSummary(c, now, today); const ready = s.briefing.ready, env = s.board.envelopes;
+      const action: HubAction | null = ready ? { kind: 'run', label: 'Claim', price: `${ready * DAILY_REWARD.perObjective} gems`, run: x => claimBriefing(x, today), sound: 'coin' }
+        : env || s.board.letter ? { kind: 'nav', label: 'Open', price: env ? plural(env, 'envelope') : 'a letter', target: { room: 'company', company: 'board_meeting' } } : null;
+      return { status: s.line, action, badge: s.waiting };
     } },
   // The small seventh shop at the end of the street (preview, behind its switch).
   { id: 'store', name: 'Store', art: 'store', places: [], extras: ['store'], target: null, extra: 'store', card: () => ({ status: 'Chests and contracts for gold and souls', action: null }) },
@@ -220,7 +215,8 @@ export const duringFirstDungeon = (c: CompanyState): boolean => !dungeonOf(c, 1)
  */
 export function hubShown(c: CompanyState, cards: readonly HubCard[]): HubCard[] {
   const intro = duringFirstDungeon(c);
-  const allowed = (h: HubCard) => h.id === 'dungeons' || introAllows(c, h.id === 'tavern' ? 'town_tavern' : 'town_others');
+  // E6: the Mixer lights at b4 (its free hire); the Tavern and the rest wait for the walkthrough's end ('town_heroes' at b11 once E6 lands it).
+  const allowed = (h: HubCard) => h.id === 'dungeons' || introAllows(c, h.id === 'mixer' ? 'town_mixer' : 'town_others');
   const out = cards.filter(h => !h.hidden && allowed(h) && !(intro && h.locked));
   // Never an empty Town: before the walkthrough's Tavern beat, Dungeons stands alone.
   return out.length ? out : cards.filter(h => h.id === 'dungeons');
