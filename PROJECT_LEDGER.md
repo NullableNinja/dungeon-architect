@@ -10380,3 +10380,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates:** vitest 94 passed / 43 todo; e2e 10/10 (phone and small); tsc 0.
 - [Work log](worklogs/claude/20261227-claude-v1-q3-011.md).
 
+<!-- change: 20261227-claude-v1-q3-012 -->
+### 20261227-claude-v1-q3-012 — the route table moves into src/v04/ui/nav/routes.ts and matches the 72-feature inventory
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. The lead's ruling: one source in src.
+- **`ROUTES`:** one row per inventory feature (`docs/qa/v1/nav-inventory-2026-12-26.md` §3, #1–72), plus 4 preview rows.
+  - Each row has its kind, today's taps, whether the bar stays tappable while it is open, the planned path, the code
+    names, `wrong` and `todo`.
+  - `BAR_ABOVE_SHEETS_LANDED` marks K1's phase-1 bar.
+- **The test** checks that the table covers inventory rows 1–72 exactly; the rest of the rules are as in -011.
+  `tests/nav-routes.ts` is removed.
+- **Gates:** vitest 126 passed / 42 todo (nav-depth and system-lint); e2e 10/10; tsc 0.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-012.md).
+

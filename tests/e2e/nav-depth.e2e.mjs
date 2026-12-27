@@ -1,12 +1,12 @@
 // Navigation depth in the browser (navigation case study, approved by Tommy 2026-12-26; owner Q3). The route table and
-// its rules are tests/nav-routes.ts and tests/nav-depth.test.ts; this spec checks rule 2 ("Town is one tap from anywhere:
+// its rules are src/v04/ui/nav/routes.ts and tests/nav-depth.test.ts; this spec checks rule 2 ("Town is one tap from anywhere:
 // the bar stays visible above every sheet, full screen and raid") where only a real layout can tell: the Town button
 // must be on screen and actually receive the tap (nothing drawn over it).
 //
-// Surfaces that break the rule today mirror their `todo` rows in nav-routes.ts SURFACES (K1, phase 1: the bar is drawn
-// above every sheet and full screen): their test reaches the surface (that part must work), then asserts the Town button
-// is still covered. When K1's bar lands that assertion fails with "remove the todo": take the row's todo off and turn
-// the test into a one-tap check, in the same commit.
+// Surfaces that break the rule today are the rows with `bar: false` in routes.ts, while BAR_ABOVE_SHEETS_LANDED is false
+// (K1, phase 1: the bar is drawn above every sheet and full screen). Their test reaches the surface (that part must work),
+// then asserts the Town button is still covered. When K1's bar lands that assertion fails: set the flag, update the rows
+// and turn these into one-tap checks, in the same commit.
 import { readFileSync } from 'node:fs';
 import { dismissAway, dismissTip, expect, mainNav, openMenuItem, SAVE_KEY, test } from './session.mjs';
 
@@ -38,8 +38,8 @@ async function expectRoom(page, room) {
 }
 /** Still broken today (a todo row): the surface is up, and the Town button cannot take the tap. */
 async function stillCovered(page, row) {
-  test.info().annotations.push({ type: 'todo', description: `${row} (tests/nav-routes.ts SURFACES)` });
-  expect(await townTappable(page), `${row}: Town is one tap away now; remove its todo in tests/nav-routes.ts and make this a oneTapToTown check`).toBe(false);
+  test.info().annotations.push({ type: 'todo', description: `${row} (src/v04/ui/nav/routes.ts, bar: false)` });
+  expect(await townTappable(page), `${row}: Town is one tap away now; set BAR_ABOVE_SHEETS_LANDED, update the row in src/v04/ui/nav/routes.ts and make this a oneTapToTown check`).toBe(false);
 }
 
 async function boot(page, name = '3h') {
@@ -70,13 +70,13 @@ test.describe('rule 2: Town is one tap from every screen', () => {
     await boot(page);
     await openMenuItem(page, 'Settings');
     await expect(page.getByRole('dialog', { name: /settings/i }).first()).toBeVisible();
-    await stillCovered(page, 'sheet:settings');
+    await stillCovered(page, 'settings');
   });
 
   test('from a raid (full screen): todo, the raid covers the bar today', async ({ app: { page } }) => {
     await boot(page);
     await mainNav(page).locator('button.v10-defend').tap();
     await expect(page.locator('.v5-raid')).toBeVisible({ timeout: 15_000 });
-    await stillCovered(page, 'full:raid');
+    await stillCovered(page, 'raid');
   });
 });
