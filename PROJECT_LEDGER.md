@@ -12002,3 +12002,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-068 — Q2: two sides GREEN on E9's 24552e4a under the lead's final guards (36/36: Farm, lead + ½ even, ≥ 6 changes, gap ≤ 2, stall and wait)
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 8e3f2dce.
 - The lead and DEMO-1 are told. [Work log](worklogs/claude/20261227-claude-v1-q2-068.md).
+
+<!-- change: 20261227-claude-v1-e6-027 -->
+### 20261227-claude-v1-e6-027 — names2: no extra rng draw for leader parties (live regression), plus a byte-identical baseline test
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session, names2). Q2 found it.
+- The names2 hooks in heroes.ts and party.ts drew a first name even for champion leaders, which shifted every later roll of those parties with the switch off too (live v0.34.2). The draws are now exactly as before; names2 renames from its own stream.
+- New test: with names2 off, raid, Nemesis and wave parties hash-match the pre-names2 code on the golden saves' seeds. With it on, only names and looks change.
+- Evidence: the baseline test fails without the fix and passes with it; tsc 0; vitest 4081 passed / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-027.md).
