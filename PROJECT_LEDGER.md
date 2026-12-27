@@ -12755,3 +12755,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0352-live-001 — v0.35.2 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.2 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 202e2731 (bundle index-Dxy5t-vu.js) after 70 s. Live phone smoke: 178 passed .
+<!-- change: 20261227-claude-h1-032 -->
+### 20261227-claude-h1-032 — the away sheet is modal under every bar; GO on it reads "Collect all" or "Close" (the lead's B2 follow-up)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). **Cross-file edit authorised by the lead** (R4 has no live session): the "While you were away" sheet's modality.
+  - `ui/paper.tsx` Drawer: a `modal` prop keeps `aria-modal="true"` under the GO bar, where sheets are otherwise modeless (K1). The Drawer already has the dialog role and traps focus, keeping the GO bar one Tab away.
+  - `ui/AwayGoals.tsx`: the away sheet passes `modal`.
+  - `ui/shell/GoBar.tsx`: the lead's B2 ruling, the sheet's primary action. GO reads "Collect all" when there is something to collect, else "Close" (`away-close`); both run `onCollect`, which banks (a no-op when empty) and closes the sheet.
+- Evidence: tests/v08-away-goals.test.tsx (the away sheet is aria-modal="true" with the GO bar on) and a new "Close" case in tests/h1-go-loops.test.ts both failed before; tsc 0; vitest 4132 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-032.md).

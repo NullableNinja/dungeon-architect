@@ -18,6 +18,7 @@ import { dismissOutcome } from '../../engine/raid';
 import type { Act } from '../act';
 import type { DefendState } from '../defend';
 import type { Task } from '../../engine/nextTask';
+import { awaySummary } from '../../engine/away';
 import { uxNextTask } from '../ux2/nowSteps';
 import { useOddsVersion } from '../useOddsVersion';
 import { runStep, stepTarget } from '../help/runStep';
@@ -79,7 +80,7 @@ export function goTaskOf(c: CompanyState, defend: DefendState, now: number, toda
     : { task: { id: 'resume-raid', text: `Resume raid · D${c.raid.dungeon}` } };
   // H1 h1-031 (Q3's B2): while "While you were away" is up (Defend reads 'collect'), GO is that sheet's Collect all and
   // nothing behind it.
-  if (defend.mode === 'collect') return { task: { id: 'away-collect', text: 'Collect all' } };
+  if (defend.mode === 'collect') return { task: awaySummary(c, now).meaningful ? { id: 'away-collect', text: 'Collect all' } : { id: 'away-close', text: 'Close' } }; // h1-032: the sheet's primary
   const defendPick = defendTask(defend);
   // The Dungeon 1 walkthrough (E6) teaches Defend first: GO is Defend until the next-step helper is taught.
   // H1 h1-031 (Q3's B1): a go-there task whose place is already on screen is done as far as GO can take it (the player
@@ -110,7 +111,7 @@ export function goList(p: GoPick): { task: GoTask; step?: NextStep }[] {
 export function runGoTask(c: CompanyState, task: GoTask, step: NextStep | undefined, h: GoHandlers): void {
   if (task.disabled) return;
   if (task.id === 'defend-fix') { h.onFix?.(); return; }
-  if (task.id === 'away-collect') { h.onCollect?.(); return; } // H1 h1-031
+  if (task.id === 'away-collect' || task.id === 'away-close') { h.onCollect?.(); return; } // H1 h1-031, h1-032
   if (task.id === 'resume-raid' || task.id === 'defend' || !step) { h.onDefend(); return; }
   if (step.id.startsWith('event:')) { openEvents('week', 'Go'); return; }
   // A finished report covers the board: a row that needs the board files it first.
