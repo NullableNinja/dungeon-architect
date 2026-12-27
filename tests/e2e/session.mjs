@@ -183,7 +183,8 @@ export async function selectRoom(page, name) {
       await selectRoom(page, 'HQ');
       await page.locator(`.v10-hq [data-hq="${HQ_ROW[name] ?? name.toLowerCase()}"]`).tap();
     }
-    await expect(roomTitle(page)).toHaveText(ROOM_TITLE[name] ?? name);
+    // I1 (round 34): S6 checks rooms by data-room id; the rank ring may open the Rank room or Head Office's Rank section
+    await expectRoom(page, name === 'Company' ? /^(company|hq)$/ : ROOM_ID[name] ?? name.toLowerCase());
     return;
   }
   if (BAR_ROOMS.includes(name)) {
