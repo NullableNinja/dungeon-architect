@@ -12286,3 +12286,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-055 -->
 ### 20261227-claude-v1-s3-055 — merge `claude/v1-build` (bdbf7566, goBar on for everyone) into `claude/v1-s3`
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-055.md).
+
+<!-- change: 20261227-claude-h1-030 -->
+### 20261227-claude-h1-030 — nextTask: the Board Meeting's letter and sealed envelopes in the claim tier (S5, for K1's Phase 3.3)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). S5: Head Office's in-tray now shows `uxNextTask(…, 3)`, and the old tray's Board Meeting rows were missing from nextTask.
+  - `engine/nextTask.ts`, claim tier, after "File the report": `board-letter` ("Answer the Board's letter", while `letterAwaiting`), else `board-envelope` ("Open a sealed envelope" / "Open N sealed envelopes", while `envelopesHeld > 0`).
+  - Both are Free and go `{ place: 'notices' }`. `StepGo`'s place gains `'notices'`. `boardMeeting` is already in the entry (raid.ts imports it).
+- Evidence: new test in tests/h1-next-task.test.ts (20 h with 2 envelopes held, then with a letter on offer) failed before; tsc 0; vitest 4093 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-030.md).
