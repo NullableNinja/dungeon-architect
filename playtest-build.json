@@ -1,12 +1,12 @@
 {
-  "version": "0.34.6",
-  "milestone": "One back pattern, A-Z from places, every hint from GO, Blacksmith links",
+  "version": "0.34.7",
+  "milestone": "Staffing plan lazy (-4.9 KB), board meetings in GO, Site Visit exit",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "abcb72038a79da4ab39a2e02837d024fab3a9d5f",
-  "sourceTree": "040a3eb96f3347b46663b4d061b9324b1f96441b",
-  "automatedTests": { "passed": 4111, "total": 4111, "skipped": 246, "phoneSmoke": "174/174" },
+  "sourceCommit": "828f876ff7c540323bb2e9b656fc90dd7caa3cdb",
+  "sourceTree": "afcc6842ae5c458e36ef044d17a03dd802cdde81",
+  "automatedTests": { "passed": 4118, "total": 4118, "skipped": 246, "phoneSmoke": "174/174" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "7648e8a5"
+  "previousDeployment": "292dd763"
 }
