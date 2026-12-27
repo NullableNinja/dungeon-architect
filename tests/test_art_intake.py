@@ -88,6 +88,14 @@ class IntakeValidatorTest(unittest.TestCase):
             self.v.validate('demo-library', batch)
         self.assertIn(message, str(caught.exception))
 
+    def test_empty_library_passes(self):
+        lib = self.art / 'demo-library'
+        lib.mkdir(parents=True)
+        (lib / 'spec.json').write_text(json.dumps(SPEC))
+        self.v.validate('demo-library')  # no manifest yet: PASS: 0 files (the release gate runs every validator)
+        with self.assertRaises(AssertionError):
+            self.v.validate('demo-library', 'D1')
+
     def test_complete_batch_passes(self):
         write_library(self.art)
         self.v.validate('demo-library')

@@ -19,7 +19,8 @@ Checks per master:
 - `window` (frames): the window, inset 2 px, is fully clear, and the frame around it has paint;
 - `slice` (9-slice paper): the slice is under half of each side, and each corner square has paint;
 - frames of one id differ.
-Prints `PASS: <n> files` or `FAIL: <reason>`.
+Prints `PASS: <n> files` or `FAIL: <reason>`. With no manifest yet (nothing delivered), `PASS: 0 files`; asking for a
+specific --batch then fails.
 
 Run: python3 -I art-source/intake/validate_intake.py --library bestiary-library [--batch B1]
 """
@@ -140,6 +141,10 @@ def check_master(entry, path, row):
 def validate(library, batch=None):
     library_dir = ART / library
     spec = load(library_dir)
+    if not (library_dir / "manifest.json").exists():  # no batch delivered yet: nothing to check (the release gate runs this)
+        assert batch is None, f"{batch} has not been delivered"
+        print(f"PASS: 0 files (no {library} batch delivered yet)")
+        return
     manifest = json.loads((library_dir / "manifest.json").read_text(encoding="utf-8"))
     assert set(manifest) == {"schemaVersion", "library", "entries"}, "invalid manifest keys"
     assert manifest["schemaVersion"] == 1 and manifest["library"] == spec["library"], "invalid manifest header"
