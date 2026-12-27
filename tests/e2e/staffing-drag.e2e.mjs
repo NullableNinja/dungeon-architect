@@ -29,8 +29,9 @@ async function openBoard(page) {
   await closeExplainers(page);
   await selectRoom(page, 'Crew');
   await closeExplainers(page, 2_000);
-  // v1.0 S3: the Staffing plan is Crew's footer primary (Tommy's mock-up)
-  await page.locator('[data-crew-staffing]').tap();
+  // v1.0 S3: the Staffing plan is a section of the Monster Mixer page that expands in place
+  await page.locator('[data-mx-toggle="staffing"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-mx-toggle="staffing"]').tap();
   await page.locator('[data-arrange-open]').tap();
   const board = page.locator('[data-staffing-board]');
   await expect(board).toBeVisible();
