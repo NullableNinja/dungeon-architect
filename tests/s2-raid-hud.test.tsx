@@ -211,3 +211,21 @@ describe('S2 × Q3 perf: the HUD odds read in slices (one scratch raid per idle 
     if (read?.staffed) expect(read.sims).toBe(4);
   });
 });
+
+describe('S2 board chrome: tap boxes and the board edges (K1, the Big Call under the GO bar)', () => {
+  // The camera targets (360, 500), so a stop there projects to screen y = cy. TAP_MIN-tall boxes on a 300 px board.
+  const boxY = (cy: number) => {
+    const c: Camera = { tilt: FAMILY.loop.tilt, persp: FAMILY.loop.persp, zoom: 0.65, cx: 195, cy, tx: 360, ty: 500 };
+    const st = placeStyle(c, 360, 500, 10, 'tap', { w: 390, h: 300 });
+    return { y: Number(/translate\([\d.-]+px, ([\d.-]+)px\)/.exec(st.transform)![1]), h: st.height! };
+  };
+  it('a stop on the board whose box the edge would cut keeps the box inside', () => {
+    expect(boxY(10).y).toBe(0);
+    const b = boxY(290); expect(b.y + b.h).toBe(300);
+  });
+  it('a stop whose centre is off the board puts its box wholly outside (clipped, never a sliver under the next box)', () => {
+    const above = boxY(-10); expect(above.y + above.h).toBeLessThanOrEqual(0);
+    expect(boxY(310).y).toBeGreaterThanOrEqual(300);
+  });
+  it('a stop well inside is where it was', () => { const b = boxY(150); expect(b.y).toBeCloseTo(150 - b.h / 2, 1); });
+});
