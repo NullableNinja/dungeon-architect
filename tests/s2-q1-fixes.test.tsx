@@ -10,8 +10,7 @@ import { finishRaid, startRaid } from '../src/v04/engine/raid';
 import { newDungeon } from '../src/v04/engine/dungeon';
 import { DungeonsScreen, prefetchStatement } from '../src/v04/ui/DungeonsScreen';
 beforeAll(async () => { await prefetchStatement(); }); // the Quarterly Statement is a lazy chunk (bundle budget); loaded once, it renders synchronously
-import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
-import { nextSteps } from '../src/v04/engine/nextStep';
+import { uxNextSteps, uxNextTask } from '../src/v04/ui/ux2/nowSteps';
 import { overlays } from '../src/v04/ui/shell/overlay';
 import { resetTapShield } from '../src/v04/ui/shell/tapShield';
 import type { Act } from '../src/v04/ui/act';
@@ -39,13 +38,13 @@ describe('Q1-001: after a loss the fix is the primary, Next raid the secondary',
   });
 });
 
-describe('H1-010: the dock takes the engine’s first next step after a loss', () => {
-  it('the Do-it button names the advice row that nextSteps leads with', () => {
+describe('K1 Phase 3.3 (one ranking): the dock takes H1’s first loss or Risky task after a loss', () => {
+  it('the Do-it button names uxNextTask’s first loss/risky task that applies in one tap', () => {
     const lost = finishRaid(startRaid(newCompany('q1-001'), 1), false);
-    const first = nextSteps(lost, Date.now(), '2026-12-26', 1)[0]!;
+    const pick = uxNextTask(lost, Date.now(), '2026-12-26', 3).find(t => (t.tier === 'loss' || t.tier === 'risky') && 'apply' in t.go && !!t.apply);
     reactAct(() => root.render(<DungeonsScreen company={lost} act={(() => {}) as unknown as Act} speed={1} onSpeed={() => {}} autopilot="off" />));
     const fix = host.querySelector<HTMLButtonElement>('.pa-dock .pa-fix-primary');
-    if (first.id.startsWith('advice:')) expect(fix!.textContent).toContain(`Do it: ${first.text}`);
+    if (pick) expect(fix!.textContent).toContain(`Do it: ${pick.title}`);
     else expect(fix === null || /^Do it: /.test(fix.textContent ?? '')).toBe(true);
   });
 });
