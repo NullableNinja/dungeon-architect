@@ -5,7 +5,8 @@
  *   1. resume  a raid in progress or paused;
  *   2. loss    after a lost raid, the statement's own fix (`lossFix`);
  *   3. risky   the next raid reads Risky or Long odds: a free fix that changes the fight odds, else the best fix;
- *   4. claim   things waiting to be claimed (a Field Report to file, supervisor income, Briefing rewards, a Case Files page,
+ *   4. claim   things waiting to be claimed (a Field Report to file, the Board's letter or sealed envelopes, supervisor
+ *              income, Briefing rewards, a Case Files page,
  *              a promotion to file)
  *              and the chores (the Director's Chair: the lead's ruling, never a Risky fix);
  *   5. upgrade the best one-tap upgrade: free power first (post idle, a boss room, a free hire or level,
@@ -25,6 +26,7 @@ import { nextRaidOdds, oddsDeferrals } from './odds';
 import { relocateSource, relocateTeam } from './staffing';
 import { stationedIn } from './dungeon';
 import { visitReadyToFile } from './siteVisitSave';
+import { envelopesHeld, letterAwaiting } from './boardMeeting';
 import { BOSS_GATES } from './types';
 
 export type TaskTier = 'resume' | 'loss' | 'risky' | 'claim' | 'upgrade' | 'raid';
@@ -105,6 +107,10 @@ function build(c: CompanyState, now: number, today: string, max: number): Task[]
   }
   // 4. Claimables. A Competitor Analysis Field Report waiting comes first (S5's check; the Tavern's red primary files it).
   if (visitReadyToFile(c)) add({ id: 'file-report', text: 'File the report', title: 'File the report', why: 'A Competitor Analysis Field Report waits to be filed.', cost: 'Free', free: true, go: { place: 'tavern' }, sub: 'Free', tier: 'claim' });
+  // The Board Meeting (h1-030, from Head Office's old in-tray): a letter to answer, else sealed envelopes to open.
+  const env = envelopesHeld(c, now);
+  if (letterAwaiting(c, now)) add({ id: 'board-letter', text: 'Answer the Board\'s letter', title: 'Answer the Board\'s letter', why: 'Choose a directive for your next 3 raids, or decline them all.', cost: 'Free', free: true, go: { place: 'notices' }, sub: 'Board Meeting', tier: 'claim' });
+  else if (env > 0) { const t = `Open ${env === 1 ? 'a sealed envelope' : `${env} sealed envelopes`}`; add({ id: 'board-envelope', text: t, title: t, why: 'A directive for your next 3 raids. It never expires.', cost: 'Free', free: true, go: { place: 'notices' }, sub: 'Board Meeting', tier: 'claim' }); }
   for (const s of rows) if (CLAIM.test(s.id)) add(task(s, 'claim'));
   // 5. Upgrades: a registered source's task first (h1-027), free power, the Branch buy that pays back soonest, then the
   // best affordable paid fix.

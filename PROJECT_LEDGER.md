@@ -12131,3 +12131,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - `results/Statement.tsx`: the dock's fix is `nextTask(…, 1)[0]` when its tier is `loss` (was `nextSteps(…)[0]` when it was an `advice:` row). Both are `lossFix`, so the shown fix does not change.
   - With h1-028 (Shift report), no UI file ranks with `nextSteps` / `uxNextSteps` any more (nowSteps' batching aside).
 - Evidence: a source-contract test in tests/h1-next-task.test.ts (no UI file calls nextSteps/uxNextSteps). It failed on Statement.tsx before; tsc 0; vitest 4092 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-029.md).
+
+<!-- change: 20261227-claude-h1-030 -->
+### 20261227-claude-h1-030 — nextTask: the Board Meeting's letter and sealed envelopes in the claim tier (S5, for K1's Phase 3.3)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). S5: Head Office's in-tray now shows `uxNextTask(…, 3)`, and the old tray's Board Meeting rows were missing from nextTask.
+  - `engine/nextTask.ts`, claim tier, after "File the report": `board-letter` ("Answer the Board's letter", while `letterAwaiting`), else `board-envelope` ("Open a sealed envelope" / "Open N sealed envelopes", while `envelopesHeld > 0`).
+  - Both are Free and go `{ place: 'notices' }`. `StepGo`'s place gains `'notices'`. `boardMeeting` is already in the entry (raid.ts imports it).
+- Evidence: new test in tests/h1-next-task.test.ts (20 h with 2 envelopes held, then with a letter on offer) failed before; tsc 0; vitest 4093 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-030.md).
