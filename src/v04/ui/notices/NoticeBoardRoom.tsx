@@ -7,6 +7,7 @@
  *  - memos: departments that opened, each with Show me, and what opens next;
  *  - today's tip, a Handbook question;
  *  - in preview (the `liveEvents` switch), this week's event and the season pass.
+ * Each section carries `data-section` (briefing, board_meetings, memos, tip, events) for S5's NavTarget `section` scroll.
  * It absorbs the Memo, the HQ in-tray's Briefing and Board Meeting rows, and Board Meeting's drawer. A lazy chunk
  * (lazyScreens.ts). Presentation only: every claim is the engine's own action.
  */
@@ -50,15 +51,15 @@ export function NoticeBoardRoom({ company: c, act, onShow, onHandbook, now = Dat
         onClick={() => act(x => claimBriefing(x, date), 'coin')}>Claim</KitButton>}
     </section>
 
-    <Section title="Briefing" aside={s.briefing.open ? `${s.briefing.done}/${s.briefing.total} filed` : undefined} className="nb-section nb-briefing">
+    <div data-section="briefing"><Section title="Briefing" aside={s.briefing.open ? `${s.briefing.done}/${s.briefing.total} filed` : undefined} className="nb-section nb-briefing">
       {s.briefing.open ? <DailyBriefingPanel company={c} act={act} today={date} /> : <LockChip what={s.briefing.opens!} />}
-    </Section>
+    </Section></div>
 
-    <Section title="Board Meetings" aside={s.board.directive ?? (s.board.envelopes ? `${s.board.envelopes} sealed` : undefined)} className="nb-section">
+    <div data-section="board_meetings"><Section title="Board Meetings" aside={s.board.directive ?? (s.board.envelopes ? `${s.board.envelopes} sealed` : undefined)} className="nb-section">
       {s.board.open ? <BoardMeetingPanel company={c} act={act} /> : <LockChip what={s.board.opens ?? 'Opens soon'} />}
-    </Section>
+    </Section></div>
 
-    <Section title="Memos" aside={s.memos.length ? `${s.memos.length} new` : undefined} className="nb-section">
+    <div data-section="memos"><Section title="Memos" aside={s.memos.length ? `${s.memos.length} new` : undefined} className="nb-section">
       {s.memos.length > 0 ? <ul className="nb-memos">{s.memos.map(id => {
         const f = featureUnlock(id);
         return <li key={id} className="nb-memo" data-memo={id}>
@@ -70,21 +71,21 @@ export function NoticeBoardRoom({ company: c, act, onShow, onHandbook, now = Dat
         </li>;
       })}</ul> : <p className="nb-quiet">No new memos. A memo goes up here when a new department opens.</p>}
       {next && <p className="nb-quiet" data-nb-next>Coming up: <b>{next.name}</b> · {next.opens}</p>}
-    </Section>
+    </Section></div>
 
-    {tip && <Section title="Today's tip" className="nb-section">
+    {tip && <div data-section="tip"><Section title="Today's tip" className="nb-section">
       <div className="nb-tip" data-nb-tip={tip.page}>
         <b>{tip.q}</b>
         {onHandbook && <KitButton variant="outline" onClick={() => onHandbook(tip.page)}>Read the answer</KitButton>}
       </div>
-    </Section>}
+    </Section></div>}
 
-    {featureOn('liveEvents') && <Section title="This week's event" aside="Preview" className="nb-section nb-events">
+    {featureOn('liveEvents') && <div data-section="events"><Section title="This week's event" aside="Preview" className="nb-section nb-events">
       {s.events ? <div className="nb-tip">
         <b>{s.events.name}{s.events.ready ? ` · ${s.events.ready} to claim` : ''}</b>
         <KitButton variant={s.events.ready ? 'buy' : 'outline'} onClick={() => openEvents('week', 'Notice Board')}>{s.events.ready ? 'Claim' : 'Open the event'}</KitButton>
       </div> : <p className="nb-quiet">No event this week.</p>}
       <Suspense fallback={null}><SeasonPreviewLink company={c} act={act} /></Suspense>
-    </Section>}
+    </Section></div>}
   </div>;
 }

@@ -4,9 +4,11 @@
  * in-tray and the fix dock read the same list, so no screen ranks on its own. Ranking:
  *   1. resume  a raid in progress or paused;
  *   2. loss    after a lost raid, the statement's own fix (`lossFix`);
- *   3. risky   the next raid reads Risky or Long odds: a free fix that adds power, else the best fix;
- *   4. claim   things waiting to be claimed: supervisor income, Briefing rewards, a Case Files page, a promotion to file;
- *   5. upgrade the best one-tap upgrade: free power first (post idle, a boss room, the Chair, a free hire or level,
+ *   3. risky   the next raid reads Risky or Long odds: a free fix that changes the fight odds, else the best fix;
+ *   4. claim   things waiting to be claimed (a Field Report to file, supervisor income, Briefing rewards, a Case Files page,
+ *              a promotion to file)
+ *              and the chores (the Director's Chair: the lead's ruling, never a Risky fix);
+ *   5. upgrade the best one-tap upgrade: free power first (post idle, a boss room, a free hire or level,
  *              equip), then the Branch Office buy that pays back soonest, then the best affordable paid fix;
  *   6. raid    start the next raid.
  * Cheap: built from the engine's own rows and cached per state; the odds come from `nextRaidOdds`, which in the browser
@@ -22,6 +24,7 @@ import { costText, dname, frontierOf, nextSteps, type NextStep } from './nextSte
 import { nextRaidOdds, oddsDeferrals } from './odds';
 import { relocateSource, relocateTeam } from './staffing';
 import { stationedIn } from './dungeon';
+import { visitReadyToFile } from './siteVisitSave';
 import { BOSS_GATES } from './types';
 
 export type TaskTier = 'resume' | 'loss' | 'risky' | 'claim' | 'upgrade' | 'raid';
@@ -35,9 +38,10 @@ export interface Task extends NextStep {
 }
 
 /** Free rows that add power (the Risky rule's first pick, and the upgrade rule's free group). */
-const FREE_POWER = /^(relocate:|post-idle|boss-desk:|chair:|free-hire|train-free|equip$|supervisor-permanent:)/;
-/** Rows that hand the player something already earned. */
-const CLAIM = /^(collect$|briefing$|case-files$|promote$)/;
+const FREE_POWER = /^(relocate:|post-idle|boss-desk:|free-hire|train-free|equip$|supervisor-permanent:)/;
+/** Rows that hand the player something already earned, and the chores (the lead: the Director's Chair is a chore, not a
+ * Risky power fix). */
+const CLAIM = /^(collect$|briefing$|case-files$|promote$|chair:)/;
 
 function task(s: NextStep, tier: TaskTier, sub?: string): Task {
   return { ...s, title: s.text, sub: sub ?? s.detail ?? s.cost ?? 'Free', tier };
@@ -89,7 +93,8 @@ function build(c: CompanyState, now: number, today: string, max: number): Task[]
     if (free) add(task(free, 'risky'));
     else { let best: Advice | undefined; try { best = getStronger(c, d.n, 1).find(a => a.kind !== 'replay'); } catch { best = undefined; } if (best) add(adviceTask(best, 'risky', 'The next raid reads Risky.')); }
   }
-  // 4. Claimables.
+  // 4. Claimables. A Competitor Analysis Field Report waiting comes first (S5's check; the Tavern's red primary files it).
+  if (visitReadyToFile(c)) add({ id: 'file-report', text: 'File the report', title: 'File the report', why: 'A Competitor Analysis Field Report waits to be filed.', cost: 'Free', free: true, go: { place: 'tavern' }, sub: 'Free', tier: 'claim' });
   for (const s of rows) if (CLAIM.test(s.id)) add(task(s, 'claim'));
   // 5. Upgrades: free power, then the Branch buy that pays back soonest, then the best affordable paid fix.
   for (const s of rows) if (FREE_POWER.test(s.id)) add(task(s, 'upgrade'));

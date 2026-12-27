@@ -116,7 +116,7 @@ const HubCardView = memo(function HubCardView({ h, here, ready, onOpen, onAct }:
   // The lead: the whole card opens the building (its padding too), except its own buttons.
   return <article className={`tw-card${here ? ' is-here' : ''}${h.locked ? ' is-locked' : ''}${ready ? ' is-ready' : ''}`} data-hub={h.id}
     onClick={e => { if (!(e.target as HTMLElement).closest('button')) onOpen(h, e.currentTarget); }}>
-    <button type="button" className="tw-card-body ds-press" data-intro={h.id === 'tavern' ? 'town-tavern' : undefined} onClick={e => onOpen(h, e.currentTarget)}>
+    <button type="button" className="tw-card-body ds-press" data-intro={h.id === 'mixer' ? 'town-mixer' : h.id === 'tavern' ? 'town-heroes' : undefined} onClick={e => onOpen(h, e.currentTarget)}>
       <span className="tw-thumb" aria-hidden="true">{face && <img src={face} alt="" loading="lazy" decoding="async" draggable={false} />}
         {(h.locked || standIn(h)) && <i>{h.name}</i>}</span>
       <span className="tw-card-copy"><b className="tw-name">{h.name}</b><span className="tw-st">{ready ?? h.status}</span></span>

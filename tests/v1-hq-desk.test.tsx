@@ -120,7 +120,7 @@ describe('search replaces Everything A to Z (and A to Z stays one tap away)', ()
   });
   it('the index still finds a place; Head Office keeps A to Z one tap away (its search box retired with the 13-block HQ)', async () => {
     const c = load('state-buyout'), now = Date.now();
-    expect(searchHq('strategy', hqGroups(c, now, TODAY).flatMap(g => g.rows), c)[0]?.target).toEqual({ room: 'company', company: 'strategy_board' });
+    expect(searchHq('strategy', hqGroups(c, now, TODAY).flatMap(g => g.rows), c)[0]?.target).toEqual({ room: 'hq', section: 'boardroom' }); // a Head Office section
     const { host, went, done } = await render(c, now);
     expect(host.querySelector('input[type="search"]')).toBeNull();
     await rAct(async () => host.querySelector<HTMLButtonElement>('[data-hq="everything"]')!.click());
