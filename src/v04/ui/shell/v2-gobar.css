@@ -41,3 +41,14 @@ html[data-gobar] body main.v4-app.v6-raid-mode { padding-bottom: var(--gobar-h);
 
 @media (max-width: 370px) { .k-gobar { gap: 4px; padding-inline: 4px; } .k-gobar-btn { font-size: var(--t-caption); } }
 @media (prefers-reduced-motion: reduce) { .k-gobar-btn.ds-press.is-pressed { transform: none; } }
+
+/* Long-press GO: the next three tasks, a card above the bar (Back and Escape close it, as does a tap outside). */
+.k-gobar-more { position: absolute; left: var(--panel-gap); right: var(--panel-gap); bottom: calc(100% + 6px); display: grid; gap: 4px; padding: 8px;
+  border-radius: var(--panel-r); background: var(--v2-card); color: var(--ink-strong); box-shadow: 0 2px 0 var(--edge-dk), 0 8px 24px var(--v2-black-40); }
+.k-gobar-more-head { padding: 2px 6px; font: 800 var(--t-caption)/1.2 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--v9-ink-3); }
+.k-gobar-more-row { min-height: 48px; display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px 10px; text-align: start;
+  border: 0; border-radius: 10px; background: var(--v2-strip); color: inherit; font: 700 var(--t-v2-tab)/1.25 var(--f-body); cursor: pointer; }
+.k-gobar-more-row > span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--role-action); color: var(--v9-page-hi); font-weight: 900; }
+.k-gobar-more-row:first-of-type > span { background: var(--gold-frame); color: var(--ink-strong); }
+.k-gobar-more-row[aria-disabled='true'] { opacity: .6; }
+.k-gobar-more-row:focus-visible { outline: 3px solid var(--v9-ember-lt); outline-offset: 2px; }

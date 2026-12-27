@@ -48,7 +48,7 @@ describe('the route table itself', () => {
   it('covers the 72-feature inventory exactly (docs/qa/v1/nav-inventory-2026-12-26.md §3, rows 1–72)', () => {
     const inv = live.map(f => f.inv).filter((n): n is number => n !== undefined).sort((a, b) => a - b);
     expect(inv).toEqual(Array.from({ length: 72 }, (_, i) => i + 1));
-    expect(live.filter(f => f.inv === undefined).map(f => f.id), 'a live row without its inventory number').toEqual([]);
+    expect(live.filter(f => f.inv === undefined && !f.hub).map(f => f.id), 'a live row without its inventory number (only a building hub may have none)').toEqual([]);
   });
   it('the approved structure obeys its own rules: every planned path is 2 taps or fewer', () => {
     expect(ROUTES.filter(f => f.target > MAX_FEATURE_TAPS || f.target < 0).map(f => `${f.name}: ${f.target}`)).toEqual([]);

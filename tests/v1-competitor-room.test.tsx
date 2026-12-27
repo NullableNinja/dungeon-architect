@@ -65,14 +65,14 @@ describe('Competitor Analysis, its own room', () => {
     expect(after.monsters).toBe(raiding.monsters);
     expect(after.dungeons).toBe(raiding.dungeons);
   });
-  it('the HQ hub has a named Competitor Analysis row (data-hq="site_visit") that opens the room; no "Rivals" label', async () => {
+  it('Head Office\'s Competitor Analysis chip (data-hq="site_visit") opens the Tavern, where it lives (six buildings); no "Rivals" label', async () => {
     const c = load('v022-40h'), now = Date.now(), went: unknown[] = [];
     const r = await mount(<HqDesk company={c} act={() => {}} now={now} today={TODAY} groups={hqGroups(c, now, TODAY)} onGo={t => went.push(t)} onAtoZ={() => {}} />);
     const row = r.host.querySelector<HTMLButtonElement>('.v10-hq [data-hq="site_visit"]')!;
     expect(row.textContent).toContain('Competitor Analysis');
     expect(r.host.textContent).not.toContain('Rivals');
     await rAct(async () => row.click());
-    expect(went.at(-1)).toEqual({ room: 'competitor' });
+    expect(went.at(-1)).toEqual({ room: 'tavern' });
     await r.done();
   });
 });

@@ -1,4 +1,5 @@
 import { PREVIEW } from './previewIsolation'; // doc 78 §6: Tommy's preview build keeps its own save (must load first)
+import { setOddsBudget } from './v04/engine/odds';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { V04App } from './v04/ui/V04App';
@@ -36,6 +37,7 @@ import './v04/ui/ux2/ux2.css';
 /** v0.4 Monster Crew (DEC-037). The v0.3 app in ./App stays in the repo for its tests but no longer ships. */
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing application root');
+setOddsBudget(0); // H1 h1-020 (the lead's perf ruling): odds never block a paint; the rest runs in idle time
 createRoot(root).render(<StrictMode><ErrorBoundary><V04App /><RewardHost /><JuiceRoot /></ErrorBoundary></StrictMode>);
 // v1.0 W8 (docs/46_PLATFORM.md): the service worker exists only in built output (dist/sw.js), so dev never registers it.
 if (import.meta.env.PROD && !PREVIEW) { listenForInstall(); void registerServiceWorker(); } // no service worker in the preview

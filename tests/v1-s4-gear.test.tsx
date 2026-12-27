@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// v1.0 S4 (Redesign v2, Tommy's gear mock-up): the Inventory's Rarity dropdown, the docked item card that follows the
-// grid, and the Item file that opens from it.
+// v1.0 S4: the Blacksmith page (the six-buildings plan, Tommy 2026-12-27): one scrolling page in sections, the
+// Stockroom's Rarity dropdown, one item sheet with every action, one deep-red primary per page, and the Store drill-in.
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -27,62 +27,47 @@ function company(): CompanyState {
   c = toggleLock(c, c.inventory[1]!.uid);
   return { ...c, gold: 5000, bones: 400 };
 }
-const panel = () => document.querySelector('.k-detail');
-const panelName = () => panel()!.querySelector('h2')!.textContent;
+const sheet = () => document.querySelector('[data-item-sheet]');
 const name = (c: CompanyState, n: number) => gearDef(c.inventory[n]!.defId).name;
+const tiles = () => [...document.querySelectorAll<HTMLButtonElement>('.k-tile--item')];
 
-describe('S4 Gear: dropdown, docked card, Item file', () => {
-  it('the count line reads N / 200 and the card starts on the grid’s first cell', () => {
-    const c = company();
-    reactAct(() => root.render(<GearScreen company={c} act={noop} />));
+describe('S4 Blacksmith page', () => {
+  it('the Stockroom count line reads N / 200, and no sheet is open until a tile is tapped', () => {
+    reactAct(() => root.render(<GearScreen company={company()} act={noop} />));
     expect(document.querySelector('.g6-count')!.textContent).toBe(`3 / ${STOCKROOM} items`);
-    expect(panelName()).toBe(name(c, 0));
-    expect(document.querySelectorAll('.k-tile--item[aria-pressed="true"]')).toHaveLength(1);
+    expect(sheet()).toBeNull();
   });
-  it('the Rarity dropdown filters the grid, the count says so, and the card follows to the first match', () => {
-    const c = company();
-    reactAct(() => root.render(<GearScreen company={c} act={noop} />));
+  it('the Rarity dropdown filters the grid and the count says so', () => {
+    reactAct(() => root.render(<GearScreen company={company()} act={noop} />));
     const select = document.querySelector<HTMLSelectElement>('select[aria-label="Rarity"]')!;
     expect([...select.options].map(o => o.value)).toEqual(['any', 'common', 'uncommon', 'rare']); // only rarities you own
     reactAct(() => { select.value = 'common'; select.dispatchEvent(new Event('change', { bubbles: true })); });
-    expect(document.querySelectorAll('.k-grid .k-tile--item')).toHaveLength(1);
+    expect(tiles()).toHaveLength(1);
     expect(document.querySelector('.g6-count')!.textContent).toBe('1 of 3 items');
-    expect(panelName()).toBe(name(c, 2));
   });
-  it('tapping a cell moves the card; Item file opens the full file with the rest of the actions', () => {
+  it('a tile opens one sheet with every action inside it (Upgrade, Lock, Sell), and closes back to the page', () => {
     const c = company();
     reactAct(() => root.render(<GearScreen company={c} act={noop} />));
-    const armor = [...document.querySelectorAll<HTMLButtonElement>('.k-tile--item')].find(b => b.getAttribute('aria-label')!.includes('locked'))!;
-    reactAct(() => armor.click());
-    expect(armor.getAttribute('aria-pressed')).toBe('true');
-    expect(panel()!.textContent).toContain('Locked');
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
-    reactAct(() => document.querySelector<HTMLButtonElement>('.gx-file')!.click());
-    const file = document.querySelector('[role="dialog"]');
-    expect(file?.textContent).toContain(name(c, 1));
-    expect(file?.textContent).toContain('Unlock');
+    reactAct(() => tiles().find(b => b.getAttribute('aria-label')!.includes('locked'))!.click());
+    expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1); // one sheet, never a sheet on a sheet
+    expect(sheet()!.querySelector('h2')!.textContent).toBe(name(c, 1));
+    const labels = [...sheet()!.querySelectorAll('button')].map(b => b.textContent);
+    expect(labels.some(l => l?.startsWith('Upgrade'))).toBe(true);
+    expect(labels).toContain('Unlock');
+    expect(labels.some(l => l?.startsWith('Sell'))).toBe(true);
   });
-  it('the diagnosed fix is the red primary: Equip best goes red with a count while better spares wait, and Upgrade steps down', () => {
-    let c = company();
+  it('one deep-red primary per page: Equip best while better spares wait, else the Forge', () => {
+    let c = { ...company(), prefs: { ...company().prefs, showAllFeatures: true } };
     c = { ...c, monsters: c.monsters.map(m => ({ ...m, gear: {} })) }; // nobody wears anything: every item is a better spare
     reactAct(() => root.render(<GearScreen company={c} act={noop} />));
-    const reds = [...document.querySelectorAll('[data-variant="primary"]')].map(b => b.textContent);
-    expect(reds).toHaveLength(1);
-    expect(reds[0]).toMatch(/^Equip best · \d+$/);
-    expect(document.querySelector('.k-detail [data-variant="secondary"]:not(.gx-file)')?.textContent).toMatch(/^Upgrade/);
-  });
-  it('a tall phone pins the card under a grid that scrolls on its own; a short one scrolls as one page (H1, 360×640)', () => {
-    const c = company(), h = window.innerHeight;
-    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
-    reactAct(() => root.render(<GearScreen company={c} act={noop} />));
-    expect(document.querySelector('.g6-screen')!.getAttribute('data-layout')).toBe('split');
-    expect(panel()!.classList.contains('is-docked')).toBe(true);
+    expect(document.querySelector('#bs-inventory [data-variant="primary"]')?.textContent).toMatch(/^Equip best · \d+$/);
+    expect(document.querySelector('[data-red]')!.id).toBe('bs-inventory');
     reactAct(() => root.unmount()); root = createRoot(host);
-    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 640 });
-    reactAct(() => root.render(<GearScreen company={c} act={noop} />));
-    expect(document.querySelector('.g6-screen')!.hasAttribute('data-layout')).toBe(false);
-    expect(panel()!.classList.contains('is-docked')).toBe(false); // never pinned over a tile
-    Object.defineProperty(window, 'innerHeight', { configurable: true, value: h });
+    let settled = grantItem(newCompany('s4-settled'), bySlot('weapon'), 'rare', 4); // one item, worn: nothing better waits
+    settled = { ...equip(settled, settled.monsters[0]!.uid, settled.inventory[0]!.uid), gold: 5000, bones: 400, prefs: { ...settled.prefs, showAllFeatures: true } };
+    reactAct(() => root.render(<GearScreen company={settled} act={noop} />));
+    expect([...document.querySelectorAll('[data-red]')].map(e => e.id)).toEqual(['bs-forge']);
+    expect(document.querySelector('#bs-inventory [data-variant="primary"]')).toBeNull(); // Equip best is the outline tool now
   });
   it('E5: the Treasury shows the Store entry only with the store switch on, and it opens the Store inside the Treasury', () => {
     const c = { ...company(), prefs: { ...company().prefs, showAllFeatures: true } };
@@ -94,7 +79,7 @@ describe('S4 Gear: dropdown, docked card, Item file', () => {
       reactAct(() => root.render(<GearScreen company={c} act={noop} initialTab="treasury" />));
       reactAct(() => document.querySelector<HTMLButtonElement>('[data-testid="store-entry"]')!.click());
       expect(document.querySelector('section[aria-label="Store"]')).toBeTruthy();
-      expect(document.querySelector('.g6-chest-card')).toBeNull(); // the drill-in replaces the chests
+      expect(document.querySelector('.g6-chest-card')).toBeNull(); // the drill-in is the page while it is open
       expect(document.body.textContent).toContain('Treasury'); // "‹ Treasury" goes back
     } finally { setFeature('store', null); }
   });

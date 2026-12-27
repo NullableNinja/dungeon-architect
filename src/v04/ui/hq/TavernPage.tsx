@@ -1,0 +1,63 @@
+/**
+ * The Tavern (the six buildings, Tommy-approved 2026-12-26): adventurers only. One scrolling page with sections, never
+ * drawers. Competitor Analysis (the visit's status and its one red primary), Adventurers (the heroes you've signed
+ * as Field Agents, with their Seniority) and Case Files (the binder). Monster hiring moves to the Monster Mixer (S3).
+ */
+import type { CompanyState } from '../../engine/company';
+import { classText } from '../../engine/content';
+import { deptAt, siteVisitsOpen } from '../../engine/siteVisitSave';
+import { rosterOf } from '../../engine/siteVisitAgents';
+import { seniorityLevel } from '../../engine/siteVisitCore';
+import { isUnlocked } from '../../engine/unlocks';
+import type { ClassId } from '../../engine/types';
+import type { Act } from '../act';
+import { ClassGlyph } from '../art05';
+import { bestiaryReplacesCaseFiles } from '../bestiary/BestiaryButton';
+import { CaseFilesBinder, CaseFilesButton } from '../CaseFiles';
+import { LockChip } from '../kit';
+import { play } from '../sound';
+import { CompetitorSection } from './CompetitorRoom';
+import { lockText } from './locks';
+import './hq.css';
+
+/** The heroes signed as Field Agents (docs/58 §5), with their Seniority from days on visits; the visit's agent first. */
+export function adventurers(c: CompanyState, now: number): { card: string; name: string; cls: ClassId; seniority: number; days: number; away: boolean }[] {
+  const d = deptAt(c, now), away = c.siteVisit?.agent.card;
+  return rosterOf(d).map(a => { const days = d?.agents[a.card]?.days ?? 0; return { card: a.card, name: a.name, cls: a.cls, seniority: seniorityLevel(days), days, away: a.card === away }; })
+    .sort((x, y) => Number(y.away) - Number(x.away) || y.seniority - x.seniority || y.days - x.days);
+}
+
+export function TavernPage({ company: c, act, now = Date.now }: { company: CompanyState; act: Act; now?: () => number }) {
+  const jump = (id: string) => { play('tap'); document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }); };
+  const open = siteVisitsOpen(c), team = open ? adventurers(c, now()) : [];
+  const files = isUnlocked(c, 'case_files');
+  return <div className="v4-screen ho-page tv-page" data-tavern>
+    <header className="hq-head"><h2>Tavern</h2><small>Adventurers: the heroes you've beaten and signed</small></header>
+    <nav className="ho-jump k-chiprow" aria-label="Tavern sections">
+      {([['tv-rivals', 'Competitor Analysis'], ['tv-team', 'Adventurers'], ['tv-files', 'Case Files']] as const).map(([id, name]) =>
+        <button key={id} type="button" className="k-chip ds-press" data-ho-jump={id} onClick={() => jump(id)}><span>{name}</span></button>)}
+    </nav>
+
+    <section id="tv-rivals" className="ho-sec" aria-labelledby="tv-rivals-h">
+      <h3 id="tv-rivals-h" className="ho-h">Competitor Analysis</h3>
+      <CompetitorSection company={c} act={act} now={now} />
+    </section>
+
+    <section id="tv-team" className="ho-sec" aria-labelledby="tv-team-h">
+      <h3 id="tv-team-h" className="ho-h">Adventurers</h3>
+      {!open ? <LockChip what={lockText('site_visits')} />
+        : team.length ? <ul className="tv-team" aria-label="Your adventurers">{team.map(a => <li key={a.card} className="tv-hero" data-adventurer={a.card} data-away={a.away || undefined}>
+          <ClassGlyph classId={a.cls} />
+          <span><b>{a.name}</b><small>{classText(a.cls).name} · Seniority {a.seniority}{a.away ? ' · on a Site Visit' : ''}</small></span>
+          <i className="hq-lv">{a.days} day{a.days === 1 ? '' : 's'}</i></li>)}</ul>
+          : <p className="hq-note" data-no-adventurers>No adventurers signed yet. Start a Site Visit and sign the hero you send: they stay on your roster.</p>}
+    </section>
+
+    <section id="tv-files" className="ho-sec" aria-labelledby="tv-files-h">
+      <h3 id="tv-files-h" className="ho-h">Case Files</h3>
+      {!files ? <LockChip what={lockText('case_files')} />
+        : bestiaryReplacesCaseFiles(c) ? <CaseFilesButton company={c} act={act} />
+        : <CaseFilesBinder company={c} act={act} />}
+    </section>
+  </div>;
+}

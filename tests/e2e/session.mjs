@@ -86,6 +86,8 @@ export async function readCompany(page) {
 export const BAR_ROOMS = ['Town', 'Dungeons', 'Crew', 'HQ'];
 /** Package B: the buildings on the Town's street that open a room, by the room's name. */
 const TOWN_ROOMS = { Tavern: ['tavern', 'Tavern'] };
+/** HQ rows whose data-hq id differs from the room's name (v1.0 S4: the Blacksmith room keeps its 'gear' id). */
+const HQ_ROW = { Blacksmith: 'gear' };
 /** A bar item; its name gains ", <what is waiting>" while it has a red dot. */
 export const barItem = (page, name) => button(mainNav(page), new RegExp(`^${name}(?:, .+)?$`, 'i'));
 /** The red Defend button in the bar (its status line is its description, not its name). */
@@ -119,9 +121,16 @@ export async function selectRoom(page, name) {
   } else if (TOWN_ROOMS[name]) {
     await enterBuilding(page, ...TOWN_ROOMS[name]);
     await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'true');
+  } else if (name === 'Company') {
+    // the six buildings (2026-12-26): Company's rank and training are Head Office's Rank section, not a room under HQ
+    await selectRoom(page, 'HQ');
+    await page.locator('[data-ho-jump="ho-rank"]').tap();
+    await expect(page.locator('#ho-rank [data-career-sheet]')).toBeVisible();
+    await expect(roomTitle(page)).toHaveText('Head Office');
+    return;
   } else {
     await selectRoom(page, 'HQ');
-    await page.locator(`.v10-hq [data-hq="${name.toLowerCase()}"]`).tap();
+    await page.locator(`.v10-hq [data-hq="${HQ_ROW[name] ?? name.toLowerCase()}"]`).tap();
     await expect(barItem(page, 'HQ')).toHaveAttribute('aria-current', 'true');
   }
   await expect(roomTitle(page)).toHaveText(ROOM_TITLE[name] ?? name);

@@ -4,18 +4,16 @@
 // - #8: one tap does the whole job: post every idle monster, take every free training level, train a full round toward
 //   promotion (the row says where promotion is), and do a paid room or trap upgrade in place instead of opening a drawer.
 import type { CompanyState } from '../../engine/company';
-import { dungeonOf, stationedIn, upgradeTile } from '../../engine/dungeon';
-import { dungeonName } from '../../engine/data05';
-import { themeText } from '../../engine/content05';
+import { upgradeTile } from '../../engine/dungeon';
 import { abbreviate } from '../../engine/format';
 import { NEXT_STEPS_MAX, nextSteps, type NextStep } from '../../engine/nextStep';
-import { idleMonsters, relocateSource, relocateTeam, staffAll } from '../../engine/staffing';
+import { nextTask, relocateStep, type Task } from '../../engine/nextTask';
+import { idleMonsters, staffAll } from '../../engine/staffing';
 import { hire, tavernRarities } from '../../engine/actions';
 import { hireCostFor } from '../../engine/roster';
 import { lostDungeon } from '../../engine/lostDungeon';
 import { applyTrainBatch, promotionPath, trainBatch } from './batch';
 
-const nameOf = (d: { n: number; theme: Parameters<typeof themeText>[0] }) => dungeonName(d.n, themeText(d.theme).name);
 const GATE_NAME = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' } as const;
 const safe = (fn: (c: CompanyState) => CompanyState) => (c: CompanyState): CompanyState => { try { return fn(c); } catch { return c; } };
 
@@ -65,14 +63,8 @@ export function uxNextSteps(c: CompanyState, now: number, today: string, max = N
   const out: NextStep[] = [];
   // Q1-006 (S2/R2): while a new dungeon stands empty and a team can move in, the job is Relocate. Now says exactly that
   // (the statement's red button and the Defend fix chip say the same), never a different first step.
-  const fresh = [...c.dungeons].reverse().find(d => stationedIn(d).length === 0);
-  const from = fresh && !c.raid ? relocateSource(c, fresh.n) : null;
-  if (fresh && from !== null) {
-    const name = nameOf(dungeonOf(c, from));
-    out.push({ id: `relocate:${fresh.n}`, text: `Relocate the team from ${name}`, why: `${nameOf(fresh)} has nobody on duty. One tap moves the ${name} team in, strongest to the Heart first.`,
-      cost: 'Free', free: true, go: { apply: true }, apply: safe(x => relocateTeam(x, from, fresh.n, Date.now())) });
-    seen.add(out[0]!.id);
-  }
+  const reloc = relocateStep(c); // H1 h1-022: the engine's row (nextTask uses the same)
+  if (reloc) { out.push(reloc); seen.add(reloc.id); }
   for (const s of nextSteps(c, now, today, max)) {
     const b = batchStep(c, s);
     if (seen.has(b.id) || out.length >= max) continue;
@@ -81,3 +73,14 @@ export function uxNextSteps(c: CompanyState, now: number, today: string, max = N
   return out;
 }
 
+
+/**
+ * H1 (h1-022): `nextTask` (the one next-task engine behind GO, the Now card, What-next, the in-tray and the fix dock),
+ * with the Now card's one-tap batching ("Post all 9 idle monsters", "Train 4 levels…"). Same order and count.
+ */
+export function uxNextTask(c: CompanyState, now: number, today: string, max = 3): Task[] {
+  return nextTask(c, now, today, max).map(t => {
+    const b = batchStep(c, t);
+    return b === t ? t : { ...t, ...b, title: b.text, sub: b.cost && b.cost !== t.cost ? b.cost : t.sub, tier: t.tier };
+  });
+}
