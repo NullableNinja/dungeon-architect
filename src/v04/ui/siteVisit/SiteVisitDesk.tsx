@@ -5,7 +5,7 @@ import type { CompanyState } from '../../engine/company';
 import { deptAt } from '../../engine/siteVisitSave';
 import { isUnlocked } from '../../engine/unlocks';
 import type { Act } from '../act';
-import { LiaisonDesk } from './Liaison';
+import { LiaisonDesk } from './LiaisonDesk';
 
 const Screen = lazy(() => import('./SiteVisitScreen').then(m => ({ default: m.SiteVisitScreen })));
 
