@@ -23,6 +23,7 @@ import { KitButton, LockChip, Section } from '../kit';
 import { openEvents } from '../liveEvents/store';
 import { BoardMeetingPanel } from '../special/Special';
 import { claimBriefing, comingUp, noticesSummary, tipOfTheDay } from './notices';
+import { BuildingExpand } from '../kit/expand/BuildingExpand'; // K1: building levels' Expand section (placed by S7 with the lead's OK)
 import './notices.css';
 
 const SeasonPreviewLink = lazy(() => import('../liveEvents/season/SeasonPreviewLink').then(m => ({ default: m.SeasonPreviewLink })));
@@ -43,6 +44,7 @@ export function NoticeBoardRoom({ company: c, act, onShow, onHandbook, now = Dat
   const s = noticesSummary(c, t, date);
   const next = comingUp(c), tip = tipOfTheDay(c, date);
   return <div className="v4-screen nb-room" data-room="notices" data-waiting={s.waiting}>
+    <BuildingExpand company={c} act={act} building="noticeboard" name="Notice Board" />{/* docs/92: renders nothing until the engine is registered (buildingLevels) */}
     <section className="nb-sum" aria-label="Notice Board">
       <small className="nb-kicker">Notice Board</small>
       <b className="nb-title" data-nb-line>{s.waiting ? `${s.waiting} waiting for you` : 'All caught up'}</b>

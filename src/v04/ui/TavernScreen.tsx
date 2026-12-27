@@ -142,6 +142,10 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates', 
   const vouchers = exitVouchers(company); // v0.8 recruiting D2
   const [welcome, setWelcome] = useState<Welcome | null>(null); // v1 juice R-014: the "Welcome aboard" polaroid
   const [batch, setBatch] = useState<MonsterInstance[] | null>(null); // Package B: one reveal per ×N hire
+  // v0.36.1: no trials during the Dungeon 1 walkthrough. Its b4 beat wants a hire posted in Dungeon 1, and a trial leaves
+  // its desk after one raid (and can't be posted again unkept), which would send the walkthrough back to b4 for good. A
+  // common is a plain hire then (free in the opening free hires).
+  const trialsOk = tiers && !introActive(company);
   const trialsFull = tiers && trialsOf(company).length >= TRIAL_MAX;
   const trialsPaced = tiers && trialsThisRefresh(company) >= TRIAL_RULES.perRefresh; // one new trial per raid
   const tryOut = (i: number) => { if (hired?.slot === i) return; setHired({ slot: i, who: whoAt(i) }); act(c => startTrial(c, i, { place: !introActive(c) }), 'coin'); };
@@ -176,9 +180,9 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates', 
           {q && <small className="mx-tier" data-tier-of={q.tier}>{tierLabel(q)}{q.souls ? ` · ${abbreviate(q.souls)} souls` : ''}</small>}
           {q && !q.forSale ? <span className="mx-tier-locked" data-tier-locked={q.tier}><small>{RECRUIT_TIERS.find(t => t.id === q.tier)?.line}</small>
             {q.tier === 'legendary' && onMergers && <button type="button" className="v4-secondary" data-tier-mergers onClick={onMergers}>Open Mergers</button>}</span>
-          : q?.tier === 'common' ? <button type="button" className="v4-buy" data-trial-start={i} disabled={trialsFull || trialsPaced || resting} onClick={() => tryOut(i)}>{done ? 'On trial ✓' : trialsFull ? `${TRIAL_MAX} on trial` : trialsPaced ? 'Next trial after a raid' : 'Try free · one raid'}</button>
+          : q?.tier === 'common' && trialsOk ? <button type="button" className="v4-buy" data-trial-start={i} disabled={trialsFull || trialsPaced || resting} onClick={() => tryOut(i)}>{done ? 'On trial ✓' : trialsFull ? `${TRIAL_MAX} on trial` : trialsPaced ? 'Next trial after a raid' : 'Try free · one raid'}</button>
           : <button type="button" className="v4-buy" disabled={company.gold < cost || (q ? company.souls < q.souls : false) || resting} onClick={() => take(i, false)}>{done ? 'Hired ✓' : <>Hire · {cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}{cost === 0 && nextFrom !== null && <small className="v92-after-free">{freeLeft === 1 ? 'Your last free hire' : `${freeLeft} free hires left`} · next from <UiIcon name="gold" /> {abbreviate(nextFrom)}</small>}</>}</button>}
-          {vouchers > 0 && !done && <button type="button" className="v4-secondary v8-voucher-hire" data-voucher-hire={i} disabled={cost === 0 || resting} onClick={() => take(i, true)}>{cost === 0 ? 'Already free (keep the voucher)' : 'Hire free (voucher)'}</button>}{/* v0.8 recruiting D2 */}
+          {vouchers > 0 && !done && !(q && !q.forSale) && <button type="button" className="v4-secondary v8-voucher-hire" data-voucher-hire={i} disabled={cost === 0 || resting} onClick={() => take(i, true)}>{cost === 0 ? 'Already free (keep the voucher)' : 'Hire free (voucher)'}</button>}{/* v0.8 recruiting D2 */}
         </article>;
       })}
     </div>

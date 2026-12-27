@@ -24,7 +24,7 @@ export const FEATURES = {
   /** E5 (doc 73): the in-game Store (no real money). */
   store: P,
   /** E6 (doc 74): the Dungeon 1 walkthrough (new companies only). */
-  intro: true, // v0.36.1 demo set live (lead, 2026-12-27)
+  intro: true,
   /** E8: per-dungeon caps on grades, monster level, gear and rank. */
   caps: P,
   /** E1b (doc 70 option C): economy v2. `ECON_V2.enabled` should read `featureOn('econV2')`. */
@@ -32,20 +32,20 @@ export const FEATURES = {
   /** E9: the five-currency merge (bones into gold, gem dust out). */
   currencyMerge: P,
   /** Competitor Analysis as a 1,000-level rival ladder of 30-day trips (Tommy, 2026-12-27; engine/rivalLadder.ts). */
-  rivalLadder: true, // v0.36.1 demo set live (lead, 2026-12-27)
+  rivalLadder: true,
   /** v1.0 S3 (doc 43, Tommy's model): Recruit tiers at the Monster Mixer (engine/recruitTiers.ts); no economy change until Q2 signs off. */
-  recruitTiers: true, // v0.36.1 demo set live (lead, 2026-12-27)
+  recruitTiers: true,
   /** A1 (Tommy, 2026-12-27): characters at true relative heights (content/looks/sizes.json) where a caller asks for `trueScale`. */
-  trueScale: true, // v0.36.1 demo set live (lead, 2026-12-27)
+  trueScale: true,
   /** names2 (lead, from Tommy 2026-12-27): new name pools, tagged hero names and titles that match them (engine/names2.ts). New names only. */
-  names2: true, // v0.36.1 demo set live (lead, 2026-12-27)
+  names2: true,
   /** E9, the lead's item 3: leapfrog caps between the two sides (engine/leapfrog.ts). On in preview, off live: Q2's guards 36/36 with the
    * lead's wait tolerance and E6's names2 determinism fix (lead, 2026-12-27; v0.34.4). */
-  leapfrog: true, // v0.36.1 demo set live (lead, 2026-12-27)
+  leapfrog: true,
   /** H1 h1-035 (docs/92, Tommy 2026-12-27): building levels drive unlocks (engine/buildings.ts, content/buildings/levels.json). */
   buildingLevels: P,
-  /** C3 (Tommy, 2026-12-27; docs/90): the three acts, soft gates (engine/acts). Preview only. */
-  acts: P,
+  /** C3 (Tommy, 2026-12-27; docs/90): the three acts, soft gates (engine/acts). */
+  acts: true, // v0.36.1 (Tommy, 2026-12-27): live, the seventh of the demo set
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */

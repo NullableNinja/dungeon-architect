@@ -47,9 +47,11 @@ describe('content contract (acts.json)', () => {
   });
 });
 
-describe('switch off (live): nothing changes', () => {
-  it('ships preview-only; no slice, no gate, no GO row, sync is identity', () => {
-    expect(FEATURES.acts).toBe(false);
+describe('switch off: nothing changes', () => {
+  beforeEach(() => { setFeature('acts', false); });
+  afterEach(() => { setFeature('acts', null); });
+  it('ships on (v0.36.1, Tommy); off: no slice, no gate, no GO row, sync is identity', () => {
+    expect(FEATURES.acts).toBe(true);
     const c = base();
     expect(newPlayerCompany('v1-acts').acts).toBeUndefined();
     expect(actNow(c)).toBeNull();
@@ -69,7 +71,8 @@ describe('switch off (live): nothing changes', () => {
 });
 
 describe('switch on', () => {
-  beforeEach(() => { setFeature('acts', true); });
+  // Without the walkthrough unless a case turns it on (it is live since v0.36.1; its premise carries Act 1's cards).
+  beforeEach(() => { setFeature('acts', true); setFeature('intro', false); });
   afterEach(() => { setFeature('acts', null); setFeature('intro', null); });
 
   it('a brand-new company starts in Act 1 with the Tavern closed', () => {
