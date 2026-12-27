@@ -10801,6 +10801,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-070 -->
+### 20261227-claude-demo1-070 — v0.35.1: I1 v1-ui 0e3735fc (K1 a8bec80d liveJs/allJs budget, S2 c9f21f06 ClearanceLine target, S2 6d7a620c preview raid board share)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base f975c97c (v0.35.0), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: v1-ui @ 0e3735fc (ledger auto-resolved). `leapfrog: P`. Version 0.35.1 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4127 passed, 0 failed.
+  - Entry JS 550,191 / 575,000; liveJs 818,099 / 950,000; allJs 923,194 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-070.md).
+
 <!-- change: 20261227-claude-demo1-069 -->
 ### 20261227-claude-demo1-069 — v0.35.0 additions: the lead's ticker fix (v1-lead-ticker 9f00f09b), K1's bundle pass 3c19db31, E9's gauge a11y d0c18af6; the v0.34.9 release merged back
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-068 (I1 d4176ced). The e2e run on d01a8718 was stopped to take these additions in the same round.
