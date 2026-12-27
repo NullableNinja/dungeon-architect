@@ -13768,3 +13768,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-046 -->
 ### 20261227-claude-v1-s2-046 — S2/R2 (lead's follow-up): any open sheet holds the raid's Incident Report, the player's own included
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2). `queueBusy` is now the whole modal lane. [Work log](worklogs/claude/20261227-claude-v1-s2-046.md).
+
+<!-- change: 20261226-claude-v1-i2-067 -->
+### 20261226-claude-v1-i2-067 — I2 wiring: S2's Expand test follows K1's final Expand API
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- tests/s2-dungeons-expand.test.tsx taken from S2 claude/v1-s2 7f86aebf: v1-build's copy had been adapted to K1's 065 API, which K1 rolled back to a0e9693f's shape (k1-067), so it no longer typechecked against kit/expand/api.ts. [Work log](worklogs/claude/20261226-claude-v1-i2-067.md).
