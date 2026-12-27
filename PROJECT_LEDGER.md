@@ -13408,3 +13408,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date 2026-12-27 UTC. Actor Codex. Task CS9 on `codex/character-scale-cs9`, after CS8 `33f10b80`. Owned 32 source/runtime pairs, their manifest/metrics/cache/outline rows, and two review sheets.
 - Four existing looks for each of the eight hero classes retain their palette, identity, and gear in both new left-facing poses. All 64 frames are registered at the 420 px hero height and floor y=720.
 - Scoped/cumulative source gates pass 32 and 104 looks. The processor reported zero anomalies, all 32 outlines baked, and the full library has zero waiting to bake. [Work log](worklogs/codex/20261227-codex-character-scale-cs9-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs10-001 -->
+### 20261227-codex-character-scale-cs10-001 — Repaint 48 existing alternate monster looks
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs10`.
+- Eight monster types received six additional true-scale looks each. Source art, runtime WebPs, measurements and the outline lock extend the cumulative CS9 topic in order.
+- Evidence: official validator passed 48 looks. Both stock art steps completed 48 exact outputs, and each baked digest re-matched on install.
+- [Work log](worklogs/codex/20261227-codex-character-scale-cs10-001.md).
