@@ -1,0 +1,69 @@
+/**
+ * Farm mode (Tommy's "two sides", 2026-12-27; the lead's item 1): set any cleared ladder level to auto-replay on a
+ * loop, set and forget. It runs while the player is away and is credited like the supervisors' away pay, capped at
+ * 8 hours. The frontier (a new best level) is never farmed: it plays with the player making the choices
+ * (`ladderAutoAllowed`). A leaf module: the credit happens when the game opens, so it stays off the Site Visit chunk.
+ *
+ * - `setFarm(c, level, now)`: level 1–best, or null to stop.
+ * - `farmPay(c, now)`: what the absence since the last credit pays (pure, for the away sheet):
+ *   - trips = ⌊hours × 6⌋ (a trip every 10 min under Auto), at the farm level's pay;
+ *   - gold is never more than the supervisors' away pay over the same absence (Q2's guard);
+ *   - Intel is the trips' Intel.
+ * - `farmAway(c, now)`: credits it, records `rivalLadder.farmLast` for the away sheet, and restarts the clock.
+ */
+import type { CompanyState } from './company';
+import { featureOn } from './features';
+import { awaySummary } from './away';
+import { ladderGold, ladderIntel } from './rivalLadderGold';
+
+export const FARM = { maxHours: 8, tripsPerHour: 6 } as const;
+const HOUR = 3_600_000;
+
+/** The HQ frontier: the deepest Headquarters dungeon not yet cleared (else the deepest). */
+const frontierOf = (c: CompanyState): number => {
+  const hq = !c.division || c.division === 'hq' ? c.dungeons : c.divisions?.hq ?? c.dungeons;
+  return (hq.filter(d => !d.cleared).at(-1) ?? hq.at(-1))?.n ?? 1;
+};
+
+/** Farm a cleared level (null stops the farm). The clock starts now. */
+export function setFarm(c: CompanyState, level: number | null, now: number): CompanyState {
+  const lad = c.rivalLadder ?? { best: 0, current: 1 };
+  if (level === null) { const { farm: _off, ...rest } = lad; return { ...c, rivalLadder: rest }; }
+  const l = Math.floor(level);
+  if (!(l >= 1 && l <= lad.best)) throw new Error(lad.best ? `Farm any level you have cleared (1–${lad.best}).` : 'Clear a ladder level first, then farm it.');
+  return { ...c, rivalLadder: { ...lad, farm: { level: l, since: Math.max(0, now) } } };
+}
+
+/** Hours of farming since the last credit: from the later of the farm's clock and the player's last action, at most 8. */
+export function farmHours(c: CompanyState, now: number): number {
+  const farm = c.rivalLadder?.farm;
+  if (!farm || !Number.isFinite(now)) return 0;
+  const from = Math.max(farm.since, c.lastActive ?? 0);
+  return Math.max(0, Math.min(FARM.maxHours, (now - from) / HOUR));
+}
+
+export interface FarmPay { hours: number; trips: number; gold: number; intel: number }
+/** What the farm has earned at `now` (pure). Nothing with the switch off or no farm set. */
+export function farmPay(c: CompanyState, now: number): FarmPay {
+  const farm = c.rivalLadder?.farm;
+  if (!featureOn('rivalLadder') || !farm) return { hours: 0, trips: 0, gold: 0, intel: 0 };
+  const hours = farmHours(c, now);
+  const trips = Math.floor(hours * FARM.tripsPerHour + 1e-9);
+  const raw = trips * ladderGold(frontierOf(c), farm.level);
+  // Q2's guard: an away hero never out-earns the away supervisors over the same absence.
+  const gold = Math.min(raw, Math.max(0, awaySummary(c, now).gold));
+  return { hours, trips, gold, intel: trips * ladderIntel(farm.level) };
+}
+
+/** Credit the farm: gold to the wallet, Intel to the department; the clock restarts at `now`. */
+export function farmAway(c: CompanyState, now: number): { company: CompanyState } & FarmPay {
+  const pay = farmPay(c, now);
+  if (!pay.trips || !c.rivalLadder?.farm) return { company: c, ...pay };
+  const lad = c.rivalLadder;
+  const next: CompanyState = {
+    ...c, gold: c.gold + pay.gold,
+    ...(c.siteVisits ? { siteVisits: { ...c.siteVisits, intelPoints: (c.siteVisits.intelPoints ?? 0) + pay.intel } } : {}),
+    rivalLadder: { ...lad, farm: { ...lad.farm!, since: now }, farmLast: { at: now, hours: pay.hours, trips: pay.trips, gold: pay.gold, intel: c.siteVisits ? pay.intel : 0 } },
+  };
+  return { company: next, ...pay };
+}
