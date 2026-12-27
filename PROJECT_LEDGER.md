@@ -12580,3 +12580,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e9-055 -->
 ### 20261227-claude-v1-e9-055 — SideGauge: the meter is named ("Hero lead") so axe passes on Head Office; an axe test covers the gauge and the clearance line
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead). Full vitest 4033 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-055.md).
+
+<!-- change: 20261227-claude-v1-i1-050 -->
+### 20261227-claude-v1-i1-050 — I1: lead's ticker fix with Q3's a11y waits, K1's total-size pass (−15 KB allJs; liveJs/allJs budgets), S2 ClearanceLine target, E9 SideGauge name
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged claude/v1-lead-ticker 9f00f09b, K1 a8bec80d, S2 c9f21f06 and E9 d0c18af6. Entry JS 550,198 / 575,000; liveJs 818,129 / 950,000; allJs 923,221 / 1,100,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,127 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-050.md).
