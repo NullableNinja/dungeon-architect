@@ -2,7 +2,8 @@
  * v1.0 Q2: "two sides" with E9's leapfrog caps (behind `leapfrog`, which needs `rivalLadder`), played by the realistic
  * player for the lead's guards (2026-12-27):
  *  1. each side leads 25–75% of active time;
- *  2. no stall: while one side is capped, the other side's next step comes within 30 min of active play;
+ *  2. no stall (re-ruled with the dungeon gate): the held side always has a playable action (no 30 min of play without
+ *     progress on either side), and a wait for a step is at most 2 h of play;
  *  3. |villain steps − hero steps| ≤ 2 at every sample (villain = deepest dungeon cleared; hero = the step at the first
  *     trip + 10th-level ladder milestones; E9's capSteps).
  * Built on the ladder study (a trip every 10 min, the lead's driver). After every trip the player invests in the hero
@@ -37,6 +38,12 @@ export interface LeapStudy {
    * training or gear buy, a hire or merge), and, for information, the waits from a capped moment to the other side's step.
    */
   maxStallH: { any: number; whileHeroesCapped: number; whileMonstersCapped: number };
+  /**
+   * Lead, 2026-12-27 (with the dungeon gate approved): the longest wait, in hours of active play, from a moment a side is
+   * held to the step that lifts it. Heroes held at their cap wait for the next dungeon clear; the villains (monsters at
+   * the cap, or the next frontier gated because hero < villain) wait for the next hero step.
+   */
+  maxWaitH: number;
   /** The largest |villain − hero| at any sample after the first trip. */
   maxGap: number;
   heroLevelEnd: number; trained: number; forged: number; upgrades: number;
@@ -117,15 +124,19 @@ export function leapfrogStudy(seed: string, hours = 40, everyMin = 10): LeapStud
     for (let i = 1; i < ev.length; i++) any = Math.max(any, ev[i]! - ev[i - 1]!);
     if (ev.length) any = Math.max(any, hours - ev.at(-1)!);
     const nextAfter = (events: number[], t: number) => events.find(e => e > t) ?? hours;
-    let whileHeroesCapped = 0, whileMonstersCapped = 0;
+    // Step times: a new deepest dungeon cleared (villain), a rise in E9's hero step (hero).
+    const heroSteps: number[] = [];
+    for (let i = 1; i < live.length; i++) if (live[i]!.hero > live[i - 1]!.hero) heroSteps.push(live[i]!.h);
+    let whileHeroesCapped = 0, whileMonstersCapped = 0, maxWaitH = 0;
     for (const x of live) {
-      if (x.heroesCapped) whileHeroesCapped = Math.max(whileHeroesCapped, nextAfter(villainEvents, x.h) - x.h);
-      if (x.monstersCapped) whileMonstersCapped = Math.max(whileMonstersCapped, nextAfter(heroEvents, x.h) - x.h);
+      if (x.heroesCapped) whileHeroesCapped = Math.max(whileHeroesCapped, nextAfter(clearsH, x.h) - x.h);
+      if (x.monstersCapped || x.hero < x.villain) whileMonstersCapped = Math.max(whileMonstersCapped, nextAfter(heroSteps, x.h) - x.h);
     }
+    maxWaitH = Math.max(whileHeroesCapped, whileMonstersCapped);
     return {
       seed, hours, ladder, samples,
       leadShare: { villains: share.villains / span, heroes: share.heroes / span, even: share.even / span },
-      maxStallH: { any, whileHeroesCapped, whileMonstersCapped },
+      maxStallH: { any, whileHeroesCapped, whileMonstersCapped }, maxWaitH,
       maxGap: Math.max(0, ...live.map(x => Math.abs(x.villain - x.hero))),
       heroLevelEnd, ...counts,
       clearsH, minutesBetweenClears: clearsH.slice(1).map((t, i) => Math.round((t - clearsH[i]!) * 600) / 10),

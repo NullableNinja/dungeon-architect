@@ -11019,3 +11019,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-058 — Q2: two-sides no-stall guard counts progress on either side (lead); the fitted monster cap (a) approved, the dungeon gate (b) rejected
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 619754ed.
 - [Work log](worklogs/claude/20261227-claude-v1-q2-058.md).
+<!-- change: 20261227-claude-v1-q2-059 -->
+### 20261227-claude-v1-q2-059 — Q2: two-sides no-stall re-ruled with the dungeon gate (a playable action always, and a wait for a step ≤ 2 h)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 89f11460.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-059.md).

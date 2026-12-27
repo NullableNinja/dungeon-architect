@@ -4,8 +4,9 @@
 // clears. When one side is capped, GO points at the other.
 // The lead's guards (2026-12-27), on the realistic player over 40 h (8 seeds, LONG_GUARDS; tools/sim/leapfrogStudy.ts):
 //  1. each side is the leader for 25–75% of active time (from the first trip; neither side permanently ahead);
-//  2. no stall: never more than 30 min of active play without progress on either side (lead, 2026-12-27: a trip, a raid
-//     won, a hero training or gear buy, a hire or merge);
+//  2. no stall: the held side always has a playable action (never 30 min of play without progress on either side: a
+//     trip, a raid won, a hero training or gear buy, a hire or merge), and a wait for a step is at most 2 h of play
+//     (lead, 2026-12-27, with the dungeon gate approved: the next frontier needs hero step ≥ villain step − 1);
 //  3. the gap between the sides: |villain steps − hero steps| ≤ 2 at every sample (lead's definition: one cap step is one
 //     dungeon cleared on the villain side and one 10th-level ladder milestone on the hero side; when heroes are capped the
 //     driver defends and upgrades on the villain side, and vice versa);
@@ -33,6 +34,7 @@ interface LeapStudy {
   leadShare: { villains: number; heroes: number; even: number };
   maxStallH: { any: number; whileHeroesCapped: number; whileMonstersCapped: number };
   maxGap: number;
+  maxWaitH: number;
 }
 const leapLoad = Object.values(import.meta.glob('../tools/sim/leapfrogStudy.ts'))[0];
 const LS = viewMod?.sideCaps && leapLoad ? await leapLoad() as { leapfrogStudy(seed: string, hours?: number, everyMin?: number): LeapStudy } : null;
@@ -92,8 +94,13 @@ describe.runIf(LS && env.LONG_GUARDS)('two sides in play (LONG_GUARDS: realistic
   }, 3_600_000);
   // Lead, 2026-12-27: progress on EITHER side counts (a trip, a raid won, a hero training or gear buy, a hire or merge);
   // villains waiting for a milestone while the heroes trip is the design, not a stall.
-  it('guard 2: no stall: never more than 30 min of play without progress on either side (every seed)', () => {
-    for (const r of runs()) expect(r.maxStallH.any).toBeLessThanOrEqual(0.5);
+  // Lead, 2026-12-27 (the dungeon gate approved: the next frontier needs hero step ≥ villain step − 1): the held side always
+  // has a playable action, and a wait for the step that lifts a hold is at most 2 h of play.
+  it('guard 2: no stall: the held side always has a playable action (≤ 30 min without progress) and a wait for a step ≤ 2 h (every seed)', () => {
+    for (const r of runs()) {
+      expect(r.maxStallH.any).toBeLessThanOrEqual(0.5);
+      expect(r.maxWaitH).toBeLessThanOrEqual(2);
+    }
   }, 3_600_000);
   it('guard 3: |villain steps − hero steps| ≤ 2 at every sample (every seed)', () => {
     for (const r of runs()) expect(r.maxGap).toBeLessThanOrEqual(2);
