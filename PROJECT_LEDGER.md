@@ -13402,3 +13402,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Repainted 18 idle/action sprites for nine existing look IDs. Installed their source entries and baked runtime strips on top of CS7.
 - Evidence: canonical CS8 source validator passed nine entries. Both official art steps produced nine outputs. Verified every baked file's digest and updated only those registry keys.
 - [Work log](worklogs/codex/20261227-codex-character-scale-cs8-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs9-001 -->
+### 20261227-codex-character-scale-cs9-001 — CS9 true-scale hero poses
+- Date 2026-12-27 UTC. Actor Codex. Task CS9 on `codex/character-scale-cs9`, after CS8 `33f10b80`. Owned 32 source/runtime pairs, their manifest/metrics/cache/outline rows, and two review sheets.
+- Four existing looks for each of the eight hero classes retain their palette, identity, and gear in both new left-facing poses. All 64 frames are registered at the 420 px hero height and floor y=720.
+- Scoped/cumulative source gates pass 32 and 104 looks. The processor reported zero anomalies, all 32 outlines baked, and the full library has zero waiting to bake. [Work log](worklogs/codex/20261227-codex-character-scale-cs9-001.md).
