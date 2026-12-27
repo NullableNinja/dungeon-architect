@@ -15,10 +15,18 @@ import './boardroom.css';
 
 const Screen = lazy(() => import('../siteVisit/SiteVisitScreen').then(m => ({ default: m.SiteVisitScreen })));
 
-export function CompetitorRoom({ company: c, act, now = Date.now }: { company: CompanyState; act: Act; now?: () => number }) {
+export function CompetitorRoom({ company, act, now = Date.now }: { company: CompanyState; act: Act; now?: () => number }) {
+  return <div className="v4-screen bo-room ca-room" data-room="competitor"><CompetitorSection company={company} act={act} now={now} /></div>;
+}
+
+/**
+ * The Competitor Analysis block on its own, for the Tavern page and the room alike (the six buildings; the rival ladder
+ * redesign replaces this block's insides without touching its hosts).
+ */
+export function CompetitorSection({ company: c, act, now = Date.now }: { company: CompanyState; act: Act; now?: () => number }) {
   const [open, setOpen] = useState(false);
   const s = competitorStatus(c, now());
-  return <div className="v4-screen bo-room ca-room" data-room="competitor" data-visit={s.stage}>
+  return <div className="ca-section" data-visit={s.stage}>
     <section className="br-next bo-sum" aria-label="Site Visit status">
       <small className="bo-kicker">Site Visits</small>
       <b className="ca-title" data-ca-title>{s.title}</b>

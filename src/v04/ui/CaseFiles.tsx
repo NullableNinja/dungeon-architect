@@ -62,7 +62,7 @@ export function CaseFilesBinder({ company, act, initialPage, artUrl = caseFilesA
     </div>
     <section className="v7-page-head" aria-label={`${pageName(page)} page`} style={{ position: 'relative' }}>
       <h3>{!special && <ClassGlyph classId={page as ClassId} size={28} />}{pageName(page)}</h3>{/* doc 60: the class's glyph on its page */}
-      <div className={`v7-bar ${progress.complete ? 'done' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.owned}>
+      <div className={`v7-bar ${progress.complete ? 'done' : ''}`} role="progressbar" aria-label={`${pageName(page)}: cards filed`} aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.owned}>
         <i style={{ width: `${progress.total ? (100 * progress.owned) / progress.total : 0}%` }} /></div>
       <div className="v7-page-row">
         <span>{progress.owned}/{progress.total} filed · complete the page for {reward}</span>
