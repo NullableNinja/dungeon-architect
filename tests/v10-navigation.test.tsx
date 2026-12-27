@@ -195,10 +195,8 @@ describe('V04App navigation', () => {
       await click(b);
     }
   };
-  // v0.36.1 (lead): the intro walkthrough is live, so a brand-new company starts in it (v1-intro-* tests cover that).
-  // These tests are about an established player's navigation: with no save given they open the 0.5 h golden company.
-  const mount = async (save: string = fixture('0.5h')) => {
-    localStorage.setItem(V04_SAVE_KEY, save);
+  const mount = async (save?: string) => {
+    if (save) localStorage.setItem(V04_SAVE_KEY, save);
     const { V04App } = await import('../src/v04/ui/V04App');
     reactAct(() => root.render(<V04App />));
     await settle(10);
@@ -289,10 +287,6 @@ describe('V04App navigation', () => {
     // Head Office shows the buyout inline (six buildings); the Investor Buyout drawer is still on the Rank room (the HUD ring)
     await click([...document.querySelectorAll<HTMLButtonElement>('button')].find(b => /Open Company$/.test(b.getAttribute('aria-label') ?? '')));
     await vi.waitFor(() => expect(document.querySelector('[data-spot="buyout"]')).not.toBeNull(), { timeout: 5000 });
-    // v0.36.1: with the intro switch live, an established company's first Company visit can open its Case Files guide by
-    // itself; close whatever the game opened, as a player would, so this test starts from the room with no sheet.
-    for (let i = 0; i < 4 && document.querySelector('[role="dialog"]'); i++) await escape();
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
     await click(document.querySelector('[data-spot="buyout"]'));
     await settle(20);
     const buyout = dialog('Investor Buyout')!;

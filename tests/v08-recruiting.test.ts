@@ -27,6 +27,11 @@ beforeAll(async () => { await prefetchStatement(); }); // loaded once, it render
  */
 const load = (name: string) => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
 import { V2_ACTIVE } from './econGate';
+// v0.36.1 (S3): this file tests the legacy Tavern board; Recruit tiers (live from v0.36.1) are tests/s3-recruit-tiers.test.tsx
+import { afterAll as afterAllTiers, beforeAll as pinTiersOff } from 'vitest';
+import { setFeature as setTiers } from '../src/v04/engine/features';
+pinTiersOff(() => setTiers('recruitTiers', false));
+afterAllTiers(() => setTiers('recruitTiers', null));
 /** 8 h golden company: rank 4, dungeons 1–5 cleared, frontier dungeon 6, plenty of staff (hires cost gold). */
 const mid = (): CompanyState => { const c = load('8h'); return { ...c, prefs: { ...c.prefs, autoEquip: false } }; }; // auto-equip off: speed only
 const withRaids = (c: CompanyState, raids: number): CompanyState => ({ ...c, counters: { ...c.counters, raids } });
