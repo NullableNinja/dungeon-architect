@@ -130,7 +130,7 @@ async function walkTabs(app, info, prefix) {
   await checkScreen(app, info, `${prefix}-hq`);
   await openDrawer(app, info, prefix, 'Everything index', page.locator('.v10-hq [data-hq="everything"]'), { dialogName: 'Everything, A to Z' });
   await selectRoom(page, 'Gear');
-  await expect(button(page, /^back to company hq$/i)).toBeVisible();
+  await expect(button(page, /^back to hq$/i)).toBeVisible();
   await dismissExplainers(app, info, `${prefix}-gear`);
   await checkScreen(app, info, `${prefix}-gear`);
   const treasury = page.getByRole('tab', { name: 'Treasury' });
@@ -157,7 +157,8 @@ async function walkTabs(app, info, prefix) {
   await checkScreen(app, info, `${prefix}-company`);
   for (const [name, title] of [
     // H1: with E4's Bestiary on, Case Files lives in the Bestiary (the button routes there).
-    ['Employee Handbook', 'Employee Handbook'], ['Strategy Board', 'Strategy Board'], ['Case Files', featureOn('bestiary') ? 'Bestiary' : 'Case Files'],
+    // the Strategy Board is a section of Head Office now (six buildings), not a drawer
+    ['Employee Handbook', 'Employee Handbook'], ['Case Files', featureOn('bestiary') ? 'Bestiary' : 'Case Files'],
   ]) {
     await openDrawer(app, info, prefix, name, button(page, new RegExp(name, 'i')).first(), {
       dialogName: title,
@@ -186,7 +187,7 @@ async function backAndEscape(app, info) {
   await expect(roomTitle(page)).toHaveText('Gear');
   // Then up one level at a time: Gear → Company HQ (where it was opened) → the Town (the phone's Back, then Escape).
   await page.goBack();
-  await expect(roomTitle(page)).toHaveText('Company HQ');
+  await expect(roomTitle(page)).toHaveText('Head Office');
   await page.keyboard.press('Escape');
   await expect(roomTitle(page)).toHaveText('Town');
   await checkScreen(app, info, 'back-done');

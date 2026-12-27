@@ -117,12 +117,19 @@ export async function selectRoom(page, name) {
   } else if (TOWN_ROOMS[name]) {
     await enterBuilding(page, ...TOWN_ROOMS[name]);
     await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'true');
+  } else if (name === 'Company') {
+    // the six buildings (2026-12-26): Company's rank and training are Head Office's Rank section, not a room under HQ
+    await selectRoom(page, 'HQ');
+    await page.locator('[data-ho-jump="ho-rank"]').tap();
+    await expect(page.locator('#ho-rank [data-career-sheet]')).toBeVisible();
+    await expect(roomTitle(page)).toHaveText('Head Office');
+    return;
   } else {
     await selectRoom(page, 'HQ');
     await page.locator(`.v10-hq [data-hq="${name.toLowerCase()}"]`).tap();
     await expect(barItem(page, 'HQ')).toHaveAttribute('aria-current', 'true');
   }
-  await expect(roomTitle(page)).toHaveText(name === 'HQ' ? 'Company HQ' : name);
+  await expect(roomTitle(page)).toHaveText(name === 'HQ' ? 'Head Office' : name);
 }
 /** Package D: Settings, the Handbook and Everything A to Z live in the HUD's Menu (v1.0 S6: the help hub sheet). */
 export async function openMenuItem(page, name) {

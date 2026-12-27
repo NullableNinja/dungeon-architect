@@ -88,7 +88,7 @@ export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | '
     { target: '.v5-board-viewport', line: 'This floor plan has its own shape. On a road the Heart waits at the end; on a loop the alarm calls it.' },
   ],
   branch_offices: [
-    { target: '[data-spot="branch-offices"]', line: 'Branch Offices: every supervisor on one desk. Level all buys the best value first.' },
+    { target: '[data-branch-offices]', line: 'Branch Offices: every supervisor on one desk. Level up best buys the best value first.' }, // S5: a Head Office section (six buildings)
   ],
   staffing_board: [
     { target: '[data-staffing-chip]', line: 'Your Staffing plan: every idle monster and every empty desk.' },

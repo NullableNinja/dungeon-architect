@@ -48,6 +48,11 @@ import { EndlessCard } from '../endless/EndlessCard'; // E2: tiny and eager-safe
 import { divisionsUnlocked } from '../../engine/divisions';
 import { featureOn } from '../../engine/features';
 import { competitorStatus } from './competitor';
+import { CareerSheet } from './CareerSheet';
+import { BranchOfficesRoom } from './BranchOfficesRoom';
+import { Boardroom, type BoardroomSection } from './Boardroom';
+import { SilentPartners } from '../Buyout';
+import { announce } from '../a11y/announce';
 import './hq.css';
 
 const EndlessOverlay = lazy(() => import('../endless/EndlessScreen').then(m => ({ default: m.EndlessOverlay }))); // E2: its own chunk
@@ -241,9 +246,6 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
   const items = useMemo(() => inTray(c, now, today), [c, now, today]);
   const tiles = useMemo(() => deskTiles(c, rows, now), [c, rows, now]);
   const partners = useMemo(() => partnersEstimate(c), [c]);
-  const hub = useMemo(() => hubTiles(c, rows, now, items, partners), [c, rows, now, items, partners]);
-  const [query, setQuery] = useState('');
-  const hits = useMemo(() => searchHq(query, Object.values(rows), c), [query, rows, c]);
   const [filed, setFiled] = useState<{ id: string; label: string }[]>([]);
   const tray = useRef<HTMLElement>(null);
   const stamp = (it: { id: string; label: string }[]) => { setFiled(f => [...f, ...it]); window.setTimeout(() => setFiled(f => f.filter(x => !it.some(y => y.id === x.id))), 900); };
@@ -269,20 +271,57 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
   const trayMin = Math.round((EMPIRE_RULES.branches ? EMPIRE_RULES.trayHours : OFFLINE.fullHours) * 60);
   const go = (t: NavTarget, feature?: FeatureId, branches?: boolean) => { play('tap'); onGo(t, feature); if (branches) requestBranchOffices(); };
   const byId = Object.fromEntries(tiles.map(t => [t.id, t]));
-  const open = hub.filter(t => !t.locked).length, nextTile = nextHubTile(c, hub);
   // Remodel entry (S5): the floor plan of the frontier dungeon, one tap from HQ (it also stays on each dungeon).
   const [remodel, setRemodel] = useState(false);
   const [endless, setEndless] = useState(false); // E2's overlay, from the Divisions hand-off card
   const front = frontierOf(c), raidHere = c.raid?.dungeon === front.n;
-  return <div className="v4-screen v10-hq hq-desk hq-hub">
-    <header className="hq-head"><h2>Company HQ</h2><small>Your rank and the company’s departments</small></header>
-    {introAllows(c, 'hq_other_rows') && <BranchCard company={c} act={act} now={now} tray={items} onOpen={() => go({ room: 'branches' })} onCollect={claimOne} />}
-    {introAllows(c, 'hq_rank') && <RankCard company={c} onOpen={() => go(rows.company!.target)} />}
-    {/* E6 walkthrough (doc 74): during Dungeon 1 only the rank card shows; the rest of the hub is absent, not greyed */}
-    {introAllows(c, 'hq_other_rows') && <>
-    <DivisionsHandoff company={c} onOpen={() => setEndless(true)} />
-    <PartnersCard company={c} estimate={partners} onOpen={() => go(rows.buyout?.target ?? { room: 'company', company: 'buyout' }, rows.buyout?.feature)} />
+  // Head Office (the six buildings, Tommy-approved 2026-12-26): one scrolling page of sections, no drawers. Rank (ladder,
+  // training, promotion), Branch Offices (the room inline), Boardroom (Strategy Board and Directors), Investors (Silent
+  // Partners and the buyout). The rest of the old 13-block HQ is one chip row until its building takes it.
+  const [boardTab, setBoardTab] = useState<BoardroomSection>('strategy_board');
+  const jump = (id: string) => { play('tap'); document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }); };
+  const boardOpen = isUnlocked(c, 'strategy_board') || isUnlocked(c, 'directors');
+  type Link = { id: string; name: string; target: NavTarget; feature?: FeatureId };
+  const elsewhere: Link[] = [];
+  for (const id of ['site_visit', 'case_files', 'briefing', 'board_meeting', 'treasury'] as const) { const t = byId[id]; if (t && !t.locked) elsewhere.push(t); }
+  if (rows.gear) elsewhere.push({ id: 'gear', name: 'Gear', target: rows.gear.target, feature: rows.gear.feature });
+  return <div className="v4-screen v10-hq hq-desk ho-page">
+    <header className="hq-head"><h2>Head Office</h2><small>Your rank, income, board and investors</small></header>
+    {introAllows(c, 'hq_other_rows') && <nav className="ho-jump k-chiprow" aria-label="Head Office sections">
+      {([['ho-rank', 'Rank'], ['ho-branches', 'Branch Offices'], ['ho-board', 'Boardroom'], ['ho-investors', 'Investors']] as const).map(([id, name]) =>
+        <button key={id} type="button" className="k-chip ds-press" data-ho-jump={id} onClick={() => jump(id)}><span>{name}</span></button>)}
+    </nav>}
 
+    {introAllows(c, 'hq_rank') && <section id="ho-rank" className="ho-sec" aria-labelledby="ho-rank-h">
+      <h3 id="ho-rank-h" className="ho-h">Rank</h3>
+      <RankCard company={c} onOpen={() => jump('ho-train')} />
+      <div id="ho-train"><CareerSheet company={c} act={act} /></div>
+    </section>}
+
+    {/* E6 walkthrough (doc 74): during Dungeon 1 only the rank shows; the rest of Head Office is absent, not greyed */}
+    {introAllows(c, 'hq_other_rows') && <>
+    <section id="ho-branches" className="ho-sec" aria-labelledby="ho-branches-h">
+      <h3 id="ho-branches-h" className="ho-h">Branch Offices</h3>
+      <BranchOfficesRoom company={c} act={act} />
+    </section>
+
+    <section id="ho-board" className="ho-sec" aria-labelledby="ho-board-h">
+      <div className="ho-h-row"><h3 id="ho-board-h" className="ho-h">Boardroom</h3>
+        {boardOpen && <span className="ho-h-links">
+          <button type="button" className="ho-link" data-hq="strategy_board" onClick={() => setBoardTab('strategy_board')}>Strategy Board</button>
+          <button type="button" className="ho-link" data-hq="directors" onClick={() => setBoardTab('directors')}>Directors</button></span>}</div>
+      {boardOpen ? <Boardroom company={c} act={act} section={boardTab} onSection={setBoardTab} /> : <LockChip what={lockText('strategy_board')} />}
+    </section>
+
+    <section id="ho-investors" className="ho-sec" aria-labelledby="ho-investors-h">
+      <h3 id="ho-investors-h" className="ho-h">Investors</h3>
+      <PartnersCard company={c} estimate={partners} onOpen={() => jump('ho-buyout')} />
+      {partners.unlocked && <div id="ho-buyout"><SilentPartners company={c} act={act} onNotice={m => announce(m, { kind: 'toast' })} onDone={() => {}} /></div>}
+    </section>
+
+    <DivisionsHandoff company={c} onOpen={() => setEndless(true)} />
+
+    {/* the in-tray stays until the Notice Board takes it (Phase 3): branch takings are collected here */}
     <section ref={tray} className="hq-tray" aria-labelledby="hq-tray-h" data-tray-count={items.length}>
       <div className="hq-tray-head"><h2 id="hq-tray-h">In-tray</h2>
         {all > 1 && <button type="button" className="ds-btn ds-btn--buy ds-press hq-claim-all" data-claim-all onClick={e => claimEverything(e.currentTarget)}>Claim all · {all}</button>}</div>
@@ -297,44 +336,16 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
     </section>
     {after}
 
-    <div className="hq-section-head"><h3>Departments</h3><small>{open} of {hub.length} open</small></div>
-    {/* Q1-010: only what is open, then one line for the next one to open (no wall of padlocks) */}
-    {open > 0 && <ul className="hq-tiles hq-tiles--hub" aria-label="Departments">{hub.filter(t => !t.locked).map(t => <li key={t.id}>
-      <button type="button" className="hq-tile ds-press" data-hq={t.id} onClick={() => go(t.target, t.feature, t.branches)}>
-        <UiIcon name={t.icon} /><b>{t.name}</b><span className="hq-tile-why">{t.why}</span><small className="hq-st">{t.status}</small>
-        {t.count ? <span className="hq-badge" aria-label={`${t.count} to claim`}>{t.count}</span> : null}</button></li>)}</ul>}
-    {nextTile && <p className="hq-next-unlock" data-next-dept={nextTile.id}><LockChip what={`Next: ${nextTile.name} · ${nextTile.locked!.charAt(0).toLowerCase()}${nextTile.locked!.slice(1)}`} /></p>}
-
-    {rows.gear && <button type="button" className="hq-remodel hq-gear ds-press" data-hq="gear" onClick={() => go(rows.gear!.target, rows.gear!.feature)}>
-      <UiIcon name={rows.gear.icon} /><span><b>Gear</b><small>Inventory, loadouts and auto-equip</small></span><span aria-hidden="true">›</span></button>}
-    {isUnlocked(c, 'remodel') && <button type="button" className="hq-remodel ds-press" data-hq="remodel" disabled={raidHere} onClick={() => { play('tap'); setRemodel(true); }}>
-      <UiIcon name="floor" /><span><b>Remodel Dungeon {front.n}</b><small>{raidHere ? 'Locked during the raid' : `${permitsLeft(front)} permit${permitsLeft(front) === 1 ? '' : 's'} · move rooms and traps on its floor plan`}</small></span><span aria-hidden="true">›</span></button>}
-    {/* Competitor Analysis (Tommy: "Why can't I do competitor analysis?"): a named row to its own room, not a mini tile under "Rivals" */}
-    {rows.site_visit && !rows.site_visit.locked && <button type="button" className="hq-remodel ds-press" data-hq="site_visit" onClick={() => go({ room: 'competitor' }, 'site_visits')}>
-      <UiIcon name={rows.site_visit.icon} /><span><b>Competitor Analysis</b><small>{competitorStatus(c, now).title}{rows.site_visit.note ? ` · ${rows.site_visit.note}` : ''}</small></span><span aria-hidden="true">›</span></button>}
+    {/* until their buildings take them (Tavern, Notice Board, Blacksmith, Dungeons): one row of chips, never stacked cards */}
+    <nav className="ho-elsewhere" aria-labelledby="ho-else-h"><h3 id="ho-else-h" className="hq-section-sub">Elsewhere</h3>
+      <div className="k-chiprow">
+        {elsewhere.map(t => <button key={t.id} type="button" className="k-chip ds-press" data-hq={t.id} onClick={() => go(t.id === 'site_visit' ? { room: 'competitor' } : t.target, t.feature)}><span>{t.name}</span></button>)}
+        {isUnlocked(c, 'remodel') && <button type="button" className="k-chip ds-press" data-hq="remodel" disabled={raidHere} onClick={() => { play('tap'); setRemodel(true); }}><span>Remodel D{front.n}</span></button>}
+        <button type="button" className="k-chip ds-press" data-hq="everything" onClick={() => { play('tap'); onAtoZ(); }}><span>A to Z</span></button>
+      </div>
+    </nav>
     {endless && <DialogScope><Suspense fallback={null}><EndlessOverlay company={c} act={act} onClose={() => setEndless(false)} /></Suspense></DialogScope>}
     {remodel && <DialogScope><Suspense fallback={null}><FranchiseEditor company={c} act={act} n={front.n} onClose={() => setRemodel(false)} onGo={t => go(t)} /></Suspense></DialogScope>}
-
-    {(() => {
-      const minis = FILED.map(([id, under]) => [byId[id], under] as const).filter((x): x is readonly [DeskTile, string] => !!x[0]);
-      const openMinis = minis.filter(([t]) => !t.locked), shut = minis.length - openMinis.length;
-      if (!openMinis.length && !shut) return null;
-      return <section className="hq-filed-in" aria-labelledby="hq-filed-h"><h3 id="hq-filed-h" className="hq-section-sub">Inside the departments</h3>
-        {openMinis.length > 0 && <ul className="hq-minis">{openMinis.map(([t, under]) => <li key={t.id}>
-          <button type="button" className="hq-tile is-mini ds-press" data-hq={t.id} onClick={() => go(t.target, t.feature, t.branches)}>
-            <b>{t.name}</b><span className="hq-tile-n">{t.value}</span><small>{t.note ?? t.caption}</small><em>{under}</em></button></li>)}</ul>}
-        {shut > 0 && <p className="hq-more-shut" data-more-shut={shut}><LockChip what={`${shut} more open as you go deeper`} /></p>}
-      </section>;
-    })()}
-
-    <div className="hq-search" role="search">
-      <label className="hq-search-field"><span className="ds-sr">Search HQ</span>
-        <input type="search" value={query} placeholder="Find a department" autoComplete="off" enterKeyHint="search" onChange={e => setQuery(e.target.value)} /></label>
-      <button type="button" className="hq-atoz ds-press" data-hq="everything" onClick={() => { play('tap'); onAtoZ(); }}>A to Z</button>
-    </div>
-    {query.trim() && <ul className="hq-hits" aria-label="Search results">{hits.length
-      ? hits.map(h => <li key={h.key}><button type="button" className="hq-hit ds-press" onClick={() => { setQuery(''); go(h.target, h.feature); }}><b>{h.name}</b><small>{h.where}</small><Icon name="next" /></button></li>)
-      : <li className="hq-hit-none">Nothing by that name. Try A to Z.</li>}</ul>}
     </>}
   </div>;
 }

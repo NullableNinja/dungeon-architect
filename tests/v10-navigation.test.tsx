@@ -232,7 +232,7 @@ describe('V04App navigation', () => {
     await calm();
     expect(title()).toBe('Gear');
     expect(bar('hq').getAttribute('aria-current')).toBe('true'); // opened from HQ, it sits under HQ
-    expect(document.querySelector('.v10-room-back')!.getAttribute('aria-label')).toBe('Back to Company HQ');
+    expect(document.querySelector('.v10-room-back')!.getAttribute('aria-label')).toBe('Back to HQ'); // Head Office's chip says HQ, as the bar does (WCAG 2.5.3)
     // A sheet over Gear: Escape closes it and the room stays.
     await click(document.querySelector('.v10-room-help'));
     expect(dialog('Employee Handbook')).toBeTruthy();
@@ -242,7 +242,7 @@ describe('V04App navigation', () => {
     // Then one level at a time: the phone's Back (the same stack) and Escape.
     reactAct(() => { backStack.pop(); });
     await settle();
-    expect(title()).toBe('Company HQ');
+    expect(title()).toBe('Head Office');
     await escape();
     expect(title()).toBe('Town'); // a tab root goes back to the Town
     await escape(); // the root: nothing left to close, nothing changes
@@ -278,8 +278,11 @@ describe('V04App navigation', () => {
 
   it('a drawer opened from a drawer replaces it on screen (never two deep), with a way back to the first', async () => {
     await mount(fixture('state-buyout'));
+    // Head Office shows the buyout inline (six buildings); the Investor Buyout drawer is still a stop of the A to Z index
     await click(bar('hq'));
-    await click(document.querySelector('[data-hq="buyout"]'));
+    await vi.waitFor(() => expect(document.querySelector('[data-hq="everything"]')).not.toBeNull(), { timeout: 5000 });
+    await click(document.querySelector('[data-hq="everything"]'));
+    await click([...dialog('Everything, A to Z')!.querySelectorAll('button')].find(b => /^Investor Buyout/.test(b.textContent ?? '')));
     await settle(20);
     const buyout = dialog('Investor Buyout')!;
     await click(buyout.querySelector('.v6h-help'));
@@ -347,27 +350,27 @@ describe('V04App navigation', () => {
     await via(async () => { await fromHq('gear')(); await calm(); await click([...document.querySelectorAll('[role="tab"]')].find(t => t.textContent === 'Forge')); },
       () => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Forge', 'Forge');
     await reach('treasury', () => !!document.querySelector('section[aria-label="Treasury"], [role="region"][aria-label="Treasury"]'), 'Treasury');
-    await reach('company', () => room('company')() && !!document.querySelector('.v4-company'), 'Company');
-    await reach('strategy_board', () => !!dialog('Strategy Board') && room('company')(), 'Strategy Board');
-    await reach('directors', () => !!dialog('Board of Directors'), 'Directors');
+    // Head Office (six buildings): rank, Boardroom and Investors are sections of the page, not drawers
+    await reach('company', () => room('hq')() && !!document.querySelector('#ho-rank [data-career-sheet]'), 'Company');
+    await reach('strategy_board', () => room('hq')() && !!document.querySelector('#ho-board [data-boardroom="strategy_board"]'), 'Strategy Board');
+    await reach('directors', () => !!document.querySelector('#ho-board [data-boardroom="directors"]'), 'Directors');
     await reach('case_files', () => !!dialog('Case Files'), 'Case Files');
-    await reach('buyout', () => !!dialog('Investor Buyout'), 'Buyout');
+    await reach('buyout', () => room('hq')() && !!document.querySelector('#ho-investors [data-partners-card]'), 'Buyout');
     await reach('briefing', () => !!dialog('Daily Shift Briefing'), 'Briefing');
     await via(fromMenu('handbook'), () => !!dialog('Employee Handbook'), 'Handbook');
     await reach('everything', () => !!dialog('Everything, A to Z'), 'Everything');
     await via(fromMenu('settings'), () => !!dialog('Settings'), 'Settings');
   }, 60_000);
 
-  it('a drawer opened from HQ returns to HQ when it closes', async () => {
+  it('Head Office opens the Strategy Board on its own page: no drawer, no new room (the six buildings, 2026-12-26)', async () => {
     await mount(fixture('state-buyout'));
     await click(bar('hq'));
+    await vi.waitFor(() => expect(document.querySelector('[data-hq="strategy_board"]')).not.toBeNull(), { timeout: 5000 });
     await click(document.querySelector('[data-hq="strategy_board"]'));
     await settle(20);
-    expect(dialog('Strategy Board')).toBeTruthy();
-    expect(title()).toBe('Company');
-    await escape();
     expect(dialog('Strategy Board')).toBeNull();
-    expect(title()).toBe('Company HQ');
+    expect(title()).toBe('Head Office');
+    expect(document.querySelector('#ho-board [data-boardroom="strategy_board"]')).toBeTruthy();
   }, 30_000);
 });
 

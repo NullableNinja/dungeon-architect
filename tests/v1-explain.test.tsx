@@ -31,6 +31,7 @@ import { PENDING_TOURS, departmentTour } from '../src/v04/ui/guide/tours';
 import { archiveOf } from '../src/v04/ui/polish/memoLog';
 import { targetOfWhere } from '../src/v04/ui/rooms';
 import { TownScreen } from '../src/v04/ui/town/TownScreen';
+import { BranchOfficesRoom } from '../src/v04/ui/hq/BranchOfficesRoom';
 import { CompanyScreen } from '../src/v04/ui/CompanyScreen';
 import { StaffingPlan } from '../src/v04/ui/StaffingPlan';
 import { UnlockCard } from '../src/v04/ui/Unlocks';
@@ -255,8 +256,8 @@ describe('B7 "Show me" lands on a highlighted control', () => {
     reactAct(() => { (document.querySelector('.vg-spot-next') as HTMLButtonElement).click(); });
     expect(document.querySelector('[data-spotlit="true"]')).toBe(document.querySelector('.tw-district'));
   });
-  it('Branch Offices: its row on HQ › Company', () => {
-    expect(lands('branch_offices', <CompanyScreen company={c8()} act={noop} />).getAttribute('data-spot')).toBe('branch-offices');
+  it('Branch Offices: its section on Head Office (the six buildings; the Company drawer is gone)', () => {
+    expect(lands('branch_offices', <BranchOfficesRoom company={c8()} act={noop} />).hasAttribute('data-branch-offices')).toBe(true);
   });
   it('Arrange posts: the Staffing plan chip, then (after tapping it) the Arrange posts button', async () => {
     const chip = lands('staffing_board', <StaffingPlan company={c8()} act={noop} />);
