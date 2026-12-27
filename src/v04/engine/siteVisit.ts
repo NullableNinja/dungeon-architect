@@ -153,7 +153,7 @@ export function beginVisit(c: CompanyState, agent: Agent, now: number, opts: Sta
   const seniority = seniorityLevel(dept.agents[agent.card]?.days ?? 0);
   const base: SiteVisitState = {
     seed, no, agent: { card: agent.card, cls: agent.cls, name: agent.name, look: agent.look }, chapter, seniority,
-    ...(ladder !== undefined ? { ladder, ladderPower: ladderPowerOf(c, dept.agents[agent.card]?.days ?? 0) } : {}),
+    ...(ladder !== undefined ? { ladder, ladderPower: ladderPowerOf(c, dept.agents[agent.card]?.days ?? 0, agent.card) } : {}),
     day: 1, stage: 'morning', hp: 0, level: 1, xp: 0, owned: {}, revive: false, rerolls: VISIT.rerolls, redTape: VISIT.redTapeStart, cash: 0,
     kinds: [], picks: [], offerN: 0, notes: [],
     tally: { fights: 0, kills: 0, elites: 0, fixedElites: 0, bosses: 0, picks: 0, re: 0, ambushes: 0 },

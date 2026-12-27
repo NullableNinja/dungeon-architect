@@ -5,6 +5,7 @@
 import type { CompanyState } from './company';
 import { featureOn } from './features';
 import { raidPot } from './data05';
+import { repairHeroes } from './heroRepair'; // the hero roster's records and gear (a leaf)
 
 /**
  * A completed trip's pay (rivalLadder.ts `LADDER` reads these): gold = the frontier's first-raid pot × min(1 + L/100,
@@ -40,5 +41,6 @@ export function repairRivalLadder(raw: unknown): CompanyState['rivalLadder'] {
   const farmRaw = r.farm && typeof r.farm === 'object' ? r.farm as Record<string, unknown> : null;
   const farmLevel = farmRaw ? whole(farmRaw.level, 1, Math.max(1, best), 0) : 0;
   const farm = farmRaw && best > 0 && farmLevel ? { level: farmLevel, since: typeof farmRaw.since === 'number' && Number.isFinite(farmRaw.since) && farmRaw.since >= 0 ? farmRaw.since : 0 } : undefined;
-  return { best, current, ...(farm ? { farm } : {}), ...(marketShare ? { marketShare } : {}), ...(tickets ? { tickets } : {}), ...(forged ? { forged } : {}), ...(recruited ? { recruited } : {}), ...(Object.keys(hq).length ? { hq } : {}) };
+  const heroes = repairHeroes(r.heroes, r.heroGear);
+  return { best, current, ...heroes, ...(farm ? { farm } : {}), ...(marketShare ? { marketShare } : {}), ...(tickets ? { tickets } : {}), ...(forged ? { forged } : {}), ...(recruited ? { recruited } : {}), ...(Object.keys(hq).length ? { hq } : {}) };
 }

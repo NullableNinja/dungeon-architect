@@ -110,12 +110,14 @@ export function agentLevel(days: number): number {
  * The agent's ladder power for a trip: (company power ÷ the unlock-point company)^0.6 (never below 1), × +3% per agent
  * level past Seniority's cap (Seniority itself still applies inside the visit), × the Head Office fieldwork bonus.
  */
-export function ladderPowerOf(c: CompanyState, agentDays: number): number {
+export function ladderPowerOf(c: CompanyState, agentDays: number, card?: string): number {
   const company = Math.max(1, companyPower(c) / REF_POWER()) ** LADDER.powerExp;
   const past = Math.max(0, agentLevel(agentDays) - VISIT.seniorityMax);
+  // The hero roster (two sides, item 2): a hero on the roster brings its level (trip days + gold training) and its gear.
   // Diminishing returns (lead's ruling): +pct% × √levels, so the agent tracks the ladder instead of running ahead of it.
   const fieldwork = 1 + HQ_BONUSES.fieldwork.pct / 100 * Math.sqrt(c.rivalLadder?.hq?.fieldwork ?? 0);
-  const p = company * (1 + VISIT.seniorityPct / 100 * past) * fieldwork;
+  const hero = card && isHero(c, card) ? heroPowerMult(c, card) : 1 + VISIT.seniorityPct / 100 * past;
+  const p = company * hero * fieldwork;
   return Number.isFinite(p) ? Math.round(p * 1e6) / 1e6 : 1;
 }
 
@@ -167,6 +169,7 @@ export function setLadderLevel(c: CompanyState, level: number): CompanyState {
 /** The ladder's gold multiplier (Market Share + the ledger bonus), kept in a leaf module for the entry bundle. */
 export { ladderGoldMult } from './rivalLadderGold';
 import { LADDER_GOLD, LADDER_PAY, ladderGold, ladderIntel } from './rivalLadderGold';
+import { heroPowerMult, isHero } from './heroRoster'; // the hero roster (two sides)
 
 // ---------- Intel sinks (APIs; the Blacksmith, Mixer and Head Office screens wire them) ----------
 /** Intel held (the department's points). */
