@@ -12523,3 +12523,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged S5 6c1a7ec4 in place of abb92396. Entry JS gzip -9 555,553 / 575,000; all JS 937,647 / 950,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-047.md).
+
+<!-- change: 20261227-claude-v1-i1-048 -->
+### 20261227-claude-v1-i1-048 — I1: v1-build 3c21537b merged; Q3 95607584 dropped (its load-wait exposes an intermittent .v6-ticker label-content-name-mismatch in the phone fight-panel axe check)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged v1-build 3c21537b. Q3 was dropped before push after an A/B (2/6 failures with it, 6/6 passes without); routed to Q3 and the ticker's owner. Entry JS gzip -9 555,554 / 575,000; all JS 937,772 / 950,000.
+- Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-048.md).
