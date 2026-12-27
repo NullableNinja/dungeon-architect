@@ -4,7 +4,7 @@
 // unlock (3rd win in Dungeon 4), save repair and golden-save round trips, and the doc 54 numbers on this engine.
 // @ts-ignore -- Node built-ins; the browser project has no Node types.
 import { readdirSync, readFileSync } from 'node:fs';
-import { describe, expect, it, afterAll, beforeAll } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { newDungeon } from '../src/v04/engine/dungeon';
 import { raidPot, soulsPerHour } from '../src/v04/engine/data05';
@@ -24,10 +24,6 @@ import { handbookPage } from '../src/v04/ui/help/handbook';
 import { pickAppearance } from '../src/v04/engine/appearances';
 import { CLASS_IDS, type ClassId } from '../src/v04/engine/types';
 import { mainRaid, study } from '../tools/sim/siteVisit';
-import { setFeature as pinRivalLadder } from '../src/v04/engine/features';
-// v0.36.1 put the rival ladder (`rivalLadder`) live: every Site Visit is then a ladder trip (firm CEOs, ladder pay; Q2's guards). These tests cover the classic doc 54 campaign, the switch-off path, so they pin it off.
-beforeAll(() => pinRivalLadder('rivalLadder', false));
-afterAll(() => pinRivalLadder('rivalLadder', null));
 
 const HOUR = 3_600_000;
 /** A company at Dungeon 4 with `wins` wins, D1–D3 cleared, and a few Case Files cards. */
@@ -206,7 +202,7 @@ describe('fights run through the existing battle engine, unchanged', () => {
     expect(e).toHaveLength(2);
     expect(e[0]!.role).toBe('elite'); expect(e[0]!.boss).toBe(true); expect(e[1]!.role).toBe('aide');
     expect(e[0]!.name).toBe('Head Caretaker'); expect(e[0]!.special).toBe('shield_self');
-    let b = beginVisit(at('lord'), agent('paladin'), 0);
+    let b = beginVisit(at('lord'), agent('paladin'), 0, { chapter: 1 }); // the chapter Lord (with rivalLadder live, no chapter = ladder level 1)
     b = { ...b, siteVisit: { ...visit(b), day: 30, stage: 'morning', level: 12, owned: { fireball: 5, ice_shard: 5, office_snack_stash: 5 } } };
     b = resolveDay(rollDay(b));
     const l = visit(b).last!.fight!.foes;
@@ -297,7 +293,7 @@ describe('the Field Report (doc 54 §6): gold in raid pots of the frontier, soul
   });
   it('the Lord pays a Supply Crate and an Exit Interview referral with a voucher; intel strips the Nemesis counter', () => {
     const base: CompanyState = { ...at('lord-pay'), nemesis: { met: 1, at: 4, beaten: 1, escaped: 0, counter: { kind: 'trap', trap: 'spikes' } }, exitVouchers: 1 };
-    const c = clockOut(beginVisit(base, agent('knight'), 0));
+    const c = clockOut(beginVisit(base, agent('knight'), 0, { chapter: 1 })); // the chapter Lord's pay (no chapter = ladder level 1)
     const won = { ...c, siteVisit: { ...visit(c), tally: { ...visit(c).tally, fixedElites: 2, bosses: 1 } } };
     const r = reportOf(won, 0);
     expect(r).toMatchObject({ voucher: true, crates: 2, referral: true, intel: true, intelItem: 'steel-toed boots' });
@@ -442,7 +438,9 @@ describe('the doc 54 numbers on this engine (tools/sim/siteVisit.ts, 30 seeds ×
   // Over 1,920 visits (240 seeds) a first visit under Auto beats the Lord 19.7%; the doc's 26% is the model's player, who
   // signs the Non-compete Clause (26.2% on this engine when Auto signs it). Auto never signs (doc 54 §7.3), so the band is 15–35%.
   it('a first visit beats the Lord about a fifth to a quarter of the time; gold a minute stays below raiding at every speed', () => {
-    const row = study('guard', 30);
+    // chapter 1: the guard is the chapter Lord's (the lead, v0.36.1); with rivalLadder live a visit with no chapter runs
+    // ladder level 1, whose first-try band (85–95%) is rival-ladder-guard's.
+    const row = study('guard', 30, { chapter: 1 });
     const raid = mainRaid(10);
     expect(row.boss30).toBeGreaterThanOrEqual(15); expect(row.boss30).toBeLessThanOrEqual(35);
     expect(row.pass10).toBeGreaterThan(90);

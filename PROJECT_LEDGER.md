@@ -12929,3 +12929,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - audit-invariants now runs introSync after each action, as the app does. The other off-path tests pin their switch off.
 - The hero cap and the lfBase/lfAt stamps are intended; the tests now assert them.
 - Full vitest 4247/0. LONG guards 62/0 (all 19 LONG-only ran). [Work log](worklogs/claude/20261227-claude-v1-e9-060.md).
+
+<!-- change: 20261227-claude-v1-e9-061 -->
+### 20261227-claude-v1-e9-061 — v1-site-visit's chapter-Lord tests name chapter 1 (the lead's ruling), not a ladder-off pin
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- The doc 54 guard, the day-30 CEO test and the Lord's-pay test now pass `chapter: 1`. The file runs with rivalLadder live; 34/34. [Work log](worklogs/claude/20261227-claude-v1-e9-061.md).
