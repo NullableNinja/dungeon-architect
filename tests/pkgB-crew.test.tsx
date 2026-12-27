@@ -6,6 +6,8 @@ import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setFeature } from '../src/v04/engine/features';
+import { backStack } from '../src/v04/ui/nav';
 // @ts-ignore -- Node built-in test fixture; the browser app deliberately has no Node type dependency.
 import { readFileSync } from 'node:fs';
 import type { CompanyState } from '../src/v04/engine/company';
@@ -263,6 +265,21 @@ describe('The monster file: every action is the engine call', () => {
       click(open);
       expect(postOf(live.c, m.uid)).toEqual(postOf(staffAll(unstation(before, m.uid), { uids: [m.uid], only: n }).company, m.uid));
     }
+  });
+  it('K1 one back pattern: under the GO bar the Post step has no in-page Back; Back closes the step, then the sheet', () => {
+    setFeature('goBar', true);
+    try {
+      mount(<Live start={c8} />);
+      const m = strongest.find(x => postOf(c8, x.uid))!;
+      openFile(m.uid);
+      click($('[data-file-post]'));
+      expect($('[data-file-step="post"]')).toBeTruthy();
+      expect($('[data-file-back]')).toBeNull();
+      expect(document.activeElement?.tagName).toBe('H4');
+      reactAct(() => { backStack.pop(); });
+      expect($('[data-file-step]')).toBeNull();
+      expect(dialog('Personnel file')).toBeTruthy(); // the step closed, the sheet stays
+    } finally { setFeature('goBar', null); }
   });
   it('Pin sets "Keep my loadout"; the Overview shows the four key stats and renames through the engine', () => {
     mount(<Live start={c8} />);
