@@ -4,6 +4,9 @@
 // field (repaired on load; absent = never met). Copy is the lead developer's draft for the narrative owner.
 import { createRng } from '../../engine/rng';
 import { CONTENT } from './content';
+import { featureOn } from './features'; // names2
+import { heroName2 } from './names2'; // names2
+import { pickAppearance } from './appearances'; // names2
 import { trapText } from './content05';
 import { STANCE_TEXT, isStanceId, type StanceId } from './battleControls';
 import { fileCard } from './album';
@@ -74,7 +77,10 @@ export function nemesisIdentity(companySeed: string): NemesisIdentity {
     for (let k = 0; k < 5 && used.has(first); k++) first = pick(CONTENT.adventurers.firstNames);
     used.add(first);
     const personalityId = pick(CONTENT.adventurers.personalities).id;
-    const full = `${title} ${first}`.trim();
+    // names2: the draws above stay (so the trio and its personalities are unchanged); the name and title agree with each
+    // other and with the look keyed by the name (heroes.ts keys a cast member's look by its key).
+    const full = !featureOn('names2') ? `${title} ${first}`.trim()
+      : heroName2(`nemesis:${seed}:${i}`, classId, personalityId, f => pickAppearance(classId, `nemesis:${slug(name)}:${i}:${f}`)).full;
     return { name: full, classId, personalityId, key: `nemesis:${slug(name)}:${i}:${full}` };
   });
   const id: NemesisIdentity = { name, slug: slug(name), leader: members[0]!.name, members };

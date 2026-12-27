@@ -35,6 +35,8 @@ export const FEATURES = {
   rivalLadder: P,
   /** K1, the navigation case study Phase 1: the ‹ Back · GO · Town bar in place of the tab bar (pending Tommy's approval). */
   goBar: P,
+  /** names2 (lead, from Tommy 2026-12-27): new name pools, tagged hero names and titles that match them (engine/names2.ts). New names only. */
+  names2: P,
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */

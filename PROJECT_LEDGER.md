@@ -11374,3 +11374,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - `content/names2.json` has: 209 hero first names tagged f/m/n; 15 surnames per personality; class titles in f/m/n sets; 452 monster names in 10 species pools, plus names.json as the classic pool; 60 office epithets.
 - `engine/names2.ts` picks on its own seeded stream. The title always agrees with the name, and with A1's look tags when present. Draft copy (DEC-026).
 - Evidence: tsc 0; `tests/v1-names2.test.ts` 8 passed. [Work log](worklogs/claude/20261227-claude-v1-e6-021.md).
+
+<!-- change: 20261227-claude-v1-e6-022 -->
+### 20261227-claude-v1-e6-022 — names2: the switch and the hooks (separate lead-owned commit)
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session, names2).
+- Adds `FEATURES.names2`, with one hook each in heroes.ts, nemesis.ts, party.ts and names.ts. New heroes, parties, the Nemesis and recruits take names2 names, and titles agree with the name and with the hero's look. Every other roll (stats, gear, looks, personalities) is unchanged, and saved names never change.
+- Evidence:
+  - hooks test 4 passed; tsc 0;
+  - vitest 3991 passed / 1 failed. The failure is perf-budget-bundle, which also fails on clean v1-build at 580,533 vs 575,000; this commit adds about 300 B;
+  - LONG_GUARDS 60 passed. [Work log](worklogs/claude/20261227-claude-v1-e6-022.md).
