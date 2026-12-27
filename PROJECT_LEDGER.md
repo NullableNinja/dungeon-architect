@@ -12189,3 +12189,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-033 -->
 ### 20261227-claude-v1-s2-033 — K1 Phase 3 (S2/R2): the project views' in-page back hides under the GO bar; the loss fix reads H1's next-task ranking (tier loss/risky)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on K1's lists via I1. No rule change. [Work log](worklogs/claude/20261227-claude-v1-s2-033.md).
+
+<!-- change: 20261227-claude-v1-s2-034 -->
+### 20261227-claude-v1-s2-034 — S2 bundle: DungeonChips takes S3's StaffingPlanLazy (with S7's HomeScreen swap: entryJs −5.4 KB gzip)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on I1's note. One import; no behaviour change. [Work log](worklogs/claude/20261227-claude-v1-s2-034.md).
