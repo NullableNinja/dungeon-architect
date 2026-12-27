@@ -1,12 +1,12 @@
 {
-  "version": "0.33.1",
-  "milestone": "Competitor Analysis room, board-first Dungeons, raid speed",
+  "version": "0.34.0",
+  "milestone": "Six buildings, Town hub, Back GO Town bar",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "80d5a42508ea2325adad31df383ae3e9b833ab52",
-  "sourceTree": "7771466894fc1d9cc65d32718bbccf13bcb6cc5f",
-  "automatedTests": { "passed": 3709, "total": 3709, "skipped": 228, "phoneSmoke": "166/166" },
+  "sourceCommit": "b02fe4fe2c1b6df2526ea7880f622a72b8001c9e",
+  "sourceTree": "e19eda05add9ad780c987dbe75d15f813b14dbaf",
+  "automatedTests": { "passed": 3909, "total": 3909, "skipped": 227, "phoneSmoke": "174/174" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "6b60aee0"
+  "previousDeployment": "120614dc"
 }

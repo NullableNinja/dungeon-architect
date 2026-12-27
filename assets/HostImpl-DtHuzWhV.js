@@ -1,0 +1,1 @@
+import{Eo as e,Ws as t,xh as n}from"./index-BBFZ3sfD.js";import{EventsHub as r}from"./EventsHub-DfOUA7eV.js";var i=t();function a({company:t,act:a}){return!n(`liveEvents`)||!t.liveEvents?.instance||e(t)?null:i.jsx(r,{company:t,act:a})}export{a as default};
