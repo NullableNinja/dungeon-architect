@@ -11075,3 +11075,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's rulings via Q2). Behind `leapfrog` (off).
 - On 8 × 40 h: gap 1–2, stall ≤ 1.3 h, heroes lead 37–77%, villains 0–14%.
 - tsc 0; full vitest 3938 passed, 0 failed; entryJs 574,995 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-042.md).
+
+<!-- change: 20261227-claude-v1-e9-043 -->
+### 20261227-claude-v1-e9-043 — leapfrog frontier gate (Market Research clearance) + step tuning 6.5 / 3 / 1: gap 2 and no-progress ≤ 0.31 h pass; leadership 15–38% and waits 1.6–2.9 h are close
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's rulings). Behind `leapfrog` (off).
+- The eager gate check is in leapfrog.ts and raid.ts; the release and copy are lazy.
+- tsc 0; leapfrog 13 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-043.md).

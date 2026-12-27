@@ -20,15 +20,21 @@ import { featureOn } from './features';
  * rows run 3–4× ahead and never bind). `levelsPerStep`: ladder levels per hero step in class 1 (lead: 5), and
  * `levelsPerStepLate` after level 100, where the ladder's pace drops (Q2's leapfrog study: 2 keeps the gap ≤ 2).
  */
-export const LEAPFROG = { slack: 1, levelsPerStep: 5, levelsPerStepLate: 2, monsterBase: 18, monsterPerDungeon: 1.45 };
+export const LEAPFROG = { slack: 1, levelsPerStep: 6.5, levelsPerStepLate: 1, classSteps: 3, monsterBase: 18, monsterPerDungeon: 1.45 };
 export type LeapfrogShape = Partial<Pick<CompanyState, 'rivalLadder'>>;
 export const leapfrogOn = () => featureOn('leapfrog') && featureOn('rivalLadder');
-/** Hero steps a best ladder level gives. */
-export const stepsAt = (best: number) => (best <= 100 ? Math.floor(best / LEAPFROG.levelsPerStep) : Math.floor(100 / LEAPFROG.levelsPerStep) + Math.floor((best - 100) / LEAPFROG.levelsPerStepLate));
+/** Hero steps a best ladder level gives: every `levelsPerStep` in class 1, one for clearing it (level 100), then every `levelsPerStepLate`. */
+export const stepsAt = (best: number) => (best < 100 ? Math.floor(best / LEAPFROG.levelsPerStep) : Math.floor(99 / LEAPFROG.levelsPerStep) + LEAPFROG.classSteps + Math.floor((best - 100) / LEAPFROG.levelsPerStepLate));
 /** The dungeon whose cap the villains' monster level and crew grade follow (heroes' step + 1 + slack); null while off or before the first trip. */
 export function leapfrogDungeon(c: LeapfrogShape): number | null {
   const l = c.rivalLadder;
   return leapfrogOn() && l?.lfBase !== undefined ? l.lfBase + stepsAt(l.best) + 1 + LEAPFROG.slack : null;
 }
+/**
+ * The lead's frontier gate (2026-12-27, "Market Research clearance"): clearing HQ dungeon `n` opens dungeon n + 1 only
+ * while the heroes' step ≥ n − slack, so the villains never run more than slack + 1 steps ahead. Open dungeons stay
+ * playable; leapfrogHeroes.ts `releaseExpansion` opens a held one once the heroes step (or the switch is off).
+ */
+export const expansionHeld = (c: LeapfrogShape, n: number) => { const d = leapfrogDungeon(c); return d !== null && d <= n; }; // heroes' step < n − slack
 /** The villains' monster level cap at leapfrog dungeon `n` (before renewal stars). */
 export const leapfrogMonsterLevel = (n: number) => Math.round(LEAPFROG.monsterBase + LEAPFROG.monsterPerDungeon * n);

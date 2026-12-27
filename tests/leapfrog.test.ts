@@ -4,10 +4,11 @@ import type { CompanyState } from '../src/v04/engine/company';
 import { setFeature } from '../src/v04/engine/features';
 import { capFor, capRow, crewGradeOpen, monsterLevelCapFor, setCaps, whyCapped } from '../src/v04/engine/caps';
 import { LEAPFROG, leapfrogDungeon } from '../src/v04/engine/leapfrog';
-import { LEAPFROG_HEROES, heroLevelCap, heroStep, ladderLevelCap, villainStep } from '../src/v04/engine/leapfrogHeroes';
+import { LEAPFROG_HEROES, heroLevelCap, heroStep, ladderLevelCap, levelForSteps, releaseExpansion, villainStep } from '../src/v04/engine/leapfrogHeroes';
+import { expansionHeld, stepsAt } from '../src/v04/engine/leapfrog';
 import { leapfrogMonsterLevel } from '../src/v04/engine/leapfrog';
 import { LADDER, ladderPowerOf, rivalPower } from '../src/v04/engine/rivalLadder';
-import { capSteps, leader, sideCaps } from '../src/v04/engine/leapfrogView';
+import { capSteps, clearanceLevel, gated, leader, sideCaps } from '../src/v04/engine/leapfrogView';
 import { heroCapped, heroGearChoices, heroLevel, heroPowerMult, trainHero } from '../src/v04/engine/heroRoster';
 import { recordLadder } from '../src/v04/engine/rivalLadder';
 import { recruitHero } from '../src/v04/engine/siteVisitAgents';
@@ -19,8 +20,19 @@ const at = (best: number, base?: number): CompanyState => {
   const c = recruitHero(siteCompany('leapfrog'), hero, 0).company;
   return { ...c, gold: 1e12, rivalLadder: { best, current: best + 1, ...(base === undefined ? {} : { lfBase: base }) } };
 };
-beforeEach(() => { setFeature('rivalLadder', true); setFeature('leapfrog', true); setCaps(false); });
-afterEach(() => { setFeature('rivalLadder', null); setFeature('leapfrog', null); setCaps(null); });
+// The mechanism is checked on fixed step sizes (5 levels a step, 2 past level 100, the class clear 1 step); the shipped tuning is checked below.
+const TUNED = { ...LEAPFROG };
+beforeEach(() => { setFeature('rivalLadder', true); setFeature('leapfrog', true); setCaps(false); Object.assign(LEAPFROG, { levelsPerStep: 5, levelsPerStepLate: 2, classSteps: 1 }); });
+afterEach(() => { setFeature('rivalLadder', null); setFeature('leapfrog', null); setCaps(null); Object.assign(LEAPFROG, TUNED); });
+
+describe('leapfrog: the shipped step sizes (Q2\u2019s study, 2026-12-27)', () => {
+  it('6.5 ladder levels a hero step in class 1, 3 steps for clearing it, then one a level; levelForSteps inverts stepsAt', () => {
+    Object.assign(LEAPFROG, TUNED);
+    expect([TUNED.levelsPerStep, TUNED.levelsPerStepLate, TUNED.classSteps]).toEqual([6.5, 1, 3]);
+    expect([stepsAt(6), stepsAt(7), stepsAt(13), stepsAt(99), stepsAt(100), stepsAt(101), stepsAt(110)]).toEqual([0, 1, 2, 15, 18, 19, 28]);
+    for (let s = 0; s < 60; s++) { const l = levelForSteps(s); expect(stepsAt(l)).toBeGreaterThanOrEqual(s); if (l > 0) expect(stepsAt(l - 1)).toBeLessThan(s); }
+  });
+});
 
 describe('leapfrog: the switch', () => {
   it('is off by default, and off changes nothing', () => {
@@ -119,5 +131,42 @@ describe('leapfrog: saves', () => {
   it('the start step survives a save and a bad one is dropped', () => {
     expect(decodeSave(encodeSave(at(5, 3))).rivalLadder?.lfBase).toBe(3);
     expect(decodeSave(encodeSave({ ...at(5), rivalLadder: { best: 5, current: 6, lfBase: 'x' as never } })).rivalLadder?.lfBase).toBeUndefined();
+  });
+});
+
+describe('leapfrog: the frontier gate (Market Research clearance, lead 2026-12-27)', () => {
+  /** The company with its HQ track cut so dungeon `n` is the last one, cleared. */
+  const heldAt = (c: CompanyState, n: number): CompanyState => ({ ...c, dungeons: c.dungeons.filter(d => d.n <= n).map(d => (d.n === n ? { ...d, cleared: true } : d)) });
+  it('clearing dungeon n opens n + 1 only while the heroes\u2019 step ≥ n − slack', () => {
+    const c = at(0, 0); // heroes at step 0
+    expect(expansionHeld(c, 1)).toBe(false);
+    expect(expansionHeld(c, 2)).toBe(true);
+    expect(expansionHeld(at(5, 0), 2)).toBe(false); // step 1 = 2 − slack
+    setFeature('leapfrog', false);
+    expect(expansionHeld(c, 99)).toBe(false);
+    setFeature('leapfrog', true);
+    expect(expansionHeld(at(0), 99)).toBe(false); // no gate before the first ladder trip
+  });
+  it('a held expansion says what it needs, and opens once the heroes step', () => {
+    const n = Math.max(2, villainStep(at(0)));
+    const held = heldAt(at(0, 0), n);
+    expect(held.dungeons.at(-1)!.n).toBe(n);
+    expect(gated(held)).toBe(true);
+    const level = clearanceLevel(held)!;
+    expect(sideCaps(held).line).toBe(`Expansion on hold: clear rival level ${level} for Market Research`);
+    expect(sideCaps(held).capped.expansion).toBe(true);
+    expect(releaseExpansion(held)).toBe(held);
+    const cleared = { ...held, rivalLadder: { ...held.rivalLadder!, best: level } };
+    const out = releaseExpansion(cleared);
+    expect(out.dungeons.at(-1)!.n).toBe(n + 1);
+    expect(gated(out)).toBe(false);
+    expect(releaseExpansion(out)).toBe(out);
+  });
+  it('a ladder trip that grants the clearance opens the next dungeon', () => {
+    const n = Math.max(2, villainStep(at(0)));
+    const held = heldAt(at(0, 0), n);
+    const level = clearanceLevel(held)!;
+    const out = recordLadder({ ...held, rivalLadder: { ...held.rivalLadder!, best: level - 1, current: level } }, { level, completed: true } as never);
+    expect(out.dungeons.at(-1)!.n).toBe(n + 1);
   });
 });
