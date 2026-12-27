@@ -42,7 +42,8 @@
   background: var(--role-premium); color: var(--s2-on-dark); box-shadow: 0 0 0 2px var(--die-cut); font: 900 var(--t-caption)/1 var(--f-body); transform: none; }
 .s2-track .s2-stop.next { background: var(--role-action); }
 .s2-track .s2-stop.done { background: var(--ds-text-2); }
-.s2-alarm-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-caption)/1.2 var(--f-body); }
+/* Q3 (C1 runner): two lines rather than an ellipsis over "Mini-boss in 8 rolls" */
+.s2-alarm-line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font: 700 var(--t-caption)/1.15 var(--f-body); }
 .s2-odds { padding: 3px 8px; border-radius: var(--r-pill); }
 .v6-raid-mode .v5-raid > .s2-hud-alarm > .rr-legend { grid-column: 2; grid-row: 1; margin: 0 -4px 0 0; }
 
@@ -183,7 +184,7 @@
 /* round 3b: the card at about a third of the board (M1) */
 .v5-raid .s2-first-body { gap: 6px; padding: var(--s2) var(--s3) 6px; }
 .v5-raid .s2-first h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-title); }
-.s2-first-party small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s2-first-party small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; } /* Q3: a 4-hero line wraps, its HP stays in view */
 .s2-first-faces > * { width: 32px; height: 32px; }
 .s2-first-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .v5-raid .s2-first-odds { display: flex; flex: 1; min-width: 0; flex-wrap: wrap; gap: 4px; }
