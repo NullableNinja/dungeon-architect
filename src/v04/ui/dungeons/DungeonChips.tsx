@@ -79,7 +79,7 @@ export function DungeonChips({ company, act, d, raidNo, total, isFrontier, now, 
       <Chip label="Staffing" value={`${idle} idle`} dot={idle > 0} onClick={() => setSheet('plan')} attrs={{ 'data-dchip': 'staffing', 'data-staffing-chip': true }} />
       {isUnlocked(company, 'remodel') && <Chip label="Remodel" value={raidHere ? 'Locked: raid on' : `${permitsLeft(d)} permits`} disabled={raidHere} onClick={onRemodel}
         attrs={{ 'data-dchip': 'remodel', 'data-remodel-open': true, 'aria-label': raidHere ? 'Remodel: locked during the raid' : undefined }} />}
-      {moreN > 0 && <Chip label="More" value={`${moreN} tools`} dot={moreDot} onClick={() => setSheet(sheet === 'more' ? null : 'more')} attrs={{ 'data-dchip': 'more', 'aria-expanded': sheet === 'more' ? 'true' : 'false', 'aria-controls': `dtools-${d.n}` }} />}
+      {moreN > 0 && <Chip label="More" value={`+${moreN}`} dot={moreDot} onClick={() => setSheet(sheet === 'more' ? null : 'more')} attrs={{ 'data-dchip': 'more', 'aria-expanded': sheet === 'more' ? 'true' : 'false', 'aria-controls': `dtools-${d.n}` }} />}
     </div>
     <div ref={box} id={`dtools-${d.n}`} className="s2-dchips" role="group" aria-label={`Dungeon ${d.n}: more tools`} data-more-tools hidden={sheet !== 'more'} style={{ flexWrap: 'wrap', display: sheet === 'more' ? undefined : 'none' }}>{more}</div>
     <StaffingPlan company={company} act={act} variant="none" open={sheet === 'plan'} onClose={close} />
