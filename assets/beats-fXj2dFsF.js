@@ -1,0 +1,1 @@
+var e=e=>Math.max(320,Math.round(950/e));function t(e){let t=[];for(let n of e){let e=n.kind===`action`||n.kind===`start`||n.kind===`end`||t.length===0,r=t[t.length-1];e||!r||r.events[0].kind===`end`?t.push({events:[n]}):r.events.push(n)}return t}export{t as n,e as t};

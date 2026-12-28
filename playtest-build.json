@@ -1,12 +1,12 @@
 {
-  "version": "0.36.7",
-  "milestone": "Intro part 2: Pip narrates, centred Open the doors, calm post-clear; Replay as main action; smaller download; boss picker",
+  "version": "0.36.9",
+  "milestone": "Post-clear: Pip supervises, Bring your stars (preview), Crew lesson; Dungeons More chip; lighter downloads; flake fixes",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "cac29456a828d2f466928e1f2b95b1d4d2fb3c17",
-  "sourceTree": "0425c0be050221dd991027e8fb0ad73e77b1f94a",
+  "sourceCommit": "4fd9fe411a25d77fd0df133b6ee7d24aad35f991",
+  "sourceTree": "60de2c8d5a9a2ad705f278f2430ad4225c7517d1",
   "automatedTests": { "passed": , "total": , "skipped": , "phoneSmoke": "/" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "4a4c2d00"
+  "previousDeployment": "06ff1a78"
 }
