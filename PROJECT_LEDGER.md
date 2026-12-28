@@ -14393,3 +14393,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Gold stays hidden in the calm raid; a change rises from the band as "+N gold" ("−N" for a loss) and fades, or only fades under reduced motion.
 - The float is in the lazy `Calm` chunk (`Calm-*.js` and `Calm-*.css`), not the entry.
 - Gates: tsc 0; v1-raid-calm, s5-gold-float and lint 59/59 (1 new: a change of 500 floats "500" from the band, aria-hidden). [Work log](worklogs/claude/20261227-claude-v1-town-085.md).
+
+<!-- change: 20261228-claude-v1-town-086 -->
+### 20261228-claude-v1-town-086 — perf-budget e2e reaches the raid from the compact Town (preview)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on I2's report via the lead: preview `perf-budget.e2e.mjs:90` "the raid screen was reached" failed on 223a4e8f.
+- Cause: the runner opened Dungeons through the old Town's `.tw-card[data-hub="dungeons"]`. In preview the compact Town (`townCompact`) has a tab line and one detail card, so the runner never left the Town. The calm raid wasn't the cause.
+- Fix (`tests/e2e/perf-budget.e2e.mjs`): the runner also taps `.tw-dcard[data-hub="dungeons"] .tw-card-body`, or first the Dungeons tab to select it. The step probe counts the calm raid's corridor tiles as 'fork'. The live path is unchanged: the old card is tried first.
+- Gates: `VITE_PREVIEW=1 npx playwright test perf-budget --trace off` 6/6 (phone, small and small740; longest raid-step medians 0–50 ms against the 200 ms budget). Live is not re-run (the selector it uses is unchanged). [Work log](worklogs/claude/20261228-claude-v1-town-086.md).
