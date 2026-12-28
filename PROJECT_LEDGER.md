@@ -15540,3 +15540,61 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - main.tsx loses the refill registration, and s3-bring-stars follows h1-051. The Basement stays staffed with flatHires on (emptyDesksIn 0). Entry JS 562,450 (+340).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,616 passed, 0 failed; e2e phone + small + small740 330 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-075.md).
+<!-- change: 20261228-claude-h1-052 -->
+### 20261228-claude-h1-052 — Bring your stars: restore S3's refill hook (registerStarRefill), so S3's lazy refill merges and refill.ts stays out of the entry chunk
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on S3's s3-065 (claude/v1-s3 aeac150c).
+- Why: h1-051 dropped `registerStarRefill` and imported `refillDesks` into staffing.ts. That would break S3's main.tsx, which registers `refillStarDesks` lazily while `flatHires` is on, and it would pull refill.ts into the entry bundle.
+- engine/staffing.ts: `bringStars` runs `autoStaff` on each source (deepest first), then `starRefill(next, sources)`. That matches S3's branch, plus h1-051's `starsOn()` gate. The direct refill import is gone.
+- tests/h1-post-clear: the switch-on tests register a refill the way S3's main.tsx does (Refill desks, deepest first).
+- Best forward stays non-strict after the refill, by design. A second pass would empty the Basement again. Free commons can outrank the weakest star (133 vs 125 on the D1-clear save, per S3), which is a balance question for Q2 and the lead.
+- Open: tests/s3-bring-stars.test.tsx:47 (S3's) needs `flatHires` on for its precondition; S3 has been told.
+- Evidence:
+  - trial merge with aeac150c: only the ledger conflicts; tsc 0; h1 and s3 bring tests pass except that one;
+  - tsc 0; vitest 4590 passed, 0 failed;
+  - LONG_GUARDS 62/62; e2e 318 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-052.md).
+
+<!-- change: 20261228-claude-h1-053 -->
+### 20261228-claude-h1-053 — Bring your stars: a star beats a free common; weaker monsters stay home; free commons fill the rest ("Staff <dungeon> · Free" when nobody does)
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's balance call after h1-052 (S3's finding: free commons outranking the weakest star moved).
+- engine/staffing.ts:
+  - New `freeCommonPower(c)`: the power of the first free common S3's refill would hire, i.e. the board's strongest free seat, else the strongest common type at today's recruit level. Cached per company; -1 when nothing can be hired.
+  - `starsToBring`/`bringStars` move only monsters above it, strongest first, as many as the destination has desks.
+  - In the destination, only as many of the weakest non-stars step off as the incoming stars need. Weak crew already posted there stay.
+  - The registered refill runs on the dungeons the stars left first (keep the Basement staffed), then on the destination's remaining desks. One pass. New `starRefillOn()`.
+- engine/nextTask.ts: with flatHires on, the refill registered and no stars, GO's post-clear step reads "Staff <dungeon>", Free (id `stars:<n>`). The tap fills it with free commons, and the Basement is untouched. The cache key carries the registration.
+- Note for the lead and Q2: monsterPower varies widely by common type at the same level (on the h1-clear save, level-3 commons run 109–209, and the board's free seats 120–170).
+  - The floor follows the refill's first hire (170 there), so 156 and 149 stay home while later board re-rolls can be weaker.
+  - On S3's save the same rule gives "125 stays, 133-tier commons fill".
+- Evidence (tests/h1-post-clear, the h1-clear D1-clear save, flatHires on, the refill registered as S3's main.tsx does):
+  - every monster above the floor moves and every one at or under it stays in the Basement; boss rooms filled;
+  - both dungeons have 0 empty desks; free commons are in Dungeon 2; defend:2 follows;
+  - with an ungeared level-1 crew: no stars, GO's `stars:2` reads "Staff …", Free; the tap leaves the Basement byte-identical and fills Dungeon 2;
+  - a weak monster already in Dungeon 2 is not sent away.
+  - tsc 0; vitest 4590 passed. The 2 v10-navigation timeouts under full-suite load pass alone 22/22, and I1's a66c07cf fixes that file on v1-ui.
+  - LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-053.md).
+
+<!-- change: 20261228-claude-h1-054 -->
+### 20261228-claude-h1-054 — Building levels: the lazy table names each level (`title(id, level)`, `next().title`) for S7's Lv chip
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on S7's request. The Town reads levels only through `buildingsTable()`, so the table stays out of the entry.
+- engine/buildingsCore.ts `BuildingsTable`:
+  - `next` declares `title` (the next level's BL2 name), for "Lv 3 · Casting Office";
+  - new `title(id, level)`: the BL2 title for levels 2..5, the building's own name at level 1 (BL2 has no level-1 title), and the top level's name past 5.
+- engine/buildings.ts: new `levelTitle`, registered as `title`.
+- Evidence:
+  - tests/h1-buildings-lazy covers all six buildings at levels 1..5 and 9, and `next().title` on a new company.
+  - tsc 0; vitest 4593 passed, 0 failed; e2e 318 passed, 9 skipped, 0 failed. LONG_GUARDS not run: a lookup only, no sim change.
+  - [Work log](worklogs/claude/20261228-claude-h1-054.md).
+
+<!-- change: 20261228-claude-h1-055 -->
+### 20261228-claude-h1-055 — Raid-loop guard is preview-safe: outside a raid it goes to the Dungeons page for Defend instead of following GO
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on I2's report and the lead's ask, before round 72.
+- Cause: in the preview build (VITE_PREVIEW=1, every switch on), GO on the guard's Champion save is "Hire a hero at the Tavern · Contractor Division". The driver kept tapping GO into the Monster Mixer and never started a raid, so the Champion intro was never met (`expect(champion)` false at 360×740 and 390×844).
+- tests/e2e/h1-raid-loop-guard.e2e.mjs `step()`: when GO's task is not `defend`, `resume-raid` or `in-raid` and no raid is showing, it opens the Dungeons page (`selectRoom`, as session.mjs `tapDefend` does) and taps Defend. The guard's measurements and thresholds are unchanged.
+- Evidence (phone project, both viewports in the spec):
+  - reproduced on claude/v1-features f115b6b8 (v0.36.9) with VITE_PREVIEW=1: failed after 1.0 min, as I2 reported;
+  - with the fix on that base: preview passed 2/2, then 6/6 with `--repeat-each 3`; live passed 2/2;
+  - on claude/v1-h1: live 2/2, preview 2/2.
+  - Test-only change; vitest and the rest of e2e are unaffected (last full run at e980045d: 318 passed, 0 failed).
+  - [Work log](worklogs/claude/20261228-claude-h1-055.md).
