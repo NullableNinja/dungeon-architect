@@ -15760,3 +15760,17 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-s5-088 — S5 (audit B47): the Divisions sheet is readable rows: art thumbnail, name and status on their own surface, Switch or Here, a blocked division's reason in words
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. DungeonChips: the sheet renders DivisionList. Captures at 390×844 and 360×740.
 - typecheck 0; vitest 4,606 passed, 0 failed. [Work log](worklogs/claude/20261228-claude-v1-s5-088.md).
+
+<!-- change: 20261228-claude-v1-town-092 -->
+### 20261228-claude-v1-town-092 — calm raid: the Big Call on the board; the ticker on the status band (docs/96)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on the lead's two rulings from Q3's calm-raid gate (items b and c).
+- **(c) The Big Call under calm.** No card covers the board.
+  - The fork that decides the raid is chosen on the board like any fork (the corridor tiles carry S2's landing tags), with one prompt line: "This fork decides the raid. Tap a highlighted path."
+  - The board isn't inert under it. A tap goes through `takeBigCall`, so the Big Call is still recorded once per raid.
+  - Under Auto-path and Auto-continue the prompt counts down ("Autopilot takes its pick in 8 s.") and then takes the recommended corridor, as the card did (`CalmBigCall` in `raid/Calm.tsx`).
+- **(b) The ticker under calm.** S5's `RaidTicker` element is built once in RaidView. Under calm it renders in the band's `.rc-ticker-slot`, over the party line while a card shows, and never in the raid column over the board. The old rule floating it over the board's foot is removed. S5 is told.
+- Tests:
+  - `tests/v1-raid-calm.test.tsx` +3: the Big Call fixture's prompt and board taps, the autopilot countdown, and no ticker in the column.
+  - `a11y.e2e.mjs:232` gets a calm branch: the prompt line counts down, axe is clean, the corridors are ≥ 44 px, and autopilot takes its pick.
+- Captures: `docs/raid-calm/shots/bigcall-{390x844,360x740}.webp`.
+- Gates: tsc 0; vitest 4,616 passed, 0 failed. Preview e2e (a11y, first-session, qa-v011, raid-room, nav-depth, k1-one-primary, results, s2-statement-scroll) green after the a11y:232 calm branch (a11y 21/21). Live 87/87. [Work log](worklogs/claude/20261228-claude-v1-town-092.md).
