@@ -13443,3 +13443,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-q2-088 — Q2: ruled hiring on best-forward crews: D27 at 40 h, frontier win 73%, D1–D8 at or ahead of today; GO does not push supervisors
 - Date/Actor: 2026-12-28 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261228-claude-v1-q2-088.md).
+
+<!-- change: 20261228-claude-v1-q2-089 -->
+### 20261228-claude-v1-q2-089 — Q2: Q2_BEST_FORWARD sim switch (adopted design), smoke floor 70% under it (lead ruling), training squeeze: waits are the 6-min raid cadence, no dent needed
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-089.md).

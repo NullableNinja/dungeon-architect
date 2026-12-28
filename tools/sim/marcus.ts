@@ -10,10 +10,12 @@
  * - an event timeline (clears, promotions, rollout unlocks, firsts) for dead-zone analysis;
  * - per-hour currency books for gold, souls, gems and bones.
  */
-import { addXp } from '../../src/v04/engine/actions';
+import { addXp, tavernRarities as q2TavernRarities } from '../../src/v04/engine/actions';
 import { newCompany, type CompanyState } from '../../src/v04/engine/company';
 import { claimIncome, dungeonOf, hireManager as q2HireManager } from '../../src/v04/engine/dungeon';
 import { managerCost as q2ManagerCost } from '../../src/v04/engine/data05';
+import { TUNING as Q2_TUNING } from '../../src/v04/engine/data';
+import { RARITY_HIRE_MULT as Q2_RARITY_HIRE_MULT } from '../../src/v04/engine/data07';
 import { claimObjective, ensureDaily, objectiveDone } from '../../src/v04/engine/daily';
 import { BUYOUT, buyoutShares, deepestCleared, investorBuyout, partnerRules } from '../../src/v04/engine/buyout';
 import { FEATURE_UNLOCKS, isEarned } from '../../src/v04/engine/unlocks';
@@ -142,7 +144,15 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
   // first posted (the sim's `sticky` policy), with the Basement's supervisor granted free at the D1 clear, so the LONG
   // guards can be read under the change. Unset: unchanged.
   const crewStays = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.Q2_CREW_STAYS === '1';
-  const opts = simOptions(crewStays ? { ...(o.sim ?? {}), crew: 'sticky' } : (o.sim ?? {}));
+  // Q2 (lead ruling 2026-12-28, adopted): Q2_BEST_FORWARD=1 is the adopted design, best forward + ruled hiring. Every open
+  // dungeon keeps a full crew while the best monsters defend the dungeon being raided (the sim's 'dedicated'). Commons
+  // hire free; uncommon+ is a flat TUNING.hireBase × rarity (100/200/400/800), no head-count growth, no v2 ladder (S3's
+  // `flatHires`). The sim's 'dedicated' hires only while desks are open, which is the desk limit. Unset: unchanged.
+  const bestForward = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.Q2_BEST_FORWARD === '1';
+  const ruledPrice = (c: CompanyState, i: number) => { const r = q2TavernRarities(c)[i] ?? 'common'; return r === 'common' ? 0 : Q2_TUNING.hireBase * Q2_RARITY_HIRE_MULT[r]; };
+  const sim0 = o.sim ?? {};
+  const opts = simOptions(bestForward ? { ...sim0, crew: 'dedicated', policy: { ...(sim0.policy ?? {}), hirePrice: ruledPrice } }
+    : crewStays ? { ...sim0, crew: 'sticky' } : sim0);
   const schedule = o.schedule ?? CONTINUOUS;
   let c = newCompany(seed, 0);
   let active = 0; // seconds of active play
@@ -218,7 +228,7 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
     peek();
     if (result.won) wins += 1;
     o.onRaid?.(c, n, result.won, active / 3600);
-    if (crewStays && !c.raid) { const d1 = c.dungeons.find(d => d.n === 1); if (d1?.cleared && !d1.manager) c = q2HireManager({ ...c, gold: c.gold + q2ManagerCost(1) }, 1, real); } // Pip, free at the D1 clear
+    if ((crewStays || bestForward) && !c.raid) { const d1 = c.dungeons.find(d => d.n === 1); if (d1?.cleared && !d1.manager) c = q2HireManager({ ...c, gold: c.gold + q2ManagerCost(1) }, 1, real); } // Pip, free at the D1 clear
     if (o.between && !c.raid) { const t = o.between(c, { h: active / 3600, real }); if (t) { c = t.company; active += t.seconds; real += t.seconds * 1000; peek(); } }
     if (c.lastOutcome?.milestoneCrate) ev('reward', `milestone crate D${n} (${c.lastOutcome.milestoneCrate.raids} raids)`); // v0.10.3
     losses = n === frontier.n ? (result.won ? 0 : losses + 1) : Math.max(0, losses - 2);
