@@ -15801,3 +15801,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - tests/h1-post-clear: the floor equals that max on the h1-clear save (209, ogre_bouncer, where h1-053 read 170), and stays above 0 with every desk full. The star moves and the "Staff <dungeon>" tests still pass.
   - tsc 0; vitest 4594 passed, 0 failed; LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-056.md).
+
+<!-- change: 20261228-claude-v1-s5-089 -->
+### 20261228-claude-v1-s5-089 — S5: the Divisions sheet's rows use system.css `.v10-index-row` (no sheet of their own): all CSS −175 B, back to before B47
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Captures at 390×844 and 360×740.
+- typecheck 0; vitest 0 failed; all CSS −175, entry JS +29. [Work log](worklogs/claude/20261228-claude-v1-s5-089.md).
