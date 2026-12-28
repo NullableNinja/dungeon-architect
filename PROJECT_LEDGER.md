@@ -15910,6 +15910,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Source: the lead (docs/98, frames 06 and 07). Captures at 390×844 and 360×740.
 - typecheck 0; vitest 4,663 passed, 0 failed; e2e preview phone/small/small740 green; entry JS +442, all CSS +0, live JS +1,054, all JS +4,155 (preview-only chunk). [Work log](worklogs/claude/20261228-claude-v1-s5-091.md).
 
+<!-- change: 20261228-claude-v1-s5-092 -->
+### 20261228-claude-v1-s5-092 — lead-owned: V04App files a raid's level-ups under its Statement under `redesignC` (no toasts), its own commit
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Off, unchanged. [Work log](worklogs/claude/20261228-claude-v1-s5-092.md).
+
 <!-- change: 20261228-claude-e3-040 -->
 ### 20261228-claude-e3-040 — E3: liveEvents.css gives back its CSS (−439 gzip all-CSS): dead pre-kit rules dropped, P-01 rules folded into one (I1, CSS reserve)
 - Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.

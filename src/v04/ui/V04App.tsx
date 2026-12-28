@@ -77,6 +77,7 @@ import { coachActive } from './help/seen';
 import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W4 R-050
 import { StoryHost } from './bestiary/dossier/StoryHost'; // v1.0 E4b
 import { featureOn } from '../engine/features'; // v1.0 doc 78 §3.3
+import { fileRaidNews } from './results/raidNews'; // S5: redesign C, level-ups filed under the Statement
 // v1.0 E6 docs/74: the Dungeon 1 walkthrough, its own chunk, loaded only for a company in the walkthrough (it draws nothing otherwise).
 const IntroLayer = lazy(() => import('./intro/IntroLayer').then(m => ({ default: m.IntroLayer })));
 const ActsLayer = lazy(() => import('./acts/ActsLayer').then(m => ({ default: m.ActsLayer }))); // C3 docs/90: the acts' copy stays out of the entry
@@ -376,7 +377,10 @@ export function V04App() {
         const grown = next.monsters.filter(m => (current.company.monsters.find(x => x.uid === m.uid)?.level ?? m.level) < m.level);
         const levelled = grown.length > 0;
         // Package D §9: level-ups are toasts with one key, so three at once collapse into "3 level-ups · …".
-        if (levelled) window.setTimeout(() => { for (const m of grown.slice(0, 3)) { const name = m.name ?? monsterText(m.type).name; pushToast(`${name} reached level ${m.level}`, { key: 'levelup', name, face: <MonsterSprite look={m.look} type={m.type} pose="action" /> }); } }, 0);
+        // S5, redesign C (docs/98 Rule 3): level-ups from the act that ended a raid fold into its Statement, not toasts.
+        const folded = levelled && featureOn('redesignC') && next.lastOutcome && next.lastOutcome !== current.company.lastOutcome ? next.lastOutcome : null;
+        if (folded) fileRaidNews(folded, { levels: grown.map(m => ({ name: m.name ?? monsterText(m.type).name, level: m.level })) });
+        else if (levelled) window.setTimeout(() => { for (const m of grown.slice(0, 3)) { const name = m.name ?? monsterText(m.type).name; pushToast(`${name} reached level ${m.level}`, { key: 'levelup', name, face: <MonsterSprite look={m.look} type={m.type} pose="action" /> }); } }, 0);
         if (sfx) play(levelled ? 'level' : sfx);
         buzz(8);
         return { ...current, company: next };
