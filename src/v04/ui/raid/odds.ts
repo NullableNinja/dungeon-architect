@@ -30,6 +30,15 @@ function applyOdds(read: GateThreat, odds: RaidOdds | null): GateThreat {
   return { ...read, sims, crewWins };
 }
 /**
+ * S2 (audit A42, the lead: "Easy" on the HUD next to "Long odds / Risky" on the Incident Report): the one odds selector for
+ * a boss room's word. Every summary label (the HUD's chip, the report's room chips, whether the report leads with a fix)
+ * reads a room through the raid's own odds (applyOdds, H1's one read), so they never disagree. Empty stays Empty. The
+ * threat read sheet keeps each room's test fights as its detail.
+ */
+export function roomOdds(c: CompanyState, t: GateThreat): ReturnType<typeof oddsN8> {
+  return oddsN8(t.staffed && c.raid ? applyOdds(t, raidOddsStep(c, 0).odds) : t);
+}
+/**
  * Q3 perf (R-1): the HUD's read of the next boss room only, simulated again only when what the fight depends on changes
  * (the party's HP and statuses, the rooms passed, Winded, the monsters' skills and cards, the crew's strength), not on
  * every move. The engine's threatRead runs all three rooms and is keyed on the raid object, which every step replaces.

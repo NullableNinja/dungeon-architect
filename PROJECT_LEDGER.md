@@ -15341,3 +15341,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-067 -->
 ### 20261228-claude-v1-s2-067 — S2 (I1's hold): the board specs wait for the board to stand still (camera eased, plates settled) before measuring; 54/54 under repeat-each=3 with 4 workers
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2). Tests only. [Work log](worklogs/claude/20261228-claude-v1-s2-067.md).
+
+<!-- change: 20261228-claude-v1-s2-068 -->
+### 20261228-claude-v1-s2-068 — S2 (audit): B14 tile tooltips only when asked (long press, Tab); A42 one odds selector (HUD and Incident Report agree); B02 a statement is filed once left by any route; A16 rechecked and closed
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's audit list. B09 was s2-064. [Work log](worklogs/claude/20261228-claude-v1-s2-068.md).
