@@ -223,6 +223,7 @@ export function levelsCompleted(prev: CompanyState, next: CompanyState): { build
 
 // H1 h1-040: loaded, the table opens the entry's hooks (unlock rules, names, the grandfather rule, GO's tasks).
 registerBuildingsTable({ rules: BUILDING_RULES, name: BUILDING_NAME, grandfather, tasks, best: bestExpansion, start: startBuildingUpgrade, can: canUpgradeBuilding, next: nextBuildingLevel, cardLine: buildingCardLine, memo: levelDoneMemo });
+
 // DEMO-1 (v0.36.5 merge): I2's registration of S3's Mixer gates (buildingGates.ts) moved here from V04App, so the table
 // stays a lazy chunk (h1-040/043): the gates register when this module loads (main.tsx, while `buildingLevels` is on).
 // Off: never loaded, and gateOpen stays true, as before.
