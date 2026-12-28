@@ -15035,3 +15035,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (E6 session).
 - Cherry-picks on 99ba328e: v1-ui's board clamp kept, the battle's Speed un-hidden (battles 2×), S5's board-only guard kept beside Pip's pop-ups, no s2-054 speaker card; S5's board-only test reads docs/95's Auto line.
 - Evidence: tsc 0; vitest 4550 passed / 0 failed. [Work log](worklogs/claude/20261228-claude-v1-e6-043.md).
+
+<!-- change: 20261228-claude-v1-e6-044 -->
+### 20261228-claude-v1-e6-044 — post-clear: supervisor → Bring your stars → Crew lesson (no five-hire grant)
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session).
+- The lead's 01:12Z sequence. Pip's two new lines. `b11.stars` (`[data-bring-stars]`) and `b11.refill` (`[data-refill-desks="2"]`) wait for S3's buttons. `postClearStep` is read from the save: supervisor, stars, then crew. `b11.grant` is gone and `grantHires` is not wired. docs/95 is updated. session.mjs is back to v1-ui's, with no `readSpeech` race against raid-room.
+- Evidence: tsc 0; vitest intro 63/63; full vitest 4546 passed, with 4 load flakes that pass alone (25/25); e2e 318 passed / 9 skipped / 0 failed. [Work log](worklogs/claude/20261228-claude-v1-e6-044.md).
