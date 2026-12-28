@@ -15666,3 +15666,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - S2's Best-fix wrap rule restored (s2-incident-fit). i1-overlay-exits covers 7 overlays × 3 exits. Entry JS 562,345 (−105). All CSS 152,477 (−142).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,631 passed, 0 failed; e2e phone + small + small740 356 passed, with the 7 failures fixed (24/24 on rerun), 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-077.md).
+
+<!-- change: 20261228-claude-e3-040 -->
+### 20261228-claude-e3-040 — E3: liveEvents.css gives back its CSS (−439 gzip all-CSS): dead pre-kit rules dropped, P-01 rules folded into one (I1, CSS reserve)
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- I1 (round 73): the E3 merge added +116 gzip all-CSS (152,666 of 156,000); fold it back. Base: merged claude/v1-ui round 72 (e2c86856) into claude/v1-e3 (5b0a1454, ledger conflict kept both sides).
+- Removed rules for classes no file renders since the K1 kit move (.le-back, .le-tabs, .le-dot, .le-foot, .le-primary, .le-secondary, .le-badge, .le-read, .le-tray, .le-strip-foot, .le-strip-row) and the old two-row strip block that the one-line strip fully overrides; the now-unused --le-c31 token; merged the two .le-hub-head > .k-titlebar rules; folded the three P-01 embedded-hub rules into one `:root body .le-hub.le-hub--embedded` rule. Each class was checked unused across src/ and tests/ (no built class names).
+- Evidence: perf-budget-bundle allCss 152,593 → 152,154 (−439), entryCss 102,640 → 102,201. tsc 0; full vitest 4,633 passed, 0 failed; VITE_PREVIEW=1 e2e e3-preview-exit + i1-overlay-exits + raid-room + a11y, phone + small: 48 passed (--trace off).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-040.md).
