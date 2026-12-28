@@ -15721,3 +15721,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: tsc 0; vitest live-events-ui + v1-system-lint 68 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small + small740 15 passed (--trace off); same spec with the CSS stashed: the strip test fails at small (proves the check).
 - None.
 - [Work log](worklogs/claude/20261228-claude-e3-039.md).
+
+<!-- change: 20261228-claude-v1-e4b-016 -->
+### 20261228-claude-v1-e4b-016 — Bestiary claim: one tap, and the ceremony always closes (audit P-05)
+- Date: 2026-12-28 UTC. Actor: Claude (E4b), I1's assignment from the lead's audit. Based on `claude/v1-ui` 9049ca36.
+- The ceremony pays as it opens (the room's Claim is the tap), then shows Claimed, Continue and "Tap anywhere to close"; Back and Town close it too. E4's unit and e2e specs follow the one-tap flow.
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 4617 passed, 0 failed; Bestiary e2e 9 passed (preview, three phone sizes) and 3 (live). [Work log](worklogs/claude/20261228-claude-v1-e4b-016.md).
