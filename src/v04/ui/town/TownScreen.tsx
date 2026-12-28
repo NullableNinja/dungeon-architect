@@ -12,7 +12,7 @@ import { KitButton, StreetArrow, StreetHead } from '../kit';
 import type { NavTarget } from '../rooms';
 import type { Act } from '../act';
 import type { TownBox, TownPiece } from '../../engine/artLibrary';
-import { artIdOf, standsIn, partMotion, townArtUrl, townFile, townPiece, type FacadeState, type TownArtId } from './buildings';
+import { artIdOf, partMotion, townArtUrl, townFile, townPiece, type FacadeState, type TownArtId } from './buildings';
 import { withLevels } from './levels';
 import { duringFirstDungeon, hubCards, hubShown, startHub, type HubAction, type HubCard, type HubId, type HubLink } from './hub';
 import { actionText, artOf, actClosed, closedNotice, standIn } from './cardArt';

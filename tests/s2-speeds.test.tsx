@@ -32,17 +32,17 @@ describe('the settings: board and battle speeds, and the migration', () => {
   it('a save from before the split keeps its board speed; battle is max(old, 2×)', () => {
     expect(readSettings(store({ speed: 1 }))).toMatchObject({ speed: 1, battleSpeed: 2 });
     expect(readSettings(store({ speed: 2 }))).toMatchObject({ speed: 2, battleSpeed: 2 });
-    expect(readSettings(store({ speed: 4 }))).toMatchObject({ speed: 4, battleSpeed: 4 });
+    expect(readSettings(store({ speed: 4 }))).toMatchObject({ speed: 2, battleSpeed: 4 }); // the board has no 4× any more; its fights keep it
     expect(defaultBattleSpeed(undefined)).toBe(2);
   });
   it('the two are independent once set', () => {
-    expect(readSettings(store({ speed: 4, battleSpeed: 1 }))).toMatchObject({ speed: 4, battleSpeed: 1 });
+    expect(readSettings(store({ speed: 2, battleSpeed: 1 }))).toMatchObject({ speed: 2, battleSpeed: 1 });
     expect(readSettings(store({ speed: 1, battleSpeed: 4 }))).toMatchObject({ speed: 1, battleSpeed: 4 });
   });
 });
 
 describe('the walkthrough lock touches the board only', () => {
-  it('a walkthrough company: the board stops short of 4×; fights offer 1×, 2× and 4×', () => {
+  it('a walkthrough company: the board has at most 2× (no board 4× at all); fights offer 1×, 2× and 4×', () => {
     setFeature('intro', true);
     const c = newPlayerCompany('s2-speeds');
     expect(introActive(c)).toBe(true);

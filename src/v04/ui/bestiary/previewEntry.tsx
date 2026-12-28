@@ -3,9 +3,11 @@ import type { PreviewEntry } from '../preview/types';
 import type { CompanyState } from '../../engine/company';
 import type { Act } from '../act';
 import { withBestiary } from '../../engine/bestiary/bestiary';
+import { loadLazyArt } from '../artFiles';
 
 /** The room and its 150 KB of copy load only when the entry is opened (the hub imports entries eagerly). */
-const Room = lazy(() => import('./Bestiary').then(m => ({ default: m.Bestiary })));
+// A1 (bundle size): the Bestiary's art group loads with the room (artFiles.ts loadLazyArt), never after it renders.
+const Room = lazy(() => Promise.all([import('./Bestiary'), loadLazyArt()]).then(([m]) => ({ default: m.Bestiary })));
 
 /**
  * Doc 78 §6: the Bestiary in the "New in preview" hub. Until `withBestiary` runs in the save's repair, opening it

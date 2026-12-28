@@ -43,18 +43,13 @@ export async function readActCards(page) {
     }
   });
 }
-/** S2's raid dialogue card (the party's line) and S5's speaker card (Pip, a champion): a player reads them, then carries on.
- * Whenever one stands between a spec and its next tap, press its button (continueSpeech stays for specs that wait on it). */
-export async function readSpeech(page) {
-  await page.addLocatorHandler(page.locator('[data-speech-go], [data-speaker-continue]').first(), async go => { await go.tap().catch(() => {}); }, { noWaitAfter: true });
-}
 const badCopy = /undefined|\bNaN\b|\[object|\{n\}|\{class\}|\broom \d+/i;
 
 export const test = playwrightTest.extend({
   // Every page of every spec (the bare `page`, and pages a spec opens itself): the preview builds' walkthrough premise
   // and act cards are read through the way a returning player would.
   context: async ({ context }, use) => {
-    const arm = p => { void skipTour(p); void readActCards(p); void readSpeech(p); }; // H1: E6's premise card; C3: an act's arrival cards and beat lines; S2/S5: a speaker's line
+    const arm = p => { void skipTour(p); void readActCards(p); }; // H1: E6's premise card; C3: an act's arrival cards and beat lines
     context.pages().forEach(arm);
     context.on('page', arm);
     await use(context);
@@ -300,13 +295,3 @@ export const redPrimaries = page => page.evaluate(() => {
   }
   return out;
 });
-/**
- * S2 (the lead: a named speaker's line is a dialogue card): after Open the doors the party's leader says their line in a
- * modal card that waits for Continue when playing by hand. Specs that play on past the doors press it.
- */
-export async function continueSpeech(page, timeout = 1_500) {
-  const go = page.locator('[data-speech-go]');
-  await go.waitFor({ timeout }).catch(() => {});
-  if (await go.isVisible().catch(() => false)) await go.tap({ timeout: 2_000 }).catch(() => {}); // readSpeech may have pressed it first
-  await expect(page.locator('[data-speech]')).toHaveCount(0);
-}

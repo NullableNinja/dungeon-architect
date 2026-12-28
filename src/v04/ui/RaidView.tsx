@@ -1,9 +1,9 @@
 import { lazy, startTransition, Suspense, useCallback, useDeferredValue, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CalmContext } from './help/calm'; // v1.0 QA V1-09
 import { useOverlay, useOverlayState } from './shell/overlay'; // the lead: the raid's dialogs take turns in the modal lane
-/** The raid's own dialogs in the overlay queue's modal lane: the Incident Report, the Big Call and a speaker's line (the Champion intro is its own
+/** The raid's own dialogs in the overlay queue's modal lane: the Incident Report and the Big Call (the Champion intro is its own
  *  Takeover, `takeover:champion:<seed>`, already in the queue: juice/RaidJuice.tsx). */
-export const RAID_DIALOGS = ['raid:incident', 'raid:big-call', 'raid:speaker'] as const;
+export const RAID_DIALOGS = ['raid:incident', 'raid:big-call'] as const;
 const ownDialog = (id: string) => (RAID_DIALOGS as readonly string[]).includes(id) || id.startsWith('takeover:champion:'); // shell/Popup.tsx queues a Takeover as `takeover:<id>`
 import type { CompanyState } from '../engine/company';
 import { CONTENT } from '../engine/content';
@@ -23,7 +23,6 @@ import { abbreviate } from '../engine/format';
 import { Odometer } from './system/Odometer'; // Package D §6: the raid wallet rolls
 import { RaidDie, rollTiming, stepMs, useHoldToRoll } from './dice/RaidDie'; // Package D §8: roll to landing
 import { BATTLE_SPEEDS, defaultBattleSpeed } from './raid/battleSpeed'; // the lead: the fights' own speed
-import { SpeakerCard, claimSpeech, introSpeech, landingSpeech, type Speech } from './raid/SpeakerCard'; // the lead: a named speaker's line is a dialogue card
 import { reducedMotion } from './system/feel';
 import { DIRECTIVES } from '../engine/boardMeeting'; // v1.0 R-061
 import { abandonRaid, leavePreview, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, partyWinded, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
@@ -36,8 +35,7 @@ import { Coach } from './help/Coach';
 import { HeatMeter, ParcelCounter } from './Divisions';
 import { RaidMenu, RaidModeChip, RaidModeSheet, RaidSpeedChip, RaidSpeedSheet } from './raid/RaidChrome';
 import { RaidOverlaySlot, raidChromeHidden } from './raid/hooks';
-import { DOORS_COPY, PIP, introAllows } from '../engine/intro';
-import { firstRaidPending } from '../engine/firstSession'; // E6: a new player's first raid has no party line (Pip owns it) // E6: the Dungeon 1 walkthrough opens HUD parts beat by beat (true outside it) // S2: hook points for E6 (coach marks, hidden chips) and E3 (board overlays)
+import { DOORS_COPY, PIP, introAllows } from '../engine/intro'; // E6: the Dungeon 1 walkthrough opens HUD parts beat by beat (true outside it) // S2: hook points for E6 (coach marks, hidden chips) and E3 (board overlays)
 import './raid/raidHud.css';
 import { KitButton, Num, kitNum } from './kit'; // K1's kit: numbers with the suffix drawn heavier
 import { WalletSheet } from './shell/Hud'; // K1: the wallet sheet behind every gold +
@@ -161,7 +159,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
   /** The lead (Tommy: "1× is daunting" in battle): fights have their own speed (settings `battleSpeed`, default 2×); `speed` is the board's. */
   battleSpeed?: number; onBattleSpeed?: (s: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void; onHQ?: () => void }) {
   // E6 (the lead, 2026-12-27): the walkthrough's board runs at 1× (the fastest board speed it allows); the player's own
-  // setting is never written and applies again after it. Battles keep their own speed (2× by default).
+  // setting is never written and applies again after it. Battles keep their own speed (2× by default). (DEMO-1: re-applied in the v0.36.6 merge)
   const speed = Math.max(...boardSpeeds(company).filter(v => v <= speedPref), 1);
   const [localBattle, setLocalBattle] = useState(() => defaultBattleSpeed(speed)); // a caller without the setting (tests)
   const battleSpeed = battleProp ?? localBattle;
@@ -225,16 +223,6 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
   const [champion, setChampion] = useState(() => championIntroDue(r)); // v1 juice R-027
   const champUp = champion && showIntro && !awayUp && !queueBusy; // its Takeover then holds the lane, so the review waits for it
   const cardUp = useOverlay(RAID_DIALOGS[0], 'sheet', showIntro && r.turn === 0 && !champion && !awayUp, { origin: 'game' }) && !queueBusy;
-  // The lead (Tommy missed the strip's speaker lines): a named speaker's line waits its turn as a popup in the modal lane.
-  const [speech, setSpeech] = useState<Speech | null>(null);
-  const speechUp = useOverlay(RAID_DIALOGS[2], 'popup', !!speech && !awayUp, { origin: 'game' }) && !queueBusy;
-  useEffect(() => { // the party's opening line, once the doors open
-    if (showIntro || r.turn !== 0) return;
-    // E6 (the lead: "the company's first raid ever shows no party card; Pip owns that moment").
-    if (!r.replay && r.dungeon === 1 && firstRaidPending(dungeonOf(company, 1))) return; // a new player's first raid
-    const s = introSpeech(company, r);
-    if (s && claimSpeech(r, s)) setSpeech(s);
-  }, [showIntro]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A new log entry from the engine: tumble the die (first segment of a turn), then walk the token along its path.
   useEffect(() => {
@@ -243,7 +231,6 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     if (!entry || key === lastEntry.current) return;
     lastEntry.current = key;
     if (spentRedTape(entry)) setSnip(key); // v0.9 WP-02
-    { const s = landingSpeech(company, r, entry); if (s && claimSpeech(r, s)) setSpeech(s); } // the leader's line past the Mid-boss
     if (entry.kind === 'boss' && (entry.ev as { step?: string } | undefined)?.step === 'past') cue('boss_down', { musicOnly: true }); // E7: the boss side fell (as in Endless)
     if (entry.path?.length) {
       const path = entry.path;
@@ -341,7 +328,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
 
   // Autopilot: roll, herd at forks, and (Auto-continue) take the picks too — the raid plays on by itself.
   useEffect(() => {
-    if (level === 0 || !settled || showIntro || drawerOpen || promo || speech) return; // a speaker's line holds the autopilot too
+    if (level === 0 || !settled || showIntro || drawerOpen || promo) return;
     const wait = Math.max(450, 1000 / speed);
     let run: (() => void) | null = null;
     if (r.stage === 'roll' && level >= 1) run = roll;
@@ -352,7 +339,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     if (!run) return;
     const t = window.setTimeout(run, wait);
     return () => window.clearTimeout(t);
-  }, [level, settled, showIntro, drawerOpen, promo, takeBuild, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r, big, speech]);
+  }, [level, settled, showIntro, drawerOpen, promo, takeBuild, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r, big]);
 
   // Auto-continue must not stall on every new raid's Incident Report (playtest audit): open the doors after a short read.
   // Tommy (auto only after a clear): on a dungeon not yet cleared, Auto-continue doesn't open the doors by itself.
@@ -410,7 +397,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
   const battleUp = settled && r.stage === 'battle' && !!r.battle; // v1.0 QA V1-04: the screen under the battle overlay is skipped (v05.css)
   const narration = <NarrationStrip r={r} entry={(phase.kind === 'dice' && diceTurn.current === r.log.at(-1)?.turn) || phase.kind === 'hop' ? r.log.at(-2) : r.log.at(-1)} fresh={popup?.key ?? null} kind={popup?.kind ?? r.log.at(-1)?.kind ?? 'start'} />; // S5: the ticker's fallback and its between-events line
   const autoChip = hidden.autopilot ? <span className="s2-dock-gap" /> : <RaidModeChip label={AUTOPILOT.find(a => a.id === autopilot)!.label} auto={level > 0} open={modeOpen} onOpen={() => setModeOpen(true)} fresh={!!hidden.autoNew} />;
-  const rollButton = <button type="button" className={`v5-roll s2-roll k-btn k-btn--primary ${phase.kind === 'dice' ? 'rolling' : ''}`} /* K1 kit primary (the class v5-roll stays for the coach and the dice hold) */ data-coach="raid.roll" data-intro="roll" data-starting={starting || undefined} disabled={!settled || r.stage !== 'roll' || !!speech} {...hold} onClick={() => { handRoll.current = true; roll(); }}>{/* v1.0 W5 R-034: named by its visible text */}
+  const rollButton = <button type="button" className={`v5-roll s2-roll k-btn k-btn--primary ${phase.kind === 'dice' ? 'rolling' : ''}`} /* K1 kit primary (the class v5-roll stays for the coach and the dice hold) */ data-coach="raid.roll" data-intro="roll" data-starting={starting || undefined} disabled={!settled || r.stage !== 'roll'} {...hold} onClick={() => { handRoll.current = true; roll(); }}>{/* v1.0 W5 R-034: named by its visible text */}
         <Die value={phase.kind === 'dice' ? 0 : r.log.at(-1)?.roll ?? 1} rolling={false} />{/* v1 juice: no spoiler while the big die tumbles */}
         <span className="s2-roll-text">
           {/* v1.0 W4 R-018: while the raid waits on another choice, the greyed button says which (same size as "Roll dice") */}
@@ -424,7 +411,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     {calm ? <><Suspense fallback={<section className="rc-band" aria-label="Raid status" />}>{/* S7 docs/96: the status band, two lines (its own chunk) */}
       <CalmBand company={company} act={act} r={r} run={run} ahead={aheadShort} title={raidTitle} redTape={introAllows(company, 'red_tape')} event={eventRaidOn(company)}
         partyOpen={partyOpen} onParty={() => setPartyOpen(true)} onThreat={() => setThreatOpen(true)} onLeave={() => setLeaving(true)} d={d}
-        speed={speed} onSpeed={onSpeed} speeds={hidden.speed ? [] : boardSpeeds(company)} /></Suspense>
+        speed={speed} stored={speedPref} onSpeed={onSpeed} speeds={hidden.speed ? [] : boardSpeeds(company)} /></Suspense>
       <PartyPanel r={r} run={run} open={partyOpen} setOpen={setPartyOpen} drawerOnly />
     </> : <>
     {/* S2 HUD line 0: back, the raid's title, the wallet and the raid menu */}
@@ -445,7 +432,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     </section></>}
     <div className="v5-board-wrap" data-coach="raid.board">
       {/* while a modal card is up over it (the first-raid card, the Big Call), the board under it is inert: no hidden targets under the card (axe target-size) */}
-      <div className="s2-board-host" inert={cardUp || big ? true : undefined}>
+      <div className="s2-board-host" inert={cardUp || big || battleUp ? true : undefined}>{/* DEMO-1 (a11y:251 flake): nothing under the fight takes focus or counts as a target, even while its overlay animates in */}
       {!boardReady ? <div className="v5-board-viewport" aria-hidden="true" /> : <BoardStage company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
         reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo} hope={hope} callout={callout}
@@ -480,7 +467,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     {/* v0.8 WP-04: the forks and cards explainers moved to Home's calm queue (help/seen.ts). */}
     {/* S2 dock: Autopilot · Roll · Speed (Leave moved to the raid menu); S7 docs/96 (calm): Autopilot · Roll, or one prompt line */}
     {calm ? <Suspense fallback={<div className="v5-raid-controls s2-dock">{autoChip}{rollButton}</div>}><CalmAction moment={{ nudge: phase.kind === 'nudge', fork: forkOptions.length > 0 && !big, cards: settled && level < 3 && (r.stage === 'pick' || r.stage === 'build' || r.stage === 'memo') }} auto={autoChip} roll={rollButton} /></Suspense>
-    : <div className="v5-raid-controls s2-dock">{autoChip}{rollButton}{hidden.speed ? <span className="s2-dock-gap" /> : <RaidSpeedChip speed={speed} open={speedOpen} onOpen={() => setSpeedOpen(true)} hint={speed === 1 && company.counters.raids >= 10 && introAllows(company, 'speed_4x')} />}</div>}
+    : <div className="v5-raid-controls s2-dock">{autoChip}{rollButton}{hidden.speed ? <span className="s2-dock-gap" /> : <RaidSpeedChip speed={speed} open={speedOpen} onOpen={() => setSpeedOpen(true)} /* the lead (Tommy): no board 4×, so no "Try 4×" hint (S2 s2-055) */ />}</div>}
     {modeOpen && <RaidModeSheet open={modeOpen} onClose={() => setModeOpen(false)} options={AUTOPILOT.filter(a => autopilotOpen(company, a.id))} value={autopilot} onChoose={onAutopilot} speed={speed} onSpeed={onSpeed} speeds={calm ? boardSpeeds(company).filter(v => v <= 2) : boardSpeeds(company)}
       note={redTapeRaid(r) && autopilot !== 'off' ? (level === 1 ? 'Keeps every roll as it comes.' : 'Spends Red Tape when a nudge lands better.') : ''} />}
     {/* Q3 perf: the pop-overs mount only while open */}
@@ -501,7 +488,6 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     {wallet !== null && <WalletSheet company={company} kind={wallet} onPick={setWallet} onClose={() => setWallet(null)} onGo={(t: WalletTab) => requestTab(t as Parameters<typeof requestTab>[0])} />}
     <LeaveConfirm company={company} open={leaving} onStay={() => setLeaving(false)} onLeave={() => { setLeaving(false); act(abandonRaid); }} />
     {/* v1 juice R-027: a champion's intro card comes first; the Incident Report follows */}
-    {speechUp && speech && <SpeakerCard r={r} speech={speech} auto={level >= 1 || speed >= 4} onDone={() => setSpeech(null)} />}{/* the lead: a named speaker's line */}
     {champUp && <ChampionIntro company={company} r={r} auto={level >= 3} speed={speed} onDone={() => setChampion(false)} onHand={() => onAutopilot('roll')} />}
     {battleUp && r.battle && <BattleOverlay company={company} r={r} d={d} act={act} speed={battleSpeed} onSpeed={setBattleSpeed} intro={intro} manual={level === 0} startFight={startFight} resolve={resolve} drawerOpen={drawerOpen} />}
     <ManageDrawer company={company} act={act} n={r.dungeon} target={manage} onClose={() => setManage(null)} />
@@ -518,7 +504,8 @@ export const hpNum = (n: number) => kitNum(n);
 const autopilotOpen = (c: CompanyState, id: Autopilot) => id === 'off' || introAllows(c, ({ roll: 'auto_roll', path: 'auto_path', continue: 'auto_continue' } as const)[id]);
 /** E6: the speeds the walkthrough has opened (1× always; 2× from b1b; 4× after it). */
 /** The board's speeds: E6's walkthrough opens 2× and 4× step by step (the board only, the lead). */
-export const boardSpeeds = (c: CompanyState) => [1, ...(introAllows(c, 'speed_2x') ? [2] : []), ...(introAllows(c, 'speed_4x') ? [4] : [])];
+/** The lead (Tommy: "1× is plenty fast… I don't see a benefit of 4×"): the board has 1× and 2× only (fights keep 4×). */
+export const boardSpeeds = (c: CompanyState) => [1, ...(introAllows(c, 'speed_2x') ? [2] : [])];
 
 const rolls = (n: number) => (n <= 1 ? (n === 1 ? 'the next roll' : 'now') : `${n} rolls`);
 const lead = (r: RaidState) => { const up = heroesAlive(r); return up.length === 1 ? up[0]!.name.split(/\s+/)[0]! : 'the party'; };

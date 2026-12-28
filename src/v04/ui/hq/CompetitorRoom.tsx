@@ -14,10 +14,12 @@ import { competitorStatus, farmRead, ladderAgent, ladderRead, VISIT_DAYS } from 
 import { setFarm } from '../../engine/rivalLadderFarm';
 import { abbreviate } from '../../engine/format';
 import { loadLazyArt } from '../artFiles';
+import { loadArtLibrary } from '../../engine/artLibrary';
 import './boardroom.css';
 
 // K1 (bundle budget): the visit's own art group loads with the screen (artFiles.ts loadLazyArt), never after it renders.
-const Screen = lazy(() => Promise.all([import('../siteVisit/SiteVisitScreen'), loadLazyArt()]).then(([m]) => ({ default: m.SiteVisitScreen })));
+// A1 (bundle size): and the art library's lazy part (the portrait stages' floor rows and sign plates), loaded the same way.
+const Screen = lazy(() => Promise.all([import('../siteVisit/SiteVisitScreen'), loadLazyArt(), loadArtLibrary()]).then(([m]) => ({ default: m.SiteVisitScreen })));
 
 export function CompetitorRoom({ company, act, now = Date.now }: { company: CompanyState; act: Act; now?: () => number }) {
   return <div className="v4-screen bo-room ca-room" data-room="competitor"><CompetitorSection company={company} act={act} now={now} /></div>;

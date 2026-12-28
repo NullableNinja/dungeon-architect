@@ -20,10 +20,10 @@ export function RaidModeChip({ label, auto, open, onOpen, fresh = false }: { lab
 }
 
 /** S2: the dock's right chip, the speed ("Speed · 2×"); it opens the speed pop-over. */
-/** Q1-017: `hint` (a returning player still at 1×) says the chip can go faster; display only. */
-export function RaidSpeedChip({ speed, open, onOpen, hint = false }: { speed: number; open: boolean; onOpen: () => void; hint?: boolean }) {
-  return <button type="button" className="rr-mode-chip s2-chip" data-raid-speed-chip data-coach="raid.speed" data-intro="speed" data-hint={hint || undefined} aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
-    <small>{hint ? 'Try 4×' : 'Board'}</small><b>{speed}×</b>{/* the lead: the board's own speed (fights have theirs) */}
+/** The board's speed chip (the lead: 1× and 2× only, so no "Try 4×" hint any more). */
+export function RaidSpeedChip({ speed, open, onOpen }: { speed: number; open: boolean; onOpen: () => void }) {
+  return <button type="button" className="rr-mode-chip s2-chip" data-raid-speed-chip data-coach="raid.speed" data-intro="speed" aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
+    <small>Board</small><b>{speed}×</b>{/* the lead: the board's own speed (fights have theirs) */}
   </button>;
 }
 

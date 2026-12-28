@@ -112,3 +112,24 @@ describe('the Expand section', () => {
     expect([requirementText({ clear: 3 }), requirementText('Act 2'), requirementText(null)]).toEqual(['Dungeon 3 cleared', 'Act 2', null]);
   });
 });
+
+describe('k1-082: the BL2 copy (H1 h1-049) on the Expand section', () => {
+  const COPY: BuildingLevelRow[] = ROWS.map(r => (r.level === 1 ? { ...r, title: 'Tavern' }
+    : { ...r, title: `Level ${r.level} name`, opens: `Opens thing ${r.level}`, flavour: r.level === 3 ? 'Word gets around: better people start asking for work.' : undefined }));
+  it('names the current level in the heading and each level on its chip; the next card has its name, "Opens …" line and flavour', async () => {
+    const f = { ...fake({ level: 2 }), buildingLevels: () => COPY, nextBuildingLevel: () => COPY[2]! };
+    registerBuildingLevels(f);
+    await mount();
+    expect(document.querySelector('.k-expand-h small')!.textContent).toBe('Blacksmith · Lv 2 Level 2 name');
+    expect([...document.querySelectorAll('.k-expand-title')].map(e => e.textContent!.trim())).toEqual(['Tavern', 'Level 2 name', 'Level 3 name', 'Level 4 name', 'Level 5 name']);
+    expect(document.querySelector('[data-next="3"] .k-expand-line')!.textContent).toBe('Lv 3 · Level 3 name Opens thing 3');
+    expect(document.querySelector('[data-expand-flavour]')!.textContent).toBe('Word gets around: better people start asking for work.');
+  });
+  it('without the copy (before h1-049 lands) nothing new renders', async () => {
+    registerBuildingLevels(fake({ level: 2 }));
+    await mount();
+    expect(document.querySelector('.k-expand-title')).toBeNull();
+    expect(document.querySelector('[data-expand-flavour]')).toBeNull();
+    expect(document.querySelector('[data-next="3"] .k-expand-line')!.textContent).toMatch(/^Lv 3 opens /);
+  });
+});

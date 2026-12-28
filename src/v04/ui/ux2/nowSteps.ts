@@ -8,7 +8,7 @@ import { upgradeTile } from '../../engine/dungeon';
 import { abbreviate } from '../../engine/format';
 import { NEXT_STEPS_MAX, nextSteps, type NextStep } from '../../engine/nextStep';
 import { nextTask, relocateStep, type Task } from '../../engine/nextTask';
-import { idleMonsters, staffAll } from '../../engine/staffing';
+import { bossMoveCandidate, idleMonsters, staffAll } from '../../engine/staffing';
 import { hire, tavernRarities } from '../../engine/actions';
 import { hireCostFor } from '../../engine/roster';
 import { lostDungeon } from '../../engine/lostDungeon';
@@ -30,7 +30,10 @@ export function batchStep(c: CompanyState, s: NextStep): NextStep {
     // room first (staffing's COVER_ORDER), so the card does the whole job instead of pointing at an empty break room.
     const free = c.raid ? -1 : c.tavern.candidates.findIndex((type, i) => hireCostFor(c, type, tavernRarities(c)[i]) === 0);
     if (free >= 0) return { ...s, text: `Hire a monster for the ${GATE_NAME[s.go.boss]}`, why: 'A free hire is waiting. New hires guard an empty boss room first, so parties have to fight there.', cost: 'Free', go: { apply: true }, apply: safe(x => hire(x, free)) };
-    return { ...s, text: `Move a monster into the ${GATE_NAME[s.go.boss]}`, why: 'Nobody is idle. Tap the room: one tap moves a room guard in, so parties have to fight there.' };
+    // H1 h1-046 (the lead's ruling): a move is suggested only from somewhere that may give one (never a supervised
+    // branch's crew: bossMoveCandidate); otherwise the row is a hire, at the Tavern.
+    if (bossMoveCandidate(c, s.go.n) !== null) return { ...s, text: `Move a monster into the ${GATE_NAME[s.go.boss]}`, why: 'Nobody is idle. Tap the room: one tap moves a room guard in, so parties have to fight there.' };
+    return { ...s, text: `Hire a monster for the ${GATE_NAME[s.go.boss]}`, why: 'Nobody is idle, and your other dungeons keep their crews with their supervisors. A new hire guards an empty boss room first.', go: { tab: 'hire' } };
   }
   if (s.id.startsWith('train-free:')) {
     const t = trainBatch(c, { freeOnly: true });

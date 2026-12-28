@@ -25,7 +25,10 @@ export const LAZY_STATEMENT = /export const loadLazyArt = \(\): Promise<void> =>
  * the table is a small chunk of its own (`virtual:da-art-lazy`), and those screens wait for `loadLazyArt()` before they
  * render (the Competitor Analysis screen, hq/CompetitorRoom.tsx), so a lookup never misses.
  */
-export const LAZY_GROUPS = ['competitor'];
+// A1 (bundle size, the lead 2026-12-28): the Bestiary's art too: only the lazy Bestiary chunk draws it (bestiary/Bestiary.tsx,
+// dossier/EntryFile.tsx), and both its loaders (bestiary/previewEntry.tsx, BestiaryButton.tsx) await loadLazyArt(). The
+// `events` group stays eager: the raid layer (liveEvents/RaidLayer.tsx, binIcon.tsx), in the entry chunk, draws its stickers.
+export const LAZY_GROUPS = ['competitor', 'bestiary'];
 export const LAZY_ID = 'virtual:da-art-lazy';
 /** The table split into what the entry needs and what waits for `loadLazyArt()`. */
 export function splitTable(table, lazy = LAZY_GROUPS) {
