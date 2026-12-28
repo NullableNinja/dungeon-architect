@@ -15351,3 +15351,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction after Q3's gate passed on 51b794df: 300 taps ×6 with no stall, Back 955/955 to the same tab, a11y 63/63. The lead ships it in the release after the audit. Tommy approved the design 2026-12-27; no second approval is needed.
 - Lead-owned `features.ts`: one line, `townCompact: true`. Tests: `tests/v1-features.test.ts` LIVE list and `tests/e2e/session.mjs` `LIVE_SWITCHES` add `townCompact`. Doc 93's status says it is built and live.
 - Gates: tsc 0; vitest 4,610 passed, 0 failed. Live-build e2e (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-one-primary, k1-gobar-layout, k1-gobar-sticky, results, s2-statement-scroll, tabs, crew): 210/210. Live perf-budget 6/6 (medians 68–117 ms against the 200 ms budget). Entry JS unchanged: the compact line stays its own chunk, now fetched at start in every build. [Work log](worklogs/claude/20261228-claude-v1-town-090.md).
+
+<!-- change: 20261228-claude-v1-town-091 -->
+### 20261228-claude-v1-town-091 — calm raid: card choices take the action zone, never a sheet over the board (docs/96)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on the lead's ruling on Q3's early finding: under `raidCalm` the Card Shrine, memos and build sites must not cover the board.
+- New `raid/calmCards.tsx` (in the lazy Calm chunk), placed by `CalmCardZone` in `raid/Calm.tsx`. The action zone shows a heading (and the shrine's party resists or the memo's text), then 2–3 compact cards side by side: art chip, title, tag, one line.
+  - A tap opens a card in place (its detail shows; the others fold to their art and title). A second tap, or the Pick button ("Teach: Fireball", "Sign: …", "Sign off: …"), takes it.
+  - A greyed memo option says why. Looking at a build option spotlights its tile on the board above.
+- The words come from the same engine reads as the old sheets: skill numbers and resistances, card effects, memo quotes, build copy.
+- `RaidView.tsx`: under calm the Pick, Memo and Build sheets don't render, and the zone replaces the dock while a card choice is up (Auto-continue still picks by itself).
+- `calm.css`: the zone's styles, tokens only.
+- E2E: `raid-actions.mjs` takes a calm card by tap plus Pick. Under calm, `qa-v011`'s build test checks the spotlit tile sits above the cards and Sign off is on screen, and `raid-room`'s C8-01 checks the cards sit below the board and the whole-board button stays clear. The old-sheet assertions run as before with calm off.
+- Captures: `docs/raid-calm/shots/cards-{shrine,shrine-open,memo,build}-{390x844,360x740}.webp`.
+- Gates: tsc 0; vitest 4,613 passed, 0 failed (3 new). Preview e2e (a11y, first-session, qa-v011, raid-room, nav-depth, k1-one-primary, results) green after the two calm branches (qa-v011 and raid-room 24/24); live first-session, raid-room and results 24/24. Lint 43/43; the cards ship in `Calm-*.js`. [Work log](worklogs/claude/20261228-claude-v1-town-091.md).

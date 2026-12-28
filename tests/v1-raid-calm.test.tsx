@@ -147,3 +147,33 @@ describe('docs/96 with S5: gold hides, a change floats from the band', () => {
     } finally { vi.useRealTimers(); }
   });
 });
+
+describe('docs/96 (the lead): a card choice takes the action zone, never a sheet over the board', () => {
+  const mountWith = async (c: CompanyState, act: (fn: (x: CompanyState) => CompanyState) => void) => {
+    await reactAct(async () => { root.render(<RaidView company={c} act={act as never} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />); await new Promise(res => setTimeout(res, 0)); });
+  };
+  for (const [fixture, stage] of [['raid-pick', 'pick'], ['raid-memo', 'memo'], ['raid-build', 'build']] as const) {
+    it(`${stage}: compact cards in the zone; a tap opens one in place, a second tap takes it; the board stays visible`, async () => {
+      const c = load(fixture);
+      expect(c.raid!.stage).toBe(stage);
+      const taken: ((x: CompanyState) => CompanyState)[] = [];
+      await mountWith(c, fn => { taken.push(fn); });
+      expect(q('.v5-sheet-overlay')).toBeNull(); // no sheet over the board
+      expect(q('.v61-build')).toBeNull();
+      expect(q('.v5-board-wrap')).toBeTruthy();
+      const zone = q('[data-calm-cards]')!;
+      expect(zone).toBeTruthy();
+      expect(q('.v5-roll')).toBeNull(); // the cards are the action zone
+      const cards = [...zone.querySelectorAll<HTMLButtonElement>('[data-calm-card]')];
+      expect(cards.length).toBeGreaterThanOrEqual(2); expect(cards.length).toBeLessThanOrEqual(3);
+      const i = cards.findIndex(b => b.getAttribute('aria-disabled') !== 'true');
+      reactAct(() => { cards[i]!.click(); });
+      expect(cards[i]!.getAttribute('aria-checked')).toBe('true');
+      expect(q('[data-calm-take]')!.textContent).toMatch(/^(Teach|Sign|Sign off): /);
+      const before = taken.length;
+      reactAct(() => { cards[i]!.click(); });
+      expect(taken.length).toBe(before + 1); // the second tap takes it
+      expect(taken.at(-1)!(c).raid?.stage ?? 'done').not.toBe(stage);
+    });
+  }
+});

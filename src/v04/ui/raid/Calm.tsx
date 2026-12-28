@@ -19,6 +19,7 @@ import type { Act } from '../act';
 import { EventRaidStrip } from '../liveEvents/RaidLayer';
 import { RedTapeCount } from '../RedTape';
 import { HeroFace } from '../art05';
+import { CalmCards, buildChoice, memoChoice, shrineChoice } from './calmCards';
 import { GoldFloat } from '../system/GoldFloat'; // S5 s5-077: doc 96's "+N gold" float
 import './calm.css';
 
@@ -135,4 +136,10 @@ export function CalmBand({ company, act, r, d, run, ahead, title, redTape, event
     {speedOpen && <RaidSpeedSheet open onClose={() => setSpeedOpen(false)} speed={speed} onSpeed={onSpeed} speeds={calmSpeeds} />}
     {legendOpen && <BoardLegend open onClose={() => setLegendOpen(false)} withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} redTape={redTapeRaid(r)} />}
   </section>;
+}
+
+/** docs/96 (the lead): a card choice takes the action zone, not a sheet over the board (raid/calmCards.tsx). */
+export function CalmCardZone({ company, act, r, onBuildTake, onBuildLook }: { company: CompanyState; act: Act; r: RaidState; onBuildTake: (i: number) => void; onBuildLook: (i: number) => void }) {
+  const choice = r.stage === 'pick' ? shrineChoice(company, r, act) : r.stage === 'memo' ? memoChoice(company, r, act) : buildChoice(company, r, onBuildTake, onBuildLook);
+  return <CalmCards choice={choice} choiceKey={`${r.stage}:${r.turn}`} />;
 }

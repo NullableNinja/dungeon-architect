@@ -23,6 +23,20 @@ const box = (page, sel) => page.locator(sel).first().evaluate(el => { const r = 
 test('the build sheet keeps every spotlit work-order tile visible above it, and Sign off stays on screen', async ({ app }) => {
   const { page } = app;
   await load(page, 'raid-build');
+  if (featureOn('raidCalm')) { // docs/96 (the lead): the build site is compact cards in the action zone, the board above
+    const zone = page.locator('[data-calm-cards]');
+    await expect(zone).toBeVisible();
+    const cards = zone.locator('[data-calm-card]');
+    const n = await cards.count(), vh = page.viewportSize().height;
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      await cards.nth(i).tap(); // opens it; its tile is spotlit on the board
+      await expect.poll(async () => { const tile = await box(page, '.v61-spotlight'), top = (await box(page, '[data-calm-cards]')).top; return tile.bottom <= top && tile.top >= 0; },
+        { message: `option ${i}: the spotlit tile is above the cards` }).toBe(true);
+      expect((await box(page, '[data-calm-take]')).bottom, 'Sign off is on screen').toBeLessThanOrEqual(vh + 0.5);
+    }
+    return;
+  }
   const sheet = page.getByRole('dialog', { name: 'Build site: one free job' });
   await expect(sheet).toBeVisible();
   const options = sheet.getByRole('radio');
