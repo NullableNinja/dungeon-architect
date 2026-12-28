@@ -15274,3 +15274,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - tests/h1-buildings-lazy covers all six buildings at levels 1..5 and 9, and `next().title` on a new company.
   - tsc 0; vitest 4593 passed, 0 failed; e2e 318 passed, 9 skipped, 0 failed. LONG_GUARDS not run: a lookup only, no sim change.
   - [Work log](worklogs/claude/20261228-claude-h1-054.md).
+
+<!-- change: 20261228-claude-h1-055 -->
+### 20261228-claude-h1-055 — Raid-loop guard is preview-safe: outside a raid it goes to the Dungeons page for Defend instead of following GO
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on I2's report and the lead's ask, before round 72.
+- Cause: in the preview build (VITE_PREVIEW=1, every switch on), GO on the guard's Champion save is "Hire a hero at the Tavern · Contractor Division". The driver kept tapping GO into the Monster Mixer and never started a raid, so the Champion intro was never met (`expect(champion)` false at 360×740 and 390×844).
+- tests/e2e/h1-raid-loop-guard.e2e.mjs `step()`: when GO's task is not `defend`, `resume-raid` or `in-raid` and no raid is showing, it opens the Dungeons page (`selectRoom`, as session.mjs `tapDefend` does) and taps Defend. The guard's measurements and thresholds are unchanged.
+- Evidence (phone project, both viewports in the spec):
+  - reproduced on claude/v1-features f115b6b8 (v0.36.9) with VITE_PREVIEW=1: failed after 1.0 min, as I2 reported;
+  - with the fix on that base: preview passed 2/2, then 6/6 with `--repeat-each 3`; live passed 2/2;
+  - on claude/v1-h1: live 2/2, preview 2/2.
+  - Test-only change; vitest and the rest of e2e are unaffected (last full run at e980045d: 318 passed, 0 failed).
+  - [Work log](worklogs/claude/20261228-claude-h1-055.md).
