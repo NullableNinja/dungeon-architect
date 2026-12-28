@@ -13955,6 +13955,32 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; vitest 4332 passed, 0 failed.
   - Preview phone e2e on I2's 617c6276 with this patch: 95 passed, 2 skipped, 2 failed (was 13). Both are S7's Town specs: town:119 (the Blacksmith card's ready "Expand · 70.0K" is docs/92's rule) and town:135 (a Notice Board card shows in D1). Reported.
   - [Work log](worklogs/claude/20261227-claude-h1-039.md).
+<!-- change: 20261227-claude-h1-040 -->
+### 20261227-claude-h1-040 — Building levels: the table is a lazy chunk (entry −2.1 KB); the entry keeps only the slice and no-op hooks
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's follow-up (building levels added about 2.7 KB to the entry).
+  - New `engine/buildingsCore.ts` is the entry's part: ids, slice reads, repair, the tick, `dueUpgrade` and a registry.
+  - `buildings.ts` (the table, prices, rules, the grandfather rule and GO's two building tasks) is a lazy, preview-only chunk that registers itself. It re-exports the core, so every existing import keeps working.
+  - unlocks, save, newPlayer, nextTask, simulate and V04App import the core; their hooks are no-ops with no table.
+  - main.tsx loads the table before the first render only while `buildingLevels` is on, so repair always has it.
+  - Small edits outside my files: scripts/live-chunks.mjs (K1's) adds `buildingLevels` to PREVIEW_ONLY; perf-budget-bundle (Q3's) keeps buildings.ts out of the entry.
+- Evidence:
+  - entryJs 556,330 → 554,211 gzip (−2,119); liveJs 828,497 → 826,346.
+  - New tests/h1-buildings-lazy.test.ts. tsc 0; vitest 4332 passed, 0 failed, plus the new tests.
+  - Normal e2e both sizes 193 passed, 3 skipped, 0 failed.
+  - Preview phone e2e on this branch: the same 20 failures as before the change (cec56423). This branch lacks the integration's preview fixes.
+  - [Work log](worklogs/claude/20261227-claude-h1-040.md).
+<!-- change: 20261227-claude-h1-041 -->
+### 20261227-claude-h1-041 — Building levels: Q2's re-tuned pots (held gold), and the sim's new company gets the slice
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's top priority (I2's re-apply failed only Q2's LONG guard on the old pots).
+  - levels.json pots and minutes now equal Q2's fixture (Q2-082 f62aa406). Requirements are unchanged.
+  - New `seedBuildings` (buildingsCore) gives a new company the slice while the switch is on. It is used by newPlayerCompany, the sim's `simulate`, and tools/sim/marcus `drive`, which before bought nothing.
+  - GO's overlay lookup also finds `.k-btn--primary` (K1).
+  - Q2's guard and fixture are taken unchanged from claude/v1-q2.
+- Evidence:
+  - Q2's guard LONG: 8/8 in today's economy and 8/8 with the ship config (econV2 and currencyMerge). Fast guards pass.
+  - tsc 0; vitest 4336 passed, 0 failed; LONG_GUARDS 62/62.
+  - Phone e2e (normal build) was run after the push and reported.
+  - [Work log](worklogs/claude/20261227-claude-h1-041.md).
 
 <!-- change: 20261227-claude-v1-s2-047 -->
 ### 20261227-claude-v1-s2-047 — S2/R2 (lead's ruling): the Big Call waits while the overlay queue's modal lane holds anything; its countdown and the autopilot's pick never run unseen
@@ -14520,3 +14546,37 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - playwright.config.mjs: `small740` (360×740) beside phone and small. The compact Town is held until S7 lazy-loads it. Entry JS 557,866 (unchanged).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,400 passed, 0 failed; e2e phone + small + small740 298 passed, 0 failed, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-065.md).
+<!-- change: 20261227-claude-h1-042 -->
+### 20261227-claude-h1-042 — Re-land h1-038 without the raid render loop: GO mirrors only a settled, painted popup or takeover
+- Date: 2026-12-27 UTC. Actor: Claude (H1). URGENT from the lead and Q3: a render loop in raids, live in v0.36.2 (rolled back; DEMO-1 reverts h1-038 for v0.36.3). For v0.36.4.
+  - Cause, reproduced with Q3's runner on cea69fb2 (360×740, fresh): the Champion intro's takeover painted and unmounted every ~35 ms (the s2-044 loop, fixed by S2's s2-048). h1-038's GO mirrored each paint, so `data-gobar-slim` and the layout flipped every time, which kept the loop alive. Reverting h1-038 alone stopped it.
+  - Fix in `overlayPrimary.ts`:
+    - only a painted `aria-modal` popup or takeover counts, after it has stayed painted 150 ms, and it is dropped at once when it closes;
+    - the lane is read in an effect, not in render, and state is set only on a real change;
+    - a GO tap while one is painted runs its primary, even before GO's line settles.
+- Evidence:
+  - New render-count tests in tests/h1-go-overlay.test.tsx (they failed before): 50 unpainted ask/let-go cycles leave GO "in-raid" with at most 2 GoBar renders (was 200); a painted surface flapping every 30 ms never flips GO; a tap inside the settle window goes to the surface.
+  - Q3's runner with only this fix on cea69fb2: fresh 8 taps, 147 raid steps, no stall (it stalled before). On this branch: fresh 8 taps, 168 raid steps.
+  - tsc 0; vitest 4407 passed, 0 failed; e2e both sizes 197 passed, 3 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-042.md).
+<!-- change: 20261227-claude-h1-043 -->
+### 20261227-claude-h1-043 — Building levels stay lazy on v1-ui: the later callers read the core or the registry
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on I1's hold of h1-040: on claude/v1-ui cea69fb2, four new static importers put buildings.ts back in the entry (entry 557,746 → 558,721).
+  - `ladderClassesOpen` and `heroRosterBonus` (no table) move to buildingsCore; S5's ladder gate and the hero roster import the core.
+  - The registry gains `can`, `next` and `cardLine`. E6's walkthrough mark and S7's Town cards read it, with neutral answers before the table loads.
+- Evidence:
+  - perf-budget-bundle passes (buildings.ts stays out of the entry); entryJs 555,930.
+  - The lazy test's source check covers the four callers.
+  - tsc 0; vitest 4407 passed, 0 failed; e2e both sizes 197 passed, 3 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-043.md).
+<!-- change: 20261227-claude-h1-044 -->
+### 20261227-claude-h1-044 — h1-038 re-applied with h1-042 over the v0.36.3 revert; an e2e release guard for the raid render loop
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's instructions for v0.36.4.
+  - Merge 8c59219b brings in claude/v1-build 0d20bc10 (DEMO-1's revert of 1cfd6cee). The conflicts (overlayPrimary.ts, GoBar.tsx, h1-go-overlay test) resolve to h1-038 plus h1-042.
+  - The perf-budget runner's `overlay-primary` tap, which the merge alone would have dropped, is restored.
+  - Every h1-038 file is checked identical to the pre-merge head.
+  - New tests/e2e/h1-raid-loop-guard.e2e.mjs, at 360×740 and 390×844, starting on the fresh fixture one win short of clearing D1 so it meets the Champion raid. During every raid moment the GO bar and its slim flag must flip fewer than 5 times a second, and Roll dice must sit above the GO bar.
+- Evidence:
+  - The guard fails on claude/v1-ui cea69fb2 (the v0.36.2 loop) at both sizes, and passes 3/3 here.
+  - tsc 0; vitest 4413 passed, 0 failed; e2e both sizes 199 passed, 5 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-044.md).
