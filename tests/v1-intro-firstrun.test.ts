@@ -28,7 +28,8 @@ describe('the board at 1×, battles at 2× (the lead\'s correction, Tommy: "1× 
   it('the walkthrough locks the board\'s speeds to 1× only; battles keep 1/2/4 and default to 2×', () => {
     const c = afterRaid1();
     expect(boardSpeeds(c)).toEqual([1]);
-    expect(boardSpeeds(skipIntro(c))).toEqual([1, 2, 4]); // after the walkthrough (a skip opens everything) the board's speeds open again
+    // DEMO-1 (v0.36.6 merge): S2 s2-055 / Tommy, no board 4× (a stored 4× reads as 2×), so the board opens to 1/2 again.
+    expect(boardSpeeds(skipIntro(c))).toEqual([1, 2]); // after the walkthrough (a skip opens everything) the board's speeds open again
     expect(BATTLE_SPEEDS).toEqual([1, 2, 4]);
     expect(defaultBattleSpeed(undefined)).toBe(2);
   });
