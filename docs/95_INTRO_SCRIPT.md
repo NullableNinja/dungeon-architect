@@ -64,12 +64,16 @@ New ids are additions; existing ids keep their meaning. E6 owns wiring; S5 owns 
 | Step | Id | Kind | Line | Button / target |
 |---|---|---|---|---|
 | 1 | `b9.clear` | ceremony | (as above) | **Continue** |
-| 2 | `b9.pipsup` | pop-up | The Basement is clear. Leave it to me; I'll keep the crew working and the lights on. Mostly. | **Make Pip supervisor** (free; the crew stays) |
-| 3 | `b11.grant` | pop-up (**waits for Q2's hook**: five free hires) | The Board approved an expansion budget: your next five hires are on the house. Let's not spend it on snacks. | **Got it** |
-| 4 | `b11.crew` | pop-up | Dungeon 2 needs its own crew. Let's hire. | **Let's hire** |
-| 4 | `b11.gostaff` | pointer → GO ("Staff Dungeon 2", H1) | The Mixer has applicants for Dungeon 2. Tap GO. | go-staff |
-| 4 | `b11.recruit` | pointer → the Mixer's Hire | Hire for Dungeon 2, then post them on its board. | mixer-recruit |
+| 2 | `b9.pipsup` | pop-up | The Basement's in good hands. Mine. I'll keep it staffed; take your stars to the new site. | **Make Pip supervisor** (free; Pip keeps the Basement fully staffed) |
+| 3 | `b11.stars` | pointer → **Bring your stars** (S3's action) | Bring your stars: your best monsters open Dungeon 2, and the Basement refills for free. | bring-stars |
+| 3 | `b11.gostaff` | pointer → GO ("Staff Dungeon 2", H1) | The Mixer has applicants for Dungeon 2. Tap GO. | go-staff |
+| 4 | `b11.crew` | pop-up | Basic staff are on the house now. The Board finally read my memo. | **Let's hire** |
+| 4 | `b11.refill` | pointer → **Refill desks** on Dungeon 2 (S3's action) | Refill desks fills Dungeon 2's empty posts with free staff. | refill-d2 |
+| 4 | `b11.recruit` | pointer → the Mixer's Hire | Hire for Dungeon 2, then post them on its board. Commons are free; uncommon and up cost gold. | mixer-recruit |
 | 5 | `b9.supervisor` | pointer → Collect | I'll run the Basement while you're out. Collect what I earn when you're back. | supervisor |
+| 6 | `b11.go` | GO offers Dungeon 2's raid | (GO's own line) | — |
+
+The five-free-hire grant (`b11.grant`) is dropped (lead, 2026-12-28): commons are free under S3's `freeHires`/`flatHires`. The step is read from the save (`postClearStep`): no permanent D1 supervisor → `supervisor`; nothing posted in D2 → `stars`; until a Refill or a hire for D2 → `crew`. The selectors are `[data-bring-stars]` and `[data-refill-desks="2"]`; until S3's buttons land, those pointers wait and GO's "Staff Dungeon 2" carries the step.
 | 6 | `b11.go` | pointer → GO | Dungeon 2 is open for business. Tap GO. | go-defend (only on the player's tap) |
 
 While steps 2–4 run, K1's `setGuideQuiet('e6:post-clear')` holds memos, explainers, tours and the away sheet; the Forge and Tavern lines wait. Each step reads the save (Pip still Interim → step 2; Dungeon 2 nobody posted → step 4), so leaving to Town and coming back resumes at the same step.
