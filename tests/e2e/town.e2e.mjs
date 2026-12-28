@@ -68,7 +68,10 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
     await expect(page.locator('.tw-card')).toHaveCount(order.length);
     expect(await page.locator('.tw-card').evaluateAll(els => els.map(e => e.dataset.hub))).toEqual(order);
   }
-  expect(await page.locator('.tw-b').evaluateAll(els => els.map(e => e.dataset.b))).toEqual(order);
+  // I2: A1's Events place (v1-build) stands at the end of the street while a live event is open (preview); the six and the Store keep their order.
+  const street = await page.locator('.tw-b').evaluateAll(els => els.map(e => e.dataset.b));
+  expect(street.filter(b => b !== 'events')).toEqual(order);
+  if (street.includes('events')) expect(street.at(-1)).toBe('events');
   const vh = page.viewportSize().height; const scene = await page.locator('.tw-scene').boundingBox();
   const [lo, hi] = COMPACT ? [0.3, 0.66] : [0.22, 0.42];
   expect(scene.height / vh).toBeGreaterThan(lo); expect(scene.height / vh).toBeLessThan(hi);
@@ -110,7 +113,9 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await page.locator('.tw-district').tap();
   const dir = page.getByRole('dialog', { name: 'Town directory' });
   await expect(dir).toBeVisible();
-  expect(await dir.locator('.tw-dir-row').evaluateAll(els => els.map(e => e.dataset.go))).toEqual(order);
+  const rows = await dir.locator('.tw-dir-row').evaluateAll(els => els.map(e => e.dataset.go)); // I2: Events, when open, as on the street
+  expect(rows.filter(b => b !== 'events')).toEqual(order);
+  if (rows.includes('events')) expect(rows.at(-1)).toBe('events');
   await dir.locator('[data-go="forge"]').tap();
   await expect(dir).toBeHidden();
   await expectRoom(page, 'gear');

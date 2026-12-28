@@ -15024,3 +15024,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-078 — I2 wiring: C1 runner: the calm raid's on-board fork (Q3)
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - tests/qa/codex-playthrough.mjs (C1's runner), at Q3's request: ACTIONS.fork also takes the calm raid's corridor tiles (button[aria-label^="Send them this way"]), since raidCalm (preview) chooses the fork on the board, not in the 'Choose a corridor' card. Convergence merges in this batch: v1-build 7fd96c44 (v0.36.5), claude/v1-ui 6b6f1cc9 (I1 round 65), K1 9e0ae144, S7 94cd2617. H1 24d15623 (h1-046) sent back: ManageDrawer.tsx conflicts with v1-ui's StaffPicker. [Work log](worklogs/claude/20261226-claude-v1-i2-078.md).
+
+<!-- change: 20261226-claude-v1-i2-079 -->
+### 20261226-claude-v1-i2-079 — I2 wiring: Town e2e allows A1's Events place at the end of the street
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- tests/e2e/town.e2e.mjs: the street (.tw-b) and Directory (.tw-dir-row) order checks allow A1's Events place (v1-build 7fd96c44, Codex S4 #144) at the end while a live event is open in preview; the six buildings and the Store keep their fixed order. Preview town:42 failed at all three sizes on 36281395 (an extra 'events'); it passes on claude/v1-ui alone, which lacks the Events place. Now town.e2e passes 9/9 in preview (phone, small, small740) and 6/6 live (phone, small). [Work log](worklogs/claude/20261226-claude-v1-i2-079.md).
