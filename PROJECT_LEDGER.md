@@ -10810,6 +10810,17 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-106 -->
+### 20261228-claude-demo1-106 — v0.36.6: version bump (the lead: always bump before sending from now on)
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On top of demo1-105 (5eaa6922). Version 0.36.5 → 0.36.6; nothing else changes.
+- Gates on 5eaa6922:
+  - tsc 0.
+  - vitest (maxWorkers=3) 4547 passed, 0 failed.
+  - e2e on phone, small and small740, non-perf, --workers=3: 306 passed, 9 skipped, 0 failed (14.6 min).
+  - The perf specs at 1 worker are in the work log.
+  - Bundle: entryJs 566,616; liveJs 885,793; allJs 983,779; allCss 152,240.
+- [Work log](worklogs/claude/20261228-claude-demo1-106.md).
+
 <!-- change: 20261228-claude-demo1-105 -->
 ### 20261228-claude-demo1-105 — v0.36.6: H1's Ready fix (h1-047), "Tap to file" (h1-048) and BL2 copy (h1-049) cherry-picked; h1-046 held
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On top of demo1-104 (9df7cdb3: vitest 4537 passed, 0 failed).
