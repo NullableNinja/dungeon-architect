@@ -106,3 +106,15 @@ describe('k1-071: the adapter keeps the building table out of the entry (h1-040)
     expect(src).not.toMatch(/^\s*import\s*\(\s*['"][^'"]*buildings['"]\s*\)/m);
   });
 });
+
+describe('k1-082: H1 h1-049’s BL2 copy passes through the adapter', () => {
+  it('title, the "Opens …" line and flavour reach the section', async () => {
+    const withCopy = (l: EngineLevel): EngineLevel => ({ ...l, title: `Smithy ${l.level}`, opens: `Opens ${l.label}`, flavour: `Flavour ${l.level}.`, done: `Done ${l.level}.` });
+    const e = engine(2);
+    registerBuildingsEngine({ ...e, buildingTrack: () => TRACK.map(withCopy), nextBuildingLevel: () => withCopy(TRACK[1]!) });
+    const { host } = await mount();
+    expect([...host.querySelectorAll('.k-expand-title')].map(s => s.textContent!.trim())).toEqual(['Smithy 2', 'Smithy 3', 'Smithy 4', 'Smithy 5']);
+    expect(host.querySelector('[data-next="3"] .k-expand-line')!.textContent).toBe('Lv 3 · Smithy 3 Opens Gear tier 3 in Treasury chests');
+    expect(host.querySelector('[data-expand-flavour]')!.textContent).toBe('Flavour 3.');
+  });
+});

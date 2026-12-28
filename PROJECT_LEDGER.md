@@ -15202,3 +15202,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - tests/h1-boss-picker.test.tsx (4) on the D1-clear save.
   - tsc 0; vitest 4525 passed, 0 failed.
   - [Work log](worklogs/claude/20261227-claude-h1-046.md).
+<!-- change: 20261228-claude-v1-k1-082 -->
+### 20261228-claude-v1-k1-082 — Expand shows H1's BL2 copy: the level's name on its chip and card, its "Opens …" line, and its flavour above Upgrade
+- Date: 2026-12-28 UTC. Actor: Claude (K1), with H1 h1-049. Additive optional fields (`title`, `opens`, `flavour`) in the kit's row and the adapter. Tests: k1-expand and k1-expand-engine 17/17; vitest 4417 passed, 0 failed. [Work log](worklogs/claude/20261228-claude-v1-k1-082.md).
