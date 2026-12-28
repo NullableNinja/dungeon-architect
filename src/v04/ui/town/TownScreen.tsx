@@ -14,14 +14,14 @@ import type { Act } from '../act';
 import type { TownBox, TownPiece } from '../../engine/artLibrary';
 import { artIdOf, stageArtId, standsIn, partMotion, townArtUrl, townFile, townPiece, type FacadeState, type TownArtId } from './buildings';
 import { withLevels } from './levels';
-import { TAVERN_ACT1, duringFirstDungeon, goTaskHub, hubCards, hubShown, startHub, type HubAction, type HubCard, type HubId, type HubLink } from './hub';
-import COMPACT from '../../content/town/compact.json'; // docs/93: the compact line's copy
+import { duringFirstDungeon, hubCards, hubShown, startHub, type HubAction, type HubCard, type HubId, type HubLink } from './hub';
+import { actionText, artOf, actClosed, closedNotice, standIn } from './cardArt';
 import { TOWN_EXTRAS, type TownExtra } from './extras';
 import { PREVIEW_ENTRIES } from '../preview/PreviewHub';
 import type { PreviewEntry } from '../preview/types';
 import { useBack } from '../nav';
 import { featureOn } from '../../engine/features';
-import { GO_RAID_IDS, currentGoTask, useCurrentGoTask, usePagePrimary } from '../shell/GoBar'; // K1: one red primary per screen // S7 ClearanceLine (leapfrog)
+import { GO_RAID_IDS, usePagePrimary } from '../shell/GoBar'; // K1: one red primary per screen // S7 ClearanceLine (leapfrog)
 import { dismissOutcome } from '../../engine/raid';
 import { settlePettyCash } from '../../engine/pettyCash';
 import { useCue, useMusicRoute } from '../music/cues';
@@ -90,14 +90,8 @@ function FacadeArt({ id, frames, busy, lot, near }: { id: string; frames?: Facad
   </>;
 }
 
-/** The art a building draws: its own facade, else the lot as a stand-in with its name on the board. */
-/** docs/93: the compact Town shows the Act 1 Tavern as itself, dimmed, with its "Under new management" notice. */
-const actClosed = (h: HubCard): boolean => h.locked === TAVERN_ACT1 && featureOn('townCompact') && artIdOf(h.art) !== 'lot';
-const artOf = (h: HubCard): string => (actClosed(h) ? artIdOf(h.art) : h.locked ? 'lot' : stageArtId(artIdOf(h.art), h.lv?.level)); // BL1: the facade for the building's level
-const standIn = (h: HubCard): boolean => !h.locked && (h.art === 'lot' || standsIn(h.art)); // the Mixer and S5 facades stand in until their files land
 /** The accessible name: the building, then what its card says (WCAG 2.5.3). */
 const hubLabel = (h: HubCard): string => [h.name, h.status, h.badge ? `${h.badge} waiting` : null].filter(Boolean).join('. ');
-const actionText = (a: HubAction): string => (a.price ? `${a.label} · ${a.price}` : a.label);
 
 /** One building on the street. Memoised: walking re-renders only the stops whose focus or state changed. */
 const Stop = memo(function Stop({ h, j, here, near, load, fresh, onTap }: { h: HubCard; j: number; here: boolean; near: boolean; load: boolean; fresh: boolean; onTap: (j: number, el: HTMLElement) => void }) {
@@ -111,7 +105,7 @@ const Stop = memo(function Stop({ h, j, here, near, load, fresh, onTap }: { h: H
       aria-label={lot ? `${h.name}: ${h.locked}` : here ? `Go into ${hubLabel(h)}` : `Walk to ${h.name}`} onClick={e => onTap(j, e.currentTarget)}>
       <span className="tw-pool" aria-hidden="true" style={piece?.door ? { left: `${((piece.door.x + piece.door.w / 2) / piece.w) * 100}%` } : undefined} />
       {load && <FacadeArt id={id} frames={h.frames} busy={h.badge > 0} lot={lot} near={near} />}
-      {actClosed(h) ? <span className="tw-closed" aria-hidden="true">{TAVERN_ACT1.split(' · ')[0]}</span>
+      {actClosed(h) ? <span className="tw-closed" aria-hidden="true">{closedNotice}</span>
         : (lot || standIn(h)) && <span className="tw-standin" aria-hidden="true">{h.name}</span>}
     </button>
     <span className="tw-lamp" aria-hidden="true" style={LAMP}>{img(townArtUrl('lamp'), '')}{LIT_LAMP && img(LIT_LAMP.u, 'tw-lamp-lit', LIT_LAMP.style)}<i className="tw-glow" /></span>
@@ -141,64 +135,12 @@ const HubCardView = memo(function HubCardView({ h, here, ready, onOpen, onAct }:
   </article>;
 });
 
-// ---------------------------------------------------------------------------------------------- docs/93: the compact Town
-/** A tab's short label (Forge, Office, Notices); the full name stays on the facade sign and the detail card. */
-const shortOf = (h: HubCard): string => (COMPACT.short as Record<string, string>)[h.id] ?? h.name;
-const waitingText = (n: number): string => COMPACT.waiting.replace('{n}', String(n));
-/** The facade pans to a tab in this long (doc 93: ≤ 240 ms, ease-out; none under Reduced motion). */
-export const PAN_MS = 220;
-
-/** The compact building line: one tab per building (icon, short label, badge). A tab selects; the arrow keys move along. */
-const TownTabs = memo(function TownTabs({ shown, cur, onPick }: { shown: readonly HubCard[]; cur: number; onPick: (j: number) => void }) {
-  const line = useRef<HTMLDivElement>(null);
-  // the selected tab stays in view when the line scrolls sideways (only if six tabs do not fit)
-  useEffect(() => {
-    const el = line.current; const t = el?.querySelector<HTMLElement>(`[data-tab="${cur}"]`);
-    if (!el || !t || el.scrollWidth <= el.clientWidth) return;
-    const l = t.offsetLeft - el.offsetLeft, r = l + t.offsetWidth;
-    if (l < el.scrollLeft) el.scrollLeft = l - 8; else if (r > el.scrollLeft + el.clientWidth) el.scrollLeft = r - el.clientWidth + 8;
-  }, [cur]);
-  const onKey = (e: React.KeyboardEvent) => {
-    const last = shown.length - 1;
-    const to = e.key === 'ArrowRight' ? Math.min(last, cur + 1) : e.key === 'ArrowLeft' ? Math.max(0, cur - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? last : null;
-    if (to === null) return;
-    e.preventDefault(); e.stopPropagation(); onPick(to);
-    window.setTimeout(() => line.current?.querySelector<HTMLElement>(`[data-tab="${to}"]`)?.focus({ preventScroll: true }), 0);
-  };
-  return <div className="tw-tabs" role="tablist" aria-label={COMPACT.lineLabel} ref={line} onKeyDown={onKey}>
-    {shown.map((h, j) => { const face = townArtUrl(artOf(h));
-      return <button key={h.id} type="button" role="tab" id={`tw-tab-${h.id}`} aria-selected={j === cur} aria-controls="tw-panel" tabIndex={j === cur ? 0 : -1}
-        className={`tw-tab ds-press${j === cur ? ' is-here' : ''}${h.locked ? ' is-locked' : ''}`} data-tab={j} data-hub-tab={h.id}
-        data-intro={h.id === 'mixer' ? 'town-mixer' : h.id === 'tavern' ? 'town-heroes' : undefined} onClick={() => onPick(j)}>
-        <span className="tw-tab-ico" aria-hidden="true">{face && <img src={face} alt="" loading="lazy" decoding="async" draggable={false} />}</span>
-        {/* the name is the visible label, then what is not visible ("Tavern, 4 waiting"; axe: label in name) */}
-        <span className="tw-tab-label">{shortOf(h)}</span>{h.locked && <span className="ds-sr">, {COMPACT.closed}</span>}
-        {h.badge > 0 && <span className="tw-pip"><span aria-hidden="true">{h.badge}</span><span className="ds-sr">, {waitingText(h.badge)}</span></span>}
-      </button>; })}
-  </div>;
-});
-
-/** The one detail card for the selected building (the tabpanel): icon, full name (and level), one status line, and the
- * building's one action in the cream secondary style (GO keeps the only red primary). The card body opens the building. */
-function DetailCard({ h, ready, onOpen, onAct }: { h: HubCard; ready: string | null; onOpen: (h: HubCard, el: HTMLElement) => void; onAct: (h: HubCard, a: HubAction, el: HTMLElement) => void }) {
-  const face = townArtUrl(artOf(h));
-  return <div className="tw-detail" role="tabpanel" id="tw-panel" aria-labelledby={`tw-tab-${h.id}`}>
-    <article className={`tw-dcard${h.locked ? ' is-locked' : ''}${ready ? ' is-ready' : ''}`} data-hub={h.id}
-      onClick={e => { if (!(e.target as HTMLElement).closest('button')) onOpen(h, e.currentTarget); }}>
-      <button type="button" className="tw-card-body ds-press" onClick={e => onOpen(h, e.currentTarget)}>
-        <span className="tw-thumb" aria-hidden="true">{face && <img src={face} alt="" loading="lazy" decoding="async" draggable={false} />}
-          {(h.locked || standIn(h)) && <i>{h.name}</i>}</span>
-        <span className="tw-card-copy"><b className="tw-name">{h.name}{h.lv && <span className="tw-lvchip"><span aria-hidden="true">Lv {h.lv.level}</span><span className="ds-sr">, level {h.lv.level}</span></span>}</b>
-          <span className="tw-st">{ready ?? h.status}</span>{h.lv && <span className="tw-lvline">{h.lv.line}</span>}</span>
-      </button>
-      {(h.action || h.chip) && <div className="tw-acts">
-        {h.action && <KitButton variant="secondary" className="tw-act" data-act={h.id} onClick={e => onAct(h, h.action!, e.currentTarget)}>{actionText(h.action)}</KitButton>}
-        {h.chip && <button type="button" className="tw-chip ds-press" data-town-collect={h.chip.label === 'Collect' ? '' : undefined}
-          onClick={e => onAct(h, h.chip!, e.currentTarget)}><span>{h.chip.label}</span> <b>{h.chip.price}</b></button>}
-      </div>}
-    </article>
-  </div>;
-}
+// docs/93: the compact Town's line and card are their own chunk (town/Compact.tsx), loaded only with `townCompact` on and
+// fetched as the app starts, so the live entry carries none of it (I1: the 0.5 KB rule).
+let panTo: ((el: HTMLElement, x: number, smooth: boolean) => void) | null = null;
+const loadCompact = () => import('./Compact').then(m => { panTo = m.panTo; return m; });
+if (featureOn('townCompact')) void loadCompact();
+const CompactPanel = lazy(() => loadCompact().then(m => ({ default: m.CompactPanel })));
 
 export function TownScreen({ company, now, today, onGo, act, onDefend }: { company: CompanyState; now: number; today: string; onGo: (t: NavTarget) => void;
   /** The cards' one-tap actions (Collect, Post idle, Equip best…); without it an action opens its building instead. */ act?: Act;
@@ -208,8 +150,10 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
   const shown = useMemo(() => withLevels(hubShown(company, cards), company, now), [company, cards, now]);
   const intro = duringFirstDungeon(company);
   const compact = featureOn('townCompact'); // docs/93
-  // docs/93: the Town opens on GO's building, else the last one picked, else Dungeons (the old Town: no GO preference).
-  const [current, setCurrent] = useState(() => startHub(shown, lastHub, compact ? goTaskHub(currentGoTask()?.id) : null));
+  // docs/93 (the lead's ruling): the last building picked this session, else (a cold open) GO's building, which the
+  // compact panel adopts once it has GO's task, else Dungeons.
+  const coldOpen = useRef(lastHub === null);
+  const [current, setCurrent] = useState(() => startHub(shown, lastHub));
   const cur = Math.min(current, shown.length - 1);
   const here = shown[cur]!;
   const loaded = useRef(new Set<number>());
@@ -239,21 +183,6 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
   // ------------------------------------------------------------------ the strip: native scroll-snap, parallax by refs
   const curRef = useRef(cur); curRef.current = cur;
   const compactRef = useRef(compact); compactRef.current = compact;
-  // docs/93: the facade pans to a tab in PAN_MS, ease-out (the browser's smooth scroll takes longer); snap waits meanwhile.
-  const panning = useRef(0);
-  const pan = useCallback((el: HTMLElement, x: number, ms: number) => {
-    cancelAnimationFrame(panning.current);
-    if (!ms || typeof requestAnimationFrame !== 'function') { el.scrollLeft = x; return; }
-    const from = el.scrollLeft, t0 = performance.now();
-    el.style.scrollSnapType = 'none';
-    const step = (t: number) => {
-      const k = Math.min(1, (t - t0) / ms), e = 1 - (1 - k) ** 3;
-      el.scrollLeft = from + (x - from) * e;
-      if (k < 1) panning.current = requestAnimationFrame(step); else { el.style.scrollSnapType = ''; panning.current = 0; }
-    };
-    panning.current = requestAnimationFrame(step);
-  }, []);
-  useEffect(() => () => cancelAnimationFrame(panning.current), []);
   const target = useRef<number | null>(null); // a step in flight (arrows, keys): the focus waits for it
   const width = () => street.current?.querySelector<HTMLElement>('.tw-slot')?.offsetWidth || 0;
   const parallax = useCallback((x: number) => {
@@ -288,7 +217,7 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
     const to = Math.max(0, Math.min(shown.length - 1, i));
     const el = street.current; const w = width();
     setCurrent(to);
-    if (el && w && compactRef.current) { target.current = to; pan(el, to * w, smooth && !reducedMotion() ? PAN_MS : 0); }
+    if (el && w && compactRef.current && panTo) { target.current = to; panTo(el, to * w, smooth && !reducedMotion()); } // docs/93: 220 ms, ease-out
     else if (el && w && typeof el.scrollTo === 'function') {
       target.current = to;
       el.scrollTo({ left: to * w, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' });
@@ -373,17 +302,10 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
   const total = shown.reduce((n, h) => n + h.badge, 0);
   const left = shown.slice(0, cur).reduce((n, h) => n + h.badge, 0), right = shown.slice(cur + 1).reduce((n, h) => n + h.badge, 0);
   const walk = (dir: 1 | -1) => { moved.current = true; play('tap'); go(cur + dir); };
-  // docs/93: on a cold open GO names its task after the Town has drawn; the Town takes it once, unless the player has
-  // already moved (a tab, an arrow, a swipe). Later changes to GO's task never move the street.
-  const goTask = useCurrentGoTask();
-  const goAdopted = useRef(!compact || !!currentGoTask());
+  // docs/93: on a cold open the compact panel moves the street to GO's building once, unless the player has moved first.
   const moved = useRef(false);
-  useEffect(() => {
-    if (goAdopted.current || !goTask) return;
-    goAdopted.current = true;
-    const id = goTaskHub(goTask.id); const j = id ? shownRef.current.findIndex(h => h.id === id) : -1;
-    if (j >= 0 && !moved.current && j !== curRef.current) go(j, false);
-  }, [goTask, go]);
+  const canAdopt = useCallback(() => coldOpen.current && !moved.current, []);
+  const adopt = useCallback((j: number) => { coldOpen.current = false; if (j !== curRef.current) go(j, false); }, [go]);
   const pickTab = useCallback((j: number) => { moved.current = true; if (j === curRef.current) return; play('tap'); lastHub = shownRef.current[j]?.id ?? lastHub; go(j); }, [go]);
 
   return <section className={`tw${PAINTED ? ' is-painted' : ''}${compact ? ' is-compact' : ''}`} aria-label="Town" style={SCENE}>
@@ -412,13 +334,11 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
       <StreetArrow dir="prev" disabled={cur === 0} count={left} onClick={() => walk(-1)} label={`Previous building${left ? `, ${left} waiting` : ''}`} />
       <StreetArrow dir="next" disabled={cur === shown.length - 1} count={right} onClick={() => walk(1)} label={`Next building${right ? `, ${right} waiting` : ''}`} />
     </div>
-    {compact ? <div className="tw-compact">
-      <TownTabs shown={shown} cur={cur} onPick={pickTab} />
-      <DetailCard h={here} ready={here.id === 'dungeons' && !company.raid ? ready : null} onOpen={onOpen} onAct={onAct} />
+    {compact ? <Suspense fallback={<div className="tw-compact" />}><CompactPanel shown={shown} cur={cur} ready={here.id === 'dungeons' && !company.raid ? ready : null}
+      onPick={pickTab} onOpen={onOpen} onAct={onAct} canAdopt={canAdopt} onAdopt={adopt} intro={intro}>
       {here.id === 'dungeons' && featureOn('leapfrog') && <div className="tw-clearance"><Suspense fallback={null}>
         <ClearanceLine company={company} onOpen={() => navigate({ room: 'tavern', section: 'competitor' })} /></Suspense></div>}
-      {intro && <p className="tw-why tw-more">More buildings open as you clear dungeons.</p>}
-    </div> : <div className="tw-hub" aria-label="Buildings">
+    </CompactPanel></Suspense> : <div className="tw-hub" aria-label="Buildings">
       {featureOn('leapfrog') && <div className="tw-clearance"><Suspense fallback={null}>
         <ClearanceLine company={company} onOpen={() => navigate({ room: 'tavern', section: 'competitor' })} /></Suspense></div>}
       {shown.map(h => <HubCardView key={h.id} h={h} here={h.id === here.id} ready={h.id === 'dungeons' && !company.raid ? ready : null} onOpen={onOpen} onAct={onAct} />)}

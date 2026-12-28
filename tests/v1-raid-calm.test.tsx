@@ -7,7 +7,7 @@ import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-ins for the fixtures; the browser project has no Node types.
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
 import { decodeSave } from '../src/v04/engine/save';
@@ -19,6 +19,13 @@ import { overlays } from '../src/v04/ui/shell/overlay';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
+// The band and the action zone are their own chunk (React.lazy): resolve it once, so every render below draws them at once.
+beforeAll(async () => {
+  setFeature('raidCalm', true);
+  const h = document.createElement('div'); document.body.appendChild(h); const r = createRoot(h);
+  await reactAct(async () => { r.render(<RaidView company={mid()} act={() => {}} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />); await import('../src/v04/ui/raid/Calm'); await new Promise(res => setTimeout(res, 0)); });
+  reactAct(() => r.unmount()); h.remove(); setFeature('raidCalm', null); overlays.reset();
+});
 beforeEach(() => { overlays.reset(); localStorage.clear(); setFeature('raidCalm', true); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; overlays.reset(); setFeature('raidCalm', null); });
 const mount = (c: CompanyState, speed = 1, onSpeed: (s: number) => void = () => {}) =>
@@ -119,5 +126,44 @@ describe('switch off: the raid as before', () => {
     expect(q('.s2-top')).toBeTruthy();
     expect(q('[data-raid-speed-chip]')).toBeTruthy();
     expect(document.documentElement.dataset.raidCalm).toBeUndefined();
+  });
+});
+
+describe('docs/96 with S2: the Red Tape choices on the board', () => {
+  it('one choice per way the roll can go, on its landing tile, tagged; a bend says it costs one Red Tape', async () => {
+    const { redTapeChoices } = await import('../src/v04/ui/raid/boardChoices');
+    const { nudgeLandings } = await import('../src/v04/engine/forkChoice');
+    const base = load('raid-roll');
+    const c = { ...base, raid: { ...base.raid!, redTape: 3, turn: 1, pendingRoll: 3 } } as unknown as CompanyState;
+    const landings = nudgeLandings(c);
+    const choices = redTapeChoices(c);
+    expect(landings.length).toBeGreaterThan(1); // the seeded die: keep plus at least one bend
+    expect(choices.length).toBeGreaterThan(0);
+    expect(new Set(choices.map(x => x.tile)).size).toBe(choices.length); // one tap per tile
+    for (const ch of choices) {
+      expect(ch.tag.length).toBeGreaterThan(0);
+      if (ch.nudge !== 0) expect(ch.tag).toMatch(/· 1 tape$/); else expect(ch.tag).not.toMatch(/1 tape/);
+      expect(ch.label).toMatch(/lands on /);
+    }
+  });
+  it('no raid: no choices', async () => {
+    const { redTapeChoices } = await import('../src/v04/ui/raid/boardChoices');
+    expect(redTapeChoices({ ...mid(), raid: undefined } as unknown as CompanyState)).toEqual([]);
+  });
+});
+
+describe('docs/96 with S5: gold hides, a change floats from the band', () => {
+  it('"+N gold" rises from the status band when gold changes (S5\'s GoldFloat, placed in the band)', () => {
+    vi.useFakeTimers();
+    try {
+      const c = mid();
+      mount(c);
+      expect(q('[data-gold-float]')).toBeNull();
+      mount({ ...c, gold: c.gold + 500 } as CompanyState);
+      reactAct(() => { vi.advanceTimersByTime(700); });
+      const f = q('.rc-band [data-gold-float]')!;
+      expect(f.getAttribute('data-gold-float')).toBe('500');
+      expect(f.getAttribute('aria-hidden')).toBe('true');
+    } finally { vi.useRealTimers(); }
   });
 });

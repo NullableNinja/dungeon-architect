@@ -8,7 +8,7 @@ import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-ins for the fixtures; the browser project has no Node types.
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { decodeSave } from '../src/v04/engine/save';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
 import { setShowAllFeatures } from '../src/v04/engine/unlocks';
@@ -16,7 +16,8 @@ import type { CompanyState } from '../src/v04/engine/company';
 import { raidsToClear } from '../src/v04/engine/dungeon';
 import { awaySummary } from '../src/v04/engine/away';
 import { artIdOf, standsIn, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partMotion, todoOf, townArtUrl, townFile, townPiece } from '../src/v04/ui/town/buildings';
-import { TAVERN_ACT1, duringFirstDungeon, goTaskHub, HUB, hubCards, hubShown, startHub, trainMax, trainMaxCost, type HubCard } from '../src/v04/ui/town/hub';
+import { TAVERN_ACT1, duringFirstDungeon, HUB, hubCards, hubShown, trainMax, trainMaxCost, type HubCard } from '../src/v04/ui/town/hub';
+import { goTaskHub, LINE } from '../src/v04/ui/town/Compact';
 import { withLevels } from '../src/v04/ui/town/levels';
 import { publishGoTask } from '../src/v04/ui/shell/GoBar';
 import { claimBriefing, noticesSummary } from '../src/v04/ui/notices/summary';
@@ -452,6 +453,13 @@ describe('the Town screen', () => {
 
 describe('docs/93: the compact Town (hero facade, a line of tabs, one detail card; `townCompact`)', () => {
   let host: HTMLDivElement, root: Root;
+  // The compact panel is its own chunk (React.lazy): resolve it once, so every render below draws it at once.
+  beforeAll(async () => {
+    setFeature('townCompact', true);
+    const h = document.createElement('div'); document.body.appendChild(h); const r = createRoot(h);
+    await reactAct(async () => { r.render(<TownScreen company={load('3h')} now={0} today={TODAY} onGo={() => {}} />); await import('../src/v04/ui/town/Compact'); await new Promise(res => setTimeout(res, 0)); });
+    reactAct(() => r.unmount()); h.remove(); setFeature('townCompact', null); resetTownMemory();
+  });
   beforeEach(() => { overlays.reset(); resetTownMemory(); publishGoTask(null); setFeature('townCompact', true); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
   afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; setFeature('townCompact', null); publishGoTask(null); });
   const render = (c: CompanyState, onGo: (t: NavTarget) => void = () => {}, act?: Act, now = 0, onDefend?: () => void) =>
@@ -469,7 +477,7 @@ describe('docs/93: the compact Town (hero facade, a line of tabs, one detail car
     expect(document.querySelector('.tw.is-compact')).toBeTruthy();
     expect(document.querySelector('.tw-hub')).toBeNull();
     expect(tabs().map(t => t.getAttribute('data-hub-tab'))).toEqual(ids(c));
-    expect(tabs().map(t => t.querySelector('.tw-tab-label')!.textContent)).toEqual(ids(c).map(id => ({ dungeons: 'Dungeons', mixer: 'Mixer', tavern: 'Tavern', blacksmith: 'Forge', headoffice: 'Office', noticeboard: 'Notices', store: 'Store' })[id]));
+    expect(tabs().map(t => t.querySelector('.tw-tab-label')!.textContent)).toEqual(ids(c).map(id => ({ dungeons: 'Dungeons', mixer: 'Mixer', tavern: 'Tavern', blacksmith: 'Forge', headoffice: 'Office', noticeboard: 'Notices', store: 'Store' } as Record<string, string>)[id] ?? hub(c, id).name)); // I2: a place without a short label (A1's Events) shows its name
     expect(document.querySelectorAll('[role="tabpanel"]')).toHaveLength(1);
     expect(panel().getAttribute('aria-labelledby')).toBe(`tw-tab-${selected()}`);
     expect(tabs().every(t => t.getAttribute('aria-controls') === 'tw-panel')).toBe(true);
@@ -520,26 +528,23 @@ describe('docs/93: the compact Town (hero facade, a line of tabs, one detail car
     for (const id of ids(c)) { reactAct(() => { tab(id).click(); }); for (const b of btn()) expect(b.getAttribute('data-variant')).toBe('secondary'); }
     expect(document.querySelector('.tw-compact .k-btn--primary, .tw-compact .k-btn--buy')).toBeNull();
   });
-  it('the default selection: GO\'s building, else the last one picked, else Dungeons', () => {
+  it('the default selection (the lead): the last one picked this session, else GO\'s building on a cold open, else Dungeons', () => {
     expect(goTaskHub('equip')).toBe('blacksmith'); expect(goTaskHub('post-idle')).toBe('mixer'); expect(goTaskHub('free-hire')).toBe('mixer');
     expect(goTaskHub('train-round')).toBe('headoffice'); expect(goTaskHub('promote')).toBe('headoffice'); expect(goTaskHub('briefing')).toBe('noticeboard');
     expect(goTaskHub('case-files')).toBe('tavern'); expect(goTaskHub('defend')).toBe('dungeons'); expect(goTaskHub('resume-raid')).toBe('dungeons');
     expect(goTaskHub('supervisor-permanent:3')).toBe('dungeons'); expect(goTaskHub('away-collect')).toBeNull(); expect(goTaskHub(undefined)).toBeNull();
     const c = load('3h');
-    const cards = shownOf(c);
-    expect(cards[startHub(cards, 'mixer', 'headoffice')]!.id).toBe('headoffice');
-    expect(cards[startHub(cards, 'mixer', 'store' as never)]!.id).toBe(cards.some(h => h.id === 'store') ? 'store' : 'mixer'); // GO's building not shown: the last one
-    expect(cards[startHub(cards, null, null)]!.id).toBe('dungeons');
     publishGoTask({ id: 'equip', text: 'Equip 19 upgrades' });
     render(c);
-    expect(selected()).toBe('blacksmith');
+    expect(selected()).toBe('blacksmith'); // a cold open: GO's building
+    reactAct(() => { tab('mixer').click(); });
+    reactAct(() => root.unmount()); root = createRoot(host);
+    render(c); // Back from the Mixer: the building left from, even though GO still says Equip
+    expect(selected()).toBe('mixer');
     reactAct(() => root.unmount()); root = createRoot(host);
     publishGoTask(null); resetTownMemory();
     render(c);
-    reactAct(() => { tab('mixer').click(); });
-    reactAct(() => root.unmount()); root = createRoot(host);
-    render(c);
-    expect(selected()).toBe('mixer'); // no GO preference: the last one picked
+    expect(selected()).toBe('dungeons'); // nothing picked, no GO task
   });
   it('a cold open: GO names its task after the Town has drawn; the Town takes it once, never after the player moves', () => {
     expect(goTaskHub('advice:train')).toBe('headoffice'); expect(goTaskHub('advice:equip')).toBe('blacksmith'); expect(goTaskHub('advice:upgrade')).toBe('dungeons');
@@ -595,6 +600,23 @@ describe('docs/93: the compact Town (hero facade, a line of tabs, one detail car
       reactAct(() => { btn.click(); });
       expect(buildingLevel(acts.at(-1)!(c), 'blacksmith')).toBe(2);
     } finally { setFeature('buildingLevels', null); }
+  });
+  it('the line is exactly the six buildings: the Store stays on the street\'s far end and in the Directory, with no tab', () => {
+    expect(LINE).toEqual(['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard']);
+    setFeature('store', true);
+    try {
+      const c = setShowAllFeatures(load('3h'), true);
+      render(c);
+      expect(ids(c)).toContain('store');
+      expect(tabs().map(t => t.getAttribute('data-hub-tab'))).toEqual(ids(c).filter(id => id !== 'store'));
+      expect(document.querySelector('.tw-b[data-b="store"]')).toBeTruthy(); // on the street
+      reactAct(() => { document.querySelector<HTMLButtonElement>('.k-arrow[data-dir="next"]')!.click(); }); // walk to the end
+      for (let i = 0; i < 8; i++) reactAct(() => { document.querySelector<HTMLButtonElement>('.k-arrow[data-dir="next"]')!.click(); });
+      expect(document.querySelector('.tw-slot.is-here .tw-b')!.getAttribute('data-b')).toBe('store');
+      expect(document.querySelector('[role="tab"][aria-selected="true"]')).toBeNull(); // no tab for it
+      expect(panel().getAttribute('aria-label')).toBe('Store'); // the panel names itself
+      expect(tabs().filter(t => t.tabIndex === 0)).toHaveLength(1); // the line keeps one Tab stop
+    } finally { setFeature('store', null); }
   });
   it('switch off: the six cards as before, no line', () => {
     setFeature('townCompact', false);

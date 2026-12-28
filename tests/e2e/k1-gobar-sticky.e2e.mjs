@@ -37,8 +37,13 @@ test('the Performance review keeps Accept and Later above the GO bar at 360×740
   o.stars = { party: 1, earned: ['repelled', 'clean'], fresh: ['repelled', 'clean'], partyBefore: 0, partyAfter: 2, before: 7, after: 9, max: 30, par: 20, parRead: true, downTurn: 22, hpLeftPct: 0, sack: 0 };
   await seed(page, env);
   await backToWhereItWas(page);
-  // S5's raid-won moment (as pkga.e2e 05): the win is a banner; its tap opens the statement and the letter
-  await page.locator('[data-win-banner]').tap();
+  // S5 (v1-s5, the raid-won moment): a seasoned won raid shows a banner (3 s) carrying the review highlight; tapping it
+  // opens the Statement, and the letter with it (pkga.e2e 05 does the same). Before S5 the Statement opens directly.
+  const banner = page.locator('[data-win-banner]');
+  if (await banner.waitFor({ timeout: 1_500 }).then(() => true, () => false)) {
+    await expect(page.locator('[data-win-highlight]')).toHaveText('Promoted: performance review');
+    await banner.tap();
+  }
   const letter = page.getByRole('dialog', { name: 'Performance review' });
   await expect(letter).toBeVisible();
   await expect(mainNav(page)).toBeVisible();

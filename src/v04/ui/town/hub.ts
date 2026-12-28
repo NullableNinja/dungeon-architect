@@ -244,30 +244,8 @@ export function hubShown(c: CompanyState, cards: readonly HubCard[]): HubCard[] 
   return out.length ? out : cards.filter(h => h.id === 'dungeons');
 }
 
-/**
- * docs/93: the building GO's top task is about, by the task's id (GoBar publishes only the id). Raids, Defend and
- * dungeon upgrades are Dungeons; hires and posting are the Mixer; training and promotion are Head Office; gear is the
- * Blacksmith; the briefing is the Notice Board; case files are the Tavern. Anything else: no preference.
- */
-const GO_TASK_HUB: readonly (readonly [RegExp, HubId])[] = [
-  [/^(defend|defend-fix|resume-raid|in-raid|collect|supervisor-permanent|supervisor|upgrade|boss|boss-desk|chair|raid|clear|replay)(:|$)/, 'dungeons'],
-  [/^(post-idle|free-hire|hire|merge|merger|careers|recruit|post|staff|temps)(:|$)/, 'mixer'],
-  [/^(train-free|train-round|train|promote|branch|boardroom)(:|$)/, 'headoffice'],
-  [/^(equip|forge|gear)(:|$)/, 'blacksmith'],
-  [/^(briefing|board-meeting|notices)(:|$)/, 'noticeboard'],
-  [/^(case-files|casefile|competitor|ladder|site-visit)(:|$)/, 'tavern'],
-];
-/** GoBar's ids: the next-step ids, `advice:<kind>` (the fix that moves the odds) and the engine goals (`train:…`, `upgrade:…`). */
-export const goTaskHub = (id: string | null | undefined): HubId | null => {
-  if (!id) return null;
-  const k = id.startsWith('advice:') ? id.slice(7) : id;
-  return GO_TASK_HUB.find(([re]) => re.test(k))?.[1] ?? null;
-};
-
-/** Where the street opens: GO's building (docs/93, when given), else the remembered building, else Dungeons. */
-export function startHub(cards: readonly HubCard[], last: HubId | null, prefer: HubId | null = null): number {
-  const go = prefer ? cards.findIndex(h => h.id === prefer) : -1;
-  if (go >= 0) return go;
+/** Where the street opens: the remembered building, else the first with its action ready to take, else Dungeons. */
+export function startHub(cards: readonly HubCard[], last: HubId | null): number {
   const back = last ? cards.findIndex(h => h.id === last) : -1;
   if (back >= 0) return back;
   return Math.max(0, cards.findIndex(h => h.id === 'dungeons'));
