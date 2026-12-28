@@ -15357,3 +15357,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-071 -->
 ### 20261228-claude-v1-s2-071 — S2 (the lead, raid-room:81): a name plate never takes a stop's tap; one the settle cannot keep clear of every stop takes no pointer events while over one
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's first priority. [Work log](worklogs/claude/20261228-claude-v1-s2-071.md).
+
+<!-- change: 20261228-claude-v1-s2-072 -->
+### 20261228-claude-v1-s2-072 — S2 (I1, raid-room:81 after a long run): plates re-measured and re-settled when a web font loads late; boardSettled waits for fonts and reads plate sizes
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-072.md).

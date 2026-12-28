@@ -343,7 +343,7 @@ export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[]
   if (!plates.length) return;
   const box = plates.map(p => {
     const el = p.el as HTMLElement & { _bsSize?: { w: number; h: number; k: string } };
-    const k = `${el.hasAttribute('data-collapsed')}|${el.textContent?.length ?? 0}`; // a collapsed plate, or a tag's new text: re-read
+    const k = `${el.hasAttribute('data-collapsed')}|${el.textContent?.length ?? 0}|${fontGen}`; // fontGen: a face that loads later re-measures // a collapsed plate, or a tag's new text: re-read
     const sz = el._bsSize && el._bsSize.w && el._bsSize.k === k ? el._bsSize : (el._bsSize = { w: el.offsetWidth, h: el.offsetHeight, k });
     const w = sz.w || 120, half = Math.min(w / 2 + 4, view.w / 2);
     return { ...p, x: Math.max(half, Math.min(view.w - half, p.x)), w, h: sz.h || 44, y0: p.y }; // wholly inside the board, side to side
@@ -388,6 +388,9 @@ export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[]
     b.el.style.pointerEvents = !b.el.hasAttribute('data-choice') && stops.some(o => hits(l, r, b.y, b.y + b.h, o)) ? 'none' : '';
   }
 }
+/** Bumped when a web font finishes loading: a plate measured in the fallback face is re-measured (it grows), so the
+ * settle and its no-taps-over-a-stop rule work on the plate's real size (I1: raid-room:81 right after a long run). */
+let fontGen = 0;
 /** How far (px) a plate may move off its room to clear the stops and the other plates. */
 const PLATE_REACH = 140;
 
@@ -651,6 +654,13 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     return { ...box, ...(st.width !== undefined ? { width: st.width, height: st.height } : {}), ...(st.hidden ? { opacity: 0 } : {}), ...(st.off ? { clipPath: 'inset(50%)' } : {}) };
   };
   useLayoutEffect(() => { write(); });
+  useEffect(() => { // S2: a face that loads after the first settle resizes the plates: settle them again at their real size
+    const f = typeof document !== 'undefined' ? document.fonts : undefined;
+    if (!f?.addEventListener) return;
+    const again = () => { fontGen++; write(); };
+    f.addEventListener('loadingdone', again);
+    return () => f.removeEventListener('loadingdone', again);
+  }, [write]);
 
   // ---------- Home: drag to look around (the raid follows the party) ----------
   const drag = useRef<{ id: number; x: number; y: number; tx: number; ty: number; moved: boolean } | null>(null);
