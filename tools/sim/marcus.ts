@@ -12,7 +12,9 @@
  */
 import { addXp } from '../../src/v04/engine/actions';
 import { newCompany, type CompanyState } from '../../src/v04/engine/company';
-import { claimIncome, dungeonOf } from '../../src/v04/engine/dungeon';
+import { seedBuildings } from '../../src/v04/engine/buildingsCore'; // H1 h1-041
+import { claimIncome, dungeonOf, hireManager as q2HireManager } from '../../src/v04/engine/dungeon';
+import { managerCost as q2ManagerCost } from '../../src/v04/engine/data05';
 import { claimObjective, ensureDaily, objectiveDone } from '../../src/v04/engine/daily';
 import { BUYOUT, buyoutShares, deepestCleared, investorBuyout, partnerRules } from '../../src/v04/engine/buyout';
 import { FEATURE_UNLOCKS, isEarned } from '../../src/v04/engine/unlocks';
@@ -137,9 +139,16 @@ export function drive(seed: string, o: DriverOptions): DriverResult {
 }
 const IN_KINDS = new Set<string>(GOLD_IN);
 function driveRun(seed: string, o: DriverOptions): DriverResult {
-  const opts = simOptions(o.sim ?? {});
+  // Q2 (Tommy 2026-12-27, "crew stays after a clear"): Q2_CREW_STAYS=1 makes every driven run keep each crew where it was
+  // first posted (the sim's `sticky` policy), with the Basement's supervisor granted free at the D1 clear, so the LONG
+  // guards can be read under the change. Unset: unchanged. (Taken from claude/v1-q2 35d335fe for H1's Ready check.)
+  const crewStays = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.Q2_CREW_STAYS === '1';
+  // H1 h1-050 (Q2-087, "best forward"): Q2_BEST_FORWARD=1 drives Q2's best-forward arm (crew 'dedicated': the best
+  // monsters defend the dungeon being raided, every other dungeon keeps a full crew), Pip granted as above.
+  const bestForward = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.Q2_BEST_FORWARD === '1';
+  const opts = simOptions(bestForward ? { ...(o.sim ?? {}), crew: 'dedicated' } : crewStays ? { ...(o.sim ?? {}), crew: 'sticky' } : (o.sim ?? {}));
   const schedule = o.schedule ?? CONTINUOUS;
-  let c = newCompany(seed, 0);
+  let c = seedBuildings(newCompany(seed, 0)); // H1 h1-041: as newPlayerCompany, so the sim buys building levels while the switch is on
   let active = 0; // seconds of active play
   let real = 0; // ms of real time
   let losses = 0, raids = 0, wins = 0;
@@ -213,6 +222,7 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
     peek();
     if (result.won) wins += 1;
     o.onRaid?.(c, n, result.won, active / 3600);
+    if ((crewStays || bestForward) && !c.raid) { const d1 = c.dungeons.find(d => d.n === 1); if (d1?.cleared && !d1.manager) c = q2HireManager({ ...c, gold: c.gold + q2ManagerCost(1) }, 1, real); } // Pip, free at the D1 clear
     if (o.between && !c.raid) { const t = o.between(c, { h: active / 3600, real }); if (t) { c = t.company; active += t.seconds; real += t.seconds * 1000; peek(); } }
     if (c.lastOutcome?.milestoneCrate) ev('reward', `milestone crate D${n} (${c.lastOutcome.milestoneCrate.raids} raids)`); // v0.10.3
     losses = n === frontier.n ? (result.won ? 0 : losses + 1) : Math.max(0, losses - 2);

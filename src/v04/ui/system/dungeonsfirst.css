@@ -74,6 +74,7 @@
 /* the Now row (the one best action) and the tools as chips under the board (S2, six buildings) */
 .df-home .v1p-desk-row { display: flex; align-items: stretch; gap: var(--s1); }
 .df-home .v1p-desk-row > .v8-goal { flex: 1 1 auto; min-width: 0; }
+/* S6 (lead's ruling b): one line, Supervisor, Staffing, Remodel and "More · N"; Replay is the main action above it */
 .s2-dchips { display: flex; gap: var(--s1); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 2px; }
 .s2-dchips::-webkit-scrollbar { display: none; }
 .s2-dchips > button { position: relative; flex: none; display: grid; align-content: center; min-height: var(--tap); max-width: 168px; margin: 0; padding: 2px var(--s2); border: 0; border-radius: var(--r-card);

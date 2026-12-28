@@ -54,12 +54,16 @@ describe('the statement shows the stars', () => {
 describe('the Dungeons strip', () => {
   it('the rank track and the Projects chip sit under the Dungeons header (Headquarters only)', { timeout: 30_000 }, () => {
     const c = save('8h');
+    // S6 (the lead's ruling b): on the board-first page they sit in the chip row's "More · N" sheet.
+    const more = () => { const b = document.querySelector<HTMLButtonElement>('[data-dchip="more"]'); if (b) reactAct(() => b.click()); };
     const m = mount(<HomeScreen company={{ ...c, lastOutcome: null }} act={noop} />);
+    more();
     expect(document.querySelector('[data-rank-track]')).toBeTruthy();
     expect(document.querySelector('[data-projects-chip]')).toBeTruthy();
     m.done();
     const div = save('state-division');
     const m2 = mount(<HomeScreen company={{ ...div, lastOutcome: null }} act={noop} />);
+    more();
     expect(document.querySelector('[data-rank-track]')).toBeNull();
     m2.done();
   });

@@ -2,7 +2,7 @@
 // "Opens after Dungeon N" chip. The schedule and every rule live in engine/unlocks.ts; this file only draws them.
 import type { ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
-import { featureUnlock, isUnlocked, mergeNudge, nextLocked, opensAtLabel, previewOnly, type FeatureId, type FeatureWhere } from '../engine/unlocks';
+import { featureUnlock, isUnlocked, mergeNudge, nextLocked, opensAtLabel, previewOnly, unlockLine, type FeatureId, type FeatureWhere } from '../engine/unlocks';
 import { Sheet, Stamp } from './paper';
 import { Popup } from './shell/Popup'; // Package D prototype 07
 import './unlocks.css';
@@ -47,8 +47,8 @@ export function Preview({ company, id, children }: { company: CompanyState; id: 
 /**
  * The "New department opened" memo: the departments V04App hands it (K1, engine/unlockQueue.ts: one, two only from one
  * building), each with its one line on why it matters now and a "Show me" link that takes the player there. Closing it
- * in any way, Show me included, files every item it carried. One red primary (the lead's ruling, 2026-12-27): Got it
- * (GO is inert behind a modal, as in v0.36.1); Show me is a link.
+ * in any way, Show me included, files every item it carried. One red at most (the lead's ruling, 2026-12-27): the memo
+ * has none (Got it secondary, Show me a link) and GO behind it is inert; Got it is always there, so it never dead-ends.
  */
 /** v1 juice R-008 (PRIYA-13): the unlock memo's Approved stamp lands with a stamp sound. */
 function UnlockStampCue({ ids }: { ids: readonly FeatureId[] }) {
@@ -60,7 +60,7 @@ export function UnlockCard({ company, ids, onDone, onShow }: { company: CompanyS
   const title = one ? 'New department opened' : `${ids.length} new departments opened`;
   // Package D prototype 07: a popup on the 'memo' turn V04App holds (one memo, one dismissal; Back closes it too).
   return <Popup id="unlock-memo" open={ids.length > 0} onBack={onDone} title={title} className="v8u-card"
-    actions={<button type="button" className="ds-btn ds-btn--primary ds-press v8u-done" onClick={onDone}>Got it</button>}>
+    actions={<button type="button" className="ds-btn ds-btn--secondary ds-press v8u-done" onClick={onDone}>Got it</button>}>
     <Sheet kind="memo" title={one ? featureUnlock(ids[0]!).name : 'Now open'} meta={[['From', 'Facilities'], ['Re', one ? 'Your new department' : 'Your new departments']]}
       stamp={<span className="v8-stamp-slam"><Stamp text="Approved" tone="approved" /></span> /* v1 juice R-008 (PRIYA-13): the stamp slams */} className="v8u-memo">
       <UnlockStampCue ids={ids} />
@@ -68,7 +68,7 @@ export function UnlockCard({ company, ids, onDone, onShow }: { company: CompanyS
         const f = featureUnlock(id);
         const nudge = id === 'merging' ? mergeNudge(company) : null;
         return <li key={id} className="v8u-item" data-unlock={id}>
-          <span className="v8u-copy">{!one && <b>{id === 'remodel' && <RemodelEmblem />}{f.name}</b>}<span>{one && id === 'remodel' && <RemodelEmblem />}{f.line}</span>{nudge && <small className="v8u-nudge">{nudge}</small>}</span>
+          <span className="v8u-copy">{!one && <b>{id === 'remodel' && <RemodelEmblem />}{f.name}</b>}<span>{one && id === 'remodel' && <RemodelEmblem />}{unlockLine(id)}</span>{nudge && <small className="v8u-nudge">{nudge}</small>}</span>
           <button type="button" className="v8u-show" onClick={() => onShow(f.where, id)} aria-label={`Show me ${f.name}`}>Show me</button>
         </li>;
       })}</ul>

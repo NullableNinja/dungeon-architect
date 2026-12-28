@@ -4,7 +4,7 @@
 // Raid room (20261225-claude-raidroom-001): the Autopilot buttons live in the mode chip's pop-over beside Roll, and
 // the party is one strip with small portraits.
 import { readFileSync } from 'node:fs';
-import { button, dismissAway, expect, featureOn, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
+import { button, dismissAway, dismissSpeaker, expect, featureOn, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 async function load(page, name) {
@@ -46,6 +46,9 @@ test('the build sheet keeps every spotlit work-order tile visible above it, and 
 test('the Autopilot buttons are at least 44 px high and the raid HUD does not scroll sideways', async ({ app }) => {
   const { page } = app;
   await load(page, 'raid-roll');
+  // S5's speaker card (the party's opening line) is up first: read it and tap Continue, as a player does
+  await page.locator('[data-speaker-continue]').first().waitFor({ timeout: 3_000 }).catch(() => {});
+  await dismissSpeaker(page);
   const chip = page.locator('[data-raid-mode-chip]');
   const c = await chip.boundingBox();
   expect(c.height, 'the mode chip').toBeGreaterThanOrEqual(44);

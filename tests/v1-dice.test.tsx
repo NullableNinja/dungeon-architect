@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-// Package D §8 (prototype 06): roll to landing. Hand rolls always tumble (a fork roll too) and land at +880 ms at ×1;
-// autopilot at ×4 lands at once; the walk starts 120 ms after the thunk (it waited 400–700 ms); the 3D cube falls back to
+// Package D §8 (prototype 06), retimed by the lead (Tommy: "I don't even SEE the dice roll"): every roll tumbles (a fork
+// roll and an autopilot roll too) and lands at +600 ms at ×1 with the thunk; the face holds 350 ms (at least 150 ms at any
+// speed) before the walk; reduced motion shows the face for 400 ms; the 3D cube falls back to
 // the face swap where preserve-3d is missing and under reduced motion; hold to roll charges the Roll button.
 import { act as rAct, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RaidDie, rollTiming, supports3d, useHoldToRoll } from '../src/v04/ui/dice/RaidDie';
+import { RaidDie, rollTiming, stepMs, supports3d, useHoldToRoll } from '../src/v04/ui/dice/RaidDie';
 import { setMotionChoice } from '../src/v04/ui/system/feel';
 import { onSfx } from '../src/v04/ui/sound';
 
@@ -19,23 +20,27 @@ async function mount(node: React.ReactNode) {
 }
 
 describe('rollTiming', () => {
-  it('hand roll at ×1: throw 280 + tumble 600, land at 880, the first hop 120 ms later', () => {
-    expect(rollTiming(1, { hand: true })).toEqual({ throwMs: 280, tumbleMs: 600, landAt: 880, hopAt: 1000 });
+  it('×1: throw 200 + tumble 400, land at 600, the face holds 350 ms before the first step', () => {
+    expect(rollTiming(1, { hand: true })).toEqual({ throwMs: 200, tumbleMs: 400, landAt: 600, hopAt: 950 });
   });
-  it('divides by speed with floors; a hand roll always tumbles, even at ×4', () => {
-    const x2 = rollTiming(2, { hand: true }), x4 = rollTiming(4, { hand: true });
-    expect(x2.landAt).toBe(440);
-    expect(x4.landAt).toBe(260);
-    expect(x4.hopAt - x4.landAt).toBe(80);
+  it('the board 2× is no more than 1.6× the 1× pace (the lead), and the landed face always shows for at least 150 ms', () => {
+    const x1 = rollTiming(1), x2 = rollTiming(2);
+    expect(x2.landAt).toBe(375); // 125 + 250: 600 / 1.6
+    expect(x2.hopAt - x2.landAt).toBe(219); // 350 / 1.6
+    expect(x1.hopAt / x2.hopAt).toBeLessThanOrEqual(1.6 + 1e-9);
+    expect(rollTiming(4)).toEqual(x2); // no board 4×: an old setting paces like 2×
+    for (const sp of [1, 2, 4]) expect(rollTiming(sp).hopAt - rollTiming(sp).landAt).toBeGreaterThanOrEqual(150);
   });
-  it('autopilot at ×4 lands at once; reduced motion swaps the face at once', () => {
-    expect(rollTiming(4).landAt).toBe(0);
-    expect(rollTiming(4).hopAt).toBe(120);
-    expect(rollTiming(1, { hand: true, reduced: true })).toEqual({ throwMs: 0, tumbleMs: 0, landAt: 0, hopAt: 300 });
+  it('autopilot rolls play the same animation at their speed (no instant landing); reduced motion: the face alone for 400 ms', () => {
+    expect(rollTiming(4)).toEqual(rollTiming(4, { hand: true }));
+    expect(rollTiming(4).landAt).toBeGreaterThan(0);
+    expect(rollTiming(1, { hand: true, reduced: true })).toEqual({ throwMs: 0, tumbleMs: 0, landAt: 0, hopAt: 400 });
   });
-  it('the die settles well before the walk: 120 ms at ×1 (was 400–700 ms)', () => {
-    const t = rollTiming(1, { hand: true });
-    expect(t.hopAt - t.landAt).toBe(120);
+  it('the hero steps tile by tile: about 180 ms a tile at ×1, 2× no more than 1.6× faster', () => {
+    expect(stepMs(1)).toBe(180);
+    expect(stepMs(2)).toBe(113);
+    expect(stepMs(1) / stepMs(2)).toBeLessThanOrEqual(1.6);
+    expect(stepMs(4)).toBe(stepMs(2));
   });
 });
 
@@ -51,10 +56,10 @@ describe('<RaidDie>', () => {
     const stage = host.querySelector('.v5-dice-stage')!;
     expect(stage.classList.contains('is-flat')).toBe(true);
     expect(stage.getAttribute('data-settled')).toBe('false');
-    expect(stage.getAttribute('data-tumble-ms')).toBe('880');
+    expect(stage.getAttribute('data-tumble-ms')).toBe('600');
     expect(host.querySelector('.v5-dice-result')).toBeNull(); // no spoiler mid-tumble
     expect(heard).toContain('dice_shake');
-    await rAct(async () => { vi.advanceTimersByTime(890); });
+    await rAct(async () => { vi.advanceTimersByTime(610); });
     expect(stage.getAttribute('data-settled')).toBe('true');
     expect(host.querySelector('.v5-dice-result')!.textContent).toBe('5');
     expect(host.querySelectorAll('.v5-die i.on')).toHaveLength(5);

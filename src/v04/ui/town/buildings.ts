@@ -56,7 +56,7 @@ export const PART_MOTION: Record<string, PartMotion> = {
   smoke: { motion: 'smoke' }, steam: { motion: 'smoke' }, rise: { motion: 'smoke' },
   dial: { motion: 'cycle', slow: true }, mug: { motion: 'cycle', slow: true }, timeclock: { motion: 'cycle', slow: true }, awning: { motion: 'cycle', slow: true },
   temp: { motion: 'cycle', slow: true }, flag: { motion: 'cycle' }, sparks: { motion: 'cycle' }, drift: { motion: 'cycle', slow: true },
-  stamp: { motion: 'busy' }, drawer: { motion: 'busy' },
+  stamp: { motion: 'busy' }, drawer: { motion: 'busy' }, shred: { motion: 'busy' }, // A1 (S7, 2026-12-27): the Events shredder (#144) runs only while rewards wait
   notes: { motion: 'state' }, crates: { motion: 'state' }, cots: { motion: 'state' }, envelope: { motion: 'state' }, desks: { motion: 'state' }, frames: { motion: 'state' },
 };
 export const partMotion = (name: string): PartMotion => PART_MOTION[name] ?? { motion: 'cycle' };
@@ -79,6 +79,17 @@ export const townPiece = (id: string): TownPieceArt | undefined =>
   ART_LIBRARY.town?.[id] ?? (id !== 'lot' && townArtUrl(id) ? REPAINT_CANVAS : undefined);
 /** The art a place draws: the S repaint's single `memo` facade replaces the Notice Board (and the Archive) when it lands. */
 export const artIdOf = (id: TownArtId | 'lot'): string => (id === 'noticeboard' && townPiece('memo') ? 'memo' : townPiece(id) ? id : 'lot');
+/**
+ * BL1 (Codex #171/#172, A1 2026-12-27): a building's facade for its level: `<art>-l3` for Lv 3–4, `<art>-l5` for Lv 5,
+ * on the master's canvas, ground line and sign. A stage not in the build falls back a stage, then to the master. `level`
+ * comes from the card's `lv`, which only `buildingLevels` sets (town/levels.ts), so with the switch off this is the master.
+ */
+export const stageArtId = (art: string, level?: number): string => {
+  if (!level || level < 3 || art === 'lot') return art;
+  const has = (s: string) => !!ART_LIBRARY.town?.[s] && !!townArtUrl(s);
+  if (level >= 5 && has(`${art}-l5`)) return `${art}-l5`;
+  return has(`${art}-l3`) ? `${art}-l3` : art;
+};
 /** A place whose own facade has not landed yet draws the lot as a neutral stand-in, its name on the blank board. */
 export const standsIn = (id: TownArtId | 'lot'): boolean => id !== 'lot' && artIdOf(id) === 'lot';
 

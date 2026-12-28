@@ -14,7 +14,8 @@ const atB11 = (gold: number): CompanyState => {
   const c = newPlayerCompany('intro-forge');
   return {
     ...c, gold,
-    dungeons: c.dungeons.map(d => (d.n === 1 ? { ...d, cleared: true } : d)),
+    // the post-clear sequence done: Pip runs the Basement (permanent); no empty Dungeon 2 waiting
+    dungeons: c.dungeons.map(d => (d.n === 1 ? { ...d, cleared: true, manager: { level: 1 } } : d)),
     intro: { ...c.intro!, beat: 'b11', marks: [BEAT_CARDS.clear, BEAT_CARDS.story, 'b9.supervisor'] },
   };
 };

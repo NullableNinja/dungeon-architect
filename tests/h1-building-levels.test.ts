@@ -157,9 +157,11 @@ describe('switch on', () => {
     const t = startBuildingUpgrade(at(3, price('mixer', 3) + 10, { mixer: 2 }), 'mixer', NOW);
     expect(t.gold).toBe(10);
     expect(buildingLevel(t, 'mixer')).toBe(2);
-    expect(buildingUpgrading(t, 'mixer')).toEqual({ to: 3, doneAt: NOW + 8 * 60_000 });
-    expect(finishBuildingUpgrades(t, NOW + 8 * 60_000 - 1)).toBe(t);
-    const fin = finishBuildingUpgrades(t, NOW + 8 * 60_000);
+    const ms = buildingTrack('mixer').find(l => l.level === 3)!.timerMs; // Q2's table (5 min at Q2-082)
+    expect(ms).toBeGreaterThan(0);
+    expect(buildingUpgrading(t, 'mixer')).toEqual({ to: 3, doneAt: NOW + ms });
+    expect(finishBuildingUpgrades(t, NOW + ms - 1)).toBe(t);
+    const fin = finishBuildingUpgrades(t, NOW + ms);
     expect(buildingLevel(fin, 'mixer')).toBe(3);
     expect(buildingUpgrading(fin, 'mixer')).toBeNull();
     expect(finishBuildingUpgrades(fin, NOW + 1e9)).toBe(fin);
@@ -175,7 +177,7 @@ describe('switch on', () => {
     expect(buildingLevel(now, 'tavern')).toBe(3);
   });
   it('the Town card line: next unlock and cost, the missing requirement, the timer, the top', () => {
-    expect(buildingCardLine(at(3, 0, { mixer: 2 }), 'mixer', NOW)).toBe(`Lv 2 → Lv 3 opens Rare recruits, Careers · ${abbreviate(price('mixer', 3))} gold`);
+    expect(buildingCardLine(at(3, 0, { mixer: 2 }), 'mixer', NOW)).toBe(`Lv 2 → Lv 3 opens Rare recruits and Careers · ${abbreviate(price('mixer', 3))} gold`); // h1-049: BL2's line
     expect(buildingCardLine(at(2, 0, { mixer: 2 }), 'mixer', NOW)).toBe('Lv 2 · Lv 3 needs Dungeon 3 cleared');
     const t = startBuildingUpgrade(at(4, 1e12, { tavern: 2 }), 'tavern', NOW);
     expect(buildingCardLine(t, 'tavern', NOW)).toBe('Lv 2 → Lv 3 · 10 min left');
@@ -209,7 +211,8 @@ describe('switch on', () => {
       const c = at(1, price('blacksmith', 2) + 50, { dungeons: 2 });
       const t = nextTask(c, NOW, TODAY, 12).find(x => x.id === 'expand:blacksmith')!;
       expect(t, nextTask(c, NOW, TODAY, 12).map(x => x.id).join(', ')).toBeTruthy();
-      expect(t.title).toBe('Expand the Blacksmith → Lv 2: Treasury, The Forge');
+      expect(t.title).toBe('Expand the Blacksmith → Lv 2: Furnace Annex'); // h1-049: the level's BL2 name
+      expect(t.why).toBe('Opens Treasury and The Forge.');
       expect(t.tier).toBe('upgrade');
       expect(t.sub).toBe(`${abbreviate(price('blacksmith', 2))} gold`);
       expect(t.go).toEqual({ apply: true });
@@ -217,7 +220,7 @@ describe('switch on', () => {
       expect(buildingLevel(after, 'blacksmith')).toBe(2);
       expect(nextTask(after, NOW, TODAY, 12).some(x => x.id.startsWith('expand:'))).toBe(false); // 50 gold left: nothing affordable
       const timed = nextTask(at(3, 1e12, { dungeons: 2, mixer: 2, blacksmith: 2, headoffice: 2, tavern: 2, noticeboard: 2 }), NOW, TODAY, 12).find(x => x.id.startsWith('expand:'))!;
-      expect(timed.sub).toMatch(/ gold · 8 min$/);
+      expect(timed.sub).toBe(`${abbreviate(timed.id === 'expand:dungeons' ? price('dungeons', 3) : price(timed.id.slice(7) as BuildingId, 3))} gold · ${buildingTrack(timed.id.slice(7) as BuildingId).find(l => l.level === 3)!.timerMs / 60_000} min`);
     });
     it('the cheapest ready building; not offered when unaffordable, unmet, busy, or mid-raid', () => {
       // Dungeons and Blacksmith Lv 2 cost the same at Clear 1: a tie goes to the building listed first.
@@ -337,3 +340,50 @@ describe('grandfathering: a save with no buildings slice', () => {
     } finally { setFeature('buildingLevels', null); }
   });
 });
+
+// H1 h1-049 (BL2 copy, Tommy approved; the lead's text in docs/proposals/bl2-copy.md on claude/v1-a1 c5872b52).
+describe('building-level copy (BL2)', () => {
+  beforeEach(() => setFeature('buildingLevels', true));
+  afterEach(() => setFeature('buildingLevels', null));
+  const LIMITS = { title: 24, opens: 64, flavour: 72, done: 110 };
+  it('all 24 levels carry a title, an "Opens …" line, a flavour line and a done memo, within the length limits', () => {
+    let n = 0;
+    for (const id of BUILDING_IDS) for (const l of buildingTrack(id)) {
+      n += 1;
+      for (const k of ['title', 'opens', 'flavour', 'done'] as const) {
+        expect(l[k], `${id} Lv ${l.level} ${k}`).toBeTruthy();
+        expect(l[k].length, `${id} Lv ${l.level} ${k}: "${l[k]}"`).toBeLessThanOrEqual(LIMITS[k]);
+        expect(l[k], `${id} Lv ${l.level} ${k}`).toBe(l[k].trim());
+      }
+      expect(l.opens, `${id} Lv ${l.level}`).toMatch(/^Opens /);
+      expect(l.flavour, `${id} Lv ${l.level}`).toMatch(/[.!?]$/);
+      expect(l.done, `${id} Lv ${l.level}`).toMatch(/[.!?]$/);
+    }
+    expect(n).toBe(24);
+  });
+  it('verbatim from the source, with the lead\'s two edits to Notice Board Lv 3', () => {
+    const lv = (id: BuildingId, level: number) => buildingTrack(id).find(l => l.level === level)!;
+    expect(lv('mixer', 3)).toMatchObject({ title: 'Talent Agency', opens: 'Opens Rare recruits and Careers', flavour: 'We expanded the search. The benefits are still under review.', done: 'Rare recruits can now appear. Eligible monsters can choose a career.' });
+    expect(lv('headoffice', 4).title).toBe("Directors' Chamber");
+    expect(lv('noticeboard', 3)).toMatchObject({ title: 'Events Desk', opens: 'Opens Live events', done: 'The Notice Board can now post live events.' });
+    expect(lv('noticeboard', 3).opens).not.toMatch(/when enabled/);
+  });
+  it('the "New department opened" memo says the level\'s done memo with the switch on, the department\'s line with it off', async () => {
+    const { unlockLine, featureUnlock } = await import('../src/v04/engine/unlocks');
+    expect(unlockLine('careers')).toBe('Rare recruits can now appear. Eligible monsters can choose a career.');
+    expect(unlockLine('forge')).toBe('The Treasury and The Forge are open. Claim chests and upgrade your gear.');
+    expect(unlockLine('town')).toBe(featureUnlock('town').line); // no building level opens the Town
+    setFeature('buildingLevels', false);
+    expect(unlockLine('careers')).toBe(featureUnlock('careers').line);
+  });
+  it('levels completed between two states, with their copy (for a level that opens no department: Rare recruits, gear tiers…)', async () => {
+    const { levelsCompleted } = await import('../src/v04/engine/buildings');
+    const before = at(3, 1e9, { mixer: 4, blacksmith: 2 }), after = at(3, 1e9, { mixer: 5, blacksmith: 3 });
+    expect(levelsCompleted(before, after)).toEqual([
+      { building: 'mixer', level: 5, title: 'Succession Office', done: 'Mergers can now produce Legendary monsters.', opensDepartment: false },
+      { building: 'blacksmith', level: 3, title: 'Locked Toolroom', done: 'Treasury chests can now contain tier 3 gear.', opensDepartment: false },
+    ]);
+    expect(levelsCompleted(after, after)).toEqual([]);
+  });
+});
+

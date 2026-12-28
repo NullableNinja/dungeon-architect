@@ -23,12 +23,14 @@ import { abbreviate } from './format';
 import { lostDungeon } from './lostDungeon';
 import { costText, dname, frontierOf, nextSteps, type NextStep } from './nextStep';
 import { nextRaidOdds, oddsDeferrals } from './odds';
-import { relocateSource, relocateTeam } from './staffing';
+import { bringStars, relocateSource, relocateTeam, starsToBring } from './staffing';
 import { stationedIn } from './dungeon';
 import { visitReadyToFile } from './siteVisitSave';
 import { envelopesHeld, letterAwaiting, openBlock, openEnvelope } from './boardMeeting';
 import { BOSS_GATES } from './types';
-import { BUILDING_NAME, bestExpansion, buildingUpgrading, dueUpgrade, finishBuildingUpgrades, startBuildingUpgrade } from './buildings'; // H1 h1-035 docs/92
+import { raidPot } from './data05'; // H1 h1-045: the replay's pot
+import { dismissOutcome, startRaid } from './raid'; // H1 h1-045: Replay for gold
+import { buildingsTable } from './buildingsCore'; // H1 h1-035 docs/92 (h1-040: the table and its tasks load lazily)
 
 export type TaskTier = 'resume' | 'loss' | 'risky' | 'claim' | 'upgrade' | 'raid';
 /** A NextStep (so `runStep` runs it unchanged) with GO's two lines and the rule that ranked it. */
@@ -87,6 +89,10 @@ function build(c: CompanyState, now: number, today: string, max: number): Task[]
   const seen = new Set<string>();
   const add = (t: Task | null | undefined) => { if (t && !seen.has(t.id) && out.length < max) { seen.add(t.id); out.push(t); } };
   const d = frontierOf(c);
+  // H1 h1-045 (the lead, from Tommy's Basement clear): a dungeon just opened with nobody on duty. GO walks the post-clear
+  // sequence (the cleared dungeon's supervisor, then posting anyone idle, then staffing the new dungeon) and never
+  // offers the new dungeon's raid, a Risky fix or moving the old crew while it stands empty.
+  const postClear = !c.raid && !d.cleared && c.dungeons.some(x => x.cleared) && !stationedIn(d).some(uid => c.monsters.some(m => m.uid === uid));
   // The engine's rows (free blockers, claims, the paid fixes), from which every rule below picks.
   let rows: NextStep[] = [];
   try { rows = nextSteps(c, now, today, 12); } catch { rows = []; }
@@ -101,7 +107,7 @@ function build(c: CompanyState, now: number, today: string, max: number): Task[]
   const lost = c.raid ? null : lostDungeon(c);
   if (lost !== null) { const fix = lossFix(c, lost); if (fix) add(adviceTask(fix, 'loss', 'Moves the odds most.')); }
   // 3. Risky: a free power fix, else the best fix.
-  if (!c.raid && lost === null && risky(c, d)) {
+  if (!c.raid && lost === null && !postClear && risky(c, d)) {
     const free = rows.find(s => FREE_POWER.test(s.id));
     if (free) add(task(free, 'risky'));
     else { let best: Advice | undefined; try { best = getStronger(c, d.n, 1).find(a => a.kind !== 'replay'); } catch { best = undefined; } if (best) add(adviceTask(best, 'risky', 'The next raid reads Risky.')); }
@@ -115,21 +121,43 @@ function build(c: CompanyState, now: number, today: string, max: number): Task[]
   // cannot be opened yet (a directive still in force), so it can never loop on it.
   else if (env > 0 && !openBlock(c, now)) { const t = `Open ${env === 1 ? 'a sealed envelope' : `${env} sealed envelopes`}`; add({ id: 'board-envelope', text: t, title: t, why: 'A directive for your next 3 raids. It never expires.', cost: 'Free', free: true, go: { apply: true }, apply: x => { try { return openEnvelope(x, Date.now()); } catch { return x; } }, sub: 'Board Meeting', tier: 'claim' }); }
   for (const s of rows) if (CLAIM.test(s.id)) add(task(s, 'claim'));
-  // H1 h1-035 (docs/92): a building whose timer ran out and that no tick has finished yet (the clock alone never acts).
-  const due = dueUpgrade(c, now);
-  if (due) { const to = buildingUpgrading(c, due)!.to; const t = `Open the ${BUILDING_NAME[due]} Lv ${to}`; add({ id: `building-done:${due}`, text: t, title: t, why: 'The expansion is finished.', cost: 'Free', free: true, go: { apply: true }, apply: x => finishBuildingUpgrades(x, Date.now()), sub: 'Free', tier: 'claim' }); }
-  // H1 h1-035 (docs/92): the cheapest building ready to expand, first among the upgrades (below loss, Risky and resume,
-  // above free power). Never during a raid.
-  const grow = c.raid ? null : bestExpansion(c, now);
-  if (grow) { const t = `Expand the ${BUILDING_NAME[grow.id]} → Lv ${grow.next.level}: ${grow.next.label}`; const id = grow.id; add({ id: `expand:${id}`, text: t, title: t, why: `Opens ${grow.next.label}.`, cost: `${abbreviate(grow.next.cost)} gold`, free: false, go: { apply: true }, apply: x => { try { return startBuildingUpgrade(x, id, Date.now()); } catch { return x; } }, sub: `${abbreviate(grow.next.cost)} gold${grow.next.timerMs > 0 ? ` · ${Math.round(grow.next.timerMs / 60_000) >= 60 ? `${Math.round(grow.next.timerMs / 3_600_000)} h` : `${Math.round(grow.next.timerMs / 60_000)} min`}` : ''}`, tier: 'upgrade' }); }
+  // H1 h1-035 (docs/92): a finished expansion to open (a claim), then the cheapest one ready, first among the upgrades
+  // (below loss, Risky and resume; above free power), never during a raid. Built by the lazy table (h1-040).
+  const bt = buildingsTable();
+  let grow: Task | null = null;
+  if (bt) { const b = bt.tasks(c, now); if (b.done) add(b.done); grow = c.raid ? null : b.expand; }
+  if (grow) add(grow);
   // 5. Upgrades: a registered source's task first (h1-027), free power, the Branch buy that pays back soonest, then the
   // best affordable paid fix.
   let extra: SourceTask | null = null;
   try { extra = c.raid ? null : source?.(c) ?? null; } catch { extra = null; }
   if (extra) add({ id: extra.id, text: extra.title, title: extra.title, why: extra.why, cost: 'Free', free: true, go: extra.go, sub: extra.sub, tier: 'upgrade' });
+  if (postClear) {
+    // The post-clear sequence, one step at a time: the supervisor, anyone idle posted, then a hire for the new dungeon;
+    // short of gold for that hire, a replay of a cleared dungeon earns it.
+    for (const s of rows) if (/^supervisor-permanent:/.test(s.id)) add(task(s, 'upgrade'));
+    const mgr = c.dungeons.some(x => x.cleared && !x.manager) ? branchTask(c, now) : null;
+    if (mgr?.id.startsWith('branch:hire:')) add(mgr);
+    // H1 h1-050 (Q2-087, "best forward"): the company's best monsters move to the new dungeon; the old one keeps as full a
+    // crew as the rest allows. The step after the supervisor, ahead of posting idle monsters or hiring.
+    const stars = starsToBring(c, d.n);
+    if (stars.length) { const t = `Bring your stars to ${dname(d)}`, at = d.n; add({ id: `stars:${at}`, text: t, title: t, why: `Your ${stars.length === 1 ? 'strongest monster moves' : `${stars.length} strongest monsters move`} to ${dname(d)}, boss rooms first. The desks they leave are refilled from the break room.`, cost: 'Free', free: true, go: { apply: true }, apply: x => { try { return bringStars(x, at, Date.now()); } catch { return x; } }, sub: 'Free', tier: 'upgrade' }); }
+    for (const s of rows) if (s.id === 'post-idle') add(task(s, 'upgrade'));
+    const hireRow = rows.find(s => s.id === 'free-hire' || s.id === 'advice:hire');
+    if (hireRow) { const t = `Staff ${dname(d)}`; add({ ...task(hireRow, 'upgrade', hireRow.cost), id: `staff:${d.n}`, text: t, title: t, why: `${dname(d)} has nobody on duty. A new hire takes its first open desk; your ${dname(c.dungeons.filter(x => x.cleared).at(-1)!)} crew stays with its supervisor.` }); }
+    else add(replayTask(c, d.n));
+    return out; // no raid while it stands empty: Defend comes back once someone is posted
+  }
   for (const s of rows) if (FREE_POWER.test(s.id)) add(task(s, 'upgrade'));
   if (out.length < max) add(branchTask(c, now));
   if (out.length < max && !extra?.replacesPaid) { for (const s of rows) if (s.id.startsWith('advice:') && !s.free) { add(task(s, 'upgrade', s.cost)); break; } }
+  // H1 h1-045 (the lead, Tommy couldn't find it): short of gold for anything useful (no paid upgrade on offer), replay a
+  // cleared, staffed dungeon for gold. Below loss, Risky and resume; above starting the frontier's raid, unless that
+  // raid already reads Likely win (it pays more than any replay).
+  if (!c.raid && out.length < max && !out.some(t => !t.free && t.tier === 'upgrade')) {
+    const o = d.cleared ? null : nextRaidOdds(c, d.n);
+    if (!o || oddsBand(o.win) < 2) add(replayTask(c, d.n));
+  }
   // 6. Start the next raid.
   if (!c.raid && out.length < max) {
     add({ id: `defend:${d.n}`, text: `Defend ${dname(d)}`, title: `Defend ${dname(d)}`, why: 'Every raid pays and trains the crew.', cost: 'Free', free: true, go: { defend: true }, sub: 'Next raid', tier: 'raid' });
@@ -152,12 +180,30 @@ export function branchTask(c: CompanyState, now: number): Task | null {
     go: { apply: true }, apply: x => { try { return levelAllPlan(x, 1, Date.now(), 1).after; } catch { return x; } } };
 }
 
+/**
+ * H1 h1-045: "Replay <dungeon> for gold": the best gold dungeon among the cleared, staffed ones below `n`. A raid's pot
+ * grows with depth and every raid takes about as long, so the deepest staffed one pays the most gold a minute.
+ */
+export function replayTask(c: CompanyState, n: number): Task | null {
+  if (c.raid) return null;
+  const staffed = (x: DungeonState) => stationedIn(x).some(uid => c.monsters.some(m => m.uid === uid));
+  const best = c.dungeons.filter(x => x.n < n && x.cleared && staffed(x)).sort((a, b) => b.n - a.n)[0];
+  if (!best) return null;
+  const t = `Replay ${dname(best)} for gold`, at = best.n;
+  return { id: `replay:${at}`, text: t, title: t, why: `${dname(best)} is cleared and staffed: every replay pays gold and trains the crew, and it is a safe win.`, cost: 'Free', free: true, sub: `About ${abbreviate(raidPot(at, 1, false))} gold a raid`,
+    go: { apply: true }, apply: x => { try { return startRaid(x.lastOutcome ? dismissOutcome(x) : x, at); } catch { return x; } }, tier: 'upgrade' };
+}
+
 /** Q1-006: a new dungeon stands empty and a team can move in: one tap relocates it (the Now card, GO, the statement). */
 export function relocateStep(c: CompanyState): NextStep | null {
   const fresh = c.raid ? undefined : [...c.dungeons].reverse().find(x => stationedIn(x).length === 0);
   const from = fresh ? relocateSource(c, fresh.n) : null;
   if (!fresh || from === null) return null;
   const src = c.dungeons.find(x => x.n === from)!, to = fresh.n;
+  // H1 h1-045 (Tommy, after clearing the Basement; the lead's ruling): a cleared dungeon keeps its crew under its
+  // supervisor, so nothing ever suggests moving it out. The source is always the cleared dungeon before the new one, so
+  // this row is retired; relocation stays a manual move (Home's Relocate and the staffing board).
+  if (src.cleared) return null;
   return { id: `relocate:${to}`, text: `Relocate the team from ${dname(src)}`, why: `${dname(fresh)} has nobody on duty. One tap moves the ${dname(src)} team in, strongest to the Heart first.`,
     cost: 'Free', free: true, go: { apply: true }, apply: x => { try { return relocateTeam(x, from, to, Date.now()); } catch { return x; } } };
 }
