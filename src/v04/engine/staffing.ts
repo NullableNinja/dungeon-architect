@@ -427,3 +427,43 @@ export function bossMoveCandidate(c: CompanyState, n: number, raidHp: Record<str
   }
   return null;
 }
+
+/**
+ * H1 h1-050 (Q2-087, the lead's "best forward" ruling): after a clear, the company's best monsters move to the new
+ * dungeon ("Bring your stars"); every other dungeon keeps as full a crew as the rest of the company allows.
+ * - The stars: the strongest monsters by `monsterPower` (merged and geared ones rank by their power), as many as `to`
+ *   has desks. Endless-held monsters and ended trials never move.
+ * - `to` keeps the stars it already has; anyone else posted there steps off, and the stars are seated, boss rooms first.
+ * - The desks the stars left are refilled from the break room (those who stepped off, then anyone idle), deepest
+ *   dungeon first; with `flatHires` (S3) a registered refill then fills what is still empty with free commons.
+ * - A supervised dungeon banks its income before it changes (as `relocateTeam` does).
+ */
+export function bringStars(c: CompanyState, to: number, now: number): CompanyState {
+  if (busy(c, to)) return c;
+  const target = dungeonOf(c, to);
+  const desks = postsOf(target).reduce((t, post) => t + capacity(target, post, c), 0);
+  if (desks <= 0) return c;
+  const movable = c.monsters.filter(m => !endlessHolds(c, m.uid) && !trialOver(c, m.uid) && !lockedByRaid(c, m.uid));
+  const stars = strongestFirst(c, movable.map(m => m.uid)).slice(0, desks);
+  const sources = [...new Set(stars.map(uid => postOf(c, uid)?.n).filter((n): n is number => n !== undefined && n !== to))];
+  let next = c;
+  for (const n of sources) if (dungeonOf(next, n).manager && !busy(next, n)) next = claimIncome(next, n, now, addXp);
+  // Clear `to` of anyone who is not a star, then seat the stars (the ones already there keep their desks' order).
+  for (const post of postsOf(dungeonOf(next, to))) next = station(next, to, post, atPost(dungeonOf(next, to), post).filter(uid => stars.includes(uid)));
+  const already = new Set(stationedIn(dungeonOf(next, to)));
+  next = seat(next, to, stars.filter(uid => !already.has(uid)));
+  for (const n of [...sources].sort((a, b) => b - a)) if (!busy(next, n)) next = autoStaff(next, n);
+  return starRefill ? starRefill(next, sources) : next;
+}
+/** S3's `flatHires` refill: fills the desks still empty in `dungeons` with free commons. Registered while it is on. */
+let starRefill: ((c: CompanyState, dungeons: number[]) => CompanyState) | null = null;
+export function registerStarRefill(fn: ((c: CompanyState, dungeons: number[]) => CompanyState) | null): void { starRefill = fn; }
+/** What `bringStars` would move: the stars that are not in `to` yet (none: nothing to bring). */
+export function starsToBring(c: CompanyState, to: number): string[] {
+  if (busy(c, to)) return [];
+  const target = dungeonOf(c, to);
+  const desks = postsOf(target).reduce((t, post) => t + capacity(target, post, c), 0);
+  const movable = c.monsters.filter(m => !endlessHolds(c, m.uid) && !trialOver(c, m.uid) && !lockedByRaid(c, m.uid));
+  const here = new Set(stationedIn(target));
+  return strongestFirst(c, movable.map(m => m.uid)).slice(0, desks).filter(uid => !here.has(uid));
+}

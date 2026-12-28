@@ -39,10 +39,10 @@ test('in a raid the toast waits out the Incident Report, then sits under the sta
   const toast = page.locator('.ds-toast');
   await expect(toast).toBeVisible();
   await page.waitForTimeout(300); // its place settles with the board
-  // S7's calm raid (docs/96, raidCalm: on in preview) has no status band and no ticker: the board starts where the band
-  // was. So the toast is measured against the board's top, and against the band and the ticker when they are there.
+  // S7's calm raid (docs/96, raidCalm: on in preview) swaps the status band for its calm band (.rc-band) and has no
+  // ticker. The toast is measured against the board's top and under whichever band is there.
   const box = async sel => ((await page.locator(sel).count()) ? page.locator(sel).first().boundingBox() : null);
-  const [t, board, status, dock, ticker] = await Promise.all([toast.boundingBox(), box('.v5-board-wrap'), box('.rr-status'), box('.v5-raid-controls'), box('.rr-ticker')]);
+  const [t, board, status, dock, ticker] = await Promise.all([toast.boundingBox(), box('.v5-board-wrap'), box('.v5-raid :is(.rr-status, .rc-band)'), box('.v5-raid-controls'), box('.rr-ticker')]);
   expect(t.y, 'at the top of the board').toBeGreaterThanOrEqual(board.y);
   if (status) expect(t.y, 'under the status band').toBeGreaterThanOrEqual(status.y + status.height);
   expect(overlap(t, dock), 'not over Roll / Autopilot').toBe(false);

@@ -36,15 +36,15 @@ describe('the board at 1×, battles at 2× (the lead\'s correction, Tommy: "1× 
 });
 
 describe('1× for the whole walkthrough', () => {
-  it('Speed is hidden and 2× / 4× closed at every beat; the old "Tap 2×" mark is gone; after the walkthrough they open', () => {
+  it('the board\'s Speed is hidden and 2× / 4× closed at every beat; after the walkthrough they open', () => {
     for (const beat of BEAT_IDS) {
       const c = { ...fresh(), intro: { beat } };
       expect(introAllows(c, 'speed_2x'), beat).toBe(false);
       expect(introAllows(c, 'speed_4x'), beat).toBe(false);
       expect(introRaidChrome(c).speed, beat).toBe(true);
     }
-    expect(coachMark('b1b.speed')).toBeUndefined();
-    expect(COACH_MARKS.some(m => m.target === 'speed')).toBe(false);
+    expect(COACH_MARKS.some(m => m.target === 'speed')).toBe(false); // nothing points at the board's speed
+    expect(coachMark('b1b.speed')).toMatchObject({ target: 'battle-speed' }); // docs/95: battles keep their own Speed
     const after = skipIntro(fresh());
     expect(introAllows(after, 'speed_2x')).toBe(true);
     expect(introRaidChrome(after).speed).toBe(false);
@@ -77,7 +77,7 @@ describe('no dead ends', () => {
     expect(go(c)).toBe('intro-hire');
     // raid 1's statement opens on the Dungeons page, where GO is otherwise Defend: the walkthrough's task still leads
     expect(goTaskOf(c, defendState(c), 0, '2026-12-27', { room: 'dungeons' }).task.id).toBe('intro-hire');
-    expect(goTaskOf(c, defendState(c), 0, '2026-12-27', { room: 'crew' }).task.id).toBe('defend'); // on the Mixer the marks take over
+    expect(goTaskOf(c, defendState(c), 0, '2026-12-27', { room: 'crew' }).task.id).toBe('intro-hire'); // on the Mixer too: GO never offers Defend past the hire
     expect(ids(c)).toContain('b4.go');
     expect(introSelectors(coachMark('b4.go')!.target)).toContain('nav.k-gobar .k-gobar-go[data-go="intro-hire"]');
   });
@@ -109,6 +109,7 @@ describe('no dead ends', () => {
     const empty = Object.entries(d1.rooms).find(([, staff]) => staff.length === 0)![0];
     expect(coachSelectors(c, 'empty-room')).toContain(`[data-post="room:${empty}"]`);
     expect(coachSelectors(c, 'roll')).toEqual(introSelectors('roll'));
+    expect(coachSelectors(c, 'mixer-recruit')[0]).toBe('[data-mixer] #mx-recruit [data-candidate] .v4-buy:not([disabled])'); // the Hire button, not the card
   });
   it('then Might (GO opens Head Office), then GO is Defend with "Tap GO to defend"', () => {
     const c = { ...afterRaid1(), intro: { beat: 'b5' as const } };

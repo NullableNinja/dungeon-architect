@@ -8,7 +8,7 @@ import { hire } from '../src/v04/engine/actions';
 import { newDungeon } from '../src/v04/engine/dungeon';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import {
-  BEAT_CARDS, BEAT_IDS, COACH_LINE_MAX, COACH_MARKS, COACH_TARGETS, INTRO_FEATURES, INTRO_OPENS, cardDue, coachDue, coachLine, dueCoach, dueCoaches,
+  BEAT_CARDS, BEAT_IDS, COACH_LINE_MAX, POPUP_LINE_MAX, COACH_MARKS, COACH_TARGETS, INTRO_FEATURES, INTRO_OPENS, cardDue, coachDue, coachLine, dueCoach, dueCoaches,
   establishedCompany, introActive, introAllows, introBeat, introSync, introTabVisible, markIntro, repairIntro, skipIntro,
 } from '../src/v04/engine/intro';
 
@@ -163,7 +163,7 @@ describe('switch on', () => {
   it('a stale coach mark is dropped once its beat has passed', () => {
     let c = markIntro(fresh(), BEAT_CARDS.premise);
     c = playRaid(c, true); // b1.roll never closed
-    expect(dueCoach(c)?.id).toBe('b2.go'); // its own beat's line (no dead end after raid 1), not the stale Roll line
+    expect(dueCoach(c)?.id).toBe('b3.between'); // its own beat's line (docs/95: Pip's "between raids" pop-up), not the stale Roll line
     expect(coachDue(c, 'roll')).toBeNull();
   });
 
@@ -188,7 +188,7 @@ describe('switch on', () => {
   it('b4 names the hire waiting for a post', () => {
     const c = fresh();
     const m = COACH_MARKS.find(x => x.id === 'b4.post')!;
-    expect(coachLine(c, m)).toBe('Tap the empty room to post your hire.');
+    expect(coachLine(c, m)).toBe('Tap the empty room to post your hire. First day on the job: be gentle.');
   });
 });
 
@@ -206,7 +206,7 @@ describe('repairIntro', () => {
 describe('the data contract', () => {
   it('every coach line fits one line (R3), every mark has a known beat and target, ids are unique', () => {
     for (const m of COACH_MARKS) {
-      expect(m.line.replace('{name}', 'Fizzle Wobbleton').length).toBeLessThanOrEqual(COACH_LINE_MAX);
+      expect(m.line.replace('{name}', 'Fizzle Wobbleton').length).toBeLessThanOrEqual(m.kind === 'popup' ? POPUP_LINE_MAX : COACH_LINE_MAX);
       expect(BEAT_IDS).toContain(m.beat);
       expect(COACH_TARGETS).toContain(m.target);
     }
@@ -231,6 +231,9 @@ describe('slice 2 additions', () => {
     let c = introSync(withD1({ ...markIntro(fresh(), BEAT_CARDS.premise), lastOutcome: null }, { cleared: true, raidsWon: 5 }));
     c = markIntro(c, BEAT_CARDS.story);
     expect(introBeat(c)).toBe('b11');
+    // the lead's post-clear sequence: Pip takes the Basement first (the supervisor's Collect line follows)
+    expect(dueCoach(c)?.id).toBe('b9.pipsup');
+    c = introSync(withD1(c, { manager: { level: 1 } as never }));
     expect(dueCoach(c)?.id).toBe('b9.supervisor');
     c = markIntro(c, 'b9.supervisor');
     // Tommy's "two sides": the hero side (the adventurers' Tavern) arrives with the Ready prompt.
