@@ -13732,6 +13732,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - `SAVE_EPOCH = 2` in every written envelope. A stored save with no or a lower epoch is copied to `dungeon-architect:v04:company:pre-epoch-2` and removed; the game starts fresh (intro). Settings kept. Same for the preview's prefixed key (its shim). Old backups and save codes are refused with a plain message. All golden/soak fixtures and inline test envelopes carry `epoch: 2`.
 - Evidence: tsc 0; v1-save-epoch 8 passed; vitest 4255 passed (2 load timeouts that pass alone); live e2e phone+small 179 passed, the 5 load failures 8/8 on re-run. [Work log](worklogs/claude/20261227-claude-v1-e6-033.md).
 
+<!-- change: 20261227-claude-s6-052 -->
+### 20261227-claude-s6-052 — S6: locked A to Z rows meet 4.5:1 (no fade; S7's preview sweep with building levels)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` (fast-forwarded to v1-build f2e33a87) → S7, I1.
+- S7: in preview with H1's buildingLevels on, axe flagged the Everything, A to Z locked rows' caption (`div[data-locked] > small`) at 3.81:1, because `.v10-index-row.locked` faded the row to opacity .8.
+- system.css (system/**, held by S6 while R6 has no session): the fade is removed; the dashed outline still marks the row as locked. The caption's --ds-text-2 (#4e586f) on the paper (#f5e8cf) is 5.87:1.
+- Gates: v1-system-lint and v10-navigation 64 passed. [Work log](worklogs/claude/20261227-claude-s6-052.md).
 
 
 
@@ -14566,6 +14572,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - Roll dice tappable at 360×740;
   - captures: `worklogs/claude/20261227-claude-v1-a1-041-shots/`.
   - [Work log](worklogs/claude/20261227-claude-v1-a1-041.md).
+
+<!-- change: 20261227-claude-s6-053 -->
+### 20261227-claude-s6-053 — S6: merge claude/v1-build (round after v0.36); keep the unfaded locked A to Z row
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6`. Merged `claude/v1-build`. Conflicts: the ledger keeps both sides; system.css keeps s6-052's `.v10-index-row.locked` with no opacity (the base still had the old line). No other change. [Work log](worklogs/claude/20261227-claude-s6-053.md).
 <!-- change: 20261226-claude-v1-town-071 -->
 ### 20261226-claude-v1-town-071 — Town card actions wrap instead of overflowing; names step down below 390 px
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on Q3's overflow report at 360×740.
@@ -14670,13 +14680,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - bundle: entry 558,388 / 575,000, liveJs 831,215 / 950,000, allJs 958,313 / 1,100,000;
   - captures: `worklogs/claude/20261227-claude-v1-a1-045-shots/`.
   - [Work log](worklogs/claude/20261227-claude-v1-a1-045.md).
-
-<!-- change: 20261227-claude-s6-052 -->
-### 20261227-claude-s6-052 — S6: locked A to Z rows meet 4.5:1 (no fade; S7's preview sweep with building levels)
-- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` (fast-forwarded to v1-build f2e33a87) → S7, I1.
-- S7: in preview with H1's buildingLevels on, axe flagged the Everything, A to Z locked rows' caption (`div[data-locked] > small`) at 3.81:1, because `.v10-index-row.locked` faded the row to opacity .8.
-- system.css (system/**, held by S6 while R6 has no session): the fade is removed; the dashed outline still marks the row as locked. The caption's --ds-text-2 (#4e586f) on the paper (#f5e8cf) is 5.87:1.
-- Gates: v1-system-lint and v10-navigation 64 passed. [Work log](worklogs/claude/20261227-claude-s6-052.md).
 
 <!-- change: 20261227-claude-v1-i1-065 -->
 ### 20261227-claude-v1-i1-065 — I1: the e2e gate gains a 360×740 project (small740), the lead's order; S6 04ca6ad8 merged; S7 e3dabbef held for size (+1.5 KB entry)
@@ -14979,3 +14982,26 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-s5-079 — S5 (E6's first-run b): the "Auto rolls for you" mark is board only: never over a battle or a covered chip, and it follows the chip's live rect
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Built on E6's 6247122a (merged). (c) has no repro yet.
 - typecheck 0; vitest 4,474 passed, 0 failed; e2e phone 11 passed. [Work log](worklogs/claude/20261228-claude-v1-s5-079.md).
+
+<!-- change: 20261227-claude-s6-054 -->
+### 20261227-claude-s6-054 — S6: Replay is a cleared dungeon's main action, always there (lead-routed from S2); the Handbook says where it is
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` (merged claude/v1-ui 8e8fa7bf) → I1, lead. The lead's rulings after Tommy couldn't find Replay.
+- The cause: DungeonChips hid the Replay chip unless crew were posted and no raid was on anywhere. On every save below the frontier the cleared dungeons stand empty (20h: D1–D12 all 0), and the chip row scrolled it off-screen.
+- New ui/dungeons/ReplayAction.tsx, a big cream KitButton above the chips on any cleared dungeon (not the frontier, not mid-raid there):
+  - "Replay <dungeon> · ~N gold a raid" (the replay party's pot); one tap starts the replay.
+  - No crew posted: "Replay · post a crew first", which opens that dungeon's staffing tray.
+  - A raid on elsewhere: a choice. "Resume the D2 raid" reopens it (DungeonsScreen onRaidOpen). "Leave the D2 raid and replay <dungeon>" uses abandonRaid, then startRaid. The sheet says what leaving costs from leavePreview: it counts as a loss, what the party carries out, no consolation pay. Mid-fight, Leave is refused with its reason.
+- DungeonChips (S2's file): the Replay chip is gone; Replay is never in the row.
+- dungeonsfirst.css (system/**): the chip row wraps (no sideways scroll); chips grow to fill each line, none wider than half the row.
+- HomeScreen and DungeonsScreen: `onResume` threaded through; the fallback layout's old "Replay raid" button is the same ReplayAction.
+- Handbook: the Replay glossary entry, delivered and placeholder (each 110 characters or fewer), now says to open the dungeon on Dungeons and tap the big Replay button.
+- Ledger: removed a duplicated 20261227-claude-s6-052 entry from the v1-ui merge.
+- Gates: tsc 0; v1-replay-action 5 passed; help tests 127 passed; e2e replay.e2e.mjs 6 passed (phone, small, small740). [Work log](worklogs/claude/20261227-claude-s6-054.md).
+
+<!-- change: 20261227-claude-s6-055 -->
+### 20261227-claude-s6-055 — S6: chip row scrolls again (wrapping broke the 55% board-first guard); Replay stays the main action above it
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, lead.
+- The full e2e on e6249a8b failed dungeons-first :88 and :99 on phone, small and small740. These open the frontier (no Replay button there). The wrapped chip row (three or four lines) took the board to 49.8–53.7% of the screen, under the 55% board-first guard (61% measured before).
+- The guard isn't weakened. The row is back to one sideways-scrolling line. Replay stays the page's main action above it (never a chip), so it is never off-screen. The lead to rule on the remaining "no chip off-screen": wrap with a lower guard, a "More" chip, or fewer chips.
+- Tests: the unit test keeps "never a chip"; replay.e2e checks Replay is above the chips and fully on screen.
+- Gates: v1-replay-action and lint 48 passed; replay plus dungeons-first e2e on phone, small and small740: 26 passed. [Work log](worklogs/claude/20261227-claude-s6-055.md).

@@ -1,10 +1,10 @@
 // S2 (Tommy's six buildings, the lead's brief): the Dungeons page is board first, and every tool that sat in the Office
-// sheet is a chip under the board: Chair, Supervisor, Staffing, Remodel, Projects, Replay, Investor Buyout (plus the
+// sheet is a chip under the board: Chair, Supervisor, Staffing, Remodel, Projects, Investor Buyout (plus the
 // Temp Agency until the Monster Mixer takes it as trial shifts, Market Intelligence, Divisions and Goals). Each chip
 // says its state and opens that tool's own sheet; there is no Office sheet any more.
 import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
-import { pendingIncome, stationedIn, type DungeonState } from '../../engine/dungeon';
+import { pendingIncome, type DungeonState } from '../../engine/dungeon';
 import { abbreviate } from '../../engine/format';
 import { directorName, directorsOf, findDirector } from '../../engine/directors';
 import { idleMonsters } from '../../engine/staffing';
@@ -13,7 +13,6 @@ import { buyoutShares } from '../../engine/buyout';
 import { activeDivision, divisionsUnlocked } from '../../engine/divisions';
 import { isInterim } from '../../engine/firstSession';
 import { isUnlocked } from '../../engine/unlocks';
-import { startRaid } from '../../engine/raid';
 import type { Act } from '../act';
 import { Drawer } from '../paper';
 import { play } from '../sound';
@@ -52,7 +51,6 @@ export function DungeonChips({ company, act, d, raidNo, total, isFrontier, now, 
   const claim = !!d.manager && (income.gold > 0 || income.souls > 0);
   const idle = idleMonsters(company).length;
   const offer = isUnlocked(company, 'buyout') ? buyoutShares(company) : null;
-  const replay = !isFrontier && stationedIn(d).length > 0 && !company.raid;
   // I2 / the lead: building levels on the board-first page take no board height: a chip here, the Expand section in its sheet
   const levels = useBuildingLevels();
   const sup = isInterim(d) ? 'Interim · 25%' : d.manager ? (claim ? `Collect ${abbreviate(income.gold)}` : `Lv ${d.manager.level}`) : d.cleared ? 'Hire' : 'Clear to hire';
@@ -66,7 +64,7 @@ export function DungeonChips({ company, act, d, raidNo, total, isFrontier, now, 
       {isUnlocked(company, 'remodel') && <Chip label="Remodel" value={raidHere ? 'Locked: raid on' : `${permitsLeft(d)} permits`} disabled={raidHere} onClick={onRemodel}
         attrs={{ 'data-dchip': 'remodel', 'data-remodel-open': true, 'aria-label': raidHere ? 'Remodel: locked during the raid' : undefined }} />}
       {activeDivision(company) === 'hq' && <ProjectsChip company={company} act={act} />}
-      {replay && <Chip label="Replay" value="Raid again" onClick={() => act(c => startRaid(c, d.n), 'card')} attrs={{ 'data-dchip': 'replay', 'aria-label': `Replay raid: Dungeon ${d.n}` }} />}
+      {/* S6 (lead): Replay is the page's main action above this row (dungeons/ReplayAction), never a chip */}
       {offer !== null && <Chip label="Investor Buyout" value={offer > 0 ? `Offer ${offer}` : 'No offer yet'} onClick={() => setSheet('buyout')} attrs={{ 'data-dchip': 'buyout' }} />}
       {isUnlocked(company, 'temp_agency') && <TempAgency company={company} act={act} n={d.n} />}{/* until the Monster Mixer's trial shifts */}
       <MarketIntelChip company={company} n={d.n} raidNo={raidNo} total={total} cleared={d.cleared} />
