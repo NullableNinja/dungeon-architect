@@ -10810,6 +10810,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-113 -->
+### 20261228-claude-demo1-113 — v0.36.10: I1 round 71 (9049ca36: H1 h1-051, S5 26be0548) on v0.36.9 live (612821ac); version 0.36.10
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On 5d93a468, fast-forwarded to the release branch's 612821ac (v0.36.9's live record).
+- Merged I1 9049ca36: H1 f7c005ad (h1-051: Bring your stars behind flatHires, refilling through S3's refillDesks) and S5 26be0548 (the inert token-motion module; the site-visit spec fix, already here). I1's fix-up is included: main.tsx drops S3's refill registration, and tests/s3-bring-stars follows h1-051. Only the ledger conflicted.
+- Not in: S2 2b03fed1 (I1 held it for full-load board-spec flakes); S7's townCompact:true (not pushed).
+- Checks:
+  - source and tests identical to 9049ca36 except demo1-109's raid-room tap fix;
+  - no file deleted;
+  - ledger ids of 612821ac and 9049ca36 present;
+  - work-log links 2038, 0 missing.
+- Version 0.36.9 → 0.36.10.
+- Evidence: tsc 0. Gates are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-113.md).
+
 <!-- change: 20261228-claude-demo1-112 -->
 ### 20261228-claude-demo1-112 — v0.36.9 (the lead's candidate): v0.36.8 + I1 round 70 (5d9dcf63) + S5's site-visit flake fix (26be0548); version 0.36.9
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). Local branch v0369b-wip on ea0f5edd (v0.36.8). The lead's order: build the candidate on I1 round 70, which carries E6 c6e7f7f2 (supersedes 7b700ca3: the b0.pip trim, the post-clear order, no grant), S3 aeac150c (the Bring your stars button and refill hook, behind flatHires), H1 2a9f34bb, S2 03fa8e67, K1 3890ae53, S6 a66c218c and I1's i1-072 Expand registration. The first v0.36.9 build (f43ff0e3, demo1-111 there) is the fallback.
