@@ -15042,3 +15042,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Entry JS 561,820 (−5,084); the headroom stays reserved. H1 is held for its I2 merge that reverts S5, S2 and E6 for s2-054, and S3 to rework to the lead's flatHires spec.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,554 passed, 0 failed; e2e phone + small + small740 318 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-070.md).
+
+<!-- change: 20261228-claude-v1-a1-048 -->
+### 20261228-claude-v1-a1-048 — A1: the Bestiary's art group joins K1's lazy groups (−214 B gzip; events stays eager)
+- Date: 2026-12-28 UTC. Actor: Claude (stream A1), on the lead's follow-up to 047. Branch `claude/v1-a1-artlazy`, on top of 12d03ca8, for I1.
+- `LAZY_GROUPS` (scripts/art-table.mjs) gains `bestiary`. Both Bestiary loaders (bestiary/previewEntry.tsx, BestiaryButton.tsx) now await `loadLazyArt()`.
+- `events` stays eager: the raid layer (RaidLayer.tsx, binIcon.tsx), in the entry chunk, draws its stickers and jackpots on raid tiles. The guard tests/a1-art-lazy-groups.test.ts pins both choices.
+- Evidence:
+  - entry JS 556,653 → 556,439 gzip (−214); with 047, 561,886 → 556,439 (−5,447);
+  - tsc 0; vitest 4,520 passed, 0 failed;
+  - e2e phone + small + small740: 312 passed, 9 skipped, 0 failed;
+  - pixel-identical before vs after at 390×844: Bestiary home, Knights folders, a Wanted file, the Bestiary via Case Files, and the Town, in `worklogs/claude/20261228-claude-v1-a1-048-shots/`.
+  - [Work log](worklogs/claude/20261228-claude-v1-a1-048.md).
