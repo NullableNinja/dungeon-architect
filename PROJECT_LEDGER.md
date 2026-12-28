@@ -15209,3 +15209,11 @@ Each commit must include at least one new change marker. Include date/time with 
   - G3 passes with `Q2_BEST_FORWARD=1` and with the default policy (4 passed, 1 todo each).
   - tsc 0; vitest 4528 passed, 0 failed; e2e 312 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-050.md).
+
+<!-- change: 20261228-claude-v1-s3-065 -->
+### 20261228-claude-v1-s3-065 — Bring your stars: the flatHires refill (`registerStarRefill`) and the button (`[data-bring-stars]`); claude/v1-ui cdb1a0e8 and claude/v1-h1 2a9f34bb merged
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3). The lead's ask, relayed by I1.
+  - New `refillStarDesks(c, dungeons)` (engine/refill.ts): Refill desks for each dungeon the stars left, deepest first. main.tsx registers it with H1's `registerStarRefill` before the first render while `flatHires` is on.
+  - New `BringStarsButton` (ui/crew/BringStars.tsx, on the room sheet above Refill desks). It calls H1's `bringStars`, and its line names who moves (`starsToBring`). It shows only on the dungeon just opened while nobody is posted there; free commons from the refill can outrank some stars, so `starsToBring` alone would bring it back.
+  - E6's selectors: `[data-bring-stars]` and `[data-refill-desks="2"]`. Room-sheet trims: one `note` helper; the Refill line uses the plan's count.
+- Evidence: new tests/s3-bring-stars.test.tsx (7). tsc 0; vitest 4,596 passed, 0 failed; e2e 26 passed, 1 skipped; 390×844 shots before and after a tap. Entry +233 bytes raw (+72 gzip), the dynamic import in main.tsx; CSS unchanged. [Work log](worklogs/claude/20261228-claude-v1-s3-065.md).
