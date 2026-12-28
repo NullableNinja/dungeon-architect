@@ -56,6 +56,7 @@ import { featureOn } from '../engine/features';
 const loadCalm = () => import('./raid/Calm');
 if (featureOn('raidCalm')) void loadCalm();
 const CalmBand = lazy(() => loadCalm().then(m => ({ default: m.CalmBand })));
+const DiceTray = lazy(() => import('./dice/DiceTray').then(m => ({ default: m.DiceTray }))); // S2: redesign C's tray and its CSS, only when on
 const CalmAction = lazy(() => loadCalm().then(m => ({ default: m.CalmAction }))); // v1.0 E3 live events (off behind features.ts)
 import { keepBoardClear } from './board/sheetClear'; // QA 61 #1
 import { prefersReducedMotion } from './juice/motion';
@@ -70,6 +71,8 @@ import { activeDivision } from '../engine/divisions'; // art wire: division stag
 
 import { cardText } from './describe';
 import { roomName } from '../engine/content07'; // v0.8 WP-10
+import type { TrayRoll } from './dice/DiceTray'; // S2: redesign C's dice tray (its own lazy chunk, below)
+import { redesignOn } from './raid/redesign';
 import { gearDef } from '../engine/content';
 import type { Act } from './act';
 import { buzz, play } from './sound';
@@ -406,8 +409,10 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
   const ahead = run && r.gatesDone === 2 ? (r.turn + 1 >= gates[2] ? 'The Heart\'s door is open: the end of the road' : `The Heart's door opens in ${rolls(Math.max(0, gates[2] - r.turn))}`)
     : nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${rolls(Math.max(0, nextGate - r.turn))}` : 'The Dungeon Heart';
   const aheadShort = run && r.gatesDone === 2 ? ahead : nextGate !== null ? `${GATE_LABEL[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${rolls(Math.max(0, nextGate - r.turn))}` : ahead;
+  const tray = calm && redesignOn(); // S2: redesign C's dice tray (below)
+  const trayMoving = tray && (phase.kind === 'dice' || phase.kind === 'hop'); // docs/98 rule 5: the greyed Roll says why
   const starting = showIntro && r.turn === 0;
-  const rollSub = (settled && rollReason(r.stage)) || phase.kind === 'nudge' ? (phase.kind === 'nudge' ? 'Spend Red Tape or keep the roll' : null) : starting ? 'Start the raid' : bossNext ? 'The alarm rings' : heroesAlive(r).length === 1 ? 'The hero moves' : `${heroesAlive(r).length} heroes move`;
+  const rollSub = trayMoving ? 'Roll unlocks when they land' : (settled && rollReason(r.stage)) || phase.kind === 'nudge' ? (phase.kind === 'nudge' ? 'Spend Red Tape or keep the roll' : null) : starting ? 'Start the raid' : bossNext ? 'The alarm rings' : heroesAlive(r).length === 1 ? 'The hero moves' : `${heroesAlive(r).length} heroes move`;
 
   // I1 (C9) / the lead: a toast never hides the HUD; in the raid it sits just above the GO bar (raidHud.css), so nothing is measured.
   const battleUp = settled && r.stage === 'battle' && !!r.battle; // v1.0 QA V1-04: the screen under the battle overlay is skipped (v05.css)
@@ -418,11 +423,20 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
         <span className="s2-roll-text">
           {/* v1.0 W4 R-018: while the raid waits on another choice, the greyed button says which (same size as "Roll dice") */}
           {/* Q1-013: while the die waits on the Red Tape choice, the greyed button says so */}
-          <span data-why={(settled && rollReason(r.stage)) || phase.kind === 'nudge' ? 'true' : undefined}>{phase.kind === 'nudge' ? 'Choose a move above' : (settled && rollReason(r.stage)) || (bossNext ? 'Boss!' : 'Roll dice')}</span>
+          <span data-why={(settled && rollReason(r.stage)) || phase.kind === 'nudge' ? 'true' : undefined}>{trayMoving ? 'Moving…' : phase.kind === 'nudge' ? 'Choose a move above' : (settled && rollReason(r.stage)) || (bossNext ? 'Boss!' : 'Roll dice')}</span>
           {!(settled && rollReason(r.stage)) && phase.kind !== 'nudge' && bossNext && <span className="a11y-sr"> Roll dice</span>}
           {rollSub && <small className="s2-roll-sub" aria-hidden="true">{rollSub}</small>}
         </span>
       </button>;
+  // S2, redesign C step 2 (docs/98): under the calm raid the roll lives in the dice tray (no die over the board).
+  const placeName = (i: number) => { const t = d.tiles[i]; return !t ? null : t.kind === 'minion_room' ? roomName(d, i) : t.kind === 'trap' ? trapText(t.trap ?? 'spikes').name : tileText(t.kind).name; };
+  const lastRoll = tray ? [...r.log].reverse().find(e => typeof e.roll === 'number' && e.roll > 0)?.roll : undefined;
+  const trayLanding = phase.kind === 'hop' ? phase.path.at(-1) ?? r.pos : r.pos;
+  const trayRoll: TrayRoll | null = !tray ? null : phase.kind === 'dice'
+    ? { value: phase.value, rolling: true, hand: !!phase.hand, dest: null, line: '', hops: null }
+    : lastRoll ? { value: lastRoll, rolling: false, hand: false, dest: placeName(trayLanding), line: landingQuote(company, r, trayLanding),
+      hops: phase.kind === 'hop' ? { total: phase.path.length, done: phase.step } : null } : null;
+  const trayEl = tray ? <Suspense fallback={<>{autoChip}{rollButton}</>}><DiceTray roll={trayRoll} speed={speed} auto={autoChip} button={rollButton} /></Suspense> : null;
   return <div className={`v5-raid${calm ? ' is-calm' : ''}`} data-battle-up={battleUp ? '' : undefined}>
     {calm ? <><Suspense fallback={<section className="rc-band" aria-label="Raid status" />}>{/* S7 docs/96: the status band, two lines (its own chunk) */}
       <CalmBand company={company} act={act} r={r} run={run} ahead={aheadShort} title={raidTitle} redTape={introAllows(company, 'red_tape')} event={eventRaidOn(company)}
@@ -457,7 +471,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
         moving={phase.kind === 'dice' || phase.kind === 'hop'} /* the lead: one focus at a time while the roll resolves */ />}
       </div>
       <RaidOverlaySlot company={company} />{/* S2: E3's event tiles draw here, over the diorama */}
-      {phase.kind === 'dice' && <RaidDie key={`${r.turn}:${phase.value}`} value={phase.value} speed={speed} hand={phase.hand} />}{/* Package D §8 (was v1 juice R-009's DiceTumble) */}
+      {phase.kind === 'dice' && !tray && <RaidDie key={`${r.turn}:${phase.value}`} value={phase.value} speed={speed} hand={phase.hand} />}{/* Package D §8 (was v1 juice R-009's DiceTumble) */}
       <TrapCombo j={journal} landed={landed} />{/* v1 juice R-035 */}
       {/* v0.9 WP-02; S7 docs/96: under calm the board's landing tiles are the choice (S2), so no bar over it */}{!calm && phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn && <NudgeBar company={company} die={phase.die} onChoose={bend} />}
       {snip && <RedTapeSnip key={snip} />}
@@ -484,7 +498,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     {!calm && <EventRaidStrip company={company} act={act} />}{/* v1.0 E3 live events: renders nothing unless an event runs on this (frontier) board */}
     {/* v0.8 WP-04: the forks and cards explainers moved to Home's calm queue (help/seen.ts). */}
     {/* S2 dock: Autopilot · Roll · Speed (Leave moved to the raid menu); S7 docs/96 (calm): Autopilot · Roll, or one prompt line */}
-    {calm ? <Suspense fallback={<div className="v5-raid-controls s2-dock">{autoChip}{rollButton}</div>}><CalmAction moment={{ nudge: phase.kind === 'nudge', fork: forkOptions.length > 0 && !big, cards: settled && level < 3 && (r.stage === 'pick' || r.stage === 'build' || r.stage === 'memo') }} auto={autoChip} roll={rollButton} /></Suspense>
+    {calm ? <Suspense fallback={<div className="v5-raid-controls s2-dock">{autoChip}{rollButton}</div>}><CalmAction moment={{ nudge: phase.kind === 'nudge', fork: forkOptions.length > 0 && !big, cards: settled && level < 3 && (r.stage === 'pick' || r.stage === 'build' || r.stage === 'memo') }} auto={tray ? null : autoChip} roll={trayEl ?? rollButton} /></Suspense>
     : <div className="v5-raid-controls s2-dock">{autoChip}{rollButton}{hidden.speed ? <span className="s2-dock-gap" /> : <RaidSpeedChip speed={speed} open={speedOpen} onOpen={() => setSpeedOpen(true)} /* the lead (Tommy): no board 4×, so no "Try 4×" hint (S2 s2-055) */ />}</div>}
     {modeOpen && <RaidModeSheet open={modeOpen} onClose={() => setModeOpen(false)} options={AUTOPILOT.filter(a => autopilotOpen(company, a.id))} value={autopilot} onChoose={onAutopilot} speed={speed} onSpeed={onSpeed} speeds={calm ? boardSpeeds(company).filter(v => v <= 2) : boardSpeeds(company)}
       note={redTapeRaid(r) && autopilot !== 'off' ? (level === 1 ? 'Keeps every roll as it comes.' : 'Spends Red Tape when a nudge lands better.') : ''} />}

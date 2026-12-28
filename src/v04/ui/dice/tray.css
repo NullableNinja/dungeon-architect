@@ -1,0 +1,21 @@
+/* S2, redesign C step 2 (docs/98): the dice tray (DiceTray.tsx). Its own lazy chunk: loads only with redesignC. */
+.dt-tray { flex: 1; display: grid; gap: var(--s2); }
+.dt-blot { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--s2-ink); color: var(--s2-on-dark); box-shadow: var(--lift-inset); }
+.dt-die { flex: none; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; width: 48px; height: 48px; padding: 6px; border-radius: var(--r-chit); background: var(--s2-room); transform: rotate(-9deg); box-shadow: var(--lift-1); }
+.dt-die i { width: 9px; height: 9px; border-radius: var(--r-pill); }
+.dt-die i.on { background: var(--role-action); }
+.dt-die.is-rolling { animation: dd-rattle var(--m-rattle) linear infinite; }
+.dt-words { flex: 1; min-width: 0; display: grid; }
+.dt-words small { font: 800 var(--t-caption)/1.2 var(--f-body); text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
+.dt-words b { font: 800 var(--t-body)/1.2 var(--f-body); overflow-wrap: anywhere; }
+.dt-words span { font: 600 var(--t-caption)/1.25 var(--f-body); opacity: .85; }
+.dt-num { font: 400 var(--t-display)/1 var(--f-brush); color: var(--role-reward); animation: dd-pop var(--m-pop) var(--e-pop) both; }
+.dt-hops { display: flex; align-items: center; gap: var(--s1); }
+.dt-hops i { width: 20px; height: 5px; border-radius: var(--r-pill); background: var(--tint-ink-2); }
+.dt-hops i.on { background: var(--s2-ink-2); }
+.dt-hops i.now { background: var(--role-action); }
+.dt-hops span { margin-left: auto; font: 700 var(--t-caption) var(--f-body); color: var(--s2-ink-2); }
+.dt-row { display: flex; align-items: stretch; gap: var(--s2); }
+.v5-raid .dt-row > .s2-roll { flex: 1 1 auto; width: auto; }
+.dt-row .s2-roll > .v5-die { display: none; }
+.v5-raid .dt-row > .rr-mode-chip { flex: none; width: auto; padding: 0 var(--s2); }
