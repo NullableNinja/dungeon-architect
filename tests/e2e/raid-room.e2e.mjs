@@ -83,7 +83,9 @@ test('boss-room plates keep their text inside the box, and the stops read over t
   await load(page);
   // Tommy's plate: the run board's final room reads "The Dungeon Heart · The end of the road · 4 on duty · next". Give
   // every plate on screen that much text (the next render puts the real text back), then measure the real layout.
-  const plates = await page.evaluate(() => [...document.querySelectorAll('.v5-raid .bs-room')].filter(p => getComputedStyle(p).opacity !== '0').map(p => {
+  // S2 (the lead, s2-058): only the next room's plate shows its name; the others are a crown chip whose text is for a
+  // screen reader only (clipped on purpose), so the text check is for the open plates.
+  const plates = await page.evaluate(() => [...document.querySelectorAll('.v5-raid .bs-room:not([data-collapsed])')].filter(p => getComputedStyle(p).opacity !== '0').map(p => {
     const name = p.querySelector('b'), detail = p.querySelector('small');
     name.lastChild.textContent = 'The Dungeon Heart'; detail.textContent = 'The end of the road · 4 on duty · next';
     const box = p.getBoundingClientRect();
