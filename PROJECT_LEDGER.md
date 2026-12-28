@@ -15197,3 +15197,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-i1-072 — main.tsx (lead-owned): K1's Expand registration restored (`registerBuildingsEngine` once the lazy table loads), lost in the v0.36.5 resolution
 - Date: 2026-12-28 UTC. Actor: Claude (I1), the lead's order. Branch `claude/v1-ui`.
 - A second statement after h1-040's load line, both lazy and under `buildingLevels`. Entry +83. tsc 0; k1-expand-engine, k1-expand and h1-buildings-lazy 20 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-072.md).
+
+<!-- change: 20261228-claude-v1-k1-084 -->
+### 20261228-claude-v1-k1-084 — The raid toast anchors under whichever status band is present (classic or S7's calm band)
+- Date: 2026-12-28 UTC. Actor: Claude (K1), the lead's request. Toast.tsx: top = max(board top, band bottom) + 8. The e2e checks it under `.rr-status` or `.rc-band`. Preview (raidCalm) 6/6, live 6/6. [Work log](worklogs/claude/20261228-claude-v1-k1-084.md).

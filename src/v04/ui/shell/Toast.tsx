@@ -39,13 +39,17 @@ let saidToast: string | null = null;
  * open the toast waits (not shown, its 2.6 s not started) and shows once it closes. Outside a raid nothing changes.
  */
 const RAID = '.v6-raid-mode', BOARD = '.v5-board-wrap';
+/** The raid's status band: the classic one, or S7's calm band (docs/96, raidCalm). The toast goes under whichever is there. */
+const BAND = '.v5-raid :is(.rr-status, .rc-band)';
 /** The raid's decision prompts: its dialogs (the Big Call, a pick, a memo) and the Incident Report card on the board. */
 const PROMPT = ':is(.v5-raid, .v6-raid-mode) :is(.v5-overlay, .v5-intro.s2-first)';
 function raidPlace(): { hold: boolean; top: number | null } {
   if (typeof document === 'undefined' || !document.querySelector(RAID)) return { hold: false, top: null };
   if (document.querySelector(PROMPT)) return { hold: true, top: null };
   const board = document.querySelector(BOARD)?.getBoundingClientRect();
-  return { hold: false, top: board ? Math.round(Math.max(board.top, 8) + 8) : null };
+  const band = document.querySelector(BAND)?.getBoundingClientRect();
+  const under = Math.max(board?.top ?? 0, band?.bottom ?? 0, 8);
+  return { hold: false, top: board || band ? Math.round(under + 8) : null };
 }
 /** Where the toast goes while it is up (and whether it waits), kept current as the raid's dialogs open and the page scrolls. */
 function useRaidPlace(active: boolean): { hold: boolean; top: number | null } {
