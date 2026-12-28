@@ -2,6 +2,11 @@
    party's outline paint under the characters, while its badges (category tag, step coin, level and staff counts) and a
    tile's sticker paint over them, at the badge band of the box's row. Tokens only (a system sheet). */
 .bs-tap > :is(.v8b-tag, .bs-step, .bs-level, .bs-staff), .bs-decor > * { z-index: calc(var(--bs-row, 0) + 2000); }
+/* A badge never covers a character's face (the lead): with a monster posted (its face in the bottom-left corner), the level
+   count moves to the top-left. */
+.bs-tap > .bs-level[data-posted] { top: 0; bottom: auto; left: -14px; }
+/* …and the face itself sits just over the badge band, so a neighbouring tile's tag or count never covers it either. */
+.bs-tap > .df-face { z-index: calc(var(--bs-row, 0) + 2400); }
 /* Room name plates (the lead): in the raid only the room the party heads for shows its name; the others are a crown chip
    (their words stay for a screen reader, a11y-sr). An open plate's crown sits on its corner (board.css). A plate moved off
    its room (settlePlates) draws a leader line back to it. */

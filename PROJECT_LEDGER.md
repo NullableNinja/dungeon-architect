@@ -15212,3 +15212,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-061 -->
 ### 20261228-claude-v1-s2-061 — S2 × S7: merge v1-ui round 68; one boardChoices.ts (S7's redTapeChoices list and labels, S2's tile tags, taps and fork tags); s2-054 stays removed
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's split of the file. [Work log](worklogs/claude/20261228-claude-v1-s2-061.md).
+
+<!-- change: 20261228-claude-v1-s2-062 -->
+### 20261228-claude-v1-s2-062 — S2 (lead): camera fit (the board's near edge holds the stage's bottom, live and calm); a badge never covers a posted monster's face; captures retaken; the Statement no longer suggests Relocate team
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Board art and geometry unchanged. HomeScreen's own Relocate button (S7) flagged. [Work log](worklogs/claude/20261228-claude-v1-s2-062.md).

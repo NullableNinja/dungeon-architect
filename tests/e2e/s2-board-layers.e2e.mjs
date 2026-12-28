@@ -23,7 +23,17 @@ const measure = page => page.evaluate(() => {
   const badge = document.querySelector('.bs-tap > .v8b-tag, .bs-tap > .bs-step');
   const stands = [...document.querySelectorAll('.bs-over > .bs-stand')].map(z);
   const here = document.querySelector('.bs-tap.here'), token = document.querySelector('.bs-token');
-  return { stage: stage && { l: stage.left, t: stage.top, r: stage.right, b: stage.bottom }, plates, badgeZ: badge ? z(badge) : null, standMax: stands.length ? Math.max(...stands) : null,
+  // The lead: a badge never covers a character's face (a posted monster's portrait in its tile's corner): no badge of its
+  // own tile overlaps it, and a neighbour's badge that does paints under it.
+  const zOf = e => Number(getComputedStyle(e).zIndex) || 0;
+  const allBadges = [...document.querySelectorAll('.bs-tap > :is(.v8b-tag, .bs-step, .bs-level, .bs-staff)')].filter(b => getComputedStyle(b).opacity !== '0');
+  const faceHits = [...document.querySelectorAll('.bs-tap > .df-face')].flatMap(face => {
+    const f = rect(face), t = face.parentElement;
+    return allBadges.filter(b => { const r = rect(b); return r.w && r.l < f.r - 2 && f.l < r.r - 2 && r.t < f.b - 2 && f.t < r.b - 2 && (b.parentElement === t || zOf(b) >= zOf(face)); })
+      .map(b => `${t.getAttribute('aria-label')}: ${b.className}`);
+  });
+  const faces = document.querySelectorAll('.bs-tap > .df-face').length;
+  return { faceHits, faces, stage: stage && { l: stage.left, t: stage.top, r: stage.right, b: stage.bottom }, plates, badgeZ: badge ? z(badge) : null, standMax: stands.length ? Math.max(...stands) : null,
     hereZ: here ? getComputedStyle(here).zIndex : null, hereRow: here ? Number(here.style.getPropertyValue('--bs-row')) : null, tokenZ: token ? z(token) : null };
 });
 const overlap = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
@@ -41,6 +51,8 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     for (let i = 0; i < m.plates.length; i++) for (let j = i + 1; j < m.plates.length; j++) expect(overlap(m.plates[i], m.plates[j]), `${m.plates[i].name} × ${m.plates[j].name}`).toBe(false);
     for (const p of m.plates) { expect(p.l, `${p.name} left`).toBeGreaterThanOrEqual(m.stage.l - 1); expect(p.r, `${p.name} right`).toBeLessThanOrEqual(m.stage.r + 1); }
     if (m.badgeZ !== null && m.standMax !== null) expect(m.badgeZ, 'a tile badge paints over the stand-ups').toBeGreaterThan(m.standMax);
+    expect(m.faces, 'posted monsters show their faces').toBeGreaterThan(0);
+    expect(m.faceHits, 'no badge covers a posted monster\'s face').toEqual([]);
   });
 
   test(`the raid board at ${w}×${h}: the party over its tile's ring; only the next room shows its name`, async ({ app: { page } }) => {
