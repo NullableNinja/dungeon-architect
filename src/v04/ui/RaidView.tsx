@@ -24,6 +24,7 @@ import { Odometer } from './system/Odometer'; // Package D §6: the raid wallet 
 import { RaidDie, rollTiming, stepMs, useHoldToRoll } from './dice/RaidDie'; // Package D §8: roll to landing
 import { BATTLE_SPEEDS, defaultBattleSpeed } from './raid/battleSpeed'; // the lead: the fights' own speed
 import { SpeakerCard, claimSpeech, introSpeech, landingSpeech, type Speech } from './raid/SpeakerCard'; // the lead: a named speaker's line is a dialogue card
+import { forkTags as forkTagsOf, nudgeChoices as boardNudgeChoices } from './raid/boardChoices'; // S2 × S7 (docs/96): decisions on the board
 import { reducedMotion } from './system/feel';
 import { DIRECTIVES } from '../engine/boardMeeting'; // v1.0 R-061
 import { abandonRaid, leavePreview, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, partyWinded, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
@@ -310,6 +311,12 @@ export function RaidView({ company, act, speed, onSpeed, battleSpeed: battleProp
     if (level >= 1) bend(autoNudge(autopilot, company) ?? 0);
   }, [phase, level, autopilot, r.stage, r.turn, bend, company]);
   const goTo = useCallback((option: number) => act(c => (c.raid?.stage === 'fork' ? choosePath(c, option) : c), 'tap'), [act]);
+  // S2 × S7 (docs/96): the paused roll's landings are tap targets on the board, each with its short tag; a fork's corridors
+  // carry where they land. The NudgeBar stays until S7's calm chrome hides it (NUDGE_ON_BOARD).
+  const nudging = phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn ? phase.die : null;
+  const boardNudge = useMemo(() => (nudging !== null ? boardNudgeChoices(company, nudging) : null), [nudging, company]);
+  const chooseOnBoard = useCallback((tile: number) => { const c = boardNudge?.find(x => x.tile === tile); if (c) bend(c.nudge); }, [boardNudge, bend]);
+  const boardForkTags = useMemo(() => (settled && r.stage === 'fork' ? forkTagsOf(company, r) : undefined), [settled, r, company]);
 
   // v1.0 UX pass 2: the Big Call (once per raid, the fork that matters) pauses even autopilot on its own card.
   useBigCalls();
@@ -410,7 +417,8 @@ export function RaidView({ company, act, speed, onSpeed, battleSpeed: battleProp
       {!boardReady ? <div className="v5-board-viewport" aria-hidden="true" /> : <BoardStage company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
         reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo} hope={hope} callout={callout}
-        onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} tileDecor={stickerDecor} />}
+        onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} tileDecor={stickerDecor}
+        choices={boardNudge ?? undefined} onChoice={boardNudge ? chooseOnBoard : undefined} forkTags={boardForkTags} /* S2 × S7 (docs/96): decisions on the board */ />}
       </div>
       <RaidOverlaySlot company={company} />{/* S2: E3's event tiles draw here, over the diorama */}
       {phase.kind === 'dice' && <RaidDie key={`${r.turn}:${phase.value}`} value={phase.value} speed={speed} hand={phase.hand} />}{/* Package D §8 (was v1 juice R-009's DiceTumble) */}

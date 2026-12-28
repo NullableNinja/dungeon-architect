@@ -13943,3 +13943,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-056 -->
 ### 20261228-claude-v1-s2-056 — S2: a stored board 4× reads as 2× (V04App readSettings; its fights keep 4×)
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2). V04App.tsx isn't S2's file: its own commit. [Work log](worklogs/claude/20261228-claude-v1-s2-056.md).
+
+<!-- change: 20261228-claude-v1-s2-057 -->
+### 20261228-claude-v1-s2-057 — S2 × S7 (docs/96): Red Tape decisions on the board (the landing tiles are the buttons, each with a short tag; the rest steps back); fork corridors carry their landing tag
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), with S7's agreed `choices` / `onChoice` API. S7 flips NUDGE_ON_BOARD. [Work log](worklogs/claude/20261228-claude-v1-s2-057.md).

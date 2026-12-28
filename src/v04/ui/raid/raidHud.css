@@ -239,3 +239,10 @@
 @keyframes s2-speech-auto { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 /* The strip keeps the lines with no speaker, and shows them whole (no "…"). */
 .v6-raid-mode .w7-strip.rr-ticker > span { -webkit-line-clamp: unset; line-clamp: none; display: block; }
+/* S2 × S7 (docs/96): a decision on the board. The candidate tiles are the buttons, ringed, each with a short tag under it;
+   everything else steps back so the choice is the one thing lit. */
+.bs-stage[data-choosing] .bs-over > :not(.bs-choice, .bs-choice-tag, .bs-token, .bs-count, .bs-ring) { opacity: .4; transition: opacity var(--m-base); }
+.bs-tap.bs-choice { box-shadow: 0 0 0 3px var(--role-reward), 0 0 var(--s3) var(--role-reward); }
+.bs-choice-tag { display: block; margin-top: 2px; font: 800 var(--t-caption)/1.2 var(--f-body); white-space: nowrap; }
+.bs-corridor.bs-choice-tag { margin-top: 0; padding: 3px var(--s2); }
+@media (prefers-reduced-motion: reduce) { .bs-stage[data-choosing] .bs-over > * { transition: none; } }

@@ -52,7 +52,13 @@ const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
  * - `dock`: something another team mounts on the board (Package D's dice), laid over the board's bottom edge. The board
  *   only places it; the component stays theirs.
  */
-export type BoardStageProps = FloorPlanProps & { fog?: number; dock?: ReactNode } & BoardStaffProps;
+export type BoardStageProps = FloorPlanProps & { fog?: number; dock?: ReactNode } & BoardStaffProps & BoardChoiceProps;
+/**
+ * S2 × S7 (docs/96, the calm raid): a decision made on the board. While `choices` is set (a Red Tape pause), each listed
+ * tile is the button (named by its `label`), with its short `tag` drawn beside it, and the rest of the board steps back.
+ * `forkTags` adds a landing tag under a fork's corridor names ("Fight · 2 crew").
+ */
+export interface BoardChoiceProps { choices?: { tile: number; tag: string; label: string }[]; onChoice?: (tile: number) => void; forkTags?: Record<number, string> }
 /**
  * Staffing on the Dungeons board (Package A prototypes 03/04, change 20261225-claude-dungeons-first-001). The board only
  * places these; the staffing layer that owns them lives in ../dungeons/:
@@ -85,8 +91,9 @@ export function BoardStage(props: BoardStageProps) {
     onTile: (t: { tile: number }) => latest.current.onTile?.(t),
     onBossRoom: (g: BossGate) => latest.current.onBossRoom?.(g),
     holdPan: () => latest.current.holdPan?.() ?? false,
+    onChoice: (t: number) => latest.current.onChoice?.(t),
   }), []);
-  return <BoardStageMemo {...props} onChoose={props.onChoose && calls.onChoose} onTile={props.onTile && calls.onTile} onBossRoom={props.onBossRoom && calls.onBossRoom} holdPan={props.holdPan && calls.holdPan} />;
+  return <BoardStageMemo {...props} onChoose={props.onChoose && calls.onChoose} onTile={props.onTile && calls.onTile} onBossRoom={props.onBossRoom && calls.onBossRoom} holdPan={props.holdPan && calls.holdPan} onChoice={props.onChoice && calls.onChoice} />;
 }
 const BoardStageMemo = memo(function BoardStageView({ fog, dock, ...props }: BoardStageProps) {
   const pref = useBoardPref();
@@ -351,7 +358,7 @@ let stageNext = false;
 export const stageNextBoard = () => { stageNext = true; };
 /** Whether the next home board mount is staged (the page under it can wait a task too). */
 export const boardStaging = () => stageNext;
-function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], hope, callout, fog, dock, postDecor, postNote, holdPan, tileDecor, mirrored = false }: BoardStageProps) {
+function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], hope, callout, fog, dock, postDecor, postNote, holdPan, tileDecor, mirrored = false, choices, onChoice, forkTags }: BoardStageProps) {
   const layout = layoutOf(d);
   const family = shapeFamily(layout.shape);
   const F = FAMILY[family];
@@ -663,9 +670,10 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const alive = staff.filter(uid => (monsterHp[uid] ?? 1) > 0).length;
     const step = reach?.get(i);
     const fork = forkOptions.includes(i);
+    const choice = choices?.find(x => x.tile === i);
     const manageable = !!onTile && (tile.kind === 'minion_room' || tile.kind === 'trap' || tile.kind === 'corridor');
     const label = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tile.kind === 'minion_room' ? roomName(d, i) : tileText(tile.kind).name;
-    const click = fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
+    const click = choice && onChoice ? () => onChoice(i) : fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
     const Tag = click ? 'button' : 'div';
     const desks = tile.kind === 'minion_room' ? capacity(d, { kind: 'room', tile: i }, company) : 0;
     const filled = tile.kind === 'minion_room' ? alive + tempsAt(d, { kind: 'room', tile: i }, company) : 0;
@@ -676,12 +684,12 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const corridor = fork ? branchLabel(layout, i, token?.at) : null;
     const quiet = raidView && !step && !fork; // markers only where the roll can reach (the rest stays a picture)
     const key = `tap${i}`;
-    const sig = [d.n, p.x, p.y, tile.kind, tile.level, named, corridor, step, fork, manageable, !!click, token?.at === i, spotlight === i, promoted?.tile === i, quiet,
+    const sig = [d.n, p.x, p.y, tile.kind, tile.level, named, corridor, step, fork, manageable, !!click, choice?.label ?? '', token?.at === i, spotlight === i, promoted?.tile === i, quiet,
       step && hope?.best === i, hope?.tiles.get(i)?.hope, tip?.tile === i, unseen, raidView, filled, desks, art?.coin, fnId(postDecor), fnId(postNote), fnId(tileDecor)].join('|');
     return cached(key, sig, () => <Tag key={key} ref={reg(key, p.x, p.y, STOP, 'tap') as never}
-      {...(click ? { type: 'button' as const, onClick: click, onFocus: () => lookAt(i), 'aria-label': fork ? `Send them this way: ${named} (${corridor})` : `Manage ${named}${(tile.kind === 'minion_room' && postNote?.(`room:${i}`)) ? `. ${postNote!(`room:${i}`)}` : ''}` } : { role: 'group', 'aria-label': named })}
+      {...(click ? { type: 'button' as const, onClick: click, onFocus: () => lookAt(i), 'aria-label': choice && onChoice ? choice.label : fork ? `Send them this way: ${named} (${corridor})` : `Manage ${named}${(tile.kind === 'minion_room' && postNote?.(`room:${i}`)) ? `. ${postNote!(`room:${i}`)}` : ''}` } : { role: 'group', 'aria-label': named })}
       {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)} data-tile={i} /* S2: useTileScreenPos (E3) */ data-coach={raidView && token?.at === i && tile.kind === 'trap' ? 'raid.trap' : undefined} data-intro={raidView && token?.at === i && tile.kind === 'trap' ? 'trap-tile' : undefined} /* S2: E6's coach id */ data-post={tile.kind === 'minion_room' && manageable ? `room:${i}` : undefined}
-      className={`bs-tap bs-kind-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${quiet ? 'bs-quiet' : ''}${step && hope?.best === i ? ' jc-best' : ''}`}
+      className={`bs-tap bs-kind-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${quiet ? 'bs-quiet' : ''}${step && hope?.best === i ? ' jc-best' : ''}${choice && onChoice ? ' bs-choice' : ''}`} data-choice={choice && onChoice ? i : undefined}
       style={at(p.x, p.y, STOP, 'tap')}>
       {!unseen && <GlyphTag kind={tile.kind} />}
       <i className="a11y-ring" aria-hidden="true" />
@@ -702,7 +710,9 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   }) : null;
 
   // Fork options name their corridor on the board (beside the button, not in it: the button's name already says it).
-  const corridors = forkOptions.map(o => { const p = stopAt(o), key = `cor${o}`; return <span key={key} ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'label')} className="bs-corridor" style={at(p.x, p.y + STOP * 0.62, STOP, 'label')} aria-hidden="true">{branchLabel(layout, o, token?.at)}</span>; });
+  const corridors = forkOptions.map(o => { const p = stopAt(o), key = `cor${o}`; return <span key={key} ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'label')} className="bs-corridor" style={at(p.x, p.y + STOP * 0.62, STOP, 'label')} aria-hidden="true">{branchLabel(layout, o, token?.at)}{forkTags?.[o] && <small className="bs-choice-tag" data-fork-tag={o}>{forkTags[o]}</small>}</span>; });
+  // S2 × S7: a Red Tape choice's tag sits under its tile (beside the button: the button's name already says it).
+  const choiceTags = onChoice ? (choices ?? []).map(x => { const p = stopAt(x.tile), key = `choice${x.tile}`; return <span key={key} ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'label')} className="bs-corridor bs-choice-tag" data-choice-tag={x.tile} style={at(p.x, p.y + STOP * 0.62, STOP, 'label')} aria-hidden="true">{x.tag}</span>; }) : null;
   const t = tok.current;
   const progress = family === 'run' && layout.end !== null && token ? Math.max(0, Math.min(1, 1 - (stopAt(token.at).y - stopAt(layout.end).y) / Math.max(1, stopAt(0).y - stopAt(layout.end).y))) : null;
   return <div className={`v5-board-viewport bs-viewport ${scrollTail !== undefined ? 'bs-home' : ''}`} data-board={family === 'run' ? 'road' : 'diorama'} data-shape={layout.shape} data-overview={overview || undefined}>
@@ -710,7 +720,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       <svg viewBox="0 0 24 24" aria-hidden="true" className="ds-i">{overview ? <><circle cx="12" cy="12" r="3.2" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3" /></> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg>
       <span className="a11y-sr">Whole board</span>
     </button>}
-    <div className={`bs-stage v5-plan-stage bs-${family}`} ref={box} data-lean={lean || undefined} style={{ perspective: `${F.persp}px`, perspectiveOrigin: `${view.w / 2}px ${view.h * F.anchorY}px`,
+    <div className={`bs-stage v5-plan-stage bs-${family}`} ref={box} data-lean={lean || undefined} data-choosing={onChoice && choices?.length ? '' : undefined} style={{ perspective: `${F.persp}px`, perspectiveOrigin: `${view.w / 2}px ${view.h * F.anchorY}px`,
       ...(art ? { background: `radial-gradient(120% 78% at 50% ${family === 'run' ? 85 : 78}%, ${art.sky.hi}, ${art.sky.lo} 74%)`, ['--bs-lip' as string]: art.sky.lip } : {}) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {planeEl}
@@ -725,6 +735,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
         {tiles}
         {decors}
         {corridors}
+        {choiceTags}
         {promoted && (() => { const p = stopAt(promoted.tile); return <div key={`promo${promoted.key}`} ref={reg('promo', p.x, p.y - STOP * 0.6, 120, 'label')} className="bs-promo" style={at(p.x, p.y - STOP * 0.6, 120, 'label')} aria-live="polite"><b>{promoted.label}</b></div>; })()}
         {callout && (() => { const p = stopAt(callout.tile); return <div key={`call${callout.key}`} ref={reg('call', p.x, p.y - STOP * 0.9, 140, 'label')} className="jc-callout bs-callout" data-kind={callout.kind} style={at(p.x, p.y - STOP * 0.9, 140, 'label')}>{callout.text}</div>; })()}
       </div>
