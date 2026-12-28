@@ -15185,3 +15185,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-k1-082 -->
 ### 20261228-claude-v1-k1-082 — Expand shows H1's BL2 copy: the level's name on its chip and card, its "Opens …" line, and its flavour above Upgrade
 - Date: 2026-12-28 UTC. Actor: Claude (K1), with H1 h1-049. Additive optional fields (`title`, `opens`, `flavour`) in the kit's row and the adapter. Tests: k1-expand and k1-expand-engine 17/17; vitest 4417 passed, 0 failed. [Work log](worklogs/claude/20261228-claude-v1-k1-082.md).
+
+<!-- change: 20261226-claude-v1-i2-080 -->
+### 20261226-claude-v1-i2-080 — I2 wiring: converge v1-ui round 66, H1, K1 and v0.36.6; restore K1's Expand registration
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged claude/v1-ui 99ba328e (I1 round 66), H1 d8460e2b (h1-046 redone on v1-ui's StaffPicker, h1-047..049 with the BL2 copy), K1 2d45f462 (k1-081/082) and v1-build 68edb886 (v0.36.6). RaidView.tsx taken whole from v1-build: DEMO-1's v0.36.6 resolution of the same streams (board 1x/2x only, inert under a fight, the calm step-down from the stored speed; E6's hideSpeed not carried). main.tsx: K1's Expand registration restored after the lazy buildings import (lost in the v0.36.5 main.tsx resolution); S3's gates now register inside buildings.ts (DEMO-1). features.ts keeps buildingLevels, townCompact and raidCalm at P. [Work log](worklogs/claude/20261226-claude-v1-i2-080.md).
