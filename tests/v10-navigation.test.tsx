@@ -289,6 +289,8 @@ describe('V04App navigation', () => {
     const opener = document.querySelector<HTMLButtonElement>('[data-hq="everything"]')!;
     opener.focus();
     await click(opener);
+    // S6 (bundle budget): the A to Z is a chunk; wait for its index (prefetched on idle in the app) before walking its buttons.
+    await vi.waitFor(() => expect(dialog('Everything, A to Z')?.querySelector('.v10-index')).toBeTruthy(), { timeout: 5000 });
     const sheet = dialog('Everything, A to Z')!;
     expect(sheet).toBeTruthy();
     expect(sheet.contains(document.activeElement)).toBe(true);

@@ -15430,3 +15430,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (S6). A lead-owned file, in its own commit.
 - prefetchScreens now also loads `atoz` (s6-063), so a first tap on Everything, A to Z rarely waits.
 - [Work log](worklogs/claude/20261228-claude-s6-066.md).
+
+<!-- change: 20261228-claude-s6-067 -->
+### 20261228-claude-s6-067 — S6: v10-navigation waits for the A to Z chunk before walking its buttons
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- tests/v10-navigation (the drawer-focus test) waits up to 5 s for `.v10-index` inside the A to Z sheet before it checks Tab.
+- It failed once under full-suite load, when the chunk had not yet arrived. It passed 22 of 22 alone, twice. Every assertion is unchanged.
+- Gates: tsc 0; full vitest 365 files passed (4626 tests, 247 skipped, 42 todo).
+- [Work log](worklogs/claude/20261228-claude-s6-067.md).
