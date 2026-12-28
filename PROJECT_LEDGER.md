@@ -15371,6 +15371,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; vitest 4528 passed, 0 failed; e2e 312 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-050.md).
 
+
 <!-- change: 20261228-claude-v1-s2-057 -->
 ### 20261228-claude-v1-s2-057 — S2 × S7 (docs/96): Red Tape decisions on the board (the landing tiles are the buttons, each with a short tag; the rest steps back); fork corridors carry their landing tag
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), with S7's agreed `choices` / `onChoice` API. S7 flips NUDGE_ON_BOARD. [Work log](worklogs/claude/20261228-claude-v1-s2-057.md).
@@ -15583,3 +15584,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - `refillDesks` now hires, each time, the stronger of the board's best free recruit and the strongest common type. Before, it hired board commons first (power 96 on the D1-clear save) while the common types reach 164, so the "star beats a free common" floor read the weaker option.
   - BringStarsButton is unchanged: it hides when `starsToBring` is empty. Refill desks covers the destination then, and so does H1's GO step.
 - Evidence: tests/s3-bring-stars.test.tsx (8). tsc 0; vitest 4,600 passed, 0 failed; e2e 26 passed, 1 skipped. [Work log](worklogs/claude/20261228-claude-v1-s3-069.md).
+
+<!-- change: 20261228-claude-v1-s2-061 -->
+### 20261228-claude-v1-s2-061 — S2 × S7: merge v1-ui round 68; one boardChoices.ts (S7's redTapeChoices list and labels, S2's tile tags, taps and fork tags); s2-054 stays removed
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's split of the file. [Work log](worklogs/claude/20261228-claude-v1-s2-061.md).
+
+<!-- change: 20261228-claude-v1-s2-062 -->
+### 20261228-claude-v1-s2-062 — S2 (lead): camera fit (the board's near edge holds the stage's bottom, live and calm); a badge never covers a posted monster's face; captures retaken; the Statement no longer suggests Relocate team
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Board art and geometry unchanged. HomeScreen's own Relocate button (S7) flagged. [Work log](worklogs/claude/20261228-claude-v1-s2-062.md).
+
+<!-- change: 20261228-claude-v1-s2-063 -->
+### 20261228-claude-v1-s2-063 — S2: all-CSS back to +54 B over v1-ui (dead and overridden rules out, board layers folded); S3's Refill desks on the Dungeons page and after a clear (lazy, behind flatHires)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on I1's CSS reserve ask and the lead's order. Item 5 (motion) is S5's now; hook agreed. [Work log](worklogs/claude/20261228-claude-v1-s2-063.md).
+
+<!-- change: 20261228-claude-v1-s2-064 -->
+### 20261228-claude-v1-s2-064 — S2: all-CSS 312 B under v1-ui (dead token fallbacks out, pixel-identical); the Incident Report's Best fix wraps at 360 px (Q3)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's CSS note and Q3's report. [Work log](worklogs/claude/20261228-claude-v1-s2-064.md).

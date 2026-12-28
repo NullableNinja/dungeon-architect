@@ -23,7 +23,7 @@ import { abbreviate } from '../engine/format';
 import { Odometer } from './system/Odometer'; // Package D §6: the raid wallet rolls
 import { RaidDie, rollTiming, stepMs, useHoldToRoll } from './dice/RaidDie'; // Package D §8: roll to landing
 import { BATTLE_SPEEDS, defaultBattleSpeed } from './raid/battleSpeed'; // the lead: the fights' own speed
-import { forkTags as forkTagsOf, nudgeChoices as boardNudgeChoices } from './raid/boardChoices'; // S2 × S7 (docs/96): decisions on the board
+import { forkTags as forkTagsOf, redTapeChoices } from './raid/boardChoices'; // S2 × S7 (docs/96): decisions on the board
 import { reducedMotion } from './system/feel';
 import { DIRECTIVES } from '../engine/boardMeeting'; // v1.0 R-061
 import { abandonRaid, leavePreview, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, partyWinded, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
@@ -328,7 +328,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
   // S2 × S7 (docs/96): the paused roll's landings are tap targets on the board, each with its short tag; a fork's corridors
   // carry where they land. The NudgeBar stays until S7's calm chrome hides it (NUDGE_ON_BOARD).
   const nudging = phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn ? phase.die : null;
-  const boardNudge = useMemo(() => (nudging !== null ? boardNudgeChoices(company, nudging) : null), [nudging, company]);
+  const boardNudge = useMemo(() => (nudging !== null ? redTapeChoices(company) : null), [nudging, company]);
   const chooseOnBoard = useCallback((tile: number) => { const c = boardNudge?.find(x => x.tile === tile); if (c) bend(c.nudge); }, [boardNudge, bend]);
   const boardForkTags = useMemo(() => (settled && r.stage === 'fork' ? forkTagsOf(company, r) : undefined), [settled, r, company]);
 
