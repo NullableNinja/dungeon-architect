@@ -14964,3 +14964,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - bundle gzip: entry 563,178 / 575,000, liveJs 872,568 / 950,000, allJs 965,322 / 1,100,000;
   - captures: `worklogs/claude/20261227-claude-v1-a1-046-shots/`.
   - [Work log](worklogs/claude/20261227-claude-v1-a1-046.md).
+
+<!-- change: 20261228-claude-v1-k1-081 -->
+### 20261228-claude-v1-k1-081 — k1-unlock-memo reads the queue from the save, so it holds in the preview build (building levels open Temp Agency too)
+- Date: 2026-12-28 UTC. Actor: Claude (K1), I2's report. Test only. The rules are checked generically: 1–2 per memo, no repeats, in-context only for queued departments, New counts the queue. Preview 3/3, live 3/3. [Work log](worklogs/claude/20261228-claude-v1-k1-081.md).
