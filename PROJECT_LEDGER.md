@@ -15392,3 +15392,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - tests/v10-navigation: the Case Files target is now the Tavern section, and the 'company' room is excluded with its reason.
 - Gates: tsc 0; search-az, k1-places, nav-depth, v10-navigation, help-hub and preview-hub: 169 passed.
 - [Work log](worklogs/claude/20261228-claude-s6-061.md).
+
+<!-- change: 20261228-claude-s6-062 -->
+### 20261228-claude-s6-062 — S6: the A to Z sheet in its own file (help/AtoZ.tsx), and the s6-061 test typings fixed
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- New help/AtoZ.tsx: EverythingIndex, moved from Navigation.tsx with no change, so it can load as a chunk (s6-063).
+- tests/s6-search-az: the strict-index typings are fixed (tsc 0). s6-061 committed them with tsc errors in the test file only.
+- [Work log](worklogs/claude/20261228-claude-s6-062.md).

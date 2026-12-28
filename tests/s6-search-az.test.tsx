@@ -13,7 +13,7 @@ afterEach(() => { for (const f of ['store', 'bestiary', 'liveEvents', 'endless']
 
 const results = (q: string): string[] => {
   const html = renderToStaticMarkup(<SearchResults company={newCompany('s6-search')} q={q} onGo={() => {}} onRule={() => {}} />);
-  return [...html.matchAll(/data-result="room"[^>]*><span><b>([^<]*)<\/b>/g)].map(m => m[1]);
+  return [...html.matchAll(/data-result="room"[^>]*><span><b>([^<]*)<\/b>/g)].map(m => m[1] ?? '');
 };
 
 describe('search finds dungeon Replay (A35)', () => {
@@ -38,12 +38,12 @@ describe('the preview places show only while their switch is on (M-01)', () => {
     for (const n of ['Store', 'Bestiary', 'Events', 'Endless Dungeon']) expect(names).not.toContain(n);
     expect(results('store')).toEqual([]);
   });
-  it('on: "store", "shop", "bestiary", "codex" and "event" find them', () => {
+  it('on: "store", "shop", "bestiary", "field guide" and "event" find them', () => {
     for (const f of ['store', 'bestiary', 'liveEvents', 'endless'] as const) setFeature(f, true);
     expect(results('store')).toContain('Store');
     expect(results('shop')).toContain('Store');
     expect(results('bestiary')).toContain('Bestiary');
-    expect(results('codex')).toContain('Bestiary');
+    expect(results('field guide')).toContain('Bestiary');
     expect(results('event')).toContain('Events');
     expect(results('endless')).toContain('Endless Dungeon');
   });
@@ -54,9 +54,9 @@ describe('each A to Z line says where its row goes (M-01)', () => {
   it('a line that starts at a building names the building its row opens', () => {
     const wrong: string[] = [];
     for (const e of EVERYTHING) {
-      const path = e.where.split(',')[0].split(' › ').map(s => s.trim());
+      const path = (e.where.split(',')[0] ?? '').split(' › ').map(s => s.trim());
       // "Menu › …", "Tap your rank …", "During a raid …": not a building path; "Town, or …" (a building's own row): reached from the Town
-      if (!roomNames.has(path[0]) || path.length === 1) continue;
+      if (!roomNames.has(path[0] ?? '') || path.length === 1) continue;
       const room = e.target.room as Room;
       if (!path.includes(ROOM[room]?.name ?? '')) wrong.push(`${e.name}: “${e.where}” but opens ${ROOM[room]?.name ?? room}`);
     }
