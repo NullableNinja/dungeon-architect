@@ -142,7 +142,7 @@ describe('docs/96 with S2: the Red Tape choices on the board', () => {
     expect(new Set(choices.map(x => x.tile)).size).toBe(choices.length); // one tap per tile
     for (const ch of choices) {
       expect(ch.tag.length).toBeGreaterThan(0);
-      if (ch.nudge !== 0) expect(ch.tag).toMatch(/· 1 tape$/); else expect(ch.tag).not.toMatch(/1 tape/);
+      if (ch.nudge !== 0) expect(ch.tag).toMatch(/^Spend 1 tape · /); else { expect(ch.tag).toMatch(/^Keep · /); expect(ch.tag).not.toMatch(/1 tape/); } // S2 s2-066 (the lead): each tag leads with its choice
       expect(ch.label).toMatch(/lands on /);
     }
   });

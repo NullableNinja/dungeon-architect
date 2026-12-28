@@ -327,7 +327,8 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
   // S2 × S7 (docs/96): the paused roll's landings are tap targets on the board, each with its short tag; a fork's corridors
   // carry where they land. The NudgeBar stays until S7's calm chrome hides it (NUDGE_ON_BOARD).
   const nudging = phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn ? phase.die : null;
-  const boardNudge = useMemo(() => (nudging !== null ? redTapeChoices(company) : null), [nudging, company]);
+  // Under calm only (S7 docs/96): the live raid keeps its NudgeBar, and a second set of targets under it would only crowd it.
+  const boardNudge = useMemo(() => (featureOn('raidCalm') && nudging !== null ? redTapeChoices(company) : null), [nudging, company]);
   const chooseOnBoard = useCallback((tile: number) => { const c = boardNudge?.find(x => x.tile === tile); if (c) bend(c.nudge); }, [boardNudge, bend]);
   const boardForkTags = useMemo(() => (settled && r.stage === 'fork' ? forkTagsOf(company, r) : undefined), [settled, r, company]);
 
@@ -458,7 +459,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
       <RaidOverlaySlot company={company} />{/* S2: E3's event tiles draw here, over the diorama */}
       {phase.kind === 'dice' && <RaidDie key={`${r.turn}:${phase.value}`} value={phase.value} speed={speed} hand={phase.hand} />}{/* Package D §8 (was v1 juice R-009's DiceTumble) */}
       <TrapCombo j={journal} landed={landed} />{/* v1 juice R-035 */}
-      {/* v0.9 WP-02 */}{phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn && <NudgeBar company={company} die={phase.die} onChoose={bend} />}
+      {/* v0.9 WP-02; S7 docs/96: under calm the board's landing tiles are the choice (S2), so no bar over it */}{!calm && phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn && <NudgeBar company={company} die={phase.die} onChoose={bend} />}
       {snip && <RedTapeSnip key={snip} />}
       {/* S7 docs/96 (calm): the fork is chosen on the board itself (its corridor tiles are buttons); no panel over it */}
       {forkOptions.length > 0 && !big && !calm && <div className="v5-fork-bar s2-choice" role="group" aria-label="Choose a corridor" data-coach="raid.fork" data-intro="fork">

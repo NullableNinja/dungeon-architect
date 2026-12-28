@@ -12,8 +12,10 @@
    its room (settlePlates) draws a leader line back to it. */
 .bs-room[data-collapsed] { min-width: var(--tap); padding: 0; border-radius: var(--r-pill); }
 .bs-room[data-collapsed] b .v8b-tag { position: static; }
-.bs-room::before { content: ''; position: absolute; left: 50%; top: var(--bs-lt, 0); width: 2px; height: var(--bs-lh, 0); background: var(--bs-ink, currentColor); opacity: .6; pointer-events: none; }
+:is(.bs-room, [data-choice])::before { content: ''; position: absolute; left: 50%; top: var(--bs-lt, 0); width: 2px; height: var(--bs-lh, 0); background: var(--bs-ink, currentColor); opacity: .6; pointer-events: none; }
 /* One focus at a time (the lead): a decision on the board (S2 × S7, docs/96) lights its candidate tiles and their tags;
    while the die tumbles or the party walks, the plates, tile tags, stickers and corridor names step back (the walked
    path's step coins and the party stay lit). The global reduced-motion rule shortens the fade. */
-.bs-stage[data-choosing] .bs-over > :not(.bs-choice, [data-choice-tag], .bs-token, .bs-count, .bs-ring), .bs-stage[data-moving] .bs-over > :is(.bs-room, .bs-decor), .bs-stage[data-moving] .bs-tap:not(.reach) > .v8b-tag { opacity: .4; transition: opacity var(--m-base); }
+.bs-stage[data-choosing] .bs-over > :not(.bs-choice, [data-choice], .bs-token, .bs-count, .bs-ring), .bs-stage[data-moving] .bs-over > :is(.bs-room, .bs-decor), .bs-stage[data-moving] .bs-tap:not(.reach) > .v8b-tag { opacity: .4; transition: opacity var(--m-base); }
+/* A Red Tape choice's tag is its button (BoardStage): a 44 px target that wraps inside the board. */
+.bs-corridor[data-choice] { pointer-events: auto; min-width: var(--tap); min-height: var(--tap); max-width: min(240px, calc(100% - 16px)); border: 0; white-space: normal; cursor: pointer; }

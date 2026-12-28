@@ -52,7 +52,8 @@ export function redTapeChoices(c: CompanyState, options: NudgeLanding[] = nudgeL
     const p = nudgePreview(c, r, o);
     const what = o.landing !== null ? landingTag(c, r, o.landing) : 'A fork'; // S2: the tile's short tag
     const move = o.nudge === 0 ? `Keep the roll: move ${o.steps}` : `${o.nudge > 0 ? 'One more' : 'One less'}, for one Red Tape: move ${o.steps}`;
-    out.push({ tile, nudge: o.nudge, tag: o.nudge === 0 ? what : `${what} · 1 tape`, label: `${move}, lands on ${p.where}${p.effect ? `, ${p.effect}` : ''}` });
+    // The lead (Q3's calm gate): each tag leads with its choice, so Keep and a bend never read alike.
+    out.push({ tile, nudge: o.nudge, tag: o.nudge === 0 ? `Keep · ${what}` : `Spend 1 tape · ${what}`, label: `${move}, lands on ${p.where}${p.effect ? `, ${p.effect}` : ''}` });
   }
   return out;
 }

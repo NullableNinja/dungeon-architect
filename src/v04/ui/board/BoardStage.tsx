@@ -342,10 +342,11 @@ export type Rect = { l: number; t: number; r: number; b: number };
 export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[], view: { w: number; h: number }, stops: Rect[] = []): void {
   if (!plates.length) return;
   const box = plates.map(p => {
-    const el = p.el as HTMLElement & { _bsSize?: { w: number; h: number; k: boolean } };
-    const k = el.hasAttribute('data-collapsed'); // a collapsed plate (its crown) is much smaller: re-read when it changes
+    const el = p.el as HTMLElement & { _bsSize?: { w: number; h: number; k: string } };
+    const k = `${el.hasAttribute('data-collapsed')}|${el.textContent?.length ?? 0}`; // a collapsed plate, or a tag's new text: re-read
     const sz = el._bsSize && el._bsSize.w && el._bsSize.k === k ? el._bsSize : (el._bsSize = { w: el.offsetWidth, h: el.offsetHeight, k });
-    return { ...p, w: sz.w || 120, h: sz.h || 44, y0: p.y };
+    const w = sz.w || 120, half = Math.min(w / 2 + 4, view.w / 2);
+    return { ...p, x: Math.max(half, Math.min(view.w - half, p.x)), w, h: sz.h || 44, y0: p.y }; // wholly inside the board, side to side
   }).sort((a, b) => a.y - b.y);
   // Each plate in turn (top first) takes the free height nearest its room: clear of the tiles' tap boxes (Tommy's plate:
   // a stop under a plate still takes its tap) and of the plates already settled, inside the board, within PLATE_REACH of
@@ -364,8 +365,13 @@ export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[]
     const free = fits.find(y => covered(y) === 0);
     if (free !== undefined) b.y = free;
     else {
-      const clear = fits.filter(y => !done.some(o => hits(l, r, y, y + b.h, o)));
-      b.y = (clear.length ? clear : fits).reduce((best, y) => (covered(y) < covered(best) ? y : best), (clear.length ? clear : fits)[0] ?? base);
+      // No free height: never on another plate or tag (search the whole board height for that if need be), then the least
+      // tile covered (Q3's calm gate: two tags must never overlap).
+      const clearOf = (y: number) => !done.some(o => hits(l, r, y, y + b.h, o));
+      let clear = fits.filter(clearOf);
+      if (!clear.length) clear = [0, maxY, ...done.flatMap(o => [o.b + 2, o.t - b.h - 2])].filter(y => y >= 0 && y <= maxY && clearOf(y)).sort((p, q) => Math.abs(p - base) - Math.abs(q - base));
+      const pool = clear.length ? clear : fits;
+      b.y = pool.reduce((best, y) => (covered(y) < covered(best) ? y : best), pool[0] ?? base);
     }
     done.push({ l, r, t: b.y, b: b.y + b.h });
   }
@@ -536,6 +542,9 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const stops: Rect[] = [];
     for (const p of placed.current.values()) {
       const st = placeStyle(c, p.wx, p.wy, p.size, p.anchor, pinView);
+      // A Red Tape choice is never hidden: its landing may be off screen, but its tag (the button) settles inside the board
+      // with a leader toward it (Q3's calm gate: every option tappable).
+      if (st.hidden && p.el.hasAttribute('data-choice')) st.hidden = false;
       if (st.px !== undefined && !st.hidden) plates.push({ el: p.el, x: st.px, y: st.py! });
       if (st.left !== undefined) { // a tap box: no transform, no z (its badges carry their own; see LAYER)
         p.el.style.left = `${st.left}px`; p.el.style.top = `${st.top}px`; p.el.style.transform = ''; p.el.style.zIndex = '';
@@ -544,6 +553,16 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       } else { p.el.style.transform = st.transform; p.el.style.zIndex = String(st.zIndex); }
       if (st.width !== undefined) { p.el.style.width = `${st.width}px`; p.el.style.height = `${st.height}px`; }
       p.el.style.opacity = st.hidden ? '0' : '';
+      // A plate out of view takes no taps either (opacity alone still hit-tests: an unseen plate covered a choice).
+      if (st.px !== undefined) p.el.style.visibility = st.hidden ? 'hidden' : '';
+    }
+    { // S2: the party is an obstacle too, so no plate or Red Tape tag settles over it (a choice tag hid the party's head)
+      const tt = tok.current, te = tokenEl.current as (HTMLDivElement & { _bsSize?: { w: number; h: number } }) | null;
+      if (tt && te) {
+        const sz = te._bsSize?.w ? te._bsSize : (te._bsSize = { w: te.offsetWidth, h: te.offsetHeight });
+        const sp = project(c, tt.x, tt.y), sc = c.zoom * Math.max(0.9, sp.k), ft = sp.y + STOP * 0.18 * c.zoom * sp.k - tt.lift * sp.k;
+        stops.push({ l: sp.x - (sz.w * sc) / 2, t: ft - sz.h * sc, r: sp.x + (sz.w * sc) / 2, b: ft });
+      }
     }
     settlePlates(plates, pinView, stops);
     const t = tok.current;
@@ -774,7 +793,9 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const choice = choices?.find(x => x.tile === i);
     const manageable = !!onTile && (tile.kind === 'minion_room' || tile.kind === 'trap' || tile.kind === 'corridor');
     const label = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tile.kind === 'minion_room' ? roomName(d, i) : tileText(tile.kind).name;
-    const click = choice && onChoice ? () => onChoice(i) : fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
+    // While choosing (a Red Tape pause), a candidate tile is not a button: its tag is (below), so two neighbouring tiles
+    // never cover each other's target (Q3's calm gate). The tile keeps its ring and stays lit.
+    const click = choice && onChoice ? undefined : fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
     const Tag = click ? 'button' : 'div';
     const desks = tile.kind === 'minion_room' ? capacity(d, { kind: 'room', tile: i }, company) : 0;
     const filled = tile.kind === 'minion_room' ? alive + tempsAt(d, { kind: 'room', tile: i }, company) : 0;
@@ -788,9 +809,9 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const sig = [d.n, p.x, p.y, tile.kind, tile.level, named, corridor, step, fork, manageable, !!click, choice?.label ?? '', token?.at === i, spotlight === i, promoted?.tile === i, quiet,
       step && hope?.best === i, hope?.tiles.get(i)?.hope, tip?.tile === i, unseen, raidView, filled, desks, art?.coin, fnId(postDecor), fnId(postNote), fnId(tileDecor)].join('|');
     return cached(key, sig, () => <Tag key={key} ref={reg(key, p.x, p.y, STOP, 'tap') as never}
-      {...(click ? { type: 'button' as const, onClick: click, onFocus: () => lookAt(i), 'aria-label': choice && onChoice ? choice.label : fork ? `Send them this way: ${named} (${corridor})` : `Manage ${named}${(tile.kind === 'minion_room' && postNote?.(`room:${i}`)) ? `. ${postNote!(`room:${i}`)}` : ''}` } : { role: 'group', 'aria-label': named })}
+      {...(click ? { type: 'button' as const, onClick: click, onFocus: () => lookAt(i), 'aria-label': fork ? `Send them this way: ${named} (${corridor})` : `Manage ${named}${(tile.kind === 'minion_room' && postNote?.(`room:${i}`)) ? `. ${postNote!(`room:${i}`)}` : ''}` } : { role: 'group', 'aria-label': named })}
       {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)} data-tile={i} /* S2: useTileScreenPos (E3) */ data-coach={raidView && token?.at === i && tile.kind === 'trap' ? 'raid.trap' : undefined} data-intro={raidView && token?.at === i && tile.kind === 'trap' ? 'trap-tile' : undefined} /* S2: E6's coach id */ data-post={tile.kind === 'minion_room' && manageable ? `room:${i}` : undefined}
-      className={`bs-tap bs-kind-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${quiet ? 'bs-quiet' : ''}${step && hope?.best === i ? ' jc-best' : ''}${choice && onChoice ? ' bs-choice reach' : ''}` /* a choice is a landing: the reach ring */} data-choice={choice && onChoice ? i : undefined}
+      className={`bs-tap bs-kind-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${quiet ? 'bs-quiet' : ''}${step && hope?.best === i ? ' jc-best' : ''}${choice && onChoice ? ' bs-choice reach' : ''}` /* a choice is a landing: the reach ring */}
       style={at(p.x, p.y, STOP, 'tap')}>
       {!unseen && <GlyphTag kind={tile.kind} />}
       <i className="a11y-ring" aria-hidden="true" />
@@ -812,8 +833,10 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
 
   // Fork options name their corridor on the board (beside the button, not in it: the button's name already says it).
   const corridors = forkOptions.map(o => { const p = stopAt(o), key = `cor${o}`; return <span key={key} ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'label')} className="bs-corridor" style={at(p.x, p.y + STOP * 0.62, STOP, 'label')} aria-hidden="true">{branchLabel(layout, o, token?.at)}{forkTags?.[o] && <><br /><span data-fork-tag={o}>{forkTags[o]}</span></>}{/* its landing, a second line in the label's own type */}</span>; });
-  // S2 × S7: a Red Tape choice's tag sits under its tile (beside the button: the button's name already says it).
-  const choiceTags = onChoice ? (choices ?? []).map(x => { const p = stopAt(x.tile), key = `choice${x.tile}`; return <span key={key} ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'label')} className="bs-corridor" data-choice-tag={x.tile} style={at(p.x, p.y + STOP * 0.62, STOP, 'label')} aria-hidden="true">{x.tag}</span>; }) : null;
+  // S2 × S7: a Red Tape choice is its tag: a button (at least 44 px, named by the whole choice) that settles like a room
+  // plate (settlePlates: inside the board, clear of every tile and of the other tags, a leader line back to its tile), so
+  // each option has its own unobstructed target however close the landings are (Q3's calm gate).
+  const choiceTags = onChoice ? (choices ?? []).map(x => { const p = stopAt(x.tile), key = `choice${x.tile}`; return <button key={key} type="button" ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'plate') as never} className="bs-corridor" data-choice={x.tile} data-choice-tag={x.tile} aria-label={x.label} style={at(p.x, p.y + STOP * 0.62, STOP, 'plate')} onClick={() => onChoice(x.tile)}>{x.tag}</button>; }) : null;
   const t = tok.current;
   const progress = family === 'run' && layout.end !== null && token ? Math.max(0, Math.min(1, 1 - (stopAt(token.at).y - stopAt(layout.end).y) / Math.max(1, stopAt(0).y - stopAt(layout.end).y))) : null;
   return <div className={`v5-board-viewport bs-viewport ${scrollTail !== undefined ? 'bs-home' : ''}`} data-board={family === 'run' ? 'road' : 'diorama'} data-shape={layout.shape} data-overview={overview || undefined}>
