@@ -230,6 +230,32 @@ export function overviewCamera(world: { w: number; h: number }, view: { w: numbe
 }
 /** World px kept above the far row (the stand-ups rise over it) and below the near row (the boss rooms' name plates). */
 const OVERVIEW_ABOVE = 120, OVERVIEW_BELOW = 70;
+/** The closest the fill camera zooms (a tall stage): past the family's follow zoom, short of the near row reaching the lens. */
+export const FILL_MAX_ZOOM = 1.8;
+/**
+ * The lead (S7's calm captures: the D2 board drew in the top 60% of a 600 px stage): the board camera fills its stage.
+ * The follow camera zooms to the stage's width (`view.w / F.fit`). When the whole board at that zoom is shorter than the
+ * stage, the height binds instead: zoom until the board (its stand-ups and plates included) fills the height, and hold it
+ * centred vertically. The party is then always in view vertically, and the camera follows it across. Returns null while
+ * the width binds (the board is taller than the stage), where the follow camera is unchanged.
+ */
+export function fillCamera(world: { w: number; h: number }, view: { w: number; h: number }, F: Pick<Family, 'tilt' | 'persp' | 'anchorY' | 'fit' | 'minZoom' | 'maxZoom'>, pad = 4): { zoom: number; ty: number } | null {
+  const top = -OVERVIEW_ABOVE, bottom = world.h + OVERVIEW_BELOW, tx = world.w / 2;
+  const camAt = (zoom: number, ty: number): Camera => ({ tilt: F.tilt, persp: F.persp, zoom, cx: view.w / 2, cy: view.h * F.anchorY, tx, ty });
+  const centre = (zoom: number) => {
+    let lo = -world.h, hi = world.h * 2;
+    for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2, c = camAt(zoom, mid); if ((project(c, tx, top).y + project(c, tx, bottom).y) / 2 > view.h / 2) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  };
+  const span = (zoom: number) => { const ty = centre(zoom), c = camAt(zoom, ty), a = project(c, tx, top), b = project(c, tx, bottom); return F.persp - b.z < 160 ? Infinity : b.y - a.y; };
+  const want = view.h - 2 * pad;
+  const zoomW = Math.max(F.minZoom, Math.min(F.maxZoom, view.w / F.fit));
+  if (!(view.w > 0 && view.h > 0) || span(zoomW) >= want) return null;
+  let lo = zoomW, hi = FILL_MAX_ZOOM;
+  if (span(hi) < want) return { zoom: hi, ty: centre(hi) };
+  for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (span(mid) < want) lo = mid; else hi = mid; }
+  return { zoom: lo, ty: centre(lo) };
+}
 
 /** World positions of a layout: stops, the walkway, boss rooms and a few props off the path. */
 export interface World { w: number; h: number; stops: { x: number; y: number }[]; rooms: Record<BossGate, { x: number; y: number }>; props: { x: number; y: number }[]; segs: [number, number][]; lift: [number, number] | null }
@@ -362,7 +388,8 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const ro = new ResizeObserver(measure); ro.observe(el);
     return () => ro.disconnect();
   }, [kind]);
-  const zoom = Math.max(F.minZoom, Math.min(F.maxZoom, view.w / F.fit));
+  const filled = useMemo(() => fillCamera(world, view, F), [world, view, F]); // the lead: the board fills its stage
+  const zoom = filled ? filled.zoom : Math.max(F.minZoom, Math.min(F.maxZoom, view.w / F.fit));
   const halfW = view.w / zoom / 2;
   const clampX = (x: number) => (world.w <= halfW * 2 ? world.w / 2 : Math.max(halfW * 0.9, Math.min(world.w - halfW * 0.9, x)));
   // The far side recedes under the tilt, so the camera stops well inside the top edge (no empty sky over the board).
@@ -384,7 +411,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   } else held.current = null;
   let goal = focusTile != null ? stopAt(focusTile) : follow0 ?? pan ?? home;
   if (follow && forkOptions.length && here) { const o = forkOptions.map(stopAt); goal = { x: (here.x + o.reduce((t, p) => t + p.x, 0) / o.length) / 2, y: (here.y + o.reduce((t, p) => t + p.y, 0) / o.length) / 2 }; }
-  const target = { x: clampX(goal.x), y: clampY(goal.y) };
+  const target = { x: clampX(goal.x), y: filled ? filled.ty : clampY(goal.y) }; // filled: the whole height is in view, held centred
   // Raid room: the whole board (a button or a pinch). Following the party stays the default: a hop returns to it.
   const [overview, setOverview] = useState(false);
   const fit = useMemo(() => overviewCamera(world, view, F), [world, view, F]);
@@ -662,9 +689,17 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       {tile.kind === 'minion_room' && !raidView && <span className={`bs-staff ${!filled ? 'empty' : filled >= desks ? 'full' : ''}`} aria-hidden="true" data-badge={`${filled}/${desks}`} />}
       {step && <span className="bs-step" data-hope={hope?.tiles.get(i)?.hope} aria-hidden="true" data-badge={step} style={coin} />}
       {tile.kind === 'minion_room' && manageable && postDecor?.(`room:${i}`)}
-      {tileDecor && <span className="bs-decor" aria-hidden="true" style={{ display: 'contents' }}>{tileDecor(i)}</span>}{/* v1.0 E3 live events; S2: decoration only (the tile's aria-label is its name, so text inside was never read and failed axe label-content-name-mismatch) */}
     </Tag>);
   });
+  // v1.0 E3 live events: a tile's sticker sits on the tile but outside its button (S7's calm a11y: text inside a tile button
+  // that its name doesn't include failed axe label-content-name-mismatch). Its own box, the same place, takes no taps; its
+  // screen-reader line ("Confidential bin: +10 Brownie Points") is read where it is.
+  const decors = tileDecor ? d.tiles.map((_, i) => {
+    const node = tileDecor(i);
+    if (!node) return null;
+    const p = stopAt(i), key = `decor${i}`;
+    return <span key={key} ref={reg(key, p.x, p.y, STOP, 'tap')} className="bs-decor" data-decor={i} style={at(p.x, p.y, STOP, 'tap')}>{node}</span>;
+  }) : null;
 
   // Fork options name their corridor on the board (beside the button, not in it: the button's name already says it).
   const corridors = forkOptions.map(o => { const p = stopAt(o), key = `cor${o}`; return <span key={key} ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'label')} className="bs-corridor" style={at(p.x, p.y + STOP * 0.62, STOP, 'label')} aria-hidden="true">{branchLabel(layout, o, token?.at)}</span>; });
@@ -688,6 +723,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
         </div>}
         {token && t && <span className="bs-count" ref={countEl} aria-hidden="true">{token.count}</span>}
         {tiles}
+        {decors}
         {corridors}
         {promoted && (() => { const p = stopAt(promoted.tile); return <div key={`promo${promoted.key}`} ref={reg('promo', p.x, p.y - STOP * 0.6, 120, 'label')} className="bs-promo" style={at(p.x, p.y - STOP * 0.6, 120, 'label')} aria-live="polite"><b>{promoted.label}</b></div>; })()}
         {callout && (() => { const p = stopAt(callout.tile); return <div key={`call${callout.key}`} ref={reg('call', p.x, p.y - STOP * 0.9, 140, 'label')} className="jc-callout bs-callout" data-kind={callout.kind} style={at(p.x, p.y - STOP * 0.9, 140, 'label')}>{callout.text}</div>; })()}

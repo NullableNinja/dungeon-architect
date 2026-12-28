@@ -36,7 +36,7 @@ test('a fresh phone session finishes a raid and returns Home', async ({ app }, i
   await dismissCoach(page);
   // Raid room: the speed lives in the mode chip's pop-over beside Roll.
   await page.locator('[data-raid-mode-chip]').tap();
-  await button(page.getByRole('group', { name: 'Speed', exact: true }), '4×').tap();
+  await button(page.getByRole('group', { name: 'Speed', exact: true }), '2×').tap(); // the board's fastest (the lead: 1× and 2× only)
   await button(page, /^done$/i).tap();
 
   let rolls = 0;
