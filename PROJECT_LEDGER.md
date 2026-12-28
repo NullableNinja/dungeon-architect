@@ -15345,3 +15345,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - `tests/goNav.ts`: walking to a room selects the building's tab first when the compact line is there. `v1-explain` lets the lazy line load first. `v1-town` (the six-card block) and `a1-town-stages` set `townCompact` off explicitly.
 - `raid/calm.css`: the calm band's event chip ends a long event name in an ellipsis (max 42% of the line). Q3's "Shred Week 80 px in 73 at 360" is E3's strip in the old raid (`.le-strip-name`). On the calm band the chip measures 85/85 and the strip name in its sheet 106/106 at 360 and 390.
 - Gates: tsc 0; vitest 4,610 passed, 0 failed (with `townCompact` on and off). [Work log](worklogs/claude/20261228-claude-v1-town-089.md).
+
+<!-- change: 20261228-claude-v1-town-090 -->
+### 20261228-claude-v1-town-090 — `townCompact: true`: the compact Town goes live (docs/93)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction after Q3's gate passed on 51b794df: 300 taps ×6 with no stall, Back 955/955 to the same tab, a11y 63/63. The lead ships it in the release after the audit. Tommy approved the design 2026-12-27; no second approval is needed.
+- Lead-owned `features.ts`: one line, `townCompact: true`. Tests: `tests/v1-features.test.ts` LIVE list and `tests/e2e/session.mjs` `LIVE_SWITCHES` add `townCompact`. Doc 93's status says it is built and live.
+- Gates: tsc 0; vitest 4,610 passed, 0 failed. Live-build e2e (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-one-primary, k1-gobar-layout, k1-gobar-sticky, results, s2-statement-scroll, tabs, crew): 210/210. Live perf-budget 6/6 (medians 68–117 ms against the 200 ms budget). Entry JS unchanged: the compact line stays its own chunk, now fetched at start in every build. [Work log](worklogs/claude/20261228-claude-v1-town-090.md).
