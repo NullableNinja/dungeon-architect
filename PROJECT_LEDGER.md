@@ -15786,3 +15786,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - raidHud.css re-merged three-way to keep S2's rules. RaidView combines S7's band ticker and Big Call with S5's props. Entry JS 562,965 (+620). All CSS 152,666 (+189; S5 and E3 asked to trim).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,649 passed, 0 failed; e2e 367 passed, with 2 intermittent S2 board specs (they pass alone and in a second full phone run, 125/0); a11y ×3 63 passed; preview overlay exits 24/24. [Work log](worklogs/claude/20261228-claude-v1-i1-078.md).
+
+<!-- change: 20261228-claude-h1-056 -->
+### 20261228-claude-h1-056 — The free-common floor is the best free common right now, probed without hiring (S3's s3-068)
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on S3's two findings after h1-053. The lead kept the rule: "a star beats the best monster you could get free right now".
+- S3's findings:
+  - S3's refill now hires, each time, the stronger of the board's best free seat and the best common type. h1-053's floor took the types only when no seat was free, so it could read under what the refill hires.
+  - h1-053 probed by hiring. Under flatHires a 0-price hire throws when no desk waits, so with full desks the floor fell to -1 and everyone counted as a star.
+- engine/staffing.ts `freeCommonPower`:
+  - the max over the board's free seats (their offer identity and rarity) and every common type, at `recruitLevel(c, 'tavern')`;
+  - probed with `monsterPower` on a probe monster, no hire. That's S3's s3-068 version; S3 removed theirs, so this is the only one.
+  - Still cached per company; refill.ts stays lazy.
+- Evidence:
+  - tests/h1-post-clear: the floor equals that max on the h1-clear save (209, ogre_bouncer, where h1-053 read 170), and stays above 0 with every desk full. The star moves and the "Staff <dungeon>" tests still pass.
+  - tsc 0; vitest 4594 passed, 0 failed; LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-056.md).
