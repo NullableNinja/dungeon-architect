@@ -1,10 +1,9 @@
 /**
  * K1, building levels (docs/92): H1's engine (src/v04/engine/buildings.ts) as the Expand section's api. The section's
  * interface (api.ts) is the one the page owners and S7's Town cards already use, unchanged; this maps H1's functions
- * onto it, so the integration needs one call, made where the engine is loaded lazily (h1-040: buildings.ts is a lazy
- * chunk; a static import from the entry brings the building table back and fails the bundle test's MUST_STAY_LAZY):
- *   if (featureOn('buildingLevels')) void import('../engine/buildings').then(BL => registerBuildingsEngine(BL));
- * This file takes the engine as an argument and imports it as a type only, so importing it costs the entry nothing.
+ * onto it, so the integration needs one call:
+ *   import * as BL from '../engine/buildings';
+ *   registerBuildingsEngine(featureOn('buildingLevels') ? BL : null);
  * It also registers H1's `buildingExtra` and sets the Treasury chests' rarity cap from the Blacksmith's gear tiers.
  */
 import type { CompanyState } from '../../../engine/company';
@@ -13,9 +12,11 @@ import type { HubId } from '../../town/hub';
 import { setBuildingChestCap } from '../../../engine/treasury';
 import { registerBuildingLevels, type BuildingLevelRow, type BuildingLevelsApi } from './api';
 
-type BuildingId = Exclude<HubId, 'store'>;
+type BuildingId = Exclude<HubId, 'store' | 'events'>; // A1 (046): the Events hub (#144) is a place, not a levelled building
 /** One track step as H1's engine returns it (BuildingLevelInfo). */
-export interface EngineLevel { level: number; unlocks: readonly FeatureId[]; extras: readonly string[]; label: string; cost: number; requires: { cleared: number }; timerMs: number }
+export interface EngineLevel { level: number; unlocks: readonly FeatureId[]; extras: readonly string[]; label: string; cost: number; requires: { cleared: number }; timerMs: number;
+  /** H1 h1-049 (BL2 copy): the level's name, its "Opens …" line, the Expand line and the done memo (optional until it lands). */
+  title?: string; opens?: string; flavour?: string; done?: string }
 /** The part of H1's engine the shell reads (its own names). */
 export interface BuildingsEngine {
   BUILDING_BASE: Record<BuildingId, string>;
@@ -30,7 +31,7 @@ export interface BuildingsEngine {
   buildingExtra(c: CompanyState, extra: string): boolean;
 }
 
-const isBuilding = (id: HubId): id is BuildingId => id !== 'store';
+const isBuilding = (id: HubId): id is BuildingId => id !== 'store' && id !== 'events';
 
 /** H1's engine as the section's api. */
 export function buildingLevelsFrom(e: BuildingsEngine): BuildingLevelsApi {
@@ -53,7 +54,8 @@ export function buildingLevelsFrom(e: BuildingsEngine): BuildingLevelsApi {
  * else as written), so the step carries H1's own one-line label as its single entry: "Rare recruits, Careers".
  */
 function labelRow(l: EngineLevel): BuildingLevelRow {
-  return { level: l.level, unlocks: [l.label as FeatureId], cost: l.cost, requires: l.requires.cleared > 0 ? { clear: l.requires.cleared } : null, timerMs: l.timerMs };
+  return { level: l.level, unlocks: [l.label as FeatureId], cost: l.cost, requires: l.requires.cleared > 0 ? { clear: l.requires.cleared } : null, timerMs: l.timerMs,
+    ...(l.title ? { title: l.title } : {}), ...(l.opens ? { opens: l.opens } : {}), ...(l.flavour ? { flavour: l.flavour } : {}) };
 }
 
 let extra: ((c: CompanyState, id: string) => boolean) | null = null;

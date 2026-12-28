@@ -4,6 +4,8 @@ import { CAMPFIRE_ASHES, type Landing, type RaidState } from '../../engine/raid'
 import { SKILL_MAX_LEVEL } from '../../engine/skills';
 import type { BossGate, SkillId, StatusId, TileId, TrapId } from '../../engine/types';
 import { cardText } from '../describe';
+import { RAID } from '../../engine/data05';
+import { floorLine, floorText } from './floor';
 
 /**
  * v0.8 board events (Tommy: "events on the board need to be EVENTS"). Pure mapping from raid log entries and raid
@@ -39,17 +41,21 @@ const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss'
 const STAT_NAME: Record<string, string> = { attack: 'attack', defence: 'defence', speed: 'speed', luck: 'luck' };
 const STATUS_VERB: Partial<Record<StatusId, string>> = { burn: 'set burning', freeze: 'frozen', shock: 'shocked', poison: 'poisoned', bleed: 'bleeding' };
 
-/** Lap bonus card (ticket booth gold) for an entry that passed the booth. */
-function lapCard(e: Landing, key: string): EventCard | null {
+/** Where an entry happened, for the cards that need it (the floor change). */
+export interface EntryCtx { floor?: number; name?: string }
+/** The floor change (a lap: the lift back to the lobby): floorLine's words, then the ticket gold and the heroes' lap power. */
+function lapCard(e: Landing, key: string, ctx: EntryCtx): EventCard | null {
   if (!e.lap || !e.gold) return null;
+  const floor = ctx.floor ?? 2;
   return { key: `${key}:lap`, tone: 'good', icon: { type: 'tile', id: 'start' }, fx: { id: 'coin_shower' }, tile: 0,
-    headline: `Lap bonus +${e.gold} gold`, why: 'They passed the ticket booth again and paid for another lap.' };
+    headline: floorText(floorLine(floor, ctx.name)),
+    why: `They took the lift back to the lobby and paid for another lap: +${e.gold} ticket gold. Heroes hit ${Math.round(RAID.lapPower * (floor - 1) * 100)}% harder down here.` };
 }
 
-/** The cards one log entry produces (0–2: a lap bonus, then the landing itself). */
-export function cardsForEntry(e: Landing, key: string): EventCard[] {
+/** The cards one log entry produces (0–2: the floor change, then the landing itself). */
+export function cardsForEntry(e: Landing, key: string, ctx: EntryCtx = {}): EventCard[] {
   const out: EventCard[] = [];
-  const lap = lapCard(e, key); if (lap) out.push(lap);
+  const lap = lapCard(e, key, ctx); if (lap) out.push(lap);
   const card = landingCard(e, key);
   if (card) out.push(card);
   return out;
@@ -186,11 +192,42 @@ const heroesLeft = (r: RaidState) => r.heroes.some(h => h.hp > 0);
 
 // ---------- timing and queue ----------
 export const CARD_BASE_MS = 1200;
-/** On-screen time for a card: ~1.2 s at 1×, scaled by speed with a floor; shorter under autopilot and when a backlog waits. */
+/** S5 (the lead's readability ruling, 2026-12-27): every headline holds at least this long, at any speed. */
+export const HEADLINE_MIN_MS = 1200;
+/** On-screen time for a card: ~1.2 s at 1×, longer for a stamped moment, never under HEADLINE_MIN_MS. Autopilot and a
+ *  backlog used to shorten it; now a backlog merges at 2× and up (readableAtSpeed) and the oldest plain cards skip. */
 export function cardDurationMs(card: Pick<EventCard, 'stamp'>, speed: number, autopilot: boolean, backlog = 0): number {
   const base = CARD_BASE_MS * (card.stamp ? 1.3 : 1) * (autopilot ? 0.7 : 1) * (backlog >= 2 ? 0.7 : 1) / Math.max(1, speed);
-  const floor = autopilot ? 600 : 700;
-  return Math.max(floor, Math.round(base));
+  return Math.max(HEADLINE_MIN_MS, Math.round(base));
+}
+
+const FIGHT_TILES: readonly string[] = ['minion_room', 'mini', 'mid', 'final'];
+/** At 2× and up only room fights (an ambush, a boss room) and the Heart keep their stamp, the strip's flash. */
+export const keepsFlash = (c: EventCard): boolean => !!c.stamp && c.icon.type === 'tile' && FIGHT_TILES.includes(c.icon.id);
+/**
+ * S5, readability at speed (the lead's ruling for Tommy, "a lot of things lit up at once"): at 1× every card plays as
+ * before. At 2× and up the other stamps drop (the headline still says it), and a run of two or more plain cards from one
+ * batch merges into one headline ("Trap hall: 3 traps fired", "Shrine · Campfire"), so the strip changes less often.
+ */
+export function readableAtSpeed(cards: EventCard[], speed: number): EventCard[] {
+  if (speed < 2 || !cards.length) return cards;
+  const out: EventCard[] = [];
+  let run: EventCard[] = [];
+  const close = () => { if (run.length) out.push(run.length === 1 ? run[0]! : mergeCards(run)); run = []; };
+  for (const c0 of cards) {
+    const c = c0.stamp && !keepsFlash(c0) ? { ...c0, stamp: undefined } : c0;
+    if (c.stamp) { close(); out.push(c); } else run.push(c);
+  }
+  close();
+  return out;
+}
+function mergeCards(run: EventCard[]): EventCard {
+  const n = run.length, first = run[0]!;
+  const good = run.filter(c => c.tone === 'good').length, bad = run.filter(c => c.tone === 'bad').length;
+  const tone: EventTone = good > bad ? 'good' : bad > good ? 'bad' : first.tone;
+  const traps = run.every(c => c.icon.type === 'trap');
+  const headline = traps ? `Trap hall: ${n} traps fired` : n === 2 ? `${first.headline} · ${run[1]!.headline}` : `${first.headline} · +${n - 1} more`;
+  return { key: run.map(c => c.key).join('+'), tone, icon: first.icon, tile: null, headline, why: run.map(c => c.headline.replace(/[.!]$/, '')).join('; ') + '.' };
 }
 export const MAX_QUEUE = 4;
 export const FEED_SIZE = 3;

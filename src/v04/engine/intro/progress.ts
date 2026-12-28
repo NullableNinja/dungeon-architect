@@ -10,7 +10,7 @@ import { STARTER_MONSTERS } from '../data';
 import { BEAT_CARDS, BEAT_IDS, COACH_MARKS, beatIndex, coachMark, laterBeat, type BeatCard, type BeatId, type CoachMark, type CoachTarget } from './beats';
 import type { IntroState } from './state';
 import { actsAllows } from '../acts/state'; // C3: the Tavern's act gate
-import { buildingLevel, buildingsOn, canUpgradeBuilding } from '../buildings'; // docs/92: the first expansion's marks
+import { buildingLevel, buildingsOn, buildingsTable } from '../buildingsCore'; // docs/92: the first expansion's marks (H1 h1-043: the table stays lazy)
 
 // ---------- is the walkthrough running ----------
 
@@ -103,7 +103,11 @@ export function introSync(c0: CompanyState): CompanyState {
   if (!s || s.done || s.skipped || !featureOn('intro')) return c;
   const beat = introBeat(c);
   if (beat === 'done') return { ...c, intro: { ...s, beat: BEAT_IDS[BEAT_IDS.length - 1]!, done: true } };
-  return beat === s.beat ? c : { ...c, intro: { ...s, beat } };
+  // The lead (Tommy: "the alarm notice stays up well into the first battle"): a board line whose beat has come closes
+  // for good when a battle opens (closeOn 'any' lines otherwise wait for a tap, and a fight has none).
+  const shut = c.raid?.stage === 'battle' ? CLOSED_BY_BATTLE.filter(id => !marked(s, id) && beatIndex(beat) >= beatIndex(coachMark(id)!.beat)) : [];
+  const next = shut.length ? { ...s, marks: [...(s.marks ?? []), ...shut] } : s;
+  return beat === s.beat && next === s ? c : { ...c, intro: { ...next, beat } };
 }
 
 /**
@@ -152,7 +156,9 @@ export const INTRO_OPENS = {
   // The bar (Defend is always there).
   tab_town: 'b4', tab_dungeons: 'b4', tab_hq: 'b5', tab_crew: 'b7',
   // Raid HUD and battle.
-  roll: 'b1', speed_2x: 'b1b', odds_chip: 'b3', auto_roll: 'b6', fork_card: 'b7',
+  // The lead (2026-12-27, Tommy: "1× looks just about perfect for the intro"): walkthrough raids run at 1×, Speed hidden
+  // until the end; the player's own speed setting applies after (it is never overwritten).
+  roll: 'b1', speed_2x: 'end', odds_chip: 'b3', auto_roll: 'b6', fork_card: 'b7',
   speed_4x: 'end', auto_path: 'end', auto_continue: 'end', souls_stub: 'end', mini_mid_boss: 'end', red_tape: 'end',
   // Results.
   stars: 'end', loot_toast: 'b7',
@@ -213,16 +219,29 @@ export function dueCoaches(c: CompanyState): CoachMark[] {
   const beat = introBeat(c);
   if (beat === 'done') return [];
   const at = beatIndex(beat);
-  return COACH_MARKS.filter(m => !marked(c.intro, m.id) && (m.beat === beat || (m.waits && at >= beatIndex(m.beat))) && markApplies(c, m.id));
+  const battle = c.raid?.stage === 'battle';
+  return COACH_MARKS.filter(m => !marked(c.intro, m.id) && (m.beat === beat || (m.waits && at >= beatIndex(m.beat))) && markApplies(c, m.id)
+    && (!battle || BATTLE_TARGETS.has(m.target))); // the lead: a board line never shows over a battle
 }
+/** Coach targets that live in the battle view; every other mark waits while a battle is open. */
+const BATTLE_TARGETS: ReadonlySet<CoachTarget> = new Set<CoachTarget>(['battle']);
+/** Marks that belong to the board before a fight: the battle opening closes them for good (they never come back after it). */
+const CLOSED_BY_BATTLE = ['b1c.alarm', 'b1a.trap'] as const;
 /**
  * Marks that only make sense in some states. The first expansion (docs/92) needs building levels on and a Blacksmith
  * still at Lv 1 with the expansion affordable (once it is Lv 2 the lesson is learnt: "New department opened" says the rest). The Tavern's mark waits
  * while the acts keep it closed (C3), so the walkthrough never rings a locked building.
  */
+const POST_MARKS: ReadonlySet<string> = new Set(['b4.post', 'b4.fill', 'b4.save', 'b4.gopost']);
+const HIRE_MARKS: ReadonlySet<string> = new Set(['b2.go', 'b4.go']);
 function markApplies(c: CompanyState, id: string): boolean {
-  if (id === 'b11.forge') return buildingsOn() && buildingLevel(c, 'blacksmith') < 2 && canUpgradeBuilding(c, 'blacksmith', Date.now()).ok;
+  if (id === 'b11.forge') return buildingsOn() && buildingLevel(c, 'blacksmith') < 2 && (buildingsTable()?.can(c, 'blacksmith', Date.now()).ok ?? false);
   if (id === 'b11.heroes') return actsAllows(c, 'tavern');
+  // S5 (E6's first-run c, Town and back): b4's marks show the first whose control is on screen, so back on Dungeons
+  // before the hire the empty room read "Tap the empty room to post your hire" while GO said "Hire your first monster".
+  // Posting needs a hire waiting; the free-hire lines need none yet.
+  if (POST_MARKS.has(id)) return !!hireToPost(c);
+  if (HIRE_MARKS.has(id)) return !hireToPost(c);
   return true;
 }
 /** The line of a coach mark with `{name}` filled in (b4's hire). */

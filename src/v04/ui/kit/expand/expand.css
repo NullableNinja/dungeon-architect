@@ -16,3 +16,6 @@
 .k-expand-next, .k-expand-run { display: grid; gap: var(--s2); }
 .k-expand-max { color: var(--text-2); }
 @media (max-width: 370px) { .k-expand-track { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* H1 h1-049 (BL2 copy): the level's name under its Lv on the chip; the next level's flavour line above Upgrade. */
+.k-expand-title { display: block; margin-top: 2px; font: 800 var(--t-caption)/1.15 var(--f-body); color: var(--ink-strong); }
+.k-expand-flavour { margin: 0; font: italic 600 var(--t-body)/1.35 var(--f-body); color: var(--text-2); }

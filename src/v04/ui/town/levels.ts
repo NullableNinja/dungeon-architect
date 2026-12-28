@@ -4,29 +4,31 @@
 // `buildingLevels` switch is off (engine/buildings.ts `buildingsOn`): the cards are untouched.
 import type { CompanyState } from '../../engine/company';
 import { abbreviate } from '../../engine/format';
-import { BUILDING_IDS, buildingCardLine, buildingLevel, buildingsOn, canUpgradeBuilding, nextBuildingLevel, startBuildingUpgrade, type BuildingId } from '../../engine/buildings';
+import { BUILDING_IDS, buildingLevel, buildingsOn, buildingsTable, type BuildingId } from '../../engine/buildingsCore'; // H1 h1-043: the table loads lazily (main.tsx), read through its registry
 import type { HubAction, HubCard } from './hub';
 
 const isBuilding = (id: string): id is BuildingId => (BUILDING_IDS as readonly string[]).includes(id);
 
 /** Each building card with its level and line; a ready level-up takes the card's action (Dungeons keeps Resume). */
 export function withLevels(cards: readonly HubCard[], c: CompanyState, now: number): HubCard[] {
-  if (!buildingsOn()) return cards as HubCard[];
+  const bt = buildingsTable();
+  if (!buildingsOn() || !bt) return cards as HubCard[];
   return cards.map(h => {
     if (!isBuilding(h.id) || h.locked || h.hidden) return h;
     try {
       const level = buildingLevel(c, h.id);
       // The engine's line starts "Lv 2 → …" / "Lv 2 · …"; the sign already says "Lv 2", so the card shows the rest.
-      const line = buildingCardLine(c, h.id, now).replace(/^Lv \d+ (?:→|·) /, '');
-      const next = nextBuildingLevel(c, h.id);
-      const ready = !!next && canUpgradeBuilding(c, h.id, now).ok;
+      const line = bt.cardLine(c, h.id, now).replace(/^Lv \d+ (?:→|·) /, '');
+      const next = bt.next(c, h.id);
+      const ready = !!next && bt.can(c, h.id, now).ok;
       const id = h.id;
-      const expand: HubAction | null = ready ? { kind: 'run', label: 'Expand', price: abbreviate(next!.cost), run: (x, t) => startBuildingUpgrade(x, id, t), sound: 'rankup' } : null;
+      const expand: HubAction | null = ready ? { kind: 'run', label: 'Expand', price: abbreviate(next!.cost), run: (x, t) => bt.start(x, id, t), sound: 'rankup' } : null;
       // The lead: Defend or Resume always leads on the Dungeons card, so its Expand stays on its page and in the line.
       const keep = h.action?.kind === 'defend';
       const shows = !!expand && !keep;
       // When the card's button already says "Expand · price", the line names the unlock without repeating the price.
-      return { ...h, lv: { level, line: shows ? line.replace(/ · [^·]+ gold$/, '') : line }, action: shows ? expand : h.action };
+      // docs/93: a ready level-up counts as waiting (the tab's badge, the arrows' counts, the head's "N waiting").
+      return { ...h, badge: h.badge + (ready ? 1 : 0), lv: { level, line: shows ? line.replace(/ · [^·]+ gold$/, '') : line }, action: shows ? expand : h.action };
     } catch { return h; }
   });
 }

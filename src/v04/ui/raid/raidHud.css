@@ -188,12 +188,15 @@
 .s2-first-odds li { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 28px; padding: 0 var(--s2); border-radius: var(--r-chit); background: color-mix(in srgb, var(--surface-card) 70%, transparent); font: 700 var(--t-caption)/1.2 var(--f-body); }
 .s2-first-more { justify-self: start; min-height: var(--tap); padding: 0 var(--s2); border: 0; background: none; color: var(--role-select); font: 800 var(--t-body)/1 var(--f-body); cursor: pointer; }
 
-/* C9 / the lead (Q3, K1): one notice, and it never hides status. In the raid the toast sits at the bottom, just above the
-   GO bar, never over the HUD lines or the board's top; it takes no taps (system.css), so the control row stays usable. */
-.v6-raid-mode .ds-toast { position: fixed; top: auto; bottom: calc(var(--gobar-h, 0px) + var(--s2)); left: var(--s3); right: var(--s3); max-width: 456px; margin-inline: auto; }
+/* C9 / the lead (Q3, K1; ruling updated 2026-12-27): one notice, and it never hides status or the action zone. In the raid
+   the toast sits just under the status band, at the top of the board (shell/Toast.tsx measures the board and sets
+   --k1-toast-top), never over Roll, Autopilot, the ticker or the won banner at the bottom; it takes no taps (system.css).
+   While a raid dialog is open it waits (Toast.tsx). */
+.v6-raid-mode .ds-toast { position: fixed; top: var(--k1-toast-top, calc(var(--hud-h, 0px) + var(--s2))); bottom: auto; left: var(--s3); right: var(--s3); max-width: 456px; margin-inline: auto; }
 /* round 3b: the card at about a third of the board (M1) */
 .v5-raid .s2-first-body { gap: 6px; padding: var(--s2) var(--s3) 6px; }
-.v5-raid .s2-first h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-title); }
+/* K1 (the lead, Q3, 2026-12-27): the Incident Report's party title wraps to two lines instead of truncating. */
+.v5-raid .s2-first h2 { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; font-size: var(--t-title); line-height: 1.1; }
 .s2-first-party small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; } /* Q3: a 4-hero line wraps, its HP stays in view */
 .s2-first-faces > * { width: 32px; height: 32px; }
 .s2-first-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -223,10 +226,3 @@
 @media (max-height: 700px) { html[data-gobar] .v6-raid-mode .v5-board-wrap { min-height: 200px; } }
 /* The Big Call's "Autopilot's pick" stamp on one line at 360 px (lead, Q3's sweep): no wrap, no tracking, no left gap */
 .ux2-bigcall-option .vg-auto-pick { white-space: nowrap; margin-left: 0; letter-spacing: 0; }
-/* S2 × S7 (docs/96): a decision on the board. The candidate tiles are the buttons, ringed, each with a short tag under it;
-   everything else steps back so the choice is the one thing lit. */
-.bs-stage[data-choosing] .bs-over > :not(.bs-choice, .bs-choice-tag, .bs-token, .bs-count, .bs-ring) { opacity: .4; transition: opacity var(--m-base); }
-.bs-tap.bs-choice { box-shadow: 0 0 0 3px var(--role-reward), 0 0 var(--s3) var(--role-reward); }
-.bs-choice-tag { display: block; margin-top: 2px; font: 800 var(--t-caption)/1.2 var(--f-body); white-space: nowrap; }
-.bs-corridor.bs-choice-tag { margin-top: 0; padding: 3px var(--s2); }
-@media (prefers-reduced-motion: reduce) { .bs-stage[data-choosing] .bs-over > * { transition: none; } }

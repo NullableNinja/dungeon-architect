@@ -236,7 +236,7 @@ export function useBoardStaff({ company, act, d, open }: { company: CompanyState
           {idle.map(m => { const on = carry?.uid === m.uid;
             return <button key={m.uid} type="button" className="df-mon" data-idle={m.uid} aria-pressed={on} onClick={() => tapMonster(m.uid, null)}>
               <Face m={m} /><b>{monsterName(company, m.uid)}</b>{' '}<small>{abbreviate(power.get(m.uid) ?? 0)}</small><span className="a11y-sr">{on ? ', put down' : ', PWR. Pick up from the break room'}</span></button>; })}
-          {!idle.length && <p className="df-none">Nobody idle. Hire at the Tavern, or drag a guard here to bench them.</p>}
+          {!idle.length && <p className="df-none">Nobody idle. Hire at the Monster Mixer, or drag a guard here to bench them.</p>}
         </div>
       </>}
   </section> : null;

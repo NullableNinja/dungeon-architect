@@ -131,6 +131,6 @@ export function stepTour(step: NextStep): SpotStep[] {
   if ('chair' in go) return [{ target: '.v7-chair[data-empty="true"] .v7d-btn', line: 'Seat a Lord in the Chair. Their aura covers every battle in this dungeon.' }];
   if ('tab' in go && go.tab === 'company' && step.id === 'promote') return [{ target: '.v4-rank-card .v4-primary', line: 'Your training and review are complete. File the promotion.' }];
   if ('tab' in go && go.tab === 'company' && step.id.startsWith('train-free')) return [{ target: '.v4-attr-list .v4-buy', line: 'Train an attribute. Its first level is free at each rank.' }];
-  if ('tab' in go && go.tab === 'hire') return [{ target: '.v4-candidate .v4-buy', line: 'Pick a candidate at the Tavern. Your first 5 hires are free.' }];
+  if ('tab' in go && go.tab === 'hire') return [{ target: '.v4-candidate .v4-buy', line: 'Pick a candidate at the Monster Mixer. Your first 5 hires are free.' }];
   return [];
 }

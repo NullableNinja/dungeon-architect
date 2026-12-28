@@ -145,7 +145,7 @@ describe('next steps (C8) and field notes', () => {
       expect(s.text.length, id).toBeGreaterThan(5);
       expect(s.where === null, id).toBe(L[id] >= 4);
     }
-    expect(nextStep(c, 'monster:mimic_accountant').text).toBe('Hire one at the Tavern for the basics');
+    expect(nextStep(c, 'monster:mimic_accountant').text).toBe('Hire one at the Monster Mixer for the basics');
     expect(nextStep(c, 'monster:hydra_board_member').where).toBe('contracts');
     expect(fieldNotesOpen(c, 'kobold_trap_technician')).toEqual([true, false, true, false, true]);
   });

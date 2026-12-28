@@ -192,7 +192,7 @@ export function StaffingBoard({ company, act, initialN }: { company: CompanyStat
         ? <button type="button" className={`sb-bench${hover === 'bench' ? ' sb-hot' : ''}`} data-drop="bench" onFocus={() => setHover('bench')} onClick={() => drop('bench', carry)}>
             <b>Drop here to bench {carry.name}</b>{' '}<span>{bench.ok ? `They leave ${postName(d, carry.from)} for the break room.` : bench.reason}</span></button>
         : <>
-            <p>Break room · {idle.length} idle{idle.length ? ' · strongest first' : ': hire at the Tavern, or bench a guard here'}</p>
+            <p>Break room · {idle.length} idle{idle.length ? ' · strongest first' : ': hire at the Monster Mixer, or bench a guard here'}</p>
             {idle.length > 0 && <div className="sb-tray-row">{idle.map(m => { const on = carry?.uid === m.uid;
               return <button key={m.uid} type="button" className="sb-idle" data-idle={m.uid} aria-pressed={on} onClick={() => tapMonster(m.uid, null)}>
                 <Portrait m={m} /><span><b>{monsterName(company, m.uid)}</b>{' '}<small>PWR {abbreviate(power.get(m.uid) ?? 0)}</small><span className="a11y-sr">{on ? ', put down' : ', pick up from the break room'}</span></span></button>; })}</div>}

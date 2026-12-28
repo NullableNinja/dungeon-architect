@@ -12,7 +12,8 @@
  * - `farmAway(c, now)`: credits it, records `rivalLadder.farmLast` for the away sheet, and restarts the clock.
  */
 import type { CompanyState } from './company';
-import { ladderClassesOpen } from './buildings'; // S5, building levels (docs/92): the Tavern gates the ladder
+import { ladderClassesOpen } from './buildingsCore'; // H1 h1-043: the entry's part (the table stays lazy)
+// S5, building levels (docs/92): the Tavern gates the ladder
 import { featureOn } from './features';
 import { awaySummary } from './away';
 import { ladderGold, ladderIntel } from './rivalLadderPay';

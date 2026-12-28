@@ -79,7 +79,9 @@ describe('Defend: states and targets', () => {
     expect(next.raid?.dungeon).toBe(frontierOf(c).n);
   });
 
-  it('disabled with a one-tap fix: relocate the previous team to a fresh frontier', () => {
+  // H1 h1-045 (the lead, from Tommy's Basement clear): the fix is no longer relocating the cleared dungeon's team (it stays
+  // with its supervisor); it is posting anyone idle, else a hire. Relocation stays manual.
+  it('disabled with a one-tap fix that never moves the cleared team: post idle or hire', () => {
     const base = load('0.5h');
     const d2 = base.dungeons.find(d => d.n === 2)!;
     // Dungeon 1 holds the team; dungeon 2 (the frontier) is empty.
@@ -87,11 +89,11 @@ describe('Defend: states and targets', () => {
     const s = defendState(c);
     expect(s.mode).toBe('blocked');
     expect(s.status).toMatch(/^Staff .+ first$/);
-    expect(s.fix).toMatchObject({ kind: 'relocate', from: 1, to: 2 });
+    expect(['fill', 'hire']).toContain(s.fix?.kind);
     expect(runDefend(c, s, 0)).toBe(c); // the disabled button itself does nothing
     const fixed = runFix(c, s.fix!, Date.now());
-    expect(canDefend(fixed, 2)).toBe(true);
-    expect(defendState(fixed).mode).toBe('start');
+    expect(fixed.dungeons.find(d => d.n === 1)!.bosses).toEqual(c.dungeons.find(d => d.n === 1)!.bosses); // D1 keeps its team
+    if (s.fix!.kind === 'fill') { expect(canDefend(fixed, 2)).toBe(true); expect(defendState(fixed).mode).toBe('start'); }
   });
 
   it('disabled with idle monsters: the fix posts them at the frontier', () => {
@@ -333,7 +335,7 @@ describe('V04App navigation', () => {
     expect(document.querySelector('.v5-raid')).toBeTruthy();
   }, 30_000);
 
-  it('a blocked Defend: on the Dungeons page GO carries the one-tap fix, and the raid is open after it', async () => {
+  it('a blocked Defend: on the Dungeons page GO carries the one-tap fix, and it never relocates the cleared team (h1-045)', async () => {
     const raw = JSON.parse(fixture('0.5h'));
     const d2 = raw.company.dungeons.find((d: { n: number }) => d.n === 2);
     raw.company.lastOutcome = null;
@@ -341,11 +343,10 @@ describe('V04App navigation', () => {
     await mount(JSON.stringify(raw));
     await go('dungeons');
     expect(goButton()!.getAttribute('data-go')).toBe('defend-fix');
-    expect(goButton()!.textContent).toMatch(/Relocate the D\d team/);
+    // H1 h1-045: the fix never moves the cleared Dungeon 1 team (it stays with its supervisor): post idle, else hire.
+    expect(goButton()!.textContent).toMatch(/Hire a monster|Post \d+ idle/);
+    expect(goButton()!.textContent).not.toMatch(/Relocate/);
     expect(document.querySelector('[data-dock]')).toBeNull(); // the Defend docks retire under the GO bar
-    await click(goButton());
-    await vi.waitFor(() => expect(goButton()!.getAttribute('data-go')).toBe('defend'));
-    expect(goButton()!.getAttribute('aria-disabled')).toBeNull();
   }, 30_000);
 
   it('every v0.9 destination is reachable: each room, each Gear section, each Company drawer, each HQ sheet', async () => {

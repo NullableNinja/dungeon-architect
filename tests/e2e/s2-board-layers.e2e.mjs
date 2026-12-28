@@ -3,7 +3,7 @@
 // badge paints over the stand-ups; in the raid the party paints over its tile's ring, and only the room it heads for shows
 // its name (the rest are their crown).
 import { readFileSync } from 'node:fs';
-import { SAVE_KEY, button, dismissAway, expect, selectRoom, test, backToWhereItWas } from './session.mjs';
+import { SAVE_KEY, button, dismissAway, dismissSpeaker, expect, selectRoom, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 async function boot(page, name) {
@@ -48,7 +48,7 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     await boot(page, 'raid-roll');
     await backToWhereItWas(page);
     const doors = button(page, /^open the doors$/i); await doors.waitFor({ timeout: 20_000 }); await doors.tap();
-    await continueSpeech(page);
+    await dismissSpeaker(page); // S5: a pool leader's first line is a card
     for (const n of [/^got it$/i, /^skip tip$/i, /^skip$/i]) { const b = button(page, n).first(); if (await b.isVisible().catch(() => false)) await b.tap(); }
     await page.waitForTimeout(600);
     const m = await measure(page);
