@@ -132,7 +132,14 @@ describe('the post-clear sequence: one calm script (the lead, Tommy after the D1
     expect(after.gold).toBe(c.gold); // free
     expect(posted(after, 1)).toEqual(crew); // no relocation
     expect(after.raid).toBeNull(); // nothing forces a raid
-    // "Bring your stars" (S3's action; GO's "Staff Dungeon 2" guides it too)
+    // live (flatHires off, H1 h1-051): plain staffing — GO's "Staff Dungeon 2", then the Mixer's Hire; no free-commons talk
+    expect(postClearStep(after)).toBe('stars');
+    expect(ids(after).slice(0, 2)).toEqual(['b11.gostaff', 'b11.recruit']);
+    expect(ids(after)).not.toContain('b11.crew');
+    const { setFeature } = await import('../src/v04/engine/features');
+    setFeature('flatHires', true);
+    try {
+    // with flatHires: "Bring your stars" (S3's action; GO's "Staff Dungeon 2" guides it too)
     expect(postClearStep(after)).toBe('stars');
     expect(ids(after).slice(0, 2)).toEqual(['b11.stars', 'b11.gostaff']);
     expect(ids(after)).not.toContain('b11.go');
@@ -146,6 +153,7 @@ describe('the post-clear sequence: one calm script (the lead, Tommy after the D1
     const done = markIntro(starred, 'b11.recruit');
     expect(postClearStep(done)).toBeNull();
     expect(ids(done)).toContain('b11.go');
+    } finally { setFeature('flatHires', null); }
   });
   it('the guidance queue is held (K1\'s quiet) for the whole sequence and released after it', async () => {
     const { guideQuiet } = await import('../src/v04/ui/guide/queue');

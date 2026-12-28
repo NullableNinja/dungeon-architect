@@ -28,8 +28,6 @@
 
 /* ---- the board takes what the band and the action zone leave ---- */
 .v6-raid-mode .v5-raid.is-calm > .v5-board-wrap { flex: 1 1 auto; }
-/* S5's ticker no longer pushes the board: it floats over the board's foot, above the action zone */
-.v6-raid-mode .v5-raid.is-calm > .rr-ticker { position: absolute; left: var(--s2); right: var(--s2); bottom: calc(var(--rc-dock-h) + var(--s2)); z-index: 40; width: auto; }
 .v5-raid.is-calm { --rc-dock-h: calc(var(--tap-primary) + var(--s3)); position: relative; }
 
 /* ---- the one action zone ---- */
@@ -74,3 +72,9 @@ html[data-raid-calm] .k-gobar.is-raid .k-gobar-go { display: none; }
 .rc-card-line, .rc-card-detail { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--s2-ink-2); overflow-wrap: anywhere; }
 .rc-card-detail { color: var(--s2-ink); }
 .rc-card-take { width: 100%; min-height: var(--tap); }
+
+/* ---- the lead with S5 (docs/96): the ticker's cards cover the band's party line while they show; never the board ---- */
+.v6-raid-mode .v5-raid .rc-band > .rc-party-wrap { position: relative; }
+.rc-ticker-slot { position: absolute; inset: 0; z-index: 2; display: flex; }
+.rc-ticker-slot:empty { display: none; }
+.v6-raid-mode .rc-ticker-slot > .rr-ticker { flex: 1; width: 100%; min-height: var(--tap); max-height: 100%; margin: 0; overflow: hidden; }

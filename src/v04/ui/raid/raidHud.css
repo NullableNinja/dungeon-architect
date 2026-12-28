@@ -186,11 +186,9 @@
 .s2-first-odds li { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 28px; padding: 0 var(--s2); border-radius: var(--r-chit); background: color-mix(in srgb, var(--surface-card) 70%, transparent); font: 700 var(--t-caption)/1.2 var(--f-body); }
 .s2-first-more { justify-self: start; min-height: var(--tap); padding: 0 var(--s2); border: 0; background: none; color: var(--role-select); font: 800 var(--t-body)/1 var(--f-body); cursor: pointer; }
 
-/* C9 / the lead (Q3, K1; ruling updated 2026-12-27): one notice, and it never hides status or the action zone. In the raid
-   the toast sits just under the status band, at the top of the board (shell/Toast.tsx measures the board and sets
-   --k1-toast-top), never over Roll, Autopilot, the ticker or the won banner at the bottom; it takes no taps (system.css).
-   While a raid dialog is open it waits (Toast.tsx). */
-.v6-raid-mode .ds-toast { position: fixed; top: var(--k1-toast-top, calc(var(--hud-h) + var(--s2))); bottom: auto; left: var(--s3); right: var(--s3); max-width: 456px; margin-inline: auto; }
+/* K1 (the lead's audit 2026-12-28, B13): one toast lane just above the raid's action dock, never over Roll/Autopilot or
+   the board's top (shell/Toast.tsx measures the dock: --k1-toast-bottom); it waits out raid decisions; no taps (system.css). */
+.v6-raid-mode .ds-toast { position: fixed; top: auto; bottom: var(--k1-toast-bottom, calc(var(--gobar-h, 0px) + var(--s2))); left: var(--s3); right: var(--s3); max-width: 456px; margin-inline: auto; }
 /* round 3b: the card at about a third of the board (M1) */
 .v5-raid .s2-first-body { gap: 6px; padding: var(--s2) var(--s3) 6px; }
 /* K1 (the lead, Q3, 2026-12-27): the Incident Report's party title wraps to two lines instead of truncating. */

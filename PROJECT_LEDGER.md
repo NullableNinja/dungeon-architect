@@ -15408,6 +15408,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Gates: tsc 0; replay, polish, expand and pkgA unit 42 passed; e2e pkga, replay, dungeons-first and a11y on phone, small and small740: 56 passed. [Work log](worklogs/claude/20261228-claude-s6-057.md).
 
 
+<!-- change: 20261228-claude-s6-058 -->
+### 20261228-claude-s6-058 — S6: the Dungeons title fits at 360 (caption under the name); the four chips fit one line (Q3, lead)
+- Date: 2026-12-28 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, Q3. Q3 found "Vault Division II" overflowing at 360.
+- Measured on v022-40h D16 at 360×640: the name needed 134 px in a 106 px slot, because the caption sat beside it.
+- dungeonsfirst.css (system/**):
+  - `.df-name` stacks the caption under the name (flex-direction column), still inside the 44 px header. The name now gets 216 px (216 of 216 at 360; 246 of 246 at 390).
+  - The same shot showed More cut off at the row's edge at 360. Chips now shrink (flex 0 1 auto, min-width 0, a minmax(0, 1fr) column) and use 6 px side padding under 380 px. The scroll-only rules are gone (the row no longer scrolls).
+- DungeonChips: More shows "+N" (was "N tools").
+- Budgets: built CSS 723,745 vs 723,758 before (−13 B). No JS growth (one shorter string).
+- Gates: v1-replay-action and lint 53 passed. [Work log](worklogs/claude/20261228-claude-s6-058.md).
 <!-- change: 20261228-claude-h1-050 -->
 ### 20261228-claude-h1-050 — Best forward: "Bring your stars" (bringStars), the Ready read scores it, GO's post-clear step
 - Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's flow decision Q2-087.
@@ -15698,6 +15708,44 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - S2's Best-fix wrap rule restored (s2-incident-fit). i1-overlay-exits covers 7 overlays × 3 exits. Entry JS 562,345 (−105). All CSS 152,477 (−142).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,631 passed, 0 failed; e2e phone + small + small740 356 passed, with the 7 failures fixed (24/24 on rerun), 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-077.md).
+
+<!-- change: 20261228-claude-h1-054 -->
+### 20261228-claude-h1-054 — Building levels: the lazy table names each level (`title(id, level)`, `next().title`) for S7's Lv chip
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on S7's request. The Town reads levels only through `buildingsTable()`, so the table stays out of the entry.
+- engine/buildingsCore.ts `BuildingsTable`:
+  - `next` declares `title` (the next level's BL2 name), for "Lv 3 · Casting Office";
+  - new `title(id, level)`: the BL2 title for levels 2..5, the building's own name at level 1 (BL2 has no level-1 title), and the top level's name past 5.
+- engine/buildings.ts: new `levelTitle`, registered as `title`.
+- Evidence:
+  - tests/h1-buildings-lazy covers all six buildings at levels 1..5 and 9, and `next().title` on a new company.
+  - tsc 0; vitest 4593 passed, 0 failed; e2e 318 passed, 9 skipped, 0 failed. LONG_GUARDS not run: a lookup only, no sim change.
+  - [Work log](worklogs/claude/20261228-claude-h1-054.md).
+
+<!-- change: 20261228-claude-h1-055 -->
+### 20261228-claude-h1-055 — Raid-loop guard is preview-safe: outside a raid it goes to the Dungeons page for Defend instead of following GO
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on I2's report and the lead's ask, before round 72.
+- Cause: in the preview build (VITE_PREVIEW=1, every switch on), GO on the guard's Champion save is "Hire a hero at the Tavern · Contractor Division". The driver kept tapping GO into the Monster Mixer and never started a raid, so the Champion intro was never met (`expect(champion)` false at 360×740 and 390×844).
+- tests/e2e/h1-raid-loop-guard.e2e.mjs `step()`: when GO's task is not `defend`, `resume-raid` or `in-raid` and no raid is showing, it opens the Dungeons page (`selectRoom`, as session.mjs `tapDefend` does) and taps Defend. The guard's measurements and thresholds are unchanged.
+- Evidence (phone project, both viewports in the spec):
+  - reproduced on claude/v1-features f115b6b8 (v0.36.9) with VITE_PREVIEW=1: failed after 1.0 min, as I2 reported;
+  - with the fix on that base: preview passed 2/2, then 6/6 with `--repeat-each 3`; live passed 2/2;
+  - on claude/v1-h1: live 2/2, preview 2/2.
+  - Test-only change; vitest and the rest of e2e are unaffected (last full run at e980045d: 318 passed, 0 failed).
+  - [Work log](worklogs/claude/20261228-claude-h1-055.md).
+
+<!-- change: 20261228-claude-v1-k1-085 -->
+### 20261228-claude-v1-k1-085 — Toast lane (audit B13/B33): above the raid's action zone, never on the board top; held while the Statement is open; collapses no longer extend it. Expand rows (B46)
+- Date: 2026-12-28 UTC. Actor: Claude (K1), the lead's audit via I1.
+- **Toast:** Toast.tsx's timer runs once per toast. The raid lane sits above the ticker or dock (`--k1-toast-bottom`), and the toast is held for raid decisions and the Statement. raidHud.css uses the bottom anchor.
+- **Expand (B46):** expand.css is one row per level, with no mid-word breaks. CSS is net smaller.
+- **Tests:** new k1-toast-lane (unit) and k1-expand-layout (e2e); k1-raid-toast and s2-modal-lane updated. All fail on the old code.
+- **Gates:** tsc 0; vitest 4618 passed, 0 failed; live e2e green after the ticker fix; preview 12/12. [Work log](worklogs/claude/20261228-claude-v1-k1-085.md).
+
+<!-- change: 20261228-claude-v1-i1-077 -->
+### 20261228-claude-v1-i1-077 — I1: v1-build 5d93a468, S7 681f1f6f (townCompact live), E6 57a9ff59 (lazy post-clear), H1 636fab64, S3 dc777781, S2 00640ec2 and S5 a55d288e merged; new e2e: every overlay closes by Back, Town and the scrim
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- S2's Best-fix wrap rule restored (s2-incident-fit). i1-overlay-exits covers 7 overlays × 3 exits. Entry JS 562,345 (−105). All CSS 152,477 (−142).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,631 passed, 0 failed; e2e phone + small + small740 356 passed, with the 7 failures fixed (24/24 on rerun), 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-077.md).
 <!-- change: 20261228-claude-e3-036 -->
 ### 20261228-claude-e3-036 — nav.ts: backStack.popAll() and a BackReason ('back' | 'town') for useBack handlers (K1/S1 seam, separate commit; audit P-01)
 - Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
@@ -15747,3 +15795,62 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-069 -->
 ### 20261228-claude-v1-s2-069 — S2 (v0.36.11 blocker): a11y:144 off-board tap boxes clipped away (no stacked boxes at the board edge); s2-taps-clear asserts a settled raid board keeps every tile button's target clear
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's top priority (DEMO-1, S5's probe). [Work log](worklogs/claude/20261228-claude-v1-s2-069.md).
+
+<!-- change: 20261228-claude-e3-039 -->
+### 20261228-claude-e3-039 — E3: the raid strip's event name fits at 360 (caption size on narrow screens, then an ellipsis; Q3 via the lead)
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Q3 (via the lead): in the non-calm raid layout at 360 wide, `.le-strip-name` cut "Shred Week" (80 px of text in a 73 px box). At max-width 380px the name steps down to --t-caption (68 px: fits). The <b> gets min-width 0 so a still-narrower strip ellipsises inside the button, and the BP count is flex: none, so the name gives way first.
+- e2e: 'the raid strip's event name fits its box' opens the strip (in preview, the Calm event chip's sheet) and holds it to the raid column's width (screen − 30) and 290 px. The name must stay inside its button, and at column width the whole name shows. Without the CSS change it fails at 360 (text 80, shown 72); with it, 68/68. Shot: tests/e2e/out/small/e3-raid-strip.png.
+- Evidence: tsc 0; vitest live-events-ui + v1-system-lint 68 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small + small740 15 passed (--trace off); same spec with the CSS stashed: the strip test fails at small (proves the check).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-039.md).
+
+<!-- change: 20261228-claude-v1-e4b-016 -->
+### 20261228-claude-v1-e4b-016 — Bestiary claim: one tap, and the ceremony always closes (audit P-05)
+- Date: 2026-12-28 UTC. Actor: Claude (E4b), I1's assignment from the lead's audit. Based on `claude/v1-ui` 9049ca36.
+- The ceremony pays as it opens (the room's Claim is the tap), then shows Claimed, Continue and "Tap anywhere to close"; Back and Town close it too. E4's unit and e2e specs follow the one-tap flow.
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 4617 passed, 0 failed; Bestiary e2e 9 passed (preview, three phone sizes) and 3 (live). [Work log](worklogs/claude/20261228-claude-v1-e4b-016.md).
+
+<!-- change: 20261228-claude-v1-s3-070 -->
+### 20261228-claude-v1-s3-070 — Crew portraits frame each monster's art (the lead's audit A13 / C-01: blank grey tiles); claude/v1-ui merged
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3). The lead's full-app audit (claude/v1-lead-redesign docs/redesign-1228/audit-findings.json), relayed by I1.
+  - The Your crew cards (also used in the Merge trio) and the Personnel file polaroid drew the strip with a fixed crop (`PORTRAIT` 300% 180% at 12.5% 6%, `BUST`). That crop showed the empty top of the cell once A1's true-scale art painted creatures low in it.
+  - New `portraitCrop(look, aspect)` (crew/MonsterTile.tsx) frames each look from its art box in engine/fitCrop.json: the top ~3/4 of a tall figure, all of a short one centred, at least 90% of its width. Mask vars match. `PORTRAIT` and `BUST` are removed.
+  - Merged claude/v1-ui (round 71/72) first; ledger-only conflict, kept both sides.
+- Evidence:
+  - New tests/s3-portrait-crop.test.tsx (4): every look in fitCrop at the card's and the polaroid's aspect has its head in frame and fills at least half the frame's height.
+  - Shots: 3h save, crew grid and Personnel file, 390×844 and 360×740, plus a before at 390×844 that reproduces the audit.
+  - tsc 0; vitest 4,618 passed, 0 failed; e2e 26 passed, 1 skipped.
+  - CrewScreen chunk only: entry and CSS unchanged.
+  - [Work log](worklogs/claude/20261228-claude-v1-s3-070.md).
+
+<!-- change: 20261228-claude-v1-s5-088 -->
+### 20261228-claude-v1-s5-088 — S5 (audit B47): the Divisions sheet is readable rows: art thumbnail, name and status on their own surface, Switch or Here, a blocked division's reason in words
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. DungeonChips: the sheet renders DivisionList. Captures at 390×844 and 360×740.
+- typecheck 0; vitest 4,606 passed, 0 failed. [Work log](worklogs/claude/20261228-claude-v1-s5-088.md).
+
+<!-- change: 20261228-claude-v1-town-092 -->
+### 20261228-claude-v1-town-092 — calm raid: the Big Call on the board; the ticker on the status band (docs/96)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on the lead's two rulings from Q3's calm-raid gate (items b and c).
+- **(c) The Big Call under calm.** No card covers the board.
+  - The fork that decides the raid is chosen on the board like any fork (the corridor tiles carry S2's landing tags), with one prompt line: "This fork decides the raid. Tap a highlighted path."
+  - The board isn't inert under it. A tap goes through `takeBigCall`, so the Big Call is still recorded once per raid.
+  - Under Auto-path and Auto-continue the prompt counts down ("Autopilot takes its pick in 8 s.") and then takes the recommended corridor, as the card did (`CalmBigCall` in `raid/Calm.tsx`).
+- **(b) The ticker under calm.** S5's `RaidTicker` element is built once in RaidView. Under calm it renders in the band's `.rc-ticker-slot`, over the party line while a card shows, and never in the raid column over the board. The old rule floating it over the board's foot is removed. S5 is told.
+- Tests:
+  - `tests/v1-raid-calm.test.tsx` +3: the Big Call fixture's prompt and board taps, the autopilot countdown, and no ticker in the column.
+  - `a11y.e2e.mjs:232` gets a calm branch: the prompt line counts down, axe is clean, the corridors are ≥ 44 px, and autopilot takes its pick.
+- Captures: `docs/raid-calm/shots/bigcall-{390x844,360x740}.webp`.
+- Gates: tsc 0; vitest 4,616 passed, 0 failed. Preview e2e (a11y, first-session, qa-v011, raid-room, nav-depth, k1-one-primary, results, s2-statement-scroll) green after the a11y:232 calm branch (a11y 21/21). Live 87/87. [Work log](worklogs/claude/20261228-claude-v1-town-092.md).
+
+<!-- change: 20261228-claude-v1-e6-051 -->
+### 20261228-claude-v1-e6-051 — audit A05 (Skip tour in the menus), A12 (coach never points under the HUD), A26 (the tour's buildings stay); flatHires-off post-clear
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session), the lead's audit bugs and H1 h1-051.
+- No floating tour pill: Skip tour sits in the Menu, the raid menu and the premise card. A coach target counts only with its centre on screen and not under fixed chrome. Head Office shows from b5 and the Blacksmith from the clear. With flatHires off, the post-clear step is GO, then Hire, with no free-commons talk. docs/95 is updated.
+- Evidence: tsc 0; vitest 4612 passed / 0 failed; A12 checked in the preview build (scrolled 500 px, the line moves to GO); entry +145, CSS −115; e2e 329 passed, plus 1 board-layers load flake that passes alone (4/4). [Work log](worklogs/claude/20261228-claude-v1-e6-051.md).
+
+<!-- change: 20261228-claude-v1-i1-078 -->
+### 20261228-claude-v1-i1-078 — I1: the audit fixes merged (E3 P-01, E4b P-05, S3 A13, K1 B13/B33/B46, S5 B47, S6 360 title, E6 A05/A12/A26), plus H1, S7 and v1-build; overlay exits cover Live events
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- raidHud.css re-merged three-way to keep S2's rules. RaidView combines S7's band ticker and Big Call with S5's props. Entry JS 562,965 (+620). All CSS 152,666 (+189; S5 and E3 asked to trim).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,649 passed, 0 failed; e2e 367 passed, with 2 intermittent S2 board specs (they pass alone and in a second full phone run, 125/0); a11y ×3 63 passed; preview overlay exits 24/24. [Work log](worklogs/claude/20261228-claude-v1-i1-078.md).

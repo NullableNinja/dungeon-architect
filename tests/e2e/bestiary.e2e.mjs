@@ -61,9 +61,12 @@ if (PREVIEW) test('the Bestiary from its Town place, 20h save: home, a wing, a f
   const cer = page.locator('.bd-ceremony');
   await expect(cer).toBeVisible();
   await expect(cer.getByLabel('85 gems')).toBeVisible();
-  await check(page, 'Claim all ceremony');
-  await cer.getByRole('button', { name: 'Claim all' }).tap();
+  // Audit P-05: the room's Claim all is the one tap. The ceremony pays as it opens, then shows the stamp and a way out.
   await expect.poll(async () => (await readCompany(page)).gems).toBe(before + 85);
+  await expect(cer.getByRole('status')).toHaveText('Claimed');
+  await expect(cer.getByRole('button', { name: /^Claim/ })).toHaveCount(0);
+  await expect(cer.getByRole('button', { name: 'Continue' })).toBeVisible();
+  await check(page, 'Claim all ceremony');
   // Navigation case study Phase 3: one back pattern. No "Back to the Bestiary" buttons; the bar's ‹ Back closes the
   // ceremony, then steps from the wing to the Bestiary home, still inside the room.
   await expect(cer.getByRole('button', { name: 'Back to the Bestiary' })).toHaveCount(0);
@@ -73,6 +76,21 @@ if (PREVIEW) test('the Bestiary from its Town place, 20h save: home, a wing, a f
   await expect(room).toBeVisible();
   if (await room.getByRole('tab').count()) await mainNav(page).locator('.k-gobar-back').tap();
   await expect(room.locator('.b-grid .b-card')).toHaveCount(5);
+  expect((await readCompany(page)).gems, 'paid once').toBe(before + 85);
+});
+
+if (PREVIEW) test('a page claim never strands you: one tap pays, Continue closes the ceremony (audit P-05)', async ({ app }) => {
+  const { page } = app;
+  await openBestiary(page, '1h');
+  const room = page.locator('[data-room="bestiary"]');
+  const before = (await readCompany(page)).gems;
+  await room.getByRole('button', { name: /^Claim all/ }).tap();
+  const cer = page.locator('.bd-ceremony');
+  await expect(cer.getByRole('status')).toHaveText('Claimed');
+  await expect.poll(async () => (await readCompany(page)).gems).toBe(before + 10);
+  await cer.getByRole('button', { name: 'Continue' }).tap();
+  await expect(cer).toBeHidden();
+  await expect(room).toBeVisible();
 });
 
 if (PREVIEW) test('a fresh company: the Bestiary opens with Day One at 3 of 6 and nothing to claim', async ({ app }) => {
