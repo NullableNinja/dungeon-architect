@@ -17,6 +17,7 @@ import { describe, it } from 'vitest';
 // @ts-ignore -- The root browser project deliberately has no Node type dependency.
 import { env } from 'node:process';
 import { drive, POLICIES } from './marcus';
+import { hireAt } from '../../src/v04/engine/simulate';
 import { hireCostFor } from '../../src/v04/engine/roster';
 import { hireCost } from '../../src/v04/engine/economy';
 import { RARITY_HIRE_MULT } from '../../src/v04/engine/data07';
@@ -64,9 +65,19 @@ describe.skipIf(!env.Q2_HIRE)('Q2 hiring economy (crews stay + the Board grant)'
           if (ownedAtD1 !== null && c.monsters.length < ownedAtD1 + 5) return 0; // the Board's grant: five free hires
           return ARMS[arm]!(c, i);
         };
+        // Q2_HIRE_LEVEL=0.8 (a strength lever for crews that stay): a fresh hire arrives at that share of the company's
+        // median monster level (never below its own).
+        const lvl = Number(env.Q2_HIRE_LEVEL ?? 0);
+        const hireHook = lvl > 0 ? (c: CompanyState, i: number): CompanyState => {
+          const out = hireAt(c, i, price(c, i));
+          const fresh = out.monsters.find(m => !c.monsters.some(x => x.uid === m.uid));
+          if (!fresh) return out;
+          const target = Math.floor(lvl * median(c.monsters.map(m => m.level)));
+          return target > fresh.level ? { ...out, monsters: out.monsters.map(m => (m.uid === fresh.uid ? { ...m, level: target } : m)) } : out;
+        } : undefined;
         const base = POLICIES.real!.o;
         const r = drive(seed, {
-          ...base, activeHours: hours, sim: { ...(base.sim ?? {}), policy: { hirePrice: price } },
+          ...base, activeHours: hours, sim: { ...(base.sim ?? {}), policy: { hirePrice: price, ...(hireHook ? { hire: hireHook } : {}) } },
           onBook: (kind, amount, at) => {
             if (amount <= 0 || !['theft', 'salary', 'hire', 'merge', 'build', 'forge', 'training', 'supervisors'].includes(kind)) return;
             if (at.h < 3) spend3[kind] = (spend3[kind] ?? 0) + amount;

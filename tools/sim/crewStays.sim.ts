@@ -19,10 +19,12 @@ import type { CompanyState } from '../../src/v04/engine/company';
 const median = (xs: number[]) => { const v = [...xs].sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)]! : NaN; };
 const r2 = (x: number) => Math.round(x * 100) / 100;
 /** Arms: crew policy, Pip, and the hire-price trial (restored after each arm). */
-const ARMS: Record<string, { crew: 'roaming' | 'sticky'; pip: boolean; tuning?: Partial<typeof TUNING> }> = {
+const ARMS: Record<string, { crew: 'roaming' | 'sticky' | 'dedicated'; pip: boolean; tuning?: Partial<typeof TUNING> }> = {
   today: { crew: 'roaming', pip: false },
   stays: { crew: 'sticky', pip: true },
   'stays-nopip': { crew: 'sticky', pip: false },
+  // Every open dungeon keeps a full crew, but the best monsters defend the dungeon being raided (simulate.ts 'dedicated').
+  'stays-best-forward': { crew: 'dedicated', pip: true },
   'stays-g105': { crew: 'sticky', pip: true, tuning: { hireGrowth: 1.05 } },
   'stays-g104': { crew: 'sticky', pip: true, tuning: { hireGrowth: 1.04 } },
   'stays-free10': { crew: 'sticky', pip: true, tuning: { freeHires: 10 } },

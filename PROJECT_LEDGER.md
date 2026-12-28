@@ -13433,3 +13433,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-q2-086 — Q2: hiring-economy study (V1/V2/V2b/V4 on crew stays + grant): hires are 4–11% of early gold; supervisors and Might dominate
 - Date/Actor: 2026-12-28 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261228-claude-v1-q2-086.md).
+
+<!-- change: 20261228-claude-v1-q2-087 -->
+### 20261228-claude-v1-q2-087 — Q2: crew-stays depth is crew strength, not hire price (all arms D24 at 40 h); best-forward full crews recover D27 with D1–D8 at today's pace
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-087.md).
