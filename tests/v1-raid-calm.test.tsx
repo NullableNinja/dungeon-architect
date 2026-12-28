@@ -129,28 +129,8 @@ describe('switch off: the raid as before', () => {
   });
 });
 
-describe('docs/96 with S2: the Red Tape choices on the board', () => {
-  it('one choice per way the roll can go, on its landing tile, tagged; a bend says it costs one Red Tape', async () => {
-    const { redTapeChoices } = await import('../src/v04/ui/raid/boardChoices');
-    const { nudgeLandings } = await import('../src/v04/engine/forkChoice');
-    const base = load('raid-roll');
-    const c = { ...base, raid: { ...base.raid!, redTape: 3, turn: 1, pendingRoll: 3 } } as unknown as CompanyState;
-    const landings = nudgeLandings(c);
-    const choices = redTapeChoices(c);
-    expect(landings.length).toBeGreaterThan(1); // the seeded die: keep plus at least one bend
-    expect(choices.length).toBeGreaterThan(0);
-    expect(new Set(choices.map(x => x.tile)).size).toBe(choices.length); // one tap per tile
-    for (const ch of choices) {
-      expect(ch.tag.length).toBeGreaterThan(0);
-      if (ch.nudge !== 0) expect(ch.tag).toMatch(/· 1 tape$/); else expect(ch.tag).not.toMatch(/1 tape/);
-      expect(ch.label).toMatch(/lands on /);
-    }
-  });
-  it('no raid: no choices', async () => {
-    const { redTapeChoices } = await import('../src/v04/ui/raid/boardChoices');
-    expect(redTapeChoices({ ...mid(), raid: undefined } as unknown as CompanyState)).toEqual([]);
-  });
-});
+// docs/96 with S2: the Red Tape choices on the board are S2's nudgeChoices (tests/s2-board-choices.test.tsx); S7's
+// redTapeChoices and its two tests dropped on the merge, as S7 asked.
 
 describe('docs/96 with S5: gold hides, a change floats from the band', () => {
   it('"+N gold" rises from the status band when gold changes (S5\'s GoldFloat, placed in the band)', () => {

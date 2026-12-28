@@ -15261,6 +15261,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (E6 session). One marked E6 block in RaidView (S2's file).
 - RaidView plays the board at the walkthrough's fastest board speed (1×) without writing the setting; battles keep S2's `battleSpeed` (default 2×) and their Speed button. Merged claude/v1-ui b55769e9, claude/v1-s2, claude/v1-s5 and claude/v1-h1 for the APIs the package uses.
 - Evidence: tsc 0; vitest 4502 passed / 0 failed; v1-intro-firstrun 12 passed. [Work log](worklogs/claude/20261227-claude-v1-e6-040.md).
+<!-- change: 20261227-claude-v1-s2-054 -->
+### 20261227-claude-v1-s2-054 — S2 (the lead, from Tommy): a named speaker's line is a dialogue card (portrait, name and role, the whole line, Continue), a popup in the modal lane; once per speaker per raid, 5 s on Autopilot or ×4; the strip shows its lines whole
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261227-claude-v1-s2-054.md).
 
 <!-- change: 20261228-claude-v1-s2-055 -->
 ### 20261228-claude-v1-s2-055 — S2 (the board, the lead's queue): the camera fills its stage (calm's tall board); a sticker sits outside its tile button; the board is inert under a fight; board speeds 1× / 2× with 2× ≤ 1.6× the 1× pace
@@ -15323,3 +15326,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - RaidView, TownScreen and cardArt take v0.36.6's resolution. Carried the i2-075 and h1-046 work logs that v1-build's ledger references. This entry rides the H1 merge commit, whose blocks all came through v1-build. Entry JS 562,385 (+565).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,586 passed, 0 failed; e2e phone + small + small740 318 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-071.md).
+
+<!-- change: 20261228-claude-v1-s2-057 -->
+### 20261228-claude-v1-s2-057 — S2 × S7 (docs/96): Red Tape decisions on the board (the landing tiles are the buttons, each with a short tag; the rest steps back); fork corridors carry their landing tag
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), with S7's agreed `choices` / `onChoice` API. S7 flips NUDGE_ON_BOARD. [Work log](worklogs/claude/20261228-claude-v1-s2-057.md).
+
+<!-- change: 20261228-claude-v1-s2-058 -->
+### 20261228-claude-v1-s2-058 — S2 (lead, queue 4): the board's layers (ring < characters < badges < plates < labels); plates never overlap, stay on the board and step off the stops with a leader line; only the raid's next room shows its name; one focus while the die rolls and the party walks
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Board art and geometry unchanged. Before/after captures of both boards at 390×844 and 360×740 in the work log. [Work log](worklogs/claude/20261228-claude-v1-s2-058.md).
+
+<!-- change: 20261228-claude-v1-s2-059 -->
+### 20261228-claude-v1-s2-059 — S2 (lead ruling): s2-054's speaker card removed by hand (S5's SpeakerDialog ships); continueSpeech gone from the e2e helpers
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Release-blocking per DEMO-1 (two speaker cards in the merged build). [Work log](worklogs/claude/20261228-claude-v1-s2-059.md).
+
+<!-- change: 20261228-claude-v1-s2-060 -->
+### 20261228-claude-v1-s2-060 — S2: merge v1-ui round 67; the fight scene is a lazy chunk (entry JS −2.7 KB net of S2's board work); dead raid-room CSS trimmed; a saved board 4× steps down to 2× (calm)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). boardChoices.ts is S2's (S7's redTapeChoices and its tests dropped, as S7 asked). All CSS +167 B over v1-ui, flagged to I1. [Work log](worklogs/claude/20261228-claude-v1-s2-060.md).
