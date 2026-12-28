@@ -15495,6 +15495,42 @@ Each commit must include at least one new change marker. Include date/time with 
 - main.tsx loses the refill registration, and s3-bring-stars follows h1-051. The Basement stays staffed with flatHires on (emptyDesksIn 0). Entry JS 562,450 (+340).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,616 passed, 0 failed; e2e phone + small + small740 330 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-075.md).
 
+<!-- change: 20261228-claude-e3-036 -->
+### 20261228-claude-e3-036 — nav.ts: backStack.popAll() and a BackReason ('back' | 'town') for useBack handlers (K1/S1 seam, separate commit; audit P-01)
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Audit P-01 (via I1, lead's rule: Back, Town and the scrim always close the top overlay): `backStack.popAll()` runs every registered handler top-down with reason 'town'; `pop()` passes 'back'. `useBack(active, fn)` handlers may read the reason (existing zero-argument handlers are unchanged).
+- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
+- None; K1/S1 please review the seam.
+- [Work log](worklogs/claude/20261228-claude-e3-036.md).
+
+<!-- change: 20261228-claude-e3-037 -->
+### 20261228-claude-e3-037 — V04App toTown closes every open overlay; PreviewHub's sheet joins the back stack and counts as a drawer (lead seams, separate commit; audit P-01)
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Audit P-01: `toTown` now calls `backStack.popAll()` first, so Town closes whatever overlay is open (the preview menu included) before landing on the Town.
+- PreviewHub: `useBack(open, …)` steps back one level on Back/Escape (a feature → the list → closed) and closes completely on Town; `useDrawerHold(open)` makes the GO bar's Back live while the sheet is open (it was disabled: the trap).
+- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-037.md).
+
+<!-- change: 20261228-claude-e3-038 -->
+### 20261228-claude-e3-038 — E3: audit P-01, the preview's Live events screen embeds in the menu (no second title bar), never traps the player, and fits above the GO bar
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- EventsScreen/ComingSoon take `embedded`: a region (not a modal dialog) with no TitleBar, under the preview menu's own '‹ New in preview' bar; previewEntry passes it. The hub registers `useDrawerHold(true)`, so the GO bar's Back is live.
+- CSS: the embedded hub is relative and fills the panel; it overrides v2-gobar.css's full-screen `bottom` offset (which lifted it under the menu bar and clipped the tabs) and pads by --gobar-h, so the Shredder's play row stays above the bar.
+- Tests: two P-01 unit tests (the hub is a drawer and Back closes it; in the preview menu, Back steps out and Town closes everything); Q1-023/preview assertions expect the embedded hub. New preview-only e2e e3-preview-exit (Back steps out, Town in one tap, Escape, play row above the bar). Shots: tests/e2e/out/{phone,small}/e3-preview-{live-events,shredder}.png.
+- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-038.md).
+
+<!-- change: 20261228-claude-e3-039 -->
+### 20261228-claude-e3-039 — E3: the raid strip's event name fits at 360 (caption size on narrow screens, then an ellipsis; Q3 via the lead)
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Q3 (via the lead): in the non-calm raid layout at 360 wide, `.le-strip-name` cut "Shred Week" (80 px of text in a 73 px box). At max-width 380px the name steps down to --t-caption (68 px: fits). The <b> gets min-width 0 so a still-narrower strip ellipsises inside the button, and the BP count is flex: none, so the name gives way first.
+- e2e: 'the raid strip's event name fits its box' opens the strip (in preview, the Calm event chip's sheet) and holds it to the raid column's width (screen − 30) and 290 px. The name must stay inside its button, and at column width the whole name shows. Without the CSS change it fails at 360 (text 80, shown 72); with it, 68/68. Shot: tests/e2e/out/small/e3-raid-strip.png.
+- Evidence: tsc 0; vitest live-events-ui + v1-system-lint 68 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small + small740 15 passed (--trace off); same spec with the CSS stashed: the strip test fails at small (proves the check).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-039.md).
+
 <!-- change: 20261228-claude-v1-town-086 -->
 ### 20261228-claude-v1-town-086 — perf-budget e2e reaches the raid from the compact Town (preview)
 - Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on I2's report via the lead: preview `perf-budget.e2e.mjs:90` "the raid screen was reached" failed on 223a4e8f.
@@ -15696,42 +15732,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Tests:** new k1-toast-lane (unit) and k1-expand-layout (e2e); k1-raid-toast and s2-modal-lane updated. All fail on the old code.
 - **Gates:** tsc 0; vitest 4618 passed, 0 failed; live e2e green after the ticker fix; preview 12/12. [Work log](worklogs/claude/20261228-claude-v1-k1-085.md).
 
-<!-- change: 20261228-claude-e3-036 -->
-### 20261228-claude-e3-036 — nav.ts: backStack.popAll() and a BackReason ('back' | 'town') for useBack handlers (K1/S1 seam, separate commit; audit P-01)
-- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
-- Audit P-01 (via I1, lead's rule: Back, Town and the scrim always close the top overlay): `backStack.popAll()` runs every registered handler top-down with reason 'town'; `pop()` passes 'back'. `useBack(active, fn)` handlers may read the reason (existing zero-argument handlers are unchanged).
-- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
-- None; K1/S1 please review the seam.
-- [Work log](worklogs/claude/20261228-claude-e3-036.md).
-
-<!-- change: 20261228-claude-e3-037 -->
-### 20261228-claude-e3-037 — V04App toTown closes every open overlay; PreviewHub's sheet joins the back stack and counts as a drawer (lead seams, separate commit; audit P-01)
-- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
-- Audit P-01: `toTown` now calls `backStack.popAll()` first, so Town closes whatever overlay is open (the preview menu included) before landing on the Town.
-- PreviewHub: `useBack(open, …)` steps back one level on Back/Escape (a feature → the list → closed) and closes completely on Town; `useDrawerHold(open)` makes the GO bar's Back live while the sheet is open (it was disabled: the trap).
-- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
-- None.
-- [Work log](worklogs/claude/20261228-claude-e3-037.md).
-
-<!-- change: 20261228-claude-e3-038 -->
-### 20261228-claude-e3-038 — E3: audit P-01, the preview's Live events screen embeds in the menu (no second title bar), never traps the player, and fits above the GO bar
-- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
-- EventsScreen/ComingSoon take `embedded`: a region (not a modal dialog) with no TitleBar, under the preview menu's own '‹ New in preview' bar; previewEntry passes it. The hub registers `useDrawerHold(true)`, so the GO bar's Back is live.
-- CSS: the embedded hub is relative and fills the panel; it overrides v2-gobar.css's full-screen `bottom` offset (which lifted it under the menu bar and clipped the tabs) and pads by --gobar-h, so the Shredder's play row stays above the bar.
-- Tests: two P-01 unit tests (the hub is a drawer and Back closes it; in the preview menu, Back steps out and Town closes everything); Q1-023/preview assertions expect the embedded hub. New preview-only e2e e3-preview-exit (Back steps out, Town in one tap, Escape, play row above the bar). Shots: tests/e2e/out/{phone,small}/e3-preview-{live-events,shredder}.png.
-- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
-- None.
-- [Work log](worklogs/claude/20261228-claude-e3-038.md).
-
-<!-- change: 20261228-claude-e3-039 -->
-### 20261228-claude-e3-039 — E3: the raid strip's event name fits at 360 (caption size on narrow screens, then an ellipsis; Q3 via the lead)
-- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
-- Q3 (via the lead): in the non-calm raid layout at 360 wide, `.le-strip-name` cut "Shred Week" (80 px of text in a 73 px box). At max-width 380px the name steps down to --t-caption (68 px: fits). The <b> gets min-width 0 so a still-narrower strip ellipsises inside the button, and the BP count is flex: none, so the name gives way first.
-- e2e: 'the raid strip's event name fits its box' opens the strip (in preview, the Calm event chip's sheet) and holds it to the raid column's width (screen − 30) and 290 px. The name must stay inside its button, and at column width the whole name shows. Without the CSS change it fails at 360 (text 80, shown 72); with it, 68/68. Shot: tests/e2e/out/small/e3-raid-strip.png.
-- Evidence: tsc 0; vitest live-events-ui + v1-system-lint 68 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small + small740 15 passed (--trace off); same spec with the CSS stashed: the strip test fails at small (proves the check).
-- None.
-- [Work log](worklogs/claude/20261228-claude-e3-039.md).
-
 <!-- change: 20261228-claude-v1-e4b-016 -->
 ### 20261228-claude-v1-e4b-016 — Bestiary claim: one tap, and the ceremony always closes (audit P-05)
 - Date: 2026-12-28 UTC. Actor: Claude (E4b), I1's assignment from the lead's audit. Based on `claude/v1-ui` 9049ca36.
@@ -15806,3 +15806,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-s5-089 — S5: the Divisions sheet's rows use system.css `.v10-index-row` (no sheet of their own): all CSS −175 B, back to before B47
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Captures at 390×844 and 360×740.
 - typecheck 0; vitest 0 failed; all CSS −175, entry JS +29. [Work log](worklogs/claude/20261228-claude-v1-s5-089.md).
+
+<!-- change: 20261228-claude-e3-040 -->
+### 20261228-claude-e3-040 — E3: liveEvents.css gives back its CSS (−439 gzip all-CSS): dead pre-kit rules dropped, P-01 rules folded into one (I1, CSS reserve)
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- I1 (round 73): the E3 merge added +116 gzip all-CSS (152,666 of 156,000); fold it back. Base: merged claude/v1-ui round 72 (e2c86856) into claude/v1-e3 (5b0a1454, ledger conflict kept both sides).
+- Removed rules for classes no file renders since the K1 kit move (.le-back, .le-tabs, .le-dot, .le-foot, .le-primary, .le-secondary, .le-badge, .le-read, .le-tray, .le-strip-foot, .le-strip-row) and the old two-row strip block that the one-line strip fully overrides; the now-unused --le-c31 token; merged the two .le-hub-head > .k-titlebar rules; folded the three P-01 embedded-hub rules into one `:root body .le-hub.le-hub--embedded` rule. Each class was checked unused across src/ and tests/ (no built class names).
+- Evidence: perf-budget-bundle allCss 152,593 → 152,154 (−439), entryCss 102,640 → 102,201. tsc 0; full vitest 4,633 passed, 0 failed; VITE_PREVIEW=1 e2e e3-preview-exit + i1-overlay-exits + raid-room + a11y, phone + small: 48 passed (--trace off).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-040.md).
