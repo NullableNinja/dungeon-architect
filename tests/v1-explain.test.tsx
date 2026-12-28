@@ -250,7 +250,9 @@ describe('B7 "Show me" lands on a highlighted control', () => {
   };
   const c8 = () => setShowAllFeatures(fixture('8h'), false);
 
-  it('the Town: the Elevator, then the directory', () => {
+  it('the Town: the Elevator, then the directory', async () => {
+    // the compact Town's line is a lazy chunk (docs/93): let it load before the tour looks for its Dungeons tab
+    await reactAct(async () => { root.render(<TownScreen company={c8()} now={0} today="2027-01-02" onGo={noop} />); await import('../src/v04/ui/town/Compact'); await new Promise(r => setTimeout(r, 0)); });
     lands('town', <TownScreen company={c8()} now={0} today="2027-01-02" onGo={noop} />);
     reactAct(() => { (document.querySelector('.vg-spot-next') as HTMLButtonElement).click(); });
     expect(document.querySelector('[data-spotlit="true"]')).toBe(document.querySelector('.tw-district'));

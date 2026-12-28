@@ -9,6 +9,9 @@
 .rc-band .v9-rt-count { flex: none; }
 .rc-chip { flex: none; min-height: var(--tap); display: inline-flex; align-items: center; gap: 2px; padding: 0 var(--s2); border: 0; border-radius: var(--r-pill); background: var(--role-reward);
   color: var(--role-reward-ink); font: 800 var(--t-caption)/1 var(--f-body); box-shadow: var(--lift-btn); cursor: pointer; white-space: nowrap; }
+/* a long event name ("Performance Review Season") ends in an ellipsis inside the chip; the button's text stays whole for speech */
+.rc-event { max-width: 42%; min-width: 0; }
+.rc-event > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .rc-chip:active { box-shadow: var(--lift-btn-down); translate: 0 2px; }
 .rc-menu { flex: none; box-shadow: none; background: transparent; }
 /* line 2: the party (small portraits, thin HP) and the objective with the progress */

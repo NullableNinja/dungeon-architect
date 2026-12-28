@@ -15336,3 +15336,12 @@ Each commit must include at least one new change marker. Include date/time with 
   - **Red Tape:** the D13 Champion raid with Shred Week running. Three things on screen: the status band, the board with two tagged landing tiles ("Trap · −57.9K each", "Fight · 2 crew · 1 tape"; the rest dimmed), and one line, "Spend Red Tape? Tap where they land." No panel.
   - **Fork:** the corridors carry their landings ("Outer corridor · Fight · 1 crew", "Shortcut · Trap · −47 each") over the prompt line.
 - No text under 12 px. Images only. [Work log](worklogs/claude/20261228-claude-v1-town-088.md).
+
+<!-- change: 20261228-claude-v1-town-089 -->
+### 20261228-claude-v1-town-089 — Dungeons page: the "Relocate team" suggestion retired; tests ready for the compact Town live; the event chip's long names
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on the lead's rulings.
+- `HomeScreen.tsx`: both "Relocate team from …" suggestion buttons (`v8-relocate`, the board-first header's and the floor plan's) are gone. The lead: never suggest moving crew out of a staffed, supervised branch; relocating by hand stays in Staffing, and the engine's `relocateTeam` is unchanged. `tests/v08-review-fixes` now checks the page doesn't suggest it.
+- `guide/tours.ts`: the Town tour's first step targets the Dungeons tab (compact) or card (six-card), with copy that fits both.
+- `tests/goNav.ts`: walking to a room selects the building's tab first when the compact line is there. `v1-explain` lets the lazy line load first. `v1-town` (the six-card block) and `a1-town-stages` set `townCompact` off explicitly.
+- `raid/calm.css`: the calm band's event chip ends a long event name in an ellipsis (max 42% of the line). Q3's "Shred Week 80 px in 73 at 360" is E3's strip in the old raid (`.le-strip-name`). On the calm band the chip measures 85/85 and the strip name in its sheet 106/106 at 360 and 390.
+- Gates: tsc 0; vitest 4,610 passed, 0 failed (with `townCompact` on and off). [Work log](worklogs/claude/20261228-claude-v1-town-089.md).
