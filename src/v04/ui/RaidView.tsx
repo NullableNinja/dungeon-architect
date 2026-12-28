@@ -158,8 +158,8 @@ export const bestBranch = (company: CompanyState, r: RaidState): number => bestF
 export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed: battleProp, onBattleSpeed, autopilot, onAutopilot, onHQ = () => {} }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void;
   /** The lead (Tommy: "1× is daunting" in battle): fights have their own speed (settings `battleSpeed`, default 2×); `speed` is the board's. */
   battleSpeed?: number; onBattleSpeed?: (s: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void; onHQ?: () => void }) {
-  // E6 (the lead, 2026-12-27): the walkthrough's raids run at 1× (the fastest board speed it allows); the player's own
-  // setting is kept untouched and applies again once the walkthrough ends.
+  // E6 (the lead, 2026-12-27): the walkthrough's board runs at 1× (the fastest board speed it allows); the player's own
+  // setting is never written and applies again after it. Battles keep their own speed (2× by default).
   const speed = Math.max(...boardSpeeds(company).filter(v => v <= speedPref), 1);
   const [localBattle, setLocalBattle] = useState(() => defaultBattleSpeed(speed)); // a caller without the setting (tests)
   const battleSpeed = battleProp ?? localBattle;
@@ -489,7 +489,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     <LeaveConfirm company={company} open={leaving} onStay={() => setLeaving(false)} onLeave={() => { setLeaving(false); act(abandonRaid); }} />
     {/* v1 juice R-027: a champion's intro card comes first; the Incident Report follows */}
     {champUp && <ChampionIntro company={company} r={r} auto={level >= 3} speed={speed} onDone={() => setChampion(false)} onHand={() => onAutopilot('roll')} />}
-    {battleUp && r.battle && <BattleOverlay company={company} r={r} d={d} act={act} speed={battleSpeed} onSpeed={setBattleSpeed} hideSpeed={hidden.speed} intro={intro} manual={level === 0} startFight={startFight} resolve={resolve} drawerOpen={drawerOpen} />}
+    {battleUp && r.battle && <BattleOverlay company={company} r={r} d={d} act={act} speed={battleSpeed} onSpeed={setBattleSpeed} intro={intro} manual={level === 0} startFight={startFight} resolve={resolve} drawerOpen={drawerOpen} />}
     <ManageDrawer company={company} act={act} n={r.dungeon} target={manage} onClose={() => setManage(null)} />
     {big && <BigCallCard key={forkKey(r)} company={company} r={r} auto={level >= 2} onChoose={takeBigCall} />}{/* v1.0 UX pass 2: the Big Call */}
     {settled && r.stage === 'pick' && level < 3 && <PickOverlay company={company} r={r} act={act} />}
