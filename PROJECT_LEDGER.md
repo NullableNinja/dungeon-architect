@@ -15454,3 +15454,53 @@ Each commit must include at least one new change marker. Include date/time with 
 - main.tsx loses the refill registration, and s3-bring-stars follows h1-051. The Basement stays staffed with flatHires on (emptyDesksIn 0). Entry JS 562,450 (+340).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,616 passed, 0 failed; e2e phone + small + small740 330 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-075.md).
 
+<!-- change: 20261228-claude-v1-town-086 -->
+### 20261228-claude-v1-town-086 — perf-budget e2e reaches the raid from the compact Town (preview)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on I2's report via the lead: preview `perf-budget.e2e.mjs:90` "the raid screen was reached" failed on 223a4e8f.
+- Cause: the runner opened Dungeons through the old Town's `.tw-card[data-hub="dungeons"]`. In preview the compact Town (`townCompact`) has a tab line and one detail card, so the runner never left the Town. The calm raid wasn't the cause.
+- Fix (`tests/e2e/perf-budget.e2e.mjs`): the runner also taps `.tw-dcard[data-hub="dungeons"] .tw-card-body`, or first the Dungeons tab to select it. The step probe counts the calm raid's corridor tiles as 'fork'. The live path is unchanged: the old card is tried first.
+- Gates: `VITE_PREVIEW=1 npx playwright test perf-budget --trace off` 6/6 (phone, small and small740; longest raid-step medians 0–50 ms against the 200 ms budget). Live is not re-run (the selector it uses is unchanged). [Work log](worklogs/claude/20261228-claude-v1-town-086.md).
+
+<!-- change: 20261228-claude-v1-town-087 -->
+### 20261228-claude-v1-town-087 — merge `claude/v1-ui` 5d9dcf63e (round 70, with S2's s2-055/057/058); the calm raid's Red Tape goes onto the board
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on S2's handover: the Red Tape landing tiles are tap targets (s2-057), and the board camera and sticker fixes (s2-055) clear the calm raid's a11y item.
+- Conflicts: `perf-budget.e2e.mjs` (my compact-Town card and tab fallbacks kept, plus v1-ui's `overlay-primary` and `aria-disabled` guard); `PROJECT_LEDGER.md` (both sides).
+- `raid/Calm.tsx`: `NUDGE_ON_BOARD = true`, so the prompt reads "Spend Red Tape? Tap where they land." `CalmBand`'s own 4×→2× step-down is removed; RaidView writes it back from the raw preference (S2, s2-055).
+- `RaidView.tsx`: the NudgeBar no longer renders under calm, because the board's tagged landing tiles are the choice.
+- `tests/e2e/town.e2e.mjs`: the preview street order now includes A1's Events facade (#144) after the Store.
+- Gates: tsc 0; vitest 4,610 passed, 0 failed. E2E (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-one-primary): 84/84 live. In preview, 84/87 before the Events fix to `town.e2e`, then 9/9 for `town.e2e`, so all green: the calm raid's a11y:144 now passes. [Work log](worklogs/claude/20261228-claude-v1-town-087.md).
+
+<!-- change: 20261228-claude-v1-town-088 -->
+### 20261228-claude-v1-town-088 — calm raid captures: Red Tape and the fork, chosen on the board
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7). `docs/raid-calm/shots/` retaken at 390×844 and 360×740 after -087:
+  - **Red Tape:** the D13 Champion raid with Shred Week running. Three things on screen: the status band, the board with two tagged landing tiles ("Trap · −57.9K each", "Fight · 2 crew · 1 tape"; the rest dimmed), and one line, "Spend Red Tape? Tap where they land." No panel.
+  - **Fork:** the corridors carry their landings ("Outer corridor · Fight · 1 crew", "Shortcut · Trap · −47 each") over the prompt line.
+- No text under 12 px. Images only. [Work log](worklogs/claude/20261228-claude-v1-town-088.md).
+
+<!-- change: 20261228-claude-v1-town-089 -->
+### 20261228-claude-v1-town-089 — Dungeons page: the "Relocate team" suggestion retired; tests ready for the compact Town live; the event chip's long names
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on the lead's rulings.
+- `HomeScreen.tsx`: both "Relocate team from …" suggestion buttons (`v8-relocate`, the board-first header's and the floor plan's) are gone. The lead: never suggest moving crew out of a staffed, supervised branch; relocating by hand stays in Staffing, and the engine's `relocateTeam` is unchanged. `tests/v08-review-fixes` now checks the page doesn't suggest it.
+- `guide/tours.ts`: the Town tour's first step targets the Dungeons tab (compact) or card (six-card), with copy that fits both.
+- `tests/goNav.ts`: walking to a room selects the building's tab first when the compact line is there. `v1-explain` lets the lazy line load first. `v1-town` (the six-card block) and `a1-town-stages` set `townCompact` off explicitly.
+- `raid/calm.css`: the calm band's event chip ends a long event name in an ellipsis (max 42% of the line). Q3's "Shred Week 80 px in 73 at 360" is E3's strip in the old raid (`.le-strip-name`). On the calm band the chip measures 85/85 and the strip name in its sheet 106/106 at 360 and 390.
+- Gates: tsc 0; vitest 4,610 passed, 0 failed (with `townCompact` on and off). [Work log](worklogs/claude/20261228-claude-v1-town-089.md).
+
+<!-- change: 20261228-claude-v1-town-090 -->
+### 20261228-claude-v1-town-090 — `townCompact: true`: the compact Town goes live (docs/93)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction after Q3's gate passed on 51b794df: 300 taps ×6 with no stall, Back 955/955 to the same tab, a11y 63/63. The lead ships it in the release after the audit. Tommy approved the design 2026-12-27; no second approval is needed.
+- Lead-owned `features.ts`: one line, `townCompact: true`. Tests: `tests/v1-features.test.ts` LIVE list and `tests/e2e/session.mjs` `LIVE_SWITCHES` add `townCompact`. Doc 93's status says it is built and live.
+- Gates: tsc 0; vitest 4,610 passed, 0 failed. Live-build e2e (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-one-primary, k1-gobar-layout, k1-gobar-sticky, results, s2-statement-scroll, tabs, crew): 210/210. Live perf-budget 6/6 (medians 68–117 ms against the 200 ms budget). Entry JS unchanged: the compact line stays its own chunk, now fetched at start in every build. [Work log](worklogs/claude/20261228-claude-v1-town-090.md).
+
+<!-- change: 20261228-claude-v1-town-091 -->
+### 20261228-claude-v1-town-091 — calm raid: card choices take the action zone, never a sheet over the board (docs/96)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on the lead's ruling on Q3's early finding: under `raidCalm` the Card Shrine, memos and build sites must not cover the board.
+- New `raid/calmCards.tsx` (in the lazy Calm chunk), placed by `CalmCardZone` in `raid/Calm.tsx`. The action zone shows a heading (and the shrine's party resists or the memo's text), then 2–3 compact cards side by side: art chip, title, tag, one line.
+  - A tap opens a card in place (its detail shows; the others fold to their art and title). A second tap, or the Pick button ("Teach: Fireball", "Sign: …", "Sign off: …"), takes it.
+  - A greyed memo option says why. Looking at a build option spotlights its tile on the board above.
+- The words come from the same engine reads as the old sheets: skill numbers and resistances, card effects, memo quotes, build copy.
+- `RaidView.tsx`: under calm the Pick, Memo and Build sheets don't render, and the zone replaces the dock while a card choice is up (Auto-continue still picks by itself).
+- `calm.css`: the zone's styles, tokens only.
+- E2E: `raid-actions.mjs` takes a calm card by tap plus Pick. Under calm, `qa-v011`'s build test checks the spotlit tile sits above the cards and Sign off is on screen, and `raid-room`'s C8-01 checks the cards sit below the board and the whole-board button stays clear. The old-sheet assertions run as before with calm off.
+- Captures: `docs/raid-calm/shots/cards-{shrine,shrine-open,memo,build}-{390x844,360x740}.webp`.
+- Gates: tsc 0; vitest 4,613 passed, 0 failed (3 new). Preview e2e (a11y, first-session, qa-v011, raid-room, nav-depth, k1-one-primary, results) green after the two calm branches (qa-v011 and raid-room 24/24); live first-session, raid-room and results 24/24. Lint 43/43; the cards ship in `Calm-*.js`. [Work log](worklogs/claude/20261228-claude-v1-town-091.md).

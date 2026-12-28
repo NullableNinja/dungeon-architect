@@ -250,8 +250,9 @@ describe('E6: the Dungeon 1 walkthrough gates the Town (introAllows)', () => {
 
 describe('the Town screen', () => {
   let host: HTMLDivElement, root: Root;
-  beforeEach(() => { overlays.reset(); resetTownMemory(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
-  afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; });
+  // The six-card Town (townCompact off; the compact Town has its own block below, and is live since 2026-12-28).
+  beforeEach(() => { setFeature('townCompact', false); overlays.reset(); resetTownMemory(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+  afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; setFeature('townCompact', null); });
   const render = (c: CompanyState, onGo: (t: NavTarget) => void, act?: Act, now = 0, onDefend?: () => void) =>
     reactAct(() => root.render(<TownScreen company={c} now={now} today={TODAY} onGo={onGo} act={act} onDefend={onDefend} />));
   const here = () => document.querySelector('.tw-slot.is-here .tw-b')!.getAttribute('data-b');

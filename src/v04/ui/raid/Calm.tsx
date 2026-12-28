@@ -3,7 +3,7 @@
 // objective merged with the progress), the board (every freed pixel; S2's), and one action zone (Roll with a small
 // Autopilot chip, or during a decision one prompt line and nothing else). Gold, the odds pill, the alarm dots, the quote
 // strip and the event strip leave the screen; the event becomes a chip; the board speed moves to the raid menu (1×/2×).
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useState, type ReactNode } from 'react';
 import type { DungeonState as Dungeon } from '../../engine/dungeon';
 import { activeDivision, isDivisionTile } from '../../engine/divisions';
 import { redTapeRaid } from '../../engine/redTape';
@@ -19,6 +19,7 @@ import type { Act } from '../act';
 import { EventRaidStrip } from '../liveEvents/RaidLayer';
 import { RedTapeCount } from '../RedTape';
 import { HeroFace } from '../art05';
+import { CalmCards, buildChoice, memoChoice, shrineChoice } from './calmCards';
 import { GoldFloat } from '../system/GoldFloat'; // S5 s5-077: doc 96's "+N gold" float
 import './calm.css';
 
@@ -50,7 +51,7 @@ export function calmGoal(r: RaidState, run: boolean, ahead: string): string {
  * Whether the board itself takes the Red Tape choice (S2 tags the landing tiles and makes them the tap targets, docs/96).
  * Until it does, the Red Tape bar stays over the board's foot and the prompt says "Choose" rather than "Tap".
  */
-export const NUDGE_ON_BOARD = false;
+export const NUDGE_ON_BOARD = true; // S2 s2-057: the landing tiles are the tap targets
 
 /** What the raid waits on, for the action zone. */
 export interface CalmMoment {
@@ -97,16 +98,15 @@ export function CalmEventChip({ company, act }: { company: CompanyState; act: Ac
  * portraits with a thin HP bar, then the objective merged with the progress; a tap opens the party file. While it is up,
  * the GO bar slims to Back and Town (the document mark).
  */
-export function CalmBand({ company, act, r, d, run, ahead, title, redTape, event, partyOpen, onParty, onThreat, onLeave, speed, stored = speed, onSpeed, speeds }: {
+export function CalmBand({ company, act, r, d, run, ahead, title, redTape, event, partyOpen, onParty, onThreat, onLeave, speed, onSpeed, speeds }: {
   company: CompanyState; act: Act; r: RaidState; d: Dungeon; run: boolean; /** the next boss room in rolls */ ahead: string; /** "Champion raid · Dungeon 13" */ title: string;
   redTape: boolean; event: boolean; partyOpen: boolean; onParty: () => void; onThreat: () => void; onLeave: () => void;
-  speed: number; /** the saved board speed before E6's walkthrough clamp (DEMO-1 merge): what the 4× step-down reads */ stored?: number;
+  speed: number;
   onSpeed: (s: number) => void; /** the speeds open now (E6); empty while the walkthrough hides the speed */ speeds: readonly number[];
 }) {
   useCalmMark(true);
   const [menuOpen, setMenuOpen] = useState(false), [speedOpen, setSpeedOpen] = useState(false), [legendOpen, setLegendOpen] = useState(false);
-  // docs/96: the board speed is 1× or 2× ("Try 4×" is gone); a saved 4× steps down to 2×
-  useEffect(() => { if (stored > 2) onSpeed(2); }, [stored, onSpeed]);
+  // docs/96: the board speed is 1× or 2× ("Try 4×" is gone); RaidView writes a saved 4× back as 2× (S2, s2-055)
   const calmSpeeds = speeds.filter(v => v <= 2);
   return <section className="rc-band" aria-label="Raid status">
     <div className="rc-line1">
@@ -136,4 +136,10 @@ export function CalmBand({ company, act, r, d, run, ahead, title, redTape, event
     {speedOpen && <RaidSpeedSheet open onClose={() => setSpeedOpen(false)} speed={speed} onSpeed={onSpeed} speeds={calmSpeeds} />}
     {legendOpen && <BoardLegend open onClose={() => setLegendOpen(false)} withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} redTape={redTapeRaid(r)} />}
   </section>;
+}
+
+/** docs/96 (the lead): a card choice takes the action zone, not a sheet over the board (raid/calmCards.tsx). */
+export function CalmCardZone({ company, act, r, onBuildTake, onBuildLook }: { company: CompanyState; act: Act; r: RaidState; onBuildTake: (i: number) => void; onBuildLook: (i: number) => void }) {
+  const choice = r.stage === 'pick' ? shrineChoice(company, r, act) : r.stage === 'memo' ? memoChoice(company, r, act) : buildChoice(company, r, onBuildTake, onBuildLook);
+  return <CalmCards choice={choice} choiceKey={`${r.stage}:${r.turn}`} />;
 }

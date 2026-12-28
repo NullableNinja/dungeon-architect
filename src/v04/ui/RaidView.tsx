@@ -56,7 +56,8 @@ import { featureOn } from '../engine/features';
 const loadCalm = () => import('./raid/Calm');
 if (featureOn('raidCalm')) void loadCalm();
 const CalmBand = lazy(() => loadCalm().then(m => ({ default: m.CalmBand })));
-const CalmAction = lazy(() => loadCalm().then(m => ({ default: m.CalmAction }))); // v1.0 E3 live events (off behind features.ts)
+const CalmAction = lazy(() => loadCalm().then(m => ({ default: m.CalmAction })));
+const CalmCardZone = lazy(() => loadCalm().then(m => ({ default: m.CalmCardZone }))); // v1.0 E3 live events (off behind features.ts)
 import { keepBoardClear } from './board/sheetClear'; // QA 61 #1
 import { prefersReducedMotion } from './juice/motion';
 import type { ManageTarget } from './ManageDrawer';
@@ -338,6 +339,8 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
   const big = useOverlay(RAID_DIALOGS[1], 'sheet', settled && !showIntro && !awayUp && r.stage === 'fork' && bigCallDue(company, r), { origin: 'game' }) && !queueBusy;
   // S7 (docs/96, `raidCalm`): three zones only: the status band, the board, one action (or one prompt line during a decision)
   const calm = featureOn('raidCalm');
+  // docs/96 (the lead): under calm a card choice takes the action zone (CalmCardZone), never a sheet over the board
+  const cardChoice = settled && level < 3 && (r.stage === 'pick' || r.stage === 'build' || r.stage === 'memo');
   useEffect(() => { if (big) openBigCall(company, r); }, [big]); // eslint-disable-line react-hooks/exhaustive-deps
   const takeBigCall = useCallback((o: number, byHand: boolean) => { closeBigCall(company, r, o, byHand); goTo(o); }, [company, r, goTo]);
 
@@ -458,7 +461,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
       <RaidOverlaySlot company={company} />{/* S2: E3's event tiles draw here, over the diorama */}
       {phase.kind === 'dice' && <RaidDie key={`${r.turn}:${phase.value}`} value={phase.value} speed={speed} hand={phase.hand} />}{/* Package D §8 (was v1 juice R-009's DiceTumble) */}
       <TrapCombo j={journal} landed={landed} />{/* v1 juice R-035 */}
-      {/* v0.9 WP-02 */}{phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn && <NudgeBar company={company} die={phase.die} onChoose={bend} />}
+      {/* v0.9 WP-02; S7 docs/96: under calm the board's landing tiles are the choice (S2), so no bar over it */}{!calm && phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn && <NudgeBar company={company} die={phase.die} onChoose={bend} />}
       {snip && <RedTapeSnip key={snip} />}
       {/* S7 docs/96 (calm): the fork is chosen on the board itself (its corridor tiles are buttons); no panel over it */}
       {forkOptions.length > 0 && !big && !calm && <div className="v5-fork-bar s2-choice" role="group" aria-label="Choose a corridor" data-coach="raid.fork" data-intro="fork">
@@ -483,7 +486,8 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     {!calm && <EventRaidStrip company={company} act={act} />}{/* v1.0 E3 live events: renders nothing unless an event runs on this (frontier) board */}
     {/* v0.8 WP-04: the forks and cards explainers moved to Home's calm queue (help/seen.ts). */}
     {/* S2 dock: Autopilot · Roll · Speed (Leave moved to the raid menu); S7 docs/96 (calm): Autopilot · Roll, or one prompt line */}
-    {calm ? <Suspense fallback={<div className="v5-raid-controls s2-dock">{autoChip}{rollButton}</div>}><CalmAction moment={{ nudge: phase.kind === 'nudge', fork: forkOptions.length > 0 && !big, cards: settled && level < 3 && (r.stage === 'pick' || r.stage === 'build' || r.stage === 'memo') }} auto={autoChip} roll={rollButton} /></Suspense>
+    {calm && cardChoice ? <Suspense fallback={null}><CalmCardZone company={company} act={act} r={r} onBuildTake={takeBuild} onBuildLook={setBuildPick} /></Suspense>
+    : calm ? <Suspense fallback={<div className="v5-raid-controls s2-dock">{autoChip}{rollButton}</div>}><CalmAction moment={{ nudge: phase.kind === 'nudge', fork: forkOptions.length > 0 && !big, cards: settled && level < 3 && (r.stage === 'pick' || r.stage === 'build' || r.stage === 'memo') }} auto={autoChip} roll={rollButton} /></Suspense>
     : <div className="v5-raid-controls s2-dock">{autoChip}{rollButton}{hidden.speed ? <span className="s2-dock-gap" /> : <RaidSpeedChip speed={speed} open={speedOpen} onOpen={() => setSpeedOpen(true)} /* the lead (Tommy): no board 4×, so no "Try 4×" hint */ />}</div>}
     {modeOpen && <RaidModeSheet open={modeOpen} onClose={() => setModeOpen(false)} options={AUTOPILOT.filter(a => autopilotOpen(company, a.id))} value={autopilot} onChoose={onAutopilot} speed={speed} onSpeed={onSpeed} speeds={calm ? boardSpeeds(company).filter(v => v <= 2) : boardSpeeds(company)}
       note={redTapeRaid(r) && autopilot !== 'off' ? (level === 1 ? 'Keeps every roll as it comes.' : 'Spends Red Tape when a nudge lands better.') : ''} />}
@@ -509,9 +513,9 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     {battleUp && r.battle && <BattleOverlay company={company} r={r} d={d} act={act} speed={battleSpeed} onSpeed={setBattleSpeed} hideSpeed={hidden.speed} intro={intro} manual={level === 0} startFight={startFight} resolve={resolve} drawerOpen={drawerOpen} />}
     <ManageDrawer company={company} act={act} n={r.dungeon} target={manage} onClose={() => setManage(null)} />
     {big && <BigCallCard key={forkKey(r)} company={company} r={r} auto={level >= 2} onChoose={takeBigCall} />}{/* v1.0 UX pass 2: the Big Call */}
-    {settled && r.stage === 'pick' && level < 3 && <PickOverlay company={company} r={r} act={act} />}
-    {settled && r.stage === 'build' && level < 3 && <BuildSheet company={company} r={r} pick={buildPick} onPick={setBuildPick} onTake={takeBuild} />}
-    {settled && r.stage === 'memo' && level < 3 && <MemoOverlay company={company} r={r} act={act} /* v0.8 WP-08 */ />}
+    {!calm && settled && r.stage === 'pick' && level < 3 && <PickOverlay company={company} r={r} act={act} />}
+    {!calm && settled && r.stage === 'build' && level < 3 && <BuildSheet company={company} r={r} pick={buildPick} onPick={setBuildPick} onTake={takeBuild} />}
+    {!calm && settled && r.stage === 'memo' && level < 3 && <MemoOverlay company={company} r={r} act={act} /* v0.8 WP-08 */ />}
   </div>;
 }
 

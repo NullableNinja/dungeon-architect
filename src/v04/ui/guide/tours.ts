@@ -95,7 +95,8 @@ export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | '
     { target: '[data-arrange-open]', line: 'Arrange posts: drag a monster onto a post, swap guards or bench them. Undo puts it back.' },
   ],
   town: [
-    { target: '[data-hub="dungeons"]', line: 'Six buildings, one job each. Tap a card to go in; its button does the job here. Raids start at Dungeons.' },
+    // S7 (docs/93, the compact Town live): the Dungeons tab in the line, or its card in the old six-card Town
+    { target: '[data-hub-tab="dungeons"], [data-hub="dungeons"]', line: 'Six buildings, one job each. Pick one to see its card; its button does the job here. Raids start at Dungeons.' },
     { target: '.tw-district', line: 'The Directory lists the six buildings and everything inside each one.' },
   ],
 };
