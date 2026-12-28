@@ -29,7 +29,7 @@ export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked,
    * over a decision: the card steps out of the way (the narration shows) and the queue waits, untouched, until it closes.
    */
   decision?: boolean;
-  /** S5 with S7 (`raidCalm`): nothing over the board; the line goes to the status band (tickerLine) instead of a strip. */
+  /** S5 with S7 (`raidCalm`): nothing over the board. RaidView renders this in the status band's slot: one compact line. */
   calm?: boolean;
   /** the narration strip, shown between events */ children: ReactNode;
 }) {
@@ -104,21 +104,23 @@ export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked,
   }, [leaving]);
 
   // No wrapper: the strip stays a direct child of the raid screen (v05.css skips it under the battle overlay).
-  // Under calm: no strip and no banner over the board; the band shows the line (the floor line first, then the card).
+  // Under calm (S7's docs/96 slot): nothing over the board. RaidView renders this inside the status band's line (S7's
+  // `.rc-ticker-slot`), so the card is one compact line there (the headline; the why is read, not shown), and the floor
+  // line takes the same slot instead of the banner. tickerLine carries the same line for anything else that wants it.
   const floorNow = floorUp !== null && !blocked && !decision ? floorLine(floorUp, name) : null;
   useEffect(() => {
     if (!calm) return;
     publishTickerLine(floorNow ? { key: `floor:${floorUp}`, text: floorText(floorNow), tone: 'info' } : current ? { key: current.key, text: current.headline, tone: current.tone } : null);
   }, [calm, floorNow?.title, current?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { if (calm) publishTickerLine(null); }, [calm]);
-  if (calm) return <>{children}</>;
-  const banner = floorNow ? <FloorBanner line={floorNow} /> : null;
+  if (calm && floorNow) return <>{children}<p className="v6-ticker ds-ticker ds-ticker--info is-compact" data-floor-line aria-hidden="true"><span className="ds-ticker-text"><b>{floorText(floorNow)}</b></span></p></>;
+  const banner = floorNow && !calm ? <FloorBanner line={floorNow} /> : null;
   if (!current) return <>{children}{banner}</>;
-  return <>{banner}<button type="button" key={current.key} className={`v6-ticker w7-strip rr-ticker ds-ticker ds-ticker--${current.tone}${current.stamp ? ' is-big' : ''}${leaving ? ' is-leaving' : ''}`}
+  return <>{banner}<button type="button" key={current.key} className={`v6-ticker ${calm ? 'is-compact' : 'w7-strip rr-ticker'} ds-ticker ds-ticker--${current.tone}${current.stamp ? ' is-big' : ''}${leaving ? ' is-leaving' : ''}`}
       style={{ '--ticker-ms': `${ms}ms` } as CSSProperties} data-ticker-card={current.key} data-testid="raid-ticker" data-a11y="announced" onClick={() => setLeaving(true)}>
       {/* No aria-label: the name is the visible text plus a hidden hint, so speech-input users can say what they see (WCAG 2.5.3). */}
       <span className="ds-ticker-art" aria-hidden="true"><EventIconArt card={current} /></span>
-      <span className="ds-ticker-text"><b>{current.headline}</b>{' '}<small>{current.why}</small></span>
+      <span className="ds-ticker-text"><b>{current.headline}</b>{' '}{calm ? <span className="a11y-sr">{current.why}</span> : <small>{current.why}</small>}</span>
       <span className="a11y-sr"> Tap for the next.</span>
       {current.stamp && <span className="ds-ticker-stamp" aria-hidden="true">{current.stamp}</span>}
       <i className="ds-ticker-timer" aria-hidden="true" />
