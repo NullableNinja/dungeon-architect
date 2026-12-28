@@ -10810,6 +10810,20 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-101 -->
+### 20261228-claude-demo1-101 — v0.36.5: version bump (the lead's order)
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On top of demo1-100 (09aa4c42).
+- Version 0.36.4 → 0.36.5. Nothing else changes.
+- Gates on 09aa4c42:
+  - tsc 0; bake 0.
+  - vitest 4458 passed, 0 failed.
+  - Live e2e on phone, small and small740: 306 passed, 9 skipped, 0 failed (26.9 min, nothing else running). H1's raid-loop guard passed at 360×740 and 390×844; it runs once, on the phone project.
+  - LONG two-sides: 36 passed.
+  - Bundle: entryJs 563,295; liveJs 874,178; allJs 970,256.
+- Q3's raid repro is in the work log.
+- Next round (v0.36.6): I1 round 65; H1 24d15623 (h1-045 with the Ready fix, h1-046); E6 6247122a with its board-only clamp; S2 9e42f2aa (s2-055, the a11y:251 fix).
+- [Work log](worklogs/claude/20261228-claude-demo1-101.md).
+
 <!-- change: 20261228-claude-demo1-100 -->
 ### 20261228-claude-demo1-100 — v0.36.5 round: H1 e430ff56 (h1-038 re-applied with h1-042 + the raid-loop guard), I1 b55769e9 (rounds 63–64), A1 c5872b52 (#169–#172)
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). Local branch v0365-wip on 97ede13f (v0.36.4: vitest 4409/0, live e2e 298/5/0 on three projects).
