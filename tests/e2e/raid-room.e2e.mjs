@@ -19,7 +19,7 @@ async function load(page, { board = 'diorama' } = {}) {
   await doors.waitFor({ timeout: 20_000 });
   await doors.tap();
   await continueSpeech(page); // S2: the leader's line (a dialogue card)
-  for (const name of [/^got it$/i, /^skip tip$/i, /^skip$/i]) { const b = button(page, name).first(); if (await b.isVisible().catch(() => false)) await b.tap(); }
+  for (const name of [/^got it$/i, /^skip tip$/i, /^skip$/i, /^continue$/i]) { const b = button(page, name).first(); if (await b.isVisible().catch(() => false)) await b.tap(); }
   await expect(page.locator('.v5-raid .v5-board-viewport')).toBeVisible();
 }
 /** The board's height on screen, above the control row, as a share of the viewport; and what else must stay on it. */
