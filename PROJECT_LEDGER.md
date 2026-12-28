@@ -13448,3 +13448,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-q2-089 — Q2: Q2_BEST_FORWARD sim switch (adopted design), smoke floor 70% under it (lead ruling), training squeeze: waits are the 6-min raid cadence, no dent needed
 - Date/Actor: 2026-12-28 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261228-claude-v1-q2-089.md).
+
+<!-- change: 20261228-claude-v1-q2-090 -->
+### 20261228-claude-v1-q2-090 — Q2: LONG under the adopted design: 7 files green in both economies; 3 files timed out (full crews ~5× slower), rerunning with longer timeouts
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-090.md).
