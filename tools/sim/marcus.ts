@@ -25,6 +25,12 @@ import { BRANCH, EMPIRE_RULES } from '../../src/v04/engine/branchRules'; // Pack
 import { monsterRarity } from '../../src/v04/engine/recruit';
 import { talentsOwned } from '../../src/v04/engine/talents';
 import { takeProjectSeconds } from '../../src/v04/engine/projects'; // Package A 07
+// Q2 (engine-faithful best forward): H1's bringStars and S3's refill, loaded only where they exist (eager glob: a
+// missing module or export is just undefined, so this file builds on branches without them).
+const Q2_STAFFING = Object.values(import.meta.glob('../../src/v04/engine/staffing.ts', { eager: true }))[0] as
+  { bringStars?: (c: CompanyState, to: number, now: number) => CompanyState; registerStarRefill?: (fn: ((c: CompanyState, ds: number[]) => CompanyState) | null) => void } | undefined;
+const Q2_REFILL = Object.values(import.meta.glob('../../src/v04/engine/refill.ts', { eager: true }))[0] as
+  { refillStarDesks?: (c: CompanyState, ds: number[]) => CompanyState } | undefined;
 import { streakPresence } from '../../src/v04/engine/activeStreak'; // v1.0 W2 R-074
 
 export interface Schedule {
@@ -149,10 +155,15 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
   // dungeon keeps a full crew while the best monsters defend the dungeon being raided (the sim's 'dedicated'). Commons
   // hire free; uncommon+ is a flat TUNING.hireBase × rarity (100/200/400/800), no head-count growth, no v2 ladder (S3's
   // `flatHires`). The sim's 'dedicated' hires only while desks are open, which is the desk limit. Unset: unchanged.
-  const bestForward = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.Q2_BEST_FORWARD === '1';
+  const bfMode = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.Q2_BEST_FORWARD;
+  // '1': the sim's 'dedicated' arranging (Q2-089). 'engine' (Q2, after H1's h1-058 note): what the game does. Crews stay
+  // put ('sticky'), and at each new clear the engine's bringStars moves the stars (above the free-common floor) to the
+  // new frontier, then S3's refill fills the desks left (registered as main.tsx does, with flatHires on).
+  const bfEngine = bfMode === 'engine', bestForward = bfMode === '1' || bfEngine;
+  if (bfEngine && Q2_REFILL?.refillStarDesks) Q2_STAFFING?.registerStarRefill?.(Q2_REFILL.refillStarDesks);
   const ruledPrice = (c: CompanyState, i: number) => { const r = q2TavernRarities(c)[i] ?? 'common'; return r === 'common' ? 0 : Q2_TUNING.hireBase * Q2_RARITY_HIRE_MULT[r]; };
   const sim0 = o.sim ?? {};
-  const opts = simOptions(bestForward ? { ...sim0, crew: 'dedicated', policy: { ...(sim0.policy ?? {}), hirePrice: ruledPrice } }
+  const opts = simOptions(bestForward ? { ...sim0, crew: bfEngine ? 'sticky' : 'dedicated', policy: { ...(sim0.policy ?? {}), hirePrice: ruledPrice } }
     : crewStays ? { ...sim0, crew: 'sticky' } : sim0);
   const schedule = o.schedule ?? CONTINUOUS;
   let c = seedBuildings(newCompany(seed, 0)); // H1 h1-041: as newPlayerCompany, so the sim buys building levels while the switch is on
@@ -235,7 +246,11 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
     losses = n === frontier.n ? (result.won ? 0 : losses + 1) : Math.max(0, losses - 2);
     if (c.rank > rank0) ev('rank', `rank ${c.rank}`);
     const deep = deepestCleared(c);
-    for (let k = 1; k <= deep; k++) if (firstClear[k] === undefined) { firstClear[k] = active / 3600; ev('clear', `D${k}`); }
+    for (let k = 1; k <= deep; k++) if (firstClear[k] === undefined) {
+      firstClear[k] = active / 3600; ev('clear', `D${k}`);
+      // Engine-faithful best forward: "Bring your stars" to the dungeon this clear opens (GO's post-clear step).
+      if (bfEngine && Q2_STAFFING?.bringStars && !c.raid && c.dungeons.some(x => x.n === k + 1)) c = Q2_STAFFING.bringStars(c, k + 1, real);
+    }
     if (deep > best) best = deep;
     checkEarned();
     for (const sb of saleBooks) {

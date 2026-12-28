@@ -15599,6 +15599,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 
 
+
 <!-- change: 20261228-claude-v03610-live-001 -->
 ### 20261228-claude-v03610-live-001 — v0.36.10 verified live
 - Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.10 release verification, branch claude/focused-ptolemy-0g8hln.
@@ -15821,6 +15822,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates:** tsc 0; vitest 4618 passed, 0 failed; live e2e green after the ticker fix; preview 12/12. [Work log](worklogs/claude/20261228-claude-v1-k1-085.md).
 
 
+
 <!-- change: 20261228-claude-v1-s5-087 -->
 ### 20261228-claude-v1-s5-087 — S5 with S7 (docs/96): under raidCalm the ticker is one compact line in S7's status-band slot (the floor line too); never in the column over the board
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Pairs with S7's -092. v10-navigation:335 waits briefly for the raid screen (a load flake).
@@ -15883,6 +15885,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,649 passed, 0 failed; e2e 367 passed, with 2 intermittent S2 board specs (they pass alone and in a second full phone run, 125/0); a11y ×3 63 passed; preview overlay exits 24/24. [Work log](worklogs/claude/20261228-claude-v1-i1-078.md).
 
 
+
 <!-- change: 20261228-claude-v03611-live-001 -->
 ### 20261228-claude-v03611-live-001 — v0.36.11 verified live
 - Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.11 release verification, branch claude/focused-ptolemy-0g8hln.
@@ -15901,6 +15904,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - tests/h1-post-clear: the floor equals that max on the h1-clear save (209, ogre_bouncer, where h1-053 read 170), and stays above 0 with every desk full. The star moves and the "Staff <dungeon>" tests still pass.
   - tsc 0; vitest 4594 passed, 0 failed; LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-056.md).
+
 
 
 <!-- change: 20261228-claude-v1-s5-089 -->
@@ -16021,6 +16025,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - [Work log](worklogs/claude/20261228-claude-v1-q2-089.md).
 
 
+
 <!-- change: 20261228-claude-v1-q2-090 -->
 ### 20261228-claude-v1-q2-090 — Q2: LONG under the adopted design: 7 files green in both economies; 3 files timed out (full crews ~5× slower), rerunning with longer timeouts
 - Date/Actor: 2026-12-28 UTC, Claude (Q2).
@@ -16057,3 +16062,65 @@ Each commit must include at least one new change marker. Include date/time with 
   - The Handbook's Monster Mixer page now states the flat prices (391 of 420 characters).
   - Tests of the old price ladder call `oldPrices()` (new tests/fixtures/oldPrices.ts: flatHires off for that test only) in 20 cases across 14 files. s3-free-hires' two "off:" cases set the switch off.
 - Evidence: tsc 0. Vitest: 4,647 passed, 7 failed, the 7 being I1's list for their owners: h1-post-clear ×3, h1-ready-next ×3 (H1) and v1-intro-pip ×1 (E6). E2e phone: 61 passed, 1 skipped (crew, dungeons-first, a11y:23, first-session, qa-v011, pkga, town, tabs, nav-depth, h1-raid-loop-guard, staffing-drag). [Work log](worklogs/claude/20261228-claude-v1-s3-071.md).
+
+<!-- change: 20261228-claude-v1-town-093 -->
+### 20261228-claude-v1-town-093 — level names on the Town cards; the calm band's one-line ticker card (after v1-ui round 75)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7). `claude/v1-town` fast-forwarded to v1-ui 07840dae5 (round 75). It carries my -092, S2's camera fit (2b03fed1) and Red Tape tag fixes (5b9c4754), S5's compact ticker (3e376d43) and H1's level titles (h1-054, e980045d).
+- **Level names (H1 h1-054, the lead):** from Lv 2 the Town card's level line leads with the level's name, read through the lazy `buildingsTable().title`: "Executive Search · Lv 5 opens merging into …". Lv 1 shows none, since it would only repeat the building's name. On the compact card the line may take three lines rather than an ellipsis (doc 93: no truncation).
+- **Ticker in the band (S5 -087):** S5's `.ds-ticker.is-compact` card fills the band's slot as one line (art, headline with ellipsis, stamp; no timer bar). RaidView's local ticker element is renamed `tickerEl`, since it shadowed the lazy `ticker` module handle. It already passes `calm` and `decision`.
+- Tests: `tests/v1-town.test.tsx` +1 (the Lv 2 line leads with the level's name; Lv 1 doesn't).
+- Gates: tsc 0; vitest 4,653 passed, 0 failed (+1 since). E2E (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-one-primary, results): 93/93 in preview, 90/90 live. At 360 and 390 the compact card has no overflow and no text under 12 px.
+- Seen: the build-site board still leaves an empty band below the board with 2b03fed1 in (reported to S2). [Work log](worklogs/claude/20261228-claude-v1-town-093.md).
+
+<!-- change: 20261228-claude-v1-q2-093 -->
+### 20261228-claude-v1-q2-093 — Q2: adopted-design LONG: econv2-guard green both economies (smoke floor 70); 8/10 files green; play-guard and one v10 test per economy timed out, relaunched on the faster sim
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-093.md).
+
+<!-- change: 20261228-claude-v1-q2-094 -->
+### 20261228-claude-v1-q2-094 — Q2: adopted design gate complete: all 10 economy LONG files green in both economies (Q2_BEST_FORWARD=1, smoke floor 70)
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-094.md).
+
+<!-- change: 20261228-claude-v1-s2-071 -->
+### 20261228-claude-v1-s2-071 — S2 (the lead, raid-room:81): a name plate never takes a stop's tap; one the settle cannot keep clear of every stop takes no pointer events while over one
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's first priority. [Work log](worklogs/claude/20261228-claude-v1-s2-071.md).
+
+<!-- change: 20261228-claude-v1-s2-072 -->
+### 20261228-claude-v1-s2-072 — S2 (I1, raid-room:81 after a long run): plates re-measured and re-settled when a web font loads late; boardSettled waits for fonts and reads plate sizes
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-072.md).
+
+<!-- change: 20261228-claude-v1-s2-073 -->
+### 20261228-claude-v1-s2-073 — S2 (the lead; Tommy's empty purple band): on the build site's card choice the board fills the room the sheet leaves (empty calm dock takes no room; a spotlit tile keeps the fit unless a sheet covers the stage)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's order (S7's report). [Work log](worklogs/claude/20261228-claude-v1-s2-073.md).
+
+<!-- change: 20261228-claude-v1-s2-074 -->
+### 20261228-claude-v1-s2-074 — S2: s2-build-band also reads S7's calm card zone (town-091), where the calm build site is compact cards, not BuildSheet
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Tests only. [Work log](worklogs/claude/20261228-claude-v1-s2-074.md).
+
+<!-- change: 20261228-claude-v1-q2-095 -->
+### 20261228-claude-v1-q2-095 — Q2: sim speed step 2 (desk-total cache, autoMerge worn set); byte-identical; quiet-CPU best-forward −51%, roaming −33% vs pre-fix
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-095.md).
+
+<!-- change: 20261228-claude-v1-q2-096 -->
+### 20261228-claude-v1-q2-096 — Q2: G3 green on I1 v1-ui round 76 (ff614c9b, H1 bringStars read) with flatHires on, both economies: clear for the round-77 flip
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-096.md).
+
+<!-- change: 20261228-claude-v1-q2-097 -->
+### 20261228-claude-v1-q2-097 — Q2: engine-faithful best forward in the sim (Q2_BEST_FORWARD=engine: sticky + H1 bringStars + S3 refill); first D2 raid won 8/8 today, v2 D2–D3 +25%; Q2_FLAT setup
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-097.md).
+
+<!-- change: 20261228-claude-v1-s2-075 -->
+### 20261228-claude-v1-s2-075 — S2 (marked, the lead's file, on the lead's word): the `redesignC` switch (docs/98), preview only, one line after flatHires
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), for the lead (owner of engine/features.ts). [Work log](worklogs/claude/20261228-claude-v1-s2-075.md).
+
+<!-- change: 20261228-claude-v1-s3-072 -->
+### 20261228-claude-v1-s3-072 — claude/v1-ui 9aa4ac98 merged (`redesignC: P`); the held flatHires flip is taken back out of claude/v1-s3
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3).
+  - The lead held s3-071's flip until Q2's time-to-D2-Ready check. So that redesign C work on this branch can merge without it, this merge takes v1-ui's features.ts (`flatHires: P`, S2's `redesignC: P` line untouched), v1-features' and session.mjs' LIVE lists, and the Handbook copy.
+  - s3-071's guarded fixes stay. Auto-continue leaves a fresh dungeon empty and the Mixer card counts a free hire only with a desk waiting; both apply only with `flatHires` on. The `oldPrices()` pins also stay; they pass either way.
+  - The flip is again three files: the switch, the two LIVE lists and the Handbook page. It returns when the lead says round 78.
+- Evidence: tsc 0; vitest in the next entry. [Work log](worklogs/claude/20261228-claude-v1-s3-072.md).

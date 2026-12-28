@@ -10,7 +10,7 @@ export const SAVE_KEY = 'dungeon-architect:v04:company';
  */
 export const PREVIEW = process.env.VITE_PREVIEW === '1';
 /** Switches on in every build (`true` in features.ts: the v0.36.1 demo set and v0.36.2's acts). */
-const LIVE_SWITCHES = new Set(['intro', 'names2', 'recruitTiers', 'trueScale', 'leapfrog', 'rivalLadder', 'acts', 'townCompact', 'flatHires']);
+const LIVE_SWITCHES = new Set(['intro', 'names2', 'recruitTiers', 'trueScale', 'leapfrog', 'rivalLadder', 'acts', 'townCompact']);
 export const featureOn = (id) => PREVIEW || LIVE_SWITCHES.has(id);
 
 /**
@@ -340,7 +340,8 @@ export async function boardSettled(page, timeout = 10_000) {
   let last = '', same = 0;
   const end = Date.now() + timeout;
   while (Date.now() < end && same < 2) {
-    const now = await page.evaluate(() => [...document.querySelectorAll('.bs-plane, .bs-token, .bs-room, button[data-choice]')].map(e => e.style.transform).join('|')).catch(() => '');
+    // Positions and sizes (a plate re-measured once a late web font loads grows in place: I1), after the fonts are in.
+    const now = await page.evaluate(() => document.fonts.ready.then(() => [...document.querySelectorAll('.bs-plane, .bs-token, .bs-room, button[data-choice]')].map(e => `${e.style.transform}/${e.offsetWidth}x${e.offsetHeight}/${e.style.pointerEvents}`).join('|'))).catch(() => '');
     same = now && now === last ? same + 1 : 0; last = now;
     await page.waitForTimeout(120);
   }
