@@ -15337,3 +15337,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-066 -->
 ### 20261228-claude-v1-s2-066 — S2 (Q3's calm-gate NO-GO): Red Tape choices are their tags, each a clear 44 px button settled inside the board, leading "Keep ·" / "Spend 1 tape ·"; the candidate tiles are not buttons; calm only (the NudgeBar hides under calm)
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), the lead's top priority. New e2e taps Keep and Spend on 8h, 20h and raid-memo at 360 and 390. [Work log](worklogs/claude/20261228-claude-v1-s2-066.md).
+
+<!-- change: 20261228-claude-v1-s2-067 -->
+### 20261228-claude-v1-s2-067 — S2 (I1's hold): the board specs wait for the board to stand still (camera eased, plates settled) before measuring; 54/54 under repeat-each=3 with 4 workers
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Tests only. [Work log](worklogs/claude/20261228-claude-v1-s2-067.md).

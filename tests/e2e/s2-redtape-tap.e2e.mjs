@@ -4,7 +4,7 @@
 // lands the party there (a Spend costs one Red Tape). On the 8 h, 20 h and raid-memo saves, at 360×740 and 390×844, in
 // the calm raid (raidCalm: the preview build; the live raid keeps its NudgeBar).
 import { readFileSync } from 'node:fs';
-import { PREVIEW, SAVE_KEY, button, dismissAway, dismissSpeaker, dismissTip, expect, readCompany, tapDefend, test, backToWhereItWas } from './session.mjs';
+import { PREVIEW, SAVE_KEY, boardSettled, button, dismissAway, dismissSpeaker, dismissTip, expect, readCompany, tapDefend, test, backToWhereItWas } from './session.mjs';
 import { advanceRaid, firstOffer } from './raid-actions.mjs';
 
 const save = name => {
@@ -63,7 +63,7 @@ async function checkAndTap(page, want) {
   // An event card over the board steps aside at a tap (as a player does). S5's audit B01 holds the ticker during the
   // choice (claude/v1-s5), after which this finds none.
   for (let i = 0; i < 6; i++) { const card = page.locator('button.rr-ticker').first(); if (!(await card.isVisible().catch(() => false))) break; await card.tap().catch(() => {}); await page.waitForTimeout(500); }
-  await page.waitForTimeout(300); // the tags settle with the camera
+  await boardSettled(page); // the tags settle with the camera
   const m = await measure(page);
   if (process.env.SHOTS && m.length > 1) await page.screenshot({ path: `${process.env.SHOTS}/redtape-${test.info().title.match(/, (\S+) at (\d+×\d+)/).slice(1).join('-')}-${want}.png` });
   for (const x of m) {
