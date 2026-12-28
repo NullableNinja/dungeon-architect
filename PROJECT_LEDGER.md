@@ -10810,6 +10810,47 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-115 -->
+### 20261228-claude-demo1-115 — v0.36.11 rebuilt: S2 1ec3e02e (s2-067: board specs measure after the settle; audit B14, A42, B02; Red Tape choices as tags) on 0dca4544
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On 0dca4544 (demo1-114).
+- Gates on 0dca4544:
+  - vitest 4634 passed, 0 failed.
+  - e2e 356 passed, 1 failed (a11y.e2e.mjs:144 phone, about 1 in 6), 21 skipped.
+  - Perf: 2 passed.
+- S5 measured the cause: two off-board `bs-tap` boxes stack at the board's edge during the camera settle. The lead's order: (b), timeboxed, with 0dca4544 as the fallback.
+- Merged S2 1ec3e02e: 5b9c4754, 1b46cf93 (board specs wait for the board to settle; `boardSettled` in session.mjs) and the audit fixes.
+- Conflicts:
+  - RaidView: HEAD, which keeps S7's CalmCardZone branch; S2's side differed only in a comment.
+  - dungeonsfirst.css: HEAD, a superset that includes S2's .s2-best-fix wrap rule.
+  - raid-room.e2e imports both `featureOn` and S2's `boardSettled`.
+- The version stays 0.36.11: the lead called this a rebuild of v0.36.11.
+- Checks: ledger ids of both parents present; no file deleted; work-log links all present.
+- Evidence: tsc 0. Gates (incl. phone a11y:144 --repeat-each=10) are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-115.md).
+
+<!-- change: 20261228-claude-demo1-114 -->
+### 20261228-claude-demo1-114 — v0.36.11 (the visible one): I1 round 72 (e2c86856), E3 4d0a4a47 (Live events exit), S5 3e376d43 (calm ticker line); version 0.36.11
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On c57e8fcb (v0.36.10) + the release branch (v0.36.10's live record).
+- Merged:
+  - I1 e2c86856 (round 72):
+    - S7 681f1f6f: townCompact true.
+    - E6 57a9ff59: lazy post-clear, −930.
+    - H1 636fab64: h1-052/053.
+    - S3 dc777781: refill restored; i1-076 re-adds its registration in main.tsx.
+    - S2 00640ec2: camera fit, one boardChoices, board specs settle.
+    - S5 a55d288e: token motion live, ticker decision hold.
+    - The new e2e i1-overlay-exits.
+  - E3 4d0a4a47 (the preview Live events embed in the menu; never traps; fits above the GO bar; audit P-01).
+  - S5 3e376d43 (under raidCalm the ticker is one compact line).
+  - All three merged clean apart from the ledger.
+- Switches: the seven live, plus townCompact true (S7). raidCalm, buildingLevels and flatHires stay P.
+- Checks:
+  - the one deleted file, src/v04/ui/system/landingDust.css, is S5's deliberate removal (s5-083), with no references;
+  - only S5's speaker card;
+  - ledger ids of all parents present, 2 duplicates dropped;
+  - work-log links 2068, 0 missing.
+- Version 0.36.10 → 0.36.11.
+- Evidence: tsc 0. Gates are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-114.md).
+
 <!-- change: 20261228-claude-demo1-113 -->
 ### 20261228-claude-demo1-113 — v0.36.10: I1 round 71 (9049ca36: H1 h1-051, S5 26be0548) on v0.36.9 live (612821ac); version 0.36.10
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On 5d93a468, fast-forwarded to the release branch's 612821ac (v0.36.9's live record).
@@ -15531,6 +15572,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - None.
 - [Work log](worklogs/claude/20261228-claude-e3-039.md).
 
+
+<!-- change: 20261228-claude-v03610-live-001 -->
+### 20261228-claude-v03610-live-001 — v0.36.10 verified live
+- Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.10 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages f9b0bd7e (bundle index-BO6h85iD.js) after 100 s. Live phone smoke: 135 passed .
 <!-- change: 20261228-claude-v1-town-086 -->
 ### 20261228-claude-v1-town-086 — perf-budget e2e reaches the raid from the compact Town (preview)
 - Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on I2's report via the lead: preview `perf-budget.e2e.mjs:90` "the raid screen was reached" failed on 223a4e8f.
@@ -15837,3 +15883,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1, Q3 and the lead.
 - RaidView keeps S7's calm block, with S2's calm-only board choices and S5's ticker props. Entry JS 563,544 (+579). All CSS 152,037 (−629).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,653 passed, 0 failed; e2e 374 passed, 1 failed; a11y ×3 62 passed, 1 failed (the known intermittent S2 board pair, s2-board-layers:42 and a11y:144, with S2); preview calm 78 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-079.md).
+
+<!-- change: 20261228-claude-v1-s2-069 -->
+### 20261228-claude-v1-s2-069 — S2 (v0.36.11 blocker): a11y:144 off-board tap boxes clipped away (no stacked boxes at the board edge); s2-taps-clear asserts a settled raid board keeps every tile button's target clear
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's top priority (DEMO-1, S5's probe). [Work log](worklogs/claude/20261228-claude-v1-s2-069.md).
