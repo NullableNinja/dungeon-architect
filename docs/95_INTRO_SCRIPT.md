@@ -44,4 +44,35 @@
 | `b11.heroes` | pointer → Tavern | The Tavern hires heroes, the other half of the business. Yes, we profit from both sides. | town-heroes |
 | `b11.forge` | pointer → GO (`buildingLevels` P) | The Forge is open. Tap GO to expand the Blacksmith. | go-bar |
 
-New ids are additions; existing ids keep their meaning. E6 owns wiring, S2 owns the speaker pop-up component.
+New ids are additions; existing ids keep their meaning. E6 owns wiring; S5 owns the speaker pop-up component (`system/speakerQueue` `showSpeaker`, which E6 extended with an optional `button` label and an `onDone` callback).
+
+## Additions (the lead, 2026-12-27/28; wired in E6 e6-041)
+
+| Id | Kind | Line | Button / target |
+|---|---|---|---|
+| `b1.levers` | pop-up, after the first roll's move, before the first battle | Here's the job: you don't control the heroes' dice. You build the dungeon they roll through: crew in the rooms, traps on the path, and later the route itself. | **Got it** |
+| `b3.between` | pop-up, at raid 1's statement (before b2.go) | Between raids is where you win: hire, post, upgrade. During raids, you watch it pay off, or find out why it didn't. | **Let's staff up** |
+| `b6.banner` | pointer → S5's quiet-win banner (the first later win) | From now on, wins don't wait for you. Tap the banner if you want the receipt. | any tap |
+| `b4.recruit` | pointer → the Mixer's Hire button (after `b4.hire`) | This one. The first hire is free. | mixer-recruit |
+| `b4.fill` / `b4.save` | pointers → the room's staff picker | Fill with best available puts {name} on shift. / Save assignments to make it official. | room-fill / room-save |
+| `b4.go` / `b4.gopost` / `b5.go` | pointers → GO (its walkthrough task) | Spend it before Finance finds it. Tap GO. / {name} needs a desk. Tap GO. / Head Office has a free Might course. Tap GO. | go-hire / go-post / go-might |
+| `b3.go` · `b6.go` · `b7.go` · `b8.go` | pointer → GO (Defend), after each raid | Another party is booked in. Tap GO to defend. | go-defend |
+| `b11.go` | pointer → GO (Dungeon 2), after the post-clear sequence | Dungeon 2 is open for business. Tap GO. | go-defend |
+
+### The post-clear sequence (one calm script; nothing else talks, nothing forces a raid)
+
+| Step | Id | Kind | Line | Button / target |
+|---|---|---|---|---|
+| 1 | `b9.clear` | ceremony | (as above) | **Continue** |
+| 2 | `b9.pipsup` | pop-up | The Basement is clear. Leave it to me; I'll keep the crew working and the lights on. Mostly. | **Make Pip supervisor** (free; the crew stays) |
+| 3 | `b11.grant` | pop-up (**waits for Q2's hook**: five free hires) | The Board approved an expansion budget: your next five hires are on the house. Let's not spend it on snacks. | **Got it** |
+| 4 | `b11.crew` | pop-up | Dungeon 2 needs its own crew. Let's hire. | **Let's hire** |
+| 4 | `b11.gostaff` | pointer → GO ("Staff Dungeon 2", H1) | The Mixer has applicants for Dungeon 2. Tap GO. | go-staff |
+| 4 | `b11.recruit` | pointer → the Mixer's Hire | Hire for Dungeon 2, then post them on its board. | mixer-recruit |
+| 5 | `b9.supervisor` | pointer → Collect | I'll run the Basement while you're out. Collect what I earn when you're back. | supervisor |
+| 6 | `b11.go` | pointer → GO | Dungeon 2 is open for business. Tap GO. | go-defend (only on the player's tap) |
+
+While steps 2–4 run, K1's `setGuideQuiet('e6:post-clear')` holds memos, explainers, tours and the away sheet; the Forge and Tavern lines wait. Each step reads the save (Pip still Interim → step 2; Dungeon 2 nobody posted → step 4), so leaving to Town and coming back resumes at the same step.
+
+**Note for the lead:** `b0.pip` is three sentences ("Pip Ledgerworth, Floor Manager. Uh oh: … no appointment."), one over the two-sentence rule. It is wired as written; say if you want a trim.
+

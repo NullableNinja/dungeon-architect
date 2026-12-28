@@ -125,7 +125,8 @@ export function goTaskOf(c: CompanyState, defend: DefendState, now: number, toda
   // E6 (the lead, 2026-12-27): before the walkthrough teaches GO's own list (b11), GO's task follows the walkthrough
   // (the free hire, then Might), so it never skips them into the next raid. Otherwise Defend, as before.
   const intro = introAllows(c, 'next_step') ? null : introGoTask(c);
-  const tasks = introAllows(c, 'next_step') ? uxNextTask(c, now, today, GO_MORE + 1).filter(t => !here(t)).slice(0, GO_MORE) : intro && !here(intro) ? [intro] : [];
+  // On the page it points to, the walkthrough's task stays GO's (a no-op tap), so GO never offers Defend past the hire.
+  const tasks = introAllows(c, 'next_step') ? uxNextTask(c, now, today, GO_MORE + 1).filter(t => !here(t)).slice(0, GO_MORE) : intro ? [intro] : [];
   const rows = tasks.filter(t => !isRaid(t));
   // E6: the walkthrough's task leads even on Dungeons (raid 1's statement opens there), so GO never skips the hire.
   if (intro && tasks[0] === intro) return { task: { id: intro.id, text: taskLine(intro) }, step: intro, defend: defendPick };
