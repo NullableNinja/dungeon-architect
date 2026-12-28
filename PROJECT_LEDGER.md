@@ -15010,3 +15010,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - S5's speaker pop-up ships; S2's s2-054 does not. h1-038 stays. RaidView combines S7's calm raid, S2's boardSpeeds and S5's lazy ticker. qa-v011 dismisses the speaker card.
 - **Lead rule:** entry JS 561,886 of 575,000. The remaining headroom is reserved: further entry growth needs an equal trim, with no one-offs without the lead's explicit word.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,511 passed, 0 failed; e2e phone + small + small740 309 passed plus qa-v011 9/9 after the fix, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-068.md).
+<!-- change: 20261228-claude-v1-k1-081 -->
+### 20261228-claude-v1-k1-081 — k1-unlock-memo reads the queue from the save, so it holds in the preview build (building levels open Temp Agency too)
+- Date: 2026-12-28 UTC. Actor: Claude (K1), I2's report. Test only. The rules are checked generically: 1–2 per memo, no repeats, in-context only for queued departments, New counts the queue. Preview 3/3, live 3/3. [Work log](worklogs/claude/20261228-claude-v1-k1-081.md).

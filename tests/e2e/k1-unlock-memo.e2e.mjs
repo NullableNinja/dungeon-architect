@@ -30,58 +30,80 @@ const quiet = page => page.waitForTimeout(1_800);
 /** Tap Got it on the memo up now and check it is gone. */
 async function gotIt(page) { await memo(page).getByRole('button', { name: 'Got it' }).tap(); await expect(memo(page)).toBeHidden(); }
 const items = page => memo(page).locator('.v8u-item').evaluateAll(els => els.map(e => e.getAttribute('data-unlock')));
+/** The departments queued so far (unlockq:<id>) and those read (unlock:<id>). */
+const queuedOf = marks => marks.filter(m => m.startsWith('unlockq:') && m !== 'unlockq:skip').map(m => m.slice(8));
+const readOf = marks => marks.filter(m => m.startsWith('unlock:')).map(m => m.slice(7));
 
+// I2 (preview, building levels on): the preview build opens one more department in this save (Temp Agency, on the
+// Dungeons board), so the queue is read from the save, not listed here: the rules are what is checked.
 test('one building per memo, never repeated, the rest taught in place and kept in New', async ({ app: { page } }, info) => {
-  test.setTimeout(120_000);
+  test.setTimeout(150_000);
   await boot(page);
+  const shown = new Set();
+  /** A memo that is up: at most two departments, none ever shown before, each queued earlier (in context) or new. */
+  async function readMemo(queued) {
+    const ids = await items(page);
+    expect(ids.length, `one building per memo: ${ids}`).toBeGreaterThanOrEqual(1);
+    expect(ids.length, `one building per memo: ${ids}`).toBeLessThanOrEqual(2);
+    for (const id of ids) { expect(shown.has(id), `${id} never comes back`).toBe(false); shown.add(id); }
+    if (queued) for (const id of ids) expect(queued, `${id} was queued for its place`).toContain(id);
+    return ids;
+  }
+  /** Arrive at a room: a memo appears there only for departments still queued, at most once each. */
+  async function visit(room, queued, { expectMemo }) {
+    await selectRoom(page, room);
+    const up = await memo(page).waitFor({ timeout: expectMemo ? 10_000 : 2_500 }).then(() => true, () => false);
+    if (expectMemo) expect(up, `${room} teaches its queued departments on arrival`).toBe(true);
+    if (!up) return [];
+    const ids = await readMemo(queued);
+    await gotIt(page);
+    return ids;
+  }
 
   // 1. The app opens on one memo: Trap building and Workplace Incidents, both on the Dungeons board. No red in it (GO
-  //    behind is inert): Got it is secondary and always there (no dead end); Show me is a link. The other six are queued.
+  //    behind is inert): Got it is secondary and always there (no dead end); Show me is a link. The rest are queued.
   await expect(memo(page)).toBeVisible({ timeout: 10_000 });
-  expect(await items(page)).toEqual(['traps', 'incidents']);
+  expect(await readMemo(null)).toEqual(['traps', 'incidents']);
   expect(await memo(page).locator('.v8u-show').first().evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
   await expect(memo(page).locator('.ds-btn--primary, .k-btn--primary, .v4-primary')).toHaveCount(0);
   await expect(memo(page).getByRole('button', { name: 'Got it' })).toBeVisible();
   await shot(page, info, '1-first-memo');
   await gotIt(page);
-  expect(await seen(page)).toEqual(expect.arrayContaining(['unlock:traps', 'unlock:incidents',
-    ...['treasury', 'forge', 'daily_briefing', 'strategy_board', 'room_levels', 'merging'].map(id => `unlockq:${id}`)]));
+  let marks = await seen(page);
+  expect(readOf(marks)).toEqual(expect.arrayContaining(['traps', 'incidents']));
+  const queued = queuedOf(marks);
+  expect(queued).toEqual(expect.arrayContaining(['treasury', 'forge', 'daily_briefing', 'strategy_board', 'room_levels', 'merging']));
 
-  // 2. It never comes back in the Town: not now, not after a trip away and back.
+  // 2. It never comes back in the Town.
   await quiet(page);
   await expect(memo(page)).toBeHidden();
 
-  // 3. The six wait in Everything, A to Z's "New", readable any time (from the Menu, whose row counts them).
+  // 3. Every queued department waits in Everything, A to Z's "New", readable any time (from the Menu, which counts them).
   await openMenuItem(page, 'Everything, A to Z');
   const sheet = page.getByRole('dialog', { name: 'Everything, A to Z' });
-  await expect(sheet.locator('.v10-new-row')).toHaveCount(6);
+  await expect(sheet.locator('.v10-new-row')).toHaveCount(queued.length);
   await shot(page, info, '2-new-inbox');
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
 
-  // 4. The Blacksmith teaches its two once, in one memo, on arrival; never again.
-  await selectRoom(page, 'Blacksmith');
-  await expect(memo(page)).toBeVisible({ timeout: 10_000 });
-  expect(await items(page)).toEqual(['treasury', 'forge']);
-  await shot(page, info, '3-blacksmith-in-context');
-  await gotIt(page);
+  // 4. The Blacksmith teaches its own on arrival (Treasury and the Forge), once; a return never repeats them.
+  expect(await visit('Blacksmith', queued, { expectMemo: true })).toEqual(['treasury', 'forge']);
   await selectRoom(page, 'Town'); await quiet(page);
   await expect(memo(page)).toBeHidden();
-  await selectRoom(page, 'Blacksmith'); await quiet(page);
-  await expect(memo(page)).toBeHidden();
+  await visit('Blacksmith', queued, { expectMemo: false });
 
-  // 5. So does the Dungeons board (Daily Briefing and Room levels live there), once.
-  await selectRoom(page, 'Dungeons');
-  await expect(memo(page)).toBeVisible({ timeout: 10_000 });
-  expect(await items(page)).toEqual(['daily_briefing', 'room_levels']);
-  await gotIt(page);
+  // 5. So does the Dungeons board, two at a time (a third, if the build opens one, on the next arrival), never twice.
+  const board = await visit('Dungeons', queued, { expectMemo: true });
+  expect(board[0]).toBe('daily_briefing');
   await selectRoom(page, 'Town'); await quiet(page);
-  await selectRoom(page, 'Dungeons'); await quiet(page);
-  await expect(memo(page)).toBeHidden();
+  await visit('Dungeons', queued, { expectMemo: false });
+  await selectRoom(page, 'Town'); await quiet(page);
+  expect(await visit('Dungeons', queued, { expectMemo: false }), 'everything the board teaches is taught by now').toEqual([]);
 
-  // 6. What is left (Strategy Board at HQ, Mergers in Crew) is still in New; everything read is not.
-  const marks = await seen(page);
-  expect(marks).toEqual(expect.arrayContaining(['unlock:treasury', 'unlock:forge', 'unlock:daily_briefing', 'unlock:room_levels']));
-  expect(marks).not.toContain('unlock:strategy_board');
-  expect(marks).not.toContain('unlock:merging');
+  // 6. Everything shown is read; what was never reached (Strategy Board at HQ, Mergers in Crew) is still in New.
+  marks = await seen(page);
+  expect(readOf(marks)).toEqual(expect.arrayContaining([...shown]));
+  expect(readOf(marks)).toContain('room_levels');
+  expect(readOf(marks)).not.toContain('strategy_board');
+  expect(readOf(marks)).not.toContain('merging');
 });
