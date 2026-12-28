@@ -13468,3 +13468,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-q2-093 — Q2: adopted-design LONG: econv2-guard green both economies (smoke floor 70); 8/10 files green; play-guard and one v10 test per economy timed out, relaunched on the faster sim
 - Date/Actor: 2026-12-28 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261228-claude-v1-q2-093.md).
+
+<!-- change: 20261228-claude-v1-q2-094 -->
+### 20261228-claude-v1-q2-094 — Q2: adopted design gate complete: all 10 economy LONG files green in both economies (Q2_BEST_FORWARD=1, smoke floor 70)
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-094.md).
