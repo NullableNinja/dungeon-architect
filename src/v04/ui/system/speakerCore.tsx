@@ -25,8 +25,10 @@ export interface SpeakerLine {
   focus?: { x: number; y: number };
   /** The full line, shown whole. */
   line: string;
+  /** E6 (Pip's walkthrough beats, docs/95): the button's label when it is an action ("Open the doors"). Default "Continue". */
+  button?: string;
 }
-export interface QueuedSpeaker extends SpeakerLine { seq: number; autoDismissMs: number | null; scope?: string }
+export interface QueuedSpeaker extends SpeakerLine { seq: number; autoDismissMs: number | null; scope?: string; onDone?: () => void }
 
 let queue: QueuedSpeaker[] = [];
 let seq = 0;
@@ -35,18 +37,18 @@ const listeners = new Set<() => void>();
 const emit = () => { for (const l of listeners) l(); };
 
 /** Queue a line. `onceKey`: one line per speaker in that scope (a repeat returns false). `autoDismissMs`: e.g. 5000 on Autopilot or 4×; null waits for Continue. */
-export function showSpeaker(line: SpeakerLine, opts: { onceKey?: string; autoDismissMs?: number | null } = {}): boolean {
+export function showSpeaker(line: SpeakerLine, opts: { onceKey?: string; autoDismissMs?: number | null; /** E6: called once the line is read (its button, Back or the auto-dismiss) */ onDone?: () => void } = {}): boolean {
   if (opts.onceKey !== undefined) {
     const k = `${opts.onceKey}\u0000${line.speakerId}`;
     if (said.has(k)) return false;
     said.add(k);
   }
-  queue = [...queue, { ...line, seq: ++seq, autoDismissMs: opts.autoDismissMs ?? null, scope: opts.onceKey }];
+  queue = [...queue, { ...line, seq: ++seq, autoDismissMs: opts.autoDismissMs ?? null, scope: opts.onceKey, ...(opts.onDone ? { onDone: opts.onDone } : {}) }];
   emit();
   return true;
 }
 /** The line on top has been read (Continue, Back or its auto-dismiss). */
-export function speakerDone(n: number): void { queue = queue.filter(q => q.seq !== n); emit(); }
+export function speakerDone(n: number): void { const was = queue.find(q => q.seq === n); queue = queue.filter(q => q.seq !== n); emit(); was?.onDone?.(); }
 export const speakers = {
   current: (): QueuedSpeaker | null => queue[0] ?? null,
   /** Lines waiting or showing for this scope (e.g. the raid screen closed): gone, unread. */
@@ -60,5 +62,6 @@ export const speakers = {
 export function SpeakerHost() {
   const top = useSyncExternalStore(speakers.subscribe, speakers.current, speakers.current);
   if (!top) return null;
-  return <SpeakerDialog key={top.seq} {...top} onContinue={() => speakerDone(top.seq)} />;
+  const { onDone: _d, ...line } = top;
+  return <SpeakerDialog key={top.seq} {...line} onContinue={() => speakerDone(top.seq)} />;
 }

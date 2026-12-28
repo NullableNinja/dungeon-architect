@@ -10,6 +10,7 @@ import { STARTER_MONSTERS } from '../data';
 import { BEAT_CARDS, BEAT_IDS, COACH_MARKS, beatIndex, coachMark, laterBeat, type BeatCard, type BeatId, type CoachMark, type CoachTarget } from './beats';
 import type { IntroState } from './state';
 import { actsAllows } from '../acts/state'; // C3: the Tavern's act gate
+import { isInterim } from '../firstSession'; // the post-clear sequence: Pip's Interim post made permanent
 import { buildingLevel, buildingsOn, buildingsTable } from '../buildingsCore'; // docs/92: the first expansion's marks (H1 h1-043: the table stays lazy)
 
 // ---------- is the walkthrough running ----------
@@ -224,7 +225,7 @@ export function dueCoaches(c: CompanyState): CoachMark[] {
     && (!battle || BATTLE_TARGETS.has(m.target))); // the lead: a board line never shows over a battle
 }
 /** Coach targets that live in the battle view; every other mark waits while a battle is open. */
-const BATTLE_TARGETS: ReadonlySet<CoachTarget> = new Set<CoachTarget>(['battle']);
+const BATTLE_TARGETS: ReadonlySet<CoachTarget> = new Set<CoachTarget>(['battle', 'battle-speed']);
 /** Marks that belong to the board before a fight: the battle opening closes them for good (they never come back after it). */
 const CLOSED_BY_BATTLE = ['b1c.alarm', 'b1a.trap'] as const;
 /**
@@ -232,7 +233,31 @@ const CLOSED_BY_BATTLE = ['b1c.alarm', 'b1a.trap'] as const;
  * still at Lv 1 with the expansion affordable (once it is Lv 2 the lesson is learnt: "New department opened" says the rest). The Tavern's mark waits
  * while the acts keep it closed (C3), so the walkthrough never rings a locked building.
  */
+/** The post-clear sequence (the lead): D1 cleared; Pip not yet permanent, or Dungeon 2 nobody posted. */
+export function postClearStep(c: CompanyState): 'supervisor' | 'crew' | null {
+  if (!introActive(c)) return null;
+  const track = hqTrack(c);
+  const d1 = track.find(d => d.n === 1);
+  if (!d1?.cleared) return null;
+  if (!d1.manager || isInterim(d1)) return 'supervisor';
+  const d2 = track.find(d => d.n === 2);
+  return !d2 || postedUids(d2).length > 0 ? null : 'crew'; // no Dungeon 2 on the track: nothing to staff
+}
 function markApplies(c: CompanyState, id: string): boolean {
+  const post = postClearStep(c);
+  if (id === 'b9.pipsup') return post === 'supervisor';
+  if (id === 'b11.crew' || id === 'b11.gostaff' || id === 'b11.recruit') return post === 'crew';
+  if (id === 'b9.supervisor') return post !== 'supervisor'; // Collect: once Pip runs the Basement
+  if (post && (id === 'b11.forge' || id === 'b11.heroes' || id === 'b11.go')) return false; // nothing else talks in the sequence
+  // docs/95 Pip's pop-ups with a moment of their own in raid 1 (the board's state says when):
+  if (id === 'b0.pip') return !c.raid && playedIn(hqTrack(c).find(d => d.n === 1)) === 0; // before the first raid
+  if (id === 'b1.levers' || id === 'b1b.after') {
+    const r = c.raid && !c.raid.replay && c.raid.dungeon === 1 ? c.raid : null;
+    const d1 = hqTrack(c).find(d => d.n === 1);
+    if (!r || r.stage !== 'roll' || !d1 || playedIn(d1) > 0) return false; // raid 1, on the board between rolls
+    const fought = r.log.some(l => l.kind === 'minion_room' || l.kind === 'boss');
+    return id === 'b1.levers' ? r.turn >= 1 && !fought : fought; // after the first move, before any fight / after the first fight
+  }
   if (id === 'b11.forge') return buildingsOn() && buildingLevel(c, 'blacksmith') < 2 && (buildingsTable()?.can(c, 'blacksmith', Date.now()).ok ?? false);
   if (id === 'b11.heroes') return actsAllows(c, 'tavern');
   return true;

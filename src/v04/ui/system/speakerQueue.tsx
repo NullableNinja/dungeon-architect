@@ -13,7 +13,7 @@ const wake = new Set<() => void>();
 const want = () => { if (!wanted) { wanted = true; for (const l of wake) l(); } };
 
 /** Queue a line (see speakerCore.showSpeaker). Resolves false for a repeat that was skipped. */
-export function showSpeaker(line: SpeakerLine, opts: { onceKey?: string; autoDismissMs?: number | null } = {}): Promise<boolean> {
+export function showSpeaker(line: SpeakerLine, opts: { onceKey?: string; autoDismissMs?: number | null; onDone?: () => void } = {}): Promise<boolean> {
   want();
   return core().then(m => m.showSpeaker(line, opts));
 }
