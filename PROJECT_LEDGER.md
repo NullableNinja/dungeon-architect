@@ -16124,3 +16124,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - s3-071's guarded fixes stay. Auto-continue leaves a fresh dungeon empty and the Mixer card counts a free hire only with a desk waiting; both apply only with `flatHires` on. The `oldPrices()` pins also stay; they pass either way.
   - The flip is again three files: the switch, the two LIVE lists and the Handbook page. It returns when the lead says round 78.
 - Evidence: tsc 0; vitest in the next entry. [Work log](worklogs/claude/20261228-claude-v1-s3-072.md).
+
+<!-- change: 20261228-claude-v1-s3-073 -->
+### 20261228-claude-v1-s3-073 — Redesign C Step 1, the Monster Mixer (behind `redesignC`): Pip's pick circled by hand, no second red, quiet dots
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3). docs/98 (Tommy approved prototype C; mock 08), relayed by I1.
+  - New `pipsPick(c)` (ui/crew/pipsPick.ts): the hire you can make now that takes a desk with the most power. Its fit line names the desk ("Fits the Mini-boss room · 269 power"). There is no pick when no affordable hire would take a desk.
+  - HiringBoard: the pick's card gets an uneven red ring and a handwritten "Pip's pick ↓" (Pip's hand font), plus the fit line. Hire and trial buttons are secondary (rule 1: GO is the only filled red).
+  - The Mixer footer's "Post N idle" steps down to secondary (GO carries it). The Hire button's dot and the Careers count become quiet grey dots with screen-reader counts (rule 2).
+  - main.tsx sets `html[data-redesign-c]` while the switch is on. New system/mixerC.css is token-only and scoped to it; it loads with the CrewScreen chunk.
+  - Switch off: unchanged.
+- Evidence:
+  - New tests/s3-redesign-c-mixer.test.tsx (4).
+  - tsc 0; vitest 4,660 passed, 0 failed; e2e phone (crew, dungeons-first, a11y:23, town) 11 passed.
+  - Shots, preview build, 3h save, 390×844 and 360×740. The visible filled primaries on the Mixer are none besides GO.
+  - CSS: mixerC.css 1,782 bytes (allCss 720,368 → 721,580; lazy CrewScreen chunk).
+  - Entry JS +64 raw / +29 gzip, the html attribute line; no trim found, flagged to I1.
+  - [Work log](worklogs/claude/20261228-claude-v1-s3-073.md).

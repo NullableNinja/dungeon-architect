@@ -52,6 +52,8 @@ if (featureOn('acts')) {
   if (featureOn('leapfrog')) void import('./v04/engine/leapfrogGo').then(m => setTaskSource(c => actsFilterTask(c, m.leapfrogGo(c)) ?? actsGoTask(c)));
 } else if (featureOn('leapfrog')) void import('./v04/engine/leapfrogGo').then(m => setTaskSource(m.leapfrogGo));
 void loadLadderFirms(); // a no-op unless rivalLadder is on (preview), so the catalog is ready before the Tavern opens
+// Redesign C (docs/98): its CSS is scoped to html[data-redesign-c], set here while the switch is on.
+if (featureOn('redesignC')) document.documentElement.dataset.redesignC = '';
 const render = () => createRoot(root).render(<StrictMode><ErrorBoundary><V04App /><RewardHost /><JuiceRoot /></ErrorBoundary></StrictMode>);
 // names2 (preview only until it ships): load the name pools first, so every party and recruit is named from them.
 // H1 h1-040: building levels' table is a lazy chunk; while the switch is on it loads before the first save is read

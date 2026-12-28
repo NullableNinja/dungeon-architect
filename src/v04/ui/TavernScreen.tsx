@@ -24,6 +24,7 @@ import type { Act } from './act';
 import { featureOn } from '../engine/features';
 import { deskWaiting } from '../engine/staffing'; // S3 flatHires
 import { hireTier, RECRUIT_TIERS, tierQuote, type TierQuote } from '../engine/recruitTiers'; // v1.0 S3: Recruit tiers (switch)
+import { pipsPick } from './crew/pipsPick'; // redesign C Step 1: Pip's pick, circled by hand
 import { keepTrial, sendHome, startTrial, trialsOf, trialsThisRefresh, TRIAL_MAX } from '../engine/trials';
 import { TRIAL_RULES } from '../engine/recruitTiers'; // v1.0 S3: free trial shifts
 import { postOf } from '../engine/dungeon';
@@ -167,6 +168,10 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates', 
   const freeCount = costs.filter(cost => cost === 0).length;
   const flat = featureOn('flatHires'); // S3: flat prices, commons free, desks the only limit
   const noDesk = flat && !deskWaiting(company);
+  // Redesign C (docs/98 rule 1, one red): no filled hire button here; Pip circles one card by hand instead.
+  const redesign = featureOn('redesignC');
+  const pick = useMemo(() => (redesign ? pipsPick(company) : null), [redesign, company]);
+  const buy = redesign ? 'v4-secondary' : 'v4-buy';
   const nextFrom = !flat && freeLeft > 0 && freeCount > freeLeft ? hireCostFor(company, 'goblin_grunt', 'common', company.monsters.length + freeLeft) : null; // the common rate: rarer recruits cost more
   return <>
     <h3 className="tv-head">{heading} <small>new faces after every raid</small></h3>
@@ -179,18 +184,21 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates', 
         const cost = q ? q.gold : hireCostFor(company, type, rarity);
         const resting = hired?.slot === i, done = resting && hired.who === whoAt(i); // QA 61 #3
         const quirk = CONTENT.adventurers.personalities.find(p => p.id === who.personality);
-        return <article key={`${type}-${i}`} data-candidate={type} data-rarity={rarity} data-intro={coach} className={`v4-candidate tv-card ${rarityFrameClass({ type, rarity })}`}>
+        const picked = pick?.index === i;
+        return <article key={`${type}-${i}`} data-candidate={type} data-rarity={rarity} data-intro={coach} data-pips-pick={picked || undefined} className={`v4-candidate tv-card ${rarityFrameClass({ type, rarity })}${picked ? ' mx-pick' : ''}`}>
+          {picked && <span className="mx-pick-hand" aria-hidden="true">Pip’s pick ↓</span>}
           <span className="v5-portrait big"><MonsterSprite look={who.look} type={type} pose="action" /></span>
           <div className="v4-candidate-copy">
             <strong className="tv-name">{who.name}</strong><small className="tv-type">{text.name}</small><small className="tv-role">{ROLE_NAMES[spec.role]}<span className="ds-sr"> · {spec.attack === 'magic' ? 'magic' : 'physical'}{quirk ? ` · ${quirk.name}: ${quirk.description}` : ''}</span></small><RarityBadge rarity={rarity} />
+            {picked && <small className="mx-pick-fit" data-pick-fit><span className="ds-sr">Pip’s pick: </span>{pick!.fit}</small>}
             <p className="ds-sr"><b>{text.specialName}:</b> {specialFlavorFor(company, type)}</p>
             <q>{text.hireLines[(company.tavern.refresh + company.tavern.candidates.slice(0, i).filter(t => t === type).length) % Math.max(1, text.hireLines.length)]}</q>{/* v1.0 UX pass 2 (#13): same-type candidates never share a line on one screen */}
           </div>
           {q && <small className="mx-tier" data-tier-of={q.tier}>{tierLabel(q)}{q.souls ? ` · ${abbreviate(q.souls)} souls` : ''}</small>}
           {q && !q.forSale ? <span className="mx-tier-locked" data-tier-locked={q.tier}><small>{q.locked ?? RECRUIT_TIERS.find(t => t.id === q.tier)?.line}</small>
             {q.tier === 'legendary' && onMergers && <button type="button" className="v4-secondary" data-tier-mergers onClick={onMergers}>Open Mergers</button>}</span>
-          : q?.tier === 'common' && trialsOk ? <button type="button" className="v4-buy" data-trial-start={i} disabled={trialsFull || trialsPaced || resting} onClick={() => tryOut(i)}>{done ? 'On trial ✓' : trialsFull ? `${TRIAL_MAX} on trial` : trialsPaced ? 'Next trial after a raid' : 'Try free · one raid'}</button>
-          : <button type="button" className="v4-buy" disabled={company.gold < cost || (q ? company.souls < q.souls : false) || resting || (noDesk && cost === 0)} onClick={() => take(i, false)}>{done ? 'Hired ✓' : <>Hire · {cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}{noDesk && cost === 0 && <small className="v92-after-free" data-no-desk>No open desk</small>}{cost === 0 && nextFrom !== null && <small className="v92-after-free">{freeLeft === 1 ? 'Your last free hire' : `${freeLeft} free hires left`} · next from <UiIcon name="gold" /> {abbreviate(nextFrom)}</small>}</>}</button>}
+          : q?.tier === 'common' && trialsOk ? <button type="button" className={buy} data-trial-start={i} disabled={trialsFull || trialsPaced || resting} onClick={() => tryOut(i)}>{done ? 'On trial ✓' : trialsFull ? `${TRIAL_MAX} on trial` : trialsPaced ? 'Next trial after a raid' : 'Try free · one raid'}</button>
+          : <button type="button" className={buy} disabled={company.gold < cost || (q ? company.souls < q.souls : false) || resting || (noDesk && cost === 0)} onClick={() => take(i, false)}>{done ? 'Hired ✓' : <>Hire · {cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}{noDesk && cost === 0 && <small className="v92-after-free" data-no-desk>No open desk</small>}{cost === 0 && nextFrom !== null && <small className="v92-after-free">{freeLeft === 1 ? 'Your last free hire' : `${freeLeft} free hires left`} · next from <UiIcon name="gold" /> {abbreviate(nextFrom)}</small>}</>}</button>}
           {vouchers > 0 && !done && !(q && !q.forSale) && <button type="button" className="v4-secondary v8-voucher-hire" data-voucher-hire={i} disabled={cost === 0 || resting} onClick={() => take(i, true)}>{cost === 0 ? 'Already free (keep the voucher)' : 'Hire free (voucher)'}</button>}{/* v0.8 recruiting D2 */}
         </article>;
       })}

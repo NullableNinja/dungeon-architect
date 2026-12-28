@@ -1,0 +1,14 @@
+/* Redesign C, Step 1 (docs/98), the Monster Mixer. Scoped to html[data-redesign-c]; loads with the Mixer's lazy chunk.
+   Rule 1 (one red): hire buttons are secondary, so Pip's pick is circled by hand instead. Rule 2: quiet grey dots. */
+html[data-redesign-c] .tv-card.mx-pick { position: relative; overflow: visible; margin-top: 22px; }
+/* the circle: an uneven red ring, a touch rotated, like a pen stroke around the card */
+html[data-redesign-c] .tv-card.mx-pick::after { content: ''; position: absolute; inset: -5px -4px -6px -5px; pointer-events: none;
+  border: 2.5px solid var(--role-action); border-radius: 18px 26px 16px 30px / 28px 16px 30px 18px; transform: rotate(-0.8deg); }
+html[data-redesign-c] .mx-pick-hand { position: absolute; left: 14px; top: -25px; z-index: 1; font: 400 var(--t-h2)/1 var(--f-hand); color: var(--role-action);
+  transform: rotate(-3deg); white-space: nowrap; pointer-events: none; }
+html[data-redesign-c] .mx-pick-fit { display: block; margin-top: 3px; font: 800 var(--t-caption)/1.3 var(--f-body); color: var(--v9-teal-dk); }
+html[data-redesign-c] .ds-badge--dot.is-quiet { width: 10px; height: 10px; background: var(--v9-card-edge-dk); box-shadow: none; }
+html[data-redesign-c] .cr-chip .ds-badge--dot.is-quiet { display: inline-block; margin-left: 6px; vertical-align: middle; }
+/* the footer's Post N idle, now secondary: sized like the primary it replaces so the open-desk count keeps its room */
+html[data-redesign-c] .cr-room > .k-footbar .k-btn--secondary { flex-direction: column; gap: 0; max-width: 236px; padding: 6px var(--s3); }
+html[data-redesign-c] .cr-room > .k-footbar .k-btn--secondary .k-btn-sub { font: 800 var(--t-caption)/1.15 var(--f-body); color: var(--v9-ink); opacity: .75; white-space: normal; text-align: center; }

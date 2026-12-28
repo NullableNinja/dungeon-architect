@@ -15,6 +15,7 @@ import { dungeonName } from '../engine/data05';
 import { openDeskCount, planStaffEveryDesk, staffEveryDesk } from '../engine/bulk';
 import { ECON } from '../engine/econFlag';
 import { isUnlocked } from '../engine/unlocks';
+import { featureOn } from '../engine/features'; // redesign C
 import { v05File } from './artFiles';
 import { UiIcon } from './art';
 import { Drawer } from './paper';
@@ -43,6 +44,7 @@ import {
   filterLabel, isFiltered, layout, matches, mergeOfThree, nameOf, NO_FILTER, num, RARITY_LABEL, ROLES, rosterRows, SORTS, sortRows, type Filter, type MergeVerdict, type Row, type Sort,
 } from './crew/model';
 import './system/crew.css';
+import './system/mixerC.css'; // redesign C Step 1, scoped to html[data-redesign-c]
 
 /** The first open draws the cards a phone shows (12, plus a row of slack), then the rest one frame later (docs/47 §8). */
 const FIRST = 15;
@@ -132,11 +134,14 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
     onNotice(`Posted ${res.moves.length} monster${res.moves.length === 1 ? '' : 's'}: the strongest to the most important desks.`);
   };
   const quote = useStaffQuote(company);
+  // Redesign C (docs/98 rule 2, one lit thing): the GO target owns the only red dot; the Mixer's own markers are quiet grey
+  // dots, never numbers.
+  const quiet = featureOn('redesignC') ? ' is-quiet' : '';
   return <div ref={roomRef} className="v4-screen v4-crew cr-room mx-room" data-crew data-mixer>
     <header className="cr-head">
       <div className="cr-id"><h2 className="cr-title">Monster Mixer</h2><p className="cr-sum">{summary}</p></div>
       {<button type="button" className="ds-btn ds-btn--secondary ds-press cr-hire" data-crew-hire onClick={() => jump('mx-recruit')} aria-label={`Hire${freeHire ? ', a free hire waiting' : ''}: the Recruit section`}>
-        <UiIcon name="tavern" />Hire{freeHire && <span className="ds-badge ds-badge--dot" aria-hidden="true" />}</button>}
+        <UiIcon name="tavern" />Hire{freeHire && <span className={`ds-badge ds-badge--dot${quiet}`} aria-hidden="true" />}</button>}
       <button ref={actionsBtn} type="button" className="ds-btn ds-btn--icon ds-press cr-more" data-crew-actions aria-label="Crew actions" aria-haspopup="menu" aria-expanded={pop === 'actions'}
         onClick={() => setPop(p => (p === 'actions' ? null : 'actions'))}><CrewIcon name="menu" /></button>
     </header>
@@ -149,7 +154,7 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
       onClick={() => { setMergersOpen(true); requestAnimationFrame(() => jump('mx-mergers')); }}>Merge all ready</KitButton>}
     {/* the six-buildings plan: one scrolling page, its jobs as sections (in-page anchors, not navigation) */}
     <nav className="mx-jump" aria-label="Sections">
-      {SECTIONS.map(([id, label]) => <button key={id} type="button" className="cr-chip ds-press" data-mx-jump={id} onClick={() => jump(`mx-${id}`)}>{label}{id === 'careers' && careerReady ? <span className="cr-count">{careerReady}</span> : null}</button>)}
+      {SECTIONS.map(([id, label]) => <button key={id} type="button" className="cr-chip ds-press" data-mx-jump={id} onClick={() => jump(`mx-${id}`)}>{label}{id === 'careers' && careerReady ? (quiet ? <><span className="ds-badge ds-badge--dot is-quiet" aria-hidden="true" /><span className="ds-sr">, {careerReady} ready</span></> : <span className="cr-count">{careerReady}</span>) : null}</button>)}
     </nav>
     <section id="mx-recruit" data-section="recruit" className="mx-sec" aria-labelledby="mx-recruit-h">
       <h3 className="mx-h" id="mx-recruit-h">Recruit</h3>
@@ -258,12 +263,13 @@ function SelAct({ img, label, why, onWhy, onClick }: { img?: string; label: stri
 /**
  * The mock-up's footer, in its own words (the lead's ruling, 17:10): "276 open desks" and the one primary, the
  * Staffing plan, which holds every fill (Staff every desk, post the idle, rebalance, Arrange posts, temps). Staff
- * every desk with its bill first is also in the Crew actions menu. K1's FootBar and KitButton.
+ * every desk with its bill first is also in the Crew actions menu. K1's FootBar and KitButton. Redesign C (docs/98
+ * rule 1): GO is the only filled red, and GO already offers "Post N idle", so this steps down to secondary.
  */
 function CrewFoot({ openDesks, idle, onPost }: { openDesks: number; idle: number; onPost: () => void }) {
   const n = Math.min(idle, openDesks);
   return <FootBar count={<span data-open-desks={openDesks}><Num v={openDesks} /></span>} label={`open desk${openDesks === 1 ? '' : 's'}`}>
-    <KitButton variant="primary" data-crew-post sub={n ? 'The strongest to the most important desks' : idle ? 'No open desk for them' : 'Nobody idle'} aria-disabled={!n || undefined} onClick={onPost}>
+    <KitButton variant={featureOn('redesignC') ? 'secondary' : 'primary'} data-crew-post sub={n ? 'The strongest to the most important desks' : idle ? 'No open desk for them' : 'Nobody idle'} aria-disabled={!n || undefined} onClick={onPost}>
       {n ? `Post ${n} idle` : 'Post idle'}</KitButton>
   </FootBar>;
 }
