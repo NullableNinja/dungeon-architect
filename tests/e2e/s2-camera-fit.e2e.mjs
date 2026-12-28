@@ -3,7 +3,7 @@
 // the start or near the board's front row. Run in the live build (raidCalm off) and in the preview build (on). With SHOTS
 // set, it also saves a capture of each.
 import { readFileSync } from 'node:fs';
-import { SAVE_KEY, button, dismissAway, dismissSpeaker, expect, test, backToWhereItWas } from './session.mjs';
+import { SAVE_KEY, boardSettled, button, dismissAway, dismissSpeaker, expect, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 async function boot(page, name) {
@@ -28,7 +28,7 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     await dismissSpeaker(page);
     for (const n of [/^got it$/i, /^skip tip$/i, /^skip$/i]) { const b = button(page, n).first(); if (await b.isVisible().catch(() => false)) await b.tap(); }
     await expect(page.locator('.v5-raid .bs-floor')).toBeVisible();
-    await page.waitForTimeout(900); // the camera settles
+    await boardSettled(page); // the camera settles
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/raid-board-${process.env.VITE_PREVIEW ? 'calm' : 'live'}-${w}x${h}.png` });
     const g = await gap(page);
     info.annotations.push({ type: 'gap', description: JSON.stringify(g) });

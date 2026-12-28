@@ -76,10 +76,7 @@
 .df-home .v1p-desk-row > .v8-goal { flex: 1 1 auto; min-width: 0; }
 /* S6 (lead's ruling b): one line, Supervisor, Staffing, Remodel and "More · N"; Replay is the main action above it */
 .s2-dchips { display: flex; gap: var(--s1); padding: 2px; }
-.dr-replay { margin: var(--s1) 0; }
-.dr-choice { display: grid; gap: var(--s2); }
-.dr-choice .k-btn-label, .s2-best-fix .k-btn-label { white-space: normal; } /* S2: the Incident Report's Best fix wraps (Q3, 360 px) */
-.dr-cost { margin: 0; color: var(--ds-text-2); font: 600 var(--t-body)/1.35 var(--f-body); }
+.s2-best-fix .k-btn-label { white-space: normal; } /* S2: the Incident Report's Best fix wraps (Q3, 360 px) */
 .s2-dchips > button { position: relative; flex: 0 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-height: var(--tap); max-width: 168px; margin: 0; padding: 2px var(--s2); border: 0; border-radius: var(--r-card);
   background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-btn); font: 900 var(--t-body)/1.15 var(--f-body); text-align: start; white-space: nowrap; cursor: pointer; }
 .s2-dchips > button > :is(small, .v6-label) { font: 700 var(--t-caption)/1.15 var(--f-body); color: var(--ds-text-2); }

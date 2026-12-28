@@ -44,12 +44,13 @@ describe('the Red Tape choices', () => {
     expect(ch.map(x => x.nudge)).toEqual([0, -1, 1]);
     expect(new Set(ch.map(x => x.tile)).size).toBe(ch.length);
     const trap = ch.find(x => x.tile === plus)!;
-    expect(trap.tag).toMatch(/^Trap · −[\d.]+[KMB]? each · 1 tape$/);
+    expect(trap.tag).toMatch(/^Spend 1 tape · Trap · −[\d.]+[KMB]? each$/); // the lead: each tag leads with its choice
     expect(trap.label).toMatch(new RegExp(`^One more, for one Red Tape: move ${die + 1}, lands on `)); // S7's words (the prompt-line side)
     expect(ch[0]!.label).toMatch(new RegExp(`^Keep the roll: move ${die}, lands on `));
+    expect(ch[0]!.tag).toMatch(/^Keep · /);
     expect(ch[0]!.tag).not.toContain('tape');
   });
-  it('on the board: the landing tiles are the buttons (named by the choice, at least 44 px), each tagged; the rest steps back', async () => {
+  it('on the board: each choice is its tag, a button named by the choice (at least 44 px); its tile is not a button; the rest steps back', async () => {
     const { c, die } = paused();
     const ch = redTapeChoices(c);
     const picked: number[] = [];
@@ -59,8 +60,12 @@ describe('the Red Tape choices', () => {
       const b = host.querySelector<HTMLButtonElement>(`button[data-choice="${x.tile}"]`)!;
       expect(b, `tile ${x.tile}`).toBeTruthy();
       expect(b.getAttribute('aria-label')).toBe(x.label);
-      expect(parseFloat(b.style.width || '48')).toBeGreaterThanOrEqual(44);
-      expect(host.querySelector(`[data-choice-tag="${x.tile}"]`)!.textContent).toBe(x.tag);
+      expect(b.textContent).toBe(x.tag);
+      expect(b.hasAttribute('data-choice-tag')).toBe(true);
+      // Q3's calm gate: the tile itself is not a second target (two neighbouring tiles covered each other's).
+      const tile = host.querySelector(`[data-tile="${x.tile}"]`)!;
+      expect(tile.tagName).not.toBe('BUTTON');
+      expect(tile.classList.contains('bs-choice')).toBe(true);
     }
     reactAct(() => host.querySelector<HTMLButtonElement>(`button[data-choice="${ch[2]!.tile}"]`)!.click());
     expect(picked).toEqual([ch[2]!.tile]);

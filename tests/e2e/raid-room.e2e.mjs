@@ -3,7 +3,7 @@
 // project, 360×640 in the small one), with nothing pushed off screen; the whole-board view and its way back; the
 // boss-room plates keeping their text inside the box and under the stops; the Classic board in the same layout.
 import { readFileSync } from 'node:fs';
-import { button, dismissAway, expect, featureOn, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
+import { boardSettled, button, dismissAway, expect, featureOn, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const SETTINGS_KEY = 'dungeon-architect:v04:settings';
@@ -81,6 +81,7 @@ test('the whole board: a tap shows every stop, a second tap follows the party, a
 test('boss-room plates keep their text inside the box, and the stops read over them', async ({ app }) => {
   const { page } = app;
   await load(page);
+  await boardSettled(page); // S2: measure once the camera and the plates stand still (I1: flaky under full load)
   // Tommy's plate: the run board's final room reads "The Dungeon Heart · The end of the road · 4 on duty · next". Give
   // every plate on screen that much text (the next render puts the real text back), then measure the real layout.
   // S2 (the lead, s2-058): only the next room's plate shows its name; the others are a crown chip whose text is for a
@@ -107,6 +108,7 @@ test('boss-room plates keep their text inside the box, and the stops read over t
     }
   }
   // A stop whose centre lies under a plate is still the thing a tap there hits (its marker reads over the plate).
+  await boardSettled(page); // the next render put the real text back: let the plates settle again
   const hits = () => page.evaluate(() => {
     const plates = [...document.querySelectorAll('.v5-raid .bs-room')].filter(p => getComputedStyle(p).visibility !== 'hidden').map(p => p.getBoundingClientRect());
     return [...document.querySelectorAll('.v5-raid .bs-tap')].flatMap(t => {

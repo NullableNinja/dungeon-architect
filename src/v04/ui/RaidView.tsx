@@ -79,7 +79,7 @@ import { cue } from './music/cues'; // E7 (doc 77)
 import { ThreatList } from './Threat08';
 import { threatRead, type GateThreat } from '../engine/threat'; // S2: the alarm chip's odds
 import { AUTO_LOCKED_LINE, autoAllowed } from '../engine/autoplay'; // Tommy: auto only after a clear
-import { nextGateRead, oddsN8 } from './raid/odds';
+import { nextGateRead, oddsN8, roomOdds } from './raid/odds';
 import { useOddsVersion } from './useOddsVersion'; // H1 h1-020
 import { BestFix, bestFix, needsFix } from './raid/BestFix'; // I1: Risky → the single best fix
 import { landingQuote, memoQuotes, partyResists, skillNumbers, skillResisted } from '../engine/quotes';
@@ -335,7 +335,8 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
   // S2 × S7 (docs/96): the paused roll's landings are tap targets on the board, each with its short tag; a fork's corridors
   // carry where they land. The NudgeBar stays until S7's calm chrome hides it (NUDGE_ON_BOARD).
   const nudging = phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn ? phase.die : null;
-  const boardNudge = useMemo(() => (nudging !== null ? redTapeChoices(company) : null), [nudging, company]);
+  // Under calm only (S7 docs/96): the live raid keeps its NudgeBar, and a second set of targets under it would only crowd it.
+  const boardNudge = useMemo(() => (featureOn('raidCalm') && nudging !== null ? redTapeChoices(company) : null), [nudging, company]);
   const chooseOnBoard = useCallback((tile: number) => { const c = boardNudge?.find(x => x.tile === tile); if (c) bend(c.nudge); }, [boardNudge, bend]);
   const boardForkTags = useMemo(() => (settled && r.stage === 'fork' ? forkTagsOf(company, r) : undefined), [settled, r, company]);
 
@@ -740,7 +741,8 @@ function PartyIntro({ r, company, act, onGo, onThreat, auto = false, autoLocked 
  */
 function CardFix({ company, act, n, go, onGo }: { company: CompanyState; act: Act; n: number; go: ReactNode; onGo: () => void }) {
   const later = useDeferredValue<CompanyState | null>(company, null);
-  const risky = useMemo(() => !!later && threatRead(later).some(t => needsFix(oddsN8(t).id)), [later]);
+  const oddsV = useOddsVersion(); // the raid's odds land in idle time (engine/odds.ts)
+  const risky = useMemo(() => !!later && threatRead(later).some(t => needsFix(roomOdds(later, t).id)), [later, oddsV]); // audit A42: the HUD's read
   const fix = useMemo(() => (risky && later ? bestFix(later, n) : null), [risky, later, n]);
   if (!fix || !introAllows(company, 'odds_chip')) return <>{go}</>;
   return <>
@@ -753,11 +755,12 @@ function CardFix({ company, act, n, go, onGo }: { company: CompanyState; act: Ac
 function FirstOdds({ company }: { company: CompanyState }) {
   const shown = introAllows(company, 'odds_chip'); // E6: the odds open at b3
   const later = useDeferredValue<CompanyState | null>(company, null); // Q3: out of the Defend tap's task
-  const reads = useMemo(() => (later ? threatRead(later) : []), [later]);
+  const oddsV = useOddsVersion();
+  const reads = useMemo(() => (later ? threatRead(later).map(t => ({ t, o: roomOdds(later, t) })) : []), [later, oddsV]); // audit A42: one selector with the HUD
   if (!shown || !reads.length) return <ul className="s2-first-odds" aria-hidden="true" />;
   const stop = { mini: '1', mid: '2', final: '★' } as const;
   return <ul className="s2-first-odds" aria-label="Your boss rooms against this party">
-    {reads.map(t => { const o = oddsN8(t); return <li key={t.gate} className="s2-odds" data-odds={o.id} title={`${GATE_LABEL[t.gate]} at roll ${t.turn}`}><i aria-hidden="true">{stop[t.gate]}</i><span className="a11y-sr">{GATE_LABEL[t.gate]}, roll {t.turn}: </span>{o.word}</li>; })}
+    {reads.map(({ t, o }) => { return <li key={t.gate} className="s2-odds" data-odds={o.id} title={`${GATE_LABEL[t.gate]} at roll ${t.turn}`}><i aria-hidden="true">{stop[t.gate]}</i><span className="a11y-sr">{GATE_LABEL[t.gate]}, roll {t.turn}: </span>{o.word}</li>; })}
   </ul>;
 }
 
