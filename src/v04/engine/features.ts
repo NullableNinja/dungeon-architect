@@ -50,6 +50,9 @@ export const FEATURES = {
   townCompact: P,
   /** S7 (docs/96, Tommy 2026-12-27): the raid screen in three zones (status band, board, one action), decisions on the board. */
   raidCalm: P,
+  /** S3 (the lead, Tommy's ask and Q2's study, 2026-12-28): commons hire free (desks still cap them); uncommon 100, rare 200,
+   *  epic 400, legendary 800 gold, flat, with no head-count growth. Preview for one round, live after Q2's LONG guards. */
+  freeHires: P,
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */

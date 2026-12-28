@@ -14562,3 +14562,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - S5's speaker pop-up ships; S2's s2-054 does not. h1-038 stays. RaidView combines S7's calm raid, S2's boardSpeeds and S5's lazy ticker. qa-v011 dismisses the speaker card.
 - **Lead rule:** entry JS 561,886 of 575,000. The remaining headroom is reserved: further entry growth needs an equal trim, with no one-offs without the lead's explicit word.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,511 passed, 0 failed; e2e phone + small + small740 309 passed plus qa-v011 9/9 after the fix, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-068.md).
+
+<!-- change: 20261228-claude-v1-s3-062 -->
+### 20261228-claude-v1-s3-062 — features.ts: the `freeHires` switch (preview for one round)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3). Small lead-file commit, for the lead's free-commons economy change. [Work log](worklogs/claude/20261228-claude-v1-s3-062.md).
