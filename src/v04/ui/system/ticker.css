@@ -42,3 +42,14 @@
 @keyframes ds-ticker-out { 100% { opacity: 0; transform: translateY(-4px); } }
 @keyframes ds-ticker-stamp { 0% { opacity: 0; transform: scale(1.8) rotate(-6deg); } 100% { opacity: 1; transform: rotate(-6deg); } }
 @keyframes ds-ticker-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* S5: the floor banner (RaidTicker's FloorBanner): over the board's top while the token is still, then the strip's
+   lap card says the same words. Not a button; announced once by the ticker. */
+.flr-banner { position: fixed; left: 50%; top: calc(var(--hud-h, 56px) + var(--s6)); z-index: 40; translate: -50% 0; display: grid; justify-items: center; gap: var(--s1);
+  padding: var(--s2) var(--s5); border-radius: var(--r-card); background: var(--surface-sheet); box-shadow: inset 0 0 0 2px var(--edge), var(--lift-3); color: var(--ds-text); pointer-events: none;
+  animation: flr-in var(--m-pop) var(--e-out) both; }
+.flr-banner b { font: 400 var(--t-h1)/1 var(--f-brush); }
+.flr-banner span { color: var(--ds-text-2); font: 700 var(--t-caption)/1.2 var(--f-body); }
+@keyframes flr-in { from { opacity: 0; translate: -50% calc(-1 * var(--s3)); } }
+:root[data-motion='reduced'] .flr-banner { animation: none; }
+@media (prefers-reduced-motion: reduce) { .flr-banner { animation: none; } }

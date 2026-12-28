@@ -17,7 +17,8 @@ import {
 } from './siteVisitData';
 import { agentStats, seniorityLevel, type Chaperone, type FieldAgent, type KitItem, type SiteVisitDept, type SiteVisitState } from './siteVisitCore';
 import { deptAt } from './siteVisitSave';
-import { heroRosterBonus } from './buildings'; // H1, building levels (docs/92): the Tavern adds roster slots (Lv 3 +2, Lv 4 +4)
+import { heroRosterBonus } from './buildingsCore'; // H1 h1-043: the entry's part (the table stays lazy)
+// H1, building levels (docs/92): the Tavern adds roster slots (Lv 3 +2, Lv 4 +4)
 
 /** How many Field Agents (heroes) the roster holds: 16, plus the Tavern's slots while building levels are on. */
 export const rosterCap = (c: CompanyState): number => FIELD.rosterMax + heroRosterBonus(c);

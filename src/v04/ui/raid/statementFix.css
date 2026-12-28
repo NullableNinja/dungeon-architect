@@ -2,6 +2,10 @@
    primary (the dock's wide right cell) and Next raid steps back to its left; Back to the dungeon joins the links. Tokens only (a system sheet). */
 .pa-outcome .pa-dock .pa-fix-primary { position: relative; min-height: var(--tap-primary); width: 100%; padding: 4px var(--s3); }
 .pa-outcome .pa-dock .pa-fix-primary .pa-next-label b { font-size: var(--t-title); line-height: 1.15; white-space: normal; }
+/* K1 (the lead, 2026-12-27: GO owns the only red): the diagnosed fix stands out in the kit's gold (as .v4-buy), not as a
+   second red beside GO's Defend. Tokens only. */
+.pa-outcome .pa-dock .pa-fix-primary { color: var(--v9-ink); --pm-btn: var(--v9-mustard); --pm-e: var(--v9-mustard-dk); }
+.pa-outcome .pa-dock .pa-fix-primary .pa-next-label :is(b, small) { color: var(--v9-ink); }
 .pa-outcome .pa-dock .pa-next.v4-secondary .pa-next-label b { font-size: var(--t-title); color: var(--ds-text); }
 .pa-outcome .pa-dock .pa-next.v4-secondary .pa-next-label small { color: var(--ds-text-2); }
 /* the pause card's fix as the red primary keeps the card's height (the links below stay clear of the sticky dock) */

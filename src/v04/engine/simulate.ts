@@ -1,5 +1,5 @@
 import { autoCareers } from './careerAuto'; // v1.0 automatic careers
-import { bestExpansion, buildingsOn, finishBuildingUpgrades, startBuildingUpgrade } from './buildings'; // H1 h1-035
+import { buildingsOn, buildingsTable, finishBuildingUpgrades, seedBuildings } from './buildingsCore'; // H1 h1-035 (h1-040: the table loads lazily)
 import { currencyMerged } from './currency'; // v1.0 E9: rank gear by its gold part with the merge on
 import { RARITY_MULT, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
@@ -125,11 +125,12 @@ export function boardMeetingStep(c: CompanyState, now: number, policy: SimOption
 }
 /** H1 h1-035 (docs/92): the simulated player finishes due expansions and starts the cheapest one ready (switch on only). */
 export function buildingStep(c: CompanyState, now: number, book: Book = () => {}): CompanyState {
-  if (!buildingsOn() || !c.buildings) return c;
+  const bt = buildingsTable();
+  if (!buildingsOn() || !c.buildings || !bt) return c;
   c = finishBuildingUpgrades(c, now);
-  const grow = bestExpansion(c, now);
+  const grow = bt.best(c, now);
   if (!grow) return c;
-  const next = startBuildingUpgrade(c, grow.id, now);
+  const next = bt.start(c, grow.id, now);
   book('build', c.gold - next.gold);
   return next;
 }
@@ -534,7 +535,7 @@ const emptyHour = (hour: number): HourStats => ({
 export function simulatePacing(seed: string, maxHours: number, options: SimOptions = SIM_DEFAULTS): PacingReport {
   const opts = simOptions(options);
   const crew = opts.crew;
-  let c = opts.start ?? newCompany(seed, 0);
+  let c = opts.start ?? seedBuildings(newCompany(seed, 0)); // H1 h1-041: as newPlayerCompany (a start save is grandfathered on load)
   let seconds = 0, losses = 0, raids = 0, wins = 0, passive = 0, active = 0;
   let firstWin: number | null = null;
   const rankHours: Record<number, number> = { 1: 0 };

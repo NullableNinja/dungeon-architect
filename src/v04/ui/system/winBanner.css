@@ -1,0 +1,12 @@
+/* S5, the raid-won moment: the result banner above GO (tokens only). It leaves by itself; it never covers the bar. */
+.wb-banner { position: fixed; left: 50%; translate: -50% 0; bottom: calc(var(--gobar-h, 0px) + var(--s2)); z-index: 80; width: min(calc(100% - 2 * var(--s3)), 440px);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s1) var(--s2); min-height: var(--tap); padding: var(--s2) var(--s3);
+  border: 0; border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 2px var(--v9-mustard), var(--shadow-card, 0 2px 0 var(--edge)); color: var(--ds-text); text-align: left; cursor: pointer;
+  animation: wb-in var(--m-pop) var(--e-out) both; }
+.wb-line { font: 800 var(--t-body)/1.2 var(--f-body); }
+.wb-hi { grid-column: 1; color: var(--ds-text-2); font: 800 var(--t-caption)/1.2 var(--f-body); }
+.wb-drops { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: var(--s1); }
+.wb-drops > * { width: var(--icon-m, 28px); height: var(--icon-m, 28px); }
+@keyframes wb-in { from { opacity: 0; translate: -50% var(--s3); } }
+@media (prefers-reduced-motion: reduce) { .wb-banner { animation: none; } }
+html[data-motion='reduced'] .wb-banner { animation: none; }

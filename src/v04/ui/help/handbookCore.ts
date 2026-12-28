@@ -208,7 +208,7 @@ export const PH_GLOSSARY: Record<GlossaryTerm, string> = {
   Permit: 'Remodel allowance: each dungeon has a few for new rooms and traps. After that, parts cost gold.',
   Synergy: 'Tiles side by side on the route that boost each other. Remodel shows which pairs count.',
   Temp: `A stand-in from the Temp Agency: fights at ${Math.round(TEMPS.strength * 100)}% strength, never levels, draws a salary each raid.`,
-  Voucher: `An Exit Interview voucher: one free Tavern hire. Hold ${EXIT_INTERVIEW.cap} at most.`,
+  Voucher: `An Exit Interview voucher: one free monster hire. Hold ${EXIT_INTERVIEW.cap} at most.`,
   Division: 'A second company branch with its own dungeons and house rule. Opens after your first buyout.',
   'Room level': `A minion room's level, bought with gold. Each level above 1: monsters posted there fight ${RAID.roomLevelBonusPct}% harder.`,
   PWR: 'Power: one number for a monster\u2019s HP, attack, defence and resistance together. Higher fights better.',

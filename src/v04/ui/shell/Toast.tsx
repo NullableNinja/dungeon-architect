@@ -1,7 +1,7 @@
 // The toast (Package D §9): one line under the HUD, 2.6 s, through the one overlay queue: toasts take turns, repeats
 // with the same key collapse into one ("3 level-ups"), and they wait while a popup or a takeover holds the screen. Read
 // once through the app's live region (a11y/announce), the toast itself is not a live region (docs/47).
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { announce } from '../a11y/announce';
 import { overlays, useOverlayState } from './overlay';
 
@@ -32,19 +32,51 @@ export function resetToasts(): void { for (const id of messages.keys()) overlays
  */
 let saidToast: string | null = null;
 
+/**
+ * K1 (the lead's ruling, 2026-12-27, Q3): in a raid the toast sits just under the status band, at the top of the board,
+ * never over the action zone (Roll, Autopilot, the ticker) or S5's won banner at the bottom; and it never covers a
+ * decision prompt: while one of the raid's dialogs (the Incident Report card, the Big Call, a pick, a memo) is
+ * open the toast waits (not shown, its 2.6 s not started) and shows once it closes. Outside a raid nothing changes.
+ */
+const RAID = '.v6-raid-mode', BOARD = '.v5-board-wrap';
+/** The raid's decision prompts: its dialogs (the Big Call, a pick, a memo) and the Incident Report card on the board. */
+const PROMPT = ':is(.v5-raid, .v6-raid-mode) :is(.v5-overlay, .v5-intro.s2-first)';
+function raidPlace(): { hold: boolean; top: number | null } {
+  if (typeof document === 'undefined' || !document.querySelector(RAID)) return { hold: false, top: null };
+  if (document.querySelector(PROMPT)) return { hold: true, top: null };
+  const board = document.querySelector(BOARD)?.getBoundingClientRect();
+  return { hold: false, top: board ? Math.round(Math.max(board.top, 8) + 8) : null };
+}
+/** Where the toast goes while it is up (and whether it waits), kept current as the raid's dialogs open and the page scrolls. */
+function useRaidPlace(active: boolean): { hold: boolean; top: number | null } {
+  const [place, setPlace] = useState(() => (active ? raidPlace() : { hold: false, top: null }));
+  useLayoutEffect(() => {
+    if (!active) return;
+    const update = () => setPlace(p => { const n = raidPlace(); return n.hold === p.hold && n.top === p.top ? p : n; });
+    update();
+    const mo = new MutationObserver(update);
+    mo.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('scroll', update, { passive: true, capture: true });
+    return () => { mo.disconnect(); window.removeEventListener('scroll', update, { capture: true }); };
+  }, [active]);
+  return place;
+}
+
 export function ToastHost({ collapsed }: { collapsed?: (count: number, names: string[]) => string }) {
   const { toast } = useOverlayState();
   const m = toast ? messages.get(toast.id) : undefined;
   const count = toast?.count ?? 0;
   const text = m && count > 1 && collapsed ? collapsed(count, m.names) : m?.text;
   const id = toast?.id;
+  const { hold, top } = useRaidPlace(!!id);
   useEffect(() => {
-    if (!id) return;
+    if (!id || hold) return; // K1: a raid decision is open; the toast waits for it
     if (text && saidToast !== `${id}:${text}`) { saidToast = `${id}:${text}`; announce(text, { kind: 'toast' }); }
     const t = window.setTimeout(() => { messages.delete(id); overlays.release(id); }, TOAST_MS);
     return () => window.clearTimeout(t);
-  }, [id, count]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!toast || !m) return null;
-  return <div className={`ds-toast v4-toast${m.face ? ' has-face' : ''}`} data-toast={m.key ?? 'note'}>
+  }, [id, count, hold]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!toast || !m || hold) return null;
+  const style = top !== null ? ({ '--k1-toast-top': `${top}px` } as CSSProperties) : undefined;
+  return <div className={`ds-toast v4-toast${m.face ? ' has-face' : ''}`} data-toast={m.key ?? 'note'} style={style}>
     {m.face && <span className="ds-toast-face" aria-hidden="true">{m.face}</span>}<span>{text}</span></div>;
 }

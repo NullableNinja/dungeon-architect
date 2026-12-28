@@ -97,7 +97,7 @@ describe('the raid column: nothing is lost, it folds around the board', () => {
     expect(chip.getAttribute('aria-haspopup')).toBe('dialog');
     expect(chip.hasAttribute('data-auto')).toBe(true);
     const speed = controls.querySelector('[data-raid-speed-chip]')!;
-    expect(speed.textContent).toBe('Speed2×');
+    expect(speed.textContent).toBe('Board2×'); // the lead: the board's own speed, labelled (fights show "Battle N×")
     const roll = controls.querySelector('.v5-roll')!;
     expect(roll.textContent).toContain('Roll dice');
     expect([...controls.children].map(e => e.getAttribute('data-coach'))).toEqual(['raid.autopilot', 'raid.roll', 'raid.speed']);

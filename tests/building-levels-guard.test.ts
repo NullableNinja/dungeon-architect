@@ -16,7 +16,7 @@ import { raidPot } from '../src/v04/engine/data05';
 
 type Level = { clear: number; pots: number; min: number };
 type Table = Record<string, Record<string, Level>>;
-type Curve = Record<string, { tH: number; heldPots: number; winMinPots: number; halfMaxPots: number }>;
+type Curve = Record<string, { tH: number; heldPots: number; winMinPots: number; halfMaxPots: number; winHeldMinPots: number }>;
 
 const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
 const LONG = env.LONG_GUARDS === '1';
@@ -66,6 +66,18 @@ describe(`building levels: the table against the measured curves (${SOURCE})`, (
       for (const [econ, curve] of Object.entries(ECONOMIES)) expect(total, `${econ} Clear ${c}`).toBeLessThanOrEqual(0.4 * curve[c]!.winMinPots);
     }
   });
+  // The lead's re-tune (2026-12-27): the realistic player spends as it earns, so a GO-path purchase (after a raid,
+  // before spending) pays from what one raid leaves. Each level past Lv 2 fits the least, over seeds, of the most gold
+  // held after a raid from T to 1.5 T. From Clear 5, where that band is wide, a requirement with several levels keeps each
+  // to 0.6 of it, since each purchase needs its own moment. (Lv 2 is bought at T: the Lv 2 rule above.)
+  it('each level fits the gold held after a raid from T to 1.5 T (the player spends as it earns)', () => {
+    for (const r of rows.filter(x => x.lv > 2)) {
+      const shared = r.clear >= 5 && rows.filter(x => x.clear === r.clear && x.lv > 2).length > 1;
+      for (const [econ, curve] of Object.entries(ECONOMIES)) {
+        expect(r.pots, `${econ} ${r.hub} Lv ${r.lv} (Clear ${r.clear})`).toBeLessThanOrEqual((shared ? 0.6 : 1) * curve[r.clear]!.winHeldMinPots);
+      }
+    }
+  });
   it('one upgrade at a time: the timers sharing a requirement fit in half the window T to 1.5 T', () => {
     for (const c of clears) {
       const minutes = rows.filter(r => r.clear === c).reduce((t, r) => t + r.min, 0);
@@ -102,6 +114,9 @@ interface BuildingsEngine {
   canUpgradeBuilding: (c: unknown, id: string, now: number) => { ok: boolean; reason?: string };
   startBuildingUpgrade: (c: unknown, id: string, now: number) => unknown;
   finishBuildingUpgrades: (c: unknown, now: number) => unknown;
+  /** GO's pick (H1 h1-035): the cheapest level ready now. The stock sim's spend buys it too (simulate.ts buildingStep). */
+  bestExpansion?: (c: unknown, now: number) => { id: string } | null;
+  buildingUpgrading?: (c: unknown, id: string) => { to: number; doneAt: number } | null;
 }
 const engineMods = import.meta.glob('../src/v04/engine/building*.ts');
 const studyLoad = async () => {
@@ -112,7 +127,7 @@ const studyLoad = async () => {
   return null;
 };
 const HUBS = Object.keys(TABLE);
-const SEEDS = ['pace-a', 'pace-b', 'pace-c', 'pace-d', 'pace-e', 'pace-f', 'pace-g', 'pace-h'];
+const SEEDS = env.Q2_SEEDS ? env.Q2_SEEDS.split(/\s+/) : ['pace-a', 'pace-b', 'pace-c', 'pace-d', 'pace-e', 'pace-f', 'pace-g', 'pace-h'];
 const hasEngine = Object.keys(engineMods).length > 0;
 
 describe.skipIf(!LONG || !hasEngine)('building levels LONG: the GO path through a fresh game (8 seeds × 20 h)', () => {
@@ -130,10 +145,17 @@ describe.skipIf(!LONG || !hasEngine)('building levels LONG: the GO path through 
           ...POLICIES.real!.o, activeHours: 20,
           between: (c0, at) => {
             held.push({ h: at.h, g: c0.gold });
-            let c = bld.finishBuildingUpgrades(c0, at.real) as typeof c0;
+            // A real new game starts with the slice at Lv 1 (newPlayerCompany); the sim's newCompany has none, and without it
+            // neither GO's pick nor the stock spend's buildingStep buys anything.
+            const seeded = (c0 as { buildings?: unknown }).buildings ? c0 : ({ ...c0, buildings: {} } as typeof c0);
+            let c = bld.finishBuildingUpgrades(seeded, at.real) as typeof c0;
+            // A level reached or started since the last look (the stock spend buys GO's pick too) was affordable then.
             for (const hub of HUBS) {
-              const lvNow = bld.buildingLevel(c, hub);
-              for (let lv = 2; lv <= lvNow; lv++) doneAt[`${hub}:${lv}`] ??= at.h;
+              const top = Math.max(bld.buildingLevel(c, hub), bld.buildingUpgrading?.(c, hub)?.to ?? 0);
+              for (let lv = 2; lv <= top; lv++) { reqAt[`${hub}:${lv}`] ??= at.h; affordAt[`${hub}:${lv}`] ??= at.h; }
+              for (let lv = 2; lv <= bld.buildingLevel(c, hub); lv++) doneAt[`${hub}:${lv}`] ??= at.h;
+            }
+            for (const hub of HUBS) {
               const next = bld.nextBuildingLevel(c, hub);
               if (!next) continue;
               const key = `${hub}:${next.level}`;
@@ -141,7 +163,14 @@ describe.skipIf(!LONG || !hasEngine)('building levels LONG: the GO path through 
               const why = can.ok ? '' : String(can.reason ?? '');
               if (can.ok || !/requir|clear|dungeon/i.test(why)) reqAt[key] ??= at.h; // met (only gold, or the one-at-a-time slot, may be missing)
               if (can.ok || (!/requir|clear|dungeon/i.test(why) && !/gold|afford|cost/i.test(why))) affordAt[key] ??= at.h;
-              if (can.ok) c = bld.startBuildingUpgrade(c, hub, at.real) as typeof c0;
+            }
+            // Buy as GO offers: its pick (the cheapest ready level), again while one is ready; by building order if the
+            // engine has no pick.
+            for (let k = 0; k < HUBS.length; k++) {
+              const pick = bld.bestExpansion ? bld.bestExpansion(c, at.real)?.id : HUBS.find(hub => bld.canUpgradeBuilding(c, hub, at.real).ok);
+              if (!pick) break;
+              c = bld.startBuildingUpgrade(c, pick, at.real) as typeof c0;
+              for (let lv = 2; lv <= bld.buildingLevel(c, pick); lv++) doneAt[`${pick}:${lv}`] ??= at.h;
             }
             return { company: c, seconds: 0 };
           },
@@ -150,16 +179,18 @@ describe.skipIf(!LONG || !hasEngine)('building levels LONG: the GO path through 
           const key = `${row.hub}:${row.lv}`;
           const tReq = r.firstClear[row.clear];
           if (tReq === undefined || tReq > 20 / 1.5) continue; // the requirement lands too late in this run to judge it
-          expect(reqAt[key], `${seed} ${key}: requirement met by the engine once Clear ${row.clear} is in`).toBeDefined();
-          expect(affordAt[key], `${seed} ${key}: affordable`).toBeDefined();
-          expect(affordAt[key]!, `${seed} ${key}: affordable within 1.5× its requirement (Clear ${row.clear} at ${tReq.toFixed(2)} h)`).toBeLessThanOrEqual(1.5 * tReq + 0.05);
-          if (row.lv === 2) expect(doneAt[key] ?? Infinity, `${seed} ${key}: Lv 2 reached by its requirement`).toBeLessThanOrEqual(tReq + 0.25);
+          expect.soft(reqAt[key], `${seed} ${key}: requirement met by the engine once Clear ${row.clear} is in`).toBeDefined();
+          expect.soft(affordAt[key], `${seed} ${key}: affordable`).toBeDefined();
+          expect.soft(affordAt[key]!, `${seed} ${key}: affordable within 1.5× its requirement (Clear ${row.clear} at ${tReq.toFixed(2)} h)`).toBeLessThanOrEqual(1.5 * tReq + 0.05);
+          if (row.lv === 2) expect.soft(doneAt[key] ?? Infinity, `${seed} ${key}: Lv 2 reached by its requirement (met ${reqAt[key]?.toFixed(2)} h, affordable ${affordAt[key]?.toFixed(2)} h)`).toBeLessThanOrEqual(tReq + 0.25);
           if (row.lv >= 4 || (row.lv === 3 && row.clear >= 4)) {
             const cost = row.pots * raidPot(row.clear + 1, 1, false);
             const early = held.reduce((m, x) => (x.h <= tReq / 2 ? Math.max(m, x.g) : m), 0);
-            expect(early, `${seed} ${key}: not free (gold held by half its requirement's time below its cost)`).toBeLessThan(cost);
+            expect.soft(early, `${seed} ${key}: not free (gold held by half its requirement's time below its cost)`).toBeLessThan(cost);
           }
-          expect(doneAt[key] ?? Infinity, `${seed} ${key}: no stall (finished by 1.5× plus its timer)`).toBeLessThanOrEqual(1.5 * tReq + row.min / 60 + 0.25);
+          // One upgrade at a time: a level can wait for the others at its requirement, so the bound counts their timers too.
+          const queue = rows.filter(x => x.clear === row.clear).reduce((t, x) => t + x.min, 0) / 60;
+          expect.soft(doneAt[key] ?? Infinity, `${seed} ${key}: no stall (finished by 1.5× plus the timers at Clear ${row.clear})`).toBeLessThanOrEqual(1.5 * tReq + queue + 0.25);
         }
       }
     } finally { setFeature('buildingLevels' as Parameters<typeof setFeature>[0], null); }

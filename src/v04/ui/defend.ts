@@ -101,7 +101,10 @@ export function defendState(c: CompanyState, opts: { awayPending?: boolean; thre
   const base = c.lastOutcome ? dismissOutcome(c) : c;
   const d = frontierOf(base);
   if (!canDefend(base, d.n)) {
-    const from = relocateSource(base, d.n);
+    // H1 h1-045 (the lead): never suggest moving a cleared dungeon's crew out (it stays with its supervisor); the fix is
+    // posting anyone idle, else a hire. Relocation stays manual.
+    const src = relocateSource(base, d.n);
+    const from = src !== null && !base.dungeons.find(x => x.n === src)?.cleared ? src : null;
     const idle = breakRoom(base).length;
     const fix: DefendFix = from !== null ? { kind: 'relocate', from, to: d.n, label: `Relocate the D${from} team` }
       : idle > 0 && emptyDesks(d, base) > 0 ? { kind: 'fill', n: d.n, label: `Post ${idle} idle here` }

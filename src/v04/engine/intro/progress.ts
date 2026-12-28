@@ -10,7 +10,7 @@ import { STARTER_MONSTERS } from '../data';
 import { BEAT_CARDS, BEAT_IDS, COACH_MARKS, beatIndex, coachMark, laterBeat, type BeatCard, type BeatId, type CoachMark, type CoachTarget } from './beats';
 import type { IntroState } from './state';
 import { actsAllows } from '../acts/state'; // C3: the Tavern's act gate
-import { buildingLevel, buildingsOn, canUpgradeBuilding } from '../buildings'; // docs/92: the first expansion's marks
+import { buildingLevel, buildingsOn, buildingsTable } from '../buildingsCore'; // docs/92: the first expansion's marks (H1 h1-043: the table stays lazy)
 
 // ---------- is the walkthrough running ----------
 
@@ -221,7 +221,7 @@ export function dueCoaches(c: CompanyState): CoachMark[] {
  * while the acts keep it closed (C3), so the walkthrough never rings a locked building.
  */
 function markApplies(c: CompanyState, id: string): boolean {
-  if (id === 'b11.forge') return buildingsOn() && buildingLevel(c, 'blacksmith') < 2 && canUpgradeBuilding(c, 'blacksmith', Date.now()).ok;
+  if (id === 'b11.forge') return buildingsOn() && buildingLevel(c, 'blacksmith') < 2 && (buildingsTable()?.can(c, 'blacksmith', Date.now()).ok ?? false);
   if (id === 'b11.heroes') return actsAllows(c, 'tavern');
   return true;
 }
