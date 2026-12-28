@@ -2,7 +2,7 @@
 // showing when the next roll opens the Red Tape choice (keep the roll, or bend it by one) must not cover the choice: the
 // card is held back while the choice is open, and the choice takes a plain tap.
 import { readFileSync } from 'node:fs';
-import { button, dismissAway, dismissSpeaker, expect, readCompany, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
+import { button, dismissAway, dismissSpeaker, expect, PREVIEW, readCompany, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
 import { firstOffer } from './raid-actions.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
@@ -10,6 +10,8 @@ const SETTINGS_KEY = 'dungeon-architect:v04:settings';
 
 test('a ticker card never covers the Red Tape choice; the choice takes a plain tap', async ({ app }, info) => {
   if (info.project.name !== 'phone') return;
+  // The live path: under raidCalm (preview builds) S7's tap-to-land replaces the Red Tape cards and Roll, and no strip draws.
+  test.skip(PREVIEW, 'raidCalm replaces the Red Tape cards (S7); this pins the live path');
   test.setTimeout(240_000);
   const { page } = app;
   const env = JSON.parse(save('raid-roll'));

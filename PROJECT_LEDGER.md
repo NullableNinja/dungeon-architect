@@ -15238,3 +15238,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-s5-085 — S5 (audit B01, blocker): a ticker card never covers the Red Tape choice; the ticker holds while a decision is open; e2e taps the choice with a card up
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. RaidView (S2's file): `decision` on RaidTicker.
 - typecheck 0; the new e2e fails on 513f7a15 and passes here; a11y:144's target-size flake is pre-existing (it fails on c955eb63 too; reported to S2). [Work log](worklogs/claude/20261228-claude-v1-s5-085.md).
+
+<!-- change: 20261228-claude-v1-s5-086 -->
+### 20261228-claude-v1-s5-086 — S5 (Q3's calm gate): under raidCalm the raid ticker draws nothing over the board; its line goes to the status band (tickerLine) for S7 to place
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. RaidView (S2's file): `calm` on RaidTicker.
+- typecheck 0; vitest 4,602 passed, 0 failed; e2e phone live 9 and preview 5 passed. [Work log](worklogs/claude/20261228-claude-v1-s5-086.md).
