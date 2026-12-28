@@ -14968,3 +14968,14 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-k1-081 -->
 ### 20261228-claude-v1-k1-081 — k1-unlock-memo reads the queue from the save, so it holds in the preview build (building levels open Temp Agency too)
 - Date: 2026-12-28 UTC. Actor: Claude (K1), I2's report. Test only. The rules are checked generically: 1–2 per memo, no repeats, in-context only for queued departments, New counts the queue. Preview 3/3, live 3/3. [Work log](worklogs/claude/20261228-claude-v1-k1-081.md).
+
+<!-- change: 20261227-claude-v1-e6-039 -->
+### 20261227-claude-v1-e6-039 — First-run feel: 1× intro, no coach line over a battle, no dead ends in Dungeon 1
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead's top priority from Tommy's play. Small marked edits in RaidView (S2), GoBar (K1/H1) and nextStep (H1), reported.
+- 1×: speed 2×/4× closed and Speed hidden (dock and battle) for the whole walkthrough; the player's setting is never written. The "alarm notice" was the walkthrough's own `b1c.alarm` line (closes on any tap; a fight has none): a battle opening now closes it (and the trap line), and only battle lines show during a fight. No dead ends: GO follows the walkthrough until b11 (hire → post → Might, else Defend; it files raid 1's statement, which had sent players into raid 2 past the hire), with one GO line at each step plus lines on the Mixer's Hire button, the empty room (found from the save) and the staff picker's Fill/Save. Frame strips: docs/qa/v1/first-run-before.png, first-run-after.png.
+- Evidence: tsc 0; v1-intro-firstrun 11 + intro suites 54 passed; vitest 4412 passed / 0 failed; live e2e phone+small 195 passed / 3 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-039.md).
+
+<!-- change: 20261228-claude-v1-s5-079 -->
+### 20261228-claude-v1-s5-079 — S5 (E6's first-run b): the "Auto rolls for you" mark is board only: never over a battle or a covered chip, and it follows the chip's live rect
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Built on E6's 6247122a (merged). (c) has no repro yet.
+- typecheck 0; vitest 4,474 passed, 0 failed; e2e phone 11 passed. [Work log](worklogs/claude/20261228-claude-v1-s5-079.md).
