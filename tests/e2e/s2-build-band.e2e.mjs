@@ -15,11 +15,11 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     await dismissAway(page); await backToWhereItWas(page).catch(() => {});
     for (const n of [/^open the doors$/i, /^got it$/i, /^bring it on$/i]) { const b = button(page, n).first(); if (await b.isVisible().catch(() => false)) await b.tap().catch(() => {}); }
     await dismissTip(page);
-    const sheet = page.getByRole('dialog', { name: /^build site/i });
+    const sheet = page.locator('.v61-build, [data-calm-cards]').first(); // the sheet, or S7's calm card zone (town-091)
     await expect(sheet).toBeVisible();
     await boardSettled(page);
     const m = await page.evaluate(() => {
-      const st = document.querySelector('.bs-stage').getBoundingClientRect(), sh = document.querySelector('.v61-build').getBoundingClientRect();
+      const st = document.querySelector('.bs-stage').getBoundingClientRect(), sh = document.querySelector('.v61-build, [data-calm-cards]').getBoundingClientRect();
       const slabs = [...document.querySelectorAll('.bs-slab')].map(e => e.getBoundingClientRect()).filter(r => r.height);
       return { stageBottom: st.bottom, sheetTop: sh.top, boardBottom: Math.max(...slabs.map(r => r.bottom)), calm: !!document.querySelector('.v5-raid.is-calm') };
     });

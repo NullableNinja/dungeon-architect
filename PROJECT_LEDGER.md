@@ -15365,3 +15365,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-073 -->
 ### 20261228-claude-v1-s2-073 — S2 (the lead; Tommy's empty purple band): on the build site's card choice the board fills the room the sheet leaves (empty calm dock takes no room; a spotlit tile keeps the fit unless a sheet covers the stage)
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's order (S7's report). [Work log](worklogs/claude/20261228-claude-v1-s2-073.md).
+
+<!-- change: 20261228-claude-v1-s2-074 -->
+### 20261228-claude-v1-s2-074 — S2: s2-build-band also reads S7's calm card zone (town-091), where the calm build site is compact cards, not BuildSheet
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Tests only. [Work log](worklogs/claude/20261228-claude-v1-s2-074.md).
