@@ -95,6 +95,12 @@ export async function dismissAway(page) {
 export async function dismissTip(page) {
   const skip = page.getByRole('button', { name: 'Skip tip' });
   for (let i = 0; i < 3 && await skip.first().isVisible().catch(() => false); i++) await skip.first().tap().catch(() => {});
+  await dismissSpeaker(page);
+}
+/** S5: the speaker dialogue card (a party's line at a raid's start): a player reads it and taps Continue. */
+export async function dismissSpeaker(page) {
+  const go = page.locator('[data-speaker-continue]');
+  for (let i = 0; i < 3 && await go.first().isVisible().catch(() => false); i++) await go.first().tap().catch(() => {});
 }
 
 export const mainNav = page => page.getByRole('navigation', { name: 'Main' });

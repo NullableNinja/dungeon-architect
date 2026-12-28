@@ -43,6 +43,7 @@ import { Drawer, OverlayTurn, Stamp } from './paper';
 import { TIER, useOverlay } from './shell/overlay'; // Package D §9: the one overlay queue
 import { Takeover } from './shell/Popup'; // Package D prototype 07: the pop-up family
 import { pushToast, ToastHost } from './shell/Toast';
+import { SpeakerHost } from './system/speakerQueue'; // S5: the speaker dialogue pop-up (the card is lazy)
 import { prefersReducedMotion } from './juice/motion'; // v1.0 W6: the ceremony's confetti_burst
 import { useCues } from './juice/sfx'; // v1.0 B8: the ceremony's own cues
 import { DailyBriefingPanel } from './DailyBriefing';
@@ -638,6 +639,7 @@ export function V04App() {
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
     <div className="v4-content v6-raid-content">{saveFailed}{dungeons}</div>
     <ToastHost collapsed={levelUpLine} />
+    <SpeakerHost />
     {away /* v0.8 WP-05 */}
     {tabLock /* v0.9.2 R-001 */}
     <RaidBack onBack={() => setRaidOpen(false)} />
@@ -690,6 +692,7 @@ export function V04App() {
     <LiveEventsHost company={company} act={act} launcher={room === 'town' && !company.raid} />{/* v1.0 E3 live events */}
     <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => { setShellSheet(null); setBookPage(undefined); }} company={company} initial={bookPage} onGo={go} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
     <ToastHost collapsed={levelUpLine} />
+    <SpeakerHost />
     <PreviewHub company={company} act={act} hidden={previewHubHidden(company, room)} />{/* Q1-020 */}
     <UpdateToast onBeforeReload={() => saver.current?.flush()} />{/* v1.0 W8: never in raid mode; only the player's tap reloads */}
     {away /* v0.8 WP-05 */}
