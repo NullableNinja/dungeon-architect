@@ -15005,3 +15005,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - The guard isn't weakened. The row is back to one sideways-scrolling line. Replay stays the page's main action above it (never a chip), so it is never off-screen. The lead to rule on the remaining "no chip off-screen": wrap with a lower guard, a "More" chip, or fewer chips.
 - Tests: the unit test keeps "never a chip"; replay.e2e checks Replay is above the chips and fully on screen.
 - Gates: v1-replay-action and lint 48 passed; replay plus dungeons-first e2e on phone, small and small740: 26 passed. [Work log](worklogs/claude/20261227-claude-s6-055.md).
+
+<!-- change: 20261228-claude-v1-i1-069 -->
+### 20261228-claude-v1-i1-069 — I1: v1-build 7fd96c44 (v0.36.5), K1 9e0ae144, S5 4bd6b540 (with E6's e6-039) and S6 27ddf6ea (Replay as the main action) merged; H1, S2 and E6 held for unclean bases
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- The lead accepted S5 and S6 under the reserve, and A1 trims the art library. RaidView combines E6's walkthrough clamp with S2's battle speed. v1-town's compact label map gains Events.
+- **CSS reserve (lead):** all CSS 152,297 of 156,000. Any CSS growth needs an equal trim; prefer tokens over new rules.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,541 passed, 0 failed; e2e phone + small + small740 318 passed, 0 failed, 9 skipped; a11y ×3 63 passed. Entry JS 566,904. [Work log](worklogs/claude/20261228-claude-v1-i1-069.md).
