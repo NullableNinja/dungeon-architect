@@ -15439,3 +15439,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (lead). Docs only.
 - Tommy asked for an audit of every screen, analysis, and two competing design teams presenting three prototypes. Results: 186 findings; prototypes A Evolve (63/80), B Rethink (62/80) and C Best of both (70/80, recommended) in docs/redesign-1228/, with comparison and a consolidated ChatGPT art brief. Awaiting Tommy's choice.
 - Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261228-claude-lead-097.md).
+
+<!-- change: 20261228-claude-lead-098 -->
+### 20261228-claude-lead-098 — redesign C approved; rules, build order, owners
+- Date: 2026-12-28 UTC. Actor: Claude (lead). Docs only.
+- Tommy approved prototype C (Best of both). docs/98 sets six binding rules and a 4-step build order with owners (K1, H1, S7, S5, S3, S2, A1, E6), behind a `redesignC` preview switch.
+- Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261228-claude-lead-098.md).
