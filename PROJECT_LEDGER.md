@@ -15754,3 +15754,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Expand (B46):** expand.css is one row per level, with no mid-word breaks. CSS is net smaller.
 - **Tests:** new k1-toast-lane (unit) and k1-expand-layout (e2e); k1-raid-toast and s2-modal-lane updated. All fail on the old code.
 - **Gates:** tsc 0; vitest 4618 passed, 0 failed; live e2e green after the ticker fix; preview 12/12. [Work log](worklogs/claude/20261228-claude-v1-k1-085.md).
+
+<!-- change: 20261226-claude-v1-i2-083 -->
+### 20261226-claude-v1-i2-083 — I2 wiring: re-apply H1 h1-052..054 with v1-ui round 72 and K1 k1-085
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Re-applied H1's h1-052..h1-054 (revert of 6998e4b1). claude/v1-ui e2c86856 (I1 round 72, merged here with K1 62fb1afe) already carries them and depends on them: main.tsx imports registerStarRefill and S3's test uses freeCommonPower, and both failed tsc while the revert stood. v1-ui's s3-bring-stars test registers the refill as H1 described (h1-053 ruling). Merges in this batch: claude/v1-ui e2c86856 (townCompact now true live; raidCalm, buildingLevels, flatHires at P) and K1 62fb1afe (k1-085: one toast lane above the raid dock, one Expand row per level; raidHud.css taken from K1). [Work log](worklogs/claude/20261226-claude-v1-i2-083.md).
