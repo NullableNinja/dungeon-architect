@@ -105,11 +105,14 @@ describe('Replay on a cleared dungeon (the lead\'s rulings)', () => {
     expect([...row.querySelectorAll('[data-dchip]')].map(e => e.getAttribute('data-dchip'))).toEqual(['supervisor', 'staffing', 'remodel', 'more']);
     const more = row.querySelector<HTMLButtonElement>('[data-dchip="more"]')!;
     const n = Number(/(\d+) tools/.exec(more.textContent!)![1]);
-    expect(document.querySelectorAll('[data-dchip="goals"]')).toHaveLength(0); // not in the page until More opens
+    const panel = document.querySelector<HTMLElement>('[data-more-tools]')!;
+    expect(panel.hidden).toBe(true); // shut until More opens (its chips stay mounted, so their own screens open on top)
+    expect(more.getAttribute('aria-expanded')).toBe('false');
     reactAct(() => more.click());
-    const sheet = document.querySelector('[data-more-tools]')!;
-    expect(sheet.children.length).toBe(n);
-    expect(sheet.querySelector('[data-dchip="goals"]')).toBeTruthy();
+    expect(panel.hidden).toBe(false);
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.children.length).toBe(n);
+    expect(panel.querySelector('[data-dchip="goals"]')).toBeTruthy();
     m.done();
   });
 });

@@ -14595,3 +14595,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Budgets: CSS adds no rule. dr-choice, dr-replay and dr-cost are gone; the sheet reuses .df-swaps and the leave note .v4-muted (the diff to v1-ui is one comment). Entry JS gzip is 566,569 vs v1-ui's 566,584 (−15 B; Replay's aria-label repeated its visible text and was dropped). The More chip has no aria-label (axe label-content-name-mismatch).
 - Tests updated for More: v1-replay-action (the row order, N equals the sheet's children), v1-polish (More in the row; Goals in the sheet, axe with it open), s2-dungeons-expand (Expand in the sheet), pkgA-ui (rank track and Projects in the sheet).
 - Gates: tsc 0; vitest 4515 passed (pkgA fixed after); perf-budget-bundle passes; e2e replay, dungeons-first and a11y on phone, small and small740: 47 passed. [Work log](worklogs/claude/20261228-claude-s6-056.md).
+
+<!-- change: 20261228-claude-s6-057 -->
+### 20261228-claude-s6-057 — S6: More opens a panel under the chip row (a chip's own screen is never under a sheet); pkga e2e opens More
+- Date: 2026-12-28 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1 for round 66, the lead.
+- The full e2e on af3df29a failed pkga :80 on all three projects. Projects, opened from the More sheet, put the Hostile Takeover screen under the More sheet's scrim. The Drawer unmounts its children when closed, so closing More would also kill the chip's own screen.
+- Now More is a disclosure: the chips stay mounted in a panel just under the row (aria-expanded and aria-controls on More; display none when shut, inline, so no CSS rule is added). Each chip's own sheet or screen opens at the top level. N is read from that panel; the detached-portal probe is gone.
+- pkga e2e taps More, then Projects in [data-more-tools]. The replay unit test checks the panel is shut (hidden, aria-expanded false) and opens with N chips.
+- Budgets: CSS unchanged versus v1-ui apart from one comment. Entry JS gzip 566,574 vs v1-ui 566,584 (−10 B).
+- Gates: tsc 0; replay, polish, expand and pkgA unit 42 passed; e2e pkga, replay, dungeons-first and a11y on phone, small and small740: 56 passed. [Work log](worklogs/claude/20261228-claude-s6-057.md).

@@ -2,8 +2,7 @@
 // sheet is a chip under the board: Chair, Supervisor, Staffing, Remodel, Projects, Investor Buyout (plus the
 // Temp Agency until the Monster Mixer takes it as trial shifts, Market Intelligence, Divisions and Goals). Each chip
 // says its state and opens that tool's own sheet; there is no Office sheet any more.
-import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { pendingIncome, type DungeonState } from '../../engine/dungeon';
 import { abbreviate } from '../../engine/format';
@@ -68,21 +67,21 @@ export function DungeonChips({ company, act, d, raidNo, total, isFrontier, now, 
     {divisionsUnlocked(company) && <Chip label="Divisions" value="Switch" onClick={() => setSheet('divisions')} attrs={{ 'data-dchip': 'divisions' }} />}
     <Chip label="Goals" value="Today · Long" onClick={() => setSheet('goals')} attrs={{ 'data-dchip': 'goals' }} />
   </>;
-  // "More · N" counts what the sheet will hold (some chips render nothing): a detached box, never in the page or the a11y tree.
-  const box = useMemo(() => (typeof document === 'undefined' ? null : document.createElement('div')), []);
+  // "More · N" counts what the panel holds (some chips render nothing). The panel stays mounted (hidden when shut), so a chip
+  // that runs its own screen (Projects' takeover, the Temp Agency) keeps it open at the top level, never under a sheet.
+  const box = useRef<HTMLDivElement>(null);
   const [moreN, setMoreN] = useState(1), [moreDot, setMoreDot] = useState(false);
-  useLayoutEffect(() => { if (!box || sheet === 'more') return; setMoreN(box.children.length); setMoreDot(!!box.querySelector('.v8-goal-dot')); });
+  useLayoutEffect(() => { const el = box.current; if (!el) return; setMoreN(el.children.length); setMoreDot(!!el.querySelector('.v8-goal-dot')); });
   return <>
-    {/* S6 (the lead's ruling b): one line, the most-used chips, then "More · N"; the rest open in a small sheet */}
+    {/* S6 (the lead's ruling b): one line, the most-used chips, then "More · N", which opens the rest in a panel just under it */}
     <div className="s2-dchips" role="group" aria-label={`Dungeon ${d.n} tools`} data-dungeon-chips data-stars-slot={d.n}>
       <Chip label="Supervisor" value={sup} dot={claim} onClick={onSupervisor} attrs={{ 'data-dchip': 'supervisor' }} />
       <Chip label="Staffing" value={`${idle} idle`} dot={idle > 0} onClick={() => setSheet('plan')} attrs={{ 'data-dchip': 'staffing', 'data-staffing-chip': true }} />
       {isUnlocked(company, 'remodel') && <Chip label="Remodel" value={raidHere ? 'Locked: raid on' : `${permitsLeft(d)} permits`} disabled={raidHere} onClick={onRemodel}
         attrs={{ 'data-dchip': 'remodel', 'data-remodel-open': true, 'aria-label': raidHere ? 'Remodel: locked during the raid' : undefined }} />}
-      {moreN > 0 && <Chip label="More" value={`${moreN} tools`} dot={moreDot} onClick={() => setSheet('more')} attrs={{ 'data-dchip': 'more' }} />}
+      {moreN > 0 && <Chip label="More" value={`${moreN} tools`} dot={moreDot} onClick={() => setSheet(sheet === 'more' ? null : 'more')} attrs={{ 'data-dchip': 'more', 'aria-expanded': sheet === 'more' ? 'true' : 'false', 'aria-controls': `dtools-${d.n}` }} />}
     </div>
-    {box && sheet !== 'more' && createPortal(more, box)}
-    <Drawer open={sheet === 'more'} onClose={close} title={`Dungeon ${d.n} tools`}><div className="s2-dchips df-swaps" data-more-tools>{sheet === 'more' && more}</div></Drawer>
+    <div ref={box} id={`dtools-${d.n}`} className="s2-dchips" role="group" aria-label={`Dungeon ${d.n}: more tools`} data-more-tools hidden={sheet !== 'more'} style={{ flexWrap: 'wrap', display: sheet === 'more' ? undefined : 'none' }}>{more}</div>
     <StaffingPlan company={company} act={act} variant="none" open={sheet === 'plan'} onClose={close} />
     <Drawer open={sheet === 'chair'} onClose={close} title={`Director’s Chair · Dungeon ${d.n}`}><DirectorChair company={company} act={act} n={d.n} /></Drawer>
     <Drawer open={sheet === 'divisions'} onClose={close} title="Divisions"><DivisionSwitcher company={company} act={act} /></Drawer>
