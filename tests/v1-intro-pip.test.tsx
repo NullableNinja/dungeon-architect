@@ -68,7 +68,7 @@ describe('the layer hands pop-ups to the speaker card', () => {
     await reactAct(async () => { await new Promise(r => setTimeout(r, 450)); });
     expect(calls).toHaveLength(1);
     expect(calls[0]!.line).toMatchObject({ speakerId: 'pip', name: 'Pip Ledgerworth', role: 'Floor Manager', button: 'Defend the Basement' });
-    expect(calls[0]!.line.line).toMatch(/a party of adventurers just found the Basement/);
+    expect(calls[0]!.line.line).toMatch(/adventurers found the Basement, with one map/);
     expect(calls[0]!.opts.onceKey).toBe('intro:b0.pip');
     await reactAct(async () => { calls[0]!.opts.onDone!(); });
     expect(company.intro!.marks).toContain('b0.pip');
@@ -117,7 +117,7 @@ describe('the post-clear sequence: one calm script (the lead, Tommy after the D1
     expect(postClearStep(c)).toBe('supervisor');
     expect(ids(c)[0]).toBe('b9.pipsup');
     for (const id of ['b11.crew', 'b11.go', 'b11.forge', 'b11.heroes', 'b9.supervisor']) expect(ids(c)).not.toContain(id);
-    expect(coachMark('b9.pipsup')).toMatchObject({ kind: 'popup', button: 'Make Pip supervisor' });
+    expect(coachMark('b9.pipsup')).toMatchObject({ kind: 'popup', button: 'Make Pip supervisor', line: "The Basement's in good hands. Mine. I'll keep it staffed; take your stars to the new site." });
   });
   it('"Make Pip supervisor": granted, free, the Basement keeps its whole crew, no raid starts; then the Crew lesson', async () => {
     const { hireManager } = await import('../src/v04/engine/dungeon');
@@ -131,13 +131,20 @@ describe('the post-clear sequence: one calm script (the lead, Tommy after the D1
     expect(after.gold).toBe(c.gold); // free
     expect(posted(after, 1)).toEqual(crew); // no relocation
     expect(after.raid).toBeNull(); // nothing forces a raid
-    expect(postClearStep(after)).toBe('crew');
-    expect(ids(after).slice(0, 2)).toEqual(['b11.crew', 'b11.gostaff']);
+    // "Bring your stars" (S3's action; GO's "Staff Dungeon 2" guides it too)
+    expect(postClearStep(after)).toBe('stars');
+    expect(ids(after).slice(0, 2)).toEqual(['b11.stars', 'b11.gostaff']);
     expect(ids(after)).not.toContain('b11.go');
-    // Dungeon 2 staffed: the sequence ends, GO's Dungeon 2 line may speak (it starts only on the player's tap)
-    const staffed = { ...after, dungeons: after.dungeons.map(d => (d.n === 2 ? { ...d, rooms: { ...d.rooms, [Object.keys(d.rooms)[0]!]: [after.monsters[0]!.uid] } } : d)) };
-    expect(postClearStep(staffed)).toBeNull();
-    expect(ids(staffed)).toContain('b11.go');
+    // the stars are in Dungeon 2: the Crew lesson (free basic staff; Refill desks or the Mixer)
+    const starred = { ...after, dungeons: after.dungeons.map(d => (d.n === 2 ? { ...d, rooms: { ...d.rooms, [Object.keys(d.rooms)[0]!]: [after.monsters[0]!.uid] } } : d)) };
+    expect(postClearStep(starred)).toBe('crew');
+    expect(ids(starred).slice(0, 2)).toEqual(['b11.crew', 'b11.refill']);
+    expect(coachMark('b11.crew')!.line).toBe('Basic staff are on the house now. The Board finally read my memo.');
+    expect(ids(starred)).not.toContain('b11.go');
+    // a hire (or Refill) for Dungeon 2 ends the sequence; GO's Dungeon 2 line may speak (it starts only on the player's tap)
+    const done = markIntro(starred, 'b11.recruit');
+    expect(postClearStep(done)).toBeNull();
+    expect(ids(done)).toContain('b11.go');
   });
   it('the guidance queue is held (K1\'s quiet) for the whole sequence and released after it', async () => {
     const { guideQuiet } = await import('../src/v04/ui/guide/queue');

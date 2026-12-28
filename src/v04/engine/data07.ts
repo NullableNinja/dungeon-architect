@@ -49,6 +49,12 @@ export const RARITY_STAT_MULT: Record<MonsterRarity, number> = { common: 1, unco
 /** Hire price multiplier by the recruit's rarity (legendary only appears in the tavern as a very rare high-rank roll). */
 export const RARITY_HIRE_MULT: Record<MonsterRarity, number> = { common: 1, uncommon: 2, rare: 4, epic: 8, legendary: 16, mythic: 32 };
 /**
+ * S3 (the lead, Tommy's ask and Q2's change, 2026-12-28; behind `flatHires`): the hire price by rarity, flat, times the
+ * careers / Strategy Board discount. No head-count growth, no back-office rate, no 5-free-hire grant; commons are free
+ * and only open desks limit them (mythic 1,600 confirmed). The Merger fee is unchanged (PROMOTE).
+ */
+export const FLAT_HIRE: Record<MonsterRarity, number> = { common: 0, uncommon: 100, rare: 200, epic: 400, legendary: 800, mythic: 1600 };
+/**
  * Tavern recruits sometimes arrive one rarity above their type's tier: percent chance by rank (Claude call). The step to
  * legendary (epic types only) needs rank 8 and is a quarter as likely. Mythic never comes from the tavern.
  */

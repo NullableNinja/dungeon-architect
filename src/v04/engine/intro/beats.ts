@@ -51,6 +51,8 @@ export const COACH_TARGETS = [
   'battle-speed', // battle panel: its own Speed button (S2's battleSpeed; the board keeps its pace)
   'win-banner', // S5's quiet-win banner above GO (later walkthrough wins)
   'go-staff', // GO while its task is H1's "Staff Dungeon 2" (the post-clear Crew lesson)
+  'bring-stars', // S3's "Bring your stars" (best monsters to the new dungeon; the old one refills free)
+  'refill-d2', // S3's "Refill desks · Free" for Dungeon 2 ([data-refill-desks="2"])
 ] as const;
 export type CoachTarget = typeof COACH_TARGETS[number];
 
@@ -82,7 +84,7 @@ export const PIP = { speakerId: 'pip', name: 'Pip Ledgerworth', role: 'Floor Man
  * (saved in `intro.marks`; a later punch-up rewrites lines only).
  */
 export const COACH_MARKS: readonly CoachMark[] = [
-  { id: 'b0.pip', beat: 'b1', target: 'screen', kind: 'popup', button: 'Defend the Basement', closeOn: 'target', line: 'Pip Ledgerworth, Floor Manager. Uh oh: a party of adventurers just found the Basement. One map, three torches, no appointment.' },
+  { id: 'b0.pip', beat: 'b1', target: 'screen', kind: 'popup', button: 'Defend the Basement', closeOn: 'target', line: 'Pip Ledgerworth, Floor Manager. Uh oh: adventurers found the Basement, with one map, three torches and no appointment.' },
   { id: 'b1.levers', beat: 'b1', target: 'roll', kind: 'popup', button: 'Got it', closeOn: 'target', waits: true, line: "Here's the job: you don't control the heroes' dice. You build the dungeon they roll through: crew in the rooms, traps on the path, and later the route itself." },
   { id: 'b1b.after', beat: 'b1', target: 'roll', kind: 'popup', button: 'Roll again', closeOn: 'target', waits: true, line: "One room held. They won't leave on their own: roll again." },
   { id: 'b1.roll', beat: 'b1', target: 'roll', line: 'Heroes move by dice. Tap Roll and watch where they land.', closeOn: 'target' },
@@ -117,12 +119,15 @@ export const COACH_MARKS: readonly CoachMark[] = [
   { id: 'b8.boss', beat: 'b8', target: 'boss-post', line: 'Your strongest monster belongs in the boss room. Seniority has its perks.', closeOn: 'target' },
   { id: 'b8.go', beat: 'b8', target: 'go-defend', line: 'Another party is booked in. Tap GO to defend.', closeOn: 'target' },
   // The lead (Tommy after the D1 clear: "I had to FIGHT to hire a supervisor"): the post-clear sequence is one calm script.
-  // Pip takes the Basement (free, one tap; the crew stays), then the Crew lesson staffs Dungeon 2; only then GO offers
-  // its raid, and only on the player's tap. Each step reads the save (progress.ts `markApplies`), so Town-and-back resumes it.
-  { id: 'b9.pipsup', beat: 'b11', target: 'screen', kind: 'popup', button: 'Make Pip supervisor', closeOn: 'target', waits: true, line: "The Basement is clear. Leave it to me; I'll keep the crew working and the lights on. Mostly." },
-  { id: 'b11.crew', beat: 'b11', target: 'screen', kind: 'popup', button: "Let's hire", closeOn: 'target', waits: true, line: "Dungeon 2 needs its own crew. Let's hire." },
+  // Pip takes the Basement (free, one tap; it stays fully staffed), then "Bring your stars" (S3: the best monsters move to
+  // Dungeon 2, the Basement's desks refill free), then the Crew lesson (free commons fill the rest, S3's flatHires); only
+  // then GO offers Dungeon 2's raid, and only on the player's tap. The lead dropped the five-hire grant (2026-12-28). Each step reads the save (progress.ts `markApplies`), so Town-and-back resumes it.
+  { id: 'b9.pipsup', beat: 'b11', target: 'screen', kind: 'popup', button: 'Make Pip supervisor', closeOn: 'target', waits: true, line: "The Basement's in good hands. Mine. I'll keep it staffed; take your stars to the new site." },
+  { id: 'b11.stars', beat: 'b11', target: 'bring-stars', line: 'Bring your stars: your best monsters open Dungeon 2, and the Basement refills for free.', closeOn: 'target', waits: true },
+  { id: 'b11.crew', beat: 'b11', target: 'screen', kind: 'popup', button: "Let's hire", closeOn: 'target', waits: true, line: 'Basic staff are on the house now. The Board finally read my memo.' },
+  { id: 'b11.refill', beat: 'b11', target: 'refill-d2', line: "Refill desks fills Dungeon 2's empty posts with free staff.", closeOn: 'target', waits: true },
   { id: 'b11.gostaff', beat: 'b11', target: 'go-staff', line: 'The Mixer has applicants for Dungeon 2. Tap GO.', closeOn: 'target', waits: true },
-  { id: 'b11.recruit', beat: 'b11', target: 'mixer-recruit', line: 'Hire for Dungeon 2, then post them on its board.', closeOn: 'target', waits: true },
+  { id: 'b11.recruit', beat: 'b11', target: 'mixer-recruit', line: 'Hire for Dungeon 2, then post them on its board. Commons are free; uncommon and up cost gold.', closeOn: 'target', waits: true },
   { id: 'b9.supervisor', beat: 'b9', target: 'supervisor', line: "I'll run the Basement while you're out. Collect what I earn when you're back.", closeOn: 'target', waits: true },
   // docs/92 (building levels, `buildingLevels`): the first expansion, Blacksmith Lv 2 at the Dungeon 1 clear. GO's top
   // row is "Expand the Blacksmith → Lv 2" (H1's nextTask), which upgrades it in one tap (Lv 2 is instant). Shown only

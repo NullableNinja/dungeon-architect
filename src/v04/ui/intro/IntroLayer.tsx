@@ -64,7 +64,7 @@ export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
     </div>}
     {premise && <PremiseCard onDefend={() => { introMark(BEAT_CARDS.premise); }} onSkip={() => setSkipping(true)} />}{/* docs/95: the Act 1 card, then Pip's b0.pip pop-up defends */}
     {story && <StoryMemo onContinue={() => introMark(BEAT_CARDS.story)} />}
-    {coaches.length > 0 && turn && !skipping && <CoachBubble key={coaches.map(m => m.id).join('|')} marks={coaches} lines={coaches.map(m => coachLine(company, m))} selectors={coaches.map(m => coachSelectors(company, m.target))} onAction={id => { if (id === 'b0.pip') onDefend(); if (id === 'b9.pipsup') act(c => { try { return hireManager(c, 1, Date.now()); } catch { return c; } }); }} boardOnly={coaches.map(m => BOARD_ONLY_TARGETS.includes(m.target))} />}
+    {coaches.length > 0 && turn && !skipping && <CoachBubble key={coaches.map(m => m.id).join('|')} marks={coaches} lines={coaches.map(m => coachLine(company, m))} selectors={coaches.map(m => coachSelectors(company, m.target))} boardOnly={coaches.map(m => BOARD_ONLY_TARGETS.includes(m.target))} onAction={id => { if (id === 'b0.pip') onDefend(); if (id === 'b9.pipsup') act(c => { try { return hireManager(c, 1, Date.now()); } catch { return c; } }); }} />}
     {skipping && <SkipSheet onYes={() => { setSkipping(false); introSkip(); }} onNo={() => setSkipping(false)} />}
   </div>, document.body);
 }

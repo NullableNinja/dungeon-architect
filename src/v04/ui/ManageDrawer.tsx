@@ -14,6 +14,8 @@ import { hireUnplaced, tavernRarities } from '../engine/actions'; // v1.0 S3: hi
 import { hireCostFor } from '../engine/roster';
 import { hireMany as hireManyPlain, quoteHires } from '../engine/bulk';
 import { trialOver } from '../engine/trialState';
+import { RefillDesksButton } from './crew/RefillDesks'; // S3 flatHires
+import { BringStarsButton } from './crew/BringStars'; // S3 flatHires, H1's bringStars
 import { TRAP_IDS, type BossGate } from '../engine/types';
 import { UiIcon } from './art';
 import { BoardTileIcon, MonsterSprite, TrapIcon } from './art05';
@@ -163,15 +165,17 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
   const open = Math.max(0, cap - current.length);
   const best = !fillable.length && open > 0 && !fighting ? bestPlainHire(company) : null;
   const many = !fillable.length && open > 1 && !fighting ? quoteHires(company, open, true) : null;
+  const note = (line: string) => setUndo({ line, posts: [] }); // a line with nothing to undo
+  const gold = (g: number) => g ? ` for ${abbreviate(g)} gold` : '';
   const hireOne = () => {
     if (!best) return;
     act(c => { const next = hireUnplaced(c, best.seat), uid = next.monsters.at(-1)!.uid; return station(next, n, post, [...listAt(next, n, post), uid]); }, 'coin');
-    setUndo({ line: `Hired ${best.name} for this room${best.cost ? ` for ${abbreviate(best.cost)} gold` : ''}.`, posts: [] });
+    note(`Hired ${best.name} for this room${gold(best.cost)}.`);
   };
   const hireMany = () => {
     if (!many?.n) return;
     act(c => { const run = hireManyPlain(c, many.n, { plain: true, place: false }); return station(run.company, n, post, [...listAt(run.company, n, post), ...run.hired.map(m => m.uid)].slice(0, cap)); }, 'coin');
-    setUndo({ line: `Hired ${many.n} for this room${many.gold ? ` for ${abbreviate(many.gold)} gold` : ''}.`, posts: [] });
+    note(`Hired ${many.n} for this room${gold(many.gold)}.`);
   };
   // v1.0 UX pass 2 (readiness #7): an empty boss room with nobody idle gets a one-tap "Move X here" (a minion-room guard,
   // strongest first; else the weakest of a boss room that has company), so the first tip is never a dead end.
@@ -186,6 +190,8 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
     {fighting && <p className="v5-warning">Stations are locked during a fight. Change them after the battle.</p>}
     {undo && <p className="v61-note ms-undo" role="status" data-staff-undo-line>{undo.line}
       {undo.posts.length > 0 && <button type="button" className="v4-secondary" data-staff-undo onClick={() => { const ps = undo.posts; act(c => ps.reduce((x, p) => station(x, p.n, p.post, p.uids.filter(u => x.monsters.some(m => m.uid === u))), c), 'tap'); setUndo(null); }}>Undo</button>}</p>}
+    <BringStarsButton company={company} act={act} n={n} onDone={note} />{/* S3 flatHires: the dungeon just opened */}
+    <RefillDesksButton company={company} act={act} n={n} onDone={note} />{/* S3 flatHires: the whole dungeon, free */}
     {best && <div className="ms-hire" data-room-hire>
       <button type="button" className="v4-secondary" data-room-hire-one disabled={company.gold < best.cost} onClick={hireOne}>
         Hire for this room · {best.cost ? <><UiIcon name="gold" />{abbreviate(best.cost)}</> : 'Free'}<small>{company.gold < best.cost ? `Need ${abbreviate(best.cost - company.gold)} more gold` : `${best.name}, the strongest plain recruit on the board`}</small></button>

@@ -84,7 +84,8 @@ test('07: one Hostile Takeover from the Projects chip to the filed report', asyn
   await seed(page, env);
   await selectRoom(page, 'Dungeons'); // v0.14: the app opens in the Town
   await closeExplainers(page);
-  const chip = page.locator('[data-projects-chip]');
+  await page.locator('[data-dchip="more"]').tap(); // S6 (the lead's ruling b): Projects is in the chip row's More sheet
+  const chip = page.locator('[data-more-tools] [data-projects-chip]');
   await expect(chip).toBeVisible();
   await chip.tap();
   const hub = page.getByRole('dialog', { name: 'Special Projects' });
