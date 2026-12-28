@@ -15208,3 +15208,22 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - RaidView, TownScreen and cardArt take v0.36.6's resolution. Carried the i2-075 and h1-046 work logs that v1-build's ledger references. This entry rides the H1 merge commit, whose blocks all came through v1-build. Entry JS 562,385 (+565).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,586 passed, 0 failed; e2e phone + small + small740 318 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-071.md).
+
+<!-- change: 20261228-claude-h1-051 -->
+### 20261228-claude-h1-051 — "Bring your stars" ships with flatHires: GO's stars step and bringStars gated; the Basement refills through S3's refillDesks
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's ruling: "keep the Basement staffed", so bringing stars must never empty it. It ships as one package with S3's free hires and refill.
+- Merged `claude/v1-ui` cdb1a0e8 to get the `flatHires` switch and S3's `refillDesks`.
+- engine/staffing.ts:
+  - `starsOn()` = `featureOn('flatHires')` (P for now).
+  - `bringStars` changes nothing when the switch is off.
+  - `starsToBring` returns `[]` when the switch is off.
+  - With the switch on, each source dungeon (deepest first) runs the break room (`autoStaff`), then `refillDesks`, which brings idle crew and then free commons.
+  - `registerStarRefill` is removed; the refill is composed directly.
+- engine/nextTask.ts: the per-company cache key carries the switch, so flipping it never serves a stale list.
+- Switch off (live today): GO's post-clear steps are h1-045's [supervisor-permanent:1, staff:2] (or replay at 0 gold), and the Ready read is h1-047's: the cleared crew is never moved, and Ready is false at 0 gold.
+- Evidence:
+  - tests/h1-post-clear (switch off): the sequence and the 0-gold replay; `bringStars` is the identity and there is no stars step.
+  - tests/h1-post-clear (switch on): the stars step; Dungeon 2 gets the strongest and its boss rooms are filled; the Basement is not empty and free commons are hired; defend follows.
+  - tests/h1-ready-next: the switch-off h1-047 reads; the switch-on read best forward is Ready at 0 gold, and a weak company is not.
+  - tsc 0; vitest 4590 passed, 0 failed (one earlier run had 2 load-timing failures in v10-navigation that passed alone 22/22 twice and on the rerun); LONG_GUARDS 62/62; G3 default and best-forward with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-051.md).

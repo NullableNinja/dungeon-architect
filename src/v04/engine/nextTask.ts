@@ -23,7 +23,7 @@ import { abbreviate } from './format';
 import { lostDungeon } from './lostDungeon';
 import { costText, dname, frontierOf, nextSteps, type NextStep } from './nextStep';
 import { nextRaidOdds, oddsDeferrals } from './odds';
-import { bringStars, relocateSource, relocateTeam, starsToBring } from './staffing';
+import { bringStars, relocateSource, relocateTeam, starsOn, starsToBring } from './staffing';
 import { stationedIn } from './dungeon';
 import { visitReadyToFile } from './siteVisitSave';
 import { envelopesHeld, letterAwaiting, openBlock, openEnvelope } from './boardMeeting';
@@ -76,7 +76,7 @@ export function setTaskSource(fn: ((c: CompanyState) => SourceTask | null) | nul
 const cache = new WeakMap<CompanyState, Map<string, Task[]>>();
 /** Up to `max` next tasks, ranked (see the module comment). Deterministic for a company, time and day. */
 export function nextTask(c: CompanyState, now: number, today: string, max = 3): Task[] {
-  const key = `${Math.floor(now / 60_000)}:${today}:${max}:${sourceGen}`;
+  const key = `${Math.floor(now / 60_000)}:${today}:${max}:${sourceGen}:${starsOn() ? 1 : 0}`;
   const hit = cache.get(c)?.get(key); if (hit) return hit;
   const deferred = oddsDeferrals();
   const list = build(c, now, today, max);
