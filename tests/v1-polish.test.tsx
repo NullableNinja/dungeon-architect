@@ -344,7 +344,7 @@ describe('JUN-12 / R-063 the Dungeons header folds into one desk row on a short 
     expect(document.querySelector('[data-office-open]')).toBeNull();
     expect(document.querySelectorAll('.v1p-desk-row .v8-goal')).toHaveLength(1); // Now, one tap away
     const chips = document.querySelector('[data-dungeon-chips]')!;
-    for (const sel of ['[data-dchip="supervisor"]', '[data-staffing-chip]', '[data-dchip="goals"]']) expect(chips.querySelector(sel), sel).toBeTruthy();
+    for (const sel of ['[data-dchip="supervisor"]', '[data-staffing-chip]', '[data-dchip="more"]']) expect(chips.querySelector(sel), sel).toBeTruthy(); // S6 (lead's ruling b): the rest under More
     reactAct(() => chips.querySelector<HTMLButtonElement>('[data-dchip="supervisor"]')!.click());
     expect(document.querySelector('[role="dialog"]')!.textContent).toMatch(/supervisor|dungeon/i);
   });
@@ -366,7 +366,9 @@ describe('JUN-12 / R-063 the Dungeons header folds into one desk row on a short 
     const rules = ['aria-allowed-attr', 'aria-valid-attr-value', 'button-name', 'nested-interactive', 'duplicate-id-aria', 'list', 'listitem'];
     const run = async () => (await axe.run(document.body, { runOnly: { type: 'rule', values: rules }, resultTypes: ['violations'] })).violations.map(v => v.id);
     expect(await run()).toEqual([]);
-    reactAct(() => document.querySelector<HTMLButtonElement>('[data-dchip="goals"]')!.click());
+    reactAct(() => document.querySelector<HTMLButtonElement>('[data-dchip="more"]')!.click()); // S6: Goals is under More
+    expect(await run()).toEqual([]);
+    reactAct(() => document.querySelector<HTMLButtonElement>('[data-more-tools] [data-dchip="goals"]')!.click());
     expect(await run()).toEqual([]);
   });
 });
