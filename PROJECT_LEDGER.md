@@ -13943,6 +13943,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - `features.ts`: v1-build's side is taken: `acts: true` (live in v0.36.1) and `buildingLevels: P`. The ledger keeps both sides.
 - With acts live, the Act 1 Tavern sign (-057) is now part of the live game.
 - Gates: tsc 0; vitest 4,344 passed, 0 failed; town, a11y and nav-depth e2e 32/32 live; town 6/6 in preview. [Work log](worklogs/claude/20261226-claude-v1-town-070.md).
+
 <!-- change: 20261227-claude-v1-s2-048 -->
 ### 20261227-claude-v1-s2-048 — S2/R2 (lead, Q3's 300-tap matrix): the raid's Incident Report and Big Call hold the overlay queue's modal lane (the review waits for them); the Champion intro counts as the raid's own; fixes the s2-044 champion-intro loop
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2). New e2e s2-modal-stack (40 h, 360×740). [Work log](worklogs/claude/20261227-claude-v1-s2-048.md).
@@ -14351,3 +14352,19 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-080 -->
 ### 20261227-claude-v1-k1-080 — k1-gobar-sticky passes S5's win banner (tap it to open the review), so S5's raid-won merge can re-land
 - Date: 2026-12-27 UTC. Actor: Claude (K1). Test only. 15/15 here. A trial merge with claude/v1-s5 (banner + speaker card) gives k1-gobar-sticky, k1-one-primary and k1-raid-toast 21/21. [Work log](worklogs/claude/20261227-claude-v1-k1-080.md).
+
+<!-- change: 20261227-claude-v1-s2-050 -->
+### 20261227-claude-v1-s2-050 — S2 (Dungeons page, I2's report): building levels as an "Expand" chip under the board that opens the section in a sheet; no board height taken
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). Preview dungeons-first and the full preview phone e2e pass with the engine registered. [Work log](worklogs/claude/20261227-claude-v1-s2-050.md).
+
+<!-- change: 20261227-claude-v1-s2-051 -->
+### 20261227-claude-v1-s2-051 — S2 (Dungeons page): the Expand section leaves the board-first header (S7's HomeScreen.tsx); s2-050's chip replaces it
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261227-claude-v1-s2-051.md).
+
+<!-- change: 20261227-claude-v1-s2-052 -->
+### 20261227-claude-v1-s2-052 — S2 (the lead, from Tommy): a roll you can see (600 ms tumble, thunk on landing, the face holds 350 ms, steps of 180 ms along a lit path; autopilot too); the fights' own speed ("Battle 2×") apart from the board's ("Board 1×")
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). E6's walkthrough lock stays on the board only. [Work log](worklogs/claude/20261227-claude-v1-s2-052.md).
+
+<!-- change: 20261227-claude-v1-s2-053 -->
+### 20261227-claude-v1-s2-053 — S2: settings keep `battleSpeed` apart from the board's `speed` (default 2×; a save from before gets max(old, 2×)); V04App wiring
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). V04App.tsx isn't S2's file: its own commit. [Work log](worklogs/claude/20261227-claude-v1-s2-053.md).
