@@ -27,8 +27,7 @@ export function withLevels(cards: readonly HubCard[], c: CompanyState, now: numb
       const keep = h.action?.kind === 'defend';
       const shows = !!expand && !keep;
       // When the card's button already says "Expand · price", the line names the unlock without repeating the price.
-      // docs/93: a ready level-up counts as waiting (the tab's badge, the arrows' counts, the head's "N waiting").
-      return { ...h, badge: h.badge + (ready ? 1 : 0), lv: { level, line: shows ? line.replace(/ · [^·]+ gold$/, '') : line }, action: shows ? expand : h.action };
+      return { ...h, lv: { level, line: shows ? line.replace(/ · [^·]+ gold$/, '') : line }, action: shows ? expand : h.action };
     } catch { return h; }
   });
 }

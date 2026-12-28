@@ -3,7 +3,7 @@
 // Runs with the phone smoke (playwright.config.mjs). The measuring helpers are shared with the manual a11y-probe.mjs.
 import { readFileSync } from 'node:fs';
 import { clearOfFooter, runAxe, tinyText } from './a11y-probe.mjs';
-import { barItem, button, defendButton, dismissAway, dismissTip, expect, featureOn, mainNav, openMenuItem, resumeRaid, SAVE_KEY, selectRoom, test } from './session.mjs';
+import { barItem, button, defendButton, dismissAway, dismissTip, expect, mainNav, openMenuItem, resumeRaid, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
@@ -162,8 +162,7 @@ test('the raid: axe on the Incident Report and the board, and the live region re
   await clearOfRaidControls(page);
   await checkHere(page, `${info.project.name} raid board`);
   // The board legend shows the ring patterns as well as colours (R-056).
-  if (featureOn('raidCalm')) { await page.locator('.rc-menu').tap(); await page.locator('[data-raid-menu-item="legend"]').tap(); } // docs/96: the legend moves into the raid menu
-  else await page.locator('.v8b-legend-btn').tap();
+  await page.locator('.v8b-legend-btn').tap();
   const legend = page.getByRole('dialog', { name: 'Board legend' });
   await expect(legend).toBeVisible();
   await expect(legend).toContainText('dashed: loot');
