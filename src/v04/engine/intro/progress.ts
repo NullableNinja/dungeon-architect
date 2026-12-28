@@ -243,6 +243,8 @@ export function postClearStep(c: CompanyState): 'supervisor' | 'crew' | null {
   const d2 = track.find(d => d.n === 2);
   return !d2 || postedUids(d2).length > 0 ? null : 'crew'; // no Dungeon 2 on the track: nothing to staff
 }
+const POST_MARKS: ReadonlySet<string> = new Set(['b4.post', 'b4.fill', 'b4.save', 'b4.gopost']);
+const HIRE_MARKS: ReadonlySet<string> = new Set(['b2.go', 'b4.go']);
 function markApplies(c: CompanyState, id: string): boolean {
   const post = postClearStep(c);
   if (id === 'b9.pipsup') return post === 'supervisor';
@@ -260,6 +262,11 @@ function markApplies(c: CompanyState, id: string): boolean {
   }
   if (id === 'b11.forge') return buildingsOn() && buildingLevel(c, 'blacksmith') < 2 && (buildingsTable()?.can(c, 'blacksmith', Date.now()).ok ?? false);
   if (id === 'b11.heroes') return actsAllows(c, 'tavern');
+  // S5 (E6's first-run c, Town and back): b4's marks show the first whose control is on screen, so back on Dungeons
+  // before the hire the empty room read "Tap the empty room to post your hire" while GO said "Hire your first monster".
+  // Posting needs a hire waiting; the free-hire lines need none yet.
+  if (POST_MARKS.has(id)) return !!hireToPost(c);
+  if (HIRE_MARKS.has(id)) return !hireToPost(c);
   return true;
 }
 /** The line of a coach mark with `{name}` filled in (b4's hire). */

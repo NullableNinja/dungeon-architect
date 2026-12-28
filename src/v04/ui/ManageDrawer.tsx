@@ -14,6 +14,7 @@ import { hireUnplaced, tavernRarities } from '../engine/actions'; // v1.0 S3: hi
 import { hireCostFor } from '../engine/roster';
 import { hireMany as hireManyPlain, quoteHires } from '../engine/bulk';
 import { trialOver } from '../engine/trialState';
+import { RefillDesksButton } from './crew/RefillDesks'; // S3 flatHires
 import { TRAP_IDS, type BossGate } from '../engine/types';
 import { UiIcon } from './art';
 import { BoardTileIcon, MonsterSprite, TrapIcon } from './art05';
@@ -186,6 +187,7 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
     {fighting && <p className="v5-warning">Stations are locked during a fight. Change them after the battle.</p>}
     {undo && <p className="v61-note ms-undo" role="status" data-staff-undo-line>{undo.line}
       {undo.posts.length > 0 && <button type="button" className="v4-secondary" data-staff-undo onClick={() => { const ps = undo.posts; act(c => ps.reduce((x, p) => station(x, p.n, p.post, p.uids.filter(u => x.monsters.some(m => m.uid === u))), c), 'tap'); setUndo(null); }}>Undo</button>}</p>}
+    <RefillDesksButton company={company} act={act} n={n} onDone={line => setUndo({ line, posts: [] })} />{/* S3 flatHires: the whole dungeon, free */}
     {best && <div className="ms-hire" data-room-hire>
       <button type="button" className="v4-secondary" data-room-hire-one disabled={company.gold < best.cost} onClick={hireOne}>
         Hire for this room · {best.cost ? <><UiIcon name="gold" />{abbreviate(best.cost)}</> : 'Free'}<small>{company.gold < best.cost ? `Need ${abbreviate(best.cost - company.gold)} more gold` : `${best.name}, the strongest plain recruit on the board`}</small></button>

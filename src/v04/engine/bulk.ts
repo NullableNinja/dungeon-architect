@@ -3,12 +3,13 @@ import { equip, exitVouchers, hireUnplaced, levelItem, levelItemCost, replacemen
 import { gearDef } from './content';
 import { stationedIn } from './dungeon';
 import { hireCostFor } from './roster';
-import { deskCount, idleMonsters, monsterPower, staffAll } from './staffing';
+import { idleMonsters, monsterPower, openDeskTotal, staffAll } from './staffing';
 import { gearLevelCapFor } from './caps'; // v1 E8 caps (level 100 while off)
 import { autoEquip } from './equip';
 import { chestPrice, CHESTS, openChest, type ChestId } from './treasury';
 import { MONSTER_RARITIES, SLOTS, type ItemInstance, type MonsterInstance, type Slot } from './types';
 import { onTrial } from './trialState'; // v1.0 S3
+import { featureOn } from './features'; // S3: flatHires
 
 /**
  * Package B bulk operations (docs/proposals/pkg-B §6, build order step 1): one order size (×1 / ×10 / Max / All) for the
@@ -168,12 +169,8 @@ export function openChests(c: CompanyState, id: ChestId, n: number): { company: 
 }
 
 // ---------- the Tavern (Package B §5: needs back-office hiring, "×10 hire must not ship before R1") ----------
-/** Desks with no real monster on them (a temp's desk counts as open), skipping a dungeon whose fight is on. */
-export function openDeskCount(c: CompanyState): number {
-  const owned = new Set(c.monsters.map(m => m.uid));
-  const fighting = c.raid?.stage === 'battle' ? c.raid.dungeon : null;
-  return c.dungeons.reduce((t, d) => (d.n === fighting ? t : t + Math.max(0, deskCount(d, c) - stationedIn(d).filter(uid => owned.has(uid)).length)), 0);
-}
+/** Desks with no real monster on them (staffing.ts `openDeskTotal`, shared with the free-hire desk check). */
+export const openDeskCount = openDeskTotal;
 /** Break-room monsters that could take an open desk right now. */
 export const idleCount = (c: CompanyState) => idleMonsters(c).length;
 /** The seat a bulk hire takes next: the cheapest candidate on offer, then the left-most. */
@@ -235,7 +232,9 @@ export function quoteHires(c: CompanyState, n: number, plain?: boolean): { n: nu
  */
 export function planHires(c: CompanyState, size: BulkSize, opts: { plain?: boolean } = {}): HirePlan {
   const openDesks = openDeskCount(c), idle = idleCount(c);
-  const target = size === '1' ? 1 : size === '10' ? 10 : Math.max(0, openDesks - idle);
+  // S3 (flatHires): commons are free, so every order size is capped by the open desks the break room can't fill
+  const room = Math.max(0, openDesks - idle);
+  const target = size === 'max' ? room : Math.min(size === '1' ? 1 : 10, featureOn('flatHires') ? room : Infinity);
   if (size === 'max') return { ...quoteHires(c, target, opts.plain), short: 0, openDesks, idle, target };
   const rich = quoteHires({ ...c, gold: c.gold + 1e15 }, target, opts.plain); // what the whole order costs, to say how short you are
   return { ...rich, short: Math.max(0, rich.gold - c.gold), openDesks, idle, target };
