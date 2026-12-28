@@ -60,6 +60,8 @@ export const introSelectors = (target: CoachTarget): string[] =>
  * `data-post="room:<tile>"`, not whether it is empty): Dungeon 1's first empty minion room. Every other target is fixed.
  */
 export function coachSelectors(c: CompanyState, target: CoachTarget): string[] {
+  // The Mixer: its Hire button before the card (S3 tags the card `data-intro="mixer-recruit"`; a tap on the card hires nobody).
+  if (target === 'mixer-recruit') return [...(ROOM_SELECTORS['mixer-recruit'] ?? []), ...introSelectors(target)];
   if (target !== 'empty-room') return introSelectors(target);
   const d1 = (c.division && c.division !== 'hq' ? c.divisions?.hq ?? [] : c.dungeons).find(d => d.n === 1);
   const tile = d1 ? Object.entries(d1.rooms).find(([, staff]) => staff.length === 0)?.[0] : undefined;
