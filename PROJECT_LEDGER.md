@@ -15927,3 +15927,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Rule 2: dots instead of number badges on the tabs and street arrows; tabs drop `aria-controls` when there is no tab panel. Shorter facade (clamp 200–260 px, 28dvh) with a name chip.
 - Tests: v1-town redesign block (Today rows, GO dot, receipt line, auto-collect on an 8h save); e2e branches in town, a11y and perf-budget for the redesign (no test skipped).
 - Gates (with -096): tsc 0; vitest 4656 passed / 0 failed; preview e2e (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-one-primary, results) 93 passed; same set live 90 passed; preview town + perf-budget 15 passed; entry 569.12 KB gzip (budget 575). Captures 390×844 and 360×740 at 8h/20h: no overflow, no text under 12 px. [Work log](worklogs/claude/20261228-claude-v1-town-095.md).
+
+<!-- change: 20261228-claude-v1-town-096 -->
+### 20261228-claude-v1-town-096 — V04App: auto-collect on return, no away pop-up under `redesignC`
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7). Lead-owned `V04App.tsx`, own commit: under `redesignC` the "While you were away" sheet is not opened and `useAutoCollect` (from -095) collects the return; the Town shows it as a receipt line. Off, unchanged.
+- Gates: as -095. [Work log](worklogs/claude/20261228-claude-v1-town-096.md).

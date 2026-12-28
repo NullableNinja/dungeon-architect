@@ -77,6 +77,7 @@ import { coachActive } from './help/seen';
 import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W4 R-050
 import { StoryHost } from './bestiary/dossier/StoryHost'; // v1.0 E4b
 import { featureOn } from '../engine/features'; // v1.0 doc 78 §3.3
+import { useAutoCollect } from './town/receipt'; // S7 docs/98: the away receipt
 // v1.0 E6 docs/74: the Dungeon 1 walkthrough, its own chunk, loaded only for a company in the walkthrough (it draws nothing otherwise).
 const IntroLayer = lazy(() => import('./intro/IntroLayer').then(m => ({ default: m.IntroLayer })));
 const ActsLayer = lazy(() => import('./acts/ActsLayer').then(m => ({ default: m.ActsLayer }))); // C3 docs/90: the acts' copy stays out of the entry
@@ -472,7 +473,11 @@ export function V04App() {
   // shell-only reads. Raid mode shows no shell, so they wait until it closes instead of running on every raid step.
   const marks = useMemo(() => (raidMode ? NO_MARKS : badges(company, clock)), [raidMode, company, clock]);
   // v0.8 WP-05: the "While you were away" sheet on open and on resume; WP-11: the goals strip can switch tabs.
-  const [awayOpen, closeAway] = useAwaySheet(company);
+  const [awaySheetOpen, closeAway] = useAwaySheet(company);
+  // S7 (docs/98, `redesignC`): no away sheet; a return is collected for the player and the Town's Today shows the receipt
+  const redesignC = featureOn('redesignC');
+  const awayOpen = awaySheetOpen && !redesignC;
+  useAutoCollect(company, act, redesignC);
   // v1.0 QA V1-09: the away sheet takes its turn in the guidance queue (one voice at a time), and a raid's Incident
   // Report waits under it (CalmContext `away`), so the two never stack on resume.
   useGuideTurn('away', 'away', awayOpen); // explainers and tours wait while it is up; it is shown by the overlay queue below (Package D §9)
