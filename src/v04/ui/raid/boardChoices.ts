@@ -1,7 +1,8 @@
-// S2 × S7 (docs/96, the calm raid): decisions are made on the board. A Red Tape choice is a tap on the tile the party would
-// land on, and a fork is a tap on a corridor; each candidate tile carries one short tag ("Trap · −58K each", "Fight · 2 crew
-// · 1 tape"), the tile is the button, and its name says the whole choice. Presentation only: the engine's own numbers
-// (nudgeLandings, landingQuote, walk) say where and what.
+// S7 × S2 · docs/96: decisions are made on the board (one file, one API). During the Red Tape pause each landing tile
+// is a choice: S7's side is the list and its spoken label (`redTapeChoices`, RaidView maps the tapped tile back to its
+// nudge); S2's side is the tile: one short tag drawn on it (`landingTag`: "Trap · −57.9K each", "Fight · 2 crew · 1 tape")
+// and the tap (BoardStage `choices` / `onChoice(tile)`), plus a fork's corridor tags (`forkTags`). Presentation only: the
+// engine's own numbers (nudgeLandings, landingQuote, walk) say where and what.
 import type { CompanyState } from '../../engine/company';
 import { dungeonOf, layoutOf } from '../../engine/dungeon';
 import { walk } from '../../engine/board';
@@ -12,7 +13,7 @@ import type { RaidState } from '../../engine/raid';
 import type { Nudge } from '../../engine/redTape';
 import { nudgePreview } from '../RedTape';
 
-export interface BoardChoice { tile: number; tag: string; label: string }
+export interface BoardChoice { tile: number; tag: string; label: string; nudge: Nudge }
 
 const KIND_WORD: Record<string, string> = {
   trap: 'Trap', campfire: 'Campfire', vault: 'Vault', shrine: 'Shrine', card_shrine: 'Card shrine', build: 'Build site',
@@ -37,25 +38,26 @@ export function landingTag(c: CompanyState, r: RaidState, tile: number): string 
   return [word, first].filter(Boolean).join(' · ');
 }
 
-const NUDGE_LABEL: Record<Nudge, string> = { [-1]: '−1', 0: 'Keep', 1: '+1' };
-
 /**
- * The Red Tape choices on the board while a roll is paused: one per reachable landing (a landing behind a fork is the
- * fork's tile, tagged "A fork"). A bend costs a token ("· 1 tape"). Two choices never share a tile (the first one wins).
+ * S7: one choice per way the roll can go (−1, keep, +1), on the tile it lands on. A move that stops at a fork on the way
+ * has no single tile: it sits on the fork's first corridor tile, tagged "A fork". A bend costs one Red Tape; its tag says
+ * so. Two moves never share a tile (Keep first, so it wins a shared tile), so every tile is one tap.
  */
-export function nudgeChoices(c: CompanyState, die: number, options: NudgeLanding[] = nudgeLandings(c)): (BoardChoice & { nudge: Nudge })[] {
-  const r = c.raid;
-  if (!r) return [];
-  const out: (BoardChoice & { nudge: Nudge })[] = [];
-  for (const o of [...options].sort((a, b) => Math.abs(a.nudge) - Math.abs(b.nudge))) { // Keep first: it wins a shared tile
-    const tile = o.landing ?? o.path.at(-1) ?? r.pos;
-    if (out.some(x => x.tile === tile)) continue;
+export function redTapeChoices(c: CompanyState, options: NudgeLanding[] = nudgeLandings(c)): BoardChoice[] {
+  const r = c.raid; if (!r) return [];
+  const out: BoardChoice[] = [];
+  for (const o of [...options].sort((a, b) => Math.abs(a.nudge) - Math.abs(b.nudge))) {
+    const tile = o.landing ?? o.forks[0]?.option ?? null;
+    if (tile === null || out.some(x => x.tile === tile)) continue;
     const p = nudgePreview(c, r, o);
-    const what = o.landing !== null ? landingTag(c, r, o.landing) : 'A fork';
-    const tag = `${what}${o.nudge !== 0 ? ' · 1 tape' : ''}`;
-    const label = `${o.nudge === 0 ? `Keep the ${die}` : `${NUDGE_LABEL[o.nudge]}: move ${o.steps}, spends 1 Red Tape`}, lands on ${p.where}${p.effect ? `, ${p.effect}` : ''}`;
-    out.push({ tile, tag, label, nudge: o.nudge });
+    const what = o.landing !== null ? landingTag(c, r, o.landing) : 'A fork'; // S2: the tile's short tag
+    const move = o.nudge === 0 ? `Keep the roll: move ${o.steps}` : `${o.nudge > 0 ? 'One more' : 'One less'}, for one Red Tape: move ${o.steps}`;
+    // The lead (Q3's calm gate): each tag leads with its choice, so Keep and a bend never read alike.
+    out.push({ tile, nudge: o.nudge, tag: o.nudge === 0 ? `Keep · ${what}` : `Spend 1 tape · ${what}`, label: `${move}, lands on ${p.where}${p.effect ? `, ${p.effect}` : ''}` });
   }
+  // Q3: two bends can land on alike tiles ("Spend 1 tape · Fight · 1 crew" twice): say which way each goes.
+  const alike = out.filter(x => x.nudge && out.some(y => y !== x && y.tag === x.tag));
+  for (const x of alike) x.tag += x.nudge > 0 ? ' · one more' : ' · one less';
   return out;
 }
 

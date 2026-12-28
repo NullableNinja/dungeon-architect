@@ -104,7 +104,7 @@ describe('Replay on a cleared dungeon (the lead\'s rulings)', () => {
     const row = document.querySelector('[data-dungeon-chips]')!;
     expect([...row.querySelectorAll('[data-dchip]')].map(e => e.getAttribute('data-dchip'))).toEqual(['supervisor', 'staffing', 'remodel', 'more']);
     const more = row.querySelector<HTMLButtonElement>('[data-dchip="more"]')!;
-    const n = Number(/(\d+) tools/.exec(more.textContent!)![1]);
+    const n = Number(/\+(\d+)/.exec(more.textContent!)![1]);
     const panel = document.querySelector<HTMLElement>('[data-more-tools]')!;
     expect(panel.hidden).toBe(true); // shut until More opens (its chips stay mounted, so their own screens open on top)
     expect(more.getAttribute('aria-expanded')).toBe('false');

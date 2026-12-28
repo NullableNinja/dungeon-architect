@@ -25,6 +25,7 @@
  * (painted once); stand-ups are flat overlay elements as before. A frame budget drops props and decals for the rest of
  * the mount on a device that cannot keep up while the board moves (kitArt.ts FrameBudget).
  */
+import type { HopKind, TokenFrame } from './tokenMotion';
 import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { featureOn } from '../../engine/features'; // A1 trueScale (preview)
 import { CONTENT05, tileText, trapText } from '../../engine/content05';
@@ -240,6 +241,8 @@ export function overviewCamera(world: { w: number; h: number }, view: { w: numbe
 }
 /** World px kept above the far row (the stand-ups rise over it) and below the near row (the boss rooms' name plates). */
 const OVERVIEW_ABOVE = 120, OVERVIEW_BELOW = 70;
+/** The fill and follow cameras keep only the slab's lip below the near row (the plates settle inside the board, settlePlates). */
+const FOLLOW_BELOW = 24;
 /** The closest the fill camera zooms (a tall stage): past the family's follow zoom, short of the near row reaching the lens. */
 export const FILL_MAX_ZOOM = 1.8;
 /**
@@ -250,7 +253,7 @@ export const FILL_MAX_ZOOM = 1.8;
  * the width binds (the board is taller than the stage), where the follow camera is unchanged.
  */
 export function fillCamera(world: { w: number; h: number }, view: { w: number; h: number }, F: Pick<Family, 'tilt' | 'persp' | 'anchorY' | 'fit' | 'minZoom' | 'maxZoom'>, pad = 4): { zoom: number; ty: number } | null {
-  const top = -OVERVIEW_ABOVE, bottom = world.h + OVERVIEW_BELOW, tx = world.w / 2;
+  const top = -OVERVIEW_ABOVE, bottom = world.h + FOLLOW_BELOW, tx = world.w / 2; // the near edge to the stage's bottom (s2-062)
   const camAt = (zoom: number, ty: number): Camera => ({ tilt: F.tilt, persp: F.persp, zoom, cx: view.w / 2, cy: view.h * F.anchorY, tx, ty });
   const centre = (zoom: number) => {
     let lo = -world.h, hi = world.h * 2;
@@ -265,6 +268,26 @@ export function fillCamera(world: { w: number; h: number }, view: { w: number; h
   if (span(hi) < want) return { zoom: hi, ty: centre(hi) };
   for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (span(mid) < want) lo = mid; else hi = mid; }
   return { zoom: lo, ty: centre(lo) };
+}
+
+/**
+ * The lead (camera fit: the raid board left the bottom ~35% of its stage empty): how far the follow camera may look, by
+ * projection. Following the party to the near row put the board's front edge mid-stage. `hi` is the furthest down it may
+ * look with the near edge (plus `below`, the slab's lip) still at the stage's bottom; `lo` the furthest up with the far
+ * row's stand-ups (`above`) still at its top. When the whole board is shorter than the stage (and fillCamera, with its
+ * wider margins, doesn't take it), the near edge holds the stage's bottom and the spare room goes to the far side.
+ */
+export function followBounds(world: { w: number; h: number }, view: { w: number; h: number }, F: Pick<Family, 'tilt' | 'persp' | 'anchorY'>, zoom: number, above = 60, below = FOLLOW_BELOW): { lo: number; hi: number } | null {
+  if (!(view.w > 0 && view.h > 0)) return null;
+  const tx = world.w / 2, camAt = (ty: number): Camera => ({ tilt: F.tilt, persp: F.persp, zoom, cx: view.w / 2, cy: view.h * F.anchorY, tx, ty });
+  // A point's screen y falls as the camera looks further down (ty grows): bisect for where an edge meets the stage's edge.
+  const solve = (wy: number, sy: number) => {
+    let a = -world.h, b = world.h * 2;
+    for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (project(camAt(m), tx, wy).y > sy) a = m; else b = m; }
+    return (a + b) / 2;
+  };
+  const lo = solve(-above, 0), hi = solve(world.h + below, view.h);
+  return lo <= hi ? { lo, hi } : { lo: hi, hi };
 }
 
 /** World positions of a layout: stops, the walkway, boss rooms and a few props off the path. */
@@ -313,22 +336,23 @@ export function worldOf(layout: BoardLayout, mirrored = false): World {
 /**
  * The lead (callouts never overlap each other): the boss rooms' name plates, placed on their rooms, are pushed apart
  * vertically when two would overlap (the lower one moves down, or up when the board's bottom edge is in the way), and
- * stay inside the board. A moved plate gets `--bs-lead-down` / `--bs-lead-up`, the distance to its room, for its leader line (boardLayers.css).
+ * stay inside the board. A moved plate gets `--bs-lt` / `--bs-lh` (where its leader line starts and how long it is) for boardLayers.css.
  * Sizes are read once per plate (12 px text never changes size with the camera).
  */
 export type Rect = { l: number; t: number; r: number; b: number };
-export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[], view: { w: number; h: number }, stops: Rect[] = []): void {
+export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[], view: { w: number; h: number }, stops: Rect[] = [], hard: Rect[] = []): void {
   if (!plates.length) return;
   const box = plates.map(p => {
-    const el = p.el as HTMLElement & { _bsSize?: { w: number; h: number; k: boolean } };
-    const k = el.hasAttribute('data-collapsed'); // a collapsed plate (its crown) is much smaller: re-read when it changes
+    const el = p.el as HTMLElement & { _bsSize?: { w: number; h: number; k: string } };
+    const k = `${el.hasAttribute('data-collapsed')}|${el.textContent?.length ?? 0}`; // a collapsed plate, or a tag's new text: re-read
     const sz = el._bsSize && el._bsSize.w && el._bsSize.k === k ? el._bsSize : (el._bsSize = { w: el.offsetWidth, h: el.offsetHeight, k });
-    return { ...p, w: sz.w || 120, h: sz.h || 44, y0: p.y };
+    const w = sz.w || 120, half = Math.min(w / 2 + 4, view.w / 2);
+    return { ...p, x: Math.max(half, Math.min(view.w - half, p.x)), w, h: sz.h || 44, y0: p.y }; // wholly inside the board, side to side
   }).sort((a, b) => a.y - b.y);
   // Each plate in turn (top first) takes the free height nearest its room: clear of the tiles' tap boxes (Tommy's plate:
   // a stop under a plate still takes its tap) and of the plates already settled, inside the board, within PLATE_REACH of
   // its room (or of the board's edge, for a room beyond it). With no free height there, the one covering the least.
-  const done: Rect[] = [];
+  const done: Rect[] = [...hard]; // hard obstacles (the Whole-board button) are kept clear like a settled plate
   const hits = (l: number, r: number, t: number, b: number, o: Rect) => l < o.r + 1 && o.l < r + 1 && t < o.b + 1 && o.t < b + 1;
   for (const b of box) {
     const l = b.x - b.w / 2, r = b.x + b.w / 2, maxY = Math.max(0, view.h - b.h);
@@ -342,16 +366,22 @@ export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[]
     const free = fits.find(y => covered(y) === 0);
     if (free !== undefined) b.y = free;
     else {
-      const clear = fits.filter(y => !done.some(o => hits(l, r, y, y + b.h, o)));
-      b.y = (clear.length ? clear : fits).reduce((best, y) => (covered(y) < covered(best) ? y : best), (clear.length ? clear : fits)[0] ?? base);
+      // No free height: never on another plate or tag (search the whole board height for that if need be), then the least
+      // tile covered (Q3's calm gate: two tags must never overlap).
+      const clearOf = (y: number) => !done.some(o => hits(l, r, y, y + b.h, o));
+      let clear = fits.filter(clearOf);
+      if (!clear.length) clear = [0, maxY, ...done.flatMap(o => [o.b + 2, o.t - b.h - 2])].filter(y => y >= 0 && y <= maxY && clearOf(y)).sort((p, q) => Math.abs(p - base) - Math.abs(q - base));
+      const pool = clear.length ? clear : fits;
+      b.y = pool.reduce((best, y) => (covered(y) < covered(best) ? y : best), pool[0] ?? base);
     }
     done.push({ l, r, t: b.y, b: b.y + b.h });
   }
   for (const b of box) {
     b.el.style.transform = `translate(${r2(b.x)}px, ${r2(b.y)}px) translate(-50%, 0)`;
     const lead = Math.round(b.y - b.y0);
-    // Styles only (like every frame-loop write): the leader is a CSS variable, never an attribute.
-    b.el.style.setProperty('--bs-lead-down', `${Math.max(0, lead)}px`); b.el.style.setProperty('--bs-lead-up', `${Math.max(0, -lead)}px`);
+    // Styles only (like every frame-loop write): the leader is two CSS variables, never an attribute. Moved down, it rises
+    // from the plate's top to its room; moved up, it drops from the plate's bottom (boardLayers.css, one ::before).
+    b.el.style.setProperty('--bs-lt', `${lead > 0 ? -lead : Math.round(b.h)}px`); b.el.style.setProperty('--bs-lh', `${Math.abs(lead)}px`);
   }
 }
 /** How far (px) a plate may move off its room to clear the stops and the other plates. */
@@ -376,8 +406,17 @@ type Placed = { el: HTMLElement; wx: number; wy: number; size: number; anchor: A
  * A tap box is placed by left/top with no z-index, so it makes no stacking context: its ring paints under the characters
  * while its badges (their own z-index) paint over them. Stand-ups take no pointer events, so taps still reach the boxes.
  */
-export const LAYER = { stand: 1000, badge: 2000, plate: 3000, label: 3200 } as const;
-export function placeStyle(c: Camera, wx: number, wy: number, size: number, anchor: Anchor, view: { w: number; h: number; pinPlates?: boolean }): { transform: string; width?: number; height?: number; zIndex: number; hidden: boolean; left?: number; top?: number; px?: number; py?: number } {
+// S5 (S2's item 5; entry budget): the token's motion curves and the landing dust are a lazy chunk, fetched as this module
+// loads. Until it lands the token moves as it always did (a sine hop; the long jump, the lap, fades), so nothing waits on it.
+let motion: typeof import('./tokenMotion') | null = null;
+if (typeof window !== 'undefined') void import('./tokenMotion').then(m => { motion = m; }, () => { /* the plain hop stays */ });
+const plainFrame = (kind: HopKind, k: number): TokenFrame & { along: number } => kind === 'lap'
+  ? { lift: 0, sx: 1, sy: 1, dy: 0, opacity: Math.abs(1 - 2 * k), along: k >= 0.5 ? 1 : 0 }
+  : { lift: kind === 'brace' ? 0 : Math.sin(Math.PI * k) * 34, sx: 1, sy: 1, dy: 0, opacity: 1, along: kind === 'brace' ? 1 : k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2 };
+const tokenFrame = (kind: HopKind, k: number) => (motion ? motion.tokenFrame(kind, k) : plainFrame(kind, k));
+const hopMs = (kind: HopKind, pace: number) => (motion ? motion.hopMs(kind, pace) : kind === 'lap' ? 420 : 190);
+export const LAYER = { stand: 1000, badge: 2000, face: 2400, plate: 3000, label: 3200 } as const; // face: a posted monster's portrait on its tile (boardLayers.css), over every badge
+export function placeStyle(c: Camera, wx: number, wy: number, size: number, anchor: Anchor, view: { w: number; h: number; pinPlates?: boolean }): { transform: string; width?: number; height?: number; zIndex: number; hidden: boolean; off?: boolean; left?: number; top?: number; px?: number; py?: number } {
   const s = project(c, wx, wy);
   const hidden = c.persp - s.z < 120 || s.x < -160 || s.x > view.w + 160 || s.y < -220 || s.y > view.h + 260;
   const z = Math.round(s.y);
@@ -387,9 +426,16 @@ export function placeStyle(c: Camera, wx: number, wy: number, size: number, anch
     // keeps the box inside (the one-line Dungeons header sits right above the board). A stop whose centre is off the
     // board puts its box wholly outside, clipped, so a sliver of it never sits under the next stop's box (K1's Big Call
     // axe report); focusing it still pans the camera to it. The art is unchanged; boxes stay TAP_MIN tall.
-    const top = s.y - h / 2;
+    // S2 s2-062: the same at the left and right edges (the camera fit brought a far-row stop to the right edge, its box
+    // half outside and under its neighbour's: a11y:144 target-size).
+    const top = s.y - h / 2, left = s.x - w / 2;
     const y = s.y < 0 ? Math.min(top, -h) : s.y > view.h ? Math.max(top, view.h) : top < 0 ? 0 : top + h > view.h && view.h >= h ? view.h - h : top;
-    return { transform: `translate(${r2(s.x - w / 2)}px, ${r2(y)}px)`, left: r2(s.x - w / 2), top: r2(y), width: Math.round(w), height: Math.round(h), zIndex: z, hidden }; // zIndex: the row (--bs-row), no z of its own
+    const x = s.x < 0 ? Math.min(left, -w) : s.x > view.w ? Math.max(left, view.w) : left < 0 ? 0 : left + w > view.w && view.w >= w ? view.w - w : left;
+    // S2 (a11y:144): a box put wholly outside is clipped to nothing as well (the sr-only pattern). The stage's own clip
+    // still let axe count two stacked off-board boxes at its right edge as on screen; clipped, nothing hit-tests them,
+    // yet Tab and a screen reader still reach them, and focusing one pans the camera, which brings it back on the board.
+    const off = s.x < 0 || s.x > view.w || s.y < 0 || s.y > view.h;
+    return { transform: `translate(${r2(x)}px, ${r2(y)}px)`, left: r2(x), top: r2(y), width: Math.round(w), height: Math.round(h), zIndex: z, hidden, off }; // zIndex: the row (--bs-row), no z of its own
   }
   // A name plate stays whole on screen (clamped to the viewport's sides). Raid room: it sits under the party and the
   // stops' tap targets (their markers and step coins read over it), so a plate never covers a stop.
@@ -462,7 +508,9 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   const halfW = view.w / zoom / 2;
   const clampX = (x: number) => (world.w <= halfW * 2 ? world.w / 2 : Math.max(halfW * 0.9, Math.min(world.w - halfW * 0.9, x)));
   // The far side recedes under the tilt, so the camera stops well inside the top edge (no empty sky over the board).
-  const clampY = (y: number) => (world.h < UNIT * 0.8 ? world.h / 2 : Math.max(UNIT * 0.28, Math.min(world.h - UNIT * 0.12, y)));
+  const bounds = useMemo(() => (filled ? null : followBounds(world, view, F, zoom)), [filled, world, view, F, zoom]);
+  const clampLoose = (y: number) => (world.h < UNIT * 0.8 ? world.h / 2 : Math.max(UNIT * 0.28, Math.min(world.h - UNIT * 0.12, y)));
+  const clampY = (y: number) => (bounds ? Math.max(bounds.lo, Math.min(bounds.hi, y)) : clampLoose(y));
   const stopAt = (i: number) => world.stops[i] ?? world.stops[0]!;
 
   // ---------- where the camera wants to be ----------
@@ -480,7 +528,9 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   } else held.current = null;
   let goal = focusTile != null ? stopAt(focusTile) : follow0 ?? pan ?? home;
   if (follow && forkOptions.length && here) { const o = forkOptions.map(stopAt); goal = { x: (here.x + o.reduce((t, p) => t + p.x, 0) / o.length) / 2, y: (here.y + o.reduce((t, p) => t + p.y, 0) / o.length) / 2 }; }
-  const target = { x: clampX(goal.x), y: filled ? filled.ty : clampY(goal.y) }; // filled: the whole height is in view, held centred
+  // A spotlit tile (the build sheet's work orders, a promotion) may take the camera past the near edge: the sheet that
+  // asks for it covers the stage's bottom, and the tile must clear it (qa-v011). Following the party keeps the fit.
+  const target = { x: clampX(goal.x), y: filled ? filled.ty : focusTile != null ? clampLoose(goal.y) : clampY(goal.y) }; // filled: the whole height is in view, held centred
   // Raid room: the whole board (a button or a pinch). Following the party stays the default: a hop returns to it.
   const [overview, setOverview] = useState(false);
   const fit = useMemo(() => overviewCamera(world, view, F), [world, view, F]);
@@ -491,8 +541,9 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   if (!cam.current) cam.current = { tilt: F.tilt, persp: F.persp, zoom: camGoal.zoom, cx: view.w / 2, cy: view.h * F.anchorY, tx: camGoal.x, ty: camGoal.y };
   const want = useRef({ ...camGoal, punch: 1 });
   want.current = { ...want.current, ...camGoal };
-  const tok = useRef<{ x: number; y: number; lift: number; from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ms: number; fade: boolean } | null>(null);
-  if (!tok.current && here) tok.current = { x: here.x, y: here.y, lift: 0, from: here, to: here, t0: 0, ms: 0, fade: false };
+  // S5 (S2's item 5): the token's motion curves live in tokenMotion (hop arc and squash, the lap's sink and drop-in, the brace).
+  const tok = useRef<{ x: number; y: number; lift: number; from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ms: number; kind: HopKind; sx: number; sy: number; dy: number } | null>(null);
+  if (!tok.current && here) tok.current = { x: here.x, y: here.y, lift: 0, from: here, to: here, t0: 0, ms: 0, kind: 'hop', sx: 1, sy: 1, dy: 0 };
   const placed = useRef<Map<string, Placed>>(new Map());
   const tokenEl = useRef<HTMLDivElement>(null);
   const countEl = useRef<HTMLSpanElement>(null); // the party count: unscaled, so its number stays 12 px and up
@@ -506,22 +557,39 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const stops: Rect[] = [];
     for (const p of placed.current.values()) {
       const st = placeStyle(c, p.wx, p.wy, p.size, p.anchor, pinView);
+      // A Red Tape choice is never hidden: its landing may be off screen, but its tag (the button) settles inside the board
+      // with a leader toward it (Q3's calm gate: every option tappable).
+      if (st.hidden && p.el.hasAttribute('data-choice')) st.hidden = false;
       if (st.px !== undefined && !st.hidden) plates.push({ el: p.el, x: st.px, y: st.py! });
       if (st.left !== undefined) { // a tap box: no transform, no z (its badges carry their own; see LAYER)
         p.el.style.left = `${st.left}px`; p.el.style.top = `${st.top}px`; p.el.style.transform = ''; p.el.style.zIndex = '';
         p.el.style.setProperty('--bs-row', String(st.zIndex));
-        if (!st.hidden && st.width !== undefined) stops.push({ l: st.left, t: st.top!, r: st.left + st.width, b: st.top! + st.height! });
+        p.el.style.clipPath = st.off ? 'inset(50%)' : '';
+        if (!st.hidden && !st.off && st.width !== undefined) stops.push({ l: st.left, t: st.top!, r: st.left + st.width, b: st.top! + st.height! });
       } else { p.el.style.transform = st.transform; p.el.style.zIndex = String(st.zIndex); }
       if (st.width !== undefined) { p.el.style.width = `${st.width}px`; p.el.style.height = `${st.height}px`; }
       p.el.style.opacity = st.hidden ? '0' : '';
+      // A plate out of view takes no taps either (opacity alone still hit-tests: an unseen plate covered a choice).
+      if (st.px !== undefined) p.el.style.visibility = st.hidden ? 'hidden' : '';
     }
-    settlePlates(plates, pinView, stops);
+    { // S2: the party is an obstacle too, so no plate or Red Tape tag settles over it (a choice tag hid the party's head)
+      const tt = tok.current, te = tokenEl.current as (HTMLDivElement & { _bsSize?: { w: number; h: number } }) | null;
+      if (tt && te) {
+        const sz = te._bsSize?.w ? te._bsSize : (te._bsSize = { w: te.offsetWidth, h: te.offsetHeight });
+        const sp = project(c, tt.x, tt.y), sc = c.zoom * Math.max(0.9, sp.k), ft = sp.y + STOP * 0.18 * c.zoom * sp.k - tt.lift * sp.k;
+        stops.push({ l: sp.x - (sz.w * sc) / 2, t: ft - sz.h * sc, r: sp.x + (sz.w * sc) / 2, b: ft });
+      }
+    }
+    { // S2 (Q3): the Whole-board button (top left, over the board) is an obstacle too, so no tag settles under it
+      const zb = box.current?.parentElement?.querySelector<HTMLElement & { _bsBox?: Rect }>(':scope > .bs-zoom'); // the stage's sibling, same origin
+      settlePlates(plates, pinView, stops, zb ? [zb._bsBox ??= { l: zb.offsetLeft - 4, t: zb.offsetTop - 4, r: zb.offsetLeft + zb.offsetWidth + 4, b: zb.offsetTop + zb.offsetHeight + 4 }] : []);
+    }
     const t = tok.current;
     if (t && tokenEl.current) {
       const s = project(c, t.x, t.y);
       // The party never shrinks below 90% on the far rows: it is the one thing the eye must find.
-      const foot = s.y + STOP * 0.18 * c.zoom * s.k - t.lift * s.k, scale = c.zoom * Math.max(0.9, s.k);
-      tokenEl.current.style.transform = `translate(${r2(s.x)}px, ${r2(foot)}px) translate(-50%, -100%) scale(${r3(scale)})`;
+      const foot = s.y + STOP * 0.18 * c.zoom * s.k - (t.lift - t.dy) * s.k, scale = c.zoom * Math.max(0.9, s.k);
+      tokenEl.current.style.transform = `translate(${r2(s.x)}px, ${r2(foot)}px) translate(-50%, -100%) scale(${r3(scale * t.sx)}, ${r3(scale * t.sy)})`; // S5: the squash (origin: the feet)
       tokenEl.current.style.zIndex = String(Math.round(s.y) + LAYER.stand + 1); // the party: among the stand-ups, by its row
       if (countEl.current) { countEl.current.style.transform = `translate(${r2(s.x + 30 * scale)}px, ${r2(foot - 120 * scale)}px)`; countEl.current.style.zIndex = String(Math.round(s.y) + LAYER.badge + 1); } // its count: a badge over the art
     }
@@ -536,10 +604,11 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const t = tok.current;
     if (t && t.ms > 0) {
       const k = Math.min(1, (now - t.t0) / t.ms);
-      const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-      if (t.fade) { if (k >= 0.5) { t.x = t.to.x; t.y = t.to.y; } if (tokenEl.current) tokenEl.current.style.opacity = String(Math.abs(1 - 2 * k)); }
-      else { t.x = t.from.x + (t.to.x - t.from.x) * e; t.y = t.from.y + (t.to.y - t.from.y) * e; t.lift = Math.sin(Math.PI * k) * 34; }
-      if (k >= 1) { t.ms = 0; t.lift = 0; t.x = t.to.x; t.y = t.to.y; if (tokenEl.current) tokenEl.current.style.opacity = ''; } else moving = true;
+      const f = tokenFrame(t.kind, k); // S5
+      t.x = t.from.x + (t.to.x - t.from.x) * f.along; t.y = t.from.y + (t.to.y - t.from.y) * f.along;
+      t.lift = f.lift; t.sx = f.sx; t.sy = f.sy; t.dy = f.dy;
+      if (tokenEl.current) tokenEl.current.style.opacity = f.opacity < 1 ? String(r3(f.opacity)) : '';
+      if (k >= 1) { t.ms = 0; t.lift = 0; t.sx = 1; t.sy = 1; t.dy = 0; t.x = t.to.x; t.y = t.to.y; if (tokenEl.current) tokenEl.current.style.opacity = ''; } else moving = true;
     }
     const ease = reduced ? 1 : 0.14;
     const zoomGoal = g.zoom * g.punch;
@@ -567,7 +636,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     if (lastAt.current !== token.at) {
       const far = Math.hypot(to.x - t.x, to.y - t.y) > UNIT * 0.42;
       if (reduced) { t.x = to.x; t.y = to.y; t.ms = 0; }
-      else { t.from = { x: t.x, y: t.y }; t.to = to; t.t0 = performance.now(); t.ms = far ? 420 : 190; t.fade = far; }
+      else { t.from = { x: t.x, y: t.y }; t.to = to; t.t0 = performance.now(); t.kind = far ? 'lap' : 'hop'; t.ms = hopMs(t.kind, token.pace ?? 1); } // S5: a long jump (the lift) is the lap's sink and drop-in
       lastAt.current = token.at;
       kick();
     }
@@ -576,6 +645,13 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     if (!wasHopping.current && token.hopping) setOverview(false); // raid room: a hop always follows the party
     wasHopping.current = !!token.hopping;
   }, [token?.at, token?.hopping]); // eslint-disable-line react-hooks/exhaustive-deps
+  // S5 (S2's item 5): the beat before a room fight: a short jump on the spot while RaidView pauses before the battle.
+  useEffect(() => {
+    const t = tok.current;
+    if (!token?.brace || !t || reduced) return;
+    t.from = { x: t.x, y: t.y }; t.to = t.from; t.t0 = performance.now(); t.kind = 'brace'; t.ms = hopMs('brace', token.pace ?? 1);
+    kick();
+  }, [token?.brace]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!ring) return; const t = window.setTimeout(() => setRing(null), 700); return () => window.clearTimeout(t); }, [ring]);
 
   // Register an overlay element at a world point (the frame loop places it).
@@ -586,7 +662,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   const at = (wx: number, wy: number, size: number, anchor: Anchor): CSSProperties => {
     const st = placeStyle(cam.current!, wx, wy, size, anchor, pinView);
     const box = st.left !== undefined ? { left: st.left, top: st.top, ['--bs-row' as string]: st.zIndex } : { transform: st.transform, zIndex: st.zIndex };
-    return { ...box, ...(st.width !== undefined ? { width: st.width, height: st.height } : {}), ...(st.hidden ? { opacity: 0 } : {}) };
+    return { ...box, ...(st.width !== undefined ? { width: st.width, height: st.height } : {}), ...(st.hidden ? { opacity: 0 } : {}), ...(st.off ? { clipPath: 'inset(50%)' } : {}) };
   };
   useLayoutEffect(() => { write(); });
 
@@ -744,7 +820,9 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const choice = choices?.find(x => x.tile === i);
     const manageable = !!onTile && (tile.kind === 'minion_room' || tile.kind === 'trap' || tile.kind === 'corridor');
     const label = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tile.kind === 'minion_room' ? roomName(d, i) : tileText(tile.kind).name;
-    const click = choice && onChoice ? () => onChoice(i) : fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
+    // While choosing (a Red Tape pause), a candidate tile is not a button: its tag is (below), so two neighbouring tiles
+    // never cover each other's target (Q3's calm gate). The tile keeps its ring and stays lit.
+    const click = choice && onChoice ? undefined : fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
     const Tag = click ? 'button' : 'div';
     const desks = tile.kind === 'minion_room' ? capacity(d, { kind: 'room', tile: i }, company) : 0;
     const filled = tile.kind === 'minion_room' ? alive + tempsAt(d, { kind: 'room', tile: i }, company) : 0;
@@ -758,13 +836,13 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const sig = [d.n, p.x, p.y, tile.kind, tile.level, named, corridor, step, fork, manageable, !!click, choice?.label ?? '', token?.at === i, spotlight === i, promoted?.tile === i, quiet,
       step && hope?.best === i, hope?.tiles.get(i)?.hope, tip?.tile === i, unseen, raidView, filled, desks, art?.coin, fnId(postDecor), fnId(postNote), fnId(tileDecor)].join('|');
     return cached(key, sig, () => <Tag key={key} ref={reg(key, p.x, p.y, STOP, 'tap') as never}
-      {...(click ? { type: 'button' as const, onClick: click, onFocus: () => lookAt(i), 'aria-label': choice && onChoice ? choice.label : fork ? `Send them this way: ${named} (${corridor})` : `Manage ${named}${(tile.kind === 'minion_room' && postNote?.(`room:${i}`)) ? `. ${postNote!(`room:${i}`)}` : ''}` } : { role: 'group', 'aria-label': named })}
+      {...(click ? { type: 'button' as const, onClick: click, onFocus: () => lookAt(i), 'aria-label': fork ? `Send them this way: ${named} (${corridor})` : `Manage ${named}${(tile.kind === 'minion_room' && postNote?.(`room:${i}`)) ? `. ${postNote!(`room:${i}`)}` : ''}` } : { role: 'group', 'aria-label': named })}
       {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)} data-tile={i} /* S2: useTileScreenPos (E3) */ data-coach={raidView && token?.at === i && tile.kind === 'trap' ? 'raid.trap' : undefined} data-intro={raidView && token?.at === i && tile.kind === 'trap' ? 'trap-tile' : undefined} /* S2: E6's coach id */ data-post={tile.kind === 'minion_room' && manageable ? `room:${i}` : undefined}
-      className={`bs-tap bs-kind-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${quiet ? 'bs-quiet' : ''}${step && hope?.best === i ? ' jc-best' : ''}${choice && onChoice ? ' bs-choice reach' : ''}` /* a choice is a landing: the reach ring */} data-choice={choice && onChoice ? i : undefined}
+      className={`bs-tap bs-kind-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${quiet ? 'bs-quiet' : ''}${step && hope?.best === i ? ' jc-best' : ''}${choice && onChoice ? ' bs-choice reach' : ''}` /* a choice is a landing: the reach ring */}
       style={at(p.x, p.y, STOP, 'tap')}>
       {!unseen && <GlyphTag kind={tile.kind} />}
       <i className="a11y-ring" aria-hidden="true" />
-      {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && !raidView && <span className="bs-level" aria-hidden="true" data-badge={tile.level} />}
+      {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && !raidView && <span className="bs-level" aria-hidden="true" data-badge={tile.level} data-posted={tile.kind === 'minion_room' && manageable && postDecor && filled ? '' : undefined} /* the lead: never over the posted monster's face (boardLayers.css) */ />}
       {tile.kind === 'minion_room' && !raidView && <span className={`bs-staff ${!filled ? 'empty' : filled >= desks ? 'full' : ''}`} aria-hidden="true" data-badge={`${filled}/${desks}`} />}
       {step && <span className="bs-step" data-hope={hope?.tiles.get(i)?.hope} aria-hidden="true" data-badge={step} style={coin} />}
       {tile.kind === 'minion_room' && manageable && postDecor?.(`room:${i}`)}
@@ -781,9 +859,11 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   }) : null;
 
   // Fork options name their corridor on the board (beside the button, not in it: the button's name already says it).
-  const corridors = forkOptions.map(o => { const p = stopAt(o), key = `cor${o}`; return <span key={key} ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'label')} className="bs-corridor" style={at(p.x, p.y + STOP * 0.62, STOP, 'label')} aria-hidden="true">{branchLabel(layout, o, token?.at)}{forkTags?.[o] && <small className="bs-choice-tag" data-fork-tag={o}>{forkTags[o]}</small>}</span>; });
-  // S2 × S7: a Red Tape choice's tag sits under its tile (beside the button: the button's name already says it).
-  const choiceTags = onChoice ? (choices ?? []).map(x => { const p = stopAt(x.tile), key = `choice${x.tile}`; return <span key={key} ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'label')} className="bs-corridor bs-choice-tag" data-choice-tag={x.tile} style={at(p.x, p.y + STOP * 0.62, STOP, 'label')} aria-hidden="true">{x.tag}</span>; }) : null;
+  const corridors = forkOptions.map(o => { const p = stopAt(o), key = `cor${o}`; return <span key={key} ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'label')} className="bs-corridor" style={at(p.x, p.y + STOP * 0.62, STOP, 'label')} aria-hidden="true">{branchLabel(layout, o, token?.at)}{forkTags?.[o] && <><br /><span data-fork-tag={o}>{forkTags[o]}</span></>}{/* its landing, a second line in the label's own type */}</span>; });
+  // S2 × S7: a Red Tape choice is its tag: a button (at least 44 px, named by the whole choice) that settles like a room
+  // plate (settlePlates: inside the board, clear of every tile and of the other tags, a leader line back to its tile), so
+  // each option has its own unobstructed target however close the landings are (Q3's calm gate).
+  const choiceTags = onChoice ? (choices ?? []).map(x => { const p = stopAt(x.tile), key = `choice${x.tile}`; return <button key={key} type="button" ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'plate') as never} className="bs-corridor" data-choice={x.tile} data-choice-tag={x.tile} aria-label={x.label} style={at(p.x, p.y + STOP * 0.62, STOP, 'plate')} onClick={() => onChoice(x.tile)}>{x.tag}</button>; }) : null;
   const t = tok.current;
   const progress = family === 'run' && layout.end !== null && token ? Math.max(0, Math.min(1, 1 - (stopAt(token.at).y - stopAt(layout.end).y) / Math.max(1, stopAt(0).y - stopAt(layout.end).y))) : null;
   return <div className={`v5-board-viewport bs-viewport ${scrollTail !== undefined ? 'bs-home' : ''}`} data-board={family === 'run' ? 'road' : 'diorama'} data-shape={layout.shape} data-overview={overview || undefined}>
@@ -798,7 +878,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       <div className="bs-over" onClickCapture={aimTap}>
         {staged && standups}
         {rooms}
-        {ring && (() => { const p = stopAt(ring.at); return <div key={ring.key} ref={reg('ring', p.x, p.y, STOP * 1.3, 'center')} className="bs-ring" style={{ ...at(p.x, p.y, STOP * 1.3, 'center'), width: STOP * 1.3, height: STOP * 1.3 }} aria-hidden="true" />; })()}
+        {ring && (() => { const p = stopAt(ring.at); return <div key={ring.key} ref={reg('ring', p.x, p.y, STOP * 1.3, 'center')} className="bs-ring" style={{ ...at(p.x, p.y, STOP * 1.3, 'center'), width: STOP * 1.3, height: STOP * 1.3 }} aria-hidden="true">{motion && <motion.LandingDust size={STOP} />}</div>; })()}{/* S5: paper dust on the floor where the party lands */}
         {token && t && <div className={`bs-token ${token.hopping ? 'hop' : ''}`} ref={tokenEl} aria-hidden="true">
           <i className="bs-token-base" />{baseOf(46)}<CharacterSprite look={token.look} classId={token.classId} pose="idle" />
         </div>}

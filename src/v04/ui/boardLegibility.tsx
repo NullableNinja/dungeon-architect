@@ -229,8 +229,18 @@ export function createLongPress(onLong: () => void, timers: { set: (fn: () => vo
 
 type Tip = { tile: number; el: HTMLElement; via: 'press' | 'hover' | 'focus' };
 /**
- * Per-board tooltip state and the pointer handlers to spread onto each tile. Long-press on touch, hover with a mouse,
- * keyboard focus; any other press, Escape, a scroll or `resetKey` changing closes it.
+ * S2 (audit B14, the lead: a room's tooltip popped up uninvited over the HUD): a tooltip opens only when the player asks:
+ * a long press (touch or mouse), or a tile reached with Tab. Not on a resting mouse (hover), and not when the game moves
+ * focus itself (a fork, a coach step): Chrome can count that focus as `:focus-visible`.
+ */
+let keyNav = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', e => { if (e.key === 'Tab') keyNav = true; }, true);
+  window.addEventListener('pointerdown', () => { keyNav = false; }, true);
+}
+/**
+ * Per-board tooltip state and the handlers to spread onto each tile. Long press, or Tab focus; any other press, Escape,
+ * a scroll or `resetKey` changing closes it.
  */
 export function useTileTips(resetKey: unknown) {
   const [tip, setTip] = useState<Tip | null>(null);
@@ -252,15 +262,10 @@ export function useTileTips(resetKey: unknown) {
     onPointerMove: (e: RPointerEvent<HTMLElement>) => press.current?.move(e),
     onPointerUp: () => press.current?.up(),
     onPointerCancel: () => press.current?.cancel(),
-    onPointerEnter: (e: RPointerEvent<HTMLElement>) => {
-      if (e.pointerType !== 'mouse') return;
-      const el = e.currentTarget; clearHover();
-      hover.current = window.setTimeout(() => setTip(t => (t?.via === 'press' ? t : { tile, el, via: 'hover' })), 280);
-    },
-    onPointerLeave: (e: RPointerEvent<HTMLElement>) => { press.current?.up(); if (e.pointerType !== 'mouse') return; clearHover(); setTip(t => (t?.via === 'hover' && t.tile === tile ? null : t)); },
+    onPointerLeave: () => press.current?.up(),
     onClickCapture: (e: RMouseEvent<HTMLElement>) => { if (press.current?.consumeClick()) { e.preventDefault(); e.stopPropagation(); } },
     onContextMenu: (e: RMouseEvent<HTMLElement>) => { if ((e.nativeEvent as PointerEvent).pointerType !== 'mouse') e.preventDefault(); },
-    onFocus: (e: RFocusEvent<HTMLElement>) => { const el = e.currentTarget; if (el.matches?.(':focus-visible')) setTip({ tile, el, via: 'focus' }); },
+    onFocus: (e: RFocusEvent<HTMLElement>) => { const el = e.currentTarget; if (keyNav && el.matches?.(':focus-visible')) setTip({ tile, el, via: 'focus' }); },
     onBlur: () => setTip(t => (t?.via === 'focus' && t.tile === tile ? null : t)),
   }), []);
   return { tip, props };

@@ -346,6 +346,8 @@ describe('V04App navigation', () => {
     expect(goButton()!.getAttribute('data-go')).toBe('resume-raid');
     expect(goButton()!.textContent).toMatch(/Resume raid · D\d/);
     await click(goButton());
+    // The raid screen sits behind lazy chunks (the ticker, the token motion): under a loaded full run it can take a few ticks.
+    for (let i = 0; i < 40 && !document.querySelector('.v5-raid'); i++) await settle(25);
     expect(document.querySelector('.v5-raid')).toBeTruthy();
   }, 30_000);
 

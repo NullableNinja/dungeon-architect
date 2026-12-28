@@ -10,6 +10,7 @@ import { setFeature } from '../src/v04/engine/features';
 import { finishRaid, startRaid } from '../src/v04/engine/raid';
 import { BEAT_CARDS, COACH_MARKS, PIP, coachMark, dueCoaches, introSync, markIntro } from '../src/v04/engine/intro';
 import { resetGuide } from '../src/v04/ui/guide/queue';
+import '../src/v04/engine/intro/postClear'; // E6: the post-clear marks (lazy in the app, with IntroLayer)
 
 const calls: { line: Record<string, unknown>; opts: { onceKey?: string; onDone?: () => void } }[] = [];
 vi.mock('../src/v04/ui/system/speakerQueue', () => ({
@@ -112,7 +113,7 @@ describe('the post-clear sequence: one calm script (the lead, Tommy after the D1
   const posted = (c: CompanyState, n: number) => { const d = c.dungeons.find(x => x.n === n)!; return [...Object.values(d.rooms).flat(), ...d.bosses.mini, ...d.bosses.mid, ...d.bosses.final]; };
 
   it('order: Pip takes the Basement first; nothing else talks (no Forge, Tavern or Dungeon 2 raid line) until Dungeon 2 is staffed', async () => {
-    const { postClearStep } = await import('../src/v04/engine/intro');
+    const { postClearStep } = await import('../src/v04/engine/intro/postClear');
     const c = await cleared();
     expect(postClearStep(c)).toBe('supervisor');
     expect(ids(c)[0]).toBe('b9.pipsup');
@@ -122,7 +123,7 @@ describe('the post-clear sequence: one calm script (the lead, Tommy after the D1
   it('"Make Pip supervisor": granted, free, the Basement keeps its whole crew, no raid starts; then the Crew lesson', async () => {
     const { hireManager } = await import('../src/v04/engine/dungeon');
     const { isInterim } = await import('../src/v04/engine/firstSession');
-    const { postClearStep } = await import('../src/v04/engine/intro');
+    const { postClearStep } = await import('../src/v04/engine/intro/postClear');
     const c = await cleared();
     const crew = posted(c, 1);
     const after = introSync(hireManager(c, 1, 0));
@@ -131,7 +132,14 @@ describe('the post-clear sequence: one calm script (the lead, Tommy after the D1
     expect(after.gold).toBe(c.gold); // free
     expect(posted(after, 1)).toEqual(crew); // no relocation
     expect(after.raid).toBeNull(); // nothing forces a raid
-    // "Bring your stars" (S3's action; GO's "Staff Dungeon 2" guides it too)
+    // live (flatHires off, H1 h1-051): plain staffing — GO's "Staff Dungeon 2", then the Mixer's Hire; no free-commons talk
+    expect(postClearStep(after)).toBe('stars');
+    expect(ids(after).slice(0, 2)).toEqual(['b11.gostaff', 'b11.recruit']);
+    expect(ids(after)).not.toContain('b11.crew');
+    const { setFeature } = await import('../src/v04/engine/features');
+    setFeature('flatHires', true);
+    try {
+    // with flatHires: "Bring your stars" (S3's action; GO's "Staff Dungeon 2" guides it too)
     expect(postClearStep(after)).toBe('stars');
     expect(ids(after).slice(0, 2)).toEqual(['b11.stars', 'b11.gostaff']);
     expect(ids(after)).not.toContain('b11.go');
@@ -145,6 +153,7 @@ describe('the post-clear sequence: one calm script (the lead, Tommy after the D1
     const done = markIntro(starred, 'b11.recruit');
     expect(postClearStep(done)).toBeNull();
     expect(ids(done)).toContain('b11.go');
+    } finally { setFeature('flatHires', null); }
   });
   it('the guidance queue is held (K1\'s quiet) for the whole sequence and released after it', async () => {
     const { guideQuiet } = await import('../src/v04/ui/guide/queue');
@@ -155,5 +164,16 @@ describe('the post-clear sequence: one calm script (the lead, Tommy after the D1
     expect(guideQuiet()).toBe(true);
     reactAct(() => root.unmount()); host.remove();
     expect(guideQuiet()).toBe(false);
+  });
+});
+
+describe('the post-clear marks load lazily (I1, entry budget)', () => {
+  it('postClear.ts holds exactly POST_CLEAR_IDS, appended last; a save keeps their marks before the module loads', async () => {
+    const { POST_CLEAR_MARKS } = await import('../src/v04/engine/intro/postClear');
+    const { POST_CLEAR_IDS, repairIntro } = await import('../src/v04/engine/intro');
+    expect(POST_CLEAR_MARKS.map(m => m.id)).toEqual([...POST_CLEAR_IDS]);
+    expect(COACH_MARKS.slice(-POST_CLEAR_IDS.length).map(m => m.id)).toEqual([...POST_CLEAR_IDS]);
+    expect(new Set(COACH_MARKS.map(m => m.id)).size).toBe(COACH_MARKS.length); // appended once
+    expect(repairIntro({ beat: 'b11', marks: ['b9.pipsup', 'b11.stars'] })!.marks).toEqual(['b9.pipsup', 'b11.stars']);
   });
 });
