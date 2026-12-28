@@ -1,12 +1,12 @@
 {
-  "version": "0.36.9",
-  "milestone": "Post-clear: Pip supervises, Bring your stars (preview), Crew lesson; Dungeons More chip; lighter downloads; flake fixes",
+  "version": "0.36.10",
+  "milestone": "Bring your stars engine (preview), motion module groundwork, test stability",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "4fd9fe411a25d77fd0df133b6ee7d24aad35f991",
-  "sourceTree": "60de2c8d5a9a2ad705f278f2430ad4225c7517d1",
+  "sourceCommit": "c57e8fcb60a80f81403a6a86f62af3aabfb24788",
+  "sourceTree": "600248a73930f38365112f7bc507aa0258d331a6",
   "automatedTests": { "passed": , "total": , "skipped": , "phoneSmoke": "/" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "06ff1a78"
+  "previousDeployment": "6d9f20f4"
 }

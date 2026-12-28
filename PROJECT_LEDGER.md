@@ -10810,6 +10810,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-113 -->
+### 20261228-claude-demo1-113 — v0.36.10: I1 round 71 (9049ca36: H1 h1-051, S5 26be0548) on v0.36.9 live (612821ac); version 0.36.10
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On 5d93a468, fast-forwarded to the release branch's 612821ac (v0.36.9's live record).
+- Merged I1 9049ca36: H1 f7c005ad (h1-051: Bring your stars behind flatHires, refilling through S3's refillDesks) and S5 26be0548 (the inert token-motion module; the site-visit spec fix, already here). I1's fix-up is included: main.tsx drops S3's refill registration, and tests/s3-bring-stars follows h1-051. Only the ledger conflicted.
+- Not in: S2 2b03fed1 (I1 held it for full-load board-spec flakes); S7's townCompact:true (not pushed).
+- Checks:
+  - source and tests identical to 9049ca36 except demo1-109's raid-room tap fix;
+  - no file deleted;
+  - ledger ids of 612821ac and 9049ca36 present;
+  - work-log links 2038, 0 missing.
+- Version 0.36.9 → 0.36.10.
+- Evidence: tsc 0. Gates are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-113.md).
+
 <!-- change: 20261228-claude-demo1-112 -->
 ### 20261228-claude-demo1-112 — v0.36.9 (the lead's candidate): v0.36.8 + I1 round 70 (5d9dcf63) + S5's site-visit flake fix (26be0548); version 0.36.9
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). Local branch v0369b-wip on ea0f5edd (v0.36.8). The lead's order: build the candidate on I1 round 70, which carries E6 c6e7f7f2 (supersedes 7b700ca3: the b0.pip trim, the post-clear order, no grant), S3 aeac150c (the Bring your stars button and refill hook, behind flatHires), H1 2a9f34bb, S2 03fa8e67, K1 3890ae53, S6 a66c218c and I1's i1-072 Expand registration. The first v0.36.9 build (f43ff0e3, demo1-111 there) is the fallback.
@@ -15417,6 +15430,29 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - main.tsx keeps the Expand and refill registrations. Entry JS 562,110 (+1,847). The lead accepted it; E6 follows up with a lazy post-clear sequence (≥ −800 B). All CSS 152,619 (+170).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,610 passed, 0 failed; e2e phone + small + small740 330 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-074.md).
+
+- RaidView, TownScreen and cardArt take v0.36.6's resolution. Carried the i2-075 and h1-046 work logs that v1-build's ledger references. This entry rides the H1 merge commit, whose blocks all came through v1-build. Entry JS 562,385 (+565).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,586 passed, 0 failed; e2e phone + small + small740 318 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-071.md).
+
+<!-- change: 20261228-claude-h1-051 -->
+### 20261228-claude-h1-051 — "Bring your stars" ships with flatHires: GO's stars step and bringStars gated; the Basement refills through S3's refillDesks
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's ruling: "keep the Basement staffed", so bringing stars must never empty it. It ships as one package with S3's free hires and refill.
+- Merged `claude/v1-ui` cdb1a0e8 to get the `flatHires` switch and S3's `refillDesks`.
+- engine/staffing.ts:
+  - `starsOn()` = `featureOn('flatHires')` (P for now).
+  - `bringStars` changes nothing when the switch is off.
+  - `starsToBring` returns `[]` when the switch is off.
+  - With the switch on, each source dungeon (deepest first) runs the break room (`autoStaff`), then `refillDesks`, which brings idle crew and then free commons.
+  - `registerStarRefill` is removed; the refill is composed directly.
+- engine/nextTask.ts: the per-company cache key carries the switch, so flipping it never serves a stale list.
+- Switch off (live today): GO's post-clear steps are h1-045's [supervisor-permanent:1, staff:2] (or replay at 0 gold), and the Ready read is h1-047's: the cleared crew is never moved, and Ready is false at 0 gold.
+- Evidence:
+  - tests/h1-post-clear (switch off): the sequence and the 0-gold replay; `bringStars` is the identity and there is no stars step.
+  - tests/h1-post-clear (switch on): the stars step; Dungeon 2 gets the strongest and its boss rooms are filled; the Basement is not empty and free commons are hired; defend follows.
+  - tests/h1-ready-next: the switch-off h1-047 reads; the switch-on read best forward is Ready at 0 gold, and a weak company is not.
+  - tsc 0; vitest 4590 passed, 0 failed (one earlier run had 2 load-timing failures in v10-navigation that passed alone 22/22 twice and on the rerun); LONG_GUARDS 62/62; G3 default and best-forward with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-051.md).
+
 <!-- change: 20261228-claude-v1-s5-081 -->
 ### 20261228-claude-v1-s5-081 — S5 (S2's item 5): the token-motion module for the raid board (hop arc and squash, the lap's sink and drop-in, landing dust, the fight beat); call sites wait on S2
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Not mounted yet (bundle unchanged). [Work log](worklogs/claude/20261228-claude-v1-s5-081.md).
@@ -15428,6 +15464,17 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0367-live-001 — v0.36.7 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.7 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages acc764fe (bundle index-T0D15Sks.js) after 70 s. Live phone smoke: 135 passed .
+
+<!-- change: 20261227-claude-v0369-live-001 -->
+### 20261227-claude-v0369-live-001 — v0.36.9 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.9 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 5cf2bbc4 (bundle index-kt1560Dy.js) after 80 s. Live phone smoke: 135 passed .
+
+<!-- change: 20261228-claude-v1-i1-075 -->
+### 20261228-claude-v1-i1-075 — I1: H1 f7c005ad (h1-051: Bring your stars behind flatHires, refilling directly) and S5 26be0548 merged; S3's registerStarRefill hook removed; S2 2b03fed1 held for flaky board e2e
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- main.tsx loses the refill registration, and s3-bring-stars follows h1-051. The Basement stays staffed with flatHires on (emptyDesksIn 0). Entry JS 562,450 (+340).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,616 passed, 0 failed; e2e phone + small + small740 330 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-075.md).
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -15890,3 +15937,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 4fd9fe411a25d77fd0df133b6ee7d24aad35f991 (tree 60de2c8d5a9a2ad705f278f2430ad4225c7517d1) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check,  tests ( skipped), phone smoke /. Previous deployment 06ff1a78.
 - Milestone: Post-clear: Pip supervises, Bring your stars (preview), Crew lesson; Dungeons More chip; lighter downloads; flake fixes
 - Evidence: [work log](worklogs/claude/20261227-claude-v0369-publish-001.md); live verification follows.
+
+<!-- change: 20261228-claude-v03610-publish-001 -->
+### 20261228-claude-v03610-publish-001 — Publish v0.36.10 to GitHub Pages
+- Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.10 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source c57e8fcb60a80f81403a6a86f62af3aabfb24788 (tree 600248a73930f38365112f7bc507aa0258d331a6) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check,  tests ( skipped), phone smoke /. Previous deployment 6d9f20f4.
+- Milestone: Bring your stars engine (preview), motion module groundwork, test stability
+- Evidence: [work log](worklogs/claude/20261228-claude-v03610-publish-001.md); live verification follows.
