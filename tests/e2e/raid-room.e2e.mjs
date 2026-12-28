@@ -3,7 +3,7 @@
 // project, 360×640 in the small one), with nothing pushed off screen; the whole-board view and its way back; the
 // boss-room plates keeping their text inside the box and under the stops; the Classic board in the same layout.
 import { readFileSync } from 'node:fs';
-import { button, dismissAway, expect, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
+import { boardSettled, button, dismissAway, expect, featureOn, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const SETTINGS_KEY = 'dungeon-architect:v04:settings';
@@ -18,7 +18,7 @@ async function load(page, { board = 'diorama' } = {}) {
   const doors = button(page, /^open the doors$/i);
   await doors.waitFor({ timeout: 20_000 });
   await doors.tap();
-  for (const name of [/^got it$/i, /^skip tip$/i, /^skip$/i, /^continue$/i]) { const b = button(page, name).first(); if (await b.isVisible().catch(() => false)) await b.tap(); }
+  for (const name of [/^got it$/i, /^skip tip$/i, /^skip$/i, /^continue$/i]) { const b = button(page, name).first(); if (await b.isVisible().catch(() => false)) await b.tap({ timeout: 2_000 }).catch(() => {}); } // DEMO-1 (v0.36.7): session.mjs's speaker locator handler may press Continue first
   await expect(page.locator('.v5-raid .v5-board-viewport')).toBeVisible();
 }
 /** The board's height on screen, above the control row, as a share of the viewport; and what else must stay on it. */
@@ -81,19 +81,25 @@ test('the whole board: a tap shows every stop, a second tap follows the party, a
 test('boss-room plates keep their text inside the box, and the stops read over them', async ({ app }) => {
   const { page } = app;
   await load(page);
+  await boardSettled(page); // S2: measure once the camera and the plates stand still (I1: flaky under full load)
   // Tommy's plate: the run board's final room reads "The Dungeon Heart · The end of the road · 4 on duty · next". Give
   // every plate on screen that much text (the next render puts the real text back), then measure the real layout.
   // S2 (the lead, s2-058): only the next room's plate shows its name; the others are a crown chip whose text is for a
   // screen reader only (clipped on purpose), so the text check is for the open plates.
   const plates = await page.evaluate(() => [...document.querySelectorAll('.v5-raid .bs-room:not([data-collapsed])')].filter(p => getComputedStyle(p).opacity !== '0').map(p => {
     const name = p.querySelector('b'), detail = p.querySelector('small');
+    const was = [name.lastChild.textContent, detail.textContent];
     name.lastChild.textContent = 'The Dungeon Heart'; detail.textContent = 'The end of the road · 4 on duty · next';
     const box = p.getBoundingClientRect();
     const parts = [name, detail].map(e => {
       const r = e.getBoundingClientRect(), lh = parseFloat(getComputedStyle(e).lineHeight);
       return { tag: e.tagName, left: r.left, right: r.right, top: r.top, bottom: r.bottom, lines: Math.round(r.height / lh), overflowX: e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis' };
     });
-    return { box: { left: box.left, right: box.right, top: box.top, bottom: box.bottom, w: box.width }, parts, text: p.textContent };
+    const text = p.textContent;
+    // S2: put the real text back now (a settled board need not render again, and a plate left this big covered a stop
+    // in the tap check below: I1's load flake).
+    [name.lastChild.textContent, detail.textContent] = was;
+    return { box: { left: box.left, right: box.right, top: box.top, bottom: box.bottom, w: box.width }, parts, text };
   }));
   expect(plates.length, 'plates on screen').toBeGreaterThan(0);
   for (const p of plates) {
@@ -107,6 +113,7 @@ test('boss-room plates keep their text inside the box, and the stops read over t
     }
   }
   // A stop whose centre lies under a plate is still the thing a tap there hits (its marker reads over the plate).
+  await boardSettled(page); // the real text is back: the plates stand as settled
   const hits = () => page.evaluate(() => {
     const plates = [...document.querySelectorAll('.v5-raid .bs-room')].filter(p => getComputedStyle(p).visibility !== 'hidden').map(p => p.getBoundingClientRect());
     return [...document.querySelectorAll('.v5-raid .bs-tap')].flatMap(t => {
@@ -157,6 +164,17 @@ test('C8-01: a raid pop-up covers the whole-board button', async ({ app }) => {
   await backToWhereItWas(page); // GO bar (K1): the game opens to the Town; GO resumes the raid, Dungeons shows the statement
   const doors = button(page, /^open the doors$/i);
   if (await doors.isVisible({ timeout: 5_000 }).catch(() => false)) await doors.tap();
+  if (featureOn('raidCalm')) {
+    // docs/96 (the lead): the Card Shrine is compact cards in the action zone, so nothing covers the board; the zone sits
+    // below it and the whole-board button stays itself
+    const zone = page.locator('[data-calm-cards]');
+    await expect(zone).toBeVisible({ timeout: 20_000 });
+    const z = await zone.boundingBox(), board = await page.locator('.v5-board-wrap').boundingBox();
+    expect(z.y, 'the cards sit below the board').toBeGreaterThanOrEqual(board.y + board.height - 1);
+    const onZoom = await page.locator('[data-board-zoom]').evaluate(el => { const r = el.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!top && el.contains(top); });
+    expect(onZoom).toBe(true);
+    return;
+  }
   await expect(page.locator('.v5-overlay').first()).toBeVisible({ timeout: 20_000 });
   const zoom = page.locator('[data-board-zoom]');
   await expect(zoom).toHaveCount(1);

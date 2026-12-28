@@ -12,6 +12,7 @@ import { BEAT_CARDS, dueCoaches, markIntro } from '../src/v04/engine/intro';
 import { IntroLayer } from '../src/v04/ui/intro/IntroLayer';
 import { BOARD_ONLY_TARGETS } from '../src/v04/ui/intro/api';
 import { resetGuide } from '../src/v04/ui/guide/queue';
+import '../src/v04/engine/intro/postClear'; // E6: the post-clear marks (lazy in the app, with IntroLayer)
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;

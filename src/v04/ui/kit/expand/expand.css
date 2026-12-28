@@ -3,9 +3,10 @@
   box-shadow: var(--lift-1); color: var(--ink-strong); }
 .k-expand-h { margin: 0; font: 400 var(--t-h1)/1.1 var(--f-brush); }
 .k-expand-h small { display: block; font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); letter-spacing: .04em; }
-.k-expand-track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s1); }
-.k-expand-step { display: grid; align-content: start; gap: 2px; min-height: var(--tap); padding: var(--s1); border-radius: var(--r-chit);
-  background: var(--surface-room); font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); overflow-wrap: anywhere; }
+/* audit B46: one row per level; wraps on spaces only. */
+.k-expand-track { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.k-expand-step { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); align-items: center; gap: var(--s2); min-height: var(--tap); padding: var(--s1) var(--s2); border-radius: var(--r-chit);
+  background: var(--surface-room); font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
 .k-expand-lv { font: 900 var(--t-caption)/1 var(--f-body); color: var(--ink-strong); }
 .k-expand-step[data-step='done'] { background: var(--v2-card); box-shadow: inset 0 -3px 0 var(--gold-frame); }
 .k-expand-step[aria-current='step'] { box-shadow: inset 0 0 0 2px var(--gold-frame-dk), inset 0 -3px 0 var(--gold-frame); color: var(--ink-strong); }
@@ -15,7 +16,6 @@
 .k-expand-meta { margin: 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
 .k-expand-next, .k-expand-run { display: grid; gap: var(--s2); }
 .k-expand-max { color: var(--text-2); }
-@media (max-width: 370px) { .k-expand-track { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* H1 h1-049 (BL2 copy): the level's name under its Lv on the chip; the next level's flavour line above Upgrade. */
 .k-expand-title { display: block; margin-top: 2px; font: 800 var(--t-caption)/1.15 var(--f-body); color: var(--ink-strong); }
 .k-expand-flavour { margin: 0; font: italic 600 var(--t-body)/1.35 var(--f-body); color: var(--text-2); }

@@ -19,6 +19,8 @@ export function withLevels(cards: readonly HubCard[], c: CompanyState, now: numb
       const level = buildingLevel(c, h.id);
       // The engine's line starts "Lv 2 → …" / "Lv 2 · …"; the sign already says "Lv 2", so the card shows the rest.
       const line = bt.cardLine(c, h.id, now).replace(/^Lv \d+ (?:→|·) /, '');
+      // H1 h1-054 (the lead): the level's name leads the line from Lv 2 ("Talent Agency · Lv 5 opens …"); Lv 1 is the building's own name
+      const named = level > 1 && bt.title ? `${bt.title(h.id, level)} · ${line}` : line;
       const next = bt.next(c, h.id);
       const ready = !!next && bt.can(c, h.id, now).ok;
       const id = h.id;
@@ -28,7 +30,7 @@ export function withLevels(cards: readonly HubCard[], c: CompanyState, now: numb
       const shows = !!expand && !keep;
       // When the card's button already says "Expand · price", the line names the unlock without repeating the price.
       // docs/93: a ready level-up counts as waiting (the tab's badge, the arrows' counts, the head's "N waiting").
-      return { ...h, badge: h.badge + (ready ? 1 : 0), lv: { level, line: shows ? line.replace(/ · [^·]+ gold$/, '') : line }, action: shows ? expand : h.action };
+      return { ...h, badge: h.badge + (ready ? 1 : 0), lv: { level, line: shows ? named.replace(/ · [^·]+ gold$/, '') : named }, action: shows ? expand : h.action };
     } catch { return h; }
   });
 }

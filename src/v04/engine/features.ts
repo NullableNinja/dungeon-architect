@@ -47,13 +47,15 @@ export const FEATURES = {
   /** C3 (Tommy, 2026-12-27; docs/90): the three acts, soft gates (engine/acts). */
   acts: true, // v0.36.1 (Tommy, 2026-12-27): live, the seventh of the demo set
   /** S7 (docs/93, Tommy 2026-12-27): the Town as a hero facade, a compact line of six tabs and one detail card. */
-  townCompact: P,
+  townCompact: true, // Q3's gate passed (2026-12-28: 300-tap ×6, Back 955/955, a11y 63/63); the lead: live in the release after the audit
   /** S7 (docs/96, Tommy 2026-12-27): the raid screen in three zones (status band, board, one action), decisions on the board. */
   raidCalm: P,
   /** S3 (the lead, Tommy's ask and Q2's change, 2026-12-28): commons hire free (a free hire needs an open desk); uncommon 100,
    *  rare 200, epic 400, legendary 800, mythic 1,600 gold, flat × the careers / Strategy Board discount, no head-count growth,
    *  no 5-free-hire grant; Refill desks. Preview for one round, live after Q2's LONG guards. */
   flatHires: P,
+  /** Redesign C (docs/98, Tommy 2026-12-28): the six rules and steps 1–4, preview until Q3 passes each. */
+  redesignC: P,
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */

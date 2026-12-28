@@ -8,8 +8,10 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
 import {
-  PIP, PREMISE, SKIP_COPY, STORY_MEMO, postClearStep, TOUR_STEP, TOUR_STEPS, BEAT_CARDS, cardDue, coachLine, dueCoaches, introActive, introBeat, type CoachMark,
+  PIP, BEAT_CARDS, cardDue, coachLine, dueCoaches, introActive, introBeat, type CoachMark,
 } from '../../engine/intro';
+import { STORY_MEMO, postClearStep } from '../../engine/intro/postClear'; // I1 (entry budget): the post-clear marks, gates and memo load with this layer
+import { INTRO_SKIP_EVENT, PREMISE, SKIP_COPY } from '../../engine/intro/layerCopy'; // and its own copy
 import { BOARD_ONLY_TARGETS, bindIntro, coachSelectors, introMark, introSkip } from './api';
 import { showSpeaker } from '../system/speakerQueue'; // S5's speaker card (docs/95: Pip's pop-ups)
 import { supervisorPortraitUrl } from '../art05';
@@ -35,6 +37,8 @@ export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
   useEffect(() => { bindIntro(act); return () => bindIntro(null); }, [act]);
   const active = introActive(company);
   const [skipping, setSkipping] = useState(false);
+  // The lead's audit A05: no floating "n/12 · Skip tour" pill over real controls; the Menu's row asks for the skip.
+  useEffect(() => { const ask = () => setSkipping(true); window.addEventListener(INTRO_SKIP_EVENT, ask); return () => window.removeEventListener(INTRO_SKIP_EVENT, ask); }, []);
   const premise = active && cardDue(company, 'premise');
   const story = active && !premise && cardDue(company, 'story');
   const coaches = active && !premise && !story ? dueCoaches(company) : [];
@@ -56,12 +60,7 @@ export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
   }, [beatNow]);
   if (!active || typeof document === 'undefined') return null;
   const beat = introBeat(company);
-  const step = beat === 'done' ? TOUR_STEPS : TOUR_STEP[beat];
   return createPortal(<div className="ix-layer" data-intro-beat={beat}>
-    {!premise && <div className="ix-tourchip">
-      <span className="ix-tourchip-step" aria-label={`Tour ${step} of ${TOUR_STEPS}`}>{step}/{TOUR_STEPS}</span>
-      <button type="button" className="ix-tourchip-skip" onClick={() => setSkipping(true)}>{SKIP_COPY.chip}</button>
-    </div>}
     {premise && <PremiseCard onDefend={() => { introMark(BEAT_CARDS.premise); }} onSkip={() => setSkipping(true)} />}{/* docs/95: the Act 1 card, then Pip's b0.pip pop-up defends */}
     {story && <StoryMemo onContinue={() => introMark(BEAT_CARDS.story)} />}
     {coaches.length > 0 && turn && !skipping && <CoachBubble key={coaches.map(m => m.id).join('|')} marks={coaches} lines={coaches.map(m => coachLine(company, m))} selectors={coaches.map(m => coachSelectors(company, m.target))} boardOnly={coaches.map(m => BOARD_ONLY_TARGETS.includes(m.target))} onAction={id => { if (id === 'b0.pip') onDefend(); if (id === 'b9.pipsup') act(c => { try { return hireManager(c, 1, Date.now()); } catch { return c; } }); }} />}
@@ -138,6 +137,24 @@ function onBoard(el: Element, r: DOMRect): boolean {
  * The first visible control among `groups` (each a target's selectors, in priority order), measured live: every 200 ms,
  * on resize and on any scroll. `boardOnly[i]`: group i's control must be on the raid board itself (onBoard).
  */
+/**
+ * The lead's audit A12 (the Mixer's Hire scrolled 500 px up sat under the HUD, and the coach line pointed at the rank
+ * badge): a target counts only if no fixed or sticky layer that does not hold it covers its centre. Board overlays are
+ * absolute, so they never hide a board mark. Without elementFromPoint (jsdom) nothing is covered.
+ */
+function underChrome(el: Element, r: DOMRect): boolean {
+  if (typeof document.elementFromPoint !== 'function') return false;
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return true; // half scrolled away
+  const hit = document.elementFromPoint(x, y);
+  if (!hit || el.contains(hit) || hit.contains(el)) return false;
+  for (let n: Element | null = hit; n && n !== document.body; n = n.parentElement) {
+    const pos = getComputedStyle(n).position;
+    if (pos === 'fixed' || pos === 'sticky') return !n.contains(el);
+  }
+  return false;
+}
+
 function useTargetBox(groups: readonly (readonly string[])[], boardOnly: readonly boolean[] = []): { index: number; el: Element; box: Box } | null {
   const key = groups.map(g => g.join('|')).join('||') + boardOnly.join('');
   const [found, setFound] = useState<{ index: number; el: Element; box: Box } | null>(null);
@@ -149,6 +166,7 @@ function useTargetBox(groups: readonly (readonly string[])[], boardOnly: readonl
         const r = el.getBoundingClientRect();
         if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth) return false; // off screen either way (the Town's street scrolls sideways)
         if (boardOnly[index] && !onBoard(el, r)) return false;
+        if (underChrome(el, r)) return false; // the lead's audit A12: scrolled under the HUD, the GO bar or a sheet
         hit = { index, el, box: { left: r.left, top: r.top, width: r.width, height: r.height } };
         return true;
       })));

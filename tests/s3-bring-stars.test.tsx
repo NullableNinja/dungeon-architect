@@ -13,7 +13,7 @@ import { dismissOutcome } from '../src/v04/engine/raid';
 import { getStronger } from '../src/v04/engine/advice';
 import { setFeature } from '../src/v04/engine/features';
 import { stationedIn } from '../src/v04/engine/dungeon';
-import { bringStars, starsToBring } from '../src/v04/engine/staffing';
+import { bringStars, registerStarRefill, starsToBring } from '../src/v04/engine/staffing';
 import { emptyDesksIn, refillStarDesks } from '../src/v04/engine/refill';
 import { BringStarsButton, starsLine } from '../src/v04/ui/crew/BringStars';
 import type { Act } from '../src/v04/ui/act';
@@ -24,7 +24,7 @@ let root: Root | null = null;
 afterEach(() => {
   if (root) reactAct(() => root!.unmount());
   root = null; document.body.innerHTML = '';
-  setFeature('flatHires', null);
+  setFeature('flatHires', null); registerStarRefill(null);
 });
 
 /** A new company played to its Dungeon 1 clear (as tests/h1-post-clear.test.ts builds it). */
@@ -49,14 +49,15 @@ describe('the flatHires refill after Bring your stars', () => {
   });
   it('registered with flatHires on: every desk the stars left is filled with free commons, at no gold', () => {
     setFeature('flatHires', true);
-    // H1 h1-051: bringStars refills the desks itself (S3's refillDesks); nothing to register
+    registerStarRefill(refillStarDesks); // H1 h1-052: the refill comes through the hook (main.tsx registers it)
     const after = bringStars(c, 2, NOW);
     expect(stationedIn(after.dungeons[1]!).length).toBeGreaterThan(0);
     expect(emptyDesksIn(after, 1)).toBe(0);
     expect(after.gold).toBeGreaterThanOrEqual(c.gold);
     const hired = after.monsters.filter(m => !c.monsters.some(x => x.uid === m.uid));
     expect(hired.length).toBeGreaterThan(0);
-    expect(hired.every(m => stationedIn(after.dungeons[0]!).includes(m.uid))).toBe(true);
+    const posted = [...stationedIn(after.dungeons[0]!), ...stationedIn(after.dungeons[1]!)];
+    expect(hired.every(m => posted.includes(m.uid))).toBe(true); // the Basement first, then Dungeon 2's leftover desks
   });
   it('with flatHires off the refill changes nothing', () => {
     setFeature('flatHires', false);
@@ -83,7 +84,7 @@ describe('the Bring your stars button', () => {
   });
   it('one tap brings the stars (H1\'s bringStars) and reports the line', () => {
     setFeature('flatHires', true);
-    // H1 h1-051: bringStars refills the desks itself (S3's refillDesks); nothing to register
+    registerStarRefill(refillStarDesks); // H1 h1-052: the refill comes through the hook (main.tsx registers it)
     let state = c, line = '';
     const act: Act = fn => { state = fn(state); };
     const el = document.createElement('div'); document.body.appendChild(el);

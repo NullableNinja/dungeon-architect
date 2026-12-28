@@ -29,6 +29,30 @@ export function DivisionSwitcher({ company, act, now }: { company: CompanyState;
   </div>;
 }
 
+/**
+ * S5 (the lead's audit B47, the Head Office owner): the Divisions sheet. The folder-tab cards printed the name and status
+ * over their art at about 9 px. Here each division is a full-width index row (system.css `.v10-index-row`, no new sheet):
+ * the name and status on the row's own surface at body size, Switch on the right (or "Here", for the active one), a
+ * blocked division's reason in words, and the active division's description and rule under its name.
+ */
+export function DivisionList({ company, act, now }: { company: CompanyState; act: Act; now?: () => number }) {
+  return <div className="v10-index"><ul aria-label="Divisions">
+    {divisionTabs(company).map(t => {
+      const status = t.opened ? `${t.opened} dungeon${t.opened === 1 ? '' : 's'} open${t.cleared ? ` · ${t.cleared} cleared` : ''}` : 'Not opened yet';
+      const text = t.active && t.id !== 'hq' ? divisionText(t.id) : null;
+      return <li key={t.id} className="dv-row v10-index-row" data-division={t.id} data-active={t.active || undefined}
+        style={t.active ? { boxShadow: 'inset 0 0 0 2px var(--role-action)' } : undefined}>
+        <b>{t.name}</b><small>{status}</small>
+        {!t.active && t.block && <small className="dv-why">{t.block}</small>}
+        {text && <small className="dv-about">{text.description}{text.rule ? ` ${text.rule}` : ''}</small>}
+        <span>{t.active ? <button type="button" className="ds-btn" disabled aria-current="true">Here</button>
+          : <button type="button" className="ds-btn dv-go" disabled={t.block !== null} aria-label={`Switch to ${t.name}`}
+            onClick={() => act(c => switchDivision(c, t.id, now ? now() : Date.now()))}>Switch</button>}</span>
+      </li>;
+    })}
+  </ul></div>;
+}
+
 /** Raid strip (Purgatory Postal Service): parcels the party still carries and parcels your crew has stolen. */
 export function ParcelCounter({ raid }: { raid: RaidState | null | undefined }) {
   if (!raid || raid.division !== 'postal') return null;

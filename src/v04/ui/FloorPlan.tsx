@@ -36,7 +36,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
   company: CompanyState; d: DungeonState;
   /** v0.8 WP-01: campfires this raid has burnt out (drawn as cold ashes). */
   burnt?: number[];
-  token?: { at: number; look: string; classId: ClassId; count: number; hopping?: boolean };
+  token?: { at: number; look: string; classId: ClassId; count: number; hopping?: boolean; /** S5: the beat before a room fight */ brace?: boolean; /** S5: board speed (1× or 2×) for the token's motion */ pace?: number };
   reach?: Map<number, number>; forkOptions?: number[]; onChoose?: (n: number) => void;
   onTile?: (target: { tile: number }) => void; onBossRoom?: (gate: BossGate) => void;
   monsterHp?: Record<string, number>; gatesDone?: number; follow?: boolean;

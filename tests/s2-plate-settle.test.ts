@@ -19,7 +19,7 @@ describe('settlePlates', () => {
     const p = plate(200, 100);
     settlePlates([p], view, [{ l: 10, t: 300, r: 70, b: 348 }]);
     expect(at(p).t).toBe(100);
-    expect(p.el.style.getPropertyValue('--bs-lead-down')).toBe('0px');
+    expect(p.el.style.getPropertyValue('--bs-lh')).toBe('0px'); // no leader
   });
 
   it('moves a plate off a stop to the nearest free height, with a leader back to its room', () => {
@@ -28,8 +28,9 @@ describe('settlePlates', () => {
     const r = at(p);
     expect(overlap(r, stop)).toBe(false);
     expect(r.t).toBeLessThan(100); // up is nearer than below the stop
-    expect(p.el.style.getPropertyValue('--bs-lead-down')).toBe('0px');
-    expect(Number.parseFloat(p.el.style.getPropertyValue('--bs-lead-up'))).toBeGreaterThan(0);
+    // Moved up: the leader drops from the plate's bottom (top = its height, 44 in jsdom) down to the room.
+    expect(p.el.style.getPropertyValue('--bs-lt')).toBe('44px');
+    expect(Number.parseFloat(p.el.style.getPropertyValue('--bs-lh'))).toBeCloseTo(100 - r.t, 0);
   });
 
   it('two plates on one spot never overlap, and none leaves the board', () => {
@@ -49,5 +50,25 @@ describe('settlePlates', () => {
     const r = at(p);
     expect(r.b).toBeLessThanOrEqual(view.h);
     expect(overlap(r, stop)).toBe(false);
+  });
+  it('never settles a tag on a hard obstacle (Q3: the Whole-board button), even when every height near it is taken', () => {
+    const zoom = { l: 2, t: 2, r: 54, b: 54 }; // the top-left button, padded
+    const p = plate(60, 10); // a tag pinned to the left edge, at the top
+    // Tiles everywhere within reach below, so no free height: the fallback still keeps clear of the button.
+    const stops = Array.from({ length: 4 }, (_, k) => ({ l: 0, t: 60 + k * 40, r: 140, b: 96 + k * 40 }));
+    settlePlates([p], view, stops, [zoom]);
+    expect(overlap(at(p), zoom)).toBe(false);
+  });
+  it('a plate that cannot clear every stop takes no taps while over one (the lead: a plate never takes a stop\'s tap)', () => {
+    const clear = plate(200, 100);
+    settlePlates([clear], view, [{ l: 10, t: 300, r: 70, b: 348 }]);
+    expect(clear.el.style.pointerEvents).toBe(''); // a plate clear of the stops keeps its own taps
+    const p = plate(200, 100), wall = { l: 0, t: 0, r: 390, b: 480 }; // a stop under every height: no free spot
+    settlePlates([p], view, [wall]);
+    expect(overlap(at(p), wall)).toBe(true);
+    expect(p.el.style.pointerEvents).toBe('none');
+    const tag = plate(200, 100); tag.el.setAttribute('data-choice', '3'); // a Red Tape tag is the choice: it keeps its taps
+    settlePlates([tag], view, [wall]);
+    expect(tag.el.style.pointerEvents).toBe('');
   });
 });

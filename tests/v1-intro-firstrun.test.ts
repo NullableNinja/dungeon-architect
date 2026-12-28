@@ -14,6 +14,7 @@ import { hire } from '../src/v04/engine/actions';
 import { defendState } from '../src/v04/ui/defend';
 import { boardSpeeds } from '../src/v04/ui/RaidView';
 import { BATTLE_SPEEDS, defaultBattleSpeed } from '../src/v04/ui/raid/battleSpeed';
+import '../src/v04/engine/intro/postClear'; // E6: the post-clear marks (lazy in the app, with IntroLayer)
 
 const fresh = () => markIntro(newPlayerCompany('first-run'), BEAT_CARDS.premise);
 const ids = (c: CompanyState) => dueCoaches(c).map(m => m.id);
@@ -136,5 +137,19 @@ describe('no dead ends', () => {
     expect(introGoTask(skipIntro(afterRaid1()))).toBeNull();
     setFeature('intro', false);
     expect(introGoTask(afterRaid1())).toBeNull();
+  });
+});
+
+describe('the lead\'s audit A26: the Town never hides a building the tour visits', () => {
+  it('Head Office stands from b5 (GO sends the player there to train Might); the Blacksmith from the clear', async () => {
+    const { hubCards, hubShown } = await import('../src/v04/ui/town/hub');
+    const shown = (c: CompanyState) => hubShown(c, hubCards(c, 0, '2026-12-27')).map(h => h.id);
+    const at = (c: CompanyState, beat: string): CompanyState => ({ ...c, intro: { ...c.intro!, beat: beat as never } });
+    const c = afterRaid1();
+    expect(shown(at(c, 'b4'))).not.toContain('headoffice');
+    expect(shown(at(c, 'b5'))).toContain('headoffice');
+    expect(shown(at(c, 'b8'))).not.toContain('blacksmith');
+    const cleared = { ...at(c, 'b9'), dungeons: c.dungeons.map(d => (d.n === 1 ? { ...d, cleared: true } : d)) };
+    expect(shown(cleared)).toEqual(expect.arrayContaining(['headoffice', 'blacksmith']));
   });
 });
