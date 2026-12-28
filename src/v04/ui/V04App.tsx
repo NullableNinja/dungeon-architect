@@ -169,6 +169,8 @@ export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boole
     saved.board = cleanBoardPref(saved.board); // v0.12 Settings › Board
     // The lead (Tommy: "1× is daunting" in battle): `speed` is the board's; fights have `battleSpeed` (default 2×). A save from
     // before the split keeps its board speed and fights at max(old speed, 2×).
+    // The lead (Tommy): the board has 1× and 2× only; a stored board 4× becomes 2× (its fights keep the 4×, below).
+    saved.speed = typeof raw.speed === 'number' && raw.speed > 2 ? 2 : saved.speed;
     saved.battleSpeed = typeof raw.battleSpeed === 'number' && Number.isFinite(raw.battleSpeed) && raw.battleSpeed > 0 ? raw.battleSpeed : defaultBattleSpeed(typeof raw.speed === 'number' ? raw.speed : 1);
     saved.motion = cleanMotion(saved.motion); // Package D: Settings › Motion; unset follows the OS
     // Doc 77: Settings › Music (a save from before music has neither key: on, at the low default volume)
