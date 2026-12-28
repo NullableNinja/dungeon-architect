@@ -15323,4 +15323,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-e6-049 — merge claude/v1-ui round 70 into claude/v1-e6 (the lazy post-clear on top)
 - Date: 2026-12-28 UTC. Actor: Claude (E6 session), for I1.
 - Only the ledger conflicted. Against round 70: entry JS −930, all CSS −75.
-- Evidence: tsc 0; vitest 4611 passed / 0 failed; e2e 329 passed, plus 1 perf-budget load flake that passes alone (6/6). [Work log](worklogs/claude/20261228-claude-v1-e6-049.md).
+- Evidence: tsc 0; vitest 4611 passed / 0 failed; e2e 329 passed, plus 1 perf-budget load flake that passes alone (1/1, median 140 ms). [Work log](worklogs/claude/20261228-claude-v1-e6-049.md).
+
+<!-- change: 20261228-claude-v1-e6-050 -->
+### 20261228-claude-v1-e6-050 — e6-049's evidence corrected
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session).
+- The perf-budget "raid from 20h" test alone: 1/1, median 140 ms (budget 200), max 152 ms (ceiling 300). e6-049 said "6/6", written before the rerun finished. [Work log](worklogs/claude/20261228-claude-v1-e6-050.md).
