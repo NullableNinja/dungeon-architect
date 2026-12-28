@@ -9,7 +9,7 @@ export const actClosed = (h: HubCard): boolean => h.locked === TAVERN_ACT1 && fe
 /** The notice's words ("Under new management"). */
 export const closedNotice = TAVERN_ACT1.split(' · ')[0]!;
 /** The art a building draws: its own facade, else the lot as a stand-in with its name on the board. */
-export const artOf = (h: HubCard): string => (actClosed(h) ? artIdOf(h.art) : h.locked ? 'lot' : stageArtId(artIdOf(h.art), h.lv?.level)); // BL1 (v1-build): the facade for the building's level
+export const artOf = (h: HubCard): string => (actClosed(h) ? artIdOf(h.art) : h.locked ? 'lot' : stageArtId(artIdOf(h.art), h.lv?.level)); // v1-build BL1: the facade for the building's level
 /** The Mixer and S5 facades stand in until their files land. */
 export const standIn = (h: HubCard): boolean => !h.locked && (h.art === 'lot' || standsIn(h.art));
 /** An action's button text, with its price. */

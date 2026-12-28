@@ -477,7 +477,7 @@ describe('docs/93: the compact Town (hero facade, a line of tabs, one detail car
     expect(document.querySelector('.tw.is-compact')).toBeTruthy();
     expect(document.querySelector('.tw-hub')).toBeNull();
     expect(tabs().map(t => t.getAttribute('data-hub-tab'))).toEqual(ids(c));
-    expect(tabs().map(t => t.querySelector('.tw-tab-label')!.textContent)).toEqual(ids(c).map(id => ({ dungeons: 'Dungeons', mixer: 'Mixer', tavern: 'Tavern', blacksmith: 'Forge', headoffice: 'Office', noticeboard: 'Notices', store: 'Store' } as Record<string, string>)[id] ?? hub(c, id).name)); // I2: a place without a short label (A1's Events) shows its name
+    expect(tabs().map(t => t.querySelector('.tw-tab-label')!.textContent)).toEqual(ids(c).map(id => ({ dungeons: 'Dungeons', mixer: 'Mixer', tavern: 'Tavern', blacksmith: 'Forge', headoffice: 'Office', noticeboard: 'Notices', store: 'Store', events: 'Events' })[id]));
     expect(document.querySelectorAll('[role="tabpanel"]')).toHaveLength(1);
     expect(panel().getAttribute('aria-labelledby')).toBe(`tw-tab-${selected()}`);
     expect(tabs().every(t => t.getAttribute('aria-controls') === 'tw-panel')).toBe(true);
