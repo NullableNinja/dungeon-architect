@@ -221,11 +221,14 @@ export function capacity(d: DungeonState, post: Post, who: SlotsFor): number {
   if (!tile || tile.kind !== 'minion_room') fail('That tile is not a minion room.');
   return roomSlots(tile!.level) + extra.roomSlots;
 }
-export const withoutMonsters = (d: DungeonState, uids: string[]): DungeonState => ({
-  ...d,
-  rooms: Object.fromEntries(Object.entries(d.rooms).map(([k, v]) => [k, v.filter(u => !uids.includes(u))])),
-  bosses: { mini: d.bosses.mini.filter(u => !uids.includes(u)), mid: d.bosses.mid.filter(u => !uids.includes(u)), final: d.bosses.final.filter(u => !uids.includes(u)) },
-});
+export const withoutMonsters = (d: DungeonState, uids: string[]): DungeonState => {
+  const gone = new Set(uids); // Q2 perf (full crews): a Set, not `includes` per posted monster (same result)
+  return {
+    ...d,
+    rooms: Object.fromEntries(Object.entries(d.rooms).map(([k, v]) => [k, v.filter(u => !gone.has(u))])),
+    bosses: { mini: d.bosses.mini.filter(u => !gone.has(u)), mid: d.bosses.mid.filter(u => !gone.has(u)), final: d.bosses.final.filter(u => !gone.has(u)) },
+  };
+};
 const replaceDungeon = (c: CompanyState, d: DungeonState): CompanyState => ({ ...c, dungeons: c.dungeons.map(x => (x.n === d.n ? d : x)) });
 const raidHere = (c: CompanyState, n: number) => c.raid !== null && c.raid.dungeon === n;
 /** v0.6 §14: the raided dungeon can be restaffed between rolls, never while a fight is on. */
@@ -235,11 +238,12 @@ const FIGHT_LOCK = 'Stations are locked during a fight.';
 /** Station monsters at one post. A monster guards one post in one dungeon: it leaves wherever it was. */
 export function station(c: CompanyState, n: number, post: Post, uids: string[]): CompanyState {
   const target = dungeonOf(c, n);
-  if (new Set(uids).size !== uids.length || uids.some(uid => !c.monsters.some(m => m.uid === uid))) fail('Unknown or repeated monster.');
+  const owned = new Set(c.monsters.map(m => m.uid)); // Q2 perf: one pass (same test as `some` per uid)
+  if (new Set(uids).size !== uids.length || uids.some(uid => !owned.has(uid))) fail('Unknown or repeated monster.');
   if (uids.some(uid => endlessHolds(c, uid))) fail(ENDLESS_HOLD_LINE); // E2: held by the Endless Dungeon
   if (uids.length > capacity(target, post, c)) fail(`Only ${capacity(target, post, c)} slot(s) at that post.`);
   const busy = c.raid ? [c.raid.dungeon] : [];
-  for (const uid of uids) { const at = postOf(c, uid); if (at && at.n !== n && busy.includes(at.n)) fail('That monster is defending a raid in progress.'); }
+  if (busy.length) for (const uid of uids) { const at = postOf(c, uid); if (at && at.n !== n && busy.includes(at.n)) fail('That monster is defending a raid in progress.'); } // Q2 perf: no raid, nothing to check
   if (fightHere(c, n)) fail(FIGHT_LOCK);
   let next: CompanyState = { ...c, dungeons: c.dungeons.map(d => withoutMonsters(d, uids)) };
   // v0.7b divisions: one post across ALL divisions, so the monster also leaves any parked division's track.

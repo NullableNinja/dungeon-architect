@@ -43,8 +43,12 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     await page.setViewportSize({ width: w, height: h });
     await boot(page, '8h');
     await selectRoom(page, 'Dungeons');
-    const back = button(page, /^back to the dungeon$/i); if (await back.isVisible().catch(() => false)) await back.tap();
-    await expect(page.locator('[data-board-first] .bs-stage')).toBeVisible({ timeout: 20_000 }); // the board mounts as a transition (slow under full load)
+    // The 8 h save's last raid ends on its statement, which can open a moment after the room does (I1: under the full run
+    // the statement came up after the check and the board never showed): wait for the statement or the board.
+    const back = button(page, /^back to the dungeon$/i), stage = page.locator('[data-board-first] .bs-stage');
+    await expect(back.or(stage).first()).toBeVisible({ timeout: 20_000 });
+    if (await back.isVisible().catch(() => false)) await back.tap();
+    await expect(stage).toBeVisible({ timeout: 20_000 }); // the board mounts as a transition (slow under full load)
     await boardSettled(page);
     const m = await measure(page);
     info.annotations.push({ type: 'plates', description: m.plates.map(p => `${p.name} ${Math.round(p.l)},${Math.round(p.t)} ${Math.round(p.w)}×${Math.round(p.h)}`).join(' | ') });

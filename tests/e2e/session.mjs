@@ -334,10 +334,14 @@ export const tapsCovered = (page, { centres = false, art = false } = {}) => page
 }, [centres, art]);
 
 export async function boardSettled(page, timeout = 10_000) {
+  // The board mounts as a transition (slow under the full parallel run): wait for it first, or an empty board reads as
+  // never settled and this returns early at its timeout, unsettled (I1, round 73).
+  await page.locator('.bs-stage .bs-plane').first().waitFor({ state: 'attached', timeout: 20_000 }).catch(() => {});
   let last = '', same = 0;
   const end = Date.now() + timeout;
   while (Date.now() < end && same < 2) {
-    const now = await page.evaluate(() => [...document.querySelectorAll('.bs-plane, .bs-token, .bs-room, button[data-choice]')].map(e => e.style.transform).join('|')).catch(() => '');
+    // Positions and sizes (a plate re-measured once a late web font loads grows in place: I1), after the fonts are in.
+    const now = await page.evaluate(() => document.fonts.ready.then(() => [...document.querySelectorAll('.bs-plane, .bs-token, .bs-room, button[data-choice]')].map(e => `${e.style.transform}/${e.offsetWidth}x${e.offsetHeight}/${e.style.pointerEvents}`).join('|'))).catch(() => '');
     same = now && now === last ? same + 1 : 0; last = now;
     await page.waitForTimeout(120);
   }
