@@ -49,7 +49,7 @@ describe('the flatHires refill after Bring your stars', () => {
   });
   it('registered with flatHires on: every desk the stars left is filled with free commons, at no gold', () => {
     setFeature('flatHires', true);
-    registerStarRefill(refillStarDesks);
+    registerStarRefill(refillStarDesks); // H1 h1-052: the refill comes through the hook (main.tsx registers it)
     const after = bringStars(c, 2, NOW);
     expect(stationedIn(after.dungeons[1]!).length).toBeGreaterThan(0);
     expect(emptyDesksIn(after, 1)).toBe(0);
@@ -84,7 +84,7 @@ describe('the Bring your stars button', () => {
   });
   it('one tap brings the stars (H1\'s bringStars) and reports the line', () => {
     setFeature('flatHires', true);
-    registerStarRefill(refillStarDesks);
+    registerStarRefill(refillStarDesks); // H1 h1-052: the refill comes through the hook (main.tsx registers it)
     let state = c, line = '';
     const act: Act = fn => { state = fn(state); };
     const el = document.createElement('div'); document.body.appendChild(el);

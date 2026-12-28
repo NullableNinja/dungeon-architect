@@ -15534,6 +15534,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; vitest 4590 passed, 0 failed (one earlier run had 2 load-timing failures in v10-navigation that passed alone 22/22 twice and on the rerun); LONG_GUARDS 62/62; G3 default and best-forward with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-051.md).
 
+<!-- change: 20261228-claude-v1-s5-081 -->
+### 20261228-claude-v1-s5-081 — S5 (S2's item 5): the token-motion module for the raid board (hop arc and squash, the lap's sink and drop-in, landing dust, the fight beat); call sites wait on S2
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Not mounted yet (bundle unchanged). [Work log](worklogs/claude/20261228-claude-v1-s5-081.md).
+
+<!-- change: 20261228-claude-v1-s5-082 -->
+### 20261228-claude-v1-s5-082 — S5: the CEO two-phase Site Visit spec is deterministic under load (4× fight, every banner recorded as it mounts)
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Spec only. Phone: 3/3 with --repeat-each=3 --workers=3; the whole site-visit spec 6/6. [Work log](worklogs/claude/20261228-claude-v1-s5-082.md).
 <!-- change: 20261227-claude-v0367-live-001 -->
 ### 20261227-claude-v0367-live-001 — v0.36.7 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.7 release verification, branch claude/focused-ptolemy-0g8hln.
@@ -15867,3 +15874,28 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v03611-live-001 — v0.36.11 verified live
 - Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.11 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 956fe2dc (bundle index-CnGlY9xu.js) after 100 s. Live phone smoke: 135 passed .
+<!-- change: 20261228-claude-h1-056 -->
+### 20261228-claude-h1-056 — The free-common floor is the best free common right now, probed without hiring (S3's s3-068)
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on S3's two findings after h1-053. The lead kept the rule: "a star beats the best monster you could get free right now".
+- S3's findings:
+  - S3's refill now hires, each time, the stronger of the board's best free seat and the best common type. h1-053's floor took the types only when no seat was free, so it could read under what the refill hires.
+  - h1-053 probed by hiring. Under flatHires a 0-price hire throws when no desk waits, so with full desks the floor fell to -1 and everyone counted as a star.
+- engine/staffing.ts `freeCommonPower`:
+  - the max over the board's free seats (their offer identity and rarity) and every common type, at `recruitLevel(c, 'tavern')`;
+  - probed with `monsterPower` on a probe monster, no hire. That's S3's s3-068 version; S3 removed theirs, so this is the only one.
+  - Still cached per company; refill.ts stays lazy.
+- Evidence:
+  - tests/h1-post-clear: the floor equals that max on the h1-clear save (209, ogre_bouncer, where h1-053 read 170), and stays above 0 with every desk full. The star moves and the "Staff <dungeon>" tests still pass.
+  - tsc 0; vitest 4594 passed, 0 failed; LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-056.md).
+
+<!-- change: 20261228-claude-h1-057 -->
+### 20261228-claude-h1-057 — Merge v1-build c57e8fcb (v0.36.10) into v1-h1; S3's Bring your stars test registers the refill hook (as on claude/v1-s3)
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on I2's report. I2 reverted h1-052 to h1-054 on v1-features (6998e4b1) because `tests/s3-bring-stars.test.tsx` failed 2/7 with them (`emptyDesksIn(after, 1)` 11).
+- Cause: v1-build carries S3's h1-051-era copy of that test ("nothing to register"). Since h1-052 the refill comes through `registerStarRefill`, which main.tsx registers while `flatHires` is on, and the test never registered it. The game was not affected: main.tsx on the merge registers it.
+- tests/s3-bring-stars.test.tsx (S3's file, told): `registerStarRefill(refillStarDesks)` in the two cases, a reset in `afterEach`, and "every hire is posted" now counts Dungeon 2's leftover desks (the lead's h1-053 ruling). These lines are identical to S3's current version on claude/v1-s3; S3's newer test of the stronger-free-common refill stays on v1-s3.
+- Ledger conflict: v1-build's entries first, then v1-h1's.
+- Evidence:
+  - s3-bring-stars, h1-post-clear and h1-ready-next 25/25;
+  - tsc 0; vitest 4620 passed, 0 failed; LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 330 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-057.md).
