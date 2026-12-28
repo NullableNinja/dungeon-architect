@@ -16042,3 +16042,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - marcus.ts takes Q2's side with H1's seedBuildings. Entry JS 564,124 (+499).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,654 passed, 0 failed on the second run (first run 1 v10-navigation load flake); e2e 380 passed, 1 failed (s2-taps-clear); a11y ×3 63 passed. raid-room:81 is still intermittent under load (3 in 5 right after a11y, 0 in 30 after), reported to S2. [Work log](worklogs/claude/20261228-claude-v1-i1-081.md).
+<!-- change: 20261228-claude-v03612-live-001 -->
+### 20261228-claude-v03612-live-001 — v0.36.12 verified live
+- Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.12 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 20f3ec4a (bundle index-Vdq4ixae.js) after 90 s. Live phone smoke: 135 passed .
