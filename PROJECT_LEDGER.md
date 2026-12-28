@@ -15624,3 +15624,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-i1-076 — main.tsx (lead-owned): S3's flatHires refill registration re-added (h1-052 restores registerStarRefill; round 71's removal had won the merge)
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`.
 - S3's two statements verbatim; refill.ts stays lazy. tsc 0; s3-bring-stars, h1-post-clear and h1-buildings-lazy 22 passed (the Basement stays staffed). [Work log](worklogs/claude/20261228-claude-v1-i1-076.md).
+
+<!-- change: 20261228-claude-v1-i1-077 -->
+### 20261228-claude-v1-i1-077 — I1: v1-build 5d93a468, S7 681f1f6f (townCompact live), E6 57a9ff59 (lazy post-clear), H1 636fab64, S3 dc777781, S2 00640ec2 and S5 a55d288e merged; new e2e: every overlay closes by Back, Town and the scrim
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- S2's Best-fix wrap rule restored (s2-incident-fit). i1-overlay-exits covers 7 overlays × 3 exits. Entry JS 562,345 (−105). All CSS 152,477 (−142).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,631 passed, 0 failed; e2e phone + small + small740 356 passed, with the 7 failures fixed (24/24 on rerun), 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-077.md).
