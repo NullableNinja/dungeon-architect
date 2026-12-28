@@ -15937,3 +15937,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-town-097 — redesign C step 1 captures (Town Today list and receipt)
 - Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7). `docs/town-redesign/shots/today-{8h,20h}-{390,360}.webp` from a `VITE_PREVIEW=1` build at head 312cb2c12 (saves 8h/20h, DSF 2): Today with three rows (GO mark on the first only), the "Held · While you were away" receipt line, dots on tabs and arrows, facade chip. Measured: no text under 12 px, no overflow, no page errors; scene 236 px (390) and 207 px (360). The 8h shot shows K1's level-up toast passing over the header.
 - [Work log](worklogs/claude/20261228-claude-v1-town-097.md).
+
+<!-- change: 20261228-claude-v1-town-098 -->
+### 20261228-claude-v1-town-098 — revert my `redesignC` line (3cd7b2e3e) in favour of S2's canonical one
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction: "drop your own features.ts commit 3cd7b2e3e and merge v1-ui once I1 lands S2's canonical line (5ee96341f, placed right after flatHires), so there's one identical line everywhere." Branch rules forbid rewriting history, so this is a revert of the features.ts line only (the -094 ledger entry and work log stay as history); the merge of v1-ui in -099 brings S2's line back. Lead-owned file, own commit.
+- [Work log](worklogs/claude/20261228-claude-v1-town-098.md).
