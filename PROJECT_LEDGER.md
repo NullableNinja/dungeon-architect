@@ -15345,3 +15345,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-068 -->
 ### 20261228-claude-v1-s2-068 — S2 (audit): B14 tile tooltips only when asked (long press, Tab); A42 one odds selector (HUD and Incident Report agree); B02 a statement is filed once left by any route; A16 rechecked and closed
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's audit list. B09 was s2-064. [Work log](worklogs/claude/20261228-claude-v1-s2-068.md).
+
+<!-- change: 20261228-claude-v1-s2-069 -->
+### 20261228-claude-v1-s2-069 — S2 (v0.36.11 blocker): a11y:144 off-board tap boxes clipped away (no stacked boxes at the board edge); s2-taps-clear asserts a settled raid board keeps every tile button's target clear
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's top priority (DEMO-1, S5's probe). [Work log](worklogs/claude/20261228-claude-v1-s2-069.md).

@@ -406,7 +406,7 @@ type Placed = { el: HTMLElement; wx: number; wy: number; size: number; anchor: A
  * while its badges (their own z-index) paint over them. Stand-ups take no pointer events, so taps still reach the boxes.
  */
 export const LAYER = { stand: 1000, badge: 2000, face: 2400, plate: 3000, label: 3200 } as const; // face: a posted monster's portrait on its tile (boardLayers.css), over every badge
-export function placeStyle(c: Camera, wx: number, wy: number, size: number, anchor: Anchor, view: { w: number; h: number; pinPlates?: boolean }): { transform: string; width?: number; height?: number; zIndex: number; hidden: boolean; left?: number; top?: number; px?: number; py?: number } {
+export function placeStyle(c: Camera, wx: number, wy: number, size: number, anchor: Anchor, view: { w: number; h: number; pinPlates?: boolean }): { transform: string; width?: number; height?: number; zIndex: number; hidden: boolean; off?: boolean; left?: number; top?: number; px?: number; py?: number } {
   const s = project(c, wx, wy);
   const hidden = c.persp - s.z < 120 || s.x < -160 || s.x > view.w + 160 || s.y < -220 || s.y > view.h + 260;
   const z = Math.round(s.y);
@@ -421,7 +421,11 @@ export function placeStyle(c: Camera, wx: number, wy: number, size: number, anch
     const top = s.y - h / 2, left = s.x - w / 2;
     const y = s.y < 0 ? Math.min(top, -h) : s.y > view.h ? Math.max(top, view.h) : top < 0 ? 0 : top + h > view.h && view.h >= h ? view.h - h : top;
     const x = s.x < 0 ? Math.min(left, -w) : s.x > view.w ? Math.max(left, view.w) : left < 0 ? 0 : left + w > view.w && view.w >= w ? view.w - w : left;
-    return { transform: `translate(${r2(x)}px, ${r2(y)}px)`, left: r2(x), top: r2(y), width: Math.round(w), height: Math.round(h), zIndex: z, hidden }; // zIndex: the row (--bs-row), no z of its own
+    // S2 (a11y:144): a box put wholly outside is clipped to nothing as well (the sr-only pattern). The stage's own clip
+    // still let axe count two stacked off-board boxes at its right edge as on screen; clipped, nothing hit-tests them,
+    // yet Tab and a screen reader still reach them, and focusing one pans the camera, which brings it back on the board.
+    const off = s.x < 0 || s.x > view.w || s.y < 0 || s.y > view.h;
+    return { transform: `translate(${r2(x)}px, ${r2(y)}px)`, left: r2(x), top: r2(y), width: Math.round(w), height: Math.round(h), zIndex: z, hidden, off }; // zIndex: the row (--bs-row), no z of its own
   }
   // A name plate stays whole on screen (clamped to the viewport's sides). Raid room: it sits under the party and the
   // stops' tap targets (their markers and step coins read over it), so a plate never covers a stop.
@@ -549,7 +553,8 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       if (st.left !== undefined) { // a tap box: no transform, no z (its badges carry their own; see LAYER)
         p.el.style.left = `${st.left}px`; p.el.style.top = `${st.top}px`; p.el.style.transform = ''; p.el.style.zIndex = '';
         p.el.style.setProperty('--bs-row', String(st.zIndex));
-        if (!st.hidden && st.width !== undefined) stops.push({ l: st.left, t: st.top!, r: st.left + st.width, b: st.top! + st.height! });
+        p.el.style.clipPath = st.off ? 'inset(50%)' : '';
+        if (!st.hidden && !st.off && st.width !== undefined) stops.push({ l: st.left, t: st.top!, r: st.left + st.width, b: st.top! + st.height! });
       } else { p.el.style.transform = st.transform; p.el.style.zIndex = String(st.zIndex); }
       if (st.width !== undefined) { p.el.style.width = `${st.width}px`; p.el.style.height = `${st.height}px`; }
       p.el.style.opacity = st.hidden ? '0' : '';
@@ -635,7 +640,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   const at = (wx: number, wy: number, size: number, anchor: Anchor): CSSProperties => {
     const st = placeStyle(cam.current!, wx, wy, size, anchor, pinView);
     const box = st.left !== undefined ? { left: st.left, top: st.top, ['--bs-row' as string]: st.zIndex } : { transform: st.transform, zIndex: st.zIndex };
-    return { ...box, ...(st.width !== undefined ? { width: st.width, height: st.height } : {}), ...(st.hidden ? { opacity: 0 } : {}) };
+    return { ...box, ...(st.width !== undefined ? { width: st.width, height: st.height } : {}), ...(st.hidden ? { opacity: 0 } : {}), ...(st.off ? { clipPath: 'inset(50%)' } : {}) };
   };
   useLayoutEffect(() => { write(); });
 
