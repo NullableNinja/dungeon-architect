@@ -12,7 +12,6 @@ import { dungeonOf, gatesFor, isRunBoard, layoutOf } from '../engine/dungeon';
 import { BOARD_ASPECT, branchLabel, reachableTiles, walk } from '../engine/board';
 import { bestFork, bestNudge, nudgeLandings } from '../engine/forkChoice';
 import { doorTurn, memoChoices, nudgeChoices, pendingDie } from '../engine/raid'; // v0.9 WP-02; v0.12 doorTurn
-import { forkTags as forkTagsOf, nudgeChoices as boardNudgeChoices } from './raid/boardChoices'; // S2 × S7 (docs/96): decisions on the board
 import { applyRecommendedStance, battleStance, battleStanceOptions, lockBattleStance, redTapeStunTarget } from '../engine/raid'; // v0.10 battle controls; R-039
 import { STANCE_TEXT } from '../engine/battleControls'; // v1.0 UX pass 2 (#14)
 import { isUnlocked } from '../engine/unlocks';
@@ -24,6 +23,7 @@ import { abbreviate } from '../engine/format';
 import { Odometer } from './system/Odometer'; // Package D §6: the raid wallet rolls
 import { RaidDie, rollTiming, stepMs, useHoldToRoll } from './dice/RaidDie'; // Package D §8: roll to landing
 import { BATTLE_SPEEDS, defaultBattleSpeed } from './raid/battleSpeed'; // the lead: the fights' own speed
+import { forkTags as forkTagsOf, nudgeChoices as boardNudgeChoices } from './raid/boardChoices'; // S2 × S7 (docs/96): decisions on the board
 import { reducedMotion } from './system/feel';
 import { DIRECTIVES } from '../engine/boardMeeting'; // v1.0 R-061
 import { abandonRaid, leavePreview, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, partyWinded, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
@@ -36,8 +36,7 @@ import { Coach } from './help/Coach';
 import { HeatMeter, ParcelCounter } from './Divisions';
 import { RaidMenu, RaidModeChip, RaidModeSheet, RaidSpeedChip, RaidSpeedSheet } from './raid/RaidChrome';
 import { RaidOverlaySlot, raidChromeHidden } from './raid/hooks';
-import { DOORS_COPY, PIP, introAllows } from '../engine/intro';
-import { firstRaidPending } from '../engine/firstSession'; // E6: a new player's first raid has no party line (Pip owns it) // E6: the Dungeon 1 walkthrough opens HUD parts beat by beat (true outside it) // S2: hook points for E6 (coach marks, hidden chips) and E3 (board overlays)
+import { DOORS_COPY, PIP, introAllows } from '../engine/intro'; // E6: the Dungeon 1 walkthrough opens HUD parts beat by beat (true outside it) // S2: hook points for E6 (coach marks, hidden chips) and E3 (board overlays)
 import './raid/raidHud.css';
 import { KitButton, Num, kitNum } from './kit'; // K1's kit: numbers with the suffix drawn heavier
 import { WalletSheet } from './shell/Hud'; // K1: the wallet sheet behind every gold +
@@ -165,8 +164,8 @@ export const bestBranch = (company: CompanyState, r: RaidState): number => bestF
 export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed: battleProp, onBattleSpeed, autopilot, onAutopilot, onHQ = () => {} }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void;
   /** The lead (Tommy: "1× is daunting" in battle): fights have their own speed (settings `battleSpeed`, default 2×); `speed` is the board's. */
   battleSpeed?: number; onBattleSpeed?: (s: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void; onHQ?: () => void }) {
-  // E6 (the lead, 2026-12-27): the walkthrough's board runs at 1× (the fastest board speed it allows); the player's own
-  // setting is never written and applies again after it. Battles keep their own speed (2× by default). (DEMO-1: re-applied in the v0.36.6 merge)
+  // E6 (the lead, 2026-12-27): the walkthrough's raids run at 1× (the fastest board speed it allows); the player's own
+  // setting is kept untouched and applies again once the walkthrough ends.
   const speed = Math.max(...boardSpeeds(company).filter(v => v <= speedPref), 1);
   // The lead (Tommy): the board is 1× or 2×; a saved faster pace steps down and is saved so (docs/96's calm band did this
   // while the board still had 4×; boardSpeeds now caps it, so the step-down is written back here).
@@ -427,7 +426,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     {calm ? <><Suspense fallback={<section className="rc-band" aria-label="Raid status" />}>{/* S7 docs/96: the status band, two lines (its own chunk) */}
       <CalmBand company={company} act={act} r={r} run={run} ahead={aheadShort} title={raidTitle} redTape={introAllows(company, 'red_tape')} event={eventRaidOn(company)}
         partyOpen={partyOpen} onParty={() => setPartyOpen(true)} onThreat={() => setThreatOpen(true)} onLeave={() => setLeaving(true)} d={d}
-        speed={speed} stored={speedPref} onSpeed={onSpeed} speeds={hidden.speed ? [] : boardSpeeds(company)} /></Suspense>
+        speed={speed} onSpeed={onSpeed} speeds={hidden.speed ? [] : boardSpeeds(company)} /></Suspense>
       <PartyPanel r={r} run={run} open={partyOpen} setOpen={setPartyOpen} drawerOnly />
     </> : <>
     {/* S2 HUD line 0: back, the raid's title, the wallet and the raid menu */}
@@ -485,7 +484,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     {/* v0.8 WP-04: the forks and cards explainers moved to Home's calm queue (help/seen.ts). */}
     {/* S2 dock: Autopilot · Roll · Speed (Leave moved to the raid menu); S7 docs/96 (calm): Autopilot · Roll, or one prompt line */}
     {calm ? <Suspense fallback={<div className="v5-raid-controls s2-dock">{autoChip}{rollButton}</div>}><CalmAction moment={{ nudge: phase.kind === 'nudge', fork: forkOptions.length > 0 && !big, cards: settled && level < 3 && (r.stage === 'pick' || r.stage === 'build' || r.stage === 'memo') }} auto={autoChip} roll={rollButton} /></Suspense>
-    : <div className="v5-raid-controls s2-dock">{autoChip}{rollButton}{hidden.speed ? <span className="s2-dock-gap" /> : <RaidSpeedChip speed={speed} open={speedOpen} onOpen={() => setSpeedOpen(true)} /* the lead (Tommy): no board 4×, so no "Try 4×" hint (S2 s2-055) */ />}</div>}
+    : <div className="v5-raid-controls s2-dock">{autoChip}{rollButton}{hidden.speed ? <span className="s2-dock-gap" /> : <RaidSpeedChip speed={speed} open={speedOpen} onOpen={() => setSpeedOpen(true)} /* the lead (Tommy): no board 4×, so no "Try 4×" hint */ />}</div>}
     {modeOpen && <RaidModeSheet open={modeOpen} onClose={() => setModeOpen(false)} options={AUTOPILOT.filter(a => autopilotOpen(company, a.id))} value={autopilot} onChoose={onAutopilot} speed={speed} onSpeed={onSpeed} speeds={calm ? boardSpeeds(company).filter(v => v <= 2) : boardSpeeds(company)}
       note={redTapeRaid(r) && autopilot !== 'off' ? (level === 1 ? 'Keeps every roll as it comes.' : 'Spends Red Tape when a nudge lands better.') : ''} />}
     {/* Q3 perf: the pop-overs mount only while open */}
@@ -507,7 +506,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     <LeaveConfirm company={company} open={leaving} onStay={() => setLeaving(false)} onLeave={() => { setLeaving(false); act(abandonRaid); }} />
     {/* v1 juice R-027: a champion's intro card comes first; the Incident Report follows */}
     {champUp && <ChampionIntro company={company} r={r} auto={level >= 3} speed={speed} onDone={() => setChampion(false)} onHand={() => onAutopilot('roll')} />}
-    {battleUp && r.battle && <BattleOverlay company={company} r={r} d={d} act={act} speed={battleSpeed} onSpeed={setBattleSpeed} intro={intro} manual={level === 0} startFight={startFight} resolve={resolve} drawerOpen={drawerOpen} />}
+    {battleUp && r.battle && <BattleOverlay company={company} r={r} d={d} act={act} speed={battleSpeed} onSpeed={setBattleSpeed} hideSpeed={hidden.speed} intro={intro} manual={level === 0} startFight={startFight} resolve={resolve} drawerOpen={drawerOpen} />}
     <ManageDrawer company={company} act={act} n={r.dungeon} target={manage} onClose={() => setManage(null)} />
     {big && <BigCallCard key={forkKey(r)} company={company} r={r} auto={level >= 2} onChoose={takeBigCall} />}{/* v1.0 UX pass 2: the Big Call */}
     {settled && r.stage === 'pick' && level < 3 && <PickOverlay company={company} r={r} act={act} />}
@@ -544,8 +543,8 @@ export function battleStake(r: RaidState, run = false): { head: string; text: st
 }
 
 /** S2: the battle overlay: title, the stake line, the fight, and the dock (Speed chip · Skip to the result). */
-function BattleOverlay({ company, r, d, act, speed, onSpeed, intro, manual, startFight, resolve, drawerOpen }: {
-  company: CompanyState; r: RaidState; d: ReturnType<typeof dungeonOf>; act: Act; speed: number; onSpeed: (s: number) => void; intro: boolean; manual: boolean; startFight: () => void; resolve: () => void; drawerOpen: boolean;
+function BattleOverlay({ company, r, d, act, speed, onSpeed, hideSpeed = false, intro, manual, startFight, resolve, drawerOpen }: {
+  company: CompanyState; r: RaidState; d: ReturnType<typeof dungeonOf>; act: Act; speed: number; onSpeed: (s: number) => void; hideSpeed?: boolean; intro: boolean; manual: boolean; startFight: () => void; resolve: () => void; drawerOpen: boolean;
 }) {
   const [speedOpen, setSpeedOpen] = useState(false);
   const kind = r.context?.kind === 'boss' ? GATE_LABEL[r.context.gate] + ' fight' : 'Room fight';
@@ -557,13 +556,13 @@ function BattleOverlay({ company, r, d, act, speed, onSpeed, intro, manual, star
     {/* v0.10 */}{intro && <BattleIntro company={company} act={act} manual={manual} onFight={startFight} speed={speed} hold={drawerOpen} />}
     <Suspense fallback={null}><BattleView paused={intro} battle={r.battle!} speed={speed} onDone={resolve} panel={{ stance: isUnlocked(company, 'stances') ? STANCE_TEXT[battleStance(company)].name : null }} /* v1.0 UX pass 2 (#14) */ theme={dungeonKit(d.theme, activeDivision(company))} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} scene={{ dungeon: r.dungeon, tile: r.context?.kind === 'room' ? r.context.tile : undefined }} /* docs 56/57: this room's scene */ evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} /></Suspense>
     <div className="v4-battle-controls s2-battle-dock">
-      <span className="s2-battle-speed">
+      {hideSpeed ? <span className="s2-dock-gap" /> : <span className="s2-battle-speed">
         <button type="button" className="rr-mode-chip s2-chip" data-coach="battle.speed" data-intro="speed" data-battle-speed={speed} aria-haspopup="true" aria-expanded={speedOpen} aria-label={`Battle speed ${speed}×`} onClick={() => setSpeedOpen(o => !o)}><small>Battle</small><b>{speed}×</b></button>
         {speedOpen && <span className="s2-pop" role="group" aria-label="Battle speed">
           <small>Faster never changes the result.</small>
           <span className="rr-seg">{BATTLE_SPEEDS.map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => { onSpeed(v); setSpeedOpen(false); }}>{v}×</button>)}</span>
         </span>}
-      </span>
+      </span>}
       <button type="button" className="v4-secondary s2-skip" data-coach="battle.skip" onClick={resolve}>Skip to the result</button>
     </div>
   </div>;

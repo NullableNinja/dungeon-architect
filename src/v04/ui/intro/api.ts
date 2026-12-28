@@ -45,6 +45,8 @@ export const ROOM_SELECTORS: Partial<Record<CoachTarget, readonly string[]>> = {
   'win-banner': ['[data-win-banner]'], // S5's quiet-win banner
   'room-fill': ['.v6-staff-picker .v6-picker-head .v4-secondary:not([disabled])'], // ManageDrawer (no hook of its own)
   'room-save': ['.v6-staff-picker > .v4-primary:not([disabled])'], // a direct child (the "Move X here" button sits in .ux2-move)
+  'bring-stars': ['[data-bring-stars]'], // S3's action (stub until it lands: then this line simply does not show)
+  'refill-d2': ['[data-refill-desks="2"]'], // S3's Refill desks for Dungeon 2
   'go-staff': ['nav.k-gobar .k-gobar-go[data-go="staff:2"]'], // H1's post-clear row (h1-045)
   'go-hire': ['nav.k-gobar .k-gobar-go[data-go="intro-hire"]'], // GO's walkthrough task (engine/intro/go.ts)
   'go-post': ['nav.k-gobar .k-gobar-go[data-go="intro-post"]'],
