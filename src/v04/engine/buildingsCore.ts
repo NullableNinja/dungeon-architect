@@ -31,10 +31,7 @@ export interface BuildingsTable {
   start: (c: CompanyState, id: BuildingId, now: number) => CompanyState;
   /** H1 h1-043: for callers in the entry (the walkthrough, the Town cards), so they need not import the table. */
   can: (c: CompanyState, id: BuildingId, now: number) => { ok: boolean };
-  /** The next level (`title` is its BL2 name, for "Lv 3 · Casting Office"), or null at the top. */
-  next: (c: CompanyState, id: BuildingId) => { level: number; cost: number; label: string; timerMs: number; title: string } | null;
-  /** H1 h1-054 (S7's Lv chip): a level's name: the BL2 title for 2..5, the building's name at 1, the top level's past 5. */
-  title: (id: BuildingId, level: number) => string;
+  next: (c: CompanyState, id: BuildingId) => { level: number; cost: number; label: string; timerMs: number } | null;
   cardLine: (c: CompanyState, id: BuildingId, now: number) => string;
   /** H1 h1-049: the BL2 done memo of the level that opens department `id`, or null. */
   memo: (id: FeatureId) => string | null;

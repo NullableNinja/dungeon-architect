@@ -15598,3 +15598,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - on claude/v1-h1: live 2/2, preview 2/2.
   - Test-only change; vitest and the rest of e2e are unaffected (last full run at e980045d: 318 passed, 0 failed).
   - [Work log](worklogs/claude/20261228-claude-h1-055.md).
+
+<!-- change: 20261226-claude-v1-i2-081 -->
+### 20261226-claude-v1-i2-081 — I2 wiring: revert the H1 merge: h1-053 leaves Bring your stars' desks unfilled (S3's test)
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Reverted the H1 merge e218c500 (claude/v1-h1 928c383b: h1-052..h1-055). With h1-053 (bringStars: 'a star beats a free common; weaker monsters stay home') in, S3's tests/s3-bring-stars.test.tsx fails 2/7 on the merged tree: emptyDesksIn(after, 1) expected 0, got 11 (lines 55 and 95: the desks the stars left in Dungeon 1 are no longer refilled with free commons under flatHires). v1-build c57e8fcb alone passes 7/7; claude/v1-h1 has no copy of that test. h1-055 (the preview-safe raid-loop guard, test only) is cherry-picked on top. [Work log](worklogs/claude/20261226-claude-v1-i2-081.md).

@@ -5,7 +5,7 @@
 // during a raid, at 360×740 and 390×844, the bar and the slim flag flip fewer than 5 times a second, and Roll dice
 // sits above the bar whenever it shows.
 import { readFileSync } from 'node:fs';
-import { SAVE_KEY, dismissAway, expect, goButton, selectRoom, test } from './session.mjs';
+import { SAVE_KEY, dismissAway, expect, goButton, test } from './session.mjs';
 
 /**
  * The fresh fixture one win short of clearing Dungeon 1: its next raid is the Champion raid (D1's last party), where the
@@ -42,16 +42,8 @@ async function step(page) {
     ['battle', page.locator('.v10-fight-btn, .v4-battle-controls .s2-skip')],
   ]) if (await tryTap(loc)) return name;
   const go = goButton(page);
-  if (!await go.isVisible().catch(() => false) || (await go.getAttribute('aria-disabled')) === 'true') return 'wait';
-  // GO's task can be anything outside a raid (in the preview build, a Tavern hero hire or a building level). This guard
-  // is about raids, so outside one it goes where GO is Defend: the Dungeons page (session.mjs `tapDefend`).
-  const id = await go.getAttribute('data-go') ?? '';
-  if (!/^(defend|resume-raid|in-raid)/.test(id) && !await page.locator('.v5-raid').isVisible().catch(() => false)) {
-    await selectRoom(page, 'Dungeons').catch(() => {});
-    if (!/^(defend|resume-raid)/.test(await go.getAttribute('data-go') ?? '')) return 'dungeons';
-  }
-  await go.tap({ timeout: 1500 }).catch(() => {});
-  return 'go';
+  if (await go.isVisible().catch(() => false) && (await go.getAttribute('aria-disabled')) !== 'true') { await go.tap({ timeout: 1500 }).catch(() => {}); return 'go'; }
+  return 'wait';
 }
 
 /**

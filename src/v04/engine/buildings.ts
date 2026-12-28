@@ -222,13 +222,7 @@ export function levelsCompleted(prev: CompanyState, next: CompanyState): { build
 }
 
 // H1 h1-040: loaded, the table opens the entry's hooks (unlock rules, names, the grandfather rule, GO's tasks).
-/** H1 h1-054: a level's name (the Lv chip): the BL2 title for levels 2..5, the building's own name at level 1. */
-export function levelTitle(id: BuildingId, level: number): string {
-  if (level <= 1) return BUILDING_NAME[id];
-  const rows = ROWS[id];
-  return (rows.find(r => r.level === level) ?? rows[rows.length - 1]!).title;
-}
-registerBuildingsTable({ rules: BUILDING_RULES, name: BUILDING_NAME, grandfather, tasks, best: bestExpansion, start: startBuildingUpgrade, can: canUpgradeBuilding, next: nextBuildingLevel, cardLine: buildingCardLine, memo: levelDoneMemo, title: levelTitle });
+registerBuildingsTable({ rules: BUILDING_RULES, name: BUILDING_NAME, grandfather, tasks, best: bestExpansion, start: startBuildingUpgrade, can: canUpgradeBuilding, next: nextBuildingLevel, cardLine: buildingCardLine, memo: levelDoneMemo });
 
 // DEMO-1 (v0.36.5 merge): I2's registration of S3's Mixer gates (buildingGates.ts) moved here from V04App, so the table
 // stays a lazy chunk (h1-040/043): the gates register when this module loads (main.tsx, while `buildingLevels` is on).
