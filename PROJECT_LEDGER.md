@@ -15385,3 +15385,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-078 -->
 ### 20261228-claude-v1-s2-078 — S2 (redesign C step 2, behind redesignC): one label at a time. While the party moves, the board's one label is where they land ("Lands here · Hop 2", the place, its line); the next room's plate steps back to its crown
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), docs/98 rule 4. [Work log](worklogs/claude/20261228-claude-v1-s2-078.md).
+
+<!-- change: 20261228-claude-v1-s2-079 -->
+### 20261228-claude-v1-s2-079 — S2 (v0.36.14 blocker, fix to s2-071): on the Home board a boss room's plate (the post target) keeps its taps over a stop; in the raid a plate over a stop stays tap-through
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), the lead's top priority (DEMO-1: dungeons-first:153). [Work log](worklogs/claude/20261228-claude-v1-s2-079.md).

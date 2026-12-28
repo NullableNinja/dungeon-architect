@@ -342,7 +342,7 @@ export function worldOf(layout: BoardLayout, mirrored = false): World {
  * Sizes are read once per plate (12 px text never changes size with the camera).
  */
 export type Rect = { l: number; t: number; r: number; b: number };
-export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[], view: { w: number; h: number }, stops: Rect[] = [], hard: Rect[] = []): void {
+export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[], view: { w: number; h: number }, stops: Rect[] = [], hard: Rect[] = [], targets = true): void {
   if (!plates.length) return;
   const box = plates.map(p => {
     const el = p.el as HTMLElement & { _bsSize?: { w: number; h: number; k: string } };
@@ -384,16 +384,21 @@ export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[]
     // Styles only (like every frame-loop write): the leader is two CSS variables, never an attribute. Moved down, it rises
     // from the plate's top to its room; moved up, it drops from the plate's bottom (boardLayers.css, one ::before).
     b.el.style.setProperty('--bs-lt', `${lead > 0 ? -lead : Math.round(b.h)}px`); b.el.style.setProperty('--bs-lh', `${Math.abs(lead)}px`);
-    // The lead (raid-room:81): a plate never takes a stop's tap. One the settle could not keep clear of every stop (no free
-    // height in reach) still shows, but takes no pointer events while over one, so the tap goes to the stop under it. A
-    // Red Tape tag is the choice itself and keeps its taps (the tiles are not buttons while choosing).
+    // The lead (raid-room:81): in the raid a plate never takes a stop's tap. One the settle could not keep clear of every
+    // stop (no free height in reach) still shows, but takes no pointer events while over one, so the tap goes to the stop
+    // under it (keyboard focus still reaches it). A Red Tape tag is the choice itself and always keeps its taps. On the
+    // Home board (`targets`: no party) a boss room's plate is the post target and keeps its taps (the lead,
+    // dungeons-first:153: "a non-interactive plate never takes a stop's tap", not "plates never take taps").
     const l = b.x - b.w / 2, r = b.x + b.w / 2;
-    b.el.style.pointerEvents = !b.el.hasAttribute('data-choice') && stops.some(o => hits(l, r, b.y, b.y + b.h, o)) ? 'none' : '';
+    const keep = b.el.hasAttribute('data-choice') || (targets && b.el.matches(PLATE_TARGET));
+    b.el.style.pointerEvents = !keep && stops.some(o => hits(l, r, b.y, b.y + b.h, o)) ? 'none' : '';
   }
 }
 /** Bumped when a web font finishes loading: a plate measured in the fallback face is re-measured (it grows), so the
  * settle and its no-taps-over-a-stop rule work on the plate's real size (I1: raid-room:81 right after a long run). */
 let fontGen = 0;
+/** A plate that is itself a tap target (never made tap-through by the settle). */
+const PLATE_TARGET = 'button, [data-post], .tappable';
 /** How far (px) a plate may move off its room to clear the stops and the other plates. */
 const PLATE_REACH = 140;
 
@@ -598,7 +603,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     }
     { // S2 (Q3): the Whole-board button (top left, over the board) is an obstacle too, so no tag settles under it
       const zb = box.current?.parentElement?.querySelector<HTMLElement & { _bsBox?: Rect }>(':scope > .bs-zoom'); // the stage's sibling, same origin
-      settlePlates(plates, pinView, stops, zb ? [zb._bsBox ??= { l: zb.offsetLeft - 4, t: zb.offsetTop - 4, r: zb.offsetLeft + zb.offsetWidth + 4, b: zb.offsetTop + zb.offsetHeight + 4 }] : []);
+      settlePlates(plates, pinView, stops, zb ? [zb._bsBox ??= { l: zb.offsetLeft - 4, t: zb.offsetTop - 4, r: zb.offsetLeft + zb.offsetWidth + 4, b: zb.offsetTop + zb.offsetHeight + 4 }] : [], !tok.current /* Home: target plates keep their taps */);
     }
     const t = tok.current;
     if (t && tokenEl.current) {
