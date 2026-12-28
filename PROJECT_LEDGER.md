@@ -14555,3 +14555,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s5-078 -->
 ### 20261227-claude-v1-s5-078 — S5: the speaker card takes S2's party voice (Champion, Nemesis leader) and skips a bare description; one card ships (S2 drops s2-054)
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. typecheck 0; vitest 4,460 passed, 0 failed; e2e phone 6 passed. [Work log](worklogs/claude/20261227-claude-v1-s5-078.md).
+
+<!-- change: 20261228-claude-v1-i1-068 -->
+### 20261228-claude-v1-i1-068 — I1: v1-build v0.36.3 (via H1 2c983ba4), K1 438c4ea7, S2 a007da15 (not s2-054), S7 adabcb7e and S5 da2b13f2 merged as the lead's one-off; the entry headroom is now reserved
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- S5's speaker pop-up ships; S2's s2-054 does not. h1-038 stays. RaidView combines S7's calm raid, S2's boardSpeeds and S5's lazy ticker. qa-v011 dismisses the speaker card.
+- **Lead rule:** entry JS 561,886 of 575,000. The remaining headroom is reserved: further entry growth needs an equal trim, with no one-offs without the lead's explicit word.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,511 passed, 0 failed; e2e phone + small + small740 309 passed plus qa-v011 9/9 after the fix, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-068.md).
