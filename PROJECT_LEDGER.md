@@ -15664,3 +15664,29 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - S2's Best-fix wrap rule restored (s2-incident-fit). i1-overlay-exits covers 7 overlays × 3 exits. Entry JS 562,345 (−105). All CSS 152,477 (−142).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,631 passed, 0 failed; e2e phone + small + small740 356 passed, with the 7 failures fixed (24/24 on rerun), 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-077.md).
+<!-- change: 20261228-claude-e3-036 -->
+### 20261228-claude-e3-036 — nav.ts: backStack.popAll() and a BackReason ('back' | 'town') for useBack handlers (K1/S1 seam, separate commit; audit P-01)
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Audit P-01 (via I1, lead's rule: Back, Town and the scrim always close the top overlay): `backStack.popAll()` runs every registered handler top-down with reason 'town'; `pop()` passes 'back'. `useBack(active, fn)` handlers may read the reason (existing zero-argument handlers are unchanged).
+- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
+- None; K1/S1 please review the seam.
+- [Work log](worklogs/claude/20261228-claude-e3-036.md).
+
+<!-- change: 20261228-claude-e3-037 -->
+### 20261228-claude-e3-037 — V04App toTown closes every open overlay; PreviewHub's sheet joins the back stack and counts as a drawer (lead seams, separate commit; audit P-01)
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Audit P-01: `toTown` now calls `backStack.popAll()` first, so Town closes whatever overlay is open (the preview menu included) before landing on the Town.
+- PreviewHub: `useBack(open, …)` steps back one level on Back/Escape (a feature → the list → closed) and closes completely on Town; `useDrawerHold(open)` makes the GO bar's Back live while the sheet is open (it was disabled: the trap).
+- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-037.md).
+
+<!-- change: 20261228-claude-e3-038 -->
+### 20261228-claude-e3-038 — E3: audit P-01, the preview's Live events screen embeds in the menu (no second title bar), never traps the player, and fits above the GO bar
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- EventsScreen/ComingSoon take `embedded`: a region (not a modal dialog) with no TitleBar, under the preview menu's own '‹ New in preview' bar; previewEntry passes it. The hub registers `useDrawerHold(true)`, so the GO bar's Back is live.
+- CSS: the embedded hub is relative and fills the panel; it overrides v2-gobar.css's full-screen `bottom` offset (which lifted it under the menu bar and clipped the tabs) and pads by --gobar-h, so the Shredder's play row stays above the bar.
+- Tests: two P-01 unit tests (the hub is a drawer and Back closes it; in the preview menu, Back steps out and Town closes everything); Q1-023/preview assertions expect the embedded hub. New preview-only e2e e3-preview-exit (Back steps out, Town in one tap, Escape, play row above the bar). Shots: tests/e2e/out/{phone,small}/e3-preview-{live-events,shredder}.png.
+- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-038.md).
