@@ -7,7 +7,7 @@ import { addXp, buySoulLevel, buyAttribute, exitVouchers, hire, hirePrice, level
 import { newCompany, type CompanyState } from './company';
 import { capacity, claimIncome, dungeonOf, emptyDesks, hireManager, hireTemps, levelUpManager, postKey, postOf, postsOf, station, stationedIn, tempCount, totalLevels, upgradePrice, upgradeTile, type DungeonState, type Post } from './dungeon';
 import { incomePerHour, managerCost, managerLevelCost } from './data05';
-import { NODES_PER_BRANCH, buyTalent, nextTalentCost, type BranchId } from './talents';
+import { NODES_PER_BRANCH, buyTalent, nextTalentCost, talentBonus, type BranchId } from './talents';
 import { claimObjective, ensureDaily, objectiveDone } from './daily';
 import { autoMerge, salvageItem, salvageValue } from './forge';
 import { chestPrice, openChest } from './treasury';
@@ -187,6 +187,19 @@ export type GoldOut = typeof GOLD_OUT[number];
 export type Book = (kind: GoldIn | GoldOut, amount: number) => void;
 /** Every desk of a dungeon, Strategy Board HR slots included. */
 const deskTotal = (c: CompanyState, d: DungeonState) => postsOf(d).reduce((t, post) => t + capacity(d, post, c), 0);
+/**
+ * Q2 perf (full crews): every desk in every dungeon. `capacity` reads only the dungeon, the rank and the talent bonus's
+ * room/boss slots, so the sum is cached per dungeons array under exactly those inputs (the buy loop re-reads it per hire).
+ */
+const ALL_DESKS = new WeakMap<readonly DungeonState[], Map<string, number>>();
+const allDesks = (c: CompanyState) => {
+  const tb = talentBonus(c), key = `${c.rank}|${tb.roomSlots}|${tb.bossSlots}`;
+  let m = ALL_DESKS.get(c.dungeons);
+  if (!m) { m = new Map(); ALL_DESKS.set(c.dungeons, m); }
+  let v = m.get(key);
+  if (v === undefined) { v = c.dungeons.reduce((t, x) => t + deskTotal(c, x), 0); m.set(key, v); }
+  return v;
+};
 /** Desks without a real monster in the dungeons this policy staffs (temps don't count). */
 export function unstaffedDesks(c: CompanyState, n: number, crew: CrewPolicy): number {
   const ds = crew === 'dedicated' ? c.dungeons : crew === 'sticky' ? [c.dungeons.at(-1)!] : [dungeonOf(c, n)];
@@ -303,7 +316,7 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     const managed = c.dungeons.filter(x => x.manager).reduce((t, x) => t + stationedIn(x).length, 0);
     const newest = c.dungeons.at(-1)!;
     // Audit fix: count every desk (a built-up room has two; HR talents add more); v0.5 counted one per minion room and under-hired.
-    const wanted = crew === 'dedicated' ? c.monsters.length < c.dungeons.reduce((t, x) => t + deskTotal(c, x), 0)
+    const wanted = crew === 'dedicated' ? c.monsters.length < allDesks(c)
       : crew === 'sticky' ? deskTotal(c, newest) > stationedIn(newest).length + c.monsters.filter(m => !postOf(c, m.uid)).length
       : c.monsters.length < deskTotal(c, d()) + managed;
     // v0.8 recruiting D2: an Exit Interview voucher pays for the hire when a desk wants filling, or when the voucher

@@ -13473,3 +13473,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-q2-094 — Q2: adopted design gate complete: all 10 economy LONG files green in both economies (Q2_BEST_FORWARD=1, smoke floor 70)
 - Date/Actor: 2026-12-28 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261228-claude-v1-q2-094.md).
+
+<!-- change: 20261228-claude-v1-q2-095 -->
+### 20261228-claude-v1-q2-095 — Q2: sim speed step 2 (desk-total cache, autoMerge worn set); byte-identical; quiet-CPU best-forward −51%, roaming −33% vs pre-fix
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-095.md).
