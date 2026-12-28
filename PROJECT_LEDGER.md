@@ -15349,3 +15349,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - main.tsx loses the refill registration, and s3-bring-stars follows h1-051. The Basement stays staffed with flatHires on (emptyDesksIn 0). Entry JS 562,450 (+340).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,616 passed, 0 failed; e2e phone + small + small740 330 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-075.md).
+
+<!-- change: 20261228-claude-v1-k1-085 -->
+### 20261228-claude-v1-k1-085 — Toast lane (audit B13/B33): above the raid's action zone, never on the board top; held while the Statement is open; collapses no longer extend it. Expand rows (B46)
+- Date: 2026-12-28 UTC. Actor: Claude (K1), the lead's audit via I1.
+- **Toast:** Toast.tsx's timer runs once per toast. The raid lane sits above the ticker or dock (`--k1-toast-bottom`), and the toast is held for raid decisions and the Statement. raidHud.css uses the bottom anchor.
+- **Expand (B46):** expand.css is one row per level, with no mid-word breaks. CSS is net smaller.
+- **Tests:** new k1-toast-lane (unit) and k1-expand-layout (e2e); k1-raid-toast and s2-modal-lane updated. All fail on the old code.
+- **Gates:** tsc 0; vitest 4618 passed, 0 failed; live e2e green after the ticker fix; preview 12/12. [Work log](worklogs/claude/20261228-claude-v1-k1-085.md).

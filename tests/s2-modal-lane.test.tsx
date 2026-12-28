@@ -66,15 +66,15 @@ describe('the Incident Report and the modal lane', () => {
   });
 });
 
-// K1 (the lead's ruling updated, 2026-12-27, Q3): in the raid the toast moved to the top of the board, just under the
-// status band (shell/Toast.tsx measures it; tests/e2e/k1-raid-toast.e2e.mjs measures the layout); the Statement keeps it
-// just above the GO bar.
-describe('toasts: at the top of the board in the raid, just above the GO bar on the statement', () => {
+// K1 (the lead's audit, 2026-12-28, B13/B33): in the raid the toast sits in one lane just above the action dock, never
+// over the board's top (shell/Toast.tsx measures the dock; tests/e2e/k1-raid-toast.e2e.mjs measures the layout); while
+// the Statement is open it waits (Toast.tsx), and the Statement's own rule keeps it above the GO bar after.
+describe('toasts: just above the dock in the raid, just above the GO bar on the statement', () => {
   const rule = (file: string, sel: RegExp) => { const css = readFileSync(file, 'utf8') as string; const m = css.match(sel); expect(m, `${file}: ${sel}`).toBeTruthy(); return m![0]; };
-  it('in the raid (raidHud.css): at the board\u2019s top (the measured --k1-toast-top), never pinned to the bottom', () => {
+  it('in the raid (raidHud.css): just above the dock (the measured --k1-toast-bottom), never at the board\u2019s top', () => {
     const r = rule('src/v04/ui/raid/raidHud.css', /\.v6-raid-mode \.ds-toast \{[^}]*\}/);
-    expect(r).toMatch(/top: var\(--k1-toast-top, /);
-    expect(r).toMatch(/bottom: auto/);
+    expect(r).toMatch(/bottom: var\(--k1-toast-bottom, /);
+    expect(r).toMatch(/top: auto/);
     expect(readFileSync('src/v04/ui/raid/raidHud.css', 'utf8')).not.toMatch(/s2-board-top/);
   });
   it('on the statement (statementFix.css, which the Statement imports): the same', () => {
