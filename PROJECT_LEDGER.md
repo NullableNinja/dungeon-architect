@@ -15016,3 +15016,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-k1-082 -->
 ### 20261228-claude-v1-k1-082 — Expand shows H1's BL2 copy: the level's name on its chip and card, its "Opens …" line, and its flavour above Upgrade
 - Date: 2026-12-28 UTC. Actor: Claude (K1), with H1 h1-049. Additive optional fields (`title`, `opens`, `flavour`) in the kit's row and the adapter. Tests: k1-expand and k1-expand-engine 17/17; vitest 4417 passed, 0 failed. [Work log](worklogs/claude/20261228-claude-v1-k1-082.md).
+
+<!-- change: 20261228-claude-v1-s5-080 -->
+### 20261228-claude-v1-s5-080 — S5 (E6's first-run c): Town and back reproduced on live v0.36.3 (GO skipped the free hire into raid 2), fixed by E6's 6247122a; regression test; b4's posting lines wait for a hire
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. progress.ts (E6's file): markApplies only.
+- typecheck 0; vitest 4,478 passed, 0 failed; e2e phone 4 passed; the new test fails on 0d20bc10 and passes here. [Work log](worklogs/claude/20261228-claude-v1-s5-080.md).

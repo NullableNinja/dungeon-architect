@@ -232,9 +232,16 @@ const CLOSED_BY_BATTLE = ['b1c.alarm', 'b1a.trap'] as const;
  * still at Lv 1 with the expansion affordable (once it is Lv 2 the lesson is learnt: "New department opened" says the rest). The Tavern's mark waits
  * while the acts keep it closed (C3), so the walkthrough never rings a locked building.
  */
+const POST_MARKS: ReadonlySet<string> = new Set(['b4.post', 'b4.fill', 'b4.save', 'b4.gopost']);
+const HIRE_MARKS: ReadonlySet<string> = new Set(['b2.go', 'b4.go']);
 function markApplies(c: CompanyState, id: string): boolean {
   if (id === 'b11.forge') return buildingsOn() && buildingLevel(c, 'blacksmith') < 2 && (buildingsTable()?.can(c, 'blacksmith', Date.now()).ok ?? false);
   if (id === 'b11.heroes') return actsAllows(c, 'tavern');
+  // S5 (E6's first-run c, Town and back): b4's marks show the first whose control is on screen, so back on Dungeons
+  // before the hire the empty room read "Tap the empty room to post your hire" while GO said "Hire your first monster".
+  // Posting needs a hire waiting; the free-hire lines need none yet.
+  if (POST_MARKS.has(id)) return !!hireToPost(c);
+  if (HIRE_MARKS.has(id)) return !hireToPost(c);
   return true;
 }
 /** The line of a coach mark with `{name}` filled in (b4's hire). */
