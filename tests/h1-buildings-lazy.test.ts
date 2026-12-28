@@ -45,3 +45,20 @@ describe('building levels: the table loads lazily', () => {
       expect(readFileSync(f, 'utf8'), f).not.toMatch(/from '(\.\.?\/)+(engine\/)?buildings'/);
   });
 });
+
+// H1 h1-054 (S7's Lv chip, "Lv 2 · Talent Agency"): the Town reads level names through the lazy table only.
+describe('the table names each level (for the Lv chip and the Expand line)', () => {
+  it('title(id, level): the BL2 title for levels 2..5, the building\'s name at level 1; next() carries the next level\'s title', async () => {
+    await import('../src/v04/engine/buildings');
+    const t = buildingsTable()!;
+    const raw = JSON.parse(readFileSync('src/v04/content/buildings/levels.json', 'utf8'));
+    for (const id of BUILDING_IDS) {
+      expect(t.title(id, 1)).toBe(raw[id].name);
+      for (const lv of [2, 3, 4, 5]) expect(t.title(id, lv), `${id} ${lv}`).toBe(raw[id][String(lv)].title);
+      expect(t.title(id, 9)).toBe(raw[id]['5'].title); // past the top: the top level's name
+    }
+    const c = newPlayerCompany('h1-054');
+    const n = t.next(c, 'tavern')!;
+    expect(n.title).toBe(raw.tavern[String(n.level)].title);
+  });
+});
