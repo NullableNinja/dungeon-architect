@@ -14,7 +14,9 @@ import { registerBuildingLevels, type BuildingLevelRow, type BuildingLevelsApi }
 
 type BuildingId = Exclude<HubId, 'store' | 'events'>; // A1 (046): the Events hub (#144) is a place, not a levelled building
 /** One track step as H1's engine returns it (BuildingLevelInfo). */
-export interface EngineLevel { level: number; unlocks: readonly FeatureId[]; extras: readonly string[]; label: string; cost: number; requires: { cleared: number }; timerMs: number }
+export interface EngineLevel { level: number; unlocks: readonly FeatureId[]; extras: readonly string[]; label: string; cost: number; requires: { cleared: number }; timerMs: number;
+  /** H1 h1-049 (BL2 copy): the level's name, its "Opens …" line, the Expand line and the done memo (optional until it lands). */
+  title?: string; opens?: string; flavour?: string; done?: string }
 /** The part of H1's engine the shell reads (its own names). */
 export interface BuildingsEngine {
   BUILDING_BASE: Record<BuildingId, string>;
@@ -52,7 +54,8 @@ export function buildingLevelsFrom(e: BuildingsEngine): BuildingLevelsApi {
  * else as written), so the step carries H1's own one-line label as its single entry: "Rare recruits, Careers".
  */
 function labelRow(l: EngineLevel): BuildingLevelRow {
-  return { level: l.level, unlocks: [l.label as FeatureId], cost: l.cost, requires: l.requires.cleared > 0 ? { clear: l.requires.cleared } : null, timerMs: l.timerMs };
+  return { level: l.level, unlocks: [l.label as FeatureId], cost: l.cost, requires: l.requires.cleared > 0 ? { clear: l.requires.cleared } : null, timerMs: l.timerMs,
+    ...(l.title ? { title: l.title } : {}), ...(l.opens ? { opens: l.opens } : {}), ...(l.flavour ? { flavour: l.flavour } : {}) };
 }
 
 let extra: ((c: CompanyState, id: string) => boolean) | null = null;
