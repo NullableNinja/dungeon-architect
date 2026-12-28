@@ -78,3 +78,11 @@ html[data-raid-calm] .k-gobar.is-raid .k-gobar-go { display: none; }
 .rc-ticker-slot { position: absolute; inset: 0; z-index: 2; display: flex; }
 .rc-ticker-slot:empty { display: none; }
 .v6-raid-mode .rc-ticker-slot > .rr-ticker { flex: 1; width: 100%; min-height: var(--tap); max-height: 100%; margin: 0; overflow: hidden; }
+/* S5's compact card (.ds-ticker.is-compact, -087): one line, the headline only (the why is read aloud); no timer bar here */
+.v6-raid-mode .rc-ticker-slot > .ds-ticker { flex: 1; display: flex; align-items: center; gap: 6px; width: 100%; min-height: var(--tap); max-height: 100%; margin: 0; padding: 0 var(--s2);
+  border-radius: 8px; overflow: hidden; text-align: left; }
+.rc-ticker-slot .ds-ticker-timer { display: none; }
+.rc-ticker-slot .ds-ticker-art { flex: none; width: 28px; height: 28px; }
+.rc-ticker-slot .ds-ticker-text { flex: 1; min-width: 0; overflow: hidden; }
+.rc-ticker-slot .ds-ticker-text b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 var(--t-caption)/1.2 var(--f-body); }
+.rc-ticker-slot .ds-ticker-stamp { flex: none; font-size: var(--t-caption); }

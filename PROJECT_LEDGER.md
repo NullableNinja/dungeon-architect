@@ -16009,3 +16009,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - marcus.ts takes Q2's side with H1's seedBuildings. Entry JS 564,124 (+499).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,654 passed, 0 failed on the second run (first run 1 v10-navigation load flake); e2e 380 passed, 1 failed (s2-taps-clear); a11y ×3 63 passed. raid-room:81 is still intermittent under load (3 in 5 right after a11y, 0 in 30 after), reported to S2. [Work log](worklogs/claude/20261228-claude-v1-i1-081.md).
+
+<!-- change: 20261228-claude-v1-town-093 -->
+### 20261228-claude-v1-town-093 — level names on the Town cards; the calm band's one-line ticker card (after v1-ui round 75)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7). `claude/v1-town` fast-forwarded to v1-ui 07840dae5 (round 75). It carries my -092, S2's camera fit (2b03fed1) and Red Tape tag fixes (5b9c4754), S5's compact ticker (3e376d43) and H1's level titles (h1-054, e980045d).
+- **Level names (H1 h1-054, the lead):** from Lv 2 the Town card's level line leads with the level's name, read through the lazy `buildingsTable().title`: "Executive Search · Lv 5 opens merging into …". Lv 1 shows none, since it would only repeat the building's name. On the compact card the line may take three lines rather than an ellipsis (doc 93: no truncation).
+- **Ticker in the band (S5 -087):** S5's `.ds-ticker.is-compact` card fills the band's slot as one line (art, headline with ellipsis, stamp; no timer bar). RaidView's local ticker element is renamed `tickerEl`, since it shadowed the lazy `ticker` module handle. It already passes `calm` and `decision`.
+- Tests: `tests/v1-town.test.tsx` +1 (the Lv 2 line leads with the level's name; Lv 1 doesn't).
+- Gates: tsc 0; vitest 4,653 passed, 0 failed (+1 since). E2E (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-one-primary, results): 93/93 in preview, 90/90 live. At 360 and 390 the compact card has no overflow and no text under 12 px.
+- Seen: the build-site board still leaves an empty band below the board with 2b03fed1 in (reported to S2). [Work log](worklogs/claude/20261228-claude-v1-town-093.md).
