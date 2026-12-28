@@ -15417,3 +15417,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - 571,199 after s6-059 to s6-061 (+164);
   - 570,875 now (−160 net).
 - [Work log](worklogs/claude/20261228-claude-s6-064.md).
+
+<!-- change: 20261228-claude-s6-065 -->
+### 20261228-claude-s6-065 — S6: Bestiary search words are Monster book and Field guide (the no-AI-names guard)
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- s6-059 gave the Bestiary the search word "Codex", which hotfix-v031's guard (no player-visible AI names) rightly refuses.
+- It is now "Monster book" and "Field guide"; tests/s6-search-az searches "field guide".
+- [Work log](worklogs/claude/20261228-claude-s6-065.md).

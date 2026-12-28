@@ -49,7 +49,7 @@ export const PLACES = {
   // S6 (audit A35, M-01; the lead, 2026-12-28): dungeon Replay, and the preview places, can be found by name.
   replay: { name: 'Replay', where: 'Dungeons › a cleared dungeon › Replay', go: { room: 'dungeons' }, also: ['Replay raid', 'Farm a cleared dungeon', 'Redo a raid', 'Play again'] },
   store: { name: 'Store', where: 'Town › Store', go: { room: 'town' }, on: 'store', also: ['Shop'] },
-  bestiary: { name: 'Bestiary', where: 'Town › Tavern › Bestiary', go: { room: 'tavern' }, on: 'bestiary', also: ['Monster codex', 'Codex'] },
+  bestiary: { name: 'Bestiary', where: 'Town › Tavern › Bestiary', go: { room: 'tavern' }, on: 'bestiary', also: ['Monster book', 'Field guide'] },
   events: { name: 'Events', where: 'Town › Events', go: { room: 'town' }, on: 'liveEvents', also: ['Live events', 'Season'] },
   endless: { name: 'Endless Dungeon', where: 'Town › Dungeons › Endless Dungeon', go: { room: 'town' }, on: 'endless' },
   remodel: { name: 'Remodel', where: 'Dungeons › Remodel chip', go: { room: 'dungeons' }, feature: 'remodel', also: ['Remodel (change a floor plan)'] },
