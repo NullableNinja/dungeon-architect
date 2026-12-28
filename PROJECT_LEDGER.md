@@ -16053,3 +16053,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged I1 round 76 and the release branch b2d53a31 onto demo1-118. Ledger-only conflicts: both sides kept, duplicates dropped, every parent block identical. No parent file deleted. Version stays 0.36.13.
 - Evidence: [Work log](worklogs/claude/20261228-claude-demo1-119.md).
 
+
+<!-- change: 20261228-claude-v03613-live-001 -->
+### 20261228-claude-v03613-live-001 — v0.36.13 verified live
+- Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.13 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 8629a7e4 (bundle index-C8s1mRTX.js) after 80 s. Live phone smoke: 135 passed .
