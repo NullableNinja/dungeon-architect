@@ -459,7 +459,8 @@ export function V04App() {
   // remounts closed (townKey), and a room's own sheets close with the room.
   const [townKey, setTownKey] = useState(0);
   const toTown = useCallback(() => {
-    play('tap'); setShellSheet(null); setSettingsOpen(false); setWallet(null); setCompanySection(null); setRaidOpen(false);
+    play('tap'); backStack.popAll(); // audit P-01: Town closes every overlay that registered for Back (Events, the preview menu, …)
+    setShellSheet(null); setSettingsOpen(false); setWallet(null); setCompanySection(null); setRaidOpen(false);
     setTownKey(k => k + 1); setBack(null); setRoom('town');
   }, []);
   const up = useCallback((to: Room) => { play('tap'); setCompanySection(null); setBack(isTabRoot(to) ? null : PARENT[to]); setRoom(to); }, []);

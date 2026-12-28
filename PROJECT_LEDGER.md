@@ -15357,3 +15357,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
 - None; K1/S1 please review the seam.
 - [Work log](worklogs/claude/20261228-claude-e3-036.md).
+
+<!-- change: 20261228-claude-e3-037 -->
+### 20261228-claude-e3-037 — V04App toTown closes every open overlay; PreviewHub's sheet joins the back stack and counts as a drawer (lead seams, separate commit; audit P-01)
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Audit P-01: `toTown` now calls `backStack.popAll()` first, so Town closes whatever overlay is open (the preview menu included) before landing on the Town.
+- PreviewHub: `useBack(open, …)` steps back one level on Back/Escape (a feature → the list → closed) and closes completely on Town; `useDrawerHold(open)` makes the GO bar's Back live while the sheet is open (it was disabled: the trap).
+- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-037.md).
