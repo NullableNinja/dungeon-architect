@@ -15090,7 +15090,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-079 — I2 wiring: Town e2e allows A1's Events place at the end of the street
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - tests/e2e/town.e2e.mjs: the street (.tw-b) and Directory (.tw-dir-row) order checks allow A1's Events place (v1-build 7fd96c44, Codex S4 #144) at the end while a live event is open in preview; the six buildings and the Store keep their fixed order. Preview town:42 failed at all three sizes on 36281395 (an extra 'events'); it passes on claude/v1-ui alone, which lacks the Events place. Now town.e2e passes 9/9 in preview (phone, small, small740) and 6/6 live (phone, small). [Work log](worklogs/claude/20261226-claude-v1-i2-079.md).
-
 <!-- change: 20261228-claude-v1-s5-079 -->
 ### 20261228-claude-v1-s5-079 — S5 (E6's first-run b): the "Auto rolls for you" mark is board only: never over a battle or a covered chip, and it follows the chip's live rect
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Built on E6's 6247122a (merged). (c) has no repro yet.
@@ -15190,3 +15189,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-080 — I2 wiring: converge v1-ui round 66, H1, K1 and v0.36.6; restore K1's Expand registration
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged claude/v1-ui 99ba328e (I1 round 66), H1 d8460e2b (h1-046 redone on v1-ui's StaffPicker, h1-047..049 with the BL2 copy), K1 2d45f462 (k1-081/082) and v1-build 68edb886 (v0.36.6). RaidView.tsx taken whole from v1-build: DEMO-1's v0.36.6 resolution of the same streams (board 1x/2x only, inert under a fight, the calm step-down from the stored speed; E6's hideSpeed not carried). main.tsx: K1's Expand registration restored after the lazy buildings import (lost in the v0.36.5 main.tsx resolution); S3's gates now register inside buildings.ts (DEMO-1). features.ts keeps buildingLevels, townCompact and raidCalm at P. [Work log](worklogs/claude/20261226-claude-v1-i2-080.md).
+<!-- change: 20261228-claude-v1-k1-083 -->
+### 20261228-claude-v1-k1-083 — k1-raid-toast holds in S7's calm raid (no status band, no ticker): measured against the board's top
+- Date: 2026-12-28 UTC. Actor: Claude (K1), I2's report. Test only. Preview (raidCalm on) 6/6 and live 6/6 on three sizes. [Work log](worklogs/claude/20261228-claude-v1-k1-083.md).
+
+<!-- change: 20261228-claude-v1-k1-084 -->
+### 20261228-claude-v1-k1-084 — The raid toast anchors under whichever status band is present (classic or S7's calm band)
+- Date: 2026-12-28 UTC. Actor: Claude (K1), the lead's request. Toast.tsx: top = max(board top, band bottom) + 8. The e2e checks it under `.rr-status` or `.rc-band`. Preview (raidCalm) 6/6, live 6/6. [Work log](worklogs/claude/20261228-claude-v1-k1-084.md).
