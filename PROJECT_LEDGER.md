@@ -10810,6 +10810,98 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-113 -->
+### 20261228-claude-demo1-113 — v0.36.10: I1 round 71 (9049ca36: H1 h1-051, S5 26be0548) on v0.36.9 live (612821ac); version 0.36.10
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On 5d93a468, fast-forwarded to the release branch's 612821ac (v0.36.9's live record).
+- Merged I1 9049ca36: H1 f7c005ad (h1-051: Bring your stars behind flatHires, refilling through S3's refillDesks) and S5 26be0548 (the inert token-motion module; the site-visit spec fix, already here). I1's fix-up is included: main.tsx drops S3's refill registration, and tests/s3-bring-stars follows h1-051. Only the ledger conflicted.
+- Not in: S2 2b03fed1 (I1 held it for full-load board-spec flakes); S7's townCompact:true (not pushed).
+- Checks:
+  - source and tests identical to 9049ca36 except demo1-109's raid-room tap fix;
+  - no file deleted;
+  - ledger ids of 612821ac and 9049ca36 present;
+  - work-log links 2038, 0 missing.
+- Version 0.36.9 → 0.36.10.
+- Evidence: tsc 0. Gates are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-113.md).
+
+<!-- change: 20261228-claude-demo1-112 -->
+### 20261228-claude-demo1-112 — v0.36.9 (the lead's candidate): v0.36.8 + I1 round 70 (5d9dcf63) + S5's site-visit flake fix (26be0548); version 0.36.9
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). Local branch v0369b-wip on ea0f5edd (v0.36.8). The lead's order: build the candidate on I1 round 70, which carries E6 c6e7f7f2 (supersedes 7b700ca3: the b0.pip trim, the post-clear order, no grant), S3 aeac150c (the Bring your stars button and refill hook, behind flatHires), H1 2a9f34bb, S2 03fa8e67, K1 3890ae53, S6 a66c218c and I1's i1-072 Expand registration. The first v0.36.9 build (f43ff0e3, demo1-111 there) is the fallback.
+- Conflicts: intro/progress.ts, RaidView.tsx, intro/IntroLayer.tsx and s5-intro-board-only take round 70's side, I1's curated integration of the same streams.
+  - RaidView is exactly 5d9dcf63's, which drops my duplicate boardChoices import. S2's step-down replaces demo1-104's `stored` prop.
+  - The source and tests are identical to round 70 except tests/e2e/raid-room.e2e.mjs, which keeps demo1-109's tap timeout.
+- Cherry-picked S5 26be0548 (s5-082): site-visit.e2e.mjs:115 is deterministic under load (4× visit prefs, a banner recorder, a 150 s poll). Spec only.
+- Ledger: the s5-082 cherry-pick's resolution carried in S5's 20261228-claude-v1-s5-081 block (the token-motion module, whose commit is not in this build). Its work log is copied from claude/v1-s5 so the link resolves; the guard keeps history. Every id of ea0f5edd and 5d9dcf63 is present; 22 duplicates dropped; work-log links 2034, 0 missing.
+- Checks:
+  - only S5's speaker card;
+  - the seven live switches, buildingLevels P, flatHires P;
+  - main.tsx carries i1-072's Expand registration and S3's refill;
+  - no file deleted against ea0f5edd.
+- Not in: H1 f7c005ad (h1-051; not in round 70, not named).
+- Version 0.36.8 → 0.36.9.
+- Evidence: tsc 0. Gates are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-112.md).
+
+<!-- change: 20261228-claude-demo1-110 -->
+### 20261228-claude-demo1-110 — v0.36.8: I1 round 68 (cdb1a0e8), S2 03fa8e67 (s2-054 removed on S2's side), S6 a66c218c (chip row "More"); version 0.36.8
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). Local branch v0368-wip on cac29456 (v0.36.7's release head: 0743a38c plus the release branch).
+- Merged:
+  - I1 cdb1a0e8: A1 f1a150e6, S3 6b3afd7e (flatHires: P), K1 7fb2665e, H1 d8460e2b.
+  - S2 03fa8e67 (s2-059).
+  - S6 a66c218c.
+- Conflicts:
+  - intro/progress.ts: both sides kept (E6's postClearStep, and I1's POST_MARKS/HIRE_MARKS).
+  - RaidView: the dock line differs only in a comment, so ours. S2's boardChoices import is added (S2 × S7 docs/96).
+  - raid-room.e2e: our tap-timeout fix (demo1-109).
+  - first-session.e2e: S2's import line (featureOn unused).
+- Not merged: E6's follow-up (grant drop, b0.pip trim), which isn't pushed (v1-e6 is still b1d0a1f6).
+- Checks:
+  - only S5's speaker card (no SpeakerCard, no continueSpeech in src);
+  - switches: the seven live, buildingLevels P, flatHires P;
+  - no file deleted against cac29456;
+  - ledger: every id of all parents present, 12 duplicates dropped;
+  - work-log links: all 2021 present.
+- Version 0.36.7 → 0.36.8 (the lead's standing rule).
+- Evidence: tsc 0. Gates (vitest; e2e non-perf ×3 workers; perf phone-only) are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-110.md).
+
+<!-- change: 20261228-claude-demo1-109 -->
+### 20261228-claude-demo1-109 — v0.36.7: raid-room's notice sweep tolerates the speaker handler pressing Continue first
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On top of demo1-108 (ad75ae2b). Test harness only.
+- Gates on ad75ae2b:
+  - vitest 4576 passed, 0 failed.
+  - e2e non-perf, three projects, 3 workers: 300 passed, 12 failed, 9 skipped (16.7 min). The 12 were the 4 raid-room specs on each project.
+  - Perf, phone only, 1 worker: 2 passed (5.4 min).
+- Cause: E6's session.mjs (b1d0a1f6) adds a Playwright locator handler that presses any speaker card's Continue. raid-room.e2e.mjs line 21 sweeps notices and taps a visible "Continue" itself. The handler pressed it first, the button vanished, and the explicit tap waited out its 12 s timeout.
+- Fix: that sweep's tap is `tap({ timeout: 2_000 }).catch(() => {})`.
+- Evidence: raid-room.e2e.mjs, three projects: 15 passed (57.8 s). [Work log](worklogs/claude/20261228-claude-demo1-109.md).
+
+<!-- change: 20261228-claude-demo1-108 -->
+### 20261228-claude-demo1-108 — v0.36.7: S5's board-only Auto test reads E6's b6.auto copy
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On top of demo1-107 (c156d702).
+- Full vitest on c156d702: 4573 passed, 3 failed.
+  - tests/s5-intro-board-only expected the old "New: Auto rolls for you. Tap to try." E6's intro part 2 (docs/95, beats.ts) sets b6.auto to "Auto rolls for you. Tap it and take a coffee break." The test now reads E6's copy.
+  - tests/v10-navigation failed 2 cases in the full run and a different single case when run alone, then passed 25/25 three times. It's a timing flake.
+- Evidence: s5-intro-board-only and v10-navigation 25 passed ×3. Full vitest is in the work log. [Work log](worklogs/claude/20261228-claude-demo1-108.md).
+
+<!-- change: 20261228-claude-demo1-107 -->
+### 20261228-claude-demo1-107 — v0.36.7: I1 round 66, H1 d8460e2b (clean rebuild incl. h1-046), K1 2d45f462, A1 12d03ca8 (art lazy-load), E6 b1d0a1f6 (intro part 2); version 0.36.7
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On top of 68edb886 (v0.36.6, releasing). The bump follows the lead's standing rule.
+- Merged:
+  - release a5ebc66d;
+  - I1 99ba328e (round 66: K1 9e0ae144, S5 4bd6b540, S6 27ddf6ea);
+  - H1 d8460e2b (v1-ui 6b6f1cc9 + h1-046/047/048/049);
+  - K1 2d45f462 (Expand shows BL2's copy);
+  - A1 12d03ca8 (claude/v1-a1-artlazy: the art lazy-load);
+  - E6 b1d0a1f6 (6cd7137f + b1d0a1f6: Pip's beats, Open the doors as a pop-up, the post-clear sequence, the hire line).
+- Conflicts:
+  - RaidView, TownScreen and cardArt against I1: our hunks (E6's later b3c301e7 correction and the BL1 port); only the conflicting hunks were taken.
+  - buildings.ts against H1: the gate registration kept (v1-ui has it too).
+  - E6's IntroLayer merges both: K1/S5's BOARD_ONLY_TARGETS / boardOnly, and E6's showSpeaker, supervisorPortraitUrl and onAction.
+  - E6's RaidView and session.mjs hunks reintroduced S2's s2-054 speaker card (`RAID_DIALOGS[2]`, introSpeech/claimSpeech, continueSpeech). Our side was taken, so only S5's card ships, as the lead ruled.
+  - docs/95_INTRO_SCRIPT.md: E6's side (E6's document; it names S5 as the speaker owner).
+- Ledger: the H1 merge dropped 20261226-claude-v1-i2-059 and -060 (H1's clean rebuild lacks them); both were restored from 204b6948. The same merge deleted I2's work logs worklogs/claude/20261226-claude-v1-i2-059…070.md (12 files, no code); all were restored from 204b6948. Every id of all parents is present; 10 duplicates dropped.
+- Process slip, fixed before any push: two local merges were redone. A whole-file `--ours` dropped clean hunks, and a resolver path typo left markers in buildings.ts. Both were rebuilt from 204b6948, and no conflict markers remain.
+- Not merged: E6's follow-up (grant dropped, b0.pip trimmed), which isn't pushed yet.
+- Evidence: tsc 0. Gates (vitest; e2e non-perf ×3 workers; perf phone-only ×1) are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-107.md).
+
 <!-- change: 20261228-claude-demo1-106 -->
 ### 20261228-claude-demo1-106 — v0.36.6: version bump (the lead: always bump before sending from now on)
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On top of demo1-105 (5eaa6922). Version 0.36.5 → 0.36.6; nothing else changes.
@@ -13803,6 +13895,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-065 — The Expand section takes H1's buildings engine as is (buildingTrack, buildingUpgrading, buildingSkipCost, finishBuildingNow; the engine's `line` for refusals)
 - Date: 2026-12-27 UTC. Actor: Claude (K1). The integration registers `engine/buildings` directly. k1-expand 7/7; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-k1-065.md).
 
+
 <!-- change: 20261226-claude-v1-town-062 -->
 ### 20261226-claude-v1-town-062 — features.ts (lead-owned): the v0.36.1 demo set on (intro, names2, recruitTiers, trueScale, leapfrog, rivalLadder)
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction for v0.36.1 tonight.
@@ -14387,17 +14480,26 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: the new tests/a1-fit-crop-callers; tsc 0; vitest 4,306 passed, 0 failed; bundle entry 555,454 / 575,000 (+60 B). Captures: `worklogs/claude/20261227-claude-v1-a1-040-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-040.md).
 - v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
+
+
+- v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
 <!-- change: 20261227-claude-v1-e6-039 -->
 ### 20261227-claude-v1-e6-039 — First-run feel: 1× intro, no coach line over a battle, no dead ends in Dungeon 1
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead's top priority from Tommy's play. Small marked edits in RaidView (S2), GoBar (K1/H1) and nextStep (H1), reported.
 - 1×: speed 2×/4× closed and Speed hidden (dock and battle) for the whole walkthrough; the player's setting is never written. The "alarm notice" was the walkthrough's own `b1c.alarm` line (closes on any tap; a fight has none): a battle opening now closes it (and the trap line), and only battle lines show during a fight. No dead ends: GO follows the walkthrough until b11 (hire → post → Might, else Defend; it files raid 1's statement, which had sent players into raid 2 past the hire), with one GO line at each step plus lines on the Mixer's Hire button, the empty room (found from the save) and the staff picker's Fill/Save. Frame strips: docs/qa/v1/first-run-before.png, first-run-after.png.
 - Evidence: tsc 0; v1-intro-firstrun 11 + intro suites 54 passed; vitest 4412 passed / 0 failed; live e2e phone+small 195 passed / 3 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-039.md).
 
+- v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
 <!-- change: 20261227-claude-v1-s5-068 -->
 ### 20261227-claude-v1-s5-068 — S5: the raid-won moment, part 1: a won raid is confetti and a banner above GO (no statement to dismiss); loss, clear, first raid and b2 keep the statement
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - quietWin + WinBanner (in the Statement chunk); tapping the banner opens the statement; rank-up, Petty Cash, rare drops and new stars ride as its highlight. typecheck 0; vitest 4,407 passed, 0 failed; e2e phone 59 + small 5 passed. Entry +236, all JS +774 (flagged). [Work log](worklogs/claude/20261227-claude-v1-s5-068.md).
 
+<!-- change: 20261227-claude-s6-053 -->
+### 20261227-claude-s6-053 — S6: merge claude/v1-build (round after v0.36); keep the unfaded locked A to Z row
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6`. Merged `claude/v1-build`. Conflicts: the ledger keeps both sides; system.css keeps s6-052's `.v10-index-row.locked` with no opacity (the base still had the old line). No other change. [Work log](worklogs/claude/20261227-claude-s6-053.md).
 <!-- change: 20261227-claude-v1-s5-069 -->
 ### 20261227-claude-v1-s5-069 — S5: the raid-won captures (won banner, loss statement) at 390×844, for Tommy
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
@@ -14630,10 +14732,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - captures: `worklogs/claude/20261227-claude-v1-a1-041-shots/`.
   - [Work log](worklogs/claude/20261227-claude-v1-a1-041.md).
 
-<!-- change: 20261227-claude-s6-053 -->
-### 20261227-claude-s6-053 — S6: merge claude/v1-build (round after v0.36); keep the unfaded locked A to Z row
-- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6`. Merged `claude/v1-build`. Conflicts: the ledger keeps both sides; system.css keeps s6-052's `.v10-index-row.locked` with no opacity (the base still had the old line). No other change. [Work log](worklogs/claude/20261227-claude-s6-053.md).
-
 <!-- change: 20261226-claude-v1-town-071 -->
 ### 20261226-claude-v1-town-071 — Town card actions wrap instead of overflowing; names step down below 390 px
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on Q3's overflow report at 360×740.
@@ -14745,6 +14843,28 @@ Each commit must include at least one new change marker. Include date/time with 
 - playwright.config.mjs: `small740` (360×740) beside phone and small. The compact Town is held until S7 lazy-loads it. Entry JS 557,866 (unchanged).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,400 passed, 0 failed; e2e phone + small + small740 298 passed, 0 failed, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-065.md).
 
+<!-- change: 20261227-claude-s6-054 -->
+### 20261227-claude-s6-054 — S6: Replay is a cleared dungeon's main action, always there (lead-routed from S2); the Handbook says where it is
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` (merged claude/v1-ui 8e8fa7bf) → I1, lead. The lead's rulings after Tommy couldn't find Replay.
+- The cause: DungeonChips hid the Replay chip unless crew were posted and no raid was on anywhere. On every save below the frontier the cleared dungeons stand empty (20h: D1–D12 all 0), and the chip row scrolled it off-screen.
+- New ui/dungeons/ReplayAction.tsx, a big cream KitButton above the chips on any cleared dungeon (not the frontier, not mid-raid there):
+  - "Replay <dungeon> · ~N gold a raid" (the replay party's pot); one tap starts the replay.
+  - No crew posted: "Replay · post a crew first", which opens that dungeon's staffing tray.
+  - A raid on elsewhere: a choice. "Resume the D2 raid" reopens it (DungeonsScreen onRaidOpen). "Leave the D2 raid and replay <dungeon>" uses abandonRaid, then startRaid. The sheet says what leaving costs from leavePreview: it counts as a loss, what the party carries out, no consolation pay. Mid-fight, Leave is refused with its reason.
+- DungeonChips (S2's file): the Replay chip is gone; Replay is never in the row.
+- dungeonsfirst.css (system/**): the chip row wraps (no sideways scroll); chips grow to fill each line, none wider than half the row.
+- HomeScreen and DungeonsScreen: `onResume` threaded through; the fallback layout's old "Replay raid" button is the same ReplayAction.
+- Handbook: the Replay glossary entry, delivered and placeholder (each 110 characters or fewer), now says to open the dungeon on Dungeons and tap the big Replay button.
+- Ledger: removed a duplicated 20261227-claude-s6-052 entry from the v1-ui merge.
+- Gates: tsc 0; v1-replay-action 5 passed; help tests 127 passed; e2e replay.e2e.mjs 6 passed (phone, small, small740). [Work log](worklogs/claude/20261227-claude-s6-054.md).
+
+<!-- change: 20261227-claude-s6-055 -->
+### 20261227-claude-s6-055 — S6: chip row scrolls again (wrapping broke the 55% board-first guard); Replay stays the main action above it
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, lead.
+- The full e2e on e6249a8b failed dungeons-first :88 and :99 on phone, small and small740. These open the frontier (no Replay button there). The wrapped chip row (three or four lines) took the board to 49.8–53.7% of the screen, under the 55% board-first guard (61% measured before).
+- The guard isn't weakened. The row is back to one sideways-scrolling line. Replay stays the page's main action above it (never a chip), so it is never off-screen. The lead to rule on the remaining "no chip off-screen": wrap with a lower guard, a "More" chip, or fewer chips.
+- Tests: the unit test keeps "never a chip"; replay.e2e checks Replay is above the chips and fully on screen.
+- Gates: v1-replay-action and lint 48 passed; replay plus dungeons-first e2e on phone, small and small740: 26 passed. [Work log](worklogs/claude/20261227-claude-s6-055.md).
 <!-- change: 20261227-claude-v1-s3-060 -->
 ### 20261227-claude-v1-s3-060 — bulk hire back with tiers live (plain hires: common and uncommon); Mixer coach targets; GO-bar double offset removed
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead's ruling on Tommy's question. Adds an opt-in `plain` to bulk.ts (the default is unchanged) and `mixer-hire` and `mixer-recruit` targets for E6. Gates: tsc 0; vitest 4,405 passed, 0 failures; crew, a11y, town and staffing-drag e2e 30/30; captures at 390×844 and 360×740. [Work log](worklogs/claude/20261227-claude-v1-s3-060.md).
@@ -14820,6 +14940,39 @@ Each commit must include at least one new change marker. Include date/time with 
 - Entry JS 557,319 (−1,707), all JS +3,086 (the lead accepted). S5's -070 to -074 are held. The e2e Performance review case follows S5's win banner, as pkga.e2e does.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,441 passed, 0 failed; e2e phone + small + small740 301 passed plus k1-gobar-sticky 6/6 after the fix, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-067.md).
 
+<!-- change: 20261227-claude-v1-s2-050 -->
+### 20261227-claude-v1-s2-050 — S2 (Dungeons page, I2's report): building levels as an "Expand" chip under the board that opens the section in a sheet; no board height taken
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). Preview dungeons-first and the full preview phone e2e pass with the engine registered. [Work log](worklogs/claude/20261227-claude-v1-s2-050.md).
+
+<!-- change: 20261227-claude-v1-s2-051 -->
+### 20261227-claude-v1-s2-051 — S2 (Dungeons page): the Expand section leaves the board-first header (S7's HomeScreen.tsx); s2-050's chip replaces it
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261227-claude-v1-s2-051.md).
+
+<!-- change: 20261227-claude-v1-s2-052 -->
+### 20261227-claude-v1-s2-052 — S2 (the lead, from Tommy): a roll you can see (600 ms tumble, thunk on landing, the face holds 350 ms, steps of 180 ms along a lit path; autopilot too); the fights' own speed ("Battle 2×") apart from the board's ("Board 1×")
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). E6's walkthrough lock stays on the board only. [Work log](worklogs/claude/20261227-claude-v1-s2-052.md).
+
+<!-- change: 20261227-claude-v1-s2-053 -->
+### 20261227-claude-v1-s2-053 — S2: settings keep `battleSpeed` apart from the board's `speed` (default 2×; a save from before gets max(old, 2×)); V04App wiring
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). V04App.tsx isn't S2's file: its own commit. [Work log](worklogs/claude/20261227-claude-v1-s2-053.md).
+
+<!-- change: 20261227-claude-v1-s2-054 -->
+### 20261227-claude-v1-s2-054 — S2 (the lead, from Tommy): a named speaker's line is a dialogue card (portrait, name and role, the whole line, Continue), a popup in the modal lane; once per speaker per raid, 5 s on Autopilot or ×4; the strip shows its lines whole
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261227-claude-v1-s2-054.md).
+<!-- change: 20261227-claude-v1-s5-076 -->
+### 20261227-claude-v1-s5-076 — S5: the speaker card's interruption rule (story/Nemesis always, a pool leader only when first seen, none on the first raid) and the entry trim (the speaker system and the raid ticker go lazy)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. RaidView (S2's file): the ticker loads lazily with the narration as its fallback.
+- typecheck 0; vitest 4,457 passed, 0 failed; e2e phone 53 + small 6 passed. Whole S5 branch vs v1-ui+v1-build: entry +417, all JS +4,212. [Work log](worklogs/claude/20261227-claude-v1-s5-076.md).
+
+<!-- change: 20261227-claude-v1-s5-077 -->
+### 20261227-claude-v1-s5-077 — S5: GoldFloat, doc 96's "+N gold" that rises from the calm raid's status band (placement waits on S7)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Not mounted yet (bundle unchanged). [Work log](worklogs/claude/20261227-claude-v1-s5-077.md).
+
+<!-- change: 20261227-claude-v1-s5-078 -->
+### 20261227-claude-v1-s5-078 — S5: the speaker card takes S2's party voice (Champion, Nemesis leader) and skips a bare description; one card ships (S2 drops s2-054)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. typecheck 0; vitest 4,460 passed, 0 failed; e2e phone 6 passed. [Work log](worklogs/claude/20261227-claude-v1-s5-078.md).
+
+
 <!-- change: 20261227-claude-h1-044 -->
 ### 20261227-claude-h1-044 — h1-038 re-applied with h1-042 over the v0.36.3 revert; an e2e release guard for the raid render loop
 - Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's instructions for v0.36.4.
@@ -14860,10 +15013,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-080 — k1-gobar-sticky passes S5's win banner (tap it to open the review), so S5's raid-won merge can re-land
 - Date: 2026-12-27 UTC. Actor: Claude (K1). Test only. 15/15 here. A trial merge with claude/v1-s5 (banner + speaker card) gives k1-gobar-sticky, k1-one-primary and k1-raid-toast 21/21. [Work log](worklogs/claude/20261227-claude-v1-k1-080.md).
 
-<!-- change: 20261227-claude-v1-s2-050 -->
-### 20261227-claude-v1-s2-050 — S2 (Dungeons page, I2's report): building levels as an "Expand" chip under the board that opens the section in a sheet; no board height taken
-- Date: 2026-12-27 UTC. Actor: Claude (stream S2). Preview dungeons-first and the full preview phone e2e pass with the engine registered. [Work log](worklogs/claude/20261227-claude-v1-s2-050.md).
-
 <!-- change: 20261227-claude-v1-a1-046 -->
 ### 20261227-claude-v1-a1-046 — A1: #170 R2F, #171/#172 BL1 Town stages (wired behind buildingLevels) and #169 BL2 copy merged
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), on Tommy's direct instruction relayed by the lead. Branch `claude/v1-a1`, fast-forward on top of e6a67bdb / 6119da1b (not rewritten). **Not published; held for Tommy.**
@@ -14884,30 +15033,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - bundle gzip: entry 563,178 / 575,000, liveJs 872,568 / 950,000, allJs 965,322 / 1,100,000;
   - captures: `worklogs/claude/20261227-claude-v1-a1-046-shots/`.
   - [Work log](worklogs/claude/20261227-claude-v1-a1-046.md).
-<!-- change: 20261227-claude-v1-s2-051 -->
-### 20261227-claude-v1-s2-051 — S2 (Dungeons page): the Expand section leaves the board-first header (S7's HomeScreen.tsx); s2-050's chip replaces it
-- Date: 2026-12-27 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261227-claude-v1-s2-051.md).
-
-<!-- change: 20261227-claude-v1-s2-052 -->
-### 20261227-claude-v1-s2-052 — S2 (the lead, from Tommy): a roll you can see (600 ms tumble, thunk on landing, the face holds 350 ms, steps of 180 ms along a lit path; autopilot too); the fights' own speed ("Battle 2×") apart from the board's ("Board 1×")
-- Date: 2026-12-27 UTC. Actor: Claude (stream S2). E6's walkthrough lock stays on the board only. [Work log](worklogs/claude/20261227-claude-v1-s2-052.md).
-
-<!-- change: 20261227-claude-v1-s2-053 -->
-### 20261227-claude-v1-s2-053 — S2: settings keep `battleSpeed` apart from the board's `speed` (default 2×; a save from before gets max(old, 2×)); V04App wiring
-- Date: 2026-12-27 UTC. Actor: Claude (stream S2). V04App.tsx isn't S2's file: its own commit. [Work log](worklogs/claude/20261227-claude-v1-s2-053.md).
-
-<!-- change: 20261227-claude-v1-s2-054 -->
-### 20261227-claude-v1-s2-054 — S2 (the lead, from Tommy): a named speaker's line is a dialogue card (portrait, name and role, the whole line, Continue), a popup in the modal lane; once per speaker per raid, 5 s on Autopilot or ×4; the strip shows its lines whole
-- Date: 2026-12-27 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261227-claude-v1-s2-054.md).
-<!-- change: 20261227-claude-v1-s5-076 -->
-### 20261227-claude-v1-s5-076 — S5: the speaker card's interruption rule (story/Nemesis always, a pool leader only when first seen, none on the first raid) and the entry trim (the speaker system and the raid ticker go lazy)
-- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. RaidView (S2's file): the ticker loads lazily with the narration as its fallback.
-- typecheck 0; vitest 4,457 passed, 0 failed; e2e phone 53 + small 6 passed. Whole S5 branch vs v1-ui+v1-build: entry +417, all JS +4,212. [Work log](worklogs/claude/20261227-claude-v1-s5-076.md).
-
-<!-- change: 20261227-claude-v1-s5-077 -->
-### 20261227-claude-v1-s5-077 — S5: GoldFloat, doc 96's "+N gold" that rises from the calm raid's status band (placement waits on S7)
-- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Not mounted yet (bundle unchanged). [Work log](worklogs/claude/20261227-claude-v1-s5-077.md).
-
 <!-- change: 20261227-claude-v1-town-072 -->
 ### 20261227-claude-v1-town-072 — merge `claude/v1-lead-towncompact` fb8aea95 (doc 93, v0.36.2) into `claude/v1-town`
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction to start the Town redesign (docs/93).
@@ -15017,10 +15142,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - The float is in the lazy `Calm` chunk (`Calm-*.js` and `Calm-*.css`), not the entry.
 - Gates: tsc 0; v1-raid-calm, s5-gold-float and lint 59/59 (1 new: a change of 500 floats "500" from the band, aria-hidden). [Work log](worklogs/claude/20261227-claude-v1-town-085.md).
 
-<!-- change: 20261227-claude-v1-s5-078 -->
-### 20261227-claude-v1-s5-078 — S5: the speaker card takes S2's party voice (Champion, Nemesis leader) and skips a bare description; one card ships (S2 drops s2-054)
-- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. typecheck 0; vitest 4,460 passed, 0 failed; e2e phone 6 passed. [Work log](worklogs/claude/20261227-claude-v1-s5-078.md).
-
 <!-- change: 20261228-claude-v1-i1-068 -->
 ### 20261228-claude-v1-i1-068 — I1: v1-build v0.36.3 (via H1 2c983ba4), K1 438c4ea7, S2 a007da15 (not s2-054), S7 adabcb7e and S5 da2b13f2 merged as the lead's one-off; the entry headroom is now reserved
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
@@ -15036,29 +15157,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-s5-079 — S5 (E6's first-run b): the "Auto rolls for you" mark is board only: never over a battle or a covered chip, and it follows the chip's live rect
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Built on E6's 6247122a (merged). (c) has no repro yet.
 - typecheck 0; vitest 4,474 passed, 0 failed; e2e phone 11 passed. [Work log](worklogs/claude/20261228-claude-v1-s5-079.md).
-
-<!-- change: 20261227-claude-s6-054 -->
-### 20261227-claude-s6-054 — S6: Replay is a cleared dungeon's main action, always there (lead-routed from S2); the Handbook says where it is
-- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` (merged claude/v1-ui 8e8fa7bf) → I1, lead. The lead's rulings after Tommy couldn't find Replay.
-- The cause: DungeonChips hid the Replay chip unless crew were posted and no raid was on anywhere. On every save below the frontier the cleared dungeons stand empty (20h: D1–D12 all 0), and the chip row scrolled it off-screen.
-- New ui/dungeons/ReplayAction.tsx, a big cream KitButton above the chips on any cleared dungeon (not the frontier, not mid-raid there):
-  - "Replay <dungeon> · ~N gold a raid" (the replay party's pot); one tap starts the replay.
-  - No crew posted: "Replay · post a crew first", which opens that dungeon's staffing tray.
-  - A raid on elsewhere: a choice. "Resume the D2 raid" reopens it (DungeonsScreen onRaidOpen). "Leave the D2 raid and replay <dungeon>" uses abandonRaid, then startRaid. The sheet says what leaving costs from leavePreview: it counts as a loss, what the party carries out, no consolation pay. Mid-fight, Leave is refused with its reason.
-- DungeonChips (S2's file): the Replay chip is gone; Replay is never in the row.
-- dungeonsfirst.css (system/**): the chip row wraps (no sideways scroll); chips grow to fill each line, none wider than half the row.
-- HomeScreen and DungeonsScreen: `onResume` threaded through; the fallback layout's old "Replay raid" button is the same ReplayAction.
-- Handbook: the Replay glossary entry, delivered and placeholder (each 110 characters or fewer), now says to open the dungeon on Dungeons and tap the big Replay button.
-- Ledger: removed a duplicated 20261227-claude-s6-052 entry from the v1-ui merge.
-- Gates: tsc 0; v1-replay-action 5 passed; help tests 127 passed; e2e replay.e2e.mjs 6 passed (phone, small, small740). [Work log](worklogs/claude/20261227-claude-s6-054.md).
-
-<!-- change: 20261227-claude-s6-055 -->
-### 20261227-claude-s6-055 — S6: chip row scrolls again (wrapping broke the 55% board-first guard); Replay stays the main action above it
-- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, lead.
-- The full e2e on e6249a8b failed dungeons-first :88 and :99 on phone, small and small740. These open the frontier (no Replay button there). The wrapped chip row (three or four lines) took the board to 49.8–53.7% of the screen, under the 55% board-first guard (61% measured before).
-- The guard isn't weakened. The row is back to one sideways-scrolling line. Replay stays the page's main action above it (never a chip), so it is never off-screen. The lead to rule on the remaining "no chip off-screen": wrap with a lower guard, a "More" chip, or fewer chips.
-- Tests: the unit test keeps "never a chip"; replay.e2e checks Replay is above the chips and fully on screen.
-- Gates: v1-replay-action and lint 48 passed; replay plus dungeons-first e2e on phone, small and small740: 26 passed. [Work log](worklogs/claude/20261227-claude-s6-055.md).
 
 <!-- change: 20261228-claude-v1-i1-069 -->
 ### 20261228-claude-v1-i1-069 — I1: v1-build 7fd96c44 (v0.36.5), K1 9e0ae144, S5 4bd6b540 (with E6's e6-039) and S6 27ddf6ea (Replay as the main action) merged; H1, S2 and E6 held for unclean bases
@@ -15131,6 +15229,35 @@ Each commit must include at least one new change marker. Include date/time with 
 - RaidView plays the board at the walkthrough's fastest board speed (1×) without writing the setting; battles keep S2's `battleSpeed` (default 2×) and their Speed button. Merged claude/v1-ui b55769e9, claude/v1-s2, claude/v1-s5 and claude/v1-h1 for the APIs the package uses.
 - Evidence: tsc 0; vitest 4502 passed / 0 failed; v1-intro-firstrun 12 passed. [Work log](worklogs/claude/20261227-claude-v1-e6-040.md).
 
+<!-- change: 20261227-claude-v1-e6-041 -->
+### 20261227-claude-v1-e6-041 — First-run: Pip's beats (docs/95), "Open the doors" as a centred pop-up, the post-clear sequence
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session). Marked edits in S5's speaker queue (optional `button`, `onDone`), S2's RaidView (the doors pop-up; no party line on a new player's first raid) and the e2e harness (`readSpeech`); docs/95 added with the additions' table.
+- Pip Ledgerworth narrates: docs/95's pointer lines; pop-ups (b0.pip Defend the Basement, b1.levers, b1b.after, b3.between, b4.hire) through S5's `showSpeaker`, never over a battle; b6.banner on the first quiet win. The walkthrough's Incident Report is a centred dialog over the dimmed board in Pip's voice with Open the doors. Post-clear: one calm script read from the save (Make Pip supervisor, free, crew kept → Crew lesson for Dungeon 2 via H1's staff:2 → Collect → Dungeon 2), K1's quiet hold throughout, nothing forces a raid, Town-and-back resumes. The five-hire grant waits for Q2's hook.
+- Evidence: tsc 0; v1-intro-pip 8 + intro/acts suites 90 passed; vitest 4510 passed (one load timeout passes alone); live e2e phone+small+small740 306 passed / 9 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-041.md).
+
+<!-- change: 20261227-claude-v1-e6-042 -->
+### 20261227-claude-v1-e6-042 — First-run: the hire line rings the Hire button; GO never offers Defend past the hire; the after strip
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session). Marked E6 edit in GoBar.
+- `coachSelectors('mixer-recruit')` puts the Hire button before S3's card tag; the walkthrough's GO task stays GO's on the page it points to. docs/qa/v1/first-run-after.png re-shot: Pip's pop-ups, the centred doors, 2× battles, the whole D1 hire/post/Might chain.
+- Evidence: tsc 0; vitest 4511 passed / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-042.md).
+
+<!-- change: 20261228-claude-v1-e6-043 -->
+### 20261228-claude-v1-e6-043 — e6-040…042 on claude/v1-ui round 66 (no s2-054), for I1
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session).
+- Cherry-picks on 99ba328e: v1-ui's board clamp kept, the battle's Speed un-hidden (battles 2×), S5's board-only guard kept beside Pip's pop-ups, no s2-054 speaker card; S5's board-only test reads docs/95's Auto line.
+- Evidence: tsc 0; vitest 4550 passed / 0 failed. [Work log](worklogs/claude/20261228-claude-v1-e6-043.md).
+
+<!-- change: 20261228-claude-v1-e6-044 -->
+### 20261228-claude-v1-e6-044 — post-clear: supervisor → Bring your stars → Crew lesson (no five-hire grant)
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session).
+- The lead's 01:12Z sequence. Pip's two new lines. `b11.stars` (`[data-bring-stars]`) and `b11.refill` (`[data-refill-desks="2"]`) wait for S3's buttons. `postClearStep` is read from the save: supervisor, stars, then crew. `b11.grant` is gone and `grantHires` is not wired. docs/95 is updated. session.mjs is back to v1-ui's, with no `readSpeech` race against raid-room.
+- Evidence: tsc 0; vitest intro 63/63; full vitest 4546 passed, with 4 load flakes that pass alone (25/25); e2e 318 passed / 9 skipped / 0 failed. [Work log](worklogs/claude/20261228-claude-v1-e6-044.md).
+
+<!-- change: 20261228-claude-v1-e6-045 -->
+### 20261228-claude-v1-e6-045 — merge: the v1-ui round 66 line (e6-040…044) into claude/v1-e6
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session).
+- E6's intro files from the ui66 side. RaidView keeps v1-ui's calm dock and this branch's s2-054 card; the dice wait while the card is up. e2e imports from both sides; session.mjs keeps `readSpeech` here. The ledger is deduplicated.
+- Evidence: tsc 0; vitest 4554 passed, plus the s2-speaker fix (164/164 in s2/s5/intro); e2e 318 passed / 9 skipped / 0 failed. [Work log](worklogs/claude/20261228-claude-v1-e6-045.md).
 <!-- change: 20261228-claude-v1-s2-055 -->
 ### 20261228-claude-v1-s2-055 — S2 (the board, the lead's queue): the camera fills its stage (calm's tall board); a sticker sits outside its tile button; the board is inert under a fight; board speeds 1× / 2× with 2× ≤ 1.6× the 1× pace
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2). Clears preview a11y:144 on S7's calm board and the a11y:251 flake. [Work log](worklogs/claude/20261228-claude-v1-s2-055.md).
@@ -15142,6 +15269,17 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-075 — I2 wiring: revert the S5 merge: the quiet win drops the statement K1's specs open
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Reverted the S5 merge 72915691 (claude/v1-s5 182af438: s5-068..071, the raid-won moment with no statement on a won raid). Live phone e2e on 9627a7c0 failed 2 K1 specs that need the win statement: k1-gobar-sticky.e2e.mjs:31 (getByRole('dialog', { name: 'Performance review' }) not found after an 8h win) and k1-one-primary.e2e.mjs:50 ('.pa-next' not found on the 20h statement). Bisected: 18fa7e3c (S7 merge) passes 4/4, 72915691 (S5 merge) fails 2. Ledger entries and work logs kept; re-apply by reverting this commit once S5 and K1 agree on the win flow. [Work log](worklogs/claude/20261226-claude-v1-i2-075.md).
+<!-- change: 20261227-claude-h1-046 -->
+### 20261227-claude-h1-046 — The boss-room picker and GO's boss-room row never pull from a supervised branch
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's ruling 2.
+  - New `bossMoveCandidate` (engine/staffing.ts): the one-tap move-in keeps its order but never takes from another dungeon that has a supervisor. ManageDrawer's `moveCandidate` delegates to it.
+  - `StaffPicker` lists here/idle/picked first, this dungeon's other posts on request, and crew of other dungeons only under a collapsed "Move from another dungeon (N)" group. Each row says "Leaves <room> empty" or "From <room>". The manual move stays.
+  - Now/GO's boss-room row says "Move a monster into …" only when such a candidate exists, else "Hire a monster for …".
+  - Merge 76392869 (claude/v1-features c87be82f) precedes it: V04App keeps buildingsCore with I2's lazy registrations in main.tsx, and fromEngine's BuildingId excludes 'events' as in DEMO-1's demo1-098.
+- Evidence:
+  - New tests/h1-boss-picker.test.tsx (4) on the D1-clear save (Basement supervised, Dungeon 2 empty).
+  - tsc 0; vitest 4458 passed, 0 failed; e2e both sizes 205 passed, 5 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-046.md).
 <!-- change: 20261228-claude-h1-047 -->
 ### 20261228-claude-h1-047 — "Ready for the next dungeon" reads the next dungeon as the player will staff it: no relocation (Q2-084)
 - Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's top priority (originally E1b's). Ready over-predicted with crews staying: the first raid after Ready was won 45%, against G3's ≥ 85%.
@@ -15175,17 +15313,59 @@ Each commit must include at least one new change marker. Include date/time with 
   - tests/h1-building-levels.test.ts covers all 24 rows within length limits, verbatim spot checks, the edits, the memo on and off, and `levelsCompleted`.
   - tsc 0; vitest 4468 passed, 0 failed; e2e both sizes 205 passed, 5 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-049.md).
-<!-- change: 20261227-claude-h1-046 -->
-### 20261227-claude-h1-046 — The boss-room picker and GO's boss-room row never pull from a supervised branch
-- Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's ruling 2.
-  - New `bossMoveCandidate` (engine/staffing.ts): the one-tap move-in keeps its order but never takes from another dungeon that has a supervisor. ManageDrawer's `moveCandidate` delegates to it.
-  - `StaffPicker` lists here/idle/picked first, this dungeon's other posts on request, and crew of other dungeons only under a collapsed "Move from another dungeon (N)" group. Each row says "Leaves <room> empty" or "From <room>". The manual move stays.
-  - Now/GO's boss-room row says "Move a monster into …" only when such a candidate exists, else "Hire a monster for …".
-  - Merge 76392869 (claude/v1-features c87be82f) precedes it: V04App keeps buildingsCore with I2's lazy registrations in main.tsx, and fromEngine's BuildingId excludes 'events' as in DEMO-1's demo1-098.
-- Evidence:
-  - New tests/h1-boss-picker.test.tsx (4) on the D1-clear save (Basement supervised, Dungeon 2 empty).
-  - tsc 0; vitest 4458 passed, 0 failed; e2e both sizes 205 passed, 5 skipped, 0 failed.
-  - [Work log](worklogs/claude/20261227-claude-h1-046.md).
+<!-- change: 20261227-claude-v0363-live-001 -->
+### 20261227-claude-v0363-live-001 — v0.36.3 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.3 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages c92d7523 (bundle index-k3lvP7kA.js) after 90 s. Live phone smoke: 1 failed 196 passed 1 passed .
+
+<!-- change: 20261227-claude-v0364-live-001 -->
+### 20261227-claude-v0364-live-001 — v0.36.4 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.4 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 7899cae0 (bundle index-DL0iVAOe.js) after 80 s. Live phone smoke: 298 passed .
+
+<!-- change: 20261227-claude-v0365-live-001 -->
+### 20261227-claude-v0365-live-001 — v0.36.5 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.5 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages aad8b79b (bundle index-DtMXWvOY.js) after 80 s. Live phone smoke: 306 passed .
+
+<!-- change: 20261227-claude-v0366-live-001 -->
+### 20261227-claude-v0366-live-001 — v0.36.6 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.6 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 815edd63 (bundle index-D6p1zu9M.js) after 70 s. Live phone smoke: 1 failed 134 passed 1 passed .
+
+<!-- change: 20261228-claude-v1-i1-071 -->
+### 20261228-claude-v1-i1-071 — I1: A1 f1a150e6 (Bestiary art lazy), S3 6b3afd7e (flatHires: P, Refill desks), K1 7fb2665e, v1-build 68edb886 (v0.36.6) and H1's clean d8460e2b merged; S2 and E6 held for conflicts against v0.36.6
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- RaidView, TownScreen and cardArt take v0.36.6's resolution. Carried the i2-075 and h1-046 work logs that v1-build's ledger references. This entry rides the H1 merge commit, whose blocks all came through v1-build. Entry JS 562,385 (+565).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,586 passed, 0 failed; e2e phone + small + small740 318 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-071.md).
+
+<!-- change: 20261228-claude-v1-i1-072 -->
+### 20261228-claude-v1-i1-072 — main.tsx (lead-owned): K1's Expand registration restored (`registerBuildingsEngine` once the lazy table loads), lost in the v0.36.5 resolution
+- Date: 2026-12-28 UTC. Actor: Claude (I1), the lead's order. Branch `claude/v1-ui`.
+- A second statement after h1-040's load line, both lazy and under `buildingLevels`. Entry +83. tsc 0; k1-expand-engine, k1-expand and h1-buildings-lazy 20 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-072.md).
+
+<!-- change: 20261228-claude-v1-k1-084 -->
+### 20261228-claude-v1-k1-084 — The raid toast anchors under whichever status band is present (classic or S7's calm band)
+- Date: 2026-12-28 UTC. Actor: Claude (K1), the lead's request. Toast.tsx: top = max(board top, band bottom) + 8. The e2e checks it under `.rr-status` or `.rc-band`. Preview (raidCalm) 6/6, live 6/6. [Work log](worklogs/claude/20261228-claude-v1-k1-084.md).
+
+<!-- change: 20261228-claude-s6-056 -->
+### 20261228-claude-s6-056 — S6: the Dungeons chip row is one line, Supervisor, Staffing, Remodel and More · N (the lead's ruling b)
+- Date: 2026-12-28 UTC. Actor: Claude (S6). Branch `claude/v1-s6` (merged claude/v1-ui 6b6f1cc9) → I1 for round 66.
+- DungeonChips (S2's file): the row shows Supervisor, Staffing, Remodel (when unlocked) and "More · N tools" (a dot when anything inside has one). The rank track, Expand, Chair, Projects, Investor Buyout, Temp Agency, Market Intelligence, Divisions and Goals open in a small "Dungeon N tools" sheet. Chips whose sheet DungeonChips owns switch to that sheet; self-contained chips open theirs on top. N counts what the sheet holds, through a portal into a detached box (never in the page or the a11y tree), because some chips render nothing.
+- The 55% board-first guard stands (dungeons-first passes on phone, small and small740). Replay stays the big button above.
+- Budgets: CSS adds no rule. dr-choice, dr-replay and dr-cost are gone; the sheet reuses .df-swaps and the leave note .v4-muted (the diff to v1-ui is one comment). Entry JS gzip is 566,569 vs v1-ui's 566,584 (−15 B; Replay's aria-label repeated its visible text and was dropped). The More chip has no aria-label (axe label-content-name-mismatch).
+- Tests updated for More: v1-replay-action (the row order, N equals the sheet's children), v1-polish (More in the row; Goals in the sheet, axe with it open), s2-dungeons-expand (Expand in the sheet), pkgA-ui (rank track and Projects in the sheet).
+- Gates: tsc 0; vitest 4515 passed (pkgA fixed after); perf-budget-bundle passes; e2e replay, dungeons-first and a11y on phone, small and small740: 47 passed. [Work log](worklogs/claude/20261228-claude-s6-056.md).
+
+<!-- change: 20261228-claude-s6-057 -->
+### 20261228-claude-s6-057 — S6: More opens a panel under the chip row (a chip's own screen is never under a sheet); pkga e2e opens More
+- Date: 2026-12-28 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1 for round 66, the lead.
+- The full e2e on af3df29a failed pkga :80 on all three projects. Projects, opened from the More sheet, put the Hostile Takeover screen under the More sheet's scrim. The Drawer unmounts its children when closed, so closing More would also kill the chip's own screen.
+- Now More is a disclosure: the chips stay mounted in a panel just under the row (aria-expanded and aria-controls on More; display none when shut, inline, so no CSS rule is added). Each chip's own sheet or screen opens at the top level. N is read from that panel; the detached-portal probe is gone.
+- pkga e2e taps More, then Projects in [data-more-tools]. The replay unit test checks the panel is shut (hidden, aria-expanded false) and opens with N chips.
+- Budgets: CSS unchanged versus v1-ui apart from one comment. Entry JS gzip 566,574 vs v1-ui 566,584 (−10 B).
+- Gates: tsc 0; replay, polish, expand and pkgA unit 42 passed; e2e pkga, replay, dungeons-first and a11y on phone, small and small740: 56 passed. [Work log](worklogs/claude/20261228-claude-s6-057.md).
+
 <!-- change: 20261228-claude-h1-050 -->
 ### 20261228-claude-h1-050 — Best forward: "Bring your stars" (bringStars), the Ready read scores it, GO's post-clear step
 - Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's flow decision Q2-087.
@@ -15203,9 +15383,54 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; vitest 4528 passed, 0 failed; e2e 312 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-050.md).
 
-<!-- change: 20261228-claude-v1-i1-071 -->
-### 20261228-claude-v1-i1-071 — I1: A1 f1a150e6 (Bestiary art lazy), S3 6b3afd7e (flatHires: P, Refill desks), K1 7fb2665e, v1-build 68edb886 (v0.36.6) and H1's clean d8460e2b merged; S2 and E6 held for conflicts against v0.36.6
+<!-- change: 20261228-claude-v1-s2-057 -->
+### 20261228-claude-v1-s2-057 — S2 × S7 (docs/96): Red Tape decisions on the board (the landing tiles are the buttons, each with a short tag; the rest steps back); fork corridors carry their landing tag
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), with S7's agreed `choices` / `onChoice` API. S7 flips NUDGE_ON_BOARD. [Work log](worklogs/claude/20261228-claude-v1-s2-057.md).
+
+<!-- change: 20261228-claude-v1-s2-058 -->
+### 20261228-claude-v1-s2-058 — S2 (lead, queue 4): the board's layers (ring < characters < badges < plates < labels); plates never overlap, stay on the board and step off the stops with a leader line; only the raid's next room shows its name; one focus while the die rolls and the party walks
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Board art and geometry unchanged. Before/after captures of both boards at 390×844 and 360×740 in the work log. [Work log](worklogs/claude/20261228-claude-v1-s2-058.md).
+
+<!-- change: 20261228-claude-v1-s2-059 -->
+### 20261228-claude-v1-s2-059 — S2 (lead ruling): s2-054's speaker card removed by hand (S5's SpeakerDialog ships); continueSpeech gone from the e2e helpers
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Release-blocking per DEMO-1 (two speaker cards in the merged build). [Work log](worklogs/claude/20261228-claude-v1-s2-059.md).
+
+<!-- change: 20261228-claude-v1-s2-060 -->
+### 20261228-claude-v1-s2-060 — S2: merge v1-ui round 67; the fight scene is a lazy chunk (entry JS −2.7 KB net of S2's board work); dead raid-room CSS trimmed; a saved board 4× steps down to 2× (calm)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). boardChoices.ts is S2's (S7's redTapeChoices and its tests dropped, as S7 asked). All CSS +167 B over v1-ui, flagged to I1. [Work log](worklogs/claude/20261228-claude-v1-s2-060.md).
+
+<!-- change: 20261228-claude-v1-i1-073 -->
+### 20261228-claude-v1-i1-073 — I1: K1 3890ae53, S6 a66c218c (one chip line, More · N), H1 2a9f34bb (Bring your stars) and S2 03fa8e67 (board decisions, layering, lazy BattleView) merged; v10-navigation warms its lazy rooms
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Entry JS 560,263 (−2,122; S2's lazy BattleView). All CSS +110 (S2's boardLayers.css +167), against the CSS reserve, reported to the lead. The v10-navigation flake: its beforeAll now warms every lazy room the cases open. Two full vitest runs, 0 failed.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,595 passed, 0 failed (twice); e2e phone + small + small740 330 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-073.md).
+
+<!-- change: 20261228-claude-v1-e6-046 -->
+### 20261228-claude-v1-e6-046 — merge claude/v1-ui round 68 (v0.36.6) into claude/v1-e6; s2-054 dropped
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session), for I1.
+- s2-054 is removed as in DEMO-1's 9df7cdb3. RaidView matches v1-ui's apart from the centred doors. progress.ts keeps S5's POST/HIRE marks and `postClearStep`. The e2e specs and session.mjs are v1-ui's; k1-gobar-sticky is K1's.
+- Evidence: tsc 0; vitest 4592 passed, plus one v10-navigation load flake (22/22 on its own). [Work log](worklogs/claude/20261228-claude-v1-e6-046.md).
+
+<!-- change: 20261228-claude-v1-e6-047 -->
+### 20261228-claude-v1-e6-047 — b0.pip trimmed to two sentences (the lead)
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session).
+- "Pip Ledgerworth, Floor Manager. Uh oh: adventurers found the Basement, with one map, three torches and no appointment." beats.ts, docs/95 and the pip test are updated.
+- Evidence: tsc 0; vitest intro and s5 101/101; e2e 318 passed / 9 skipped / 0 failed (covers e6-046). [Work log](worklogs/claude/20261228-claude-v1-e6-047.md).
+
+<!-- change: 20261228-claude-v1-s3-065 -->
+### 20261228-claude-v1-s3-065 — Bring your stars: the flatHires refill (`registerStarRefill`) and the button (`[data-bring-stars]`); claude/v1-ui cdb1a0e8 and claude/v1-h1 2a9f34bb merged
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3). The lead's ask, relayed by I1.
+  - New `refillStarDesks(c, dungeons)` (engine/refill.ts): Refill desks for each dungeon the stars left, deepest first. main.tsx registers it with H1's `registerStarRefill` before the first render while `flatHires` is on.
+  - New `BringStarsButton` (ui/crew/BringStars.tsx, on the room sheet above Refill desks). It calls H1's `bringStars`, and its line names who moves (`starsToBring`). It shows only on the dungeon just opened while nobody is posted there; free commons from the refill can outrank some stars, so `starsToBring` alone would bring it back.
+  - E6's selectors: `[data-bring-stars]` and `[data-refill-desks="2"]`. Room-sheet trims: one `note` helper; the Refill line uses the plan's count.
+- Evidence: new tests/s3-bring-stars.test.tsx (7). tsc 0; vitest 4,596 passed, 0 failed; e2e 26 passed, 1 skipped; 390×844 shots before and after a tap. Entry +233 bytes raw (+72 gzip), the dynamic import in main.tsx; CSS unchanged. [Work log](worklogs/claude/20261228-claude-v1-s3-065.md).
+
+<!-- change: 20261228-claude-v1-i1-074 -->
+### 20261228-claude-v1-i1-074 — I1: E6 c6e7f7f2 (Pip, the post-clear sequence) and S3 aeac150c (Bring your stars, the refill hook) merged; DEMO-1 takes round 70
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- main.tsx keeps the Expand and refill registrations. Entry JS 562,110 (+1,847). The lead accepted it; E6 follows up with a lazy post-clear sequence (≥ −800 B). All CSS 152,619 (+170).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,610 passed, 0 failed; e2e phone + small + small740 330 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-074.md).
+
 - RaidView, TownScreen and cardArt take v0.36.6's resolution. Carried the i2-075 and h1-046 work logs that v1-build's ledger references. This entry rides the H1 merge commit, whose blocks all came through v1-build. Entry JS 562,385 (+565).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,586 passed, 0 failed; e2e phone + small + small740 318 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-071.md).
 
@@ -15227,6 +15452,29 @@ Each commit must include at least one new change marker. Include date/time with 
   - tests/h1-ready-next: the switch-off h1-047 reads; the switch-on read best forward is Ready at 0 gold, and a weak company is not.
   - tsc 0; vitest 4590 passed, 0 failed (one earlier run had 2 load-timing failures in v10-navigation that passed alone 22/22 twice and on the rerun); LONG_GUARDS 62/62; G3 default and best-forward with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-051.md).
+
+<!-- change: 20261228-claude-v1-s5-081 -->
+### 20261228-claude-v1-s5-081 — S5 (S2's item 5): the token-motion module for the raid board (hop arc and squash, the lap's sink and drop-in, landing dust, the fight beat); call sites wait on S2
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Not mounted yet (bundle unchanged). [Work log](worklogs/claude/20261228-claude-v1-s5-081.md).
+
+<!-- change: 20261228-claude-v1-s5-082 -->
+### 20261228-claude-v1-s5-082 — S5: the CEO two-phase Site Visit spec is deterministic under load (4× fight, every banner recorded as it mounts)
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Spec only. Phone: 3/3 with --repeat-each=3 --workers=3; the whole site-visit spec 6/6. [Work log](worklogs/claude/20261228-claude-v1-s5-082.md).
+<!-- change: 20261227-claude-v0367-live-001 -->
+### 20261227-claude-v0367-live-001 — v0.36.7 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.7 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages acc764fe (bundle index-T0D15Sks.js) after 70 s. Live phone smoke: 135 passed .
+
+<!-- change: 20261227-claude-v0369-live-001 -->
+### 20261227-claude-v0369-live-001 — v0.36.9 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.9 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 5cf2bbc4 (bundle index-kt1560Dy.js) after 80 s. Live phone smoke: 135 passed .
+
+<!-- change: 20261228-claude-v1-i1-075 -->
+### 20261228-claude-v1-i1-075 — I1: H1 f7c005ad (h1-051: Bring your stars behind flatHires, refilling directly) and S5 26be0548 merged; S3's registerStarRefill hook removed; S2 2b03fed1 held for flaky board e2e
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- main.tsx loses the refill registration, and s3-bring-stars follows h1-051. The Basement stays staffed with flatHires on (emptyDesksIn 0). Entry JS 562,450 (+340).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,616 passed, 0 failed; e2e phone + small + small740 330 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-075.md).
 
 <!-- change: 20261228-claude-h1-052 -->
 ### 20261228-claude-h1-052 — Bring your stars: restore S3's refill hook (registerStarRefill), so S3's lazy refill merges and refill.ts stays out of the entry chunk
@@ -15301,3 +15549,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - tests/h1-post-clear: the floor equals that max on the h1-clear save (209, ogre_bouncer, where h1-053 read 170), and stays above 0 with every desk full. The star moves and the "Staff <dungeon>" tests still pass.
   - tsc 0; vitest 4594 passed, 0 failed; LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-056.md).
+
+<!-- change: 20261228-claude-h1-057 -->
+### 20261228-claude-h1-057 — Merge v1-build c57e8fcb (v0.36.10) into v1-h1; S3's Bring your stars test registers the refill hook (as on claude/v1-s3)
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on I2's report. I2 reverted h1-052 to h1-054 on v1-features (6998e4b1) because `tests/s3-bring-stars.test.tsx` failed 2/7 with them (`emptyDesksIn(after, 1)` 11).
+- Cause: v1-build carries S3's h1-051-era copy of that test ("nothing to register"). Since h1-052 the refill comes through `registerStarRefill`, which main.tsx registers while `flatHires` is on, and the test never registered it. The game was not affected: main.tsx on the merge registers it.
+- tests/s3-bring-stars.test.tsx (S3's file, told): `registerStarRefill(refillStarDesks)` in the two cases, a reset in `afterEach`, and "every hire is posted" now counts Dungeon 2's leftover desks (the lead's h1-053 ruling). These lines are identical to S3's current version on claude/v1-s3; S3's newer test of the stronger-free-common refill stays on v1-s3.
+- Ledger conflict: v1-build's entries first, then v1-h1's.
+- Evidence:
+  - s3-bring-stars, h1-post-clear and h1-ready-next 25/25;
+  - tsc 0; vitest 4620 passed, 0 failed; LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 330 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-057.md).

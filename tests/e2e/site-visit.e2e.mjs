@@ -129,6 +129,14 @@ test('Competitor Analysis: the CEO on day 30 fights in two phases, with the phas
     delete v.offer; delete v.last;
     localStorage.setItem(key, JSON.stringify(save));
   }, SAVE_KEY);
+  // Deterministic under load (DEMO-1: a 3-worker run timed out waiting for the brief CEO DOWN banner): the fight runs at
+  // 4×, and every banner is recorded the moment it mounts, so its short life on screen can't be missed.
+  await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ auto: true, speed: 4 })), PREFS);
+  await page.addInitScript(() => {
+    window.__svBanners = [];
+    new MutationObserver(() => document.querySelectorAll('[data-banner]').forEach(b => { const t = b.getAttribute('data-banner'); if (!window.__svBanners.includes(t)) window.__svBanners.push(t); }))
+      .observe(document, { childList: true, subtree: true });
+  });
   await page.reload();
   await settleAway(page);
   await selectRoom(page, 'HQ');
@@ -140,7 +148,9 @@ test('Competitor Analysis: the CEO on day 30 fights in two phases, with the phas
   await expect(page.locator('[data-phase-card]')).toContainText('PHASE 2');
   await expect(page.locator('[data-phase-card] [data-phase-quote]')).toHaveText(COPY.ceos.brimstone.phase2);
   await checkSizes(page, 'phase card');
-  await expect(page.locator('[data-banner="CEO DOWN"]')).toBeVisible({ timeout: 90_000 });
+  // The banner that ends the fight, as recorded when it mounted (not its brief moment on screen); the save agrees.
+  await expect.poll(() => page.evaluate(() => window.__svBanners ?? []), { timeout: 150_000, intervals: [250, 500] }).toContain('CEO DOWN');
+  await expect.poll(async () => (await readCompany(page))?.siteVisit?.tally?.bosses ?? 0, { timeout: 10_000 }).toBe(1);
   const c = await readCompany(page);
   expect(c.siteVisit.tally.bosses).toBe(1);
   expect(c.siteVisit.last.phases).toHaveLength(1);
