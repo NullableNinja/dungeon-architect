@@ -23,12 +23,13 @@ import { abbreviate } from '../engine/format';
 import { Odometer } from './system/Odometer'; // Package D §6: the raid wallet rolls
 import { RaidDie, rollTiming, stepMs, useHoldToRoll } from './dice/RaidDie'; // Package D §8: roll to landing
 import { BATTLE_SPEEDS, defaultBattleSpeed } from './raid/battleSpeed'; // the lead: the fights' own speed
+import { forkTags as forkTagsOf, redTapeChoices } from './raid/boardChoices'; // S2 × S7 (docs/96): decisions on the board
 import { reducedMotion } from './system/feel';
 import { DIRECTIVES } from '../engine/boardMeeting'; // v1.0 R-061
 import { abandonRaid, leavePreview, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, partyWinded, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
 import { SKILL_MAX_LEVEL } from '../engine/skills';
 import type { BossGate, SkillId } from '../engine/types';
-import { BattleView } from './BattleView';
+import './v07.css'; import './events/events.css'; import './v10-battle.css'; // the fight scene's sheets stay in the entry, in their old cascade place (BattleView itself is a lazy chunk, below)
 import { useDialogFocus } from './focus'; // v0.10 navigation
 import { Drawer, Sheet, Stamp, useAnyDrawerOpen } from './paper';
 import { Coach } from './help/Coach';
@@ -88,6 +89,11 @@ import { lazyScreen } from './lazyScreens';
 const ticker = lazyScreen(() => import('./system/RaidTicker'), m => m.RaidTicker);
 const RaidTicker = ticker.Component;
 export const prefetchTicker = (): Promise<void> => ticker.fetch().then(() => undefined, () => { /* retried when shown */ });
+// S2 (entry budget: growth needs an equal trim): the fight scene (BattleView and its controls, ~9 KB gzip) is its own
+// chunk, fetched as soon as the raid module loads, long before the first fight, so a fight never waits for it.
+const battleView = lazyScreen(() => import('./BattleView'), m => m.BattleView);
+const BattleView = battleView.Component;
+void battleView.fetch().catch(() => { /* retried when a fight shows */ });
 import { BoonDeal } from './system/BoonDeal'; // Package D §7: boon cards // Package D §7: event cards in the ticker (was v0.8's EventLayer over the board)
 import { LegendButton } from './boardLegibility'; // v0.8 board legibility
 import { isDivisionTile } from '../engine/divisions';
@@ -161,6 +167,9 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
   // E6 (the lead, 2026-12-27): the walkthrough's board runs at 1× (the fastest board speed it allows); the player's own
   // setting is never written and applies again after it. Battles keep their own speed (2× by default). (DEMO-1: re-applied in the v0.36.6 merge)
   const speed = Math.max(...boardSpeeds(company).filter(v => v <= speedPref), 1);
+  // The lead (Tommy): the board is 1× or 2×; a saved faster pace steps down and is saved so (docs/96's calm band did this
+  // while the board still had 4×; boardSpeeds now caps it, so the step-down is written back here).
+  useEffect(() => { if (speedPref > 2) onSpeed(2); }, [speedPref, onSpeed]);
   const [localBattle, setLocalBattle] = useState(() => defaultBattleSpeed(speed)); // a caller without the setting (tests)
   const battleSpeed = battleProp ?? localBattle;
   const setBattleSpeed = onBattleSpeed ?? setLocalBattle;
@@ -315,6 +324,12 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     if (level >= 1) bend(autoNudge(autopilot, company) ?? 0);
   }, [phase, level, autopilot, r.stage, r.turn, bend, company]);
   const goTo = useCallback((option: number) => act(c => (c.raid?.stage === 'fork' ? choosePath(c, option) : c), 'tap'), [act]);
+  // S2 × S7 (docs/96): the paused roll's landings are tap targets on the board, each with its short tag; a fork's corridors
+  // carry where they land. The NudgeBar stays until S7's calm chrome hides it (NUDGE_ON_BOARD).
+  const nudging = phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn ? phase.die : null;
+  const boardNudge = useMemo(() => (nudging !== null ? redTapeChoices(company) : null), [nudging, company]);
+  const chooseOnBoard = useCallback((tile: number) => { const c = boardNudge?.find(x => x.tile === tile); if (c) bend(c.nudge); }, [boardNudge, bend]);
+  const boardForkTags = useMemo(() => (settled && r.stage === 'fork' ? forkTagsOf(company, r) : undefined), [settled, r, company]);
 
   // v1.0 UX pass 2: the Big Call (once per raid, the fork that matters) pauses even autopilot on its own card.
   useBigCalls();
@@ -365,7 +380,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
   const nextGate = r.gatesDone < 3 ? gates[r.gatesDone]! : null;
   const bossNext = nextGate !== null && r.turn + 1 >= nextGate && !(run && r.gatesDone === 2 && r.pos !== layout.end);
   const reach = phase.kind === 'nudge' ? nudgeReach(company) : settled && r.stage === 'roll' && !r.netted && !bossNext ? reachableTiles(layout, r.pos)
-    : phase.kind === 'dice' ? reachableTiles(layout, shown) /* v1 juice R-009: the hope pips stay up while the die tumbles */
+    : phase.kind === 'dice' ? new Map<number, number>() /* the lead (one focus at a time): no pips while the die tumbles; the walk lights its own path */
     : phase.kind === 'hop' ? new Map(phase.path.slice(phase.step).map((t, i) => [t, phase.step + i + 1] as [number, number])) /* the lead: the path lights 1→N as the hero walks it */
     : new Map<number, number>(); // v0.9 WP-02
   const forkOptions = settled && r.stage === 'fork' ? r.fork?.options ?? [] : [];
@@ -436,7 +451,9 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
       {!boardReady ? <div className="v5-board-viewport" aria-hidden="true" /> : <BoardStage company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
         reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo} hope={hope} callout={callout}
-        onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} tileDecor={stickerDecor} />}
+        onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} tileDecor={stickerDecor}
+        choices={boardNudge ?? undefined} onChoice={boardNudge ? chooseOnBoard : undefined} forkTags={boardForkTags} /* S2 × S7 (docs/96): decisions on the board */
+        moving={phase.kind === 'dice' || phase.kind === 'hop'} /* the lead: one focus at a time while the roll resolves */ />}
       </div>
       <RaidOverlaySlot company={company} />{/* S2: E3's event tiles draw here, over the diorama */}
       {phase.kind === 'dice' && <RaidDie key={`${r.turn}:${phase.value}`} value={phase.value} speed={speed} hand={phase.hand} />}{/* Package D §8 (was v1 juice R-009's DiceTumble) */}
@@ -537,7 +554,7 @@ function BattleOverlay({ company, r, d, act, speed, onSpeed, intro, manual, star
     <header className="v5-battle-head s2-battle-head"><span><b>{kind} · {where}</b><small>D{r.dungeon} · {r.info.name}</small></span></header>
     <p className="s2-stake" data-battle-stake data-coach="battle.stake" data-stake={r.context?.kind === 'boss' ? r.context.gate : 'room'}><b>{stake.head}</b> {stake.text}</p>
     {/* v0.10 */}{intro && <BattleIntro company={company} act={act} manual={manual} onFight={startFight} speed={speed} hold={drawerOpen} />}
-    <BattleView paused={intro} battle={r.battle!} speed={speed} onDone={resolve} panel={{ stance: isUnlocked(company, 'stances') ? STANCE_TEXT[battleStance(company)].name : null }} /* v1.0 UX pass 2 (#14) */ theme={dungeonKit(d.theme, activeDivision(company))} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} scene={{ dungeon: r.dungeon, tile: r.context?.kind === 'room' ? r.context.tile : undefined }} /* docs 56/57: this room's scene */ evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
+    <Suspense fallback={null}><BattleView paused={intro} battle={r.battle!} speed={speed} onDone={resolve} panel={{ stance: isUnlocked(company, 'stances') ? STANCE_TEXT[battleStance(company)].name : null }} /* v1.0 UX pass 2 (#14) */ theme={dungeonKit(d.theme, activeDivision(company))} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} scene={{ dungeon: r.dungeon, tile: r.context?.kind === 'room' ? r.context.tile : undefined }} /* docs 56/57: this room's scene */ evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} /></Suspense>
     <div className="v4-battle-controls s2-battle-dock">
       <span className="s2-battle-speed">
         <button type="button" className="rr-mode-chip s2-chip" data-coach="battle.speed" data-intro="speed" data-battle-speed={speed} aria-haspopup="true" aria-expanded={speedOpen} aria-label={`Battle speed ${speed}×`} onClick={() => setSpeedOpen(o => !o)}><small>Battle</small><b>{speed}×</b></button>

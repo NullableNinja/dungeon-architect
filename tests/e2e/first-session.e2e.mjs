@@ -1,4 +1,4 @@
-import { barItem, button, checkScreen, defendButton, dismissTip, expect, featureOn, mainNav, readCompany, roomTitle, selectRoom, test, dismissAway, expectRoom } from './session.mjs';
+import { barItem, button, checkScreen, defendButton, dismissTip, expect, mainNav, readCompany, roomTitle, selectRoom, test, dismissAway, expectRoom } from './session.mjs';
 import { advanceRaid, firstOffer } from './raid-actions.mjs';
 
 const MAX_ROLLS = 80;

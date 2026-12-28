@@ -15200,3 +15200,26 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s5-082 -->
 ### 20261228-claude-v1-s5-082 — S5: the CEO two-phase Site Visit spec is deterministic under load (4× fight, every banner recorded as it mounts)
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Spec only. Phone: 3/3 with --repeat-each=3 --workers=3; the whole site-visit spec 6/6. [Work log](worklogs/claude/20261228-claude-v1-s5-082.md).
+<!-- change: 20261228-claude-v1-s2-057 -->
+### 20261228-claude-v1-s2-057 — S2 × S7 (docs/96): Red Tape decisions on the board (the landing tiles are the buttons, each with a short tag; the rest steps back); fork corridors carry their landing tag
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), with S7's agreed `choices` / `onChoice` API. S7 flips NUDGE_ON_BOARD. [Work log](worklogs/claude/20261228-claude-v1-s2-057.md).
+
+<!-- change: 20261228-claude-v1-s2-058 -->
+### 20261228-claude-v1-s2-058 — S2 (lead, queue 4): the board's layers (ring < characters < badges < plates < labels); plates never overlap, stay on the board and step off the stops with a leader line; only the raid's next room shows its name; one focus while the die rolls and the party walks
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Board art and geometry unchanged. Before/after captures of both boards at 390×844 and 360×740 in the work log. [Work log](worklogs/claude/20261228-claude-v1-s2-058.md).
+
+<!-- change: 20261228-claude-v1-s2-059 -->
+### 20261228-claude-v1-s2-059 — S2 (lead ruling): s2-054's speaker card removed by hand (S5's SpeakerDialog ships); continueSpeech gone from the e2e helpers
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Release-blocking per DEMO-1 (two speaker cards in the merged build). [Work log](worklogs/claude/20261228-claude-v1-s2-059.md).
+
+<!-- change: 20261228-claude-v1-s2-060 -->
+### 20261228-claude-v1-s2-060 — S2: merge v1-ui round 67; the fight scene is a lazy chunk (entry JS −2.7 KB net of S2's board work); dead raid-room CSS trimmed; a saved board 4× steps down to 2× (calm)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). boardChoices.ts is S2's (S7's redTapeChoices and its tests dropped, as S7 asked). All CSS +167 B over v1-ui, flagged to I1. [Work log](worklogs/claude/20261228-claude-v1-s2-060.md).
+
+<!-- change: 20261228-claude-v1-s2-061 -->
+### 20261228-claude-v1-s2-061 — S2 × S7: merge v1-ui round 68; one boardChoices.ts (S7's redTapeChoices list and labels, S2's tile tags, taps and fork tags); s2-054 stays removed
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's split of the file. [Work log](worklogs/claude/20261228-claude-v1-s2-061.md).
+
+<!-- change: 20261228-claude-v1-s2-062 -->
+### 20261228-claude-v1-s2-062 — S2 (lead): camera fit (the board's near edge holds the stage's bottom, live and calm); a badge never covers a posted monster's face; captures retaken; the Statement no longer suggests Relocate team
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Board art and geometry unchanged. HomeScreen's own Relocate button (S7) flagged. [Work log](worklogs/claude/20261228-claude-v1-s2-062.md).
