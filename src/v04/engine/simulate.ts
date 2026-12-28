@@ -4,7 +4,7 @@ import { currencyMerged } from './currency'; // v1.0 E9: rank gear by its gold p
 import { RARITY_MULT, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
 import { attributeCost, canPromote, rankCap, soulCost } from './economy';
-import { addXp, buySoulLevel, buyAttribute, equip, exitVouchers, hire, hirePrice, levelItem, levelItemParts, promote, soulCap, tavernRarities } from './actions';
+import { addXp, buySoulLevel, buyAttribute, exitVouchers, hire, hirePrice, levelItem, levelItemParts, promote, soulCap, tavernRarities } from './actions';
 import { newCompany, type CompanyState } from './company';
 import { capacity, claimIncome, dungeonOf, emptyDesks, hireManager, hireTemps, levelUpManager, postKey, postOf, postsOf, station, stationedIn, tempCount, totalLevels, upgradePrice, upgradeTile, type DungeonState, type Post } from './dungeon';
 import { incomePerHour, managerCost, managerLevelCost } from './data05';
@@ -15,7 +15,7 @@ import { chestPrice, openChest } from './treasury';
 import { bestNudge } from './forkChoice'; // v0.9 WP-02
 import { chooseBuild, chooseMemo, choosePath, isSkillOffer, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid';
 import { monsterStats } from './stats';
-import { CORES, SLOTS, type SubId } from './types';
+import { CORES, SLOTS, type Rarity, type Slot, type SubId } from './types';
 import { monsterRarity, rarityIndex } from './recruit';
 import { CONTRACT, EXIT_INTERVIEW, TIER_UNLOCK_RANK } from './data07';
 import { LEGENDARY_IDS, contractPool, hireContract, hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
@@ -58,7 +58,14 @@ const attempt = <T,>(fn: () => T): T | null => { try { return fn(); } catch { re
 const TALENT_ORDER: BranchId[] = ['finance', 'hr', 'operations', 'rnd'];
 const power = (c: CompanyState, uid: string) => { const m = c.monsters.find(x => x.uid === uid); if (!m) return 0; const s = monsterStats(c, m); return s.hp * 0.25 + s.atk + s.mag + s.def + s.res; };
 /** Strongest first (power computed once per monster; same order as sorting on power directly). */
-const byPower = (c: CompanyState, uids: string[]) => { const p = new Map(uids.map(u => [u, power(c, u)])); return uids.sort((a, b) => p.get(b)! - p.get(a)!); };
+const byPower = (c: CompanyState, uids: string[]) => {
+  // Q2 perf (full crews): one uid → monster map instead of a `find` per uid (the first match wins, as `find` does).
+  const byUid = new Map<string, CompanyState['monsters'][number]>();
+  for (const m of c.monsters) if (!byUid.has(m.uid)) byUid.set(m.uid, m);
+  const pw = (uid: string) => { const m = byUid.get(uid); if (!m) return 0; const s = monsterStats(c, m); return s.hp * 0.25 + s.atk + s.mag + s.def + s.res; };
+  const p = new Map(uids.map(u => [u, pw(u)]));
+  return uids.sort((a, b) => p.get(b)! - p.get(a)!);
+};
 
 /**
  * How the policy player staffs dungeons. 'roaming' (v0.5 default): the best monsters follow the dungeon being raided
@@ -224,7 +231,17 @@ function seatPosts(c: CompanyState, n: number, posts: readonly Post[], uids: rea
   const chosen = coverFirst(c, empty, desks, uids.length);
   const by = new Map<string, string[]>();
   chosen.forEach((x, i) => { const k = postKey(x.post); by.set(k, [...(by.get(k) ?? []), uids[i]!]); });
-  for (const post of posts) c = station(c, n, post, by.get(postKey(post)) ?? []);
+  // Q2 perf (full crews re-seat every dungeon each raid): a post already holding exactly its assignment (same order, temps
+  // still fitting) is left alone, which is what `station` would produce for it. Assignments are disjoint, so no other
+  // post's station can need anyone from it.
+  const cur = dungeonOf(c, n);
+  for (const post of posts) {
+    const want = by.get(postKey(post)) ?? [];
+    const have = post.kind === 'boss' ? cur.bosses[post.gate] : cur.rooms[String(post.tile)];
+    const temps = cur.temps?.[postKey(post)] ?? 0;
+    if (have && have.length === want.length && have.every((u, i) => u === want[i]) && temps <= capacity(cur, post, c) - want.length) continue;
+    c = station(c, n, post, want);
+  }
   return c;
 }
 
@@ -266,6 +283,10 @@ export function designerRemodel(memo: Map<number, string>, c: CompanyState, n: n
 }
 /** A sensible-but-simple player's spending between raids. */
 export function spend(c: CompanyState, n: number, now: number, options: SimOptions = SIM_DEFAULTS, book: Book = () => {}): CompanyState {
+  // Q2 perf (full crews): a Forge price is a pure function of (level, rarity) while this spend runs (tuning can't change
+  // mid-call), and the buy loop below re-reads every worn item's price after each purchase.
+  const partsMemo = new Map<string, { gold: number; bones: number }>();
+  const partsOf = (item: { level: number; rarity: Rarity }) => { const k = `${item.level}|${item.rarity}`; let v = partsMemo.get(k); if (!v) { v = levelItemParts(item); partsMemo.set(k, v); } return v; };
   const opts = simOptions(options);
   const crew = opts.crew;
   const track = (kind: GoldOut, next: CompanyState): CompanyState => { book(kind, c.gold - next.gold); return next; };
@@ -322,7 +343,7 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     if (inv) for (const m of c.monsters) for (const slot of SLOTS) {
       const item = m.gear[slot] && inv.get(m.gear[slot]!);
       if (item && item.level < 100) {
-        const parts = levelItemParts(item);
+        const parts = partsOf(item);
         if (parts.bones <= boneBudget && (!gearPick || parts.gold < gearPick.cost)) gearPick = { uid: item.uid, cost: parts.gold, pay: merged ? parts.gold + parts.bones : parts.gold, bones: parts.bones };
       }
     }
@@ -373,10 +394,24 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
   // v1.0 Q2 (S3's free trial shifts): a monster on trial can't be geared until kept, so the player gears the crew only.
   const onTrialNow = new Set(((c as { trials?: { uid: string }[] }).trials ?? []).map(t => t.uid));
   const crewOrder = byPower(c, c.monsters.filter(m => !onTrialNow.has(m.uid)).map(m => m.uid));
+  // Q2 perf (full crews, ~900 monsters): pick every (monster, slot) → item first, then apply them in one pass. Sequential
+  // `equip` calls were O(monsters) each, so this loop was quadratic. The result is identical: an item handed to a crew
+  // member leaves whoever wore it, and a slot keeps its item unless that item went to someone else.
+  const want = new Map<string, Partial<Record<Slot, string>>>(), handed = new Set<string>();
+  const byUidNow = new Map(c.monsters.map(m => [m.uid, m]));
   for (const uid of crewOrder) for (const slot of SLOTS) {
     const bestItem = bySlot[slot]!.find(i => !used.has(i.uid));
-    if (bestItem) { used.add(bestItem.uid); if (c.monsters.find(x => x.uid === uid)!.gear[slot] !== bestItem.uid) c = equip(c, uid, bestItem.uid); }
+    if (bestItem) {
+      used.add(bestItem.uid);
+      if (byUidNow.get(uid)!.gear[slot] !== bestItem.uid) { (want.get(uid) ?? want.set(uid, {}).get(uid)!)[slot] = bestItem.uid; handed.add(bestItem.uid); }
+    }
   }
+  if (handed.size) c = { ...c, monsters: c.monsters.map(m => {
+    const mine = want.get(m.uid);
+    if (!mine && !Object.values(m.gear).some(u => u && handed.has(u))) return m;
+    const gear = Object.fromEntries(Object.entries(m.gear).filter(([, u]) => !u || !handed.has(u))) as Partial<Record<Slot, string>>;
+    return { ...m, gear: { ...gear, ...(mine ?? {}) } };
+  }) };
   c = arrange(c, n, crew);
   // v0.10 R-078: the recommended Director takes dungeon n's chair (it leaves any other chair).
   if (opts.directors && isEarned(c, 'directors') && (c.directors ?? []).length) {

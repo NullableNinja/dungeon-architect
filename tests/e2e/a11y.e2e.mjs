@@ -3,7 +3,7 @@
 // Runs with the phone smoke (playwright.config.mjs). The measuring helpers are shared with the manual a11y-probe.mjs.
 import { readFileSync } from 'node:fs';
 import { clearOfFooter, runAxe, tinyText } from './a11y-probe.mjs';
-import { barItem, button, defendButton, dismissAway, dismissTip, expect, featureOn, mainNav, openMenuItem, resumeRaid, SAVE_KEY, selectRoom, test } from './session.mjs';
+import { barItem, boardSettled, button, defendButton, dismissAway, dismissTip, expect, featureOn, mainNav, openMenuItem, resumeRaid, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
@@ -160,6 +160,7 @@ test('the raid: axe on the Incident Report and the board, and the live region re
   await button(report, /^open the doors$/i).tap();
   await closeExplainers(page);
   await clearOfRaidControls(page);
+  await boardSettled(page); // S2: the camera eases in and the plates settle first (I1: flaky under full load)
   await checkHere(page, `${info.project.name} raid board`);
   // The board legend shows the ring patterns as well as colours (R-056).
   if (featureOn('raidCalm')) { await page.locator('.rc-menu').tap(); await page.locator('[data-raid-menu-item="legend"]').tap(); } // docs/96: the legend moves into the raid menu

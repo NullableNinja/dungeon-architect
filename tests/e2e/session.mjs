@@ -295,3 +295,50 @@ export const redPrimaries = page => page.evaluate(() => {
   }
   return out;
 });
+/**
+ * S2: wait until the board stands still (the camera has eased in, the plates and tags have settled, the party has landed):
+ * the plane's and the party's transforms are unchanged over three looks, 120 ms apart. Measure the board after this.
+ */
+/**
+ * S2 (the lead, a11y:144): on a settled board every tile button keeps a clear target. Each tile button on the board (not
+ * clipped away as an off-board stop) must have a 24 × 24 px area that is its own (WCAG 2.5.8, what axe target-size checks):
+ * no other button's box (a tile button, a name plate, a Red Tape tag; not its aria-hidden badges) over all of it: the
+ * a11y:144 failure. Returns
+ * the ones that do not, with what covers them. `art: true` counts non-interactive cover too (badges, art, the party), and
+ * `centres: true` lists every tile button whose centre is under anything else: stricter, diagnostic reads.
+ */
+export const tapsCovered = (page, { centres = false, art = false } = {}) => page.evaluate(([centres, art]) => {
+  const stage = document.querySelector('.bs-stage')?.getBoundingClientRect();
+  if (!stage) return [];
+  const name = e => `${e.tagName.toLowerCase()}.${String(e.className).trim().split(/\s+/).join('.')}${e.closest('.bs-stage') ? '' : ' (outside the board)'}`;
+  return [...document.querySelectorAll('.bs-stage button.bs-tap')].flatMap(b => {
+    if (!b.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || getComputedStyle(b).clipPath.startsWith('inset(50%')) return [];
+    const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (!(x > stage.left && x < stage.right && y > stage.top && y < stage.bottom && x < innerWidth && y < innerHeight && y > 0)) return [];
+    const at = (px, py) => px >= Math.max(0, stage.left) && px < Math.min(innerWidth, stage.right) && py >= Math.max(0, stage.top) && py < Math.min(innerHeight, stage.bottom) ? document.elementFromPoint(px, py) : null;
+    if (centres) { const hit = at(x, y); return hit && !b.contains(hit) ? [`${b.getAttribute('aria-label')} under ${name(hit)}`] : []; }
+    const S = 4, cols = Math.floor(r.width / S) + 1, rows = Math.floor(r.height / S) + 1, own = [], by = new Set();
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const hit = at(Math.min(r.right - 0.5, r.left + i * S), Math.min(r.bottom - 0.5, r.top + j * S));
+      const lost = !!hit && !b.contains(hit) && (art || (!!hit.closest('button') && !hit.closest('[aria-hidden="true"]')));
+      own.push(!!hit && !lost); if (lost) by.add(name(hit));
+    }
+    const n = 24 / S; // a 24 px window spans n + 1 grid points
+    for (let j = 0; j + n < rows; j++) for (let i = 0; i + n < cols; i++) {
+      let clear = true;
+      for (let v = 0; v <= n && clear; v++) for (let u = 0; u <= n && clear; u++) clear = own[(j + v) * cols + i + u];
+      if (clear) return [];
+    }
+    return [`${b.getAttribute('aria-label')}: no clear 24 px, under ${[...by].join(', ') || 'the board edge'}`];
+  });
+}, [centres, art]);
+
+export async function boardSettled(page, timeout = 10_000) {
+  let last = '', same = 0;
+  const end = Date.now() + timeout;
+  while (Date.now() < end && same < 2) {
+    const now = await page.evaluate(() => [...document.querySelectorAll('.bs-plane, .bs-token, .bs-room, button[data-choice]')].map(e => e.style.transform).join('|')).catch(() => '');
+    same = now && now === last ? same + 1 : 0; last = now;
+    await page.waitForTimeout(120);
+  }
+}
