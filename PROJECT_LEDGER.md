@@ -13926,3 +13926,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-k1-081 -->
 ### 20261228-claude-v1-k1-081 — k1-unlock-memo reads the queue from the save, so it holds in the preview build (building levels open Temp Agency too)
 - Date: 2026-12-28 UTC. Actor: Claude (K1), I2's report. Test only. The rules are checked generically: 1–2 per memo, no repeats, in-context only for queued departments, New counts the queue. Preview 3/3, live 3/3. [Work log](worklogs/claude/20261228-claude-v1-k1-081.md).
+
+<!-- change: 20261228-claude-v1-k1-082 -->
+### 20261228-claude-v1-k1-082 — Expand shows H1's BL2 copy: the level's name on its chip and card, its "Opens …" line, and its flavour above Upgrade
+- Date: 2026-12-28 UTC. Actor: Claude (K1), with H1 h1-049. Additive optional fields (`title`, `opens`, `flavour`) in the kit's row and the adapter. Tests: k1-expand and k1-expand-engine 17/17; vitest 4417 passed, 0 failed. [Work log](worklogs/claude/20261228-claude-v1-k1-082.md).
