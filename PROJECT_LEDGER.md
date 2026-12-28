@@ -15373,3 +15373,11 @@ Each commit must include at least one new change marker. Include date/time with 
   - Store (shop), Bestiary (codex), Events (live events, season) and Endless Dungeon, each with `on`, its v1.0 switch.
 - nav/routes.ts (Q3): the Replay row now takes its one name from places and is 2 taps (Dungeons → Replay, landed in s6-054); its todo is removed. The preview rows take their names from places.
 - [Work log](worklogs/claude/20261228-claude-s6-059.md).
+
+<!-- change: 20261228-claude-s6-060 -->
+### 20261228-claude-s6-060 — S6 (lead-owned rooms.ts): the A to Z carries each place's switch; everythingShown() leaves out switched-off places
+- Date: 2026-12-28 UTC. Actor: Claude (S6). A lead-owned file, in its own commit (doc 78).
+- rooms.ts:
+  - IndexEntry gains `on`, mapped from places.ts;
+  - new `everythingShown()` filters EVERYTHING by featureOn. EVERYTHING is unchanged, so k1-places still sees every place.
+- [Work log](worklogs/claude/20261228-claude-s6-060.md).
