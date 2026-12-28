@@ -15932,3 +15932,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-town-096 — V04App: auto-collect on return, no away pop-up under `redesignC`
 - Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7). Lead-owned `V04App.tsx`, own commit: under `redesignC` the "While you were away" sheet is not opened and `useAutoCollect` (from -095) collects the return; the Town shows it as a receipt line. Off, unchanged.
 - Gates: as -095. [Work log](worklogs/claude/20261228-claude-v1-town-096.md).
+
+<!-- change: 20261228-claude-v1-town-097 -->
+### 20261228-claude-v1-town-097 — redesign C step 1 captures (Town Today list and receipt)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7). `docs/town-redesign/shots/today-{8h,20h}-{390,360}.webp` from a `VITE_PREVIEW=1` build at head 312cb2c12 (saves 8h/20h, DSF 2): Today with three rows (GO mark on the first only), the "Held · While you were away" receipt line, dots on tabs and arrows, facade chip. Measured: no text under 12 px, no overflow, no page errors; scene 236 px (390) and 207 px (360). The 8h shot shows K1's level-up toast passing over the header.
+- [Work log](worklogs/claude/20261228-claude-v1-town-097.md).
