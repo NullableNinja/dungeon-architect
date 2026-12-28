@@ -15253,3 +15253,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-s5-088 — S5 (audit B47): the Divisions sheet is readable rows: art thumbnail, name and status on their own surface, Switch or Here, a blocked division's reason in words
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. DungeonChips: the sheet renders DivisionList. Captures at 390×844 and 360×740.
 - typecheck 0; vitest 4,606 passed, 0 failed. [Work log](worklogs/claude/20261228-claude-v1-s5-088.md).
+
+<!-- change: 20261228-claude-v1-s5-089 -->
+### 20261228-claude-v1-s5-089 — S5: the Divisions sheet's rows use system.css `.v10-index-row` (no sheet of their own): all CSS −175 B, back to before B47
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Captures at 390×844 and 360×740.
+- typecheck 0; vitest 0 failed; all CSS −175, entry JS +29. [Work log](worklogs/claude/20261228-claude-v1-s5-089.md).
