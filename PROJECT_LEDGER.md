@@ -15381,3 +15381,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - IndexEntry gains `on`, mapped from places.ts;
   - new `everythingShown()` filters EVERYTHING by featureOn. EVERYTHING is unchanged, so k1-places still sees every place.
 - [Work log](worklogs/claude/20261228-claude-s6-060.md).
+
+<!-- change: 20261228-claude-s6-061 -->
+### 20261228-claude-s6-061 — S6: search and the A to Z find Replay first and show preview places only while switched on (audit A35, M-01)
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- The Menu search (HubMore), the A to Z (Navigation) and the Head Office search (HqDesk) now read `everythingShown()`.
+- The Menu search puts a place whose own name matches first, so "replay" lists Replay before Orientation replay.
+- Tests:
+  - new tests/s6-search-az.test.tsx (11 cases): replay, farm, redo and play again; the switches off and on; store, shop, bestiary, codex, event and endless; every building path names the building its row opens.
+  - tests/v10-navigation: the Case Files target is now the Tavern section, and the 'company' room is excluded with its reason.
+- Gates: tsc 0; search-az, k1-places, nav-depth, v10-navigation, help-hub and preview-hub: 169 passed.
+- [Work log](worklogs/claude/20261228-claude-s6-061.md).

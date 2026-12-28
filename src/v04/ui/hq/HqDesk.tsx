@@ -27,7 +27,7 @@ export { lockText };
 import type { Act } from '../act';
 import { RankBadge, UiIcon, type UiIconName } from '../art';
 import { requestBranchOffices } from '../empire/branchRequest';
-import { EVERYTHING, type HqGroup, type HqRow, type NavTarget } from '../rooms';
+import { everythingShown, type HqGroup, type HqRow, type NavTarget } from '../rooms';
 import { reviewProgress } from '../shell/Hud';
 import { play } from '../sound';
 import { commit } from '../system/feel';
@@ -109,7 +109,7 @@ export function searchHq(q: string, rows: readonly HqRow[], c: CompanyState): Se
   if (!words.length) return [];
   const all: SearchHit[] = [
     ...rows.map(r => ({ key: `hq:${r.id}`, name: r.name, where: r.locked ? r.locked : r.line, target: r.target, feature: r.feature, hq: r.id })),
-    ...EVERYTHING.map(e => ({ key: `a-z:${e.name}`, name: e.name, where: e.where, target: e.target, feature: e.feature })),
+    ...everythingShown().map(e => ({ key: `a-z:${e.name}`, name: e.name, where: e.where, target: e.target, feature: e.feature })),
   ];
   const seen = new Set<string>();
   return all.filter(h => {

@@ -150,8 +150,10 @@ describe('the information architecture', () => {
     const names = EVERYTHING.map(e => e.name);
     expect([...names].sort((a, b) => a.localeCompare(b))).toEqual(names);
     const targets: NavTarget[] = EVERYTHING.map(e => e.target);
-    for (const room of ROOMS.filter(r => r !== 'hq' && r !== 'hire')) expect(targets.some(t => t.room === room), room).toBe(true); // v1.0 S3: 'hire' is only a redirect to the Mixer's Recruit now
-    for (const id of ['case_files'] as CompanySection[]) expect(targets.some(t => t.company === id), id).toBe(true);
+    // v1.0 S3: 'hire' is only a redirect to the Mixer's Recruit now. S6 (audit M-01): 'company' too, since its last A to Z
+    // row, Case Files, lives in the Tavern (the Town's own Case Files place goes there) and Rank is a Head Office section.
+    for (const room of ROOMS.filter(r => r !== 'hq' && r !== 'hire' && r !== 'company')) expect(targets.some(t => t.room === room), room).toBe(true);
+    expect(targets.some(t => t.room === 'tavern' && t.section === 'case_files'), 'case_files').toBe(true);
     // the six buildings: Rank, the Boardroom and the Investors are Head Office sections (NavTarget.section), not Company drawers
     for (const id of ['rank', 'boardroom', 'investors']) expect(targets.some(t => t.room === 'hq' && t.section === id), id).toBe(true);
     for (const id of ['inventory', 'forge', 'treasury'] as GearSection[]) expect(targets.some(t => t.gear === id), id).toBe(true);

@@ -7,7 +7,7 @@ import { featureUnlock, isUnlocked, opensAtLabel, pendingAnnouncements, type Fea
 import { v05File } from './artFiles';
 import { HelpButton } from './help/Help';
 import { useBack } from './nav';
-import { EVERYTHING, isTabRoot, ROOM, type NavTarget, type Room } from './rooms';
+import { everythingShown, isTabRoot, ROOM, type NavTarget, type Room } from './rooms';
 import './shell/v2-shell.css';
 // Styles: system/system.css (section 8, the shell; section 9, HQ and the index); the v2 skin over it in shell/v2-shell.css (K1).
 
@@ -54,7 +54,7 @@ export function EverythingIndex({ company, onGo, onShow, onFile }: { company: Co
       </li>; })}</ul>
     </section>}
     <p className="v4-muted small">Everything in the company and where to find it. Tap one to go there.</p>
-    <ul>{EVERYTHING.map(e => {
+    <ul>{everythingShown().map(e => {
       const open = !e.feature || isUnlocked(company, e.feature);
       return <li key={e.name}>{open
         ? <button type="button" className="v10-index-row ds-press" onClick={() => onGo(e.target)}><b>{e.name}</b><small>{e.where}</small><span aria-hidden="true">›</span></button>
