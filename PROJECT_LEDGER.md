@@ -15017,3 +15017,30 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-056 -->
 ### 20261228-claude-v1-s2-056 — S2: a stored board 4× reads as 2× (V04App readSettings; its fights keep 4×)
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2). V04App.tsx isn't S2's file: its own commit. [Work log](worklogs/claude/20261228-claude-v1-s2-056.md).
+<!-- change: 20261226-claude-v1-i2-075 -->
+### 20261226-claude-v1-i2-075 — I2 wiring: revert the S5 merge: the quiet win drops the statement K1's specs open
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Reverted the S5 merge 72915691 (claude/v1-s5 182af438: s5-068..071, the raid-won moment with no statement on a won raid). Live phone e2e on 9627a7c0 failed 2 K1 specs that need the win statement: k1-gobar-sticky.e2e.mjs:31 (getByRole('dialog', { name: 'Performance review' }) not found after an 8h win) and k1-one-primary.e2e.mjs:50 ('.pa-next' not found on the 20h statement). Bisected: 18fa7e3c (S7 merge) passes 4/4, 72915691 (S5 merge) fails 2. Ledger entries and work logs kept; re-apply by reverting this commit once S5 and K1 agree on the win flow. [Work log](worklogs/claude/20261226-claude-v1-i2-075.md).
+<!-- change: 20261227-claude-h1-046 -->
+### 20261227-claude-h1-046 — The boss-room picker and GO's boss-room row never pull from a supervised branch
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's ruling 2.
+  - New `bossMoveCandidate` (engine/staffing.ts): the one-tap move-in keeps its order but never takes from another dungeon that has a supervisor. ManageDrawer's `moveCandidate` delegates to it.
+  - `StaffPicker` lists here/idle/picked first, this dungeon's other posts on request, and crew of other dungeons only under a collapsed "Move from another dungeon (N)" group. Each row says "Leaves <room> empty" or "From <room>". The manual move stays.
+  - Now/GO's boss-room row says "Move a monster into …" only when such a candidate exists, else "Hire a monster for …".
+  - Merge 76392869 (claude/v1-features c87be82f) precedes it: V04App keeps buildingsCore with I2's lazy registrations in main.tsx, and fromEngine's BuildingId excludes 'events' as in DEMO-1's demo1-098.
+- Evidence:
+  - New tests/h1-boss-picker.test.tsx (4) on the D1-clear save (Basement supervised, Dungeon 2 empty).
+  - tsc 0; vitest 4458 passed, 0 failed; e2e both sizes 205 passed, 5 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-046.md).
+<!-- change: 20261228-claude-h1-047 -->
+### 20261228-claude-h1-047 — "Ready for the next dungeon" reads the next dungeon as the player will staff it: no relocation (Q2-084)
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's top priority (originally E1b's). Ready over-predicted with crews staying: the first raid after Ready was won 45%, against G3's ≥ 85%.
+  - Cause: `staffedFor` (progression.ts) moved the previous dungeon's crew in before scoring.
+  - It now scores the next dungeon with its own crew, the break room, and the hires affordable now. `hireCostFor` counts free hires and any grant. It never relocates, matching GO's post-clear steps.
+  - Q2's `Q2_CREW_STAYS` driver switch is taken into tools/sim/marcus.ts so G3 can be read with crews staying.
+- Evidence:
+  - New tests/h1-ready-next.test.ts (5) on the D1-clear save: 0 gold reads 0 and is not Ready; with gold, the 12 hires count (6%, still not Ready); a winning crew posted there is Ready.
+  - tsc 0; vitest 4468 passed, 0 failed; LONG_GUARDS 62/62; e2e both sizes 205 passed, 5 skipped, 0 failed.
+  - G3, default policy: 4 passed, 1 todo.
+  - G3, `Q2_CREW_STAYS=1`: fails on frequency. Ready fires once in 192 reads (100% won); not-Ready first raids are won 33%. That needs the flow decision (the hire grant, growing the new crew), reported to the lead and Q2.
+  - [Work log](worklogs/claude/20261228-claude-h1-047.md).

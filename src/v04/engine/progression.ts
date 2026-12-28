@@ -36,7 +36,10 @@ import { attributeCost, gearLevelCost } from './economy';
 import { managerLevelCost, raidPot, upgradeCost } from './data05';
 import { deepestCleared, newMarketLine, partnerRules } from './buyout';
 import { boardScore, REMODEL_CHECK } from './remodel';
-import { autoStaff, relocateSource, relocateTeam } from './staffing';
+import { autoStaff } from './staffing';
+import { dungeonOf, emptyDesks } from './dungeon'; // H1 h1-047
+import { hireUnplaced, tavernRarities } from './actions'; // H1 h1-047: the Ready read's affordable hires
+import { hireCostFor } from './roster';
 import { partnersView } from './partners';
 import { CORES, type CoreId } from './types';
 
@@ -264,14 +267,25 @@ function frontierItems(s: CompanyState): [Track, string][] {
 /** Full-raid scratch reads, cached per company state (a state is immutable, so a read never goes stale). */
 const readCache = new WeakMap<CompanyState, Map<number, number>>();
 /**
- * The company as it would walk into dungeon n (a scratch copy, never saved): a fresh dungeon gets the team "Relocate
- * team" would move there, then the break room fills its empty desks. Q2 (in play): reading the posting as it stands
- * gave 0 whenever the roaming player had moved the crew back to farm, and a high read on an easy middle party.
+ * The company as it would walk into dungeon n (a scratch copy, never saved): n's own posted crew, the break room on its
+ * empty desks, then the hires the player can afford right now (cheapest first, free hires and any hire grant counted by
+ * `hireCostFor`) on the desks still empty.
+ * H1 h1-047 (Q2-084, the lead): this used to move in the team "Relocate team" would move, the previous dungeon's crew,
+ * which a cleared dungeon now keeps under its supervisor (h1-045). Ready then predicted with a crew the player never
+ * moves, and its first raid was won 45% of the time (G3 wants ≥ 85%). It now reads what GO's post-clear steps give.
  */
 function staffedFor(state: CompanyState, n: number): CompanyState {
   let x = state;
-  try { const from = relocateSource(x, n); if (from !== null) x = relocateTeam(x, from, n, 0); } catch { x = state; }
   try { x = autoStaff(x, n); } catch { /* keep the posting as it stands */ }
+  try {
+    for (let k = 0; k < 24 && emptyDesks(dungeonOf(x, n), x) > 0; k++) {
+      const rar = tavernRarities(x);
+      let best = -1, bestCost = Infinity;
+      x.tavern.candidates.forEach((t, i) => { const cost = hireCostFor(x, t, rar[i]); if (cost <= x.gold && cost < bestCost) { best = i; bestCost = cost; } });
+      if (best < 0) break;
+      x = autoStaff(hireUnplaced(x, best), n);
+    }
+  } catch { /* the hires that fit so far */ }
   return x;
 }
 /** Share of `REMODEL_CHECK.raids` scratch raids of dungeon n's next party the company wins, crewed for n (doc 70 §3.6.6). */
