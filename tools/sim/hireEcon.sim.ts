@@ -7,8 +7,12 @@
  *   V1:    every hire free.
  *   V2:    commons free; uncommon+ a flat price by rarity in pots of the frontier (no head-count growth).
  *   V2b:   commons free; uncommon+ hireBase × rarity, flat in head count, × ladderFactor in v2 (Q2's recommendation).
+ *   ruled: the lead's ruling, commons free and uncommon+ hireBase × rarity (100/200/400/800), flat, no v2 ladder.
  *   V4:    today's curve, but counting the head count of the dungeon being staffed (its crew + the unposted), not every
  *          monster owned.
+ *
+ * Q2_HIRE_CREW=dedicated runs the arms on 'best forward' crews (every open dungeon keeps a full crew, the best defend the
+ * raided one) instead of Q2_CREW_STAYS's sticky crews.
  *
  *   Q2_HIRE=1 Q2_CREW_STAYS=1 [Q2_SHIP=1] [Q2_DEMO=1] [Q2_ARMS="today V2 V4 V1"] [Q2_HOURS=24] [Q2_SEEDS=...] \
  *     npx vitest run --config tools/sim/vitest.config.ts tools/sim/hireEcon.sim.ts
@@ -42,6 +46,9 @@ const ARMS: Record<string, Price> = {
   // Q2's recommendation: commons free; uncommon+ today's base × the rarity multiplier, flat in head count, on the economy v2
   // ladder (× ladderFactor(frontier), ×1 with v2 off), so v2 keeps today's relative price.
   V2b: (c, i) => { const r = tavernRarities(c)[i] ?? 'common'; return r === 'common' ? 0 : Math.round(TUNING.hireBase * RARITY_HIRE_MULT[r] * ladderFactor(frontierN(c))); },
+  // The lead's ruling (2026-12-28): commons free; uncommon 100, rare 200, epic 400, legendary 800 gold, flat (no head-count
+  // growth, no v2 ladder); the Merger fee unchanged. Careers and Strategy Board discounts are not modelled here.
+  ruled: (c, i) => { const r = tavernRarities(c)[i] ?? 'common'; return r === 'common' ? 0 : TUNING.hireBase * RARITY_HIRE_MULT[r]; },
   V4: (c, i) => {
     const n = newestN(c), crew = stationedIn(dungeonOf(c, n)).length + c.monsters.filter(m => !postOf(c, m.uid)).length;
     return Math.round(hireCost(crew) * RARITY_HIRE_MULT[tavernRarities(c)[i] ?? 'common']);
@@ -77,7 +84,7 @@ describe.skipIf(!env.Q2_HIRE)('Q2 hiring economy (crews stay + the Board grant)'
         } : undefined;
         const base = POLICIES.real!.o;
         const r = drive(seed, {
-          ...base, activeHours: hours, sim: { ...(base.sim ?? {}), policy: { hirePrice: price, ...(hireHook ? { hire: hireHook } : {}) } },
+          ...base, activeHours: hours, sim: { ...(base.sim ?? {}), ...(env.Q2_HIRE_CREW ? { crew: env.Q2_HIRE_CREW as 'dedicated' } : {}), policy: { hirePrice: price, ...(hireHook ? { hire: hireHook } : {}) } },
           onBook: (kind, amount, at) => {
             if (amount <= 0 || !['theft', 'salary', 'hire', 'merge', 'build', 'forge', 'training', 'supervisors'].includes(kind)) return;
             if (at.h < 3) spend3[kind] = (spend3[kind] ?? 0) + amount;
