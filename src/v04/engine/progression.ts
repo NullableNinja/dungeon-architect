@@ -36,7 +36,7 @@ import { attributeCost, gearLevelCost } from './economy';
 import { managerLevelCost, raidPot, upgradeCost } from './data05';
 import { deepestCleared, newMarketLine, partnerRules } from './buyout';
 import { boardScore, REMODEL_CHECK } from './remodel';
-import { autoStaff } from './staffing';
+import { autoStaff, bringStars } from './staffing';
 import { dungeonOf, emptyDesks } from './dungeon'; // H1 h1-047
 import { hireUnplaced, tavernRarities } from './actions'; // H1 h1-047: the Ready read's affordable hires
 import { hireCostFor } from './roster';
@@ -267,8 +267,8 @@ function frontierItems(s: CompanyState): [Track, string][] {
 /** Full-raid scratch reads, cached per company state (a state is immutable, so a read never goes stale). */
 const readCache = new WeakMap<CompanyState, Map<number, number>>();
 /**
- * The company as it would walk into dungeon n (a scratch copy, never saved): n's own posted crew, the break room on its
- * empty desks, then the hires the player can afford right now (cheapest first, free hires and any hire grant counted by
+ * The company as it would walk into dungeon n (a scratch copy, never saved): the company's stars brought in (h1-050),
+ * the break room on its empty desks, then the hires the player can afford right now (cheapest first, free hires and any hire grant counted by
  * `hireCostFor`) on the desks still empty.
  * H1 h1-047 (Q2-084, the lead): this used to move in the team "Relocate team" would move, the previous dungeon's crew,
  * which a cleared dungeon now keeps under its supervisor (h1-045). Ready then predicted with a crew the player never
@@ -276,6 +276,9 @@ const readCache = new WeakMap<CompanyState, Map<number, number>>();
  */
 function staffedFor(state: CompanyState, n: number): CompanyState {
   let x = state;
+  // H1 h1-050 (Q2-087, "best forward"): read it as the player will staff it: the company's stars brought in (GO's
+  // "Bring your stars"), then the break room and the affordable hires on any desk still empty.
+  try { x = bringStars(x, n, 0); } catch { x = state; }
   try { x = autoStaff(x, n); } catch { /* keep the posting as it stands */ }
   try {
     for (let k = 0; k < 24 && emptyDesks(dungeonOf(x, n), x) > 0; k++) {

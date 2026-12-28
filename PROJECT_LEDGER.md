@@ -15217,3 +15217,20 @@ Each commit must include at least one new change marker. Include date/time with 
 - pkga e2e taps More, then Projects in [data-more-tools]. The replay unit test checks the panel is shut (hidden, aria-expanded false) and opens with N chips.
 - Budgets: CSS unchanged versus v1-ui apart from one comment. Entry JS gzip 566,574 vs v1-ui 566,584 (−10 B).
 - Gates: tsc 0; replay, polish, expand and pkgA unit 42 passed; e2e pkga, replay, dungeons-first and a11y on phone, small and small740: 56 passed. [Work log](worklogs/claude/20261228-claude-s6-057.md).
+
+<!-- change: 20261228-claude-h1-050 -->
+### 20261228-claude-h1-050 — Best forward: "Bring your stars" (bringStars), the Ready read scores it, GO's post-clear step
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's flow decision Q2-087.
+  - New `bringStars(c, to, now)` (engine/staffing.ts):
+    - the strongest monsters (as many as `to` has desks) move into `to`, boss rooms first;
+    - the desks they leave refill from the break room, deepest dungeon first, then through S3's `flatHires` hook (`registerStarRefill`);
+    - supervised sources bank their income first.
+  - The Ready read (`staffedFor`) brings the stars in, then the break room, then the affordable hires.
+  - GO's post-clear step after the supervisor is "Bring your stars to <dungeon>" (`stars:<n>`); never relocation.
+  - tools/sim/marcus.ts adds `Q2_BEST_FORWARD=1` for Q2's best-forward arm.
+- Open: with no `flatHires` on v1-ui yet, a small company's stars can leave the Basement empty until S3's refill lands.
+- Evidence:
+  - tests on the D1-clear save: [supervisor-permanent:1, stars:2, staff:2]; Dungeon 2 gets the strongest; the refill and the hook; Ready best-forward at 0 gold; a weak company not Ready.
+  - G3 passes with `Q2_BEST_FORWARD=1` and with the default policy (4 passed, 1 todo each).
+  - tsc 0; vitest 4528 passed, 0 failed; e2e 312 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-050.md).
