@@ -14524,3 +14524,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - New case in tests/h1-go-overlay.test.tsx; it failed before.
   - tsc 0; vitest 4468 passed, 0 failed; e2e both sizes 205 passed, 5 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-048.md).
+<!-- change: 20261228-claude-h1-049 -->
+### 20261228-claude-h1-049 — Building-level copy (BL2): titles, "Opens …" lines, flavour and done memos for all 24 levels
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's item (Tommy approved; source docs/proposals/bl2-copy.md on claude/v1-a1 c5872b52, with the lead's Notice Board Lv 3 edits).
+  - levels.json carries title/opens/flavour/done per level, behind `buildingLevels: P`.
+  - The card line uses the "Opens …" line, and GO's Expand title uses the level's name.
+  - The "New department opened" memo line is the level's done memo (`unlockLine`).
+  - `levelsCompleted` lists completed levels with their copy, for levels that open no department.
+  - The flavour and title fields are for K1's Expand confirmation and S7's Lv chip.
+- Evidence:
+  - tests/h1-building-levels.test.ts covers all 24 rows within length limits, verbatim spot checks, the edits, the memo on and off, and `levelsCompleted`.
+  - tsc 0; vitest 4468 passed, 0 failed; e2e both sizes 205 passed, 5 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-049.md).

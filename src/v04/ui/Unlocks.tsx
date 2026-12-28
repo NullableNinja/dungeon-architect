@@ -2,7 +2,7 @@
 // "Opens after Dungeon N" chip. The schedule and every rule live in engine/unlocks.ts; this file only draws them.
 import type { ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
-import { featureUnlock, isUnlocked, mergeNudge, nextLocked, opensAtLabel, previewOnly, type FeatureId, type FeatureWhere } from '../engine/unlocks';
+import { featureUnlock, isUnlocked, mergeNudge, nextLocked, opensAtLabel, previewOnly, unlockLine, type FeatureId, type FeatureWhere } from '../engine/unlocks';
 import { Sheet, Stamp } from './paper';
 import { Popup } from './shell/Popup'; // Package D prototype 07
 import './unlocks.css';
@@ -68,7 +68,7 @@ export function UnlockCard({ company, ids, onDone, onShow }: { company: CompanyS
         const f = featureUnlock(id);
         const nudge = id === 'merging' ? mergeNudge(company) : null;
         return <li key={id} className="v8u-item" data-unlock={id}>
-          <span className="v8u-copy">{!one && <b>{id === 'remodel' && <RemodelEmblem />}{f.name}</b>}<span>{one && id === 'remodel' && <RemodelEmblem />}{f.line}</span>{nudge && <small className="v8u-nudge">{nudge}</small>}</span>
+          <span className="v8u-copy">{!one && <b>{id === 'remodel' && <RemodelEmblem />}{f.name}</b>}<span>{one && id === 'remodel' && <RemodelEmblem />}{unlockLine(id)}</span>{nudge && <small className="v8u-nudge">{nudge}</small>}</span>
           <button type="button" className="v8u-show" onClick={() => onShow(f.where, id)} aria-label={`Show me ${f.name}`}>Show me</button>
         </li>;
       })}</ul>

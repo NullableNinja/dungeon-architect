@@ -144,6 +144,12 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
 
 export const featureUnlock = (id: FeatureId): FeatureUnlock => FEATURE_UNLOCKS.find(f => f.id === id)!;
 /**
+ * H1 h1-049 (BL2 copy): the "New department opened" memo's line. With `buildingLevels` on and the table loaded, the
+ * level's own done memo ("Rare recruits can now appear. Eligible monsters can choose a career."); otherwise the
+ * department's line, as before.
+ */
+export const unlockLine = (id: FeatureId): string => (buildingsOn() ? buildingsTable()?.memo(id) : null) ?? featureUnlock(id).line;
+/**
  * H1 h1-035 (docs/92): the rule in force. With `buildingLevels` on, a feature in the building table opens at its building
  * level (the old rule is ignored); every other feature, and everything with the switch off, keeps `f.rule`.
  */
