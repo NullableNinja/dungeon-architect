@@ -1,12 +1,12 @@
 {
-  "version": "0.36.3",
-  "milestone": "Row 2 art (30 PRs), raid loop fixed, Champion intro restored, no stacked pop-ups, Big Call waits",
+  "version": "0.36.4",
+  "milestone": "Row 2 remainder (21 PRs) + R2G fixes, 360x740 tests, Events facade",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "312ec4b93b2de67b62992905f8c2385ba9d2ad95",
-  "sourceTree": "2dba3a965847852cd1c6a11b083b30ed8b8718e7",
+  "sourceCommit": "6d629fb02208862e6be9e397ad86903212b1ca25",
+  "sourceTree": "3268be5eadadd7f54f9eeccc3cfb70a1fd17813c",
   "automatedTests": { "passed": , "total": , "skipped": , "phoneSmoke": "/" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "fb71f24d"
+  "previousDeployment": "7d663aa5"
 }
