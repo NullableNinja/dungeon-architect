@@ -494,6 +494,20 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   const plane = useRef<HTMLDivElement>(null);
   const [view, setView] = useState(() => lastView[kind] ?? { w: 360, h: follow ? 300 : 420 });
   const pinView = useMemo(() => ({ ...view, pinPlates: scrollTail !== undefined && !follow }), [view, scrollTail, follow]);
+  // S2 (the lead, Tommy's empty band): a spotlit tile keeps the fit unless a sheet over the board ([data-covers-board],
+  // the build site's) really covers the stage's bottom (a small phone): then the looser limit lifts the tile above it.
+  const [covered, setCovered] = useState(false);
+  useEffect(() => {
+    if (spotlight == null) { setCovered(false); return; }
+    const check = () => {
+      const st = box.current?.getBoundingClientRect(), sheet = document.querySelector('[data-covers-board]')?.getBoundingClientRect();
+      setCovered(!!st && !!sheet && sheet.height > 0 && sheet.top < st.bottom - 8);
+    };
+    const raf = requestAnimationFrame(check);
+    document.addEventListener('scroll', check, { capture: true, passive: true });
+    window.addEventListener('resize', check);
+    return () => { cancelAnimationFrame(raf); document.removeEventListener('scroll', check, { capture: true }); window.removeEventListener('resize', check); };
+  }, [spotlight, view]);
   useLayoutEffect(() => {
     const el = box.current; if (!el) return;
     const measure = () => { const next = { w: el.clientWidth, h: el.clientHeight }; if (!next.w || !next.h) return; lastView[kind] = next; setView(v => (v.w === next.w && v.h === next.h ? v : next)); };
@@ -528,7 +542,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   if (follow && forkOptions.length && here) { const o = forkOptions.map(stopAt); goal = { x: (here.x + o.reduce((t, p) => t + p.x, 0) / o.length) / 2, y: (here.y + o.reduce((t, p) => t + p.y, 0) / o.length) / 2 }; }
   // A spotlit tile (the build sheet's work orders, a promotion) may take the camera past the near edge: the sheet that
   // asks for it covers the stage's bottom, and the tile must clear it (qa-v011). Following the party keeps the fit.
-  const target = { x: clampX(goal.x), y: filled ? filled.ty : focusTile != null ? clampLoose(goal.y) : clampY(goal.y) }; // filled: the whole height is in view, held centred
+  const target = { x: clampX(goal.x), y: filled ? filled.ty : focusTile != null && covered ? clampLoose(goal.y) : clampY(goal.y) }; // S2: a spotlit tile keeps the fit unless a sheet covers the stage (above) // filled: the whole height is in view, held centred
   // Raid room: the whole board (a button or a pinch). Following the party stays the default: a hop returns to it.
   const [overview, setOverview] = useState(false);
   const fit = useMemo(() => overviewCamera(world, view, F), [world, view, F]);
