@@ -12,7 +12,7 @@ import { promotionTarget } from './roster';
 import { talentsOwned } from './talents';
 import { tempCount } from './dungeon';
 import type { MonsterId, MonsterRarity } from './types';
-import { BUILDING_IDS, BUILDING_NAME, BUILDING_RULES, buildingLevel, buildingsOn, type BuildingId, type BuildingsState } from './buildings'; // H1 h1-035 docs/92
+import { buildingLevel, buildingsOn, buildingsTable, type BuildingId } from './buildingsCore'; // H1 h1-035 docs/92; h1-040: the table loads lazily
 
 export const FEATURE_IDS = [
   // The core loop: open from the first minute.
@@ -67,7 +67,7 @@ export interface FeatureUnlock {
  * nudge has no fixed dungeon, so it sits where it usually lands (three of a kind around dungeons 4 and 5).
  */
 export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
-  { id: 'hire', name: 'Hiring', rule: { kind: 'always' }, where: 'hire', line: 'Recruit monsters at the Tavern.' },
+  { id: 'hire', name: 'Hiring', rule: { kind: 'always' }, where: 'hire', line: 'Recruit monsters at the Monster Mixer.' },
   { id: 'stations', name: 'Staffing', rule: { kind: 'always' }, where: 'home', line: 'Post monsters in rooms and boss rooms.' },
   { id: 'raids', name: 'Raids', rule: { kind: 'always' }, where: 'home', line: 'Tap Defend and herd the party.' },
   { id: 'auto_equip', name: 'Gear', rule: { kind: 'always' }, where: 'gear', line: 'Loot goes straight onto your crew.' },
@@ -150,7 +150,7 @@ export const featureUnlock = (id: FeatureId): FeatureUnlock => FEATURE_UNLOCKS.f
 export function ruleOf(id: FeatureId): UnlockRule {
   const f = featureUnlock(id);
   if (!buildingsOn()) return f.rule;
-  const b = BUILDING_RULES.get(id);
+  const b = buildingsTable()?.rules.get(id);
   return b ? { kind: 'building', building: b.building, level: b.level } : f.rule;
 }
 
@@ -254,15 +254,7 @@ export function isEarned(c: CompanyState, id: FeatureId): boolean {
  */
 export function grandfatherBuildings(c: CompanyState): CompanyState {
   if (c.buildings || !buildingsOn()) return c;
-  const level = Object.fromEntries(BUILDING_IDS.map(id => [id, 1])) as Record<BuildingId, number>;
-  for (const f of FEATURE_UNLOCKS) {
-    const b = BUILDING_RULES.get(f.id);
-    // The level follows what the old schedule opened: its rule met, or its memo read. A department open only because it
-    // was used (`usedBefore`, e.g. a room upgraded before Room levels were taught) stays open at any level through
-    // `isEarned`, so it does not lift its building (and open that level's other departments with it).
-    if (b && (ruleMet(c, f.rule) || has(c, announceMark(f.id)))) level[b.building] = Math.max(level[b.building], b.level);
-  }
-  return { ...c, buildings: Object.fromEntries(BUILDING_IDS.map(id => [id, { level: level[id] }])) as BuildingsState };
+  return buildingsTable()?.grandfather(c) ?? c; // h1-040: the rule lives with the table (buildings.ts), loaded before the first save is read
 }
 /**
  * Whether the player sees this department now (`showAllFeatures` opens everything). Presentation only: v0.9.2 R-051
@@ -320,7 +312,7 @@ export function announceUnlocks(c: CompanyState, ids: readonly FeatureId[]): Com
 export function opensAtLabel(id: FeatureId): string {
   const rule = ruleOf(id);
   switch (rule.kind) {
-    case 'building': return `Opens at ${BUILDING_NAME[rule.building]} Lv ${rule.level}`;
+    case 'building': return `Opens at ${buildingsTable()?.name[rule.building] ?? rule.building} Lv ${rule.level}`;
     case 'always': return 'Open';
     case 'cleared': return `Opens after Dungeon ${rule.dungeon}`;
     case 'raids': return `Opens after ${rule.raids} raids`;

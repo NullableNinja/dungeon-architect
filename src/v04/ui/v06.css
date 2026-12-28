@@ -359,7 +359,7 @@ h3, h4, .v4-section-title { text-shadow: 1px 1px 0 #000; }
 .v5-arena .v4-fighter.v5-crit-hit { --glow: drop-shadow(0 0 10px #ffd23f); }
 .v5-arena [data-art="strip"] { position: relative; }
 .v5-arena [data-art="strip"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: #fffdf6;
-  -webkit-mask: var(--strip) var(--strip-x, 0%) 0% / 200% 100% no-repeat; mask: var(--strip) var(--strip-x, 0%) 0% / 200% 100% no-repeat; }
+  -webkit-mask: var(--strip) var(--strip-x, 0%) var(--strip-y, 0%) / var(--strip-size, 200% 100%) no-repeat; mask: var(--strip) var(--strip-x, 0%) var(--strip-y, 0%) / var(--strip-size, 200% 100%) no-repeat; }
 .v5-arena .v5-hit [data-art="strip"]::after { animation: v72-flash 340ms ease-out both; }
 .v5-arena .v5-crit-hit [data-art="strip"]::after { animation-duration: 420ms; }
 @keyframes v72-flash { 0% { opacity: .9; } 30% { opacity: .5; } 100% { opacity: 0; } }

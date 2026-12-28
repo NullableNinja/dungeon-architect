@@ -15,6 +15,7 @@ import type { TownBox, TownPiece } from '../../engine/artLibrary';
 import { artIdOf, standsIn, partMotion, townArtUrl, townFile, townPiece, type FacadeState, type TownArtId } from './buildings';
 import { withLevels } from './levels';
 import { duringFirstDungeon, hubCards, hubShown, startHub, type HubAction, type HubCard, type HubId, type HubLink } from './hub';
+import { actionText, artOf, actClosed, closedNotice, standIn } from './cardArt';
 import { TOWN_EXTRAS, type TownExtra } from './extras';
 import { PREVIEW_ENTRIES } from '../preview/PreviewHub';
 import type { PreviewEntry } from '../preview/types';
@@ -89,12 +90,8 @@ function FacadeArt({ id, frames, busy, lot, near }: { id: string; frames?: Facad
   </>;
 }
 
-/** The art a building draws: its own facade, else the lot as a stand-in with its name on the board. */
-const artOf = (h: HubCard): string => (h.locked ? 'lot' : artIdOf(h.art));
-const standIn = (h: HubCard): boolean => !h.locked && (h.art === 'lot' || standsIn(h.art)); // the Mixer and S5 facades stand in until their files land
 /** The accessible name: the building, then what its card says (WCAG 2.5.3). */
 const hubLabel = (h: HubCard): string => [h.name, h.status, h.badge ? `${h.badge} waiting` : null].filter(Boolean).join('. ');
-const actionText = (a: HubAction): string => (a.price ? `${a.label} · ${a.price}` : a.label);
 
 /** One building on the street. Memoised: walking re-renders only the stops whose focus or state changed. */
 const Stop = memo(function Stop({ h, j, here, near, load, fresh, onTap }: { h: HubCard; j: number; here: boolean; near: boolean; load: boolean; fresh: boolean; onTap: (j: number, el: HTMLElement) => void }) {
@@ -108,7 +105,8 @@ const Stop = memo(function Stop({ h, j, here, near, load, fresh, onTap }: { h: H
       aria-label={lot ? `${h.name}: ${h.locked}` : here ? `Go into ${hubLabel(h)}` : `Walk to ${h.name}`} onClick={e => onTap(j, e.currentTarget)}>
       <span className="tw-pool" aria-hidden="true" style={piece?.door ? { left: `${((piece.door.x + piece.door.w / 2) / piece.w) * 100}%` } : undefined} />
       {load && <FacadeArt id={id} frames={h.frames} busy={h.badge > 0} lot={lot} near={near} />}
-      {(lot || standIn(h)) && <span className="tw-standin" aria-hidden="true">{h.name}</span>}
+      {actClosed(h) ? <span className="tw-closed" aria-hidden="true">{closedNotice}</span>
+        : (lot || standIn(h)) && <span className="tw-standin" aria-hidden="true">{h.name}</span>}
     </button>
     <span className="tw-lamp" aria-hidden="true" style={LAMP}>{img(townArtUrl('lamp'), '')}{LIT_LAMP && img(LIT_LAMP.u, 'tw-lamp-lit', LIT_LAMP.style)}<i className="tw-glow" /></span>
   </div>;
@@ -137,6 +135,13 @@ const HubCardView = memo(function HubCardView({ h, here, ready, onOpen, onAct }:
   </article>;
 });
 
+// docs/93: the compact Town's line and card are their own chunk (town/Compact.tsx), loaded only with `townCompact` on and
+// fetched as the app starts, so the live entry carries none of it (I1: the 0.5 KB rule).
+let panTo: ((el: HTMLElement, x: number, smooth: boolean) => void) | null = null;
+const loadCompact = () => import('./Compact').then(m => { panTo = m.panTo; return m; });
+if (featureOn('townCompact')) void loadCompact();
+const CompactPanel = lazy(() => loadCompact().then(m => ({ default: m.CompactPanel })));
+
 export function TownScreen({ company, now, today, onGo, act, onDefend }: { company: CompanyState; now: number; today: string; onGo: (t: NavTarget) => void;
   /** The cards' one-tap actions (Collect, Post idle, Equip best…); without it an action opens its building instead. */ act?: Act;
   /** The Dungeons card's Defend / Resume: the app's own Defend; without it the card opens the Dungeons. */ onDefend?: () => void }) {
@@ -144,6 +149,10 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
   // Building levels (docs/92): with the `buildingLevels` switch on, H1's engine adds each card's level and line.
   const shown = useMemo(() => withLevels(hubShown(company, cards), company, now), [company, cards, now]);
   const intro = duringFirstDungeon(company);
+  const compact = featureOn('townCompact'); // docs/93
+  // docs/93 (the lead's ruling): the last building picked this session, else (a cold open) GO's building, which the
+  // compact panel adopts once it has GO's task, else Dungeons.
+  const coldOpen = useRef(lastHub === null);
   const [current, setCurrent] = useState(() => startHub(shown, lastHub));
   const cur = Math.min(current, shown.length - 1);
   const here = shown[cur]!;
@@ -173,6 +182,7 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
 
   // ------------------------------------------------------------------ the strip: native scroll-snap, parallax by refs
   const curRef = useRef(cur); curRef.current = cur;
+  const compactRef = useRef(compact); compactRef.current = compact;
   const target = useRef<number | null>(null); // a step in flight (arrows, keys): the focus waits for it
   const width = () => street.current?.querySelector<HTMLElement>('.tw-slot')?.offsetWidth || 0;
   const parallax = useCallback((x: number) => {
@@ -207,7 +217,8 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
     const to = Math.max(0, Math.min(shown.length - 1, i));
     const el = street.current; const w = width();
     setCurrent(to);
-    if (el && w && typeof el.scrollTo === 'function') {
+    if (el && w && compactRef.current && panTo) { target.current = to; panTo(el, to * w, smooth && !reducedMotion()); } // docs/93: 220 ms, ease-out
+    else if (el && w && typeof el.scrollTo === 'function') {
       target.current = to;
       el.scrollTo({ left: to * w, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' });
     }
@@ -218,11 +229,11 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
     const el = street.current; const w = width();
     if (el && w) { el.scrollLeft = cur * w; parallax(el.scrollLeft); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const released = () => { target.current = null; };
+  const released = () => { target.current = null; moved.current = true; };
   const onKey = (e: React.KeyboardEvent) => {
     const to = e.key === 'ArrowRight' ? cur + 1 : e.key === 'ArrowLeft' ? cur - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? shown.length - 1 : null;
     if (to === null) return;
-    e.preventDefault(); play('tap'); go(to);
+    moved.current = true; e.preventDefault(); play('tap'); go(to);
     window.setTimeout(() => street.current?.querySelector<HTMLElement>(`[data-stop="${Math.max(0, Math.min(shown.length - 1, to))}"] .tw-b`)?.focus({ preventScroll: true }), 0);
   };
 
@@ -290,9 +301,14 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
   }, [company]);
   const total = shown.reduce((n, h) => n + h.badge, 0);
   const left = shown.slice(0, cur).reduce((n, h) => n + h.badge, 0), right = shown.slice(cur + 1).reduce((n, h) => n + h.badge, 0);
-  const walk = (dir: 1 | -1) => { play('tap'); go(cur + dir); };
+  const walk = (dir: 1 | -1) => { moved.current = true; play('tap'); go(cur + dir); };
+  // docs/93: on a cold open the compact panel moves the street to GO's building once, unless the player has moved first.
+  const moved = useRef(false);
+  const canAdopt = useCallback(() => coldOpen.current && !moved.current, []);
+  const adopt = useCallback((j: number) => { coldOpen.current = false; if (j !== curRef.current) go(j, false); }, [go]);
+  const pickTab = useCallback((j: number) => { moved.current = true; if (j === curRef.current) return; play('tap'); lastHub = shownRef.current[j]?.id ?? lastHub; go(j); }, [go]);
 
-  return <section className={`tw${PAINTED ? ' is-painted' : ''}`} aria-label="Town" style={SCENE}>
+  return <section className={`tw${PAINTED ? ' is-painted' : ''}${compact ? ' is-compact' : ''}`} aria-label="Town" style={SCENE}>
     <StreetHead title="Town" sub={<span className="tw-line">{total ? <b>{total} waiting</b> : 'All caught up'}</span>}
       action={<KitButton variant="outline" className="tw-district" aria-haspopup="dialog" onClick={() => { play('tap'); setDirectory(true); }}
         aria-label={`Directory: every building and what is inside${total ? `, ${total} waiting` : ''}`}>Directory</KitButton>} />
@@ -318,12 +334,16 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
       <StreetArrow dir="prev" disabled={cur === 0} count={left} onClick={() => walk(-1)} label={`Previous building${left ? `, ${left} waiting` : ''}`} />
       <StreetArrow dir="next" disabled={cur === shown.length - 1} count={right} onClick={() => walk(1)} label={`Next building${right ? `, ${right} waiting` : ''}`} />
     </div>
-    <div className="tw-hub" aria-label="Buildings">
+    {compact ? <Suspense fallback={<div className="tw-compact" />}><CompactPanel shown={shown} cur={cur} ready={here.id === 'dungeons' && !company.raid ? ready : null}
+      onPick={pickTab} onOpen={onOpen} onAct={onAct} canAdopt={canAdopt} onAdopt={adopt} intro={intro}>
+      {here.id === 'dungeons' && featureOn('leapfrog') && <div className="tw-clearance"><Suspense fallback={null}>
+        <ClearanceLine company={company} onOpen={() => navigate({ room: 'tavern', section: 'competitor' })} /></Suspense></div>}
+    </CompactPanel></Suspense> : <div className="tw-hub" aria-label="Buildings">
       {featureOn('leapfrog') && <div className="tw-clearance"><Suspense fallback={null}>
         <ClearanceLine company={company} onOpen={() => navigate({ room: 'tavern', section: 'competitor' })} /></Suspense></div>}
       {shown.map(h => <HubCardView key={h.id} h={h} here={h.id === here.id} ready={h.id === 'dungeons' && !company.raid ? ready : null} onOpen={onOpen} onAct={onAct} />)}
       {intro && <p className="tw-why tw-more">More buildings open as you clear dungeons.</p>}
-    </div>
+    </div>}
     <Drawer open={directory} onClose={() => setDirectory(false)} title="Town directory">
       <p className="tw-why">The six buildings, what is waiting, and everything inside each one.</p>
       {shown.map(h => <section key={h.id} className="tw-dir" aria-label={h.name}>

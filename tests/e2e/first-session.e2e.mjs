@@ -1,4 +1,4 @@
-import { barItem, button, checkScreen, defendButton, dismissTip, expect, mainNav, readCompany, roomTitle, selectRoom, test, dismissAway, expectRoom } from './session.mjs';
+import { barItem, button, checkScreen, defendButton, dismissTip, expect, featureOn, mainNav, readCompany, roomTitle, selectRoom, test, dismissAway, expectRoom } from './session.mjs';
 import { advanceRaid, firstOffer } from './raid-actions.mjs';
 
 const MAX_ROLLS = 80;
@@ -32,10 +32,13 @@ test('a fresh phone session finishes a raid and returns Home', async ({ app }, i
   await expect(report).toBeVisible();
   await checkScreen(app, info, 'first-incident');
   await button(report, /^open the doors$/i).tap();
+  // S5 (the lead's ruling): the first raid ever has no party card; Pip's beats own that moment (E6).
+  await page.waitForTimeout(300);
+  await expect(page.locator('[data-speaker-continue]')).toHaveCount(0);
   await dismissCoach(page);
   // Raid room: the speed lives in the mode chip's pop-over beside Roll.
   await page.locator('[data-raid-mode-chip]').tap();
-  await button(page.getByRole('group', { name: 'Speed', exact: true }), '4×').tap();
+  await button(page.getByRole('group', { name: 'Speed', exact: true }), featureOn('raidCalm') ? '2×' : '4×').tap(); // docs/96 (calm): 1× or 2× only
   await button(page, /^done$/i).tap();
 
   let rolls = 0;

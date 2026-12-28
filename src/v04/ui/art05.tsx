@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import fitCrop from '../engine/fitCrop.json'; // A1: fit-to-box crop of true-scale looks (tools/process-v05-art.py)
 import { Sprite } from './art';
 import { v05File } from './artFiles';
 import type { BossGate, ClassId, DivisionTileId, MonsterId, SkillId, StatusId, ThemeId, TileId, TrapId } from '../engine/types';
@@ -176,10 +177,30 @@ export function CharacterSprite({ look, classId, pose = 'idle', className = '', 
   </div>;
 }
 
+/**
+ * A1 (2026-12-27): a true-scale look (art-source/character-scale) paints a small creature low in its cell, so drawing
+ * the whole cell in a card makes it tiny. For those looks the strip is zoomed so the art fills the box as the old
+ * fit-to-box art did: 74% of the height (92% of the width at most), feet 12% above the bottom, centred. trueScale callers
+ * (trueScaleSprite.tsx) draw the whole cell and never use this. engine/fitCrop.json comes from tools/process-v05-art.py.
+ */
+const FIT_CROP = fitCrop as unknown as Record<'characters' | 'monsters', Record<string, readonly [number, number, number, number]>>;
+export function fitStripStyle(group: 'characters' | 'monsters', look: string | null | undefined, pose: Pose): CSSProperties | undefined {
+  const c = look ? FIT_CROP[group]?.[look] : undefined;
+  if (!c) return undefined;
+  const [l, t, r, b] = c;
+  const z = Math.min(4, 0.74 / Math.max(b - t, 0.01), 0.92 / Math.max(r - l, 0.01));
+  if (z <= 1.02) return undefined;
+  const left = 0.5 - ((l + r) / 2) * z - (pose === 'action' ? z : 0), top = 0.88 - b * z;
+  const size = `${(200 * z).toFixed(2)}% ${(100 * z).toFixed(2)}%`;
+  const x = `${((left / (1 - 2 * z)) * 100).toFixed(2)}%`, y = `${((top / (1 - z)) * 100).toFixed(2)}%`;
+  return { backgroundSize: size, backgroundPosition: `${x} ${y}`, ['--strip-size' as string]: size, ['--strip-x' as string]: x, ['--strip-y' as string]: y };
+}
+
 /** Shared square strip box: idle = left half, action = right half of a 512x256 strip. */
 function StripBox({ url, look, pose, kind, className, style }: {
   url: string; look: string; pose: Pose; kind: string; className: string; style?: CSSProperties;
 }) {
+  const fit = kind === 'v5-mon' ? fitStripStyle('monsters', look, pose) : kind === 'v5-char' ? fitStripStyle('characters', look, pose) : undefined;
   return <div
     className={`${kind} ${kind}-${pose} ${className}`}
     data-pose={pose}
@@ -189,7 +210,7 @@ function StripBox({ url, look, pose, kind, className, style }: {
     aria-hidden="true"
     style={{
       width: '100%', aspectRatio: '1', backgroundImage: `url("${url}")`, backgroundRepeat: 'no-repeat',
-      backgroundSize: '200% 100%', backgroundPosition: pose === 'action' ? '100% 0%' : '0% 0%', ...stripVars(url, pose), ...style,
+      backgroundSize: '200% 100%', backgroundPosition: pose === 'action' ? '100% 0%' : '0% 0%', ...stripVars(url, pose), ...fit, ...style,
     }}
   />;
 }

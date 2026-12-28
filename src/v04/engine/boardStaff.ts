@@ -69,7 +69,7 @@ export function planBestTeam(c: CompanyState, n: number, power: Map<string, numb
   for (const uid of new Set([...was.keys(), ...now.keys()])) if (c.monsters.some(m => m.uid === uid) && was.get(uid) !== now.get(uid)) moves++;
   const after = sum(real(next, stationedIn(dungeonOf(next, n))), power);
   // Only a real gain counts: a reshuffle of the same crew (same PWR, new seats) is not offered.
-  if (!moves || after <= before) return none(idleMonsters(c).length || stationedIn(d).length ? 'Already the best team for this dungeon.' : 'Nobody to post: hire at the Tavern.');
+  if (!moves || after <= before) return none(idleMonsters(c).length || stationedIn(d).length ? 'Already the best team for this dungeon.' : 'Nobody to post: hire at the Monster Mixer.');
   return { company: next, moves, before, after, reason: null, undo };
 }
 

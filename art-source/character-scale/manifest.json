@@ -218,6 +218,3653 @@
       "id": "ogre_bouncer",
       "file": "ogre_bouncer_a_01.png",
       "batch": "CS1"
+    },
+    {
+      "look": "knight_a_02",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_a_02.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "knight_a_03",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_a_03.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "knight_a_04",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_a_04.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "knight_a_05",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_a_05.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "mage_a_01",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_a_01.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "mage_a_03",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_a_03.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "mage_a_04",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_a_04.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "mage_a_05",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_a_05.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "cleric_a_02",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_a_02.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "cleric_a_03",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_a_03.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "cleric_a_04",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_a_04.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "cleric_a_05",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_a_05.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "rogue_a_02",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_a_02.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "rogue_a_03",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_a_03.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "rogue_a_04",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_a_04.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "rogue_a_05",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_a_05.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "ranger_a_01",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_a_01.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "ranger_a_03",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_a_03.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "ranger_a_04",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_a_04.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "ranger_a_05",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_a_05.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "barbarian_a_01",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_a_01.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "barbarian_a_02",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_a_02.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "barbarian_a_03",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_a_03.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "barbarian_a_04",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_a_04.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "bard_a_01",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_a_01.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "bard_a_03",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_a_03.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "bard_a_04",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_a_04.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "bard_a_05",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_a_05.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "paladin_a_02",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_a_02.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "paladin_a_03",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_a_03.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "paladin_a_04",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_a_04.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "paladin_a_05",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_a_05.png",
+      "batch": "CS7"
+    },
+    {
+      "look": "imp_marketing_a_01",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_a_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "succubus_sales_rep_01",
+      "kind": "monster",
+      "id": "succubus_sales_rep",
+      "file": "succubus_sales_rep_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "wraith_auditor_01",
+      "kind": "monster",
+      "id": "wraith_auditor",
+      "file": "wraith_auditor_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "fallen_angel_chaplain_01",
+      "kind": "monster",
+      "id": "fallen_angel_chaplain",
+      "file": "fallen_angel_chaplain_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "djinn_concierge_01",
+      "kind": "monster",
+      "id": "djinn_concierge",
+      "file": "djinn_concierge_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "chimera_liaison_01",
+      "kind": "monster",
+      "id": "chimera_liaison",
+      "file": "chimera_liaison_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "hydra_board_member_01",
+      "kind": "monster",
+      "id": "hydra_board_member",
+      "file": "hydra_board_member_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "kraken_logistics_chief_01",
+      "kind": "monster",
+      "id": "kraken_logistics_chief",
+      "file": "kraken_logistics_chief_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "archdemon_vp_01",
+      "kind": "monster",
+      "id": "archdemon_vp",
+      "file": "archdemon_vp_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "knight_a_06",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_a_06.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "knight_a_07",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_a_07.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "knight_a_08",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_a_08.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "knight_a_09",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_a_09.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "mage_a_06",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_a_06.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "mage_a_07",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_a_07.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "mage_a_08",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_a_08.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "mage_a_09",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_a_09.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "cleric_a_06",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_a_06.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "cleric_a_07",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_a_07.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "cleric_a_08",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_a_08.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "cleric_a_09",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_a_09.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "rogue_a_06",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_a_06.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "rogue_a_07",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_a_07.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "rogue_a_08",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_a_08.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "rogue_a_09",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_a_09.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "ranger_a_06",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_a_06.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "ranger_a_07",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_a_07.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "ranger_a_08",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_a_08.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "ranger_a_09",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_a_09.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "barbarian_a_05",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_a_05.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "barbarian_a_07",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_a_07.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "barbarian_a_08",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_a_08.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "barbarian_a_09",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_a_09.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "bard_a_06",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_a_06.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "bard_a_07",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_a_07.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "bard_a_08",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_a_08.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "bard_a_09",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_a_09.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "paladin_a_06",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_a_06.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "paladin_a_07",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_a_07.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "paladin_a_08",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_a_08.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "paladin_a_09",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_a_09.png",
+      "batch": "CS9"
+    },
+    {
+      "look": "goblin_grunt_a_02",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_02.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "goblin_grunt_a_03",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_03.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "goblin_grunt_a_04",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_04.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "goblin_grunt_a_05",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_05.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "goblin_grunt_a_06",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_06.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "goblin_grunt_a_07",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_07.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "slime_intern_a_02",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_02.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "slime_intern_a_03",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_03.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "slime_intern_a_04",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_04.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "slime_intern_a_06",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_06.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "slime_intern_a_07",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_07.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "skeleton_clerk_a_02",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_02.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "skeleton_clerk_a_03",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_03.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "skeleton_clerk_a_05",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_05.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "skeleton_clerk_a_07",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_07.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "imp_marketing_a_02",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_a_02.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "imp_marketing_a_03",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_a_03.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "imp_marketing_a_04",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_a_04.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "imp_marketing_a_05",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_a_05.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "imp_marketing_a_06",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_a_06.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "imp_marketing_a_07",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_a_07.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "ogre_bouncer_a_02",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_02.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "ogre_bouncer_a_03",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_03.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "ogre_bouncer_a_04",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_04.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "ogre_bouncer_a_05",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_05.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "ogre_bouncer_a_06",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_06.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "ogre_bouncer_a_07",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_07.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "goblin_shaman_a_02",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_a_02.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "goblin_shaman_a_03",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_a_03.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "goblin_shaman_a_05",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_a_05.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "goblin_shaman_a_06",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_a_06.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "goblin_shaman_a_07",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_a_07.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "spider_hr_a_02",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_a_02.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "spider_hr_a_03",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_a_03.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "spider_hr_a_05",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_a_05.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "spider_hr_a_06",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_a_06.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "mimic_accountant_a_02",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_a_02.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "mimic_accountant_a_03",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_a_03.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "mimic_accountant_a_04",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_a_04.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "mimic_accountant_a_05",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_a_05.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "mimic_accountant_a_06",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_a_06.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "mimic_accountant_a_07",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_a_07.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "slime_intern_a_05",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_05.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "skeleton_clerk_a_04",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_04.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "skeleton_clerk_a_06",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_06.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "spider_hr_a_04",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_a_04.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "spider_hr_a_07",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_a_07.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "goblin_shaman_a_04",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_a_04.png",
+      "batch": "CS10"
+    },
+    {
+      "look": "knight_a_10",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_a_10.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "knight_a_11",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_a_11.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "knight_a_12",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_a_12.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "knight_b_01",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_01.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "mage_a_10",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_a_10.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "mage_a_11",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_a_11.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "mage_a_12",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_a_12.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "mage_b_01",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_01.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "cleric_a_10",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_a_10.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "cleric_a_11",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_a_11.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "cleric_a_12",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_a_12.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "cleric_b_01",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_01.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "rogue_a_10",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_a_10.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "rogue_a_11",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_a_11.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "rogue_a_12",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_a_12.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "rogue_b_01",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_01.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "ranger_a_10",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_a_10.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "ranger_a_11",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_a_11.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "ranger_a_12",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_a_12.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "ranger_b_01",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_01.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "barbarian_a_10",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_a_10.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "barbarian_a_11",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_a_11.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "barbarian_a_12",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_a_12.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "barbarian_b_01",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_01.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "bard_a_10",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_a_10.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "bard_a_11",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_a_11.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "bard_a_12",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_a_12.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "bard_b_01",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_01.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "paladin_a_10",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_a_10.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "paladin_a_11",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_a_11.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "paladin_a_12",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_a_12.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "paladin_b_01",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_01.png",
+      "batch": "CS11"
+    },
+    {
+      "look": "goblin_grunt_a_08",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_08.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "goblin_grunt_a_09",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_09.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "goblin_grunt_a_10",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_10.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "goblin_grunt_a_11",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_11.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "goblin_grunt_a_12",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_a_12.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "goblin_grunt_b_01",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_01.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "slime_intern_a_08",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_08.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "slime_intern_a_09",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_09.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "slime_intern_a_10",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_10.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "slime_intern_a_11",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_11.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "slime_intern_a_12",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_a_12.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "slime_intern_b_01",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_01.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "ogre_bouncer_a_08",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_08.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "ogre_bouncer_a_09",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_09.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "ogre_bouncer_a_10",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_10.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "ogre_bouncer_a_11",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_11.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "ogre_bouncer_a_12",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_a_12.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "ogre_bouncer_b_01",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_01.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "skeleton_clerk_a_08",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_08.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "skeleton_clerk_a_09",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_09.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "skeleton_clerk_a_10",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_10.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "skeleton_clerk_a_11",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_11.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "skeleton_clerk_a_12",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_12.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "skeleton_clerk_b_01",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_01.png",
+      "batch": "CS12"
+    },
+    {
+      "look": "knight_b_02",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_02.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "knight_b_03",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_03.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "knight_b_04",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_04.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "knight_b_05",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_05.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "mage_b_02",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_02.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "mage_b_03",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_03.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "mage_b_04",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_04.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "mage_b_05",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_05.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "cleric_b_02",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_02.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "cleric_b_03",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_03.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "cleric_b_04",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_04.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "cleric_b_05",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_05.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "rogue_b_02",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_02.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "rogue_b_03",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_03.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "rogue_b_04",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_04.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "rogue_b_05",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_05.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "ranger_b_02",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_02.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "ranger_b_03",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_03.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "ranger_b_04",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_04.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "ranger_b_05",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_05.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "barbarian_b_02",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_02.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "barbarian_b_03",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_03.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "barbarian_b_04",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_04.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "barbarian_b_05",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_05.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "bard_b_02",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_02.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "bard_b_03",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_03.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "bard_b_04",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_04.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "bard_b_05",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_05.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "paladin_b_02",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_02.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "paladin_b_03",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_03.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "paladin_b_04",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_04.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "paladin_b_05",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_05.png",
+      "batch": "CS13"
+    },
+    {
+      "look": "goblin_shaman_a_08",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_a_08.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "goblin_shaman_a_09",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_a_09.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "goblin_shaman_a_10",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_a_10.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "goblin_shaman_a_11",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_a_11.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "goblin_shaman_a_12",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_a_12.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "goblin_shaman_b_01",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_01.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "mimic_accountant_a_08",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_a_08.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "mimic_accountant_a_09",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_a_09.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "mimic_accountant_a_10",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_a_10.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "mimic_accountant_a_11",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_a_11.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "mimic_accountant_a_12",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_a_12.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "mimic_accountant_b_01",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_01.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "imp_marketing_a_08",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_a_08.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "imp_marketing_a_09",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_a_09.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "imp_marketing_a_10",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_a_10.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "imp_marketing_a_11",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_a_11.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "imp_marketing_a_12",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_a_12.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "imp_marketing_b_01",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_01.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "spider_hr_a_08",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_a_08.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "spider_hr_a_09",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_a_09.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "spider_hr_a_10",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_a_10.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "spider_hr_a_11",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_a_11.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "spider_hr_a_12",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_a_12.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "spider_hr_b_01",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_01.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "hellhound_courier_02",
+      "kind": "monster",
+      "id": "hellhound_courier",
+      "file": "hellhound_courier_02.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "hellhound_courier_03",
+      "kind": "monster",
+      "id": "hellhound_courier",
+      "file": "hellhound_courier_03.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "hellhound_courier_04",
+      "kind": "monster",
+      "id": "hellhound_courier",
+      "file": "hellhound_courier_04.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "hellhound_courier_05",
+      "kind": "monster",
+      "id": "hellhound_courier",
+      "file": "hellhound_courier_05.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "hellhound_courier_06",
+      "kind": "monster",
+      "id": "hellhound_courier",
+      "file": "hellhound_courier_06.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "gargoyle_night_guard_02",
+      "kind": "monster",
+      "id": "gargoyle_night_guard",
+      "file": "gargoyle_night_guard_02.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "gargoyle_night_guard_03",
+      "kind": "monster",
+      "id": "gargoyle_night_guard",
+      "file": "gargoyle_night_guard_03.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "gargoyle_night_guard_04",
+      "kind": "monster",
+      "id": "gargoyle_night_guard",
+      "file": "gargoyle_night_guard_04.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "gargoyle_night_guard_05",
+      "kind": "monster",
+      "id": "gargoyle_night_guard",
+      "file": "gargoyle_night_guard_05.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "gargoyle_night_guard_06",
+      "kind": "monster",
+      "id": "gargoyle_night_guard",
+      "file": "gargoyle_night_guard_06.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "orc_union_rep_02",
+      "kind": "monster",
+      "id": "orc_union_rep",
+      "file": "orc_union_rep_02.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "orc_union_rep_03",
+      "kind": "monster",
+      "id": "orc_union_rep",
+      "file": "orc_union_rep_03.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "orc_union_rep_04",
+      "kind": "monster",
+      "id": "orc_union_rep",
+      "file": "orc_union_rep_04.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "orc_union_rep_05",
+      "kind": "monster",
+      "id": "orc_union_rep",
+      "file": "orc_union_rep_05.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "orc_union_rep_06",
+      "kind": "monster",
+      "id": "orc_union_rep",
+      "file": "orc_union_rep_06.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "kobold_trap_technician_02",
+      "kind": "monster",
+      "id": "kobold_trap_technician",
+      "file": "kobold_trap_technician_02.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "kobold_trap_technician_03",
+      "kind": "monster",
+      "id": "kobold_trap_technician",
+      "file": "kobold_trap_technician_03.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "kobold_trap_technician_04",
+      "kind": "monster",
+      "id": "kobold_trap_technician",
+      "file": "kobold_trap_technician_04.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "kobold_trap_technician_05",
+      "kind": "monster",
+      "id": "kobold_trap_technician",
+      "file": "kobold_trap_technician_05.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "kobold_trap_technician_06",
+      "kind": "monster",
+      "id": "kobold_trap_technician",
+      "file": "kobold_trap_technician_06.png",
+      "batch": "CS14"
+    },
+    {
+      "look": "knight_b_06",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_06.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "knight_b_07",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_07.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "knight_b_08",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_08.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "knight_b_09",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_09.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "mage_b_06",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_06.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "mage_b_07",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_07.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "mage_b_08",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_08.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "mage_b_09",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_09.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "cleric_b_06",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_06.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "cleric_b_07",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_07.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "cleric_b_08",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_08.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "cleric_b_09",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_09.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "rogue_b_06",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_06.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "rogue_b_07",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_07.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "rogue_b_08",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_08.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "rogue_b_09",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_09.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "ranger_b_06",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_06.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "ranger_b_07",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_07.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "ranger_b_08",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_08.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "ranger_b_09",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_09.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "barbarian_b_06",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_06.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "barbarian_b_07",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_07.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "barbarian_b_08",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_08.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "barbarian_b_09",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_09.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "bard_b_06",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_06.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "bard_b_07",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_07.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "bard_b_08",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_08.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "bard_b_09",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_09.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "paladin_b_06",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_06.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "paladin_b_07",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_07.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "paladin_b_08",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_08.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "paladin_b_09",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_09.png",
+      "batch": "CS15"
+    },
+    {
+      "look": "mummy_records_clerk_02",
+      "kind": "monster",
+      "id": "mummy_records_clerk",
+      "file": "mummy_records_clerk_02.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "mummy_records_clerk_03",
+      "kind": "monster",
+      "id": "mummy_records_clerk",
+      "file": "mummy_records_clerk_03.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "mummy_records_clerk_04",
+      "kind": "monster",
+      "id": "mummy_records_clerk",
+      "file": "mummy_records_clerk_04.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "mummy_records_clerk_05",
+      "kind": "monster",
+      "id": "mummy_records_clerk",
+      "file": "mummy_records_clerk_05.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "mummy_records_clerk_06",
+      "kind": "monster",
+      "id": "mummy_records_clerk",
+      "file": "mummy_records_clerk_06.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "gremlin_it_02",
+      "kind": "monster",
+      "id": "gremlin_it",
+      "file": "gremlin_it_02.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "gremlin_it_03",
+      "kind": "monster",
+      "id": "gremlin_it",
+      "file": "gremlin_it_03.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "gremlin_it_04",
+      "kind": "monster",
+      "id": "gremlin_it",
+      "file": "gremlin_it_04.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "gremlin_it_05",
+      "kind": "monster",
+      "id": "gremlin_it",
+      "file": "gremlin_it_05.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "gremlin_it_06",
+      "kind": "monster",
+      "id": "gremlin_it",
+      "file": "gremlin_it_06.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "cultist_compliance_officer_02",
+      "kind": "monster",
+      "id": "cultist_compliance_officer",
+      "file": "cultist_compliance_officer_02.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "cultist_compliance_officer_03",
+      "kind": "monster",
+      "id": "cultist_compliance_officer",
+      "file": "cultist_compliance_officer_03.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "cultist_compliance_officer_04",
+      "kind": "monster",
+      "id": "cultist_compliance_officer",
+      "file": "cultist_compliance_officer_04.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "cultist_compliance_officer_05",
+      "kind": "monster",
+      "id": "cultist_compliance_officer",
+      "file": "cultist_compliance_officer_05.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "cultist_compliance_officer_06",
+      "kind": "monster",
+      "id": "cultist_compliance_officer",
+      "file": "cultist_compliance_officer_06.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "succubus_sales_rep_02",
+      "kind": "monster",
+      "id": "succubus_sales_rep",
+      "file": "succubus_sales_rep_02.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "succubus_sales_rep_03",
+      "kind": "monster",
+      "id": "succubus_sales_rep",
+      "file": "succubus_sales_rep_03.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "succubus_sales_rep_04",
+      "kind": "monster",
+      "id": "succubus_sales_rep",
+      "file": "succubus_sales_rep_04.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "succubus_sales_rep_05",
+      "kind": "monster",
+      "id": "succubus_sales_rep",
+      "file": "succubus_sales_rep_05.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "succubus_sales_rep_06",
+      "kind": "monster",
+      "id": "succubus_sales_rep",
+      "file": "succubus_sales_rep_06.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "lich_accountant_02",
+      "kind": "monster",
+      "id": "lich_accountant",
+      "file": "lich_accountant_02.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "lich_accountant_03",
+      "kind": "monster",
+      "id": "lich_accountant",
+      "file": "lich_accountant_03.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "lich_accountant_04",
+      "kind": "monster",
+      "id": "lich_accountant",
+      "file": "lich_accountant_04.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "lich_accountant_05",
+      "kind": "monster",
+      "id": "lich_accountant",
+      "file": "lich_accountant_05.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "lich_accountant_06",
+      "kind": "monster",
+      "id": "lich_accountant",
+      "file": "lich_accountant_06.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "minotaur_middle_manager_02",
+      "kind": "monster",
+      "id": "minotaur_middle_manager",
+      "file": "minotaur_middle_manager_02.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "minotaur_middle_manager_03",
+      "kind": "monster",
+      "id": "minotaur_middle_manager",
+      "file": "minotaur_middle_manager_03.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "minotaur_middle_manager_04",
+      "kind": "monster",
+      "id": "minotaur_middle_manager",
+      "file": "minotaur_middle_manager_04.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "minotaur_middle_manager_05",
+      "kind": "monster",
+      "id": "minotaur_middle_manager",
+      "file": "minotaur_middle_manager_05.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "minotaur_middle_manager_06",
+      "kind": "monster",
+      "id": "minotaur_middle_manager",
+      "file": "minotaur_middle_manager_06.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "werewolf_night_lead_02",
+      "kind": "monster",
+      "id": "werewolf_night_lead",
+      "file": "werewolf_night_lead_02.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "werewolf_night_lead_03",
+      "kind": "monster",
+      "id": "werewolf_night_lead",
+      "file": "werewolf_night_lead_03.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "werewolf_night_lead_04",
+      "kind": "monster",
+      "id": "werewolf_night_lead",
+      "file": "werewolf_night_lead_04.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "werewolf_night_lead_05",
+      "kind": "monster",
+      "id": "werewolf_night_lead",
+      "file": "werewolf_night_lead_05.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "werewolf_night_lead_06",
+      "kind": "monster",
+      "id": "werewolf_night_lead",
+      "file": "werewolf_night_lead_06.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "wisp_consultant_02",
+      "kind": "monster",
+      "id": "wisp_consultant",
+      "file": "wisp_consultant_02.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "wisp_consultant_03",
+      "kind": "monster",
+      "id": "wisp_consultant",
+      "file": "wisp_consultant_03.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "wisp_consultant_04",
+      "kind": "monster",
+      "id": "wisp_consultant",
+      "file": "wisp_consultant_04.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "wisp_consultant_05",
+      "kind": "monster",
+      "id": "wisp_consultant",
+      "file": "wisp_consultant_05.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "wisp_consultant_06",
+      "kind": "monster",
+      "id": "wisp_consultant",
+      "file": "wisp_consultant_06.png",
+      "batch": "CS16"
+    },
+    {
+      "look": "knight_b_10",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "knight_b_11",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "knight_b_12",
+      "kind": "hero",
+      "id": "knight",
+      "file": "knight_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "special_a_01",
+      "kind": "hero",
+      "id": "knight",
+      "file": "special_a_01.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "mage_b_10",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "mage_b_11",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "mage_b_12",
+      "kind": "hero",
+      "id": "mage",
+      "file": "mage_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "special_a_02",
+      "kind": "hero",
+      "id": "mage",
+      "file": "special_a_02.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "cleric_b_10",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "cleric_b_11",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "cleric_b_12",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "cleric_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "special_a_07",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "special_a_07.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "rogue_b_10",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "rogue_b_11",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "rogue_b_12",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "rogue_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "special_a_03",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "special_a_03.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "ranger_b_10",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "ranger_b_11",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "ranger_b_12",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "ranger_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "special_a_05",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "special_a_05.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "barbarian_b_10",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "barbarian_b_11",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "barbarian_b_12",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "barbarian_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "special_a_04",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "special_a_04.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "bard_b_10",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "bard_b_11",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "bard_b_12",
+      "kind": "hero",
+      "id": "bard",
+      "file": "bard_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "special_a_06",
+      "kind": "hero",
+      "id": "bard",
+      "file": "special_a_06.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "paladin_b_10",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_10.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "paladin_b_11",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_11.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "paladin_b_12",
+      "kind": "hero",
+      "id": "paladin",
+      "file": "paladin_b_12.png",
+      "batch": "CS17"
+    },
+    {
+      "look": "plague_doctor_02",
+      "kind": "monster",
+      "id": "plague_doctor",
+      "file": "plague_doctor_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "plague_doctor_03",
+      "kind": "monster",
+      "id": "plague_doctor",
+      "file": "plague_doctor_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "plague_doctor_04",
+      "kind": "monster",
+      "id": "plague_doctor",
+      "file": "plague_doctor_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "plague_doctor_05",
+      "kind": "monster",
+      "id": "plague_doctor",
+      "file": "plague_doctor_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "plague_doctor_06",
+      "kind": "monster",
+      "id": "plague_doctor",
+      "file": "plague_doctor_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "brimstone_golem_doorman_02",
+      "kind": "monster",
+      "id": "brimstone_golem_doorman",
+      "file": "brimstone_golem_doorman_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "brimstone_golem_doorman_03",
+      "kind": "monster",
+      "id": "brimstone_golem_doorman",
+      "file": "brimstone_golem_doorman_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "brimstone_golem_doorman_04",
+      "kind": "monster",
+      "id": "brimstone_golem_doorman",
+      "file": "brimstone_golem_doorman_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "brimstone_golem_doorman_05",
+      "kind": "monster",
+      "id": "brimstone_golem_doorman",
+      "file": "brimstone_golem_doorman_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "brimstone_golem_doorman_06",
+      "kind": "monster",
+      "id": "brimstone_golem_doorman",
+      "file": "brimstone_golem_doorman_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "wraith_auditor_02",
+      "kind": "monster",
+      "id": "wraith_auditor",
+      "file": "wraith_auditor_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "wraith_auditor_03",
+      "kind": "monster",
+      "id": "wraith_auditor",
+      "file": "wraith_auditor_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "wraith_auditor_04",
+      "kind": "monster",
+      "id": "wraith_auditor",
+      "file": "wraith_auditor_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "wraith_auditor_05",
+      "kind": "monster",
+      "id": "wraith_auditor",
+      "file": "wraith_auditor_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "wraith_auditor_06",
+      "kind": "monster",
+      "id": "wraith_auditor",
+      "file": "wraith_auditor_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "beholder_auditor_02",
+      "kind": "monster",
+      "id": "beholder_auditor",
+      "file": "beholder_auditor_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "beholder_auditor_03",
+      "kind": "monster",
+      "id": "beholder_auditor",
+      "file": "beholder_auditor_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "beholder_auditor_04",
+      "kind": "monster",
+      "id": "beholder_auditor",
+      "file": "beholder_auditor_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "beholder_auditor_05",
+      "kind": "monster",
+      "id": "beholder_auditor",
+      "file": "beholder_auditor_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "beholder_auditor_06",
+      "kind": "monster",
+      "id": "beholder_auditor",
+      "file": "beholder_auditor_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "banshee_receptionist_02",
+      "kind": "monster",
+      "id": "banshee_receptionist",
+      "file": "banshee_receptionist_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "banshee_receptionist_03",
+      "kind": "monster",
+      "id": "banshee_receptionist",
+      "file": "banshee_receptionist_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "banshee_receptionist_04",
+      "kind": "monster",
+      "id": "banshee_receptionist",
+      "file": "banshee_receptionist_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "banshee_receptionist_05",
+      "kind": "monster",
+      "id": "banshee_receptionist",
+      "file": "banshee_receptionist_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "banshee_receptionist_06",
+      "kind": "monster",
+      "id": "banshee_receptionist",
+      "file": "banshee_receptionist_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "fallen_angel_chaplain_02",
+      "kind": "monster",
+      "id": "fallen_angel_chaplain",
+      "file": "fallen_angel_chaplain_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "fallen_angel_chaplain_03",
+      "kind": "monster",
+      "id": "fallen_angel_chaplain",
+      "file": "fallen_angel_chaplain_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "fallen_angel_chaplain_04",
+      "kind": "monster",
+      "id": "fallen_angel_chaplain",
+      "file": "fallen_angel_chaplain_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "fallen_angel_chaplain_05",
+      "kind": "monster",
+      "id": "fallen_angel_chaplain",
+      "file": "fallen_angel_chaplain_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "fallen_angel_chaplain_06",
+      "kind": "monster",
+      "id": "fallen_angel_chaplain",
+      "file": "fallen_angel_chaplain_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "djinn_concierge_02",
+      "kind": "monster",
+      "id": "djinn_concierge",
+      "file": "djinn_concierge_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "djinn_concierge_03",
+      "kind": "monster",
+      "id": "djinn_concierge",
+      "file": "djinn_concierge_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "djinn_concierge_04",
+      "kind": "monster",
+      "id": "djinn_concierge",
+      "file": "djinn_concierge_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "djinn_concierge_05",
+      "kind": "monster",
+      "id": "djinn_concierge",
+      "file": "djinn_concierge_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "djinn_concierge_06",
+      "kind": "monster",
+      "id": "djinn_concierge",
+      "file": "djinn_concierge_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "chimera_liaison_02",
+      "kind": "monster",
+      "id": "chimera_liaison",
+      "file": "chimera_liaison_02.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "chimera_liaison_03",
+      "kind": "monster",
+      "id": "chimera_liaison",
+      "file": "chimera_liaison_03.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "chimera_liaison_04",
+      "kind": "monster",
+      "id": "chimera_liaison",
+      "file": "chimera_liaison_04.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "chimera_liaison_05",
+      "kind": "monster",
+      "id": "chimera_liaison",
+      "file": "chimera_liaison_05.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "chimera_liaison_06",
+      "kind": "monster",
+      "id": "chimera_liaison",
+      "file": "chimera_liaison_06.png",
+      "batch": "CS18"
+    },
+    {
+      "look": "special_a_08",
+      "kind": "hero",
+      "id": "knight",
+      "file": "special_a_08.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_04",
+      "kind": "hero",
+      "id": "knight",
+      "file": "special_b_04.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_10",
+      "kind": "hero",
+      "id": "knight",
+      "file": "special_b_10.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_12",
+      "kind": "hero",
+      "id": "knight",
+      "file": "special_b_12.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_a_09",
+      "kind": "hero",
+      "id": "mage",
+      "file": "special_a_09.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_a_12",
+      "kind": "hero",
+      "id": "mage",
+      "file": "special_a_12.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_02",
+      "kind": "hero",
+      "id": "mage",
+      "file": "special_b_02.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_09",
+      "kind": "hero",
+      "id": "mage",
+      "file": "special_b_09.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_07",
+      "kind": "hero",
+      "id": "cleric",
+      "file": "special_b_07.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_11",
+      "kind": "hero",
+      "id": "rogue",
+      "file": "special_b_11.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_a_11",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "special_a_11.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_01",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "special_b_01.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_06",
+      "kind": "hero",
+      "id": "ranger",
+      "file": "special_b_06.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_a_10",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "special_a_10.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_03",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "special_b_03.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_08",
+      "kind": "hero",
+      "id": "barbarian",
+      "file": "special_b_08.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "special_b_05",
+      "kind": "hero",
+      "id": "bard",
+      "file": "special_b_05.png",
+      "batch": "CS19"
+    },
+    {
+      "look": "hydra_board_member_02",
+      "kind": "monster",
+      "id": "hydra_board_member",
+      "file": "hydra_board_member_02.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "hydra_board_member_03",
+      "kind": "monster",
+      "id": "hydra_board_member",
+      "file": "hydra_board_member_03.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "hydra_board_member_04",
+      "kind": "monster",
+      "id": "hydra_board_member",
+      "file": "hydra_board_member_04.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "hydra_board_member_05",
+      "kind": "monster",
+      "id": "hydra_board_member",
+      "file": "hydra_board_member_05.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "hydra_board_member_06",
+      "kind": "monster",
+      "id": "hydra_board_member",
+      "file": "hydra_board_member_06.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "dragon_cfo_02",
+      "kind": "monster",
+      "id": "dragon_cfo",
+      "file": "dragon_cfo_02.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "dragon_cfo_03",
+      "kind": "monster",
+      "id": "dragon_cfo",
+      "file": "dragon_cfo_03.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "dragon_cfo_04",
+      "kind": "monster",
+      "id": "dragon_cfo",
+      "file": "dragon_cfo_04.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "dragon_cfo_05",
+      "kind": "monster",
+      "id": "dragon_cfo",
+      "file": "dragon_cfo_05.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "dragon_cfo_06",
+      "kind": "monster",
+      "id": "dragon_cfo",
+      "file": "dragon_cfo_06.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "kraken_logistics_chief_02",
+      "kind": "monster",
+      "id": "kraken_logistics_chief",
+      "file": "kraken_logistics_chief_02.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "kraken_logistics_chief_03",
+      "kind": "monster",
+      "id": "kraken_logistics_chief",
+      "file": "kraken_logistics_chief_03.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "kraken_logistics_chief_04",
+      "kind": "monster",
+      "id": "kraken_logistics_chief",
+      "file": "kraken_logistics_chief_04.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "kraken_logistics_chief_05",
+      "kind": "monster",
+      "id": "kraken_logistics_chief",
+      "file": "kraken_logistics_chief_05.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "kraken_logistics_chief_06",
+      "kind": "monster",
+      "id": "kraken_logistics_chief",
+      "file": "kraken_logistics_chief_06.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "archdemon_vp_02",
+      "kind": "monster",
+      "id": "archdemon_vp",
+      "file": "archdemon_vp_02.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "archdemon_vp_03",
+      "kind": "monster",
+      "id": "archdemon_vp",
+      "file": "archdemon_vp_03.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "archdemon_vp_04",
+      "kind": "monster",
+      "id": "archdemon_vp",
+      "file": "archdemon_vp_04.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "archdemon_vp_05",
+      "kind": "monster",
+      "id": "archdemon_vp",
+      "file": "archdemon_vp_05.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "archdemon_vp_06",
+      "kind": "monster",
+      "id": "archdemon_vp",
+      "file": "archdemon_vp_06.png",
+      "batch": "CS20"
+    },
+    {
+      "look": "goblin_grunt_b_02",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_grunt_b_03",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_grunt_b_04",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_grunt_b_05",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_grunt_b_06",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_grunt_b_07",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "slime_intern_b_02",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "slime_intern_b_03",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "slime_intern_b_04",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "slime_intern_b_05",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "slime_intern_b_06",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "slime_intern_b_07",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_shaman_b_02",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_shaman_b_03",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_shaman_b_04",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_shaman_b_05",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_shaman_b_06",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_shaman_b_07",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "skeleton_clerk_b_02",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "skeleton_clerk_b_03",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "skeleton_clerk_b_04",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "skeleton_clerk_b_05",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "skeleton_clerk_b_06",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "skeleton_clerk_b_07",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "mimic_accountant_b_02",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "mimic_accountant_b_03",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "mimic_accountant_b_04",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "mimic_accountant_b_05",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "mimic_accountant_b_06",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "mimic_accountant_b_07",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "imp_marketing_b_02",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "imp_marketing_b_03",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "imp_marketing_b_04",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "imp_marketing_b_05",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "imp_marketing_b_06",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "imp_marketing_b_07",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "ogre_bouncer_b_02",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "ogre_bouncer_b_03",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "ogre_bouncer_b_04",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "ogre_bouncer_b_05",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "ogre_bouncer_b_06",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "ogre_bouncer_b_07",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "spider_hr_b_02",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "spider_hr_b_03",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "spider_hr_b_04",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "spider_hr_b_05",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "spider_hr_b_06",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "spider_hr_b_07",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_grunt_b_08",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_08.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "goblin_grunt_b_09",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_09.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "goblin_grunt_b_10",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_10.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "goblin_grunt_b_11",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_11.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "goblin_grunt_b_12",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_12.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "slime_intern_b_08",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_08.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "slime_intern_b_09",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_09.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "slime_intern_b_10",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_10.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "slime_intern_b_11",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_11.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "slime_intern_b_12",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_12.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "goblin_shaman_b_08",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_08.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "goblin_shaman_b_09",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_09.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "goblin_shaman_b_10",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_10.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "goblin_shaman_b_11",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_11.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "goblin_shaman_b_12",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_12.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "skeleton_clerk_b_08",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_08.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "skeleton_clerk_b_09",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_09.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "skeleton_clerk_b_10",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_10.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "skeleton_clerk_b_11",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_11.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "skeleton_clerk_b_12",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_12.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "mimic_accountant_b_08",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_08.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "mimic_accountant_b_09",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_09.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "mimic_accountant_b_10",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_10.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "mimic_accountant_b_11",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_11.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "mimic_accountant_b_12",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_12.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "imp_marketing_b_08",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_08.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "imp_marketing_b_09",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_09.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "imp_marketing_b_10",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_10.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "imp_marketing_b_11",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_11.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "imp_marketing_b_12",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_12.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "ogre_bouncer_b_08",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_08.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "ogre_bouncer_b_09",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_09.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "ogre_bouncer_b_10",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_10.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "ogre_bouncer_b_11",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_11.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "ogre_bouncer_b_12",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_12.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "spider_hr_b_08",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_08.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "spider_hr_b_09",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_09.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "spider_hr_b_10",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_10.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "spider_hr_b_11",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_11.png",
+      "batch": "CS24"
+    },
+    {
+      "look": "spider_hr_b_12",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_12.png",
+      "batch": "CS24"
     }
   ]
 }

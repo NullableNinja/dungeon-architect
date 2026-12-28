@@ -13,6 +13,7 @@ import { useBack } from '../nav';
 import { createPortal } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
 import { introAllows } from '../../engine/intro/progress';
+import { introGoTask } from '../../engine/intro/go'; // E6: GO follows the walkthrough until b11
 import type { NextStep } from '../../engine/nextStep';
 import { dismissOutcome } from '../../engine/raid';
 import type { Act } from '../act';
@@ -29,7 +30,7 @@ import { Icon } from '../system/primitives';
 import { DieIcon } from '../kit';
 import { UiIcon } from '../art';
 import { TOWN_TAB_ICON } from '../Navigation';
-import { runOverlayPrimary, useOverlayPrimary, type OverlayPrimary } from './overlayPrimary'; // H1 h1-038
+import { overlaySurfaceUp, runOverlayPrimary, useOverlayPrimary, type OverlayPrimary } from './overlayPrimary'; // H1 h1-038, h1-042
 import './v2-gobar.css';
 
 /** The one next task GO names and runs. */
@@ -121,8 +122,13 @@ export function goTaskOf(c: CompanyState, defend: DefendState, now: number, toda
   // H1 h1-031 (Q3's B1): a go-there task whose place is already on screen is done as far as GO can take it (the player
   // chooses there), so it is not offered again; GO moves on.
   const here = (t: Task) => !!opts.room && !('apply' in t.go) && !('collect' in t.go) && stepTarget(t)?.room === opts.room;
-  const tasks = introAllows(c, 'next_step') ? uxNextTask(c, now, today, GO_MORE + 1).filter(t => !here(t)).slice(0, GO_MORE) : [];
+  // E6 (the lead, 2026-12-27): before the walkthrough teaches GO's own list (b11), GO's task follows the walkthrough
+  // (the free hire, then Might), so it never skips them into the next raid. Otherwise Defend, as before.
+  const intro = introAllows(c, 'next_step') ? null : introGoTask(c);
+  const tasks = introAllows(c, 'next_step') ? uxNextTask(c, now, today, GO_MORE + 1).filter(t => !here(t)).slice(0, GO_MORE) : intro && !here(intro) ? [intro] : [];
   const rows = tasks.filter(t => !isRaid(t));
+  // E6: the walkthrough's task leads even on Dungeons (raid 1's statement opens there), so GO never skips the hire.
+  if (intro && tasks[0] === intro) return { task: { id: intro.id, text: taskLine(intro) }, step: intro, defend: defendPick };
   if (opts.room === 'dungeons') return { task: defendPick, more: rows.slice(0, GO_MORE - 1) };
   const first = tasks[0];
   if (!first || isRaid(first)) return { task: defendPick, more: rows.slice(0, GO_MORE - 1) };
@@ -147,11 +153,15 @@ export function runGoTask(c: CompanyState, task: GoTask, step: NextStep | undefi
   if (task.disabled) return;
   if (task.id === 'defend-fix') { h.onFix?.(); return; }
   if (task.id === 'away-collect' || task.id === 'away-close') { h.onCollect?.(); return; } // H1 h1-031, h1-032
-  if (task.id === 'overlay-primary') { runOverlayPrimary(); return; } // H1 h1-038: the surface's own button, nothing behind it
+  // H1 h1-038/h1-042: the surface's own button, nothing behind it. Also while a popup or takeover is painted but GO's line
+  // has not caught up yet (it mirrors a surface once it has settled): the tap still goes to the surface, never behind it.
+  if (task.id === 'overlay-primary' || (overlaySurfaceUp() && task.id !== 'away-collect' && task.id !== 'away-close')) { runOverlayPrimary(); return; }
   if (task.id === 'resume-raid' || task.id === 'defend' || !step) { h.onDefend(); return; }
   if (step.id.startsWith('event:')) { openEvents('week', 'Go'); return; }
   // A finished report covers the board: a row that needs the board files it first.
   if (c.lastOutcome && step.id !== 'read-report' && stepTarget(step)?.room === 'dungeons') h.act(dismissOutcome);
+  // E6: a walkthrough task files raid 1's statement first (closing it is what moves the walkthrough on to the hire).
+  else if (c.lastOutcome && step.id.startsWith('intro-')) h.act(dismissOutcome);
   runStep(step, { act: h.act, go: h.go });
 }
 

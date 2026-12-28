@@ -72,7 +72,7 @@ describe('switch on', () => {
     c = introSync(finishRaid(c, true));
     expect(introBeat(c)).toBe('b2');
     expect(cardDue(c, 'results')).toBe(true);
-    expect(introAllows(c, 'speed_2x')).toBe(true);
+    expect(introAllows(c, 'speed_2x')).toBe(false); // the lead (2026-12-27): 1× for the whole walkthrough
     expect(introTabVisible(c, 'town')).toBe(false);
     c = markIntro(c, BEAT_CARDS.results);
     expect(introBeat(c)).toBe('b4');
@@ -163,7 +163,7 @@ describe('switch on', () => {
   it('a stale coach mark is dropped once its beat has passed', () => {
     let c = markIntro(fresh(), BEAT_CARDS.premise);
     c = playRaid(c, true); // b1.roll never closed
-    expect(dueCoach(c)).toBeNull();
+    expect(dueCoach(c)?.id).toBe('b2.go'); // its own beat's line (no dead end after raid 1), not the stale Roll line
     expect(coachDue(c, 'roll')).toBeNull();
   });
 
@@ -236,7 +236,8 @@ describe('slice 2 additions', () => {
     // Tommy's "two sides": the hero side (the adventurers' Tavern) arrives with the Ready prompt.
     expect(introAllows(c, 'town_heroes')).toBe(true);
     expect(dueCoach(c)?.id).toBe('b11.heroes');
-    expect(dueCoach(markIntro(c, 'b11.heroes'))).toBeNull();
+    expect(dueCoach(markIntro(c, 'b11.heroes'))?.id).toBe('b11.go'); // no dead end after the clear: GO is Dungeon 2
+    expect(dueCoach(markIntro(markIntro(c, 'b11.heroes'), 'b11.go'))).toBeNull();
   });
 });
 
@@ -256,5 +257,25 @@ describe('established companies are never offered a tour (Q1, 20 h save)', () =>
     expect(introSync(fresh0)).toBe(fresh0);
     FEATURES.intro = false;
     expect(introSync(vet)).toBe(vet);
+  });
+});
+
+// Q2 (2026-12-27): decodeSave's one-time repair for established companies (quietVeterans) is a fixed point: a second
+// reload changes nothing.
+describe('the veterans repair on load is one-time', () => {
+  it('decode∘encode twice equals once, on golden saves and an established company', async () => {
+    // @ts-ignore -- Node built-ins; the browser project has no Node types
+    const { readFileSync } = await import('node:fs');
+    const { newCompany } = await import('../src/v04/engine/company');
+    setFeature('intro', true);
+    try {
+      const once = (text: string) => decodeSave(text);
+      const established = { ...newCompany('veteran', 0), rank: 3 };
+      for (const text of [...['fresh', '3h', '8h', '20h', 'state-buyout'].map(f => readFileSync(`tests/fixtures/saves/${f}.json`, 'utf8') as string), encodeSave(established)]) {
+        const a = once(text), b = once(encodeSave(a));
+        expect(b).toEqual(a);
+      }
+      expect(once(encodeSave(established)).seen).toEqual(expect.arrayContaining(['orientation-offer', 'orientation']));
+    } finally { setFeature('intro', null); }
   });
 });
