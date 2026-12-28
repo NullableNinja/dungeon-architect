@@ -3,7 +3,7 @@
 // badge paints over the stand-ups; in the raid the party paints over its tile's ring, and only the room it heads for shows
 // its name (the rest are their crown).
 import { readFileSync } from 'node:fs';
-import { SAVE_KEY, button, dismissAway, dismissSpeaker, expect, selectRoom, test, backToWhereItWas } from './session.mjs';
+import { SAVE_KEY, boardSettled, button, dismissAway, dismissSpeaker, expect, selectRoom, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 async function boot(page, name) {
@@ -44,8 +44,8 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     await boot(page, '8h');
     await selectRoom(page, 'Dungeons');
     const back = button(page, /^back to the dungeon$/i); if (await back.isVisible().catch(() => false)) await back.tap();
-    await expect(page.locator('[data-board-first] .bs-stage')).toBeVisible();
-    await page.waitForTimeout(600);
+    await expect(page.locator('[data-board-first] .bs-stage')).toBeVisible({ timeout: 20_000 }); // the board mounts as a transition (slow under full load)
+    await boardSettled(page);
     const m = await measure(page);
     info.annotations.push({ type: 'plates', description: m.plates.map(p => `${p.name} ${Math.round(p.l)},${Math.round(p.t)} ${Math.round(p.w)}×${Math.round(p.h)}`).join(' | ') });
     for (let i = 0; i < m.plates.length; i++) for (let j = i + 1; j < m.plates.length; j++) expect(overlap(m.plates[i], m.plates[j]), `${m.plates[i].name} × ${m.plates[j].name}`).toBe(false);
@@ -62,7 +62,7 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     const doors = button(page, /^open the doors$/i); await doors.waitFor({ timeout: 20_000 }); await doors.tap();
     await dismissSpeaker(page); // S5: a pool leader's first line is a card
     for (const n of [/^got it$/i, /^skip tip$/i, /^skip$/i]) { const b = button(page, n).first(); if (await b.isVisible().catch(() => false)) await b.tap(); }
-    await page.waitForTimeout(600);
+    await boardSettled(page);
     const m = await measure(page);
     expect(m.hereZ, 'the tile under the party has no z of its own (its ring stays under the art)').toBe('auto');
     expect(m.tokenZ, 'the party paints over its tile').toBeGreaterThan(m.hereRow);

@@ -18,6 +18,19 @@ export const prefetchStatement = (): Promise<void> => statement.fetch().then(() 
 const WinBanner = lazyScreen(() => import('./results/Statement'), m => m.WinBanner).Component;
 
 
+/** How many statements of each outcome are on screen (StrictMode's dev remount comes straight back, so it files nothing). */
+const onScreen = new WeakMap<object, number>();
+function useFileOnLeave(o: CompanyState['lastOutcome'], act: Act) {
+  useEffect(() => {
+    if (!o) return;
+    onScreen.set(o, (onScreen.get(o) ?? 0) + 1);
+    return () => {
+      onScreen.set(o, (onScreen.get(o) ?? 1) - 1);
+      window.setTimeout(() => { if (!onScreen.get(o)) act(c => (c.lastOutcome === o ? dismissOutcome(c) : c)); }, 0);
+    };
+  }, [o, act]);
+}
+
 export function DungeonsScreen({ company, act, speed, onSpeed, battleSpeed, onBattleSpeed, autopilot = 'off', onAutopilot = () => {}, showRaid = true, onRaidOpen = () => {}, onClockOut, shiftStart = null }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; /** the lead: fights' own speed */ battleSpeed?: number; onBattleSpeed?: (s: number) => void; autopilot?: Autopilot; onAutopilot?: (a: Autopilot) => void; showRaid?: boolean; onRaidOpen?: (open: boolean) => void;
   /** v1.0 UX pass 2 (readiness #15): Clock out, and when this shift started (the stop cue) */ onClockOut?: () => void; shiftStart?: number | null }) {
   const [focus, setFocus] = useState<number | undefined>(undefined);
@@ -33,6 +46,9 @@ export function DungeonsScreen({ company, act, speed, onSpeed, battleSpeed, onBa
   const [viewing, setViewing] = useState('');
   const [bannered, setBannered] = useState('');
   const quiet = !!company.lastOutcome && quietWin(company, autopilot) && viewing !== key;
+  // S2 (audit B02, the lead: "file it after one viewing"): once a statement has been on screen, leaving it any way (the
+  // bar's Back, Town, a room) files it, so it never comes back on every visit to Dungeons. Its own buttons file it too.
+  useFileOnLeave(company.lastOutcome && !quiet && !(company.raid && showRaid) ? company.lastOutcome : null, act);
   const calm = { autopilot, raidOnScreen: !!(company.raid && showRaid) || !!company.lastOutcome, overlay: shell.overlay || (quiet && bannered !== key), away: shell.away };
   return <CalmContext.Provider value={calm}>{dungeonsBody()}</CalmContext.Provider>;
   function dungeonsBody() {

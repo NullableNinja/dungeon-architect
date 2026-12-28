@@ -295,3 +295,16 @@ export const redPrimaries = page => page.evaluate(() => {
   }
   return out;
 });
+/**
+ * S2: wait until the board stands still (the camera has eased in, the plates and tags have settled, the party has landed):
+ * the plane's and the party's transforms are unchanged over three looks, 120 ms apart. Measure the board after this.
+ */
+export async function boardSettled(page, timeout = 10_000) {
+  let last = '', same = 0;
+  const end = Date.now() + timeout;
+  while (Date.now() < end && same < 2) {
+    const now = await page.evaluate(() => [...document.querySelectorAll('.bs-plane, .bs-token, .bs-room, button[data-choice]')].map(e => e.style.transform).join('|')).catch(() => '');
+    same = now && now === last ? same + 1 : 0; last = now;
+    await page.waitForTimeout(120);
+  }
+}
