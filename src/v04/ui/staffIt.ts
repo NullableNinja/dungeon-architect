@@ -25,7 +25,7 @@ export interface StaffGatePlan {
   blocked: string | null;
 }
 
-const NOBODY = 'Nobody stronger is free. Hire at the Tavern or train your crew.';
+const NOBODY = 'Nobody stronger is free. Hire at the Monster Mixer or train your crew.';
 
 /** What "Staff it" would do at dungeon n's `gate`, without doing it. */
 export function staffGatePlan(c: CompanyState, n: number, gate: BossGate): StaffGatePlan {

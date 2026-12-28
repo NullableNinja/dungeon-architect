@@ -14546,6 +14546,43 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - playwright.config.mjs: `small740` (360×740) beside phone and small. The compact Town is held until S7 lazy-loads it. Entry JS 557,866 (unchanged).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,400 passed, 0 failed; e2e phone + small + small740 298 passed, 0 failed, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-065.md).
+
+<!-- change: 20261227-claude-v1-s3-060 -->
+### 20261227-claude-v1-s3-060 — bulk hire back with tiers live (plain hires: common and uncommon); Mixer coach targets; GO-bar double offset removed
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead's ruling on Tommy's question. Adds an opt-in `plain` to bulk.ts (the default is unchanged) and `mixer-hire` and `mixer-recruit` targets for E6. Gates: tsc 0; vitest 4,405 passed, 0 failures; crew, a11y, town and staffing-drag e2e 30/30; captures at 390×844 and 360×740. [Work log](worklogs/claude/20261227-claude-v1-s3-060.md).
+
+<!-- change: 20261227-claude-v1-k1-072 -->
+### 20261227-claude-v1-k1-072 — The unlock memo, paced (the lead's ruling for Tommy): one building per memo, never repeated, the rest taught in place and kept in "New"
+- Date: 2026-12-27 UTC. Actor: Claude (K1), leading.
+- **What changed:** new engine/unlockQueue.ts (`memoPick`, `queueRest`, `contextDue`, `queueSkipped`). The memo's Show me is a link and Got it stays secondary (GO is the one red button). Everything, A to Z opens on "New" (every unread department), and the Menu row counts them.
+- **Why:** Show me used to file only its own row, so the memo came back once per department.
+- **Tests:** k1-unlock-queue 10/10; e2e k1-unlock-memo replays the eight-unread save; captures at 390×844 in docs/audits/k1-072-unlock-memo. The V04App wiring is k1-073.
+- **Gates:** tsc 0; vitest 4410 passed, 0 failed; e2e 146 + 4 passed (k1-*, tabs, a11y, first-session, dungeons-first, nav-depth, town, qa-v011, pkga, results, crew). k1-gobar-layout lengthens the memo in-page now that a memo carries at most two departments.
+- [Work log](worklogs/claude/20261227-claude-v1-k1-072.md).
+
+<!-- change: 20261227-claude-v1-k1-073 -->
+### 20261227-claude-v1-k1-073 — V04App (lead-owned): the unlock memo's pacing and in-context teaching wired to engine/unlockQueue.ts
+- Date: 2026-12-27 UTC. Actor: Claude (K1). One memo per moment (start, Town, raid end, or a building on arrival); opening a memo queues the rest; Skip tour queues silently; Show me files the whole memo; A to Z's New wired. v10-guidance's V04App case follows the ruling. [Work log](worklogs/claude/20261227-claude-v1-k1-073.md).
+
+<!-- change: 20261227-claude-v1-k1-074 -->
+### 20261227-claude-v1-k1-074 — The guidance queue gets a quiet hold for E6's post-clear period; the unlock memo's Got it is its one primary again (h1-038 reverted)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's notes on the approved memo plan. `setGuideQuiet(reason, on)` holds every queued surface (memos, explainers, tours, tips, the shift report, the away sheet). Tests: k1-guide-quiet 4/4; vitest 4414 passed, 0 failed; e2e 19 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-074.md).
+
+<!-- change: 20261227-claude-v1-k1-075 -->
+### 20261227-claude-v1-k1-075 — V04App (lead-owned): the unlock memo, the first paycheck and the shift report wait out the quiet period
+- Date: 2026-12-27 UTC. Actor: Claude (K1). `calm` and `shiftCalm` include `!useGuideQuiet()`; no memo moment is spent while quiet. [Work log](worklogs/claude/20261227-claude-v1-k1-075.md).
+
+<!-- change: 20261227-claude-v1-k1-076 -->
+### 20261227-claude-v1-k1-076 — GO owns the only red: the Blacksmith's Equip best (and Forge upgrade) and the Bestiary's Claim / Claim all are gold
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's request from A1's captures. GearScreen Equip best uses `buy`; gear.css `[data-red] .g6-btn.primary` and bestiary.css `.b-primary` use the kit's gold tokens. v1-s4-gear's one-call check follows the colour. k1-one-primary adds both screens; the new checks fail on the old code.
+- **Gates:** tsc 0; vitest 4414 passed, 0 failed; e2e live (k1-one-primary, a11y, tabs, town) 90 passed; preview k1-one-primary 8/8. [Work log](worklogs/claude/20261227-claude-v1-k1-076.md).
+
+<!-- change: 20261227-claude-v1-i1-066 -->
+### 20261227-claude-v1-i1-066 — I1: S3 3f91a0ad (bulk hire back) and K1 b1e3c264 (paced unlock memo, quiet hold, GO owns the only red) merged; K1's +1,056 entry accepted by the lead as a one-off
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- No conflicts. Entry JS 559,026 (+1,160). The headroom left is reserved: more growth needs a matching trim.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,420 passed, 0 failed; e2e phone + small + small740 304 passed, 0 failed, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-066.md).
+
 <!-- change: 20261227-claude-h1-042 -->
 ### 20261227-claude-h1-042 — Re-land h1-038 without the raid render loop: GO mirrors only a settled, painted popup or takeover
 - Date: 2026-12-27 UTC. Actor: Claude (H1). URGENT from the lead and Q3: a render loop in raids, live in v0.36.2 (rolled back; DEMO-1 reverts h1-038 for v0.36.3). For v0.36.4.
@@ -14580,3 +14617,28 @@ Each commit must include at least one new change marker. Include date/time with 
   - The guard fails on claude/v1-ui cea69fb2 (the v0.36.2 loop) at both sizes, and passes 3/3 here.
   - tsc 0; vitest 4413 passed, 0 failed; e2e both sizes 199 passed, 5 skipped, 0 failed.
   - [Work log](worklogs/claude/20261227-claude-h1-044.md).
+
+<!-- change: 20261227-claude-v1-k1-077 -->
+### 20261227-claude-v1-k1-077 — The memo's Got it secondary (GO inert behind it); k1-one-primary's Statement repointed to a loss (S5's won banner); the loss fix is gold
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's notes and S5's change. The memo carries no red and always shows Got it. The Statement's `.pa-fix-primary` takes the kit's gold (tokens only, statementFix.css).
+- **Gates:** tsc 0; vitest 4414 passed, 0 failed; e2e (k1-one-primary, k1-unlock-memo, results, a11y, first-session) 28 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-077.md).
+
+<!-- change: 20261227-claude-v1-s3-061 -->
+### 20261227-claude-v1-s3-061 — the room sheet staffs in place: hire for this room, move here inline, apply at once with Undo (no Save); no "Tavern" in hire copy
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead's rulings on Tommy's question. Rewrites `StaffPicker` in ManageDrawer.tsx (S2 told) and moves stale "Hire at the Tavern" copy to the Monster Mixer across 15 files. Gates: tsc 0; vitest 4,410 passed, 0 failures (s3-room-sheet 5/5); e2e 47 passed, 1 skipped; captures at 390×844 and 360×740. [Work log](worklogs/claude/20261227-claude-v1-s3-061.md).
+
+<!-- change: 20261227-claude-v1-s5-068 -->
+### 20261227-claude-v1-s5-068 — S5: the raid-won moment, part 1: a won raid is confetti and a banner above GO (no statement to dismiss); loss, clear, first raid and b2 keep the statement
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- quietWin + WinBanner (in the Statement chunk); tapping the banner opens the statement; rank-up, Petty Cash, rare drops and new stars ride as its highlight. typecheck 0; vitest 4,407 passed, 0 failed; e2e phone 59 + small 5 passed. Entry +236, all JS +774 (flagged). [Work log](worklogs/claude/20261227-claude-v1-s5-068.md).
+
+<!-- change: 20261227-claude-v1-s5-069 -->
+### 20261227-claude-v1-s5-069 — S5: the raid-won captures (won banner, loss statement) at 390×844, for Tommy
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The lead accepted part 1, and its +774 B all-JS overage as a one-off. Images in worklogs/claude/20261227-claude-v1-s5-069-shots/. [Work log](worklogs/claude/20261227-claude-v1-s5-069.md).
+
+<!-- change: 20261227-claude-v1-i1-067 -->
+### 20261227-claude-v1-i1-067 — I1: H1 b1dc2c36 (lazy building table), K1 1564025c, S3 2d914a22 (room sheet in place) and S5 4f750a8c (raid-won part 1) merged; k1-gobar-sticky taps the win banner
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Entry JS 557,319 (−1,707), all JS +3,086 (the lead accepted). S5's -070 to -074 are held. The e2e Performance review case follows S5's win banner, as pkga.e2e does.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,441 passed, 0 failed; e2e phone + small + small740 301 passed plus k1-gobar-sticky 6/6 after the fix, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-067.md).

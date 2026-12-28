@@ -5,7 +5,7 @@
  */
 import type { KeyboardEvent } from 'react';
 import type { CompanyState } from '../../engine/company';
-import { featureUnlock, isUnlocked, opensAtLabel } from '../../engine/unlocks';
+import { featureUnlock, isUnlocked, opensAtLabel, pendingAnnouncements } from '../../engine/unlocks';
 import { UiIcon, uiIconUrl, type UiIconName } from '../art';
 import { EVERYTHING, type NavTarget } from '../rooms';
 import { play } from '../sound';
@@ -36,7 +36,7 @@ export interface HubMoreProps {
 /** Below the answer: search results, or quick settings and the help rows (a role="menu"). */
 export function HubMore(p: HubMoreProps) {
   if (p.q.trim()) return <SearchResults company={p.company} q={p.q} onGo={p.onGo} onRule={p.onRule} />;
-  const moves = movesFor(p.company).length;
+  const moves = movesFor(p.company).length, unread = pendingAnnouncements(p.company).length;
   return <>
     <div className="hh-section"><h2>Quick settings</h2><small>change at once</small></div>
     <div className="hh-quick">
@@ -48,7 +48,8 @@ export function HubMore(p: HubMoreProps) {
     <div className="hh-list" role="menu" aria-label="More help" onKeyDown={arrows}>
       <Row icon="handbook" title="Employee Handbook" line="Every rule, as a question" id="handbook" onClick={p.onHandbook} />
       {moves > 0 && <Row icon="company" title="Where did it go?" line="Rooms and buttons that moved" id="moved" onClick={p.onMoved} />}
-      <Row icon="help" title="Everything, A to Z" line="Every room and where it lives" id="everything" onClick={p.onAtoZ} />
+      {/* K1 (the lead's ruling, 2026-12-27): the A to Z opens on "New", the departments not yet read; its row says how many. */}
+      <Row icon="help" title="Everything, A to Z" line={unread ? `${unread} new department${unread === 1 ? '' : 's'} to read` : 'Every room and where it lives'} id="everything" onClick={p.onAtoZ} />
       <Row icon="settings" title="Settings" line="Board, save code, this device" id="settings" onClick={p.onSettings} />
     </div>
   </>;

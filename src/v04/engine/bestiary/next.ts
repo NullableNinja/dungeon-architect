@@ -31,7 +31,7 @@ export function nextStep(c: CompanyState, id: EntryId, layer: Layer = bestiaryLa
     case 'monster': {
       const type = key as MonsterId, tier = monsterTier(type), t = typeStats(c, type);
       if (layer === 0) return tier === 'legendary' ? step('Opens with Hiring Contracts, in Dungeon 3', 'contracts') : step(`Opens at rank ${MONSTERS[type].unlockRank}`, 'defend');
-      if (layer === 1) return tier === 'legendary' ? step('Sign a Hiring Contract for the basics', 'contracts') : step('Hire one at the Tavern for the basics', 'tavern');
+      if (layer === 1) return tier === 'legendary' ? step('Sign a Hiring Contract for the basics', 'contracts') : step('Hire one at the Monster Mixer for the basics', 'tavern');
       if (layer === 2) return step(`Post one and repel raids · ${Math.min(t.posted, POSTED_FOR_DOSSIER)} of ${POSTED_FOR_DOSSIER}`, 'defend', [Math.min(t.posted, POSTED_FOR_DOSSIER), POSTED_FOR_DOSSIER]);
       return tier === 'legendary' ? step('Sign one at mythic for the secret', 'contracts') : step('Merge three at HR for the secret', 'hr');
     }
