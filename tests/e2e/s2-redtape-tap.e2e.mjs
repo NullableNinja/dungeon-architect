@@ -1,7 +1,7 @@
 // S2 (the lead, Q3's calm-raid gate NO-GO on Red Tape tap-to-land): every Red Tape choice on the board is its own
 // unobstructed target of at least 44 px (`elementFromPoint` at its centre is itself), the tags sit inside the screen
 // without covering each other, each leads with its choice ("Keep · …" / "Spend 1 tape · …"), and tapping Keep or a Spend
-// lands the party there (a Spend costs one Red Tape). On the 8 h, 20 h and raid-memo saves, at 360×740 and 390×844, in
+// lands the party there (a Spend costs one Red Tape). Keep is always offered; no tag sits under the Whole-board button. On the 8 h, 20 h and raid-memo saves, at 360×740 and 390×844, in
 // the calm raid (raidCalm: the preview build; the live raid keeps its NudgeBar).
 import { readFileSync } from 'node:fs';
 import { PREVIEW, SAVE_KEY, boardSettled, button, dismissAway, dismissSpeaker, dismissTip, expect, readCompany, tapDefend, test, backToWhereItWas } from './session.mjs';
@@ -74,6 +74,10 @@ async function checkAndTap(page, want) {
     expect(x.tag, `${x.tag}: leads with its choice`).toMatch(/^(Keep|Spend 1 tape) · /);
   }
   for (let i = 0; i < m.length; i++) for (let j = i + 1; j < m.length; j++) expect(overlap(m[i], m[j]), `${m[i].tag} × ${m[j].tag}`).toBe(false);
+  // Q3's rerun: Keep is always offered, and no tag sits under the Whole-board button (top left).
+  expect(m.some(x => /^Keep · /.test(x.tag)), 'a Keep tag').toBe(true);
+  const zoom = await page.evaluate(() => { const r = document.querySelector('.bs-zoom')?.getBoundingClientRect(); return r ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; });
+  if (zoom) for (const x of m) expect(overlap(x, zoom), `${x.tag} × the Whole-board button`).toBe(false);
   expect(new Set(m.map(x => x.tag)).size, 'no two choices read alike').toBe(m.length);
   const kind = want === 'keep' ? /^Keep · / : /^Spend 1 tape · /;
   const pick = m.find(x => kind.test(x.tag) && !/A fork/.test(x.tag)) ?? m.find(x => kind.test(x.tag));
