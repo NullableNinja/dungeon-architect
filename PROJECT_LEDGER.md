@@ -15603,3 +15603,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-081 — I2 wiring: revert the H1 merge: h1-053 leaves Bring your stars' desks unfilled (S3's test)
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Reverted the H1 merge e218c500 (claude/v1-h1 928c383b: h1-052..h1-055). With h1-053 (bringStars: 'a star beats a free common; weaker monsters stay home') in, S3's tests/s3-bring-stars.test.tsx fails 2/7 on the merged tree: emptyDesksIn(after, 1) expected 0, got 11 (lines 55 and 95: the desks the stars left in Dungeon 1 are no longer refilled with free commons under flatHires). v1-build c57e8fcb alone passes 7/7; claude/v1-h1 has no copy of that test. h1-055 (the preview-safe raid-loop guard, test only) is cherry-picked on top. [Work log](worklogs/claude/20261226-claude-v1-i2-081.md).
+
+<!-- change: 20261226-claude-v1-i2-082 -->
+### 20261226-claude-v1-i2-082 — I2 wiring: cherry-pick H1's preview-safe raid-loop guard (h1-055)
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Cherry-picked H1's h1-055 (claude/v1-h1 928c383b, test only: tests/e2e/h1-raid-loop-guard.e2e.mjs). Outside a raid, when GO is not Defend, Resume or in-raid, the driver opens Dungeons and taps Defend, so the guard reaches the Champion intro in preview (failing on v0.36.9 since f115b6b8). Measurements and thresholds unchanged. [Work log](worklogs/claude/20261226-claude-v1-i2-082.md).
