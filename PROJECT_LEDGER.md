@@ -13947,3 +13947,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-057 -->
 ### 20261228-claude-v1-s2-057 — S2 × S7 (docs/96): Red Tape decisions on the board (the landing tiles are the buttons, each with a short tag; the rest steps back); fork corridors carry their landing tag
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), with S7's agreed `choices` / `onChoice` API. S7 flips NUDGE_ON_BOARD. [Work log](worklogs/claude/20261228-claude-v1-s2-057.md).
+
+<!-- change: 20261228-claude-v1-s2-058 -->
+### 20261228-claude-v1-s2-058 — S2 (lead, queue 4): the board's layers (ring < characters < badges < plates < labels); plates never overlap, stay on the board and step off the stops with a leader line; only the raid's next room shows its name; one focus while the die rolls and the party walks
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Board art and geometry unchanged. Before/after captures of both boards at 390×844 and 360×740 in the work log. [Work log](worklogs/claude/20261228-claude-v1-s2-058.md).

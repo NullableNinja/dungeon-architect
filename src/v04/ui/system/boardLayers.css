@@ -1,0 +1,19 @@
+/* S2, the board's layers (the lead's contract; BoardStage LAYER): a tap box makes no stacking context, so its ring and the
+   party's outline paint under the characters, while its badges (category tag, step coin, level and staff counts) and a
+   tile's sticker paint over them, at the badge band of the box's row. Tokens only (a system sheet). */
+.bs-tap > :is(.v8b-tag, .bs-step, .bs-level, .bs-staff), .bs-decor > * { z-index: calc(var(--bs-row, 0) + 2000); }
+/* Room name plates (the lead): in the raid only the room the party heads for shows its name; the others are their crown
+   (the name stays readable to a screen reader). Names wrap instead of "…". A plate pushed off its room (settlePlates) draws
+   a leader line back to it. */
+.bs-room[data-collapsed] { min-width: var(--tap); width: var(--tap); max-width: none; min-height: var(--tap); height: var(--tap); padding: 0; border-radius: var(--r-pill); place-items: center; }
+.bs-room[data-collapsed] :is(.bs-room-name, small) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bs-room[data-collapsed] b .v8b-tag { position: static; }
+/* An open plate's crown sits on its corner (board.css), so the name has the plate's whole width: one line when it fits. */
+.bs-room { overflow: visible; }
+.bs-room::before, .bs-room::after { content: ''; position: absolute; left: 50%; width: 2px; background: var(--bs-ink, currentColor); opacity: .6; pointer-events: none; }
+.bs-room::before { bottom: 100%; height: var(--bs-lead-down, 0); }
+.bs-room::after { top: 100%; height: var(--bs-lead-up, 0); }
+/* One focus at a time (the lead): while the die tumbles or the party walks, the plates, tile tags, stickers and corridor
+   names step back; the walked path's step coins and the party stay lit. */
+.bs-stage[data-moving] .bs-over > :is(.bs-room, .bs-decor, .bs-corridor), .bs-stage[data-moving] .bs-tap:not(.reach) > .v8b-tag { opacity: .4; transition: opacity var(--m-base); }
+@media (prefers-reduced-motion: reduce) { .bs-stage[data-moving] .bs-over > * { transition: none; } }
