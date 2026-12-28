@@ -4,7 +4,7 @@
 // Raid room (20261225-claude-raidroom-001): the Autopilot buttons live in the mode chip's pop-over beside Roll, and
 // the party is one strip with small portraits.
 import { readFileSync } from 'node:fs';
-import { button, dismissAway, expect, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
+import { button, dismissAway, expect, featureOn, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 async function load(page, name) {
@@ -66,14 +66,16 @@ test('a long party name never pushes the hero portraits over each other or off s
   if (await resume.isVisible().catch(() => false)) await resume.tap();
   const doors = button(page, /^open the doors$/i);
   if (await doors.isVisible({ timeout: 2_000 }).catch(() => false)) await doors.tap();
-  await expect(page.locator('.rr-party-heroes')).toBeVisible();
+  // docs/96 (calm, preview first): the status band's line 2 carries the portraits and the objective
+  const [heroes, face, goalSel] = featureOn('raidCalm') ? ['.rc-heroes', '.rc-face', '.rc-goal'] : ['.rr-party-heroes', '.v5-hero-portrait', '.s2-goal'];
+  await expect(page.locator(heroes)).toBeVisible();
   const vw = page.viewportSize().width;
-  const faces = await page.locator('.rr-party-heroes .v5-hero-portrait').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width }; }));
+  const faces = await page.locator(`${heroes} ${face}`).evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width }; }));
   expect(faces.length).toBeGreaterThanOrEqual(2);
   for (let i = 1; i < faces.length; i++) expect(faces[i].left, `portrait ${i} starts after portrait ${i - 1} ends`).toBeGreaterThanOrEqual(faces[i - 1].right);
   for (const f of faces) { expect(f.right).toBeLessThanOrEqual(vw); expect(f.width).toBeGreaterThanOrEqual(32); } // raid room: a compact strip
   // S2: the party's name is the header title; the HP and goal start after the last portrait
-  const goal = await box(page, '.s2-goal');
+  const goal = await box(page, goalSel);
   expect(goal.left, 'the goal starts after the last portrait').toBeGreaterThanOrEqual(faces.at(-1).right);
   expect(goal.right).toBeLessThanOrEqual(vw);
 });

@@ -14472,3 +14472,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-076 — I2 wiring: revert the S7 merge: calm raid fails the preview raid axe and perf specs
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Reverted the S7 merge 18fa7e3c (claude/v1-town 223a4e8f: townCompact docs/93, raidCalm docs/96 and their switches). Preview phone e2e on c87be82f: a11y.e2e.mjs:144 'phone raid board: axe serious/critical' (label-content-name-mismatch on button[data-post="room:11"]; target-size on button[aria-label="Manage Unpaid Lightning Rod"], 48x15.6 px, partly obscured) and perf-budget.e2e.mjs:90 'run 1: the raid screen was reached' false. Bisected in preview: 2fbf7b82 (K1 merge) passes both, 18fa7e3c (S7 merge) fails both. Ledger and work logs kept; re-apply by reverting this commit. [Work log](worklogs/claude/20261226-claude-v1-i2-076.md).
+
+<!-- change: 20261226-claude-v1-i2-077 -->
+### 20261226-claude-v1-i2-077 — I2 wiring: re-apply the S5 and S7 merges ahead of the v1-ui convergence
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Re-applied the S5 merge (revert of c87be82f: the quiet raid win, the lead's ruling) and the S7 merge (revert of 5aa75c72: townCompact and raidCalm at P), so that merging claude/v1-ui (I1 round 65, which carries both with K1 438c4ea7's spec fixes) brings their fixed versions in. The fixes land in the merges that follow (v1-build, v1-ui, K1 9e0ae144, S7 94cd2617). [Work log](worklogs/claude/20261226-claude-v1-i2-077.md).
