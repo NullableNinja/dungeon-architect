@@ -14566,3 +14566,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s3-062 -->
 ### 20261228-claude-v1-s3-062 — features.ts: the `freeHires` switch (preview for one round)
 - Date: 2026-12-28 UTC. Actor: Claude (stream S3). Small lead-file commit, for the lead's free-commons economy change. [Work log](worklogs/claude/20261228-claude-v1-s3-062.md).
+
+<!-- change: 20261228-claude-v1-s3-063 -->
+### 20261228-claude-v1-s3-063 — `freeHires`: commons free (open desks cap them), uncommon 100, rare 200, epic 400, legendary 800, flat, no head-count growth
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3). The lead's economy change, behind the switch. The Merger fee is unchanged. With tiers on, commons read "Hire · Free". Entry JS is +104 bytes gzip after a 109-byte trim; I1 asked where to take the rest. Gates: tsc 0; vitest 4,519 passed, 0 failures; e2e 35 passed, 1 skipped. [Work log](worklogs/claude/20261228-claude-v1-s3-063.md).

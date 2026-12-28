@@ -5,7 +5,7 @@ import type { DungeonState } from './dungeon';
 import { talentBonus } from './talents';
 import { createRng } from '../../engine/rng';
 import { MONSTERS, monsterTier } from './data';
-import { CONTRACT, EXIT_INTERVIEW, MYTHIC_CONTRACT, PROMOTE, RARITY_HIRE_MULT, TAVERN_TIERS, tavernTierOdds } from './data07';
+import { CONTRACT, EXIT_INTERVIEW, FLAT_HIRE_PRICE, MYTHIC_CONTRACT, PROMOTE, RARITY_HIRE_MULT, TAVERN_TIERS, tavernTierOdds } from './data07';
 import { hireCost } from './economy';
 import { hireDiscountPct } from './careers';
 import { dungeonOf, stationedIn, withoutMonsters } from './dungeon';
@@ -25,6 +25,7 @@ import { endlessHolds } from './endless/hold'; // E2: monsters held by the Endle
 import { capFor, crewGradeOpen, whyCapped, type CapsShape } from './caps'; // v1 E8 caps
 import { onTrial } from './trialState'; // v1.0 S3: trial recruits can't be merged until kept
 import { gateAdded, gateOpen, MIXER_GATES } from './buildingGates'; // docs/92: legendary by merging at Mixer Lv 5
+import { featureOn } from './features'; // S3: freeHires
 
 /**
  * v0.7 Expanded Roster (design §13) and ranked monsters (Tommy): tier-rolled tavern candidates, rarity-priced hires,
@@ -56,6 +57,7 @@ export function rollTavernType(rank: number, rng: Rng, tierCap?: MonsterTier | '
 
 /** Gold to hire a recruit: the v0.4 staff-count price × the rarity multiplier, less Recruitment careers. */
 export function hireCostFor(c: CompanyState, type: MonsterId, rarity?: MonsterRarity, owned = c.monsters.length): number {
+  if (featureOn('freeHires')) return FLAT_HIRE_PRICE[monsterRarity({ type, rarity })]; // S3: flat by rarity, commons free
   const now = headCountCost(c, type, rarity, owned);
   if (!ECON.liteR6) return now;
   // Package B R1, back-office hiring (Lite + R6): past the frontier's desks the price stops climbing with head count.

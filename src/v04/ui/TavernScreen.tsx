@@ -22,6 +22,7 @@ import { MonsterSprite } from './art05';
 import { ROLE_NAMES, specialFlavorFor } from './describe';
 import type { Act } from './act';
 import { featureOn } from '../engine/features';
+import { deskWaiting } from '../engine/staffing'; // S3 freeHires
 import { hireTier, RECRUIT_TIERS, tierQuote, type TierQuote } from '../engine/recruitTiers'; // v1.0 S3: Recruit tiers (switch)
 import { keepTrial, sendHome, startTrial, trialsOf, trialsThisRefresh, TRIAL_MAX } from '../engine/trials';
 import { TRIAL_RULES } from '../engine/recruitTiers'; // v1.0 S3: free trial shifts
@@ -82,6 +83,7 @@ function BulkHire({ company, act, onBatch, plain = false }: { company: CompanySt
     const after = Math.max(0, p.openDesks - p.idle - p.n);
     const free = p.vouchers ? ` · ${p.vouchers} free with a voucher` : '';
     if (size === 'max' && p.target === 0) return { line: p.openDesks ? `${p.openDesks} open desk${p.openDesks === 1 ? '' : 's'}, and ${p.idle} idle monster${p.idle === 1 ? '' : 's'} can fill ${p.openDesks === 1 ? 'it' : 'them'}.` : 'Every desk is filled.', commit: 'Hire', reason: p.openDesks ? 'Post your idle monsters first (Crew, Staff every desk)' : 'Every desk is filled' };
+    if (featureOn('freeHires') && p.target === 0 && size !== 'max') return { line: 'Every desk has someone. Upgrade a room or merge to make room.', commit: 'Hire', reason: 'No open desk' };
     if (!p.n && noPlain) return { line: 'No common or uncommon recruits on the board until the next raid.', commit: 'Hire', reason: 'None on the board' };
     if (!p.n) return { line: 'Not enough gold for one hire.', commit: 'Hire', reason: 'Not enough gold' };
     const line = size === 'max'
@@ -110,10 +112,10 @@ const TIER_NAME: Record<string, string> = { common: 'Common', uncommon: 'Uncommo
 function TierStrip() {
   return <ul className="mx-tiers" data-recruit-tiers aria-label="Recruit tiers">
     {RECRUIT_TIERS.map(t => <li key={t.id} data-tier={t.id} className={t.gold ? '' : 'is-locked'}><b>{TIER_NAME[t.id]}</b>
-      <span>{t.way === 'trial' ? 'One free trial shift a raid, then the usual hire price to keep · Lv 1' : t.way === 'buy' ? `Hire${t.souls ? ' · gold and souls' : ''}${typeof t.level === 'number' && t.level > 0 ? ` · +${t.level} levels` : ''}` : t.line}</span></li>)}
+      <span>{t.way === 'trial' ? (featureOn('freeHires') ? 'Free, one per open desk · Lv 1' : 'One free trial shift a raid, then the usual hire price to keep · Lv 1') : t.way === 'buy' ? `Hire${t.souls ? ' · gold and souls' : ''}${typeof t.level === 'number' && t.level > 0 ? ` · +${t.level} levels` : ''}` : t.line}</span></li>)}
   </ul>;
 }
-const tierLabel = (q: TierQuote) => (q.tier === 'common' ? `Lv 1 · keep for ${q.gold ? `${abbreviate(q.gold)} gold` : 'free'}` : `Arrives at Lv ${q.level}`); // the rarity badge names the tier
+const tierLabel = (q: TierQuote) => (q.tier === 'common' && !featureOn('freeHires') ? `Lv 1 · keep for ${q.gold ? `${abbreviate(q.gold)} gold` : 'free'}` : `Arrives at Lv ${q.level}`); // the rarity badge names the tier
 
 /** v1.0 S3: the recruits on a free trial shift: keep for the fee fixed at the start, or send home. */
 function OnTrial({ company, act }: { company: CompanyState; act: Act }) {
@@ -148,7 +150,7 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates', 
   // v0.36.1: no trials during the Dungeon 1 walkthrough. Its b4 beat wants a hire posted in Dungeon 1, and a trial leaves
   // its desk after one raid (and can't be posted again unkept), which would send the walkthrough back to b4 for good. A
   // common is a plain hire then (free in the opening free hires).
-  const trialsOk = tiers && !introActive(company);
+  const trialsOk = tiers && !introActive(company) && !featureOn('freeHires'); // freeHires: commons are free hires, so no trial
   const trialsFull = tiers && trialsOf(company).length >= TRIAL_MAX;
   const firstOpen = company.tavern.candidates.findIndex((_, i) => !tiers || tierQuote(company, i).forSale);
   const trialsPaced = tiers && trialsThisRefresh(company) >= TRIAL_RULES.perRefresh; // one new trial per raid
@@ -163,7 +165,9 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates', 
   const freeLeft = Math.max(0, TUNING.freeHires - company.monsters.length);
   const costs = company.tavern.candidates.map((type, i) => hireCostFor(company, type, rarities[i]));
   const freeCount = costs.filter(cost => cost === 0).length;
-  const nextFrom = freeLeft > 0 && freeCount > freeLeft ? hireCostFor(company, 'goblin_grunt', 'common', company.monsters.length + freeLeft) : null; // the common rate: rarer recruits cost more
+  const flat = featureOn('freeHires'); // S3: flat prices, commons free, desks the only limit
+  const noDesk = flat && !deskWaiting(company);
+  const nextFrom = !flat && freeLeft > 0 && freeCount > freeLeft ? hireCostFor(company, 'goblin_grunt', 'common', company.monsters.length + freeLeft) : null; // the common rate: rarer recruits cost more
   return <>
     <h3 className="tv-head">{heading} <small>new faces after every raid</small></h3>
     <div className="v4-candidates">
@@ -186,7 +190,7 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates', 
           {q && !q.forSale ? <span className="mx-tier-locked" data-tier-locked={q.tier}><small>{q.locked ?? RECRUIT_TIERS.find(t => t.id === q.tier)?.line}</small>
             {q.tier === 'legendary' && onMergers && <button type="button" className="v4-secondary" data-tier-mergers onClick={onMergers}>Open Mergers</button>}</span>
           : q?.tier === 'common' && trialsOk ? <button type="button" className="v4-buy" data-trial-start={i} disabled={trialsFull || trialsPaced || resting} onClick={() => tryOut(i)}>{done ? 'On trial ✓' : trialsFull ? `${TRIAL_MAX} on trial` : trialsPaced ? 'Next trial after a raid' : 'Try free · one raid'}</button>
-          : <button type="button" className="v4-buy" disabled={company.gold < cost || (q ? company.souls < q.souls : false) || resting} onClick={() => take(i, false)}>{done ? 'Hired ✓' : <>Hire · {cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}{cost === 0 && nextFrom !== null && <small className="v92-after-free">{freeLeft === 1 ? 'Your last free hire' : `${freeLeft} free hires left`} · next from <UiIcon name="gold" /> {abbreviate(nextFrom)}</small>}</>}</button>}
+          : <button type="button" className="v4-buy" disabled={company.gold < cost || (q ? company.souls < q.souls : false) || resting || (noDesk && cost === 0)} onClick={() => take(i, false)}>{done ? 'Hired ✓' : <>Hire · {cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}{noDesk && cost === 0 && <small className="v92-after-free" data-no-desk>No open desk</small>}{cost === 0 && nextFrom !== null && <small className="v92-after-free">{freeLeft === 1 ? 'Your last free hire' : `${freeLeft} free hires left`} · next from <UiIcon name="gold" /> {abbreviate(nextFrom)}</small>}</>}</button>}
           {vouchers > 0 && !done && !(q && !q.forSale) && <button type="button" className="v4-secondary v8-voucher-hire" data-voucher-hire={i} disabled={cost === 0 || resting} onClick={() => take(i, true)}>{cost === 0 ? 'Already free (keep the voucher)' : 'Hire free (voucher)'}</button>}{/* v0.8 recruiting D2 */}
         </article>;
       })}
@@ -196,7 +200,7 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates', 
     {tiers && <OnTrial company={company} act={act} />}
     {tiers && <TierStrip />}
     {ECON.liteR6 && introAllows(company, 'tavern_bulk') && <BulkHire company={company} act={act} plain={tiers} onBatch={(h, vouchers) => { if (h.length > 1) { setBatch(h); return; } const w = welcomeFor(company, { ...company, monsters: [...company.monsters, ...h] }, vouchers > 0); if (w) setWelcome(w); }} />}
-    {ECON.liteR6 && !tiers && <RateCard company={company} />}{/* the flat back-office rate is not the tier price */}
+    {ECON.liteR6 && !tiers && !flat && <RateCard company={company} />}{/* the flat back-office rate is not the tier price */}
     {welcome && <WelcomeAboard company={company} welcome={welcome} onDone={() => setWelcome(null)} />}
     {batch && <HireReveal company={company} hired={batch} onClose={() => setBatch(null)} />}
   </>;
