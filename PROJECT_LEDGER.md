@@ -10810,6 +10810,20 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-116 -->
+### 20261228-claude-demo1-116 — v0.36.11 on I1 round 73 (33a1f955: every audit fix) + S2 6a8e926f (s2-069, the a11y:144 fix)
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On 7c4edcbc. 7c4edcbc = d0c817b8 + S2 6a8e926f, the lead's named fallback, pushed with: phone a11y:144 ×10 10/10; vitest 4638/0; e2e 368 passed, 1 load flake (s2-board-layers:42 small, 12/12 alone), 39 skipped; perf 2 passed.
+- The lead's order: build on round 73 if it merges cleanly, with the timebox at about 09:15 UTC.
+- Merged I1 33a1f955: E3 a9273685, E4b c6912350, S3 281e997b, K1 62fb1afe, S5 504ab33f, S6 6dfbe15a, E6 f8a5dc9c, S7 d5e63890 and H1 928c383b. Only the ledger conflicted.
+- S2's s2-069 clip in BoardStage is kept.
+- Checks:
+  - ledger ids of both parents present, 1 duplicate dropped;
+  - work-log links 2086, 0 missing;
+  - no file deleted;
+  - only S5's speaker card.
+- The version stays 0.36.11.
+- Evidence: tsc 0. Gates are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-116.md).
+
 <!-- change: 20261228-claude-demo1-115 -->
 ### 20261228-claude-demo1-115 — v0.36.11 rebuilt: S2 1ec3e02e (s2-067: board specs measure after the settle; audit B14, A42, B02; Red Tape choices as tags) on 0dca4544
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On 0dca4544 (demo1-114).
@@ -15741,11 +15755,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Tests:** new k1-toast-lane (unit) and k1-expand-layout (e2e); k1-raid-toast and s2-modal-lane updated. All fail on the old code.
 - **Gates:** tsc 0; vitest 4618 passed, 0 failed; live e2e green after the ticker fix; preview 12/12. [Work log](worklogs/claude/20261228-claude-v1-k1-085.md).
 
-<!-- change: 20261228-claude-v1-i1-077 -->
-### 20261228-claude-v1-i1-077 — I1: v1-build 5d93a468, S7 681f1f6f (townCompact live), E6 57a9ff59 (lazy post-clear), H1 636fab64, S3 dc777781, S2 00640ec2 and S5 a55d288e merged; new e2e: every overlay closes by Back, Town and the scrim
-- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
-- S2's Best-fix wrap rule restored (s2-incident-fit). i1-overlay-exits covers 7 overlays × 3 exits. Entry JS 562,345 (−105). All CSS 152,477 (−142).
-- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,631 passed, 0 failed; e2e phone + small + small740 356 passed, with the 7 failures fixed (24/24 on rerun), 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-077.md).
 <!-- change: 20261228-claude-e3-036 -->
 ### 20261228-claude-e3-036 — nav.ts: backStack.popAll() and a BackReason ('back' | 'town') for useBack handlers (K1/S1 seam, separate commit; audit P-01)
 - Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
