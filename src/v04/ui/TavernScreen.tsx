@@ -73,25 +73,28 @@ function HireReveal({ company, hired, onClose }: { company: CompanyState; hired:
   </Takeover>;
 }
 /** Package B: ×1 / ×10 / Max hiring with its total (only with back-office hiring: "×10 hire must not ship before R1"). */
-function BulkHire({ company, act, onBatch }: { company: CompanyState; act: Act; onBatch: (hired: MonsterInstance[], vouchers: number) => void }) {
-  const plans = useMemo(() => new Map<BulkSize, ReturnType<typeof planHires>>(), [company]);
-  const plan = (size: BulkSize) => { let p = plans.get(size); if (!p) { p = planHires(company, size); plans.set(size, p); } return p; };
+function BulkHire({ company, act, onBatch, plain = false }: { company: CompanyState; act: Act; onBatch: (hired: MonsterInstance[], vouchers: number) => void; /** v1.0 S3: Recruit tiers live, common and uncommon only */ plain?: boolean }) {
+  const plans = useMemo(() => new Map<BulkSize, ReturnType<typeof planHires>>(), [company, plain]);
+  const plan = (size: BulkSize) => { let p = plans.get(size); if (!p) { p = planHires(company, size, { plain }); plans.set(size, p); } return p; };
+  const noPlain = plain && !tavernRarities(company).some(r => r === 'common' || r === 'uncommon');
   const quote = (size: BulkSize): BulkQuote => {
     const p = plan(size);
     const after = Math.max(0, p.openDesks - p.idle - p.n);
     const free = p.vouchers ? ` · ${p.vouchers} free with a voucher` : '';
     if (size === 'max' && p.target === 0) return { line: p.openDesks ? `${p.openDesks} open desk${p.openDesks === 1 ? '' : 's'}, and ${p.idle} idle monster${p.idle === 1 ? '' : 's'} can fill ${p.openDesks === 1 ? 'it' : 'them'}.` : 'Every desk is filled.', commit: 'Hire', reason: p.openDesks ? 'Post your idle monsters first (Crew, Staff every desk)' : 'Every desk is filled' };
+    if (!p.n && noPlain) return { line: 'No common or uncommon recruits on the board until the next raid.', commit: 'Hire', reason: 'None on the board' };
     if (!p.n) return { line: 'Not enough gold for one hire.', commit: 'Hire', reason: 'Not enough gold' };
     const line = size === 'max'
       ? <><b>Max: {p.n} hire{p.n === 1 ? '' : 's'}</b> · {p.n >= p.target ? 'fills every open desk' : `${p.n} of ${p.target} open desks (all your gold allows)`} · {p.gold ? `${abbreviate(p.gold)} gold` : 'free'}{free}</>
       : <><b>{p.n} hire{p.n === 1 ? '' : 's'}</b> · {p.gold ? `${abbreviate(p.gold)} gold` : 'free'}{free} · {after} desk{after === 1 ? '' : 's'} still open after</>;
     return { line, commit: p.gold ? <>Hire {p.n} · <UiIcon name="gold" />{abbreviate(p.gold)}</> : <>Hire {p.n} · Free</>, reason: p.short ? `Need ${abbreviate(p.short)} more gold${size === '10' ? ' · try Max' : ''}` : null, sub: 'cheapest seat first · one reveal' };
   };
-  return <section className="bk-hire" aria-label="Hire in bulk">
+  return <section className="bk-hire" aria-label="Hire in bulk" data-intro="mixer-hire" data-bulk-plain={plain || undefined}>
+    {plain && <p className="mx-bulk-note">Plain hires, common and uncommon. Rarer recruits are one at a time above.</p>}
     <BulkControl room="tavern" sizes={['1', '10', 'max']} label="How many to hire" quote={quote} onCommit={size => {
-      const run = applyHires(company, size);
+      const run = applyHires(company, size, { plain });
       if (!run.hired.length) return;
-      act(c => applyHires(c, size).company, 'coin');
+      act(c => applyHires(c, size, { plain }).company, 'coin');
       onBatch(run.hired, run.vouchers);
     }} />
   </section>;
@@ -147,6 +150,7 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates', 
   // common is a plain hire then (free in the opening free hires).
   const trialsOk = tiers && !introActive(company);
   const trialsFull = tiers && trialsOf(company).length >= TRIAL_MAX;
+  const firstOpen = company.tavern.candidates.findIndex((_, i) => !tiers || tierQuote(company, i).forSale);
   const trialsPaced = tiers && trialsThisRefresh(company) >= TRIAL_RULES.perRefresh; // one new trial per raid
   const tryOut = (i: number) => { if (hired?.slot === i) return; setHired({ slot: i, who: whoAt(i) }); act(c => startTrial(c, i, { place: !introActive(c) }), 'coin'); };
   const take = (i: number, voucher: boolean) => {
@@ -164,13 +168,14 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates', 
     <h3 className="tv-head">{heading} <small>new faces after every raid</small></h3>
     <div className="v4-candidates">
       {company.tavern.candidates.map((type, i) => {
+        const coach = i === firstOpen ? 'mixer-recruit' : undefined; // E6's coach target: the first card you can hire
         const text = monsterText(type), spec = MONSTERS[type];
         const who = offers[i]!, rarity = rarities[i]!;
         const q = tiers ? tierQuote(company, i) : null;
         const cost = q ? q.gold : hireCostFor(company, type, rarity);
         const resting = hired?.slot === i, done = resting && hired.who === whoAt(i); // QA 61 #3
         const quirk = CONTENT.adventurers.personalities.find(p => p.id === who.personality);
-        return <article key={`${type}-${i}`} data-candidate={type} data-rarity={rarity} className={`v4-candidate tv-card ${rarityFrameClass({ type, rarity })}`}>
+        return <article key={`${type}-${i}`} data-candidate={type} data-rarity={rarity} data-intro={coach} className={`v4-candidate tv-card ${rarityFrameClass({ type, rarity })}`}>
           <span className="v5-portrait big"><MonsterSprite look={who.look} type={type} pose="action" /></span>
           <div className="v4-candidate-copy">
             <strong className="tv-name">{who.name}</strong><small className="tv-type">{text.name}</small><small className="tv-role">{ROLE_NAMES[spec.role]}<span className="ds-sr"> · {spec.attack === 'magic' ? 'magic' : 'physical'}{quirk ? ` · ${quirk.name}: ${quirk.description}` : ''}</span></small><RarityBadge rarity={rarity} />
@@ -190,7 +195,7 @@ export function HiringBoard({ company, act, heading = 'Tonight’s candidates', 
         <span>Each one makes a hire free. The recruit still counts toward head count.</span></p>}
     {tiers && <OnTrial company={company} act={act} />}
     {tiers && <TierStrip />}
-    {ECON.liteR6 && !tiers && introAllows(company, 'tavern_bulk') && <BulkHire company={company} act={act} onBatch={(h, vouchers) => { if (h.length > 1) { setBatch(h); return; } const w = welcomeFor(company, { ...company, monsters: [...company.monsters, ...h] }, vouchers > 0); if (w) setWelcome(w); }} />}
+    {ECON.liteR6 && introAllows(company, 'tavern_bulk') && <BulkHire company={company} act={act} plain={tiers} onBatch={(h, vouchers) => { if (h.length > 1) { setBatch(h); return; } const w = welcomeFor(company, { ...company, monsters: [...company.monsters, ...h] }, vouchers > 0); if (w) setWelcome(w); }} />}
     {ECON.liteR6 && !tiers && <RateCard company={company} />}{/* the flat back-office rate is not the tier price */}
     {welcome && <WelcomeAboard company={company} welcome={welcome} onDone={() => setWelcome(null)} />}
     {batch && <HireReveal company={company} hired={batch} onClose={() => setBatch(null)} />}

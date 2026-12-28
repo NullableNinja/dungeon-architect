@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { PREVIEW, SAVE_KEY, backToWhereItWas, dismissAway, dismissTip, enterBuilding, expect, goButton, redPrimaries, selectRoom, test } from './session.mjs';
 
 const save = readFileSync(new URL('../fixtures/saves/20h.json', import.meta.url), 'utf8');
+// S5 (v1-s5 f679267e): a won raid opens a banner, not the Statement; a loss (or a clear) still opens it modally.
+const lossSave = readFileSync(new URL('../fixtures/saves/8h.json', import.meta.url), 'utf8');
 /**
  * The red primaries once the screen has settled, so the count is deterministic under load (I1, I2: a first attempt
  * could count during load). Waits for the web fonts, the network to go quiet (lazy chunks; capped) and every finite
@@ -33,9 +35,9 @@ async function closeExplainers(page) {
   await dismissTip(page);
   for (let i = 0; i < 6 && await okay.first().isVisible().catch(() => false); i++) { await okay.first().tap(); await page.waitForTimeout(300); await dismissTip(page); }
 }
-async function boot(page, url = './') {
+async function boot(page, url = './', raw = save) {
   await page.addInitScript(([k, v]) => { if (sessionStorage.getItem('__s')) return; sessionStorage.setItem('__s', '1'); localStorage.clear(); localStorage.setItem(k, v);
-    localStorage.setItem('dungeon-architect:v04:settings', JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'off' })); }, [SAVE_KEY, save]);
+    localStorage.setItem('dungeon-architect:v04:settings', JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'off' })); }, [SAVE_KEY, raw]);
   await page.goto(url);
   await page.getByRole('dialog', { name: 'While you were away' }).waitFor({ timeout: 5000 }).catch(() => {});
   await dismissAway(page); await dismissTip(page);
@@ -47,13 +49,14 @@ test('the Town shows at most one red primary (GO, or the page’s own with GO ne
   expect(await settledReds(page), 'red primaries on the Town').toHaveLength(1);
 });
 
-test('the 20 h statement shows at most one red primary', async ({ app: { page } }) => {
+test('the Statement after a loss shows at most one red primary', async ({ app: { page } }) => {
   // S2 applies the ruling on the Statement: "Next raid" is GO's Defend, so it goes secondary (Statement.tsx NextButton).
-  await boot(page);
+  // The 8 h save's last raid was lost, so its Statement still opens modally (a won raid's is a banner since S5).
+  await boot(page, './', lossSave);
   await backToWhereItWas(page); // the statement is read on Dungeons
   await expect(page.locator('.pa-next')).toBeVisible();
   await expect(goButton(page)).toBeVisible();
-  expect((await settledReds(page)).length, 'red primaries on the statement').toBeLessThanOrEqual(1);
+  expect((await settledReds(page)).length, 'red primaries on the statement').toBeLessThanOrEqual(1); // the fix (if any) is gold
 });
 
 // The lead (A1's captures, 2026-12-27): GO owns the only red. The Blacksmith's "Equip best · N" (its diagnosed fix) and

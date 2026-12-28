@@ -33,7 +33,7 @@ export function promotionReason(c: CompanyState): string | null {
 }
 
 /** A boss room or minion room drawer's "Fill with best available", when nobody can be added. */
-export const FILL_BEST_REASON = 'Nobody idle. Hire at the Tavern, or show monsters on other posts.';
+export const FILL_BEST_REASON = 'Nobody idle. Hire for this room, or show monsters on other posts.';
 /** The Staffing plan's "Fill this dungeon" for one dungeon (null: it can fill). */
 export function fillDungeonReason(idle: number, filled: number, total: number, fight: boolean): string | null {
   if (filled >= total) return null; // the button reads "Full"
@@ -43,7 +43,7 @@ export function fillDungeonReason(idle: number, filled: number, total: number, f
 /** The Staffing plan's "Fill every empty desk" (null: there is a move to make). */
 export function fillAllReason(idle: number, moves: number): string | null {
   if (moves > 0) return null;
-  return idle > 0 ? 'Every desk is taken. Upgrade rooms for more desks.' : 'Everyone is posted. Hire at the Tavern.';
+  return idle > 0 ? 'Every desk is taken. Upgrade rooms for more desks.' : 'Everyone is posted. Hire at the Monster Mixer.';
 }
 
 /** The raid's Roll button while the raid waits on something else (short: it sits under "Roll dice" on a phone). */

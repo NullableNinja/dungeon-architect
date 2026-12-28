@@ -12,7 +12,7 @@ import { KitButton, StreetArrow, StreetHead } from '../kit';
 import type { NavTarget } from '../rooms';
 import type { Act } from '../act';
 import type { TownBox, TownPiece } from '../../engine/artLibrary';
-import { artIdOf, standsIn, partMotion, townArtUrl, townFile, townPiece, type FacadeState, type TownArtId } from './buildings';
+import { artIdOf, stageArtId, standsIn, partMotion, townArtUrl, townFile, townPiece, type FacadeState, type TownArtId } from './buildings';
 import { withLevels } from './levels';
 import { TAVERN_ACT1, duringFirstDungeon, goTaskHub, hubCards, hubShown, startHub, type HubAction, type HubCard, type HubId, type HubLink } from './hub';
 import COMPACT from '../../content/town/compact.json'; // docs/93: the compact line's copy
@@ -93,7 +93,7 @@ function FacadeArt({ id, frames, busy, lot, near }: { id: string; frames?: Facad
 /** The art a building draws: its own facade, else the lot as a stand-in with its name on the board. */
 /** docs/93: the compact Town shows the Act 1 Tavern as itself, dimmed, with its "Under new management" notice. */
 const actClosed = (h: HubCard): boolean => h.locked === TAVERN_ACT1 && featureOn('townCompact') && artIdOf(h.art) !== 'lot';
-const artOf = (h: HubCard): string => (actClosed(h) ? artIdOf(h.art) : h.locked ? 'lot' : artIdOf(h.art));
+const artOf = (h: HubCard): string => (actClosed(h) ? artIdOf(h.art) : h.locked ? 'lot' : stageArtId(artIdOf(h.art), h.lv?.level)); // BL1: the facade for the building's level
 const standIn = (h: HubCard): boolean => !h.locked && (h.art === 'lot' || standsIn(h.art)); // the Mixer and S5 facades stand in until their files land
 /** The accessible name: the building, then what its card says (WCAG 2.5.3). */
 const hubLabel = (h: HubCard): string => [h.name, h.status, h.badge ? `${h.badge} waiting` : null].filter(Boolean).join('. ');

@@ -1389,6 +1389,81 @@
       "door": null
     },
     {
+      "file": "src/v04/art/v05/town/events-base.webp",
+      "id": "events",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 600,
+      "h": 900,
+      "batch": "S4",
+      "edge": false,
+      "emblem": {
+        "x": 233,
+        "y": 450,
+        "w": 126,
+        "h": 181
+      },
+      "door": {
+        "x": 360,
+        "y": 680,
+        "w": 145,
+        "h": 190
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/events-lit.webp",
+      "id": "events",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 600,
+      "h": 900,
+      "batch": "S4",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/events-shred-1.webp",
+      "id": "events",
+      "layer": "animated",
+      "part": "shred",
+      "frame": 1,
+      "w": 600,
+      "h": 900,
+      "batch": "S4",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/events-shred-2.webp",
+      "id": "events",
+      "layer": "animated",
+      "part": "shred",
+      "frame": 2,
+      "w": 600,
+      "h": 900,
+      "batch": "S4",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/events-shred-3.webp",
+      "id": "events",
+      "layer": "animated",
+      "part": "shred",
+      "frame": 3,
+      "w": 600,
+      "h": 900,
+      "batch": "S4",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
       "file": "src/v04/art/v05/town/store-base.webp",
       "id": "store",
       "layer": "base",

@@ -37,7 +37,7 @@ export function promotionGains(rank: number, c?: Omit<CapsShape, 'rank'>): Gain[
   if (CREW_SLOTS(rank) > CREW_SLOTS(prev)) out.push({ id: 'slots', text: `Party crew slots ${CREW_SLOTS(prev)} → ${CREW_SLOTS(rank)}` });
   if ((DESKS.bossRanks as readonly number[]).includes(rank)) out.push({ id: 'desks', text: '+1 desk in every boss room' });
   if (offlineCapHours(rank) > offlineCapHours(prev)) out.push({ id: 'offline', text: `Supervisors bank up to ${offlineCapHours(rank)} h (was ${offlineCapHours(prev)} h)` });
-  for (const [tier, at] of Object.entries(TIER_UNLOCK_RANK)) if (at === rank && tierName[tier]) out.push({ id: `tier:${tier}`, text: `The Tavern offers ${tierName[tier]} hires` });
+  for (const [tier, at] of Object.entries(TIER_UNLOCK_RANK)) if (at === rank && tierName[tier]) out.push({ id: `tier:${tier}`, text: `The Monster Mixer offers ${tierName[tier]} hires` });
   if (rank === UNLOCKS.soulTuning) out.push({ id: 'tuning', text: 'Fine-Tuning opens on the Strategy Board' });
   if (rank === UNLOCKS.blacksmith) out.push({ id: 'forge', text: 'The full Blacksmith: merge, reforge and salvage gear' });
   if (rank === UNLOCKS.absurdMerge) out.push({ id: 'absurd', text: 'Absurd merges at the Forge' });

@@ -57,7 +57,7 @@ describe('Bestiary room', () => {
     render();
     click(host.querySelector('[aria-label^="Crew Files"]'));
     const sil = host.querySelector('.b-grid [data-layer="1"]')!;
-    expect(sil.textContent).toMatch(/Hire one at the Tavern|Sign a Hiring Contract/);
+    expect(sil.textContent).toMatch(/Hire one at the Monster Mixer|Sign a Hiring Contract/);
   });
   it('the Visitors wing: a class poster with HR complaints at layer 3', () => {
     company = golden('20h');
