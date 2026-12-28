@@ -12,6 +12,9 @@ import { BEAT_CARDS, introSync, markIntro, skipIntro } from '../src/v04/engine/i
 import { IntroLayer } from '../src/v04/ui/intro/IntroLayer';
 import { introRaidChrome, introTarget } from '../src/v04/ui/intro/api';
 import { resetGuide } from '../src/v04/ui/guide/queue';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { HelpHub } from '../src/v04/ui/help/HubSheet';
+import { INTRO_SKIP_EVENT } from '../src/v04/engine/intro/layerCopy';
 import '../src/v04/engine/intro/postClear'; // E6: the post-clear marks (lazy in the app, with IntroLayer)
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -68,7 +71,7 @@ describe('IntroLayer', () => {
     await reactAct(async () => { vi.advanceTimersByTime(250); });
     expect(document.querySelector('.ix-coach')?.textContent).toBe('Heroes move by dice. Tap Roll and watch where they land.');
     expect(document.querySelectorAll('.ix-coach').length).toBe(1);
-    expect(document.querySelector('.ix-tourchip')?.textContent).toContain('2/12');
+    expect(document.querySelector('.ix-tourchip')).toBeNull(); // the lead's audit A05: no pill over the HUD; Skip is in the menus
     const roll = document.querySelector<HTMLButtonElement>('[data-intro="roll"]')!;
     expect(roll.getAttribute('data-coached')).toBe('true');
     await reactAct(async () => { roll.click(); vi.advanceTimersByTime(100); });
@@ -79,7 +82,12 @@ describe('IntroLayer', () => {
   it('Skip tour asks once, then opens everything', async () => {
     company = introSync(startRaid(markIntro(newPlayerCompany('ui-skip'), BEAT_CARDS.premise), 1));
     await draw();
-    await reactAct(async () => { document.querySelector<HTMLButtonElement>('.ix-tourchip-skip')!.click(); });
+    // the lead's audit A05: the Menu's row (and the raid menu's item) fire the event; the layer asks once
+    const html = renderToStaticMarkup(<HelpHub company={company} act={() => {}} go={() => {}} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={() => {}}
+      onSettings={() => {}} onHandbook={() => {}} onAtoZ={() => {}} onClose={() => {}} onMoved={() => {}} showNext={false} />);
+    expect(html).toContain('data-intro-skip');
+    expect(html).toContain('Tour 2 of 12');
+    await reactAct(async () => { window.dispatchEvent(new Event(INTRO_SKIP_EVENT)); });
     expect(document.querySelector('.ix-sheet-line')?.textContent).toBe('Skip the tour? Everything it would show opens now.');
     await reactAct(async () => { document.querySelector<HTMLButtonElement>('.ix-sheet .ix-go')!.click(); });
     expect(company.intro?.skipped).toBe(true);

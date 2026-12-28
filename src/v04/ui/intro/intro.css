@@ -4,15 +4,6 @@
 .ix-layer > * { pointer-events: auto; }
 .ix-layer > .ix-ring, .ix-layer > .ix-coach { pointer-events: none; }
 
-/* ---------- Tour n of 12 · Skip tour (R5) ---------- */
-/* Below the header's wallet pills (Q1-020: it used to cover Souls), at the right edge. */
-.ix-tourchip { position: fixed; top: calc(env(safe-area-inset-top, 0px) + var(--hud-h) + var(--s3)); right: var(--s2); display: flex; align-items: center; gap: var(--s1);
-  padding: 0 0 0 var(--s3); border-radius: var(--r-pill); background: var(--v2-paper, var(--surface-sheet)); box-shadow: var(--lift-1);
-  color: var(--ink-strong, var(--ds-text-2)); font: 800 var(--t-caption)/1 var(--f-body); }
-.ix-tourchip-step { white-space: nowrap; }
-.ix-tourchip-skip { min-height: var(--tap); padding: 0 var(--s3); border: 0; border-radius: inherit; background: none; color: inherit; font: inherit;
-  text-decoration: underline; cursor: pointer; }
-
 /* ---------- the coach mark (k-coach) ---------- */
 .ix-ring { position: fixed; border-radius: var(--r-card); outline: 3px solid var(--role-action); outline-offset: 2px;
   animation: ix-pulse calc(var(--m-ring) * 3) var(--e-out) infinite; }
@@ -33,7 +24,7 @@
 .ix-card-actions { display: grid; gap: var(--s2); justify-items: center; width: 100%; max-width: 340px; justify-self: center; }
 .ix-btn { min-height: var(--tap); padding: 0 var(--s5); border: 0; border-radius: var(--r-chit); font: 700 var(--t-body)/1 var(--f-body); cursor: pointer; }
 .ix-btn--ghost { background: none; color: inherit; text-decoration: underline; }
-.ix-btn:focus-visible, .ix-tourchip-skip:focus-visible { outline: 3px solid var(--role-reward); outline-offset: 2px; }
+.ix-btn:focus-visible { outline: 3px solid var(--role-reward); outline-offset: 2px; }
 
 /* ---------- Skip tour confirm (a kit panel as a bottom sheet) ---------- */
 .ix-sheet-scrim { position: fixed; inset: 0; display: grid; align-items: end; background: var(--scrim); }

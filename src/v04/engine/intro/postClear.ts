@@ -2,6 +2,7 @@
 // Only the lazy IntroLayer imports this module (never the entry, never engine/intro/index.ts); importing it appends
 // the marks to COACH_MARKS. Their gates stay in progress.ts `markApplies`, their ids in beats.ts `POST_CLEAR_IDS`.
 import type { CompanyState } from '../company';
+import { featureOn } from '../features';
 import { actsAllows } from '../acts/state'; // C3: the Tavern's act gate
 import { isInterim } from '../firstSession'; // Pip's Interim post made permanent
 import { buildingLevel, buildingsOn, buildingsTable } from '../buildingsCore'; // docs/92: the first expansion (H1 h1-043: the table stays lazy)
@@ -18,7 +19,7 @@ export const POST_CLEAR_MARKS: readonly CoachMark[] = [
   { id: 'b11.crew', beat: 'b11', target: 'screen', kind: 'popup', button: "Let's hire", closeOn: 'target', waits: true, line: 'Basic staff are on the house now. The Board finally read my memo.' },
   { id: 'b11.refill', beat: 'b11', target: 'refill-d2', line: "Refill desks fills Dungeon 2's empty posts with free staff.", closeOn: 'target', waits: true },
   { id: 'b11.gostaff', beat: 'b11', target: 'go-staff', line: 'The Mixer has applicants for Dungeon 2. Tap GO.', closeOn: 'target', waits: true },
-  { id: 'b11.recruit', beat: 'b11', target: 'mixer-recruit', line: 'Hire for Dungeon 2, then post them on its board. Commons are free; uncommon and up cost gold.', closeOn: 'target', waits: true },
+  { id: 'b11.recruit', beat: 'b11', target: 'mixer-recruit', line: 'Hire for Dungeon 2, then post them on its board.', closeOn: 'target', waits: true },
   { id: 'b9.supervisor', beat: 'b9', target: 'supervisor', line: "I'll run the Basement while you're out. Collect what I earn when you're back.", closeOn: 'target', waits: true },
   // docs/92 (building levels, `buildingLevels`): the first expansion, Blacksmith Lv 2 at the Dungeon 1 clear. GO's top
   // row is "Expand the Blacksmith → Lv 2" (H1's nextTask), which upgrades it in one tap (Lv 2 is instant). Shown only
@@ -52,9 +53,12 @@ function postClearGate(c: CompanyState, id: string): boolean | undefined {
   const post = postClearStep(c);
   switch (id) {
     case 'b9.pipsup': return post === 'supervisor';
-    case 'b11.stars': return post === 'stars';
+    // S3's Bring your stars, Refill desks and free commons exist only with `flatHires` (H1 h1-051: live, GO's post-clear
+    // rows are supervisor, then Staff Dungeon 2). Without it the step is plain staffing: GO, then the Mixer's Hire.
+    case 'b11.stars': return post === 'stars' && featureOn('flatHires');
     case 'b11.gostaff': return post === 'stars' || post === 'crew'; // GO's "Staff Dungeon 2" guides both
-    case 'b11.crew': case 'b11.recruit': case 'b11.refill': return post === 'crew';
+    case 'b11.crew': case 'b11.refill': return post === 'crew' && featureOn('flatHires');
+    case 'b11.recruit': return post === 'crew' || (post === 'stars' && !featureOn('flatHires'));
     case 'b9.supervisor': return post !== 'supervisor'; // Collect: once Pip runs the Basement
     // nothing else talks in the sequence
     case 'b11.forge': return !post && buildingsOn() && buildingLevel(c, 'blacksmith') < 2 && (buildingsTable()?.can(c, 'blacksmith', Date.now()).ok ?? false);

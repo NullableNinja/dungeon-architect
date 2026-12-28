@@ -36,7 +36,7 @@ import { Coach } from './help/Coach';
 import { HeatMeter, ParcelCounter } from './Divisions';
 import { RaidMenu, RaidModeChip, RaidModeSheet, RaidSpeedChip, RaidSpeedSheet } from './raid/RaidChrome';
 import { RaidOverlaySlot, raidChromeHidden } from './raid/hooks';
-import { DOORS_COPY, PIP, introAllows } from '../engine/intro'; // E6: the Dungeon 1 walkthrough opens HUD parts beat by beat (true outside it) // S2: hook points for E6 (coach marks, hidden chips) and E3 (board overlays)
+import { DOORS_COPY, PIP, introActive, introAllows } from '../engine/intro'; // E6: the Dungeon 1 walkthrough opens HUD parts beat by beat (true outside it) // S2: hook points for E6 (coach marks, hidden chips) and E3 (board overlays)
 import './raid/raidHud.css';
 import { KitButton, Num, kitNum } from './kit'; // K1's kit: numbers with the suffix drawn heavier
 import { WalletSheet } from './shell/Hud'; // K1: the wallet sheet behind every gold +
@@ -507,6 +507,9 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
       { id: 'party', label: 'Party file', hint: `${r.info.name}: who they are and what they carry`, onPick: () => setPartyOpen(true) },
       { id: 'threat', label: 'Threat read', hint: 'Your boss rooms against this party', onPick: () => setThreatOpen(true) },
       { id: 'leave', label: 'Leave this raid', hint: 'Counts as a loss: they leave with what they carry', danger: true, onPick: () => setLeaving(true) },
+      // E6 (the lead's audit A05): Skip tour sits in the menus, not in a pill over the HUD (IntroLayer opens its confirm;
+      // the event is layerCopy.ts INTRO_SKIP_EVENT, written out so the entry does not load that copy).
+      ...(introActive(company) ? [{ id: 'skip-tour', label: 'Skip tour', hint: 'I know my way around', onPick: () => window.dispatchEvent(new Event('da:intro-skip')) }] : []),
     ]} />}
     {threatOpen && <Drawer open onClose={() => setThreatOpen(false)} title="Threat read">
       <div className="s2-threat" data-raid-threat>

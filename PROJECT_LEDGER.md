@@ -15774,3 +15774,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - `a11y.e2e.mjs:232` gets a calm branch: the prompt line counts down, axe is clean, the corridors are ≥ 44 px, and autopilot takes its pick.
 - Captures: `docs/raid-calm/shots/bigcall-{390x844,360x740}.webp`.
 - Gates: tsc 0; vitest 4,616 passed, 0 failed. Preview e2e (a11y, first-session, qa-v011, raid-room, nav-depth, k1-one-primary, results, s2-statement-scroll) green after the a11y:232 calm branch (a11y 21/21). Live 87/87. [Work log](worklogs/claude/20261228-claude-v1-town-092.md).
+
+<!-- change: 20261228-claude-v1-e6-051 -->
+### 20261228-claude-v1-e6-051 — audit A05 (Skip tour in the menus), A12 (coach never points under the HUD), A26 (the tour's buildings stay); flatHires-off post-clear
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session), the lead's audit bugs and H1 h1-051.
+- No floating tour pill: Skip tour sits in the Menu, the raid menu and the premise card. A coach target counts only with its centre on screen and not under fixed chrome. Head Office shows from b5 and the Blacksmith from the clear. With flatHires off, the post-clear step is GO, then Hire, with no free-commons talk. docs/95 is updated.
+- Evidence: tsc 0; vitest 4612 passed / 0 failed; A12 checked in the preview build (scrolled 500 px, the line moves to GO); entry +145, CSS −115; e2e 329 passed, plus 1 board-layers load flake that passes alone (4/4). [Work log](worklogs/claude/20261228-claude-v1-e6-051.md).
