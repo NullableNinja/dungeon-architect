@@ -1,12 +1,12 @@
 {
-  "version": "0.36.6",
-  "milestone": "Ready check honest, visible dice, battle 2x, speaker cards, floor banner, gold float, intro part 1, compact Town + calm raid (preview)",
+  "version": "0.36.7",
+  "milestone": "Intro part 2: Pip narrates, centred Open the doors, calm post-clear; Replay as main action; smaller download; boss picker",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "0ab0f10fcb0dee928e5bfabdfd61f4ebdb9d9012",
-  "sourceTree": "c8df92bf0eb0564b2d3f3feeccf7c2e1df17c05c",
+  "sourceCommit": "cac29456a828d2f466928e1f2b95b1d4d2fb3c17",
+  "sourceTree": "0425c0be050221dd991027e8fb0ad73e77b1f94a",
   "automatedTests": { "passed": , "total": , "skipped": , "phoneSmoke": "/" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "d45d851f"
+  "previousDeployment": "4a4c2d00"
 }
