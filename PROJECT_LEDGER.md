@@ -13478,3 +13478,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-q2-095 — Q2: sim speed step 2 (desk-total cache, autoMerge worn set); byte-identical; quiet-CPU best-forward −51%, roaming −33% vs pre-fix
 - Date/Actor: 2026-12-28 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261228-claude-v1-q2-095.md).
+
+<!-- change: 20261228-claude-v1-q2-096 -->
+### 20261228-claude-v1-q2-096 — Q2: G3 green on I1 v1-ui round 76 (ff614c9b, H1 bringStars read) with flatHires on, both economies: clear for the round-77 flip
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-096.md).
