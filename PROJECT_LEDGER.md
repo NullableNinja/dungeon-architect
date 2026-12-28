@@ -15227,3 +15227,17 @@ Each commit must include at least one new change marker. Include date/time with 
   - tests/h1-ready-next: the switch-off h1-047 reads; the switch-on read best forward is Ready at 0 gold, and a weak company is not.
   - tsc 0; vitest 4590 passed, 0 failed (one earlier run had 2 load-timing failures in v10-navigation that passed alone 22/22 twice and on the rerun); LONG_GUARDS 62/62; G3 default and best-forward with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-051.md).
+
+<!-- change: 20261228-claude-h1-052 -->
+### 20261228-claude-h1-052 — Bring your stars: restore S3's refill hook (registerStarRefill), so S3's lazy refill merges and refill.ts stays out of the entry chunk
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on S3's s3-065 (claude/v1-s3 aeac150c).
+- Why: h1-051 dropped `registerStarRefill` and imported `refillDesks` into staffing.ts. That would break S3's main.tsx, which registers `refillStarDesks` lazily while `flatHires` is on, and it would pull refill.ts into the entry bundle.
+- engine/staffing.ts: `bringStars` runs `autoStaff` on each source (deepest first), then `starRefill(next, sources)`. That matches S3's branch, plus h1-051's `starsOn()` gate. The direct refill import is gone.
+- tests/h1-post-clear: the switch-on tests register a refill the way S3's main.tsx does (Refill desks, deepest first).
+- Best forward stays non-strict after the refill, by design. A second pass would empty the Basement again. Free commons can outrank the weakest star (133 vs 125 on the D1-clear save, per S3), which is a balance question for Q2 and the lead.
+- Open: tests/s3-bring-stars.test.tsx:47 (S3's) needs `flatHires` on for its precondition; S3 has been told.
+- Evidence:
+  - trial merge with aeac150c: only the ledger conflicts; tsc 0; h1 and s3 bring tests pass except that one;
+  - tsc 0; vitest 4590 passed, 0 failed;
+  - LONG_GUARDS 62/62; e2e 318 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-052.md).

@@ -98,8 +98,13 @@ describe('Replay for gold, generally', () => {
 // with S3's flat-price free hires and refill, behind `flatHires`, so the Basement is never left empty.
 describe('Bring your stars (flatHires on)', () => {
   const c = d1Clear();
-  beforeEach(() => setFeature('flatHires', true));
-  afterEach(() => setFeature('flatHires', null));
+  // The refill as S3's main.tsx registers it (refillStarDesks: Refill desks for each dungeon, deepest first).
+  beforeEach(async () => {
+    setFeature('flatHires', true);
+    const [{ registerStarRefill }, { refillDesks }] = await Promise.all([import('../src/v04/engine/staffing'), import('../src/v04/engine/refill')]);
+    registerStarRefill((x, ds) => [...ds].sort((a, b) => b - a).reduce((y, n) => refillDesks(y, n).company, x));
+  });
+  afterEach(async () => { setFeature('flatHires', null); (await import('../src/v04/engine/staffing')).registerStarRefill(null); });
   it('GO\'s sequence: supervisor, "Bring your stars to <dungeon>", then a hire or a replay for desks still empty; never "Relocate"', () => {
     const list = nextTask(c, NOW, TODAY, 8);
     const s = list.find(t => t.id === 'stars:2')!;
