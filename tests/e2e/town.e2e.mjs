@@ -57,7 +57,7 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await expectRoom(page, 'town');
   await expect(page.getByRole('region', { name: 'Town' })).toBeVisible();
   // Six buildings in the fixed order, on the street and as cards; the street is about a third of the screen.
-  const order = ['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard', ...(featureOn('store') ? ['store'] : [])]; // the Store in preview
+  const order = ['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard', ...(featureOn('store') ? ['store'] : []), ...(featureOn('liveEvents') ? ['events'] : [])]; // the Store and (A1, #144) Events in preview
   if (COMPACT) { // docs/93: the hero facade fills most of the screen; one tab per building; one detail card
     const six = order.filter(id => id !== 'store' && id !== 'events'); // the lead: exactly the six; the Store and Events stay on the street
     await expect(page.locator('[role="tablist"] [role="tab"]')).toHaveCount(six.length);

@@ -19,5 +19,8 @@ export async function goTo(room: GoRoom, click: (el: Element | null | undefined)
   }
   await click(goTown());
   if (room === 'town') return;
-  await click(document.querySelector(`.tw-card[data-hub="${HUB[room]}"] .tw-card-body`));
+  // S7 (docs/93, `townCompact` live): the compact Town shows one detail card for the selected building; its tab selects it.
+  const tab = document.querySelector(`[role="tab"][data-hub-tab="${HUB[room]}"]`);
+  if (tab && tab.getAttribute('aria-selected') !== 'true') await click(tab);
+  await click(document.querySelector(`.tw-card[data-hub="${HUB[room]}"] .tw-card-body, .tw-dcard[data-hub="${HUB[room]}"] .tw-card-body`));
 }

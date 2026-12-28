@@ -40,7 +40,6 @@ import { DirectorChair } from './Directors';
 import { Explainer, OrientationOffer, ScreenExplainer } from './help/Help';
 import { explainerDue } from './help/seen';
 import { play } from './sound';
-import { relocateSource, relocateTeam } from '../engine/staffing'; // v0.8 WP-10
 import { isInterim } from '../engine/firstSession'; // v0.8 WP-03
 import { InterimOffice } from './InterimSupervisor'; // v0.8 WP-03
 import { FEATURE_UNLOCKS, isEarned, isUnlocked } from '../engine/unlocks'; // v0.8 rollout; v0.9.2 R-051 isEarned
@@ -195,7 +194,6 @@ export function HomeScreen({ company, act, focus, onFocus, onResume }: { company
   const banner: 'now' | 'boardNote' | 'orientation' = nowShown ? 'now' : company.boardNote ? 'boardNote' : 'orientation';
   if (boardFirst) {
     // ---------- Package A prototype 03: board first (change 20261225-claude-dungeons-first-001) ----------
-    const relocateFrom = relocateSource(company, d.n);
     const carrying = !!crew.carry;
     return <div className="v6-home df-home" data-fold data-board-first ref={crew.rootRef} data-staffing={crew.open || undefined} data-carrying={carrying || undefined}>
       <Explainer id="managers" company={company} act={act} when={explainerDue(company, 'managers')} />
@@ -222,8 +220,6 @@ export function HomeScreen({ company, act, focus, onFocus, onResume }: { company
             <button type="button" className="df-pill" onClick={() => setNoteOpen(true)}>Floor plans renovated<small>Read</small></button>
             <button type="button" className="df-pill df-pill-go" onClick={() => act(dismissBoardNote)} aria-label="OK: dismiss the floor plans note">OK</button></span>}
           {crew.undo && <button type="button" className="df-pill" data-staff-undo onClick={crew.undoLast} aria-label={`Undo: ${crew.undo.label}`}>Undo<small>{crew.undo.label}</small></button>}
-          {!crew.open && relocateFrom !== null && <button type="button" className="v4-primary v8-relocate df-relocate" data-relocate={relocateFrom} onClick={() => act(c => relocateTeam(c, relocateFrom, d.n, Date.now()), 'level')}>
-            Relocate team from {dname(company, relocateFrom)}<small>Strongest to the Heart first{isEarned(company, 'temp_agency') ? ' · temps cover the old desks' : ''}</small></button>}
         </div>
         {carrying && <p className="df-carry" role="status">Carrying {crew.carry!.name}: {crew.carry!.via === 'tap' ? 'tap' : 'drop on'} a post{crew.carry!.from ? ', or the break room to bench them' : ''}</p>}
         {raidHere && <p className="df-carry">Raid on: manage rooms between rolls</p>}
@@ -271,8 +267,8 @@ export function HomeScreen({ company, act, focus, onFocus, onResume }: { company
     </section>}
     <div className="v6-home-plan">
       <BoardStage company={company} d={d} follow={false} scrollTail={isFrontier || !staff || !!company.raid ? 24 : 96} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
-      {(() => { const from = relocateSource(company, d.n); return from !== null && <button type="button" className="v4-primary v8-relocate" data-relocate={from} onClick={() => act(c => relocateTeam(c, from, d.n, Date.now()), 'level')}>
-        Relocate team from {dname(company, from)}<small>Strongest to the Heart first{isEarned(company, 'temp_agency') ? ' · temps cover the old desks' : ''}</small>{/* v0.8 review I-1 */}</button>; })()}
+      {/* The lead (2026-12-28): no "Relocate team" suggestion here; never suggest moving crew out of a staffed, supervised
+          branch. Moving crew by hand stays in Staffing. */}
       <p className="v6-plan-hint">{company.raid?.dungeon === d.n ? 'Raid on: manage rooms between rolls' : 'Tap a room, trap or boss room to staff or upgrade it'}</p>
       {/* v0.10 navigation (docs/42): the red Defend button in the bar opens raids at the frontier from every screen, so
           the board keeps its whole height here. A cleared dungeon you are looking at keeps its own Replay button. */}

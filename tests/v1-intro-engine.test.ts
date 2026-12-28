@@ -11,6 +11,7 @@ import {
   BEAT_CARDS, BEAT_IDS, COACH_LINE_MAX, POPUP_LINE_MAX, COACH_MARKS, COACH_TARGETS, INTRO_FEATURES, INTRO_OPENS, cardDue, coachDue, coachLine, dueCoach, dueCoaches,
   establishedCompany, introActive, introAllows, introBeat, introSync, introTabVisible, markIntro, repairIntro, skipIntro,
 } from '../src/v04/engine/intro';
+import '../src/v04/engine/intro/postClear'; // E6: the post-clear marks (lazy in the app, with IntroLayer)
 
 const d1 = (c: CompanyState) => c.dungeons.find(d => d.n === 1)!;
 const withD1 = (c: CompanyState, patch: Partial<ReturnType<typeof d1>>): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === 1 ? { ...d, ...patch } : d)) });

@@ -15,14 +15,22 @@ import { EventIconArt } from '../events/EventLayer';
 import { EMPTY_QUEUE, cardDurationMs, cardsForChange, cardsForEntry, queueReducer, readableAtSpeed, type EventCard } from '../events/eventCards';
 import { floorLine, floorText, type FloorLine } from '../events/floor';
 import { dropSpeakers } from './speakerQueue';
+import { publishTickerLine } from './tickerLine';
 import './ticker.css';
 
 const LEAVE_MS = 160;
 
-export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked, children }: {
+export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked, decision = false, calm = false, children }: {
   company?: CompanyState; raid: RaidState; speed: number; autopilot: boolean;
   /** the token has landed (cards wait while the die tumbles and the token hops) */ ready: boolean;
   /** a battle or a pick holds the screen: whatever is showing is filed */ blocked: boolean;
+  /**
+   * S5 (audit B01): a decision is open on the raid screen (the Red Tape choice). Transient UI never takes pointer events
+   * over a decision: the card steps out of the way (the narration shows) and the queue waits, untouched, until it closes.
+   */
+  decision?: boolean;
+  /** S5 with S7 (`raidCalm`): nothing over the board; the line goes to the status band (tickerLine) instead of a strip. */
+  calm?: boolean;
   /** the narration strip, shown between events */ children: ReactNode;
 }) {
   const d = company?.dungeons.find(x => x.n === r.dungeon);
@@ -46,10 +54,10 @@ export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked,
   const [floorUp, setFloorUp] = useState<number | null>(null);
   useEffect(() => { if (r.laps > laps.current) setFloorDue(r.laps + 1); laps.current = r.laps; }, [r.laps]);
   useEffect(() => {
-    if (floorDue === null || !ready || blocked) return;
+    if (floorDue === null || !ready || blocked || decision) return;
     setFloorUp(floorDue); setFloorDue(null);
     announce(floorText(floorLine(floorDue, name)), { priority: 2 });
-  }, [floorDue, ready, blocked]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [floorDue, ready, blocked, decision]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (floorUp === null) return;
     const t = window.setTimeout(() => setFloorUp(null), FLOOR_BANNER_MS);
@@ -71,14 +79,15 @@ export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked,
     if (cards.length) { pending.current.push(...cards); setWaiting(w => w + 1); }
   }, [r]);
   useEffect(() => {
-    if (!still || blocked || !pending.current.length) return;
+    if (!still || blocked || decision || !pending.current.length) return;
     dispatch({ type: 'push', cards: readableAtSpeed(pending.current, speed) }); pending.current = [];
-  }, [still, blocked, waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [still, blocked, decision, waiting]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (blocked) { dispatch({ type: 'flush' }); setLeaving(false); } }, [blocked]);
 
-  const current = blocked ? null : q.current;
+  const current = blocked || decision ? null : q.current;
   const ms = current ? cardDurationMs(current, speed, autopilot, q.queue.length) : 0;
-  useEffect(() => { if (current && !current.key.endsWith(':lap')) announce(`${current.headline}. ${current.why}`); }, [current?.key]); // the floor banner announced the lap // eslint-disable-line react-hooks/exhaustive-deps
+  const said = useRef<string | null>(null); // a card held for a decision and shown again is not read twice
+  useEffect(() => { if (current && current.key !== said.current) { said.current = current.key; if (!current.key.endsWith(':lap')) announce(`${current.headline}. ${current.why}`); } }, [current?.key]); // the floor banner announced the lap // eslint-disable-line react-hooks/exhaustive-deps
   // S5 (the lead's readability rule): a card holds its time, then waits for the board to be still: no headline change
   // while the die tumbles or the token hops (`ready` is false). A tap still moves on at once.
   const [expired, setExpired] = useState<string | null>(null);
@@ -95,7 +104,15 @@ export function RaidTicker({ company, raid: r, speed, autopilot, ready, blocked,
   }, [leaving]);
 
   // No wrapper: the strip stays a direct child of the raid screen (v05.css skips it under the battle overlay).
-  const banner = floorUp !== null && !blocked ? <FloorBanner line={floorLine(floorUp, name)} /> : null;
+  // Under calm: no strip and no banner over the board; the band shows the line (the floor line first, then the card).
+  const floorNow = floorUp !== null && !blocked && !decision ? floorLine(floorUp, name) : null;
+  useEffect(() => {
+    if (!calm) return;
+    publishTickerLine(floorNow ? { key: `floor:${floorUp}`, text: floorText(floorNow), tone: 'info' } : current ? { key: current.key, text: current.headline, tone: current.tone } : null);
+  }, [calm, floorNow?.title, current?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { if (calm) publishTickerLine(null); }, [calm]);
+  if (calm) return <>{children}</>;
+  const banner = floorNow ? <FloorBanner line={floorNow} /> : null;
   if (!current) return <>{children}{banner}</>;
   return <>{banner}<button type="button" key={current.key} className={`v6-ticker w7-strip rr-ticker ds-ticker ds-ticker--${current.tone}${current.stamp ? ' is-big' : ''}${leaving ? ' is-leaving' : ''}`}
       style={{ '--ticker-ms': `${ms}ms` } as CSSProperties} data-ticker-card={current.key} data-testid="raid-ticker" data-a11y="announced" onClick={() => setLeaving(true)}>
