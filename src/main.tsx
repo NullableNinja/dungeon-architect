@@ -38,7 +38,6 @@ import './v04/ui/v1-polish.css';
 import './v04/ui/a11y/a11y.css';
 // v1.0 UX pass 2 (20261225-claude-v1-ux-001): the Big Call, fight panel, loss pause, stop cue and C3 papercuts. Loaded last.
 import './v04/ui/ux2/ux2.css';
-import { registerBuildingGates } from './v04/engine/buildingGates'; // S3 s3-059 via I2: registered after the lazy engine loads
 
 /** v0.4 Monster Crew (DEC-037). The v0.3 app in ./App stays in the repo for its tests but no longer ships. */
 const root = document.getElementById('root');
@@ -58,9 +57,7 @@ const render = () => createRoot(root).render(<StrictMode><ErrorBoundary><V04App 
 // (repair grandfathers a pre-switch save from it), so nothing renders without it. Off: never loaded.
 const before: Promise<unknown>[] = [];
 if (featureOn('names2')) before.push(loadNames2());
-// DEMO-1 (v0.36.5 merge): I2's building gates (S3's Mixer tiers) register once the lazy engine is in, not from V04App,
-// so the table stays out of the entry (h1-040/043). Off: never loaded, and the gates stay as today (gateOpen true).
-if (featureOn('buildingLevels')) before.push(import('./v04/engine/buildings').then(m => registerBuildingGates({ on: m.buildingsOn, extra: m.buildingExtra })));
+if (featureOn('buildingLevels')) before.push(import('./v04/engine/buildings'));
 if (before.length) void Promise.allSettled(before).finally(render); else render();
 // v1.0 W8 (docs/46_PLATFORM.md): the service worker exists only in built output (dist/sw.js), so dev never registers it.
 if (import.meta.env.PROD && !PREVIEW) { listenForInstall(); void registerServiceWorker(); } // no service worker in the preview

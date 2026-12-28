@@ -10810,6 +10810,21 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-100 -->
+### 20261228-claude-demo1-100 — v0.36.5 round: H1 e430ff56 (h1-038 re-applied with h1-042 + the raid-loop guard), I1 b55769e9 (rounds 63–64), A1 c5872b52 (#169–#172)
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). Local branch v0365-wip on 97ede13f (v0.36.4: vitest 4409/0, live e2e 298/5/0 on three projects).
+- Merged:
+  - H1 e430ff56: it merges v1-build 0d20bc10, so it re-applies h1-038 hardened (overlayPrimary.ts, GoBar, the tests, the perf runner line) and adds tests/e2e/h1-raid-loop-guard.e2e.mjs, h1-039..041 and h1-043.
+  - I1 b55769e9: S3 bulk hire and the room sheet, K1 k1-072..077, S5 4f750a8c, H1 b1dc2c36.
+  - A1 c5872b52: #169–#172, Tommy approved. Art data is identical to A1's side; bake --check exits 0.
+- Conflicts:
+  - V04App.tsx: H1's buildingsCore-only import kept. I2's `registerBuildingGates({ on: buildingsOn, extra: buildingExtra })` moved to the end of engine/buildings.ts, so the gates register when the lazy table loads. main.tsx is H1's exact line (tests/h1-buildings-lazy reads it), and the table stays out of the entry (h1-040/043). Off: never loaded, and gateOpen stays true.
+  - v1-site-visit and v2-site-visit-meta-ui: I1's side (S5's latest).
+  - fromEngine.ts: the same 'events' exclusion on both sides; A1's comment taken.
+- Switches: the seven live; buildingLevels P. Version still 0.36.4 until the lead asks.
+- Ledger: every id of all four parents present.
+- Evidence: tsc 0; bake 0. Full gates (incl. H1's raid-loop guard) and Q3's repro are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-100.md).
+
 <!-- change: 20261227-claude-demo1-099 -->
 ### 20261227-claude-demo1-099 — v0.36.4: the release record (312ec4b9), A1 e6a67bdb (R2G fixes), I1 8e8fa7bf (small740 e2e project), version 0.36.4
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-098. The bump was the lead's order.
