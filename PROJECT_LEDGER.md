@@ -10810,6 +10810,17 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-117 -->
+### 20261228-claude-demo1-117 — v0.36.12: 3ca87faa (round 73 + s2-069) + H1 b3be20be (h1-057) + Q2-091 (sim speed, H1-approved); version 0.36.12
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). The lead shipped 7c4edcbc as v0.36.11, so 3ca87faa becomes v0.36.12.
+- Merged:
+  - the release branch (9070c06d, v0.36.11's live record);
+  - H1 b3be20be (h1-056, h1-057). tests/s3-bring-stars differed only in a comment, so H1's side.
+- Cherry-picked Q2 2d7c17e9 (q2-091: O(n²) loops removed from the sim; byte-identical drives), 65564051 (seatPosts skips unchanged posts) and edc409db (its ledger record). The rest of claude/v1-q2 is study work and is not taken.
+- Ledger: the cherry-pick's ledger merge carried Q2's 20261228-claude-v1-q2-090 block. Its work log is copied from claude/v1-q2 (the guard keeps history). Ledger ids of all parents present; work-log links all resolve; no file deleted.
+- Version 0.36.11 → 0.36.12.
+- Evidence: tsc 0. Gates are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-117.md).
+
 <!-- change: 20261228-claude-demo1-116 -->
 ### 20261228-claude-demo1-116 — v0.36.11 on I1 round 73 (33a1f955: every audit fix) + S2 6a8e926f (s2-069, the a11y:144 fix)
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On 7c4edcbc. 7c4edcbc = d0c817b8 + S2 6a8e926f, the lead's named fallback, pushed with: phone a11y:144 ×10 10/10; vitest 4638/0; e2e 368 passed, 1 load flake (s2-board-layers:42 small, 12/12 alone), 39 skipped; perf 2 passed.
@@ -15534,13 +15545,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; vitest 4590 passed, 0 failed (one earlier run had 2 load-timing failures in v10-navigation that passed alone 22/22 twice and on the rerun); LONG_GUARDS 62/62; G3 default and best-forward with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-051.md).
 
-<!-- change: 20261228-claude-v1-s5-081 -->
-### 20261228-claude-v1-s5-081 — S5 (S2's item 5): the token-motion module for the raid board (hop arc and squash, the lap's sink and drop-in, landing dust, the fight beat); call sites wait on S2
-- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Not mounted yet (bundle unchanged). [Work log](worklogs/claude/20261228-claude-v1-s5-081.md).
-
-<!-- change: 20261228-claude-v1-s5-082 -->
-### 20261228-claude-v1-s5-082 — S5: the CEO two-phase Site Visit spec is deterministic under load (4× fight, every banner recorded as it mounts)
-- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Spec only. Phone: 3/3 with --repeat-each=3 --workers=3; the whole site-visit spec 6/6. [Work log](worklogs/claude/20261228-claude-v1-s5-082.md).
 <!-- change: 20261227-claude-v0367-live-001 -->
 ### 20261227-claude-v0367-live-001 — v0.36.7 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.7 release verification, branch claude/focused-ptolemy-0g8hln.
