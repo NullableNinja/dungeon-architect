@@ -15520,3 +15520,38 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-e6-050 — e6-049's evidence corrected
 - Date: 2026-12-28 UTC. Actor: Claude (E6 session).
 - The perf-budget "raid from 20h" test alone: 1/1, median 140 ms (budget 200), max 152 ms (ceiling 300). e6-049 said "6/6", written before the rerun finished. [Work log](worklogs/claude/20261228-claude-v1-e6-050.md).
+
+<!-- change: 20261228-claude-h1-052 -->
+### 20261228-claude-h1-052 — Bring your stars: restore S3's refill hook (registerStarRefill), so S3's lazy refill merges and refill.ts stays out of the entry chunk
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on S3's s3-065 (claude/v1-s3 aeac150c).
+- Why: h1-051 dropped `registerStarRefill` and imported `refillDesks` into staffing.ts. That would break S3's main.tsx, which registers `refillStarDesks` lazily while `flatHires` is on, and it would pull refill.ts into the entry bundle.
+- engine/staffing.ts: `bringStars` runs `autoStaff` on each source (deepest first), then `starRefill(next, sources)`. That matches S3's branch, plus h1-051's `starsOn()` gate. The direct refill import is gone.
+- tests/h1-post-clear: the switch-on tests register a refill the way S3's main.tsx does (Refill desks, deepest first).
+- Best forward stays non-strict after the refill, by design. A second pass would empty the Basement again. Free commons can outrank the weakest star (133 vs 125 on the D1-clear save, per S3), which is a balance question for Q2 and the lead.
+- Open: tests/s3-bring-stars.test.tsx:47 (S3's) needs `flatHires` on for its precondition; S3 has been told.
+- Evidence:
+  - trial merge with aeac150c: only the ledger conflicts; tsc 0; h1 and s3 bring tests pass except that one;
+  - tsc 0; vitest 4590 passed, 0 failed;
+  - LONG_GUARDS 62/62; e2e 318 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-052.md).
+
+<!-- change: 20261228-claude-h1-053 -->
+### 20261228-claude-h1-053 — Bring your stars: a star beats a free common; weaker monsters stay home; free commons fill the rest ("Staff <dungeon> · Free" when nobody does)
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's balance call after h1-052 (S3's finding: free commons outranking the weakest star moved).
+- engine/staffing.ts:
+  - New `freeCommonPower(c)`: the power of the first free common S3's refill would hire, i.e. the board's strongest free seat, else the strongest common type at today's recruit level. Cached per company; -1 when nothing can be hired.
+  - `starsToBring`/`bringStars` move only monsters above it, strongest first, as many as the destination has desks.
+  - In the destination, only as many of the weakest non-stars step off as the incoming stars need. Weak crew already posted there stay.
+  - The registered refill runs on the dungeons the stars left first (keep the Basement staffed), then on the destination's remaining desks. One pass. New `starRefillOn()`.
+- engine/nextTask.ts: with flatHires on, the refill registered and no stars, GO's post-clear step reads "Staff <dungeon>", Free (id `stars:<n>`). The tap fills it with free commons, and the Basement is untouched. The cache key carries the registration.
+- Note for the lead and Q2: monsterPower varies widely by common type at the same level (on the h1-clear save, level-3 commons run 109–209, and the board's free seats 120–170).
+  - The floor follows the refill's first hire (170 there), so 156 and 149 stay home while later board re-rolls can be weaker.
+  - On S3's save the same rule gives "125 stays, 133-tier commons fill".
+- Evidence (tests/h1-post-clear, the h1-clear D1-clear save, flatHires on, the refill registered as S3's main.tsx does):
+  - every monster above the floor moves and every one at or under it stays in the Basement; boss rooms filled;
+  - both dungeons have 0 empty desks; free commons are in Dungeon 2; defend:2 follows;
+  - with an ungeared level-1 crew: no stars, GO's `stars:2` reads "Staff …", Free; the tap leaves the Basement byte-identical and fills Dungeon 2;
+  - a weak monster already in Dungeon 2 is not sent away.
+  - tsc 0; vitest 4590 passed. The 2 v10-navigation timeouts under full-suite load pass alone 22/22, and I1's a66c07cf fixes that file on v1-ui.
+  - LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-053.md).
