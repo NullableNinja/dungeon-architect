@@ -6,6 +6,7 @@ import { featureOn } from '../../engine/features';
 import { Drawer } from '../paper';
 import type { Act } from '../act';
 import './bestiary.css';
+import { loadLazyArt } from '../artFiles';
 
 /**
  * docs/75 §2 (approved): Case Files becomes the Bestiary's Visitors wing. The mount point shows the Bestiary in place of
@@ -14,7 +15,8 @@ import './bestiary.css';
 export const bestiaryReplacesCaseFiles = (company: CompanyState): boolean => featureOn('bestiary') && !!company.bestiary;
 
 /** The room and its 150 KB of copy load only when the Bestiary is first opened. */
-const Room = lazy(() => import('./Bestiary').then(m => ({ default: m.Bestiary })));
+// A1 (bundle size): the Bestiary's art group loads with the room (artFiles.ts loadLazyArt), never after it renders.
+const Room = lazy(() => Promise.all([import('./Bestiary'), loadLazyArt()]).then(([m]) => ({ default: m.Bestiary })));
 
 /**
  * E4 (docs/75 §1): the Bestiary's entry, for HQ (the owner of HQ mounts it). Renders nothing while the `bestiary`

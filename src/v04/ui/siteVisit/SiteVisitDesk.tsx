@@ -4,10 +4,12 @@ import { Suspense, lazy, useState } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { deptAt } from '../../engine/siteVisitSave';
 import { isUnlocked } from '../../engine/unlocks';
+import { loadArtLibrary } from '../../engine/artLibrary';
 import type { Act } from '../act';
 import { LiaisonDesk } from './LiaisonDesk';
 
-const Screen = lazy(() => import('./SiteVisitScreen').then(m => ({ default: m.SiteVisitScreen })));
+// A1 (bundle size): the portrait stages' metadata is in the art library's lazy part (engine/artLibrary.ts loadArtLibrary).
+const Screen = lazy(() => Promise.all([import('./SiteVisitScreen'), loadArtLibrary()]).then(([m]) => ({ default: m.SiteVisitScreen })));
 
 /** The row's one-line status: the visit in progress, else the vouchers and the best day. */
 export function deskLine(c: CompanyState, now: number): string {

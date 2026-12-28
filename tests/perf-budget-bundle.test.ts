@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { build, type Rollup } from 'vite';
 // @ts-ignore -- a plain .mjs build plugin
 import { artTablePlugin } from '../scripts/art-table.mjs';
+// @ts-ignore -- a plain .mjs build plugin
+import { artLibrarySplitPlugin } from '../scripts/art-library-split.mjs';
 import { FEATURE_DEFAULTS } from '../src/v04/engine/features';
 // @ts-ignore -- a plain .mjs build helper
 import { liveChunkFiles } from '../scripts/live-chunks.mjs';
@@ -60,7 +62,7 @@ describe('budget: bundle size and lazy chunks', () => {
     process.env.NODE_ENV = 'production';
     const out = await build({
       configFile: false, root: process.cwd(), base: './', logLevel: 'silent', mode: 'production',
-      plugins: [artTablePlugin(), rawJsonMinPlugin()],
+      plugins: [artTablePlugin(), artLibrarySplitPlugin(), rawJsonMinPlugin()],
       define: { __BUILD_SHA__: JSON.stringify('budget'), __BUILD_DATE__: JSON.stringify('2026-01-01') },
       build: { write: false, assetsInlineLimit: 0, reportCompressedSize: false },
     }).finally(() => { process.env.NODE_ENV = env; }) as Rollup.RollupOutput | Rollup.RollupOutput[];

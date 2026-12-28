@@ -184,7 +184,7 @@ export const PH_GLOSSARY: Record<GlossaryTerm, string> = {
   'Ticket Booth': 'The start tile. Every lap the party passes it, they pay you a ticket fee in gold.',
   'Loot sack': 'Gold the heroes grab from your vault. Beat them and you get it back with 50% interest.',
   Fortify: 'A build option: your next boss room’s crew fights 25% stronger for the rest of the raid.',
-  Replay: 'Raiding a dungeon you already cleared. Easier parties, still paid, still counts for your review.',
+  Replay: 'A raid on a dungeon you cleared: easier, still paid. Open it on Dungeons and tap the big Replay button.',
   'Boss alarm': 'A turn counter. When it rings, the party is pulled into your next boss room, ready or not.',
   Station: 'A post your monsters guard: a minion room or a boss room. One post per monster.',
   Evolve: 'A raid skill picked up to level 5 becomes its stronger evolved form until the raid ends.',

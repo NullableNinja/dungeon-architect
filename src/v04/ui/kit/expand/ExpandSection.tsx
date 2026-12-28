@@ -2,7 +2,9 @@
  * K1, building levels (docs/92 "How it feels"): the "Expand" section at the top of a building page. The level track
  * (1 to 5, each step's unlocks named), then the next level's cost, requirement and timer with Upgrade; while an
  * upgrade runs, a countdown and "Finish now" for gems. Lazy (BuildingExpand loads it); 44 px targets; the track is an
- * ordered list with the current level marked `aria-current="step"`, and the countdown is a `timer`.
+ * ordered list with the current level marked `aria-current="step"`, and the countdown is a `timer`. H1 h1-049 (BL2
+ * copy): a level's name, when the engine gives one, rides on its Lv chip and on the next level's card, and the card says
+ * its one line of flavour above Upgrade (the lead: the flavour belongs where the gold is committed).
  */
 import { useEffect, useId, useState } from 'react';
 import type { CompanyState } from '../../../engine/company';
@@ -35,14 +37,15 @@ export default function ExpandSection({ company: c, act, building, name, api }: 
   const check = next ? api.canUpgradeBuilding(c, building, now) : null;
   const finishCost = upgrading && api.finishUpgradeCost && api.finishBuildingUpgrade ? api.finishUpgradeCost(c, building, now) : null;
   const left = upgrading ? upgrading.doneAt - now : 0;
+  const current = rows.find(r => r.level === level);
 
   return <section className="k-expand" aria-labelledby={headId} data-expand={building} data-level={level}>
-    <h2 className="k-expand-h" id={headId}>Expand <small>{name} · Lv {level}{level >= max ? ' · fully expanded' : ''}</small></h2>
+    <h2 className="k-expand-h" id={headId}>Expand <small>{name} · Lv {level}{current?.title ? ` ${current.title}` : ''}{level >= max ? ' · fully expanded' : ''}</small></h2>
     <ol className="k-expand-track" aria-label={`${name} levels`}>
       {rows.map(r => {
         const state = r.level <= level ? 'done' : upgrading?.to === r.level ? 'building' : r.level === level + 1 ? 'next' : 'later';
         return <li key={r.level} className="k-expand-step" data-step={state} aria-current={r.level === level ? 'step' : undefined}>
-          <b className="k-expand-lv">Lv {r.level}</b>
+          <b className="k-expand-lv">Lv {r.level}{r.title && <span className="k-expand-title"> {r.title}</span>}</b>
           <span className="k-expand-opens">{r.unlocks.length ? r.unlocks.map(unlockName).join(', ') : '—'}</span>
           {state === 'done' ? <span className="ds-sr">, open</span> : state === 'building' ? <span className="ds-sr">, upgrading</span> : null}
         </li>;
@@ -53,7 +56,8 @@ export default function ExpandSection({ company: c, act, building, name, api }: 
       {finishCost !== null && left > 0 && <KitButton variant="secondary" wide reason={(c.gems ?? 0) < finishCost ? `Needs ${abbreviate(finishCost)} gems` : undefined}
         onClick={() => act(x => api.finishBuildingUpgrade!(x, building, Date.now()), 'level')} data-expand-finish>Finish now · {abbreviate(finishCost)} gems</KitButton>}
     </div> : next ? <div className="k-expand-next" data-next={next.level}>
-      <p className="k-expand-line"><b>Lv {next.level}</b> opens {next.unlocks.map(unlockName).join(', ') || 'more'}</p>
+      <p className="k-expand-line"><b>Lv {next.level}{next.title ? ` · ${next.title}` : ''}</b> {next.opens ?? `opens ${next.unlocks.map(unlockName).join(', ') || 'more'}`}</p>
+      {next.flavour && <p className="k-expand-flavour" data-expand-flavour>{next.flavour}</p>}
       <p className="k-expand-meta">
         <span>{abbreviate(next.cost)} gold</span><span>{timerText(next.timerMs)}</span>
         {requirementText(next.requires) && <span>Needs {requirementText(next.requires)}</span>}

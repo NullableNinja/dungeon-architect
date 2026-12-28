@@ -113,7 +113,8 @@ describe('v0.8 WP-09: Auto-continue finishes the job', () => {
   });
   it('the autopilot mode survives a reload (and a junk value falls back to Off)', () => {
     const storage = (v: unknown) => ({ getItem: (k: string) => (k === SETTINGS_KEY ? JSON.stringify(v) : null) });
-    expect(readSettings(storage({ autopilot: 'continue', speed: 4 }))).toMatchObject({ autopilot: 'continue', speed: 4 });
+    expect(readSettings(storage({ autopilot: 'continue', speed: 2 }))).toMatchObject({ autopilot: 'continue', speed: 2 });
+    expect(readSettings(storage({ autopilot: 'continue', speed: 4 }))).toMatchObject({ autopilot: 'continue', speed: 2, battleSpeed: 4 }); // the lead: the board has no 4× (its fights keep it)
     expect(readSettings(storage({ autopilot: 'warp' })).autopilot).toBe('off');
     expect(readSettings(undefined).autopilot).toBe('off');
   });
