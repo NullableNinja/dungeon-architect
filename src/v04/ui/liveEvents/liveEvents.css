@@ -173,7 +173,10 @@
 .le-strip.drill { box-shadow: 0 0 0 2px var(--le-c1), 0 2px 0 var(--le-c3); }
 .le-strip .le-strip-head { gap: 5px; min-height: var(--tap); } /* the lead (E3 inactive, S2): the chips are 44 px targets */
 .le-strip .le-strip-name { min-height: var(--tap); flex-direction: row; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; flex: 0 1 auto; }
-.le-strip .le-strip-name b { font-size: var(--t-body); overflow: hidden; text-overflow: ellipsis; }
+.le-strip .le-strip-name b { font-size: var(--t-body); overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.le-strip .le-strip-name > span { flex: none; } /* the BP count never shrinks; the name gives way first */
+/* Q3 (360 wide, non-calm raid): "Shred Week" is 80 px in a 73 px box: the name steps down to caption size, then ellipsises */
+@media (max-width: 380px) { .le-strip .le-strip-name b { font-size: var(--t-caption); } }
 .le-strip .le-faces { display: flex; flex: 1; gap: 2px; margin: 0; justify-content: center; }
 .le-strip .le-face { width: 20px; height: 26px; justify-content: center; font-weight: 800; font-size: var(--t-caption); }
 .le-strip .le-mult { min-height: var(--tap); padding: 0 7px; }
@@ -183,3 +186,10 @@
   .le-strip .le-strip-head, .le-strip .le-strip-name, .le-strip .le-mult { min-height: 28px; }
   .le-strip .le-face { height: 22px; }
 }
+/* Audit P-01: inside the preview menu the screen flows under the menu's own header (its back stays visible) */
+.le-hub.le-hub--embedded { position: relative; inset: auto; z-index: auto; max-width: none; height: 100%; }
+/* …and it ignores the GO bar's full-screen offset (v2-gobar.css sets `bottom` on .le-hub; relative, it would lift the hub) */
+:root body .le-hub.le-hub--embedded { bottom: auto; }
+/* the menu's panel runs under the bar: the hub's own body scrolls, and its footer (the Shredder's play row) stays above the bar */
+html[data-gobar] body .le-hub.le-hub--embedded { padding-bottom: var(--gobar-h); }
+.le-hub--embedded > .le-hub-head { justify-content: flex-end; padding-top: 6px; }

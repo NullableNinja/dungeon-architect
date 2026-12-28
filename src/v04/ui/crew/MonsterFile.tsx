@@ -34,7 +34,7 @@ import { mergerMoment } from '../reward/moments';
 import { withReward } from '../reward/store';
 import { Preview } from '../Unlocks';
 import type { Act } from '../act';
-import { BUST, MonsterTile } from './MonsterTile';
+import { MonsterTile, portraitCrop } from './MonsterTile';
 import { CrewIcon } from './Popover';
 import { monsterRarity } from '../../engine/recruit';
 import { capNoteOf, mergeFor, nameOf, num, postingOf, RARITY_LABEL, rosterRows, type MergePlan, type Row } from './model';
@@ -90,7 +90,7 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
     </div>
     <header className="fl-head" onPointerDown={e => { swipe.current = e.clientX; }}
       onPointerUp={e => { const s = swipe.current; swipe.current = null; if (s !== null && Math.abs(e.clientX - s) > 50) go(e.clientX < s ? 1 : -1); }}>
-      <span className="fl-polaroid" data-r={rarity}><PersonnelClip /><span className="fl-photo"><MonsterSprite look={m.look} type={m.type} style={BUST} /></span><span className="fl-lv">Lv {m.level}</span></span>
+      <span className="fl-polaroid" data-r={rarity}><PersonnelClip /><span className="fl-photo"><MonsterSprite look={m.look} type={m.type} style={portraitCrop(m.look, 1)} /></span><span className="fl-lv">Lv {m.level}</span></span>
       <div className="fl-id">
         <h3 className="fl-name">{nameOf(m)}<button type="button" className="fl-icon fl-renamebtn ds-press" data-file-rename aria-label={`Rename ${nameOf(m)}`} onClick={() => { setSheet(null); setTab('overview'); setRenameAsk(n => n + 1); }}><CrewIcon name="pen" /></button></h3>
         <p className="fl-meta">{monsterText(m.type).name} · {ROLE_NAMES[MONSTERS[m.type].role]} · <span className="cr-rdot" data-r={rarity} aria-hidden="true" />{RARITY_LABEL[rarity]}{personality ? ` · ${personality}` : ''}{path ? ` · ${careerPathName(m.type, path.id)}` : ''}</p>

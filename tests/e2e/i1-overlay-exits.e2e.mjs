@@ -3,7 +3,7 @@
 // then left by each of the three ways in turn; after each exit no aria-modal dialog may remain on screen.
 // An overlay that a new stream adds belongs in OVERLAYS, so the rule is checked for it too.
 import { readFileSync } from 'node:fs';
-import { SAVE_KEY, button, dismissAway, dismissTip, expect, mainNav, selectRoom, test } from './session.mjs';
+import { PREVIEW, SAVE_KEY, button, dismissAway, dismissTip, expect, mainNav, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 
@@ -49,7 +49,17 @@ const OVERLAYS = {
     return page.getByRole('dialog', { name: 'Town directory' });
   },
   Wallet: async page => { await page.locator('.ds-hud .ds-coin').first().tap(); return page.getByRole('dialog', { name: 'Wallet' }); },
+  // E3 (audit P-01): preview only, under the "New in preview" menu. Back steps out one level (to that menu), so only
+  // Town and the scrim must leave nothing modal (NESTED below).
+  'Live events': async page => {
+    if (!PREVIEW) return null;
+    await page.locator('.pv-fab').tap();
+    await page.locator('.pv-row', { hasText: 'Live events' }).tap();
+    return page.locator('.pv-sheet .le-hub--embedded');
+  },
 };
+/** Overlays opened from a parent sheet: Back closes them and returns to the parent, which is the rule. */
+const NESTED = new Set(['Live events']);
 
 /** The three exits the rule names. */
 const EXITS = {
@@ -67,16 +77,19 @@ for (const [name, open] of Object.entries(OVERLAYS)) {
     await expect(mainNav(page)).toBeVisible();
     await dismissAway(page);
     await calm(page);
-    for (const [exit, leave] of Object.entries(EXITS)) {
+    for (const exit of Object.keys(EXITS)) {
       await calm(page);
       const dialog = await open(page);
-      if (!dialog) { test.info().annotations.push({ type: 'skip', description: `${name}: not on this build's Town` }); return; }
+      if (!dialog) { test.info().annotations.push({ type: 'skip', description: `${name}: not in this build` }); return; }
       await expect(dialog, `${name} opens`).toBeVisible();
+      let by = exit;
       if (exit === 'scrim' && !(await page.locator('.ds-scrim:not(.is-under)').last().isVisible().catch(() => false))) {
-        test.info().annotations.push({ type: 'note', description: `${name}: a full screen, no scrim` });
-        await EXITS.Back(page);
-      } else await leave(page);
+        test.info().annotations.push({ type: 'note', description: `${name}: a full screen, no scrim; Back instead` });
+        by = 'Back';
+      }
+      await EXITS[by](page);
       await expect(dialog, `${exit} closes ${name}`).toBeHidden();
+      if (NESTED.has(name) && by === 'Back') { await EXITS.Town(page); continue; } // back to its parent, which Town then closes
       await expect.poll(() => openModals(page), { message: `nothing modal left after ${exit} on ${name}` }).toEqual([]);
     }
   });

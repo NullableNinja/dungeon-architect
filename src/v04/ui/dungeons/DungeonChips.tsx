@@ -19,7 +19,7 @@ import { play } from '../sound';
 import { StaffingPlanLazy as StaffingPlan } from '../lazyScreens'; // S3: the plan's own chunk (it renders nothing until opened)
 import { TempAgency } from '../TempAgency';
 import { DirectorChair } from '../Directors';
-import { DivisionSwitcher } from '../Divisions';
+import { DivisionList } from '../Divisions';
 import { MarketIntelChip } from '../siteVisit/Liaison';
 import { ProjectsChip } from '../results/Projects';
 import { GoalsStrip, type HomeLink } from '../AwayGoals';
@@ -84,12 +84,12 @@ export function DungeonChips({ company, act, d, raidNo, total, isFrontier, now, 
       {featureOn('flatHires') && <Suspense fallback={null}><RefillChip company={company} act={act} n={d.n} /></Suspense>}
       {isUnlocked(company, 'remodel') && <Chip label="Remodel" value={raidHere ? 'Locked: raid on' : `${permitsLeft(d)} permits`} disabled={raidHere} onClick={onRemodel}
         attrs={{ 'data-dchip': 'remodel', 'data-remodel-open': true, 'aria-label': raidHere ? 'Remodel: locked during the raid' : undefined }} />}
-      {moreN > 0 && <Chip label="More" value={`${moreN} tools`} dot={moreDot} onClick={() => setSheet(sheet === 'more' ? null : 'more')} attrs={{ 'data-dchip': 'more', 'aria-expanded': sheet === 'more' ? 'true' : 'false', 'aria-controls': `dtools-${d.n}` }} />}
+      {moreN > 0 && <Chip label="More" value={`+${moreN}`} dot={moreDot} onClick={() => setSheet(sheet === 'more' ? null : 'more')} attrs={{ 'data-dchip': 'more', 'aria-expanded': sheet === 'more' ? 'true' : 'false', 'aria-controls': `dtools-${d.n}` }} />}
     </div>
     <div ref={box} id={`dtools-${d.n}`} className="s2-dchips" role="group" aria-label={`Dungeon ${d.n}: more tools`} data-more-tools hidden={sheet !== 'more'} style={{ flexWrap: 'wrap', display: sheet === 'more' ? undefined : 'none' }}>{more}</div>
     <StaffingPlan company={company} act={act} variant="none" open={sheet === 'plan'} onClose={close} />
     <Drawer open={sheet === 'chair'} onClose={close} title={`Director’s Chair · Dungeon ${d.n}`}><DirectorChair company={company} act={act} n={d.n} /></Drawer>
-    <Drawer open={sheet === 'divisions'} onClose={close} title="Divisions"><DivisionSwitcher company={company} act={act} /></Drawer>
+    <Drawer open={sheet === 'divisions'} onClose={close} title="Divisions"><DivisionList company={company} act={act} /></Drawer>{/* S5 (audit B47): rows, text off the art */}
     <Drawer open={sheet === 'goals'} onClose={close} title="Goals"><GoalsStrip company={company} act={act} onHome={link => { close(); onHome(link); }} /></Drawer>
     {levels && <Drawer open={sheet === 'expand'} onClose={close} title="Expand Dungeons"><BuildingExpand company={company} act={act} building="dungeons" name="Dungeons" /></Drawer>}
     {sheet === 'buyout' && <Drawer open onClose={close} title="Investor Buyout" wide><Suspense fallback={null}><SilentPartners company={company} act={act} onNotice={() => {}} onDone={close} /></Suspense></Drawer>}

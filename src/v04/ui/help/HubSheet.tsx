@@ -17,7 +17,8 @@ import { Icon } from '../system/primitives';
 import { runStep, stepTarget } from './runStep';
 import { openEvents } from '../liveEvents/store';
 import { useMusicRoute } from '../music/cues';
-import { introAllows } from '../../engine/intro/progress';
+import { introActive, introAllows, introBeat } from '../../engine/intro/progress';
+import { INTRO_SKIP_EVENT, SKIP_COPY, TOUR_STEP, TOUR_STEPS } from '../../engine/intro/layerCopy'; // E6 (audit A05): Skip tour lives here
 import { whatNext, type WhatNext } from './whatNext';
 import type { HelpMenuProps } from './HelpMenu';
 import './hub.css';
@@ -56,11 +57,21 @@ export function HelpHub(p: HelpMenuProps & { onClose: () => void; onMoved: () =>
     </label>
     {!q.trim() && note && <p className="hh-note" data-strength-note>{note.line}</p>}
     {!q.trim() && showNext && <NextCard answer={answer} onRun={run} />}
+    {!q.trim() && introActive(p.company) && <TourRow company={p.company} onSkip={() => { p.onClose(); window.dispatchEvent(new Event(INTRO_SKIP_EVENT)); }} />}
     <Suspense fallback={null}>
       <HubMoreLazy company={p.company} q={q} quick={p.quick} onQuick={p.onQuick} onGo={t => { p.onClose(); p.go(t); }} onRule={page => { p.onClose(); p.onHandbook(page); }}
         onHandbook={() => { p.onClose(); p.onHandbook(); }} onMoved={p.onMoved} onAtoZ={() => { p.onClose(); p.onAtoZ(); }} onSettings={() => { p.onClose(); p.onSettings(); }} />
     </Suspense>
   </div>;
+}
+
+/** E6 (the lead's audit A05): the walkthrough's progress and its Skip, here instead of a pill floating over the HUD. */
+function TourRow({ company, onSkip }: { company: HelpMenuProps['company']; onSkip: () => void }) {
+  const beat = introBeat(company);
+  const n = beat === 'done' ? TOUR_STEPS : TOUR_STEP[beat];
+  return <button type="button" className="hh-more-row ds-press" data-intro-skip onClick={onSkip}>
+    <span><b>{SKIP_COPY.chip}</b><small>{SKIP_COPY.menu.replace('{n}', String(n)).replace('{total}', String(TOUR_STEPS))}</small></span><Icon name="next" />
+  </button>;
 }
 
 /** The big answer: what to do, why, what it costs, and one button. */
