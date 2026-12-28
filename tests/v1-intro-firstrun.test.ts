@@ -12,6 +12,8 @@ import { coachSelectors, introRaidChrome, introSelectors } from '../src/v04/ui/i
 import { goTaskOf, runGoTask } from '../src/v04/ui/shell/GoBar';
 import { hire } from '../src/v04/engine/actions';
 import { defendState } from '../src/v04/ui/defend';
+import { boardSpeeds } from '../src/v04/ui/RaidView';
+import { BATTLE_SPEEDS, defaultBattleSpeed } from '../src/v04/ui/raid/battleSpeed';
 
 const fresh = () => markIntro(newPlayerCompany('first-run'), BEAT_CARDS.premise);
 const ids = (c: CompanyState) => dueCoaches(c).map(m => m.id);
@@ -21,6 +23,16 @@ const afterRaid1 = () => markIntro(introSync(finishRaid(introSync(startRaid(fres
 
 beforeEach(() => { setFeature('intro', true); setFeature('acts', false); });
 afterEach(() => { setFeature('intro', null); setFeature('acts', null); });
+
+describe('the board at 1×, battles at 2× (the lead\'s correction, Tommy: "1× is daunting" in battle)', () => {
+  it('the walkthrough locks the board\'s speeds to 1× only; battles keep 1/2/4 and default to 2×', () => {
+    const c = afterRaid1();
+    expect(boardSpeeds(c)).toEqual([1]);
+    expect(boardSpeeds(skipIntro(c))).toEqual([1, 2, 4]); // after the walkthrough (a skip opens everything) the board's speeds open again
+    expect(BATTLE_SPEEDS).toEqual([1, 2, 4]);
+    expect(defaultBattleSpeed(undefined)).toBe(2);
+  });
+});
 
 describe('1× for the whole walkthrough', () => {
   it('Speed is hidden and 2× / 4× closed at every beat; the old "Tap 2×" mark is gone; after the walkthrough they open', () => {
