@@ -11,8 +11,12 @@ import type { HubId } from '../../town/hub';
 
 /** Where a level's requirement is shown: the engine's own words, or the deepest Head Office clear it needs. */
 export type LevelRequirement = string | { clear: number } | null | undefined;
-/** One row of the levels table (docs/92 "The table"): what the level opens, what it costs, how long it takes. */
-export interface BuildingLevelRow { level: number; unlocks: readonly FeatureId[]; cost: number; requires?: LevelRequirement; timerMs: number }
+/**
+ * One row of the levels table (docs/92 "The table"): what the level opens, what it costs, how long it takes. H1 h1-049
+ * (BL2 copy, the lead's text), all optional: the level's name (`title`, "Talent Agency", on the Lv chip and the card),
+ * its "Opens …" line (`opens`) and one line of flavour (`flavour`) for the moment the player commits the gold.
+ */
+export interface BuildingLevelRow { level: number; unlocks: readonly FeatureId[]; cost: number; requires?: LevelRequirement; timerMs: number; title?: string; opens?: string; flavour?: string }
 export type UpgradeCheck = { ok: true } | { ok: false; reason: string };
 /** The building slice (docs/92 "Engine contract"). */
 export interface BuildingSlice { level: number; upgrading?: { to: number; doneAt: number } }
