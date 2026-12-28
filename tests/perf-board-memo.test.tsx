@@ -27,7 +27,8 @@ function shaped(shape: ShapeId): CompanyState {
  * The board as markup, minus inline styles (the frame loop writes transforms into the live DOM) and the landing ring (a
  * hop that ends leaves it for 700 ms: board state, which a freshly mounted board has no history for).
  */
-const plain = (html: string) => html.replace(/ style="[^"]*"/g, '').replace(/<div class="bs-ring" aria-hidden="true"><\/div>/g, '');
+// The landing ring (and S5's paper dust inside it) is a moment after a hop, not board state: dropped from both sides.
+const plain = (html: string) => html.replace(/ style="[^"]*"/g, '').replace(/<div class="bs-ring" aria-hidden="true">(?:<span class="ld-dust"[^>]*>(?:<i><\/i>)*<\/span>)?<\/div>/g, '');
 
 function raidProps(c: CompanyState, at: number, extra: Partial<BoardStageProps> = {}): BoardStageProps {
   const d = dungeonOf(c, 3), r = c.raid!;

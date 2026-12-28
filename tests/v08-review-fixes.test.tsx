@@ -57,13 +57,15 @@ describe('I-1: no temps, talents or mergers before their department opens', () =
     expect(stationedIn(dungeonOf(moved, 2)).length).toBeGreaterThan(0);
     expect(tempCount(dungeonOf(moved, 1), moved)).toBe(0);
     expect(isUnlocked(moved, 'temp_agency')).toBe(false);
+    // The lead (2026-12-28): the Dungeons page no longer suggests relocating a team (never move crew out of a staffed,
+    // supervised branch); relocating by hand stays in Staffing, and the engine's move is unchanged.
     const html = renderToStaticMarkup(<HomeScreen company={c} act={act} focus={2} />);
-    expect(html).toContain('Relocate team from');
-    expect(html).not.toMatch(/temps/i);
-    // Open agency: temps backfill and the subtitle says so.
+    expect(html).not.toContain('Relocate team from');
+    expect(html).not.toContain('data-relocate');
+    // Open agency: temps backfill when the move is made.
     const openC = opened(c);
     expect(tempCount(dungeonOf(relocateTeam(openC, 1, 2, 0), 1), openC)).toBeGreaterThan(0);
-    expect(renderToStaticMarkup(<HomeScreen company={openC} act={act} focus={2} />)).toContain('temps cover the old desks');
+    expect(renderToStaticMarkup(<HomeScreen company={openC} act={act} focus={2} />)).not.toContain('Relocate team from');
   });
 
   it('Get Stronger offers no temps or Strategy Board node while those departments are closed', () => {

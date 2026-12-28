@@ -3,7 +3,7 @@
 // project, 360×640 in the small one), with nothing pushed off screen; the whole-board view and its way back; the
 // boss-room plates keeping their text inside the box and under the stops; the Classic board in the same layout.
 import { readFileSync } from 'node:fs';
-import { button, dismissAway, expect, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
+import { button, dismissAway, expect, featureOn, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const SETTINGS_KEY = 'dungeon-architect:v04:settings';
@@ -18,7 +18,7 @@ async function load(page, { board = 'diorama' } = {}) {
   const doors = button(page, /^open the doors$/i);
   await doors.waitFor({ timeout: 20_000 });
   await doors.tap();
-  for (const name of [/^got it$/i, /^skip tip$/i, /^skip$/i, /^continue$/i]) { const b = button(page, name).first(); if (await b.isVisible().catch(() => false)) await b.tap(); }
+  for (const name of [/^got it$/i, /^skip tip$/i, /^skip$/i, /^continue$/i]) { const b = button(page, name).first(); if (await b.isVisible().catch(() => false)) await b.tap({ timeout: 2_000 }).catch(() => {}); } // DEMO-1 (v0.36.7): session.mjs's speaker locator handler may press Continue first
   await expect(page.locator('.v5-raid .v5-board-viewport')).toBeVisible();
 }
 /** The board's height on screen, above the control row, as a share of the viewport; and what else must stay on it. */
@@ -157,6 +157,17 @@ test('C8-01: a raid pop-up covers the whole-board button', async ({ app }) => {
   await backToWhereItWas(page); // GO bar (K1): the game opens to the Town; GO resumes the raid, Dungeons shows the statement
   const doors = button(page, /^open the doors$/i);
   if (await doors.isVisible({ timeout: 5_000 }).catch(() => false)) await doors.tap();
+  if (featureOn('raidCalm')) {
+    // docs/96 (the lead): the Card Shrine is compact cards in the action zone, so nothing covers the board; the zone sits
+    // below it and the whole-board button stays itself
+    const zone = page.locator('[data-calm-cards]');
+    await expect(zone).toBeVisible({ timeout: 20_000 });
+    const z = await zone.boundingBox(), board = await page.locator('.v5-board-wrap').boundingBox();
+    expect(z.y, 'the cards sit below the board').toBeGreaterThanOrEqual(board.y + board.height - 1);
+    const onZoom = await page.locator('[data-board-zoom]').evaluate(el => { const r = el.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!top && el.contains(top); });
+    expect(onZoom).toBe(true);
+    return;
+  }
   await expect(page.locator('.v5-overlay').first()).toBeVisible({ timeout: 20_000 });
   const zoom = page.locator('[data-board-zoom]');
   await expect(zoom).toHaveCount(1);

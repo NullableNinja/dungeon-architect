@@ -129,8 +129,28 @@ describe('switch off: the raid as before', () => {
   });
 });
 
-// docs/96 with S2: the Red Tape choices on the board are S2's nudgeChoices (tests/s2-board-choices.test.tsx); S7's
-// redTapeChoices and its two tests dropped on the merge, as S7 asked.
+describe('docs/96 with S2: the Red Tape choices on the board', () => {
+  it('one choice per way the roll can go, on its landing tile, tagged; a bend says it costs one Red Tape', async () => {
+    const { redTapeChoices } = await import('../src/v04/ui/raid/boardChoices');
+    const { nudgeLandings } = await import('../src/v04/engine/forkChoice');
+    const base = load('raid-roll');
+    const c = { ...base, raid: { ...base.raid!, redTape: 3, turn: 1, pendingRoll: 3 } } as unknown as CompanyState;
+    const landings = nudgeLandings(c);
+    const choices = redTapeChoices(c);
+    expect(landings.length).toBeGreaterThan(1); // the seeded die: keep plus at least one bend
+    expect(choices.length).toBeGreaterThan(0);
+    expect(new Set(choices.map(x => x.tile)).size).toBe(choices.length); // one tap per tile
+    for (const ch of choices) {
+      expect(ch.tag.length).toBeGreaterThan(0);
+      if (ch.nudge !== 0) expect(ch.tag).toMatch(/· 1 tape$/); else expect(ch.tag).not.toMatch(/1 tape/);
+      expect(ch.label).toMatch(/lands on /);
+    }
+  });
+  it('no raid: no choices', async () => {
+    const { redTapeChoices } = await import('../src/v04/ui/raid/boardChoices');
+    expect(redTapeChoices({ ...mid(), raid: undefined } as unknown as CompanyState)).toEqual([]);
+  });
+});
 
 describe('docs/96 with S5: gold hides, a change floats from the band', () => {
   it('"+N gold" rises from the status band when gold changes (S5\'s GoldFloat, placed in the band)', () => {
@@ -146,4 +166,34 @@ describe('docs/96 with S5: gold hides, a change floats from the band', () => {
       expect(f.getAttribute('aria-hidden')).toBe('true');
     } finally { vi.useRealTimers(); }
   });
+});
+
+describe('docs/96 (the lead): a card choice takes the action zone, never a sheet over the board', () => {
+  const mountWith = async (c: CompanyState, act: (fn: (x: CompanyState) => CompanyState) => void) => {
+    await reactAct(async () => { root.render(<RaidView company={c} act={act as never} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />); await new Promise(res => setTimeout(res, 0)); });
+  };
+  for (const [fixture, stage] of [['raid-pick', 'pick'], ['raid-memo', 'memo'], ['raid-build', 'build']] as const) {
+    it(`${stage}: compact cards in the zone; a tap opens one in place, a second tap takes it; the board stays visible`, async () => {
+      const c = load(fixture);
+      expect(c.raid!.stage).toBe(stage);
+      const taken: ((x: CompanyState) => CompanyState)[] = [];
+      await mountWith(c, fn => { taken.push(fn); });
+      expect(q('.v5-sheet-overlay')).toBeNull(); // no sheet over the board
+      expect(q('.v61-build')).toBeNull();
+      expect(q('.v5-board-wrap')).toBeTruthy();
+      const zone = q('[data-calm-cards]')!;
+      expect(zone).toBeTruthy();
+      expect(q('.v5-roll')).toBeNull(); // the cards are the action zone
+      const cards = [...zone.querySelectorAll<HTMLButtonElement>('[data-calm-card]')];
+      expect(cards.length).toBeGreaterThanOrEqual(2); expect(cards.length).toBeLessThanOrEqual(3);
+      const i = cards.findIndex(b => b.getAttribute('aria-disabled') !== 'true');
+      reactAct(() => { cards[i]!.click(); });
+      expect(cards[i]!.getAttribute('aria-checked')).toBe('true');
+      expect(q('[data-calm-take]')!.textContent).toMatch(/^(Teach|Sign|Sign off): /);
+      const before = taken.length;
+      reactAct(() => { cards[i]!.click(); });
+      expect(taken.length).toBe(before + 1); // the second tap takes it
+      expect(taken.at(-1)!(c).raid?.stage ?? 'done').not.toBe(stage);
+    });
+  }
 });
