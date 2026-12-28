@@ -15367,6 +15367,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Gates: tsc 0; replay, polish, expand and pkgA unit 42 passed; e2e pkga, replay, dungeons-first and a11y on phone, small and small740: 56 passed. [Work log](worklogs/claude/20261228-claude-s6-057.md).
 
 
+<!-- change: 20261228-claude-s6-058 -->
+### 20261228-claude-s6-058 — S6: the Dungeons title fits at 360 (caption under the name); the four chips fit one line (Q3, lead)
+- Date: 2026-12-28 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, Q3. Q3 found "Vault Division II" overflowing at 360.
+- Measured on v022-40h D16 at 360×640: the name needed 134 px in a 106 px slot, because the caption sat beside it.
+- dungeonsfirst.css (system/**):
+  - `.df-name` stacks the caption under the name (flex-direction column), still inside the 44 px header. The name now gets 216 px (216 of 216 at 360; 246 of 246 at 390).
+  - The same shot showed More cut off at the row's edge at 360. Chips now shrink (flex 0 1 auto, min-width 0, a minmax(0, 1fr) column) and use 6 px side padding under 380 px. The scroll-only rules are gone (the row no longer scrolls).
+- DungeonChips: More shows "+N" (was "N tools").
+- Budgets: built CSS 723,745 vs 723,758 before (−13 B). No JS growth (one shorter string).
+- Gates: v1-replay-action and lint 53 passed. [Work log](worklogs/claude/20261228-claude-s6-058.md).
 <!-- change: 20261228-claude-h1-050 -->
 ### 20261228-claude-h1-050 — Best forward: "Bring your stars" (bringStars), the Ready read scores it, GO's post-clear step
 - Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's flow decision Q2-087.

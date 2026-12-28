@@ -2,12 +2,12 @@
    The board's diorama is untouched (docs/78 §3.6): these rules dress only what sits around and over it. Tokens only,
    with the kit's names where the app has them (system.css, theme09.css); the K1 kit's aliases fall back here. */
 .v5-raid {
-  --s2-room: var(--surface-room, var(--v9-page));
+  --s2-room: var(--surface-room);
   --s2-folder: var(--surface-folder, var(--v9-manila));
   --s2-ink: var(--ink-strong, var(--v9-ink));
   --s2-ink-2: var(--text-2, var(--ds-text-2));
   --s2-on-dark: var(--text-on-dark, var(--ds-on-dark));
-  --s2-edge: var(--edge-dk, var(--tint-ink));
+  --s2-edge: var(--edge-dk);
 }
 
 /* ---- line 0: back · title · wallet · menu ---- */
@@ -24,7 +24,7 @@
 
 /* ---- lines 1 and 2: one cream panel, the party over the alarm ---- */
 .v6-raid-mode .v5-raid > .s2-hud-party { margin: 0; border-radius: var(--r-card) var(--r-card) 0 0; background: var(--s2-room); box-shadow: var(--lift-1); }
-.v6-raid-mode .v5-raid > .s2-hud-alarm { margin-top: -6px; padding: 0 var(--s2) var(--s1); border-radius: 0 0 var(--r-card) var(--r-card); background: var(--s2-room); color: var(--s2-ink); box-shadow: var(--lift-1), inset 0 1px 0 var(--s2-edge); }
+.v6-raid-mode .v5-raid > .s2-hud-alarm { margin-top: -6px; padding: 0 var(--s2) var(--s1); border-radius: 0 0 var(--r-card) var(--r-card); background: var(--s2-room); color: var(--s2-ink); }
 .v5-raid .s2-party { display: flex; grid-template-columns: none; align-items: center; gap: var(--s2); min-height: 52px; padding: 6px var(--s2); background: none; box-shadow: none; color: var(--s2-ink); }
 .v5-raid .s2-party .rr-party-heroes { flex: none; grid-column: auto; grid-row: auto; }
 .s2-goal { flex: 1; min-width: 0; display: grid; gap: 1px; }
@@ -58,7 +58,7 @@
 .s2-choice-opt > b { font: 800 var(--t-body)/1.15 var(--f-body); }
 
 /* ---- the first-raid card: a folder on the board ---- */
-.v5-raid .v5-intro.s2-first { position: absolute; left: var(--s2); right: var(--s2); top: var(--s2); bottom: var(--s2); z-index: 30; display: block; text-align: left; color: var(--s2-ink); pointer-events: none; }
+.v5-raid .v5-intro.s2-first { position: absolute; left: var(--s2); right: var(--s2); top: var(--s2); z-index: 30; text-align: left; color: var(--s2-ink); pointer-events: none; }
 .s2-first-card { max-height: 100%; overflow: auto; overscroll-behavior: contain; display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card);
   background: var(--s2-folder); color: var(--s2-ink); box-shadow: var(--lift-3); pointer-events: auto; }
 .s2-first-head { display: grid; gap: 2px; }
@@ -156,8 +156,6 @@
 .v5-raid .s2-coin { display: inline-flex; align-items: center; gap: 3px; min-height: var(--tap); padding: 0 2px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .s2-plus { display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--r-pill); background: var(--gold-frame, var(--role-reward)); color: var(--s2-ink); box-shadow: inset 0 -2px 0 var(--gold-frame-dk, var(--role-reward-ink)); }
 .s2-plus .ds-i, .s2-plus svg { width: 12px; height: 12px; }
-.v5-raid .s2-odds[data-odds='long'] { color: var(--role-danger-ink); }
-.v5-raid .s2-odds { padding: 2px 6px; font-size: var(--t-caption); letter-spacing: 0; white-space: nowrap; }
 
 /* ---- round 3 (I1 notes): kit primary, role-coloured odds, the compact first-raid card, the toast below the HUD ---- */
 /* Roll wears K1's primary: the older paper button's face, stitch and clip are switched off on this one button */
@@ -182,7 +180,7 @@
 .s2-first-party > span:last-child { display: grid; min-width: 0; }
 .s2-first-party small { font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--s2-ink-2); }
 .s2-first-faces { display: flex; }
-.s2-first-faces > * { width: 36px; height: 36px; margin-right: -8px; border-radius: 50%; overflow: hidden; background: var(--surface-card); box-shadow: 0 0 0 2px var(--die-cut); }
+.s2-first-faces > * { width: 32px; height: 32px; margin-right: -8px; border-radius: 50%; overflow: hidden; background: var(--surface-card); box-shadow: 0 0 0 2px var(--die-cut); }
 .s2-first-faces > *:last-child { margin-right: 0; }
 .s2-first-odds { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .s2-first-odds li { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 28px; padding: 0 var(--s2); border-radius: var(--r-chit); background: color-mix(in srgb, var(--surface-card) 70%, transparent); font: 700 var(--t-caption)/1.2 var(--f-body); }
@@ -196,7 +194,6 @@
 /* K1 (the lead, Q3, 2026-12-27): the Incident Report's party title wraps to two lines instead of truncating. */
 .v5-raid .s2-first h2 { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; font-size: var(--t-title); line-height: 1.1; }
 .s2-first-party small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; } /* Q3: a 4-hero line wraps, its HP stays in view */
-.s2-first-faces > * { width: 32px; height: 32px; }
 .s2-first-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .v5-raid .s2-first-odds { display: flex; flex: 1; min-width: 0; flex-wrap: wrap; gap: 4px; }
 .v5-raid .s2-first-odds > li { min-height: 26px; padding: 2px 8px 2px 3px; gap: 4px; }
@@ -210,7 +207,6 @@
   box-shadow: 0 4px 0 var(--role-action-edge), 0 6px 12px var(--v2-oxblood-35); font: 400 var(--t-v2-btn)/1 var(--f-brush); }
 .v6-raid-mode .v5-raid .s2-dock .v5-roll.k-btn--primary .s2-roll-sub { font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--v2-cream-92); }
 .s2-board-host { display: contents; }
-.v5-raid .s2-chip[data-hint] small { color: var(--role-select); font-weight: 900; }
 /* the clamped premise: the vertical space is border, not padding, so a fourth line never shows through it */
 .v5-raid .s2-first .vg-premise { padding-block: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
 .v6-raid-mode .v5-raid .s2-dock .v5-roll[data-starting] .s2-roll-sub { color: var(--s2-ink-2); }
