@@ -10810,6 +10810,35 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-101 -->
+### 20261228-claude-demo1-101 — v0.36.5: version bump (the lead's order)
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On top of demo1-100 (09aa4c42).
+- Version 0.36.4 → 0.36.5. Nothing else changes.
+- Gates on 09aa4c42:
+  - tsc 0; bake 0.
+  - vitest 4458 passed, 0 failed.
+  - Live e2e on phone, small and small740: 306 passed, 9 skipped, 0 failed (26.9 min, nothing else running). H1's raid-loop guard passed at 360×740 and 390×844; it runs once, on the phone project.
+  - LONG two-sides: 36 passed.
+  - Bundle: entryJs 563,295; liveJs 874,178; allJs 970,256.
+- Q3's raid repro is in the work log.
+- Next round (v0.36.6): I1 round 65; H1 24d15623 (h1-045 with the Ready fix, h1-046); E6 6247122a with its board-only clamp; S2 9e42f2aa (s2-055, the a11y:251 fix).
+- [Work log](worklogs/claude/20261228-claude-demo1-101.md).
+
+<!-- change: 20261228-claude-demo1-100 -->
+### 20261228-claude-demo1-100 — v0.36.5 round: H1 e430ff56 (h1-038 re-applied with h1-042 + the raid-loop guard), I1 b55769e9 (rounds 63–64), A1 c5872b52 (#169–#172)
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). Local branch v0365-wip on 97ede13f (v0.36.4: vitest 4409/0, live e2e 298/5/0 on three projects).
+- Merged:
+  - H1 e430ff56: it merges v1-build 0d20bc10, so it re-applies h1-038 hardened (overlayPrimary.ts, GoBar, the tests, the perf runner line) and adds tests/e2e/h1-raid-loop-guard.e2e.mjs, h1-039..041 and h1-043.
+  - I1 b55769e9: S3 bulk hire and the room sheet, K1 k1-072..077, S5 4f750a8c, H1 b1dc2c36.
+  - A1 c5872b52: #169–#172, Tommy approved. Art data is identical to A1's side; bake --check exits 0.
+- Conflicts:
+  - V04App.tsx: H1's buildingsCore-only import kept. I2's `registerBuildingGates({ on: buildingsOn, extra: buildingExtra })` moved to the end of engine/buildings.ts, so the gates register when the lazy table loads. main.tsx is H1's exact line (tests/h1-buildings-lazy reads it), and the table stays out of the entry (h1-040/043). Off: never loaded, and gateOpen stays true.
+  - v1-site-visit and v2-site-visit-meta-ui: I1's side (S5's latest).
+  - fromEngine.ts: the same 'events' exclusion on both sides; A1's comment taken.
+- Switches: the seven live; buildingLevels P. Version still 0.36.4 until the lead asks.
+- Ledger: every id of all four parents present.
+- Evidence: tsc 0; bake 0. Full gates (incl. H1's raid-loop guard) and Q3's repro are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-100.md).
+
 <!-- change: 20261227-claude-demo1-099 -->
 ### 20261227-claude-demo1-099 — v0.36.4: the release record (312ec4b9), A1 e6a67bdb (R2G fixes), I1 8e8fa7bf (small740 e2e project), version 0.36.4
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). On top of demo1-098. The bump was the lead's order.
@@ -13955,6 +13984,32 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; vitest 4332 passed, 0 failed.
   - Preview phone e2e on I2's 617c6276 with this patch: 95 passed, 2 skipped, 2 failed (was 13). Both are S7's Town specs: town:119 (the Blacksmith card's ready "Expand · 70.0K" is docs/92's rule) and town:135 (a Notice Board card shows in D1). Reported.
   - [Work log](worklogs/claude/20261227-claude-h1-039.md).
+<!-- change: 20261227-claude-h1-040 -->
+### 20261227-claude-h1-040 — Building levels: the table is a lazy chunk (entry −2.1 KB); the entry keeps only the slice and no-op hooks
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's follow-up (building levels added about 2.7 KB to the entry).
+  - New `engine/buildingsCore.ts` is the entry's part: ids, slice reads, repair, the tick, `dueUpgrade` and a registry.
+  - `buildings.ts` (the table, prices, rules, the grandfather rule and GO's two building tasks) is a lazy, preview-only chunk that registers itself. It re-exports the core, so every existing import keeps working.
+  - unlocks, save, newPlayer, nextTask, simulate and V04App import the core; their hooks are no-ops with no table.
+  - main.tsx loads the table before the first render only while `buildingLevels` is on, so repair always has it.
+  - Small edits outside my files: scripts/live-chunks.mjs (K1's) adds `buildingLevels` to PREVIEW_ONLY; perf-budget-bundle (Q3's) keeps buildings.ts out of the entry.
+- Evidence:
+  - entryJs 556,330 → 554,211 gzip (−2,119); liveJs 828,497 → 826,346.
+  - New tests/h1-buildings-lazy.test.ts. tsc 0; vitest 4332 passed, 0 failed, plus the new tests.
+  - Normal e2e both sizes 193 passed, 3 skipped, 0 failed.
+  - Preview phone e2e on this branch: the same 20 failures as before the change (cec56423). This branch lacks the integration's preview fixes.
+  - [Work log](worklogs/claude/20261227-claude-h1-040.md).
+<!-- change: 20261227-claude-h1-041 -->
+### 20261227-claude-h1-041 — Building levels: Q2's re-tuned pots (held gold), and the sim's new company gets the slice
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's top priority (I2's re-apply failed only Q2's LONG guard on the old pots).
+  - levels.json pots and minutes now equal Q2's fixture (Q2-082 f62aa406). Requirements are unchanged.
+  - New `seedBuildings` (buildingsCore) gives a new company the slice while the switch is on. It is used by newPlayerCompany, the sim's `simulate`, and tools/sim/marcus `drive`, which before bought nothing.
+  - GO's overlay lookup also finds `.k-btn--primary` (K1).
+  - Q2's guard and fixture are taken unchanged from claude/v1-q2.
+- Evidence:
+  - Q2's guard LONG: 8/8 in today's economy and 8/8 with the ship config (econV2 and currencyMerge). Fast guards pass.
+  - tsc 0; vitest 4336 passed, 0 failed; LONG_GUARDS 62/62.
+  - Phone e2e (normal build) was run after the push and reported.
+  - [Work log](worklogs/claude/20261227-claude-h1-041.md).
 
 <!-- change: 20261227-claude-v1-s2-047 -->
 ### 20261227-claude-v1-s2-047 — S2/R2 (lead's ruling): the Big Call waits while the overlay queue's modal lane holds anything; its countdown and the autopilot's pick never run unseen
@@ -14236,6 +14291,37 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: the new tests/a1-fit-crop-callers; tsc 0; vitest 4,306 passed, 0 failed; bundle entry 555,454 / 575,000 (+60 B). Captures: `worklogs/claude/20261227-claude-v1-a1-040-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-040.md).
 - v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
+
+<!-- change: 20261227-codex-bl2-building-copy-001 -->
+### 20261227-codex-bl2-building-copy-001 — BL2 wording for 24 building upgrades
+- Date 2026-12-27 UTC. Actor Codex. Branch `codex/bl2-building-copy` from `claude/v1-a1`. Scope [BL2 copy table](docs/proposals/bl2-copy.md).
+- Verified all six buildings at levels 2–5 against H1. Longest title, Opens, Flavour and Done memo are 18, 58, 61 and 86 characters, within the brief's limits. Claude owns content wiring. [Work log](worklogs/codex/20261227-codex-bl2-building-copy-001.md).
+
+<!-- change: 20261227-codex-town-building-level-adapter-001 -->
+### 20261227-codex-town-building-level-adapter-001 — Shared BL1 Town art intake
+- Date: 2026-12-27 UTC. Actor: Codex. Added optional BL1a and BL1b sidecars to the stock Town processor and library validator for the art in doc 94.
+- Verified that the absent-sidecar path preserves all 105 original Town processor inputs and registrations, and that reference sidecars register all 58 new paths. [Work log](worklogs/codex/20261227-codex-town-building-level-adapter-001.md).
+
+<!-- change: 20261227-codex-town-bl1b-001 -->
+### 20261227-codex-town-bl1b-001 — Paint Blacksmith, Head Office and Notice Board level upgrades
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/town-bl1b` into `claude/v1-a1`.
+- Delivered six new Town art variants covering Lv 3–4 and Lv 5 for the Blacksmith, Head Office, and Notice Board. The existing Lv 1–2 stage remains available.
+- The stock Town processor emitted 34 files. Strict BL1b, the scoped outline bake and check, and the ledger guards passed. [Art review](docs/proposals/bl1b-building-facades.webp) · [Work log](worklogs/codex/20261227-codex-town-bl1b-001.md).
+
+<!-- change: 20261227-codex-town-bl1a-001 -->
+### 20261227-codex-town-bl1a-001 — BL1a Town building facades
+- Date: 2026-12-27 UTC. Actor: Codex. Delivered Dungeons, Monster Mixer and Tavern’s Lv 3–4 and Lv 5 facade stages per doc 94. The original A1 facades remain the Lv 1–2 artwork.
+- Stock Town compilation, scoped outline bake and check, and strict validation passed for 24 source/runtime layers and six registrations. [Work log](worklogs/codex/20261227-codex-town-bl1a-001.md).
+
+<!-- change: 20261227-codex-row2-fix-batch-001 -->
+### 20261227-codex-row2-fix-batch-001 — R2F Foundry, Hold Line, Gems and classified folder
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Topic `codex/row2-fix-batch` into A1.
+- Doc 94 fixes the two day-10 competitor portraits, the Gems resource icon, and the Bestiary classified folder. Four existing runtime keys were regenerated, with strict PS4 and PS5, UI-kit and Bestiary validation and the 667-sprite outline check passing.
+- [Work log](worklogs/codex/20261227-codex-row2-fix-batch-001.md) and [contact sheet](docs/proposals/row2-r2f-contact.webp).
+
+- v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
+
 
 <!-- change: 20261227-codex-row2-fallback-art-001 -->
 ### 20261227-codex-row2-fallback-art-001 — Repaint the fallback adventurers, skills and boss scenes
@@ -14520,10 +14606,131 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - playwright.config.mjs: `small740` (360×740) beside phone and small. The compact Town is held until S7 lazy-loads it. Entry JS 557,866 (unchanged).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,400 passed, 0 failed; e2e phone + small + small740 298 passed, 0 failed, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-065.md).
+
+<!-- change: 20261227-claude-v1-s3-060 -->
+### 20261227-claude-v1-s3-060 — bulk hire back with tiers live (plain hires: common and uncommon); Mixer coach targets; GO-bar double offset removed
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead's ruling on Tommy's question. Adds an opt-in `plain` to bulk.ts (the default is unchanged) and `mixer-hire` and `mixer-recruit` targets for E6. Gates: tsc 0; vitest 4,405 passed, 0 failures; crew, a11y, town and staffing-drag e2e 30/30; captures at 390×844 and 360×740. [Work log](worklogs/claude/20261227-claude-v1-s3-060.md).
+
+<!-- change: 20261227-claude-v1-k1-072 -->
+### 20261227-claude-v1-k1-072 — The unlock memo, paced (the lead's ruling for Tommy): one building per memo, never repeated, the rest taught in place and kept in "New"
+- Date: 2026-12-27 UTC. Actor: Claude (K1), leading.
+- **What changed:** new engine/unlockQueue.ts (`memoPick`, `queueRest`, `contextDue`, `queueSkipped`). The memo's Show me is a link and Got it stays secondary (GO is the one red button). Everything, A to Z opens on "New" (every unread department), and the Menu row counts them.
+- **Why:** Show me used to file only its own row, so the memo came back once per department.
+- **Tests:** k1-unlock-queue 10/10; e2e k1-unlock-memo replays the eight-unread save; captures at 390×844 in docs/audits/k1-072-unlock-memo. The V04App wiring is k1-073.
+- **Gates:** tsc 0; vitest 4410 passed, 0 failed; e2e 146 + 4 passed (k1-*, tabs, a11y, first-session, dungeons-first, nav-depth, town, qa-v011, pkga, results, crew). k1-gobar-layout lengthens the memo in-page now that a memo carries at most two departments.
+- [Work log](worklogs/claude/20261227-claude-v1-k1-072.md).
+
+<!-- change: 20261227-claude-v1-k1-073 -->
+### 20261227-claude-v1-k1-073 — V04App (lead-owned): the unlock memo's pacing and in-context teaching wired to engine/unlockQueue.ts
+- Date: 2026-12-27 UTC. Actor: Claude (K1). One memo per moment (start, Town, raid end, or a building on arrival); opening a memo queues the rest; Skip tour queues silently; Show me files the whole memo; A to Z's New wired. v10-guidance's V04App case follows the ruling. [Work log](worklogs/claude/20261227-claude-v1-k1-073.md).
+
+<!-- change: 20261227-claude-v1-k1-074 -->
+### 20261227-claude-v1-k1-074 — The guidance queue gets a quiet hold for E6's post-clear period; the unlock memo's Got it is its one primary again (h1-038 reverted)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's notes on the approved memo plan. `setGuideQuiet(reason, on)` holds every queued surface (memos, explainers, tours, tips, the shift report, the away sheet). Tests: k1-guide-quiet 4/4; vitest 4414 passed, 0 failed; e2e 19 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-074.md).
+
+<!-- change: 20261227-claude-v1-k1-075 -->
+### 20261227-claude-v1-k1-075 — V04App (lead-owned): the unlock memo, the first paycheck and the shift report wait out the quiet period
+- Date: 2026-12-27 UTC. Actor: Claude (K1). `calm` and `shiftCalm` include `!useGuideQuiet()`; no memo moment is spent while quiet. [Work log](worklogs/claude/20261227-claude-v1-k1-075.md).
+
+<!-- change: 20261227-claude-v1-k1-076 -->
+### 20261227-claude-v1-k1-076 — GO owns the only red: the Blacksmith's Equip best (and Forge upgrade) and the Bestiary's Claim / Claim all are gold
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's request from A1's captures. GearScreen Equip best uses `buy`; gear.css `[data-red] .g6-btn.primary` and bestiary.css `.b-primary` use the kit's gold tokens. v1-s4-gear's one-call check follows the colour. k1-one-primary adds both screens; the new checks fail on the old code.
+- **Gates:** tsc 0; vitest 4414 passed, 0 failed; e2e live (k1-one-primary, a11y, tabs, town) 90 passed; preview k1-one-primary 8/8. [Work log](worklogs/claude/20261227-claude-v1-k1-076.md).
+
+<!-- change: 20261227-claude-v1-i1-066 -->
+### 20261227-claude-v1-i1-066 — I1: S3 3f91a0ad (bulk hire back) and K1 b1e3c264 (paced unlock memo, quiet hold, GO owns the only red) merged; K1's +1,056 entry accepted by the lead as a one-off
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- No conflicts. Entry JS 559,026 (+1,160). The headroom left is reserved: more growth needs a matching trim.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,420 passed, 0 failed; e2e phone + small + small740 304 passed, 0 failed, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-066.md).
+
+<!-- change: 20261227-claude-h1-042 -->
+### 20261227-claude-h1-042 — Re-land h1-038 without the raid render loop: GO mirrors only a settled, painted popup or takeover
+- Date: 2026-12-27 UTC. Actor: Claude (H1). URGENT from the lead and Q3: a render loop in raids, live in v0.36.2 (rolled back; DEMO-1 reverts h1-038 for v0.36.3). For v0.36.4.
+  - Cause, reproduced with Q3's runner on cea69fb2 (360×740, fresh): the Champion intro's takeover painted and unmounted every ~35 ms (the s2-044 loop, fixed by S2's s2-048). h1-038's GO mirrored each paint, so `data-gobar-slim` and the layout flipped every time, which kept the loop alive. Reverting h1-038 alone stopped it.
+  - Fix in `overlayPrimary.ts`:
+    - only a painted `aria-modal` popup or takeover counts, after it has stayed painted 150 ms, and it is dropped at once when it closes;
+    - the lane is read in an effect, not in render, and state is set only on a real change;
+    - a GO tap while one is painted runs its primary, even before GO's line settles.
+- Evidence:
+  - New render-count tests in tests/h1-go-overlay.test.tsx (they failed before): 50 unpainted ask/let-go cycles leave GO "in-raid" with at most 2 GoBar renders (was 200); a painted surface flapping every 30 ms never flips GO; a tap inside the settle window goes to the surface.
+  - Q3's runner with only this fix on cea69fb2: fresh 8 taps, 147 raid steps, no stall (it stalled before). On this branch: fresh 8 taps, 168 raid steps.
+  - tsc 0; vitest 4407 passed, 0 failed; e2e both sizes 197 passed, 3 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-042.md).
+<!-- change: 20261227-claude-h1-043 -->
+### 20261227-claude-h1-043 — Building levels stay lazy on v1-ui: the later callers read the core or the registry
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on I1's hold of h1-040: on claude/v1-ui cea69fb2, four new static importers put buildings.ts back in the entry (entry 557,746 → 558,721).
+  - `ladderClassesOpen` and `heroRosterBonus` (no table) move to buildingsCore; S5's ladder gate and the hero roster import the core.
+  - The registry gains `can`, `next` and `cardLine`. E6's walkthrough mark and S7's Town cards read it, with neutral answers before the table loads.
+- Evidence:
+  - perf-budget-bundle passes (buildings.ts stays out of the entry); entryJs 555,930.
+  - The lazy test's source check covers the four callers.
+  - tsc 0; vitest 4407 passed, 0 failed; e2e both sizes 197 passed, 3 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-043.md).
+<!-- change: 20261227-claude-h1-044 -->
+### 20261227-claude-h1-044 — h1-038 re-applied with h1-042 over the v0.36.3 revert; an e2e release guard for the raid render loop
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's instructions for v0.36.4.
+  - Merge 8c59219b brings in claude/v1-build 0d20bc10 (DEMO-1's revert of 1cfd6cee). The conflicts (overlayPrimary.ts, GoBar.tsx, h1-go-overlay test) resolve to h1-038 plus h1-042.
+  - The perf-budget runner's `overlay-primary` tap, which the merge alone would have dropped, is restored.
+  - Every h1-038 file is checked identical to the pre-merge head.
+  - New tests/e2e/h1-raid-loop-guard.e2e.mjs, at 360×740 and 390×844, starting on the fresh fixture one win short of clearing D1 so it meets the Champion raid. During every raid moment the GO bar and its slim flag must flip fewer than 5 times a second, and Roll dice must sit above the GO bar.
+- Evidence:
+  - The guard fails on claude/v1-ui cea69fb2 (the v0.36.2 loop) at both sizes, and passes 3/3 here.
+  - tsc 0; vitest 4413 passed, 0 failed; e2e both sizes 199 passed, 5 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-044.md).
+
+<!-- change: 20261227-claude-v1-k1-077 -->
+### 20261227-claude-v1-k1-077 — The memo's Got it secondary (GO inert behind it); k1-one-primary's Statement repointed to a loss (S5's won banner); the loss fix is gold
+- Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's notes and S5's change. The memo carries no red and always shows Got it. The Statement's `.pa-fix-primary` takes the kit's gold (tokens only, statementFix.css).
+- **Gates:** tsc 0; vitest 4414 passed, 0 failed; e2e (k1-one-primary, k1-unlock-memo, results, a11y, first-session) 28 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-077.md).
+
+<!-- change: 20261227-claude-v1-s3-061 -->
+### 20261227-claude-v1-s3-061 — the room sheet staffs in place: hire for this room, move here inline, apply at once with Undo (no Save); no "Tavern" in hire copy
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The lead's rulings on Tommy's question. Rewrites `StaffPicker` in ManageDrawer.tsx (S2 told) and moves stale "Hire at the Tavern" copy to the Monster Mixer across 15 files. Gates: tsc 0; vitest 4,410 passed, 0 failures (s3-room-sheet 5/5); e2e 47 passed, 1 skipped; captures at 390×844 and 360×740. [Work log](worklogs/claude/20261227-claude-v1-s3-061.md).
+
+<!-- change: 20261227-claude-v1-s5-068 -->
+### 20261227-claude-v1-s5-068 — S5: the raid-won moment, part 1: a won raid is confetti and a banner above GO (no statement to dismiss); loss, clear, first raid and b2 keep the statement
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- quietWin + WinBanner (in the Statement chunk); tapping the banner opens the statement; rank-up, Petty Cash, rare drops and new stars ride as its highlight. typecheck 0; vitest 4,407 passed, 0 failed; e2e phone 59 + small 5 passed. Entry +236, all JS +774 (flagged). [Work log](worklogs/claude/20261227-claude-v1-s5-068.md).
+
+<!-- change: 20261227-claude-v1-s5-069 -->
+### 20261227-claude-v1-s5-069 — S5: the raid-won captures (won banner, loss statement) at 390×844, for Tommy
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The lead accepted part 1, and its +774 B all-JS overage as a one-off. Images in worklogs/claude/20261227-claude-v1-s5-069-shots/. [Work log](worklogs/claude/20261227-claude-v1-s5-069.md).
+
+<!-- change: 20261227-claude-v1-i1-067 -->
+### 20261227-claude-v1-i1-067 — I1: H1 b1dc2c36 (lazy building table), K1 1564025c, S3 2d914a22 (room sheet in place) and S5 4f750a8c (raid-won part 1) merged; k1-gobar-sticky taps the win banner
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Entry JS 557,319 (−1,707), all JS +3,086 (the lead accepted). S5's -070 to -074 are held. The e2e Performance review case follows S5's win banner, as pkga.e2e does.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,441 passed, 0 failed; e2e phone + small + small740 301 passed plus k1-gobar-sticky 6/6 after the fix, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-067.md).
+<!-- change: 20261227-claude-v1-a1-046 -->
+### 20261227-claude-v1-a1-046 — A1: #170 R2F, #171/#172 BL1 Town stages (wired behind buildingLevels) and #169 BL2 copy merged
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), on Tommy's direct instruction relayed by the lead. Branch `claude/v1-a1`, fast-forward on top of e6a67bdb / 6119da1b (not rewritten). **Not published; held for Tommy.**
+- Merged claude/v1-build (24fae257: the building-levels engine), then #170, #171, #172 and #169.
+- #170 R2F passes docs/94:
+  - the Foundry PS4 walk_1 has its lit forge back;
+  - the Hold Line PS5 walk_1 lower wall has a call-centre desk;
+  - stat-gems is magenta, not Soul teal;
+  - folder_classified is a legible CONFIDENTIAL stamp;
+  - #178's wide Foundry and Hold Line panels are untouched (#170 changes only the portrait stages).
+- BL1: all 12 stages keep the master's canvas, ground line, door, sign and part names exactly. `stageArtId` (town/buildings.ts) draws `-l3` at Lv 3–4 and `-l5` at Lv 5 on the street, card and Directory, only through `h.lv`, which `buildingLevels` alone sets. S7 has the one-line change for the compact hero (`cardArt.ts`). kit/expand/fromEngine.ts now excludes the Events hub from BuildingId, which fixed tsc after the merge.
+- #169: docs/proposals/bl2-copy.md, 24 rows, all within the length limits; two possible Notice Board puns are flagged to the lead.
+- Evidence:
+  - processor: no anomalies; bake --check 667/667;
+  - every validator PASS (Town, BL1a and BL1b strict; PS4/PS5/portrait strict);
+  - tsc 0; vitest 4,413 passed, 0 failed (new tests/a1-town-stages.test.tsx);
+  - phone e2e (390×844 + 360×640): 197 passed, 3 skipped, 0 failed; 360×740: 98 passed, 2 skipped;
+  - bundle gzip: entry 563,178 / 575,000, liveJs 872,568 / 950,000, allJs 965,322 / 1,100,000;
+  - captures: `worklogs/claude/20261227-claude-v1-a1-046-shots/`.
+  - [Work log](worklogs/claude/20261227-claude-v1-a1-046.md).
 <!-- change: 20261227-claude-v0363-live-001 -->
 ### 20261227-claude-v0363-live-001 — v0.36.3 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.3 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages c92d7523 (bundle index-k3lvP7kA.js) after 90 s. Live phone smoke: 1 failed 196 passed 1 passed .
+
+<!-- change: 20261227-claude-v0364-live-001 -->
+### 20261227-claude-v0364-live-001 — v0.36.4 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.4 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 7899cae0 (bundle index-DL0iVAOe.js) after 80 s. Live phone smoke: 298 passed .
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -14958,3 +15165,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 6d629fb02208862e6be9e397ad86903212b1ca25 (tree 3268be5eadadd7f54f9eeccc3cfb70a1fd17813c) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check,  tests ( skipped), phone smoke /. Previous deployment 7d663aa5.
 - Milestone: Row 2 remainder (21 PRs) + R2G fixes, 360x740 tests, Events facade
 - Evidence: [work log](worklogs/claude/20261227-claude-v0364-publish-001.md); live verification follows.
+
+<!-- change: 20261227-claude-v0365-publish-001 -->
+### 20261227-claude-v0365-publish-001 — Publish v0.36.5 to GitHub Pages
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.5 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 0e0f603efc939c4e06439451d431212c50abf70b (tree 79e4d2e0641fda33c6b68081fecc4a1513270409) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check,  tests ( skipped), phone smoke /. Previous deployment 7899cae0.
+- Milestone: Raid-won banner, paced unlock memos, quiet period, bulk hire, room-sheet staffing, one red button, GO mirrors pop-ups safely, building-level art
+- Evidence: [work log](worklogs/claude/20261227-claude-v0365-publish-001.md); live verification follows.

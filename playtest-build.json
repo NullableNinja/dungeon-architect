@@ -1,12 +1,12 @@
 {
-  "version": "0.36.4",
-  "milestone": "Row 2 remainder (21 PRs) + R2G fixes, 360x740 tests, Events facade",
+  "version": "0.36.5",
+  "milestone": "Raid-won banner, paced unlock memos, quiet period, bulk hire, room-sheet staffing, one red button, GO mirrors pop-ups safely, building-level art",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "6d629fb02208862e6be9e397ad86903212b1ca25",
-  "sourceTree": "3268be5eadadd7f54f9eeccc3cfb70a1fd17813c",
+  "sourceCommit": "0e0f603efc939c4e06439451d431212c50abf70b",
+  "sourceTree": "79e4d2e0641fda33c6b68081fecc4a1513270409",
   "automatedTests": { "passed": , "total": , "skipped": , "phoneSmoke": "/" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "7d663aa5"
+  "previousDeployment": "7899cae0"
 }
