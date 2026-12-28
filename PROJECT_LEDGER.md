@@ -15780,3 +15780,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (E6 session), the lead's audit bugs and H1 h1-051.
 - No floating tour pill: Skip tour sits in the Menu, the raid menu and the premise card. A coach target counts only with its centre on screen and not under fixed chrome. Head Office shows from b5 and the Blacksmith from the clear. With flatHires off, the post-clear step is GO, then Hire, with no free-commons talk. docs/95 is updated.
 - Evidence: tsc 0; vitest 4612 passed / 0 failed; A12 checked in the preview build (scrolled 500 px, the line moves to GO); entry +145, CSS −115; e2e 329 passed, plus 1 board-layers load flake that passes alone (4/4). [Work log](worklogs/claude/20261228-claude-v1-e6-051.md).
+
+<!-- change: 20261228-claude-v1-i1-078 -->
+### 20261228-claude-v1-i1-078 — I1: the audit fixes merged (E3 P-01, E4b P-05, S3 A13, K1 B13/B33/B46, S5 B47, S6 360 title, E6 A05/A12/A26), plus H1, S7 and v1-build; overlay exits cover Live events
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- raidHud.css re-merged three-way to keep S2's rules. RaidView combines S7's band ticker and Big Call with S5's props. Entry JS 562,965 (+620). All CSS 152,666 (+189; S5 and E3 asked to trim).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,649 passed, 0 failed; e2e 367 passed, with 2 intermittent S2 board specs (they pass alone and in a second full phone run, 125/0); a11y ×3 63 passed; preview overlay exits 24/24. [Work log](worklogs/claude/20261228-claude-v1-i1-078.md).
