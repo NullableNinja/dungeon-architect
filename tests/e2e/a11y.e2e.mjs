@@ -239,6 +239,19 @@ test('UX pass 2: the Big Call card under Auto-continue passes axe, keeps focus a
   await expect(card).toHaveCount(0);
   await dismissAway(page);
   await resumeRaid(page); // GO bar: a saved raid opens on the Town and GO resumes it (a no-op with the tab bar)
+  if (featureOn('raidCalm')) {
+    // docs/96 (the lead): under calm the Big Call is chosen on the board: its prompt line counts down, the corridors are the targets
+    const prompt = page.locator('[data-big-call-calm]');
+    await expect(prompt).toBeVisible();
+    await expect(prompt).toContainText('This fork decides the raid');
+    await expect(prompt).toContainText(/Autopilot takes its pick in \d s/);
+    await expect(card).toHaveCount(0);
+    await clearOfRaidControls(page);
+    await checkHere(page, `${info.project.name} Big Call (calm)`);
+    await tapSize(page.locator('.bs-tap.fork-option'));
+    await expect(prompt).toBeHidden({ timeout: 15_000 }); // unattended play never stalls: autopilot takes its pick
+    return;
+  }
   await expect(card).toBeVisible();
   await expect(card.locator('[data-big-call-timer]')).toBeVisible();
   await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-big-call]'))).toBe(true);
