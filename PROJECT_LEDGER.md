@@ -15343,3 +15343,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s5-082 -->
 ### 20261228-claude-v1-s5-082 — S5: the CEO two-phase Site Visit spec is deterministic under load (4× fight, every banner recorded as it mounts)
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Spec only. Phone: 3/3 with --repeat-each=3 --workers=3; the whole site-visit spec 6/6. [Work log](worklogs/claude/20261228-claude-v1-s5-082.md).
+
+<!-- change: 20261228-claude-v1-i1-075 -->
+### 20261228-claude-v1-i1-075 — I1: H1 f7c005ad (h1-051: Bring your stars behind flatHires, refilling directly) and S5 26be0548 merged; S3's registerStarRefill hook removed; S2 2b03fed1 held for flaky board e2e
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- main.tsx loses the refill registration, and s3-bring-stars follows h1-051. The Basement stays staffed with flatHires on (emptyDesksIn 0). Entry JS 562,450 (+340).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,616 passed, 0 failed; e2e phone + small + small740 330 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-075.md).
