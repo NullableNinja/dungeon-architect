@@ -15024,3 +15024,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (E6 session). One marked E6 block in RaidView (S2's file).
 - RaidView plays the board at the walkthrough's fastest board speed (1×) without writing the setting; battles keep S2's `battleSpeed` (default 2×) and their Speed button. Merged claude/v1-ui b55769e9, claude/v1-s2, claude/v1-s5 and claude/v1-h1 for the APIs the package uses.
 - Evidence: tsc 0; vitest 4502 passed / 0 failed; v1-intro-firstrun 12 passed. [Work log](worklogs/claude/20261227-claude-v1-e6-040.md).
+
+<!-- change: 20261228-claude-v1-s2-055 -->
+### 20261228-claude-v1-s2-055 — S2 (the board, the lead's queue): the camera fills its stage (calm's tall board); a sticker sits outside its tile button; the board is inert under a fight; board speeds 1× / 2× with 2× ≤ 1.6× the 1× pace
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Clears preview a11y:144 on S7's calm board and the a11y:251 flake. [Work log](worklogs/claude/20261228-claude-v1-s2-055.md).

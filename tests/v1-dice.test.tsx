@@ -23,23 +23,24 @@ describe('rollTiming', () => {
   it('×1: throw 200 + tumble 400, land at 600, the face holds 350 ms before the first step', () => {
     expect(rollTiming(1, { hand: true })).toEqual({ throwMs: 200, tumbleMs: 400, landAt: 600, hopAt: 950 });
   });
-  it('×2 and ×4 divide by speed, but the landed face always shows for at least 150 ms', () => {
-    const x2 = rollTiming(2, { hand: true }), x4 = rollTiming(4, { hand: true });
-    expect(x2.landAt).toBe(300);
-    expect(x2.hopAt - x2.landAt).toBe(175);
-    expect(x4.landAt).toBe(160); // the throw's floor (60 ms) + the tumble (100 ms)
-    expect(x4.hopAt - x4.landAt).toBe(150);
-    for (const sp of [1, 2, 3, 4, 8]) expect(rollTiming(sp).hopAt - rollTiming(sp).landAt).toBeGreaterThanOrEqual(150);
+  it('the board 2× is no more than 1.6× the 1× pace (the lead), and the landed face always shows for at least 150 ms', () => {
+    const x1 = rollTiming(1), x2 = rollTiming(2);
+    expect(x2.landAt).toBe(375); // 125 + 250: 600 / 1.6
+    expect(x2.hopAt - x2.landAt).toBe(219); // 350 / 1.6
+    expect(x1.hopAt / x2.hopAt).toBeLessThanOrEqual(1.6 + 1e-9);
+    expect(rollTiming(4)).toEqual(x2); // no board 4×: an old setting paces like 2×
+    for (const sp of [1, 2, 4]) expect(rollTiming(sp).hopAt - rollTiming(sp).landAt).toBeGreaterThanOrEqual(150);
   });
   it('autopilot rolls play the same animation at their speed (no instant landing); reduced motion: the face alone for 400 ms', () => {
     expect(rollTiming(4)).toEqual(rollTiming(4, { hand: true }));
     expect(rollTiming(4).landAt).toBeGreaterThan(0);
     expect(rollTiming(1, { hand: true, reduced: true })).toEqual({ throwMs: 0, tumbleMs: 0, landAt: 0, hopAt: 400 });
   });
-  it('the hero steps tile by tile: about 180 ms a tile at ×1, a visible step at every speed', () => {
+  it('the hero steps tile by tile: about 180 ms a tile at ×1, 2× no more than 1.6× faster', () => {
     expect(stepMs(1)).toBe(180);
-    expect(stepMs(2)).toBe(90);
-    expect(stepMs(4)).toBe(60);
+    expect(stepMs(2)).toBe(113);
+    expect(stepMs(1) / stepMs(2)).toBeLessThanOrEqual(1.6);
+    expect(stepMs(4)).toBe(stepMs(2));
   });
 });
 
