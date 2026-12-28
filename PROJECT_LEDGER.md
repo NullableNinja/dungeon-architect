@@ -15900,6 +15900,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Captures at 390×844 and 360×740.
 - typecheck 0; vitest 0 failed; all CSS −175, entry JS +29. [Work log](worklogs/claude/20261228-claude-v1-s5-089.md).
 
+<!-- change: 20261228-claude-v1-s5-090 -->
+### 20261228-claude-v1-s5-090 — lead-owned: `redesignC: P` in engine/features.ts (docs/98), its own commit
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The switch every redesign C step ships behind; nothing reads it yet. typecheck 0. [Work log](worklogs/claude/20261228-claude-v1-s5-090.md).
+
 <!-- change: 20261228-claude-e3-040 -->
 ### 20261228-claude-e3-040 — E3: liveEvents.css gives back its CSS (−439 gzip all-CSS): dead pre-kit rules dropped, P-01 rules folded into one (I1, CSS reserve)
 - Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
