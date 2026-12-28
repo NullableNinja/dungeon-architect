@@ -10,7 +10,7 @@ import type { CompanyState } from '../../engine/company';
 import {
   PREMISE, SKIP_COPY, STORY_MEMO, TOUR_STEP, TOUR_STEPS, BEAT_CARDS, cardDue, coachLine, dueCoaches, introActive, introBeat, type CoachMark,
 } from '../../engine/intro';
-import { bindIntro, introMark, introSelectors, introSkip } from './api';
+import { bindIntro, coachSelectors, introMark, introSkip } from './api';
 import './raidHooks'; // registers the walkthrough's rule with S2's raid chrome hook, once S2's hooks are merged
 import { useGuideTurn } from '../guide/queue';
 import { DisplayHeading, KitButton, Panel } from '../kit';
@@ -56,7 +56,7 @@ export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
     </div>}
     {premise && <PremiseCard onDefend={() => { introMark(BEAT_CARDS.premise); onDefend(); }} onSkip={() => setSkipping(true)} />}
     {story && <StoryMemo onContinue={() => introMark(BEAT_CARDS.story)} />}
-    {coaches.length > 0 && turn && !skipping && <CoachBubble key={coaches.map(m => m.id).join('|')} marks={coaches} lines={coaches.map(m => coachLine(company, m))} />}
+    {coaches.length > 0 && turn && !skipping && <CoachBubble key={coaches.map(m => m.id).join('|')} marks={coaches} lines={coaches.map(m => coachLine(company, m))} selectors={coaches.map(m => coachSelectors(company, m.target))} />}
     {skipping && <SkipSheet onYes={() => { setSkipping(false); introSkip(); }} onNo={() => setSkipping(false)} />}
   </div>, document.body);
 }
@@ -143,9 +143,9 @@ function useTargetBox(groups: readonly (readonly string[])[]): { index: number; 
  */
 const PROMPT_CARDS = ['[data-coach="raid.open-doors"]', '[data-coach="raid.first-card"]'];
 
-function CoachBubble({ marks, lines }: { marks: readonly CoachMark[]; lines: readonly string[] }) {
+function CoachBubble({ marks, lines, selectors }: { marks: readonly CoachMark[]; lines: readonly string[]; selectors: readonly (readonly string[])[] }) {
   const blocker = useTargetBox([PROMPT_CARDS]);
-  const found0 = useTargetBox(marks.map(m => introSelectors(m.target)));
+  const found0 = useTargetBox(selectors);
   const found = blocker ? null : found0;
   const mark = found ? marks[found.index]! : null;
   const line = found ? lines[found.index]! : '';

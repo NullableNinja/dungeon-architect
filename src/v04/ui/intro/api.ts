@@ -33,12 +33,28 @@ export const ROOM_COACH_IDS: Partial<Record<CoachTarget, readonly string[]>> = {
 export const INTRO_ALIASES: Partial<Record<CoachTarget, readonly CoachTarget[]>> = { 'town-mixer': ['town-tavern'] };
 /** Plain CSS for targets a room marks without `data-intro` (S3's Mixer page). */
 export const ROOM_SELECTORS: Partial<Record<CoachTarget, readonly string[]>> = {
-  'mixer-recruit': ['[data-mixer] #mx-recruit [data-candidate]'],
+  'mixer-recruit': ['[data-mixer] #mx-recruit [data-candidate] .v4-buy:not([disabled])', '[data-mixer] #mx-recruit [data-candidate]'], // the Hire button first (tapping only the card hired nobody)
+  'room-fill': ['.v6-staff-picker .v6-picker-head .v4-secondary:not([disabled])'], // ManageDrawer (no hook of its own)
+  'room-save': ['.v6-staff-picker > .v4-primary:not([disabled])'], // a direct child (the "Move X here" button sits in .ux2-move)
+  'go-hire': ['nav.k-gobar .k-gobar-go[data-go="intro-hire"]'], // GO's walkthrough task (engine/intro/go.ts)
+  'go-post': ['nav.k-gobar .k-gobar-go[data-go="intro-post"]'],
+  'go-might': ['nav.k-gobar .k-gobar-go[data-go="intro-might"]'],
+  'go-defend': ['nav.k-gobar .k-gobar-go[data-go="defend"]'], // GO is Defend: the next raid
   'go-bar': ['nav.k-gobar .k-gobar-go[data-go="expand:blacksmith"]'], // K1's GO bar, only while its top row is H1's Blacksmith expansion (docs/92)
 };
 export const introSelectors = (target: CoachTarget): string[] =>
   [target, ...(INTRO_ALIASES[target] ?? [])].map(t => `[data-intro="${t}"]`)
     .concat((ROOM_COACH_IDS[target] ?? []).map(id => `[data-coach="${id}"]`), ROOM_SELECTORS[target] ?? []);
+/**
+ * A mark's selectors for this company. The empty room is found from the save (the board tags every room's tap target
+ * `data-post="room:<tile>"`, not whether it is empty): Dungeon 1's first empty minion room. Every other target is fixed.
+ */
+export function coachSelectors(c: CompanyState, target: CoachTarget): string[] {
+  if (target !== 'empty-room') return introSelectors(target);
+  const d1 = (c.division && c.division !== 'hq' ? c.divisions?.hq ?? [] : c.dungeons).find(d => d.n === 1);
+  const tile = d1 ? Object.entries(d1.rooms).find(([, staff]) => staff.length === 0)?.[0] : undefined;
+  return tile === undefined ? introSelectors(target) : [...introSelectors(target), `[data-post="room:${tile}"]`];
+}
 /** All of a target's selectors as one CSS selector list (tests and e2e). */
 export const introSelector = (target: CoachTarget) => introSelectors(target).join(', ');
 

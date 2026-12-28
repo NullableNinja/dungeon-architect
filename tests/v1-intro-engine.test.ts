@@ -72,7 +72,7 @@ describe('switch on', () => {
     c = introSync(finishRaid(c, true));
     expect(introBeat(c)).toBe('b2');
     expect(cardDue(c, 'results')).toBe(true);
-    expect(introAllows(c, 'speed_2x')).toBe(true);
+    expect(introAllows(c, 'speed_2x')).toBe(false); // the lead (2026-12-27): 1× for the whole walkthrough
     expect(introTabVisible(c, 'town')).toBe(false);
     c = markIntro(c, BEAT_CARDS.results);
     expect(introBeat(c)).toBe('b4');
@@ -163,7 +163,7 @@ describe('switch on', () => {
   it('a stale coach mark is dropped once its beat has passed', () => {
     let c = markIntro(fresh(), BEAT_CARDS.premise);
     c = playRaid(c, true); // b1.roll never closed
-    expect(dueCoach(c)).toBeNull();
+    expect(dueCoach(c)?.id).toBe('b2.go'); // its own beat's line (no dead end after raid 1), not the stale Roll line
     expect(coachDue(c, 'roll')).toBeNull();
   });
 
@@ -236,7 +236,8 @@ describe('slice 2 additions', () => {
     // Tommy's "two sides": the hero side (the adventurers' Tavern) arrives with the Ready prompt.
     expect(introAllows(c, 'town_heroes')).toBe(true);
     expect(dueCoach(c)?.id).toBe('b11.heroes');
-    expect(dueCoach(markIntro(c, 'b11.heroes'))).toBeNull();
+    expect(dueCoach(markIntro(c, 'b11.heroes'))?.id).toBe('b11.go'); // no dead end after the clear: GO is Dungeon 2
+    expect(dueCoach(markIntro(markIntro(c, 'b11.heroes'), 'b11.go'))).toBeNull();
   });
 });
 
