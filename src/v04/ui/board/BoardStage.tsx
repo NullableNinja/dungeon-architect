@@ -504,9 +504,11 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       setCovered(!!st && !!sheet && sheet.height > 0 && sheet.top < st.bottom - 8);
     };
     const raf = requestAnimationFrame(check);
-    document.addEventListener('scroll', check, { capture: true, passive: true });
+    // The sheet slides in (an animation fires no scroll or resize): measure again as each animation or transition ends.
+    const evs = ['scroll', 'animationend', 'transitionend'] as const;
+    for (const e of evs) document.addEventListener(e, check, { capture: true, passive: true });
     window.addEventListener('resize', check);
-    return () => { cancelAnimationFrame(raf); document.removeEventListener('scroll', check, { capture: true }); window.removeEventListener('resize', check); };
+    return () => { cancelAnimationFrame(raf); for (const e of evs) document.removeEventListener(e, check, { capture: true }); window.removeEventListener('resize', check); };
   }, [spotlight, view]);
   useLayoutEffect(() => {
     const el = box.current; if (!el) return;
