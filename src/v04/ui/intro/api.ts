@@ -20,6 +20,7 @@ export const introTarget = (target: CoachTarget): { 'data-intro': CoachTarget } 
  * they need no `introTarget`. Tried in this order after `data-intro`; the first visible match wins.
  */
 export const ROOM_COACH_IDS: Partial<Record<CoachTarget, readonly string[]>> = {
+  'battle-speed': ['battle.speed'], // S2's battle panel Speed (its own speed, the board keeps its pace)
   roll: ['raid.roll'],
   speed: ['battle.speed', 'raid.speed'],
   auto: ['raid.autopilot'], // the dock's mode chip (also `[data-raid-mode-chip]`); never the battle's Speed button
@@ -40,8 +41,13 @@ export const INTRO_ALIASES: Partial<Record<CoachTarget, readonly CoachTarget[]>>
 /** Plain CSS for targets a room marks without `data-intro` (S3's Mixer page). */
 export const ROOM_SELECTORS: Partial<Record<CoachTarget, readonly string[]>> = {
   'mixer-recruit': ['[data-mixer] #mx-recruit [data-candidate] .v4-buy:not([disabled])', '[data-mixer] #mx-recruit [data-candidate]'], // the Hire button first (tapping only the card hired nobody)
+  screen: ['body'], // docs/95: a pop-up that may show on any screen
+  'win-banner': ['[data-win-banner]'], // S5's quiet-win banner
   'room-fill': ['.v6-staff-picker .v6-picker-head .v4-secondary:not([disabled])'], // ManageDrawer (no hook of its own)
   'room-save': ['.v6-staff-picker > .v4-primary:not([disabled])'], // a direct child (the "Move X here" button sits in .ux2-move)
+  'bring-stars': ['[data-bring-stars]'], // S3's action (stub until it lands: then this line simply does not show)
+  'refill-d2': ['[data-refill-desks="2"]'], // S3's Refill desks for Dungeon 2
+  'go-staff': ['nav.k-gobar .k-gobar-go[data-go="staff:2"]'], // H1's post-clear row (h1-045)
   'go-hire': ['nav.k-gobar .k-gobar-go[data-go="intro-hire"]'], // GO's walkthrough task (engine/intro/go.ts)
   'go-post': ['nav.k-gobar .k-gobar-go[data-go="intro-post"]'],
   'go-might': ['nav.k-gobar .k-gobar-go[data-go="intro-might"]'],
@@ -56,6 +62,8 @@ export const introSelectors = (target: CoachTarget): string[] =>
  * `data-post="room:<tile>"`, not whether it is empty): Dungeon 1's first empty minion room. Every other target is fixed.
  */
 export function coachSelectors(c: CompanyState, target: CoachTarget): string[] {
+  // The Mixer: its Hire button before the card (S3 tags the card `data-intro="mixer-recruit"`; a tap on the card hires nobody).
+  if (target === 'mixer-recruit') return [...(ROOM_SELECTORS['mixer-recruit'] ?? []), ...introSelectors(target)];
   if (target !== 'empty-room') return introSelectors(target);
   const d1 = (c.division && c.division !== 'hq' ? c.divisions?.hq ?? [] : c.dungeons).find(d => d.n === 1);
   const tile = d1 ? Object.entries(d1.rooms).find(([, staff]) => staff.length === 0)?.[0] : undefined;

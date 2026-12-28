@@ -10,6 +10,7 @@ import { STARTER_MONSTERS } from '../data';
 import { BEAT_CARDS, BEAT_IDS, COACH_MARKS, beatIndex, coachMark, laterBeat, type BeatCard, type BeatId, type CoachMark, type CoachTarget } from './beats';
 import type { IntroState } from './state';
 import { actsAllows } from '../acts/state'; // C3: the Tavern's act gate
+import { isInterim } from '../firstSession'; // the post-clear sequence: Pip's Interim post made permanent
 import { buildingLevel, buildingsOn, buildingsTable } from '../buildingsCore'; // docs/92: the first expansion's marks (H1 h1-043: the table stays lazy)
 
 // ---------- is the walkthrough running ----------
@@ -224,7 +225,7 @@ export function dueCoaches(c: CompanyState): CoachMark[] {
     && (!battle || BATTLE_TARGETS.has(m.target))); // the lead: a board line never shows over a battle
 }
 /** Coach targets that live in the battle view; every other mark waits while a battle is open. */
-const BATTLE_TARGETS: ReadonlySet<CoachTarget> = new Set<CoachTarget>(['battle']);
+const BATTLE_TARGETS: ReadonlySet<CoachTarget> = new Set<CoachTarget>(['battle', 'battle-speed']);
 /** Marks that belong to the board before a fight: the battle opening closes them for good (they never come back after it). */
 const CLOSED_BY_BATTLE = ['b1c.alarm', 'b1a.trap'] as const;
 /**
@@ -234,7 +235,40 @@ const CLOSED_BY_BATTLE = ['b1c.alarm', 'b1a.trap'] as const;
  */
 const POST_MARKS: ReadonlySet<string> = new Set(['b4.post', 'b4.fill', 'b4.save', 'b4.gopost']);
 const HIRE_MARKS: ReadonlySet<string> = new Set(['b2.go', 'b4.go']);
+
+/**
+ * The post-clear sequence (the lead, 2026-12-28), read from the save so Town-and-back resumes it: 'supervisor' while Pip
+ * is still the Interim; 'stars' while Dungeon 2 has nobody posted; 'crew' until the player hires for it or refills its
+ * desks (the Crew lesson's own marks); then null. Starting Dungeon 2's raid ends the walkthrough, and the sequence with it.
+ */
+export function postClearStep(c: CompanyState): 'supervisor' | 'stars' | 'crew' | null {
+  if (!introActive(c)) return null;
+  const track = hqTrack(c);
+  const d1 = track.find(d => d.n === 1);
+  if (!d1?.cleared) return null;
+  if (!d1.manager || isInterim(d1)) return 'supervisor';
+  const d2 = track.find(d => d.n === 2);
+  if (!d2) return null; // no Dungeon 2 on the track: nothing to staff
+  if (postedUids(d2).length === 0) return 'stars';
+  return marked(c.intro, 'b11.recruit') || marked(c.intro, 'b11.refill') ? null : 'crew';
+}
 function markApplies(c: CompanyState, id: string): boolean {
+  const post = postClearStep(c);
+  if (id === 'b9.pipsup') return post === 'supervisor';
+  if (id === 'b11.stars') return post === 'stars';
+  if (id === 'b11.gostaff') return post === 'stars' || post === 'crew'; // GO's "Staff Dungeon 2" guides both
+  if (id === 'b11.crew' || id === 'b11.recruit' || id === 'b11.refill') return post === 'crew';
+  if (id === 'b9.supervisor') return post !== 'supervisor'; // Collect: once Pip runs the Basement
+  if (post && (id === 'b11.forge' || id === 'b11.heroes' || id === 'b11.go')) return false; // nothing else talks in the sequence
+  // docs/95 Pip's pop-ups with a moment of their own in raid 1 (the board's state says when):
+  if (id === 'b0.pip') return !c.raid && playedIn(hqTrack(c).find(d => d.n === 1)) === 0; // before the first raid
+  if (id === 'b1.levers' || id === 'b1b.after') {
+    const r = c.raid && !c.raid.replay && c.raid.dungeon === 1 ? c.raid : null;
+    const d1 = hqTrack(c).find(d => d.n === 1);
+    if (!r || r.stage !== 'roll' || !d1 || playedIn(d1) > 0) return false; // raid 1, on the board between rolls
+    const fought = r.log.some(l => l.kind === 'minion_room' || l.kind === 'boss');
+    return id === 'b1.levers' ? r.turn >= 1 && !fought : fought; // after the first move, before any fight / after the first fight
+  }
   if (id === 'b11.forge') return buildingsOn() && buildingLevel(c, 'blacksmith') < 2 && (buildingsTable()?.can(c, 'blacksmith', Date.now()).ok ?? false);
   if (id === 'b11.heroes') return actsAllows(c, 'tavern');
   // S5 (E6's first-run c, Town and back): b4's marks show the first whose control is on screen, so back on Dungeons
