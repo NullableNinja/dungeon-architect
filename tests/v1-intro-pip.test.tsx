@@ -68,7 +68,7 @@ describe('the layer hands pop-ups to the speaker card', () => {
     await reactAct(async () => { await new Promise(r => setTimeout(r, 450)); });
     expect(calls).toHaveLength(1);
     expect(calls[0]!.line).toMatchObject({ speakerId: 'pip', name: 'Pip Ledgerworth', role: 'Floor Manager', button: 'Defend the Basement' });
-    expect(calls[0]!.line.line).toMatch(/a party of adventurers just found the Basement/);
+    expect(calls[0]!.line.line).toMatch(/adventurers found the Basement, with one map/);
     expect(calls[0]!.opts.onceKey).toBe('intro:b0.pip');
     await reactAct(async () => { calls[0]!.opts.onDone!(); });
     expect(company.intro!.marks).toContain('b0.pip');

@@ -15229,3 +15229,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (E6 session), for I1.
 - s2-054 is removed as in DEMO-1's 9df7cdb3. RaidView matches v1-ui's apart from the centred doors. progress.ts keeps S5's POST/HIRE marks and `postClearStep`. The e2e specs and session.mjs are v1-ui's; k1-gobar-sticky is K1's.
 - Evidence: tsc 0; vitest 4592 passed, plus one v10-navigation load flake (22/22 on its own). [Work log](worklogs/claude/20261228-claude-v1-e6-046.md).
+
+<!-- change: 20261228-claude-v1-e6-047 -->
+### 20261228-claude-v1-e6-047 — b0.pip trimmed to two sentences (the lead)
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session).
+- "Pip Ledgerworth, Floor Manager. Uh oh: adventurers found the Basement, with one map, three torches and no appointment." beats.ts, docs/95 and the pip test are updated.
+- Evidence: tsc 0; vitest intro and s5 101/101; e2e 318 passed / 9 skipped / 0 failed (covers e6-046). [Work log](worklogs/claude/20261228-claude-v1-e6-047.md).

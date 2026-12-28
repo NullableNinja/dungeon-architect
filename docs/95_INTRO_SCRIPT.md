@@ -18,7 +18,7 @@
 
 | Id | Kind | Line | Button / target |
 |---|---|---|---|
-| `b0.pip` *(new)* | pop-up, after the Act 1 card | Pip Ledgerworth, Floor Manager. Uh oh: a party of adventurers just found the Basement. One map, three torches, no appointment. | **Defend the Basement** |
+| `b0.pip` *(new)* | pop-up, after the Act 1 card | Pip Ledgerworth, Floor Manager. Uh oh: adventurers found the Basement, with one map, three torches and no appointment. | **Defend the Basement** |
 | `raid.open-doors` | pop-up, centred | They're at the front door. Our three monsters are at their desks. Open up and let the dungeon do its job. | **Open the doors** |
 | `b1.roll` | pointer → roll | Heroes move by dice. Tap Roll and watch where they land. | roll |
 | `b1a.trap` | pointer → trap tile | That was a trap. It bills every hero who walks past. | any tap |
@@ -78,5 +78,5 @@ The five-free-hire grant (`b11.grant`) is dropped (lead, 2026-12-28): commons ar
 
 While steps 2–4 run, K1's `setGuideQuiet('e6:post-clear')` holds memos, explainers, tours and the away sheet; the Forge and Tavern lines wait. Each step reads the save (Pip still Interim → step 2; Dungeon 2 nobody posted → step 4), so leaving to Town and coming back resumes at the same step.
 
-**Note for the lead:** `b0.pip` is three sentences ("Pip Ledgerworth, Floor Manager. Uh oh: … no appointment."), one over the two-sentence rule. It is wired as written; say if you want a trim.
+`b0.pip` is two sentences, the lead's trim (2026-12-28).
 

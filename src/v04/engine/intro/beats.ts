@@ -84,7 +84,7 @@ export const PIP = { speakerId: 'pip', name: 'Pip Ledgerworth', role: 'Floor Man
  * (saved in `intro.marks`; a later punch-up rewrites lines only).
  */
 export const COACH_MARKS: readonly CoachMark[] = [
-  { id: 'b0.pip', beat: 'b1', target: 'screen', kind: 'popup', button: 'Defend the Basement', closeOn: 'target', line: 'Pip Ledgerworth, Floor Manager. Uh oh: a party of adventurers just found the Basement. One map, three torches, no appointment.' },
+  { id: 'b0.pip', beat: 'b1', target: 'screen', kind: 'popup', button: 'Defend the Basement', closeOn: 'target', line: 'Pip Ledgerworth, Floor Manager. Uh oh: adventurers found the Basement, with one map, three torches and no appointment.' },
   { id: 'b1.levers', beat: 'b1', target: 'roll', kind: 'popup', button: 'Got it', closeOn: 'target', waits: true, line: "Here's the job: you don't control the heroes' dice. You build the dungeon they roll through: crew in the rooms, traps on the path, and later the route itself." },
   { id: 'b1b.after', beat: 'b1', target: 'roll', kind: 'popup', button: 'Roll again', closeOn: 'target', waits: true, line: "One room held. They won't leave on their own: roll again." },
   { id: 'b1.roll', beat: 'b1', target: 'roll', line: 'Heroes move by dice. Tap Roll and watch where they land.', closeOn: 'target' },
