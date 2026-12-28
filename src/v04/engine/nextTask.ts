@@ -28,6 +28,8 @@ import { stationedIn } from './dungeon';
 import { visitReadyToFile } from './siteVisitSave';
 import { envelopesHeld, letterAwaiting, openBlock, openEnvelope } from './boardMeeting';
 import { BOSS_GATES } from './types';
+import { raidPot } from './data05'; // H1 h1-045: the replay's pot
+import { dismissOutcome, startRaid } from './raid'; // H1 h1-045: Replay for gold
 import { buildingsTable } from './buildingsCore'; // H1 h1-035 docs/92 (h1-040: the table and its tasks load lazily)
 
 export type TaskTier = 'resume' | 'loss' | 'risky' | 'claim' | 'upgrade' | 'raid';
@@ -87,6 +89,10 @@ function build(c: CompanyState, now: number, today: string, max: number): Task[]
   const seen = new Set<string>();
   const add = (t: Task | null | undefined) => { if (t && !seen.has(t.id) && out.length < max) { seen.add(t.id); out.push(t); } };
   const d = frontierOf(c);
+  // H1 h1-045 (the lead, from Tommy's Basement clear): a dungeon just opened with nobody on duty. GO walks the post-clear
+  // sequence (the cleared dungeon's supervisor, then posting anyone idle, then staffing the new dungeon) and never
+  // offers the new dungeon's raid, a Risky fix or moving the old crew while it stands empty.
+  const postClear = !c.raid && !d.cleared && c.dungeons.some(x => x.cleared) && !stationedIn(d).some(uid => c.monsters.some(m => m.uid === uid));
   // The engine's rows (free blockers, claims, the paid fixes), from which every rule below picks.
   let rows: NextStep[] = [];
   try { rows = nextSteps(c, now, today, 12); } catch { rows = []; }
@@ -101,7 +107,7 @@ function build(c: CompanyState, now: number, today: string, max: number): Task[]
   const lost = c.raid ? null : lostDungeon(c);
   if (lost !== null) { const fix = lossFix(c, lost); if (fix) add(adviceTask(fix, 'loss', 'Moves the odds most.')); }
   // 3. Risky: a free power fix, else the best fix.
-  if (!c.raid && lost === null && risky(c, d)) {
+  if (!c.raid && lost === null && !postClear && risky(c, d)) {
     const free = rows.find(s => FREE_POWER.test(s.id));
     if (free) add(task(free, 'risky'));
     else { let best: Advice | undefined; try { best = getStronger(c, d.n, 1).find(a => a.kind !== 'replay'); } catch { best = undefined; } if (best) add(adviceTask(best, 'risky', 'The next raid reads Risky.')); }
@@ -126,9 +132,28 @@ function build(c: CompanyState, now: number, today: string, max: number): Task[]
   let extra: SourceTask | null = null;
   try { extra = c.raid ? null : source?.(c) ?? null; } catch { extra = null; }
   if (extra) add({ id: extra.id, text: extra.title, title: extra.title, why: extra.why, cost: 'Free', free: true, go: extra.go, sub: extra.sub, tier: 'upgrade' });
+  if (postClear) {
+    // The post-clear sequence, one step at a time: the supervisor, anyone idle posted, then a hire for the new dungeon;
+    // short of gold for that hire, a replay of a cleared dungeon earns it.
+    for (const s of rows) if (/^supervisor-permanent:/.test(s.id)) add(task(s, 'upgrade'));
+    const mgr = c.dungeons.some(x => x.cleared && !x.manager) ? branchTask(c, now) : null;
+    if (mgr?.id.startsWith('branch:hire:')) add(mgr);
+    for (const s of rows) if (s.id === 'post-idle') add(task(s, 'upgrade'));
+    const hireRow = rows.find(s => s.id === 'free-hire' || s.id === 'advice:hire');
+    if (hireRow) { const t = `Staff ${dname(d)}`; add({ ...task(hireRow, 'upgrade', hireRow.cost), id: `staff:${d.n}`, text: t, title: t, why: `${dname(d)} has nobody on duty. A new hire takes its first open desk; your ${dname(c.dungeons.filter(x => x.cleared).at(-1)!)} crew stays with its supervisor.` }); }
+    else add(replayTask(c, d.n));
+    return out; // no raid while it stands empty: Defend comes back once someone is posted
+  }
   for (const s of rows) if (FREE_POWER.test(s.id)) add(task(s, 'upgrade'));
   if (out.length < max) add(branchTask(c, now));
   if (out.length < max && !extra?.replacesPaid) { for (const s of rows) if (s.id.startsWith('advice:') && !s.free) { add(task(s, 'upgrade', s.cost)); break; } }
+  // H1 h1-045 (the lead, Tommy couldn't find it): short of gold for anything useful (no paid upgrade on offer), replay a
+  // cleared, staffed dungeon for gold. Below loss, Risky and resume; above starting the frontier's raid, unless that
+  // raid already reads Likely win (it pays more than any replay).
+  if (!c.raid && out.length < max && !out.some(t => !t.free && t.tier === 'upgrade')) {
+    const o = d.cleared ? null : nextRaidOdds(c, d.n);
+    if (!o || oddsBand(o.win) < 2) add(replayTask(c, d.n));
+  }
   // 6. Start the next raid.
   if (!c.raid && out.length < max) {
     add({ id: `defend:${d.n}`, text: `Defend ${dname(d)}`, title: `Defend ${dname(d)}`, why: 'Every raid pays and trains the crew.', cost: 'Free', free: true, go: { defend: true }, sub: 'Next raid', tier: 'raid' });
@@ -151,12 +176,30 @@ export function branchTask(c: CompanyState, now: number): Task | null {
     go: { apply: true }, apply: x => { try { return levelAllPlan(x, 1, Date.now(), 1).after; } catch { return x; } } };
 }
 
+/**
+ * H1 h1-045: "Replay <dungeon> for gold": the best gold dungeon among the cleared, staffed ones below `n`. A raid's pot
+ * grows with depth and every raid takes about as long, so the deepest staffed one pays the most gold a minute.
+ */
+export function replayTask(c: CompanyState, n: number): Task | null {
+  if (c.raid) return null;
+  const staffed = (x: DungeonState) => stationedIn(x).some(uid => c.monsters.some(m => m.uid === uid));
+  const best = c.dungeons.filter(x => x.n < n && x.cleared && staffed(x)).sort((a, b) => b.n - a.n)[0];
+  if (!best) return null;
+  const t = `Replay ${dname(best)} for gold`, at = best.n;
+  return { id: `replay:${at}`, text: t, title: t, why: `${dname(best)} is cleared and staffed: every replay pays gold and trains the crew, and it is a safe win.`, cost: 'Free', free: true, sub: `About ${abbreviate(raidPot(at, 1, false))} gold a raid`,
+    go: { apply: true }, apply: x => { try { return startRaid(x.lastOutcome ? dismissOutcome(x) : x, at); } catch { return x; } }, tier: 'upgrade' };
+}
+
 /** Q1-006: a new dungeon stands empty and a team can move in: one tap relocates it (the Now card, GO, the statement). */
 export function relocateStep(c: CompanyState): NextStep | null {
   const fresh = c.raid ? undefined : [...c.dungeons].reverse().find(x => stationedIn(x).length === 0);
   const from = fresh ? relocateSource(c, fresh.n) : null;
   if (!fresh || from === null) return null;
   const src = c.dungeons.find(x => x.n === from)!, to = fresh.n;
+  // H1 h1-045 (Tommy, after clearing the Basement; the lead's ruling): a cleared dungeon keeps its crew under its
+  // supervisor, so nothing ever suggests moving it out. The source is always the cleared dungeon before the new one, so
+  // this row is retired; relocation stays a manual move (Home's Relocate and the staffing board).
+  if (src.cleared) return null;
   return { id: `relocate:${to}`, text: `Relocate the team from ${dname(src)}`, why: `${dname(fresh)} has nobody on duty. One tap moves the ${dname(src)} team in, strongest to the Heart first.`,
     cost: 'Free', free: true, go: { apply: true }, apply: x => { try { return relocateTeam(x, from, to, Date.now()); } catch { return x; } } };
 }
