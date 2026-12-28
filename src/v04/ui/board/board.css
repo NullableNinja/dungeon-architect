@@ -43,9 +43,9 @@
 .bs-room { pointer-events: auto; display: grid; gap: 1px; align-content: center; min-height: 44px; min-width: 120px; max-width: 164px; padding: 4px 10px 5px; border: 0; border-radius: 4px;
   background: var(--bs-cream); color: var(--bs-ink); font: inherit; text-align: center; box-shadow: 0 3px 6px rgb(0 0 0 / .4); cursor: default; }
 .bs-room.tappable { cursor: pointer; }
-.bs-room b { display: block; min-width: 0; font: 800 13px/1.3 var(--v9-body, system-ui, sans-serif); overflow-wrap: anywhere; }
+.bs-room b { display: block; min-width: 0; font: 800 13px/1.3 var(--v9-body); overflow-wrap: anywhere; }
 .bs-room b .v8b-tag { position: absolute; left: -8px; top: -8px; display: inline-block; --tag: 18px; }
-.bs-room small { font: 700 12px/1.2 var(--v9-body, system-ui, sans-serif); color: #4a5672; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.bs-room small { font: 700 12px/1.2 var(--v9-body); color: #4a5672; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .bs-room.next { box-shadow: 0 0 0 3px #EAAA25, 0 3px 6px rgb(0 0 0 / .4); }
 .bs-room.done { opacity: .85; }
 .bs-room:focus-visible { outline: 3px solid #EAAA25; outline-offset: 4px; }
@@ -53,7 +53,7 @@
 .bs-over > .bs-token { pointer-events: none; width: 128px; height: 128px; transform-origin: 50% 100%; }
 .bs-token .bs-token-base { left: 4%; right: 4%; bottom: -10px; height: 26px; background: radial-gradient(closest-side, #fff3c4, #EAAA25 60%, rgb(234 170 37 / 0)); z-index: -1; }
 .bs-token .v5-char { width: 100%; height: 100%; }
-.bs-count { pointer-events: none; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #D8401C; color: #fff; font: 900 13px/24px var(--v9-body, system-ui, sans-serif); text-align: center; box-shadow: 0 0 0 2px #fff; }
+.bs-count { pointer-events: none; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #D8401C; color: #fff; font: 900 13px/24px var(--v9-body); text-align: center; box-shadow: 0 0 0 2px #fff; }
 .bs-token .v5-token-count { right: 2px; top: 4px; min-width: 22px; height: 22px; font-size: 13px; }
 
 /* tap targets: a clear box over each slab (at least 48 px), with the category marker and the step number */
@@ -69,19 +69,19 @@ button.bs-tap { cursor: pointer; }
 .bs-tap:focus-visible { outline: 3px solid #EAAA25; outline-offset: 3px; }
 .bs-tap > :is(.bs-step, .bs-level, .bs-staff)[data-badge]::before { content: attr(data-badge); }
 .bs-tap > .bs-step { position: absolute; left: 50%; top: -30px; translate: -50% 0; min-width: 28px; height: 28px; padding: 0 7px; border-radius: 14px;
-  background: var(--bs-ink); color: #fff; font: 900 15px/28px var(--v9-body, system-ui, sans-serif); text-align: center; box-shadow: 0 0 0 2.5px #fff, 0 3px 5px rgb(0 0 0 / .4); }
+  background: var(--bs-ink); color: #fff; font: 900 15px/28px var(--v9-body); text-align: center; box-shadow: 0 0 0 2.5px #fff, 0 3px 5px rgb(0 0 0 / .4); }
 .bs-tap > .bs-level, .bs-tap > .bs-staff { position: absolute; bottom: -8px; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--bs-cream); color: var(--bs-ink);
-  font: 800 12px/22px var(--v9-body, system-ui, sans-serif); text-align: center; box-shadow: 0 0 0 2px var(--bs-ink); }
+  font: 800 12px/22px var(--v9-body); text-align: center; box-shadow: 0 0 0 2px var(--bs-ink); }
 .bs-tap > .bs-level { left: -4px; } .bs-tap > .bs-staff { right: -4px; }
 .bs-tap > .bs-staff.empty { background: #D8401C; color: #fff; } .bs-tap > .bs-staff.full { background: #23968B; color: #fff; }
 .bs-corridor { pointer-events: none; padding: 3px 8px; border-radius: 4px; background: #EAAA25; color: var(--bs-ink);
-  font: 800 12px/1.2 var(--v9-body, system-ui, sans-serif); white-space: nowrap; box-shadow: 0 2px 4px rgb(0 0 0 / .4); }
+  font: 800 12px/1.2 var(--v9-body); white-space: nowrap; box-shadow: 0 2px 4px rgb(0 0 0 / .4); }
 @keyframes bs-fork { to { box-shadow: 0 0 0 4px #EAAA25, 0 0 34px 12px rgb(234 170 37 / .9); } }
 
 .bs-ring { border-radius: 50%; border: 6px solid #fff3dc; pointer-events: none; animation: bs-ring .6s ease-out forwards; }
 @keyframes bs-ring { from { opacity: .95; scale: .4; } to { opacity: 0; scale: 1.5; } }
 .bs-promo { pointer-events: none; }
-.bs-promo b { display: block; padding: 6px 12px; background: #D8401C; color: #fff6e6; border-radius: 4px; font: 800 14px/1.1 var(--v9-body, system-ui, sans-serif); box-shadow: 0 0 0 3px #fff; white-space: nowrap; }
+.bs-promo b { display: block; padding: 6px 12px; background: #D8401C; color: #fff6e6; border-radius: 4px; font: 800 14px/1.1 var(--v9-body); box-shadow: 0 0 0 3px #fff; white-space: nowrap; }
 .bs-callout { pointer-events: none; }
 
 /* B: the progress rail beside the road (the party against the boss rooms and the Heart) */

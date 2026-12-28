@@ -79,7 +79,7 @@
 .s2-dchips { display: flex; gap: var(--s1); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 2px; }
 .dr-replay { margin: var(--s1) 0; }
 .dr-choice { display: grid; gap: var(--s2); }
-.dr-choice .k-btn-label { white-space: normal; }
+.dr-choice .k-btn-label, .s2-best-fix .k-btn-label { white-space: normal; } /* S2: the Incident Report's Best fix wraps (Q3, 360 px) */
 .dr-cost { margin: 0; color: var(--ds-text-2); font: 600 var(--t-body)/1.35 var(--f-body); }
 .s2-dchips::-webkit-scrollbar { display: none; }
 .s2-dchips > button { position: relative; flex: none; display: grid; align-content: center; min-height: var(--tap); max-width: 168px; margin: 0; padding: 2px var(--s2); border: 0; border-radius: var(--r-card);

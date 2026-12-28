@@ -2,12 +2,12 @@
    The board's diorama is untouched (docs/78 §3.6): these rules dress only what sits around and over it. Tokens only,
    with the kit's names where the app has them (system.css, theme09.css); the K1 kit's aliases fall back here. */
 .v5-raid {
-  --s2-room: var(--surface-room, var(--v9-page));
+  --s2-room: var(--surface-room);
   --s2-folder: var(--surface-folder, var(--v9-manila));
   --s2-ink: var(--ink-strong, var(--v9-ink));
   --s2-ink-2: var(--text-2, var(--ds-text-2));
   --s2-on-dark: var(--text-on-dark, var(--ds-on-dark));
-  --s2-edge: var(--edge-dk, var(--tint-ink));
+  --s2-edge: var(--edge-dk);
 }
 
 /* ---- line 0: back · title · wallet · menu ---- */
@@ -190,7 +190,7 @@
    the toast sits just under the status band, at the top of the board (shell/Toast.tsx measures the board and sets
    --k1-toast-top), never over Roll, Autopilot, the ticker or the won banner at the bottom; it takes no taps (system.css).
    While a raid dialog is open it waits (Toast.tsx). */
-.v6-raid-mode .ds-toast { position: fixed; top: var(--k1-toast-top, calc(var(--hud-h, 0px) + var(--s2))); bottom: auto; left: var(--s3); right: var(--s3); max-width: 456px; margin-inline: auto; }
+.v6-raid-mode .ds-toast { position: fixed; top: var(--k1-toast-top, calc(var(--hud-h) + var(--s2))); bottom: auto; left: var(--s3); right: var(--s3); max-width: 456px; margin-inline: auto; }
 /* round 3b: the card at about a third of the board (M1) */
 .v5-raid .s2-first-body { gap: 6px; padding: var(--s2) var(--s3) 6px; }
 /* K1 (the lead, Q3, 2026-12-27): the Incident Report's party title wraps to two lines instead of truncating. */

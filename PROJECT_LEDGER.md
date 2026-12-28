@@ -15220,3 +15220,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-063 -->
 ### 20261228-claude-v1-s2-063 — S2: all-CSS back to +54 B over v1-ui (dead and overridden rules out, board layers folded); S3's Refill desks on the Dungeons page and after a clear (lazy, behind flatHires)
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), on I1's CSS reserve ask and the lead's order. Item 5 (motion) is S5's now; hook agreed. [Work log](worklogs/claude/20261228-claude-v1-s2-063.md).
+
+<!-- change: 20261228-claude-v1-s2-064 -->
+### 20261228-claude-v1-s2-064 — S2: all-CSS 312 B under v1-ui (dead token fallbacks out, pixel-identical); the Incident Report's Best fix wraps at 360 px (Q3)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's CSS note and Q3's report. [Work log](worklogs/claude/20261228-claude-v1-s2-064.md).
