@@ -15619,3 +15619,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-s5-086 — S5 (Q3's calm gate): under raidCalm the raid ticker draws nothing over the board; its line goes to the status band (tickerLine) for S7 to place
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. RaidView (S2's file): `calm` on RaidTicker.
 - typecheck 0; vitest 4,602 passed, 0 failed; e2e phone live 9 and preview 5 passed. [Work log](worklogs/claude/20261228-claude-v1-s5-086.md).
+
+<!-- change: 20261228-claude-v1-i1-076 -->
+### 20261228-claude-v1-i1-076 — main.tsx (lead-owned): S3's flatHires refill registration re-added (h1-052 restores registerStarRefill; round 71's removal had won the merge)
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`.
+- S3's two statements verbatim; refill.ts stays lazy. tsc 0; s3-bring-stars, h1-post-clear and h1-buildings-lazy 22 passed (the Basement stays staffed). [Work log](worklogs/claude/20261228-claude-v1-i1-076.md).
