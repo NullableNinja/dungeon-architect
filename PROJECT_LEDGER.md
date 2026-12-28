@@ -10810,6 +10810,30 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-114 -->
+### 20261228-claude-demo1-114 — v0.36.11 (the visible one): I1 round 72 (e2c86856), E3 4d0a4a47 (Live events exit), S5 3e376d43 (calm ticker line); version 0.36.11
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On c57e8fcb (v0.36.10) + the release branch (v0.36.10's live record).
+- Merged:
+  - I1 e2c86856 (round 72):
+    - S7 681f1f6f: townCompact true.
+    - E6 57a9ff59: lazy post-clear, −930.
+    - H1 636fab64: h1-052/053.
+    - S3 dc777781: refill restored; i1-076 re-adds its registration in main.tsx.
+    - S2 00640ec2: camera fit, one boardChoices, board specs settle.
+    - S5 a55d288e: token motion live, ticker decision hold.
+    - The new e2e i1-overlay-exits.
+  - E3 4d0a4a47 (the preview Live events embed in the menu; never traps; fits above the GO bar; audit P-01).
+  - S5 3e376d43 (under raidCalm the ticker is one compact line).
+  - All three merged clean apart from the ledger.
+- Switches: the seven live, plus townCompact true (S7). raidCalm, buildingLevels and flatHires stay P.
+- Checks:
+  - the one deleted file, src/v04/ui/system/landingDust.css, is S5's deliberate removal (s5-083), with no references;
+  - only S5's speaker card;
+  - ledger ids of all parents present, 2 duplicates dropped;
+  - work-log links 2068, 0 missing.
+- Version 0.36.10 → 0.36.11.
+- Evidence: tsc 0. Gates are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-114.md).
+
 <!-- change: 20261228-claude-demo1-113 -->
 ### 20261228-claude-demo1-113 — v0.36.10: I1 round 71 (9049ca36: H1 h1-051, S5 26be0548) on v0.36.9 live (612821ac); version 0.36.10
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On 5d93a468, fast-forwarded to the release branch's 612821ac (v0.36.9's live record).
@@ -15469,13 +15493,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; vitest 4590 passed, 0 failed (one earlier run had 2 load-timing failures in v10-navigation that passed alone 22/22 twice and on the rerun); LONG_GUARDS 62/62; G3 default and best-forward with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-051.md).
 
-<!-- change: 20261228-claude-v1-s5-081 -->
-### 20261228-claude-v1-s5-081 — S5 (S2's item 5): the token-motion module for the raid board (hop arc and squash, the lap's sink and drop-in, landing dust, the fight beat); call sites wait on S2
-- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Not mounted yet (bundle unchanged). [Work log](worklogs/claude/20261228-claude-v1-s5-081.md).
-
-<!-- change: 20261228-claude-v1-s5-082 -->
-### 20261228-claude-v1-s5-082 — S5: the CEO two-phase Site Visit spec is deterministic under load (4× fight, every banner recorded as it mounts)
-- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Spec only. Phone: 3/3 with --repeat-each=3 --workers=3; the whole site-visit spec 6/6. [Work log](worklogs/claude/20261228-claude-v1-s5-082.md).
 <!-- change: 20261227-claude-v0367-live-001 -->
 ### 20261227-claude-v0367-live-001 — v0.36.7 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.7 release verification, branch claude/focused-ptolemy-0g8hln.
