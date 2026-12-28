@@ -131,7 +131,7 @@ let prefetched = false;
 export function prefetchScreens(schedule: (run: () => void) => void = defaultSchedule): void {
   if (prefetched) return;
   prefetched = true;
-  schedule(() => { for (const s of [crew, gear, company, hq, tavern, notices, branches, competitor, remodel, reward, handbook, handbookPageSheet, wallet, manage, staffingPlan]) s.fetch().catch(() => { /* retried on first use */ }); });
+  schedule(() => { for (const s of [crew, gear, company, hq, tavern, notices, branches, competitor, remodel, reward, handbook, handbookPageSheet, wallet, atoz, manage, staffingPlan]) s.fetch().catch(() => { /* retried on first use */ }); });
 }
 function defaultSchedule(run: () => void): void {
   if (typeof window === 'undefined') return;

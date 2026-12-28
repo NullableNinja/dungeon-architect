@@ -15424,3 +15424,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - s6-059 gave the Bestiary the search word "Codex", which hotfix-v031's guard (no player-visible AI names) rightly refuses.
 - It is now "Monster book" and "Field guide"; tests/s6-search-az searches "field guide".
 - [Work log](worklogs/claude/20261228-claude-s6-065.md).
+
+<!-- change: 20261228-claude-s6-066 -->
+### 20261228-claude-s6-066 — S6 (lead-owned lazyScreens.ts): the A to Z chunk is prefetched on idle with the other sheets
+- Date: 2026-12-28 UTC. Actor: Claude (S6). A lead-owned file, in its own commit.
+- prefetchScreens now also loads `atoz` (s6-063), so a first tap on Everything, A to Z rarely waits.
+- [Work log](worklogs/claude/20261228-claude-s6-066.md).
