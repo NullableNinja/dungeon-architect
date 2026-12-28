@@ -10810,6 +10810,17 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-105 -->
+### 20261228-claude-demo1-105 — v0.36.6: H1's Ready fix (h1-047), "Tap to file" (h1-048) and BL2 copy (h1-049) cherry-picked; h1-046 held
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On top of demo1-104 (9df7cdb3: vitest 4537 passed, 0 failed).
+- The lead's order: take H1 0f437d09 with h1-045, making sure S5's raid-won and speaker work survive. H1's branch merged I2's v1-features, which reverts S5's merge, so only H1's own commits were cherry-picked:
+  - a2ed3b1c h1-047: "Ready for the next dungeon" reads honestly, with no relocation. This is the fix h1-045 waited for.
+  - dadf6c03 h1-048: GO names a takeover's action, "Tap to file".
+  - 0f437d09 h1-049: BL2 copy for all 24 levels, behind P. In buildings.ts, H1's extended registerBuildingsTable and DEMO-1's registerBuildingGates line both stay.
+- Held: 24d15623 h1-046 (the boss picker never pulls from a supervised branch). It conflicts with S3's room-sheet rework in ManageDrawer.tsx (S3 2d914a22 via I1), where both rewrote the picker, so it goes back to H1 to rebase.
+- S5's SpeakerDialog and raid-won work are intact.
+- Evidence: tsc 0. Gates (the new faster rules) are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-105.md).
+
 <!-- change: 20261228-claude-demo1-104 -->
 ### 20261228-claude-demo1-104 — v0.36.6: S2's unshipped speaker card removed (the lead ships S5's); S7's calm step-down reads the stored speed
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On top of demo1-103 (e2fdd6d0).
