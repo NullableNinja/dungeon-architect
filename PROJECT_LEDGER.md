@@ -15251,3 +15251,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-060 -->
 ### 20261228-claude-v1-s2-060 — S2: merge v1-ui round 67; the fight scene is a lazy chunk (entry JS −2.7 KB net of S2's board work); dead raid-room CSS trimmed; a saved board 4× steps down to 2× (calm)
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2). boardChoices.ts is S2's (S7's redTapeChoices and its tests dropped, as S7 asked). All CSS +167 B over v1-ui, flagged to I1. [Work log](worklogs/claude/20261228-claude-v1-s2-060.md).
+
+<!-- change: 20261228-claude-v1-i1-073 -->
+### 20261228-claude-v1-i1-073 — I1: K1 3890ae53, S6 a66c218c (one chip line, More · N), H1 2a9f34bb (Bring your stars) and S2 03fa8e67 (board decisions, layering, lazy BattleView) merged; v10-navigation warms its lazy rooms
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Entry JS 560,263 (−2,122; S2's lazy BattleView). All CSS +110 (S2's boardLayers.css +167), against the CSS reserve, reported to the lead. The v10-navigation flake: its beforeAll now warms every lazy room the cases open. Two full vitest runs, 0 failed.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,595 passed, 0 failed (twice); e2e phone + small + small740 330 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-073.md).
