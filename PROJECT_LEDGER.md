@@ -15372,3 +15372,22 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (E6 session).
 - E6's intro files from the ui66 side. RaidView keeps v1-ui's calm dock and this branch's s2-054 card; the dice wait while the card is up. e2e imports from both sides; session.mjs keeps `readSpeech` here. The ledger is deduplicated.
 - Evidence: tsc 0; vitest 4554 passed, plus the s2-speaker fix (164/164 in s2/s5/intro); e2e 318 passed / 9 skipped / 0 failed. [Work log](worklogs/claude/20261228-claude-v1-e6-045.md).
+  - tests/h1-boss-picker.test.tsx (4) on the D1-clear save.
+  - tsc 0; vitest 4525 passed, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-046.md).
+<!-- change: 20261228-claude-h1-050 -->
+### 20261228-claude-h1-050 — Best forward: "Bring your stars" (bringStars), the Ready read scores it, GO's post-clear step
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's flow decision Q2-087.
+  - New `bringStars(c, to, now)` (engine/staffing.ts):
+    - the strongest monsters (as many as `to` has desks) move into `to`, boss rooms first;
+    - the desks they leave refill from the break room, deepest dungeon first, then through S3's `flatHires` hook (`registerStarRefill`);
+    - supervised sources bank their income first.
+  - The Ready read (`staffedFor`) brings the stars in, then the break room, then the affordable hires.
+  - GO's post-clear step after the supervisor is "Bring your stars to <dungeon>" (`stars:<n>`); never relocation.
+  - tools/sim/marcus.ts adds `Q2_BEST_FORWARD=1` for Q2's best-forward arm.
+- Open: with no `flatHires` on v1-ui yet, a small company's stars can leave the Basement empty until S3's refill lands.
+- Evidence:
+  - tests on the D1-clear save: [supervisor-permanent:1, stars:2, staff:2]; Dungeon 2 gets the strongest; the refill and the hook; Ready best-forward at 0 gold; a weak company not Ready.
+  - G3 passes with `Q2_BEST_FORWARD=1` and with the default policy (4 passed, 1 todo each).
+  - tsc 0; vitest 4528 passed, 0 failed; e2e 312 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-050.md).

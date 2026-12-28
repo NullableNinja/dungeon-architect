@@ -1,4 +1,4 @@
-// H1 (20261227-claude-h1-047, Q2-084, the lead): the "Ready for the next dungeon" read no longer moves the cleared
+// H1 (20261227-claude-h1-047, Q2-084; h1-050 best forward, Q2-087): the "Ready for the next dungeon" read no longer moves the cleared
 // dungeon's crew in (a cleared dungeon keeps it under its supervisor, h1-045). It reads the next dungeon with its own
 // crew, the break room, and the hires affordable right now. Before, it predicted with the Basement's team moved in;
 // players then raided with fresh hires and won the first raid 45% of the time (Q2's G3 wants ≥ 85%).
@@ -30,26 +30,22 @@ describe('Ready for the next dungeon reads it as the player will staff it', () =
     expect(stationedIn(c.dungeons[1]!)).toHaveLength(0);
     expect(hirePrice({ ...c, gold: 0 })).toBeGreaterThan(0); // no free hire left: "no new hires" really means none
   });
-  it('with the Basement crew left in place and no hires: not Ready (an empty Dungeon 2 reads 0)', () => {
+  // h1-050 (Q2-087, "best forward"): the read brings the company's stars in, as GO's "Bring your stars" will.
+  it('read best forward: the stars brought in, the D1-clear company is Ready for Dungeon 2 (even at 0 gold)', () => {
     const poor: CompanyState = { ...c, gold: 0 };
-    expect(scratchRead(poor, 2)).toBe(0);
-    const r = readyForNext(poor);
-    expect(r.ready).toBe(false);
-    expect(r.reason).toBe('building');
+    expect(scratchRead(poor, 2)).toBeGreaterThan(0.6);
+    expect(readyForNext(poor).ready).toBe(true);
   });
-  it('the read never moves the cleared crew: the Basement\'s posts are what they were', () => {
-    // scratchRead works on a copy; this checks the input is untouched and the read does not rely on the Basement team.
+  it('the read never changes the company: the Basement\'s posts are what they were', () => {
     const poor: CompanyState = { ...c, gold: 0 };
-    const before = JSON.stringify(poor.dungeons[0]);
+    const before = JSON.stringify(poor.dungeons);
     scratchRead(poor, 2);
-    expect(JSON.stringify(poor.dungeons[0])).toBe(before);
+    expect(JSON.stringify(poor.dungeons)).toBe(before);
   });
-  it('affordable hires count: with gold, Dungeon 2 reads above 0 (fresh Lv 3 hires, still not Ready)', () => {
-    const rich: CompanyState = { ...c, gold: 1e9 };
-    // 12 hires fill every Dungeon 2 desk at the recruits' level; against the Basement crew's Lv 4–8 they read ~6%, so
-    // Ready honestly waits for the new crew to grow (the old read moved the Basement team in and said 100%).
-    expect(scratchRead(rich, 2)).toBeGreaterThan(0);
-    expect(readyForNext(rich).ready).toBe(false);
+  it('a company whose best cannot win is not Ready: one weak monster, no gold', () => {
+    const weakest = [...c.monsters].sort((a, b) => a.level - b.level)[0]!;
+    const weak: CompanyState = { ...c, gold: 0, monsters: [weakest], dungeons: c.dungeons.map(d => ({ ...d, bosses: { final: [], mid: [], mini: [] }, rooms: Object.fromEntries(Object.keys(d.rooms).map(k => [k, []])) })) };
+    expect(readyForNext(weak).ready).toBe(false);
   });
   it('once Dungeon 2 has a crew that can win posted there: Ready (it reads the crew Dungeon 2 really has)', () => {
     // A strong crew moved in by hand (the manual move stays) stands in for a Dungeon 2 crew that has grown.
