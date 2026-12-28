@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { CompanyState } from '../../engine/company';
+import { featureOn } from '../../engine/features';
 import { Drawer, Sheet } from '../paper';
 import { useBack } from '../nav';
 import { UiIcon } from '../art';
@@ -48,6 +49,9 @@ export function HandbookPageDrawer({ open, topic, onClose, onBook }: { open: boo
  * the first words of its answer, and one search over them. A page waits for its department (R-075). `onGo` adds "Go
  * there" to a page; `onReplayOrientation` adds "Replay orientation".
  */
+/** A page that is open no longer leads with when it opens (redesign C, A36). */
+const OPENS = /^Opens after [^.]*\.\s*/;
+
 export function HandbookDrawer({ open, onClose, initial, onReplayOrientation, company, onGo }: { open: boolean; onClose: () => void; initial?: PageId; onReplayOrientation?: () => void; company?: CompanyState; onGo?: (t: NavTarget) => void }) {
   const [current, setCurrent] = useState<PageId | 'tips' | null>(initial ?? null);
   const [q, setQ] = useState('');
@@ -56,15 +60,21 @@ export function HandbookDrawer({ open, onClose, initial, onReplayOrientation, co
   useBack(open && !!current, () => setCurrent(null)); // v0.8 WP-10: phone Back from a page returns to Contents
   const tips = company ? archiveOf(company).length : 0;
   const go = onGo && ((t: NavTarget) => { onClose(); onGo(t); });
+  const c6 = featureOn('redesignC');
   const row = (id: PageId, question: string) => {
     if (pageHidden(company, id)) return null; // v1.0 B7: a Package A page waits for its feature
     // v1.0 W4 (R-075, JUN-07): a page waits for its department, so the Contents never spoil the rollout.
     const lock = company ? pageLock(company, id) : null;
     return <li key={id} data-page={id} data-locked={lock ? 'true' : undefined}>
       <button type="button" className="hh-row ds-press" aria-disabled={lock ? 'true' : undefined} onClick={() => { if (!lock) setCurrent(id); }}>
-        <span><b>{question}</b><small>{lock ?? firstSentence(handbookPage(id).body)}</small></span><span aria-hidden="true">{lock ? '' : '›'}</span></button>
+        <span><b>{question}</b><small>{lock ?? firstSentence(c6 ? handbookPage(id).body.replace(OPENS, '') : handbookPage(id).body)}</small></span><span aria-hidden="true">{lock ? '' : '›'}</span></button>
     </li>;
   };
+  // Redesign C (audit A36, the lead 2026-12-28): the Contents list only the questions open now, then one line for the rest,
+  // and "Replay orientation" leads the page instead of trailing fifty rows.
+  const listed = (id: PageId) => !pageHidden(company, id) && !(c6 && company && pageLock(company, id));
+  const waiting = c6 && company ? CHAPTERS.reduce((n, ch) => n + ch.rows.filter(r => !pageHidden(company, r.page) && pageLock(company, r.page)).length, 0) : 0;
+  const replay = onReplayOrientation && <button type="button" className="v6h-btn" data-replay-orientation onClick={() => { onReplayOrientation(); onClose(); }}>Replay orientation</button>;
   const found = q.trim() ? CHAPTERS.flatMap(ch => ch.rows.filter(r => !pageHidden(company, r.page) && matches(q, r.q, handbookPage(r.page).title, handbookPage(r.page).body))) : null;
   return <Drawer open={open} onClose={onClose} title="Employee Handbook" wide>
     {page ? <>
@@ -75,17 +85,19 @@ export function HandbookDrawer({ open, onClose, initial, onReplayOrientation, co
       <TipsArchive company={company} onClose={onClose} onPage={id => setCurrent(EXPLAINER_PAGE[id])} />{/* v1.0 polish R-057 */}
     </> : <div className="hh hh-book">
       <p className="v6h-fineprint">Every rule in plain words, as questions. Search for a word, or open a chapter.</p>
+      {c6 && replay}
       <label className="hh-search"><UiIcon name="help" />
         <input type="search" placeholder="Search the Handbook" aria-label="Search the Handbook" value={q} onChange={e => setQ(e.target.value)} data-book-search /></label>
       {found ? (found.length ? <ol className="hh-list v6h-index" aria-label="Search results">{found.map(r => row(r.page, r.q))}</ol>
         : <p className="hh-empty">Nothing in the Handbook says “{q.trim()}”. Try one word, like “hire”.</p>)
-        : CHAPTERS.filter(ch => ch.rows.some(r => !pageHidden(company, r.page))).map(ch => <section key={ch.id} data-chapter={ch.id} aria-label={ch.title}>
+        : <>{CHAPTERS.filter(ch => ch.rows.some(r => listed(r.page))).map(ch => <section key={ch.id} data-chapter={ch.id} aria-label={ch.title}>
           <h3 className="hh-chapter">{ch.title}</h3>
-          <ol className="hh-list v6h-index">{ch.rows.map(r => row(r.page, r.q))}</ol>
+          <ol className="hh-list v6h-index">{ch.rows.filter(r => !c6 || listed(r.page)).map(r => row(r.page, r.q))}</ol>
         </section>)}
+        {waiting > 0 && <p className="v6h-fineprint" data-book-waiting={waiting}>{waiting} more open as you grow.</p>}</>}
       {/* v1.0 polish (R-057, JUN-15): memos, explainers and tours already shown, each one re-openable */}
       {company && <button type="button" className="v6h-btn v1p-tips-open" data-tips-open onClick={() => setCurrent('tips')}>Tips &amp; memos<small>{tips ? `${tips} filed` : 'Nothing yet'}</small></button>}
-      {onReplayOrientation && <button type="button" className="v6h-btn" onClick={() => { onReplayOrientation(); onClose(); }}>Replay orientation</button>}
+      {!c6 && replay}
     </div>}
   </Drawer>;
 }

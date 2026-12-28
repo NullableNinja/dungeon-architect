@@ -16168,3 +16168,18 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-075 -->
 ### 20261228-claude-v1-s2-075 — S2 (marked, the lead's file, on the lead's word): the `redesignC` switch (docs/98), preview only, one line after flatHires
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), for the lead (owner of engine/features.ts). [Work log](worklogs/claude/20261228-claude-v1-s2-075.md).
+
+<!-- change: 20261228-claude-s6-068 -->
+### 20261228-claude-s6-068 — S6, redesign C (A36): the Handbook lists only open questions, one "N more open as you grow" line, and Replay orientation at the top
+- Date: 2026-12-28 UTC. Actor: Claude (S6). Behind `redesignC` (merged from v1-ui 9aa4ac98). The lead approved scope item 2.
+- HandbookDrawer, with the switch on:
+  - the Contents leave out locked questions and empty chapters, and end with "N more open as you grow." (data-book-waiting);
+  - "Replay orientation" moves to the top, under the fine print, once;
+  - an open page's row no longer leads with its "Opens after …" sentence. The Board envelope, Competitor Analysis and Temps read like that in the preview, open but still saying when they open.
+  - Search is unchanged: a locked match still shows when it opens.
+- With the switch off, the Contents are exactly as before.
+- New tests/s6-handbook-c.test.tsx (5 cases): 1h, 8h and v022-40h, switch on and off. On the 1h save, 15 questions are hidden and counted.
+- Budgets: no CSS (existing classes); entry 572,644 B gzip, identical to the merge base (the Handbook is a chunk).
+- Gates: tsc 0; vitest 373 files passed (4671 tests); e2e help and a11y on phone, small and small740: 21 passed.
+- Shots: worklogs/claude/s6-shots/handbook-c-1h-360.webp and handbook-c-1h-360-end.webp (preview build, 360×640).
+- [Work log](worklogs/claude/20261228-claude-s6-068.md).
