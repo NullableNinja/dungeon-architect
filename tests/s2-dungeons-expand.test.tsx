@@ -29,12 +29,15 @@ const mount = async () => {
   for (let i = 0; i < 20; i++) await reactAct(async () => { await new Promise(r => setTimeout(r, 25)); });
 };
 
-const chip = () => host.querySelector<HTMLButtonElement>('[data-board-first] [data-dchip="expand"]');
+/** S6 (the lead's ruling b): Expand is under the chip row's "More · N", in its sheet. */
+const chip = () => document.querySelector<HTMLButtonElement>('[data-more-tools] [data-dchip="expand"]');
+const openMore = async () => { const more = host.querySelector<HTMLButtonElement>('[data-board-first] [data-dchip="more"]'); if (more) await reactAct(async () => { more.click(); }); };
 describe('the Expand section on the Dungeons page', () => {
   it('shows nothing while the engine is not registered', async () => {
     await mount();
     expect(host.querySelector('[data-board-first]')).toBeTruthy();
     expect(host.querySelector('[data-dungeon-chips]')).toBeTruthy();
+    await openMore();
     expect(chip()).toBeNull();
     expect(document.querySelector('.k-expand-step')).toBeNull();
   });
@@ -43,9 +46,10 @@ describe('the Expand section on the Dungeons page', () => {
     await mount();
     expect(host.querySelector('[data-board-first] > .k-expand, [data-board-first] > * > .k-expand')).toBeNull(); // no board height taken
     expect(document.querySelector('.k-expand-step')).toBeNull();
+    await openMore();
     const c = chip()!;
     expect(c).toBeTruthy();
-    expect(c.closest('[data-dungeon-chips]')).toBeTruthy();
+    expect(c.closest('[data-more-tools]')).toBeTruthy(); // a chip, in the tools sheet
     expect(c.textContent).toContain('Dungeons · Lv 1');
     expect(c.querySelector('.v8-goal-dot')).toBeTruthy(); // the next level can be bought
     await reactAct(async () => { c.click(); });

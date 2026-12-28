@@ -14586,3 +14586,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - S5's speaker pop-up ships; S2's s2-054 does not. h1-038 stays. RaidView combines S7's calm raid, S2's boardSpeeds and S5's lazy ticker. qa-v011 dismisses the speaker card.
 - **Lead rule:** entry JS 561,886 of 575,000. The remaining headroom is reserved: further entry growth needs an equal trim, with no one-offs without the lead's explicit word.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,511 passed, 0 failed; e2e phone + small + small740 309 passed plus qa-v011 9/9 after the fix, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-068.md).
+
+<!-- change: 20261228-claude-s6-056 -->
+### 20261228-claude-s6-056 — S6: the Dungeons chip row is one line, Supervisor, Staffing, Remodel and More · N (the lead's ruling b)
+- Date: 2026-12-28 UTC. Actor: Claude (S6). Branch `claude/v1-s6` (merged claude/v1-ui 6b6f1cc9) → I1 for round 66.
+- DungeonChips (S2's file): the row shows Supervisor, Staffing, Remodel (when unlocked) and "More · N tools" (a dot when anything inside has one). The rank track, Expand, Chair, Projects, Investor Buyout, Temp Agency, Market Intelligence, Divisions and Goals open in a small "Dungeon N tools" sheet. Chips whose sheet DungeonChips owns switch to that sheet; self-contained chips open theirs on top. N counts what the sheet holds, through a portal into a detached box (never in the page or the a11y tree), because some chips render nothing.
+- The 55% board-first guard stands (dungeons-first passes on phone, small and small740). Replay stays the big button above.
+- Budgets: CSS adds no rule. dr-choice, dr-replay and dr-cost are gone; the sheet reuses .df-swaps and the leave note .v4-muted (the diff to v1-ui is one comment). Entry JS gzip is 566,569 vs v1-ui's 566,584 (−15 B; Replay's aria-label repeated its visible text and was dropped). The More chip has no aria-label (axe label-content-name-mismatch).
+- Tests updated for More: v1-replay-action (the row order, N equals the sheet's children), v1-polish (More in the row; Goals in the sheet, axe with it open), s2-dungeons-expand (Expand in the sheet), pkgA-ui (rank track and Projects in the sheet).
+- Gates: tsc 0; vitest 4515 passed (pkgA fixed after); perf-budget-bundle passes; e2e replay, dungeons-first and a11y on phone, small and small740: 47 passed. [Work log](worklogs/claude/20261228-claude-s6-056.md).

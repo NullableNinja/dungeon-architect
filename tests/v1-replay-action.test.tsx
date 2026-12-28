@@ -96,9 +96,20 @@ describe('Replay on a cleared dungeon (the lead\'s rulings)', () => {
     m.done();
   });
 
-  it('the main action is never a chip', () => {
+  it('the main action is never a chip; the row is Supervisor, Staffing, Remodel and More · N (the lead\'s ruling b)', () => {
     const { c, d } = base();
-    const chips = renderToStaticMarkup(<DungeonChips company={c} act={noop} d={d} raidNo={1} total={1} isFrontier={false} now={Date.now()} onSupervisor={noop} onRemodel={noop} onHome={noop} />);
-    expect(chips).not.toContain('data-dchip="replay"');
+    const m = mount(<DungeonChips company={c} act={noop} d={d} raidNo={1} total={1} isFrontier={false} now={Date.now()} onSupervisor={noop} onRemodel={noop} onHome={noop} />);
+    expect(document.querySelector('[data-dchip="replay"]')).toBeNull();
+    // the lead's ruling (b): one line of the most-used chips, then More · N; the rest open in a small sheet
+    const row = document.querySelector('[data-dungeon-chips]')!;
+    expect([...row.querySelectorAll('[data-dchip]')].map(e => e.getAttribute('data-dchip'))).toEqual(['supervisor', 'staffing', 'remodel', 'more']);
+    const more = row.querySelector<HTMLButtonElement>('[data-dchip="more"]')!;
+    const n = Number(/(\d+) tools/.exec(more.textContent!)![1]);
+    expect(document.querySelectorAll('[data-dchip="goals"]')).toHaveLength(0); // not in the page until More opens
+    reactAct(() => more.click());
+    const sheet = document.querySelector('[data-more-tools]')!;
+    expect(sheet.children.length).toBe(n);
+    expect(sheet.querySelector('[data-dchip="goals"]')).toBeTruthy();
+    m.done();
   });
 });

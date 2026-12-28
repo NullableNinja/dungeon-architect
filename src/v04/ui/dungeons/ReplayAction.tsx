@@ -56,8 +56,7 @@ export function ReplayAction({ company: c, act, d, onStaff, onResume }: {
     else act(x => startRaid(x, d.n), 'card');
   };
   return <>
-    <KitButton variant="secondary" wide className="dr-replay" sub={sub} onClick={tap} data-replay={mode} data-dungeon={d.n}
-      aria-label={mode === 'crew' ? `Replay ${here}: post a crew first` : `Replay ${here}${pot ? `, about ${abbreviate(pot)} gold a raid` : ''}`}>
+    <KitButton variant="secondary" wide sub={sub} onClick={tap} data-replay={mode} data-dungeon={d.n}>
       {mode === 'crew' ? `Replay · post a crew first` : `Replay ${here}`}
     </KitButton>
     {choosing && c.raid && <ReplayChoice company={c} n={d.n} onResume={() => { setChoosing(false); onResume(); }}
@@ -73,11 +72,11 @@ export function ReplayChoice({ company: c, n, onResume, onLeave, onClose }: { co
   const { gold, item } = leavePreview(c);
   const carried = [...(gold > 0 ? [`${abbreviate(gold)} gold`] : []), ...(item ? ['one item'] : [])];
   return <Drawer open onClose={onClose} title={`A raid is on at ${there}`}>
-    <div className="dr-choice" data-replay-choice>
+    <div className="df-swaps" data-replay-choice>
       <KitButton variant="primary" wide onClick={onResume} data-replay-resume>{`Resume the ${there} raid`}</KitButton>
       <KitButton variant="outline" wide onClick={onLeave} data-replay-leave reason={midFight ? 'You cannot leave in the middle of a fight.' : undefined}>
         {`Leave the ${there} raid and replay ${here}`}</KitButton>
-      <p className="dr-cost" data-replay-cost>{midFight ? 'Finish the fight first: you cannot leave in the middle of one.'
+      <p className="v4-muted" data-replay-cost>{midFight ? 'Finish the fight first: you cannot leave in the middle of one.'
         : `Leaving counts as a loss. The party leaves with ${carried.length ? carried.join(' and ') : 'nothing of yours'}, and there is no consolation pay.`}</p>
     </div>
   </Drawer>;
