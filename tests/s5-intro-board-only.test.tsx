@@ -42,7 +42,7 @@ describe('the Auto hint is a board-only mark', () => {
   });
   it('rings the board chip; never while a battle is up', async () => {
     await draw(atB6(), <div className="v5-raid">{chip}</div>);
-    expect(coach()?.textContent).toBe('New: Auto rolls for you. Tap to try.');
+    expect(coach()?.textContent).toBe('Auto rolls for you. Tap it and take a coffee break.'); // DEMO-1 (v0.36.7 merge): E6's docs/95 copy for b6.auto (e6-041)
     await draw(atB6(), <div className="v5-raid" data-battle-up="">{chip}<button type="button" data-coach="battle.speed">Speed 1×</button></div>);
     await reactAct(async () => { await new Promise(r => setTimeout(r, 250)); });
     expect(coach()).toBeNull();

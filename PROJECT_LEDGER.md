@@ -10810,6 +10810,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-108 -->
+### 20261228-claude-demo1-108 — v0.36.7: S5's board-only Auto test reads E6's b6.auto copy
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On top of demo1-107 (c156d702).
+- Full vitest on c156d702: 4573 passed, 3 failed.
+  - tests/s5-intro-board-only expected the old "New: Auto rolls for you. Tap to try." E6's intro part 2 (docs/95, beats.ts) sets b6.auto to "Auto rolls for you. Tap it and take a coffee break." The test now reads E6's copy.
+  - tests/v10-navigation failed 2 cases in the full run and a different single case when run alone, then passed 25/25 three times. It's a timing flake.
+- Evidence: s5-intro-board-only and v10-navigation 25 passed ×3. Full vitest is in the work log. [Work log](worklogs/claude/20261228-claude-demo1-108.md).
+
 <!-- change: 20261228-claude-demo1-107 -->
 ### 20261228-claude-demo1-107 — v0.36.7: I1 round 66, H1 d8460e2b (clean rebuild incl. h1-046), K1 2d45f462, A1 12d03ca8 (art lazy-load), E6 b1d0a1f6 (intro part 2); version 0.36.7
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On top of 68edb886 (v0.36.6, releasing). The bump follows the lead's standing rule.
