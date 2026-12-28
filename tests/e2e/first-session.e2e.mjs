@@ -1,4 +1,4 @@
-import { continueSpeech, barItem, button, checkScreen, defendButton, dismissTip, expect, mainNav, readCompany, roomTitle, selectRoom, test, dismissAway, expectRoom } from './session.mjs';
+import { barItem, button, checkScreen, defendButton, dismissTip, expect, mainNav, readCompany, roomTitle, selectRoom, test, dismissAway, expectRoom } from './session.mjs';
 import { advanceRaid, firstOffer } from './raid-actions.mjs';
 
 const MAX_ROLLS = 80;
@@ -32,7 +32,6 @@ test('a fresh phone session finishes a raid and returns Home', async ({ app }, i
   await expect(report).toBeVisible();
   await checkScreen(app, info, 'first-incident');
   await button(report, /^open the doors$/i).tap();
-  await continueSpeech(page); // S2: the leader's line (a dialogue card)
   await dismissCoach(page);
   // Raid room: the speed lives in the mode chip's pop-over beside Roll.
   await page.locator('[data-raid-mode-chip]').tap();

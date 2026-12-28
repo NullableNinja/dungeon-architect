@@ -3,7 +3,7 @@
 // badge paints over the stand-ups; in the raid the party paints over its tile's ring, and only the room it heads for shows
 // its name (the rest are their crown).
 import { readFileSync } from 'node:fs';
-import { SAVE_KEY, button, continueSpeech, dismissAway, expect, selectRoom, test, backToWhereItWas } from './session.mjs';
+import { SAVE_KEY, button, dismissAway, expect, selectRoom, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 async function boot(page, name) {

@@ -289,12 +289,3 @@ export const redPrimaries = page => page.evaluate(() => {
   }
   return out;
 });
-/**
- * S2 (the lead: a named speaker's line is a dialogue card): after Open the doors the party's leader says their line in a
- * modal card that waits for Continue when playing by hand. Specs that play on past the doors press it.
- */
-export async function continueSpeech(page, timeout = 1_500) {
-  const go = page.locator('[data-speech-go]');
-  await go.waitFor({ timeout }).catch(() => {});
-  if (await go.isVisible().catch(() => false)) { await go.tap(); await expect(page.locator('[data-speech]')).toHaveCount(0); }
-}

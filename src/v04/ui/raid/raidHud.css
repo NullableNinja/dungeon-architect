@@ -223,22 +223,6 @@
 @media (max-height: 700px) { html[data-gobar] .v6-raid-mode .v5-board-wrap { min-height: 200px; } }
 /* The Big Call's "Autopilot's pick" stamp on one line at 360 px (lead, Q3's sweep): no wrap, no tracking, no left gap */
 .ux2-bigcall-option .vg-auto-pick { white-space: nowrap; margin-left: 0; letter-spacing: 0; }
-/* The lead (Tommy missed the strip): a named speaker's line is a dialogue card over the board. The whole line, never cut. */
-.s2-speech { z-index: 62; align-content: end; padding-bottom: calc(var(--gobar-h, 0px) + var(--s4)); }
-.s2-speech-card { position: relative; display: grid; gap: var(--s3); width: min(100%, 380px); margin: 0 auto; padding: var(--s4); border-radius: var(--r-card); background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-3); animation: ds-drop-in var(--m-base) var(--e-out); }
-.s2-speech.is-still .s2-speech-card { animation: none; }
-.s2-speech-who { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s3); text-align: left; }
-.s2-speech-face { width: 64px; height: 64px; display: grid; place-items: center; overflow: hidden; border-radius: var(--r-card); background: var(--surface-card); }
-.s2-speech-face > * { max-width: 100%; max-height: 100%; }
-.s2-speech-who b { display: block; font: 400 var(--t-title)/1.1 var(--f-brush); }
-.s2-speech-who small { display: block; font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--ds-text-2); }
-.s2-speech-line { margin: 0; font: 700 var(--t-body)/1.35 var(--f-body); white-space: normal; overflow-wrap: anywhere; }
-.s2-speech-go { width: 100%; min-height: var(--tap); }
-.s2-speech-timer { position: absolute; left: var(--s4); right: var(--s4); bottom: var(--s1); height: 3px; border-radius: 2px; background: var(--role-crew); transform-origin: left; animation-name: s2-speech-auto; animation-timing-function: linear; animation-fill-mode: both; }
-.s2-speech.is-still .s2-speech-timer { animation: none; }
-@keyframes s2-speech-auto { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-/* The strip keeps the lines with no speaker, and shows them whole (no "…"). */
-.v6-raid-mode .w7-strip.rr-ticker > span { -webkit-line-clamp: unset; line-clamp: none; display: block; }
 /* S2 × S7 (docs/96): a decision on the board. The candidate tiles are the buttons, ringed, each with a short tag under it;
    everything else steps back so the choice is the one thing lit. */
 .bs-stage[data-choosing] .bs-over > :not(.bs-choice, .bs-choice-tag, .bs-token, .bs-count, .bs-ring) { opacity: .4; transition: opacity var(--m-base); }

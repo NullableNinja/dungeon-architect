@@ -4,7 +4,7 @@
 // Raid room (20261225-claude-raidroom-001): the Autopilot buttons live in the mode chip's pop-over beside Roll, and
 // the party is one strip with small portraits.
 import { readFileSync } from 'node:fs';
-import { button, continueSpeech, dismissAway, expect, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
+import { button, dismissAway, expect, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 async function load(page, name) {
@@ -16,7 +16,7 @@ async function load(page, name) {
   if (await away.waitFor({ timeout: 1_500 }).then(() => true, () => false)) await dismissAway(page);
   await backToWhereItWas(page); // GO bar (K1): the game opens to the Town; GO resumes the raid, Dungeons shows the statement
   const doors = button(page, /^open the doors$/i);
-  if (await doors.isVisible().catch(() => false)) { await doors.tap(); await continueSpeech(page); }
+  if (await doors.isVisible().catch(() => false)) await doors.tap();
 }
 const box = (page, sel) => page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height }; });
 
@@ -65,7 +65,7 @@ test('a long party name never pushes the hero portraits over each other or off s
   const resume = page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: /^resume$/i });
   if (await resume.isVisible().catch(() => false)) await resume.tap();
   const doors = button(page, /^open the doors$/i);
-  if (await doors.isVisible({ timeout: 2_000 }).catch(() => false)) { await doors.tap(); await continueSpeech(page); }
+  if (await doors.isVisible({ timeout: 2_000 }).catch(() => false)) await doors.tap();
   await expect(page.locator('.rr-party-heroes')).toBeVisible();
   const vw = page.viewportSize().width;
   const faces = await page.locator('.rr-party-heroes .v5-hero-portrait').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width }; }));
