@@ -15208,3 +15208,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (E6 session). Marked E6 edit in GoBar.
 - `coachSelectors('mixer-recruit')` puts the Hire button before S3's card tag; the walkthrough's GO task stays GO's on the page it points to. docs/qa/v1/first-run-after.png re-shot: Pip's pop-ups, the centred doors, 2× battles, the whole D1 hire/post/Might chain.
 - Evidence: tsc 0; vitest 4511 passed / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-042.md).
+<!-- change: 20261227-claude-v0366-live-001 -->
+### 20261227-claude-v0366-live-001 — v0.36.6 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.6 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 815edd63 (bundle index-D6p1zu9M.js) after 70 s. Live phone smoke: 1 failed 134 passed 1 passed .
