@@ -56,7 +56,8 @@ describe('the flatHires refill after Bring your stars', () => {
     expect(after.gold).toBeGreaterThanOrEqual(c.gold);
     const hired = after.monsters.filter(m => !c.monsters.some(x => x.uid === m.uid));
     expect(hired.length).toBeGreaterThan(0);
-    expect(hired.every(m => stationedIn(after.dungeons[0]!).includes(m.uid))).toBe(true);
+    const posted = [...stationedIn(after.dungeons[0]!), ...stationedIn(after.dungeons[1]!)];
+    expect(hired.every(m => posted.includes(m.uid))).toBe(true); // the Basement first, then Dungeon 2's leftover desks
   });
   it('with flatHires off, Bring your stars and the refill change nothing', () => {
     setFeature('flatHires', false);
@@ -102,19 +103,19 @@ describe('the Bring your stars button', () => {
   });
 });
 
-describe('freeCommonPower (the lead\'s ruling: a star must beat a free common)', () => {
-  it('matches the strongest common the refill would hire, needs no desk, and is 0 with the switch off', async () => {
-    const { freeCommonPower } = await import('../src/v04/engine/refill');
-    setFeature('flatHires', false);
-    expect(freeCommonPower(c)).toBe(0);
+describe('Bring your stars with H1\'s freeCommonPower floor (the lead: a star must beat a free common)', () => {
+  it('every star brought beats the floor; the refill then hires the stronger of the board\'s best and the best common type', async () => {
+    const { freeCommonPower, monsterPower } = await import('../src/v04/engine/staffing');
     setFeature('flatHires', true);
+    registerStarRefill(refillStarDesks);
     const p = freeCommonPower(c);
     expect(p).toBeGreaterThan(0);
-    const { monsterPower } = await import('../src/v04/engine/staffing');
-    registerStarRefill(refillStarDesks);
     const after = bringStars(c, 2, NOW);
+    const brought = stationedIn(after.dungeons[1]!).filter(uid => c.monsters.some(m => m.uid === uid));
+    for (const uid of brought) expect(monsterPower(c, c.monsters.find(m => m.uid === uid)!)).toBeGreaterThan(p);
+    // The refill's hires are never weaker than the board's best free recruit was (it takes the stronger option each time).
     const hired = after.monsters.filter(m => !c.monsters.some(x => x.uid === m.uid));
     expect(hired.length).toBeGreaterThan(0);
-    expect(Math.max(...hired.map(m => monsterPower(after, m)))).toBeLessThanOrEqual(p);
+    expect(Math.min(...hired.map(m => monsterPower(after, m)))).toBeGreaterThanOrEqual(p);
   });
 });

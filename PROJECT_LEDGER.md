@@ -15269,3 +15269,32 @@ Each commit must include at least one new change marker. Include date/time with 
   - New `freeCommonPower(c)`: the power of the strongest free common right now, from the board's free recruits and every common type at today's recruit level. It probes without hiring, so it needs no open desk, and it is 0 with `flatHires` off.
   - refill.ts stays lazy, so H1 reaches it through a registered hook.
 - Evidence: tests/s3-bring-stars.test.tsx (8): the refill's hires never beat it. tsc 0; vitest 4,598 passed, 0 failed. Engine-only (lazy chunk), so no e2e change. [Work log](worklogs/claude/20261228-claude-v1-s3-068.md).
+
+<!-- change: 20261228-claude-h1-053 -->
+### 20261228-claude-h1-053 — Bring your stars: a star beats a free common; weaker monsters stay home; free commons fill the rest ("Staff <dungeon> · Free" when nobody does)
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's balance call after h1-052 (S3's finding: free commons outranking the weakest star moved).
+- engine/staffing.ts:
+  - New `freeCommonPower(c)`: the power of the first free common S3's refill would hire, i.e. the board's strongest free seat, else the strongest common type at today's recruit level. Cached per company; -1 when nothing can be hired.
+  - `starsToBring`/`bringStars` move only monsters above it, strongest first, as many as the destination has desks.
+  - In the destination, only as many of the weakest non-stars step off as the incoming stars need. Weak crew already posted there stay.
+  - The registered refill runs on the dungeons the stars left first (keep the Basement staffed), then on the destination's remaining desks. One pass. New `starRefillOn()`.
+- engine/nextTask.ts: with flatHires on, the refill registered and no stars, GO's post-clear step reads "Staff <dungeon>", Free (id `stars:<n>`). The tap fills it with free commons, and the Basement is untouched. The cache key carries the registration.
+- Note for the lead and Q2: monsterPower varies widely by common type at the same level (on the h1-clear save, level-3 commons run 109–209, and the board's free seats 120–170).
+  - The floor follows the refill's first hire (170 there), so 156 and 149 stay home while later board re-rolls can be weaker.
+  - On S3's save the same rule gives "125 stays, 133-tier commons fill".
+- Evidence (tests/h1-post-clear, the h1-clear D1-clear save, flatHires on, the refill registered as S3's main.tsx does):
+  - every monster above the floor moves and every one at or under it stays in the Basement; boss rooms filled;
+  - both dungeons have 0 empty desks; free commons are in Dungeon 2; defend:2 follows;
+  - with an ungeared level-1 crew: no stars, GO's `stars:2` reads "Staff …", Free; the tap leaves the Basement byte-identical and fills Dungeon 2;
+  - a weak monster already in Dungeon 2 is not sent away.
+  - tsc 0; vitest 4590 passed. The 2 v10-navigation timeouts under full-suite load pass alone 22/22, and I1's a66c07cf fixes that file on v1-ui.
+  - LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-053.md).
+
+<!-- change: 20261228-claude-v1-s3-069 -->
+### 20261228-claude-v1-s3-069 — claude/v1-h1 636fab64 (h1-053) merged; Refill takes the stronger free common each time; S3's duplicate freeCommonPower removed
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3).
+  - H1's h1-053 exports `freeCommonPower` from staffing.ts and calls the refill hook twice: the dungeons the stars left, then `[to]`. `refillStarDesks` works unchanged. S3's copy in refill.ts (s3-068) is removed.
+  - `refillDesks` now hires, each time, the stronger of the board's best free recruit and the strongest common type. Before, it hired board commons first (power 96 on the D1-clear save) while the common types reach 164, so the "star beats a free common" floor read the weaker option.
+  - BringStarsButton is unchanged: it hides when `starsToBring` is empty. Refill desks covers the destination then, and so does H1's GO step.
+- Evidence: tests/s3-bring-stars.test.tsx (8). tsc 0; vitest 4,600 passed, 0 failed; e2e 26 passed, 1 skipped. [Work log](worklogs/claude/20261228-claude-v1-s3-069.md).
