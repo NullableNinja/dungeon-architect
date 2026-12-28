@@ -8,8 +8,10 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
 import {
-  PIP, PREMISE, SKIP_COPY, STORY_MEMO, postClearStep, TOUR_STEP, TOUR_STEPS, BEAT_CARDS, cardDue, coachLine, dueCoaches, introActive, introBeat, type CoachMark,
+  PIP, BEAT_CARDS, cardDue, coachLine, dueCoaches, introActive, introBeat, type CoachMark,
 } from '../../engine/intro';
+import { STORY_MEMO, postClearStep } from '../../engine/intro/postClear'; // I1 (entry budget): the post-clear marks, gates and memo load with this layer
+import { PREMISE, SKIP_COPY, TOUR_STEP, TOUR_STEPS } from '../../engine/intro/layerCopy'; // and its own copy
 import { BOARD_ONLY_TARGETS, bindIntro, coachSelectors, introMark, introSkip } from './api';
 import { showSpeaker } from '../system/speakerQueue'; // S5's speaker card (docs/95: Pip's pop-ups)
 import { supervisorPortraitUrl } from '../art05';
