@@ -85,8 +85,7 @@ export const ROUTES: readonly Route[] = [
   { inv: 17, id: 'rank_track', name: 'Rank track', building: 'dungeons', kind: 'I', taps: 1, today: 'Bar: Dungeons (first chip under the board)', bar: true, target: 1, plan: 'Dungeons page header' },
   { inv: 50, id: 'portfolio', name: placeName('portfolio'), building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → tap the dungeon name', bar: true, target: 1, plan: 'Dungeons page' },
   { inv: 51, id: 'other_dungeons', name: 'Other dungeons', building: 'dungeons', kind: 'I', taps: 2, today: 'Dungeons → ‹ / ›', bar: true, target: 2, plan: 'Dungeons page ‹ / ›' },
-  { inv: 52, id: 'replay', name: 'Replay raid', building: 'dungeons', kind: 'I', taps: 3, today: 'Dungeons → ‹ → Replay chip', bar: true, target: 2, plan: 'Dungeons page → Replay raid',
-    todo: `S2 ${P2}: Replay on the Dungeons page` },
+  { inv: 52, id: 'replay', name: placeName('replay'), building: 'dungeons', kind: 'I', taps: 2, today: 'Dungeons → Replay (the cleared dungeon’s main action, S6 s6-054)', bar: true, target: 2, plan: 'Dungeons page → Replay' },
   { inv: 53, id: 'manage', name: placeName('manage'), building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → tap a tile', bar: true, target: 2, plan: 'Dungeons → room sheet', aka: ['Room and trap upgrades'] },
   { inv: 54, id: 'break_room', name: 'Break room', building: 'dungeons', kind: 'I', taps: 2, today: 'Dungeons → Break room pill', bar: true, target: 2, plan: 'Dungeons page' },
   { inv: 55, id: 'projects', name: 'Special Projects', building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → Projects chip', bar: true, target: 2, plan: 'Dungeons page chip' },
@@ -153,10 +152,10 @@ export const ROUTES: readonly Route[] = [
   { inv: 40, id: 'board_meeting', name: placeName('board_meeting'), building: 'noticeboard', kind: 'I', taps: 1, today: 'Town → Notice Board (envelopes section)', bar: true, target: 0, plan: 'Notice Board card (Open)', aka: ['Board Meeting'] },
 
   // ---------- Preview features (switches off in the live game: not reachable) ----------
-  { id: 'endless', name: 'Endless Dungeon', building: 'dungeons', kind: 'F', taps: null, today: 'Town place (switch on)', bar: false, target: 2, plan: 'Dungeons page chip', aka: ['Endless Dungeon'], preview: true },
-  { id: 'bestiary', name: 'Bestiary', building: 'tavern', kind: 'S', taps: null, today: 'Town place (switch on)', bar: false, target: 1, plan: 'Tavern page section', aka: ['Bestiary'], preview: true },
-  { id: 'events', name: 'Events', building: 'noticeboard', kind: 'S', taps: null, today: 'Town place (switch on)', bar: false, target: 1, plan: 'Notice Board page section', aka: ['Events'], preview: true },
-  { id: 'store', name: 'Store', building: 'store', kind: 'S', taps: null, today: 'Town place (switch on)', bar: false, target: 1, plan: 'Town card Store', aka: ['Store'], preview: true },
+  { id: 'endless', name: placeName('endless'), building: 'dungeons', kind: 'F', taps: null, today: 'Town place (switch on)', bar: false, target: 2, plan: 'Dungeons page chip', aka: ['Endless Dungeon'], preview: true },
+  { id: 'bestiary', name: placeName('bestiary'), building: 'tavern', kind: 'S', taps: null, today: 'Town place (switch on)', bar: false, target: 1, plan: 'Tavern page section', aka: ['Bestiary'], preview: true },
+  { id: 'events', name: placeName('events'), building: 'noticeboard', kind: 'S', taps: null, today: 'Town place (switch on)', bar: false, target: 1, plan: 'Notice Board page section', aka: ['Events'], preview: true },
+  { id: 'store', name: placeName('store'), building: 'store', kind: 'S', taps: null, today: 'Town place (switch on)', bar: false, target: 1, plan: 'Town card Store', aka: ['Store'], preview: true },
 ];
 
 /** The automatic overlays (inventory #73): away sheet, shift report, unlock memo, First Paycheck, promotion, toasts, tours. Rule 2 applies to them too. */

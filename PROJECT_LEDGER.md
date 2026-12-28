@@ -15359,3 +15359,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - main.tsx loses the refill registration, and s3-bring-stars follows h1-051. The Basement stays staffed with flatHires on (emptyDesksIn 0). Entry JS 562,450 (+340).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,616 passed, 0 failed; e2e phone + small + small740 330 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-075.md).
+
+<!-- change: 20261228-claude-s6-059 -->
+### 20261228-claude-s6-059 — S6: A to Z places say where they really are; Replay and the preview places get rows (audit A35, M-01; K1's places.ts, Q3's routes.ts)
+- Date: 2026-12-28 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, K1, Q3. The lead approved S6's redesign-C scope 1–5 (2026-12-28).
+- nav/places.ts (K1) now says where each place really is:
+  - Case Files: Tavern › Case Files (it opens the Tavern section);
+  - Competitor Analysis: Tavern;
+  - Trial shifts: Monster Mixer › Trial shifts, or Dungeons › More;
+  - Staffing plan: Monster Mixer › Staffing, or Dungeons › Staffing chip.
+- New places:
+  - Replay (search words: Replay raid, farm, redo, play again);
+  - Store (shop), Bestiary (codex), Events (live events, season) and Endless Dungeon, each with `on`, its v1.0 switch.
+- nav/routes.ts (Q3): the Replay row now takes its one name from places and is 2 taps (Dungeons → Replay, landed in s6-054); its todo is removed. The preview rows take their names from places.
+- [Work log](worklogs/claude/20261228-claude-s6-059.md).
