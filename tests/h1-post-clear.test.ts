@@ -98,11 +98,14 @@ describe('Replay for gold, generally', () => {
 // with S3's flat-price free hires and refill, behind `flatHires`, so the Basement is never left empty.
 describe('Bring your stars (flatHires on)', () => {
   const c = d1Clear();
+  let bringStarsFull = (): CompanyState => c;
   // The refill as S3's main.tsx registers it (refillStarDesks: Refill desks for each dungeon, deepest first).
   beforeEach(async () => {
     setFeature('flatHires', true);
     const [{ registerStarRefill }, { refillDesks }] = await Promise.all([import('../src/v04/engine/staffing'), import('../src/v04/engine/refill')]);
     registerStarRefill((x, ds) => [...ds].sort((a, b) => b - a).reduce((y, n) => refillDesks(y, n).company, x));
+    const { bringStars } = await import('../src/v04/engine/staffing');
+    bringStarsFull = () => bringStars(c, 2, NOW);
   });
   afterEach(async () => { setFeature('flatHires', null); (await import('../src/v04/engine/staffing')).registerStarRefill(null); });
   it('GO\'s sequence: supervisor, "Bring your stars to <dungeon>", then a hire or a replay for desks still empty; never "Relocate"', () => {
@@ -136,6 +139,21 @@ describe('Bring your stars (flatHires on)', () => {
     expect(fresh.some(uid => d2.includes(uid)), 'free commons fill Dungeon 2').toBe(true);
     expect(nextTask(after, NOW, TODAY, 8).map(t => t.id)).toContain('defend:2');
     expect(nextTask(after, NOW, TODAY, 8).some(t => t.id.startsWith('stars:'))).toBe(false);
+  });
+  it('the floor is the best free common right now: max(the board\'s free seats, every common type), probed without hiring', async () => {
+    const { freeCommonPower, monsterPower } = await import('../src/v04/engine/staffing');
+    const { tavernOffers, tavernRarities } = await import('../src/v04/engine/actions');
+    const { recruitLevel, hireCostFor } = await import('../src/v04/engine/roster');
+    const { COMMON_MONSTER_IDS } = await import('../src/v04/engine/types');
+    const level = recruitLevel(c, 'tavern'), r = tavernRarities(c), offers = tavernOffers(c);
+    const probe = (m: CompanyState['monsters'][number]) => monsterPower({ ...c, monsters: [...c.monsters, m] }, m);
+    const base = { uid: 'm:probe', level, xp: 0, gear: {} };
+    const seats = c.tavern.candidates.flatMap((type, i) => (hireCostFor(c, type, r[i]) === 0 ? [probe({ ...base, ...offers[i], type, rarity: r[i] })] : []));
+    const types = COMMON_MONSTER_IDS.map(type => probe({ ...base, type, rarity: 'common' }));
+    expect(freeCommonPower(c)).toBe(Math.max(...seats, ...types));
+    // S3: a hire probe throws under flatHires when no desk waits (a 0-price hire needs one). Full desks must not zero it.
+    const full = bringStarsFull();
+    expect(freeCommonPower(full)).toBeGreaterThan(0);
   });
   it('nobody beats a free common: GO reads "Staff Dungeon 2 · Free" and the tap fills it with free commons; the Basement is untouched', async () => {
     const { bringStars, freeCommonPower, monsterPower, starsToBring } = await import('../src/v04/engine/staffing');
