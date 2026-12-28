@@ -15353,6 +15353,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Budgets: CSS unchanged versus v1-ui apart from one comment. Entry JS gzip 566,574 vs v1-ui 566,584 (−10 B).
 - Gates: tsc 0; replay, polish, expand and pkgA unit 42 passed; e2e pkga, replay, dungeons-first and a11y on phone, small and small740: 56 passed. [Work log](worklogs/claude/20261228-claude-s6-057.md).
 
+
 <!-- change: 20261228-claude-h1-050 -->
 ### 20261228-claude-h1-050 — Best forward: "Bring your stars" (bringStars), the Ready read scores it, GO's post-clear step
 - Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's flow decision Q2-087.
@@ -15409,6 +15410,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (E6 session), for I1 and the lead.
 - `engine/intro/postClear.ts` (the ten post-clear marks, their gates, `postClearStep`, STORY_MEMO) and `layerCopy.ts` (the premise, Skip tour and tour-chip copy) load only with the lazy IntroLayer. The entry keeps the ids, so saves keep their marks, and `introPastClear` holds the acts until Dungeon 2. The doors dialog reuses `.s2-line` and `.ix-beat-line`. postClear.ts is in MUST_STAY_LAZY.
 - Evidence: entry JS 564,200 → 563,184; all CSS 152,509 → 152,434; tsc 0; vitest 4595 passed / 0 failed; e2e 317 passed, plus 1 site-visit flake that passes alone (18/18). [Work log](worklogs/claude/20261228-claude-v1-e6-048.md).
+
 <!-- change: 20261228-claude-v1-s3-065 -->
 ### 20261228-claude-v1-s3-065 — Bring your stars: the flatHires refill (`registerStarRefill`) and the button (`[data-bring-stars]`); claude/v1-ui cdb1a0e8 and claude/v1-h1 2a9f34bb merged
 - Date: 2026-12-28 UTC. Actor: Claude (stream S3). The lead's ask, relayed by I1.
@@ -15425,6 +15427,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 - RaidView, TownScreen and cardArt take v0.36.6's resolution. Carried the i2-075 and h1-046 work logs that v1-build's ledger references. This entry rides the H1 merge commit, whose blocks all came through v1-build. Entry JS 562,385 (+565).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,586 passed, 0 failed; e2e phone + small + small740 318 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-071.md).
+
 
 <!-- change: 20261228-claude-h1-051 -->
 ### 20261228-claude-h1-051 — "Bring your stars" ships with flatHires: GO's stars step and bringStars gated; the Basement refills through S3's refillDesks
@@ -15521,6 +15524,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (E6 session).
 - The perf-budget "raid from 20h" test alone: 1/1, median 140 ms (budget 200), max 152 ms (ceiling 300). e6-049 said "6/6", written before the rerun finished. [Work log](worklogs/claude/20261228-claude-v1-e6-050.md).
 
+<!-- change: 20261228-claude-v1-s3-066 -->
+### 20261228-claude-v1-s3-066 — claude/v1-h1 f7c005ad (h1-051) merged: H1 composes refillDesks inside bringStars; S3's hook registration removed
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3). H1 removed `registerStarRefill`, so main.tsx no longer registers anything (back to v1-h1's copy) and `refillStarDesks` is gone. `refillDesks` keeps its contract. BringStarsButton stays on the room sheet; the Dungeons page button is S2's and the GO step is H1's. tests/s3-bring-stars.test.tsx now tests the composed bringStars. Gates: tsc 0; vitest 4,597 passed, 0 failed; e2e 26 passed, 1 skipped. Entry: the +233 bytes from s3-065 are gone with the dynamic import (refill.ts is now in the entry through staffing.ts, on H1's side). [Work log](worklogs/claude/20261228-claude-v1-s3-066.md).
+
 <!-- change: 20261228-claude-h1-052 -->
 ### 20261228-claude-h1-052 — Bring your stars: restore S3's refill hook (registerStarRefill), so S3's lazy refill merges and refill.ts stays out of the entry chunk
 - Date: 2026-12-28 UTC. Actor: Claude (H1), on S3's s3-065 (claude/v1-s3 aeac150c).
@@ -15534,6 +15541,20 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; vitest 4590 passed, 0 failed;
   - LONG_GUARDS 62/62; e2e 318 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-052.md).
+
+<!-- change: 20261228-claude-v1-s3-067 -->
+### 20261228-claude-v1-s3-067 — claude/v1-h1 5a930baa (h1-052) merged: registerStarRefill is back, so S3's refillStarDesks and its main.tsx registration return
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3). H1 restored the hook so refill.ts stays out of the entry bundle (h1-051's direct import put it there).
+  - S3 restores `refillStarDesks` (engine/refill.ts) and main.tsx's registration before the first render while `flatHires` is on, both as in s3-065.
+  - tests/s3-bring-stars.test.tsx registers it again; the first case keeps flatHires on, which H1 asked for.
+- Evidence: tsc 0; vitest 4,597 passed, 0 failed; e2e 26 passed, 1 skipped. refill.ts is its own 1.31 kB chunk again; entry 561,249 gzip -9. [Work log](worklogs/claude/20261228-claude-v1-s3-067.md).
+
+<!-- change: 20261228-claude-v1-s3-068 -->
+### 20261228-claude-v1-s3-068 — `freeCommonPower(c)` (engine/refill.ts) for the lead's ruling that a star must beat a free common
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3), for H1's h1-053.
+  - New `freeCommonPower(c)`: the power of the strongest free common right now, from the board's free recruits and every common type at today's recruit level. It probes without hiring, so it needs no open desk, and it is 0 with `flatHires` off.
+  - refill.ts stays lazy, so H1 reaches it through a registered hook.
+- Evidence: tests/s3-bring-stars.test.tsx (8): the refill's hires never beat it. tsc 0; vitest 4,598 passed, 0 failed. Engine-only (lazy chunk), so no e2e change. [Work log](worklogs/claude/20261228-claude-v1-s3-068.md).
 
 <!-- change: 20261228-claude-h1-053 -->
 ### 20261228-claude-h1-053 — Bring your stars: a star beats a free common; weaker monsters stay home; free commons fill the rest ("Staff <dungeon> · Free" when nobody does)
@@ -15555,3 +15576,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; vitest 4590 passed. The 2 v10-navigation timeouts under full-suite load pass alone 22/22, and I1's a66c07cf fixes that file on v1-ui.
   - LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-053.md).
+<!-- change: 20261228-claude-v1-s3-069 -->
+### 20261228-claude-v1-s3-069 — claude/v1-h1 636fab64 (h1-053) merged; Refill takes the stronger free common each time; S3's duplicate freeCommonPower removed
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3).
+  - H1's h1-053 exports `freeCommonPower` from staffing.ts and calls the refill hook twice: the dungeons the stars left, then `[to]`. `refillStarDesks` works unchanged. S3's copy in refill.ts (s3-068) is removed.
+  - `refillDesks` now hires, each time, the stronger of the board's best free recruit and the strongest common type. Before, it hired board commons first (power 96 on the D1-clear save) while the common types reach 164, so the "star beats a free common" floor read the weaker option.
+  - BringStarsButton is unchanged: it hides when `starsToBring` is empty. Refill desks covers the destination then, and so does H1's GO step.
+- Evidence: tests/s3-bring-stars.test.tsx (8). tsc 0; vitest 4,600 passed, 0 failed; e2e 26 passed, 1 skipped. [Work log](worklogs/claude/20261228-claude-v1-s3-069.md).
