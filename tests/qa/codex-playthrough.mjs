@@ -21,7 +21,7 @@ const SAVES = ['fresh', '1h', '8h', '20h', 'v022-40h'];
 
 const ACTIONS = {
   roll: '.v5-roll:not([disabled])',
-  fork: '[aria-label="Choose a corridor"] button:not([disabled])',
+  fork: '[aria-label="Choose a corridor"] button:not([disabled]), button[aria-label^="Send them this way"]:not([disabled])', // Q3: raidCalm puts the fork on the board
   pick: '.v5-sheet button:not([disabled])',
   memo: '.v5-memo button:not([disabled])',
   battle: '.v10-fight-btn, .v4-battle-controls .s2-skip',

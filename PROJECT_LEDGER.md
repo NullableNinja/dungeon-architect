@@ -15019,3 +15019,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Cause: the runner opened Dungeons through the old Town's `.tw-card[data-hub="dungeons"]`. In preview the compact Town (`townCompact`) has a tab line and one detail card, so the runner never left the Town. The calm raid wasn't the cause.
 - Fix (`tests/e2e/perf-budget.e2e.mjs`): the runner also taps `.tw-dcard[data-hub="dungeons"] .tw-card-body`, or first the Dungeons tab to select it. The step probe counts the calm raid's corridor tiles as 'fork'. The live path is unchanged: the old card is tried first.
 - Gates: `VITE_PREVIEW=1 npx playwright test perf-budget --trace off` 6/6 (phone, small and small740; longest raid-step medians 0–50 ms against the 200 ms budget). Live is not re-run (the selector it uses is unchanged). [Work log](worklogs/claude/20261228-claude-v1-town-086.md).
+
+<!-- change: 20261226-claude-v1-i2-078 -->
+### 20261226-claude-v1-i2-078 — I2 wiring: C1 runner: the calm raid's on-board fork (Q3)
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- tests/qa/codex-playthrough.mjs (C1's runner), at Q3's request: ACTIONS.fork also takes the calm raid's corridor tiles (button[aria-label^="Send them this way"]), since raidCalm (preview) chooses the fork on the board, not in the 'Choose a corridor' card. Convergence merges in this batch: v1-build 7fd96c44 (v0.36.5), claude/v1-ui 6b6f1cc9 (I1 round 65), K1 9e0ae144, S7 94cd2617. H1 24d15623 (h1-046) sent back: ManageDrawer.tsx conflicts with v1-ui's StaffPicker. [Work log](worklogs/claude/20261226-claude-v1-i2-078.md).
