@@ -15831,3 +15831,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-068 -->
 ### 20261228-claude-v1-s2-068 — S2 (audit): B14 tile tooltips only when asked (long press, Tab); A42 one odds selector (HUD and Incident Report agree); B02 a statement is filed once left by any route; A16 rechecked and closed
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's audit list. B09 was s2-064. [Work log](worklogs/claude/20261228-claude-v1-s2-068.md).
+
+<!-- change: 20261228-claude-v1-i1-079 -->
+### 20261228-claude-v1-i1-079 — I1: S2 1ec3e02e (Red Tape tap-to-land) with S7's calm chrome in one head, plus H1 53ce981b, S5 75951c5d and E3 0d97cd19 (CSS paid back)
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1, Q3 and the lead.
+- RaidView keeps S7's calm block, with S2's calm-only board choices and S5's ticker props. Entry JS 563,544 (+579). All CSS 152,037 (−629).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,653 passed, 0 failed; e2e 374 passed, 1 failed; a11y ×3 62 passed, 1 failed (the known intermittent S2 board pair, s2-board-layers:42 and a11y:144, with S2); preview calm 78 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-079.md).
