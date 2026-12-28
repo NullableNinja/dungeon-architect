@@ -22,7 +22,10 @@ function topSurface(): HTMLElement | null {
 }
 /** The primary: the red button, else the first of a popup's action stack (primary first, Popup's own contract): a memo
  * whose "Got it" is styled secondary because GO is the screen's one red primary. */
-const primaryOf = (el: HTMLElement | null): HTMLButtonElement | null => el?.querySelector<HTMLButtonElement>(PRIMARY) ?? el?.querySelector<HTMLButtonElement>('.ds-popup-actions button') ?? null;
+const primaryOf = (el: HTMLElement | null): HTMLButtonElement | null => el?.querySelector<HTMLButtonElement>(PRIMARY) ?? el?.querySelector<HTMLButtonElement>('.ds-popup-actions button')
+  // H1 h1-048 (E6's first-run strip): a takeover's one action styled secondary, "Tap to file" on "Welcome aboard": the
+  // surface's first kit button that is not a ghost (a takeover has no action stack). Without one, GO is named for the surface.
+  ?? el?.querySelector<HTMLButtonElement>('button.ds-btn:not(.ds-btn--ghost), button.k-btn:not(.k-btn--ghost)') ?? null;
 const isDisabled = (b: HTMLButtonElement) => b.disabled || b.getAttribute('aria-disabled') === 'true';
 /** The surface's name, for GO's line while it has no primary to run. */
 function surfaceName(el: HTMLElement | null): string {

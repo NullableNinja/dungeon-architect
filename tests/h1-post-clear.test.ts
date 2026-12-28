@@ -2,7 +2,7 @@
 // After a clear GO never suggests relocating it, never offers the new dungeon's raid while it stands empty, and walks
 // the sequence: the supervisor, posting anyone idle, then "Staff <new dungeon>" (a hire). Short of gold for anything
 // useful, GO suggests "Replay <dungeon> for gold" (the lead: Tommy couldn't find how to replay the Basement).
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
 import { playRaid } from '../src/v04/engine/simulate';
 import { dismissOutcome } from '../src/v04/engine/raid';
@@ -49,7 +49,8 @@ describe('after a clear: the crew stays, GO staffs the new dungeon', () => {
     const staff = list.find(t => t.id === 'staff:2')!;
     expect(staff, list.map(t => t.id).join(', ')).toBeTruthy();
     expect(staff.title).toMatch(/^Staff /);
-    expect(list.map(t => t.id)).toEqual(['supervisor-permanent:1', 'staff:2']); // exactly the sequence, nothing else
+    // With `flatHires` off (h1-051): today's post-clear steps; "Bring your stars" ships with flatHires (below).
+    expect(list.map(t => t.id)).toEqual(['supervisor-permanent:1', 'staff:2']);
     expect(staff.free).toBe(false); // a paid hire on this save
     {
       const after = staff.apply!({ ...c, gold: Math.max(c.gold, 1e6) });
@@ -90,5 +91,43 @@ describe('Replay for gold, generally', () => {
   it('no cleared, staffed dungeon: no replay', () => {
     const fresh = newPlayerCompany('h1-noreplay');
     expect(nextTask({ ...fresh, gold: 0 }, NOW, TODAY, 8).some(t => t.id.startsWith('replay:'))).toBe(false);
+  });
+});
+
+// H1 h1-050/h1-051 (Q2-087, the lead's "best forward" ruling): the best monsters move to the new dungeon. It ships
+// with S3's flat-price free hires and refill, behind `flatHires`, so the Basement is never left empty.
+describe('Bring your stars (flatHires on)', () => {
+  const c = d1Clear();
+  beforeEach(() => setFeature('flatHires', true));
+  afterEach(() => setFeature('flatHires', null));
+  it('GO\'s sequence: supervisor, "Bring your stars to <dungeon>", then a hire or a replay for desks still empty; never "Relocate"', () => {
+    const list = nextTask(c, NOW, TODAY, 8);
+    const s = list.find(t => t.id === 'stars:2')!;
+    expect(s.title).toMatch(/^Bring your stars to /);
+    expect(list[0]!.id).toBe('supervisor-permanent:1');
+    expect(list[1]!.id).toBe('stars:2');
+    expect(list.some(t => t.id.startsWith('relocate:'))).toBe(false);
+  });
+  it('one tap: Dungeon 2 gets the company\'s strongest, boss rooms first; the Basement is refilled, never left empty', async () => {
+    const { bringStars, monsterPower } = await import('../src/v04/engine/staffing');
+    const after = bringStars(c, 2, NOW);
+    const pw = (x: CompanyState, uid: string) => monsterPower(x, x.monsters.find(m => m.uid === uid)!);
+    const d2 = stationedIn(after.dungeons[1]!);
+    expect(d2.length).toBeGreaterThan(0);
+    const originals = c.monsters.map(m => m.uid).filter(uid => !d2.includes(uid));
+    if (originals.length) expect(Math.max(...originals.map(u => pw(after, u)))).toBeLessThanOrEqual(Math.min(...d2.map(u => pw(after, u))));
+    for (const g of ['final', 'mid', 'mini'] as const) expect(after.dungeons[1]!.bosses[g].length, g).toBeGreaterThan(0);
+    // Tommy's core ask: the Basement stays staffed (S3's refill: idle crew, then free commons).
+    expect(stationedIn(after.dungeons[0]!).length, 'the Basement is not empty').toBeGreaterThan(0);
+    expect(after.monsters.length).toBeGreaterThan(c.monsters.length); // free commons hired for the Basement
+    expect(nextTask(after, NOW, TODAY, 8).map(t => t.id)).toContain('defend:2');
+    expect(nextTask(after, NOW, TODAY, 8).some(t => t.id.startsWith('stars:'))).toBe(false);
+  });
+  it('with flatHires off it changes nothing, and GO offers no stars step', async () => {
+    const { bringStars, starsToBring } = await import('../src/v04/engine/staffing');
+    setFeature('flatHires', false);
+    expect(bringStars(c, 2, NOW)).toBe(c);
+    expect(starsToBring(c, 2)).toEqual([]);
+    expect(nextTask(c, NOW, TODAY, 8).some(t => t.id.startsWith('stars:'))).toBe(false);
   });
 });

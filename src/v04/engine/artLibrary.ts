@@ -51,6 +51,13 @@ const EMPTY: ArtLibrary = {
   biome: { stages: {}, tiles: {}, boards: [], divisions: [] }, gear: { legacy: {}, entries: {} }, traps: {}, portraits: [], theme: {}, paperKit: { emblems: [] },
 };
 export const ART_LIBRARY: ArtLibrary = { ...EMPTY, ...(data as Partial<ArtLibrary>) };
+/**
+ * A1 (bundle size, 2026-12-28): resolves once the whole library is in ART_LIBRARY. A build keeps only the parts the entry
+ * chunk's code reads (scripts/art-library-split.mjs EAGER) and loads the rest, the Site Visit's portrait stages among
+ * them, as a small chunk; dev and tests import the whole file, so this is already true there. A screen that reads a
+ * lazy part (`portraitStage`) awaits it before it renders.
+ */
+export const loadArtLibrary = (): Promise<void> => Promise.resolve();
 
 /** A board/stage kit: one of the six dungeon themes or an Expansion Division (postal, kitchen). */
 export type ArtKit = ThemeId | 'postal' | 'kitchen';

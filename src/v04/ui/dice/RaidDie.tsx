@@ -23,18 +23,24 @@ export interface RollTiming { throwMs: number; tumbleMs: number; landAt: number;
  * more). Reduced motion: no tumble; the face shows for 400 ms, then the move.
  */
 export function rollTiming(speed: number, { reduced = false }: { hand?: boolean; reduced?: boolean } = {}): RollTiming {
-  const s = Math.max(1, speed);
+  const s = boardPace(speed);
   if (reduced) return { throwMs: 0, tumbleMs: 0, landAt: 0, hopAt: FACE_REDUCED_MS };
   const throwMs = Math.max(60, Math.round(200 / s)), tumbleMs = Math.max(90, Math.round(400 / s));
   const landAt = throwMs + tumbleMs;
   return { throwMs, tumbleMs, landAt, hopAt: landAt + faceHoldMs(s) };
 }
+/**
+ * The lead (Tommy: "the character moves too damn fast even at 2×"): the board's 2× is no more than 1.6× the 1× pace. The
+ * board has 1× and 2× only; a faster speed (an old setting, a test) paces like 2×.
+ */
+export const BOARD_PACE_MAX = 1.6;
+export const boardPace = (speed: number) => Math.min(BOARD_PACE_MAX, Math.max(1, speed));
 /** How long the landed face holds before the hero steps: 350 ms at ×1, never under 150 ms. */
-export const faceHoldMs = (speed: number) => Math.max(150, Math.round(350 / Math.max(1, speed)));
+export const faceHoldMs = (speed: number) => Math.max(150, Math.round(350 / boardPace(speed)));
 /** Reduced motion: the face alone, then the move. */
 export const FACE_REDUCED_MS = 400;
-/** One tile of the hero's walk: about 180 ms at ×1, a visible step at every speed (floor 60 ms). */
-export const stepMs = (speed: number) => Math.max(60, Math.round(180 / Math.max(1, speed)));
+/** One tile of the hero's walk: about 180 ms at ×1, about 113 ms at 2× (the 1.6× cap). */
+export const stepMs = (speed: number) => Math.max(60, Math.round(180 / boardPace(speed)));
 
 /** Can this browser keep a 3D cube? (Low-end WebViews flatten preserve-3d.) */
 export const supports3d = () => typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('transform-style', 'preserve-3d');

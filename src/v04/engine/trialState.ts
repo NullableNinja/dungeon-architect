@@ -16,9 +16,8 @@ export const trialOver = (c: Pick<CompanyState, 'trials'>, uid: string): boolean
 /** The trials a save holds, repaired: well-formed, one per monster still on the payroll. */
 export function trialsOf(c: Pick<CompanyState, 'trials' | 'monsters'>): TrialShift[] {
   if (!Array.isArray(c.trials)) return [];
-  const here = new Set(c.monsters.map(m => m.uid)), seen = new Set<string>();
-  const ok = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
-  return c.trials.filter((t): t is TrialShift => !!t && typeof t.uid === 'string' && here.has(t.uid) && !seen.has(t.uid) && ok(t.fee) && ok(t.raids) && !!seen.add(t.uid))
+  const here = new Set(c.monsters.map(m => m.uid)), ok = (n: unknown) => Number.isFinite(n) && (n as number) >= 0;
+  return c.trials.filter((t): t is TrialShift => !!t && here.delete(t.uid) && ok(t.fee) && ok(t.raids)) // delete: one per monster
     .map(t => ({ uid: t.uid, fee: Math.round(t.fee), raids: Math.floor(t.raids), ...(t.ended ? { ended: true } : {}) }));
 }
 export const withTrials = (c: CompanyState, trials: TrialShift[]): CompanyState => {

@@ -9,11 +9,13 @@ import { talentBonus } from '../engine/talents';
 import { addTrap, addTrapPrice, capacity, dungeonOf, postOf, station, upgradePrice, upgradeTile, type Post } from '../engine/dungeon';
 import { endlessHolds } from '../engine/endless/hold'; // E2
 import { abbreviate } from '../engine/format';
-import { monsterPower } from '../engine/staffing';
+import { bossMoveCandidate, monsterPower } from '../engine/staffing';
 import { hireUnplaced, tavernRarities } from '../engine/actions'; // v1.0 S3: hire for this room
 import { hireCostFor } from '../engine/roster';
 import { hireMany as hireManyPlain, quoteHires } from '../engine/bulk';
 import { trialOver } from '../engine/trialState';
+import { RefillDesksButton } from './crew/RefillDesks'; // S3 flatHires
+import { BringStarsButton } from './crew/BringStars'; // S3 flatHires, H1's bringStars
 import { TRAP_IDS, type BossGate } from '../engine/types';
 import { UiIcon } from './art';
 import { BoardTileIcon, MonsterSprite, TrapIcon } from './art05';
@@ -115,15 +117,26 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
   const current = post.kind === 'boss' ? d.bosses[post.gate] : d.rooms[String(post.tile)] ?? [];
   const cap = capacity(d, post, company);
   const [showAll, setShowAll] = useState(false);
+  const [showOther, setShowOther] = useState(false); // H1 h1-046: crew of other dungeons, collapsed by default
   const [undo, setUndo] = useState<Undo | null>(null);
   const raidHp = company.raid?.dungeon === n ? company.raid.monsterHp : {};
   const fighting = company.raid?.dungeon === n && company.raid.stage === 'battle';
   const rows = useMemo(() => company.monsters
     .filter(m => !endlessHolds(company, m.uid)) // E2: monsters held by the Endless Dungeon can't be posted here
-    .map(m => ({ m, power: monsterPower(company, m), here: current.includes(m.uid), free: !postOf(company, m.uid) && !trialOver(company, m.uid), down: (raidHp[m.uid] ?? 1) <= 0 }))
+    .map(m => {
+      const at = postOf(company, m.uid);
+      // H1 h1-046: posted in another dungeon (a supervised branch's crew included), and whether moving it empties its post.
+      const other = !!at && at.n !== n;
+      const last = !!at && listAt(company, at.n, at.post).length === 1;
+      return { m, power: monsterPower(company, m), here: current.includes(m.uid), free: !at && !trialOver(company, m.uid), down: (raidHp[m.uid] ?? 1) <= 0, other, last };
+    })
     .sort((a, b) => Number(b.here) - Number(a.here) || Number(b.free) - Number(a.free) || b.power - a.power), [company, current, raidHp]);
-  const visible = rows.filter(r => showAll || r.here || r.free);
-  const hidden = rows.length - visible.length;
+  // H1 h1-046 (the lead's ruling): idle and unassigned first; this dungeon's other posts on request; crew posted in other
+  // dungeons only under the collapsed "Move from another dungeon" group, each with what moving it leaves behind.
+  const listed = (r: (typeof rows)[number]) => r.here || r.free;
+  const visible = rows.filter(r => listed(r) || (showAll && !r.other));
+  const hidden = showAll ? 0 : rows.filter(r => !listed(r) && !r.other).length;
+  const others = rows.filter(r => !listed(r) && r.other);
   /** Set this post to `next` now; remember every post it touches so Undo can put them back. */
   const apply = (next: string[], line: string) => {
     if (fighting) return;
@@ -152,15 +165,17 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
   const open = Math.max(0, cap - current.length);
   const best = !fillable.length && open > 0 && !fighting ? bestPlainHire(company) : null;
   const many = !fillable.length && open > 1 && !fighting ? quoteHires(company, open, true) : null;
+  const note = (line: string) => setUndo({ line, posts: [] }); // a line with nothing to undo
+  const gold = (g: number) => g ? ` for ${abbreviate(g)} gold` : '';
   const hireOne = () => {
     if (!best) return;
     act(c => { const next = hireUnplaced(c, best.seat), uid = next.monsters.at(-1)!.uid; return station(next, n, post, [...listAt(next, n, post), uid]); }, 'coin');
-    setUndo({ line: `Hired ${best.name} for this room${best.cost ? ` for ${abbreviate(best.cost)} gold` : ''}.`, posts: [] });
+    note(`Hired ${best.name} for this room${gold(best.cost)}.`);
   };
   const hireMany = () => {
     if (!many?.n) return;
     act(c => { const run = hireManyPlain(c, many.n, { plain: true, place: false }); return station(run.company, n, post, [...listAt(run.company, n, post), ...run.hired.map(m => m.uid)].slice(0, cap)); }, 'coin');
-    setUndo({ line: `Hired ${many.n} for this room${many.gold ? ` for ${abbreviate(many.gold)} gold` : ''}.`, posts: [] });
+    note(`Hired ${many.n} for this room${gold(many.gold)}.`);
   };
   // v1.0 UX pass 2 (readiness #7): an empty boss room with nobody idle gets a one-tap "Move X here" (a minion-room guard,
   // strongest first; else the weakest of a boss room that has company), so the first tip is never a dead end.
@@ -175,6 +190,8 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
     {fighting && <p className="v5-warning">Stations are locked during a fight. Change them after the battle.</p>}
     {undo && <p className="v61-note ms-undo" role="status" data-staff-undo-line>{undo.line}
       {undo.posts.length > 0 && <button type="button" className="v4-secondary" data-staff-undo onClick={() => { const ps = undo.posts; act(c => ps.reduce((x, p) => station(x, p.n, p.post, p.uids.filter(u => x.monsters.some(m => m.uid === u))), c), 'tap'); setUndo(null); }}>Undo</button>}</p>}
+    <BringStarsButton company={company} act={act} n={n} onDone={note} />{/* S3 flatHires: the dungeon just opened */}
+    <RefillDesksButton company={company} act={act} n={n} onDone={note} />{/* S3 flatHires: the whole dungeon, free */}
     {best && <div className="ms-hire" data-room-hire>
       <button type="button" className="v4-secondary" data-room-hire-one disabled={company.gold < best.cost} onClick={hireOne}>
         Hire for this room · {best.cost ? <><UiIcon name="gold" />{abbreviate(best.cost)}</> : 'Free'}<small>{company.gold < best.cost ? `Need ${abbreviate(best.cost - company.gold)} more gold` : `${best.name}, the strongest plain recruit on the board`}</small></button>
@@ -189,28 +206,28 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
         <small className="v5-roster-stats">PWR {abbreviate(power)}</small>
       </button>)}
     </div>
-    {hidden > 0 && !showAll && <button type="button" className="v4-secondary" data-show-other-posts onClick={() => setShowAll(true)}>Show {hidden} monster{hidden === 1 ? '' : 's'} on other posts</button>}
+    {hidden > 0 && !showAll && <button type="button" className="v4-secondary" data-show-other-posts onClick={() => setShowAll(true)}>Show {hidden} monster{hidden === 1 ? '' : 's'} on other posts here</button>}
+    {others.length > 0 && <div className="v5-roster-group" data-move-other>
+      <button type="button" className="v4-secondary" aria-expanded={showOther} onClick={() => setShowOther(o => !o)}>Move from another dungeon ({others.length})</button>
+      {showOther && <div className="v5-roster">{others.map(({ m, power, down, last }) => {
+        const from = postName(company, m.uid);
+        return <button key={m.uid} type="button" className={`v5-roster-row ${down ? 'down' : ''}`} aria-pressed={false} data-roster-uid={m.uid} disabled={down || fighting || current.length >= cap} onClick={() => toggle(m.uid)}>
+          <span className="v5-portrait"><MonsterSprite look={m.look} type={m.type} /></span>
+          <span><b>{m.name ?? monsterText(m.type).name}</b> <small>{monsterText(m.type).name} · Lv {m.level}</small><br />
+            <small data-leaves>{last ? `Leaves ${from} empty` : `From ${from}`}</small></span>
+          <small className="v5-roster-stats">PWR {abbreviate(power)}</small>
+        </button>;
+      })}</div>}
+    </div>}
     {!rows.some(r => r.free) && !showAll && !best && <p className="v4-muted">Everyone is posted somewhere. Hire more at the Monster Mixer, or show monsters on other posts to move them here.</p>}
   </div>;
 }
 
-/** v1.0 UX pass 2 (#7): who to move into an empty boss room when the break room is empty, or null. */
+/** v1.0 UX pass 2 (#7): who to move into an empty boss room when the break room is empty, or null. H1 h1-046: the
+ *  engine's `bossMoveCandidate`, which never takes from a supervised branch (the lead's ruling). */
 export function moveCandidate(c: CompanyState, n: number, raidHp: Record<string, number> = {}): { uid: string; name: string; from: string } | null {
-  const up = (uid: string) => (raidHp[uid] ?? 1) > 0;
-  const named = (uid: string) => { const m = c.monsters.find(x => x.uid === uid)!; return { uid, name: m.name ?? monsterText(m.type).name, from: postName(c, uid) }; };
-  const power = (uid: string) => { const m = c.monsters.find(x => x.uid === uid); return m ? monsterPower(c, m) : 0; };
-  const d = dungeonOf(c, n);
-  const busy = c.raid && c.raid.dungeon !== n ? c.raid.dungeon : null; // a monster defending another raid can't move
-  const rooms = Object.values(d.rooms).flat().filter(up).sort((a, b) => power(b) - power(a));
-  if (rooms[0]) return named(rooms[0]);
-  for (const g of ['mini', 'mid', 'final'] as const) {
-    const here = d.bosses[g].filter(up);
-    if (here.length > 1) return named([...here].sort((a, b) => power(a) - power(b))[0]!);
-  }
-  if (busy === null) for (const x of c.dungeons) {
-    if (x.n === n) continue;
-    const spare = Object.values(x.rooms).flat().filter(up).sort((a, b) => power(b) - power(a))[0];
-    if (spare) return named(spare);
-  }
-  return null;
+  const uid = bossMoveCandidate(c, n, raidHp);
+  if (!uid) return null;
+  const m = c.monsters.find(x => x.uid === uid)!;
+  return { uid, name: m.name ?? monsterText(m.type).name, from: postName(c, uid) };
 }

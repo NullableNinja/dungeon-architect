@@ -9,12 +9,9 @@
 .rr-party-open { width: 100%; min-height: var(--tap-std); display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center;
   column-gap: var(--s2); row-gap: 2px; margin: 0; padding: var(--s1) var(--s2); border: 0; border-radius: var(--r-card); background: var(--v9-manila); color: var(--ds-text);
   text-align: left; box-shadow: var(--lift-1); cursor: pointer; }
-.rr-party-name { grid-column: 1; grid-row: 1; display: flex; align-items: baseline; gap: var(--s2); min-width: 0; }
-.rr-party-name b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--t-title)/1.2 var(--f-brush); text-transform: uppercase; letter-spacing: .02em; color: var(--ds-text); }
-.rr-party-name small { flex: none; font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--role-danger-ink); }
 .rr-party-chips { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; font: 800 var(--t-caption)/1.25 var(--f-body); color: var(--ds-text-2); }
 .rr-party-chips > span { display: inline-flex; align-items: center; gap: 2px; }
-.rr-party-chips img, .rr-party-chips .v5-icon, .rr-party-chips .v5-icon-effect { width: 18px; height: 18px; }
+.rr-party-chips img, .rr-party-chips .v5-icon { width: 18px; height: 18px; }
 .rr-party-chips .v5-skill-chip { padding: 0 var(--s1) 0 2px; border-radius: var(--r-pill); background: var(--ds-text); color: var(--ds-on-dark); }
 .rr-party-chips .v8-winded-chip { padding: 0 5px; }
 .rr-party-chips .v8-state { width: 20px; height: 20px; flex: none; }
@@ -34,7 +31,6 @@
 .rr-status > .v5-alarm { grid-column: 1; grid-row: 1; }
 .rr-status > .rr-legend { grid-column: 2; grid-row: 1; align-self: center; margin: -10px -4px -10px 0; } /* a 44 px target that keeps the alarm row short */
 .rr-status > .v5-alarm { grid-template-columns: 20px minmax(0, 1fr) auto; gap: var(--s1); }
-.rr-status > .v5-alarm .v5-alarm-bell { width: 20px; height: 20px; }
 .rr-status > .v5-alarm small { font-size: var(--t-caption); }
 .rr-status > .v8-threat-chip { margin: 0; gap: 2px 6px; font-size: var(--t-caption); line-height: 1.25; }
 .rr-status .v8-threat-seal { padding: 0 5px; letter-spacing: .03em; border-width: 1.5px; }
@@ -95,8 +91,6 @@
 .v5-raid[data-battle-up] > .rr-ticker { visibility: hidden; } /* the strip is a button now: skipped whole, never a nameless button */
 
 /* Large text: the strip and the block may wrap; nothing is clipped */
-:root[data-big-text] .rr-party-name { flex-wrap: wrap; }
-:root[data-big-text] .rr-party-name b { white-space: normal; }
 :root[data-big-text] .w7-strip.rr-ticker > span { -webkit-line-clamp: unset; line-clamp: none; display: block; }
 
 /* the whole board is a look at the layout: the boss-room plates step aside (their buildings still stand; the plates

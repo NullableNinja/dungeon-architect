@@ -15,6 +15,7 @@ import { BUILDING_IDS, buildingLevel, buildingUpgrading, buildingsOn, dueUpgrade
 import { announceMark, FEATURE_UNLOCKS, ruleMet } from './unlocks';
 import type { Task } from './nextTask';
 import { abbreviate } from './format';
+import { registerBuildingGates } from './buildingGates'; // S3 s3-059 via I2 (see the end of this file)
 import TABLE from '../content/buildings/levels.json';
 
 // H1 h1-040: the ids, the slice and the tick live in buildingsCore.ts (the entry); this module is the table and its rules.
@@ -24,6 +25,14 @@ export type { BuildingId, BuildingSlot, BuildingsState } from './buildingsCore';
 /** One step on a building's track (level 2..5). */
 export interface BuildingLevelInfo {
   level: number;
+  /** H1 h1-049 (BL2 copy, the lead's text): the level's name ("Talent Agency"), for the Lv chip and the card title. */
+  title: string;
+  /** "Opens Rare recruits and Careers": the Lv N line and GO's reason. */
+  opens: string;
+  /** One dry line for the Expand confirmation. */
+  flavour: string;
+  /** The memo when the level completes ("Rare recruits can now appear. …"). */
+  done: string;
   /** Departments it opens (FEATURE_UNLOCKS ids). */
   unlocks: FeatureId[];
   /** What it opens inside other systems (recruit tiers, ladder classes, gear tiers…), read by their owners. */
@@ -38,7 +47,7 @@ export interface BuildingLevelInfo {
   timerMs: number;
 }
 
-interface RawLevel { clear: number; pots: number; min: number; unlocks: string[]; extras: string[]; label: string }
+interface RawLevel { clear: number; pots: number; min: number; unlocks: string[]; extras: string[]; label: string; title: string; opens: string; flavour: string; done: string }
 type RawBuilding = { name: string; base: string } & Partial<Record<'2' | '3' | '4' | '5', RawLevel>>;
 const RAW = TABLE as unknown as { skipGemsPer5Min: number; level1: Partial<Record<BuildingId, string[]>> } & Record<BuildingId, RawBuilding>;
 
@@ -47,17 +56,17 @@ export const BUILDING_NAME: Record<BuildingId, string> = Object.fromEntries(BUIL
 export const BUILDING_BASE: Record<BuildingId, string> = Object.fromEntries(BUILDING_IDS.map(id => [id, RAW[id].base])) as Record<BuildingId, string>;
 
 /** A level's fixed part; its gold is read when asked (`levelGold`), so it follows the economy switch. */
-interface TrackRow { level: number; unlocks: FeatureId[]; extras: string[]; label: string; pots: number; clear: number; timerMs: number }
+interface TrackRow { level: number; unlocks: FeatureId[]; extras: string[]; label: string; pots: number; clear: number; timerMs: number; title: string; opens: string; flavour: string; done: string }
 const ROWS: Record<BuildingId, TrackRow[]> = Object.fromEntries(BUILDING_IDS.map(id => [id, (['2', '3', '4', '5'] as const).map(k => {
   const l = RAW[id][k]!;
-  return { level: Number(k), unlocks: l.unlocks as FeatureId[], extras: [...l.extras], label: l.label, pots: l.pots, clear: l.clear, timerMs: l.min * 60_000 };
+  return { level: Number(k), unlocks: l.unlocks as FeatureId[], extras: [...l.extras], label: l.label, pots: l.pots, clear: l.clear, timerMs: l.min * 60_000, title: l.title, opens: l.opens, flavour: l.flavour, done: l.done };
 })])) as Record<BuildingId, TrackRow[]>;
 /**
  * H1 h1-037 (the lead's ruling from Q2's measurement): a level costs `pots` first-raid pots of the new frontier, the
  * dungeon after its requirement (as hero training and forging price off the frontier), so one table fits both economies.
  */
 export const levelGold = (pots: number, clear: number): number => Math.round(pots * raidPot(clear + 1, 1, false));
-const info = (r: TrackRow): BuildingLevelInfo => ({ level: r.level, unlocks: r.unlocks, extras: r.extras, label: r.label, cost: levelGold(r.pots, r.clear), requires: { cleared: r.clear }, timerMs: r.timerMs });
+const info = (r: TrackRow): BuildingLevelInfo => ({ level: r.level, title: r.title, opens: r.opens, flavour: r.flavour, done: r.done, unlocks: r.unlocks, extras: r.extras, label: r.label, cost: levelGold(r.pots, r.clear), requires: { cleared: r.clear }, timerMs: r.timerMs });
 const TRACKS = { get: (id: BuildingId) => ROWS[id].map(info) };
 
 /** Levels 2..5 of a building, in order. */
@@ -133,8 +142,9 @@ export function buildingCardLine(c: CompanyState, id: BuildingId, now: number): 
   const next = nextBuildingLevel(c, id);
   if (!next) return `Lv ${lv} · top level`;
   if (deepestEver(c) < next.requires.cleared) return `Lv ${lv} · Lv ${next.level} needs Dungeon ${next.requires.cleared} cleared`;
-  return `Lv ${lv} → Lv ${next.level} opens ${next.label} · ${abbreviate(next.cost)} gold`;
+  return `Lv ${lv} → Lv ${next.level} ${lcFirst(next.opens)} · ${abbreviate(next.cost)} gold`; // h1-049: the BL2 "Opens …" line
 }
+const lcFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 function timeLeft(ms: number): string {
   const min = Math.max(1, Math.ceil(ms / 60_000));
   return min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}` : `${min} min`;
@@ -154,7 +164,7 @@ export function bestExpansion(c: CompanyState, now: number): { id: BuildingId; n
 // H1 h1-036: the names K1's Expand section (ui/kit/expand/api.ts `BuildingLevelsApi`) codes against.
 /** The whole track, Lv 1 (the start: what the building does, free, nothing required) to Lv 5. */
 export const buildingLevels = (id: BuildingId): readonly BuildingLevelInfo[] => [
-  { level: 1, unlocks: (RAW.level1[id] ?? []) as FeatureId[], extras: [], label: BUILDING_BASE[id], cost: 0, requires: { cleared: 0 }, timerMs: 0 },
+  { level: 1, title: BUILDING_NAME[id], opens: BUILDING_BASE[id], flavour: '', done: '', unlocks: (RAW.level1[id] ?? []) as FeatureId[], extras: [], label: BUILDING_BASE[id], cost: 0, requires: { cleared: 0 }, timerMs: 0 },
   ...TRACKS.get(id),
 ];
 /** The upgrade in progress, or undefined (as `buildingUpgrading`, which returns null). */
@@ -186,13 +196,35 @@ function tasks(c: CompanyState, now: number): { done: Task | null; expand: Task 
   if (due) { const to = buildingUpgrading(c, due)!.to; const t = `Open the ${BUILDING_NAME[due]} Lv ${to}`; done = { id: `building-done:${due}`, text: t, title: t, why: 'The expansion is finished.', cost: 'Free', free: true, go: { apply: true }, apply: x => finishBuildingUpgrades(x, Date.now()), sub: 'Free', tier: 'claim' }; }
   const grow = bestExpansion(c, now);
   if (grow) {
-    const t = `Expand the ${BUILDING_NAME[grow.id]} → Lv ${grow.next.level}: ${grow.next.label}`, id = grow.id, gold = `${abbreviate(grow.next.cost)} gold`;
+    const t = `Expand the ${BUILDING_NAME[grow.id]} → Lv ${grow.next.level}: ${grow.next.title}`, id = grow.id, gold = `${abbreviate(grow.next.cost)} gold`; // h1-049: the level's BL2 name
     const min = Math.round(grow.next.timerMs / 60_000);
-    expand = { id: `expand:${id}`, text: t, title: t, why: `Opens ${grow.next.label}.`, cost: gold, free: false, go: { apply: true }, apply: x => { try { return startBuildingUpgrade(x, id, Date.now()); } catch { return x; } },
+    expand = { id: `expand:${id}`, text: t, title: t, why: `${grow.next.opens}.`, cost: gold, free: false, go: { apply: true }, apply: x => { try { return startBuildingUpgrade(x, id, Date.now()); } catch { return x; } },
       sub: `${gold}${min > 0 ? ` · ${min >= 60 ? `${Math.round(min / 60)} h` : `${min} min`}` : ''}`, tier: 'upgrade' };
   }
   return { done, expand };
 }
 
+/** H1 h1-049: the BL2 done memo of the level that opens department `id` (null for a department no level opens). */
+export function levelDoneMemo(id: FeatureId): string | null {
+  const r = BUILDING_RULES.get(id);
+  if (!r || r.level < 2) return null;
+  return ROWS[r.building].find(l => l.level === r.level)?.done ?? null;
+}
+/** H1 h1-049: the levels that completed between `prev` and `next`, with their BL2 copy (for a level-done note when a
+ *  level opens no department: Rare recruits, ladder classes, gear tiers…). In building order. */
+export function levelsCompleted(prev: CompanyState, next: CompanyState): { building: BuildingId; level: number; title: string; done: string; opensDepartment: boolean }[] {
+  const out: { building: BuildingId; level: number; title: string; done: string; opensDepartment: boolean }[] = [];
+  for (const b of BUILDING_IDS) for (let lv = buildingLevel(prev, b) + 1; lv <= buildingLevel(next, b); lv++) {
+    const r = ROWS[b].find(x => x.level === lv);
+    if (r) out.push({ building: b, level: lv, title: r.title, done: r.done, opensDepartment: r.unlocks.length > 0 });
+  }
+  return out;
+}
+
 // H1 h1-040: loaded, the table opens the entry's hooks (unlock rules, names, the grandfather rule, GO's tasks).
-registerBuildingsTable({ rules: BUILDING_RULES, name: BUILDING_NAME, grandfather, tasks, best: bestExpansion, start: startBuildingUpgrade, can: canUpgradeBuilding, next: nextBuildingLevel, cardLine: buildingCardLine });
+registerBuildingsTable({ rules: BUILDING_RULES, name: BUILDING_NAME, grandfather, tasks, best: bestExpansion, start: startBuildingUpgrade, can: canUpgradeBuilding, next: nextBuildingLevel, cardLine: buildingCardLine, memo: levelDoneMemo });
+
+// DEMO-1 (v0.36.5 merge): I2's registration of S3's Mixer gates (buildingGates.ts) moved here from V04App, so the table
+// stays a lazy chunk (h1-040/043): the gates register when this module loads (main.tsx, while `buildingLevels` is on).
+// Off: never loaded, and gateOpen stays true, as before.
+registerBuildingGates({ on: buildingsOn, extra: buildingExtra });

@@ -1,5 +1,5 @@
-// K1 (the lead's ruling, 2026-12-27, from Q3): in a raid the toast sits just under the status band, at the top of the
-// board, and never over the action zone (Roll, Autopilot, the ticker) or a decision prompt; while the Incident Report
+// K1 (the lead's ruling, 2026-12-27, from Q3): in a raid the toast sits just under the status band (or, in S7's calm
+// raid, which has none, the header), at the top of the board, and never over the action zone (Roll, Autopilot, the ticker) or a decision prompt; while the Incident Report
 // card is up it waits. And the Incident Report's party title wraps to two lines instead of truncating. Measured at
 // 390x844, 360x640 and 360x740.
 import { readFileSync } from 'node:fs';
@@ -39,8 +39,12 @@ test('in a raid the toast waits out the Incident Report, then sits under the sta
   const toast = page.locator('.ds-toast');
   await expect(toast).toBeVisible();
   await page.waitForTimeout(300); // its place settles with the board
-  const [t, status, dock, ticker] = await Promise.all([toast, page.locator('.rr-status'), page.locator('.v5-raid-controls'), page.locator('.rr-ticker')].map(l => l.boundingBox()));
-  expect(t.y, 'under the status band').toBeGreaterThanOrEqual(status.y + status.height);
+  // S7's calm raid (docs/96, raidCalm: on in preview) swaps the status band for its calm band (.rc-band) and has no
+  // ticker. The toast is measured against the board's top and under whichever band is there.
+  const box = async sel => ((await page.locator(sel).count()) ? page.locator(sel).first().boundingBox() : null);
+  const [t, board, status, dock, ticker] = await Promise.all([toast.boundingBox(), box('.v5-board-wrap'), box('.v5-raid :is(.rr-status, .rc-band)'), box('.v5-raid-controls'), box('.rr-ticker')]);
+  expect(t.y, 'at the top of the board').toBeGreaterThanOrEqual(board.y);
+  if (status) expect(t.y, 'under the status band').toBeGreaterThanOrEqual(status.y + status.height);
   expect(overlap(t, dock), 'not over Roll / Autopilot').toBe(false);
   if (ticker) expect(overlap(t, ticker), 'not over the ticker').toBe(false);
   expect(t.y + t.height, 'on screen').toBeLessThanOrEqual(page.viewportSize().height);
