@@ -39,6 +39,7 @@ describe.skipIf(!env.Q2_CREW)('Q2 crew stays after a clear (sticky crews, Pip fr
     const hours = Number(env.Q2_HOURS ?? 24);
     const arms = (env.Q2_ARMS ?? 'today stays').split(/\s+/);
     const res: Record<string, Record<number, number[]>> = {};
+    const deep: Record<string, number[]> = {}, heads: Record<string, number[]> = {};
     for (const arm of arms) {
       const a = ARMS[arm]!; const saved = { ...TUNING };
       Object.assign(TUNING, a.tuning ?? {});
@@ -48,6 +49,7 @@ describe.skipIf(!env.Q2_CREW)('Q2 crew stays after a clear (sticky crews, Pip fr
           const r = drive(seed, { ...base, sim: { ...(base.sim ?? {}), crew: a.crew }, activeHours: hours,
             between: a.pip ? (c, at) => { const p = pip(c, at.real); return p === c ? undefined : { company: p, seconds: 0 }; } : undefined });
           for (let n = 1; n <= 8; n++) ((res[arm] ??= {})[n] ??= []).push(r.firstClear[n] ?? Infinity);
+          (deep[arm] ??= []).push(r.bestByHour.at(-1) ?? 0); (heads[arm] ??= []).push(r.final.monsters);
         }
       } finally { Object.assign(TUNING, saved); }
     }
@@ -61,6 +63,7 @@ describe.skipIf(!env.Q2_CREW)('Q2 crew stays after a clear (sticky crews, Pip fr
       }
       rows.push(row);
     }
+    rows.push(Object.fromEntries([['clear', `best depth at ${hours} h (median) / monsters owned`], ...arms.map((a: string) => [a, `D${median(deep[a]!)} / ${median(heads[a]!)}`])]));
     console.table(rows);
     console.log(JSON.stringify(rows));
   }, 7_200_000);

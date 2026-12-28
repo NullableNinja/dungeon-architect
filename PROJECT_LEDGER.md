@@ -13423,3 +13423,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-084 — Q2: crew stays after a clear: study (D1–D8 +1–11% today, +6–25% v2, no stall) and a Q2_CREW_STAYS driver switch; propose freeHires 5→10 for v2 D2–D3
 - Date/Actor: 2026-12-27 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261227-claude-v1-q2-084.md).
+
+<!-- change: 20261227-claude-v1-q2-085 -->
+### 20261227-claude-v1-q2-085 — Q2: crew stays LONG: Ready prompt over-predicts (relocates in its read), frontier win 68.8%, depth at 40 h D30→D24 (head-count hire price)
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-085.md).
