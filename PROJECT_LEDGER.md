@@ -15399,3 +15399,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - New help/AtoZ.tsx: EverythingIndex, moved from Navigation.tsx with no change, so it can load as a chunk (s6-063).
 - tests/s6-search-az: the strict-index typings are fixed (tsc 0). s6-061 committed them with tsc errors in the test file only.
 - [Work log](worklogs/claude/20261228-claude-s6-062.md).
+
+<!-- change: 20261228-claude-s6-063 -->
+### 20261228-claude-s6-063 — S6 (lead-owned lazyScreens.ts, V04App.tsx): the Everything A to Z sheet loads as a chunk
+- Date: 2026-12-28 UTC. Actor: Claude (S6). Lead-owned files, in their own commit.
+- lazyScreens: new EverythingIndexScreen, which loads ./help/AtoZ.
+- V04App: the "Everything, A to Z" drawer renders EverythingIndexScreen. The Drawer mounts it only when open.
+- Why: the entry budget (lead and I1: entry growth needs an equal trim). s6-059's new A to Z rows added 164 B gzip.
+- [Work log](worklogs/claude/20261228-claude-s6-063.md).

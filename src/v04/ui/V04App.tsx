@@ -28,7 +28,7 @@ import { CHESTS, chestPrice } from '../engine/treasury';
 import { backStack, useBack } from './nav';
 import { GoBar, GoBarSpacer, goList, runGoTask, useGoTask } from './shell/GoBar'; // K1: the case study's ‹ Back · GO · Town bar, the only bar
 // v0.10 navigation (docs/42_NAVIGATION.md): rooms, the Defend button, Company HQ, focus management
-import { EverythingIndex, RoomBack, RoomHeader } from './Navigation';
+import { RoomBack, RoomHeader } from './Navigation';
 import { hqGroups, isTabRoot, PARENT, roomOf, targetOfTab, targetOfWhere, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
 import { coinsFor, Hud } from './shell/Hud'; // the HUD (its WalletSheet is imported below)
@@ -90,7 +90,7 @@ import { guideFree, useGuideHolder, useGuideQuiet, useGuideTurn } from './guide/
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
 import type { Act } from './act';
-import { CompanyScreen, CrewScreen, GearScreen, BranchOfficesScreen, CompetitorScreen, HqDeskScreen, NoticeBoardScreen, TavernPageScreen, prefetchScreens, screenReady, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
+import { CompanyScreen, CrewScreen, EverythingIndexScreen, GearScreen, BranchOfficesScreen, CompetitorScreen, HqDeskScreen, NoticeBoardScreen, TavernPageScreen, prefetchScreens, screenReady, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { MUSIC_DEFAULT_VOLUME, setMusicSettings, useMusic, useStinger } from './music'; // doc 77: background music (the synths are a lazy chunk)
@@ -689,7 +689,7 @@ export function V04App() {
     {room === 'gear' && (() => { const id = nextExplainer(company, ['forge', 'blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
     {/* v0.10: Company HQ's own sheets */}
     <Drawer open={shellSheet === 'briefing'} onClose={() => setShellSheet(null)} title="Briefing"><DailyBriefingPanel company={company} act={act} today={today} /></Drawer>
-    <Drawer open={shellSheet === 'everything'} onClose={() => setShellSheet(null)} title="Everything, A to Z"><EverythingIndex company={company} onGo={t => { setShellSheet(null); go(t); }}
+    <Drawer open={shellSheet === 'everything'} onClose={() => setShellSheet(null)} title="Everything, A to Z"><EverythingIndexScreen company={company} onGo={t => { setShellSheet(null); go(t); }}
       onShow={(where, id) => { setShellSheet(null); showMe(where, id); }} onFile={id => act(c => announceUnlocks(c, [id]), 'tap')} />{/* K1: "New", the unread departments */}</Drawer>
     <LiveEventsHost company={company} act={act} launcher={room === 'town' && !company.raid} />{/* v1.0 E3 live events */}
     <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => { setShellSheet(null); setBookPage(undefined); }} company={company} initial={bookPage} onGo={go} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
