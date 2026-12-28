@@ -15262,3 +15262,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; vitest 4590 passed. The 2 v10-navigation timeouts under full-suite load pass alone 22/22, and I1's a66c07cf fixes that file on v1-ui.
   - LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-053.md).
+
+<!-- change: 20261228-claude-h1-054 -->
+### 20261228-claude-h1-054 — Building levels: the lazy table names each level (`title(id, level)`, `next().title`) for S7's Lv chip
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on S7's request. The Town reads levels only through `buildingsTable()`, so the table stays out of the entry.
+- engine/buildingsCore.ts `BuildingsTable`:
+  - `next` declares `title` (the next level's BL2 name), for "Lv 3 · Casting Office";
+  - new `title(id, level)`: the BL2 title for levels 2..5, the building's own name at level 1 (BL2 has no level-1 title), and the top level's name past 5.
+- engine/buildings.ts: new `levelTitle`, registered as `title`.
+- Evidence:
+  - tests/h1-buildings-lazy covers all six buildings at levels 1..5 and 9, and `next().title` on a new company.
+  - tsc 0; vitest 4593 passed, 0 failed; e2e 318 passed, 9 skipped, 0 failed. LONG_GUARDS not run: a lookup only, no sim change.
+  - [Work log](worklogs/claude/20261228-claude-h1-054.md).
