@@ -33,30 +33,38 @@ export function resetToasts(): void { for (const id of messages.keys()) overlays
 let saidToast: string | null = null;
 
 /**
- * K1 (the lead's ruling, 2026-12-27, Q3): in a raid the toast sits just under the status band, at the top of the board,
- * never over the action zone (Roll, Autopilot, the ticker) or S5's won banner at the bottom; and it never covers a
- * decision prompt: while one of the raid's dialogs (the Incident Report card, the Big Call, a pick, a memo) is
- * open the toast waits (not shown, its 2.6 s not started) and shows once it closes. Outside a raid nothing changes.
+ * K1, the toast lane (the lead's audit, 2026-12-28: B13, B33; superseding the board-top placement of k1-078/084).
+ * A toast never covers a primary action or the raid board's top:
+ * - in a raid it sits in one lane just above the raid's action zone (the ticker, then Roll and Autopilot), off the
+ *   board's top (Toast.tsx measures the zone and sets --k1-toast-bottom; raidHud.css);
+ * - it waits (not shown, its 2.6 s not started) while a raid decision is open (the Incident Report card, the Big Call,
+ *   a pick, a memo) or while the Quarterly Statement is open, and shows once it closes;
+ * - outside a raid, under the HUD as before.
  */
-const RAID = '.v6-raid-mode', BOARD = '.v5-board-wrap';
-/** The raid's status band: the classic one, or S7's calm band (docs/96, raidCalm). The toast goes under whichever is there. */
-const BAND = '.v5-raid :is(.rr-status, .rc-band)';
+const RAID = '.v6-raid-mode', DOCK = '.v5-raid .v5-raid-controls';
+/** The ticker strip that sits between the board and the dock in the classic raid (S7's calm raid has none). */
+const TICKER = '.v5-raid .rr-ticker';
 /** The raid's decision prompts: its dialogs (the Big Call, a pick, a memo) and the Incident Report card on the board. */
 const PROMPT = ':is(.v5-raid, .v6-raid-mode) :is(.v5-overlay, .v5-intro.s2-first)';
-function raidPlace(): { hold: boolean; top: number | null } {
-  if (typeof document === 'undefined' || !document.querySelector(RAID)) return { hold: false, top: null };
-  if (document.querySelector(PROMPT)) return { hold: true, top: null };
-  const board = document.querySelector(BOARD)?.getBoundingClientRect();
-  const band = document.querySelector(BAND)?.getBoundingClientRect();
-  const under = Math.max(board?.top ?? 0, band?.bottom ?? 0, 8);
-  return { hold: false, top: board || band ? Math.round(under + 8) : null };
+/** The Quarterly Statement, open (B33: its Next raid / Do it row is never covered; the toast waits for it). */
+const STATEMENT = ".pa-sheet[data-kind='statement']";
+type Place = { hold: boolean; bottom: number | null };
+function toastPlace(): Place {
+  if (typeof document === 'undefined') return { hold: false, bottom: null };
+  if (document.querySelector(STATEMENT)) return { hold: true, bottom: null };
+  if (!document.querySelector(RAID)) return { hold: false, bottom: null };
+  if (document.querySelector(PROMPT)) return { hold: true, bottom: null };
+  // The lane sits above the action zone: the ticker when there is one, else the dock.
+  const tops = [DOCK, TICKER].map(sel => document.querySelector(sel)?.getBoundingClientRect()).filter((r): r is DOMRect => !!r && r.height > 0).map(r => r.top);
+  if (!tops.length) return { hold: false, bottom: null };
+  return { hold: false, bottom: Math.round(Math.max(0, window.innerHeight - Math.min(...tops, window.innerHeight)) + 8) };
 }
-/** Where the toast goes while it is up (and whether it waits), kept current as the raid's dialogs open and the page scrolls. */
-function useRaidPlace(active: boolean): { hold: boolean; top: number | null } {
-  const [place, setPlace] = useState(() => (active ? raidPlace() : { hold: false, top: null }));
+/** Where the toast goes while it is up (and whether it waits), kept current as dialogs open and the page scrolls. */
+function useToastPlace(active: boolean): Place {
+  const [place, setPlace] = useState<Place>(() => (active ? toastPlace() : { hold: false, bottom: null }));
   useLayoutEffect(() => {
     if (!active) return;
-    const update = () => setPlace(p => { const n = raidPlace(); return n.hold === p.hold && n.top === p.top ? p : n; });
+    const update = () => setPlace(p => { const n = toastPlace(); return n.hold === p.hold && n.bottom === p.bottom ? p : n; });
     update();
     const mo = new MutationObserver(update);
     mo.observe(document.body, { childList: true, subtree: true });
@@ -72,15 +80,21 @@ export function ToastHost({ collapsed }: { collapsed?: (count: number, names: st
   const count = toast?.count ?? 0;
   const text = m && count > 1 && collapsed ? collapsed(count, m.names) : m?.text;
   const id = toast?.id;
-  const { hold, top } = useRaidPlace(!!id);
+  const { hold, bottom } = useToastPlace(!!id);
+  // Said once per line (a collapsed "3 level-ups" is said again with its new count)…
   useEffect(() => {
-    if (!id || hold) return; // K1: a raid decision is open; the toast waits for it
-    if (text && saidToast !== `${id}:${text}`) { saidToast = `${id}:${text}`; announce(text, { kind: 'toast' }); }
+    if (!id || hold || !text || saidToast === `${id}:${text}`) return;
+    saidToast = `${id}:${text}`; announce(text, { kind: 'toast' });
+  }, [id, count, hold]); // eslint-disable-line react-hooks/exhaustive-deps
+  // …but shown for 2.6 s from when it first shows: K1 (audit B13), a repeat that collapses into it ("N level-ups") no
+  // longer restarts the clock, so a stream of level-ups cannot pin one toast for a whole raid.
+  useEffect(() => {
+    if (!id || hold) return; // waiting for a raid decision or the Statement
     const t = window.setTimeout(() => { messages.delete(id); overlays.release(id); }, TOAST_MS);
     return () => window.clearTimeout(t);
-  }, [id, count, hold]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id, hold]);
   if (!toast || !m || hold) return null;
-  const style = top !== null ? ({ '--k1-toast-top': `${top}px` } as CSSProperties) : undefined;
+  const style = bottom !== null ? ({ '--k1-toast-bottom': `${bottom}px` } as CSSProperties) : undefined;
   return <div className={`ds-toast v4-toast${m.face ? ' has-face' : ''}`} data-toast={m.key ?? 'note'} style={style}>
     {m.face && <span className="ds-toast-face" aria-hidden="true">{m.face}</span>}<span>{text}</span></div>;
 }

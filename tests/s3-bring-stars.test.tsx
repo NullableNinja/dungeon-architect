@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // S3 (the lead, 2026-12-28; behind `flatHires`, with H1's h1-050): "Bring your stars" after a clear, and the refill it
 // registers. The button calls H1's bringStars and names who moves (starsToBring); with flatHires the desks the stars left
-// fill with free commons (refillStarDesks through registerStarRefill). E6's walkthrough targets `[data-bring-stars]`.
+// fill with free commons (H1's bringStars calls S3's refillDesks, h1-051). E6's walkthrough targets `[data-bring-stars]`.
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -44,18 +44,20 @@ describe('the flatHires refill after Bring your stars', () => {
   it('the D1-clear save: Dungeon 2 open and empty, stars to bring', () => {
     expect(c.dungeons[0]!.cleared).toBe(true);
     expect(stationedIn(c.dungeons[1]!)).toHaveLength(0);
+    setFeature('flatHires', true); // H1 h1-051: Bring your stars ships behind flatHires
     expect(starsToBring(c, 2).length).toBeGreaterThan(0);
   });
   it('registered with flatHires on: every desk the stars left is filled with free commons, at no gold', () => {
     setFeature('flatHires', true);
-    registerStarRefill(refillStarDesks);
+    registerStarRefill(refillStarDesks); // H1 h1-052: the refill comes through the hook (main.tsx registers it)
     const after = bringStars(c, 2, NOW);
     expect(stationedIn(after.dungeons[1]!).length).toBeGreaterThan(0);
     expect(emptyDesksIn(after, 1)).toBe(0);
     expect(after.gold).toBeGreaterThanOrEqual(c.gold);
     const hired = after.monsters.filter(m => !c.monsters.some(x => x.uid === m.uid));
     expect(hired.length).toBeGreaterThan(0);
-    expect(hired.every(m => stationedIn(after.dungeons[0]!).includes(m.uid))).toBe(true);
+    const posted = [...stationedIn(after.dungeons[0]!), ...stationedIn(after.dungeons[1]!)];
+    expect(hired.every(m => posted.includes(m.uid))).toBe(true); // the Basement first, then Dungeon 2's leftover desks
   });
   it('with flatHires off the refill changes nothing', () => {
     setFeature('flatHires', false);
@@ -82,7 +84,7 @@ describe('the Bring your stars button', () => {
   });
   it('one tap brings the stars (H1\'s bringStars) and reports the line', () => {
     setFeature('flatHires', true);
-    registerStarRefill(refillStarDesks);
+    registerStarRefill(refillStarDesks); // H1 h1-052: the refill comes through the hook (main.tsx registers it)
     let state = c, line = '';
     const act: Act = fn => { state = fn(state); };
     const el = document.createElement('div'); document.body.appendChild(el);

@@ -19,6 +19,7 @@ import type { Act } from '../act';
 import { EventRaidStrip } from '../liveEvents/RaidLayer';
 import { RedTapeCount } from '../RedTape';
 import { HeroFace } from '../art05';
+import { CalmCards, buildChoice, memoChoice, shrineChoice } from './calmCards';
 import { GoldFloat } from '../system/GoldFloat'; // S5 s5-077: doc 96's "+N gold" float
 import './calm.css';
 
@@ -50,14 +51,19 @@ export function calmGoal(r: RaidState, run: boolean, ahead: string): string {
  * Whether the board itself takes the Red Tape choice (S2 tags the landing tiles and makes them the tap targets, docs/96).
  * Until it does, the Red Tape bar stays over the board's foot and the prompt says "Choose" rather than "Tap".
  */
-export const NUDGE_ON_BOARD = false;
+export const NUDGE_ON_BOARD = true; // S2 s2-057: the landing tiles are the tap targets
 
 /** What the raid waits on, for the action zone. */
 export interface CalmMoment {
   /** the die landed and Red Tape can bend it */ nudge: boolean;
   /** the party stands at a fork */ fork: boolean;
   /** a card choice (pick, memo, build) holds the screen: its own sheet is the action zone */ cards: boolean;
+  /** the lead (docs/96): the Big Call's fork (the one that decides the raid), chosen on the board like any fork. Under
+   *  Auto-path or Auto-continue it takes the recommended corridor after BIG_CALL_MS, as the card did. */
+  big?: { auto: boolean; onAutoPick: () => void; key: string };
 }
+/** The Big Call's wait under autopilot (ux2/BigCall.tsx BIG_CALL_MS, kept here so the chunk need not load the card). */
+export const CALM_BIG_CALL_S = 8;
 /**
  * During a decision the action zone is one prompt line (docs/96: three things at most: the status band, the board with
  * its highlighted choices, one prompt line). null: no decision, the zone is Roll and Autopilot. '' : a card sheet is up
@@ -65,6 +71,7 @@ export interface CalmMoment {
  */
 export function calmPrompt(m: CalmMoment): string | null {
   if (m.nudge) return NUDGE_ON_BOARD ? 'Spend Red Tape? Tap where they land.' : 'Spend Red Tape? Choose where they land.';
+  if (m.fork && m.big) return 'This fork decides the raid. Tap a highlighted path.';
   if (m.fork) return 'Pick their corridor. Tap a highlighted path.';
   if (m.cards) return '';
   return null;
@@ -73,9 +80,23 @@ export function calmPrompt(m: CalmMoment): string | null {
 /** The action zone: Roll with the small Autopilot chip beside it, or the decision's one prompt line instead. */
 export function CalmAction({ moment, auto, roll }: { moment: CalmMoment; auto: ReactNode; roll: ReactNode }) {
   const prompt = calmPrompt(moment);
+  if (moment.fork && moment.big) return <CalmBigCall key={moment.big.key} prompt={prompt!} big={moment.big} />;
   if (prompt === '') return <div className="v5-raid-controls rc-dock is-empty" aria-hidden="true" />;
   if (prompt !== null) return <div className="v5-raid-controls rc-dock is-prompt"><p className="rc-prompt" role="status" data-raid-prompt>{prompt}</p></div>;
   return <div className="v5-raid-controls s2-dock rc-dock">{auto}{roll}</div>;
+}
+
+/** The Big Call's prompt line: under autopilot it counts down, then takes the recommended corridor (as the card did). */
+function CalmBigCall({ prompt, big }: { prompt: string; big: NonNullable<CalmMoment['big']> }) {
+  const [left, setLeft] = useState(CALM_BIG_CALL_S);
+  useEffect(() => {
+    if (!big.auto) return;
+    if (left <= 0) { big.onAutoPick(); return; }
+    const t = window.setTimeout(() => setLeft(s => s - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [big.auto, left]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <div className="v5-raid-controls rc-dock is-prompt"><p className="rc-prompt" role="status" data-raid-prompt data-big-call-calm>
+    {prompt}{big.auto && <small className="rc-prompt-sub"> Autopilot takes its pick in {Math.max(0, left)} s.</small>}</p></div>;
 }
 
 /** The live event as one chip in the status band ("Shred Week ×2"); a tap opens its dice and the Multiplier in a sheet. */
@@ -97,16 +118,15 @@ export function CalmEventChip({ company, act }: { company: CompanyState; act: Ac
  * portraits with a thin HP bar, then the objective merged with the progress; a tap opens the party file. While it is up,
  * the GO bar slims to Back and Town (the document mark).
  */
-export function CalmBand({ company, act, r, d, run, ahead, title, redTape, event, partyOpen, onParty, onThreat, onLeave, speed, stored = speed, onSpeed, speeds }: {
+export function CalmBand({ company, act, r, d, run, ahead, title, redTape, event, ticker, partyOpen, onParty, onThreat, onLeave, speed, onSpeed, speeds }: {
   company: CompanyState; act: Act; r: RaidState; d: Dungeon; run: boolean; /** the next boss room in rolls */ ahead: string; /** "Champion raid · Dungeon 13" */ title: string;
-  redTape: boolean; event: boolean; partyOpen: boolean; onParty: () => void; onThreat: () => void; onLeave: () => void;
-  speed: number; /** the saved board speed before E6's walkthrough clamp (DEMO-1 merge): what the 4× step-down reads */ stored?: number;
+  redTape: boolean; event: boolean; /** S5's ticker: its cards cover the party line while they show (docs/96: never over the board) */ ticker?: ReactNode; partyOpen: boolean; onParty: () => void; onThreat: () => void; onLeave: () => void;
+  speed: number;
   onSpeed: (s: number) => void; /** the speeds open now (E6); empty while the walkthrough hides the speed */ speeds: readonly number[];
 }) {
   useCalmMark(true);
   const [menuOpen, setMenuOpen] = useState(false), [speedOpen, setSpeedOpen] = useState(false), [legendOpen, setLegendOpen] = useState(false);
-  // docs/96: the board speed is 1× or 2× ("Try 4×" is gone); a saved 4× steps down to 2×
-  useEffect(() => { if (stored > 2) onSpeed(2); }, [stored, onSpeed]);
+  // docs/96: the board speed is 1× or 2× ("Try 4×" is gone); RaidView writes a saved 4× back as 2× (S2, s2-055)
   const calmSpeeds = speeds.filter(v => v <= 2);
   return <section className="rc-band" aria-label="Raid status">
     <div className="rc-line1">
@@ -125,6 +145,7 @@ export function CalmBand({ company, act, r, d, run, ahead, title, redTape, event
         </span>)}</span>
         <span className="rc-goal" data-coach="raid.alarm">{calmGoal(r, run, ahead)}</span>
       </button>
+      {ticker && <div className="rc-ticker-slot">{ticker}</div>}
     </section>
     {menuOpen && <RaidMenu open onClose={() => setMenuOpen(false)} items={[
       { id: 'party', label: 'Party file', hint: `${r.info.name}: who they are and what they carry`, onPick: onParty },
@@ -136,4 +157,10 @@ export function CalmBand({ company, act, r, d, run, ahead, title, redTape, event
     {speedOpen && <RaidSpeedSheet open onClose={() => setSpeedOpen(false)} speed={speed} onSpeed={onSpeed} speeds={calmSpeeds} />}
     {legendOpen && <BoardLegend open onClose={() => setLegendOpen(false)} withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} redTape={redTapeRaid(r)} />}
   </section>;
+}
+
+/** docs/96 (the lead): a card choice takes the action zone, not a sheet over the board (raid/calmCards.tsx). */
+export function CalmCardZone({ company, act, r, onBuildTake, onBuildLook }: { company: CompanyState; act: Act; r: RaidState; onBuildTake: (i: number) => void; onBuildLook: (i: number) => void }) {
+  const choice = r.stage === 'pick' ? shrineChoice(company, r, act) : r.stage === 'memo' ? memoChoice(company, r, act) : buildChoice(company, r, onBuildTake, onBuildLook);
+  return <CalmCards choice={choice} choiceKey={`${r.stage}:${r.turn}`} />;
 }

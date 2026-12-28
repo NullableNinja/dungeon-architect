@@ -129,8 +129,28 @@ describe('switch off: the raid as before', () => {
   });
 });
 
-// docs/96 with S2: the Red Tape choices on the board are S2's nudgeChoices (tests/s2-board-choices.test.tsx); S7's
-// redTapeChoices and its two tests dropped on the merge, as S7 asked.
+describe('docs/96 with S2: the Red Tape choices on the board', () => {
+  it('one choice per way the roll can go, on its landing tile, tagged; a bend says it costs one Red Tape', async () => {
+    const { redTapeChoices } = await import('../src/v04/ui/raid/boardChoices');
+    const { nudgeLandings } = await import('../src/v04/engine/forkChoice');
+    const base = load('raid-roll');
+    const c = { ...base, raid: { ...base.raid!, redTape: 3, turn: 1, pendingRoll: 3 } } as unknown as CompanyState;
+    const landings = nudgeLandings(c);
+    const choices = redTapeChoices(c);
+    expect(landings.length).toBeGreaterThan(1); // the seeded die: keep plus at least one bend
+    expect(choices.length).toBeGreaterThan(0);
+    expect(new Set(choices.map(x => x.tile)).size).toBe(choices.length); // one tap per tile
+    for (const ch of choices) {
+      expect(ch.tag.length).toBeGreaterThan(0);
+      if (ch.nudge !== 0) expect(ch.tag).toMatch(/^Spend 1 tape · /); else { expect(ch.tag).toMatch(/^Keep · /); expect(ch.tag).not.toMatch(/1 tape/); } // S2 s2-066 (the lead): each tag leads with its choice
+      expect(ch.label).toMatch(/lands on /);
+    }
+  });
+  it('no raid: no choices', async () => {
+    const { redTapeChoices } = await import('../src/v04/ui/raid/boardChoices');
+    expect(redTapeChoices({ ...mid(), raid: undefined } as unknown as CompanyState)).toEqual([]);
+  });
+});
 
 describe('docs/96 with S5: gold hides, a change floats from the band', () => {
   it('"+N gold" rises from the status band when gold changes (S5\'s GoldFloat, placed in the band)', () => {
@@ -145,5 +165,70 @@ describe('docs/96 with S5: gold hides, a change floats from the band', () => {
       expect(f.getAttribute('data-gold-float')).toBe('500');
       expect(f.getAttribute('aria-hidden')).toBe('true');
     } finally { vi.useRealTimers(); }
+  });
+});
+
+describe('docs/96 (the lead): a card choice takes the action zone, never a sheet over the board', () => {
+  const mountWith = async (c: CompanyState, act: (fn: (x: CompanyState) => CompanyState) => void) => {
+    await reactAct(async () => { root.render(<RaidView company={c} act={act as never} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />); await new Promise(res => setTimeout(res, 0)); });
+  };
+  for (const [fixture, stage] of [['raid-pick', 'pick'], ['raid-memo', 'memo'], ['raid-build', 'build']] as const) {
+    it(`${stage}: compact cards in the zone; a tap opens one in place, a second tap takes it; the board stays visible`, async () => {
+      const c = load(fixture);
+      expect(c.raid!.stage).toBe(stage);
+      const taken: ((x: CompanyState) => CompanyState)[] = [];
+      await mountWith(c, fn => { taken.push(fn); });
+      expect(q('.v5-sheet-overlay')).toBeNull(); // no sheet over the board
+      expect(q('.v61-build')).toBeNull();
+      expect(q('.v5-board-wrap')).toBeTruthy();
+      const zone = q('[data-calm-cards]')!;
+      expect(zone).toBeTruthy();
+      expect(q('.v5-roll')).toBeNull(); // the cards are the action zone
+      const cards = [...zone.querySelectorAll<HTMLButtonElement>('[data-calm-card]')];
+      expect(cards.length).toBeGreaterThanOrEqual(2); expect(cards.length).toBeLessThanOrEqual(3);
+      const i = cards.findIndex(b => b.getAttribute('aria-disabled') !== 'true');
+      reactAct(() => { cards[i]!.click(); });
+      expect(cards[i]!.getAttribute('aria-checked')).toBe('true');
+      expect(q('[data-calm-take]')!.textContent).toMatch(/^(Teach|Sign|Sign off): /);
+      const before = taken.length;
+      reactAct(() => { cards[i]!.click(); });
+      expect(taken.length).toBe(before + 1); // the second tap takes it
+      expect(taken.at(-1)!(c).raid?.stage ?? 'done').not.toBe(stage);
+    });
+  }
+});
+
+describe('docs/96 (the lead): the Big Call is chosen on the board; the ticker stays on the band', () => {
+  const mountF = async (c: CompanyState, act: (fn: (x: CompanyState) => CompanyState) => void, autopilot: 'off' | 'path' = 'off') => {
+    await reactAct(async () => { root.render(<RaidView company={c} act={act as never} speed={1} onSpeed={() => {}} autopilot={autopilot} onAutopilot={() => {}} />); await new Promise(res => setTimeout(res, 0)); });
+  };
+  it('the fork that decides the raid: no card over the board, its prompt line, the corridor tiles take it', async () => {
+    const c = load('raid-fork');
+    const acts: ((x: CompanyState) => CompanyState)[] = [];
+    await mountF(c, fn => { acts.push(fn); });
+    expect(q('[data-big-call]')).toBeNull();
+    const prompt = q('[data-raid-prompt]')!.textContent!;
+    expect(prompt).toBe('This fork decides the raid. Tap a highlighted path.'); // raid-fork's fork is a Big Call (its corridors' spread is wide)
+    expect(q('.s2-board-host')!.hasAttribute('inert')).toBe(false);
+    const tile = q<HTMLButtonElement>('.bs-tap.fork-option')!;
+    reactAct(() => { tile.click(); });
+    expect(acts.at(-1)!(c).raid!.stage).not.toBe('fork');
+  });
+  it('under autopilot the Big Call counts down on its prompt line, then takes the recommended corridor', () => {
+    const f = load('raid-fork');
+    const c = { ...f, raid: { ...f.raid!, seed: `${f.raid!.seed}-auto` } } as CompanyState; // the Big Call is once per raid (keyed by seed): a raid of its own
+    const acts: ((x: CompanyState) => CompanyState)[] = [];
+    vi.useFakeTimers(); // the chunk is already loaded (beforeAll), so the render is synchronous and every countdown timer is fake
+    try {
+      reactAct(() => root.render(<RaidView company={c} act={((fn: (x: CompanyState) => CompanyState) => { acts.push(fn); }) as never} speed={1} onSpeed={() => {}} autopilot="path" onAutopilot={() => {}} />));
+      expect(q('[data-big-call-calm]')!.textContent).toMatch(/Autopilot takes its pick in 8 s\./);
+      for (let i = 0; i < 9; i++) reactAct(() => { vi.advanceTimersByTime(1000); });
+    } finally { vi.useRealTimers(); }
+    expect(acts.some(fn => fn(c).raid?.stage !== 'fork')).toBe(true);
+  });
+  it('the ticker never sits over the board: under calm it has no place in the raid column, only the band\'s slot', () => {
+    mount(mid());
+    expect(document.querySelector('.v5-raid.is-calm > .rr-ticker')).toBeNull();
+    expect(document.querySelector('.v5-raid.is-calm > .w7-strip')).toBeNull();
   });
 });

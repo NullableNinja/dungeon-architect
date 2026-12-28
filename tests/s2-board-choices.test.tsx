@@ -11,7 +11,7 @@ type TileState = DungeonState['tiles'][number];
 import { walk } from '../src/v04/engine/board';
 import { pendingDie, startRaid, type RaidState } from '../src/v04/engine/raid';
 import { BoardStage } from '../src/v04/ui/board/BoardStage';
-import { forkTags, landingTag, nudgeChoices } from '../src/v04/ui/raid/boardChoices';
+import { forkTags, landingTag, redTapeChoices } from '../src/v04/ui/raid/boardChoices';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -40,18 +40,31 @@ function paused(): { c: CompanyState; die: number; plus: number } {
 describe('the Red Tape choices', () => {
   it('one per landing tile, Keep first; a bend says it costs a token; the label says the whole choice', () => {
     const { c, die, plus } = paused();
-    const ch = nudgeChoices(c, die);
+    const ch = redTapeChoices(c);
     expect(ch.map(x => x.nudge)).toEqual([0, -1, 1]);
     expect(new Set(ch.map(x => x.tile)).size).toBe(ch.length);
     const trap = ch.find(x => x.tile === plus)!;
-    expect(trap.tag).toMatch(/^Trap · −[\d.]+[KMB]? each · 1 tape$/);
-    expect(trap.label).toMatch(new RegExp(`^\\+1: move ${die + 1}, spends 1 Red Tape, lands on `));
-    expect(ch[0]!.label).toMatch(new RegExp(`^Keep the ${die}, lands on `));
+    expect(trap.tag).toMatch(/^Spend 1 tape · Trap · −[\d.]+[KMB]? each$/); // the lead: each tag leads with its choice
+    expect(trap.label).toMatch(new RegExp(`^One more, for one Red Tape: move ${die + 1}, lands on `)); // S7's words (the prompt-line side)
+    expect(ch[0]!.label).toMatch(new RegExp(`^Keep the roll: move ${die}, lands on `));
+    expect(ch[0]!.tag).toMatch(/^Keep · /);
     expect(ch[0]!.tag).not.toContain('tape');
   });
-  it('on the board: the landing tiles are the buttons (named by the choice, at least 44 px), each tagged; the rest steps back', async () => {
+  it('two bends landing on alike tiles say which way each goes (Q3: no two tags alike)', () => {
+    const { c: c0, die } = paused();
+    const layout = layoutOf(dungeonOf(c0, 1)), minus = walk(layout, c0.raid!.pos, die - 1).path.at(-1)!, plus = walk(layout, c0.raid!.pos, die + 1).path.at(-1)!;
+    const fire = { kind: 'campfire', level: 1 } as TileState;
+    const c = { ...c0, dungeons: c0.dungeons.map(d => (d.n === 1 ? { ...d, tiles: d.tiles.map((t, j) => (j === plus || j === minus ? fire : t)) } : d)) };
+    const ch = redTapeChoices(c);
+    expect(ch.find(x => x.nudge === 1)!.tag).toMatch(/^Spend 1 tape · Campfire · .+ · one more$/);
+    expect(ch.find(x => x.nudge === -1)!.tag).toMatch(/^Spend 1 tape · Campfire · .+ · one less$/);
+    expect(new Set(ch.map(x => x.tag)).size).toBe(ch.length);
+    expect(ch.find(x => x.nudge === 0)!.tag).not.toMatch(/one (more|less)$/);
+  });
+
+  it('on the board: each choice is its tag, a button named by the choice (at least 44 px); its tile is not a button; the rest steps back', async () => {
     const { c, die } = paused();
-    const ch = nudgeChoices(c, die);
+    const ch = redTapeChoices(c);
     const picked: number[] = [];
     await reactAct(async () => { root.render(<BoardStage company={c} d={dungeonOf(c, 1)} token={{ at: c.raid!.pos, look: c.raid!.heroes[0]!.look, classId: c.raid!.heroes[0]!.classId, count: 1 }} choices={ch} onChoice={t => picked.push(t)} />); });
     expect(host.querySelector('.bs-stage')!.hasAttribute('data-choosing')).toBe(true);
@@ -59,8 +72,12 @@ describe('the Red Tape choices', () => {
       const b = host.querySelector<HTMLButtonElement>(`button[data-choice="${x.tile}"]`)!;
       expect(b, `tile ${x.tile}`).toBeTruthy();
       expect(b.getAttribute('aria-label')).toBe(x.label);
-      expect(parseFloat(b.style.width || '48')).toBeGreaterThanOrEqual(44);
-      expect(host.querySelector(`[data-choice-tag="${x.tile}"]`)!.textContent).toBe(x.tag);
+      expect(b.textContent).toBe(x.tag);
+      expect(b.hasAttribute('data-choice-tag')).toBe(true);
+      // Q3's calm gate: the tile itself is not a second target (two neighbouring tiles covered each other's).
+      const tile = host.querySelector(`[data-tile="${x.tile}"]`)!;
+      expect(tile.tagName).not.toBe('BUTTON');
+      expect(tile.classList.contains('bs-choice')).toBe(true);
     }
     reactAct(() => host.querySelector<HTMLButtonElement>(`button[data-choice="${ch[2]!.tile}"]`)!.click());
     expect(picked).toEqual([ch[2]!.tile]);

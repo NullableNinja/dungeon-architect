@@ -1,9 +1,9 @@
-// K1 (the lead's ruling, 2026-12-27, from Q3): in a raid the toast sits just under the status band (or, in S7's calm
-// raid, which has none, the header), at the top of the board, and never over the action zone (Roll, Autopilot, the ticker) or a decision prompt; while the Incident Report
-// card is up it waits. And the Incident Report's party title wraps to two lines instead of truncating. Measured at
-// 390x844, 360x640 and 360x740.
+// K1, the toast lane (the lead's audit 2026-12-28, B13/B33): in a raid the toast sits in one lane just above the action
+// dock, never over Roll/Autopilot, the ticker or the board's top, and it waits out a decision prompt (the Incident
+// Report, the speaker card); it waits while the Quarterly Statement is open too. And the Incident Report's party title
+// wraps to two lines instead of truncating. Measured at 390x844, 360x640 and 360x740.
 import { readFileSync } from 'node:fs';
-import { SAVE_KEY, dismissAway, dismissTip, expect, goButton, resumeRaid, test } from './session.mjs';
+import { SAVE_KEY, backToWhereItWas, dismissAway, dismissTip, expect, goButton, resumeRaid, test } from './session.mjs';
 
 const raw = JSON.parse(readFileSync(new URL('../fixtures/saves/raid-roll.json', import.meta.url), 'utf8'));
 // A real toast: a career notice the game turns into a toast on the next action (collecting the away pay), still up
@@ -20,7 +20,7 @@ async function boot(page) {
 }
 const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-test('in a raid the toast waits out the Incident Report, then sits under the status band, clear of the action zone', async ({ app: { page } }) => {
+test('in a raid the toast waits out the Incident Report, then sits just above the dock, off the board top and the action zone', async ({ app: { page } }) => {
   await boot(page);
   await expect(page.locator('.ds-toast')).toBeVisible(); // the career notice, on the Town
   await resumeRaid(page);
@@ -39,12 +39,14 @@ test('in a raid the toast waits out the Incident Report, then sits under the sta
   const toast = page.locator('.ds-toast');
   await expect(toast).toBeVisible();
   await page.waitForTimeout(300); // its place settles with the board
-  // S7's calm raid (docs/96, raidCalm: on in preview) swaps the status band for its calm band (.rc-band) and has no
-  // ticker. The toast is measured against the board's top and under whichever band is there.
+  // S7's calm raid (docs/96, raidCalm: on in preview) has its own band and no ticker: both are optional here.
   const box = async sel => ((await page.locator(sel).count()) ? page.locator(sel).first().boundingBox() : null);
   const [t, board, status, dock, ticker] = await Promise.all([toast.boundingBox(), box('.v5-board-wrap'), box('.v5-raid :is(.rr-status, .rc-band)'), box('.v5-raid-controls'), box('.rr-ticker')]);
-  expect(t.y, 'at the top of the board').toBeGreaterThanOrEqual(board.y);
-  if (status) expect(t.y, 'under the status band').toBeGreaterThanOrEqual(status.y + status.height);
+  const zone = Math.min(dock.y, ticker ? ticker.y : Infinity); // the action zone starts at the ticker when there is one
+  expect(t.y + t.height, 'just above the action zone').toBeLessThanOrEqual(zone);
+  expect(zone - (t.y + t.height), 'in the lane next to the action zone').toBeLessThanOrEqual(24);
+  expect(t.y, 'off the board\u2019s top half').toBeGreaterThanOrEqual(board.y + board.height / 2);
+  if (status) expect(overlap(t, status), 'not over the status band').toBe(false);
   expect(overlap(t, dock), 'not over Roll / Autopilot').toBe(false);
   if (ticker) expect(overlap(t, ticker), 'not over the ticker').toBe(false);
   expect(t.y + t.height, 'on screen').toBeLessThanOrEqual(page.viewportSize().height);
@@ -64,4 +66,21 @@ test('the Incident Report shows a long party title in full, on at most two lines
   expect(m.ellipsis, 'no single-line ellipsis').toBe(false);
   expect(m.clipped, 'nothing cut off').toBe(false);
   expect(m.lines, 'two lines at most').toBeLessThanOrEqual(2);
+});
+
+// Audit B33: a career notice raised before the Statement does not sit on its Next raid / Do it row: it waits.
+test('the toast waits while the Quarterly Statement is open', async ({ app: { page } }) => {
+  const loss = JSON.parse(readFileSync(new URL('../fixtures/saves/8h.json', import.meta.url), 'utf8')); // its last raid was lost: the Statement opens
+  loss.company.careerNotice = [{ uid: loss.company.monsters[0].uid, career: 'enforcer' }];
+  await page.addInitScript(([k, v]) => { if (sessionStorage.getItem('__s')) return; sessionStorage.setItem('__s', '1'); localStorage.clear(); localStorage.setItem(k, v);
+    localStorage.setItem('dungeon-architect:v04:settings', JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'off' })); }, [SAVE_KEY, JSON.stringify(loss)]);
+  await page.goto('./');
+  await dismissAway(page);
+  await expect(goButton(page)).toBeVisible();
+  const toasts = page.locator('.ds-toast');
+  const town = await toasts.count();
+  await backToWhereItWas(page);
+  await expect(page.locator(".pa-sheet[data-kind='statement']")).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(toasts, `no toast over the Statement (one was up on the Town: ${town})`).toHaveCount(0);
 });

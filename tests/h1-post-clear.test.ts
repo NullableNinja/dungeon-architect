@@ -2,7 +2,7 @@
 // After a clear GO never suggests relocating it, never offers the new dungeon's raid while it stands empty, and walks
 // the sequence: the supervisor, posting anyone idle, then "Staff <new dungeon>" (a hire). Short of gold for anything
 // useful, GO suggests "Replay <dungeon> for gold" (the lead: Tommy couldn't find how to replay the Basement).
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
 import { playRaid } from '../src/v04/engine/simulate';
 import { dismissOutcome } from '../src/v04/engine/raid';
@@ -49,8 +49,8 @@ describe('after a clear: the crew stays, GO staffs the new dungeon', () => {
     const staff = list.find(t => t.id === 'staff:2')!;
     expect(staff, list.map(t => t.id).join(', ')).toBeTruthy();
     expect(staff.title).toMatch(/^Staff /);
-    // h1-050 (Q2-087, "best forward"): after the supervisor, "Bring your stars", then a hire for any desk still empty.
-    expect(list.map(t => t.id)).toEqual(['supervisor-permanent:1', 'stars:2', 'staff:2']);
+    // With `flatHires` off (h1-051): today's post-clear steps; "Bring your stars" ships with flatHires (below).
+    expect(list.map(t => t.id)).toEqual(['supervisor-permanent:1', 'staff:2']);
     expect(staff.free).toBe(false); // a paid hire on this save
     {
       const after = staff.apply!({ ...c, gold: Math.max(c.gold, 1e6) });
@@ -65,7 +65,7 @@ describe('after a clear: the crew stays, GO staffs the new dungeon', () => {
     const poor: CompanyState = { ...c, gold: 0 };
     const list = nextTask(poor, NOW, TODAY, 8);
     const r = list.find(t => t.id === 'replay:1');
-    expect(list.map(t => t.id)).toEqual(['supervisor-permanent:1', 'stars:2', 'replay:1']);
+    expect(list.map(t => t.id)).toEqual(['supervisor-permanent:1', 'replay:1']);
     expect(r!.title).toMatch(/^Replay .+ for gold$/);
     const after = r!.apply!(poor);
     expect(after.raid?.dungeon).toBe(1);
@@ -94,43 +94,101 @@ describe('Replay for gold, generally', () => {
   });
 });
 
-// H1 h1-050 (Q2-087, the lead's "best forward" ruling): the best monsters move to the new dungeon.
-describe('Bring your stars', () => {
+// H1 h1-050/h1-051 (Q2-087, the lead's "best forward" ruling): the best monsters move to the new dungeon. It ships
+// with S3's flat-price free hires and refill, behind `flatHires`, so the Basement is never left empty.
+describe('Bring your stars (flatHires on)', () => {
   const c = d1Clear();
-  it('GO\'s step: "Bring your stars to <dungeon>", after the supervisor; never "Relocate the team"', () => {
+  let bringStarsFull = (): CompanyState => c;
+  // The refill as S3's main.tsx registers it (refillStarDesks: Refill desks for each dungeon, deepest first).
+  beforeEach(async () => {
+    setFeature('flatHires', true);
+    const [{ registerStarRefill }, { refillDesks }] = await Promise.all([import('../src/v04/engine/staffing'), import('../src/v04/engine/refill')]);
+    registerStarRefill((x, ds) => [...ds].sort((a, b) => b - a).reduce((y, n) => refillDesks(y, n).company, x));
+    const { bringStars } = await import('../src/v04/engine/staffing');
+    bringStarsFull = () => bringStars(c, 2, NOW);
+  });
+  afterEach(async () => { setFeature('flatHires', null); (await import('../src/v04/engine/staffing')).registerStarRefill(null); });
+  it('GO\'s sequence: supervisor, "Bring your stars to <dungeon>", then a hire or a replay for desks still empty; never "Relocate"', () => {
     const list = nextTask(c, NOW, TODAY, 8);
     const s = list.find(t => t.id === 'stars:2')!;
     expect(s.title).toMatch(/^Bring your stars to /);
-    expect(list.findIndex(t => t.id === 'supervisor-permanent:1')).toBeLessThan(list.indexOf(s));
+    expect(list[0]!.id).toBe('supervisor-permanent:1');
+    expect(list[1]!.id).toBe('stars:2');
     expect(list.some(t => t.id.startsWith('relocate:'))).toBe(false);
   });
-  it('one tap: Dungeon 2 gets the company\'s strongest monsters, boss rooms first; then Defend comes back', async () => {
-    const { bringStars, monsterPower } = await import('../src/v04/engine/staffing');
+  it('one tap: only stars (stronger than a free common) move, boss rooms first; weaker ones stay home; free commons fill the rest', async () => {
+    const { bringStars, freeCommonPower, monsterPower } = await import('../src/v04/engine/staffing');
+    const { emptyDesksIn } = await import('../src/v04/engine/refill');
+    const floor = freeCommonPower(c), pw = (uid: string) => monsterPower(c, c.monsters.find(m => m.uid === uid)!);
+    const stars = c.monsters.filter(m => monsterPower(c, m) > floor).map(m => m.uid);
+    const weak = c.monsters.filter(m => monsterPower(c, m) <= floor).map(m => m.uid);
+    // The D1-clear save (h1-clear): the free floor is the board's strongest free common; 156 and 149 sit at or under it.
+    expect(floor).toBeGreaterThan(0);
+    expect(stars.length).toBeGreaterThan(0);
+    expect(weak.length, 'some of the Basement crew are weaker than a free common').toBeGreaterThan(0);
     const after = bringStars(c, 2, NOW);
-    const pw = (uid: string) => monsterPower(after, after.monsters.find(m => m.uid === uid)!);
-    const d2 = stationedIn(after.dungeons[1]!);
-    expect(d2.length).toBeGreaterThan(0);
-    const rest = after.monsters.map(m => m.uid).filter(uid => !d2.includes(uid));
-    // Nobody left behind is stronger than anyone brought.
-    if (rest.length) expect(Math.max(...rest.map(pw))).toBeLessThanOrEqual(Math.min(...d2.map(pw)));
+    const d2 = stationedIn(after.dungeons[1]!), d1 = stationedIn(after.dungeons[0]!);
+    for (const uid of stars) expect(d2, `star ${pw(uid)} moves`).toContain(uid);
+    for (const uid of weak) expect(d1, `${pw(uid)} stays home`).toContain(uid);
     for (const g of ['final', 'mid', 'mini'] as const) expect(after.dungeons[1]!.bosses[g].length, g).toBeGreaterThan(0);
+    // The destination's remaining desks and the desks the stars left: free commons, one pass. Neither dungeon is short.
+    expect(emptyDesksIn(after, 2), 'Dungeon 2 is full').toBe(0);
+    expect(emptyDesksIn(after, 1), 'the Basement is full').toBe(0);
+    const fresh = after.monsters.filter(m => !c.monsters.some(o => o.uid === m.uid)).map(m => m.uid);
+    expect(fresh.length).toBeGreaterThan(0);
+    expect(fresh.some(uid => d2.includes(uid)), 'free commons fill Dungeon 2').toBe(true);
     expect(nextTask(after, NOW, TODAY, 8).map(t => t.id)).toContain('defend:2');
     expect(nextTask(after, NOW, TODAY, 8).some(t => t.id.startsWith('stars:'))).toBe(false);
   });
-  it('the desks the stars leave are refilled from the break room (and, with flatHires, the registered refill)', async () => {
-    const { bringStars, registerStarRefill } = await import('../src/v04/engine/staffing');
-    // More idle Lv 1 monsters than Dungeon 2 has desks: the ones not brought refill the Basement's emptied desks.
-    const extra = Array.from({ length: 30 }, (_, i) => ({ ...c.monsters[0]!, uid: `m:idle${i}`, level: 1 }));
-    const idle: CompanyState = { ...c, monsters: [...c.monsters, ...extra] };
-    const a = bringStars(idle, 2, NOW);
-    const d1 = stationedIn(a.dungeons[0]!);
-    expect(d1.length).toBeGreaterThan(0);
-    expect(d1.every(uid => uid.startsWith('m:idle'))).toBe(true); // the Basement's stars left; idle hires took their desks
-    // S3's flatHires hook: called with the dungeons the stars left.
-    let seen: number[] = [];
-    registerStarRefill((x, ds) => { seen = ds; return x; });
-    try { bringStars(c, 2, NOW); } finally { registerStarRefill(null); }
-    expect(seen).toEqual([1]);
+  it('the floor is the best free common right now: max(the board\'s free seats, every common type), probed without hiring', async () => {
+    const { freeCommonPower, monsterPower } = await import('../src/v04/engine/staffing');
+    const { tavernOffers, tavernRarities } = await import('../src/v04/engine/actions');
+    const { recruitLevel, hireCostFor } = await import('../src/v04/engine/roster');
+    const { COMMON_MONSTER_IDS } = await import('../src/v04/engine/types');
+    const level = recruitLevel(c, 'tavern'), r = tavernRarities(c), offers = tavernOffers(c);
+    const probe = (m: CompanyState['monsters'][number]) => monsterPower({ ...c, monsters: [...c.monsters, m] }, m);
+    const base = { uid: 'm:probe', level, xp: 0, gear: {} };
+    const seats = c.tavern.candidates.flatMap((type, i) => (hireCostFor(c, type, r[i]) === 0 ? [probe({ ...base, ...offers[i], type, rarity: r[i] })] : []));
+    const types = COMMON_MONSTER_IDS.map(type => probe({ ...base, type, rarity: 'common' }));
+    expect(freeCommonPower(c)).toBe(Math.max(...seats, ...types));
+    // S3: a hire probe throws under flatHires when no desk waits (a 0-price hire needs one). Full desks must not zero it.
+    const full = bringStarsFull();
+    expect(freeCommonPower(full)).toBeGreaterThan(0);
+  });
+  it('nobody beats a free common: GO reads "Staff Dungeon 2 · Free" and the tap fills it with free commons; the Basement is untouched', async () => {
+    const { bringStars, freeCommonPower, monsterPower, starsToBring } = await import('../src/v04/engine/staffing');
+    const { emptyDesksIn } = await import('../src/v04/engine/refill');
+    // Every monster back at level 1, ungeared, common: weaker than today's free recruit (level 3).
+    const weak: CompanyState = { ...c, monsters: c.monsters.map(m => ({ ...m, level: 1, xp: 0, gear: {}, rarity: 'common' as const, career: undefined, renewals: 0 })) };
+    const floor = freeCommonPower(weak);
+    expect(weak.monsters.every(m => monsterPower(weak, m) <= floor)).toBe(true);
+    expect(starsToBring(weak, 2)).toEqual([]);
+    const step = nextTask(weak, NOW, TODAY, 8).find(t => t.id === 'stars:2')!;
+    expect(step.title).toMatch(/^Staff /); // "Staff <Dungeon 2's name> · Free"
+    expect(step.cost).toBe('Free');
+    const after = step.apply!(weak);
+    expect(JSON.stringify(after.dungeons[0])).toBe(JSON.stringify(weak.dungeons[0]));
+    expect(emptyDesksIn(after, 2)).toBe(0);
+    expect(bringStars(weak, 2, NOW).dungeons[1]).toEqual(after.dungeons[1]);
+  });
+  it('a weak monster already in the destination is not sent away when no star needs its desk', async () => {
+    const { bringStars, registerStarRefill, seat } = await import('../src/v04/engine/staffing');
+    registerStarRefill(null); // no refill: only the move itself
+    const weak: CompanyState = { ...c, monsters: c.monsters.map(m => ({ ...m, level: 1, xp: 0, gear: {}, rarity: 'common' as const, career: undefined, renewals: 0 })) };
+    const one = stationedIn(weak.dungeons[0]!)[0]!;
+    const unposted: CompanyState = { ...weak, dungeons: weak.dungeons.map((d, i) => i ? d : { ...d, bosses: { final: d.bosses.final.filter(u => u !== one), mid: d.bosses.mid.filter(u => u !== one), mini: d.bosses.mini.filter(u => u !== one) }, rooms: Object.fromEntries(Object.entries(d.rooms).map(([k, v]) => [k, v.filter(u => u !== one)])) }) };
+    const withOne = seat(unposted, 2, [one]);
+    expect(stationedIn(withOne.dungeons[1]!)).toEqual([one]);
+    const after = bringStars(withOne, 2, NOW);
+    expect(after.dungeons).toEqual(withOne.dungeons);
+  });
+
+
+  it('with flatHires off it changes nothing, and GO offers no stars step', async () => {
+    const { bringStars, starsToBring } = await import('../src/v04/engine/staffing');
+    setFeature('flatHires', false);
+    expect(bringStars(c, 2, NOW)).toBe(c);
+    expect(starsToBring(c, 2)).toEqual([]);
+    expect(nextTask(c, NOW, TODAY, 8).some(t => t.id.startsWith('stars:'))).toBe(false);
   });
 });
-

@@ -250,8 +250,9 @@ describe('E6: the Dungeon 1 walkthrough gates the Town (introAllows)', () => {
 
 describe('the Town screen', () => {
   let host: HTMLDivElement, root: Root;
-  beforeEach(() => { overlays.reset(); resetTownMemory(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
-  afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; });
+  // The six-card Town (townCompact off; the compact Town has its own block below, and is live since 2026-12-28).
+  beforeEach(() => { setFeature('townCompact', false); overlays.reset(); resetTownMemory(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+  afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; setFeature('townCompact', null); });
   const render = (c: CompanyState, onGo: (t: NavTarget) => void, act?: Act, now = 0, onDefend?: () => void) =>
     reactAct(() => root.render(<TownScreen company={c} now={now} today={TODAY} onGo={onGo} act={act} onDefend={onDefend} />));
   const here = () => document.querySelector('.tw-slot.is-here .tw-b')!.getAttribute('data-b');
@@ -623,5 +624,22 @@ describe('docs/93: the compact Town (hero facade, a line of tabs, one detail car
     render(load('3h'));
     expect(document.querySelector('[role="tablist"]')).toBeNull();
     expect(document.querySelectorAll('.tw-card').length).toBeGreaterThan(1);
+  });
+});
+
+describe('H1 h1-054 (the lead): the level\'s name on the Town cards', () => {
+  it('from Lv 2 the level line leads with the level\'s name; Lv 1 shows none (it would only repeat the building)', async () => {
+    const { buildingsTable } = await import('../src/v04/engine/buildingsCore');
+    const now = Date.now();
+    const base = load('3h');
+    setFeature('buildingLevels', true);
+    try {
+      const at = (lvl: number) => ({ ...base, gold: 1e12, buildings: { ...newBuildings(), blacksmith: { level: lvl } } } as CompanyState);
+      const card = (c: CompanyState) => withLevels(hubShown(c, hubCards(c, now, TODAY)), c, now).find(h => h.id === 'blacksmith')!;
+      const title = buildingsTable()!.title('blacksmith', 2);
+      expect(title).not.toBe('Blacksmith');
+      expect(card(at(2)).lv!.line.startsWith(`${title} · `)).toBe(true);
+      expect(card(at(1)).lv!.line.startsWith(`${buildingsTable()!.title('blacksmith', 1)} · `)).toBe(false);
+    } finally { setFeature('buildingLevels', null); }
   });
 });

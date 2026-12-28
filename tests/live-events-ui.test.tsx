@@ -4,6 +4,8 @@ import { backStack } from '../src/v04/ui/nav';
 import { act as reactAct, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { useAnyDrawerOpen } from '../src/v04/ui/paper';
+import { PreviewHub } from '../src/v04/ui/preview/PreviewHub';
 import { BinIcon } from '../src/v04/ui/liveEvents/binIcon';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
@@ -98,7 +100,7 @@ describe('the Events hub', () => {
     expect(m.host.querySelector('.le-tape')?.textContent).toMatch(/^\d+ Red Tape$/);
     m.unmount();
     const p = await mount(opened(), (s, act) => <>{previewEntry.render({ company: s, act, onClose: () => {} })}</>);
-    expect(p.host.querySelector('.k-titlebar[data-back="Preview"]')).not.toBeNull();
+    expect(p.host.querySelector('.le-hub--embedded .k-titlebar')).toBeNull(); // audit P-01: in the preview menu, its own "‹ New in preview" is the one back
     p.unmount();
   });
   it('Q1-021: while the walkthrough runs, every event surface hides and the tick pauses', async () => {
@@ -120,7 +122,7 @@ describe('the Events hub', () => {
     let closed = 0;
     const m = await mount(opened(), (s, act) => <>{previewEntry.render({ company: s, act, onClose: () => { closed += 1; } })}</>);
     expect(m.host.textContent).toContain('Shred Week');
-    expect(m.host.querySelector('.k-titlebar[data-back]')).not.toBeNull(); pressBack();
+    expect(m.host.querySelector('.le-hub--embedded')).not.toBeNull(); pressBack(); // the shared Back (GO bar / Escape)
     expect(closed).toBe(1);
     m.unmount();
   });
@@ -129,6 +131,42 @@ describe('the Events hub', () => {
     const m = await mount(opened(), (s, act) => <EventsScreen company={s} act={act} onBack={() => { back += 1; }} />);
     reactAct(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
     expect(back).toBe(1);
+    m.unmount();
+  });
+  it('audit P-01: the open hub is a drawer (the GO bar\'s Back is live), Back closes it once, and Town (popAll) closes it', async () => {
+    let drawer = false;
+    function Probe() { drawer = useAnyDrawerOpen(); return null; }
+    const m = await mount(opened(), (s, act) => <><LiveEventsHost company={s} act={act} /><Probe /></>);
+    await reactAct(async () => { openEvents('week', 'Town'); await new Promise(r => setTimeout(r, 0)); });
+    expect(m.host.querySelector('.le-hub')).not.toBeNull();
+    expect(drawer).toBe(true);
+    reactAct(() => { backStack.pop(); });
+    expect(m.host.querySelector('.le-hub')).toBeNull();
+    expect(drawer).toBe(false);
+    await reactAct(async () => { openEvents('week', 'Town'); await new Promise(r => setTimeout(r, 0)); });
+    expect(m.host.querySelector('.le-hub')).not.toBeNull();
+    reactAct(() => { backStack.popAll(); }); // what the GO bar's Town runs first
+    expect(m.host.querySelector('.le-hub')).toBeNull();
+    m.unmount();
+  });
+  it('audit P-01: in the preview menu the screen is inline (the menu\'s back stays visible) and Back, Back, Town exit', async () => {
+    const m = await mount(opened(), (s, act) => <PreviewHub company={s} act={act} />);
+    click(m.host.querySelector('.pv-fab'));
+    click([...m.host.querySelectorAll('.pv-row')].find(b => b.textContent?.includes('Live events')));
+    await reactAct(async () => { await new Promise(r => setTimeout(r, 0)); });
+    expect(m.host.querySelector('.le-hub--embedded')).not.toBeNull();
+    expect(m.host.querySelector('.le-hub--embedded [aria-label^="Back to"]')).toBeNull(); // one back: the menu's own
+    expect(m.host.querySelector('.pv-back')?.textContent).toContain('New in preview');
+    reactAct(() => { backStack.pop(); }); // Back: to the list
+    expect(m.host.querySelector('.le-hub')).toBeNull();
+    expect(m.host.querySelector('.pv-list')).not.toBeNull();
+    reactAct(() => { backStack.pop(); }); // Back: the menu closes
+    expect(m.host.querySelector('.pv-sheet')).toBeNull();
+    click(m.host.querySelector('.pv-fab'));
+    click([...m.host.querySelectorAll('.pv-row')].find(b => b.textContent?.includes('Live events')));
+    await reactAct(async () => { await new Promise(r => setTimeout(r, 0)); });
+    reactAct(() => { backStack.popAll(); }); // Town: everything closes
+    expect(m.host.querySelector('.pv-sheet')).toBeNull();
     m.unmount();
   });
   it('no floating launcher: S7\'s Events place is the way in (lead, 2026-12-26)', async () => {

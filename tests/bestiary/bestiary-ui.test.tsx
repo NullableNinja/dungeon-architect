@@ -23,7 +23,7 @@ beforeEach(() => { host = document.createElement('div'); document.body.append(ho
 afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; setFeature('bestiary', null); });
 
 describe('Bestiary room', () => {
-  it('20h home: five wings, six pages ready, Claim all +85 gems, then the ceremony claims them', () => {
+  it('20h home: five wings, six pages ready, Claim all +85 gems pays in one tap; the ceremony then closes (audit P-05)', () => {
     company = golden('20h');
     render();
     expect(host.querySelectorAll('.b-grid .b-card')).toHaveLength(5);
@@ -35,9 +35,22 @@ describe('Bestiary room', () => {
     const cer = document.querySelector('.bd-ceremony')!;
     expect(cer).not.toBeNull();
     expect(cer.querySelector('[aria-label="85 gems"]')).not.toBeNull();
-    click([...cer.querySelectorAll('button')].find(b => b.textContent === 'Claim all'));
+    // one tap: the room's Claim all paid; the ceremony shows the stamp and a way out, never a second Claim
     expect(company.gems).toBe(gems + 85);
     expect(claimableBestiaryPages(company)).toEqual([]);
+    expect([...cer.querySelectorAll('button')].some(b => /^Claim/.test(b.textContent ?? ''))).toBe(false);
+    expect(cer.querySelector('[role="status"]')!.textContent).toBe('Claimed');
+    click([...cer.querySelectorAll('button')].find(b => b.textContent === 'Continue'));
+    expect(document.querySelector('.bd-ceremony')).toBeNull();
+    expect(company.gems).toBe(gems + 85); // paid once
+  });
+  it('the ceremony closes on a tap anywhere once paid (audit P-05: no stranding)', () => {
+    company = golden('20h');
+    render();
+    click(button(/Claim all/));
+    const cer = document.querySelector('.bd-ceremony')!;
+    click(cer.querySelector('.bd-cer-title'));
+    expect(document.querySelector('.bd-ceremony')).toBeNull();
   });
   it('a wing shows its pages as tabs and its entries as tiles; a tile opens the file at its layer', () => {
     company = golden('20h');
@@ -96,14 +109,16 @@ describe('BestiaryRoom (the preview hub mount)', () => {
     const { BestiaryRoom } = await import('../../src/v04/ui/bestiary/Bestiary');
     company = golden('1h');
     let back = 0;
-    reactAct(() => root.render(<BestiaryRoom company={company} act={act} onBack={() => { back += 1; }} />));
+    // this test's own act re-renders the room it mounted (the shared helper renders <Bestiary>)
+    const roomAct = (fn: (c: CompanyState) => CompanyState) => { company = fn(company); mount(); };
+    const mount = () => reactAct(() => root.render(<BestiaryRoom company={company} act={roomAct} onBack={() => { back += 1; }} />));
+    mount();
     click(button(/Back/));
     expect(back).toBe(1);
     const gems = company.gems;
     click(button(/^Claim all/));
-    const claim = [...document.querySelectorAll('button')].find(b => /Claim/.test(b.textContent ?? '') && !/Claim all/.test(b.textContent ?? ''));
-    click(claim);
-    expect(company.gems).toBe(gems + 10);
+    expect(company.gems).toBe(gems + 10); // one tap (audit P-05)
+    expect(document.querySelector('.bd-ceremony [role="status"]')!.textContent).toBe('Claimed');
   });
 });
 

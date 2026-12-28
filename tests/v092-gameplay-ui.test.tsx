@@ -14,7 +14,7 @@ import { finishRaid, startRaid } from '../src/v04/engine/raid';
 import { HOARD, hoardCapGold } from '../src/v04/engine/shift';
 import { raidIncomePerHour } from '../src/v04/engine/data05';
 import { redTapeOpen } from '../src/v04/engine/redTape';
-import { autoContinuePrep, autoStaff, relocateSource } from '../src/v04/engine/staffing';
+import { autoContinuePrep, autoStaff, relocateSource, relocateTeam } from '../src/v04/engine/staffing';
 import { announceUnlocks, isEarned, isUnlocked, setShowAllFeatures, type FeatureId } from '../src/v04/engine/unlocks';
 import { promoteMonster } from '../src/v04/engine/roster';
 import { restampRewound } from '../src/v04/engine/away';
@@ -134,17 +134,22 @@ describe('R-021 / R-022: Auto-continue statement', () => {
     if (!won.lastOutcome?.newDungeon) won = { ...won, dungeons: [...won.dungeons.map(d => ({ ...d, cleared: true })), ...(won.dungeons.some(d => d.n === 2) ? [] : [newDungeon(won.seed, 2, 0)])], lastOutcome: { ...won.lastOutcome!, cleared: true, newDungeon: 2 } };
     return { ...won, tavern: { ...won.tavern, candidates: [] } };
   };
-  it('Relocate team on a dungeon-cleared statement staffs the new dungeon; its raids wait for the player (auto only after a clear)', () => {
+  it('a dungeon-cleared statement asks to staff the new dungeon (no Relocate team: the lead); once staffed, its raids wait for the player (auto only after a clear)', () => {
     vi.useFakeTimers();
     const c = clearedStatement();
     expect(relocateSource(c, 2)).toBe(1);
     expect(stationedIn(dungeonOf(autoContinuePrep(c, 2), 2))).toHaveLength(0);
     mount(<Live start={c}>{(company, act) => <DungeonsScreen company={company} act={act} speed={1} onSpeed={() => {}} autopilot="continue" />}</Live>);
     expect(document.body.textContent).toContain('Auto-continue paused');
-    expect(document.body.textContent).not.toContain('next raid in');
     // v1 juice R-008: the clear's Grand Opening holds the statement (like a drawer) until it is filed.
     click(document.querySelector('[data-grand-continue]'));
-    click(document.querySelector('[data-relocate]'));
+    // The lead (Tommy's Basement clear, H1 h1-045): never suggest moving crew out of a staffed, supervised branch.
+    expect(document.querySelector('[data-relocate]')).toBeNull();
+    expect(document.body.textContent).not.toContain('Relocate team');
+    expect([...document.querySelectorAll('button')].some(b => b.textContent === 'Staff the new dungeon')).toBe(true);
+    // The player staffs it by hand (here: the same move the stations make), and comes back to the statement.
+    mount(<Live key="staffed" start={relocateTeam(c, 1, 2, Date.now())}>{(company, act) => <DungeonsScreen company={company} act={act} speed={1} onSpeed={() => {}} autopilot="continue" />}</Live>);
+    const grand = document.querySelector('[data-grand-continue]'); if (grand) click(grand);
     // Tommy (2026-12-27): the new dungeon is the frontier, not cleared yet, so no countdown: the player starts it.
     expect(document.querySelector('[data-auto-paused="frontier"]')?.textContent).toContain('Auto-continue unlocks once you clear this dungeon');
     reactAct(() => { vi.advanceTimersByTime(5000); });

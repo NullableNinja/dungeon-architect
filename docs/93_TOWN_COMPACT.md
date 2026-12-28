@@ -2,6 +2,8 @@
 
 Status: **approved by Tommy 2026-12-27** ("I think we should do it, it looks MUCH nicer"). Lead rulings below fill the gaps the mockup leaves. This is the "compact line for the town".
 
+**Built and live (2026-12-28):** S7 built it on `claude/v1-town` (-074, -078, -081). Q3's gate passed on 51b794df: 300 taps ×6 with no stall, Back 955/955 to the same tab, a11y 63/63. `townCompact` is `true` from -090; the lead ships it in the release after the audit. Later rulings: the line is exactly the six buildings (the Store and Events stay on the street's far end and in the Directory); Back returns to the building left from; Collect stays beside Defend. Captures: [town-compact/shots/](town-compact/shots/).
+
 Mockup (ChatGPT draft, 390×844): [mockup-390x844.png](town-compact/mockup-390x844.png)
 
 ## What changes
