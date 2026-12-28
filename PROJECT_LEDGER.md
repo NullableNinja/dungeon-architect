@@ -15677,3 +15677,11 @@ Each commit must include at least one new change marker. Include date/time with 
   - on claude/v1-h1: live 2/2, preview 2/2.
   - Test-only change; vitest and the rest of e2e are unaffected (last full run at e980045d: 318 passed, 0 failed).
   - [Work log](worklogs/claude/20261228-claude-h1-055.md).
+
+<!-- change: 20261228-claude-v1-k1-085 -->
+### 20261228-claude-v1-k1-085 — Toast lane (audit B13/B33): above the raid's action zone, never on the board top; held while the Statement is open; collapses no longer extend it. Expand rows (B46)
+- Date: 2026-12-28 UTC. Actor: Claude (K1), the lead's audit via I1.
+- **Toast:** Toast.tsx's timer runs once per toast. The raid lane sits above the ticker or dock (`--k1-toast-bottom`), and the toast is held for raid decisions and the Statement. raidHud.css uses the bottom anchor.
+- **Expand (B46):** expand.css is one row per level, with no mid-word breaks. CSS is net smaller.
+- **Tests:** new k1-toast-lane (unit) and k1-expand-layout (e2e); k1-raid-toast and s2-modal-lane updated. All fail on the old code.
+- **Gates:** tsc 0; vitest 4618 passed, 0 failed; live e2e green after the ticker fix; preview 12/12. [Work log](worklogs/claude/20261228-claude-v1-k1-085.md).
