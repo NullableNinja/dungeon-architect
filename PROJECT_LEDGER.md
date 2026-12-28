@@ -15376,3 +15376,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
 - None.
 - [Work log](worklogs/claude/20261228-claude-e3-038.md).
+
+<!-- change: 20261228-claude-e3-039 -->
+### 20261228-claude-e3-039 — E3: the raid strip's event name fits at 360 (caption size on narrow screens, then an ellipsis; Q3 via the lead)
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Q3 (via the lead): in the non-calm raid layout at 360 wide, `.le-strip-name` cut "Shred Week" (80 px of text in a 73 px box). At max-width 380px the name steps down to --t-caption (68 px: fits). The <b> gets min-width 0 so a still-narrower strip ellipsises inside the button, and the BP count is flex: none, so the name gives way first.
+- e2e: 'the raid strip's event name fits its box' opens the strip (in preview, the Calm event chip's sheet) and holds it to the raid column's width (screen − 30) and 290 px. The name must stay inside its button, and at column width the whole name shows. Without the CSS change it fails at 360 (text 80, shown 72); with it, 68/68. Shot: tests/e2e/out/small/e3-raid-strip.png.
+- Evidence: tsc 0; vitest live-events-ui + v1-system-lint 68 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small + small740 15 passed (--trace off); same spec with the CSS stashed: the strip test fails at small (proves the check).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-039.md).

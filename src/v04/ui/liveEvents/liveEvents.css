@@ -173,7 +173,10 @@
 .le-strip.drill { box-shadow: 0 0 0 2px var(--le-c1), 0 2px 0 var(--le-c3); }
 .le-strip .le-strip-head { gap: 5px; min-height: var(--tap); } /* the lead (E3 inactive, S2): the chips are 44 px targets */
 .le-strip .le-strip-name { min-height: var(--tap); flex-direction: row; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; flex: 0 1 auto; }
-.le-strip .le-strip-name b { font-size: var(--t-body); overflow: hidden; text-overflow: ellipsis; }
+.le-strip .le-strip-name b { font-size: var(--t-body); overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.le-strip .le-strip-name > span { flex: none; } /* the BP count never shrinks; the name gives way first */
+/* Q3 (360 wide, non-calm raid): "Shred Week" is 80 px in a 73 px box: the name steps down to caption size, then ellipsises */
+@media (max-width: 380px) { .le-strip .le-strip-name b { font-size: var(--t-caption); } }
 .le-strip .le-faces { display: flex; flex: 1; gap: 2px; margin: 0; justify-content: center; }
 .le-strip .le-face { width: 20px; height: 26px; justify-content: center; font-weight: 800; font-size: var(--t-caption); }
 .le-strip .le-mult { min-height: var(--tap); padding: 0 7px; }
