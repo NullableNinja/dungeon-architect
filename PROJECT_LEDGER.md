@@ -14299,3 +14299,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-s5-079 — S5 (E6's first-run b): the "Auto rolls for you" mark is board only: never over a battle or a covered chip, and it follows the chip's live rect
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Built on E6's 6247122a (merged). (c) has no repro yet.
 - typecheck 0; vitest 4,474 passed, 0 failed; e2e phone 11 passed. [Work log](worklogs/claude/20261228-claude-v1-s5-079.md).
+
+<!-- change: 20261228-claude-v1-s5-080 -->
+### 20261228-claude-v1-s5-080 — S5 (E6's first-run c): Town and back reproduced on live v0.36.3 (GO skipped the free hire into raid 2), fixed by E6's 6247122a; regression test; b4's posting lines wait for a hire
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. progress.ts (E6's file): markApplies only.
+- typecheck 0; vitest 4,478 passed, 0 failed; e2e phone 4 passed; the new test fails on 0d20bc10 and passes here. [Work log](worklogs/claude/20261228-claude-v1-s5-080.md).
