@@ -48,14 +48,15 @@ describe('IntroLayer', () => {
     expect(document.querySelector('.ix-layer')).toBeNull();
   });
 
-  it('b0: the premise card; Defend records it and starts the app’s Defend', async () => {
+  it('b0: the premise card; Continue records it (docs/95: Pip\'s b0.pip pop-up then defends)', async () => {
     company = newPlayerCompany('ui-premise');
     await draw();
     expect(document.querySelector('.ix-premise h1')?.textContent).toBe('Welcome to middle management');
     expect(document.querySelector('.ix-tourchip')).toBeNull(); // the card carries its own skip
     const go = document.querySelector<HTMLButtonElement>('.ix-premise .ix-go')!;
+    expect(go.textContent).toBe('Continue');
     await reactAct(async () => { go.click(); });
-    expect(onDefend).toHaveBeenCalledTimes(1);
+    expect(onDefend).not.toHaveBeenCalled();
     expect(company.intro?.marks).toContain(BEAT_CARDS.premise);
   });
 
@@ -64,7 +65,7 @@ describe('IntroLayer', () => {
     company = introSync(startRaid(markIntro(newPlayerCompany('ui-roll'), BEAT_CARDS.premise), 1));
     await draw(<button type="button" {...introTarget('roll')}>Roll</button>);
     await reactAct(async () => { vi.advanceTimersByTime(250); });
-    expect(document.querySelector('.ix-coach')?.textContent).toBe('Tap Roll to move the heroes.');
+    expect(document.querySelector('.ix-coach')?.textContent).toBe('Heroes move by dice. Tap Roll and watch where they land.');
     expect(document.querySelectorAll('.ix-coach').length).toBe(1);
     expect(document.querySelector('.ix-tourchip')?.textContent).toContain('2/12');
     const roll = document.querySelector<HTMLButtonElement>('[data-intro="roll"]')!;
@@ -95,7 +96,7 @@ describe('S2 coach ids', () => {
     company = introSync(startRaid(markIntro(newPlayerCompany('ui-s2'), BEAT_CARDS.premise), 1));
     await draw(<button type="button" data-coach="raid.roll">Roll</button>);
     await reactAct(async () => { vi.advanceTimersByTime(250); });
-    expect(document.querySelector('.ix-coach')?.textContent).toBe('Tap Roll to move the heroes.');
+    expect(document.querySelector('.ix-coach')?.textContent).toBe('Heroes move by dice. Tap Roll and watch where they land.');
     vi.useRealTimers();
   });
   it('introRaidChrome hides Speed until b1b and Autopilot until b6, and nothing outside the walkthrough', () => {
@@ -139,7 +140,7 @@ describe('one coach mark at a time, first on screen', () => {
     await draw(<button type="button" data-coach="raid.roll">Roll</button>);
     await reactAct(async () => { vi.advanceTimersByTime(250); });
     expect(document.querySelectorAll('.ix-coach').length).toBe(1);
-    expect(document.querySelector('.ix-coach')?.textContent).toBe('Tap Roll to move the heroes.');
+    expect(document.querySelector('.ix-coach')?.textContent).toBe('Heroes move by dice. Tap Roll and watch where they land.');
     vi.useRealTimers();
   });
 });

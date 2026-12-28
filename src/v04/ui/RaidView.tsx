@@ -35,7 +35,8 @@ import { Coach } from './help/Coach';
 import { HeatMeter, ParcelCounter } from './Divisions';
 import { RaidMenu, RaidModeChip, RaidModeSheet, RaidSpeedChip, RaidSpeedSheet } from './raid/RaidChrome';
 import { RaidOverlaySlot, raidChromeHidden } from './raid/hooks';
-import { introAllows } from '../engine/intro'; // E6: the Dungeon 1 walkthrough opens HUD parts beat by beat (true outside it) // S2: hook points for E6 (coach marks, hidden chips) and E3 (board overlays)
+import { DOORS_COPY, PIP, introAllows } from '../engine/intro';
+// E6: the Dungeon 1 walkthrough opens HUD parts beat by beat (true outside it) // S2: hook points for E6 (coach marks, hidden chips) and E3 (board overlays)
 import './raid/raidHud.css';
 import { KitButton, Num, kitNum } from './kit'; // K1's kit: numbers with the suffix drawn heavier
 import { WalletSheet } from './shell/Hud'; // K1: the wallet sheet behind every gold +
@@ -63,7 +64,7 @@ import { ManageDrawerLazy as ManageDrawer } from './lazyScreens'; // K1 (bundle 
 import { UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
 
-import { BoardTileIcon, CharacterSprite, EffectSprite, HeroFace, LootSack, StatusIcon, TrapIcon, WindedIcon, boardBackgroundUrl, bossBackgroundUrl, dungeonKit, preloadLooks } from './art05';
+import { BoardTileIcon, CharacterSprite, EffectSprite, HeroFace, LootSack, StatusIcon, TrapIcon, WindedIcon, boardBackgroundUrl, bossBackgroundUrl, dungeonKit, preloadLooks, supervisorPortraitUrl } from './art05';
 import { lootSackStateFor } from '../engine/fx'; // art wire: loot sack states
 import { activeDivision } from '../engine/divisions'; // art wire: division stages
 
@@ -665,8 +666,13 @@ function PartyIntro({ r, company, act, onGo, onThreat, auto = false, autoLocked 
   const cls = (id: string) => CONTENT.adventurers.classes.find(c => c.id === id)?.name ?? id;
   const go = <KitButton variant="primary" wide className="s2-first-go" data-coach="raid.open-doors" onClick={onGo}>Open the doors</KitButton>;
   if (line) {
-    return <div className="v5-intro s2-first s2-first-line" role="dialog" aria-modal="true" aria-label="Incident report: a raiding party arrives" ref={box} tabIndex={-1} data-coach="raid.first-card">
+    // E6 (the lead, Tommy: "Open the doors should be a pop-up in the centre"; docs/95): in the walkthrough the card is a
+    // centred dialog over the dimmed board, in Pip's voice, with the party underneath and Open the doors as its one primary.
+    const pip = supervisorPortraitUrl('basement');
+    return <div className="v5-intro s2-first s2-first-line ix-doors" role="dialog" aria-modal="true" aria-label="Incident report: a raiding party arrives" ref={box} tabIndex={-1} data-coach="raid.first-card" data-intro-doors>
       <div className="s2-first-card"><div className="s2-first-body">
+        <p className="ix-doors-who">{pip && <img className="ix-doors-face" src={pip} alt="" draggable={false} />}<span><b>{PIP.name}</b><small>{PIP.role}</small></span></p>
+        <p className="ix-doors-line">{r.raidNo <= 1 ? DOORS_COPY.first : DOORS_COPY.next}</p>
         <p className="s2-line"><HeroFace raid={r} hero={lead} /><span><b>{r.heroes.length === 1 ? lead.name : r.info.name}</b><small>{r.heroes.length === 1 ? `Lv ${lead.level} ${cls(lead.classId)} · ` : `${r.heroes.length} heroes · `}{hpNum(max)} HP</small></span></p>
       </div><div className="s2-first-foot">{go}</div></div>
     </div>;
