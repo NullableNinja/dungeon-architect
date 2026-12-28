@@ -117,7 +117,7 @@ export function autoContinuePrep(c: CompanyState, n: number): CompanyState {
   for (let guard = 0; guard < 10; guard++) {
     const free = next.tavern.candidates.findIndex((type, i) => hireCostFor(next, type, tavernRarities(next)[i]) === 0);
     if (free < 0) break;
-    try { next = hire(next, free); } catch { break; } // S3 freeHires: a free common needs an open desk, so this stops there
+    try { next = hire(next, free); } catch { break; } // S3 flatHires: a free common needs an open desk, so this stops there
   }
   if (!next.dungeons.some(d => d.n === n)) return next;
   next = autoStaff(next, n);
@@ -193,7 +193,7 @@ export const bossDesks = (d: DungeonState, c: CompanyState) => BOSS_GATES.reduce
 export const deskCount = (d: DungeonState, c: CompanyState) => postsOf(d).reduce((t, post) => t + capacity(d, post, c), 0);
 
 /** Break-room monsters: hired, posted nowhere in any division, and not knocked out in the raid in progress. */
-/** S3 (freeHires): a desk is open that the break room can't fill, so a free common has somewhere to go. */
+/** S3 (flatHires): a desk is open that the break room can't fill, so a free common has somewhere to go. */
 export const deskWaiting = (c: CompanyState): boolean => openDeskTotal(c) > idleMonsters(c).length;
 /** Desks with no real monster on them (a temp's desk counts as open), skipping a dungeon whose fight is on. */
 export function openDeskTotal(c: CompanyState): number {

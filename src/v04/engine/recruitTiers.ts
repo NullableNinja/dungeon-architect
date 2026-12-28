@@ -13,7 +13,7 @@ import { stationBest } from './staffing';
 import { monsterLevelCap } from './careers';
 import type { MonsterRarity } from './types';
 import { gateOpen, MIXER_GATES } from './buildingGates'; // docs/92 building levels
-import { featureOn } from './features'; // freeHires
+import { featureOn } from './features'; // flatHires
 
 export type TierId = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'mythic' | 'absurd';
 /** How a tier's recruits arrive: kept after a trial shift, bought, earned elsewhere, or from events only. */
@@ -65,8 +65,8 @@ export function tierQuote(c: CompanyState, index: number): TierQuote {
   const level = t.level === 'one' ? 1 : base + t.level;
   if (!t.gold) return { tier: t.id, gold: 0, souls: 0, level, forSale: false };
   if (t.opens && !gateOpen(c, t.opens.extra)) return { tier: t.id, gold: 0, souls: 0, level, forSale: false, locked: t.opens.line };
-  // freeHires: prices are flat by rarity, so an uncommon pays its own price (100), not the common one (now free)
-  const from = t.gold.from === 'keep' ? hirePrice(c) : hireCostFor(c, type, t.gold.from === 'common' && !featureOn('freeHires') ? 'common' : rarity);
+  // flatHires: prices are flat by rarity, so an uncommon pays its own price (100), not the common one (now free)
+  const from = t.gold.from === 'keep' ? hirePrice(c) : hireCostFor(c, type, t.gold.from === 'common' && !featureOn('flatHires') ? 'common' : rarity);
   return { tier: t.id, gold: Math.round(from * t.gold.mult), souls: t.souls ?? 0, level, forSale: true };
 }
 

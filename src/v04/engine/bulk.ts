@@ -9,7 +9,7 @@ import { autoEquip } from './equip';
 import { chestPrice, CHESTS, openChest, type ChestId } from './treasury';
 import { MONSTER_RARITIES, SLOTS, type ItemInstance, type MonsterInstance, type Slot } from './types';
 import { onTrial } from './trialState'; // v1.0 S3
-import { featureOn } from './features'; // S3: freeHires
+import { featureOn } from './features'; // S3: flatHires
 
 /**
  * Package B bulk operations (docs/proposals/pkg-B §6, build order step 1): one order size (×1 / ×10 / Max / All) for the
@@ -232,9 +232,9 @@ export function quoteHires(c: CompanyState, n: number, plain?: boolean): { n: nu
  */
 export function planHires(c: CompanyState, size: BulkSize, opts: { plain?: boolean } = {}): HirePlan {
   const openDesks = openDeskCount(c), idle = idleCount(c);
-  // S3 (freeHires): commons are free, so every order size is capped by the open desks the break room can't fill
+  // S3 (flatHires): commons are free, so every order size is capped by the open desks the break room can't fill
   const room = Math.max(0, openDesks - idle);
-  const target = size === 'max' ? room : Math.min(size === '1' ? 1 : 10, featureOn('freeHires') ? room : Infinity);
+  const target = size === 'max' ? room : Math.min(size === '1' ? 1 : 10, featureOn('flatHires') ? room : Infinity);
   if (size === 'max') return { ...quoteHires(c, target, opts.plain), short: 0, openDesks, idle, target };
   const rich = quoteHires({ ...c, gold: c.gold + 1e15 }, target, opts.plain); // what the whole order costs, to say how short you are
   return { ...rich, short: Math.max(0, rich.gold - c.gold), openDesks, idle, target };
