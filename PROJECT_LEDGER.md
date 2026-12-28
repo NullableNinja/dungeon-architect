@@ -15913,3 +15913,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tests: `tests/v1-town.test.tsx` +1 (the Lv 2 line leads with the level's name; Lv 1 doesn't).
 - Gates: tsc 0; vitest 4,653 passed, 0 failed (+1 since). E2E (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-one-primary, results): 93/93 in preview, 90/90 live. At 360 and 390 the compact card has no overflow and no text under 12 px.
 - Seen: the build-site board still leaves an empty band below the board with 2b03fed1 in (reported to S2). [Work log](worklogs/claude/20261228-claude-v1-town-093.md).
+
+<!-- change: 20261228-claude-v1-town-094 -->
+### 20261228-claude-v1-town-094 — `redesignC: P` (docs/98, redesign C step 1)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction after Tommy approved redesign C (`claude/v1-lead-redesign:docs/98_REDESIGN_C_APPROVED.md`): "Each step ships behind a switch (`redesignC`, P) until Q3 passes it." One line in lead-owned `features.ts`, in its own commit; the other step-1 owners (K1, H1, S5, S3) read the same switch.
+- Gates: tsc 0. [Work log](worklogs/claude/20261228-claude-v1-town-094.md).

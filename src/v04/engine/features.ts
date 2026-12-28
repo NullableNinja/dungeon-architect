@@ -50,6 +50,8 @@ export const FEATURES = {
   townCompact: true, // Q3's gate passed (2026-12-28: 300-tap ×6, Back 955/955, a11y 63/63); the lead: live in the release after the audit
   /** S7 (docs/96, Tommy 2026-12-27): the raid screen in three zones (status band, board, one action), decisions on the board. */
   raidCalm: P,
+  /** S7/K1/H1/S5 (docs/98, Tommy 2026-12-28): redesign C, step 1 (the six rules; the Town's Today list and away receipt). */
+  redesignC: P,
   /** S3 (the lead, Tommy's ask and Q2's change, 2026-12-28): commons hire free (a free hire needs an open desk); uncommon 100,
    *  rare 200, epic 400, legendary 800, mythic 1,600 gold, flat × the careers / Strategy Board discount, no head-count growth,
    *  no 5-free-hire grant; Refill desks. Preview for one round, live after Q2's LONG guards. */
