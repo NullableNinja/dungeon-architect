@@ -73,12 +73,3 @@ export function refillDesks(c: CompanyState, n: number): { company: CompanyState
   return { company: next, posted: staffed.moves.length, hired };
 }
 
-/**
- * H1's "Bring your stars" hook (`registerStarRefill`, engine/staffing.ts; main.tsx registers it while `flatHires` is
- * on): the desks the stars left, deepest dungeon first, fill with free commons the way "Refill desks" does.
- */
-export function refillStarDesks(c: CompanyState, dungeons: number[]): CompanyState {
-  let next = c;
-  for (const n of [...dungeons].sort((a, b) => b - a)) next = refillDesks(next, n).company;
-  return next;
-}

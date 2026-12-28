@@ -30,11 +30,11 @@ describe('Ready for the next dungeon reads it as the player will staff it', () =
     expect(stationedIn(c.dungeons[1]!)).toHaveLength(0);
     expect(hirePrice({ ...c, gold: 0 })).toBeGreaterThan(0); // no free hire left: "no new hires" really means none
   });
-  // h1-050 (Q2-087, "best forward"): the read brings the company's stars in, as GO's "Bring your stars" will.
-  it('read best forward: the stars brought in, the D1-clear company is Ready for Dungeon 2 (even at 0 gold)', () => {
+  // flatHires off (today): the read never moves the cleared crew (h1-047).
+  it('with the Basement crew left in place and no hires: not Ready (an empty Dungeon 2 reads 0)', () => {
     const poor: CompanyState = { ...c, gold: 0 };
-    expect(scratchRead(poor, 2)).toBeGreaterThan(0.6);
-    expect(readyForNext(poor).ready).toBe(true);
+    expect(scratchRead(poor, 2)).toBe(0);
+    expect(readyForNext(poor).ready).toBe(false);
   });
   it('the read never changes the company: the Basement\'s posts are what they were', () => {
     const poor: CompanyState = { ...c, gold: 0 };
@@ -42,10 +42,22 @@ describe('Ready for the next dungeon reads it as the player will staff it', () =
     scratchRead(poor, 2);
     expect(JSON.stringify(poor.dungeons)).toBe(before);
   });
-  it('a company whose best cannot win is not Ready: one weak monster, no gold', () => {
-    const weakest = [...c.monsters].sort((a, b) => a.level - b.level)[0]!;
-    const weak: CompanyState = { ...c, gold: 0, monsters: [weakest], dungeons: c.dungeons.map(d => ({ ...d, bosses: { final: [], mid: [], mini: [] }, rooms: Object.fromEntries(Object.keys(d.rooms).map(k => [k, []])) })) };
-    expect(readyForNext(weak).ready).toBe(false);
+  it('affordable hires count: with gold, Dungeon 2 reads above 0 (fresh hires, still not Ready)', () => {
+    const rich: CompanyState = { ...c, gold: 1e9 };
+    expect(scratchRead(rich, 2)).toBeGreaterThan(0);
+    expect(readyForNext(rich).ready).toBe(false);
+  });
+  // h1-050/h1-051 (Q2-087, "best forward", behind flatHires): the read brings the company's stars in, as GO will.
+  it('flatHires on: read best forward, the D1-clear company is Ready for Dungeon 2 (even at 0 gold)', () => {
+    setFeature('flatHires', true);
+    try {
+      const poor: CompanyState = { ...c, gold: 0 };
+      expect(scratchRead(poor, 2)).toBeGreaterThan(0.6);
+      expect(readyForNext(poor).ready).toBe(true);
+      const weakest = [...c.monsters].sort((a, b) => a.level - b.level)[0]!;
+      const weak: CompanyState = { ...c, gold: 0, monsters: [weakest], dungeons: c.dungeons.map(d => ({ ...d, bosses: { final: [], mid: [], mini: [] }, rooms: Object.fromEntries(Object.keys(d.rooms).map(k => [k, []])) })) };
+      expect(readyForNext(weak).ready).toBe(false);
+    } finally { setFeature('flatHires', null); }
   });
   it('once Dungeon 2 has a crew that can win posted there: Ready (it reads the crew Dungeon 2 really has)', () => {
     // A strong crew moved in by hand (the manual move stays) stands in for a Dungeon 2 crew that has grown.

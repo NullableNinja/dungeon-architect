@@ -15193,6 +15193,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - RaidView, TownScreen and cardArt take v0.36.6's resolution. Carried the i2-075 and h1-046 work logs that v1-build's ledger references. This entry rides the H1 merge commit, whose blocks all came through v1-build. Entry JS 562,385 (+565).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,586 passed, 0 failed; e2e phone + small + small740 318 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-071.md).
 
+
 <!-- change: 20261228-claude-h1-050 -->
 ### 20261228-claude-h1-050 — Best forward: "Bring your stars" (bringStars), the Ready read scores it, GO's post-clear step
 - Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's flow decision Q2-087.
@@ -15217,3 +15218,26 @@ Each commit must include at least one new change marker. Include date/time with 
   - New `BringStarsButton` (ui/crew/BringStars.tsx, on the room sheet above Refill desks). It calls H1's `bringStars`, and its line names who moves (`starsToBring`). It shows only on the dungeon just opened while nobody is posted there; free commons from the refill can outrank some stars, so `starsToBring` alone would bring it back.
   - E6's selectors: `[data-bring-stars]` and `[data-refill-desks="2"]`. Room-sheet trims: one `note` helper; the Refill line uses the plan's count.
 - Evidence: new tests/s3-bring-stars.test.tsx (7). tsc 0; vitest 4,596 passed, 0 failed; e2e 26 passed, 1 skipped; 390×844 shots before and after a tap. Entry +233 bytes raw (+72 gzip), the dynamic import in main.tsx; CSS unchanged. [Work log](worklogs/claude/20261228-claude-v1-s3-065.md).
+
+<!-- change: 20261228-claude-h1-051 -->
+### 20261228-claude-h1-051 — "Bring your stars" ships with flatHires: GO's stars step and bringStars gated; the Basement refills through S3's refillDesks
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's ruling: "keep the Basement staffed", so bringing stars must never empty it. It ships as one package with S3's free hires and refill.
+- Merged `claude/v1-ui` cdb1a0e8 to get the `flatHires` switch and S3's `refillDesks`.
+- engine/staffing.ts:
+  - `starsOn()` = `featureOn('flatHires')` (P for now).
+  - `bringStars` changes nothing when the switch is off.
+  - `starsToBring` returns `[]` when the switch is off.
+  - With the switch on, each source dungeon (deepest first) runs the break room (`autoStaff`), then `refillDesks`, which brings idle crew and then free commons.
+  - `registerStarRefill` is removed; the refill is composed directly.
+- engine/nextTask.ts: the per-company cache key carries the switch, so flipping it never serves a stale list.
+- Switch off (live today): GO's post-clear steps are h1-045's [supervisor-permanent:1, staff:2] (or replay at 0 gold), and the Ready read is h1-047's: the cleared crew is never moved, and Ready is false at 0 gold.
+- Evidence:
+  - tests/h1-post-clear (switch off): the sequence and the 0-gold replay; `bringStars` is the identity and there is no stars step.
+  - tests/h1-post-clear (switch on): the stars step; Dungeon 2 gets the strongest and its boss rooms are filled; the Basement is not empty and free commons are hired; defend follows.
+  - tests/h1-ready-next: the switch-off h1-047 reads; the switch-on read best forward is Ready at 0 gold, and a weak company is not.
+  - tsc 0; vitest 4590 passed, 0 failed (one earlier run had 2 load-timing failures in v10-navigation that passed alone 22/22 twice and on the rerun); LONG_GUARDS 62/62; G3 default and best-forward with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-051.md).
+
+<!-- change: 20261228-claude-v1-s3-066 -->
+### 20261228-claude-v1-s3-066 — claude/v1-h1 f7c005ad (h1-051) merged: H1 composes refillDesks inside bringStars; S3's hook registration removed
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3). H1 removed `registerStarRefill`, so main.tsx no longer registers anything (back to v1-h1's copy) and `refillStarDesks` is gone. `refillDesks` keeps its contract. BringStarsButton stays on the room sheet; the Dungeons page button is S2's and the GO step is H1's. tests/s3-bring-stars.test.tsx now tests the composed bringStars. Gates: tsc 0; vitest 4,597 passed, 0 failed; e2e 26 passed, 1 skipped. Entry: the +233 bytes from s3-065 are gone with the dynamic import (refill.ts is now in the entry through staffing.ts, on H1's side). [Work log](worklogs/claude/20261228-claude-v1-s3-066.md).
