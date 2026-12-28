@@ -1,7 +1,7 @@
 /**
  * S3 (the lead, 2026-12-28; behind `flatHires`): "Refill desks · Free". One tap fills every empty desk in a dungeon: its
- * idle crew first (the Post idle rule), then free commons, the strongest the board offers, then the strongest common type
- * hired straight onto the payroll when the board runs out of free ones. Commons are free with the switch on, so open
+ * idle crew first (the Post idle rule), then free commons: each time the stronger of the board's best free recruit and
+ * the strongest common type (hired straight onto the payroll). Commons are free with the switch on, so open
  * desks are their only limit; a temp's desk counts as empty (a real hire takes it).
  */
 import type { CompanyState } from './company';
@@ -52,19 +52,22 @@ export function planRefill(c: CompanyState, n: number): RefillPlan {
   return { posted, hires: empty - posted };
 }
 
-/** Fill every empty desk in dungeon `n`: idle crew, then free commons (the board's strongest, then the strongest type). */
+/** Fill every empty desk in dungeon `n`: idle crew, then free commons (each the stronger of the board's best and the best type). */
 export function refillDesks(c: CompanyState, n: number): { company: CompanyState; posted: number; hired: string[] } {
   if (!featureOn('flatHires')) return { company: c, posted: 0, hired: [] };
   const staffed = staffAll(c, { only: n });
   let next = staffed.company;
   const hired: string[] = [];
   for (let guard = 0; guard < 200 && emptyDesksIn(next, n) > 0; guard++) {
-    const seat = bestFreeSeat(next);
-    let after: CompanyState;
-    try {
-      if (seat >= 0) after = hireUnplaced(next, seat);
-      else { const type = bestCommonType(next); if (!type) break; after = hireCommon(next, type); }
-    } catch { break; }
+    // The stronger of the board's best free recruit and the best common type (the lead: a star must beat this; H1's
+    // freeCommonPower takes the same maximum).
+    const seat = bestFreeSeat(next), type = bestCommonType(next);
+    const options: CompanyState[] = [];
+    try { if (seat >= 0) options.push(hireUnplaced(next, seat)); } catch { /* no desk */ }
+    try { if (type) options.push(hireCommon(next, type)); } catch { /* refused */ }
+    if (!options.length) break;
+    const power = (x: CompanyState) => monsterPower(x, x.monsters.at(-1)!);
+    const after = options.reduce((a, b) => (power(b) > power(a) ? b : a));
     const uid = after.monsters.at(-1)!.uid;
     const placed = staffAll(after, { uids: [uid], only: n }).company;
     if (placed === after) break; // nowhere it would go (a fight, or no desk it fits)
@@ -72,6 +75,7 @@ export function refillDesks(c: CompanyState, n: number): { company: CompanyState
   }
   return { company: next, posted: staffed.moves.length, hired };
 }
+
 
 /**
  * H1's "Bring your stars" hook (`registerStarRefill`, engine/staffing.ts; main.tsx registers it while `flatHires` is
@@ -82,3 +86,4 @@ export function refillStarDesks(c: CompanyState, dungeons: number[]): CompanySta
   for (const n of [...dungeons].sort((a, b) => b - a)) next = refillDesks(next, n).company;
   return next;
 }
+

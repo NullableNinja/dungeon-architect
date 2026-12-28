@@ -14,6 +14,7 @@ import { hire } from '../src/v04/engine/actions';
 import { defendState } from '../src/v04/ui/defend';
 import { boardSpeeds } from '../src/v04/ui/RaidView';
 import { BATTLE_SPEEDS, defaultBattleSpeed } from '../src/v04/ui/raid/battleSpeed';
+import '../src/v04/engine/intro/postClear'; // E6: the post-clear marks (lazy in the app, with IntroLayer)
 
 const fresh = () => markIntro(newPlayerCompany('first-run'), BEAT_CARDS.premise);
 const ids = (c: CompanyState) => dueCoaches(c).map(m => m.id);

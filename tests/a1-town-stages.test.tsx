@@ -50,11 +50,14 @@ describe('Town facade stages (BL1)', () => {
 describe('the Town draws the stage for each building\'s level', () => {
   const faces = (c: CompanyState) => {
     overlays.reset(); resetTownMemory();
+    // the six cards' thumbnails (townCompact off) read the same `artOf` as the compact line's tabs and the street (S7)
+    setFeature('townCompact', false);
     const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
     reactAct(() => root.render(<TownScreen company={c} now={Date.now()} today="2026-12-25" onGo={() => {}} />));
     const thumb = (id: string) => document.querySelector<HTMLImageElement>(`.tw-card[data-hub="${id}"] .tw-thumb img`)?.getAttribute('src') ?? '';
     const out = { tavern: thumb('tavern'), blacksmith: thumb('blacksmith'), mixer: thumb('mixer') };
     reactAct(() => root.unmount()); host.remove();
+    setFeature('townCompact', null);
     return out;
   };
   const base = decodeSave(JSON.stringify(save20h));

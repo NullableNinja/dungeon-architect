@@ -1,7 +1,7 @@
 /**
  * S3 (the lead, 2026-12-28; behind `flatHires`, with H1's h1-050): "Bring your stars" for the dungeon just opened. One tap
  * calls H1's `bringStars`: the company's strongest monsters move in, boss rooms first, and the desks they leave refill
- * from the break room, then with free commons (engine/refill.ts, registered in main.tsx). The confirm line names who
+ * from the break room, then with free commons (H1 composes `refillDesks` inside it). The confirm line names who
  * moves (`starsToBring`). Shown on the room sheet of the dungeon just opened while nobody is posted there; E6's walkthrough
  * points at `[data-bring-stars]`.
  */

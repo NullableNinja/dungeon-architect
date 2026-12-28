@@ -83,7 +83,7 @@ export const PIP = { speakerId: 'pip', name: 'Pip Ledgerworth', role: 'Floor Man
  * Copy: docs/95 (Pip Ledgerworth, Claude's script, Tommy's canon) plus the lead's no-dead-ends GO lines. Ids are stable
  * (saved in `intro.marks`; a later punch-up rewrites lines only).
  */
-export const COACH_MARKS: readonly CoachMark[] = [
+const MARKS: CoachMark[] = [
   { id: 'b0.pip', beat: 'b1', target: 'screen', kind: 'popup', button: 'Defend the Basement', closeOn: 'target', line: 'Pip Ledgerworth, Floor Manager. Uh oh: adventurers found the Basement, with one map, three torches and no appointment.' },
   { id: 'b1.levers', beat: 'b1', target: 'roll', kind: 'popup', button: 'Got it', closeOn: 'target', waits: true, line: "Here's the job: you don't control the heroes' dice. You build the dungeon they roll through: crew in the rooms, traps on the path, and later the route itself." },
   { id: 'b1b.after', beat: 'b1', target: 'roll', kind: 'popup', button: 'Roll again', closeOn: 'target', waits: true, line: "One room held. They won't leave on their own: roll again." },
@@ -118,25 +118,17 @@ export const COACH_MARKS: readonly CoachMark[] = [
   { id: 'b7.go', beat: 'b7', target: 'go-defend', line: 'Another party is booked in. Tap GO to defend.', closeOn: 'target' },
   { id: 'b8.boss', beat: 'b8', target: 'boss-post', line: 'Your strongest monster belongs in the boss room. Seniority has its perks.', closeOn: 'target' },
   { id: 'b8.go', beat: 'b8', target: 'go-defend', line: 'Another party is booked in. Tap GO to defend.', closeOn: 'target' },
-  // The lead (Tommy after the D1 clear: "I had to FIGHT to hire a supervisor"): the post-clear sequence is one calm script.
-  // Pip takes the Basement (free, one tap; it stays fully staffed), then "Bring your stars" (S3: the best monsters move to
-  // Dungeon 2, the Basement's desks refill free), then the Crew lesson (free commons fill the rest, S3's flatHires); only
-  // then GO offers Dungeon 2's raid, and only on the player's tap. The lead dropped the five-hire grant (2026-12-28). Each step reads the save (progress.ts `markApplies`), so Town-and-back resumes it.
-  { id: 'b9.pipsup', beat: 'b11', target: 'screen', kind: 'popup', button: 'Make Pip supervisor', closeOn: 'target', waits: true, line: "The Basement's in good hands. Mine. I'll keep it staffed; take your stars to the new site." },
-  { id: 'b11.stars', beat: 'b11', target: 'bring-stars', line: 'Bring your stars: your best monsters open Dungeon 2, and the Basement refills for free.', closeOn: 'target', waits: true },
-  { id: 'b11.crew', beat: 'b11', target: 'screen', kind: 'popup', button: "Let's hire", closeOn: 'target', waits: true, line: 'Basic staff are on the house now. The Board finally read my memo.' },
-  { id: 'b11.refill', beat: 'b11', target: 'refill-d2', line: "Refill desks fills Dungeon 2's empty posts with free staff.", closeOn: 'target', waits: true },
-  { id: 'b11.gostaff', beat: 'b11', target: 'go-staff', line: 'The Mixer has applicants for Dungeon 2. Tap GO.', closeOn: 'target', waits: true },
-  { id: 'b11.recruit', beat: 'b11', target: 'mixer-recruit', line: 'Hire for Dungeon 2, then post them on its board. Commons are free; uncommon and up cost gold.', closeOn: 'target', waits: true },
-  { id: 'b9.supervisor', beat: 'b9', target: 'supervisor', line: "I'll run the Basement while you're out. Collect what I earn when you're back.", closeOn: 'target', waits: true },
-  // docs/92 (building levels, `buildingLevels`): the first expansion, Blacksmith Lv 2 at the Dungeon 1 clear. GO's top
-  // row is "Expand the Blacksmith → Lv 2" (H1's nextTask), which upgrades it in one tap (Lv 2 is instant). Shown only
-  // while the switch is on, the Blacksmith is still Lv 1 and the expansion is affordable (progress.ts `markApplies`).
-  { id: 'b11.forge', beat: 'b11', target: 'go-bar', line: 'The Forge is open. Tap GO to expand the Blacksmith.', closeOn: 'target', waits: true },
-  // Tommy's framing (doc 43, "Two sides"). Held while the acts keep the Tavern closed (Act 1): never a locked door.
-  { id: 'b11.heroes', beat: 'b11', target: 'town-heroes', line: 'The Tavern hires heroes, the other half of the business. Yes, we profit from both sides.', closeOn: 'target', waits: true },
-  { id: 'b11.go', beat: 'b11', target: 'go-defend', line: 'Dungeon 2 is open for business. Tap GO.', closeOn: 'target', waits: true },
 ];
+/**
+ * I1/the lead (entry budget): the post-clear marks (b9.pipsup … b11.go) and their copy live in `postClear.ts`, which
+ * only the lazy IntroLayer imports; importing it appends them here. Their ids stay known to the entry (saves keep them).
+ */
+export const POST_CLEAR_IDS = ['b9.pipsup', 'b11.stars', 'b11.crew', 'b11.refill', 'b11.gostaff', 'b11.recruit', 'b9.supervisor', 'b11.forge', 'b11.heroes', 'b11.go'] as const;
+export const COACH_MARKS: readonly CoachMark[] = MARKS;
+/** postClear.ts only: append the post-clear marks once (they show last). */
+export function addCoachMarks(marks: readonly CoachMark[]): void {
+  for (const m of marks) if (!MARKS.some(x => x.id === m.id)) MARKS.push(m);
+}
 export const coachMark = (id: string): CoachMark | undefined => COACH_MARKS.find(m => m.id === id);
 
 /**
@@ -150,23 +142,5 @@ export const BEAT_CARDS = {
   story: 'b9c.story', // b9c: the Office of the Chairman memo (doc 75 §6)
   softwall: 'b10.softwall', // b10: the soft-wall line on HQ
 } as const;
-/** b9c's memo (doc 75 §6 owns the final copy; placeholder lines from doc 74 §3). */
-export const STORY_MEMO = {
-  from: 'Office of the Chairman',
-  lines: ['This message was scheduled in advance.', 'The Basement is yours. Baron Grundel sends his regards, loudly.', 'I am back in five minutes.'],
-  action: 'Continue',
-} as const;
 export type BeatCard = keyof typeof BEAT_CARDS;
 
-/** Premise copy (b0). */
-export const PREMISE = {
-  title: 'Welcome to middle management',
-  line: 'Heroes want your gold. Your monsters disagree. We bill both.',
-  action: 'Continue', // docs/95: Pip's first pop-up (b0.pip) carries "Defend the Basement"
-  skip: "I've played before · skip the tour",
-} as const;
-/** The Skip tour confirm sheet (§7). */
-export const SKIP_COPY = { chip: 'Skip tour', confirm: 'Skip the tour? Everything it would show opens now.', yes: 'Skip tour', no: 'Keep going' } as const;
-/** "Tour n of 12" for the walkthrough's top chip (the prototype's numbering: one step per main beat). */
-export const TOUR_STEPS = 12;
-export const TOUR_STEP: Record<BeatId, number> = { b0: 1, b1: 2, b1a: 2, b1b: 2, b1c: 2, b2: 3, b4: 4, b5: 5, b3: 6, b6: 7, b7: 8, b8: 9, b9: 10, b9c: 10, b10: 11, b11: 12 };

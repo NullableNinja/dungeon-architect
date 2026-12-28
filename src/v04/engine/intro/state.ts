@@ -1,7 +1,7 @@
 // v1.0 E6 (docs/74 §7, §9): the walkthrough's save slice. Only a brand-new company gets one (newPlayerCompany, behind
 // the `intro` switch). An absent slice means "never started": every save made before this, and every test or
 // simulator company, runs exactly as before and hides nothing.
-import { BEAT_IDS, COACH_MARKS, BEAT_CARDS, isBeatId, type BeatId } from './beats';
+import { BEAT_IDS, COACH_MARKS, BEAT_CARDS, POST_CLEAR_IDS, isBeatId, type BeatId } from './beats';
 
 export interface IntroState {
   /** The furthest beat reached (never moves back). */
@@ -16,7 +16,7 @@ export interface IntroState {
 
 export const newIntro = (): IntroState => ({ beat: 'b0' });
 
-const KNOWN_MARKS = new Set<string>([...COACH_MARKS.map(m => m.id), ...Object.values(BEAT_CARDS)]);
+const KNOWN_MARKS = new Set<string>([...COACH_MARKS.map(m => m.id), ...POST_CLEAR_IDS, ...Object.values(BEAT_CARDS)]); // the post-clear marks load lazily (postClear.ts)
 
 /**
  * Repair a loaded slice (pure; the lead registers it in the save repair). Absent or not an object → absent. An unknown

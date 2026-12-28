@@ -73,7 +73,7 @@ async function oneRun(browser, use, name) {
           // docs/93 (`townCompact`, preview): one detail card for the selected building; the Dungeons tab selects it first
           const card = document.querySelector('.tw-card[data-hub="dungeons"] .tw-card-body, .tw-dcard[data-hub="dungeons"] .tw-card-body');
           const tab = document.querySelector('[role="tab"][data-hub-tab="dungeons"]');
-          if (go && /^(defend|resume-raid|away-collect|overlay-primary)$/.test(go.dataset.go ?? '') && go.getAttribute('aria-disabled') !== 'true') go.click(); // H1 h1-031: with the away sheet up GO is its Collect all
+          if (go && /^(defend|resume-raid|away-collect|overlay-primary)$/.test(go.dataset.go ?? '') && go.getAttribute('aria-disabled') !== 'true') go.click(); // H1 h1-031: with the away sheet up GO is its Collect all; h1-038: over a popup or takeover, its primary
           else if (card) card.click();
           else if (tab) tab.click();
           else document.querySelector('nav.k-gobar .k-gobar-town')?.click();
