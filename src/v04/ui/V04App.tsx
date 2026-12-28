@@ -65,6 +65,7 @@ import { PromotionCard } from './hq/PromotionCard'; // S5: the promotion ceremon
 import { reviewRaids } from '../engine/data05';
 import { CORES } from '../engine/types';
 import type { Autopilot } from './RaidView';
+import { defaultBattleSpeed } from './raid/battleSpeed'; // the lead: board and battle speeds
 import type { Currency } from './CurrencySheet'; // v0.8 WP-14 (the wallet sheet is shell/Hud.tsx)
 import './v08.css'; // v0.8 QoL
 // v0.8 tiered rollout (docs/35_FEATURE_ROLLOUT.md)
@@ -157,13 +158,17 @@ const AUTOPILOTS: readonly string[] = ['off', 'roll', 'path', 'continue'] satisf
  * Saved settings (sound, vibration, speed and the autopilot mode). v0.8 WP-09: the autopilot mode survives a reload,
  * so a reload mid-Auto-continue resumes Auto-continue; an unknown stored mode falls back to Off.
  */
-export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boolean; haptics: boolean; speed: number; autopilot: Autopilot; font: FontChoice; textSize: TextSize; board: BoardPref; motion: MotionChoice | null; music: boolean; musicVolume: number } {
-  const base = { sound: true, haptics: true, speed: 1, autopilot: 'off' as Autopilot, font: 'hand' as FontChoice, textSize: 'normal' as TextSize, board: 'diorama' as BoardPref, motion: null as MotionChoice | null, music: true, musicVolume: MUSIC_DEFAULT_VOLUME };
+export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boolean; haptics: boolean; speed: number; battleSpeed: number; autopilot: Autopilot; font: FontChoice; textSize: TextSize; board: BoardPref; motion: MotionChoice | null; music: boolean; musicVolume: number } {
+  const base = { sound: true, haptics: true, speed: 1, battleSpeed: 2, autopilot: 'off' as Autopilot, font: 'hand' as FontChoice, textSize: 'normal' as TextSize, board: 'diorama' as BoardPref, motion: null as MotionChoice | null, music: true, musicVolume: MUSIC_DEFAULT_VOLUME };
   try {
-    const saved = { ...base, ...JSON.parse(storage?.getItem(SETTINGS_KEY) ?? '{}') };
+    const raw = JSON.parse(storage?.getItem(SETTINGS_KEY) ?? '{}') as Record<string, unknown>;
+    const saved = { ...base, ...raw };
     // v1.0 W5 R-042: the text options (an unknown stored value falls back to the default, like the autopilot mode)
     saved.font = cleanFont(saved.font); saved.textSize = cleanSize(saved.textSize);
     saved.board = cleanBoardPref(saved.board); // v0.12 Settings › Board
+    // The lead (Tommy: "1× is daunting" in battle): `speed` is the board's; fights have `battleSpeed` (default 2×). A save from
+    // before the split keeps its board speed and fights at max(old speed, 2×).
+    saved.battleSpeed = typeof raw.battleSpeed === 'number' && Number.isFinite(raw.battleSpeed) && raw.battleSpeed > 0 ? raw.battleSpeed : defaultBattleSpeed(typeof raw.speed === 'number' ? raw.speed : 1);
     saved.motion = cleanMotion(saved.motion); // Package D: Settings › Motion; unset follows the OS
     // Doc 77: Settings › Music (a save from before music has neither key: on, at the low default volume)
     saved.music = typeof saved.music === 'boolean' ? saved.music : true;
@@ -560,6 +565,7 @@ export function V04App() {
     else { go({ room: 'dungeons' }); const gate = emptyBossDesk(latest.current, frontierOf(latest.current).n) ?? 'final'; startTour({ id: 'first-home-again', steps: FIRST_HOME_TOUR(gate, true) }); }
   }), [act, go]);
   const dungeons = <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))}
+    battleSpeed={settings.battleSpeed} onBattleSpeed={battleSpeed => setSettings((s: typeof settings) => ({ ...s, battleSpeed }))}
     autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))}
     showRaid={raidOpen} onRaidOpen={setRaidOpen} onClockOut={stopCue} shiftStart={shift.startedAt} />;
 

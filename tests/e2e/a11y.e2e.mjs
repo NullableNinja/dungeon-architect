@@ -3,7 +3,7 @@
 // Runs with the phone smoke (playwright.config.mjs). The measuring helpers are shared with the manual a11y-probe.mjs.
 import { readFileSync } from 'node:fs';
 import { clearOfFooter, runAxe, tinyText } from './a11y-probe.mjs';
-import { barItem, button, defendButton, dismissAway, dismissTip, expect, mainNav, openMenuItem, resumeRaid, SAVE_KEY, selectRoom, test } from './session.mjs';
+import { barItem, button, continueSpeech, defendButton, dismissAway, dismissTip, expect, mainNav, openMenuItem, resumeRaid, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
@@ -158,6 +158,7 @@ test('the raid: axe on the Incident Report and the board, and the live region re
   expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"], [data-focus-keep]')), 'Tab stays in the report (or the GO bar)').toBe(true);
   await checkHere(page, `${info.project.name} Incident Report`);
   await button(report, /^open the doors$/i).tap();
+  await continueSpeech(page); // S2: the leader's line (a dialogue card)
   await closeExplainers(page);
   await clearOfRaidControls(page);
   await checkHere(page, `${info.project.name} raid board`);

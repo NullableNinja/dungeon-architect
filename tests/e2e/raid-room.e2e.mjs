@@ -3,7 +3,7 @@
 // project, 360×640 in the small one), with nothing pushed off screen; the whole-board view and its way back; the
 // boss-room plates keeping their text inside the box and under the stops; the Classic board in the same layout.
 import { readFileSync } from 'node:fs';
-import { button, dismissAway, expect, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
+import { button, continueSpeech, dismissAway, expect, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const SETTINGS_KEY = 'dungeon-architect:v04:settings';
@@ -18,6 +18,7 @@ async function load(page, { board = 'diorama' } = {}) {
   const doors = button(page, /^open the doors$/i);
   await doors.waitFor({ timeout: 20_000 });
   await doors.tap();
+  await continueSpeech(page); // S2: the leader's line (a dialogue card)
   for (const name of [/^got it$/i, /^skip tip$/i, /^skip$/i]) { const b = button(page, name).first(); if (await b.isVisible().catch(() => false)) await b.tap(); }
   await expect(page.locator('.v5-raid .v5-board-viewport')).toBeVisible();
 }
@@ -154,7 +155,7 @@ test('C8-01: a raid pop-up covers the whole-board button', async ({ app }) => {
   await dismissAway(page);
   await backToWhereItWas(page); // GO bar (K1): the game opens to the Town; GO resumes the raid, Dungeons shows the statement
   const doors = button(page, /^open the doors$/i);
-  if (await doors.isVisible({ timeout: 5_000 }).catch(() => false)) await doors.tap();
+  if (await doors.isVisible({ timeout: 5_000 }).catch(() => false)) { await doors.tap(); await continueSpeech(page); }
   await expect(page.locator('.v5-overlay').first()).toBeVisible({ timeout: 20_000 });
   const zoom = page.locator('[data-board-zoom]');
   await expect(zoom).toHaveCount(1);
