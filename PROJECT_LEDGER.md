@@ -15561,6 +15561,43 @@ Each commit must include at least one new change marker. Include date/time with 
 - main.tsx loses the refill registration, and s3-bring-stars follows h1-051. The Basement stays staffed with flatHires on (emptyDesksIn 0). Entry JS 562,450 (+340).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,616 passed, 0 failed; e2e phone + small + small740 330 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-075.md).
 
+<!-- change: 20261228-claude-e3-036 -->
+### 20261228-claude-e3-036 — nav.ts: backStack.popAll() and a BackReason ('back' | 'town') for useBack handlers (K1/S1 seam, separate commit; audit P-01)
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Audit P-01 (via I1, lead's rule: Back, Town and the scrim always close the top overlay): `backStack.popAll()` runs every registered handler top-down with reason 'town'; `pop()` passes 'back'. `useBack(active, fn)` handlers may read the reason (existing zero-argument handlers are unchanged).
+- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
+- None; K1/S1 please review the seam.
+- [Work log](worklogs/claude/20261228-claude-e3-036.md).
+
+<!-- change: 20261228-claude-e3-037 -->
+### 20261228-claude-e3-037 — V04App toTown closes every open overlay; PreviewHub's sheet joins the back stack and counts as a drawer (lead seams, separate commit; audit P-01)
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Audit P-01: `toTown` now calls `backStack.popAll()` first, so Town closes whatever overlay is open (the preview menu included) before landing on the Town.
+- PreviewHub: `useBack(open, …)` steps back one level on Back/Escape (a feature → the list → closed) and closes completely on Town; `useDrawerHold(open)` makes the GO bar's Back live while the sheet is open (it was disabled: the trap).
+- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-037.md).
+
+<!-- change: 20261228-claude-e3-038 -->
+### 20261228-claude-e3-038 — E3: audit P-01, the preview's Live events screen embeds in the menu (no second title bar), never traps the player, and fits above the GO bar
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- EventsScreen/ComingSoon take `embedded`: a region (not a modal dialog) with no TitleBar, under the preview menu's own '‹ New in preview' bar; previewEntry passes it. The hub registers `useDrawerHold(true)`, so the GO bar's Back is live.
+- CSS: the embedded hub is relative and fills the panel; it overrides v2-gobar.css's full-screen `bottom` offset (which lifted it under the menu bar and clipped the tabs) and pads by --gobar-h, so the Shredder's play row stays above the bar.
+- Tests: two P-01 unit tests (the hub is a drawer and Back closes it; in the preview menu, Back steps out and Town closes everything); Q1-023/preview assertions expect the embedded hub. New preview-only e2e e3-preview-exit (Back steps out, Town in one tap, Escape, play row above the bar). Shots: tests/e2e/out/{phone,small}/e3-preview-{live-events,shredder}.png.
+- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-038.md).
+
+<!-- change: 20261228-claude-e3-039 -->
+### 20261228-claude-e3-039 — E3: the raid strip's event name fits at 360 (caption size on narrow screens, then an ellipsis; Q3 via the lead)
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Q3 (via the lead): in the non-calm raid layout at 360 wide, `.le-strip-name` cut "Shred Week" (80 px of text in a 73 px box). At max-width 380px the name steps down to --t-caption (68 px: fits). The <b> gets min-width 0 so a still-narrower strip ellipsises inside the button, and the BP count is flex: none, so the name gives way first.
+- e2e: 'the raid strip's event name fits its box' opens the strip (in preview, the Calm event chip's sheet) and holds it to the raid column's width (screen − 30) and 290 px. The name must stay inside its button, and at column width the whole name shows. Without the CSS change it fails at 360 (text 80, shown 72); with it, 68/68. Shot: tests/e2e/out/small/e3-raid-strip.png.
+- Evidence: tsc 0; vitest live-events-ui + v1-system-lint 68 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small + small740 15 passed (--trace off); same spec with the CSS stashed: the strip test fails at small (proves the check).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-039.md).
+
+
 <!-- change: 20261228-claude-v03610-live-001 -->
 ### 20261228-claude-v03610-live-001 — v0.36.10 verified live
 - Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.10 release verification, branch claude/focused-ptolemy-0g8hln.
@@ -15766,32 +15803,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Tests:** new k1-toast-lane (unit) and k1-expand-layout (e2e); k1-raid-toast and s2-modal-lane updated. All fail on the old code.
 - **Gates:** tsc 0; vitest 4618 passed, 0 failed; live e2e green after the ticker fix; preview 12/12. [Work log](worklogs/claude/20261228-claude-v1-k1-085.md).
 
-<!-- change: 20261228-claude-e3-036 -->
-### 20261228-claude-e3-036 — nav.ts: backStack.popAll() and a BackReason ('back' | 'town') for useBack handlers (K1/S1 seam, separate commit; audit P-01)
-- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
-- Audit P-01 (via I1, lead's rule: Back, Town and the scrim always close the top overlay): `backStack.popAll()` runs every registered handler top-down with reason 'town'; `pop()` passes 'back'. `useBack(active, fn)` handlers may read the reason (existing zero-argument handlers are unchanged).
-- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
-- None; K1/S1 please review the seam.
-- [Work log](worklogs/claude/20261228-claude-e3-036.md).
-
-<!-- change: 20261228-claude-e3-037 -->
-### 20261228-claude-e3-037 — V04App toTown closes every open overlay; PreviewHub's sheet joins the back stack and counts as a drawer (lead seams, separate commit; audit P-01)
-- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
-- Audit P-01: `toTown` now calls `backStack.popAll()` first, so Town closes whatever overlay is open (the preview menu included) before landing on the Town.
-- PreviewHub: `useBack(open, …)` steps back one level on Back/Escape (a feature → the list → closed) and closes completely on Town; `useDrawerHold(open)` makes the GO bar's Back live while the sheet is open (it was disabled: the trap).
-- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
-- None.
-- [Work log](worklogs/claude/20261228-claude-e3-037.md).
-
-<!-- change: 20261228-claude-e3-038 -->
-### 20261228-claude-e3-038 — E3: audit P-01, the preview's Live events screen embeds in the menu (no second title bar), never traps the player, and fits above the GO bar
-- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
-- EventsScreen/ComingSoon take `embedded`: a region (not a modal dialog) with no TitleBar, under the preview menu's own '‹ New in preview' bar; previewEntry passes it. The hub registers `useDrawerHold(true)`, so the GO bar's Back is live.
-- CSS: the embedded hub is relative and fills the panel; it overrides v2-gobar.css's full-screen `bottom` offset (which lifted it under the menu bar and clipped the tabs) and pads by --gobar-h, so the Shredder's play row stays above the bar.
-- Tests: two P-01 unit tests (the hub is a drawer and Back closes it; in the preview menu, Back steps out and Town closes everything); Q1-023/preview assertions expect the embedded hub. New preview-only e2e e3-preview-exit (Back steps out, Town in one tap, Escape, play row above the bar). Shots: tests/e2e/out/{phone,small}/e3-preview-{live-events,shredder}.png.
-- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
-- None.
-- [Work log](worklogs/claude/20261228-claude-e3-038.md).
 <!-- change: 20261228-claude-v1-s5-087 -->
 ### 20261228-claude-v1-s5-087 — S5 with S7 (docs/96): under raidCalm the ticker is one compact line in S7's status-band slot (the floor line too); never in the column over the board
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Pairs with S7's -092. v10-navigation:335 waits briefly for the raid screen (a load flake).
@@ -15815,15 +15826,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-069 -->
 ### 20261228-claude-v1-s2-069 — S2 (v0.36.11 blocker): a11y:144 off-board tap boxes clipped away (no stacked boxes at the board edge); s2-taps-clear asserts a settled raid board keeps every tile button's target clear
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's top priority (DEMO-1, S5's probe). [Work log](worklogs/claude/20261228-claude-v1-s2-069.md).
-
-<!-- change: 20261228-claude-e3-039 -->
-### 20261228-claude-e3-039 — E3: the raid strip's event name fits at 360 (caption size on narrow screens, then an ellipsis; Q3 via the lead)
-- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
-- Q3 (via the lead): in the non-calm raid layout at 360 wide, `.le-strip-name` cut "Shred Week" (80 px of text in a 73 px box). At max-width 380px the name steps down to --t-caption (68 px: fits). The <b> gets min-width 0 so a still-narrower strip ellipsises inside the button, and the BP count is flex: none, so the name gives way first.
-- e2e: 'the raid strip's event name fits its box' opens the strip (in preview, the Calm event chip's sheet) and holds it to the raid column's width (screen − 30) and 290 px. The name must stay inside its button, and at column width the whole name shows. Without the CSS change it fails at 360 (text 80, shown 72); with it, 68/68. Shot: tests/e2e/out/small/e3-raid-strip.png.
-- Evidence: tsc 0; vitest live-events-ui + v1-system-lint 68 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small + small740 15 passed (--trace off); same spec with the CSS stashed: the strip test fails at small (proves the check).
-- None.
-- [Work log](worklogs/claude/20261228-claude-e3-039.md).
 
 <!-- change: 20261228-claude-v1-e4b-016 -->
 ### 20261228-claude-v1-e4b-016 — Bestiary claim: one tap, and the ceremony always closes (audit P-05)
@@ -15878,6 +15880,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v03611-live-001 — v0.36.11 verified live
 - Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.11 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 956fe2dc (bundle index-CnGlY9xu.js) after 100 s. Live phone smoke: 135 passed .
+
 <!-- change: 20261228-claude-h1-056 -->
 ### 20261228-claude-h1-056 — The free-common floor is the best free common right now, probed without hiring (S3's s3-068)
 - Date: 2026-12-28 UTC. Actor: Claude (H1), on S3's two findings after h1-053. The lead kept the rule: "a star beats the best monster you could get free right now".
@@ -15892,6 +15895,26 @@ Each commit must include at least one new change marker. Include date/time with 
   - tests/h1-post-clear: the floor equals that max on the h1-clear save (209, ogre_bouncer, where h1-053 read 170), and stays above 0 with every desk full. The star moves and the "Staff <dungeon>" tests still pass.
   - tsc 0; vitest 4594 passed, 0 failed; LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-056.md).
+
+<!-- change: 20261228-claude-v1-s5-089 -->
+### 20261228-claude-v1-s5-089 — S5: the Divisions sheet's rows use system.css `.v10-index-row` (no sheet of their own): all CSS −175 B, back to before B47
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Captures at 390×844 and 360×740.
+- typecheck 0; vitest 0 failed; all CSS −175, entry JS +29. [Work log](worklogs/claude/20261228-claude-v1-s5-089.md).
+
+<!-- change: 20261228-claude-e3-040 -->
+### 20261228-claude-e3-040 — E3: liveEvents.css gives back its CSS (−439 gzip all-CSS): dead pre-kit rules dropped, P-01 rules folded into one (I1, CSS reserve)
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- I1 (round 73): the E3 merge added +116 gzip all-CSS (152,666 of 156,000); fold it back. Base: merged claude/v1-ui round 72 (e2c86856) into claude/v1-e3 (5b0a1454, ledger conflict kept both sides).
+- Removed rules for classes no file renders since the K1 kit move (.le-back, .le-tabs, .le-dot, .le-foot, .le-primary, .le-secondary, .le-badge, .le-read, .le-tray, .le-strip-foot, .le-strip-row) and the old two-row strip block that the one-line strip fully overrides; the now-unused --le-c31 token; merged the two .le-hub-head > .k-titlebar rules; folded the three P-01 embedded-hub rules into one `:root body .le-hub.le-hub--embedded` rule. Each class was checked unused across src/ and tests/ (no built class names).
+- Evidence: perf-budget-bundle allCss 152,593 → 152,154 (−439), entryCss 102,640 → 102,201. tsc 0; full vitest 4,633 passed, 0 failed; VITE_PREVIEW=1 e2e e3-preview-exit + i1-overlay-exits + raid-room + a11y, phone + small: 48 passed (--trace off).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-040.md).
+
+<!-- change: 20261228-claude-v1-i1-079 -->
+### 20261228-claude-v1-i1-079 — I1: S2 1ec3e02e (Red Tape tap-to-land) with S7's calm chrome in one head, plus H1 53ce981b, S5 75951c5d and E3 0d97cd19 (CSS paid back)
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1, Q3 and the lead.
+- RaidView keeps S7's calm block, with S2's calm-only board choices and S5's ticker props. Entry JS 563,544 (+579). All CSS 152,037 (−629).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,653 passed, 0 failed; e2e 374 passed, 1 failed; a11y ×3 62 passed, 1 failed (the known intermittent S2 board pair, s2-board-layers:42 and a11y:144, with S2); preview calm 78 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-079.md).
 
 <!-- change: 20261228-claude-h1-057 -->
 ### 20261228-claude-h1-057 — Merge v1-build c57e8fcb (v0.36.10) into v1-h1; S3's Bring your stars test registers the refill hook (as on claude/v1-s3)
@@ -15917,6 +15940,118 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-q2-092 — Q2: seatPosts skips unchanged posts (65564051, behaviour-identical); ledger record for that commit, which the guard failed (pipe hid the exit code)
 - Date/Actor: 2026-12-28 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261228-claude-v1-q2-092.md).
+
+<!-- change: 20261228-claude-v1-i1-080 -->
+### 20261228-claude-v1-i1-080 — I1: v1-build 7c4edcbc (v0.36.11, with S2's s2-069 placeStyle fix) and H1 b3be20be merged
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- dungeonsfirst.css keeps v1-ui's settled rules; s3-bring-stars takes H1's (refill hook registered). Entry JS 563,625 (+81).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,652 passed, 0 failed; e2e 380 passed, 1 failed (raid-room:81, S2's, 1 in 5 alone, reported); a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-080.md).
+
+<!-- change: 20261228-claude-demo1-118 -->
+### 20261228-claude-demo1-118 — v0.36.13 candidate: 6d286fe8 (v0.36.12) + I1 round 75 (07840dae); version 0.36.13
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1).
+- Merged I1 round 75 (claude/v1-ui 07840dae, which carries v0.36.11 and H1 b3be20be) onto v0.36.12. Ledger conflict only, both sides kept. Ledger ids of both parents present. divisions.css is removed by S5 75951c5d on purpose and has no references.
+- Version 0.36.12 → 0.36.13. S2 5d149fb2 is held until S2 confirms the plate hit-test.
+- Evidence: [Work log](worklogs/claude/20261228-claude-demo1-118.md).
+<!-- change: 20261227-claude-v1-q2-074 -->
+### 20261227-claude-v1-q2-074 — Q2: v0.36.1 demo-set gate config (tools/sim/vitest.demo.config.ts, Q2_DEMO=1); runs on claude/v1-demo 970ae882 in progress
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On a35ba21a.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-074.md).
+
+<!-- change: 20261227-claude-v1-q2-075 -->
+### 20261227-claude-v1-q2-075 — Q2: v0.36.1 demo-set gate: ladder 21/21, two-sides+tiers green after an explicit switch-off fix; full-suite failures triaged as pinned
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-075.md).
+
+<!-- change: 20261227-claude-v1-q2-076 -->
+### 20261227-claude-v1-q2-076 — Q2: v0.36.1 demo-set gate complete: economy LONG 175/175 green; no real balance problem
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-076.md).
+
+<!-- change: 20261227-claude-v1-q2-077 -->
+### 20261227-claude-v1-q2-077 — Q2: merge claude/v1-build f2e33a87 (v0.36.0) into v1-q2
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-077.md).
+
+<!-- change: 20261227-claude-v1-q2-078 -->
+### 20261227-claude-v1-q2-078 — Q2: building levels (doc 92): study, pot-priced cost and timer proposal, fast guards; LONG GO-path guard waits for H1
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-078.md).
+
+<!-- change: 20261227-claude-v1-q2-079 -->
+### 20261227-claude-v1-q2-079 — Q2: building levels "not free" guard (no level affordable by half its requirement's time past Lv 2); Clear 3–4 Lv 3 pots raised
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-079.md).
+
+<!-- change: 20261227-claude-v1-q2-080 -->
+### 20261227-claude-v1-q2-080 — Q2: demo-set setup adds acts (missed in Q2-074); gate rerun on v1-demo 3b9b5d1b in progress; E6 778ef09e OK'd
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-080.md).
+
+<!-- change: 20261227-claude-v1-q2-081 -->
+### 20261227-claude-v1-q2-081 — Q2: v0.36.1 gate rerun with acts on (v1-demo 3b9b5d1b): econ 175/175, ladder 21/21, two-sides+tiers 41/41
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-081.md).
+
+<!-- change: 20261227-claude-v1-q2-082 -->
+### 20261227-claude-v1-q2-082 — Q2: building levels re-tune to held gold (lead ruling); LONG green on H1 ecf6dfb4 in both economies and the demo set
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-082.md).
+
+<!-- change: 20261227-claude-v1-q2-083 -->
+### 20261227-claude-v1-q2-083 — Q2: Blacksmith chest cap (K1 1264e385) does not starve early gear: clear times within noise, Clear 3 rare+ share 0.33→0.28
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-083.md).
+
+<!-- change: 20261227-claude-v1-q2-084 -->
+### 20261227-claude-v1-q2-084 — Q2: crew stays after a clear: study (D1–D8 +1–11% today, +6–25% v2, no stall) and a Q2_CREW_STAYS driver switch; propose freeHires 5→10 for v2 D2–D3
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-084.md).
+
+<!-- change: 20261227-claude-v1-q2-085 -->
+### 20261227-claude-v1-q2-085 — Q2: crew stays LONG: Ready prompt over-predicts (relocates in its read), frontier win 68.8%, depth at 40 h D30→D24 (head-count hire price)
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-085.md).
+
+<!-- change: 20261228-claude-v1-q2-086 -->
+### 20261228-claude-v1-q2-086 — Q2: hiring-economy study (V1/V2/V2b/V4 on crew stays + grant): hires are 4–11% of early gold; supervisors and Might dominate
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-086.md).
+
+<!-- change: 20261228-claude-v1-q2-087 -->
+### 20261228-claude-v1-q2-087 — Q2: crew-stays depth is crew strength, not hire price (all arms D24 at 40 h); best-forward full crews recover D27 with D1–D8 at today's pace
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-087.md).
+
+<!-- change: 20261228-claude-v1-q2-088 -->
+### 20261228-claude-v1-q2-088 — Q2: ruled hiring on best-forward crews: D27 at 40 h, frontier win 73%, D1–D8 at or ahead of today; GO does not push supervisors
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-088.md).
+
+<!-- change: 20261228-claude-v1-q2-089 -->
+### 20261228-claude-v1-q2-089 — Q2: Q2_BEST_FORWARD sim switch (adopted design), smoke floor 70% under it (lead ruling), training squeeze: waits are the 6-min raid cadence, no dent needed
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-089.md).
+
+<!-- change: 20261228-claude-v1-s2-070 -->
+### 20261228-claude-v1-s2-070 — S2 (Q3's calm-gate rerun residuals): Red Tape tags kept clear of the Whole-board button; identical tags say "one more" / "one less"; Keep checked present; I1's board-spec load flakes hardened
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's order (Q3's residuals first). [Work log](worklogs/claude/20261228-claude-v1-s2-070.md).
+
+<!-- change: 20261228-claude-v1-i1-081 -->
+### 20261228-claude-v1-i1-081 — I1: Q2 edc409db (Q2-091 engine speedups, H1-approved; via v1-ui per the lead) and S2 5d149fb2 (s2-070) merged
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- marcus.ts takes Q2's side with H1's seedBuildings. Entry JS 564,124 (+499).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,654 passed, 0 failed on the second run (first run 1 v10-navigation load flake); e2e 380 passed, 1 failed (s2-taps-clear); a11y ×3 63 passed. raid-room:81 is still intermittent under load (3 in 5 right after a11y, 0 in 30 after), reported to S2. [Work log](worklogs/claude/20261228-claude-v1-i1-081.md).
+<!-- change: 20261228-claude-v03612-live-001 -->
+### 20261228-claude-v03612-live-001 — v0.36.12 verified live
+- Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.12 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 20f3ec4a (bundle index-Vdq4ixae.js) after 90 s. Live phone smoke: 135 passed .
+
+<!-- change: 20261228-claude-demo1-119 -->
+### 20261228-claude-demo1-119 — v0.36.13: demo1-118 + I1 round 76 (ff614c9b: S2 5d149fb2 s2-070, Q2 edc409db) + v0.36.12 live record (b2d53a31)
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1).
+- Merged I1 round 76 and the release branch b2d53a31 onto demo1-118. Ledger-only conflicts: both sides kept, duplicates dropped, every parent block identical. No parent file deleted. Version stays 0.36.13.
+- Evidence: [Work log](worklogs/claude/20261228-claude-demo1-119.md).
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -16400,3 +16535,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 6d286fe846d8ca8200c26a143f2f0d4c34827da1 (tree 5d6d303b8434cd37106909666a4f04b6bfcc0058) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check,  tests ( skipped), phone smoke /. Previous deployment a5d3615e.
 - Milestone: Audit fixes: crew portraits, tutorial Skip and missing buildings, toasts lane, Bestiary claim close, Expand table, Divisions, faster simulator
 - Evidence: [work log](worklogs/claude/20261228-claude-v03612-publish-001.md); live verification follows.
+
+<!-- change: 20261228-claude-v03613-publish-001 -->
+### 20261228-claude-v03613-publish-001 — Publish v0.36.13 to GitHub Pages
+- Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.13 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source b8dd2365492b6754d3b30eaa64b21b6c8746b02c (tree 721c37423ed819dc242110f270a0893249c247d5) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check,  tests ( skipped), phone smoke /. Previous deployment 20f3ec4a.
+- Milestone: Calm raid groundwork, Red Tape tap-to-land fixes, faster engine paths, test stability
+- Evidence: [work log](worklogs/claude/20261228-claude-v03613-publish-001.md); live verification follows.

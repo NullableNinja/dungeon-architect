@@ -1,12 +1,12 @@
 {
-  "version": "0.36.12",
-  "milestone": "Audit fixes: crew portraits, tutorial Skip and missing buildings, toasts lane, Bestiary claim close, Expand table, Divisions, faster simulator",
+  "version": "0.36.13",
+  "milestone": "Calm raid groundwork, Red Tape tap-to-land fixes, faster engine paths, test stability",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "6d286fe846d8ca8200c26a143f2f0d4c34827da1",
-  "sourceTree": "5d6d303b8434cd37106909666a4f04b6bfcc0058",
+  "sourceCommit": "b8dd2365492b6754d3b30eaa64b21b6c8746b02c",
+  "sourceTree": "721c37423ed819dc242110f270a0893249c247d5",
   "automatedTests": { "passed": , "total": , "skipped": , "phoneSmoke": "/" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "a5d3615e"
+  "previousDeployment": "20f3ec4a"
 }
