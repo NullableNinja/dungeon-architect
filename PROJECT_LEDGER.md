@@ -15036,3 +15036,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - e2e phone + small + small740: 312 passed, 9 skipped, 0 failed;
   - Town, raid, Bestiary and Site Visit (two states) pixel-identical before vs after at 390×844, in `worklogs/claude/20261228-claude-v1-a1-047-shots/`.
   - [Work log](worklogs/claude/20261228-claude-v1-a1-047.md).
+
+<!-- change: 20261228-claude-v1-i1-070 -->
+### 20261228-claude-v1-i1-070 — I1: A1's art-library lazy split (12d03ca8, entry −5,115), K1 2d45f462 and S5 3b1e7fc1 merged; H1, S2, E6 and S3 held
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Entry JS 561,820 (−5,084); the headroom stays reserved. H1 is held for its I2 merge that reverts S5, S2 and E6 for s2-054, and S3 to rework to the lead's flatHires spec.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,554 passed, 0 failed; e2e phone + small + small740 318 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-070.md).
