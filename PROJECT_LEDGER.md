@@ -10810,6 +10810,17 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-104 -->
+### 20261228-claude-demo1-104 — v0.36.6: S2's unshipped speaker card removed (the lead ships S5's); S7's calm step-down reads the stored speed
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On top of demo1-103 (e2fdd6d0).
+- First vitest on e2fdd6d0: 7 failed. It ran while an old e2e was still running, which breaks the lead's rule. Alone, v10-navigation passes (3 load timeouts). Real failures:
+  - tests/s2-speaker ×3: S2 8551b6a9's speaker card reached this branch through E6's history, but RaidView does not render it.
+  - tests/v1-raid-calm, "a saved 4× steps down to 2×": E6's walkthrough clamp now caps `speed` before S7's CalmBand step-down reads it.
+- Fixes:
+  - The lead's ruling: S5's speaker card ships, and I1's round 65 leaves out s2-054. So this branch drops 8551b6a9's remains to match v1-ui 6b6f1cc9: src/v04/ui/raid/SpeakerCard.tsx and tests/s2-speaker.test.tsx are deleted; raidHud.css (.s2-speech), tests/e2e/session.mjs (continueSpeech) and tests/e2e/raid-room.e2e.mjs are restored to 6b6f1cc9. This removes a feature the lead did not ship, together with its test; no shipped behaviour loses a test.
+  - raid/Calm.tsx (S7) gains a `stored` prop, the saved board speed before E6's clamp, which the 4× step-down now reads. RaidView passes `stored={speedPref}`, and the display keeps the clamped speed.
+- Evidence: tsc 0; v1-raid-calm, v1-intro-firstrun and s2-speeds 29 passed. Full gates are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-104.md).
+
 <!-- change: 20261228-claude-demo1-103 -->
 ### 20261228-claude-demo1-103 — v0.36.6 round (rebuilt): I1 round 65 (6b6f1cc9), E6 b3c301e7, S2 s2-055/056 cherry-picked; one speaker card (S5's)
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). Local branch v0366b-wip on 7fd96c44 (v0.36.5).

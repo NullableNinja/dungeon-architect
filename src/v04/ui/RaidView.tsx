@@ -411,7 +411,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     {calm ? <><Suspense fallback={<section className="rc-band" aria-label="Raid status" />}>{/* S7 docs/96: the status band, two lines (its own chunk) */}
       <CalmBand company={company} act={act} r={r} run={run} ahead={aheadShort} title={raidTitle} redTape={introAllows(company, 'red_tape')} event={eventRaidOn(company)}
         partyOpen={partyOpen} onParty={() => setPartyOpen(true)} onThreat={() => setThreatOpen(true)} onLeave={() => setLeaving(true)} d={d}
-        speed={speed} onSpeed={onSpeed} speeds={hidden.speed ? [] : boardSpeeds(company)} /></Suspense>
+        speed={speed} stored={speedPref} onSpeed={onSpeed} speeds={hidden.speed ? [] : boardSpeeds(company)} /></Suspense>
       <PartyPanel r={r} run={run} open={partyOpen} setOpen={setPartyOpen} drawerOnly />
     </> : <>
     {/* S2 HUD line 0: back, the raid's title, the wallet and the raid menu */}
