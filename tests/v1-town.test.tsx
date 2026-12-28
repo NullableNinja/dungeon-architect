@@ -138,8 +138,17 @@ describe('places from the real state', () => {
 });
 
 describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
-  it('six buildings in a fixed order, plus the Store in preview; every old place folds into exactly one', () => {
-    expect(HUB.map(h => h.name)).toEqual(['Dungeons', 'Monster Mixer', 'Tavern', 'Blacksmith', 'Head Office', 'Notice Board', 'Store']);
+  it('A1 (#144): the Events place draws its own facade and stays hidden while Live Events is off', () => {
+    const c = load('20h');
+    try {
+      setFeature('liveEvents', false);
+      expect(hub(c, 'events').hidden).toBe(true);
+      expect(hub(c, 'noticeboard').links.map(l => l.id)).not.toContain('events'); // no longer a link inside the Notice Board
+      expect(hub(c, 'events').art).toBe('events');
+    } finally { setFeature('liveEvents', null); }
+  });
+  it('six buildings in a fixed order, plus the Store and Events in preview; every old place folds into exactly one', () => {
+    expect(HUB.map(h => h.name)).toEqual(['Dungeons', 'Monster Mixer', 'Tavern', 'Blacksmith', 'Head Office', 'Notice Board', 'Store', 'Events']);
     const folded = HUB.flatMap(h => h.places);
     expect(new Set(folded).size).toBe(folded.length); // one building each
     const at = (id: string) => HUB.find(h => (h.places as readonly string[]).includes(id) || (h.extras as readonly string[]).includes(id))!.id;
@@ -148,6 +157,8 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
     expect(['mergers', 'training', 'tempagency'].map(at)).toEqual(['mixer', 'mixer', 'mixer']);
     expect(['case_files', 'competitor'].map(at)).toEqual(['tavern', 'tavern']);
     expect(['noticeboard', 'board_meeting'].map(at)).toEqual(['noticeboard', 'noticeboard']);
+    expect(at('events')).toBe('events'); // A1 (#144): Live Events has its own place and facade, hidden like the Store while its switch is off
+    expect(HUB.find(h => h.id === 'events')!.art).toBe('events');
     // every place on the old street is in a building (the planned clinic, and the feature places now in extras, aside)
     for (const b of BUILDINGS) if (b.id !== 'clinic' && !b.extra) expect(folded, b.id).toContain(b.id);
   });
@@ -466,7 +477,7 @@ describe('docs/93: the compact Town (hero facade, a line of tabs, one detail car
     expect(document.querySelector('.tw.is-compact')).toBeTruthy();
     expect(document.querySelector('.tw-hub')).toBeNull();
     expect(tabs().map(t => t.getAttribute('data-hub-tab'))).toEqual(ids(c));
-    expect(tabs().map(t => t.querySelector('.tw-tab-label')!.textContent)).toEqual(ids(c).map(id => ({ dungeons: 'Dungeons', mixer: 'Mixer', tavern: 'Tavern', blacksmith: 'Forge', headoffice: 'Office', noticeboard: 'Notices', store: 'Store' })[id]));
+    expect(tabs().map(t => t.querySelector('.tw-tab-label')!.textContent)).toEqual(ids(c).map(id => ({ dungeons: 'Dungeons', mixer: 'Mixer', tavern: 'Tavern', blacksmith: 'Forge', headoffice: 'Office', noticeboard: 'Notices', store: 'Store', events: 'Events' })[id]));
     expect(document.querySelectorAll('[role="tabpanel"]')).toHaveLength(1);
     expect(panel().getAttribute('aria-labelledby')).toBe(`tw-tab-${selected()}`);
     expect(tabs().every(t => t.getAttribute('aria-controls') === 'tw-panel')).toBe(true);

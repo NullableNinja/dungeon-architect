@@ -435,11 +435,12 @@ def check_repaint_runtime(record, source, path):
 def check_entry(record):
     file, name = record["file"], record["id"]
     path = REPO / file
-    master = LIBRARY / name / f"{path.stem}.png"
+    source_id = record.get("sourceId", name)
+    master = LIBRARY / source_id / f"{path.stem}.png"
     with Image.open(master) as source:
         source.load()
         if record["batch"] in REPAINT_BATCHES:
-            source = check_repaint_master(record, source, master)
+            source = check_repaint_master(record | {"id": source_id}, source, master)
             check_repaint_runtime(record, source, path)
         else:
             check_master(record, source, master)
@@ -461,6 +462,42 @@ def check_batch_order(delivered):
         assert street == set(STREET_BATCHES), "additional facades require the complete shared street"
 
 
+BUILDING_LEVEL_BATCHES = {
+    "BL1a": ("elevator", "mixer", "tavern"),
+    "BL1b": ("forge", "headoffice", "memo"),
+}
+
+
+def building_level_rows(entries):
+    """Level stages retain every source layer and its fixed canvas registration."""
+    batches = {}
+    for batch, ids in BUILDING_LEVEL_BATCHES.items():
+        sidecar = LIBRARY / "building-levels" / f"manifest-{batch.lower()}.json"
+        if not sidecar.exists():
+            continue
+        data = json.loads(sidecar.read_text(encoding="utf-8"))
+        assert set(data) == {"schemaVersion", "batch", "entries"}, (sidecar, "invalid sidecar keys")
+        assert data["schemaVersion"] == 1 and data["batch"] == batch, (sidecar, "invalid sidecar header")
+        expected_rows = []
+        for source_id in ids:
+            original = [row for row in entries if row["id"] == source_id]
+            assert {"base", "lit"} <= {row["layer"] for row in original}, (source_id, "missing current facade")
+            for tier in ("l3", "l5"):
+                variant = f"{source_id}-{tier}"
+                for row in original:
+                    file = Path(row["file"])
+                    suffix = file.name.removeprefix(f"{source_id}-")
+                    expected_rows.append(row | {
+                        "sourceId": source_id, "id": variant, "file": file.with_name(f"{variant}-{suffix}").as_posix(),
+                    })
+        actual = data["entries"]
+        assert len(actual) == len(expected_rows) and {r["file"]: r for r in actual} == {
+            r["file"]: r for r in expected_rows
+        }, (sidecar, "expected both levels, every current layer, and unchanged canvas and anchors")
+        batches[batch] = expected_rows
+    return batches
+
+
 def validate(batch):
     manifest = json.loads((LIBRARY / "manifest.json").read_text(encoding="utf-8"))
     assert set(manifest) == {"schemaVersion", "library", "entries"}, "invalid manifest keys"
@@ -473,7 +510,8 @@ def validate(batch):
                   and {row["id"] for row in expected(key)} <= repainted_ids}
     check_batch_order(delivered)
     assert manifest["schemaVersion"] == (2 if "S1" in delivered else 1), "invalid manifest schema version"
-    assert batch is None or batch in delivered, f"{batch} has not been delivered"
+    advanced = building_level_rows(entries)
+    assert batch is None or batch in delivered or batch in advanced, f"{batch} has not been delivered"
     authored = [row for key in BATCHES if key in delivered for row in expected(key)]
     # A repainted id replaces all of its legacy T rows (a part the repaint drops, such as the T1 Tavern's mug, was
     # drawn on the old canvas and cannot sit on the new one). Legacy-only ids stay until the runtime stops using them.
@@ -486,11 +524,13 @@ def validate(batch):
             check_repaint_geometry(record)
             record = record | {"emblem": None, "door": None}
         assert record == reference, (record, "manifest row differs from the Town asset and layer inventory", reference)
-    check_tree({row["file"] for row in inventory},
+    full_inventory = inventory + [row for variants in advanced.values() for row in variants]
+    check_tree({row["file"] for row in full_inventory},
                {path.relative_to(REPO).as_posix() for path in (REPO / RUNTIME).glob("*.webp")}, "Town runtime files")
-    masters = {f'{row["id"]}/{Path(row["file"]).stem}.png' for row in inventory}
+    masters = {f'{row.get("sourceId", row["id"])}/{Path(row["file"]).stem}.png' for row in full_inventory}
     check_tree(masters, {path.relative_to(LIBRARY).as_posix() for path in LIBRARY.glob("*/*.png")}, "Town masters")
     selected = [row for row in entries if batch is None or batch == row["batch"]]
+    selected += [row for key, variants in advanced.items() if batch is None or batch == key for row in variants]
     footprints = {}
     previous = defaultdict(set)
     for row in selected:
@@ -503,7 +543,8 @@ def validate(batch):
             assert alpha == footprints[asset][0], (name, "lit silhouette differs from base")
             assert pixels != footprints[asset][1], (name, "lit layer is identical to base")
             if row["batch"] in REPAINT_BATCHES:
-                stem = lambda layer: LIBRARY / name / f"{name}-{layer}.png"
+                source_id = row.get("sourceId", name)
+                stem = lambda layer: LIBRARY / source_id / f"{name}-{layer}.png"
                 with Image.open(stem("base")) as base, Image.open(stem("lit")) as lit:
                     check_lit_glow(base, lit, row["file"])
         elif layer == "animated":
@@ -516,7 +557,7 @@ def validate(batch):
 
 if __name__ == "__main__":
     command = argparse.ArgumentParser(description=__doc__)
-    command.add_argument("--batch", choices=BATCHES)
+    command.add_argument("--batch", choices=(*BATCHES, *BUILDING_LEVEL_BATCHES))
     command.add_argument("--strict", action="store_true", help="fail the art-quality rules (seam detail, lit glow)")
     args = command.parse_args()
     STRICT = args.strict
