@@ -15727,3 +15727,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (E4b), I1's assignment from the lead's audit. Based on `claude/v1-ui` 9049ca36.
 - The ceremony pays as it opens (the room's Claim is the tap), then shows Claimed, Continue and "Tap anywhere to close"; Back and Town close it too. E4's unit and e2e specs follow the one-tap flow.
 - Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 4617 passed, 0 failed; Bestiary e2e 9 passed (preview, three phone sizes) and 3 (live). [Work log](worklogs/claude/20261228-claude-v1-e4b-016.md).
+
+<!-- change: 20261228-claude-v1-s3-070 -->
+### 20261228-claude-v1-s3-070 — Crew portraits frame each monster's art (the lead's audit A13 / C-01: blank grey tiles); claude/v1-ui merged
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3). The lead's full-app audit (claude/v1-lead-redesign docs/redesign-1228/audit-findings.json), relayed by I1.
+  - The Your crew cards (also used in the Merge trio) and the Personnel file polaroid drew the strip with a fixed crop (`PORTRAIT` 300% 180% at 12.5% 6%, `BUST`). That crop showed the empty top of the cell once A1's true-scale art painted creatures low in it.
+  - New `portraitCrop(look, aspect)` (crew/MonsterTile.tsx) frames each look from its art box in engine/fitCrop.json: the top ~3/4 of a tall figure, all of a short one centred, at least 90% of its width. Mask vars match. `PORTRAIT` and `BUST` are removed.
+  - Merged claude/v1-ui (round 71/72) first; ledger-only conflict, kept both sides.
+- Evidence:
+  - New tests/s3-portrait-crop.test.tsx (4): every look in fitCrop at the card's and the polaroid's aspect has its head in frame and fills at least half the frame's height.
+  - Shots: 3h save, crew grid and Personnel file, 390×844 and 360×740, plus a before at 390×844 that reproduces the audit.
+  - tsc 0; vitest 4,618 passed, 0 failed; e2e 26 passed, 1 skipped.
+  - CrewScreen chunk only: entry and CSS unchanged.
+  - [Work log](worklogs/claude/20261228-claude-v1-s3-070.md).
