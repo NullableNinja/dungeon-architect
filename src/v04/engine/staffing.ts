@@ -10,7 +10,6 @@ import { isEarned } from './unlocks';
 import { BOSS_GATES, MONSTER_IDS, type BossGate, type MonsterId, type MonsterInstance, type MonsterRarity } from './types';
 import { onTrial, trialOver } from './trialState'; // v1.0 S3
 import { featureOn } from './features'; // H1 h1-051: Bring your stars ships with flatHires
-import { refillDesks } from './refill'; // H1 h1-051: S3's refill of the desks the stars leave
 
 /**
  * v0.8 WP-09 / WP-10 (designer brief 2026-12-23): one-tap staffing. Relocate a team to a newly opened dungeon, fill
@@ -437,7 +436,7 @@ export function bossMoveCandidate(c: CompanyState, n: number, raidHp: Record<str
  *   has desks. Endless-held monsters and ended trials never move.
  * - `to` keeps the stars it already has; anyone else posted there steps off, and the stars are seated, boss rooms first.
  * - The desks the stars left are refilled from the break room (those who stepped off, then anyone idle), deepest
- *   dungeon first, then by S3's `refillDesks` (free commons), so the dungeon they left stays staffed.
+ *   dungeon first, then by S3's refill hook (`registerStarRefill`: free commons), so the dungeon they left stays staffed.
  * - A supervised dungeon banks its income before it changes (as `relocateTeam` does).
  * The lead (Tommy's core ask, "keep the Basement staffed"): it ships with S3's free hires and refill, behind
  * `flatHires`. With the switch off it changes nothing, and GO keeps the h1-045 post-clear steps.
@@ -456,9 +455,13 @@ export function bringStars(c: CompanyState, to: number, now: number): CompanySta
   for (const post of postsOf(dungeonOf(next, to))) next = station(next, to, post, atPost(dungeonOf(next, to), post).filter(uid => stars.includes(uid)));
   const already = new Set(stationedIn(dungeonOf(next, to)));
   next = seat(next, to, stars.filter(uid => !already.has(uid)));
-  for (const n of [...sources].sort((a, b) => b - a)) if (!busy(next, n)) next = refillDesks(autoStaff(next, n), n).company;
-  return next;
+  for (const n of [...sources].sort((a, b) => b - a)) if (!busy(next, n)) next = autoStaff(next, n);
+  return starRefill ? starRefill(next, sources) : next;
 }
+/** S3's `flatHires` refill: fills the desks still empty in `dungeons` with free commons. Registered while it is on
+ *  (main.tsx loads it lazily), so refill.ts stays out of the entry bundle. */
+let starRefill: ((c: CompanyState, dungeons: number[]) => CompanyState) | null = null;
+export function registerStarRefill(fn: ((c: CompanyState, dungeons: number[]) => CompanyState) | null): void { starRefill = fn; }
 /** "Bring your stars" is on: it ships with S3's flat-price free hires and refill (the lead). */
 export const starsOn = (): boolean => featureOn('flatHires');
 /** What `bringStars` would move: the stars that are not in `to` yet (none: nothing to bring, or the switch is off). */

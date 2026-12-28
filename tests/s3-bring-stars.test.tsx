@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // S3 (the lead, 2026-12-28; behind `flatHires`, with H1's h1-050): "Bring your stars" after a clear, and the refill it
 // registers. The button calls H1's bringStars and names who moves (starsToBring); with flatHires the desks the stars left
-// fill with free commons (H1's h1-051 runs refillDesks inside bringStars). E6's walkthrough targets `[data-bring-stars]`.
+// fill with free commons (refillStarDesks through H1's registerStarRefill; main.tsx registers it). E6's walkthrough targets `[data-bring-stars]`.
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -13,8 +13,8 @@ import { dismissOutcome } from '../src/v04/engine/raid';
 import { getStronger } from '../src/v04/engine/advice';
 import { setFeature } from '../src/v04/engine/features';
 import { stationedIn } from '../src/v04/engine/dungeon';
-import { bringStars, starsToBring } from '../src/v04/engine/staffing';
-import { emptyDesksIn } from '../src/v04/engine/refill';
+import { bringStars, registerStarRefill, starsToBring } from '../src/v04/engine/staffing';
+import { emptyDesksIn, refillStarDesks } from '../src/v04/engine/refill';
 import { BringStarsButton, starsLine } from '../src/v04/ui/crew/BringStars';
 import type { Act } from '../src/v04/ui/act';
 
@@ -24,7 +24,7 @@ let root: Root | null = null;
 afterEach(() => {
   if (root) reactAct(() => root!.unmount());
   root = null; document.body.innerHTML = '';
-  setFeature('flatHires', null);
+  setFeature('flatHires', null); registerStarRefill(null);
 });
 
 /** A new company played to its Dungeon 1 clear (as tests/h1-post-clear.test.ts builds it). */
@@ -47,8 +47,9 @@ describe('the flatHires refill after Bring your stars', () => {
     setFeature('flatHires', true);
     expect(starsToBring(c, 2).length).toBeGreaterThan(0);
   });
-  it('with flatHires on: every desk the stars left is filled with free commons, at no gold', () => {
+  it('registered with flatHires on: every desk the stars left is filled with free commons, at no gold', () => {
     setFeature('flatHires', true);
+    registerStarRefill(refillStarDesks);
     const after = bringStars(c, 2, NOW);
     expect(stationedIn(after.dungeons[1]!).length).toBeGreaterThan(0);
     expect(emptyDesksIn(after, 1)).toBe(0);
@@ -57,9 +58,10 @@ describe('the flatHires refill after Bring your stars', () => {
     expect(hired.length).toBeGreaterThan(0);
     expect(hired.every(m => stationedIn(after.dungeons[0]!).includes(m.uid))).toBe(true);
   });
-  it('with flatHires off, Bring your stars changes nothing (H1 gates it with the switch)', () => {
+  it('with flatHires off, Bring your stars and the refill change nothing', () => {
     setFeature('flatHires', false);
     expect(bringStars(c, 2, NOW)).toBe(c);
+    expect(refillStarDesks(c, [1])).toBe(c);
   });
 });
 
@@ -81,6 +83,7 @@ describe('the Bring your stars button', () => {
   });
   it('one tap brings the stars (H1\'s bringStars) and reports the line', () => {
     setFeature('flatHires', true);
+    registerStarRefill(refillStarDesks);
     let state = c, line = '';
     const act: Act = fn => { state = fn(state); };
     const el = document.createElement('div'); document.body.appendChild(el);

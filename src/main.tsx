@@ -2,6 +2,7 @@ import { PREVIEW } from './previewIsolation'; // doc 78 §6: Tommy's preview bui
 import { setOddsBudget } from './v04/engine/odds';
 import { featureOn } from './v04/engine/features';
 import { setTaskSource } from './v04/engine/nextTask'; // H1 h1-027: a lazily registered GO task source
+import { registerStarRefill } from './v04/engine/staffing'; // S3: the flatHires refill after Bring your stars
 import { loadLadderFirms } from './v04/engine/rivalLadderFirmStore'; // C2: the rival ladder's firms, fetched only while the switch is on
 import { actsFilterTask, actsGoTask } from './v04/engine/acts/sync'; // C3 // H1 h1-027: a lazily registered GO task source
 import { loadNames2 } from './v04/engine/names2Hook'; // names2: its own chunk, loaded before the first render when on
@@ -58,6 +59,8 @@ const render = () => createRoot(root).render(<StrictMode><ErrorBoundary><V04App 
 const before: Promise<unknown>[] = [];
 if (featureOn('names2')) before.push(loadNames2());
 if (featureOn('buildingLevels')) before.push(import('./v04/engine/buildings'));
+// S3 (the lead, 2026-12-28): with flatHires, H1's "Bring your stars" refills the desks the stars left with free commons.
+if (featureOn('flatHires')) before.push(import('./v04/engine/refill').then(m => registerStarRefill(m.refillStarDesks)));
 if (before.length) void Promise.allSettled(before).finally(render); else render();
 // v1.0 W8 (docs/46_PLATFORM.md): the service worker exists only in built output (dist/sw.js), so dev never registers it.
 if (import.meta.env.PROD && !PREVIEW) { listenForInstall(); void registerServiceWorker(); } // no service worker in the preview

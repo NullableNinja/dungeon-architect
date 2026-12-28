@@ -15241,3 +15241,24 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s3-066 -->
 ### 20261228-claude-v1-s3-066 — claude/v1-h1 f7c005ad (h1-051) merged: H1 composes refillDesks inside bringStars; S3's hook registration removed
 - Date: 2026-12-28 UTC. Actor: Claude (stream S3). H1 removed `registerStarRefill`, so main.tsx no longer registers anything (back to v1-h1's copy) and `refillStarDesks` is gone. `refillDesks` keeps its contract. BringStarsButton stays on the room sheet; the Dungeons page button is S2's and the GO step is H1's. tests/s3-bring-stars.test.tsx now tests the composed bringStars. Gates: tsc 0; vitest 4,597 passed, 0 failed; e2e 26 passed, 1 skipped. Entry: the +233 bytes from s3-065 are gone with the dynamic import (refill.ts is now in the entry through staffing.ts, on H1's side). [Work log](worklogs/claude/20261228-claude-v1-s3-066.md).
+
+<!-- change: 20261228-claude-h1-052 -->
+### 20261228-claude-h1-052 — Bring your stars: restore S3's refill hook (registerStarRefill), so S3's lazy refill merges and refill.ts stays out of the entry chunk
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on S3's s3-065 (claude/v1-s3 aeac150c).
+- Why: h1-051 dropped `registerStarRefill` and imported `refillDesks` into staffing.ts. That would break S3's main.tsx, which registers `refillStarDesks` lazily while `flatHires` is on, and it would pull refill.ts into the entry bundle.
+- engine/staffing.ts: `bringStars` runs `autoStaff` on each source (deepest first), then `starRefill(next, sources)`. That matches S3's branch, plus h1-051's `starsOn()` gate. The direct refill import is gone.
+- tests/h1-post-clear: the switch-on tests register a refill the way S3's main.tsx does (Refill desks, deepest first).
+- Best forward stays non-strict after the refill, by design. A second pass would empty the Basement again. Free commons can outrank the weakest star (133 vs 125 on the D1-clear save, per S3), which is a balance question for Q2 and the lead.
+- Open: tests/s3-bring-stars.test.tsx:47 (S3's) needs `flatHires` on for its precondition; S3 has been told.
+- Evidence:
+  - trial merge with aeac150c: only the ledger conflicts; tsc 0; h1 and s3 bring tests pass except that one;
+  - tsc 0; vitest 4590 passed, 0 failed;
+  - LONG_GUARDS 62/62; e2e 318 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-052.md).
+
+<!-- change: 20261228-claude-v1-s3-067 -->
+### 20261228-claude-v1-s3-067 — claude/v1-h1 5a930baa (h1-052) merged: registerStarRefill is back, so S3's refillStarDesks and its main.tsx registration return
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3). H1 restored the hook so refill.ts stays out of the entry bundle (h1-051's direct import put it there).
+  - S3 restores `refillStarDesks` (engine/refill.ts) and main.tsx's registration before the first render while `flatHires` is on, both as in s3-065.
+  - tests/s3-bring-stars.test.tsx registers it again; the first case keeps flatHires on, which H1 asked for.
+- Evidence: tsc 0; vitest 4,597 passed, 0 failed; e2e 26 passed, 1 skipped. refill.ts is its own 1.31 kB chunk again; entry 561,249 gzip -9. [Work log](worklogs/claude/20261228-claude-v1-s3-067.md).
