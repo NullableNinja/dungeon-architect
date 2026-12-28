@@ -69,11 +69,11 @@ New ids are additions; existing ids keep their meaning. E6 owns wiring; S5 owns 
 | 3 | `b11.gostaff` | pointer → GO ("Staff Dungeon 2", H1) | The Mixer has applicants for Dungeon 2. Tap GO. | go-staff |
 | 4 | `b11.crew` | pop-up | Basic staff are on the house now. The Board finally read my memo. | **Let's hire** |
 | 4 | `b11.refill` | pointer → **Refill desks** on Dungeon 2 (S3's action) | Refill desks fills Dungeon 2's empty posts with free staff. | refill-d2 |
-| 4 | `b11.recruit` | pointer → the Mixer's Hire | Hire for Dungeon 2, then post them on its board. Commons are free; uncommon and up cost gold. | mixer-recruit |
+| 4 | `b11.recruit` | pointer → the Mixer's Hire | Hire for Dungeon 2, then post them on its board. | mixer-recruit |
 | 5 | `b9.supervisor` | pointer → Collect | I'll run the Basement while you're out. Collect what I earn when you're back. | supervisor |
 | 6 | `b11.go` | GO offers Dungeon 2's raid | (GO's own line) | — |
 
-The five-free-hire grant (`b11.grant`) is dropped (lead, 2026-12-28): commons are free under S3's `freeHires`/`flatHires`. The step is read from the save (`postClearStep`): no permanent D1 supervisor → `supervisor`; nothing posted in D2 → `stars`; until a Refill or a hire for D2 → `crew`. The selectors are `[data-bring-stars]` and `[data-refill-desks="2"]`; until S3's buttons land, those pointers wait and GO's "Staff Dungeon 2" carries the step.
+With `flatHires` off (live today; H1 h1-051) there is no Bring your stars, Refill desks or free-commons pop-up: after Pip, GO's "Staff Dungeon 2" and the Mixer's Hire carry the step (`b11.gostaff`, `b11.recruit`). The five-free-hire grant (`b11.grant`) is dropped (lead, 2026-12-28): commons are free under S3's `freeHires`/`flatHires`. The step is read from the save (`postClearStep`): no permanent D1 supervisor → `supervisor`; nothing posted in D2 → `stars`; until a Refill or a hire for D2 → `crew`. The selectors are `[data-bring-stars]` and `[data-refill-desks="2"]`; until S3's buttons land, those pointers wait and GO's "Staff Dungeon 2" carries the step.
 | 6 | `b11.go` | pointer → GO | Dungeon 2 is open for business. Tap GO. | go-defend (only on the player's tap) |
 
 While steps 2–4 run, K1's `setGuideQuiet('e6:post-clear')` holds memos, explainers, tours and the away sheet; the Forge and Tavern lines wait. Each step reads the save (Pip still Interim → step 2; Dungeon 2 nobody posted → step 4), so leaving to Town and coming back resumes at the same step.

@@ -1,1 +1,0 @@
-import{E_ as e,Iu as t}from"./index-CnGlY9xu.js";function n(n,r){let i=r-n.gold;if(!(i>0))return null;let a=t(n);if(!(a>0))return`raid to earn it`;let o=i/a;return`${o<1/60?`in under a minute`:o<1?`in ${Math.ceil(o*60)} min`:o<48?`in ${Math.round(o*10)/10} h`:`in ${Math.round(o/24)} days`} at ${e(a)}/h`}export{n as t};
