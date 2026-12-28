@@ -1,10 +1,10 @@
 import type { CompanyState } from './company';
-import { addXp, hire, hireUnplaced, tavernRarities } from './actions';
+import { addXp, hire, tavernOffers, tavernRarities } from './actions';
 import { capacity, claimIncome, dungeonOf, emptyDesks, hireTemps, postKey, postOf, postsOf, station, stationedIn, tempsAt, type DungeonState, type Post } from './dungeon';
 import { divisionPostOf } from './divisions';
 import { endlessHolds } from './endless/hold'; // E2
 import { monsterRarity, rarityIndex } from './recruit';
-import { hireCostFor, lockedByRaid, onAuditCrew, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
+import { hireCostFor, lockedByRaid, recruitLevel, onAuditCrew, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { monsterStats } from './stats';
 import { isEarned } from './unlocks';
 import { BOSS_GATES, COMMON_MONSTER_IDS, MONSTER_IDS, type BossGate, type MonsterId, type MonsterInstance, type MonsterRarity } from './types';
@@ -469,25 +469,20 @@ export function registerStarRefill(fn: ((c: CompanyState, dungeons: number[]) =>
 /** Whether the free-commons refill is registered (GO's "Staff <dungeon> · Free" needs it to do anything). */
 export const starRefillOn = (): boolean => starRefill !== null;
 /**
- * The lead (h1-053): a star is a monster stronger than a free common at today's recruit level. This is the power of the
- * first recruit S3's refill would hire: the board's strongest free seat, else the strongest common type through a
- * one-seat common board. -1 when nothing can be hired (then nobody is held back). Cached per company.
+ * The lead (h1-053): a star is a monster stronger than "the best monster you could get free right now". H1 h1-056
+ * (S3's s3-068): the strongest of the board's free seats and every common type at today's recruit level, the same
+ * choice S3's refill makes for each hire. It is probed without hiring, so full desks (a free hire needs an open desk)
+ * never zero it. Cached per company.
  */
 export function freeCommonPower(c: CompanyState): number {
   const hit = floorCache.get(c);
   if (hit !== undefined) return hit;
-  let power = -1;
-  const r = tavernRarities(c);
-  c.tavern.candidates.forEach((type, i) => {
-    if (hireCostFor(c, type, r[i]) !== 0) return;
-    try { const x = hireUnplaced(c, i); power = Math.max(power, monsterPower(x, x.monsters.at(-1)!)); } catch { /* not hireable */ }
-  });
-  if (power < 0) for (const type of COMMON_MONSTER_IDS) {
-    try {
-      const x = hireUnplaced({ ...c, tavern: { ...c.tavern, candidates: [type], offers: undefined, rarities: ['common'] } }, 0);
-      power = Math.max(power, monsterPower(x, x.monsters.at(-1)!));
-    } catch { /* refused */ }
-  }
+  const level = recruitLevel(c, 'tavern'), r = tavernRarities(c), offers = tavernOffers(c);
+  const probe = (m: MonsterInstance) => monsterPower({ ...c, monsters: [...c.monsters, m] }, m);
+  const base = { uid: 'm:probe', level, xp: 0, gear: {} };
+  let power = 0;
+  c.tavern.candidates.forEach((type, i) => { if (hireCostFor(c, type, r[i]) === 0) power = Math.max(power, probe({ ...base, ...offers[i], type, rarity: r[i] })); });
+  for (const type of COMMON_MONSTER_IDS) power = Math.max(power, probe({ ...base, type, rarity: 'common' }));
   floorCache.set(c, power);
   return power;
 }
