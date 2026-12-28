@@ -50,3 +50,35 @@
 .tw-dcard .tw-act, .tw-dcard .tw-chip { min-width: var(--tap); }
 /* H1 h1-054: the level line leads with the level's name; it may take a third line rather than an ellipsis (doc 93: no truncation) */
 .tw-dcard .tw-lvline { -webkit-line-clamp: 3; line-clamp: 3; }
+
+/* =====================================================================================================================
+   docs/98 (redesign C, `redesignC`): a shorter facade with its name, the six tabs with dots, the Today list, the receipt
+   ================================================================================================================== */
+.tw.is-redesign .tw-scene { flex: 0 1 clamp(200px, 28dvh, 260px); min-height: 180px; }
+.tw-facade-chip { position: absolute; left: 50%; bottom: var(--s2); z-index: 9; transform: translateX(-50%); padding: 2px var(--s2); border-radius: 6px; background: var(--tw-card);
+  color: var(--tw-ink); box-shadow: var(--lift-1); font: 800 var(--t-caption)/1.4 var(--f-body); white-space: nowrap; pointer-events: none; }
+/* rule 2: one lit thing. GO's building gets the only red dot; others with something waiting a quiet grey one; no numbers */
+.tw-dot { position: absolute; right: 4px; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--ds-text-2); opacity: .55; }
+.tw-dot.is-go { background: var(--role-action); opacity: 1; box-shadow: 0 0 0 2px var(--tw-card); }
+.tw-compact.is-redesign .tw-tabs { padding-top: 2px; }
+/* the Today list: a light paper card, three rows, GO's row marked with a hand stamp (not a second red button) */
+.tw-today { display: grid; gap: 0; border-radius: 10px; background: var(--tw-card); box-shadow: var(--lift-1); overflow: hidden; }
+.tw-today-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); padding: 6px var(--s3) 2px; }
+.tw-today-head b { font: 900 var(--t-caption)/1.2 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ds-text-2); }
+.tw-today-more { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text-2); }
+.tw-today-all { min-height: var(--tap); padding: 0 2px; border: 0; background: none; color: var(--tw-ink); font: 800 var(--t-caption)/1 var(--f-body); text-decoration: underline; cursor: pointer; }
+.tw-today-rows { margin: 0; padding: 0; list-style: none; }
+.tw-today-rows > li + li { box-shadow: inset 0 1px 0 var(--edge); }
+.tw-today-row { width: 100%; min-height: 52px; display: flex; align-items: center; gap: var(--s2); padding: 6px var(--s3); border: 0; background: none; color: var(--tw-ink); text-align: left; cursor: pointer; }
+.tw-today-row.is-go { box-shadow: inset 3px 0 0 var(--role-action); }
+.tw-today-copy { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.tw-today-copy b { font: 800 var(--t-body)/1.2 var(--f-body); }
+.tw-today-copy small { font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--ds-text-2); }
+.tw-today-chev { flex: none; font: 900 var(--t-title)/1 var(--f-body); color: var(--ds-text-2); }
+.tw-go-stamp { flex: none; padding: 1px 6px; border: 2px solid var(--role-action); border-radius: 4px; color: var(--role-action); font: 400 var(--t-caption)/1.2 var(--f-brush);
+  font-style: normal; transform: rotate(-4deg); }
+.tw-today-none { margin: 0; padding: var(--s2) var(--s3); font: 700 var(--t-body)/1.3 var(--f-body); color: var(--ds-text-2); }
+.tw-receipt { margin: 0; padding: 6px var(--s3); box-shadow: inset 0 1px 0 var(--edge); font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
+.tw-receipt b { color: var(--tw-ink); }
+.tw-stamp { display: inline-block; margin-right: 4px; padding: 0 4px; border: 1.5px solid var(--role-crew, var(--ds-text-2)); border-radius: 3px; color: var(--role-crew, var(--ds-text-2));
+  font: 400 var(--t-caption)/1.2 var(--f-brush); font-style: normal; text-transform: uppercase; transform: rotate(-3deg); }

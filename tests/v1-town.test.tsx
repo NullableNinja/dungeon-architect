@@ -643,3 +643,54 @@ describe('H1 h1-054 (the lead): the level\'s name on the Town cards', () => {
     } finally { setFeature('buildingLevels', null); }
   });
 });
+
+describe('docs/98 (redesign C, `redesignC`): the Today list, dots for numbers, the away receipt', () => {
+  let host: HTMLDivElement, root: Root;
+  beforeEach(() => { setFeature('townCompact', true); setFeature('redesignC', true); overlays.reset(); resetTownMemory(); publishGoTask(null); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+  afterEach(async () => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; setFeature('townCompact', null); setFeature('redesignC', null); publishGoTask(null); (await import('../src/v04/ui/town/receipt')).setAwayReceipt(null); });
+  const render = (c: CompanyState, onGo: (t: NavTarget) => void = () => {}) =>
+    reactAct(() => root.render(<TownScreen company={c} now={Date.now()} today={TODAY} onGo={onGo} />));
+
+  it('three Today rows at most, GO\'s task first and the only one marked GO; the others open their place; no detail card', () => {
+    publishGoTask({ id: 'equip', text: 'Equip 19 upgrades' });
+    const went: NavTarget[] = [];
+    render(load('20h'), t => went.push(t));
+    const list = document.querySelector('[data-today-list]')!;
+    expect(list).toBeTruthy();
+    expect(document.querySelector('.tw-dcard')).toBeNull();
+    const rows = [...list.querySelectorAll<HTMLButtonElement>('.tw-today-row')];
+    expect(rows.length).toBeGreaterThan(0); expect(rows.length).toBeLessThanOrEqual(3);
+    expect(list.querySelectorAll('.tw-today-row.is-go')).toHaveLength(1);
+    expect(rows[0]!.classList.contains('is-go')).toBe(true);
+    const nav = rows.find(r => !r.classList.contains('is-go') && r.getAttribute('aria-disabled') !== 'true');
+    expect(nav).toBeTruthy(); // the 20-hour save has more than GO's own task to do
+    reactAct(() => { nav!.click(); }); expect(went.length).toBe(1);
+  });
+  it('rule 2: GO\'s building has the only red dot, the others a quiet grey one; no number badges on the tabs or arrows', () => {
+    publishGoTask({ id: 'equip', text: 'Equip 19 upgrades' });
+    render(load('20h'));
+    const go = [...document.querySelectorAll('.tw-dot.is-go')];
+    expect(go).toHaveLength(1);
+    expect(go[0]!.closest('[data-hub-tab]')!.getAttribute('data-hub-tab')).toBe('blacksmith');
+    expect(document.querySelector('.tw-tabs .tw-pip')).toBeNull();
+    expect(document.querySelector('.k-arrow-count')).toBeNull();
+  });
+  it('the away receipt line, and the hook that collects for the player instead of the sheet', async () => {
+    const { setAwayReceipt, receiptLine, useAutoCollect } = await import('../src/v04/ui/town/receipt');
+    reactAct(() => { setAwayReceipt({ gold: 890, souls: 0, gems: 0, items: 0, hours: 3, at: 0 }); });
+    render(load('20h'));
+    expect(document.querySelector('[data-away-receipt]')!.textContent).toBe('Held While you were away: +890 gold, collected for you');
+    expect(receiptLine({ gold: 46_000, souls: 92, gems: 0, items: 4, hours: 8, at: 0 }, n => `${n}`)).toBe('+46000 gold, 92 souls, 4 items, collected for you');
+    // the hook: a meaningful return is collected (one act) and leaves a receipt
+    reactAct(() => { setAwayReceipt(null); });
+    const c = load('8h');
+    const acts: ((x: CompanyState) => CompanyState)[] = [];
+    function Probe() { useAutoCollect(c, (fn => { acts.push(fn); }) as Act, true); return null; }
+    reactAct(() => root.render(<Probe />));
+    const { awaySummary } = await import('../src/v04/engine/away');
+    expect(awaySummary(c, Date.now()).meaningful).toBe(true); // the 8-hour save comes back with takings waiting
+    expect(acts).toHaveLength(1);
+    expect(awaySummary(acts[0]!(c), Date.now()).gold).toBeLessThan(awaySummary(c, Date.now()).gold);
+    expect((await import('../src/v04/ui/town/receipt')).awayReceipt()).not.toBeNull();
+  });
+});

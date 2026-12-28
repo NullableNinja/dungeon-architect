@@ -15918,3 +15918,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-town-094 — `redesignC: P` (docs/98, redesign C step 1)
 - Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction after Tommy approved redesign C (`claude/v1-lead-redesign:docs/98_REDESIGN_C_APPROVED.md`): "Each step ships behind a switch (`redesignC`, P) until Q3 passes it." One line in lead-owned `features.ts`, in its own commit; the other step-1 owners (K1, H1, S5, S3) read the same switch.
 - Gates: tsc 0. [Work log](worklogs/claude/20261228-claude-v1-town-094.md).
+
+<!-- change: 20261228-claude-v1-town-095 -->
+### 20261228-claude-v1-town-095 — redesign C step 1 on the compact Town: Today list, receipt line, dots, shorter facade (behind `redesignC: P`)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), per docs/98 step 1 and the lead's assignment. All behind `redesignC` (P); with it off the Town is unchanged.
+- Today list (`town/today.ts`): three lines; GO's task is the first and the only one with the GO mark (tapping it presses the GO bar); the others navigate to their building; "N more · See all" opens GO's list. Interim adapter over `uxNextTask`/`stepTarget` until H1's `todayList()` lands (shape proposed to H1).
+- Receipt (`town/receipt.ts`): `useAutoCollect` collects a meaningful away return (on mount and on visibilitychange after `AWAY_MIN_HOURS`) and the Today panel shows "Held · While you were away: …" instead of the pop-up. Wired in V04App in -096.
+- Rule 2: dots instead of number badges on the tabs and street arrows; tabs drop `aria-controls` when there is no tab panel. Shorter facade (clamp 200–260 px, 28dvh) with a name chip.
+- Tests: v1-town redesign block (Today rows, GO dot, receipt line, auto-collect on an 8h save); e2e branches in town, a11y and perf-budget for the redesign (no test skipped).
+- Gates (with -096): tsc 0; vitest 4656 passed / 0 failed; preview e2e (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-one-primary, results) 93 passed; same set live 90 passed; preview town + perf-budget 15 passed; entry 569.12 KB gzip (budget 575). Captures 390×844 and 360×740 at 8h/20h: no overflow, no text under 12 px. [Work log](worklogs/claude/20261228-claude-v1-town-095.md).

@@ -236,7 +236,8 @@ test('UX pass 2: the Big Call card under Auto-continue passes axe, keeps focus a
   await page.goto('./');
   const card = page.getByRole('dialog', { name: /this fork decides the raid/i });
   // v0.13: the card waits until the away sheet closes (its 8 s timer must not run unseen), so close the sheet first.
-  await expect(page.getByRole('dialog', { name: 'While you were away' })).toBeVisible({ timeout: 20_000 });
+  // docs/98 (`redesignC`): no away sheet; the return is collected for the player (a Today receipt line)
+  if (!featureOn('redesignC')) await expect(page.getByRole('dialog', { name: 'While you were away' })).toBeVisible({ timeout: 20_000 });
   await expect(card).toHaveCount(0);
   await dismissAway(page);
   await resumeRaid(page); // GO bar: a saved raid opens on the Town and GO resumes it (a no-op with the tab bar)

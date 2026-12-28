@@ -19,15 +19,18 @@ async function gotIt(page, title) {
 const here = page => page.locator('.tw-slot.is-here .tw-b');
 /** docs/93 (`townCompact`, preview first): a line of tabs and one detail card instead of six cards. */
 const COMPACT = featureOn('townCompact');
+/** docs/98 (`redesignC`): no detail card; the Today list carries GO's task and the next two, and the facade opens its building. */
+const REDESIGN = COMPACT && featureOn('redesignC');
 /** A building's card: the compact Town selects its tab first, then shows it in the one detail card. */
 async function card(page, id) {
   if (!COMPACT) return page.locator(`.tw-card[data-hub="${id}"]`);
   const tab = page.locator(`[role="tab"][data-hub-tab="${id}"]`);
   if (await tab.getAttribute('aria-selected') !== 'true') await tab.tap();
   await expect(tab).toHaveAttribute('aria-selected', 'true');
+  if (REDESIGN) return page.locator('.tw-slot.is-here'); // the selected building's facade
   return page.locator(`[role="tabpanel"] .tw-dcard[data-hub="${id}"]`);
 }
-const body = async (page, id) => (await card(page, id)).locator('.tw-card-body');
+const body = async (page, id) => (await card(page, id)).locator(REDESIGN ? '.tw-b' : '.tw-card-body');
 /** A finger swipe across the street, right to left by `px` (raw touch events, so the browser scrolls and snaps natively). */
 async function swipe(page, px) {
   const box = await page.locator('.tw-street').boundingBox();
@@ -62,7 +65,8 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
     const six = order.filter(id => id !== 'store' && id !== 'events'); // the lead: exactly the six; the Store and Events stay on the street
     await expect(page.locator('[role="tablist"] [role="tab"]')).toHaveCount(six.length);
     expect(await page.locator('[role="tab"]').evaluateAll(els => els.map(e => e.dataset.hubTab))).toEqual(six);
-    await expect(page.locator('[role="tabpanel"]')).toHaveCount(1);
+    if (REDESIGN) await expect(page.locator('[data-today-list]')).toHaveCount(1); // docs/98: the Today list replaces the detail card
+    else await expect(page.locator('[role="tabpanel"]')).toHaveCount(1);
     for (const t of await page.locator('[role="tab"]').all()) expect((await t.boundingBox()).height).toBeGreaterThanOrEqual(44);
   } else {
     await expect(page.locator('.tw-card')).toHaveCount(order.length);
@@ -70,7 +74,7 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   }
   expect(await page.locator('.tw-b').evaluateAll(els => els.map(e => e.dataset.b))).toEqual(order);
   const vh = page.viewportSize().height; const scene = await page.locator('.tw-scene').boundingBox();
-  const [lo, hi] = COMPACT ? [0.3, 0.66] : [0.22, 0.42];
+  const [lo, hi] = REDESIGN ? [0.2, 0.4] /* docs/98: a shorter facade over the Today list */ : COMPACT ? [0.3, 0.66] : [0.22, 0.42];
   expect(scene.height / vh).toBeGreaterThan(lo); expect(scene.height / vh).toBeLessThan(hi);
   await checkScreen(app, info, 'town-8h');
 
@@ -144,6 +148,17 @@ test('a card’s action works on the card: Equip best on the Blacksmith', async 
   await dismissAway(page);
   await dismissTip(page);
   await selectRoom(page, 'Town');
+  if (REDESIGN) { // docs/98: the building's one action is GO's; the Today row with the GO mark does what GO does
+    const today = page.locator('[data-today-list]');
+    await expect(today).toBeVisible();
+    await expect(today.locator('.tw-today-row.is-go')).toHaveCount(1);
+    expect(await today.locator('.tw-today-row').count()).toBeLessThanOrEqual(3);
+    await expect(page.locator('.tw-dot.is-go')).toHaveCount(1); // rule 2: one lit thing
+    const before = await page.locator('nav.k-gobar .k-gobar-go').getAttribute('data-go');
+    await today.locator('.tw-today-row.is-go').tap();
+    await expect.poll(async () => (await page.locator('nav.k-gobar .k-gobar-go').getAttribute('data-go')) !== before || await roomTitle(page).textContent() !== 'Town', { message: 'GO did its job' }).toBe(true);
+    return;
+  }
   const bs = await card(page, 'blacksmith');
   const equip = bs.locator('.tw-act');
   // Building levels (docs/92, preview): a ready level-up is the card's one tap first. Expand (an instant level), then Equip best.
@@ -188,9 +203,12 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   await expect(dir).toBeHidden();
   // The six buildings: monster hiring is the Monster Mixer's Recruit section. The free hire is one tap from the Mixer
   // card (K1's GO bar, in preview, has no Crew tab to go through).
-  const mixer = (await card(page, 'mixer')).locator('.tw-act');
-  await expect(mixer).toHaveText('Hire · Free');
-  await mixer.tap();
+  if (REDESIGN) await (await body(page, 'mixer')).tap(); // docs/98: the facade opens the Mixer (its free hire is GO's job and Today's)
+  else {
+    const mixer = (await card(page, 'mixer')).locator('.tw-act');
+    await expect(mixer).toHaveText('Hire · Free');
+    await mixer.tap();
+  }
   await expectRoom(page, 'crew');
   await expect(page.locator('[data-mixer] #mx-recruit')).toBeAttached();
 });

@@ -1,12 +1,18 @@
 // docs/93 (Tommy, 2026-12-27; `townCompact`): the compact Town's line of six building tabs and its one detail card. Its
 // own chunk (TownScreen loads it lazily, only with the switch on), so the live entry carries none of it (I1's 0.5 KB rule).
-import { memo, useEffect, useRef, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import COMPACT from '../../content/town/compact.json'; // the line's copy
 import { KitButton } from '../kit';
 import { useCurrentGoTask } from '../shell/GoBar';
 import { townArtUrl } from './buildings';
 import { actionText, artOf, standIn } from './cardArt';
 import type { HubAction, HubCard, HubId } from './hub';
+import type { CompanyState } from '../../engine/company';
+import { abbreviate } from '../../engine/format';
+import type { NavTarget } from '../rooms';
+import type { GoTask } from '../shell/GoBar';
+import { todayFeed, type Today } from './today';
+import { receiptLine, useAwayReceipt } from './receipt';
 import './compact.css';
 
 /**
@@ -55,7 +61,8 @@ export const LINE: readonly HubId[] = ['dungeons', 'mixer', 'tavern', 'blacksmit
 
 /** The compact building line: one tab per building (icon, short label, badge). A tab selects; the arrow keys move along.
  * `shown` is the street's buildings (the tabs are its six); `cur` and `onPick` speak in street indexes. */
-const TownTabs = memo(function TownTabs({ shown, cur, onPick }: { shown: readonly HubCard[]; cur: number; onPick: (j: number) => void }) {
+const TownTabs = memo(function TownTabs({ shown, cur, onPick, goHub = null, dots = false }: { shown: readonly HubCard[]; cur: number; onPick: (j: number) => void;
+  /** docs/98 rule 2 (redesign C): GO's building gets the only red dot; others with something waiting a grey one; no numbers */ goHub?: HubId | null; dots?: boolean }) {
   const tabs = shown.map((h, j) => ({ h, j })).filter(t => LINE.includes(t.h.id));
   const at = tabs.findIndex(t => t.j === cur); // -1 while the street shows the Store or Events
   const focusable = at >= 0 ? at : 0;
@@ -77,13 +84,14 @@ const TownTabs = memo(function TownTabs({ shown, cur, onPick }: { shown: readonl
   };
   return <div className="tw-tabs" role="tablist" aria-label={COMPACT.lineLabel} ref={line} onKeyDown={onKey}>
     {tabs.map(({ h, j }, k) => { const face = townArtUrl(artOf(h));
-      return <button key={h.id} type="button" role="tab" id={`tw-tab-${h.id}`} aria-selected={j === cur} aria-controls="tw-panel" tabIndex={k === focusable ? 0 : -1}
+      return <button key={h.id} type="button" role="tab" id={`tw-tab-${h.id}`} aria-selected={j === cur} aria-controls={dots ? undefined : 'tw-panel'} /* docs/98: no detail card, so no panel to name */ tabIndex={k === focusable ? 0 : -1}
         className={`tw-tab ds-press${j === cur ? ' is-here' : ''}${h.locked ? ' is-locked' : ''}`} data-tab={j} data-hub-tab={h.id}
         data-intro={h.id === 'mixer' ? 'town-mixer' : h.id === 'tavern' ? 'town-heroes' : undefined} onClick={() => onPick(j)}>
         <span className="tw-tab-ico" aria-hidden="true">{face && <img src={face} alt="" loading="lazy" decoding="async" draggable={false} />}</span>
         {/* the name is the visible label, then what is not visible ("Tavern, 4 waiting"; axe: label in name) */}
         <span className="tw-tab-label">{shortOf(h)}</span>{h.locked && <span className="ds-sr">, {COMPACT.closed}</span>}
-        {h.badge > 0 && <span className="tw-pip"><span aria-hidden="true">{h.badge}</span><span className="ds-sr">, {waitingText(h.badge)}</span></span>}
+        {dots ? ((h.id === goHub || h.badge > 0) && <i className={`tw-dot${h.id === goHub ? ' is-go' : ''}`} data-dot={h.id === goHub ? 'go' : 'quiet'}><span className="ds-sr">, {h.id === goHub ? 'GO is here' : waitingText(h.badge)}</span></i>)
+          : h.badge > 0 && <span className="tw-pip"><span aria-hidden="true">{h.badge}</span><span className="ds-sr">, {waitingText(h.badge)}</span></span>}
       </button>; })}
   </div>;
 });
@@ -117,10 +125,12 @@ function DetailCard({ h, ready, onOpen, onAct }: { h: HubCard; ready: string | n
  * and, during Dungeon 1, the note that more buildings open later. On a cold open (no building picked this session) it
  * moves the street to GO's building once GO has named its task, unless the player has already moved (the lead's ruling).
  */
-export function CompactPanel({ shown, cur, ready, onPick, onOpen, onAct, canAdopt, onAdopt, intro, children }: {
+export function CompactPanel({ shown, cur, ready, onPick, onOpen, onAct, canAdopt, onAdopt, intro, children, redesign = null }: {
   shown: readonly HubCard[]; cur: number; ready: string | null; onPick: (j: number) => void;
   onOpen: (h: HubCard, el: HTMLElement) => void; onAct: (h: HubCard, a: HubAction, el: HTMLElement) => void;
   canAdopt: () => boolean; onAdopt: (j: number) => void; intro: boolean; children?: ReactNode;
+  /** docs/98 (`redesignC`): the Today list and the away receipt take the detail card's place */
+  redesign?: { company: CompanyState; now: number; today: string; onNav: (t: NavTarget) => void } | null;
 }) {
   const goTask = useCurrentGoTask();
   const adopted = useRef(false);
@@ -132,10 +142,43 @@ export function CompactPanel({ shown, cur, ready, onPick, onOpen, onAct, canAdop
     if (j >= 0) onAdopt(j);
   }, [goTask]); // eslint-disable-line react-hooks/exhaustive-deps
   const here = shown[Math.min(cur, shown.length - 1)]!;
+  const feed = useMemo(() => (redesign ? todayFeed(redesign.company, redesign.now, redesign.today, goTask) : null),
+    [redesign?.company, redesign?.now, redesign?.today, goTask?.id, goTask?.text, goTask?.disabled]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (redesign) return <div className="tw-compact is-redesign">
+    <TownTabs shown={shown} cur={cur} onPick={onPick} dots goHub={goTask ? goTaskHub(goTask.id) : null} />
+    <TodayPanel feed={feed!} go={goTask} onNav={redesign.onNav} />
+    {children}
+  </div>;
   return <div className="tw-compact">
     <TownTabs shown={shown} cur={cur} onPick={onPick} />
     <DetailCard h={here} ready={ready} onOpen={onOpen} onAct={onAct} />
     {children}
     {intro && <p className="tw-why tw-more">More buildings open as you clear dungeons.</p>}
   </div>;
+}
+
+/** GO's own button (the bar's): the Today row with the GO mark does exactly what GO does; See all opens GO's list. */
+const goButton = () => (typeof document === 'undefined' ? null : document.querySelector<HTMLButtonElement>('nav.k-gobar .k-gobar-go'));
+
+/**
+ * docs/98 (redesign C): the Today list. Three rows at most: GO's task (the one GO mark: rule 2, one lit thing), then the
+ * next two, each opening its place. "N more · See all" opens GO's own list. Under it, the away receipt (rule: the
+ * "While you were away" pop-up folds into a line).
+ */
+function TodayPanel({ feed, go, onNav }: { feed: Today; go: GoTask | null; onNav: (t: NavTarget) => void }) {
+  const receipt = useAwayReceipt();
+  const seeAll = () => goButton()?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+  return <section className="tw-today" aria-label="Today" data-today-list>
+    <header className="tw-today-head"><b>Today</b>
+      {feed.more > 0 && <span className="tw-today-more">{feed.more} more · <button type="button" className="tw-today-all" onClick={seeAll}>See all</button></span>}</header>
+    {feed.items.length ? <ol className="tw-today-rows">
+      {feed.items.map(it => <li key={it.id}><button type="button" className={`tw-today-row${it.go ? ' is-go' : ''}`} data-today={it.id}
+        onClick={() => { if (it.go) goButton()?.click(); else if (it.target) onNav(it.target); }} aria-disabled={!it.go && !it.target ? true : undefined}>
+        <span className="tw-today-copy"><b>{it.text}</b>{it.sub && <small>{it.sub}</small>}</span>
+        {it.go ? <i className="tw-go-stamp" aria-hidden="true">GO</i> : <span className="tw-today-chev" aria-hidden="true">›</span>}
+        {it.go && <span className="ds-sr">: what GO does now</span>}
+      </button></li>)}
+    </ol> : <p className="tw-today-none">{go?.text ?? 'All caught up'}</p>}
+    {receipt && <p className="tw-receipt" data-away-receipt><i className="tw-stamp" aria-hidden="true">Held</i> While you were away: <b>{receiptLine(receipt, abbreviate)}</b></p>}
+  </section>;
 }

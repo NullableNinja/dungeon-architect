@@ -150,6 +150,7 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
   const shown = useMemo(() => withLevels(hubShown(company, cards), company, now), [company, cards, now]);
   const intro = duringFirstDungeon(company);
   const compact = featureOn('townCompact'); // docs/93
+  const redesignC = compact && featureOn('redesignC'); // docs/98: the Today list (on the compact Town only)
   // docs/93 (the lead's ruling): the last building picked this session, else (a cold open) GO's building, which the
   // compact panel adopts once it has GO's task, else Dungeons.
   const coldOpen = useRef(lastHub === null);
@@ -308,7 +309,7 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
   const adopt = useCallback((j: number) => { coldOpen.current = false; if (j !== curRef.current) go(j, false); }, [go]);
   const pickTab = useCallback((j: number) => { moved.current = true; if (j === curRef.current) return; play('tap'); lastHub = shownRef.current[j]?.id ?? lastHub; go(j); }, [go]);
 
-  return <section className={`tw${PAINTED ? ' is-painted' : ''}${compact ? ' is-compact' : ''}`} aria-label="Town" style={SCENE}>
+  return <section className={`tw${PAINTED ? ' is-painted' : ''}${compact ? ' is-compact' : ''}${redesignC ? ' is-redesign' : ''}`} aria-label="Town" style={SCENE}>
     <StreetHead title="Town" sub={<span className="tw-line">{total ? <b>{total} waiting</b> : 'All caught up'}</span>}
       action={<KitButton variant="outline" className="tw-district" aria-haspopup="dialog" onClick={() => { play('tap'); setDirectory(true); }}
         aria-label={`Directory: every building and what is inside${total ? `, ${total} waiting` : ''}`}>Directory</KitButton>} />
@@ -331,11 +332,13 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
       </div>
       <div className="tw-bunting" ref={bunting} aria-hidden="true" />
       <div className="tw-vignette" aria-hidden="true" />
-      <StreetArrow dir="prev" disabled={cur === 0} count={left} onClick={() => walk(-1)} label={`Previous building${left ? `, ${left} waiting` : ''}`} />
-      <StreetArrow dir="next" disabled={cur === shown.length - 1} count={right} onClick={() => walk(1)} label={`Next building${right ? `, ${right} waiting` : ''}`} />
+      <StreetArrow dir="prev" disabled={cur === 0} count={redesignC ? 0 : left} dot={redesignC && left > 0} onClick={() => walk(-1)} label={`Previous building${left ? `, ${left} waiting` : ''}`} />
+      <StreetArrow dir="next" disabled={cur === shown.length - 1} count={redesignC ? 0 : right} dot={redesignC && right > 0} /* docs/98 rule 2: dots, no numbers */ onClick={() => walk(1)} label={`Next building${right ? `, ${right} waiting` : ''}`} />
+      {redesignC && <span className="tw-facade-chip" aria-hidden="true">{here.name}{here.lv ? ` · Lv ${here.lv.level}` : ''}</span>}{/* docs/98: the building's name on the facade */}
     </div>
     {compact ? <Suspense fallback={<div className="tw-compact" />}><CompactPanel shown={shown} cur={cur} ready={here.id === 'dungeons' && !company.raid ? ready : null}
-      onPick={pickTab} onOpen={onOpen} onAct={onAct} canAdopt={canAdopt} onAdopt={adopt} intro={intro}>
+      onPick={pickTab} onOpen={onOpen} onAct={onAct} canAdopt={canAdopt} onAdopt={adopt} intro={intro}
+      redesign={redesignC ? { company, now, today, onNav: t => navigate(t) } : null}>
       {here.id === 'dungeons' && featureOn('leapfrog') && <div className="tw-clearance"><Suspense fallback={null}>
         <ClearanceLine company={company} onOpen={() => navigate({ room: 'tavern', section: 'competitor' })} /></Suspense></div>}
     </CompactPanel></Suspense> : <div className="tw-hub" aria-label="Buildings">

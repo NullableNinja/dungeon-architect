@@ -75,7 +75,8 @@ async function oneRun(browser, use, name) {
           const tab = document.querySelector('[role="tab"][data-hub-tab="dungeons"]');
           if (go && /^(defend|resume-raid|away-collect|overlay-primary)$/.test(go.dataset.go ?? '') && go.getAttribute('aria-disabled') !== 'true') go.click(); // H1 h1-031: with the away sheet up GO is its Collect all; h1-038: over a popup or takeover, its primary
           else if (card) card.click();
-          else if (tab) tab.click();
+          else if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
+          else if (tab) document.querySelector('.tw-slot.is-here .tw-b')?.click(); // docs/98 (redesign C): no card; the facade opens the building
           else document.querySelector('nav.k-gobar .k-gobar-town')?.click();
         }
         return document.querySelector('.v5-raid') ? 'raid' : 'outside';
