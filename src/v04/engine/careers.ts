@@ -243,9 +243,18 @@ export function renewCareer(c: CompanyState, uid: string): CompanyState {
 // ---------- where effects apply ----------
 const staffOf = (d: DungeonState) => new Set([...Object.values(d.rooms).flat(), ...d.bosses.mini, ...d.bosses.mid, ...d.bosses.final]);
 /** Career effects of every monster stationed in a dungeon. */
+// Q2 perf (full crews): a pure function of the company's monster list and the dungeon (both immutable), read on every
+// room-upgrade price, so it is cached per (monsters array, dungeon object). Callers only read the list.
+const CAREER_EFFECTS = new WeakMap<readonly unknown[], WeakMap<DungeonState, CareerEffect[]>>();
 export function dungeonCareerEffects(c: CompanyState, d: DungeonState): CareerEffect[] {
+  let byDungeon = CAREER_EFFECTS.get(c.monsters);
+  if (!byDungeon) { byDungeon = new WeakMap(); CAREER_EFFECTS.set(c.monsters, byDungeon); }
+  const hit = byDungeon.get(d);
+  if (hit) return hit;
   const staff = staffOf(d);
-  return c.monsters.filter(m => staff.has(m.uid)).flatMap(m => careerEffects(m));
+  const out = c.monsters.filter(m => staff.has(m.uid)).flatMap(m => careerEffects(m));
+  byDungeon.set(d, out);
+  return out;
 }
 export const dungeonCareerSum = (c: CompanyState, d: DungeonState, kind: CareerEffectKind) => effectSum(dungeonCareerEffects(c, d), kind);
 /** v0.8 X-06: a dungeon-scope career total after its cap (what raids actually apply). */
