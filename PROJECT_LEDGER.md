@@ -15044,3 +15044,12 @@ Each commit must include at least one new change marker. Include date/time with 
   - G3, default policy: 4 passed, 1 todo.
   - G3, `Q2_CREW_STAYS=1`: fails on frequency. Ready fires once in 192 reads (100% won); not-Ready first raids are won 33%. That needs the flow decision (the hire grant, growing the new crew), reported to the lead and Q2.
   - [Work log](worklogs/claude/20261228-claude-h1-047.md).
+<!-- change: 20261228-claude-h1-048 -->
+### 20261228-claude-h1-048 — GO names a takeover's action, not its title ("Tap to file" on "Welcome aboard")
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on E6's first-run finding, relayed by the lead.
+  - Before: a takeover whose only action is styled secondary (GO is the screen's red primary) left GO showing the card's title, greyed.
+  - Now: `primaryOf` also takes the surface's first non-ghost kit button, so GO reads "Tap to file", enabled, and runs it.
+- Evidence:
+  - New case in tests/h1-go-overlay.test.tsx; it failed before.
+  - tsc 0; vitest 4468 passed, 0 failed; e2e both sizes 205 passed, 5 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-048.md).
