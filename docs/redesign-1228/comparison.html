@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three redesigns, one decision</title>
+<meta name="claude:search" content="A decision sheet comparing three redesign prototypes for the Dungeon Architect mobile game: Evolve, Rethink and Best of both. It shows a score table, how each answers the creative director's playtest complaints, risks and a recommended build order, with links to each prototype gallery. Styled as office paperwork on a dark desk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:wght@700&family=Inter:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--desk:#1d1715;--paper:light-dark(#f6efe2,#2a2320);--card:light-dark(#fffaf1,#332b27);--ink:light-dark(#2a211d,#f2e9dc);--mute:light-dark(#6f6259,#b9ab9c);--red:#b3342c;--green:#3f7a55;--line:light-dark(#e2d6c4,#4a3f39)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--desk);color:#f6efe2;padding:40px 20px 36px}
+.w{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:Caladea,Georgia,serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}
+h1 em{font-style:normal;color:#e39a8f}
+header p{max-width:66ch;color:#d9cdbd;margin:14px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:28px}
+.c{background:#f6efe2;color:#2a211d;border-radius:6px;padding:18px;box-shadow:0 2px 0 #0006;display:flex;flex-direction:column;gap:8px}
+.c.win{outline:3px solid #e39a8f;outline-offset:-3px}
+.c b.k{font:600 13px Inter;color:#8a6d55}
+.c h3{font-size:25px}
+.c p{margin:0;color:#4a3d35;font-size:15px}
+.tot{font:700 40px Caladea,serif;color:var(--red)}
+.tot small{font:600 14px Inter;color:#6f6259}
+.btn{display:inline-block;margin-top:auto;text-align:center;padding:12px 16px;border-radius:6px;font-weight:700;text-decoration:none;border:2px solid #2a211d;color:#2a211d;background:#fffaf1;min-height:44px}
+.btn.red{background:var(--red);border-color:#7d1f19;color:#fff}
+.stamp{align-self:flex-start;font:700 12px Inter;color:var(--red);border:2px solid var(--red);padding:2px 8px;border-radius:3px;transform:rotate(-3deg)}
+main{padding:12px 20px 60px}
+section{margin-top:40px}
+h2{font-size:clamp(26px,4vw,34px);margin-bottom:14px}
+.note{font-family:'Patrick Hand',cursive;font-size:20px;color:var(--red)}
+.bars{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:9.5em 1fr;gap:12px;align-items:center}
+.row span{font-size:14px;color:var(--mute)}
+.trio{display:grid;gap:3px}
+.bar{height:16px;border-radius:3px;display:flex;align-items:center;font:600 11px Inter;color:#fff;padding-left:6px}
+.a{background:#8a6d55}.b{background:#4f6f8f}.cc{background:var(--red)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-bottom:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--mute)}
+td:first-child{font-weight:600}
+ol,ul{padding-left:1.2em}li{margin:6px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}
+.box h3{font-size:22px;margin-bottom:6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}.stack td:first-child{padding-inline-start:0;font-size:15px}.stack td:first-child::before{display:none}.row{grid-template-columns:1fr}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="w">
+<h1>Approve C: <em>one desk, one GO, one stage.</em></h1>
+<p>Three auditors played every screen and tap, two analysts ranked 186 findings, and two design teams competed. A design director then built a third prototype from the best of both. All three are static phone mock-ups using the game's own art, names and numbers. None of them changes the mechanics or the writing voice.</p>
+<div class="cards">
+<div class="c"><b class="k">Prototype A</b><h3>Evolve, "Paper Trail"</h3><div class="tot">63<small> / 80</small></div><p>The same game and navigation under three rules: one red button, one Pip, one stage. The look is dark office stationery throughout, and the raid board is redrawn as a tilted printed board game.</p><a class="btn" href="https://claude.ai/artifact/7jnAuxbW8U3AGED3G6NihX">Open A</a></div>
+<div class="c"><b class="k">Prototype B</b><h3>Rethink, "One Stamp"</h3><div class="tot">62<small> / 80</small></div><p>The app becomes your clipboard, with five folder tabs and GO as a perforated ticket. It's the most beautiful (the painted board fills the screen and every building has a painted interior), but it replaces the six-building navigation you approved.</p><a class="btn" href="https://claude.ai/artifact/JhFiRGQmWf3T2pxaxyM2NH">Open B</a></div>
+<div class="c win"><span class="stamp">RECOMMENDED</span><b class="k">Prototype C</b><h3>Best of both</h3><div class="tot">70<small> / 80</small></div><p>A's structure (your six buildings, one Back · GO · Town row, a Today list) dressed in B's world (the real painted board, painted interiors, a stamp-press button). It also fixes what both missed, including the "While you were away" pop-up.</p><a class="btn red" href="https://claude.ai/artifact/5oW2XotxXxPDt2d7Ahu4bN">Open C</a></div>
+</div>
+</div></header>
+
+<main><div class="w">
+<section>
+<h2>Scores, 1 to 10</h2>
+<div class="legend"><span><i class="a"></i>A · Evolve</span><span><i class="b"></i>B · Rethink</span><span><i class="cc"></i>C · Best of both</span></div>
+<div class="bars" id="bars"></div>
+</section>
+
+<section>
+<h2>Your complaints, and how each answers them</h2>
+<table class="stack"><thead><tr><th>Your complaint</th><th>A · Evolve</th><th>B · Rethink</th><th>C · Best of both</th></tr></thead><tbody id="cmp"></tbody></table>
+</section>
+
+<section class="two">
+<div class="box"><h3>Build order if you approve C</h3>
+<ol>
+<li><b>The rules first, almost no art.</b> One red per screen, GO hides in takeovers, an attention budget, the Inbox, statements filed after one viewing, and a next step on every end state.</li>
+<li><b>Raid stage.</b> The full-height board, a dice tray, counted hops, one label at a time and decisions as tags. Much of this is already landing tonight (board fit, tap-to-land Red Tape, hop motion).</li>
+<li><b>Stationery kit and type swap.</b> Stamp button, GO ticket, letterhead titles, paper content areas and painted interior headers.</li>
+<li><b>Reward beats and art batches</b> as ChatGPT delivers them (one consolidated high-priority brief is ready).</li>
+</ol>
+</div>
+<div class="box"><h3>Risks</h3>
+<ul>
+<li><b>Honest odds need engine work.</b> A "62%, simulated on this route" number only builds trust if the simulation includes traps and campfires.</li>
+<li><b>Pacing.</b> Counted hops and 1-second results for hopeless fights change raid length and gold flow, so the simulators must confirm them.</li>
+<li><b>One red per screen drifts</b> across ~40 screens unless an automated check counts red buttons (we already have one for GO).</li>
+<li><b>The handwriting font leaves buttons.</b> It stays on Pip and his margin notes. That's a visible identity change.</li>
+<li><b>Onboarding change.</b> The board-first intro needs your yes and a narrative pass (I'll write it).</li>
+<li><b>Art dependency.</b> The paper die, stamp set, GO ticket, Pip poses and loot card are placeholders until ChatGPT delivers.</li>
+</ul>
+<p class="note">Two small things to fix in C before building: it says "first 3 commons free" and prices an uncommon at 107. Under your new rules commons are always free and an uncommon costs a flat 100.</p>
+</div>
+</section>
+</div></main>
+
+<script>
+{
+const S=[["Mobile feel",8,7,9],["Ease of use",8,7,9],["Visual appeal",7,9,9],["Papercraft / identity",8,8,9],["Cohesion",9,8,9],["Game feel",6,8,8],["Covers your complaints",9,9,9],["Shippability",8,6,8]];
+document.getElementById('bars').innerHTML=S.map(([n,a,b,c])=>`<div class="row"><span>${n}</span><div class="trio"><div class="bar a" style="width:${a*10}%">${a}</div><div class="bar b" style="width:${b*10}%">${b}</div><div class="bar cc" style="width:${c*10}%">${c}</div></div></div>`).join('');
+const C=[
+["Too many things lit up","One red dot on the GO target, grey dots elsewhere, a Today list of 3","One pin on the GO target, no badges at all","A's rule plus an exceptions-only Dungeons board (one EMPTY DESK stamp)"],
+["Raid screen cramped","Three zones; nothing over the board","Three zones; board fills the stage","Three zones; the real board fills the stage; one label at a time"],
+["Board too fast, not exciting","Paper die, counted hops, stamps","Same, plus hero speech bubbles","Paper die in a tray, counted hops, hop arc, HELD/BREACHED stamps, Calm/Normal/Fast pace"],
+["Couldn't tell how to play","Six beats taught by doing","Scripted first raid; a \"Your loop\" strip","Board-first intro; every result ends on one concrete spend; the loop strip; hold GO for why"],
+["Interruptions and pop-ups","One blocking memo, Pip docked, Inbox","No blocking moment; Inbox","No blocking moment; memos, statements and the away report never pop up"],
+["Dead ends","Best fix with odds, \"While you save up\"","Same, plus an idle countdown","Both, plus \"They come back in 4:00\"; Retry is only a link"],
+["Hidden features (Replay)","Replay on cleared cards, in search, on losses","A permanent Replay chip","A Replay chip with stars, on the loss screen and in search"],
+["Unlock memos overwhelming","Inbox with \"Do it\" per row","Inbox with \"Show me\" per row","Inbox in \"Your desk\"; nothing opens on its own"],
+["Layering bugs","Published layer order; one label","Same","Same, with paper backing on stamps and one toast lane"],
+["Felt like a game for kids","Letterhead serif, sober sans, muted red","Sober sans and stamp buttons","Letterhead titles, sober sans for taps, stamp-press red, handwriting only on Pip"],
+["Multiple red buttons","One red per screen; GO steps aside","Same; GO circles on-screen targets","Same; Pip circles his pick by hand instead of a second red"]];
+document.getElementById('cmp').innerHTML=C.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
+}
+</script>
+</body>
+</html>

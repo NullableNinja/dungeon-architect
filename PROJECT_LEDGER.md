@@ -15433,3 +15433,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0369-live-001 — v0.36.9 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.9 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 5cf2bbc4 (bundle index-kt1560Dy.js) after 80 s. Live phone smoke: 135 passed .
+
+<!-- change: 20261228-claude-lead-097 -->
+### 20261228-claude-lead-097 — full app audit and three redesign prototypes
+- Date: 2026-12-28 UTC. Actor: Claude (lead). Docs only.
+- Tommy asked for an audit of every screen, analysis, and two competing design teams presenting three prototypes. Results: 186 findings; prototypes A Evolve (63/80), B Rethink (62/80) and C Best of both (70/80, recommended) in docs/redesign-1228/, with comparison and a consolidated ChatGPT art brief. Awaiting Tommy's choice.
+- Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261228-claude-lead-097.md).
