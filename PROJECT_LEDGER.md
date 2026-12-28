@@ -15087,3 +15087,17 @@ Each commit must include at least one new change marker. Include date/time with 
   - tests/h1-building-levels.test.ts covers all 24 rows within length limits, verbatim spot checks, the edits, the memo on and off, and `levelsCompleted`.
   - tsc 0; vitest 4468 passed, 0 failed; e2e both sizes 205 passed, 5 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-049.md).
+<!-- change: 20261227-claude-v0363-live-001 -->
+### 20261227-claude-v0363-live-001 — v0.36.3 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.3 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages c92d7523 (bundle index-k3lvP7kA.js) after 90 s. Live phone smoke: 1 failed 196 passed 1 passed .
+
+<!-- change: 20261227-claude-v0364-live-001 -->
+### 20261227-claude-v0364-live-001 — v0.36.4 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.4 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 7899cae0 (bundle index-DL0iVAOe.js) after 80 s. Live phone smoke: 298 passed .
+
+<!-- change: 20261227-claude-v0365-live-001 -->
+### 20261227-claude-v0365-live-001 — v0.36.5 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.5 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages aad8b79b (bundle index-DtMXWvOY.js) after 80 s. Live phone smoke: 306 passed .
