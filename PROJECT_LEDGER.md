@@ -15475,3 +15475,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - main.tsx loses the refill registration, and s3-bring-stars follows h1-051. The Basement stays staffed with flatHires on (emptyDesksIn 0). Entry JS 562,450 (+340).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,616 passed, 0 failed; e2e phone + small + small740 330 passed, 0 failed, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-075.md).
+
+<!-- change: 20261228-claude-v03610-live-001 -->
+### 20261228-claude-v03610-live-001 — v0.36.10 verified live
+- Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.10 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages f9b0bd7e (bundle index-BO6h85iD.js) after 100 s. Live phone smoke: 135 passed .
