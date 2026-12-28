@@ -15372,6 +15372,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - [Work log](worklogs/claude/20261228-claude-h1-050.md).
 
 
+<!-- change: 20261228-claude-v1-s5-081 -->
+### 20261228-claude-v1-s5-081 — S5 (S2's item 5): the token-motion module for the raid board (hop arc and squash, the lap's sink and drop-in, landing dust, the fight beat); call sites wait on S2
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Not mounted yet (bundle unchanged). [Work log](worklogs/claude/20261228-claude-v1-s5-081.md).
+
+<!-- change: 20261228-claude-v1-s5-082 -->
+### 20261228-claude-v1-s5-082 — S5: the CEO two-phase Site Visit spec is deterministic under load (4× fight, every banner recorded as it mounts)
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Spec only. Phone: 3/3 with --repeat-each=3 --workers=3; the whole site-visit spec 6/6. [Work log](worklogs/claude/20261228-claude-v1-s5-082.md).
 <!-- change: 20261228-claude-v1-s2-057 -->
 ### 20261228-claude-v1-s2-057 — S2 × S7 (docs/96): Red Tape decisions on the board (the landing tiles are the buttons, each with a short tag; the rest steps back); fork corridors carry their landing tag
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), with S7's agreed `choices` / `onChoice` API. S7 flips NUDGE_ON_BOARD. [Work log](worklogs/claude/20261228-claude-v1-s2-057.md).
@@ -15448,14 +15455,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - tests/h1-ready-next: the switch-off h1-047 reads; the switch-on read best forward is Ready at 0 gold, and a weak company is not.
   - tsc 0; vitest 4590 passed, 0 failed (one earlier run had 2 load-timing failures in v10-navigation that passed alone 22/22 twice and on the rerun); LONG_GUARDS 62/62; G3 default and best-forward with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-051.md).
-
-<!-- change: 20261228-claude-v1-s5-081 -->
-### 20261228-claude-v1-s5-081 — S5 (S2's item 5): the token-motion module for the raid board (hop arc and squash, the lap's sink and drop-in, landing dust, the fight beat); call sites wait on S2
-- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Not mounted yet (bundle unchanged). [Work log](worklogs/claude/20261228-claude-v1-s5-081.md).
-
-<!-- change: 20261228-claude-v1-s5-082 -->
-### 20261228-claude-v1-s5-082 — S5: the CEO two-phase Site Visit spec is deterministic under load (4× fight, every banner recorded as it mounts)
-- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Spec only. Phone: 3/3 with --repeat-each=3 --workers=3; the whole site-visit spec 6/6. [Work log](worklogs/claude/20261228-claude-v1-s5-082.md).
 
 <!-- change: 20261228-claude-v1-i1-075 -->
 ### 20261228-claude-v1-i1-075 — I1: H1 f7c005ad (h1-051: Bring your stars behind flatHires, refilling directly) and S5 26be0548 merged; S3's registerStarRefill hook removed; S2 2b03fed1 held for flaky board e2e
@@ -15600,3 +15599,23 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-064 -->
 ### 20261228-claude-v1-s2-064 — S2: all-CSS 312 B under v1-ui (dead token fallbacks out, pixel-identical); the Incident Report's Best fix wraps at 360 px (Q3)
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's CSS note and Q3's report. [Work log](worklogs/claude/20261228-claude-v1-s2-064.md).
+
+<!-- change: 20261228-claude-v1-s5-083 -->
+### 20261228-claude-v1-s5-083 — S5 (S2's item 5): the raid board's token motion is live: a hop arc with a landing squash, the lap's sink and drop-in, a brace before a room fight, paper dust on landing (lazy; no CSS growth)
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Call sites in S2's BoardStage and RaidView, marked S5 (S2 agreed the hook).
+- typecheck 0; vitest 4,599 passed, 0 failed; e2e phone 15 passed; entry +314, all JS +1,380, CSS +0. [Work log](worklogs/claude/20261228-claude-v1-s5-083.md).
+
+<!-- change: 20261228-claude-v1-s5-084 -->
+### 20261228-claude-v1-s5-084 — S5: a long roll reads as separate hops (each hop lands inside its tile step), and the lap's sink and drop-in play whole (RaidView holds the step after the lift)
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. RaidView (S2's file): the hop timer's lap hold, marked S5.
+- typecheck 0; vitest 4,600 passed, 0 failed; e2e phone 15 passed. [Work log](worklogs/claude/20261228-claude-v1-s5-084.md).
+
+<!-- change: 20261228-claude-v1-s5-085 -->
+### 20261228-claude-v1-s5-085 — S5 (audit B01, blocker): a ticker card never covers the Red Tape choice; the ticker holds while a decision is open; e2e taps the choice with a card up
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. RaidView (S2's file): `decision` on RaidTicker.
+- typecheck 0; the new e2e fails on 513f7a15 and passes here; a11y:144's target-size flake is pre-existing (it fails on c955eb63 too; reported to S2). [Work log](worklogs/claude/20261228-claude-v1-s5-085.md).
+
+<!-- change: 20261228-claude-v1-s5-086 -->
+### 20261228-claude-v1-s5-086 — S5 (Q3's calm gate): under raidCalm the raid ticker draws nothing over the board; its line goes to the status band (tickerLine) for S7 to place
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. RaidView (S2's file): `calm` on RaidTicker.
+- typecheck 0; vitest 4,602 passed, 0 failed; e2e phone live 9 and preview 5 passed. [Work log](worklogs/claude/20261228-claude-v1-s5-086.md).
