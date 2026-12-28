@@ -15021,3 +15021,18 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-s5-080 — S5 (E6's first-run c): Town and back reproduced on live v0.36.3 (GO skipped the free hire into raid 2), fixed by E6's 6247122a; regression test; b4's posting lines wait for a hire
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. progress.ts (E6's file): markApplies only.
 - typecheck 0; vitest 4,478 passed, 0 failed; e2e phone 4 passed; the new test fails on 0d20bc10 and passes here. [Work log](worklogs/claude/20261228-claude-v1-s5-080.md).
+
+<!-- change: 20261228-claude-v1-a1-047 -->
+### 20261228-claude-v1-a1-047 — A1: the art library's lazy parts leave the entry chunk (−5,233 B gzip)
+- Date: 2026-12-28 UTC. Actor: Claude (stream A1), on the lead's size job. Branch `claude/v1-a1-artlazy`, on top of claude/v1-ui 6b6f1cc9, for I1. No art, gameplay or version change.
+- New build-only plugin, `scripts/art-library-split.mjs`, using the same pattern as K1's art-table:
+  - the entry keeps only the art library parts its code reads (raid stages and tiles, gear and trap looks, theme, Town) as one JSON.parse string;
+  - the portrait stages and the parts no screen reads go into a lazy chunk merged by `loadArtLibrary()`;
+  - both Site Visit loaders await it; dev and vitest still import the whole file.
+- The guard tests/a1-art-library-split.test.ts fails when code reads a lazy part directly, or when a Site Visit loader stops awaiting the load.
+- Evidence:
+  - entry JS 561,886 → 556,653 gzip (−5,233); liveJs +45, allJs −1;
+  - tsc 0; vitest 4,517 passed, 0 failed; bake --check exit 0;
+  - e2e phone + small + small740: 312 passed, 9 skipped, 0 failed;
+  - Town, raid, Bestiary and Site Visit (two states) pixel-identical before vs after at 390×844, in `worklogs/claude/20261228-claude-v1-a1-047-shots/`.
+  - [Work log](worklogs/claude/20261228-claude-v1-a1-047.md).
