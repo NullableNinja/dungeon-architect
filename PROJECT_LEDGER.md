@@ -15019,3 +15019,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-k1-083 -->
 ### 20261228-claude-v1-k1-083 — k1-raid-toast holds in S7's calm raid (no status band, no ticker): measured against the board's top
 - Date: 2026-12-28 UTC. Actor: Claude (K1), I2's report. Test only. Preview (raidCalm on) 6/6 and live 6/6 on three sizes. [Work log](worklogs/claude/20261228-claude-v1-k1-083.md).
+
+<!-- change: 20261228-claude-v1-k1-084 -->
+### 20261228-claude-v1-k1-084 — The raid toast anchors under whichever status band is present (classic or S7's calm band)
+- Date: 2026-12-28 UTC. Actor: Claude (K1), the lead's request. Toast.tsx: top = max(board top, band bottom) + 8. The e2e checks it under `.rr-status` or `.rc-band`. Preview (raidCalm) 6/6, live 6/6. [Work log](worklogs/claude/20261228-claude-v1-k1-084.md).
