@@ -31,6 +31,7 @@ import { V2_ACTIVE } from './econGate';
 import { afterAll as afterAllTiers, beforeAll as pinTiersOff } from 'vitest';
 import { setFeature as setTiers } from '../src/v04/engine/features';
 import { Outcome } from '../src/v04/ui/results/Statement';
+import { oldPrices } from './fixtures/oldPrices'; // S3: flatHires is live
 pinTiersOff(() => setTiers('recruitTiers', false));
 afterAllTiers(() => setTiers('recruitTiers', null));
 /** 8 h golden company: rank 4, dungeons 1–5 cleared, frontier dungeon 6, plenty of staff (hires cost gold). */
@@ -184,6 +185,7 @@ describe('v0.8 recruiting: simulator and UI', () => {
   }, 60_000);
 
   it('Hire tab: shows the voucher count and a free-hire option on each candidate next to the paid button', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     const c = { ...mid(), exitVouchers: 2 };
     const html = renderToStaticMarkup(createElement(HiringBoard, { company: c, act: () => {} }));
     expect(html).toContain('Exit Interview vouchers: 2/3');

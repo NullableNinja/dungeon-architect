@@ -3,6 +3,7 @@ import { GOLD_OUT, hireAt, simulatePacing } from '../src/v04/engine/simulate';
 import { newCompany } from '../src/v04/engine/company';
 import { hireCostFor } from '../src/v04/engine/roster';
 import { tavernRarities } from '../src/v04/engine/actions';
+import { oldPrices } from './fixtures/oldPrices'; // S3: flatHires is live
 
 /** Recruiting-economy study (docs/36): the simulator's policy hooks are off by default and change nothing when empty. */
 describe('simulator policy hooks', () => {
@@ -20,6 +21,7 @@ describe('simulator policy hooks', () => {
     expect(seen).toBeGreaterThan(0);
   });
   it('hireAt charges the policy price and otherwise hires as the engine does', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     let c = newCompany('hooks-c', 0);
     while (c.monsters.length < 6) c = hireAt({ ...c, gold: 1e6 }, 0); // past the free hires
     c = { ...c, gold: 1000 };

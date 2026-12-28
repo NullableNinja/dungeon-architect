@@ -10,6 +10,7 @@ import { freeClaims, longGoal, nextGoals, nowGoal, todayGoal } from '../src/v04/
 import { AwaySheet, GoalsStrip } from '../src/v04/ui/AwayGoals';
 import type { Act } from '../src/v04/ui/act';
 import { V2_ACTIVE } from './econGate';
+import { oldPrices } from './fixtures/oldPrices'; // S3: flatHires is live
 
 const HOUR = 3_600_000;
 const TODAY = '2026-12-23';
@@ -112,6 +113,7 @@ describe('v0.8 WP-11: goals ladder and one red-dot rule', () => {
   });
 
   it('otherwise Now is the cheapest affordable action, and names the gap when nothing is affordable', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     let c = newCompany('v08-now', 0);
     while (hirePrice(c) === 0) c = hire(c, 0);
     c = { ...c, attributes: { might: 1, grit: 1, hustle: 1, luck: 1, sorcery: 1 } }; // the free first level is taken
@@ -138,6 +140,7 @@ describe('v0.8 WP-11: goals ladder and one red-dot rule', () => {
   });
 
   it('red dots mean only something free to claim', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     const fresh = newCompany('v08-dots', 0);
     expect(freeClaims(fresh, 0, TODAY)).toEqual({ home: false, hire: true, company: false });
     let c = fresh;

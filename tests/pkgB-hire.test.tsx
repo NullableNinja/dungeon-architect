@@ -13,6 +13,7 @@ import { V2_ACTIVE } from './econGate';
 // v0.36.1 (S3): this file tests the legacy Tavern board; Recruit tiers (live from v0.36.1) are tests/s3-recruit-tiers.test.tsx
 import { afterAll as afterAllTiers, beforeAll as pinTiersOff } from 'vitest';
 import { setFeature as setTiers } from '../src/v04/engine/features';
+import { oldPrices } from './fixtures/oldPrices'; // S3: flatHires is live
 pinTiersOff(() => setTiers('recruitTiers', false));
 afterAllTiers(() => setTiers('recruitTiers', null));
 
@@ -39,6 +40,7 @@ describe('Package B bulk hiring (needs R1)', () => {
     });
   }
   it('×10 is all or nothing and says how short you are; vouchers pay first', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     const c = { ...load('8h'), exitVouchers: 2 };
     const poor = { ...c, gold: 300 };
     const p = planHires(poor, '10');
@@ -59,6 +61,7 @@ describe('Package B bulk hiring (needs R1)', () => {
     expect(openDeskCount(r.company)).toBe(0);
   });
   it.skipIf(V2_ACTIVE)('the Tavern shows the rate card and the ×1 / ×10 / Max control; Crew\u2019s Staffing plan opens on Staff every desk', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     const c = load('8h');
     const tavern = renderToStaticMarkup(<HiringBoard company={c} act={act} />);
     expect(tavern).toContain('data-rate-card');

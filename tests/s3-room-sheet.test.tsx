@@ -10,6 +10,7 @@ import { postOf, stationedIn, unstation } from '../src/v04/engine/dungeon';
 import { FILL_BEST_REASON, fillAllReason } from '../src/v04/engine/whyNot';
 import type { Act } from '../src/v04/ui/act';
 import { ManageDrawer, type ManageTarget } from '../src/v04/ui/ManageDrawer';
+import { oldPrices } from './fixtures/oldPrices'; // S3: flatHires is live
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null;
@@ -61,6 +62,7 @@ describe('a room sheet staffs the room in place', () => {
     expect($('[data-staff-undo-line]')!.textContent).toMatch(/^Hired /);
   });
   it('hire for this room says how much gold is missing when short', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     const { c, tile } = start();
     // past the free hires (a bigger payroll, every one posted in the Heart), with no gold
     const pad = Array.from({ length: 6 }, (_, i) => ({ ...c.monsters[0]!, uid: `m:pad${i}` }));

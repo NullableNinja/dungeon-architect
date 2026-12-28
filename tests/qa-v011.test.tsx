@@ -13,6 +13,7 @@ import { HIRE_COOLDOWN_MS, HiringBoard } from '../src/v04/ui/TavernScreen'; // v
 // v0.36.1 (S3): this file tests the legacy Tavern board; Recruit tiers (live from v0.36.1) are tests/s3-recruit-tiers.test.tsx
 import { afterAll as afterAllTiers, beforeAll as pinTiersOff } from 'vitest';
 import { setFeature as setTiers } from '../src/v04/engine/features';
+import { oldPrices } from './fixtures/oldPrices'; // S3: flatHires is live
 pinTiersOff(() => setTiers('recruitTiers', false));
 afterAllTiers(() => setTiers('recruitTiers', null));
 
@@ -37,6 +38,7 @@ function Live({ start }: { start: CompanyState }) {
 
 describe('QA 61 #2: a free hire says it is free, and what the next one costs', () => {
   it('with one free hire left, every free card reads "Hire · Free" and names the next price', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     const c = staffed('qa61-free', TUNING.freeHires - 1, 0);
     const freeLeft = TUNING.freeHires - c.monsters.length;
     expect(freeLeft).toBe(1); // the audit's case: four on staff, one free hire left
@@ -53,6 +55,7 @@ describe('QA 61 #2: a free hire says it is free, and what the next one costs', (
     }
   });
   it('with free hires to spare there is no next-price note; with none left the price is plain', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     const spare = staffed('qa61-spare', 0, 0); // more free hires left than cards on the board
     mount(<HiringBoard company={spare} act={() => {}} />);
     expect(cards().length).toBeLessThanOrEqual(TUNING.freeHires);

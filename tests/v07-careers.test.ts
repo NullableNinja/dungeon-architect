@@ -15,6 +15,7 @@ import { buildCrew, careerBattle } from '../src/v04/engine/shift';
 import { hireCostFor } from '../src/v04/engine/roster';
 import { pickCareers } from '../src/v04/engine/simulate';
 import { MONSTER_IDS, type ClassId, type MonsterInstance, type Stats } from '../src/v04/engine/types';
+import { oldPrices } from './fixtures/oldPrices'; // S3: flatHires is live
 
 const MODS: BattleMods = { lifesteal: 0, thorns: 0, doubleStrike: 0, shieldStart: 0, executeBelow: 0, reviveCharges: 0, reviveHpPct: 0 };
 const grunt = (over: Partial<MonsterInstance> = {}): MonsterInstance => ({ uid: 'm:1', type: 'goblin_grunt', level: 1, xp: 0, gear: {}, ...over });
@@ -124,6 +125,7 @@ describe('v0.7 career paths', () => {
     expect(shielded.events.find(e => e.kind === 'damage' && e.target === 'crew:0')!.hp[0]).toBe(1000);
   });
   it('dungeon-scope careers: traps, upgrade costs and a capped hire discount', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     let c = { ...newCompany('dungeon'), gold: 1e9 };
     c = withMonster(c, { level: 10, career: 'safety_inspector' });
     const d = dungeonOf(c, 1);

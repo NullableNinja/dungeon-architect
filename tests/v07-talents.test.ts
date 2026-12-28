@@ -10,6 +10,7 @@ import { simulateBattle, type BattleMods, type Combatant } from '../src/v04/engi
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { BRANCHES, BRANCH_IDS, NODES_PER_BRANCH, buyTalent, nextTalentCost, talentBonus, talentCost, talentsOwned, type Talents } from '../src/v04/engine/talents';
 import type { BoardTile } from '../src/v04/engine/dungeon';
+import { oldPrices } from './fixtures/oldPrices'; // S3: flatHires is live
 
 const H = 3_600_000;
 const withTalents = (c: CompanyState, t: Partial<Talents>): CompanyState => ({ ...c, talents: { ...c.talents, ...t } });
@@ -73,6 +74,7 @@ describe('effects', () => {
 
 describe('wired into the formulas', () => {
   it('discounts hiring and building', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     const c = withTalents({ ...newCompany('w'), gold: 1e9 }, { hr: 10, operations: 10 });
     const staffed = { ...c, monsters: [...c.monsters, ...c.monsters.map(m => ({ ...m, uid: `${m.uid}x` }))] };
     expect(hirePrice(staffed)).toBe(Math.round(hireCost(6) * 0.5));

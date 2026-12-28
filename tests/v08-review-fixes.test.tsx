@@ -23,6 +23,7 @@ import { announceUnlocks, baselineUnlocks, isEarned, isUnlocked, pendingAnnounce
 import { HomeScreen } from '../src/v04/ui/HomeScreen';
 import { lazyScreen } from '../src/v04/ui/lazyScreens';
 import type { Act } from '../src/v04/ui/act';
+import { oldPrices } from './fixtures/oldPrices'; // S3: flatHires is live
 
 const act: Act = () => {};
 const H = 3_600_000;
@@ -35,6 +36,7 @@ const firstWin = (seed = 'review-x') => stampInterim(finishRaid(startRaid(newPla
 
 describe('I-1: no temps, talents or mergers before their department opens', () => {
   it('Auto-continue after the first win calls no temps while the Temp Agency is closed', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     const won = firstWin();
     expect(won.lastOutcome?.won).toBe(true);
     expect(isUnlocked(won, 'temp_agency')).toBe(false);

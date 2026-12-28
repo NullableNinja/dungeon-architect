@@ -45,6 +45,7 @@ import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarter
 // v0.36.1 (S3): this file tests the legacy Tavern board; Recruit tiers (live from v0.36.1) are tests/s3-recruit-tiers.test.tsx
 import { afterAll as afterAllTiers, beforeAll as pinTiersOff } from 'vitest';
 import { setFeature as setTiers } from '../src/v04/engine/features';
+import { oldPrices } from './fixtures/oldPrices'; // S3: flatHires is live
 pinTiersOff(() => setTiers('recruitTiers', false));
 afterAllTiers(() => setTiers('recruitTiers', null));
 beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
@@ -270,6 +271,7 @@ describe('R-051: Show all features reveals screens without changing rules', () =
     expect(redTapeOpen(cleared(fresh, 2))).toBe(true);
   });
   it('Auto-continue calls no temps before the Temp Agency is earned', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     const won = finishRaid(startRaid(autoStaff(base('r051-t'), 1), 1), true);
     const next = autoContinuePrep(showAll({ ...won, lastOutcome: null }), 1);
     expect(tempCount(dungeonOf(next, 1), next)).toBe(0);
@@ -393,6 +395,7 @@ describe('R-012: Free only where it is free, and a Company badge for free traini
   // QA 61 #2 (docs/audits/61_QA_V011.md) superseded the label: tapping any free card spends the free hire, so each one says
   // "Hire · Free" and, when it is the last free hire, what the next hire costs (tests/qa-v011.test.tsx).
   it('every free card says Free; with one free hire left each also says it is the last one', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     const c0 = base('r012');
     // One free hire left (TUNING.freeHires is 5): four on staff.
     const c: CompanyState = { ...c0, monsters: [...c0.monsters, { ...c0.monsters[0]!, uid: 'm:extra' }].slice(0, 4), gold: 0 };

@@ -16,7 +16,8 @@ import { MAX_RANK } from '../../engine/data';
 import { reviewRaids } from '../../engine/data05';
 import { CORES } from '../../engine/types';
 import { envelopesHeld } from '../../engine/boardMeeting';
-import { autoMergeMonsters, breakRoom, autoStaff } from '../../engine/staffing';
+import { autoMergeMonsters, breakRoom, autoStaff, deskWaiting } from '../../engine/staffing';
+import { featureOn } from '../../engine/features';
 import { dungeonOf, emptyDesks } from '../../engine/dungeon';
 import { CAREER_UNLOCK_LEVEL } from '../../engine/careers';
 import { isUnlocked, opensAtLabel, previewOnly, type FeatureId } from '../../engine/unlocks';
@@ -126,7 +127,8 @@ export const HUB: readonly HubDef[] = [
       const empty = c.raid?.dungeon === front.n ? 0 : emptyDesks(dungeonOf(c, front.n), c);
       const merges = c.raid || !isUnlocked(c, 'merging') ? 0 : safe(() => autoMergeMonsters(c).merges.length, 0);
       const careers = isUnlocked(c, 'careers') ? c.monsters.filter(m => !m.career && m.level >= CAREER_UNLOCK_LEVEL).length : 0;
-      const candidates = c.tavern.candidates.length, freeHire = candidates > 0 && hirePrice(c) === 0;
+      // S3 flatHires: commons are always free, so a free hire counts only while a desk waits for it (else it is refused).
+      const candidates = c.tavern.candidates.length, freeHire = candidates > 0 && hirePrice(c) === 0 && (!featureOn('flatHires') || deskWaiting(c));
       // The lead's order: Post idle first, then a hire, then mergers and careers, then the Temp Agency.
       const action: HubAction | null = idle > 0 && empty > 0 ? { kind: 'run', label: 'Post idle', price: 'Free', run: x => autoStaff(x, frontierOf(x).n), sound: 'tap' }
         : freeHire ? hire('Hire', 'Free')

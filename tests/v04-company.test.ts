@@ -12,6 +12,7 @@ import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { validateContent, parseContentFile, CONTENT, PLACEHOLDER } from '../src/v04/engine/content';
 import { CORES } from '../src/v04/engine/types';
 import { V2_ACTIVE } from './econGate';
+import { oldPrices } from './fixtures/oldPrices'; // S3: flatHires is live
 
 const rich = (c: CompanyState, gold = 1e9, souls = 1e9): CompanyState => ({ ...c, gold, souls });
 function playRaid(c: CompanyState): CompanyState {
@@ -77,6 +78,7 @@ describe('company attributes and ranks', () => {
 
 describe('tavern', () => {
   it('hires a candidate, raises the next price and stations the hire at an open post', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     let c = rich(newCompany('hire'), 1000);
     const before = c.monsters.length;
     c = hire(c, 0);

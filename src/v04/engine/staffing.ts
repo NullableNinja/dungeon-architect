@@ -115,7 +115,10 @@ export function relocateTeam(c: CompanyState, from: number, to: number, now: num
 export function autoContinuePrep(c: CompanyState, n: number): CompanyState {
   if (c.raid) return c;
   let next = c;
-  for (let guard = 0; guard < 10; guard++) {
+  // S3 flatHires: commons are always free, so a brand-new dungeon with nobody posted is left for Bring your stars (GO's
+  // post-clear step reads it empty) rather than filled with free commons here.
+  const fresh = featureOn('flatHires') && c.dungeons.some(d => d.n === n) && !stationedIn(dungeonOf(c, n)).some(uid => c.monsters.some(m => m.uid === uid));
+  for (let guard = 0; guard < 10 && !fresh; guard++) {
     const free = next.tavern.candidates.findIndex((type, i) => hireCostFor(next, type, tavernRarities(next)[i]) === 0);
     if (free < 0) break;
     try { next = hire(next, free); } catch { break; } // S3 flatHires: a free common needs an open desk, so this stops there

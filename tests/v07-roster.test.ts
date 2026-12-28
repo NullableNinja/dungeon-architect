@@ -206,6 +206,7 @@ describe('v0.7 tavern tiers and rarity', () => {
     expect(tally.epic! / n).toBeLessThan(0.07);
   });
   it('prices hires by rarity ×1 / ×2 / ×4 / ×8', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     expect([RARITY_HIRE_MULT.common, RARITY_HIRE_MULT.uncommon, RARITY_HIRE_MULT.rare, RARITY_HIRE_MULT.epic]).toEqual([1, 2, 4, 8]);
     const c = { ...newCompany('price'), monsters: Array.from({ length: 8 }, (_, i): MonsterInstance => ({ uid: `m:${i}`, type: 'goblin_grunt', level: 1, xp: 0, gear: {} })) };
     expect(hireCostFor(c, 'goblin_grunt')).toBe(hireCost(8));
@@ -355,6 +356,7 @@ describe('v0.7 promotion by merge', () => {
 });
 
 import { promoteMonster as promoteForPost } from '../src/v04/engine/roster';
+import { oldPrices } from './fixtures/oldPrices'; // S3: flatHires is live
 it('promotion: the kept employee takes over a donor post instead of leaving a hole', () => {
   const base = newCompany('heir');
   const t = base.monsters[0]!.type;

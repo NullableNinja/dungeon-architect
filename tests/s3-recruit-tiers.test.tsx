@@ -29,6 +29,7 @@ import { promoteDonors, promotePreview } from '../src/v04/engine/roster';
 import { dismissOutcome, finishRaid, startRaid } from '../src/v04/engine/raid';
 import { autoMergeMonsters } from '../src/v04/engine/staffing';
 import { rarityIndex } from '../src/v04/engine/recruit';
+import { oldPrices } from './fixtures/oldPrices'; // S3: flatHires is live
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 afterEach(() => { setFeature('recruitTiers', null); document.body.innerHTML = ''; });
@@ -50,6 +51,7 @@ describe('the tier table (data for E1/Q2)', () => {
     expect(RECRUIT_TIERS.filter(t => t.way === 'events').map(t => t.line)).toEqual(['Events only', 'Events only']);
   });
   it('quotes: common keeps for the cheapest hire (1.0×, the lead after Q2) at level 1; uncommon at the common price; rare/epic at today’s price, +2/+4 levels, with souls', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     const c = board(), type = c.tavern.candidates[0]!, base = recruitLevel(c, 'tavern');
     expect(tierQuote(c, 0)).toEqual({ tier: 'common', gold: Math.round(hirePrice(c) * 1), souls: 0, level: 1, forSale: true });
     expect(tierQuote(c, 1)).toEqual({ tier: 'uncommon', gold: hireCostFor(c, type, 'common'), souls: 0, level: base, forSale: true });
@@ -186,6 +188,7 @@ describe('free trial shifts (commons)', () => {
     expect(trialsOf(bad)).toEqual([{ uid: c.monsters[1]!.uid, fee: 5, raids: 0 }]);
   });
   it('the board: a common card says Try free; a trial lists Keep and Send home', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     setFeature('recruitTiers', true);
     const start = board();
     const live = { c: start };

@@ -28,6 +28,8 @@ import { overlays } from '../src/v04/ui/shell/overlay';
 import type { NavTarget } from '../src/v04/ui/rooms';
 import type { Act } from '../src/v04/ui/act';
 import { setFeature } from '../src/v04/engine/features';
+import { hirePrice } from '../src/v04/engine/actions';
+import { deskWaiting } from '../src/v04/engine/staffing';
 import { takeRemodelRequest } from '../src/v04/ui/town/requests';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -179,7 +181,9 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
       if (h.id === 'noticeboard') { expect(h.badge).toBe(noticesSummary(c, now, TODAY).waiting); expect(h.status).toBe(noticesSummary(c, now, TODAY).line); continue; } // S6's own count
       const home = HUB.find(x => x.id === h.id)!.home;
       const homeTodo = home ? todoOf(facadeOf(BUILDINGS.find(b => b.id === home)!, c, now, TODAY)) : 0;
-      expect(h.badge, h.id).toBe(homeTodo + h.links.reduce((n, l) => n + l.todo, 0));
+      // The Mixer's own to-do: a free hire with a desk waiting for it (flatHires: commons are always free).
+      const freeHire = h.id === 'mixer' && c.tavern.candidates.length > 0 && hirePrice(c) === 0 && deskWaiting(c) ? 1 : 0;
+      expect(h.badge, h.id).toBe(homeTodo + freeHire + h.links.reduce((n, l) => n + l.todo, 0));
     }
   });
   it('the one-tap actions: Defend / Resume on Dungeons (Collect a chip, never the primary), Equip best, Level up best or Train ×Max, Claim', () => {

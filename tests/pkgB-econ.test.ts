@@ -9,6 +9,7 @@ import { EXIT_INTERVIEW } from '../src/v04/engine/data07';
 import { RAID, incomePerHour } from '../src/v04/engine/data05';
 import { backOfficeRate, frontierDesks, hireCostFor, promoteMonster, promoteDonors } from '../src/v04/engine/roster';
 import { V2_ACTIVE } from './econGate';
+import { oldPrices } from './fixtures/oldPrices'; // S3: flatHires is live
 
 /**
  * Package B "Lite + R6" (docs/proposals/pkg-B §9, B2 §6; the 4-seed guard run in docs/44 §8): R1 back-office hiring at 3% of a pot (B2: 5%),
@@ -24,6 +25,7 @@ const sixty = (c: CompanyState) => Array.from({ length: 60 }, (_, k) => hireCost
 describe('Lite + R6 rules', () => {
   const c8 = load('8h');
   it.skipIf(V2_ACTIVE)('R1: past the frontier\u2019s desks a hire is back-office, flat (8 h: 315 → 107; 60 commons 256,922 → 6,420)', () => {
+    oldPrices(); // the old price ladder: flatHires off for this test
     expect(ECON.liteR6).toBe(true);
     expect(frontierDesks(c8)).toBe(17);
     expect(hirePrice(c8)).toBe(107);

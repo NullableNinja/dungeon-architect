@@ -46,6 +46,7 @@ describe('flatHires: hire costs by rarity, flat', () => {
     for (const { c, mult } of mults) for (const r of RARITIES) expect(hireCostFor(c, type, r, 99)).toBe(Math.round(FLAT_HIRE[r] * mult));
   });
   it('off: today’s prices, byte for byte, which still grow with head count', () => {
+    setFeature('flatHires', false); // live since the flip: off is the override
     const c = save('8h'), type = 'goblin_grunt' as const;
     expect(hireCostFor(c, type, 'common', 400)).toBeGreaterThan(hireCostFor(c, type, 'common', 6));
   });
@@ -136,6 +137,7 @@ describe('flatHires: Refill desks · Free', () => {
     }
   });
   it('off: nothing (no plan, no change)', () => {
+    setFeature('flatHires', false);
     const { c, n } = holes('8h', 3);
     expect(planRefill(c, n)).toEqual({ posted: 0, hires: 0 });
     expect(refillDesks(c, n).company).toBe(c);

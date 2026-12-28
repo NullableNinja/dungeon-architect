@@ -16046,3 +16046,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - marcus.ts takes Q2's side with H1's seedBuildings. Entry JS 564,124 (+499).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,654 passed, 0 failed on the second run (first run 1 v10-navigation load flake); e2e 380 passed, 1 failed (s2-taps-clear); a11y ×3 63 passed. raid-room:81 is still intermittent under load (3 in 5 right after a11y, 0 in 30 after), reported to S2. [Work log](worklogs/claude/20261228-claude-v1-i1-081.md).
 
+
+<!-- change: 20261228-claude-v1-s3-071 -->
+### 20261228-claude-v1-s3-071 — `flatHires` goes live (I1 round 77, the lead's flip): the switch, both LIVE lists, two real fixes, the Handbook, legacy tests pinned
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3), I1's request. Based on claude/v1-ui ff614c9b plus claude/v1-build 6d286fe8 (merged; ledger-only conflicts). I1's S7 fd5e706b and Q2 44c30fe0 were not on the remote and are not included.
+  - `flatHires: true` (features.ts); 'flatHires' added to the LIVE lists in tests/v1-features.test.ts and tests/e2e/session.mjs.
+  - Two behaviour fixes found by the flip:
+    - Auto-continue (`autoContinuePrep`, staffing.ts) no longer fills a brand-new, unstaffed dungeon with free commons. It stays empty for Bring your stars, which GO's post-clear step reads empty (v08-qol).
+    - The Mixer's Town card (`hub.ts`) counts a free hire, and offers "Hire · Free", only while a desk waits for it. Commons are always free, and a free hire with no desk is refused (v1-town badge).
+  - The Handbook's Monster Mixer page now states the flat prices (391 of 420 characters).
+  - Tests of the old price ladder call `oldPrices()` (new tests/fixtures/oldPrices.ts: flatHires off for that test only) in 20 cases across 14 files. s3-free-hires' two "off:" cases set the switch off.
+- Evidence: tsc 0. Vitest: 4,647 passed, 7 failed, the 7 being I1's list for their owners: h1-post-clear ×3, h1-ready-next ×3 (H1) and v1-intro-pip ×1 (E6). E2e phone: 61 passed, 1 skipped (crew, dungeons-first, a11y:23, first-session, qa-v011, pkga, town, tabs, nav-depth, h1-raid-loop-guard, staffing-drag). [Work log](worklogs/claude/20261228-claude-v1-s3-071.md).
