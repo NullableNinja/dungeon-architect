@@ -10810,6 +10810,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-113 -->
+### 20261228-claude-demo1-113 — v0.36.10: I1 round 71 (9049ca36: H1 h1-051, S5 26be0548) on v0.36.9 live (612821ac); version 0.36.10
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On 5d93a468, fast-forwarded to the release branch's 612821ac (v0.36.9's live record).
+- Merged I1 9049ca36: H1 f7c005ad (h1-051: Bring your stars behind flatHires, refilling through S3's refillDesks) and S5 26be0548 (the inert token-motion module; the site-visit spec fix, already here). I1's fix-up is included: main.tsx drops S3's refill registration, and tests/s3-bring-stars follows h1-051. Only the ledger conflicted.
+- Not in: S2 2b03fed1 (I1 held it for full-load board-spec flakes); S7's townCompact:true (not pushed).
+- Checks:
+  - source and tests identical to 9049ca36 except demo1-109's raid-room tap fix;
+  - no file deleted;
+  - ledger ids of 612821ac and 9049ca36 present;
+  - work-log links 2038, 0 missing.
+- Version 0.36.9 → 0.36.10.
+- Evidence: tsc 0. Gates are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-113.md).
+
 <!-- change: 20261228-claude-demo1-112 -->
 ### 20261228-claude-demo1-112 — v0.36.9 (the lead's candidate): v0.36.8 + I1 round 70 (5d9dcf63) + S5's site-visit flake fix (26be0548); version 0.36.9
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). Local branch v0369b-wip on ea0f5edd (v0.36.8). The lead's order: build the candidate on I1 round 70, which carries E6 c6e7f7f2 (supersedes 7b700ca3: the b0.pip trim, the post-clear order, no grant), S3 aeac150c (the Bring your stars button and refill hook, behind flatHires), H1 2a9f34bb, S2 03fa8e67, K1 3890ae53, S6 a66c218c and I1's i1-072 Expand registration. The first v0.36.9 build (f43ff0e3, demo1-111 there) is the fallback.
@@ -15456,6 +15469,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; vitest 4590 passed, 0 failed (one earlier run had 2 load-timing failures in v10-navigation that passed alone 22/22 twice and on the rerun); LONG_GUARDS 62/62; G3 default and best-forward with flatHires on, 4 passed and 1 todo each; e2e 318 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-051.md).
 
+<!-- change: 20261227-claude-v0367-live-001 -->
+### 20261227-claude-v0367-live-001 — v0.36.7 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.7 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages acc764fe (bundle index-T0D15Sks.js) after 70 s. Live phone smoke: 135 passed .
+
+<!-- change: 20261227-claude-v0369-live-001 -->
+### 20261227-claude-v0369-live-001 — v0.36.9 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.9 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 5cf2bbc4 (bundle index-kt1560Dy.js) after 80 s. Live phone smoke: 135 passed .
+
 <!-- change: 20261228-claude-v1-i1-075 -->
 ### 20261228-claude-v1-i1-075 — I1: H1 f7c005ad (h1-051: Bring your stars behind flatHires, refilling directly) and S5 26be0548 merged; S3's registerStarRefill hook removed; S2 2b03fed1 held for flaky board e2e
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
@@ -15630,3 +15653,4 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - S2's Best-fix wrap rule restored (s2-incident-fit). i1-overlay-exits covers 7 overlays × 3 exits. Entry JS 562,345 (−105). All CSS 152,477 (−142).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,631 passed, 0 failed; e2e phone + small + small740 356 passed, with the 7 failures fixed (24/24 on rerun), 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-077.md).
+
