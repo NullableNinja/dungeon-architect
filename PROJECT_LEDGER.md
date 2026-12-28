@@ -16046,3 +16046,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v03612-live-001 — v0.36.12 verified live
 - Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.12 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 20f3ec4a (bundle index-Vdq4ixae.js) after 90 s. Live phone smoke: 135 passed .
+
+<!-- change: 20261228-claude-demo1-119 -->
+### 20261228-claude-demo1-119 — v0.36.13: demo1-118 + I1 round 76 (ff614c9b: S2 5d149fb2 s2-070, Q2 edc409db) + v0.36.12 live record (b2d53a31)
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1).
+- Merged I1 round 76 and the release branch b2d53a31 onto demo1-118. Ledger-only conflicts: both sides kept, duplicates dropped, every parent block identical. No parent file deleted. Version stays 0.36.13.
+- Evidence: [Work log](worklogs/claude/20261228-claude-demo1-119.md).
+
