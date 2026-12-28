@@ -101,3 +101,20 @@ describe('the Bring your stars button', () => {
     if (c.monsters.length > 3) expect(starsLine(c, c.monsters.slice(0, 4).map(m => m.uid))).toMatch(/ and 2 more$/);
   });
 });
+
+describe('freeCommonPower (the lead\'s ruling: a star must beat a free common)', () => {
+  it('matches the strongest common the refill would hire, needs no desk, and is 0 with the switch off', async () => {
+    const { freeCommonPower } = await import('../src/v04/engine/refill');
+    setFeature('flatHires', false);
+    expect(freeCommonPower(c)).toBe(0);
+    setFeature('flatHires', true);
+    const p = freeCommonPower(c);
+    expect(p).toBeGreaterThan(0);
+    const { monsterPower } = await import('../src/v04/engine/staffing');
+    registerStarRefill(refillStarDesks);
+    const after = bringStars(c, 2, NOW);
+    const hired = after.monsters.filter(m => !c.monsters.some(x => x.uid === m.uid));
+    expect(hired.length).toBeGreaterThan(0);
+    expect(Math.max(...hired.map(m => monsterPower(after, m)))).toBeLessThanOrEqual(p);
+  });
+});

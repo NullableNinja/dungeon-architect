@@ -15262,3 +15262,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - S3 restores `refillStarDesks` (engine/refill.ts) and main.tsx's registration before the first render while `flatHires` is on, both as in s3-065.
   - tests/s3-bring-stars.test.tsx registers it again; the first case keeps flatHires on, which H1 asked for.
 - Evidence: tsc 0; vitest 4,597 passed, 0 failed; e2e 26 passed, 1 skipped. refill.ts is its own 1.31 kB chunk again; entry 561,249 gzip -9. [Work log](worklogs/claude/20261228-claude-v1-s3-067.md).
+
+<!-- change: 20261228-claude-v1-s3-068 -->
+### 20261228-claude-v1-s3-068 — `freeCommonPower(c)` (engine/refill.ts) for the lead's ruling that a star must beat a free common
+- Date: 2026-12-28 UTC. Actor: Claude (stream S3), for H1's h1-053.
+  - New `freeCommonPower(c)`: the power of the strongest free common right now, from the board's free recruits and every common type at today's recruit level. It probes without hiring, so it needs no open desk, and it is 0 with `flatHires` off.
+  - refill.ts stays lazy, so H1 reaches it through a registered hook.
+- Evidence: tests/s3-bring-stars.test.tsx (8): the refill's hires never beat it. tsc 0; vitest 4,598 passed, 0 failed. Engine-only (lazy chunk), so no e2e change. [Work log](worklogs/claude/20261228-claude-v1-s3-068.md).

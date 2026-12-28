@@ -5,10 +5,10 @@
  * desks are their only limit; a temp's desk counts as empty (a real hire takes it).
  */
 import type { CompanyState } from './company';
-import { hireUnplaced, tavernRarities } from './actions';
+import { hireUnplaced, tavernOffers, tavernRarities } from './actions';
 import { dungeonOf, stationedIn } from './dungeon';
 import { featureOn } from './features';
-import { hireCostFor } from './roster';
+import { hireCostFor, recruitLevel } from './roster';
 import { deskCount, monsterPower, staffAll } from './staffing';
 import { COMMON_MONSTER_IDS, type MonsterId } from './types';
 
@@ -82,4 +82,20 @@ export function refillStarDesks(c: CompanyState, dungeons: number[]): CompanySta
   let next = c;
   for (const n of [...dungeons].sort((a, b) => b - a)) next = refillDesks(next, n).company;
   return next;
+}
+
+/**
+ * The strongest free common's power right now: the board's free recruits and every common type, at today's recruit
+ * level, without hiring (so no desk is needed). 0 with flatHires off. The lead's ruling for H1's bringStars: a star
+ * must beat this. Lazy like the rest of this file, so H1 reaches it through a registered hook.
+ */
+export function freeCommonPower(c: CompanyState): number {
+  if (!featureOn('flatHires')) return 0;
+  const level = recruitLevel(c, 'tavern'), r = tavernRarities(c), offers = tavernOffers(c);
+  const probe = (m: CompanyState['monsters'][number]) => monsterPower({ ...c, monsters: [...c.monsters, m] }, m);
+  const base = { uid: 'm:probe', level, xp: 0, gear: {} };
+  let best = 0;
+  c.tavern.candidates.forEach((type, i) => { if (hireCostFor(c, type, r[i]) === 0) best = Math.max(best, probe({ ...base, ...offers[i], type, rarity: r[i] })); });
+  for (const type of COMMON_MONSTER_IDS) best = Math.max(best, probe({ ...base, type, rarity: 'common' }));
+  return best;
 }
