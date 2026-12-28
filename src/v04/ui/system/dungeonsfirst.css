@@ -74,7 +74,13 @@
 /* the Now row (the one best action) and the tools as chips under the board (S2, six buildings) */
 .df-home .v1p-desk-row { display: flex; align-items: stretch; gap: var(--s1); }
 .df-home .v1p-desk-row > .v8-goal { flex: 1 1 auto; min-width: 0; }
+/* S6: the page's main action (Replay) sits above this row, never in it. The row still scrolls sideways: wrapping it took the
+   board under its 55% board-first share (lead to rule: wrap, or a More chip, or the guard). */
 .s2-dchips { display: flex; gap: var(--s1); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 2px; }
+.dr-replay { margin: var(--s1) 0; }
+.dr-choice { display: grid; gap: var(--s2); }
+.dr-choice .k-btn-label { white-space: normal; }
+.dr-cost { margin: 0; color: var(--ds-text-2); font: 600 var(--t-body)/1.35 var(--f-body); }
 .s2-dchips::-webkit-scrollbar { display: none; }
 .s2-dchips > button { position: relative; flex: none; display: grid; align-content: center; min-height: var(--tap); max-width: 168px; margin: 0; padding: 2px var(--s2); border: 0; border-radius: var(--r-card);
   background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-btn); font: 900 var(--t-body)/1.15 var(--f-body); text-align: start; white-space: nowrap; cursor: pointer; }

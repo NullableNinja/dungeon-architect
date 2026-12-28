@@ -22,12 +22,18 @@ export const introTarget = (target: CoachTarget): { 'data-intro': CoachTarget } 
 export const ROOM_COACH_IDS: Partial<Record<CoachTarget, readonly string[]>> = {
   roll: ['raid.roll'],
   speed: ['battle.speed', 'raid.speed'],
-  auto: ['raid.autopilot'],
+  auto: ['raid.autopilot'], // the dock's mode chip (also `[data-raid-mode-chip]`); never the battle's Speed button
   'boss-room': ['raid.boss-room', 'raid.alarm'],
   battle: ['battle.teams'],
   'trap-tile': ['raid.trap'],
   fork: ['raid.fork'],
 };
+/**
+ * S5 (the lead, E6's first-run package b): marks on the raid board's own controls. They show only on the board: never
+ * while a battle is up (its overlay has a Speed button where the dock's Autopilot chip sits, and the ring latched onto
+ * it), and only while the control is the top element at its centre (nothing covers it).
+ */
+export const BOARD_ONLY_TARGETS: readonly CoachTarget[] = ['auto'];
 /** The CSS selectors of a target, in priority order (the layer tries each in turn). */
 /** Other `data-intro` names a target still answers to (renamed targets keep their old anchors working). */
 export const INTRO_ALIASES: Partial<Record<CoachTarget, readonly CoachTarget[]>> = { 'town-mixer': ['town-tavern'] };
