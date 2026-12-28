@@ -410,6 +410,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
 
   // I1 (C9) / the lead: a toast never hides the HUD; in the raid it sits just above the GO bar (raidHud.css), so nothing is measured.
   const battleUp = settled && r.stage === 'battle' && !!r.battle; // v1.0 QA V1-04: the screen under the battle overlay is skipped (v05.css)
+  const fightBeat = phase.kind === 'pause' && r.stage === 'battle'; // S5 (S2's item 5): the beat before a room fight: the party braces on the board
   const narration = <NarrationStrip r={r} entry={(phase.kind === 'dice' && diceTurn.current === r.log.at(-1)?.turn) || phase.kind === 'hop' ? r.log.at(-2) : r.log.at(-1)} fresh={popup?.key ?? null} kind={popup?.kind ?? r.log.at(-1)?.kind ?? 'start'} />; // S5: the ticker's fallback and its between-events line
   const autoChip = hidden.autopilot ? <span className="s2-dock-gap" /> : <RaidModeChip label={AUTOPILOT.find(a => a.id === autopilot)!.label} auto={level > 0} open={modeOpen} onOpen={() => setModeOpen(true)} fresh={!!hidden.autoNew} />;
   const rollButton = <button type="button" className={`v5-roll s2-roll k-btn k-btn--primary ${phase.kind === 'dice' ? 'rolling' : ''}`} /* K1 kit primary (the class v5-roll stays for the coach and the dice hold) */ data-coach="raid.roll" data-intro="roll" data-starting={starting || undefined} disabled={!settled || r.stage !== 'roll'} {...hold} onClick={() => { handRoll.current = true; roll(); }}>{/* v1.0 W5 R-034: named by its visible text */}
@@ -448,12 +449,12 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
     <div className="v5-board-wrap" data-coach="raid.board">
       {/* while a modal card is up over it (the first-raid card, the Big Call), the board under it is inert: no hidden targets under the card (axe target-size) */}
       <div className="s2-board-host" inert={cardUp || big || battleUp ? true : undefined}>{/* DEMO-1 (a11y:251 flake): nothing under the fight takes focus or counts as a target, even while its overlay animates in */}
-      {!boardReady ? <div className="v5-board-viewport" aria-hidden="true" /> : <BoardStage company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
+      {!boardReady ? <div className="v5-board-viewport" aria-hidden="true" /> : <BoardStage company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop', brace: fightBeat, pace: speed }}
         reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo} hope={hope} callout={callout}
         onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} tileDecor={stickerDecor}
         choices={boardNudge ?? undefined} onChoice={boardNudge ? chooseOnBoard : undefined} forkTags={boardForkTags} /* S2 × S7 (docs/96): decisions on the board */
-        moving={phase.kind === 'dice' || phase.kind === 'hop'} /* the lead: one focus at a time while the roll resolves */ />}
+        moving={phase.kind === 'dice' || phase.kind === 'hop' || fightBeat} /* the lead: one focus at a time while the roll resolves (S5: and the beat before a fight) */ />}
       </div>
       <RaidOverlaySlot company={company} />{/* S2: E3's event tiles draw here, over the diorama */}
       {phase.kind === 'dice' && <RaidDie key={`${r.turn}:${phase.value}`} value={phase.value} speed={speed} hand={phase.hand} />}{/* Package D §8 (was v1 juice R-009's DiceTumble) */}

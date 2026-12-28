@@ -15223,3 +15223,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-062 -->
 ### 20261228-claude-v1-s2-062 — S2 (lead): camera fit (the board's near edge holds the stage's bottom, live and calm); a badge never covers a posted monster's face; captures retaken; the Statement no longer suggests Relocate team
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2). Board art and geometry unchanged. HomeScreen's own Relocate button (S7) flagged. [Work log](worklogs/claude/20261228-claude-v1-s2-062.md).
+
+<!-- change: 20261228-claude-v1-s5-083 -->
+### 20261228-claude-v1-s5-083 — S5 (S2's item 5): the raid board's token motion is live: a hop arc with a landing squash, the lap's sink and drop-in, a brace before a room fight, paper dust on landing (lazy; no CSS growth)
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Call sites in S2's BoardStage and RaidView, marked S5 (S2 agreed the hook).
+- typecheck 0; vitest 4,599 passed, 0 failed; e2e phone 15 passed; entry +314, all JS +1,380, CSS +0. [Work log](worklogs/claude/20261228-claude-v1-s5-083.md).
