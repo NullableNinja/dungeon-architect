@@ -15904,3 +15904,98 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - dungeonsfirst.css keeps v1-ui's settled rules; s3-bring-stars takes H1's (refill hook registered). Entry JS 563,625 (+81).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,652 passed, 0 failed; e2e 380 passed, 1 failed (raid-room:81, S2's, 1 in 5 alone, reported); a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-080.md).
+
+<!-- change: 20261227-claude-v1-q2-074 -->
+### 20261227-claude-v1-q2-074 — Q2: v0.36.1 demo-set gate config (tools/sim/vitest.demo.config.ts, Q2_DEMO=1); runs on claude/v1-demo 970ae882 in progress
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On a35ba21a.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-074.md).
+
+<!-- change: 20261227-claude-v1-q2-075 -->
+### 20261227-claude-v1-q2-075 — Q2: v0.36.1 demo-set gate: ladder 21/21, two-sides+tiers green after an explicit switch-off fix; full-suite failures triaged as pinned
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-075.md).
+
+<!-- change: 20261227-claude-v1-q2-076 -->
+### 20261227-claude-v1-q2-076 — Q2: v0.36.1 demo-set gate complete: economy LONG 175/175 green; no real balance problem
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-076.md).
+
+<!-- change: 20261227-claude-v1-q2-077 -->
+### 20261227-claude-v1-q2-077 — Q2: merge claude/v1-build f2e33a87 (v0.36.0) into v1-q2
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-077.md).
+
+<!-- change: 20261227-claude-v1-q2-078 -->
+### 20261227-claude-v1-q2-078 — Q2: building levels (doc 92): study, pot-priced cost and timer proposal, fast guards; LONG GO-path guard waits for H1
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-078.md).
+
+<!-- change: 20261227-claude-v1-q2-079 -->
+### 20261227-claude-v1-q2-079 — Q2: building levels "not free" guard (no level affordable by half its requirement's time past Lv 2); Clear 3–4 Lv 3 pots raised
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-079.md).
+
+<!-- change: 20261227-claude-v1-q2-080 -->
+### 20261227-claude-v1-q2-080 — Q2: demo-set setup adds acts (missed in Q2-074); gate rerun on v1-demo 3b9b5d1b in progress; E6 778ef09e OK'd
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-080.md).
+
+<!-- change: 20261227-claude-v1-q2-081 -->
+### 20261227-claude-v1-q2-081 — Q2: v0.36.1 gate rerun with acts on (v1-demo 3b9b5d1b): econ 175/175, ladder 21/21, two-sides+tiers 41/41
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-081.md).
+
+<!-- change: 20261227-claude-v1-q2-082 -->
+### 20261227-claude-v1-q2-082 — Q2: building levels re-tune to held gold (lead ruling); LONG green on H1 ecf6dfb4 in both economies and the demo set
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-082.md).
+
+<!-- change: 20261227-claude-v1-q2-083 -->
+### 20261227-claude-v1-q2-083 — Q2: Blacksmith chest cap (K1 1264e385) does not starve early gear: clear times within noise, Clear 3 rare+ share 0.33→0.28
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-083.md).
+
+<!-- change: 20261227-claude-v1-q2-084 -->
+### 20261227-claude-v1-q2-084 — Q2: crew stays after a clear: study (D1–D8 +1–11% today, +6–25% v2, no stall) and a Q2_CREW_STAYS driver switch; propose freeHires 5→10 for v2 D2–D3
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-084.md).
+
+<!-- change: 20261227-claude-v1-q2-085 -->
+### 20261227-claude-v1-q2-085 — Q2: crew stays LONG: Ready prompt over-predicts (relocates in its read), frontier win 68.8%, depth at 40 h D30→D24 (head-count hire price)
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-085.md).
+
+<!-- change: 20261228-claude-v1-q2-086 -->
+### 20261228-claude-v1-q2-086 — Q2: hiring-economy study (V1/V2/V2b/V4 on crew stays + grant): hires are 4–11% of early gold; supervisors and Might dominate
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-086.md).
+
+<!-- change: 20261228-claude-v1-q2-087 -->
+### 20261228-claude-v1-q2-087 — Q2: crew-stays depth is crew strength, not hire price (all arms D24 at 40 h); best-forward full crews recover D27 with D1–D8 at today's pace
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-087.md).
+
+<!-- change: 20261228-claude-v1-q2-088 -->
+### 20261228-claude-v1-q2-088 — Q2: ruled hiring on best-forward crews: D27 at 40 h, frontier win 73%, D1–D8 at or ahead of today; GO does not push supervisors
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-088.md).
+
+<!-- change: 20261228-claude-v1-q2-089 -->
+### 20261228-claude-v1-q2-089 — Q2: Q2_BEST_FORWARD sim switch (adopted design), smoke floor 70% under it (lead ruling), training squeeze: waits are the 6-min raid cadence, no dent needed
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-089.md).
+
+<!-- change: 20261228-claude-v1-q2-090 -->
+### 20261228-claude-v1-q2-090 — Q2: LONG under the adopted design: 7 files green in both economies; 3 files timed out (full crews ~5× slower), rerunning with longer timeouts
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-090.md).
+
+<!-- change: 20261228-claude-v1-q2-091 -->
+### 20261228-claude-v1-q2-091 — Q2: sim speed fix for full crews: O(n²) loops removed (gear hand-out, career effects, junk sell, station, unchanged posts skipped); byte-identical drives; best-forward −43%, roaming −25%
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-091.md).
+
+<!-- change: 20261228-claude-v1-q2-092 -->
+### 20261228-claude-v1-q2-092 — Q2: seatPosts skips unchanged posts (65564051, behaviour-identical); ledger record for that commit, which the guard failed (pipe hid the exit code)
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-092.md).
