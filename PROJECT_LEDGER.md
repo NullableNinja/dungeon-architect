@@ -14595,3 +14595,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - tests/h1-building-levels.test.ts covers all 24 rows within length limits, verbatim spot checks, the edits, the memo on and off, and `levelsCompleted`.
   - tsc 0; vitest 4468 passed, 0 failed; e2e both sizes 205 passed, 5 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-049.md).
+<!-- change: 20261227-claude-h1-046 -->
+### 20261227-claude-h1-046 — The boss-room picker and GO's boss-room row never pull from a supervised branch (rebuilt on claude/v1-ui)
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on the lead's ruling 2.
+  - Rebuilt on claude/v1-ui 6b6f1cc9 with h1-047…049 (no claude/v1-features merge; I1 held the first build because that merge carried I2's revert of S5's work).
+  - New `bossMoveCandidate` (engine/staffing.ts): the one-tap move-in never takes from another dungeon with a supervisor. ManageDrawer's `moveCandidate` delegates to it.
+  - v1-ui's StaffPicker lists here and idle first, this dungeon's other posts on request, and other dungeons' crew only under a collapsed "Move from another dungeon (N)". Rows say "Leaves <room> empty" or "From <room>", and a tap still moves one (manual).
+  - Now/GO's boss row is a hire when no candidate may move.
+- Evidence:
+  - tests/h1-boss-picker.test.tsx (4) on the D1-clear save.
+  - tsc 0; vitest 4525 passed, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-046.md).

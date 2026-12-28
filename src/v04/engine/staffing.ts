@@ -396,3 +396,27 @@ export function mergeLedger(c: CompanyState, opts: { includePinned?: boolean; or
 }
 const hirePriceOf = (c: CompanyState) => { const r = tavernRarities(c); const offers = c.tavern.candidates.map((t, i) => hireCostFor(c, t, r[i])); return offers.length ? Math.min(...offers) : 0; };
 
+/**
+ * H1 h1-046 (the lead's ruling, from Tommy's Basement clear): who one tap may move into dungeon `n`'s empty boss room
+ * when nobody is idle: the strongest guard of one of `n`'s own minion rooms; else the weakest of one of its boss rooms
+ * that has company; else a room guard of another dungeon that has no supervisor. A supervised branch keeps its crew:
+ * it is never a source (the player can still move one there by hand). Knocked-out monsters (`raidHp` 0) never move.
+ */
+export function bossMoveCandidate(c: CompanyState, n: number, raidHp: Record<string, number> = {}): string | null {
+  const up = (uid: string) => (raidHp[uid] ?? 1) > 0 && c.monsters.some(m => m.uid === uid);
+  const power = (uid: string) => { const m = c.monsters.find(x => x.uid === uid); return m ? monsterPower(c, m) : 0; };
+  const d = dungeonOf(c, n);
+  const busy = c.raid && c.raid.dungeon !== n ? c.raid.dungeon : null; // a monster defending another raid can't move
+  const rooms = Object.values(d.rooms).flat().filter(up).sort((a, b) => power(b) - power(a));
+  if (rooms[0]) return rooms[0];
+  for (const g of BOSS_GATES) {
+    const here = d.bosses[g].filter(up);
+    if (here.length > 1) return [...here].sort((a, b) => power(a) - power(b))[0]!;
+  }
+  if (busy === null) for (const x of c.dungeons) {
+    if (x.n === n || x.manager) continue; // a supervised branch keeps its crew
+    const spare = Object.values(x.rooms).flat().filter(up).sort((a, b) => power(b) - power(a))[0];
+    if (spare) return spare;
+  }
+  return null;
+}
