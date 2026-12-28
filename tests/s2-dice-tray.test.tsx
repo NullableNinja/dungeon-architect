@@ -10,6 +10,8 @@ import { startRaid } from '../src/v04/engine/raid';
 import { setFeature } from '../src/v04/engine/features';
 import { RaidView } from '../src/v04/ui/RaidView';
 import { DiceTray } from '../src/v04/ui/dice/DiceTray';
+import { BoardStage } from '../src/v04/ui/board/BoardStage';
+import { dungeonOf } from '../src/v04/engine/dungeon';
 import { overlays } from '../src/v04/ui/shell/overlay';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -70,5 +72,25 @@ describe('in the raid', () => {
     mount();
     expect(q('[data-dice-tray]')).toBeNull();
     expect(q('.rc-dock .v5-roll')).toBeTruthy();
+  });
+});
+
+describe('one label at a time (docs/98 rule 4)', () => {
+  const board = (landing: { tile: number; kicker: string; title: string; line?: string } | null) => {
+    const c = mid(); const r = c.raid!;
+    return reactAct(async () => { root.render(<BoardStage company={c} d={dungeonOf(c, r.dungeon)} gatesDone={0} token={{ at: r.pos, look: r.heroes[0]!.look, classId: r.heroes[0]!.classId, count: 1 }} landing={landing} />); });
+  };
+  it('at rest the next boss room shows its name; the others are their crown', async () => {
+    await board(null);
+    expect(q('.bs-landing')).toBeNull();
+    const plates = [...document.querySelectorAll<HTMLElement>('.bs-room')];
+    expect(plates.filter(p => !p.hasAttribute('data-collapsed')).map(p => p.classList.contains('next'))).toEqual([true]);
+  });
+  it('while they move the one label is where they land; the next room steps back to its crown', async () => {
+    await board({ tile: 3, kicker: 'Lands here · Hop 3', title: 'Lost & Found', line: '2 of your crew fight' });
+    const l = q('.bs-landing[data-landing="3"]')!;
+    expect([...l.children].map(e => e.textContent)).toEqual(['Lands here · Hop 3', 'Lost & Found', '2 of your crew fight']);
+    expect(l.getAttribute('aria-hidden')).toBe('true'); // the tray says it, as a status
+    expect([...document.querySelectorAll('.bs-room')].every(p => p.hasAttribute('data-collapsed'))).toBe(true);
   });
 });

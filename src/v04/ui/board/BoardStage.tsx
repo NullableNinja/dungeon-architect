@@ -61,7 +61,10 @@ export type BoardStageProps = FloorPlanProps & { fog?: number; dock?: ReactNode 
  */
 export interface BoardChoiceProps { choices?: { tile: number; tag: string; label: string }[]; onChoice?: (tile: number) => void; forkTags?: Record<number, string>;
   /** The lead (one focus at a time): the die or the party is moving. Callouts, tile tags and stickers step back; only the walked path is lit. */
-  moving?: boolean }
+  moving?: boolean;
+  /** S2, redesign C (docs/98 rule 4, "one label at a time"): while the party moves, the one label on the board is where
+   *  they land ("Lands here · Hop 3", the place, its line); the next room's plate steps back to its crown meanwhile. */
+  landing?: { tile: number; kicker: string; title: string; line?: string } | null }
 /**
  * Staffing on the Dungeons board (Package A prototypes 03/04, change 20261225-claude-dungeons-first-001). The board only
  * places these; the staffing layer that owns them lives in ../dungeons/:
@@ -464,7 +467,7 @@ let stageNext = false;
 export const stageNextBoard = () => { stageNext = true; };
 /** Whether the next home board mount is staged (the page under it can wait a task too). */
 export const boardStaging = () => stageNext;
-function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], hope, callout, fog, dock, postDecor, postNote, holdPan, tileDecor, mirrored = false, choices, onChoice, forkTags, moving = false }: BoardStageProps) {
+function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], hope, callout, fog, dock, postDecor, postNote, holdPan, tileDecor, mirrored = false, choices, onChoice, forkTags, moving = false, landing = null }: BoardStageProps) {
   const layout = layoutOf(d);
   const family = shapeFamily(layout.shape);
   const F = FAMILY[family];
@@ -803,18 +806,19 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const foot = { x: p.x, y: p.y + size * 0.42 };
     const bossDown = (boss ? monsterHp[boss.uid] ?? 1 : 1) <= 0;
     const where = `${foot.x}|${foot.y}|${size}|${done}`;
+    const quiet = !!token && (!next || !!landing); // redesign C: while a landing label shows, the next plate is its crown too
     // The building and its boss stand up (scaled art); the name plate below is the button (never scaled: 12 px text, 44 px tall).
     return [
       cached(`art-${gate}`, `${where}|${facade}|${boss?.look}|${boss?.type}|${bossDown}`, () => <div key={`art-${gate}`} ref={reg(`art-${gate}`, foot.x, foot.y, size, 'foot')} className={`bs-stand bs-room-stand ${done ? 'done' : ''}`} style={{ ...at(foot.x, foot.y, size, 'foot'), width: size }} aria-hidden="true">
         {facade && <img className="bs-room-art" src={facade} alt="" draggable={false} />}
         {boss && <span className="bs-room-boss"><MonsterSprite look={boss.look} type={boss.type} className={bossDown ? 'down' : ''} /></span>}
       </div>),
-      cached(`room-${gate}`, `${where}|${next}|${!!token}|v2|${!!onBossRoom}|${family}|${staff.length}|${fnId(postDecor)}|${fnId(postNote)}`, () => <Tag key={`room-${gate}`} ref={reg(`room-${gate}`, foot.x, foot.y + 6, size, 'plate') as never} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'data-boss-room': gate, 'data-post': `boss:${gate}` } : {})}
+      cached(`room-${gate}`, `${where}|${next}|${!!token}|${quiet}|v2|${!!onBossRoom}|${family}|${staff.length}|${fnId(postDecor)}|${fnId(postNote)}`, () => <Tag key={`room-${gate}`} ref={reg(`room-${gate}`, foot.x, foot.y + 6, size, 'plate') as never} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'data-boss-room': gate, 'data-post': `boss:${gate}` } : {})}
         data-coach={token && next ? 'raid.boss-room' : undefined} data-intro={token && next ? 'boss-room' : undefined} /* S2: E6's coach id for the room the alarm rings to (an attribute; no art or geometry) */
         className={`bs-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} style={at(foot.x, foot.y + 6, size, 'plate')}
-        data-collapsed={token && !next ? '' : undefined} /* the lead (focus): in the raid only the room it heads for shows its name; the rest are their crown */>
-        <b><GlyphTag kind={gate} /><span className={`bs-room-name${token && !next ? ' a11y-sr' : ''}`}>{CONTENT05.board.bosses[gate]}</span></b>
-        <small className={token && !next ? 'a11y-sr' : undefined}>{family === 'run' && gate === 'final' ? 'The end of the road' : GATE_LABEL[gate]} · {staff.length ? `${staff.length} on duty` : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
+        data-collapsed={quiet ? '' : undefined} /* the lead (focus): in the raid only the room it heads for shows its name; the rest are their crown */>
+        <b><GlyphTag kind={gate} /><span className={`bs-room-name${quiet ? ' a11y-sr' : ''}`}>{CONTENT05.board.bosses[gate]}</span></b>
+        <small className={quiet ? 'a11y-sr' : undefined}>{family === 'run' && gate === 'final' ? 'The end of the road' : GATE_LABEL[gate]} · {staff.length ? `${staff.length} on duty` : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
         {onBossRoom && <span className="a11y-sr">. Staff the {GATE_LABEL[gate]} room{postNote?.(`boss:${gate}`) ? `. ${postNote(`boss:${gate}`)}` : ''}</span>}
         {postDecor?.(`boss:${gate}`)}
       </Tag>),
@@ -876,6 +880,10 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   // plate (settlePlates: inside the board, clear of every tile and of the other tags, a leader line back to its tile), so
   // each option has its own unobstructed target however close the landings are (Q3's calm gate).
   const choiceTags = onChoice ? (choices ?? []).map(x => { const p = stopAt(x.tile), key = `choice${x.tile}`; return <button key={key} type="button" ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'plate') as never} className="bs-corridor" data-choice={x.tile} data-choice-tag={x.tile} aria-label={x.label} style={at(p.x, p.y + STOP * 0.62, STOP, 'plate')} onClick={() => onChoice(x.tile)}>{x.tag}</button>; }) : null;
+  // S2, redesign C: the one label while they move (aria-hidden: the dice tray says the same, as a status).
+  const landingEl = landing ? (() => { const p = stopAt(landing.tile), key = `landing${landing.tile}`; return <div key={key} ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'plate')} className="bs-landing" data-landing={landing.tile} aria-hidden="true" style={at(p.x, p.y + STOP * 0.62, STOP, 'plate')}>
+    <small>{landing.kicker}</small><b>{landing.title}</b>{landing.line && <span>{landing.line}</span>}
+  </div>; })() : null;
   const t = tok.current;
   const progress = family === 'run' && layout.end !== null && token ? Math.max(0, Math.min(1, 1 - (stopAt(token.at).y - stopAt(layout.end).y) / Math.max(1, stopAt(0).y - stopAt(layout.end).y))) : null;
   return <div className={`v5-board-viewport bs-viewport ${scrollTail !== undefined ? 'bs-home' : ''}`} data-board={family === 'run' ? 'road' : 'diorama'} data-shape={layout.shape} data-overview={overview || undefined}>
@@ -898,7 +906,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
         {tiles}
         {decors}
         {corridors}
-        {choiceTags}
+        {choiceTags}{landingEl}
         {promoted && (() => { const p = stopAt(promoted.tile); return <div key={`promo${promoted.key}`} ref={reg('promo', p.x, p.y - STOP * 0.6, 120, 'label')} className="bs-promo" style={at(p.x, p.y - STOP * 0.6, 120, 'label')} aria-live="polite"><b>{promoted.label}</b></div>; })()}
         {callout && (() => { const p = stopAt(callout.tile); return <div key={`call${callout.key}`} ref={reg('call', p.x, p.y - STOP * 0.9, 140, 'label')} className="jc-callout bs-callout" data-kind={callout.kind} style={at(p.x, p.y - STOP * 0.9, 140, 'label')}>{callout.text}</div>; })()}
       </div>

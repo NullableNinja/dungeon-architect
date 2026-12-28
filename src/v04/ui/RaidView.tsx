@@ -468,7 +468,8 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo} hope={hope} callout={callout}
         onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} tileDecor={stickerDecor}
         choices={boardNudge ?? undefined} onChoice={boardNudge ? chooseOnBoard : undefined} forkTags={boardForkTags} /* S2 × S7 (docs/96): decisions on the board */
-        moving={phase.kind === 'dice' || phase.kind === 'hop'} /* the lead: one focus at a time while the roll resolves */ />}
+        moving={phase.kind === 'dice' || phase.kind === 'hop'} /* the lead: one focus at a time while the roll resolves */
+        landing={trayMoving ? { tile: trayLanding, kicker: phase.kind === 'hop' ? `Lands here · Hop ${phase.path.length}` : 'Lands here', title: placeName(trayLanding) ?? '', line: landingQuote(company, r, trayLanding) } : null} /* S2, redesign C: the one label while they move */ />}
       </div>
       <RaidOverlaySlot company={company} />{/* S2: E3's event tiles draw here, over the diorama */}
       {phase.kind === 'dice' && !tray && <RaidDie key={`${r.turn}:${phase.value}`} value={phase.value} speed={speed} hand={phase.hand} />}{/* Package D §8 (was v1 juice R-009's DiceTumble) */}

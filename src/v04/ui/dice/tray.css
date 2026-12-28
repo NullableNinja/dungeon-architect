@@ -1,4 +1,5 @@
-/* S2, redesign C step 2 (docs/98): the dice tray (DiceTray.tsx). Its own lazy chunk: loads only with redesignC. */
+/* S2, redesign C step 2 (docs/98): the raid stage's own CSS: the dice tray (DiceTray.tsx) and the board's one landing
+   label (BoardStage `landing`). Its own lazy chunk, with the tray: loads only with redesignC. */
 .dt-tray { flex: 1; display: grid; gap: var(--s2); }
 .dt-blot { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--s2-ink); color: var(--s2-on-dark); box-shadow: var(--lift-inset); }
 .dt-die { flex: none; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; width: 48px; height: 48px; padding: 6px; border-radius: var(--r-chit); background: var(--s2-room); transform: rotate(-9deg); box-shadow: var(--lift-1); }
@@ -19,3 +20,9 @@
 .v5-raid .dt-row > .s2-roll { flex: 1 1 auto; width: auto; }
 .dt-row .s2-roll > .v5-die { display: none; }
 .v5-raid .dt-row > .rr-mode-chip { flex: none; width: auto; padding: 0 var(--s2); }
+/* The one label while they move: where they land (paper, its kicker in the action red); the plates' leader back to the tile. */
+.bs-landing { position: absolute; left: 0; top: 0; display: grid; max-width: min(240px, calc(100% - 16px)); padding: 6px 10px 7px; border-radius: var(--r-chit); background: var(--s2-room); color: var(--s2-ink); box-shadow: var(--lift-1); pointer-events: none; }
+.bs-landing small { font: 800 var(--t-caption)/1.2 var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--role-action); }
+.bs-landing b { font: 800 var(--t-body)/1.2 var(--f-body); overflow-wrap: anywhere; }
+.bs-landing span { font: 600 var(--t-caption)/1.25 var(--f-body); color: var(--s2-ink-2); }
+.bs-landing::before { content: ''; position: absolute; left: 50%; top: var(--bs-lt, 0); width: 2px; height: var(--bs-lh, 0); background: currentColor; opacity: .6; }
