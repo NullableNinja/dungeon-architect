@@ -23,7 +23,7 @@ import { abbreviate } from './format';
 import { lostDungeon } from './lostDungeon';
 import { costText, dname, frontierOf, nextSteps, type NextStep } from './nextStep';
 import { nextRaidOdds, oddsDeferrals } from './odds';
-import { relocateSource, relocateTeam } from './staffing';
+import { bringStars, relocateSource, relocateTeam, starsToBring } from './staffing';
 import { stationedIn } from './dungeon';
 import { visitReadyToFile } from './siteVisitSave';
 import { envelopesHeld, letterAwaiting, openBlock, openEnvelope } from './boardMeeting';
@@ -138,6 +138,10 @@ function build(c: CompanyState, now: number, today: string, max: number): Task[]
     for (const s of rows) if (/^supervisor-permanent:/.test(s.id)) add(task(s, 'upgrade'));
     const mgr = c.dungeons.some(x => x.cleared && !x.manager) ? branchTask(c, now) : null;
     if (mgr?.id.startsWith('branch:hire:')) add(mgr);
+    // H1 h1-050 (Q2-087, "best forward"): the company's best monsters move to the new dungeon; the old one keeps as full a
+    // crew as the rest allows. The step after the supervisor, ahead of posting idle monsters or hiring.
+    const stars = starsToBring(c, d.n);
+    if (stars.length) { const t = `Bring your stars to ${dname(d)}`, at = d.n; add({ id: `stars:${at}`, text: t, title: t, why: `Your ${stars.length === 1 ? 'strongest monster moves' : `${stars.length} strongest monsters move`} to ${dname(d)}, boss rooms first. The desks they leave are refilled from the break room.`, cost: 'Free', free: true, go: { apply: true }, apply: x => { try { return bringStars(x, at, Date.now()); } catch { return x; } }, sub: 'Free', tier: 'upgrade' }); }
     for (const s of rows) if (s.id === 'post-idle') add(task(s, 'upgrade'));
     const hireRow = rows.find(s => s.id === 'free-hire' || s.id === 'advice:hire');
     if (hireRow) { const t = `Staff ${dname(d)}`; add({ ...task(hireRow, 'upgrade', hireRow.cost), id: `staff:${d.n}`, text: t, title: t, why: `${dname(d)} has nobody on duty. A new hire takes its first open desk; your ${dname(c.dungeons.filter(x => x.cleared).at(-1)!)} crew stays with its supervisor.` }); }

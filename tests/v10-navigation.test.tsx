@@ -184,7 +184,21 @@ describe('the information architecture', () => {
 describe('V04App navigation', () => {
   // The Handbook and the reward reveal are lazy chunks (v1.0 W8, docs/46 §6), prefetched on idle in the app. Load them
   // before the first mount so a first open never races the chunk (it failed on a cold module cache).
-  beforeAll(async () => { await import('../src/v04/ui/reward/RewardReveal'); await import('../src/v04/ui/help/HandbookDrawer'); await new Promise(r => setTimeout(r, 0)); }, 120_000); // a cold import under load can take longer than the default 10 s hook timeout
+  // I1 (the lead, DEMO-1's flake report: different cases timed out run to run, 25/25 alone): every room these tests open is
+  // a lazy chunk, and a cold first import under a loaded full run can outlast a 30 s case. Warm them all here, once, under
+  // the hook's long timeout, so each case only renders; the app's lazyScreen fetches then resolve at once.
+  beforeAll(async () => {
+    await Promise.all([
+      import('../src/v04/ui/V04App'), import('../src/v04/ui/reward/RewardReveal'), import('../src/v04/ui/help/HandbookDrawer'),
+      import('../src/v04/ui/CrewScreen'), import('../src/v04/ui/GearScreen'), import('../src/v04/ui/CompanyScreen'), import('../src/v04/ui/hq/HqDesk'),
+      import('../src/v04/ui/hq/TavernPage'), import('../src/v04/ui/notices/NoticeBoardRoom'), import('../src/v04/ui/hq/BranchOfficesRoom'),
+      import('../src/v04/ui/hq/CompetitorRoom'), import('../src/v04/ui/FranchiseEditor'), import('../src/v04/ui/WalletSheet'),
+      import('../src/v04/ui/ManageDrawer'), import('../src/v04/ui/StaffingPlan'), import('../src/v04/ui/results/Statement'),
+      import('../src/v04/ui/system/RaidTicker'), import('../src/v04/ui/intro/IntroLayer'), import('../src/v04/ui/acts/ActsLayer'),
+    ]);
+    (await import('../src/v04/ui/lazyScreens')).prefetchScreens(run => run()); // mark the app's own lazy screens as loading now
+    await new Promise(r => setTimeout(r, 0));
+  }, 120_000); // a cold import under load can take longer than the default 10 s hook timeout
   let host: HTMLDivElement, root: Root;
   beforeEach(() => { localStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
   afterEach(() => { reactAct(() => root.unmount()); host.remove(); localStorage.clear(); document.body.innerHTML = ''; });

@@ -16,8 +16,7 @@ export function RefillDesksButton({ company, act, n, onDone }: { company: Compan
   if (!total || fighting) return null;
   const sub = [plan.posted ? `${plan.posted} from the break room` : '', plan.hires ? `${plan.hires} free hire${plan.hires === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
   return <button type="button" className="v4-secondary" data-refill-desks={n} onClick={() => {
-    const run = refillDesks(company, n);
     act(c => refillDesks(c, n).company, 'coin');
-    onDone?.(`Refilled ${run.posted + run.hired.length} desk${run.posted + run.hired.length === 1 ? '' : 's'}${run.hired.length ? `, ${run.hired.length} free hire${run.hired.length === 1 ? '' : 's'}` : ''}.`);
+    onDone?.(`Refilled ${total} desk${total === 1 ? '' : 's'}.`); // the plan's count: what the tap fills
   }}>Refill desks · Free<small>{total} empty desk{total === 1 ? '' : 's'} in this dungeon · {sub}</small></button>;
 }

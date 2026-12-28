@@ -20,7 +20,7 @@ import { skillText } from '../src/v04/engine/content05';
 import { abbreviate } from '../src/v04/engine/format';
 import { arrange } from '../src/v04/engine/simulate';
 import { RaidView, type Autopilot } from '../src/v04/ui/RaidView';
-import { BoardStage, FAMILY, STOP, UNIT, overviewCamera, placeStyle, project, type Camera } from '../src/v04/ui/board/BoardStage';
+import { BoardStage, FAMILY, LAYER, STOP, UNIT, overviewCamera, placeStyle, project, type Camera } from '../src/v04/ui/board/BoardStage';
 import { setBoardPref } from '../src/v04/ui/board/boardPref';
 import { EventLayer, feedHoldMs } from '../src/v04/ui/events/EventLayer';
 import { overlays } from '../src/v04/ui/shell/overlay';
@@ -209,27 +209,36 @@ describe('the whole board', () => {
   });
 });
 
-describe('boss-room plates never run over the stops', () => {
-  it('the name keeps one line, the detail at most two, inside a box of at most 164 px', () => {
+describe('the board\u2019s layers (the lead\u2019s contract): rings under the characters, badges over them, room plates on top', () => {
+  it('a plate\u2019s name wraps (never "…"), its detail at most two lines, inside a box of at most 164 px', () => {
     const css = readFileSync('src/v04/ui/board/board.css', 'utf8');
     const rule = (sel: string) => css.match(new RegExp(`^${sel.replace(/[.*]/g, m => `\\${m}`)} \\{([^}]*)\\}`, 'm'))?.[1] ?? '';
     expect(rule('.bs-room')).toMatch(/max-width: 164px/);
-    expect(rule('.bs-room')).toMatch(/overflow: hidden/);
-    expect(rule('.bs-room b')).toMatch(/white-space: nowrap; overflow: hidden; text-overflow: ellipsis/);
+    expect(rule('.bs-room b')).toMatch(/white-space: normal; overflow-wrap: anywhere/);
+    expect(rule('.bs-room b')).not.toMatch(/ellipsis/);
     expect(rule('.bs-room small')).toMatch(/-webkit-line-clamp: 2/);
-    expect(rule('.bs-room small')).not.toMatch(/nowrap/);
   });
-  it('a plate sits under the party and every stop\u2019s tap target at the same point', () => {
+  it('at the same row: a stop\u2019s ring < the stand-ups and the party < tile badges < room plates < labels', () => {
     const c: Camera = { tilt: FAMILY.run.tilt, persp: FAMILY.run.persp, zoom: 0.65, cx: 195, cy: 300, tx: 360, ty: 700 };
     const view = { w: 390, h: 500 };
+    const layers = readFileSync('src/v04/ui/system/boardLayers.css', 'utf8');
+    expect(layers).toMatch(/\.bs-tap > :is\(\.v8b-tag, \.bs-step, \.bs-level, \.bs-staff\), \.bs-decor > \* \{ z-index: calc\(var\(--bs-row, 0\) \+ 2000\); \}/);
+    expect(LAYER.badge).toBe(2000);
     for (const y of [300, 700, 1100]) {
-      const plate = placeStyle(c, 360, y, 150, 'plate', view).zIndex, tap = placeStyle(c, 360, y, STOP, 'tap', view).zIndex;
-      const tokenZ = Math.round(project(c, 360, y).y) + 1500; // BoardStage's frame loop: the party's layer
-      expect(plate).toBeLessThan(tap);
-      expect(plate).toBeLessThan(tokenZ);
+      const row = Math.round(project(c, 360, y).y);
+      const tap = placeStyle(c, 360, y, STOP, 'tap', view), stand = placeStyle(c, 360, y, 100, 'foot', view).zIndex;
+      const plate = placeStyle(c, 360, y, 150, 'plate', view).zIndex, label = placeStyle(c, 360, y, STOP, 'label', view).zIndex;
+      expect(tap.left).toBeDefined(); // placed by left/top, no transform and no z: no stacking context of its own
+      const ring = row, badge = tap.zIndex + LAYER.badge, party = row + LAYER.stand + 1;
+      expect(ring).toBeLessThan(stand);
+      expect(ring).toBeLessThan(party);
+      expect(Math.max(stand, party)).toBeLessThan(badge);
+      expect(badge).toBeLessThan(plate);
+      expect(plate).toBeLessThan(label);
     }
   });
 });
+
 
 describe('board event cards: smaller, and the feed leaves the board', () => {
   it('the feed clears a few seconds after the last card (sooner at speed)', () => {
