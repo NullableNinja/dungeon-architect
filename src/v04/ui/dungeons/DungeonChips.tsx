@@ -26,7 +26,11 @@ import { GoalsStrip, type HomeLink } from '../AwayGoals';
 import { RankTrack } from '../results/Stars'; // Package A 05: the dungeon's rank (HQ dungeons only)
 import { BuildingExpand } from '../kit/expand/BuildingExpand'; // K1, building levels (docs/92)
 import { useBuildingLevels } from '../kit/expand/api';
+import { featureOn } from '../../engine/features';
 const SilentPartners = lazy(() => import('../Buyout').then(m => ({ default: m.SilentPartners }))); // the HQ chunk, loaded when opened
+// S3's "Refill desks · Free" (the lead, behind `flatHires`) as a chip in this row (no board height): its own small chunk,
+// fetched only while the switch is on.
+const RefillChip = lazy(() => import('./RefillChip').then(m => ({ default: m.RefillChip })));
 
 type Sheet = null | 'chair' | 'plan' | 'divisions' | 'buyout' | 'goals' | 'expand';
 /** Tour steps that point into a chip's sheet open that sheet (the Office sheet used to open for them). */
@@ -61,6 +65,7 @@ export function DungeonChips({ company, act, d, raidNo, total, isFrontier, now, 
       {hasDirectors && <Chip label="Chair" value={seated ? directorName(seated.id) : 'Empty'} dot={!seated} onClick={() => setSheet('chair')} attrs={{ 'data-dchip': 'chair' }} />}
       <Chip label="Supervisor" value={sup} dot={claim} onClick={onSupervisor} attrs={{ 'data-dchip': 'supervisor' }} />
       <Chip label="Staffing" value={`${idle} idle`} dot={idle > 0} onClick={() => setSheet('plan')} attrs={{ 'data-dchip': 'staffing', 'data-staffing-chip': true }} />
+      {featureOn('flatHires') && <Suspense fallback={null}><RefillChip company={company} act={act} n={d.n} /></Suspense>}
       {isUnlocked(company, 'remodel') && <Chip label="Remodel" value={raidHere ? 'Locked: raid on' : `${permitsLeft(d)} permits`} disabled={raidHere} onClick={onRemodel}
         attrs={{ 'data-dchip': 'remodel', 'data-remodel-open': true, 'aria-label': raidHere ? 'Remodel: locked during the raid' : undefined }} />}
       {activeDivision(company) === 'hq' && <ProjectsChip company={company} act={act} />}

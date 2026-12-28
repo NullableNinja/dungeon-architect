@@ -25,6 +25,7 @@ import { featureOn } from '../../engine/features';
 import { navigateTo } from '../help/runStep';
 /** E9 leapfrog (preview): the Market Research clearance line, its own chunk. */
 const ClearanceLine = lazy(() => import('../system/ClearanceLine'));
+const RefillDesksButton = lazy(() => import('../crew/RefillDesks').then(m => ({ default: m.RefillDesksButton }))); // S3, behind `flatHires`
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
 import { dungeonName } from '../../engine/data05';
@@ -243,6 +244,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
         ? <NextButton label={ready && ready.next === nextN ? `Go to Dungeon ${nextN}` : o.newDungeon ? 'Next dungeon' : 'Next raid'} sub={nextSub(o, forecast)} countdown={countdown} secondary={fixFirst || (pausedCard && lossRead?.fix.kind === 'apply')}
             onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} onStop={countdown > 0 ? () => onAutopilot('path') : undefined} />
         : <button type="button" className="v4-primary pa-next" onClick={() => openStations(nextN)}>Staff the new dungeon</button>}
+      {!nextStaffed && featureOn('flatHires') && <div style={{ gridColumn: '1 / -1', display: 'grid' }}><Suspense fallback={null}><RefillDesksButton company={company} act={act} n={nextN} onDone={line => announce(line, { kind: 'toast' })} /></Suspense></div>}{/* S3 (the lead): after a clear, one free tap fills the new dungeon */}
       {nextStaffed && fixFirst && dockFix && (() => { const fix = dockFix; return <button type="button" className="v4-primary pa-fix-primary" data-loss-fix="apply"
           onClick={() => { act(fix.apply, 'level'); setFixed(true); armTapShield(); /* REX29-03 */ }}>
           <span className="pa-next-label"><b>Do it: {fix.title}</b><small>{fix.cost}{forecast?.raidNo ? ` · before raid ${forecast.raidNo}` : ''}</small></span></button>; })()}

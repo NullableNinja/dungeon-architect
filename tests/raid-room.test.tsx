@@ -214,7 +214,8 @@ describe('the board\u2019s layers (the lead\u2019s contract): rings under the ch
     const css = readFileSync('src/v04/ui/board/board.css', 'utf8');
     const rule = (sel: string) => css.match(new RegExp(`^${sel.replace(/[.*]/g, m => `\\${m}`)} \\{([^}]*)\\}`, 'm'))?.[1] ?? '';
     expect(rule('.bs-room')).toMatch(/max-width: 164px/);
-    expect(rule('.bs-room b')).toMatch(/white-space: normal; overflow-wrap: anywhere/);
+    expect(rule('.bs-room b')).toMatch(/overflow-wrap: anywhere/); // wraps (white-space is the default, normal)
+    expect(rule('.bs-room b')).not.toMatch(/nowrap/);
     expect(rule('.bs-room b')).not.toMatch(/ellipsis/);
     expect(rule('.bs-room small')).toMatch(/-webkit-line-clamp: 2/);
   });

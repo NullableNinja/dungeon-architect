@@ -19,7 +19,7 @@ describe('settlePlates', () => {
     const p = plate(200, 100);
     settlePlates([p], view, [{ l: 10, t: 300, r: 70, b: 348 }]);
     expect(at(p).t).toBe(100);
-    expect(p.el.style.getPropertyValue('--bs-lead-down')).toBe('0px');
+    expect(p.el.style.getPropertyValue('--bs-lh')).toBe('0px'); // no leader
   });
 
   it('moves a plate off a stop to the nearest free height, with a leader back to its room', () => {
@@ -28,8 +28,9 @@ describe('settlePlates', () => {
     const r = at(p);
     expect(overlap(r, stop)).toBe(false);
     expect(r.t).toBeLessThan(100); // up is nearer than below the stop
-    expect(p.el.style.getPropertyValue('--bs-lead-down')).toBe('0px');
-    expect(Number.parseFloat(p.el.style.getPropertyValue('--bs-lead-up'))).toBeGreaterThan(0);
+    // Moved up: the leader drops from the plate's bottom (top = its height, 44 in jsdom) down to the room.
+    expect(p.el.style.getPropertyValue('--bs-lt')).toBe('44px');
+    expect(Number.parseFloat(p.el.style.getPropertyValue('--bs-lh'))).toBeCloseTo(100 - r.t, 0);
   });
 
   it('two plates on one spot never overlap, and none leaves the board', () => {

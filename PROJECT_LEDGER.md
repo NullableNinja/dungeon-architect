@@ -15216,3 +15216,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-062 -->
 ### 20261228-claude-v1-s2-062 — S2 (lead): camera fit (the board's near edge holds the stage's bottom, live and calm); a badge never covers a posted monster's face; captures retaken; the Statement no longer suggests Relocate team
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2). Board art and geometry unchanged. HomeScreen's own Relocate button (S7) flagged. [Work log](worklogs/claude/20261228-claude-v1-s2-062.md).
+
+<!-- change: 20261228-claude-v1-s2-063 -->
+### 20261228-claude-v1-s2-063 — S2: all-CSS back to +54 B over v1-ui (dead and overridden rules out, board layers folded); S3's Refill desks on the Dungeons page and after a clear (lazy, behind flatHires)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on I1's CSS reserve ask and the lead's order. Item 5 (motion) is S5's now; hook agreed. [Work log](worklogs/claude/20261228-claude-v1-s2-063.md).

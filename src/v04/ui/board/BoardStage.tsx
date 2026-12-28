@@ -335,7 +335,7 @@ export function worldOf(layout: BoardLayout, mirrored = false): World {
 /**
  * The lead (callouts never overlap each other): the boss rooms' name plates, placed on their rooms, are pushed apart
  * vertically when two would overlap (the lower one moves down, or up when the board's bottom edge is in the way), and
- * stay inside the board. A moved plate gets `--bs-lead-down` / `--bs-lead-up`, the distance to its room, for its leader line (boardLayers.css).
+ * stay inside the board. A moved plate gets `--bs-lt` / `--bs-lh` (where its leader line starts and how long it is) for boardLayers.css.
  * Sizes are read once per plate (12 px text never changes size with the camera).
  */
 export type Rect = { l: number; t: number; r: number; b: number };
@@ -372,8 +372,9 @@ export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[]
   for (const b of box) {
     b.el.style.transform = `translate(${r2(b.x)}px, ${r2(b.y)}px) translate(-50%, 0)`;
     const lead = Math.round(b.y - b.y0);
-    // Styles only (like every frame-loop write): the leader is a CSS variable, never an attribute.
-    b.el.style.setProperty('--bs-lead-down', `${Math.max(0, lead)}px`); b.el.style.setProperty('--bs-lead-up', `${Math.max(0, -lead)}px`);
+    // Styles only (like every frame-loop write): the leader is two CSS variables, never an attribute. Moved down, it rises
+    // from the plate's top to its room; moved up, it drops from the plate's bottom (boardLayers.css, one ::before).
+    b.el.style.setProperty('--bs-lt', `${lead > 0 ? -lead : Math.round(b.h)}px`); b.el.style.setProperty('--bs-lh', `${Math.abs(lead)}px`);
   }
 }
 /** How far (px) a plate may move off its room to clear the stops and the other plates. */
@@ -810,9 +811,9 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   }) : null;
 
   // Fork options name their corridor on the board (beside the button, not in it: the button's name already says it).
-  const corridors = forkOptions.map(o => { const p = stopAt(o), key = `cor${o}`; return <span key={key} ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'label')} className="bs-corridor" style={at(p.x, p.y + STOP * 0.62, STOP, 'label')} aria-hidden="true">{branchLabel(layout, o, token?.at)}{forkTags?.[o] && <small className="bs-choice-tag" data-fork-tag={o}>{forkTags[o]}</small>}</span>; });
+  const corridors = forkOptions.map(o => { const p = stopAt(o), key = `cor${o}`; return <span key={key} ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'label')} className="bs-corridor" style={at(p.x, p.y + STOP * 0.62, STOP, 'label')} aria-hidden="true">{branchLabel(layout, o, token?.at)}{forkTags?.[o] && <><br /><span data-fork-tag={o}>{forkTags[o]}</span></>}{/* its landing, a second line in the label's own type */}</span>; });
   // S2 × S7: a Red Tape choice's tag sits under its tile (beside the button: the button's name already says it).
-  const choiceTags = onChoice ? (choices ?? []).map(x => { const p = stopAt(x.tile), key = `choice${x.tile}`; return <span key={key} ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'label')} className="bs-corridor bs-choice-tag" data-choice-tag={x.tile} style={at(p.x, p.y + STOP * 0.62, STOP, 'label')} aria-hidden="true">{x.tag}</span>; }) : null;
+  const choiceTags = onChoice ? (choices ?? []).map(x => { const p = stopAt(x.tile), key = `choice${x.tile}`; return <span key={key} ref={reg(key, p.x, p.y + STOP * 0.62, STOP, 'label')} className="bs-corridor" data-choice-tag={x.tile} style={at(p.x, p.y + STOP * 0.62, STOP, 'label')} aria-hidden="true">{x.tag}</span>; }) : null;
   const t = tok.current;
   const progress = family === 'run' && layout.end !== null && token ? Math.max(0, Math.min(1, 1 - (stopAt(token.at).y - stopAt(layout.end).y) / Math.max(1, stopAt(0).y - stopAt(layout.end).y))) : null;
   return <div className={`v5-board-viewport bs-viewport ${scrollTail !== undefined ? 'bs-home' : ''}`} data-board={family === 'run' ? 'road' : 'diorama'} data-shape={layout.shape} data-overview={overview || undefined}>
