@@ -381,6 +381,11 @@ export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[]
     // Styles only (like every frame-loop write): the leader is two CSS variables, never an attribute. Moved down, it rises
     // from the plate's top to its room; moved up, it drops from the plate's bottom (boardLayers.css, one ::before).
     b.el.style.setProperty('--bs-lt', `${lead > 0 ? -lead : Math.round(b.h)}px`); b.el.style.setProperty('--bs-lh', `${Math.abs(lead)}px`);
+    // The lead (raid-room:81): a plate never takes a stop's tap. One the settle could not keep clear of every stop (no free
+    // height in reach) still shows, but takes no pointer events while over one, so the tap goes to the stop under it. A
+    // Red Tape tag is the choice itself and keeps its taps (the tiles are not buttons while choosing).
+    const l = b.x - b.w / 2, r = b.x + b.w / 2;
+    b.el.style.pointerEvents = !b.el.hasAttribute('data-choice') && stops.some(o => hits(l, r, b.y, b.y + b.h, o)) ? 'none' : '';
   }
 }
 /** How far (px) a plate may move off its room to clear the stops and the other plates. */
