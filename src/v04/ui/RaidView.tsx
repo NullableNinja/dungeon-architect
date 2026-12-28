@@ -155,9 +155,12 @@ function NarrationLine({ flavour, mechanic, fresh, kind }: { flavour?: string; m
 /** Which way to herd the party at a fork (v0.7.2: landing-aware, scored in the engine by `bestFork`; v0.8 WP-01: burnt-out campfires are harmless). */
 export const bestBranch = (company: CompanyState, r: RaidState): number => bestFork(company, r);
 
-export function RaidView({ company, act, speed, onSpeed, battleSpeed: battleProp, onBattleSpeed, autopilot, onAutopilot, onHQ = () => {} }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void;
+export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed: battleProp, onBattleSpeed, autopilot, onAutopilot, onHQ = () => {} }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void;
   /** The lead (Tommy: "1× is daunting" in battle): fights have their own speed (settings `battleSpeed`, default 2×); `speed` is the board's. */
   battleSpeed?: number; onBattleSpeed?: (s: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void; onHQ?: () => void }) {
+  // E6 (the lead, 2026-12-27): the walkthrough's board runs at 1× (the fastest board speed it allows); the player's own
+  // setting is never written and applies again after it. Battles keep their own speed (2× by default). (DEMO-1: re-applied in the v0.36.6 merge)
+  const speed = Math.max(...boardSpeeds(company).filter(v => v <= speedPref), 1);
   const [localBattle, setLocalBattle] = useState(() => defaultBattleSpeed(speed)); // a caller without the setting (tests)
   const battleSpeed = battleProp ?? localBattle;
   const setBattleSpeed = onBattleSpeed ?? setLocalBattle;

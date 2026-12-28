@@ -13915,12 +13915,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - **town.e2e in preview:** Expand comes before Equip best, and the Notice Board is open in D1 at Head Office Lv 1.
 - **Gates:** tsc 0; town 32/32 on H1's real engine; town e2e 6/6 live and in preview; town and a11y e2e live 20/20. Not mine: preview a11y "Everything, A to Z" locked-row contrast (S6), and H1's own rollout test against the v0.36.1 flip. [Work log](worklogs/claude/20261226-claude-v1-town-067.md).
 
-
 <!-- change: 20261227-claude-v1-i1-060 -->
 ### 20261227-claude-v1-i1-060 — I1: K1 1264e385, S2 3d0a0d46, H1 786d71cc (building levels) and S7 f5811d02 merged; +3.7 KB entry accepted by the lead as a one-off
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - features.ts is v1-build's plus `buildingLevels: P`. Entry JS 556,306 (+3,657, mostly H1's building levels). The lead accepted it, and H1 is to win back at least 2 KB with a lazy import.
 - Gates (live build): tsc 0; typecheck 0; vitest 4,349 passed, 0 failed; e2e phone + small 193 passed, 0 failed, 3 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-060.md).
+
+
 
 <!-- change: 20261227-claude-v1-s2-044 -->
 ### 20261227-claude-v1-s2-044 — S2/R2 (lead's rulings): the Incident Report waits while the overlay queue's modal lane holds a popup, takeover or game sheet; raid and statement toasts sit just above the GO bar
@@ -14336,6 +14337,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: the new tests/a1-fit-crop-callers; tsc 0; vitest 4,306 passed, 0 failed; bundle entry 555,454 / 575,000 (+60 B). Captures: `worklogs/claude/20261227-claude-v1-a1-040-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-040.md).
 - v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
+
+<!-- change: 20261227-claude-v1-e6-039 -->
+### 20261227-claude-v1-e6-039 — First-run feel: 1× intro, no coach line over a battle, no dead ends in Dungeon 1
+- Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead's top priority from Tommy's play. Small marked edits in RaidView (S2), GoBar (K1/H1) and nextStep (H1), reported.
+- 1×: speed 2×/4× closed and Speed hidden (dock and battle) for the whole walkthrough; the player's setting is never written. The "alarm notice" was the walkthrough's own `b1c.alarm` line (closes on any tap; a fight has none): a battle opening now closes it (and the trap line), and only battle lines show during a fight. No dead ends: GO follows the walkthrough until b11 (hire → post → Might, else Defend; it files raid 1's statement, which had sent players into raid 2 past the hire), with one GO line at each step plus lines on the Mixer's Hire button, the empty room (found from the save) and the staff picker's Fill/Save. Frame strips: docs/qa/v1/first-run-before.png, first-run-after.png.
+- Evidence: tsc 0; v1-intro-firstrun 11 + intro suites 54 passed; vitest 4412 passed / 0 failed; live e2e phone+small 195 passed / 3 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-039.md).
+
 <!-- change: 20261227-claude-v1-s5-068 -->
 ### 20261227-claude-v1-s5-068 — S5: the raid-won moment, part 1: a won raid is confetti and a banner above GO (no statement to dismiss); loss, clear, first raid and b2 keep the statement
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
@@ -14832,6 +14840,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - bundle gzip: entry 563,178 / 575,000, liveJs 872,568 / 950,000, allJs 965,322 / 1,100,000;
   - captures: `worklogs/claude/20261227-claude-v1-a1-046-shots/`.
   - [Work log](worklogs/claude/20261227-claude-v1-a1-046.md).
+<!-- change: 20261227-claude-v1-s2-050 -->
+### 20261227-claude-v1-s2-050 — S2 (Dungeons page, I2's report): building levels as an "Expand" chip under the board that opens the section in a sheet; no board height taken
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). Preview dungeons-first and the full preview phone e2e pass with the engine registered. [Work log](worklogs/claude/20261227-claude-v1-s2-050.md).
+
 <!-- change: 20261227-claude-v1-s2-051 -->
 ### 20261227-claude-v1-s2-051 — S2 (Dungeons page): the Expand section leaves the board-first header (S7's HomeScreen.tsx); s2-050's chip replaces it
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261227-claude-v1-s2-051.md).
@@ -14844,6 +14856,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-s2-053 — S2: settings keep `battleSpeed` apart from the board's `speed` (default 2×; a save from before gets max(old, 2×)); V04App wiring
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2). V04App.tsx isn't S2's file: its own commit. [Work log](worklogs/claude/20261227-claude-v1-s2-053.md).
 
+<!-- change: 20261227-claude-v1-s2-054 -->
+### 20261227-claude-v1-s2-054 — S2 (the lead, from Tommy): a named speaker's line is a dialogue card (portrait, name and role, the whole line, Continue), a popup in the modal lane; once per speaker per raid, 5 s on Autopilot or ×4; the strip shows its lines whole
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261227-claude-v1-s2-054.md).
 <!-- change: 20261227-claude-v1-s5-076 -->
 ### 20261227-claude-v1-s5-076 — S5: the speaker card's interruption rule (story/Nemesis always, a pool leader only when first seen, none on the first raid) and the entry trim (the speaker system and the raid ticker go lazy)
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. RaidView (S2's file): the ticker loads lazily with the narration as its fallback.
@@ -14972,3 +14987,40 @@ Each commit must include at least one new change marker. Include date/time with 
 - S5's speaker pop-up ships; S2's s2-054 does not. h1-038 stays. RaidView combines S7's calm raid, S2's boardSpeeds and S5's lazy ticker. qa-v011 dismisses the speaker card.
 - **Lead rule:** entry JS 561,886 of 575,000. The remaining headroom is reserved: further entry growth needs an equal trim, with no one-offs without the lead's explicit word.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,511 passed, 0 failed; e2e phone + small + small740 309 passed plus qa-v011 9/9 after the fix, 9 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-068.md).
+<!-- change: 20261227-claude-h1-044 -->
+### 20261227-claude-h1-044 — h1-038 re-applied with h1-042 over the v0.36.3 revert; an e2e release guard for the raid render loop
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's instructions for v0.36.4.
+  - Merge 8c59219b brings in claude/v1-build 0d20bc10 (DEMO-1's revert of 1cfd6cee). The conflicts (overlayPrimary.ts, GoBar.tsx, h1-go-overlay test) resolve to h1-038 plus h1-042.
+  - The perf-budget runner's `overlay-primary` tap, which the merge alone would have dropped, is restored.
+  - Every h1-038 file is checked identical to the pre-merge head.
+  - New tests/e2e/h1-raid-loop-guard.e2e.mjs, at 360×740 and 390×844, starting on the fresh fixture one win short of clearing D1 so it meets the Champion raid. During every raid moment the GO bar and its slim flag must flip fewer than 5 times a second, and Roll dice must sit above the GO bar.
+- Evidence:
+  - The guard fails on claude/v1-ui cea69fb2 (the v0.36.2 loop) at both sizes, and passes 3/3 here.
+  - tsc 0; vitest 4413 passed, 0 failed; e2e both sizes 199 passed, 5 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-044.md).
+<!-- change: 20261227-claude-h1-045 -->
+### 20261227-claude-h1-045 — After a clear the crew stays: GO staffs the new dungeon (no relocation suggested); "Replay <dungeon> for gold"
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's rulings from Tommy's Basement clear.
+  - Before, on a fresh company's D1 clear, GO's top task was "Relocate the team from Basement", and Defend's fix was "Relocate the D1 team".
+  - Now nothing suggests moving a cleared dungeon's crew: `relocateStep` is retired for a cleared source, and Defend's fix becomes post idle or hire. Relocation stays manual.
+  - Post-clear (the frontier with nobody posted), GO walks the sequence: supervisor, post idle, then "Staff <dungeon>" (the hire row's action). There is no Risky fix, boss-room row or raid until someone is posted.
+  - New `replayTask`, "Replay <dungeon> for gold", for the deepest cleared, staffed dungeon:
+    - in the sequence when the hire is unaffordable;
+    - generally when no paid upgrade is on offer and the frontier raid doesn't read Likely win (it ranks below loss, Risky and resume, above Defend).
+  - Q1-006's test (S2's) and two v10-navigation tests are updated to the ruling.
+- Evidence:
+  - New tests/h1-post-clear.test.ts (6) on the D1-clear save: the exact lists [supervisor-permanent:1, staff:2] and, at 0 gold, [supervisor-permanent:1, replay:1]. The hire keeps the Basement crew; the replay starts a Basement raid.
+  - tsc 0; vitest 4419 passed, 0 failed; e2e both sizes 199 passed, 5 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-045.md).
+
+<!-- change: 20261227-claude-v1-i1-063 -->
+### 20261227-claude-v1-i1-063 — I1: S7 42029f42 and S2 6ead6381 (stacked aria-modals and the Champion raid regression) merged; H1 h1-040 held (its lazy assert fails on v1-ui)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
+
+<!-- change: 20261227-claude-v1-e6-040 -->
+### 20261227-claude-v1-e6-040 — First-run: the board at 1×, battles at 2× (the lead's correction); S2/S5/H1/v1-ui merged in
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session). One marked E6 block in RaidView (S2's file).
+- RaidView plays the board at the walkthrough's fastest board speed (1×) without writing the setting; battles keep S2's `battleSpeed` (default 2×) and their Speed button. Merged claude/v1-ui b55769e9, claude/v1-s2, claude/v1-s5 and claude/v1-h1 for the APIs the package uses.
+- Evidence: tsc 0; vitest 4502 passed / 0 failed; v1-intro-firstrun 12 passed. [Work log](worklogs/claude/20261227-claude-v1-e6-040.md).

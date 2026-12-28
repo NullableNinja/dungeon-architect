@@ -29,9 +29,15 @@ export const COACH_TARGETS = [
   'mixer-recruit', // the Mixer page: a candidate card in its Recruit section ([data-mixer] #mx-recruit [data-candidate])
   'mixer-hire', // the Mixer page: the bulk hire control (×1 / ×10 / Max) in its Recruit section (S3; Dungeon 2 needs its own crew)
   'town-heroes', // Town: the adventurers' Tavern card, the hero side of the firm (opens at b11)
+  'go-hire', // GO while its task is the walkthrough's free hire (go.ts `intro-hire`)
+  'go-post', // GO while its task is posting the new hire (go.ts `intro-post`)
+  'go-might', // GO while its task is the walkthrough's Might course (go.ts `intro-might`)
+  'go-defend', // GO while its task is Defend (the next raid)
   'go-bar', // the GO bar's GO button (K1) while its top row is the Blacksmith expansion (docs/92: the first expansion)
   'town-tavern', // deprecated alias of 'town-mixer' (hiring left the Tavern, 2026-12-27); the layer matches both
   'empty-room', // Dungeons board: the empty minion room
+  'room-fill', // a room's staff picker: Fill with best available (ManageDrawer)
+  'room-save', // a room's staff picker: Save assignments (ManageDrawer)
   'hq-career', // HQ: the control that opens the Career sheet (where the attributes live)
   'hq-might', // Career sheet: the Might row's Upgrade
   'auto', // raid HUD: the Auto chip
@@ -57,17 +63,31 @@ export const COACH_MARKS: readonly CoachMark[] = [
   { id: 'b1.roll', beat: 'b1', target: 'roll', line: 'Tap Roll to move the heroes.', closeOn: 'target' },
   { id: 'b1a.trap', beat: 'b1a', target: 'trap-tile', line: 'Traps hit every hero who walks past.', closeOn: 'any' },
   { id: 'b1b.crew', beat: 'b1b', target: 'battle', line: 'Your crew fights by itself.', closeOn: 'any' },
-  { id: 'b1b.speed', beat: 'b1b', target: 'speed', line: 'Tap 2× to speed fights up.', closeOn: 'target' },
+  // The lead (2026-12-27): walkthrough raids run at 1× with Speed hidden, so the old "Tap 2×" mark is gone.
   { id: 'b1c.alarm', beat: 'b1c', target: 'boss-room', line: 'The alarm pulls them to your boss room.', closeOn: 'any' },
   // Hiring moved to the Monster Mixer (lead, 2026-12-27); the id stays `b4.tavern` so saved progress keeps it.
   { id: 'b4.tavern', beat: 'b4', target: 'town-mixer', line: 'The Monster Mixer is where monsters apply.', closeOn: 'target' },
+  { id: 'b4.recruit', beat: 'b4', target: 'mixer-recruit', line: 'Pick a candidate. The first hire is free.', closeOn: 'target' },
   { id: 'b4.post', beat: 'b4', target: 'empty-room', line: 'Tap the empty room to post {name}.', closeOn: 'target' },
+  // The room's staff picker (two steps: pick, then save). Each line shows only while its button is live.
+  { id: 'b4.fill', beat: 'b4', target: 'room-fill', line: 'Fill with best available puts {name} on shift.', closeOn: 'target' },
+  { id: 'b4.save', beat: 'b4', target: 'room-save', line: 'Save assignments to make it official.', closeOn: 'target' },
+  // No dead ends (the lead, 2026-12-27, Tommy: "after the first battle, nothing tells him what to do"): wherever the
+  // player must act and the screen does not say how, one line rings GO, whose task follows the walkthrough (go.ts).
+  { id: 'b2.go', beat: 'b2', target: 'go-hire', line: 'Your first hire is on the house. Tap GO.', closeOn: 'target' },
+  { id: 'b4.go', beat: 'b4', target: 'go-hire', line: 'Your first hire is on the house. Tap GO.', closeOn: 'target' },
+  { id: 'b4.gopost', beat: 'b4', target: 'go-post', line: '{name} needs a desk. Tap GO.', closeOn: 'target' },
   { id: 'b5.career', beat: 'b5', target: 'hq-career', line: 'Might makes every monster hit harder.', closeOn: 'target' },
   { id: 'b5.might', beat: 'b5', target: 'hq-might', line: 'Upgrade Might: the first level is free.', closeOn: 'target' },
+  { id: 'b5.go', beat: 'b5', target: 'go-might', line: 'Head Office has a free Might course. Tap GO.', closeOn: 'target' },
+  { id: 'b3.go', beat: 'b3', target: 'go-defend', line: 'Another party is booked in. Tap GO to defend.', closeOn: 'target' },
   { id: 'b6.auto', beat: 'b6', target: 'auto', line: 'New: Auto rolls for you. Tap to try.', closeOn: 'target' },
   { id: 'b6.card', beat: 'b6', target: 'card-offer', line: 'Pick one. It lasts this raid.', closeOn: 'target' },
+  { id: 'b6.go', beat: 'b6', target: 'go-defend', line: 'Another party is booked in. Tap GO to defend.', closeOn: 'target' },
   { id: 'b7.fork', beat: 'b7', target: 'fork', line: 'You choose their path. Pick the painful one.', closeOn: 'target' },
+  { id: 'b7.go', beat: 'b7', target: 'go-defend', line: 'Another party is booked in. Tap GO to defend.', closeOn: 'target' },
   { id: 'b8.boss', beat: 'b8', target: 'boss-post', line: 'Your strongest monster belongs here.', closeOn: 'target' },
+  { id: 'b8.go', beat: 'b8', target: 'go-defend', line: 'Another party is booked in. Tap GO to defend.', closeOn: 'target' },
   { id: 'b9.supervisor', beat: 'b9', target: 'supervisor', line: "I'll run the Basement while you're out.", closeOn: 'target', waits: true },
   // Tommy's framing (doc 43, "Two sides"): the corporation runs both sides and bills both. The hero side arrives here.
   // docs/92 (building levels, `buildingLevels`): the first expansion, Blacksmith Lv 2 at the Dungeon 1 clear. GO's top
@@ -76,6 +96,7 @@ export const COACH_MARKS: readonly CoachMark[] = [
   { id: 'b11.forge', beat: 'b11', target: 'go-bar', line: 'The Forge is open: tap GO to expand the Blacksmith.', closeOn: 'target', waits: true },
   // Held while the acts keep the Tavern closed (Act 1, until the HQ Dungeon 3 clear): it never rings a locked door.
   { id: 'b11.heroes', beat: 'b11', target: 'town-heroes', line: 'The Tavern hires heroes: the other half of the business.', closeOn: 'target', waits: true },
+  { id: 'b11.go', beat: 'b11', target: 'go-defend', line: 'Dungeon 2 is open for business. Tap GO.', closeOn: 'target', waits: true },
 ];
 export const coachMark = (id: string): CoachMark | undefined => COACH_MARKS.find(m => m.id === id);
 
