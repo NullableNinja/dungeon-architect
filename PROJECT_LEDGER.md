@@ -15445,3 +15445,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (lead). Docs only.
 - Tommy approved prototype C (Best of both). docs/98 sets six binding rules and a 4-step build order with owners (K1, H1, S7, S5, S3, S2, A1, E6), behind a `redesignC` preview switch.
 - Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261228-claude-lead-098.md).
+
+<!-- change: 20261228-claude-v1-a1-049 -->
+### 20261228-claude-v1-a1-049 — A1: Redesign C art brief to ChatGPT (docs/94 §RC, 21 assets, seven PRs)
+- Date: 2026-12-28 UTC. Actor: Claude (stream A1), on doc 98 step 4 (Tommy approved C). Branch `claude/v1-lead-redesign`, docs only.
+- docs/94 opens with §RC, the high-priority brief adapted from `docs/redesign-1228/chatgpt-art-requests.md`:
+  - house style and palette;
+  - a new `art-source/redesign-library/`, with processor, validator and contact-sheet rules;
+  - exact file ids per asset;
+  - PRs RC1–RC7, with RC1–RC4 (die, tray, step coins; stamps; GO ticket and buttons; Pip and Notices) first;
+  - A/B-only ART-22/23/24 dropped;
+  - a delivery tracker.
+- PRs target `claude/v1-a1`; the art ships behind `redesignC`. [Work log](worklogs/claude/20261228-claude-v1-a1-049.md).
