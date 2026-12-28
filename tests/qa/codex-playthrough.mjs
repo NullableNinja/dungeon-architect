@@ -12,7 +12,7 @@ export const GO = '.k-gobar-go';
 export const BASE = process.env.QA_URL || 'http://127.0.0.1:4179/';
 const TOWN = '.k-gobar-town';
 const DIALOGS = '[role="dialog"][aria-modal="true"], [role="alertdialog"]';
-const ACKNOWLEDGE = /^(next|get to work|keep going|open the doors|bring it on|close|continue|done|file (?:it|these)|got it|not now|skip tip|back to work|back to the dungeon)[. !›]*$/i;
+const ACKNOWLEDGE = /^(open the doors|bring it on|close|continue|done|file (?:it|these)|got it|not now|skip tip|back to work|back to the dungeon)[. !›]*$/i;
 const KEEP_ROLL = /^(keep the (?:roll|\d+)|use this roll|keep \d+)\b/i;
 const READY_MS = 8_000;
 const BROWSER_STEP_MS = 20_000;

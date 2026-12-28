@@ -58,11 +58,6 @@ const render = () => createRoot(root).render(<StrictMode><ErrorBoundary><V04App 
 const before: Promise<unknown>[] = [];
 if (featureOn('names2')) before.push(loadNames2());
 if (featureOn('buildingLevels')) before.push(import('./v04/engine/buildings'));
-// I2: S3's gates and K1's Expand register once the lazy table is in (h1-040), so neither pulls it into the entry.
-if (featureOn('buildingLevels')) before.push(Promise.all([import('./v04/engine/buildings'), import('./v04/engine/buildingGates'), import('./v04/ui/kit/expand/fromEngine')]).then(([BL, G, X]) => {
-  G.registerBuildingGates({ on: BL.buildingsOn, extra: BL.buildingExtra }); // S3's Mixer tier gates
-  X.registerBuildingsEngine(BL); // K1's Expand sections (S2's Dungeons chip, s2-050), the Town levels and the Blacksmith chest cap
-}));
 if (before.length) void Promise.allSettled(before).finally(render); else render();
 // v1.0 W8 (docs/46_PLATFORM.md): the service worker exists only in built output (dist/sw.js), so dev never registers it.
 if (import.meta.env.PROD && !PREVIEW) { listenForInstall(); void registerServiceWorker(); } // no service worker in the preview
