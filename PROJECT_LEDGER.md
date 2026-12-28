@@ -15898,3 +15898,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - s3-bring-stars, h1-post-clear and h1-ready-next 25/25;
   - tsc 0; vitest 4620 passed, 0 failed; LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 330 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-057.md).
+
+<!-- change: 20261228-claude-v1-i1-080 -->
+### 20261228-claude-v1-i1-080 — I1: v1-build 7c4edcbc (v0.36.11, with S2's s2-069 placeStyle fix) and H1 b3be20be merged
+- Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- dungeonsfirst.css keeps v1-ui's settled rules; s3-bring-stars takes H1's (refill hook registered). Entry JS 563,625 (+81).
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,652 passed, 0 failed; e2e 380 passed, 1 failed (raid-room:81, S2's, 1 in 5 alone, reported); a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-080.md).
