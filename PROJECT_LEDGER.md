@@ -15013,3 +15013,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-k1-081 -->
 ### 20261228-claude-v1-k1-081 — k1-unlock-memo reads the queue from the save, so it holds in the preview build (building levels open Temp Agency too)
 - Date: 2026-12-28 UTC. Actor: Claude (K1), I2's report. Test only. The rules are checked generically: 1–2 per memo, no repeats, in-context only for queued departments, New counts the queue. Preview 3/3, live 3/3. [Work log](worklogs/claude/20261228-claude-v1-k1-081.md).
+<!-- change: 20261228-claude-v1-town-086 -->
+### 20261228-claude-v1-town-086 — perf-budget e2e reaches the raid from the compact Town (preview)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), on I2's report via the lead: preview `perf-budget.e2e.mjs:90` "the raid screen was reached" failed on 223a4e8f.
+- Cause: the runner opened Dungeons through the old Town's `.tw-card[data-hub="dungeons"]`. In preview the compact Town (`townCompact`) has a tab line and one detail card, so the runner never left the Town. The calm raid wasn't the cause.
+- Fix (`tests/e2e/perf-budget.e2e.mjs`): the runner also taps `.tw-dcard[data-hub="dungeons"] .tw-card-body`, or first the Dungeons tab to select it. The step probe counts the calm raid's corridor tiles as 'fork'. The live path is unchanged: the old card is tried first.
+- Gates: `VITE_PREVIEW=1 npx playwright test perf-budget --trace off` 6/6 (phone, small and small740; longest raid-step medians 0–50 ms against the 200 ms budget). Live is not re-run (the selector it uses is unchanged). [Work log](worklogs/claude/20261228-claude-v1-town-086.md).
