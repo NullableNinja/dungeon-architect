@@ -88,13 +88,18 @@ test('boss-room plates keep their text inside the box, and the stops read over t
   // screen reader only (clipped on purpose), so the text check is for the open plates.
   const plates = await page.evaluate(() => [...document.querySelectorAll('.v5-raid .bs-room:not([data-collapsed])')].filter(p => getComputedStyle(p).opacity !== '0').map(p => {
     const name = p.querySelector('b'), detail = p.querySelector('small');
+    const was = [name.lastChild.textContent, detail.textContent];
     name.lastChild.textContent = 'The Dungeon Heart'; detail.textContent = 'The end of the road · 4 on duty · next';
     const box = p.getBoundingClientRect();
     const parts = [name, detail].map(e => {
       const r = e.getBoundingClientRect(), lh = parseFloat(getComputedStyle(e).lineHeight);
       return { tag: e.tagName, left: r.left, right: r.right, top: r.top, bottom: r.bottom, lines: Math.round(r.height / lh), overflowX: e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis' };
     });
-    return { box: { left: box.left, right: box.right, top: box.top, bottom: box.bottom, w: box.width }, parts, text: p.textContent };
+    const text = p.textContent;
+    // S2: put the real text back now (a settled board need not render again, and a plate left this big covered a stop
+    // in the tap check below: I1's load flake).
+    [name.lastChild.textContent, detail.textContent] = was;
+    return { box: { left: box.left, right: box.right, top: box.top, bottom: box.bottom, w: box.width }, parts, text };
   }));
   expect(plates.length, 'plates on screen').toBeGreaterThan(0);
   for (const p of plates) {
@@ -108,7 +113,7 @@ test('boss-room plates keep their text inside the box, and the stops read over t
     }
   }
   // A stop whose centre lies under a plate is still the thing a tap there hits (its marker reads over the plate).
-  await boardSettled(page); // the next render put the real text back: let the plates settle again
+  await boardSettled(page); // the real text is back: the plates stand as settled
   const hits = () => page.evaluate(() => {
     const plates = [...document.querySelectorAll('.v5-raid .bs-room')].filter(p => getComputedStyle(p).visibility !== 'hidden').map(p => p.getBoundingClientRect());
     return [...document.querySelectorAll('.v5-raid .bs-tap')].flatMap(t => {

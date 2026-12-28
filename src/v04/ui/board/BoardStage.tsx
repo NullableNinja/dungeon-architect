@@ -339,7 +339,7 @@ export function worldOf(layout: BoardLayout, mirrored = false): World {
  * Sizes are read once per plate (12 px text never changes size with the camera).
  */
 export type Rect = { l: number; t: number; r: number; b: number };
-export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[], view: { w: number; h: number }, stops: Rect[] = []): void {
+export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[], view: { w: number; h: number }, stops: Rect[] = [], hard: Rect[] = []): void {
   if (!plates.length) return;
   const box = plates.map(p => {
     const el = p.el as HTMLElement & { _bsSize?: { w: number; h: number; k: string } };
@@ -351,7 +351,7 @@ export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[]
   // Each plate in turn (top first) takes the free height nearest its room: clear of the tiles' tap boxes (Tommy's plate:
   // a stop under a plate still takes its tap) and of the plates already settled, inside the board, within PLATE_REACH of
   // its room (or of the board's edge, for a room beyond it). With no free height there, the one covering the least.
-  const done: Rect[] = [];
+  const done: Rect[] = [...hard]; // hard obstacles (the Whole-board button) are kept clear like a settled plate
   const hits = (l: number, r: number, t: number, b: number, o: Rect) => l < o.r + 1 && o.l < r + 1 && t < o.b + 1 && o.t < b + 1;
   for (const b of box) {
     const l = b.x - b.w / 2, r = b.x + b.w / 2, maxY = Math.max(0, view.h - b.h);
@@ -569,7 +569,10 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
         stops.push({ l: sp.x - (sz.w * sc) / 2, t: ft - sz.h * sc, r: sp.x + (sz.w * sc) / 2, b: ft });
       }
     }
-    settlePlates(plates, pinView, stops);
+    { // S2 (Q3): the Whole-board button (top left, over the board) is an obstacle too, so no tag settles under it
+      const zb = box.current?.parentElement?.querySelector<HTMLElement & { _bsBox?: Rect }>(':scope > .bs-zoom'); // the stage's sibling, same origin
+      settlePlates(plates, pinView, stops, zb ? [zb._bsBox ??= { l: zb.offsetLeft - 4, t: zb.offsetTop - 4, r: zb.offsetLeft + zb.offsetWidth + 4, b: zb.offsetTop + zb.offsetHeight + 4 }] : []);
+    }
     const t = tok.current;
     if (t && tokenEl.current) {
       const s = project(c, t.x, t.y);
