@@ -15424,3 +15424,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s5-082 -->
 ### 20261228-claude-v1-s5-082 — S5: the CEO two-phase Site Visit spec is deterministic under load (4× fight, every banner recorded as it mounts)
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Spec only. Phone: 3/3 with --repeat-each=3 --workers=3; the whole site-visit spec 6/6. [Work log](worklogs/claude/20261228-claude-v1-s5-082.md).
+<!-- change: 20261227-claude-v0367-live-001 -->
+### 20261227-claude-v0367-live-001 — v0.36.7 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.7 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages acc764fe (bundle index-T0D15Sks.js) after 70 s. Live phone smoke: 135 passed .
