@@ -1,12 +1,12 @@
 {
-  "version": "0.36.10",
-  "milestone": "Bring your stars engine (preview), motion module groundwork, test stability",
+  "version": "0.36.11",
+  "milestone": "Compact Town live; board fills the stage with hop/squash/dust motion; Live events exit; audit fixes (tooltips, odds, statements, tap targets)",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "c57e8fcb60a80f81403a6a86f62af3aabfb24788",
-  "sourceTree": "600248a73930f38365112f7bc507aa0258d331a6",
+  "sourceCommit": "7c4edcbc1f78c99911a0f2a32fe6c43d320a174c",
+  "sourceTree": "5dffa0bee6a36e69abff192863ab28b550a1341b",
   "automatedTests": { "passed": , "total": , "skipped": , "phoneSmoke": "/" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "6d9f20f4"
+  "previousDeployment": "62915db4"
 }
