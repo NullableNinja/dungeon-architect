@@ -109,13 +109,13 @@ describe('the raid column: nothing is lost, it folds around the board', () => {
     expect(document.body.textContent).toContain('Leave this raid?');
   });
 
-  it('S2: the speed chip opens its own pop-over (1×, 2×, 4×)', () => {
+  it('S2: the speed chip opens its own pop-over (the board: 1× and 2× only, the lead)', () => {
     const speeds: number[] = [];
     mount(raid(midRaid(), { onSpeed: s => speeds.push(s) }));
     click(document.querySelector('[data-raid-speed-chip]'));
     const sheet = document.querySelector('[data-raid-speed-sheet]')!;
     const group = sheet.querySelector('[role="group"][aria-label="Speed"]')!;
-    expect([...group.querySelectorAll('button')].map(b => b.textContent)).toEqual(['1×', '2×', '4×']);
+    expect([...group.querySelectorAll('button')].map(b => b.textContent)).toEqual(['1×', '2×']); // no board 4× (Tommy)
     click(buttonNamed(group, /^2×$/));
     expect(speeds).toEqual([2]);
   });
@@ -134,9 +134,9 @@ describe('the raid column: nothing is lost, it folds around the board', () => {
     click(buttonNamed(group, /^Autopilot$/));
     expect(picked).toEqual(['path']);
     const speed = sheet.querySelector('[role="group"][aria-label="Speed"]')!;
-    expect([...speed.querySelectorAll('button')].map(b => b.textContent)).toEqual(['1×', '2×', '4×']);
-    click(buttonNamed(speed, /^4×$/));
-    expect(speeds).toEqual([4]);
+    expect([...speed.querySelectorAll('button')].map(b => b.textContent)).toEqual(['1×', '2×']); // the board: 1× and 2× only (the lead)
+    click(buttonNamed(speed, /^2×$/));
+    expect(speeds).toEqual([2]);
     click(buttonNamed(sheet, /^Done$/));
     expect(document.querySelector('[data-raid-mode-sheet]')).toBeNull();
   });

@@ -19,7 +19,11 @@
         "incidents"
       ],
       "extras": [],
-      "label": "Trap building, Floor plan shapes, Workplace Incidents"
+      "label": "Trap building, Floor plan shapes, Workplace Incidents",
+      "title": "Hazard Wing",
+      "opens": "Opens traps and Workplace Incidents, explains floor plans",
+      "flavour": "Injury reports have their own budget line.",
+      "done": "Trap building and Workplace Incidents open. See the guide to floor plan shapes."
     },
     "3": {
       "clear": 3,
@@ -30,7 +34,11 @@
         "staffing_board"
       ],
       "extras": [],
-      "label": "Battle stances, Arrange posts"
+      "label": "Battle stances, Arrange posts",
+      "title": "Operations Floor",
+      "opens": "Opens Battle stances and explains how to arrange posts",
+      "flavour": "A good formation keeps the blame evenly distributed.",
+      "done": "Battle stances are open. The Arrange posts guide is ready."
     },
     "4": {
       "clear": 4,
@@ -40,7 +48,11 @@
         "room_levels"
       ],
       "extras": [],
-      "label": "Room levels"
+      "label": "Room levels",
+      "title": "Reinforced Rooms",
+      "opens": "Opens room upgrades",
+      "flavour": "The walls passed their review. The staff are next.",
+      "done": "You can now level up rooms to strengthen the monsters posted there."
     },
     "5": {
       "clear": 5,
@@ -51,7 +63,11 @@
         "divisions"
       ],
       "extras": [],
-      "label": "Remodel, Divisions"
+      "label": "Remodel, Divisions",
+      "title": "Division Campus",
+      "opens": "Opens Remodel and Divisions",
+      "flavour": "Every new branch gets its own list of acceptable losses.",
+      "done": "Remodel and Divisions are open. Redraw a dungeon or run a division beside Head Office."
     }
   },
   "mixer": {
@@ -66,7 +82,11 @@
         "merging"
       ],
       "extras": [],
-      "label": "Trial shifts, Mergers"
+      "label": "Trial shifts, Mergers",
+      "title": "Probation Office",
+      "opens": "Opens Trial shifts and Mergers",
+      "flavour": "Probation is cheaper than making a decision.",
+      "done": "Trial shifts and Mergers are open. Post temps or merge matching monsters."
     },
     "3": {
       "clear": 3,
@@ -78,7 +98,11 @@
       "extras": [
         "rare_recruits"
       ],
-      "label": "Rare recruits, Careers"
+      "label": "Rare recruits, Careers",
+      "title": "Talent Agency",
+      "opens": "Opens Rare recruits and Careers",
+      "flavour": "We expanded the search. The benefits are still under review.",
+      "done": "Rare recruits can now appear. Eligible monsters can choose a career."
     },
     "4": {
       "clear": 4,
@@ -90,7 +114,11 @@
       "extras": [
         "epic_recruits"
       ],
-      "label": "Epic recruits, Hiring Contracts"
+      "label": "Epic recruits, Hiring Contracts",
+      "title": "Executive Search",
+      "opens": "Opens Epic recruits and Hiring Contracts",
+      "flavour": "The signing budget is bigger than the severance fund.",
+      "done": "Epic recruits can now appear, and Hiring Contracts are available."
     },
     "5": {
       "clear": 6,
@@ -100,7 +128,11 @@
       "extras": [
         "legendary_merging"
       ],
-      "label": "Legendary by merging"
+      "label": "Legendary by merging",
+      "title": "Succession Office",
+      "opens": "Opens merging into Legendary monsters",
+      "flavour": "One name on the payroll. Several in the incident report.",
+      "done": "Mergers can now produce Legendary monsters."
     }
   },
   "tavern": {
@@ -116,7 +148,11 @@
       "extras": [
         "ladder_2"
       ],
-      "label": "Competitor Analysis, ladder classes 1–2"
+      "label": "Competitor Analysis, ladder classes 1–2",
+      "title": "Rival Desk",
+      "opens": "Opens Competitor Analysis and ladder classes 1–2",
+      "flavour": "Market research has a plausible-deniability budget.",
+      "done": "Competitor Analysis is open, along with ladder classes 1–2."
     },
     "3": {
       "clear": 4,
@@ -129,7 +165,11 @@
         "ladder_5",
         "roster_2"
       ],
-      "label": "Case Files, ladder classes 3–5, hero roster +2"
+      "label": "Case Files, ladder classes 3–5, hero roster +2",
+      "title": "Records Room",
+      "opens": "Opens Case Files, ladder classes 3–5 and 2 more hero slots",
+      "flavour": "We keep the case files longer than we keep the staff.",
+      "done": "Case Files and ladder classes 3–5 are open. Your hero roster gains 2 slots."
     },
     "4": {
       "clear": 6,
@@ -140,7 +180,11 @@
         "ladder_8",
         "roster_4"
       ],
-      "label": "Ladder classes 6–8, hero roster +2"
+      "label": "Ladder classes 6–8, hero roster +2",
+      "title": "Contract Gallery",
+      "opens": "Opens ladder classes 6–8 and 2 more hero slots",
+      "flavour": "More seats at the table. Nobody gets a longer lunch.",
+      "done": "Ladder classes 6–8 are open. Your hero roster gains 2 more slots."
     },
     "5": {
       "clear": 8,
@@ -150,7 +194,11 @@
       "extras": [
         "ladder_10"
       ],
-      "label": "Ladder classes 9–10"
+      "label": "Ladder classes 9–10",
+      "title": "Top Table",
+      "opens": "Opens ladder classes 9–10",
+      "flavour": "The top candidates know exactly what the waiver covers.",
+      "done": "Ladder classes 9–10 are open. All 10 ladder classes are now available."
     }
   },
   "blacksmith": {
@@ -165,7 +213,11 @@
         "forge"
       ],
       "extras": [],
-      "label": "Treasury, The Forge"
+      "label": "Treasury, The Forge",
+      "title": "Furnace Annex",
+      "opens": "Opens Treasury and The Forge",
+      "flavour": "The receipts survived the heat. Procurement is relieved.",
+      "done": "The Treasury and The Forge are open. Claim chests and upgrade your gear."
     },
     "3": {
       "clear": 3,
@@ -175,7 +227,11 @@
       "extras": [
         "gear_tier_3"
       ],
-      "label": "Gear tier 3 in Treasury chests"
+      "label": "Gear tier 3 in Treasury chests",
+      "title": "Locked Toolroom",
+      "opens": "Opens tier 3 gear in Treasury chests",
+      "flavour": "The chest comes with a form for missing fingers.",
+      "done": "Treasury chests can now contain tier 3 gear."
     },
     "4": {
       "clear": 5,
@@ -185,7 +241,11 @@
       "extras": [
         "gear_tier_4"
       ],
-      "label": "Gear tier 4"
+      "label": "Gear tier 4",
+      "title": "Precision Workshop",
+      "opens": "Opens tier 4 gear",
+      "flavour": "The warranty covers the gear. The wearer signs separately.",
+      "done": "Tier 4 gear is now available."
     },
     "5": {
       "clear": 7,
@@ -195,7 +255,11 @@
         "item_audits"
       ],
       "extras": [],
-      "label": "Item Audits"
+      "label": "Item Audits",
+      "title": "Mastery Lab",
+      "opens": "Opens Item Audits past the Forge cap",
+      "flavour": "The audit found three new ways to depreciate your gear.",
+      "done": "Item Audits are open. Take gear past the Forge cap."
     }
   },
   "headoffice": {
@@ -210,7 +274,11 @@
         "branch_offices"
       ],
       "extras": [],
-      "label": "Red Tape, Branch Offices"
+      "label": "Red Tape, Branch Offices",
+      "title": "Permit Office",
+      "opens": "Opens Red Tape and explains Branch Offices",
+      "flavour": "The forms used to be optional. So did the chairs.",
+      "done": "Red Tape is available. The Branch Offices guide is ready."
     },
     "3": {
       "clear": 3,
@@ -220,7 +288,11 @@
         "strategy_board"
       ],
       "extras": [],
-      "label": "Strategy Board"
+      "label": "Strategy Board",
+      "title": "Strategy Suite",
+      "opens": "Opens Strategy Board",
+      "flavour": "Permanent policy. Temporary accountability.",
+      "done": "The Strategy Board is open. Spend Souls on permanent upgrades."
     },
     "4": {
       "clear": 4,
@@ -230,7 +302,11 @@
         "directors"
       ],
       "extras": [],
-      "label": "Board of Directors"
+      "label": "Board of Directors",
+      "title": "Directors' Chamber",
+      "opens": "Opens Board of Directors",
+      "flavour": "The minutes record a unanimous vote and no witnesses.",
+      "done": "The Board of Directors is open. Seat a director to fight a dungeon's final battle."
     },
     "5": {
       "clear": 5,
@@ -240,7 +316,11 @@
         "buyout"
       ],
       "extras": [],
-      "label": "Investor Buyout"
+      "label": "Investor Buyout",
+      "title": "Acquisitions Suite",
+      "opens": "Opens Investor Buyout",
+      "flavour": "The buyer asked to see the liabilities. We sent a team photo.",
+      "done": "Investor Buyout is open. Sell the company for shares when you're ready."
     }
   },
   "noticeboard": {
@@ -254,7 +334,11 @@
         "board_meetings"
       ],
       "extras": [],
-      "label": "Board Meetings"
+      "label": "Board Meetings",
+      "title": "Sealed Dispatch",
+      "opens": "Opens Board Meetings",
+      "flavour": "The agenda was circulated after the decision.",
+      "done": "Board Meetings are open. Look for sealed envelopes from the Board."
     },
     "3": {
       "clear": 4,
@@ -264,7 +348,11 @@
       "extras": [
         "live_events"
       ],
-      "label": "Live events"
+      "label": "Live events",
+      "title": "Events Desk",
+      "opens": "Opens Live events",
+      "flavour": "Urgent notices arrive at officially inconvenient times.",
+      "done": "The Notice Board can now post live events."
     },
     "4": {
       "clear": 5,
@@ -274,7 +362,11 @@
       "extras": [
         "event_contracts"
       ],
-      "label": "Event contracts"
+      "label": "Event contracts",
+      "title": "Contracts Window",
+      "opens": "Opens Event contracts",
+      "flavour": "The fine print has a budget and a desk.",
+      "done": "Event contracts are open. Check the Notice Board for available contracts."
     },
     "5": {
       "clear": 7,
@@ -284,7 +376,12 @@
       "extras": [
         "prestige_notices"
       ],
-      "label": "Prestige notices"
+      "label": "Prestige notices",
+      "title": "Prestige Registry",
+      "opens": "Opens Prestige notices",
+      "flavour": "Legacy is what the Board calls a file it cannot close.",
+      "done": "Prestige notices are now available on the Notice Board."
     }
-  }
+  },
+  "_copy": "BL2 copy (Tommy approved; the lead's text, docs/proposals/bl2-copy.md on claude/v1-a1 c5872b52, with the lead's edit to Notice Board Lv 3): title (the level's name), opens (the Lv N line), flavour (the Expand confirmation), done (the memo when the level completes)."
 }

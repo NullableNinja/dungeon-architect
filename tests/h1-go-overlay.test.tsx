@@ -191,4 +191,29 @@ describe('GO and a flapping lane during a raid (no render loop)', () => {
     expect(pressed).toBe(1); // …but the tap went to the popup
     expect(onDefend).not.toHaveBeenCalled();
   });
+  // H1 h1-048 (E6, from the first-run frame strip): on a takeover whose one action is styled secondary (GO is the
+  // screen's red primary), such as "Welcome aboard, {name}" with "Tap to file", GO showed the card's title, greyed.
+  it('a takeover whose action is a secondary button ("Tap to file"): GO names and runs that action, not the title', async () => {
+    const { Takeover } = await import('../src/v04/ui/shell/Popup');
+    const c = save('20h');
+    let filed = 0;
+    function App() {
+      const [open, setOpen] = useState(true);
+      const pick = useGoTask(c, defendState(c), NOW, TODAY, {})!;
+      return <>
+        <Takeover id="t-welcome" open={open} origin="player" label="Welcome aboard, Grubb">
+          <h2>Grubb</h2>
+          <button type="button" className="ds-btn ds-btn--secondary ds-press jc-tap-hint" onClick={() => { filed += 1; setOpen(false); }}>Tap to file</button>
+        </Takeover>
+        <GoBar inline task={pick.task} canBack onBack={() => {}} onTown={() => {}} atTown={false} onGo={() => runGoTask(c, pick.task, pick.step, { act: () => {}, go: () => {}, onDefend: () => {} })} />
+      </>;
+    }
+    mount(<App />);
+    await settle();
+    expect(go().dataset.go).toBe('overlay-primary');
+    expect(goText()).toBe('Tap to file');
+    expect(go().getAttribute('aria-disabled')).toBeNull();
+    await reactAct(async () => { go().click(); await Promise.resolve(); });
+    expect(filed).toBe(1);
+  });
 });

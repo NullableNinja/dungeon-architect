@@ -97,15 +97,16 @@ export function CalmEventChip({ company, act }: { company: CompanyState; act: Ac
  * portraits with a thin HP bar, then the objective merged with the progress; a tap opens the party file. While it is up,
  * the GO bar slims to Back and Town (the document mark).
  */
-export function CalmBand({ company, act, r, d, run, ahead, title, redTape, event, partyOpen, onParty, onThreat, onLeave, speed, onSpeed, speeds }: {
+export function CalmBand({ company, act, r, d, run, ahead, title, redTape, event, partyOpen, onParty, onThreat, onLeave, speed, stored = speed, onSpeed, speeds }: {
   company: CompanyState; act: Act; r: RaidState; d: Dungeon; run: boolean; /** the next boss room in rolls */ ahead: string; /** "Champion raid · Dungeon 13" */ title: string;
   redTape: boolean; event: boolean; partyOpen: boolean; onParty: () => void; onThreat: () => void; onLeave: () => void;
-  speed: number; onSpeed: (s: number) => void; /** the speeds open now (E6); empty while the walkthrough hides the speed */ speeds: readonly number[];
+  speed: number; /** the saved board speed before E6's walkthrough clamp (DEMO-1 merge): what the 4× step-down reads */ stored?: number;
+  onSpeed: (s: number) => void; /** the speeds open now (E6); empty while the walkthrough hides the speed */ speeds: readonly number[];
 }) {
   useCalmMark(true);
   const [menuOpen, setMenuOpen] = useState(false), [speedOpen, setSpeedOpen] = useState(false), [legendOpen, setLegendOpen] = useState(false);
   // docs/96: the board speed is 1× or 2× ("Try 4×" is gone); a saved 4× steps down to 2×
-  useEffect(() => { if (speed > 2) onSpeed(2); }, [speed, onSpeed]);
+  useEffect(() => { if (stored > 2) onSpeed(2); }, [stored, onSpeed]);
   const calmSpeeds = speeds.filter(v => v <= 2);
   return <section className="rc-band" aria-label="Raid status">
     <div className="rc-line1">
