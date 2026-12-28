@@ -17,6 +17,7 @@
   --tw-room: color-mix(in srgb, var(--v9-page, #f6ecd9) 72%, var(--v9-manila, #ead9b5) 28%);
   --tw-gold: var(--v9-mustard, #d9a43a); --tw-gold-dk: var(--v9-mustard-dk, #a8781c);
   --tw-head-shade: 0 4px 10px rgb(0 0 0 / .35);
+  --tw-notice-shade: 0 3px 8px rgb(0 0 0 / .5);
   --tw-night: rgb(22 20 40);
   --tw-sky: radial-gradient(ellipse 70% 40% at 55% 100%, rgb(214 118 92 / .55), transparent 70%),
   linear-gradient(rgb(30 32 72), rgb(58 50 102) 45%, rgb(122 78 112) 78%, rgb(176 102 98));
@@ -145,7 +146,7 @@
 /* a long action ("Upgrade +177 · 2,392 gold") wraps to two lines inside the card, never past its edge (Q3) */
 .tw-act .k-btn-text { min-width: 0; max-width: 100%; }
 .tw-act .k-btn-label { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; line-height: 1.1; text-align: center; }
-.tw-card.is-ready::before { content: 'Ready'; position: absolute; left: var(--s3); top: -9px; z-index: 1; padding: 2px 8px; border-radius: 4px; background: var(--role-reward); color: var(--ds-text);
+.tw-card.is-ready::before, .tw-dcard.is-ready::before { content: 'Ready'; position: absolute; left: var(--s3); top: -9px; z-index: 1; padding: 2px 8px; border-radius: 4px; background: var(--role-reward); color: var(--ds-text);
   font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 1px 0 var(--role-reward-edge); }
 .tw-clearance { grid-column: 1 / -1; } /* E9's line spans the cards (the Dungeons card is too narrow for it) */
 .tw-clearance:empty { display: none; }

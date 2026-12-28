@@ -233,20 +233,28 @@ const CLOSED_BY_BATTLE = ['b1c.alarm', 'b1a.trap'] as const;
  * still at Lv 1 with the expansion affordable (once it is Lv 2 the lesson is learnt: "New department opened" says the rest). The Tavern's mark waits
  * while the acts keep it closed (C3), so the walkthrough never rings a locked building.
  */
-/** The post-clear sequence (the lead): D1 cleared; Pip not yet permanent, or Dungeon 2 nobody posted. */
-export function postClearStep(c: CompanyState): 'supervisor' | 'crew' | null {
+/**
+ * The post-clear sequence (the lead, 2026-12-28), read from the save so Town-and-back resumes it: 'supervisor' while Pip
+ * is still the Interim; 'stars' while Dungeon 2 has nobody posted; 'crew' until the player hires for it or refills its
+ * desks (the Crew lesson's own marks); then null. Starting Dungeon 2's raid ends the walkthrough, and the sequence with it.
+ */
+export function postClearStep(c: CompanyState): 'supervisor' | 'stars' | 'crew' | null {
   if (!introActive(c)) return null;
   const track = hqTrack(c);
   const d1 = track.find(d => d.n === 1);
   if (!d1?.cleared) return null;
   if (!d1.manager || isInterim(d1)) return 'supervisor';
   const d2 = track.find(d => d.n === 2);
-  return !d2 || postedUids(d2).length > 0 ? null : 'crew'; // no Dungeon 2 on the track: nothing to staff
+  if (!d2) return null; // no Dungeon 2 on the track: nothing to staff
+  if (postedUids(d2).length === 0) return 'stars';
+  return marked(c.intro, 'b11.recruit') || marked(c.intro, 'b11.refill') ? null : 'crew';
 }
 function markApplies(c: CompanyState, id: string): boolean {
   const post = postClearStep(c);
   if (id === 'b9.pipsup') return post === 'supervisor';
-  if (id === 'b11.crew' || id === 'b11.gostaff' || id === 'b11.recruit') return post === 'crew';
+  if (id === 'b11.stars') return post === 'stars';
+  if (id === 'b11.gostaff') return post === 'stars' || post === 'crew'; // GO's "Staff Dungeon 2" guides both
+  if (id === 'b11.crew' || id === 'b11.recruit' || id === 'b11.refill') return post === 'crew';
   if (id === 'b9.supervisor') return post !== 'supervisor'; // Collect: once Pip runs the Basement
   if (post && (id === 'b11.forge' || id === 'b11.heroes' || id === 'b11.go')) return false; // nothing else talks in the sequence
   // docs/95 Pip's pop-ups with a moment of their own in raid 1 (the board's state says when):

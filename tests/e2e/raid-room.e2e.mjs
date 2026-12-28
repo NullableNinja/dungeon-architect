@@ -28,7 +28,7 @@ const measure = page => page.evaluate(() => {
   const vh = innerHeight - (document.querySelector('nav.k-gobar')?.getBoundingClientRect().height ?? 0), q = s => document.querySelector(s)?.getBoundingClientRect();
   const board = q('.v5-raid .v5-board-viewport'), controls = q('.v5-raid-controls'), strip = q('.rr-ticker'), content = document.querySelector('.v4-content');
   const clear = Math.max(0, Math.min(vh, board.bottom, controls.top) - Math.max(0, board.top));
-  return { share: clear / vh, boardH: board.height, stripBottom: strip.bottom, controlsTop: controls.top, controlsBottom: controls.bottom, vh, screenH: innerHeight,
+  return { share: clear / vh, boardH: board.height, stripBottom: strip ? strip.bottom : 0 /* docs/96 (calm): no quote strip; S5's ticker floats over the board's foot */, controlsTop: controls.top, controlsBottom: controls.bottom, vh, screenH: innerHeight,
     innerScroll: content ? content.scrollHeight - content.clientHeight : 0, docWidth: document.scrollingElement.scrollWidth, vw: innerWidth };
 });
 

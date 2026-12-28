@@ -23,12 +23,18 @@ export const ROOM_COACH_IDS: Partial<Record<CoachTarget, readonly string[]>> = {
   'battle-speed': ['battle.speed'], // S2's battle panel Speed (its own speed, the board keeps its pace)
   roll: ['raid.roll'],
   speed: ['battle.speed', 'raid.speed'],
-  auto: ['raid.autopilot'],
+  auto: ['raid.autopilot'], // the dock's mode chip (also `[data-raid-mode-chip]`); never the battle's Speed button
   'boss-room': ['raid.boss-room', 'raid.alarm'],
   battle: ['battle.teams'],
   'trap-tile': ['raid.trap'],
   fork: ['raid.fork'],
 };
+/**
+ * S5 (the lead, E6's first-run package b): marks on the raid board's own controls. They show only on the board: never
+ * while a battle is up (its overlay has a Speed button where the dock's Autopilot chip sits, and the ring latched onto
+ * it), and only while the control is the top element at its centre (nothing covers it).
+ */
+export const BOARD_ONLY_TARGETS: readonly CoachTarget[] = ['auto'];
 /** The CSS selectors of a target, in priority order (the layer tries each in turn). */
 /** Other `data-intro` names a target still answers to (renamed targets keep their old anchors working). */
 export const INTRO_ALIASES: Partial<Record<CoachTarget, readonly CoachTarget[]>> = { 'town-mixer': ['town-tavern'] };
@@ -39,6 +45,8 @@ export const ROOM_SELECTORS: Partial<Record<CoachTarget, readonly string[]>> = {
   'win-banner': ['[data-win-banner]'], // S5's quiet-win banner
   'room-fill': ['.v6-staff-picker .v6-picker-head .v4-secondary:not([disabled])'], // ManageDrawer (no hook of its own)
   'room-save': ['.v6-staff-picker > .v4-primary:not([disabled])'], // a direct child (the "Move X here" button sits in .ux2-move)
+  'bring-stars': ['[data-bring-stars]'], // S3's action (stub until it lands: then this line simply does not show)
+  'refill-d2': ['[data-refill-desks="2"]'], // S3's Refill desks for Dungeon 2
   'go-staff': ['nav.k-gobar .k-gobar-go[data-go="staff:2"]'], // H1's post-clear row (h1-045)
   'go-hire': ['nav.k-gobar .k-gobar-go[data-go="intro-hire"]'], // GO's walkthrough task (engine/intro/go.ts)
   'go-post': ['nav.k-gobar .k-gobar-go[data-go="intro-post"]'],
