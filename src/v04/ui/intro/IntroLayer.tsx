@@ -10,7 +10,7 @@ import type { CompanyState } from '../../engine/company';
 import {
   PREMISE, SKIP_COPY, STORY_MEMO, TOUR_STEP, TOUR_STEPS, BEAT_CARDS, cardDue, coachLine, dueCoaches, introActive, introBeat, type CoachMark,
 } from '../../engine/intro';
-import { bindIntro, coachSelectors, introMark, introSkip } from './api';
+import { BOARD_ONLY_TARGETS, bindIntro, coachSelectors, introMark, introSkip } from './api';
 import './raidHooks'; // registers the walkthrough's rule with S2's raid chrome hook, once S2's hooks are merged
 import { useGuideTurn } from '../guide/queue';
 import { DisplayHeading, KitButton, Panel } from '../kit';
@@ -56,7 +56,7 @@ export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
     </div>}
     {premise && <PremiseCard onDefend={() => { introMark(BEAT_CARDS.premise); onDefend(); }} onSkip={() => setSkipping(true)} />}
     {story && <StoryMemo onContinue={() => introMark(BEAT_CARDS.story)} />}
-    {coaches.length > 0 && turn && !skipping && <CoachBubble key={coaches.map(m => m.id).join('|')} marks={coaches} lines={coaches.map(m => coachLine(company, m))} selectors={coaches.map(m => coachSelectors(company, m.target))} />}
+    {coaches.length > 0 && turn && !skipping && <CoachBubble key={coaches.map(m => m.id).join('|')} marks={coaches} lines={coaches.map(m => coachLine(company, m))} selectors={coaches.map(m => coachSelectors(company, m.target))} boardOnly={coaches.map(m => BOARD_ONLY_TARGETS.includes(m.target))} />}
     {skipping && <SkipSheet onYes={() => { setSkipping(false); introSkip(); }} onNo={() => setSkipping(false)} />}
   </div>, document.body);
 }
@@ -107,9 +107,19 @@ function SkipSheet({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
 }
 
 type Box = { left: number; top: number; width: number; height: number };
-/** The first visible control among `groups` (each a target's selectors, in priority order), measured every 200 ms. */
-function useTargetBox(groups: readonly (readonly string[])[]): { index: number; el: Element; box: Box } | null {
-  const key = groups.map(g => g.join('|')).join('||');
+/** A board-only mark's control: no battle up, and nothing covers its centre (S5, E6's package b). */
+function onBoard(el: Element, r: DOMRect): boolean {
+  if (document.querySelector('[data-battle-up]')) return false;
+  if (typeof document.elementFromPoint !== 'function') return true; // jsdom
+  const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return !top || el.contains(top);
+}
+/**
+ * The first visible control among `groups` (each a target's selectors, in priority order), measured live: every 200 ms,
+ * on resize and on any scroll. `boardOnly[i]`: group i's control must be on the raid board itself (onBoard).
+ */
+function useTargetBox(groups: readonly (readonly string[])[], boardOnly: readonly boolean[] = []): { index: number; el: Element; box: Box } | null {
+  const key = groups.map(g => g.join('|')).join('||') + boardOnly.join('');
   const [found, setFound] = useState<{ index: number; el: Element; box: Box } | null>(null);
   useLayoutEffect(() => {
     let last = '';
@@ -118,6 +128,7 @@ function useTargetBox(groups: readonly (readonly string[])[]): { index: number; 
       groups.some((selectors, index) => selectors.some(sel => Array.from(document.querySelectorAll(sel)).some(el => {
         const r = el.getBoundingClientRect();
         if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth) return false; // off screen either way (the Town's street scrolls sideways)
+        if (boardOnly[index] && !onBoard(el, r)) return false;
         hit = { index, el, box: { left: r.left, top: r.top, width: r.width, height: r.height } };
         return true;
       })));
@@ -128,7 +139,8 @@ function useTargetBox(groups: readonly (readonly string[])[]): { index: number; 
     measure();
     const t = window.setInterval(measure, 200);
     window.addEventListener('resize', measure);
-    return () => { window.clearInterval(t); window.removeEventListener('resize', measure); };
+    window.addEventListener('scroll', measure, true); // live rect: any scroller (the board pans, a sheet scrolls)
+    return () => { window.clearInterval(t); window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure, true); };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return found;
 }
@@ -143,9 +155,9 @@ function useTargetBox(groups: readonly (readonly string[])[]): { index: number; 
  */
 const PROMPT_CARDS = ['[data-coach="raid.open-doors"]', '[data-coach="raid.first-card"]'];
 
-function CoachBubble({ marks, lines, selectors }: { marks: readonly CoachMark[]; lines: readonly string[]; selectors: readonly (readonly string[])[] }) {
+function CoachBubble({ marks, lines, selectors, boardOnly = [] }: { marks: readonly CoachMark[]; lines: readonly string[]; selectors: readonly (readonly string[])[]; boardOnly?: readonly boolean[] }) {
   const blocker = useTargetBox([PROMPT_CARDS]);
-  const found0 = useTargetBox(selectors);
+  const found0 = useTargetBox(selectors, boardOnly);
   const found = blocker ? null : found0;
   const mark = found ? marks[found.index]! : null;
   const line = found ? lines[found.index]! : '';
