@@ -1,0 +1,11 @@
+/* S5 (S2's item 5): the paper-dust puff where the party lands on the raid board (board/tokenMotion.tsx). Tokens only;
+   transform and opacity only. Reduced motion: none. */
+.ld-dust { position: absolute; left: 50%; bottom: 18%; width: 0; height: 0; pointer-events: none; }
+.ld-dust > i { position: absolute; left: -3px; top: -3px; width: 6px; height: 4px; border-radius: 1px; background: var(--surface-card); box-shadow: 0 0 0 1px var(--edge);
+  opacity: 0; animation: ld-fleck var(--m-ring) var(--e-out) both; --a: calc(var(--i) * 60deg); }
+@keyframes ld-fleck {
+  0% { opacity: .9; transform: rotate(var(--a)) translateX(4px) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--s5)) translateY(calc(-1 * var(--s2))) scale(.6); }
+}
+:root[data-motion='reduced'] .ld-dust { display: none; }
+@media (prefers-reduced-motion: reduce) { .ld-dust { display: none; } }
