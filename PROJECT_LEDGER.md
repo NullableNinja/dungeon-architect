@@ -10810,6 +10810,23 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-115 -->
+### 20261228-claude-demo1-115 — v0.36.11 rebuilt: S2 1ec3e02e (s2-067: board specs measure after the settle; audit B14, A42, B02; Red Tape choices as tags) on 0dca4544
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On 0dca4544 (demo1-114).
+- Gates on 0dca4544:
+  - vitest 4634 passed, 0 failed.
+  - e2e 356 passed, 1 failed (a11y.e2e.mjs:144 phone, about 1 in 6), 21 skipped.
+  - Perf: 2 passed.
+- S5 measured the cause: two off-board `bs-tap` boxes stack at the board's edge during the camera settle. The lead's order: (b), timeboxed, with 0dca4544 as the fallback.
+- Merged S2 1ec3e02e: 5b9c4754, 1b46cf93 (board specs wait for the board to settle; `boardSettled` in session.mjs) and the audit fixes.
+- Conflicts:
+  - RaidView: HEAD, which keeps S7's CalmCardZone branch; S2's side differed only in a comment.
+  - dungeonsfirst.css: HEAD, a superset that includes S2's .s2-best-fix wrap rule.
+  - raid-room.e2e imports both `featureOn` and S2's `boardSettled`.
+- The version stays 0.36.11: the lead called this a rebuild of v0.36.11.
+- Checks: ledger ids of both parents present; no file deleted; work-log links all present.
+- Evidence: tsc 0. Gates (incl. phone a11y:144 --repeat-each=10) are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-115.md).
+
 <!-- change: 20261228-claude-demo1-114 -->
 ### 20261228-claude-demo1-114 — v0.36.11 (the visible one): I1 round 72 (e2c86856), E3 4d0a4a47 (Live events exit), S5 3e376d43 (calm ticker line); version 0.36.11
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On c57e8fcb (v0.36.10) + the release branch (v0.36.10's live record).
