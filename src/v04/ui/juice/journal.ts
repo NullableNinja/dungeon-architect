@@ -39,6 +39,10 @@ export interface RaidJournal {
   calls: PlayerCalls;
   /** Healing the heroes got from campfires and shrines (counts), and the boss gates they strolled past unstaffed. */
   campfires: number; campfirePct: number; shrines: number; unstaffed: BossGate[];
+  /** S5 (redesign C, the Statement's route strip): each fight's post (`room:<tile>` or `boss:<gate>`) and who won it. */
+  route?: Record<string, 'held' | 'breached'>;
+  /** S5 (redesign C, the Statement's one spend): trap tiles the party landed on, how often and the HP they took. */
+  traps?: Record<number, { times: number; hp: number }>;
   /** The last raid state seen (the final boss fight, when the heroes won). */
   last: RaidState;
 }
@@ -51,7 +55,7 @@ export function startJournal(r: RaidState, company = ''): RaidJournal {
     seed: r.seed, company, dungeon: r.dungeon, raidNo: r.raidNo, party: r.info.name, seen: r.log.map(entryKey),
     rollFrom: r.stage === 'roll' ? { turn: r.turn + 1, pos: r.pos } : null,
     combo: 0, bestCombo: 0, comboKey: '', comboBroke: false, callout: null, calls: emptyCalls(),
-    campfires: 0, campfirePct: 0, shrines: 0, unstaffed: [], last: r,
+    campfires: 0, campfirePct: 0, shrines: 0, unstaffed: [], route: {}, traps: {}, last: r,
   };
 }
 
@@ -76,7 +80,9 @@ export function journalStep(j: RaidJournal | null, c: CompanyState, level: numbe
   const prev = j.last;
   if (prev === r) return j;
   const d = dungeonOf(c, r.dungeon), layout = layoutOf(d);
-  const out: RaidJournal = { ...j, last: r, calls: { ...j.calls, herded: { ...j.calls.herded }, avoided: { ...j.calls.avoided }, cards: [...j.calls.cards], memos: [...j.calls.memos] }, unstaffed: [...j.unstaffed], seen: [...j.seen] };
+  const out: RaidJournal = { ...j, last: r, calls: { ...j.calls, herded: { ...j.calls.herded }, avoided: { ...j.calls.avoided }, cards: [...j.calls.cards], memos: [...j.calls.memos] }, unstaffed: [...j.unstaffed], seen: [...j.seen], route: { ...j.route }, traps: { ...j.traps } };
+  // S5 (redesign C): a fight on screen is already decided; file who holds the post (the crew) or breaks through.
+  if (r.stage === 'battle' && r.battle && r.context) out.route![r.context.kind === 'room' ? `room:${r.context.tile}` : `boss:${r.context.gate}`] = r.battle.winner === 'crew' ? 'held' : 'breached';
   // Choices the player resolved since the last state.
   if (prev.stage === 'pick' && r.offer !== prev.offer && level < 3) { const name = pickedName(prev, r); if (name) out.calls.cards.push(name); }
   if (prev.stage === 'build' && r.stage !== 'build' && level < 3) out.calls.builds += 1;
@@ -86,11 +92,13 @@ export function journalStep(j: RaidJournal | null, c: CompanyState, level: numbe
     out.seen.push(key);
     if (e.kind === 'memo' && !e.path && prev.stage === 'memo' && level < 3) out.calls.memos.push(e.text.replace(/\.$/, ''));
     if (e.kind === 'boss' && e.ev?.step === 'unstaffed' && e.gate && !out.unstaffed.includes(e.gate)) out.unstaffed.push(e.gate);
+    if (e.kind === 'boss' && e.gate && (e.ev?.step === 'unstaffed' || e.ev?.step === 'empty' || e.ev?.step === 'past')) out.route![`boss:${e.gate}`] ??= 'breached'; // S5
     if (!e.path || e.kind === 'fork') continue;
     // A landing: the end of this turn's move.
     if (e.bent !== undefined && level === 0) out.calls.bent += 1;
     if (e.kind === 'campfire' && (e.ev?.hp ?? 0) > 0) { out.campfires += 1; out.campfirePct += Math.max(0, e.ev?.pct ?? 0); }
     if (e.kind === 'shrine' && e.ev?.buff) out.shrines += 1;
+    if (e.kind === 'trap') { const t = out.traps![e.tile] ?? { times: 0, hp: 0 }; out.traps![e.tile] = { times: t.times + 1, hp: t.hp + Math.max(0, -(e.ev?.hp ?? 0)) }; } // S5
     const wasCombo = out.combo;
     out.combo = e.kind === 'trap' ? out.combo + 1 : 0;
     out.bestCombo = Math.max(out.bestCombo, out.combo);

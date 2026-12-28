@@ -25,6 +25,16 @@ import { featureOn } from '../../engine/features';
 import { navigateTo } from '../help/runStep';
 /** E9 leapfrog (preview): the Market Research clearance line, its own chunk. */
 const ClearanceLine = lazy(() => import('../system/ClearanceLine'));
+// S5, redesign C step 1 (docs/98), behind `redesignC`: the new parts in their own chunk, fetched with this one when the switch is on.
+// The spend read (its pure reads, redesignC.ts) comes with that chunk too: the live game never loads it.
+let partsC: typeof import('./StatementC') | null = null;
+const loadC = () => import('./StatementC').then(m => (partsC = m));
+if (featureOn('redesignC')) void loadC().catch(() => {});
+const RouteStripC = lazy(() => loadC().then(m => ({ default: m.RouteStrip })));
+const FiledLineC = lazy(() => loadC().then(m => ({ default: m.FiledLine })));
+const LossFixC = lazy(() => loadC().then(m => ({ default: m.LossFix })));
+const ReplayCardC = lazy(() => loadC().then(m => ({ default: m.ReplayCard })));
+const SpendPrimaryC = lazy(() => loadC().then(m => ({ default: m.SpendPrimary })));
 const RefillDesksButton = lazy(() => import('../crew/RefillDesks').then(m => ({ default: m.RefillDesksButton }))); // S3, behind `flatHires`
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
@@ -121,7 +131,8 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   const st = o.stars;
   const reachedNow = !!st && reviewThresholds(o.dungeon).some(t => st.before < t && st.after >= t);
   const [review, setReview] = useState<false | 'auto' | 'tap'>(false);
-  useEffect(() => { if (reachedNow && autopilot === 'off' && reviewsDue(company, o.dungeon) > 0) setReview('auto'); }, [o]); // eslint-disable-line react-hooks/exhaustive-deps
+  const C = featureOn('redesignC'); // S5: redesign C step 1 (a review filed in the Statement waits for a tap: Rule 3)
+  useEffect(() => { if (!C && reachedNow && autopilot === 'off' && reviewsDue(company, o.dungeon) > 0) setReview('auto'); }, [o]); // eslint-disable-line react-hooks/exhaustive-deps
   const hq = activeDivision(company) === 'hq';
   const stop = useMemo(() => stopReason(company, o, shiftStart, Date.now(), outcomeKey(company, o)), [o, shiftStart]); // eslint-disable-line react-hooks/exhaustive-deps
   const clockOut = onClockOut ? () => { setClocked(true); onClockOut(); } : undefined;
@@ -200,6 +211,15 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   const readyFor = useDeferredValue<CompanyState | null>(ECON_V2.enabled && o.cleared ? company : null, null);
   const ready = useMemo(() => { if (!readyFor) return null; try { const r = readyForNext(readyFor); return r.ready && r.next !== null ? r : null; } catch { return null; } }, [readyFor]);
   const total = raidsToClear(company, o.dungeon);
+  // S5, redesign C (frame 06): a won raid ends on one spend tied to what it did; taken once, Next raid leads again. It never
+  // holds Auto-continue (its countdown keeps the primary), a clear or a ready-for-next card.
+  const [spent, setSpent] = useState(false);
+  useEffect(() => { setSpent(false); }, [o]);
+  const [cReady, setCReady] = useState(!!partsC);
+  useEffect(() => { if (C && !partsC) void loadC().then(() => setCReady(true), () => {}); }, [C]);
+  const spend = useMemo(() => (C && cReady && partsC && o.won && !spent && !o.cleared ? partsC.spendFor(company, o) : null), [C, cReady, o, company, spent]);
+  const spendFirst = !!spend && !fixFirst && countdown <= 0 && nextStaffed && !(ready && ready.next === nextN);
+  const raidAgain = () => act(c => (c.lastOutcome ? next(c) : c), 'card');
   return <div className={`v4-screen v5-outcome pa-outcome ${o.won ? 'won' : 'lost'}`} data-pkga="results">
     {paused && <p className="v92-auto-banner" role="status" data-auto-paused={paused.key}>{paused.key === 'frontier' ? paused.text : <><b>Auto-continue paused:</b> {paused.text}</>}</p>}
     {stop && clockOut && !clocked && (countdown > 0 ? <StopCue compact reason={stop} onClockOut={clockOut} /> : <StopCue reason={stop} onClockOut={clockOut} supervisors={company.dungeons.some(x => !!x.manager)} />)}
@@ -215,30 +235,47 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
       onPointerDown={() => setRevealed(true)} /* R2: a tap skips the reveal from the first frame */>
       <header className="s2-st-head">
         <div className="s2-st-kicker"><h2 id="pa-st-title" className="s2-st-h2">Quarterly Statement</h2><span className="pa-kicker">{o.raidNo ? `Raid ${Math.min(o.raidNo, total)}` : 'Raid'} · {nameOf(d)} · {o.partyName}</span></div>
-        <div className="s2-st-title"><p className="v6-outcome-headline pa-headline">{o.won ? 'Repelled' : o.abandoned ? 'Left by hand' : 'Escaped'}</p>
+        <div className="s2-st-title"><p className="v6-outcome-headline pa-headline">{o.won ? 'Repelled' : o.abandoned ? 'Left by hand' : C ? 'Breached' : 'Escaped'}</p>
           <Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} /></div>
       </header>
       <Numbers o={o} skip={revealed} />
-      {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} inDock={fixFirst} dockTitle={fixFirst ? dockFix?.title : undefined} note={note} />}
+      {C && <Suspense fallback={null}><RouteStripC company={company} o={o} /></Suspense>}
+      {why && C && <Suspense fallback={null}><LossFixC company={company} o={o} why={why.why} herd={why.fix.kind === 'herd' ? why.fix.line : undefined} note={note} fix={dockFix} /></Suspense>}
+      {why && !C && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} inDock={fixFirst} dockTitle={fixFirst ? dockFix?.title : undefined} note={note} />}
       {featureOn('leapfrog') && <Suspense fallback={null}><ClearanceLine company={company} onOpen={() => navigateTo({ room: 'tavern', section: 'competitor' })} /></Suspense>}{/* E9 leapfrog: the Dungeons room shows this page while a statement is up, so the held-expansion line is here too */}
       {ready && ready.next === nextN && <NextCard ready kicker="Ready" title={ready.text} go={`Go to D${ready.next}`} onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} />}
       {o.cleared && <p className="v4-unlock pa-unlock">Dungeon cleared. {o.newDungeon ? `${nameOf(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {nameOf(d)} for passive income.</p>}
       {!o.won && !o.abandoned && <SoClose company={company} o={o} hideWhy />}{/* v1 juice R-015: the so-close line; the why is above */}
-      {slots.stars ?? (st ? <StarRow o={o} s={st} /> : null)}
+      {slots.stars ?? (st && !(C && !o.won) ? <StarRow o={o} s={st} /> : null)}{/* S5, redesign C (frame 07): a loss leads with the fix, not its empty stars */}
       <NemesisStatement company={company} o={o} />
       <Progress company={company} o={o} d={d} total={total}>{slots.progress ?? (hq && <StarBar company={company} n={o.dungeon} onReview={() => setReview('tap')} onRank={() => setSheet('rank')} />)}</Progress>
       {slots.bonus ?? <PettyCash company={company} act={act} o={o} autopilot={autopilot} />}
-      {forecast && <NextUp f={forecast} company={company} />}
+      {C && <Suspense fallback={null}><FiledLineC o={o} review={hq && reachedNow && reviewsDue(company, o.dungeon) > 0} onReview={() => setReview('tap')} /></Suspense>}
+      {forecast && !(C && why && dockFix) && <NextUp f={forecast} company={company} />}{/* S5, redesign C: the fix card and Retry already read the next raid's odds */}
+      {C && !o.won && !o.abandoned && <Suspense fallback={null}><ReplayCardC company={company} n={o.dungeon} onReplay={apply => act(c => apply(settle(c)), 'card')} /></Suspense>}
       <p className="pa-line" data-result-line>{resultLine(company, o)}</p>
       <div className="pa-links">
-        {fixFirst && <button type="button" className="v4-secondary pa-back" onClick={back}>Back to the dungeon</button>}{/* Q1-001: the dock holds Next raid and the fix */}
+        {fixFirst && !C && <button type="button" className="v4-secondary pa-back" onClick={back}>Back to the dungeon</button>}{/* Q1-001: the dock holds Next raid and the fix */}
         <button type="button" className="v4-secondary" data-details onClick={() => setSheet('details')}>Details</button>
         {!o.won ? <button type="button" className="v4-secondary" data-get-stronger onClick={() => setSheet('stronger')}>Get stronger{stronger ? ` · ${stronger}` : ''}</button> : slots.winLink ?? (hq && <button type="button" className="v4-secondary" data-case-files onClick={() => setSheet('rank')}>Case files</button>)}
       </div>
     </section>
     <Coach company={company} act={act} />
     <StatementStinger company={company} o={o} /><GrandOpening company={company} o={o} autopilot={autopilot} onFiled={() => act(c => markSeen(c, 'managers'))} />
-    <div className="v5-outcome-actions pa-dock">
+    {C ? <div className="v5-outcome-actions pa-dock" data-dock-c style={{ gridTemplateColumns: '1fr 1fr' }}>{/* S5, redesign C: one primary, then links (Retry is only a link) */}
+      <div style={{ gridColumn: '1 / -1', display: 'grid' }}>
+        {nextStaffed && fixFirst && dockFix ? <button type="button" className="v4-primary pa-next pa-fix-primary" data-loss-fix="apply"
+            onClick={() => { act(dockFix.apply, 'level'); setFixed(true); armTapShield(); /* REX29-03 */ }}>
+            <span className="pa-next-label"><b>Do the fix</b><small>{dockFix.title} · {dockFix.cost}</small></span></button>
+          : spendFirst && spend ? <Suspense fallback={null}><SpendPrimaryC company={company} spend={spend} onDo={() => { act(spend.apply, 'level'); setSpent(true); armTapShield(); }} /></Suspense>
+          : nextStaffed ? <NextButton label={ready && ready.next === nextN ? `Go to Dungeon ${nextN}` : o.newDungeon ? 'Next dungeon' : 'Next raid'} sub={nextSub(o, forecast)} countdown={countdown} secondary={pausedCard && lossRead?.fix.kind === 'apply'}
+              onGo={raidAgain} onStop={countdown > 0 ? () => onAutopilot('path') : undefined} />
+          : <button type="button" className="v4-primary pa-next" onClick={() => openStations(nextN)}>Staff the new dungeon</button>}
+      </div>
+      {!nextStaffed && featureOn('flatHires') && <div style={{ gridColumn: '1 / -1', display: 'grid' }}><Suspense fallback={null}><RefillDesksButton company={company} act={act} n={nextN} onDone={line => announce(line, { kind: 'toast' })} /></Suspense></div>}
+      {nextStaffed && (fixFirst || spendFirst) && <button type="button" className="ds-btn ds-btn--ghost" data-raid-again onClick={raidAgain}>{fixFirst ? 'Retry anyway' : 'Next raid'}{forecast ? ` · ${forecast.label}` : ''}</button>}
+      <button type="button" className="ds-btn ds-btn--ghost pa-back" onClick={back} style={nextStaffed && (fixFirst || spendFirst) ? undefined : { gridColumn: '1 / -1' }}>Back to the dungeon</button>
+    </div> : <div className="v5-outcome-actions pa-dock">
       {!fixFirst && <button type="button" className="v4-secondary pa-back" onClick={back}>Back to the dungeon</button>}
       {nextStaffed
         ? <NextButton label={ready && ready.next === nextN ? `Go to Dungeon ${nextN}` : o.newDungeon ? 'Next dungeon' : 'Next raid'} sub={nextSub(o, forecast)} countdown={countdown} secondary={fixFirst || (pausedCard && lossRead?.fix.kind === 'apply')}
@@ -248,7 +285,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
       {nextStaffed && fixFirst && dockFix && (() => { const fix = dockFix; return <button type="button" className="v4-primary pa-fix-primary" data-loss-fix="apply"
           onClick={() => { act(fix.apply, 'level'); setFixed(true); armTapShield(); /* REX29-03 */ }}>
           <span className="pa-next-label"><b>Do it: {fix.title}</b><small>{fix.cost}{forecast?.raidNo ? ` · before raid ${forecast.raidNo}` : ''}</small></span></button>; })()}
-    </div>
+    </div>}
     <Drawer open={sheet === 'details'} onClose={() => setSheet(null)} title="Statement details"><StatementDetails company={company} o={o} /></Drawer>
     <Drawer open={sheet === 'stronger'} onClose={() => setSheet(null)} title="Get stronger"><GetStronger company={company} act={act} n={o.dungeon} /></Drawer>
     {hq && <Drawer open={sheet === 'rank'} onClose={() => setSheet(null)} title={`${nameOf(d)} · Rank and case files`}><RankSheet company={company} act={act} n={o.dungeon} onReview={() => { setSheet(null); setReview('tap'); }} onStarted={() => setSheet(null)} /></Drawer>}

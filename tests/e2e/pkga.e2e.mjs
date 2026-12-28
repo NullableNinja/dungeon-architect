@@ -3,7 +3,7 @@
 // Takeover from the Projects chip to the filed report. axe and the 12 px floor on each new screen.
 import { readFileSync } from 'node:fs';
 import { runAxe, tinyText } from './a11y-probe.mjs';
-import { button, checkScreen, dismissAway, dismissTip, expect, readCompany, SAVE_KEY, selectRoom, test, backToWhereItWas } from './session.mjs';
+import { button, checkScreen, dismissAway, dismissTip, expect, featureOn, readCompany, SAVE_KEY, selectRoom, test, backToWhereItWas } from './session.mjs';
 
 const golden = name => JSON.parse(readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8'));
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
@@ -38,6 +38,11 @@ test('05: a win that reaches a review opens the letter; one perk of three, then 
   // S5, the raid-won moment: the win is a banner with the rank-up as its highlight; its tap opens the statement and letter
   await expect(page.locator('[data-win-highlight]')).toHaveText('Promoted: performance review');
   await page.locator('[data-win-banner]').tap();
+  // S5, redesign C (docs/98 Rule 3, preview): the review is filed in the Statement and opens on its Review tap, not by itself
+  if (featureOn('redesignC')) {
+    await expect(page.locator('[data-filed]')).toContainText('promotion');
+    await page.locator('[data-filed-review]').tap();
+  }
   const letter = page.getByRole('dialog', { name: 'Performance review' });
   await expect(letter).toBeVisible();
   await expect(letter.getByRole('radio')).toHaveCount(3);

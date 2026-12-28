@@ -13,6 +13,7 @@ export const PREVIEW_ONLY = {
   leapfrog: [/src\/v04\/engine\/leapfrog\w*\.ts$/, /src\/v04\/ui\/system\/(SideGauge\.tsx|leapfrog\.css)$/],
   trueScale: [/src\/v04\/(engine\/trueScale\.ts|ui\/trueScaleSprite\.tsx|engine\/lookMetrics\.json|content\/looks\/sizes\.json)$/],
   buildingLevels: [/src\/v04\/engine\/buildings\.ts$/, /src\/v04\/content\/buildings\//], // H1 h1-040: the level table and its rules (buildingsCore.ts stays in the entry)
+  redesignC: [/src\/v04\/ui\/results\/(StatementC\.tsx|redesignC\.ts)$/], // S5: redesign C step 1's results parts (docs/98)
   rivalLadder: [/src\/v04\/engine\/rivalLadderFarm\.ts$/, /src\/v04\/engine\/rivalLadderFirmsData\.ts$/, /src\/v04\/content\/rivalLadder\/(firms|classes)\.json$/], // DEMO-1: E9 b0734fb3 firm catalog
 };
 
