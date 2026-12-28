@@ -14263,6 +14263,37 @@ Each commit must include at least one new change marker. Include date/time with 
 - v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
 
+<!-- change: 20261227-codex-bl2-building-copy-001 -->
+### 20261227-codex-bl2-building-copy-001 — BL2 wording for 24 building upgrades
+- Date 2026-12-27 UTC. Actor Codex. Branch `codex/bl2-building-copy` from `claude/v1-a1`. Scope [BL2 copy table](docs/proposals/bl2-copy.md).
+- Verified all six buildings at levels 2–5 against H1. Longest title, Opens, Flavour and Done memo are 18, 58, 61 and 86 characters, within the brief's limits. Claude owns content wiring. [Work log](worklogs/codex/20261227-codex-bl2-building-copy-001.md).
+
+<!-- change: 20261227-codex-town-building-level-adapter-001 -->
+### 20261227-codex-town-building-level-adapter-001 — Shared BL1 Town art intake
+- Date: 2026-12-27 UTC. Actor: Codex. Added optional BL1a and BL1b sidecars to the stock Town processor and library validator for the art in doc 94.
+- Verified that the absent-sidecar path preserves all 105 original Town processor inputs and registrations, and that reference sidecars register all 58 new paths. [Work log](worklogs/codex/20261227-codex-town-building-level-adapter-001.md).
+
+<!-- change: 20261227-codex-town-bl1b-001 -->
+### 20261227-codex-town-bl1b-001 — Paint Blacksmith, Head Office and Notice Board level upgrades
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/town-bl1b` into `claude/v1-a1`.
+- Delivered six new Town art variants covering Lv 3–4 and Lv 5 for the Blacksmith, Head Office, and Notice Board. The existing Lv 1–2 stage remains available.
+- The stock Town processor emitted 34 files. Strict BL1b, the scoped outline bake and check, and the ledger guards passed. [Art review](docs/proposals/bl1b-building-facades.webp) · [Work log](worklogs/codex/20261227-codex-town-bl1b-001.md).
+
+<!-- change: 20261227-codex-town-bl1a-001 -->
+### 20261227-codex-town-bl1a-001 — BL1a Town building facades
+- Date: 2026-12-27 UTC. Actor: Codex. Delivered Dungeons, Monster Mixer and Tavern’s Lv 3–4 and Lv 5 facade stages per doc 94. The original A1 facades remain the Lv 1–2 artwork.
+- Stock Town compilation, scoped outline bake and check, and strict validation passed for 24 source/runtime layers and six registrations. [Work log](worklogs/codex/20261227-codex-town-bl1a-001.md).
+
+<!-- change: 20261227-codex-row2-fix-batch-001 -->
+### 20261227-codex-row2-fix-batch-001 — R2F Foundry, Hold Line, Gems and classified folder
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Topic `codex/row2-fix-batch` into A1.
+- Doc 94 fixes the two day-10 competitor portraits, the Gems resource icon, and the Bestiary classified folder. Four existing runtime keys were regenerated, with strict PS4 and PS5, UI-kit and Bestiary validation and the 667-sprite outline check passing.
+- [Work log](worklogs/codex/20261227-codex-row2-fix-batch-001.md) and [contact sheet](docs/proposals/row2-r2f-contact.webp).
+
+- v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
+- Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
+
+
 <!-- change: 20261227-codex-row2-fallback-art-001 -->
 ### 20261227-codex-row2-fallback-art-001 — Repaint the fallback adventurers, skills and boss scenes
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-fallback-art`.
@@ -14642,3 +14673,23 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Entry JS 557,319 (−1,707), all JS +3,086 (the lead accepted). S5's -070 to -074 are held. The e2e Performance review case follows S5's win banner, as pkga.e2e does.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,441 passed, 0 failed; e2e phone + small + small740 301 passed plus k1-gobar-sticky 6/6 after the fix, 5 skipped; a11y ×3 63 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-067.md).
+<!-- change: 20261227-claude-v1-a1-046 -->
+### 20261227-claude-v1-a1-046 — A1: #170 R2F, #171/#172 BL1 Town stages (wired behind buildingLevels) and #169 BL2 copy merged
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), on Tommy's direct instruction relayed by the lead. Branch `claude/v1-a1`, fast-forward on top of e6a67bdb / 6119da1b (not rewritten). **Not published; held for Tommy.**
+- Merged claude/v1-build (24fae257: the building-levels engine), then #170, #171, #172 and #169.
+- #170 R2F passes docs/94:
+  - the Foundry PS4 walk_1 has its lit forge back;
+  - the Hold Line PS5 walk_1 lower wall has a call-centre desk;
+  - stat-gems is magenta, not Soul teal;
+  - folder_classified is a legible CONFIDENTIAL stamp;
+  - #178's wide Foundry and Hold Line panels are untouched (#170 changes only the portrait stages).
+- BL1: all 12 stages keep the master's canvas, ground line, door, sign and part names exactly. `stageArtId` (town/buildings.ts) draws `-l3` at Lv 3–4 and `-l5` at Lv 5 on the street, card and Directory, only through `h.lv`, which `buildingLevels` alone sets. S7 has the one-line change for the compact hero (`cardArt.ts`). kit/expand/fromEngine.ts now excludes the Events hub from BuildingId, which fixed tsc after the merge.
+- #169: docs/proposals/bl2-copy.md, 24 rows, all within the length limits; two possible Notice Board puns are flagged to the lead.
+- Evidence:
+  - processor: no anomalies; bake --check 667/667;
+  - every validator PASS (Town, BL1a and BL1b strict; PS4/PS5/portrait strict);
+  - tsc 0; vitest 4,413 passed, 0 failed (new tests/a1-town-stages.test.tsx);
+  - phone e2e (390×844 + 360×640): 197 passed, 3 skipped, 0 failed; 360×740: 98 passed, 2 skipped;
+  - bundle gzip: entry 563,178 / 575,000, liveJs 872,568 / 950,000, allJs 965,322 / 1,100,000;
+  - captures: `worklogs/claude/20261227-claude-v1-a1-046-shots/`.
+  - [Work log](worklogs/claude/20261227-claude-v1-a1-046.md).
