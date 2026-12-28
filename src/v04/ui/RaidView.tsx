@@ -21,7 +21,7 @@ import { NudgeBar, RedTapeCount, RedTapeIcon, RedTapeSnip, spentRedTape } from '
 import { RAID, partiesToClear, roomSlots } from '../engine/data05'; // v0.8 WP-01: RAID
 import { abbreviate } from '../engine/format';
 import { Odometer } from './system/Odometer'; // Package D §6: the raid wallet rolls
-import { RaidDie, rollTiming, stepMs, useHoldToRoll } from './dice/RaidDie'; // Package D §8: roll to landing
+import { RaidDie, boardPace, rollTiming, stepMs, useHoldToRoll } from './dice/RaidDie'; // Package D §8: roll to landing
 import { BATTLE_SPEEDS, defaultBattleSpeed } from './raid/battleSpeed'; // the lead: the fights' own speed
 import { forkTags as forkTagsOf, redTapeChoices } from './raid/boardChoices'; // S2 × S7 (docs/96): decisions on the board
 import { reducedMotion } from './system/feel';
@@ -88,6 +88,8 @@ import { lazyScreen } from './lazyScreens';
 // screen opens; until it lands the narration strip shows alone, as it does between events.
 const ticker = lazyScreen(() => import('./system/RaidTicker'), m => m.RaidTicker);
 const RaidTicker = ticker.Component;
+/** S5: the lap's length at 1× (board/tokenMotion LAP_MS; a test keeps them equal). Here to keep the motion chunk lazy. */
+export const LAP_HOLD_MS = 520;
 export const prefetchTicker = (): Promise<void> => ticker.fetch().then(() => undefined, () => { /* retried when shown */ });
 // S2 (entry budget: growth needs an equal trim): the fight scene (BattleView and its controls, ~9 KB gzip) is its own
 // chunk, fetched as soon as the raid module loads, long before the first fight, so a fight never waits for it.
@@ -270,6 +272,7 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
   }, [r.log, r.pos]);
 
   const hopMs = stepMs(speed); // the lead: the hero steps tile by tile, about 180 ms a tile at ×1 (was 260)
+  const liftFrom = useRef<number | undefined>(undefined); // S5: the tile the current hop sequence started from
   const hold = useHoldToRoll(settled && r.stage === 'roll'); // Package D §8: hold to roll (a tap still rolls at once)
   useEffect(() => {
     if (phase.kind !== 'hop') return;
@@ -279,7 +282,11 @@ export function RaidView({ company, act, speed: speedPref, onSpeed, battleSpeed:
       if (entry) { setPopup({ key: entryKey(entry), text: entry.text, kind: entry.kind }); if (entry.lap) play('coin'); if (r.stage === 'battle') play('crit'); else playLanding(entry); /* v1 juice: one landing sound per tile family */ }
       return;
     }
-    const t = window.setTimeout(() => { setShown(phase.path[phase.step]!); play('tap'); setPhase({ ...phase, step: phase.step + 1 }); }, hopMs);
+    // S5 (the lead: separate hops; the lap plays whole): the step after the lift (a run board's end → START) waits the lap's
+    // length (board/tokenMotion LAP_MS at board pace) so the token's sink and drop-in finish before the next hop.
+    const prev = phase.step > 0 ? phase.path[phase.step - 1] : undefined, before = phase.step > 1 ? phase.path[phase.step - 2] : liftFrom.current;
+    const lifted = layout.end !== null && prev === 0 && before === layout.end;
+    const t = window.setTimeout(() => { if (phase.step === 0) liftFrom.current = shown; setShown(phase.path[phase.step]!); play('tap'); setPhase({ ...phase, step: phase.step + 1 }); }, lifted ? Math.round(LAP_HOLD_MS / boardPace(speed)) : hopMs);
     return () => window.clearTimeout(t);
   }, [phase, hopMs, r.log, r.stage]);
 

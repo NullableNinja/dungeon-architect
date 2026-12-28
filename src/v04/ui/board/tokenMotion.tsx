@@ -8,6 +8,7 @@
  * Board speed is 1× or 2× only (4× is for battles). Reduced motion: none of it (BoardStage already jumps the token).
  */
 import { useEffect, useRef } from 'react';
+import { boardPace, stepMs } from '../dice/RaidDie';
 
 export type HopKind = 'hop' | 'lap' | 'brace';
 export interface TokenFrame { /** px above the floor */ lift: number; sx: number; sy: number; opacity: number; /** px down (the sink) */ dy: number }
@@ -16,11 +17,18 @@ export const LAP_MS = 520;
 export const BRACE_MS = 300;
 export const DUST_MS = 520;
 
-/** A hop's or a lap's length at board speed (1× or 2×; a 4× request reads as 2×). */
+/**
+ * A hop's or a lap's length at board speed (1× or 2×; a 4× request reads as 2×). A hop fits inside RaidView's tile step
+ * (stepMs, 92% of it), so a roll of 4–6 reads as separate hops, each with its landing, never one glide; RaidView holds
+ * the step after the lift for LAP_MS (lapStepMs), so the sink and drop-in play whole.
+ */
 export function hopMs(kind: HopKind, speed: number): number {
-  const s = Math.min(2, Math.max(1, speed || 1));
-  return Math.round((kind === 'lap' ? LAP_MS : kind === 'brace' ? BRACE_MS : HOP_MS) / s);
+  const s = boardPace(speed || 1); // the board's own pace (1× and 2×; faster requests are capped there)
+  if (kind === 'hop') return Math.min(Math.round(HOP_MS / s), Math.round(stepMs(speed) * 0.92));
+  return Math.round((kind === 'lap' ? LAP_MS : BRACE_MS) / s);
 }
+/** RaidView's hold after the lift (the step that plays the lap): LAP_MS at board pace. */
+export const lapStepMs = (speed: number): number => Math.round(LAP_MS / boardPace(speed));
 
 const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
 /** The landing squash over the last `span` of a move (wide and short, then back to 1). */

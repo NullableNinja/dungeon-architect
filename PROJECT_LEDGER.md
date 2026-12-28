@@ -15228,3 +15228,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-s5-083 — S5 (S2's item 5): the raid board's token motion is live: a hop arc with a landing squash, the lap's sink and drop-in, a brace before a room fight, paper dust on landing (lazy; no CSS growth)
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Call sites in S2's BoardStage and RaidView, marked S5 (S2 agreed the hook).
 - typecheck 0; vitest 4,599 passed, 0 failed; e2e phone 15 passed; entry +314, all JS +1,380, CSS +0. [Work log](worklogs/claude/20261228-claude-v1-s5-083.md).
+
+<!-- change: 20261228-claude-v1-s5-084 -->
+### 20261228-claude-v1-s5-084 — S5: a long roll reads as separate hops (each hop lands inside its tile step), and the lap's sink and drop-in play whole (RaidView holds the step after the lift)
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. RaidView (S2's file): the hop timer's lap hold, marked S5.
+- typecheck 0; vitest 4,600 passed, 0 failed; e2e phone 15 passed. [Work log](worklogs/claude/20261228-claude-v1-s5-084.md).
