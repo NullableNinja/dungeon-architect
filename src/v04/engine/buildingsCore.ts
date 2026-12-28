@@ -33,6 +33,8 @@ export interface BuildingsTable {
   can: (c: CompanyState, id: BuildingId, now: number) => { ok: boolean };
   next: (c: CompanyState, id: BuildingId) => { level: number; cost: number; label: string; timerMs: number } | null;
   cardLine: (c: CompanyState, id: BuildingId, now: number) => string;
+  /** H1 h1-049: the BL2 done memo of the level that opens department `id`, or null. */
+  memo: (id: FeatureId) => string | null;
 }
 let table: BuildingsTable | null = null;
 /** Called by buildings.ts when it loads. */
