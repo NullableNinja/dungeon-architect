@@ -15366,3 +15366,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
 - None.
 - [Work log](worklogs/claude/20261228-claude-e3-037.md).
+
+<!-- change: 20261228-claude-e3-038 -->
+### 20261228-claude-e3-038 — E3: audit P-01, the preview's Live events screen embeds in the menu (no second title bar), never traps the player, and fits above the GO bar
+- Date: 2026-12-28 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- EventsScreen/ComingSoon take `embedded`: a region (not a modal dialog) with no TitleBar, under the preview menu's own '‹ New in preview' bar; previewEntry passes it. The hub registers `useDrawerHold(true)`, so the GO bar's Back is live.
+- CSS: the embedded hub is relative and fills the panel; it overrides v2-gobar.css's full-screen `bottom` offset (which lifted it under the menu bar and clipped the tabs) and pads by --gobar-h, so the Shredder's play row stays above the bar.
+- Tests: two P-01 unit tests (the hub is a drawer and Back closes it; in the preview menu, Back steps out and Town closes everything); Q1-023/preview assertions expect the embedded hub. New preview-only e2e e3-preview-exit (Back steps out, Town in one tap, Escape, play row above the bar). Shots: tests/e2e/out/{phone,small}/e3-preview-{live-events,shredder}.png.
+- Evidence: tsc 0; full vitest 4,618 passed, 0 failed (247 skipped, 43 todo); tests/live-events-ui.test.tsx 18 passed; phone e2e normal build (nav-depth, s2-modal-stack, k1-gobar-*, town, tabs) 46 passed; VITE_PREVIEW=1 e2e e3-preview-exit phone + small 8 passed (--trace off).
+- None.
+- [Work log](worklogs/claude/20261228-claude-e3-038.md).

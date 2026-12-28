@@ -183,3 +183,10 @@
   .le-strip .le-strip-head, .le-strip .le-strip-name, .le-strip .le-mult { min-height: 28px; }
   .le-strip .le-face { height: 22px; }
 }
+/* Audit P-01: inside the preview menu the screen flows under the menu's own header (its back stays visible) */
+.le-hub.le-hub--embedded { position: relative; inset: auto; z-index: auto; max-width: none; height: 100%; }
+/* …and it ignores the GO bar's full-screen offset (v2-gobar.css sets `bottom` on .le-hub; relative, it would lift the hub) */
+:root body .le-hub.le-hub--embedded { bottom: auto; }
+/* the menu's panel runs under the bar: the hub's own body scrolls, and its footer (the Shredder's play row) stays above the bar */
+html[data-gobar] body .le-hub.le-hub--embedded { padding-bottom: var(--gobar-h); }
+.le-hub--embedded > .le-hub-head { justify-content: flex-end; padding-top: 6px; }
