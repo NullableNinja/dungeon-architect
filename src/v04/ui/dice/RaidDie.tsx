@@ -1,11 +1,12 @@
 // The raid's roll to landing (Package D §8, prototype 06): hold, throw, tumble, thunk, the number, then the hops.
 //   hold:   touch-down lifts the Roll button's die 1.1 and rattles it; holding fills a charge ring over 600 ms. A tap
 //           still rolls at once (the button's click is unchanged), and Enter rolls at once.
-//   throw:  the die arcs to the board's centre (280 ms) and tumbles in 3D (600 ms), landing on the seeded face;
-//   land:   the thunk at +880 ms (dice_land, the medium haptic for a hand roll) pops the number;
-//   move:   the first hop starts 120 ms later (it waited 400–700 ms before, D2-28).
-// Every hand roll tumbles, a fork roll too. Autopilot rolls are quicker and at ×4 land at once. At ×2 and ×4 the parts
-// divide by speed with floors. The 3D cube needs `transform-style: preserve-3d`; a WebView that flattens it gets the
+//   throw:  the die arcs to the board's centre (200 ms) and tumbles in 3D (400 ms), landing on the seeded face;
+//   land:   the thunk at +600 ms, in sync with the landing (dice_land, the medium haptic for a hand roll), pops the number;
+//   hold:   the face holds 350 ms (never under 150 ms at ×2 / ×4), then the path lights 1→N and the hero steps tile by
+//           tile, about 180 ms a tile (the lead, from Tommy: the roll must be seen, not just heard).
+// Every roll tumbles, a fork roll and an autopilot roll too (the lead, 2026-12-27: the roll must be seen). At ×2 and ×4
+// the parts divide by speed with floors, and the landed face always shows for at least 150 ms. The 3D cube needs `transform-style: preserve-3d`; a WebView that flattens it gets the
 // face-swap fallback, and so does reduced motion (a flash and the same sounds). Presentation only: the die is seeded
 // by the engine before any of this plays.
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
@@ -15,18 +16,25 @@ import './dice.css';
 
 export interface RollTiming { throwMs: number; tumbleMs: number; landAt: number; hopAt: number }
 /**
- * When the die lands and when the token may start walking. Hand rolls: throw 280 + tumble 600, land at 880, hop 120 ms
- * after, divided by speed (floors: land 260, the gap 80). Autopilot: the same at ×1 and ×2, at once at ×4. Reduced
- * motion: the face swaps at once and the walk starts 300 ms later.
+ * When the die lands and when the token may start walking (the lead, from Tommy: "I don't even SEE the dice roll").
+ * At ×1 the die is thrown and tumbles for about 600 ms (throw 200 + tumble 400), lands on its face with the thunk at that
+ * moment, and the face holds 350 ms before the first step. At ×2 and ×4 the parts divide by speed, but the landed face is
+ * always visible for at least 150 ms. Autopilot rolls play the same animation at their speed (no instant landing any
+ * more). Reduced motion: no tumble; the face shows for 400 ms, then the move.
  */
-export function rollTiming(speed: number, { hand = false, reduced = false }: { hand?: boolean; reduced?: boolean } = {}): RollTiming {
+export function rollTiming(speed: number, { reduced = false }: { hand?: boolean; reduced?: boolean } = {}): RollTiming {
   const s = Math.max(1, speed);
-  if (reduced) return { throwMs: 0, tumbleMs: 0, landAt: 0, hopAt: 300 };
-  if (!hand && s >= 4) return { throwMs: 0, tumbleMs: 0, landAt: 0, hopAt: 120 };
-  const throwMs = Math.max(100, Math.round(280 / s)), tumbleMs = Math.max(160, Math.round(600 / s));
+  if (reduced) return { throwMs: 0, tumbleMs: 0, landAt: 0, hopAt: FACE_REDUCED_MS };
+  const throwMs = Math.max(60, Math.round(200 / s)), tumbleMs = Math.max(90, Math.round(400 / s));
   const landAt = throwMs + tumbleMs;
-  return { throwMs, tumbleMs, landAt, hopAt: landAt + Math.max(80, Math.round(120 / s)) };
+  return { throwMs, tumbleMs, landAt, hopAt: landAt + faceHoldMs(s) };
 }
+/** How long the landed face holds before the hero steps: 350 ms at ×1, never under 150 ms. */
+export const faceHoldMs = (speed: number) => Math.max(150, Math.round(350 / Math.max(1, speed)));
+/** Reduced motion: the face alone, then the move. */
+export const FACE_REDUCED_MS = 400;
+/** One tile of the hero's walk: about 180 ms at ×1, a visible step at every speed (floor 60 ms). */
+export const stepMs = (speed: number) => Math.max(60, Math.round(180 / Math.max(1, speed)));
 
 /** Can this browser keep a 3D cube? (Low-end WebViews flatten preserve-3d.) */
 export const supports3d = () => typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('transform-style', 'preserve-3d');

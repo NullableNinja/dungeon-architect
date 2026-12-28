@@ -25,9 +25,11 @@ import { MarketIntelChip } from '../siteVisit/Liaison';
 import { ProjectsChip } from '../results/Projects';
 import { GoalsStrip, type HomeLink } from '../AwayGoals';
 import { RankTrack } from '../results/Stars'; // Package A 05: the dungeon's rank (HQ dungeons only)
+import { BuildingExpand } from '../kit/expand/BuildingExpand'; // K1, building levels (docs/92)
+import { useBuildingLevels } from '../kit/expand/api';
 const SilentPartners = lazy(() => import('../Buyout').then(m => ({ default: m.SilentPartners }))); // the HQ chunk, loaded when opened
 
-type Sheet = null | 'chair' | 'plan' | 'divisions' | 'buyout' | 'goals';
+type Sheet = null | 'chair' | 'plan' | 'divisions' | 'buyout' | 'goals' | 'expand';
 /** Tour steps that point into a chip's sheet open that sheet (the Office sheet used to open for them). */
 const TOUR_SHEET: [RegExp, Sheet][] = [[/v7-chair/, 'chair'], [/data-fill-all/, 'plan'], [/data-goal="(briefing|long)|vg-next-open|data-next-steps/, 'goals']];
 
@@ -51,10 +53,13 @@ export function DungeonChips({ company, act, d, raidNo, total, isFrontier, now, 
   const idle = idleMonsters(company).length;
   const offer = isUnlocked(company, 'buyout') ? buyoutShares(company) : null;
   const replay = !isFrontier && stationedIn(d).length > 0 && !company.raid;
+  // I2 / the lead: building levels on the board-first page take no board height: a chip here, the Expand section in its sheet
+  const levels = useBuildingLevels();
   const sup = isInterim(d) ? 'Interim · 25%' : d.manager ? (claim ? `Collect ${abbreviate(income.gold)}` : `Lv ${d.manager.level}`) : d.cleared ? 'Hire' : 'Clear to hire';
   return <>
     <div className="s2-dchips" role="group" aria-label={`Dungeon ${d.n} tools`} data-dungeon-chips data-stars-slot={d.n}>
       <RankTrack company={company} act={act} n={d.n} />
+      {levels && <Chip label="Expand" value={`Dungeons · Lv ${levels.buildingLevel(company, 'dungeons')}`} dot={levels.canUpgradeBuilding(company, 'dungeons', now).ok} onClick={() => setSheet('expand')} attrs={{ 'data-dchip': 'expand' }} />}
       {hasDirectors && <Chip label="Chair" value={seated ? directorName(seated.id) : 'Empty'} dot={!seated} onClick={() => setSheet('chair')} attrs={{ 'data-dchip': 'chair' }} />}
       <Chip label="Supervisor" value={sup} dot={claim} onClick={onSupervisor} attrs={{ 'data-dchip': 'supervisor' }} />
       <Chip label="Staffing" value={`${idle} idle`} dot={idle > 0} onClick={() => setSheet('plan')} attrs={{ 'data-dchip': 'staffing', 'data-staffing-chip': true }} />
@@ -72,6 +77,7 @@ export function DungeonChips({ company, act, d, raidNo, total, isFrontier, now, 
     <Drawer open={sheet === 'chair'} onClose={close} title={`Director’s Chair · Dungeon ${d.n}`}><DirectorChair company={company} act={act} n={d.n} /></Drawer>
     <Drawer open={sheet === 'divisions'} onClose={close} title="Divisions"><DivisionSwitcher company={company} act={act} /></Drawer>
     <Drawer open={sheet === 'goals'} onClose={close} title="Goals"><GoalsStrip company={company} act={act} onHome={link => { close(); onHome(link); }} /></Drawer>
+    {levels && <Drawer open={sheet === 'expand'} onClose={close} title="Expand Dungeons"><BuildingExpand company={company} act={act} building="dungeons" name="Dungeons" /></Drawer>}
     {sheet === 'buyout' && <Drawer open onClose={close} title="Investor Buyout" wide><Suspense fallback={null}><SilentPartners company={company} act={act} onNotice={() => {}} onDone={close} /></Suspense></Drawer>}
   </>;
 }

@@ -50,13 +50,12 @@ describe('K1 Phase 3.3 (one ranking): the dock takes H1’s first loss or Risky 
 });
 
 describe('Q1-006: when a new dungeon is empty, Now says Relocate', () => {
-  it('the first step relocates the team in one tap', () => {
+  // H1 h1-045 (the lead, from Tommy's Basement clear) overrules Q1-006: a cleared dungeon keeps its crew under its
+  // supervisor, so Now never suggests relocating it; the empty dungeon is staffed by a hire (relocation stays manual).
+  it('a new, empty dungeon: Now never suggests relocating the cleared crew', () => {
     const c0 = newCompany('q1-006', 0);
     const c: CompanyState = { ...c0, dungeons: [{ ...c0.dungeons[0]!, cleared: true }, newDungeon(c0.seed, 2, 0)] };
-    const first = uxNextSteps(c, 0, '2026-12-26', 3)[0]!;
-    expect(first.id).toBe('relocate:2');
-    expect(first.text).toMatch(/^Relocate the team from /);
-    const after = first.apply!(c);
-    expect(Object.values(after.dungeons[1]!.bosses).flat().length).toBeGreaterThan(0);
+    const steps = uxNextSteps(c, 0, '2026-12-26', 3);
+    expect(steps.some(s => s.id.startsWith('relocate:')), steps.map(s => s.id).join(', ')).toBe(false);
   });
 });
