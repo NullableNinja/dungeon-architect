@@ -13922,3 +13922,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-080 -->
 ### 20261227-claude-v1-k1-080 — k1-gobar-sticky passes S5's win banner (tap it to open the review), so S5's raid-won merge can re-land
 - Date: 2026-12-27 UTC. Actor: Claude (K1). Test only. 15/15 here. A trial merge with claude/v1-s5 (banner + speaker card) gives k1-gobar-sticky, k1-one-primary and k1-raid-toast 21/21. [Work log](worklogs/claude/20261227-claude-v1-k1-080.md).
+
+<!-- change: 20261228-claude-v1-k1-081 -->
+### 20261228-claude-v1-k1-081 — k1-unlock-memo reads the queue from the save, so it holds in the preview build (building levels open Temp Agency too)
+- Date: 2026-12-28 UTC. Actor: Claude (K1), I2's report. Test only. The rules are checked generically: 1–2 per memo, no repeats, in-context only for queued departments, New counts the queue. Preview 3/3, live 3/3. [Work log](worklogs/claude/20261228-claude-v1-k1-081.md).
