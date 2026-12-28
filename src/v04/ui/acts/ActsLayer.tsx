@@ -8,7 +8,7 @@ import type { CompanyState } from '../../engine/company';
 import { actsBusy } from '../../engine/acts/sync';
 import { actsDue, markActs, type ActItem } from '../../engine/acts/items';
 import { SPEAKER, beatOf, cardsOf } from '../../engine/acts/content';
-import { cardDue, dueCoaches, introActive } from '../../engine/intro';
+import { cardDue, dueCoaches, introActive, introPastClear } from '../../engine/intro';
 import { DisplayHeading, KitButton, Panel } from '../kit';
 import '../intro/intro.css';
 
@@ -39,7 +39,7 @@ export function ActsLayer({ company, act }: ActsLayerProps) {
   if (!due || actsBusy(company) || typeof document === 'undefined') return null;
   const walk = introActive(company);
   if (due.kind === 'beat') {
-    if (walk && (cardDue(company, 'premise') || cardDue(company, 'story') || dueCoaches(company).length > 0)) return null;
+    if (walk && (cardDue(company, 'premise') || cardDue(company, 'story') || dueCoaches(company).length > 0 || introPastClear(company))) return null; // E6: past the Dungeon 1 clear the walkthrough holds the acts until Dungeon 2 (its marks load with the lazy IntroLayer)
     return createPortal(<div className="ix-layer ix-acts"><BeatLine key={due.id} item={due} onDone={() => act(c => markActs(c, due.id))} /></div>, document.body);
   }
   if (walk || modal) return null; // cards wait for the walkthrough's end (Act 1's opening card is its premise) and for any other modal

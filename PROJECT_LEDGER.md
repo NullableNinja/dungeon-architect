@@ -15404,6 +15404,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - "Pip Ledgerworth, Floor Manager. Uh oh: adventurers found the Basement, with one map, three torches and no appointment." beats.ts, docs/95 and the pip test are updated.
 - Evidence: tsc 0; vitest intro and s5 101/101; e2e 318 passed / 9 skipped / 0 failed (covers e6-046). [Work log](worklogs/claude/20261228-claude-v1-e6-047.md).
 
+<!-- change: 20261228-claude-v1-e6-048 -->
+### 20261228-claude-v1-e6-048 — the post-clear walkthrough lazy (−1,016 B entry JS) and E6's doors CSS folded
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session), for I1 and the lead.
+- `engine/intro/postClear.ts` (the ten post-clear marks, their gates, `postClearStep`, STORY_MEMO) and `layerCopy.ts` (the premise, Skip tour and tour-chip copy) load only with the lazy IntroLayer. The entry keeps the ids, so saves keep their marks, and `introPastClear` holds the acts until Dungeon 2. The doors dialog reuses `.s2-line` and `.ix-beat-line`. postClear.ts is in MUST_STAY_LAZY.
+- Evidence: entry JS 564,200 → 563,184; all CSS 152,509 → 152,434; tsc 0; vitest 4595 passed / 0 failed; e2e 317 passed, plus 1 site-visit flake that passes alone (18/18). [Work log](worklogs/claude/20261228-claude-v1-e6-048.md).
 <!-- change: 20261228-claude-v1-s3-065 -->
 ### 20261228-claude-v1-s3-065 — Bring your stars: the flatHires refill (`registerStarRefill`) and the button (`[data-bring-stars]`); claude/v1-ui cdb1a0e8 and claude/v1-h1 2a9f34bb merged
 - Date: 2026-12-28 UTC. Actor: Claude (stream S3). The lead's ask, relayed by I1.
@@ -15504,3 +15509,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - E2E: `raid-actions.mjs` takes a calm card by tap plus Pick. Under calm, `qa-v011`'s build test checks the spotlit tile sits above the cards and Sign off is on screen, and `raid-room`'s C8-01 checks the cards sit below the board and the whole-board button stays clear. The old-sheet assertions run as before with calm off.
 - Captures: `docs/raid-calm/shots/cards-{shrine,shrine-open,memo,build}-{390x844,360x740}.webp`.
 - Gates: tsc 0; vitest 4,613 passed, 0 failed (3 new). Preview e2e (a11y, first-session, qa-v011, raid-room, nav-depth, k1-one-primary, results) green after the two calm branches (qa-v011 and raid-room 24/24); live first-session, raid-room and results 24/24. Lint 43/43; the cards ship in `Calm-*.js`. [Work log](worklogs/claude/20261228-claude-v1-town-091.md).
+
+<!-- change: 20261228-claude-v1-e6-049 -->
+### 20261228-claude-v1-e6-049 — merge claude/v1-ui round 70 into claude/v1-e6 (the lazy post-clear on top)
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session), for I1.
+- Only the ledger conflicted. Against round 70: entry JS −930, all CSS −75.
+- Evidence: tsc 0; vitest 4611 passed / 0 failed; e2e 329 passed, plus 1 perf-budget load flake that passes alone (1/1, median 140 ms). [Work log](worklogs/claude/20261228-claude-v1-e6-049.md).
+
+<!-- change: 20261228-claude-v1-e6-050 -->
+### 20261228-claude-v1-e6-050 — e6-049's evidence corrected
+- Date: 2026-12-28 UTC. Actor: Claude (E6 session).
+- The perf-budget "raid from 20h" test alone: 1/1, median 140 ms (budget 200), max 152 ms (ceiling 300). e6-049 said "6/6", written before the rerun finished. [Work log](worklogs/claude/20261228-claude-v1-e6-050.md).

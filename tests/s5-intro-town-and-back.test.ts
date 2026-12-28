@@ -13,6 +13,7 @@ import { hire } from '../src/v04/engine/actions';
 import { goTaskOf } from '../src/v04/ui/shell/GoBar';
 import { defendState } from '../src/v04/ui/defend';
 import type { Room } from '../src/v04/ui/rooms';
+import '../src/v04/engine/intro/postClear'; // E6: the post-clear marks (lazy in the app, with IntroLayer)
 
 const fresh = () => markIntro(newPlayerCompany('town-back'), BEAT_CARDS.premise);
 const goAt = (c: CompanyState, room?: Room) => goTaskOf(c, defendState(c), 0, '2026-12-28', room ? { room } : {}).task.id;

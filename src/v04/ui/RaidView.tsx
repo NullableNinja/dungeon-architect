@@ -692,8 +692,8 @@ function PartyIntro({ r, company, act, onGo, onThreat, auto = false, autoLocked 
     const pip = supervisorPortraitUrl('basement');
     return <div className="v5-intro s2-first s2-first-line ix-doors" role="dialog" aria-modal="true" aria-label="Incident report: a raiding party arrives" ref={box} tabIndex={-1} data-coach="raid.first-card" data-intro-doors>
       <div className="s2-first-card"><div className="s2-first-body">
-        <p className="ix-doors-who">{pip && <img className="ix-doors-face" src={pip} alt="" draggable={false} />}<span><b>{PIP.name}</b><small>{PIP.role}</small></span></p>
-        <p className="ix-doors-line">{r.raidNo <= 1 ? DOORS_COPY.first : DOORS_COPY.next}</p>
+        <p className="s2-line">{pip ? <img className="ix-doors-face" src={pip} alt="" draggable={false} /> : <span />}<span><b>{PIP.name}</b><small>{PIP.role}</small></span></p>
+        <p className="ix-beat-line">{r.raidNo <= 1 ? DOORS_COPY.first : DOORS_COPY.next}</p>
         <p className="s2-line"><HeroFace raid={r} hero={lead} /><span><b>{r.heroes.length === 1 ? lead.name : r.info.name}</b><small>{r.heroes.length === 1 ? `Lv ${lead.level} ${cls(lead.classId)} · ` : `${r.heroes.length} heroes · `}{hpNum(max)} HP</small></span></p>
       </div><div className="s2-first-foot">{go}</div></div>
     </div>;

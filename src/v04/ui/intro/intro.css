@@ -50,17 +50,13 @@
 .ix-beat:focus-visible { outline: 3px solid var(--role-reward); outline-offset: 2px; }
 
 /* ---------- E6 / docs/95: the walkthrough's "Open the doors" as a centred pop-up over the dimmed board (S2's card) ---------- */
-.v5-intro.s2-first.ix-doors { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: var(--s5); background: var(--scrim);
-  animation: ix-in var(--m-base) var(--e-out); }
+.v5-intro.s2-first.ix-doors { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: var(--s5); background: var(--scrim); }
 .ix-doors .s2-first-card { position: static; width: 100%; max-width: 340px; margin: 0; box-shadow: var(--lift-3); }
-.ix-doors-who { display: flex; align-items: center; gap: var(--s2); margin: 0; }
-.ix-doors-who span { display: grid; }
-.ix-doors-who small { color: var(--ds-text-2); font: 700 var(--t-caption)/1.2 var(--f-body); }
-.ix-doors-face { width: 44px; height: 44px; border-radius: var(--r-pill); object-fit: cover; object-position: 50% 28%; background: var(--surface-sheet); }
-.ix-doors-line { margin: var(--s2) 0; color: var(--ink-strong); font: 700 var(--t-body)/1.35 var(--f-body); }
+.ix-doors-face { border-radius: var(--r-pill); object-fit: cover; object-position: 50% 28%; } /* the row is S2's .s2-line, the line .ix-beat-line */
+.ix-doors .ix-beat-line { margin: 0; color: var(--ink-strong); }
 
 @keyframes ix-pulse { 50% { outline-color: var(--role-reward); } }
 @keyframes ix-in { from { opacity: 0; translate: 0 6px; } }
 @keyframes ix-up { from { translate: 0 24px; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .ix-ring, .ix-coach, .ix-card, .ix-sheet, .ix-beat, .ix-doors { animation: none; } }
-:root[data-motion='reduced'] .ix-ring, :root[data-motion='reduced'] .ix-coach, :root[data-motion='reduced'] .ix-card, :root[data-motion='reduced'] .ix-sheet, :root[data-motion='reduced'] .ix-beat, :root[data-motion='reduced'] .ix-doors { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ix-ring, .ix-coach, .ix-card, .ix-sheet, .ix-beat { animation: none; } }
+:root[data-motion='reduced'] .ix-ring, :root[data-motion='reduced'] .ix-coach, :root[data-motion='reduced'] .ix-card, :root[data-motion='reduced'] .ix-sheet, :root[data-motion='reduced'] .ix-beat { animation: none; }
