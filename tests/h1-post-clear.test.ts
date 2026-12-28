@@ -49,7 +49,8 @@ describe('after a clear: the crew stays, GO staffs the new dungeon', () => {
     const staff = list.find(t => t.id === 'staff:2')!;
     expect(staff, list.map(t => t.id).join(', ')).toBeTruthy();
     expect(staff.title).toMatch(/^Staff /);
-    expect(list.map(t => t.id)).toEqual(['supervisor-permanent:1', 'staff:2']); // exactly the sequence, nothing else
+    // h1-050 (Q2-087, "best forward"): after the supervisor, "Bring your stars", then a hire for any desk still empty.
+    expect(list.map(t => t.id)).toEqual(['supervisor-permanent:1', 'stars:2', 'staff:2']);
     expect(staff.free).toBe(false); // a paid hire on this save
     {
       const after = staff.apply!({ ...c, gold: Math.max(c.gold, 1e6) });
@@ -64,7 +65,7 @@ describe('after a clear: the crew stays, GO staffs the new dungeon', () => {
     const poor: CompanyState = { ...c, gold: 0 };
     const list = nextTask(poor, NOW, TODAY, 8);
     const r = list.find(t => t.id === 'replay:1');
-    expect(list.map(t => t.id)).toEqual(['supervisor-permanent:1', 'replay:1']);
+    expect(list.map(t => t.id)).toEqual(['supervisor-permanent:1', 'stars:2', 'replay:1']);
     expect(r!.title).toMatch(/^Replay .+ for gold$/);
     const after = r!.apply!(poor);
     expect(after.raid?.dungeon).toBe(1);
@@ -92,3 +93,44 @@ describe('Replay for gold, generally', () => {
     expect(nextTask({ ...fresh, gold: 0 }, NOW, TODAY, 8).some(t => t.id.startsWith('replay:'))).toBe(false);
   });
 });
+
+// H1 h1-050 (Q2-087, the lead's "best forward" ruling): the best monsters move to the new dungeon.
+describe('Bring your stars', () => {
+  const c = d1Clear();
+  it('GO\'s step: "Bring your stars to <dungeon>", after the supervisor; never "Relocate the team"', () => {
+    const list = nextTask(c, NOW, TODAY, 8);
+    const s = list.find(t => t.id === 'stars:2')!;
+    expect(s.title).toMatch(/^Bring your stars to /);
+    expect(list.findIndex(t => t.id === 'supervisor-permanent:1')).toBeLessThan(list.indexOf(s));
+    expect(list.some(t => t.id.startsWith('relocate:'))).toBe(false);
+  });
+  it('one tap: Dungeon 2 gets the company\'s strongest monsters, boss rooms first; then Defend comes back', async () => {
+    const { bringStars, monsterPower } = await import('../src/v04/engine/staffing');
+    const after = bringStars(c, 2, NOW);
+    const pw = (uid: string) => monsterPower(after, after.monsters.find(m => m.uid === uid)!);
+    const d2 = stationedIn(after.dungeons[1]!);
+    expect(d2.length).toBeGreaterThan(0);
+    const rest = after.monsters.map(m => m.uid).filter(uid => !d2.includes(uid));
+    // Nobody left behind is stronger than anyone brought.
+    if (rest.length) expect(Math.max(...rest.map(pw))).toBeLessThanOrEqual(Math.min(...d2.map(pw)));
+    for (const g of ['final', 'mid', 'mini'] as const) expect(after.dungeons[1]!.bosses[g].length, g).toBeGreaterThan(0);
+    expect(nextTask(after, NOW, TODAY, 8).map(t => t.id)).toContain('defend:2');
+    expect(nextTask(after, NOW, TODAY, 8).some(t => t.id.startsWith('stars:'))).toBe(false);
+  });
+  it('the desks the stars leave are refilled from the break room (and, with flatHires, the registered refill)', async () => {
+    const { bringStars, registerStarRefill } = await import('../src/v04/engine/staffing');
+    // More idle Lv 1 monsters than Dungeon 2 has desks: the ones not brought refill the Basement's emptied desks.
+    const extra = Array.from({ length: 30 }, (_, i) => ({ ...c.monsters[0]!, uid: `m:idle${i}`, level: 1 }));
+    const idle: CompanyState = { ...c, monsters: [...c.monsters, ...extra] };
+    const a = bringStars(idle, 2, NOW);
+    const d1 = stationedIn(a.dungeons[0]!);
+    expect(d1.length).toBeGreaterThan(0);
+    expect(d1.every(uid => uid.startsWith('m:idle'))).toBe(true); // the Basement's stars left; idle hires took their desks
+    // S3's flatHires hook: called with the dungeons the stars left.
+    let seen: number[] = [];
+    registerStarRefill((x, ds) => { seen = ds; return x; });
+    try { bringStars(c, 2, NOW); } finally { registerStarRefill(null); }
+    expect(seen).toEqual([1]);
+  });
+});
+
