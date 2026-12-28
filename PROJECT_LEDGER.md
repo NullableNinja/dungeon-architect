@@ -16070,3 +16070,37 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date/Actor: 2026-12-28 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261228-claude-v1-q2-094.md).
 
+<!-- change: 20261228-claude-v1-s2-071 -->
+### 20261228-claude-v1-s2-071 — S2 (the lead, raid-room:81): a name plate never takes a stop's tap; one the settle cannot keep clear of every stop takes no pointer events while over one
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's first priority. [Work log](worklogs/claude/20261228-claude-v1-s2-071.md).
+
+<!-- change: 20261228-claude-v1-s2-072 -->
+### 20261228-claude-v1-s2-072 — S2 (I1, raid-room:81 after a long run): plates re-measured and re-settled when a web font loads late; boardSettled waits for fonts and reads plate sizes
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-072.md).
+
+<!-- change: 20261228-claude-v1-s2-073 -->
+### 20261228-claude-v1-s2-073 — S2 (the lead; Tommy's empty purple band): on the build site's card choice the board fills the room the sheet leaves (empty calm dock takes no room; a spotlit tile keeps the fit unless a sheet covers the stage)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's order (S7's report). [Work log](worklogs/claude/20261228-claude-v1-s2-073.md).
+
+<!-- change: 20261228-claude-v1-s2-074 -->
+### 20261228-claude-v1-s2-074 — S2: s2-build-band also reads S7's calm card zone (town-091), where the calm build site is compact cards, not BuildSheet
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Tests only. [Work log](worklogs/claude/20261228-claude-v1-s2-074.md).
+
+<!-- change: 20261228-claude-v1-q2-095 -->
+### 20261228-claude-v1-q2-095 — Q2: sim speed step 2 (desk-total cache, autoMerge worn set); byte-identical; quiet-CPU best-forward −51%, roaming −33% vs pre-fix
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-095.md).
+
+<!-- change: 20261228-claude-v1-q2-096 -->
+### 20261228-claude-v1-q2-096 — Q2: G3 green on I1 v1-ui round 76 (ff614c9b, H1 bringStars read) with flatHires on, both economies: clear for the round-77 flip
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-096.md).
+
+<!-- change: 20261228-claude-v1-q2-097 -->
+### 20261228-claude-v1-q2-097 — Q2: engine-faithful best forward in the sim (Q2_BEST_FORWARD=engine: sticky + H1 bringStars + S3 refill); first D2 raid won 8/8 today, v2 D2–D3 +25%; Q2_FLAT setup
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-097.md).
+
+<!-- change: 20261228-claude-v1-s2-075 -->
+### 20261228-claude-v1-s2-075 — S2 (marked, the lead's file, on the lead's word): the `redesignC` switch (docs/98), preview only, one line after flatHires
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), for the lead (owner of engine/features.ts). [Work log](worklogs/claude/20261228-claude-v1-s2-075.md).

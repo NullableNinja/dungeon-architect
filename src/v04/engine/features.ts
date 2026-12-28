@@ -54,7 +54,7 @@ export const FEATURES = {
    *  rare 200, epic 400, legendary 800, mythic 1,600 gold, flat × the careers / Strategy Board discount, no head-count growth,
    *  no 5-free-hire grant; Refill desks. Preview for one round, live after Q2's LONG guards. */
   flatHires: P,
-  /** Redesign C (docs/98, Tommy 2026-12-28): the six rules and the step 1-4 screens, preview until Q3 passes each step. */
+  /** Redesign C (docs/98, Tommy 2026-12-28): the six rules and steps 1–4, preview until Q3 passes each. */
   redesignC: P,
 };
 export type FeatureId = keyof typeof FEATURES;

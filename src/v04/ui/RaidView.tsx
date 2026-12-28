@@ -853,7 +853,7 @@ function BuildSheet({ company, r, pick, onPick, onTake }: { company: CompanyStat
     const ro = new ResizeObserver(clear); ro.observe(el); const b = board(); if (b) ro.observe(b);
     return () => ro.disconnect();
   }, [pick]);
-  return <><div className="v61-build-room" aria-hidden="true" ref={room} /><div className="v61-build" role="dialog" aria-label="Build site: one free job" ref={box} tabIndex={-1}>
+  return <><div className="v61-build-room" aria-hidden="true" ref={room} /><div className="v61-build" role="dialog" aria-label="Build site: one free job" ref={box} tabIndex={-1} data-covers-board /* S2: BoardStage's spotlight clamp */>
     <header><BoardTileIcon id="build" /><div><span className="v6-label">Build site</span><b>The contractors offer one free job</b><small>Tap an option to see it on the floor plan, then sign off.</small></div></header>
     <div className="v61-build-options" role="radiogroup">{options.map((o, i) => { const copy = buildCopy(company, r.dungeon, o, r.pos);
       return <button key={i} type="button" role="radio" aria-checked={pick === i} className={`v61-build-option ${pick === i ? 'on' : ''}`} onClick={() => onPick(i)}>
