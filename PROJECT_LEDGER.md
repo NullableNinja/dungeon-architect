@@ -15407,3 +15407,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - V04App: the "Everything, A to Z" drawer renders EverythingIndexScreen. The Drawer mounts it only when open.
 - Why: the entry budget (lead and I1: entry growth needs an equal trim). s6-059's new A to Z rows added 164 B gzip.
 - [Work log](worklogs/claude/20261228-claude-s6-063.md).
+
+<!-- change: 20261228-claude-s6-064 -->
+### 20261228-claude-s6-064 — S6: Navigation.tsx drops its copy of the A to Z; entry 570,875 B gzip (−160 B against 6dfbe15a)
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- Navigation.tsx keeps the title bar, Back and the Town icon. The A to Z now lives only in help/AtoZ.tsx, a chunk.
+- Entry, measured with a vite build to memory and gzip level 9:
+  - 571,035 at 6dfbe15a;
+  - 571,199 after s6-059 to s6-061 (+164);
+  - 570,875 now (−160 net).
+- [Work log](worklogs/claude/20261228-claude-s6-064.md).
