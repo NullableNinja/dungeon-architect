@@ -51,4 +51,12 @@ describe('settlePlates', () => {
     expect(r.b).toBeLessThanOrEqual(view.h);
     expect(overlap(r, stop)).toBe(false);
   });
+  it('never settles a tag on a hard obstacle (Q3: the Whole-board button), even when every height near it is taken', () => {
+    const zoom = { l: 2, t: 2, r: 54, b: 54 }; // the top-left button, padded
+    const p = plate(60, 10); // a tag pinned to the left edge, at the top
+    // Tiles everywhere within reach below, so no free height: the fallback still keeps clear of the button.
+    const stops = Array.from({ length: 4 }, (_, k) => ({ l: 0, t: 60 + k * 40, r: 140, b: 96 + k * 40 }));
+    settlePlates([p], view, stops, [zoom]);
+    expect(overlap(at(p), zoom)).toBe(false);
+  });
 });

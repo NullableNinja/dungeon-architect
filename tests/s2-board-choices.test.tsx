@@ -50,6 +50,18 @@ describe('the Red Tape choices', () => {
     expect(ch[0]!.tag).toMatch(/^Keep · /);
     expect(ch[0]!.tag).not.toContain('tape');
   });
+  it('two bends landing on alike tiles say which way each goes (Q3: no two tags alike)', () => {
+    const { c: c0, die } = paused();
+    const layout = layoutOf(dungeonOf(c0, 1)), minus = walk(layout, c0.raid!.pos, die - 1).path.at(-1)!, plus = walk(layout, c0.raid!.pos, die + 1).path.at(-1)!;
+    const fire = { kind: 'campfire', level: 1 } as TileState;
+    const c = { ...c0, dungeons: c0.dungeons.map(d => (d.n === 1 ? { ...d, tiles: d.tiles.map((t, j) => (j === plus || j === minus ? fire : t)) } : d)) };
+    const ch = redTapeChoices(c);
+    expect(ch.find(x => x.nudge === 1)!.tag).toMatch(/^Spend 1 tape · Campfire · .+ · one more$/);
+    expect(ch.find(x => x.nudge === -1)!.tag).toMatch(/^Spend 1 tape · Campfire · .+ · one less$/);
+    expect(new Set(ch.map(x => x.tag)).size).toBe(ch.length);
+    expect(ch.find(x => x.nudge === 0)!.tag).not.toMatch(/one (more|less)$/);
+  });
+
   it('on the board: each choice is its tag, a button named by the choice (at least 44 px); its tile is not a button; the rest steps back', async () => {
     const { c, die } = paused();
     const ch = redTapeChoices(c);

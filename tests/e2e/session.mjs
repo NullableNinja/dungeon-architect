@@ -334,6 +334,9 @@ export const tapsCovered = (page, { centres = false, art = false } = {}) => page
 }, [centres, art]);
 
 export async function boardSettled(page, timeout = 10_000) {
+  // The board mounts as a transition (slow under the full parallel run): wait for it first, or an empty board reads as
+  // never settled and this returns early at its timeout, unsettled (I1, round 73).
+  await page.locator('.bs-stage .bs-plane').first().waitFor({ state: 'attached', timeout: 20_000 }).catch(() => {});
   let last = '', same = 0;
   const end = Date.now() + timeout;
   while (Date.now() < end && same < 2) {

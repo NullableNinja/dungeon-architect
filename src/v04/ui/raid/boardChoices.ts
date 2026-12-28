@@ -55,6 +55,9 @@ export function redTapeChoices(c: CompanyState, options: NudgeLanding[] = nudgeL
     // The lead (Q3's calm gate): each tag leads with its choice, so Keep and a bend never read alike.
     out.push({ tile, nudge: o.nudge, tag: o.nudge === 0 ? `Keep · ${what}` : `Spend 1 tape · ${what}`, label: `${move}, lands on ${p.where}${p.effect ? `, ${p.effect}` : ''}` });
   }
+  // Q3: two bends can land on alike tiles ("Spend 1 tape · Fight · 1 crew" twice): say which way each goes.
+  const alike = out.filter(x => x.nudge && out.some(y => y !== x && y.tag === x.tag));
+  for (const x of alike) x.tag += x.nudge > 0 ? ' · one more' : ' · one less';
   return out;
 }
 
