@@ -11,7 +11,7 @@ type TileState = DungeonState['tiles'][number];
 import { walk } from '../src/v04/engine/board';
 import { pendingDie, startRaid, type RaidState } from '../src/v04/engine/raid';
 import { BoardStage } from '../src/v04/ui/board/BoardStage';
-import { forkTags, landingTag, nudgeChoices } from '../src/v04/ui/raid/boardChoices';
+import { forkTags, landingTag, redTapeChoices } from '../src/v04/ui/raid/boardChoices';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -40,18 +40,18 @@ function paused(): { c: CompanyState; die: number; plus: number } {
 describe('the Red Tape choices', () => {
   it('one per landing tile, Keep first; a bend says it costs a token; the label says the whole choice', () => {
     const { c, die, plus } = paused();
-    const ch = nudgeChoices(c, die);
+    const ch = redTapeChoices(c);
     expect(ch.map(x => x.nudge)).toEqual([0, -1, 1]);
     expect(new Set(ch.map(x => x.tile)).size).toBe(ch.length);
     const trap = ch.find(x => x.tile === plus)!;
     expect(trap.tag).toMatch(/^Trap · −[\d.]+[KMB]? each · 1 tape$/);
-    expect(trap.label).toMatch(new RegExp(`^\\+1: move ${die + 1}, spends 1 Red Tape, lands on `));
-    expect(ch[0]!.label).toMatch(new RegExp(`^Keep the ${die}, lands on `));
+    expect(trap.label).toMatch(new RegExp(`^One more, for one Red Tape: move ${die + 1}, lands on `)); // S7's words (the prompt-line side)
+    expect(ch[0]!.label).toMatch(new RegExp(`^Keep the roll: move ${die}, lands on `));
     expect(ch[0]!.tag).not.toContain('tape');
   });
   it('on the board: the landing tiles are the buttons (named by the choice, at least 44 px), each tagged; the rest steps back', async () => {
     const { c, die } = paused();
-    const ch = nudgeChoices(c, die);
+    const ch = redTapeChoices(c);
     const picked: number[] = [];
     await reactAct(async () => { root.render(<BoardStage company={c} d={dungeonOf(c, 1)} token={{ at: c.raid!.pos, look: c.raid!.heroes[0]!.look, classId: c.raid!.heroes[0]!.classId, count: 1 }} choices={ch} onChoice={t => picked.push(t)} />); });
     expect(host.querySelector('.bs-stage')!.hasAttribute('data-choosing')).toBe(true);
