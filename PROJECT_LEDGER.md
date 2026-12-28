@@ -15905,6 +15905,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - [Work log](worklogs/claude/20261228-claude-v1-q2-090.md).
 
 <!-- change: 20261228-claude-v1-q2-091 -->
-### 20261228-claude-v1-q2-091 — Q2: sim speed fix for full crews: O(n²) loops removed (gear hand-out, career effects, junk sell, station); byte-identical drives; best-forward −43%, roaming −25%
+### 20261228-claude-v1-q2-091 — Q2: sim speed fix for full crews: O(n²) loops removed (gear hand-out, career effects, junk sell, station, unchanged posts skipped); byte-identical drives; best-forward −43%, roaming −25%
 - Date/Actor: 2026-12-28 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261228-claude-v1-q2-091.md).

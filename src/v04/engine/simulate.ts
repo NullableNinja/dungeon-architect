@@ -231,7 +231,17 @@ function seatPosts(c: CompanyState, n: number, posts: readonly Post[], uids: rea
   const chosen = coverFirst(c, empty, desks, uids.length);
   const by = new Map<string, string[]>();
   chosen.forEach((x, i) => { const k = postKey(x.post); by.set(k, [...(by.get(k) ?? []), uids[i]!]); });
-  for (const post of posts) c = station(c, n, post, by.get(postKey(post)) ?? []);
+  // Q2 perf (full crews re-seat every dungeon each raid): a post already holding exactly its assignment (same order, temps
+  // still fitting) is left alone, which is what `station` would produce for it. Assignments are disjoint, so no other
+  // post's station can need anyone from it.
+  const cur = dungeonOf(c, n);
+  for (const post of posts) {
+    const want = by.get(postKey(post)) ?? [];
+    const have = post.kind === 'boss' ? cur.bosses[post.gate] : cur.rooms[String(post.tile)];
+    const temps = cur.temps?.[postKey(post)] ?? 0;
+    if (have && have.length === want.length && have.every((u, i) => u === want[i]) && temps <= capacity(cur, post, c) - want.length) continue;
+    c = station(c, n, post, want);
+  }
   return c;
 }
 
