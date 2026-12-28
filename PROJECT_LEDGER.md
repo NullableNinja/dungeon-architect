@@ -15887,3 +15887,14 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-069 -->
 ### 20261228-claude-v1-s2-069 — S2 (v0.36.11 blocker): a11y:144 off-board tap boxes clipped away (no stacked boxes at the board edge); s2-taps-clear asserts a settled raid board keeps every tile button's target clear
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's top priority (DEMO-1, S5's probe). [Work log](worklogs/claude/20261228-claude-v1-s2-069.md).
+
+<!-- change: 20261228-claude-h1-057 -->
+### 20261228-claude-h1-057 — Merge v1-build c57e8fcb (v0.36.10) into v1-h1; S3's Bring your stars test registers the refill hook (as on claude/v1-s3)
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on I2's report. I2 reverted h1-052 to h1-054 on v1-features (6998e4b1) because `tests/s3-bring-stars.test.tsx` failed 2/7 with them (`emptyDesksIn(after, 1)` 11).
+- Cause: v1-build carries S3's h1-051-era copy of that test ("nothing to register"). Since h1-052 the refill comes through `registerStarRefill`, which main.tsx registers while `flatHires` is on, and the test never registered it. The game was not affected: main.tsx on the merge registers it.
+- tests/s3-bring-stars.test.tsx (S3's file, told): `registerStarRefill(refillStarDesks)` in the two cases, a reset in `afterEach`, and "every hire is posted" now counts Dungeon 2's leftover desks (the lead's h1-053 ruling). These lines are identical to S3's current version on claude/v1-s3; S3's newer test of the stronger-free-common refill stays on v1-s3.
+- Ledger conflict: v1-build's entries first, then v1-h1's.
+- Evidence:
+  - s3-bring-stars, h1-post-clear and h1-ready-next 25/25;
+  - tsc 0; vitest 4620 passed, 0 failed; LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 330 passed, 9 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-057.md).
