@@ -15329,3 +15329,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - `RaidView.tsx`: the NudgeBar no longer renders under calm, because the board's tagged landing tiles are the choice.
 - `tests/e2e/town.e2e.mjs`: the preview street order now includes A1's Events facade (#144) after the Store.
 - Gates: tsc 0; vitest 4,610 passed, 0 failed. E2E (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-one-primary): 84/84 live. In preview, 84/87 before the Events fix to `town.e2e`, then 9/9 for `town.e2e`, so all green: the calm raid's a11y:144 now passes. [Work log](worklogs/claude/20261228-claude-v1-town-087.md).
+
+<!-- change: 20261228-claude-v1-town-088 -->
+### 20261228-claude-v1-town-088 — calm raid captures: Red Tape and the fork, chosen on the board
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7). `docs/raid-calm/shots/` retaken at 390×844 and 360×740 after -087:
+  - **Red Tape:** the D13 Champion raid with Shred Week running. Three things on screen: the status band, the board with two tagged landing tiles ("Trap · −57.9K each", "Fight · 2 crew · 1 tape"; the rest dimmed), and one line, "Spend Red Tape? Tap where they land." No panel.
+  - **Fork:** the corridors carry their landings ("Outer corridor · Fight · 1 crew", "Shortcut · Trap · −47 each") over the prompt line.
+- No text under 12 px. Images only. [Work log](worklogs/claude/20261228-claude-v1-town-088.md).
