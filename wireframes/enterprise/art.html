@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foldhaven • Street studies</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--plum:#251a2b;--paper:#ffedca;--brass:#ffc65f;--mint:#83e4ca;--ink:#26162b;--height:96px}
+body{background:var(--plum);color:var(--paper);font:1rem/1.45 system-ui,sans-serif;margin:0;padding:12px 0 40px}
+main{max-width:1010px;margin:auto}
+header,section,footer{padding-inline:clamp(12px,3vw,30px)}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px}
+a{color:var(--mint);text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+a:focus-visible,button:focus-visible,.view:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.kicker,legend{font-weight:800;text-transform:uppercase;font-size:.76rem;letter-spacing:.1em;color:var(--brass)}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;line-height:1.1}
+h1{font-size:clamp(2rem,4vw,3rem);margin-block:8px}
+h2{font-size:1.55rem}
+p{max-width:66ch;font-size:.94rem;color:#e4cbd1;margin:6px 0 12px}
+.view{background:#160e1a;position:relative;overflow:auto;overscroll-behavior-x:contain;scrollbar-color:var(--brass) var(--plum);scrollbar-width:thin;box-shadow:0 4px 0 #1a0e1f}
+.street{position:relative;width:max-content;height:max(clamp(258px,41svh,462px),min(43.49vw,440px));min-width:100%;display:flex}
+#bg{display:block;flex:0 0 auto;height:100%;width:auto}
+#placement{position:absolute;bottom:12.5%;width:max-content;left:50%;transform:translateX(-50%);height:var(--height);pointer-events:none;filter:drop-shadow(0 3px 1px #28133260)}
+#placement img,.lineup img{display:block;height:var(--height);width:auto;max-width:100%;object-fit:contain;object-position:bottom}
+#placement:after{content:'';position:absolute;bottom:-3px;width:86%;height:7px;border-radius:50%;background:#271c3560;left:7%;z-index:-1}
+.view[data-mode="farm"] #placement{display:flex;align-items:flex-end;gap:8px;bottom:22%}
+#placement img[hidden]{display:none}
+#placement #vat{max-width:none;height:calc(var(--height) * 1.35)}
+nav,fieldset,footer,.pair{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav{display:grid;grid-template-columns:repeat(4,1fr);padding-top:12px}
+button{appearance:none;background:#3d2944;color:var(--paper);border:1px solid #87627d;border-radius:9px;font:700 .87rem/1.22 system-ui;min-height:46px;min-width:44px;cursor:pointer;padding:7px 10px;overflow-wrap:anywhere}
+button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:var(--ink);box-shadow:inset 0 -3px #d07731}
+button:hover{border-color:var(--mint)}
+.pair{justify-content:space-between;gap:10px;margin-block:16px 12px}
+fieldset{border:none;margin:0;padding:0}
+legend{padding:0 0 5px}
+.lineup{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+figure{background:var(--paper);border-radius:10px;padding:10px 4px 0;margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;overflow:hidden}
+main[data-paper="plum"] figure{background:#160e1a;outline:1px solid #986b8a}
+.lineup img{justify-self:center;align-self:end;max-width:none}
+figcaption{text-align:center;font-size:.86rem;font-weight:700;color:var(--paper);background:#422842;margin:2px -4px 0;padding:8px}
+.swatches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.swatches figure{align-items:center;justify-items:center}.swatches img{display:block;max-width:100%}.swatches img+img{margin-block:6px}.swatches figcaption{align-self:end;width:calc(100% + 8px);font-size:.8rem}.swatches figcaption{padding-inline:3px}
+@media(max-width:600px){.swatches{grid-template-columns:repeat(3,minmax(0,1fr))}}
+hr{border:0;border-top:1px dashed #b18ba0;margin-block:22px}
+footer{justify-content:space-between}
+@media(max-width:840px){.lineup{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:635px){.lineup,nav{grid-template-columns:repeat(2,minmax(0,1fr))}button{font-size:.8rem}}
+@media(max-width:355px){.lineup{grid-template-columns:1fr}}
+</style>
+<main>
+<header><span class="kicker">Foldhaven • Art study 01</span><a href="index.html">Open the test game ↗</a></header>
+<section><h1 id="place" aria-live="polite">Infernal Foundry</h1>
+<p>Swipe along the street or select a stop. Compare the crew against the scenery and check their feet on the ground.</p></section>
+<div id="view" class="view" tabindex="0" role="region" aria-label="Panoramic scenery" data-mode="street">
+<div class="street" id="street">
+<img id="bg" src="assets/cinderpeak.webp" alt="Cinderpeak’s copper boiler house, scarlet forge and teal instrument workshop share one street.">
+<div id="placement"><img id="puppet" alt="Mox" src="assets/mox.webp"><img id="vat" hidden src="assets/vat.webp" alt="Slime Farm vat"></div>
+</div></div>
+<section>
+<nav aria-label="Art locations">
+<button data-stop="0" aria-pressed="false">Lowchimney</button>
+<button data-stop="1" aria-pressed="true">Foundry</button>
+<button data-stop="2" aria-pressed="false">Sootglen</button>
+<button data-stop="3" aria-pressed="false">Slime Farm</button>
+</nav>
+<div class="pair">
+<fieldset><legend>Display height</legend>
+<button data-size="64" aria-pressed="false">64 px</button>
+<button data-size="96" aria-pressed="true">96 px</button>
+<button data-size="128" aria-pressed="false">128 px</button>
+</fieldset>
+<button id="hide" aria-label="Hide foreground" aria-pressed="false">Hide foreground</button></div>
+<p id="note">Mox stands at the anvil. Check the silhouette against the furnace glow.</p>
+<hr>
+<h2>Cutout check</h2>
+<p>Look for white halos, clipped boots and details that disappear on dark paper. The size selector changes the cutout boxes. Final cast heights will vary by species.</p>
+<div class="lineup">
+<figure><img src="assets/bram.webp" alt="A white beard and large gloves beneath a copper hard hat"><figcaption>Bram Swarf</figcaption></figure>
+<figure><img src="assets/ada.webp" alt="Blue hair and brass goggles"><figcaption>Ada Graycaliper</figcaption></figure>
+<figure><img src="assets/mox.webp" alt="Goblin mechanic"><figcaption>Mox</figcaption></figure>
+<figure><img src="assets/nell.webp" alt="A knight in a red plumed helmet and a white scarf"><figcaption>Nell</figcaption></figure>
+<figure><img src="assets/vat.webp" alt="A smiling slime surfaces in a brass-trimmed vat"><figcaption>Slime Farm</figcaption></figure>
+</div>
+<div class="pair"><button id="paper" aria-label="Use dark paper" aria-pressed="false">Use dark paper</button><span class="kicker">Provisional artwork</span></div>
+<h2>Icons at 24 and 48 px</h2>
+<p>Read each silhouette at both sizes. Keep tap targets at least 44 px wide and tall, even for the smaller icons.</p>
+<div class="swatches">
+<figure><img src="assets/icon-0.webp" alt="" width="24" height="24"><img src="assets/icon-0.webp" alt="" width="48" height="48"><figcaption>Slime</figcaption></figure>
+<figure><img src="assets/icon-1.webp" alt="" width="24" height="24"><img src="assets/icon-1.webp" alt="" width="48" height="48"><figcaption>Foundry</figcaption></figure>
+<figure><img src="assets/icon-2.webp" alt="" width="24" height="24"><img src="assets/icon-2.webp" alt="" width="48" height="48"><figcaption>Map</figcaption></figure>
+<figure><img src="assets/icon-3.webp" alt="" width="24" height="24"><img src="assets/icon-3.webp" alt="" width="48" height="48"><figcaption>Book</figcaption></figure>
+<figure><img src="assets/icon-4.webp" alt="" width="24" height="24"><img src="assets/icon-4.webp" alt="" width="48" height="48"><figcaption>Coin</figcaption></figure>
+<figure><img src="assets/icon-5.webp" alt="" width="24" height="24"><img src="assets/icon-5.webp" alt="" width="48" height="48"><figcaption>Cart</figcaption></figure>
+</div>
+</section>
+<section style="margin-block:28px">
+<h2>Road to Hollowbell</h2>
+<p>Swipe each landscape or <a href="hero/index.html#expedition">take the expedition</a> to see them with Nell.</p>
+<h3>Ember Crossing</h3><div style="overflow-x:auto" tabindex="0" aria-label="Ember Crossing panorama"><img style="display:block;height:clamp(200px,34vh,380px);max-width:none;width:auto" src="assets/ember.webp" alt="Ember Crossing along Nell’s route"></div>
+<h3>Hollowbell Pass</h3><div style="overflow-x:auto" tabindex="0" aria-label="Hollowbell Pass panorama"><img style="display:block;height:clamp(200px,34vh,380px);max-width:none;width:auto" src="assets/hollowbell.webp" alt="Hollowbell Pass at the end of the journey"></div></section>
+<footer><a href="assets/cinderpeak.webp">Web panorama</a><a href="https://github.com/NullableNinja/dungeon-architect/blob/codex/foldhaven-review-1228/docs/foldhaven/art/enterprise/manifest.json">Asset manifest</a></footer>
+</main>
+<script>
+'use strict'
+const $=s=>document.querySelector(s), view=$('#view'), bg=$('#bg'), placement=$('#placement')
+const stops=[
+  ['Lowchimney Boilers',.179,'bram','Bram Swarf','Bram’s copper helmet should stay distinct from the kettle behind him.'],
+  ['Infernal Foundry',.5,'mox','Mox','Mox stands at the anvil. Check the silhouette against the furnace glow.'],
+  ['Sootglen Instruments',.868,'ada','Ada Graycaliper','Check Ada’s hair against the blue walls and keep the oversized instrument dial legible.'],
+  ['Fungal Caverns',.5,'mox','Mox','Compare Mox and the vat against the cooler cave wall. This is the existing cave study.']
+]
+let active=1
+function align(){
+  const x=stops[active][1]*$('#street').clientWidth
+  view.scrollLeft=Math.max(0,x-view.clientWidth/2)
+}
+function show(i){
+  active=i
+  const [name,x,key,character,note]=stops[i], farm=i===3
+  $('#place').textContent=name
+  view.dataset.mode=farm?'farm':'street'
+  const src='assets/'+(farm?'cave':'cinderpeak')+'.webp'
+  if(bg.getAttribute('src')!==src)bg.src=src
+  bg.alt=farm?'A glowing grotto with a waterwheel, a bridge and a crystal gate.':'Cinderpeak’s copper boiler house, scarlet forge and teal instrument workshop share one street.'
+  $('#puppet').src='assets/'+key+'.webp'
+  $('#puppet').alt=character
+  $('#vat').hidden=!farm
+  placement.style.left=(100*x)+'%'
+  $('#note').textContent=note
+  document.querySelectorAll('[data-stop]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.stop===i))
+  align()
+}
+document.querySelectorAll('[data-stop]').forEach(el=>el.onclick=()=>show(+el.dataset.stop))
+document.querySelectorAll('[data-size]').forEach(el=>el.onclick=()=>{
+  document.documentElement.style.setProperty('--height',el.dataset.size+'px')
+  document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b===el))
+})
+$('#hide').onclick=e=>{
+  const hide=placement.style.visibility!=='hidden'
+  placement.style.visibility=hide?'hidden':'visible'
+  e.currentTarget.setAttribute('aria-pressed',hide)
+
+}
+$('#paper').onclick=e=>{
+  const dark=$('main').dataset.paper!=='plum'
+  $('main').dataset.paper=dark?'plum':'cream'
+  e.currentTarget.setAttribute('aria-pressed',dark)
+
+}
+bg.addEventListener('load',align)
+new ResizeObserver(align).observe(view)
+show(active)
+</script>
+</html>

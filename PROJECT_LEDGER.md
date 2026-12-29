@@ -16578,3 +16578,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261229-codex-study-label-001 -->
 ### 20261229-codex-study-label-001 — Label the Foldhaven tour as a test wireframe
 - Tommy directed that D remain an exploratory wireframe. Added a persistent label, tab title and Field Guide note only in wireframes/walk/index.html. [Evidence](worklogs/codex/20261229-codex-study-label-001.md).
+
+<!-- change: 20261229-codex-slime-steam-pages-001 -->
+### 20261229-codex-slime-steam-pages-001 — Publish isolated Slime & Steam test
+- 2026-12-29 • Tommy requested three coordinated workstreams. Only wireframes/enterprise/ and these records on gh-pages. Includes the portable playtest ZIP and art review. Root game files and the prior tours stay unchanged. [Log](worklogs/codex/20261229-codex-slime-steam-pages-001.md).
