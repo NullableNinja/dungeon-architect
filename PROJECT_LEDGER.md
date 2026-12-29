@@ -16542,3 +16542,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source b8dd2365492b6754d3b30eaa64b21b6c8746b02c (tree 721c37423ed819dc242110f270a0893249c247d5) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check,  tests ( skipped), phone smoke /. Previous deployment 20f3ec4a.
 - Milestone: Calm raid groundwork, Red Tape tap-to-land fixes, faster engine paths, test stability
 - Evidence: [work log](worklogs/claude/20261228-claude-v03613-publish-001.md); live verification follows.
+
+<!-- change: 20261229-codex-wireframes-001 -->
+### 20261229-codex-wireframes-001 — Isolated mobile wireframes
+- 2026-12-29 • Codex • Tommy requested GitHub Pages preview. Preserve wireframes/ on future deployments. No game bundle or save changes. [Evidence](worklogs/codex/20261229-codex-wireframes-001.md).
