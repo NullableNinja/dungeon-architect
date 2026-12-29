@@ -16058,3 +16058,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v03613-live-001 — v0.36.13 verified live
 - Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.13 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 8629a7e4 (bundle index-C8s1mRTX.js) after 80 s. Live phone smoke: 135 passed .
+
+<!-- change: 20261228-codex-foldhaven-001 -->
+### 20261228-codex-foldhaven-001 — Foldhaven design handoff • review requested
+- Tommy assigned ChatGPT/Codex with two isolated wireframe contributors. Branch codex/foldhaven-review-1228. Scope docs/foldhaven, this ledger and matching log only.
+- [Review guide](docs/foldhaven/README.md) includes the living redesign snapshot, DA-049/050, proposed narrative, cast, paired scene and two linked interaction studies. No runtime changes or release acceptance. Detailed canon and UI selection pending Tommy.
+- [Evidence](worklogs/codex/20261228-codex-foldhaven-001.md) covers simulated navigation and five laps. Browser and physical phone checks remain open.
