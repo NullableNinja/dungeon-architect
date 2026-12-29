@@ -16558,3 +16558,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261229-codex-play-001 -->
 ### 20261229-codex-play-001 — D selected by Tommy as foundation
 - Codex integrated three concurrent studies with navigation, events, growth and illustrated story at wireframes/homes/play.html. Preserve wireframes/ during future releases. [Log](worklogs/codex/20261229-codex-play-001.md).
+
+<!-- change: 20261229-codex-shift-001 -->
+### 20261229-codex-shift-001 — Gameplay study following mobile review
+- Codex • 2026-12-29 • Separate wireframes/homes/shift.html study. Original D and game preserved. [Log](worklogs/codex/20261229-codex-shift-001.md).
