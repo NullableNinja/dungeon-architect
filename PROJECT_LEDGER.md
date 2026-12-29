@@ -16582,3 +16582,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261229-codex-slime-steam-pages-001 -->
 ### 20261229-codex-slime-steam-pages-001 — Publish isolated Slime & Steam test
 - 2026-12-29 • Tommy requested three coordinated workstreams. Only wireframes/enterprise/ and these records on gh-pages. Includes the portable playtest ZIP and art review. Root game files and the prior tours stay unchanged. [Log](worklogs/codex/20261229-codex-slime-steam-pages-001.md).
+
+<!-- change: 20261229-codex-foldhaven-cast-pages-001 -->
+### 20261229-codex-foldhaven-cast-pages-001 — Publish the separate sprite and creature galleries
+- 2026-12-29 • Added only wireframes/enterprise/cast/ and the review records on gh-pages. Includes 810 poses and 100 separate creature studies. No changes to game code or saves. [Log](worklogs/codex/20261229-codex-foldhaven-cast-pages-001.md).
