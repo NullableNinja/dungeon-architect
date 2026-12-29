@@ -16574,3 +16574,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261229-codex-walk-003 -->
 ### 20261229-codex-walk-003 — Walkable preview 3
 - 2026-12-29 • Tommy requested illustrated environments and mobile review fixes. Scrolling defense and swipe tuning. Added a 5-lap route with original stitched tiles, shared cast snapshots, hit reactions, choices and banking. [Log](worklogs/codex/20261229-codex-walk-003.md).
+
+<!-- change: 20261229-codex-study-label-001 -->
+### 20261229-codex-study-label-001 — Label the Foldhaven tour as a test wireframe
+- Tommy directed that D remain an exploratory wireframe. Added a persistent label, tab title and Field Guide note only in wireframes/walk/index.html. [Evidence](worklogs/codex/20261229-codex-study-label-001.md).

@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Foldhaven • The walking tour</title>
+<title>Foldhaven • Wireframe D • Test only</title>
+<!-- Design experiment. See docs/foldhaven/wireframe/README.md in PR #179. -->
 <style>
 *{box-sizing:border-box}body{background:#17182a;color:#fff2d6;margin:0;font:bold 16px Georgia,serif}button{font:inherit;min-height:44px;cursor:pointer;touch-action:manipulation}button:active{filter:brightness(.89)}button:focus-visible{outline:3px solid #ffbd47;outline-offset:-4px}
 #app{margin:auto;width:min(500px,100%);height:100dvh;min-height:550px;display:flex;flex-direction:column;box-shadow:0 0 60px #0007;background:#163e42}
@@ -8,8 +9,11 @@
 #worldBar svg{width:24px;fill:#ffcc73;stroke:#432533;stroke-width:1.4}#worldTitle{font:700 18px Georgia;text-align:center}#scene{position:relative;flex:auto;min-height:0;overflow:auto;isolation:isolate}
 #worldToast{position:fixed;z-index:99999;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top));border:1px solid #f4c878;background:#261d31;color:#fff6d5;border-radius:20px;padding:10px 16px;width:max-content;max-width:94vw;text-align:center;font:bold 14px system-ui;pointer-events:none}
 .noMotion *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+.studyTitle{text-align:center;line-height:1.1;min-width:0}
+.studyTitle span{display:block;font:800 10px/1.3 system-ui,sans-serif;letter-spacing:.75px;text-transform:uppercase;color:#ffcf76;white-space:nowrap}
+@media(max-width:360px){#worldTitle{font-size:15px}.studyTitle span{letter-spacing:.25px}#worldBar button{font-size:13px;padding:0 2px}}
 </style>
-<div id="app"><header id="worldBar"><button id="worldHome" onclick="go(currentScene==='home'?'more':'home')">Home</button><strong id="worldTitle">Foldhaven</strong><button aria-label="Gold and supplies" onclick="walletInfo()"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="10" fill="#de922b"/><path d="M16 7l6 9-6 9-6-9Z"/></svg><span id="worldGold"></span></button></header><div id="scene"></div></div><div id="worldToast" hidden role=status></div>
+<div id="app"><header id="worldBar"><button id="worldHome" onclick="go(currentScene==='home'?'more':'home')">Home</button><div class="studyTitle"><span>Wireframe · Test only</span><strong id="worldTitle">Foldhaven</strong></div><button aria-label="Gold and supplies" onclick="walletInfo()"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="10" fill="#de922b"/><path d="M16 7l6 9-6 9-6-9Z"/></svg><span id="worldGold"></span></button></header><div id="scene"></div></div><div id="worldToast" hidden role=status></div>
 <script>
 window.scenes={}
 window.scene=document.getElementById('scene')
@@ -797,7 +801,7 @@ scenes.home=()=>{
 townRefresh()
 const observer=new ResizeObserver(size);observer.observe(sky);onLeave=()=>{window.townRefresh=null;sky.onscroll=null;observer.disconnect()}
 }
-scenes.more=()=>{scene.innerHTML=`<style>.whguide{padding:16px;color:#fff4d0}.whguide button{background:#61364a;outline:1px dashed #edc679;outline-offset:-4px;border:0;border-radius:10px;color:inherit;min-height:48px}.whguide div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.whguide p{font:15px/1.5 system-ui}</style><div class="whguide"><h2>Field guide</h2><p>Swipe across town from the guild to the mines. Tap the signs to enter or a puppet to meet the cast. This preview keeps progress until you refresh.</p><div>${Object.entries(worldNames).filter(([id])=>scenes[id]&&id!=='more').map(([id,title])=>'<button onclick="go(\''+id+'\')">'+title+'</button>').join('')}<button onclick="game.quiet=!game.quiet;go('more')">Motion · ${game.quiet?'Reduced':'Full'}</button></div><p>${game.guildStatus} · Guild<br>Franchise ${game.rank} · ${game.tickets} tickets · ${game.badges} gates held</p></div>`}
+scenes.more=()=>{scene.innerHTML=`<style>.whguide{padding:16px;color:#fff4d0}.whguide button{background:#61364a;outline:1px dashed #edc679;outline-offset:-4px;border:0;border-radius:10px;color:inherit;min-height:48px}.whguide div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.whguide p{font:15px/1.5 system-ui}</style><div class="whguide"><h2>Field guide</h2><p><b>Wireframe D is a work in progress.</b> The art, controls, story and game rules are here for testing. Everything can change.</p><p>Swipe across town from the guild to the mines. Tap the signs to enter or a puppet to meet the cast. This preview keeps progress until you refresh.</p><div>${Object.entries(worldNames).filter(([id])=>scenes[id]&&id!=='more').map(([id,title])=>'<button onclick="go(\''+id+'\')">'+title+'</button>').join('')}<button onclick="game.quiet=!game.quiet;go('more')">Motion · ${game.quiet?'Reduced':'Full'}</button></div><p>${game.guildStatus} · Guild<br>Franchise ${game.rank} · ${game.tickets} tickets · ${game.badges} gates held</p></div>`}
 })()
 
 </script>
