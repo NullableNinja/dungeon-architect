@@ -16550,3 +16550,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261229-codex-homes-001 -->
 ### 20261229-codex-homes-001 — Three home previews
 - 2026-12-29 • Tommy requested independent mobile concepts. Codex owns wireframes/homes/ and audit records on gh-pages. Preserve wireframes/ on rebuilds. [Log](worklogs/codex/20261229-codex-homes-001.md). UI selection pending.
+
+<!-- change: 20261229-codex-hybrid-001 -->
+### 20261229-codex-hybrid-001 — Home D
+- Tommy requested a fourth comparison. Codex combined the theater stage, RPG menus and illustrated Chronicle in wireframes/homes. [Log](worklogs/codex/20261229-codex-hybrid-001.md). Phone review pending.
