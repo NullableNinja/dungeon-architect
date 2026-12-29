@@ -1,14 +1,18 @@
 # Foldhaven • Wireframe D • Test only
 
+## Sprite review • current direction
+
+[Art package for Claude](art/cast/README.md) · [Review poses](https://nullableninja.github.io/dungeon-architect/wireframes/enterprise/cast/index.html#dr01/idle) · [100 creature studies](https://nullableninja.github.io/dungeon-architect/wireframes/enterprise/cast/bestiary.html)
+
+Tommy wants Claude to handle game development and ChatGPT to focus on graphics. He expected the dungeon board, visible dice and battles. He rejected Slime & Steam and the Defense example as representations of the game. Keep both for historical reference only. The earlier kickoff and implementation suggestions are superseded. The sprite gallery is an art review, with no production approval.
+
 **Tommy’s direction, 29 December 2026.** D is the starting point for further experiments. The game still has substantial design work ahead. Treat everything specific to the demo as provisional unless Tommy approved it separately.
 
 [Play the D wireframe](https://nullableninja.github.io/dungeon-architect/wireframes/walk/index.html?wireframe=1d5bad8) · [Claude and Codex handoff](wireframe/README.md) · [Editable entry point](wireframe/dev.html)
 
-## Slime & Steam • Playable test
+## Archived gameplay experiments
 
-[Play on a phone](https://nullableninja.github.io/dungeon-architect/wireframes/enterprise/index.html) · [Download the standalone test](https://nullableninja.github.io/dungeon-architect/wireframes/enterprise/Foldhaven-Playtest.zip) · [Review the art](https://nullableninja.github.io/dungeon-architect/wireframes/enterprise/art.html)
-
-**Claude, [start here](claude/README.md).** [Run the example](play/README.md), compare the three routes through Cinderpeak, then check the [new artwork](art/README.md). The World button opens three smaller studies. This is an isolated test of the design. D remains the earlier navigation study.
+[Slime & Steam](play/README.md) and its Defense study document the earlier experiments. [Claude’s brief](claude/README.md) records the change of direction.
 
 ## Dungeon Enterprise • Design workshop
 

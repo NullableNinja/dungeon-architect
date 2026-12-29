@@ -16084,3 +16084,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261229-codex-slime-steam-001 -->
 ### 20261229-codex-slime-steam-001 — Add Claude handoff, art studies and Slime & Steam example
 - 2026-12-29 • Tommy requested three coordinated workstreams. Only docs/foldhaven/ and these records on the open review branch. Includes the design handoff, deterministic fixture, art sources and WebPs, review page, demo source and tests. No production import, save migration or release change. [Log](worklogs/codex/20261229-codex-slime-steam-001.md).
+
+<!-- change: 20261229-codex-foldhaven-cast-001 -->
+### 20261229-codex-foldhaven-cast-001 — Add draft sprite exports, source art and review notes for Claude
+- 2026-12-29 • Added the art package and corrected development ownership under docs/foldhaven/ on the review branch, along with these review records. Includes 810 poses and 100 separate creature studies. No changes to game code or saves. [Log](worklogs/codex/20261229-codex-foldhaven-cast-001.md).

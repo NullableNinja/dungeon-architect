@@ -2,18 +2,18 @@
 
 **Design handoff · 29 December 2026 · Internal story spoilers**
 
-Give a player one working Slime Farm and one rival worth buying. By the end of the first test they should be able to point at the changed street, explain who owns the boilers and tell you why they made that choice.
+## Sprite review • current direction
 
-## Kickoff prompt
+[Art package for Claude](../art/cast/README.md) · [Review poses](https://nullableninja.github.io/dungeon-architect/wireframes/enterprise/cast/index.html#dr01/idle) · [100 creature studies](https://nullableninja.github.io/dungeon-architect/wireframes/enterprise/cast/bestiary.html)
 
-> Claude, lead the Dungeon Architect integration review. Read the current ledger and repo instructions, then the Foldhaven decisions through DA-054. Play the Enterprise example from a fresh start. Compare absorbing Lowchimney, retaining the brand and competing without buying. Record where the player hesitates and which visible changes explain the decision. Map the smallest TypeScript implementation to the current V04 engine. Start with E0 in the delivery checklist. Return a proposed file ownership split, the first deterministic test, risks and any decisions Tommy needs to make. Keep the public game, saves, art approvals and release scope unchanged.
+Tommy wants Claude to handle game development and ChatGPT to focus on graphics. He expected the dungeon board, visible dice and battles. He rejected Slime & Steam and the Defense example as representations of the game. Keep both for historical reference only. The earlier kickoff and implementation suggestions are superseded. The sprite gallery is an art review, with no production approval.
 
 ## Open the right references
 
 | Need | Where to look |
 |---|---|
-| Play the Enterprise example | [Run instructions and demo limitations](../play/README.md) · [Entry file](../play/index.html) · [Demo engine](../play/engine.js) |
-| Build the first change | [Delivery checklist](DELIVERY.md) · [Regression cases](PLAYTEST.md) · [Independent test values](cinderpeak-fixture.json) |
+| Archived Enterprise test | [Run instructions and demo limitations](../play/README.md) · [Entry file](../play/index.html) · [Demo engine](../play/engine.js) |
+| Earlier implementation study | [Delivery checklist](DELIVERY.md) · [Regression cases](PLAYTEST.md) · [Independent test values](cinderpeak-fixture.json) |
 | Know what Tommy approved | [Decision register](../DESIGN.md#21-decision-register) · [Acquisition choice](../ENTERPRISE.md#absorb-or-keep-the-brand) |
 | Understand the wider plan | [Implementation map](../ENTERPRISE_PLAN.md) · [24 proposed businesses](../ENTERPRISE_CATALOG.md) |
 | Review art and mobile navigation | [Art handoff](../art/README.md) · [Wireframe D walking tour](../wireframe/README.md) |
@@ -36,7 +36,7 @@ Tommy wants one illustrated world with four independently enjoyable ways to play
 
 **Still experimental.** Exact prices, unlocks, business lists, the Cinderpeak deals, staff bonuses, pacing, layout, art and detailed story assignments can change. Keep the choice even if its suggested effects change. The current production contracts remain in force until an approved change replaces them.
 
-## What to preserve when adapting the example
+## Historical suggestions from the earlier study
 
 - **Make the world usable.** Tap a vat to run a batch, send a cart to the foundry, then see the tram depot change. Leave the street visible behind the deal. Show the price, remaining cash and immediate effect before a commitment. Provide an accessible equivalent to each landmark.
 - **Give the art a job.** Preserve clear paper silhouettes, layered edges, short shadows and readable signs at phone size. Test puppets at 64, 96 and 128 pixels with stable foot anchors. Use stitched squares on boards. Equipped weapons affect stats and stay off the puppets. Review artwork in the scene before producing variants.
