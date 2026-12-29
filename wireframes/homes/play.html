@@ -1,0 +1,315 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Dungeon Architect • Foldhaven • The Bellhouse</title>
+<style>
+*{box-sizing:border-box}body{background:#170f20;margin:0;font:bold 16px Georgia,serif;color:#fff0c6}main{width:min(100%,460px);height:100svh;min-height:625px;max-height:960px;margin:auto;position:relative;isolation:isolate;background:#29192a;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}button,a{color:inherit;cursor:pointer;font:inherit;background:none;border:none;text-decoration:none;text-align:center;min-height:44px}button:active,a:active{transform:translateY(2px)}header,nav{display:flex;align-items:center;justify-content:space-around;padding:5px;background:#241527;border-bottom:2px solid #dc9c55;font:800 13px system-ui}header span{padding:6px 10px;background:#130e19;border-radius:30px}b{color:#faca62}header button{font:italic bold 22px Georgia;width:44px}.scene{width:100%;position:absolute;height:68%;top:34px;z-index:-2}.name{text-align:center;margin-top:14px;text-shadow:0 3px #401d2e,0 0 9px #311424}small{display:block;font:800 10px/1.7 system-ui;text-transform:uppercase;letter-spacing:1.8px;color:#ffda86}h1{margin:1px;font-size:clamp(26px,7vw,34px);letter-spacing:-1px}.actors{flex:1;min-height:140px;display:flex;align-items:end;justify-content:center;position:relative;margin:4px 0 13px}.actors button{height:100%;width:44%;padding:0;position:relative}.actors img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(3px 7px 2px #27162680)}.actors button:before{content:'';position:absolute;inset:auto 5% -4% 5%;height:10%;background:#351b2bbd;border-radius:50%}.controls{padding:4px 5% 13px;background:linear-gradient(transparent,#29192a 50px)}#collect{display:block;font:750 13px system-ui;color:#ffeab8;border:1px dashed #e3a860;border-radius:32px;background:#522338;margin:0 auto 10px;padding:7px 18px}#collect:disabled{color:#e5cdb3}.go{display:block;color:#482333;background:linear-gradient(#ffdb79,#f7a73a);box-shadow:0 5px #9b4422,0 8px #160e20,inset 0 0 0 3px #ffda86;border:2px solid #442035;border-radius:15px;padding:10px;font-size:23px}.go small{color:#6d3430}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:17px}.grid>*{background:#423047;border:1px solid #916079;padding:8px 2px;border-radius:8px;box-shadow:0 3px #1c1221;font-size:clamp(14px,4vw,17px)}.grid>*:nth-child(odd){background:#234044;border-color:#528686}.grid small{letter-spacing:1px;font-size:9px}nav{border:0;border-top:2px solid #845148;padding-bottom:max(6px,env(safe-area-inset-bottom))}nav button{width:33%;font:bold 14px Georgia}nav svg{display:block;width:28px;margin:2px auto;stroke:#ffe3a2;stroke-width:1.7;fill:#824246;stroke-linejoin:round}dialog{width:min(90%,400px);padding:22px;background:#fff0c9;color:#401d31;border:4px solid #6c3442;border-radius:16px;box-shadow:0 6px #351324}dialog::backdrop{background:#17091cc9}dialog small{color:#933c39}dialog p{font:18px/1.45 Georgia}dialog button{display:block;background:#533045;color:#fff2ca;border-radius:9px;margin-top:10px;width:100%}dialog button:last-child{background:none;color:#503040;text-decoration:underline}dialog img{display:block;margin:auto;max-height:180px;max-width:90%}
+main{min-height:655px}.scene{height:calc(100% - 315px)}.controls{padding:8px 3.5% 13px;background:linear-gradient(transparent,#164841 24%)}.card,dialog{background:#fff1ca;color:#402535;outline:1.6px dashed #bb8659;outline-offset:-6px;border-radius:12px;box-shadow:0 5px #082928}
+.card{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;font-size:clamp(16px,4.5vw,20px)}.card small{color:#953e31;letter-spacing:1px}.card .go{font-size:17px;padding:10px 12px;border-radius:10px;box-shadow:0 3px #963f2b}
+#collect{width:100%;border:0;background:none;margin:5px 0 0;color:#ffe3a2}
+.grid{margin:0}.grid>*{display:flex;align-items:center;text-align:left;gap:7px;outline:1px dashed #ffda9d90;outline-offset:-5px;background:#653953;padding:10px;font-size:14px;min-height:58px;box-shadow:0 3px #092f2f;border:0}
+.grid>*:nth-child(odd){background:#28635a}.grid svg,nav svg{width:25px;flex:none;stroke:#ffcd76;fill:#ffcc6822;stroke-width:2}
+nav{background:#322339;border-top:2px dashed #ba8c68}nav button{width:25%;font:800 10px system-ui;letter-spacing:.5px;text-transform:uppercase}
+dialog{max-height:94dvh;overflow:auto}dialog #content button{background:#205852;color:#fff2ce;text-decoration:none;padding:10px}dialog h2{margin:6px auto}dialog p{margin:10px 0}
+.story{background:linear-gradient(95deg,#e6bd84,#fff4ce 9%,#ffedba);text-align:center;border-color:#883e36}
+.story p{font-size:17px;text-align:left}.leaf{position:relative;height:clamp(116px,24vh,210px)}.leaf svg{width:100%;height:100%}.leaf img{height:82%;position:absolute;left:50%;bottom:13%;transform:translateX(-50%);filter:drop-shadow(2px 3px 2px #4326)}
+@media(prefers-reduced-motion:no-preference){.leaf{animation:turn .36s ease-out;transform-origin:left center}@keyframes turn{from{transform:perspective(600px) rotateY(-65deg);opacity:.3}}}
+@media(max-width:365px){.grid>*{font-size:12px;gap:4px}.grid svg{width:21px}.grid small{letter-spacing:0}.card .go{font-size:15px}.name{margin-top:5px}}
+#view{position:fixed;inset:0;margin:auto;max-width:460px;overflow:auto;z-index:6;background:linear-gradient(#123d42,#20594f);padding:0 14px 48px}#view header{position:sticky;top:0;z-index:1;margin:0 -14px 16px;background:#322339;border-bottom:2px dashed #daab68}#view button{display:block;width:100%;background:#653953;border-radius:11px;padding:12px 8px;outline:1px dashed #ffda9d90;outline-offset:-5px;box-shadow:0 3px #112625;margin:8px 0;color:#fff3d6;font:bold 16px Georgia}#view header button{width:auto;min-width:60px;background:none;outline:none;box-shadow:none;margin:0}#view .card{display:block;padding:18px;margin:13px 0;font-size:16px;line-height:1.42;overflow-wrap:anywhere}#view .grid{margin:8px 0}#view .grid>*{display:block;margin:0;min-width:0}#view .grid>span{color:#432039}#view .row{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}#view h2{margin:4px 0 9px;font-size:21px}#view h1{font-size:28px}#view .primary{background:#ffcd67;color:#392334;outline-color:#a75737}#view button:disabled{opacity:.55}#view .muted{opacity:.82}#view img{max-width:100%;max-height:170px}#view p{line-height:1.45}#view .card small{color:#803f33}#view button:active{transform:translateY(2px)}.still *{animation:none!important}.large #view :is(.card,p,button),.large dialog p{font-size:20px}#view select,#view input{max-width:100%;min-height:44px;font-size:16px}
+</style>
+<main>
+<svg class=scene viewBox="0 0 400 520" preserveAspectRatio=none aria-hidden=true>
+<defs>
+<radialGradient id=bg><stop stop-color="#5eaca0"/><stop offset="1" stop-color="#1b3545"/></radialGradient>
+<linearGradient id=red><stop stop-color="#581834"/><stop offset=".48" stop-color="#bb3846"/><stop offset="1" stop-color="#5d1531"/></linearGradient>
+<pattern id=wood width="20" height="23" patternUnits="userSpaceOnUse"><rect width="20" height="23" fill="#a75d40"/><path d="M0 1H20M0 4H20" stroke="#5c2d32"/></pattern>
+<g id=wing stroke="#5b1832" stroke-width="3"><path fill="url(#red)" d="M0 0H96Q83 149 29 239Q55 317 48 410L0 420Z"/><path fill="url(#red)" d="M0 0H62Q46 181 15 233Q36 322 19 402L0 414Z"/><path stroke="#edb74f" stroke-width="10" d="M0 242L36 232"/><path stroke="#f7ca75" fill="none" d="M28 235Q57 257 36 280L37 295"/></g>
+<path id=star fill="#f9ce73" d="M0-10L2-2L7 0L2 2L0 10L-2 2L-7 0L-2-2Z"/>
+</defs>
+<rect width="400" height="520" fill="url(#bg)"/>
+<circle cx="200" cy="220" r="92" fill="#ffe09c" stroke="#ffecbb" stroke-width="4"/>
+<path fill="#d8905c" opacity=".35" d="M113 248H287L272 272H128ZM138 283H262L240 300H160Z"/>
+<path fill="#346361" d="M0 300L87 206 130 240 156 212 246 278 302 218 400 260V400H0Z"/>
+<path fill="#183942" d="M0 322L100 267 151 314 177 298V252H170L183 219 197 252H191V264H206V226H199L217 182 235 226H228V277H244V255L253 236 265 255V292L400 218V415H0Z"/>
+<path stroke="#f8c869" stroke-width="4" d="M215 234v11m6-11v11m-38 17v10m36-88v-18l16 6-15 4"/>
+<g fill="#fce098"><use href="#star" x="97" y="156"/><use href="#star" x="306" y="171"/><use href="#star" x="257" y="113"/><use href="#star" x="147" y="123"/><circle cx="125" cy="167" r="2"/><circle cx="269" cy="138" r="2"/></g>
+<path fill="url(#wood)" d="M0 365H400V520H0Z"/><ellipse cx="200" cy="383" rx="174" ry="27" fill="#f9c376" opacity=".52"/>
+<use href="#wing"/><use href="#wing" transform="translate(400) scale(-1 1)"/>
+<path fill="#95223b" stroke="#ffc55a" stroke-width="4" d="M-8-5V118Q50 118 103 58Q200 138 297 58Q351 118 408 118V-5Z"/>
+<path fill="#641931" d="M0 0V80Q57 64 92 28Q200 110 308 28Q353 70 400 80V0Z"/>
+<rect width="100%" height="100%" filter="url(#paper)" opacity=".13"/><filter id=paper><feTurbulence baseFrequency=".7" numOctaves="3"/></filter>
+</svg>
+<header><span><b>●</b> <strong data-id=hub id=gold>1,280</strong></span><span style="color:#87e4dd">◆ 38</span><span style="color:#dbadff">✦ 16</span><button data-id=info aria-label="All activities">☰</button></header>
+<div class=name><small>✦ &nbsp; Foldhaven • Act I &nbsp; ✦</small><h1>Fungal Caverns</h1></div>
+<div class=actors><button data-id=monster aria-label="Inspect Mox"><img src=monster.png alt="Mox"></button><button data-id=hero aria-label="Inspect Nell"><img src=hero.png alt="Nell"></button></div>
+<div class=controls>
+<div class=card><div><small>Night crew</small>Dungeon Defense</div><a class=go href="#defense" data-id="defense">Play ›</a></div>
+<button id=collect data-id=collect>✦ &nbsp; Collect 240 gold · While away</button>
+<div class=grid>
+<button data-id=exp><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2L21 11 30 16 21 20 16 30 11 20 2 16 11 11ZM16 4V28"/></svg><span>Hero Expeditions<small>Day <span id=day>6</span> / 30</small></span></button>
+<a href="#defense" data-id="defense"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6L16 2 28 6 26 20 16 29 6 20ZM16 3V28"/></svg><span>Dungeon Defense<small>On the board</small></span></a>
+<button data-id=guild><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 13L16 3 28 13H4M7 15V25M16 15V25M25 15V25M3 28H29"/></svg><span>Adventurer’s Guild<small id=party>Party ready</small></span></button>
+<button data-id=farm><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28V7H8V12H13V4H19V12H24V7H29V28H20V21Q16 15 12 21V28Z"/></svg><span>Dungeon Enterprise<small id=rank>Farm • Rank 1</small></span></button>
+</div></div>
+<nav><button data-id=home><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15L16 4 28 15 25 15V28H19V19H13V28H7V15Z"/></svg>Home</button><button data-id=roster><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4H22V16H10ZM4 28Q16 8 28 28Z"/></svg>Roster</button><button data-id=market><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11H28L25 27H7ZM11 12V9Q16 -1 21 9V12"/></svg>Market</button><button data-id=book><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8L3 4V24L16 28 29 24V4ZM16 8V28"/></svg>Chronicle</button></nav></main>
+<dialog class=story aria-labelledby=title><small>Foldhaven • Act I</small><h2 id=title></h2><div id=content></div><button data-id=close>Return to the stage</button></dialog>
+<section hidden id=view><header><button onclick="previous()">‹ Back</button><button id=wallet onclick="go('hub')"></button><button onclick="go('hub')">Menu</button><button onclick="go('home')">Home</button></header><h1 id=heading></h1><div id=body></div></section><script>
+const routes={},state={gold:1280},el=id=>document.getElementById(id),d=document.querySelector('dialog')
+let current='home',claimed=false,historyStack=[],level=7,stamps=0,prize=false,choice='',motion=true
+const btn=(id,label)=>'<button onclick="go(\''+id+'\')">'+label+'</button>'
+const links=(...pairs)=>pairs.map(([i,l])=>btn(i,l)).join('')
+function sync(){el('gold').textContent=state.gold.toLocaleString('en-US');el('wallet').textContent='● '+state.gold.toLocaleString('en-US')}
+function page(title,html){
+ el('heading').textContent=title
+ el('body').innerHTML=html
+ el('view').scrollTop=0
+ sync()
+}
+function go(id,back=false){
+ if(/^leaf[012]$/.test(id))id=['below','above','leaf'][+id.slice(-1)]
+ if(d.open)d.close()
+ if(!routes[id]){page('In the workshop','This section is being assembled.'+btn('hub','All activities'));el('view').hidden=false;return}
+ if(!back&&current!==id)historyStack.push(current)
+ if(id==='home')historyStack=[]
+ current=id;el('view').hidden=id==='home'
+ routes[id]();sync()
+}
+function previous(){go(historyStack.pop()||'home',true)}
+routes.home=()=>{el('body').innerHTML='';window.scrollTo(0,0)}
+routes.hub=()=>page('Foldhaven','<div class="card">Act I · Fungal Caverns<br>Company level '+level+' · '+Object.keys(routes).length+' views in this build</div><div class="grid">'+links(['defense','Dungeon Defense'],['enterprise','Enterprise'],['expedition','Expeditions'],['guild','Guild'],['roster','Roster'],['inventory','Inventory'],['market','Market'],['forge','Blacksmith'],['book','Chronicle'],['growth','Progression'],['fair','Events'],['settings','Settings'],['intro','First day'],['map','Region map'])+'</div>'+btn('income','Offline earnings'))
+routes.intro=()=>page('Your first shift','<div class="card"><h2>Penworthy · Customer Success</h2>“Before we begin, I’ll need a signature and a small sample of your immortal essence. Standard stuff, really.”</div>'+btn('income','Check the night crew’s earnings')+btn('map','Explore both sides'))
+routes.income=()=>page('While you were away','<div class="card"><h2>Spore farm</h2>20 minutes × 12 gold<br>Warehouse · 240 gold</div>'+(claimed?'Already collected.':'<button class="primary" onclick="claim()">Collect 240 gold</button>')+btn('enterprise','Visit the farm'))
+function claim(){if(!claimed){state.gold+=240;claimed=true;el('collect').textContent='✓ 240 collected · View receipt'}sync();if(current==='income')routes.income()}
+routes.map=()=>page('The Deep Territories','<div class="card"><h2>Fungal Caverns</h2>Above the pumps, the guild rings the school bell. Below, the night crew hears a flood warning.</div>'+links(['expedition','Surface · Follow Nell'],['defense','Below · Guard the pumps'],['book','Hollowbell · Read the account'])+'<p>Briarwood and Cinderpeak are beyond this demo.</p>')
+routes.growth=()=>page('Company level '+level,'<div class="card"><h2>Goodwill Academy</h2>Invest in staff training. Each level grants a new company seal.</div>'+links(['seals','Training & seals'],['ladder','Milestones'],['rebirth','Prestige preview']))
+routes.seals=()=>page('Company seals','<div class="card">Collected · '+level+'<br>Next seal costs 100 gold.</div>'+(state.gold>=100?'<button onclick="state.gold-=100;level++;go(\'seals\')">Fund training · 100 gold</button>':'Insufficient gold')+btn('ladder','Check milestones'))
+let bonus=false
+routes.ladder=()=>page('Milestones','<div class="card">Level 7 · Registered enterprise ✓<br>Level 8 · First branch '+(level>=8?'✓':'○')+'<br>Level 10 · Charter review</div>'+(bonus?'Reward claimed':level>=8?'<button onclick="if(!bonus){bonus=true;state.gold+=120}go(\'ladder\')">Claim 120 gold</button>':btn('seals','Train staff'))+btn('rebirth','Review charter'))
+routes.rebirth=()=>page('A fresh charter','<div class="card"><h2>Prestige forecast</h2>At level 10, restart local production with a permanent 10% bonus. Keep recruits, equipment and story pages.</div><p>Illustrative terms only. This preview never resets progress.</p>'+btn('growth','Keep growing'))
+routes.fair=()=>page('Lantern fair','<div class="card">Mox entered a slime in the mushroom derby. Nobody has told the slime.<br><br>Tickets · '+stamps+'</div>'+links(['derby','Race a slime'],['standings','See standings'],['booth','Prize tent']))
+routes.derby=()=>page('Mushroom derby','<p>Pick a racer for a short exhibition. Finish three heats to earn the prize.</p>'+['Crumpet','Pudding','Sir Wobble'].map(n=>'<button onclick="race(this.textContent)">'+n+'</button>').join(''))
+function race(n){choice=n;stamps++;go('standings')}
+routes.standings=()=>page('Race results','<div class="card">'+(choice?choice+' finished heat '+stamps+' in '+['third','second','first'][(stamps-1)%3]+' place. +1 ticket':'No heats run yet.')+'</div>'+btn('derby','Next heat')+btn('booth','Prize tent'))
+routes.booth=()=>page('Prize tent','<div class="card">Prize purse · 75 gold<br>Tickets · '+stamps+' / 3</div>'+(prize?'Prize collected':stamps>=3?'<button onclick="if(!prize){prize=true;state.gold+=75}go(\'booth\')">Redeem prize</button>':btn('derby','Race again')))
+routes.settings=()=>page('Settings','<button onclick="motion=!motion;document.body.classList.toggle(\'still\',!motion);go(\'settings\')">Page motion · '+(motion?'On':'Off')+'</button>'+links(['size','Reading size'],['guide','How to play'],['about','About this build']))
+routes.size=()=>page('Reading size','<p>The third bell sounded a little like a spoon hitting a drainpipe.</p><button onclick="document.body.classList.toggle(\'large\')">Toggle larger panel text</button>')
+routes.guide=()=>page('How to play','<div class="card">Pick either faction. Manage a business or guild between runs. Tap the gold counter to find the full activity list. The home icon always returns to the stage.</div>'+btn('intro','Meet your guide'))
+routes.about=()=>page('Design preview D','<p>Session-only samples. Reloading restarts the prototype. Gold is shared across menus. Example parties, milestone values and battle outcomes are provisional. Live game saves are untouched.</p>'+btn('hub','Activity list'))
+routes.book=()=>page('The Chronicle','<div class="card"><h2>Three bells</h2>One minute, two accounts and a page that should have stayed lost.</div>'+links(['below','I · Below the grate'],['above','II · Above the well'],['leaf','III · The recovered page'],['archive','Witness files']))
+routes.archive=()=>page('Witness files','<div class="card">Mox · Pump mechanic<br>Nell · Rescue party<br>June · Keeper of the original sign</div>'+btn('below','Replay from the beginning'))
+for(let [i,k] of ['below','above','leaf'].entries())routes[k]=()=>{routes.book();readPage(i)}
+function act(id){
+ if(id==='collect')return claimed?go('income'):claim()
+ if(id==='close')return go('book')
+ if(id.startsWith('leaf'))return go(['below','above','leaf'][+id.slice(-1)])
+ go(({info:'hub',hero:'roster',monster:'roster',exp:'expedition',farm:'enterprise'})[id]||id)
+}
+document.addEventListener('click',e=>{let t=e.target.closest('[data-id]');if(t)act(t.dataset.id)})
+
+const pages=[
+['Below the grate','monster','Mox could just see Marn through the iron bars. “If you can see my mouth, you’ve got time to ring the bell.”','Three pulls. The third note cracked. A gate slammed shut above her.'],
+['Above the well','hero','“Three bells means an invasion,” said the recruit. Nell shut the school gate and sent the children upstairs.','Vale looked down. “Then why is the water coming up first?”'],
+['The recovered page','','June soaked the warning sign. The word INVASION peeled away. Under it, in faded ink, was EVACUATION.','“That’s my grandmother’s lettering.”<br>“Which one?”<br>“Both.”']]
+function readPage(n){
+ const [heading,actor,first,last]=pages[n]
+ el('title').textContent=heading
+ d.querySelector('small').textContent='Three bells • '+(n+1)+' / 3'
+ el('content').innerHTML='<div class="leaf">'+"<svg viewBox=\"0 0 400 360\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n<defs>\n<linearGradient id=\"sky\" x2=\"0\" y2=\"1\"><stop stop-color=\"#71b2b2\"/><stop offset=\".7\" stop-color=\"#f9db96\"/></linearGradient>\n<linearGradient id=\"page\"><stop stop-color=\"#f8d9a1\"/><stop offset=\".43\" stop-color=\"#fff5ce\"/><stop offset=\".5\" stop-color=\"#b27a43\"/><stop offset=\".57\" stop-color=\"#fff3c8\"/><stop offset=\"1\" stop-color=\"#f1c788\"/></linearGradient>\n<g id=\"pine\"><path stroke=\"#5b4b32\" stroke-width=\"5\" d=\"M0 0v-60\"/><path fill=\"#275c52\" d=\"M0-113l-19 49 8-4-17 34 12-5-20 28 36-3 35 3-19-29 11 4-17-32 8 3Z\"/><path fill=\"#407f6d\" d=\"M0-113l-19 49 8-4-17 34 12-5-20 28 36-3Z\"/></g>\n<g id=\"cap\"><path fill=\"#f3d7a3\" d=\"M-8 0l3-42H5L12 0Z\"/><path fill=\"#bc4930\" d=\"M-33-31Q-24-82 4-78Q27-76 33-37Q10-24-33-31\"/><path fill=\"#f39751\" d=\"M-33-31Q-24-82 4-78L-5-72-14-48Z\"/><g fill=\"#ffe2aa\"><circle cx=\"-9\" cy=\"-57\" r=\"6\"/><circle cx=\"16\" cy=\"-47\" r=\"5\"/><circle cx=\"6\" cy=\"-69\" r=\"3\"/></g></g>\n</defs>\n<path fill=\"#773326\" stroke=\"#53291e\" stroke-width=\"3\" d=\"M10 247L62 189H336L390 247V349Q260 325 210 356H190Q117 327 10 349Z\"/>\n<path fill=\"#d5a260\" stroke=\"#94603b\" stroke-width=\"2\" d=\"M16 240H384V340Q257 320 200 350Q125 321 16 341Z\"/>\n<path fill=\"url(#page)\" d=\"M13 332L57 191Q140 169 200 195Q260 165 344 191L386 332Q292 307 200 345Q125 313 13 332Z\"/>\n<path fill=\"url(#sky)\" d=\"M45 229V131Q45 8 200 8T355 131V229L200 268Z\"/>\n<circle cx=\"236\" cy=\"70\" r=\"37\" fill=\"#ffdf8c\"/>\n<path fill=\"#fff1c8\" d=\"M27 98q10-14 23-8 18-38 46-10 18-8 30 11Zm240-36q22-21 30-13 13-17 22 1 16-2 22 12Z\"/>\n<path fill=\"#749590\" d=\"M43 181L102 65 134 114 169 34 246 148 296 81 357 177V224H45Z\"/>\n<path fill=\"#f7e2b7\" d=\"M141 98l28-64 42 63-27-22-5 13-12-18ZM85 99l17-34 15 23-15-7Z\"/>\n<path fill=\"#447774\" d=\"M39 147l49-29 72 49 68-52 48 28 79-41v137H39Z\"/>\n<path fill=\"#e4b971\" d=\"M161 177V95h22v20h17V71h24v40h14V94h19v85Z\"/>\n<path fill=\"#994632\" d=\"M153 96l18-41 19 41Zm39-24 19-48 21 48Zm38 23 16-34 18 34ZM212 24V9l35 9Z\"/>\n<path fill=\"#574134\" d=\"M171 105h5v12h-5Zm36-24h8v17h-8Zm38 21h5v12h-5Zm-48 78v-36q14-30 26 0v36Z\"/>\n<path fill=\"#477050\" d=\"M29 183Q99 104 200 176Q271 133 375 182L357 251 204 266 46 246Z\"/>\n<use href=\"#pine\" transform=\"translate(56 218) scale(1.25)\"/><use href=\"#pine\" transform=\"translate(105 180) scale(.66)\"/><use href=\"#pine\" transform=\"translate(338 220) scale(1.2)\"/>\n<path fill=\"#91a24e\" d=\"M34 217L94 194 157 221 222 208 285 227 362 195 367 244 198 275 37 242Z\"/>\n<use href=\"#cap\" transform=\"translate(44 253) rotate(-13) scale(.76)\"/><use href=\"#cap\" transform=\"translate(352 246) rotate(13) scale(.95)\"/><use href=\"#cap\" transform=\"translate(373 254) scale(.42)\"/>\n<path fill=\"#a13c29\" d=\"M293 316l28 1 8 40-17-8-13 11Z\"/>\n<g fill=\"#ffed9b\"><path id=\"star\" d=\"M0-11 3-2 8 0 3 2 0 11-3 2-8 0-3-2Z\" transform=\"translate(132 128)\"/><use href=\"#star\" x=\"144\" y=\"23\"/><use href=\"#star\" x=\"-43\" y=\"63\"/></g>\n</svg>"+(actor?'<img src="'+actor+'.png" alt="">':'')+'</div><p>'+first+'</p><p>'+last+'</p>'+btn('leaf'+((n+1)%3),['Read Nell’s account ›','Unfold the missing page ›','Read again ↻'][n])+(n?btn('leaf'+(n-1),'‹ Previous page'):'')
+ if(!d.open)d.showModal()
+ d.scrollTop=0
+}
+
+{
+ const card=(title,body)=>'<div class="card"><h2>'+title+'</h2>'+body+'</div>'
+ const act=(k,label,disabled=false)=>'<button class="primary" '+(disabled?'disabled':'')+' onclick="monsterAction(\''+k+'\')">'+label+'</button>'
+ const grid=(...items)=>'<div class="grid">'+items.join('')+'</div>'
+ const names=['Novices','Scouts','Veterans','Elite guard','Legendary party']
+ const mug='<img src="monster.png" style="width:82px;height:105px;object-fit:contain" alt="Mox">'
+ let level=1,crew='Slime',lap,loot,hp,die,power,build,phase,cache=0,cleared=false,bonus=0
+ function reset(){lap=1;loot=0;hp=100;power=0;build=[];die=0;phase='mTeam';cleared=false;bonus=0}
+ reset()
+ const at=(id)=>{phase=id;go(id)}
+ const note=()=>'<p>Lap '+lap+' / 5 · '+hp+' HP · '+loot+' salvage</p>'
+ const guard=id=>phase===id?'':card('Shift checkpoint','<p>Your current step is saved in this session.</p>'+btn(phase,'Resume shift'))
+ routes.defense=()=>page('Dungeon Defense',card('Fungal Caverns','<div class="row">'+mug+'<div>Stage '+level+'<p>Hold the gate through five raids. Scout one encounter per lap in this condensed demo.</p></div></div>')+act('start',phase==='mTeam'||cleared?'Prepare shift':'Resume · Lap '+lap)+btn('enterprise','Visit Enterprise'))
+ routes.mTeam=()=>page('Night crew',guard('mTeam')||card('Mox • Commander','<div class="row">'+mug+'<p>Fern guards the gate. Choose your second companion.</p></div>'+grid(...['Slime','Skeleton'].map((n,i)=>act(n,(crew===n?'✓ ':'')+n+(i?' · +4 loot per raid':' · Block 4 damage')))))+act('begin','Start shift'))
+ routes.mBoard=()=>page('Cavern trail',guard('mBoard')||card('Next raid · '+names[lap-1],note()+'<div style="text-align:center">'+mug+'</div>'+grid(...['① Cache','② Spores','③ Well','④ Cache','⑤ Spores','⑥ Well'].map((n,i)=>'<span style="padding:12px;border:2px dashed #97563b;border-radius:9px;background:'+(i===lap-1?'#ffca63':'#faf0ce')+'">'+n+'</span>'))+'<p>Gold space doubles its reward. The fungus moves after every raid.</p>')+act('roll','Roll to scout')+btn('defense','Pause shift'))
+ routes.mEvent=()=>page('Field report',guard('mEvent')||card('Rolled '+die+' · '+['Spring water','Lost satchel','Spore pocket'][die%3],note()+'<p>'+(die===lap?'Golden fungus! ':'')+(die%3===0?'Heal up to '+10*bonus+' HP.':die%3===1?'Recover '+12*bonus+' salvage.':'Grow '+bonus+' additional shield power this shift.')+'</p>')+act('take','Collect & choose mutation'))
+ routes.mMutation=()=>page('Mutation',guard('mMutation')||card('Choose one',note()+'<p>Effects stack until the shift ends.</p>'+grid(act('shell','Bark skin · Block 3 more each raid'),act('spores','Gilt spores · +8 salvage each raid'))+'<p>Active · '+(build.join(' / ')||'None')+'</p>'))
+ const damage=()=>Math.max(0,10+3*lap-power-(crew==='Slime'?4:0))
+ const take=()=>15+lap*3+(crew==='Skeleton'?4:0)+8*build.filter(x=>x==='Gilt').length
+ routes.mRaid=()=>page('Invasion',guard('mRaid')||card(names[lap-1]+' · Auto battle','<div class="row">'+mug+'<b>VS</b><img src="hero.png" style="height:105px;width:82px;object-fit:contain" alt="Invader"></div>'+note()+'<p>Incoming '+(10+lap*3)+' · Damage taken '+damage()+'</p><p>Gate held · +'+take()+' salvage</p>')+act('raid','Continue'))
+ routes.mChange=()=>page('Board changes',guard('mChange')||card('Fungus spreads',note()+'<p>Golden spores moved from '+(lap-1)+' to '+lap+'. Roll '+lap+' for a double reward.</p><p>'+names[lap-1]+' will arrive next.</p>')+act('begin','Scout lap '+lap))
+ routes.mResult=()=>page('Shift ledger',guard('mResult')||card('Stage '+(level-1)+' secured','<p>Banked · '+loot+' salvage at the Exchange</p><p>Kept · Cavern badge and stage '+level+' access</p><p>Expired · '+build.join(', ')+'</p>')+btn('mExchange','Convert salvage')+btn('defense','Next shift'))
+ const firms=['Slime Farm','Mushroom Beds'],fmt=x=>x.toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2})
+ let units=[1,0],boss=[false,false],tier=[1,1],f=0,prestige=0,away=180,last=Date.now(),receipt=''
+ const cost=(i,u)=>Math.ceil([25,95][i]*1.16**u)
+ const cycle=i=>units[i]*(i?36:10)*tier[i]*(1+prestige)
+ const secs=i=>units[i]>=10?3:6
+ const tick=()=>{let now=Date.now(),dt=Math.min(14400,(now-last)/1000);last=now;boss.forEach((b,i)=>{if(b)away+=dt*cycle(i)/secs(i)})}
+ function quote(cap){let count=0,sum=0;while(count<cap&&sum+cost(f,units[f]+count)<=state.gold){sum+=cost(f,units[f]+count);count++}return {count,sum}}
+ const hub=()=>btn('enterprise','Enterprise overview')
+ const firm=i=>card(firms[i]+' · '+units[i],'<p>'+fmt(cycle(i))+' gold / '+secs(i)+'s · '+(boss[i]?'Automated':'Manual')+'</p>'+act('open'+i,units[i]?'Manage':'Open business'))
+ routes.enterprise=()=>{tick();page('Dungeon Enterprise','<p>Franchise '+(prestige+1)+' · '+(1+prestige)+'× yield</p>'+grid(firm(0),firm(1))+grid(btn('mAway','Safe · '+fmt(Math.floor(away))),btn('mExchange','Exchange · '+cache),btn('mBoss','Supervisors'),btn('mUpgrade','Equipment'),btn('mReset','Franchise'),btn('defense','Defense')))}
+ routes.mFirm=()=>{tick();page(firms[f],card(units[f]+' units · '+fmt(cycle(f))+' per batch','<p>'+secs(f)+'s cycle · '+(units[f]>=10?'Speed doubled':'At 10 units, cycle time halves')+'</p>'+act('batch',boss[f]?'Automated':'Run one batch · Skip timer',!units[f]||boss[f])+'<p>Next unit · '+fmt(cost(f,units[f]))+' gold</p>'+grid(...[1,10,100,Infinity].map(n=>{let q=quote(n);return act('buy'+n,(n===Infinity?'Max '+q.count:'Buy '+n)+' · '+(q.count<n&&isFinite(n)?'Need gold':fmt(q.sum)),!q.count||q.count<n&&isFinite(n))})))+grid(btn('mBoss','Supervisors'),btn('mUpgrade','Equipment'))+hub())}
+ routes.mBoss=()=>page('Supervisors',firms.map((n,i)=>card(n,'<p>'+['Fern','Button'][i]+' runs every batch automatically.</p>'+act('hire'+i,boss[i]?'Hired':units[i]?'Hire · 120 gold':'Buy a unit first',boss[i]||!units[i]||state.gold<120))).join('')+hub())
+ routes.mUpgrade=()=>page('Equipment',firms.map((n,i)=>card(n,'<p>'+['Silver trough','Moon lamps'][i]+' · Double batch yield</p>'+act('gear'+i,tier[i]>1?'Installed':'Install · 160 gold',tier[i]>1||state.gold<160))).join('')+hub())
+ routes.mAway=()=>{tick();page('Company safe',card(fmt(Math.floor(away))+' gold','<p>Opening balance includes 180 gold from a sample absence. Supervisors accrue up to four hours between visits in this session.</p>'+act('claim','Collect whole gold',away<1))+hub())}
+ routes.mExchange=()=>page('Salvage Exchange',card(cache+' salvage','<p>Each full crate of 20 converts to 30 gold.</p>'+act('trade','Trade all full crates',cache<20))+hub()+btn('defense','Earn salvage'))
+ routes.mReset=()=>page('New franchise',card('Next yield · '+(prestige+2)+'×','<p>Reach 10 combined units. Reset businesses, supervisors and equipment. Keep gold, safe balance, salvage and defense progress.</p>'+act('reset',units[0]+units[1]<10?'Need 10 units':'Confirm reset',units[0]+units[1]<10))+hub())
+ window.monsterAction=k=>{
+ tick()
+ if(k==='start'){if(cleared)reset();go(phase);return}
+ if(['Slime','Skeleton'].includes(k)){crew=k;go('mTeam');return}
+ if(k==='begin')return at('mBoard')
+ if(k==='roll'){die=1+Math.floor(Math.random()*6);bonus=die===lap?2:1;return at('mEvent')}
+ if(k==='take'){if(die%3===0)hp=Math.min(100,hp+10*bonus);else if(die%3===1)loot+=12*bonus;else power+=bonus;return at('mMutation')}
+ if(k==='shell'||k==='spores'){build.push(k==='shell'?'Bark':'Gilt');if(k==='shell')power+=3;return at('mRaid')}
+ if(k==='raid'&&phase==='mRaid'){hp-=damage();loot+=take();if(lap===5){cleared=true;level++;cache+=loot;return at('mResult')}lap++;return at('mChange')}
+ let i=Number(k.slice(-1))
+ if(k.startsWith('open')){f=i;return go('mFirm')}
+ if(k.startsWith('buy')){let n=Number(k.slice(3)),q=quote(n);if(n===Infinity||n===q.count){units[f]+=q.count;state.gold-=q.sum}return go('mFirm')}
+ if(k==='batch'&&!boss[f]){state.gold+=cycle(f);return go('mFirm')}
+ if(k.startsWith('hire')&&!boss[i]&&units[i]&&state.gold>=120){boss[i]=true;state.gold-=120}
+ if(k.startsWith('gear')&&tier[i]===1&&state.gold>=160){tier[i]=2;state.gold-=160}
+ if(k==='claim'){state.gold+=Math.floor(away);away%=1}
+ if(k==='trade'){state.gold+=30*Math.floor(cache/20);cache%=20}
+ if(k==='reset'&&units[0]+units[1]>=10){prestige++;units=[1,0];tier=[1,1];boss=[false,false]}
+ go('enterprise')
+ }
+}
+
+{
+// Hero-side interaction sketches. State lasts for this preview session only.
+const act=(key,label,hot=false)=>'<button '+(hot?'class="primary" ':'')+'onclick="fhHero(\''+key+'\')">'+label+'</button>';
+const card=(t,s)=>'<section class="card"><h2>'+t+'</h2>'+s+'</section>';
+const stage=(title,sub)=>'<div style="display:flex;align-items:center;gap:12px;background:radial-gradient(circle at 20% 48%,#ffda80 0 44px,transparent 45px),linear-gradient(154deg,#336866 53%,#234045 53%);padding:14px 10px;border:3px solid #382932;border-radius:16px;box-shadow:0 4px #27172b;color:#fff0c8;margin:10px 0"><img style="width:35%;height:128px;object-fit:contain;filter:drop-shadow(3px 4px #17172b66)" src="hero.png" alt="Nell"><div><small style="letter-spacing:2px;color:#ffcd73">FOLDHAVEN</small><div style="font:bold 22px Georgia;margin:6px 0">'+title+'</div>'+sub+'</div></div>';
+const bar=(v,max)=>'<progress style="width:100%;accent-color:#208873" max="'+max+'" value="'+v+'"></progress>';
+const pair=(a,b)=>'<div class="grid">'+a+b+'</div>';
+const pick=(key,name,selected)=>act(key,(selected?'✓ ':'')+name,selected);
+const paths=['Fungal Caverns','Briarwood'],gear=['Oak shield','Trail boots'],traits=['Iron Resolve','Blade Rhythm','Opening Thunder'];
+let area=0,kit=0,day=0,hp=100,bank=0,skills=[0,0,0],step='',paid=false,die=0,msg='',round=0;
+const resume=()=>step||'hTrail',line=()=>paths[area]+' · Day '+day+' / 30';
+routes.expedition=()=>page('Hero Expeditions',stage('Nell the Knight',step?line():'30 days • 30 rolls')+(step?card('Journey in progress',gear[kit]+' · '+hp+' HP'+bar(day,30)+btn(resume(),'Resume journey')):card('Choose a destination',pair(...paths.map((x,i)=>pick('area'+i,x,i===area))))+card('Pack one item',pair(...gear.map((x,i)=>pick('kit'+i,x,i===kit)))+'<p>'+(kit?'Earn 2 extra gold each day.':'Block 2 damage per encounter.')+'</p>')+act('begin','Set out with Nell',true))+btn('guild','Adventurer’s Guild'));
+routes.hTrail=()=>page('On the trail',stage(paths[area],line()+bar(day,30))+card('Nell · '+hp+' HP',bar(hp,100)+'<p>'+bank+' gold in pack · '+gear[kit]+'</p>'+msg)+(step==='hTrail'?act('roll','Roll for day '+(day+1),true):btn(resume(),'Continue'))+pair(btn('hBuild','Run abilities'),btn('expedition','Save & pause')));
+routes.hEvent=()=>page('Roadside choice',stage('Roll '+die,line())+card('The toll troll','<p>“Pay what you can,” reads the sign. Underneath, in much smaller letters, “Preferably in sandwiches.”</p>')+(step==='hEvent'?act('eat','Share lunch · Heal 15 HP',true)+act('work','Carry boxes · +18 gold, −5 HP'):btn(resume(),'Continue')));
+routes.hSkill=()=>page('Learn an ability',stage('A page unfolds',line())+(step==='hSkill'?traits.map((x,i)=>card(x+' · Rank '+skills[i],'<p>'+['Block 2 more damage per fight.','Every second round earns 4 extra gold.','Opening strikes block 3 damage on boss days.'][i]+'</p>'+act('skill'+i,'Learn rank '+(skills[i]+1)))).join(''):btn(resume(),'Continue')));
+routes.hBuild=()=>page('Run abilities',stage('Nell',gear[kit])+card('This journey only',traits.map((x,i)=>'<p>'+x+' · Rank '+skills[i]+'</p>').join(''))+btn(resume(),'Back to journey'));
+routes.hBattle=()=>page('Encounter',stage(day%10?'Spore patrol':'The Root Warden',line())+card('Auto battle · Roll '+die,'<p>'+msg+'</p>'+bar(hp,100)+hp+' HP remaining')+btn(resume(),step==='hReport'?'View expedition report':'Return to trail'));
+routes.hReport=()=>page('Expedition report',stage(hp?'Trail cleared':'Rescued by the Guild',line())+card(paid?'Rewards banked':'Journey earnings',bank+' gold · '+round+' battles')+(step==='hReport'?act('bank','Bank '+bank+' gold',true):btn('expedition','Plan another journey'))+btn('guild','Visit Guild'));
+const party=['Nell · Knight','Vale · Scout','Ivy · Cleric','Quill · Mage','Pipkin · Ranger'],sites=['Fungal Caverns','Endless Depths'],plans=['Balanced','Survival','Aggressive'];
+let reserve=4,site=0,policy=0,sortie=null,speed=1,best=0,unit=2,orders=[0,0,1,0,0];
+const members=(prefix="unit")=>party.map((x,i)=>i===reserve?'':act(prefix+i,x+' • '+plans[orders[i]])).join('');
+routes.guild=()=>page('Adventurer’s Guild',stage('The Hall','Four adventurers • Best depth '+best)+card(sortie&&!sortie.paid?sortie.site:'Next sortie',sortie&&!sortie.paid?btn(sortie.done?'gReport':'gWatch',sortie.done?'View return report':'Watch auto battle'):btn('gRoutes','Choose a dungeon'))+card('Active party',party.filter((x,i)=>i!==reserve).join('<br>')+'<p>Everyone remains available for expeditions.</p>'+pair(btn('gParty','Edit party'),btn('gOrders','Tactics')))+btn('expedition','Hero Expeditions'));
+routes.gRoutes=()=>page('Dungeon routes',card('Choose a destination',pair(...sites.map((x,i)=>pick('site'+i,x,site===i)))+'<p>'+(site?'Start at your next depth. Push until the party falls.':'Three floors • Harvest spore caps and return.')+'</p>')+card('Recovery policy',pair(pick('policy0','Push on',!policy),pick('policy1','Retreat on KO',policy)))+btn('gSend','Review party')+btn('guild','Guild hall'));
+routes.gParty=()=>page('Party of four',card('Swap with '+party[reserve],'<p>Tap a member to send them to the bench.</p>'+members())+card('Reserve',party[reserve]+'<p>Changes apply to the next sortie.</p>')+btn('gOrders','Set tactics')+btn('guild','Save party'));
+routes.gOrders=()=>page('Tactics',card('Select an adventurer',members('edit'))+card(party[unit],plans.map((x,i)=>pick('plan'+i,x,orders[unit]===i)).join('')+'<p>Preview at 25% HP • '+['Guard, then counter.','Recover before attacking. Reduce attrition by 2.','Strike first. Earn 3 extra gold per floor.'][orders[unit]]+'</p>')+btn('guild','Save tactics'));
+routes.gSend=()=>page('Departure',stage(sites[site],policy?'Retreat on knockout':'Push on')+card('Departure snapshot',party.map((x,i)=>i===reserve?'':'<p>'+x+' • '+plans[orders[i]]+'</p>').join('')+'<small>Roster edits after departure affect the next sortie only.</small>')+(sortie&&!sortie.paid?btn('guild','Return to active sortie'):act('send','Dispatch party',true))+btn('gParty','Edit lineup'));
+routes.gWatch=()=>{const s=sortie;if(!s)return routes.guild();page('Auto battle',stage(s.site,'Floor '+s.floor+' • '+speed+'×')+card('Party stamina','<span id="fhViewing"></span>'+bar(s.hp,100)+s.names.join(' · ')+'<p>'+s.log+'</p>'+s.gold+' gold secured')+(s.done?btn('gReport','View report'):pair(act('speed','Speed '+speed+'×'),act('recall','Recall party'))+btn('guild','Back to hall')))};
+routes.gReport=()=>{const s=sortie;if(!s||!s.done)return routes.guild();page('Sortie report',stage(s.site,s.reason)+card('Cleared '+s.clears+' floors',s.gold+' gold • '+(s.region?s.clears+' spore caps':'Best depth '+best)+'<p>'+s.log+' Survival tactics reduce damage each floor.</p>')+(s.paid?btn('guild','Back to hall'):act('claim','Claim gold & recover',true)))};
+function tick(s){
+ if(s!==sortie||s.done)return;
+ const damage=22+3*s.clears-2*s.safe;s.hp=Math.max(0,s.hp-damage);
+ if(s.hp){s.clears++;s.gold+=16+3*s.bold;if(!s.region)best=Math.max(best,s.floor);s.log='Floor '+s.floor+' cleared · −'+damage+' stamina.'}
+ else s.log='Party wiped. Secured gold kept.';
+ s.reason=!s.hp?'Guild rescue':s.retreat&&s.hp<=30?'First knockout':s.region&&s.clears===3?'Route complete':'';
+ s.done=!!s.reason;if(!s.done)s.floor++;
+ if(document.querySelector('#fhViewing'))routes.gWatch();
+ if(!s.done)setTimeout(()=>tick(s),2300/speed)
+}
+window.fhHero=k=>{
+ const i=Number(k.slice(-1));
+ if(k.startsWith('area')&&!step)area=i;
+ else if(k.startsWith('kit')&&!step)kit=i;
+ else if(k==='begin'&&!step){day=round=bank=0;hp=100;skills=[0,0,0];msg='The trail is clear.';paid=false;step='hTrail'}
+ else if(k==='roll'&&step==='hTrail'){
+ day++;die=1+Math.floor(Math.random()*6);bank+=6+2*kit;msg='Rolled '+die+'. ';
+ if(day%10===0||day%3===0){round++;let hit=Math.max(0,die+(day%10?3:12)-2*(1-kit)-2*skills[0]-(day%10?0:3*skills[2]));hp=Math.max(0,hp-hit);if(round%2===0)bank+=4*skills[1];msg+='Nell took '+hit+' damage.';if(!hp||day===30)step='hReport';return go('hBattle')}
+ if(day%4===1)step='hSkill';else if(day%2===0)step='hEvent';else msg+='Found a quiet trail.'
+ }
+ else if(k.startsWith('skill')&&step==='hSkill'){skills[i]++;msg=traits[i]+' learned.';step='hTrail'}
+ else if((k==='eat'||k==='work')&&step==='hEvent'){if(k==='eat')hp=Math.min(100,hp+15);else{bank+=18;hp=Math.max(0,hp-5)}msg=k==='eat'?'Lunch shared.':'Boxes delivered.';step=hp?'hTrail':'hReport'}
+ else if(k==='bank'&&step==='hReport'&&!paid){paid=true;state.gold+=bank;step='';return go('hReport')}
+ else if(k.startsWith('site')||k.startsWith('policy')){if(k.startsWith('site'))site=i;else policy=i;return go('gRoutes')}
+ else if(k.startsWith('edit')){unit=i;return go('gOrders')}
+ else if(k.startsWith('unit')){reserve=i;if(unit===reserve)unit=reserve===0?1:0;return go('gParty')}
+ else if(k.startsWith('plan')){orders[unit]=i;return go('gOrders')}
+ else if(k==='send'&&(!sortie||sortie.paid)){const roles=orders.filter((x,j)=>j!==reserve);sortie={site:sites[site],floor:site?best+1:1,region:!site,retreat:policy,names:party.filter((x,j)=>j!==reserve),safe:roles.filter(x=>x===1).length,bold:roles.filter(x=>x===2).length,log:'Party advancing…',hp:100,gold:0,clears:0};const s=sortie;setTimeout(()=>tick(s),2300/speed);return go('gWatch')}
+ else if(k==='speed'){speed=speed===4?1:speed*2;return go('gWatch')}
+ else if(k==='recall'&&sortie&&!sortie.done){sortie.reason='Recalled';sortie.done=true;return go('gReport')}
+ else if(k==='claim'&&sortie?.done&&!sortie.paid){state.gold+=sortie.gold;sortie.paid=true;return go('guild')}
+ go(step||'expedition')
+}
+}
+
+{
+ const people=[
+ ['Nell','Knight','Hero',9,17,'Hold the line','Block the next hit for an ally.'],
+ ['Mox','Goblin','Monster',14,9,'Tripwire','Slow the first intruder.'],
+ ['Bea','White mage','Hero',7,11,'Mend','Heal the weakest ally.'],
+ ['Rattle','Skeleton','Monster',10,12,'Reassemble','Stand back up once per battle.'],
+ ['Jun','Ranger','Hero',17,6,'Pinpoint','Target an exposed enemy.'],
+ ['Reed','Bard','Hero',11,8,'Encore','Repeat a friendly buff.'],
+ ['Rue','Ninja','Hero',18,4,'Smoke','Evade a heavy strike.'],
+ ['Soot','Bat','Monster',12,7,'Echo','Reveal the next hazard.'],
+ ['Silk','Spider','Monster',9,11,'Web','Delay a raid.']
+ ].map(([name,job,side,atk,def,skill,desc],id)=>({name,job,side,atk,def,skill,desc,id,lv:1,style:'Balanced',mastery:1}))
+ const defs=[['Riveted boots','Feet','All','DEF',4,120],['Sunsteel blade','Hand','Hero','ATK',6,180],['Briar claws','Hand','Monster','ATK',5,160],['Amber ring','Charm','All','ATK',3,100]]
+ const grades=['Common','Uncommon','Rare','Epic','Legendary','Mythic','Absurd']
+ let serial=0
+ function mint(type,origin){return {id:++serial,type,origin,lv:1,grade:0,owner:-1,locked:false}}
+ const bag=[0,1,2,0,3].map(t=>mint(t,'Starter kit'))
+ let who=0,current=1,ore=8,notice='',squad=[0,2,4,5],crew=[1,3,7],filter='All'
+ const hero=()=>people[who],item=()=>bag.find(x=>x.id===current)||bag[0],base=x=>defs[x.type],value=x=>base(x)[4]+x.lv-1+x.grade*3,free=x=>!x.locked&&x.owner<0
+ const use=(k,t,n=0,off=false)=>'<button type="button" onclick="fhGear(\''+k+'\','+n+')" '+(off?'disabled style="opacity:.55"':'')+'>'+t+'</button>'
+ const card=h=>'<div class="card">'+h+'</div>',grid=h=>'<div class="grid">'+h+'</div>',coins=()=>'<p class="muted">'+state.gold+' gold · '+ore+' ore</p>'
+ const draw=(t,h)=>{page(t,(notice?card('<strong role="status">'+notice+'</strong>'):'')+h);notice=''}
+ const stats=p=>['ATK','DEF'].map((s,i)=>s+' '+((i?p.def:p.atk)+p.lv-1+bag.filter(x=>x.owner===p.id&&base(x)[3]===s).reduce((a,x)=>a+value(x),0))).join(' · ')
+ const person=p=>card('<div class="row">'+(p.id<2?'<img alt="" width="72" height="88" style="object-fit:contain" src="'+(p.id?'monster':'hero')+'.png">':'')+'<div><b>'+p.name+' · Lv '+p.lv+'</b><p>'+p.side+' / '+p.job+'</p>'+stats(p)+'</div></div>')
+ const describe=x=>base(x)[0]+' #'+x.id+' · +'+value(x)+' '+base(x)[3]
+ const owners=x=>(x.owner<0?'In bag':people[x.owner].name)+(x.locked?' · Locked':'')
+ const tags=x=>card('<b>'+describe(x)+'</b><p>'+grades[x.grade]+' · Lv '+x.lv+' · '+base(x)[1]+'</p>'+owners(x)+' · '+x.origin)
+ const team=()=>hero().side==='Hero'?squad:crew
+ const subset=()=>people.filter(p=>p.side===hero().side)
+ const mode=['Balanced','Defensive','Aggressive','Survival']
+ const tactic=['Guard below 50% HP, otherwise attack.','Protect the weakest ally before attacking.','Focus the strongest attack on the boss.','Heal below 65% HP, then defend.']
+ const cost=()=>hero().lv*40
+ routes.roster=()=>draw('Roster',person(hero())+grid(btn('profile','View profile')+btn('party','Edit party'))+'<h2>Choose a character</h2>'+grid(people.map(p=>use('who',p.name+' · '+p.job,p.id)).join(''))+btn('inventory','Open inventory'))
+ routes.profile=()=>draw(hero().name,person(hero())+grid(btn('skills','Skills')+btn('tactics','Tactics')+btn('training','Training')+btn('party','Party'))+'<h2>Equipment</h2>'+(['Feet','Hand','Charm'].map(slot=>{let x=bag.find(x=>x.owner===who&&base(x)[1]===slot);return x?use('item',describe(x),x.id):btn('inventory',slot+' · Choose gear')})).join('')+btn('roster','Change character'))
+ routes.party=()=>draw(hero().side==='Hero'?'Guild party':'Defense crew',card('<b>'+team().map(i=>people[i].name).join(' · ')+'</b><p>Tap a reserve to swap them with the last member. Tap any member to move them to the lead.</p>')+grid(subset().map(p=>use('party',(team().includes(p.id)?'Lead · ':'Swap · ')+p.name,p.id)).join(''))+btn('roster','Choose another faction'))
+ routes.skills=()=>draw('Skills',person(hero())+card('<b>'+hero().skill+' · Rank '+hero().mastery+'</b><p>'+hero().desc+'</p>Each rank adds 5% potency.')+coins()+use('skill',hero().mastery===3?'Maximum rank':'Study · 60 gold',0,hero().mastery>=3||state.gold<60)+btn('profile','Profile'))
+ routes.tactics=()=>draw('Tactics',person(hero())+card(hero().style+'<p>'+tactic[mode.indexOf(hero().style)]+'</p>')+grid(mode.map((t,i)=>use('style',t,i,hero().style===t)).join(''))+btn('profile','Profile'))
+ routes.training=()=>draw('Training',person(hero())+coins()+card('Next level grants +1 ATK and +1 DEF.')+use('train','Train · '+cost()+' gold',0,state.gold<cost())+btn('profile','Profile'))
+ routes.inventory=()=>draw('Inventory',coins()+grid(btn('materials','Materials')+btn('protection','Item locks'))+grid(['All','Hero','Monster'].map((s,i)=>use('filter',s,i,s===filter)).join(''))+bag.filter(x=>filter==='All'||[filter,'All'].includes(base(x)[2])).map(x=>card(use('item',describe(x),x.id)+'<p class="muted">'+owners(x)+'</p>')).join('')+grid(btn('market','Market')+btn('forge','Blacksmith')))
+ routes.item=()=>{let x=item();if(!x)return go('inventory');draw('Gear details',tags(x)+card(base(x)[2]==='All'?'Universal gear':base(x)[2]+' gear')+grid(btn('equip','Assign')+btn('forge','Upgrade')+btn('merge','Merge')+use('lockItem',x.locked?'Unlock':'Lock',x.id))+btn('inventory','Inventory'))}
+ routes.equip=()=>{let x=item();if(!x)return go('inventory');draw('Equip gear',tags(x)+card('Assigning gear returns any item in the same slot to the bag. Stats update on the profile.')+(x.owner>=0?use('assign','Unequip',-1):grid(people.filter(p=>[p.side,'All'].includes(base(x)[2])).map(p=>use('assign',p.name,p.id)).join('')))+grid(btn('profile','Profile')+btn('item','Gear details')))}
+ routes.materials=()=>draw('Materials',coins()+card('<b>Iron ore · '+ore+'</b><p>Used to craft and merge equipment. Available at the marketplace.</p>')+grid(btn('buy','Buy materials')+btn('forge','Craft gear'))+btn('inventory','Inventory'))
+ routes.protection=()=>draw('Item locks',card('Locked and equipped items cannot be sold or consumed in a merge.')+bag.map(x=>card(describe(x)+'<p>'+owners(x)+'</p>'+use('lock',x.locked?'Unlock':'Lock',x.id))).join('')+btn('inventory','Inventory'))
+ routes.market=()=>draw('Marketplace',coins()+card('<b>Hollowbell Exchange</b><p>New, used and occasionally haunted.</p>')+grid(btn('buy','Buy supplies')+btn('sell','Sell gear')+btn('forge','Blacksmith')+btn('inventory','Inventory')))
+ routes.buy=()=>draw('Buy supplies',coins()+use('ore','2 iron ore · 30 gold',0,state.gold<30)+defs.map(([name,slot,side,stat,v,c],i)=>card('<b>'+name+'</b><p>'+side+' · +'+v+' '+stat+'</p>'+use('buy','Buy · '+c+' gold',i,state.gold<c))).join('')+grid(btn('inventory','Inventory')+btn('market','Market')))
+ const sale=x=>Math.floor(base(x)[5]/3)
+ routes.sell=()=>draw('Sell gear',coins()+card('Only unequipped, unlocked gear is listed.')+(bag.filter(free).map(x=>card(describe(x)+'<p>'+grades[x.grade]+' · Lv '+x.lv+'</p>'+use('sell','Sell · +'+sale(x)+' gold',x.id))).join('')||'<p>No sellable items.</p>')+btn('market','Market'))
+ routes.forge=()=>{let x=item();draw('Blacksmith',coins()+card('<b>Craft riveted boots</b><p>Universal · +4 DEF</p>'+use('craft','Craft · 3 ore + 40 gold',0,ore<3||state.gold<40))+(x?tags(x)+grid(use('level','Upgrade +1 · 50 gold',0,state.gold<50)+btn('merge','Merge duplicates')):'')+grid(btn('inventory','Choose item')+btn('market','Market')))}
+ const matches=(x,y)=>x!==y&&free(y)&&x.type===y.type&&x.grade===y.grade&&x.grade<6
+ routes.merge=()=>{let x=item();if(!x)return go('forge');draw('Merge duplicates',coins()+tags(x)+card('Spend 1 ore and consume one matching spare for +3 '+base(x)[3]+'. The selected item keeps its level.')+(bag.filter(y=>matches(x,y)).map(y=>use('merge','Consume #'+y.id+' · Lv '+y.lv,y.id,ore<1)).join('')||'<p>No eligible duplicate at this grade.</p>')+grid(btn('buy','Shop')+btn('forge','Blacksmith')))}
+ window.fhGear=(k,n)=>{
+ let x=item(),y=bag.find(v=>v.id===n),p=hero(),route=k
+ switch(k){
+ case 'who':who=n;route='profile';break
+ case 'style':p.style=mode[n];route='tactics';break
+ case 'party':{let t=team(),i=t.indexOf(n);if(i<0)t[t.length-1]=n;else t.unshift(...t.splice(i,1));break}
+ case 'train':if(state.gold>=cost()){state.gold-=cost();p.lv++}route='training';break
+ case 'skill':if(state.gold>=60&&p.mastery<3){state.gold-=60;p.mastery++}route='skills';break
+ case 'filter':filter=['All','Hero','Monster'][n];route='inventory';break
+ case 'item':current=n;break
+ case 'lock':case 'lockItem':if(y)y.locked=!y.locked;route=k==='lock'?'protection':'item';break
+ case 'assign':if(x&&n===-1)x.owner=-1;else if(x&&x.owner<0&&[people[n].side,'All'].includes(base(x)[2])){bag.forEach(z=>{if(z.owner===n&&base(z)[1]===base(x)[1])z.owner=-1});x.owner=who=n;notice='Equipped · '+stats(hero())}route='equip';break
+ case 'ore':if(state.gold>=30){state.gold-=30;ore+=2;notice='Added 2 iron ore'}route='buy';break
+ case 'buy':if(state.gold>=defs[n][5]){state.gold-=defs[n][5];let z=mint(n,'Marketplace');bag.push(z);current=z.id;filter='All';notice='Purchased '+describe(z)}break
+ case 'sell':if(y&&free(y)){state.gold+=sale(y);bag.splice(bag.indexOf(y),1);notice='Sold '+describe(y)}break
+ case 'craft':if(ore>=3&&state.gold>=40){state.gold-=40;ore-=3;let z=mint(0,'Blacksmith');bag.push(z);current=z.id;notice='Crafted '+describe(z)}route='forge';break
+ case 'level':if(x&&state.gold>=50){state.gold-=50;x.lv++;notice='Upgrade complete'}route='forge';break
+ case 'merge':if(x&&y&&ore>=1&&matches(x,y)){ore--;x.grade++;bag.splice(bag.indexOf(y),1);notice='Grade advanced · '+grades[x.grade]}break
+ }
+ go(route)
+ }
+}
+
+sync()</script></html>

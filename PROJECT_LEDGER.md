@@ -16554,3 +16554,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261229-codex-hybrid-001 -->
 ### 20261229-codex-hybrid-001 — Home D
 - Tommy requested a fourth comparison. Codex combined the theater stage, RPG menus and illustrated Chronicle in wireframes/homes. [Log](worklogs/codex/20261229-codex-hybrid-001.md). Phone review pending.
+
+<!-- change: 20261229-codex-play-001 -->
+### 20261229-codex-play-001 — D selected by Tommy as foundation
+- Codex integrated three concurrent studies with navigation, events, growth and illustrated story at wireframes/homes/play.html. Preserve wireframes/ during future releases. [Log](worklogs/codex/20261229-codex-play-001.md).
