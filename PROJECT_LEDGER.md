@@ -16064,3 +16064,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy assigned ChatGPT/Codex with two isolated wireframe contributors. Branch codex/foldhaven-review-1228. Scope docs/foldhaven, this ledger and matching log only.
 - [Review guide](docs/foldhaven/README.md) includes the living redesign snapshot, DA-049/050, proposed narrative, cast, paired scene and two linked interaction studies. No runtime changes or release acceptance. Detailed canon and UI selection pending Tommy.
 - [Evidence](worklogs/codex/20261228-codex-foldhaven-001.md) covers simulated navigation and five laps. Browser and physical phone checks remain open.
+
+<!-- change: 20261229-codex-d-handoff-001 -->
+### 20261229-codex-d-handoff-001 — Hand off Foldhaven D as a test-only wireframe
+- Tommy directed that D remain an exploratory wireframe. Tommy selected D to explore. Code, content, art and interactions remain open for revision. Added a source snapshot, review prompts and local packer in docs/foldhaven/wireframe. Linked it from both READMEs. [Evidence](worklogs/codex/20261229-codex-d-handoff-001.md).

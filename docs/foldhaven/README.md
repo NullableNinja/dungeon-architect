@@ -1,15 +1,19 @@
-# Foldhaven • design review
+# Foldhaven • Wireframe D • Test only
 
-Tommy, start with [Foldhaven.html](Foldhaven.html). Download the raw file and open it in a modern browser. No server, account or dependencies. The two tabs are review controls. They would disappear in a production build.
+**Tommy’s direction, 29 December 2026.** D is the starting point for further experiments. The game still has substantial design work ahead. Treat everything specific to the demo as provisional unless Tommy approved it separately.
 
-## Two ways into the same game
+[Play the current wireframe](https://nullableninja.github.io/dungeon-architect/wireframes/walk/index.html?wireframe=1d5bad8) · [Claude and Codex handoff](wireframe/README.md) · [Editable entry point](wireframe/dev.html)
+
+## Earlier A/B studies
+
+The two files below document earlier explorations. Their controls, separate balances and reset behavior describe those builds only. The newer D wireframe shares a session wallet across scenes.
 
 | Study | What to try | Decision |
 |---|---|---|
 | [B · Town](town.html) | Look above and below ground. Dispatch four heroes, collect income, craft boots and read both Chronicle cards. | Can a new player explain what the two halves share without a tutorial? |
 | [A · Night shift](board.html) | Scout a space, turn on Auto, change speed, choose a mutation and cross the gate. | Can a returning player see the next threat and resume with one thumb? |
 
-**Recommended combination.** Start new players in B. In the combined preview, tap Dungeon Defense in Fungal Caverns to enter A. Return with Town. Keep the shift available while visiting the guild. On later launches offer a one-tap resume at the last active location. Test direct entry to A against that approach before fixing the default.
+**Earlier proposal.** Start new players in B. In the combined preview, tap Dungeon Defense in Fungal Caverns to enter A. Return with Town. Keep the shift available while visiting the guild. On later launches offer a one-tap resume at the last active location. Test direct entry to A against that approach before fixing the default.
 
 The review pages use session memory, separate sample balances and scripted results. Switching tabs stops automatic rolls after any move in progress. Background guild time, durable saves, shared accounting, conditional combat, actual world art changes and defeat paths are outside this study. Other regions use B's short demonstration. Refresh resets everything. Placeholder art and prices are illustrative.
 
@@ -21,11 +25,8 @@ The review pages use session memory, separate sample balances and scripted resul
 4. Codex should map existing save fields before proposing additions. Check resume mid-choice, one-time rewards across perspectives, guild dispatch snapshots, no duplicated income, inventory stats after swaps and no equipment layers on puppets. Recheck slow and fast battle playback, reduced motion and Android Back.
 5. Review on 320×640, 390×844 and 430×932. Check the four destination signs for wrapping, contrast at the cave edge, thumb reach, scrollable dialogs, safe areas and text enlargement. Record actual results before implementation signoff.
 
-## Next session
+## Reviewing D
 
-- Choose town-first, shift-first or the recommended combination. Try both tabs without using the guide.
-- Decide whether Marn and Vale feel like the right leads and whether Penworthy should keep the nickname Pip.
-- Read the bell scene twice. Does the second telling change who you blame? Decide how far apart to place the accounts.
-- Keep the villain's fate open until the protagonists have earned a choice.
+Record what players tried, where they hesitated and what they expected to happen. Keep alternative solutions open. The Node smoke test below covers only the earlier A/B studies.
 
-Run `python3 build.py` then `node smoke.cjs` from this directory to rebuild and exercise the offline study. The smoke test uses a simulated DOM and immediate timers. It cannot validate browser layout, movement or device feel.
+Run `python3 build.py` and `node smoke.cjs` in this directory for those earlier studies. Use the [wireframe instructions](wireframe/README.md) for D.

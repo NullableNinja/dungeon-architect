@@ -1,5 +1,7 @@
 # Dungeon Architect — team starter kit
 
+> **For Claude and Codex · Wireframe D · Test only.** Tommy selected D for exploration. The design remains open. [Read the handoff](docs/foldhaven/wireframe/README.md) or [try the wireframe](https://nullableninja.github.io/dungeon-architect/wireframes/walk/index.html?wireframe=1d5bad8). Production decisions still follow the project ledger.
+
 **Working title:** Dungeon Architect · **Version:** design baseline 0.2 · **Prepared:** 2026-12-19 (America/Chicago)
 
 > **2026-12-22 — v0.4.0 hero-route candidate.2 (DEC-036).** The dice board is now the heroes' route through your dungeon: rooms sit on floor squares, heroes roll their class die (Paladin/Cleric D4, Warrior/Mage/Ranger D6, Rogue D8, champions D4), traps fire as they pass, guards fight only where they land, and personality picks the fork. Design: [docs/superpowers/specs/2026-12-22-hero-route-board-design.md](docs/superpowers/specs/2026-12-22-hero-route-board-design.md). Older saved shifts keep their original rules.
