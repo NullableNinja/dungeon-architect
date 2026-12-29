@@ -16088,3 +16088,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261229-codex-foldhaven-cast-001 -->
 ### 20261229-codex-foldhaven-cast-001 — Add draft sprite exports, source art and review notes for Claude
 - 2026-12-29 • Added the art package and corrected development ownership under docs/foldhaven/ on the review branch, along with these review records. Includes 810 poses and 100 separate creature studies. No changes to game code or saves. [Log](worklogs/codex/20261229-codex-foldhaven-cast-001.md).
+
+<!-- change: 20261229-codex-foldhaven-download-001 -->
+### 20261229-codex-foldhaven-download-001 — Publish Foldhaven art downloads
+- 2026-12-29 • Codex on codex/foldhaven-review-1228. Added [three previews and 16 sprite archives](docs/foldhaven/art/cast/README.md#download-the-sprites) for Claude and Tommy. All 910 unique exports match the manifest. Art review only. Two werewolves still need edge cleanup. [Verification](worklogs/codex/20261229-codex-foldhaven-download-001.md).
