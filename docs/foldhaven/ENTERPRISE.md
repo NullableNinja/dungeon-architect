@@ -2,9 +2,9 @@
 
 29 December 2026 · Design workshop · [Catalog and regional growth](ENTERPRISE_CATALOG.md) · [Implementation plan](ENTERPRISE_PLAN.md) · [Decision register](DESIGN.md#21-decision-register)
 
-**Tommy approved the direction in DA-051 through DA-053.** Businesses earn independently, with optional production links and automation. A parent company can expand through regional subsidiaries. NPC corporations compete for customers and some have hidden ties to Goodwill. Tommy wants a path to buying competitors.
+**Tommy approved the direction in DA-051 through DA-054.** Businesses earn independently, with optional production links and automation. A parent company can expand through regional subsidiaries. NPC corporations compete for customers and some have hidden ties to Goodwill. When buying a competitor, the player decides whether to absorb its operations or keep its brand as a subsidiary.
 
-**Proposed for playtesting.** All prices, unlocks, names of contracts, associations with Goodwill, story beats and deal rules below are working examples. Neither a production release nor a final layout has been approved. Wireframe D is an interaction study.
+**Proposed for playtesting.** All prices, unlocks, names of contracts, associations with Goodwill, story beats and individual benefits below are working examples. Neither a production release nor a final layout has been approved. Wireframe D is an interaction study.
 
 ## The moment worth building
 
@@ -68,23 +68,37 @@ Try a majority at 51 contracts and full coverage at 100. A market should remembe
 |---|---|
 | Purchase | Cinderpeak boiler division, crew, workshop and 20 remaining contracts |
 | Payment | 600 + 20 × 30 = **1,200** Enterprise Revenue. With 2,000 available, 800 remains. |
-| Capacity | You hold 55 after signing. Your foundry can currently service 50. Five wait in a guaranteed queue. |
-| Contract income | At 2 per served contract per minute, 70 becomes 100. At capacity 55 it reaches 110. Ordinary production is separate. |
-| Payback | **40 minutes** at the immediate increase of 30 per minute, ignoring subsequent upgrades and the workshop's utility. |
-| Lasting benefit | The pressure bench provides an alternative qualification for a future reliability order. It cannot pay that order twice. |
-| Paper trail | A signed log goes into the Chronicle. The public description respects current story progress. |
+| Shared outcome | 55 contracts owned, the same crew and one signed log in the Chronicle. Its public description respects story progress. |
 
-Show the preview, purchase price, post-deal balance and a clear **Acquire division** confirmation. Declining leaves the offer open. At settlement, replace the owner's stamp, animate the crew returning to work and retire the transferred opportunities. A failed or outdated quote cannot spend anything.
+### Absorb or keep the brand
+
+**Approved choice · DA-054.** Absorb the operation for an immediate economic benefit or retain a branded subsidiary for a longer-term strategic benefit. Both paths keep the staff. The figures and effects below are proposed for the first test.
+
+The foundry starts with 35 contracts, 50 service slots and income of 70 Enterprise Revenue per minute. Each served contract pays 2 per minute. Ordinary production is separate.
+
+| Lowchimney at signing | Absorb into the foundry | Keep as a subsidiary |
+|---|---|---|
+| What you see | The crew connects the boiler line to your works and raises your banner. | Bram hangs a small parent-company seal beneath the original Lowchimney sign. |
+| What the crew does | Pool equipment for five extra local service slots. They stay in place as the foundry expands. | Bram runs an independent pressure lab. His team automatically certifies eligible orders. |
+| Owned / served / waiting | 55 / 55 / 0 | 55 / 50 / 5 |
+| Contract revenue per minute | 110, up 40 | 100, up 30. Expanding capacity to 55 brings it to 110. |
+| Simple payback at that rate | 30 minutes | 40 minutes |
+
+**Where the choice matters next.** Sootglen holds the 15 pump house contracts. With Lowchimney as a subsidiary, Bram supplies the reliability certificate automatically. With absorption, demonstrate redundant gauges through the regular upgrade path. The certificate satisfies only that condition. Players still win the order through the usual process. Show the next eligible job on the offer and warn if none remain. The lab needs no separate collections or appointments.
+
+Let players compare both outcomes and back out before signing. Show the price, post-deal cash, queued work and selected benefit in a single confirmation. Keep the selection fixed during this test. Reorganization remains open for later review. At settlement, stamp the deed and retire the transferred opportunities. A stale quote spends nothing. Both choices preserve the same evidence and original company history.
+
+**Optional corporate family tree.** Keep the original name, director, deed, region and contribution visible under the parent. Show absorbed operations as history and retained brands as active subsidiaries. Reveal connections to Goodwill only when the Chronicle allows them. This view is a proposal for later testing.
 
 **Why wait?** Win the school and kiln customers through normal upgrades and reach 55% without buying. The workshop then costs only 600 and adds zero contracts. Explain that clearly. Let players leave the rival independent. They can still reach 100%. No exclusive combat power or required story clue depends on a takeover.
 
-**Why buy now?** Take the lead immediately and put the pressure bench to work elsewhere. If spare capacity is low, improving the foundry first may be better. The offer shows idle contracts and the next capacity upgrade. When a deal adds no immediate income, show “No immediate increase” instead of a payback estimate. Limit the contract income line to local service capacity, and derive capacity from installed production. Never count deals, queued customers or purchased firms as proof of organic growth.
+**Why buy now?** Take the lead immediately and choose how the workshop operates. If spare capacity is low, improving the foundry first may be better. The offer shows idle contracts and the next capacity upgrade. When a deal adds no immediate income, show “No immediate increase” instead of a payback estimate. Limit the contract income line to local service capacity, and derive capacity from installed production plus any active absorption benefit. Never count deals, queued customers or purchased firms as proof of organic growth.
 
 ### Buying the whole company later
 
 For a multi-region firm, distinguish the local deed from the parent brand. After demonstrating competence in two regions where the firm operates, invite a group sale. List each outstanding local division, its conditions, the separate brand price and any assets already owned. A single-region firm can offer its brand alongside the local sale. For this first design, only quote the whole group when every outstanding division is discovered and qualified. Never charge again for a division already acquired.
 
-An umbrella purchase transfers all quoted divisions atomically, unlocks a headquarters sign and keeps employees in their jobs. If every division was bought separately, offer just the brand. Owning a parent never auto-grants unannounced future regions. Test local sales first. Leave parent purchases and any endgame change in Goodwill's ownership for separate approval.
+For a group deal, test one ownership choice for the newly purchased operations. Keep previous decisions and avoid duplicate perks on a brand-only purchase. An umbrella purchase transfers all quoted divisions atomically, unlocks a headquarters sign and keeps employees in their jobs. If every division was bought separately, offer just the brand. Owning a parent never auto-grants unannounced future regions. Test local sales first. Leave parent purchases and any endgame change in Goodwill's ownership for separate approval.
 
 ## The Goodwill connection • writer spoilers
 
@@ -101,11 +115,11 @@ The proposed connection concerns the Cinderpeak division. Do not silently rewrit
 
 Scroll through a working paper city. Tap the depot, see the customer and the competing bid, and choose a delivery or equipment upgrade. An ink stamp on the map shows **35 of 100 contracts**. The same buildings change owners in place. Use readable names, seal shapes and text in addition to color. Preserve scroll position and offer reduced motion, a compact list alternative and accessible status announcements.
 
-On returning after hours away, see one settlement, branches operating as expected and a shortlist of decisions. No forced audit of every property. Ask a player to find an open order, win it, decline a deal, reopen it and explain where the five waiting customers went. A successful test ends with them knowing what they own, what changed and why they might expand again.
+On returning after hours away, see one settlement, branches operating as expected and a shortlist of decisions. No forced audit of every property. Ask a player to find an open order, win it, decline a deal, reopen it and explain why keeping the brand queues five customers in this example. A successful test ends with them knowing what they own, what changed and why they might expand again.
 
 ## Questions for Tommy after the first test
 
 - Is acquiring a division satisfying if an efficient player can win every customer independently?
 - Does the capacity queue create a real expansion decision or just hide part of the advertised income?
-- Should a later group purchase grant a unique business specialization, keep the rival operating under its own brand or offer a choice?
+- Should a later reorganization be possible, and what should happen to active contracts if capacity falls?
 - Which parts of the company should survive an eventual Enterprise prestige? Keep the first test free of resets.

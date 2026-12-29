@@ -16075,3 +16075,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - [Living design 0.18](docs/foldhaven/DESIGN.md) records DA-051 through DA-053. Tommy chose independently profitable businesses with optional supply chains, regional subsidiaries and competing NPC firms with Goodwill connections.
 - [Catalog](docs/foldhaven/ENTERPRISE_CATALOG.md) · [Cinderpeak competition and acquisitions](docs/foldhaven/ENTERPRISE.md) · [Claude and Codex plan](docs/foldhaven/ENTERPRISE_PLAN.md). Rival assignments, pricing, transfers, story clues, specific businesses and the proposed implementation remain open for review.
 - [Evidence](worklogs/codex/20261229-codex-enterprise-001.md) checks the proposal's arithmetic, catalog and links. Next decision is whether to test the two routes to 55% in a disposable company. No runtime, save, live site or wireframe changes.
+
+<!-- change: 20261229-codex-ownership-001 -->
+### 20261229-codex-ownership-001 — DA-054 • Player choice after acquisition
+- Tommy chose absorption for immediate economic benefit or a branded subsidiary for longer-term strategy. Codex updated [design 0.19](docs/foldhaven/DESIGN.md), [the Lowchimney comparison](docs/foldhaven/ENTERPRISE.md#absorb-or-keep-the-brand), the review guide and [Claude's plan](docs/foldhaven/ENTERPRISE_PLAN.md) on codex/foldhaven-review-1228.
+- [Evidence](worklogs/codex/20261229-codex-ownership-001.md) covers the proposed arithmetic and document checks. Benefits, reorganization and the optional family tree remain open. No game, save or Pages changes.

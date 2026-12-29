@@ -1,6 +1,6 @@
 # Dungeon Architect — Living Game Design
 
-**Revision:** 0.18 · 2026-12-29<br>
+**Revision:** 0.19 · 2026-12-29<br>
 **Status:** Active creative redevelopment; not a production implementation specification
 **Working title:** Dungeon Architect (rename under consideration; no replacement selected)<br>
 **Product owner and final design authority:** Tommy<br>
@@ -9,7 +9,7 @@
 
 > This document establishes our current creative direction and records the decisions, proposals and unresolved questions that will shape Dungeon Architect. It is intentionally editable. Agreement on a direction is not approval of a particular formula, content quantity, feature schedule or implementation.
 
-**Repository design snapshot.** Future direction for discussion alongside the current shipped game. [Start here](README.md) for the integration boundary and [story treatment](STORY.md) for the proposed resolution of DA-018. See [Dungeon Enterprise](ENTERPRISE.md) for the proposed competition and acquisition rules. DA-051 through DA-053 record the approved direction.
+**Repository design snapshot.** Future direction for discussion alongside the current shipped game. [Start here](README.md) for the integration boundary and [story treatment](STORY.md) for the proposed resolution of DA-018. See [Dungeon Enterprise](ENTERPRISE.md) for the proposed competition and acquisition rules. DA-051 through DA-054 record the approved direction.
 
 ## 1. Vision
 
@@ -104,6 +104,7 @@ Do not silently promote a proposal to an agreed decision. Record changes in the 
 | DA-051 | AGREED | Hybrid Dungeon Enterprise. Each business can earn independently. Supply chains, specialized staff, synergies and automation reward deeper management. |
 | DA-052 | AGREED | Corporate headquarters and regional subsidiaries. One parent company expands into distinctive local operations. Avoid repeating routine management at every branch. |
 | DA-053 | AGREED DIRECTION | NPC corporations compete for local market share. Some rivals have hidden ties to Goodwill. Explore acquiring competitors. Market rules, ownership transfers, prices, exact story clues and rival identities remain proposals. |
+| DA-054 | AGREED | When acquiring a competitor, the player chooses absorption for immediate economic benefits or a branded subsidiary for longer-term strategic benefits. The exact benefits, timing and ability to reorganize later remain open. |
 
 ## 3. The gameplay ecosystem
 
@@ -311,6 +312,8 @@ The test must measure *combined* adventure Gold from enterprise conversion, hero
 ### 5.4 Regional competition and acquisitions
 
 **AGREED DIRECTION • DA-053.** NPC firms compete in local markets. Some connect to Goodwill's hidden network. Explore gaining share through play and buying competitors. Competition should respect offline play, story order and the independence of all four modes.
+
+**AGREED • DA-054.** Give the player the choice to absorb an acquisition into the parent business or keep its brand operating as a subsidiary. See the [Lowchimney comparison](ENTERPRISE.md#absorb-or-keep-the-brand) for a proposed way to show the tradeoff on the deed.
 
 **PROPOSED.** Start with one Cinderpeak market. Earn customer orders, meet rival-specific conditions and review a local acquisition paid from Enterprise Revenue. A player can achieve full coverage through organic expansion. Keep existing ladder rewards and the game's Investor Buyout separate. Read the [market rules and worked example](ENTERPRISE.md) and [implementation plan](ENTERPRISE_PLAN.md). All numbers, requirements, proposed firms and evidence are provisional. Wireframe D's single wallet remains a demo shortcut.
 
@@ -939,7 +942,7 @@ The following topics should be discussed incrementally. Do not force every quest
 | Q-15 | Protagonists and combat roster | Hybrid protagonists are approved; what customization is offered, and how do repeatable runs use collectible characters, squads or commander companions? |
 | Q-16 | Named ensemble | Which named characters are recurring companions, rivals, staff, regional figures or shared NPCs? Which can be recruited, and how do personal stories and roster ownership relate? |
 | Q-17 | Local competition | Do capacity, customer wins and the option to buy a division produce genuinely different strategies? |
-| Q-18 | Regional ownership | What remains after prestige, and should acquiring a parent brand grant a specialization or a choice of local identity? |
+| Q-18 | Regional ownership | What remains after prestige? Can a player reorganize an acquired company later, and how should that affect its benefits? |
 
 ### Workshop notes: candidate dots to connect next
 
@@ -951,7 +954,7 @@ These are discussion starters, not new approved requirements.
 - **Optional specialization:** Players may become enterprise enthusiasts, monster-run strategists, active adventurers or party optimizers. Cross-faction rewards should complement those identities, not invalidate them.
 - **Staff collection:** Named and procedural recruits can use the same assignment and ability engine while offering a different emotional experience. Story hooks for authored characters are reserved for the narrative discussion.
 
-Next Enterprise review covers the [Cinderpeak deal](ENTERPRISE.md), the organic alternative and which benefits should survive prestige. The [implementation plan](ENTERPRISE_PLAN.md) describes a small test before expansion.
+Next Enterprise review compares the [two ownership options](ENTERPRISE.md#absorb-or-keep-the-brand) against organic expansion and considers later reorganization. The [implementation plan](ENTERPRISE_PLAN.md) describes a small test before expansion.
 
 ## 17. Revision log
 
@@ -975,6 +978,7 @@ Next Enterprise review covers the [Cinderpeak deal](ENTERPRISE.md), the organic 
 | 0.16 | 2026-12-28 | Added selected puppet and tile graphics, 40 draft pose pairs and a taped weapon study. |
 | 0.17 | 2026-12-28 | Repository snapshot recording DA-049 and DA-050. |
 | 0.18 | 2026-12-29 | Added DA-051 through DA-053. Recorded hybrid operations, regional subsidiaries and NPC competition with Goodwill connections. Linked proposed catalog, Cinderpeak acquisition example and staged engineering plan. |
+| 0.19 | 2026-12-29 | Tommy chose DA-054. Players can absorb an acquired rival or retain its brand as a subsidiary. Added a proposed comparison and test cases for both paths. |
 
 ### Update template
 

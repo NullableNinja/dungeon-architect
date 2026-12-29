@@ -6,7 +6,7 @@
 
 ## Dungeon Enterprise • Design workshop
 
-Tommy approved independent businesses with optional supply chains, regional subsidiaries and competition involving Goodwill. The specific mechanics remain open for testing. No production changes are authorized by these notes.
+Tommy approved independent businesses with optional supply chains, regional subsidiaries and competition involving Goodwill. Players choose whether to [absorb an acquisition or keep the brand](ENTERPRISE.md#absorb-or-keep-the-brand). The specific mechanics remain open for testing. No production changes are authorized by these notes.
 
 - [How market share and acquisitions work](ENTERPRISE.md) follows one Cinderpeak deal and its consequences for both perspectives.
 - [Business and regional catalog](ENTERPRISE_CATALOG.md) records 24 possible businesses, optional trade links, automation, staff and regional development.
@@ -27,7 +27,7 @@ The review pages use session memory, separate sample balances and scripted resul
 
 ## Reading order for Claude and Codex
 
-1. [Living design 0.18](DESIGN.md) carries forward Tommy's 0.16 snapshot and eight original art sheets. DA-049 retires weapon overlays. DA-050 records tone and tutorial villain. It is a redesign reference alongside the current release. Preserve existing game rules, public build and saves pending scope approval.
+1. [Living design 0.19](DESIGN.md) carries forward Tommy's 0.16 snapshot and eight original art sheets. DA-049 retires weapon overlays. DA-050 records tone and tutorial villain. It is a redesign reference alongside the current release. Preserve existing game rules, public build and saves pending scope approval.
 2. [Story treatment](STORY.md) covers Foldhaven, the cast, corporate ownership, three campaigns, ten regions, clues and ending. [Three bells](HOLLOWBELL.md) is the first paired script and continuity test. Internal spoilers. Treat drafts as proposals. Preserve existing IDs for Pip the Slime and Kit the Thief.
 3. Claude's suggested first slice after approval is one region, four routes, a single active defense session and a read-only Chronicle replay. Reuse existing state and navigation contracts. Keep prototype currency and timers out of runtime.
 4. Codex should map existing save fields before proposing additions. Check resume mid-choice, one-time rewards across perspectives, guild dispatch snapshots, no duplicated income, inventory stats after swaps and no equipment layers on puppets. Recheck slow and fast battle playback, reduced motion and Android Back.
