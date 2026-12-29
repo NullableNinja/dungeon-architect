@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b1c33">
+<title>Foldhaven • Slime &amp; Steam | Playtest</title>
+<link rel="icon" href="assets/icon-0.webp">
+<link rel="stylesheet" href="play.css">
+<link rel="preload" href="assets/vat.webp" as="image">
+</head>
+<body>
+<div id="game">
+  <header>
+    <button class="wallet" data-ui="ledger" aria-label="Review Enterprise Revenue"><img src="assets/icon-4.webp" alt=""><span><strong id="cash">0</strong><small id="rate">+0/min</small></span></button>
+    <div class="wordmark">Foldhaven<small>TEST ONLY</small></div>
+    <button class="gear" data-ui="menu" aria-label="Playtest options">
+      <svg viewBox="0 0 24 24" width="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/><g fill="#3f2737"><circle cx="9" cy="5" r="2.65"/><circle cx="16" cy="12" r="2.65"/><circle cx="7" cy="19" r="2.65"/></g></svg>
+    </button>
+  </header>
+  <main id="scene">
+    <div id="pan" tabindex="0" aria-label="Scrollable district. Swipe or use the arrows.">
+      <div id="street"></div>
+    </div>
+    <div class="banner"><div><small id="region"></small><h1 id="place"></h1></div></div>
+    <button class="prev turn" data-ui="left" aria-label="Previous location"><svg viewBox="0 0 20 26"><path d="M15 4 5 13l10 9"/></svg></button>
+    <button class="next turn" data-ui="right" aria-label="Next location"><svg viewBox="0 0 20 26"><path d="M5 4l10 9-10 9"/></svg></button>
+    <div id="position"></div>
+    <div id="effects" aria-hidden="true"></div>
+  </main>
+  <section id="desk" aria-label="Current goal"></section>
+  <nav aria-label="Districts">
+    <button data-ui="farm"><img src="assets/icon-0.webp" alt="">Farm</button>
+    <button data-ui="town"><img src="assets/icon-1.webp" alt="">Foundry</button>
+    <button data-ui="map"><img src="assets/icon-2.webp" alt="">World</button>
+    <button data-ui="book"><img src="assets/icon-3.webp" alt="">Chronicle</button>
+  </nav>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheetHead"><h2 id="sheetTitle" tabindex="-1"></h2><button data-ui="close" aria-label="Close">×</button></div>
+  <div id="paper"></div>
+</dialog>
+<noscript>Enable JavaScript to play Slime &amp; Steam.</noscript>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body></html>

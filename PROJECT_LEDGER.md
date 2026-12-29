@@ -16080,3 +16080,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261229-codex-ownership-001 — DA-054 • Player choice after acquisition
 - Tommy chose absorption for immediate economic benefit or a branded subsidiary for longer-term strategy. Codex updated [design 0.19](docs/foldhaven/DESIGN.md), [the Lowchimney comparison](docs/foldhaven/ENTERPRISE.md#absorb-or-keep-the-brand), the review guide and [Claude's plan](docs/foldhaven/ENTERPRISE_PLAN.md) on codex/foldhaven-review-1228.
 - [Evidence](worklogs/codex/20261229-codex-ownership-001.md) covers the proposed arithmetic and document checks. Benefits, reorganization and the optional family tree remain open. No game, save or Pages changes.
+
+<!-- change: 20261229-codex-slime-steam-001 -->
+### 20261229-codex-slime-steam-001 — Add Claude handoff, art studies and Slime & Steam example
+- 2026-12-29 • Tommy requested three coordinated workstreams. Only docs/foldhaven/ and these records on the open review branch. Includes the design handoff, deterministic fixture, art sources and WebPs, review page, demo source and tests. No production import, save migration or release change. [Log](worklogs/codex/20261229-codex-slime-steam-001.md).

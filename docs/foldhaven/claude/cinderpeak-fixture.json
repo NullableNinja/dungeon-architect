@@ -1,0 +1,68 @@
+{
+  "purpose": "Design comparison for DA-054. Synthetic test inputs only. Exclude farm income and all other production.",
+  "version": 1,
+  "region": "Cinderpeak",
+  "industry": "Manufacturing & Industry",
+  "units": "Enterprise Revenue per minute",
+  "t0": {
+    "revenue": 2000,
+    "reserve": 0,
+    "baseServiceSlots": 50,
+    "ratePerServedContract": 2,
+    "earnedContracts": 35,
+    "signatureOrderWon": "night",
+    "orders": [
+      ["foundry", 10, "player"],
+      ["tram", 15, "player"],
+      ["night", 10, "player"],
+      ["school", 10, "lowchimney_boilers"],
+      ["kiln", 10, "lowchimney_boilers"],
+      ["glass", 15, "sootglen_instruments"],
+      ["pump", 15, "sootglen_instruments"],
+      ["meters", 15, "sootglen_instruments"]
+    ]
+  },
+  "offer": {
+    "firm": "lowchimney_boilers",
+    "assetCost": 600,
+    "costPerContract": 30,
+    "transfer": ["school", "kiln"],
+    "price": 1200
+  },
+  "expectedAtSigning": {
+    "both": {
+      "revenueAfterDebit": 800,
+      "ownedContracts": 55,
+      "earnedContracts": 35,
+      "deeds": 1,
+      "evidenceGrants": 1
+    },
+    "absorb": {
+      "extraSlots": 5,
+      "labCertification": false,
+      "served": 55,
+      "queued": 0,
+      "rate": 110,
+      "simplePaybackMinutes": 30
+    },
+    "subsidiary": {
+      "extraSlots": 0,
+      "labCertification": true,
+      "served": 50,
+      "queued": 5,
+      "rate": 100,
+      "simplePaybackMinutes": 40
+    }
+  },
+  "separateTimingCase": {
+    "minutesBeforeSigning": 10,
+    "minutesAfterSigning": 10,
+    "finalRevenue": {"absorb": 2600, "subsidiary": 2500}
+  },
+  "separateOrganicCase": {
+    "winOrderIds": ["school", "kiln"],
+    "ownedAfterEach": [45, 55],
+    "revisedAssetAndContractsPrice": [900, 600],
+    "deeds": 0
+  }
+}
