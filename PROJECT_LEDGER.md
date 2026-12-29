@@ -16566,3 +16566,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261229-codex-walk-001 -->
 ### 20261229-codex-walk-001 — Walkable preview 1
 - 2026-12-29 • Tommy requested illustrated environments and mobile review fixes. Three street locations connect the Guild, Expedition, Underworks, Derby, Market, Forge and character gallery. Art includes nineteen roster sprites from the original four sheets and new panoramic backgrounds. [Log](worklogs/codex/20261229-codex-walk-001.md).
+
+<!-- change: 20261229-codex-walk-002 -->
+### 20261229-codex-walk-002 — Walkable preview 2
+- 2026-12-29 • Tommy requested illustrated environments and mobile review fixes. Three Bells interactive scenes and history, status badges, number die and stitched board tile assets. [Log](worklogs/codex/20261229-codex-walk-002.md).
