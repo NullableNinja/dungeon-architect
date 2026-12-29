@@ -16546,3 +16546,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261229-codex-wireframes-001 -->
 ### 20261229-codex-wireframes-001 — Isolated mobile wireframes
 - 2026-12-29 • Codex • Tommy requested GitHub Pages preview. Preserve wireframes/ on future deployments. No game bundle or save changes. [Evidence](worklogs/codex/20261229-codex-wireframes-001.md).
+
+<!-- change: 20261229-codex-homes-001 -->
+### 20261229-codex-homes-001 — Three home previews
+- 2026-12-29 • Tommy requested independent mobile concepts. Codex owns wireframes/homes/ and audit records on gh-pages. Preserve wireframes/ on rebuilds. [Log](worklogs/codex/20261229-codex-homes-001.md). UI selection pending.
