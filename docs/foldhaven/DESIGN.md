@@ -1,6 +1,6 @@
 # Dungeon Architect — Living Game Design
 
-**Revision:** 0.17 · 2026-12-28<br>
+**Revision:** 0.18 · 2026-12-29<br>
 **Status:** Active creative redevelopment; not a production implementation specification
 **Working title:** Dungeon Architect (rename under consideration; no replacement selected)<br>
 **Product owner and final design authority:** Tommy<br>
@@ -9,7 +9,7 @@
 
 > This document establishes our current creative direction and records the decisions, proposals and unresolved questions that will shape Dungeon Architect. It is intentionally editable. Agreement on a direction is not approval of a particular formula, content quantity, feature schedule or implementation.
 
-**Repository design snapshot.** Future direction for discussion alongside the current shipped game. [Start here](README.md) for the integration boundary and [story treatment](STORY.md) for the proposed resolution of DA-018. The two new decisions below supersede older experiments.
+**Repository design snapshot.** Future direction for discussion alongside the current shipped game. [Start here](README.md) for the integration boundary and [story treatment](STORY.md) for the proposed resolution of DA-018. See [Dungeon Enterprise](ENTERPRISE.md) for the proposed competition and acquisition rules. DA-051 through DA-053 record the approved direction.
 
 ## 1. Vision
 
@@ -101,6 +101,9 @@ Do not silently promote a proposal to an agreed decision. Record changes in the 
 | DA-048 | AGREED | Use Stitched Squares (concept 01) as the preferred board tile design. |
 | DA-049 | AGREED | No visible equipped weapons on puppets. Retain gear and statistics. See 13.8. |
 | DA-050 | AGREED | Dark corporate fantasy with a sincere emotional core. The friendly tutorial guide is the final villain. Tell shared events monster first, then hero. Exact pacing, names and resolution remain proposed. |
+| DA-051 | AGREED | Hybrid Dungeon Enterprise. Each business can earn independently. Supply chains, specialized staff, synergies and automation reward deeper management. |
+| DA-052 | AGREED | Corporate headquarters and regional subsidiaries. One parent company expands into distinctive local operations. Avoid repeating routine management at every branch. |
+| DA-053 | AGREED DIRECTION | NPC corporations compete for local market share. Some rivals have hidden ties to Goodwill. Explore acquiring competitors. Market rules, ownership transfers, prices, exact story clues and rival identities remain proposals. |
 
 ## 3. The gameplay ecosystem
 
@@ -270,24 +273,11 @@ Core mechanics:
 - Appropriate numeric representation and formatting for very large values.
 - A conversion system connecting enterprise success to broader gameplay without breaking RPG progression.
 
-### 5.2 Candidate businesses
+### 5.2 Businesses and regional subsidiaries
 
-| Business | Fantasy source of income |
-|---|---|
-| Slime Farm | Harvest slime and byproducts. |
-| Goblin Mining Co. | Extract valuable minerals. |
-| Mimic Manufacturing | Produce suspicious treasure chests. |
-| Skeleton Staffing | Supply undead labor. |
-| Trap Works | Manufacture dungeon defenses. |
-| Potion Distillery | Produce questionable alchemy. |
-| Salvage Exchange | Process loot recovered from failed raids. |
-| Necromancy Services | Provide a renewable workforce. |
-| Dragon Treasury | Accumulate and manage enormous hoards. |
-| Dungeon Franchising | License successful dungeon operations. |
-| Portal Logistics | Move cargo through magical networks. |
-| Evil Empire Holdings | Acquire and consolidate other businesses. |
+**AGREED • DA-051 and DA-052.** Start with a viable independent business. Offer optional supply links, specialist staff and automation. Expand one parent into regional subsidiaries, with headquarters for company-wide choices. A player should be able to enjoy growth without repeating the same setup for every location.
 
-Content is illustrative and not story canon.
+**PROPOSED.** Use Raid Salvage or an equivalent Enterprise start to fund a Slime Farm. Automate it, choose a destination for surplus gel and open a regional subsidiary through a one-time charter. The [business catalog](ENTERPRISE_CATALOG.md) carries forward six proposed industries and 24 candidate businesses, their optional links, staff, corporate policies, regional growth, landmarks and possible unlocks. It supersedes the earlier illustrative list for discussion. Names and scope remain open.
 
 ### 5.3 Economic isolation and conversion
 
@@ -317,6 +307,12 @@ A separate entitlement or bounded award budget can be introduced if the cost cur
 **Recommendation:** Compare direct escalating conversions against Treasury Notes and a hybrid in an economy simulator before deciding. Prefer the fewest understandable rules that actually hold up. Do not impose a business-level cap as a substitute for reliable modeling unless we decide that such a cap supports the player experience.
 
 The test must measure *combined* adventure Gold from enterprise conversion, hero guild rewards, active runs, events and shared progression. A huge balance in the enterprise ledger must not permit instant acquisition or maximum upgrades of all combat equipment, but enterprise success must feel genuinely helpful. Conversion should never be required every day, and missed days must not create a punitive catch-up burden.
+
+### 5.4 Regional competition and acquisitions
+
+**AGREED DIRECTION • DA-053.** NPC firms compete in local markets. Some connect to Goodwill's hidden network. Explore gaining share through play and buying competitors. Competition should respect offline play, story order and the independence of all four modes.
+
+**PROPOSED.** Start with one Cinderpeak market. Earn customer orders, meet rival-specific conditions and review a local acquisition paid from Enterprise Revenue. A player can achieve full coverage through organic expansion. Keep existing ladder rewards and the game's Investor Buyout separate. Read the [market rules and worked example](ENTERPRISE.md) and [implementation plan](ENTERPRISE_PLAN.md). All numbers, requirements, proposed firms and evidence are provisional. Wireframe D's single wallet remains a demo shortcut.
 
 ## 6. Hero side — Hero Expeditions
 
@@ -785,6 +781,7 @@ Retire the taped grip study and all runtime weapon overlays, including in attack
 | Dungeon boards | Node/edge topology, permitted moves, space types, biome, landmark rules, region transitions, encounter pools, progression requirements, visual references. |
 | Temporary defenses and traps | Roles, availability, upgrade/selection costs, synergy tags, duration/scope and effects; placement constraints and room definitions only if a hybrid construction system is approved. |
 | Businesses | Production cycle, base revenue, growth curve, cost curve, milestones, tier requirements, automation eligibility, art reference and prestige behavior. |
+| Enterprise markets | Region, industry, local rival and brand IDs, customer orders, gates, capacity, deal valuation, receipt, staff and evidence references. See [proposed contracts](ENTERPRISE_PLAN.md#proposed-data-and-command-boundaries). |
 | Guild missions | Party constraints, scenario/floor configuration, duration or completion conditions, risk profile, reward tables, repeat/offline eligibility. |
 | Resources | Stable resource IDs, display metadata, provenance, precision, source/sink rules, limits, eligibility and exchange rules. |
 | Events and minigames | Schedule/availability, entry rules, earned-token routes, reward limits, objectives, content assets and eligibility. |
@@ -941,6 +938,8 @@ The following topics should be discussed incrementally. Do not force every quest
 | Q-14 | Project title | Explore a replacement name once the identity of the broader dual-faction game is clear. Keep the working title and repository unchanged for now. |
 | Q-15 | Protagonists and combat roster | Hybrid protagonists are approved; what customization is offered, and how do repeatable runs use collectible characters, squads or commander companions? |
 | Q-16 | Named ensemble | Which named characters are recurring companions, rivals, staff, regional figures or shared NPCs? Which can be recruited, and how do personal stories and roster ownership relate? |
+| Q-17 | Local competition | Do capacity, customer wins and the option to buy a division produce genuinely different strategies? |
+| Q-18 | Regional ownership | What remains after prestige, and should acquiring a parent brand grant a specialization or a choice of local identity? |
 
 ### Workshop notes: candidate dots to connect next
 
@@ -952,7 +951,7 @@ These are discussion starters, not new approved requirements.
 - **Optional specialization:** Players may become enterprise enthusiasts, monster-run strategists, active adventurers or party optimizers. Cross-faction rewards should complement those identities, not invalidate them.
 - **Staff collection:** Named and procedural recruits can use the same assignment and ability engine while offering a different emotional experience. Story hooks for authored characters are reserved for the narrative discussion.
 
-Next workshop covers Dungeon Enterprise, starting with how the first Raid Salvage payout becomes an automated business and how supervisors change player decisions.
+Next Enterprise review covers the [Cinderpeak deal](ENTERPRISE.md), the organic alternative and which benefits should survive prestige. The [implementation plan](ENTERPRISE_PLAN.md) describes a small test before expansion.
 
 ## 17. Revision log
 
@@ -973,8 +972,9 @@ Next workshop covers Dungeon Enterprise, starting with how the first Raid Salvag
 | 0.13 | 2026-12-28 | Approved four-person Guild parties, full conditional tactics and active hero availability during snapshot-based dispatch. Added rule examples and proposed mobile safeguards. |
 | 0.14 | 2026-12-28 | Recorded the Hand-cut Puppet preference and three modular tile studies. |
 | 0.15 | 2026-12-28 | Recorded Stitched Squares as the preferred board treatment. |
-| 0.17 | 2026-12-28 | Repository snapshot recording DA-049 and DA-050. |
 | 0.16 | 2026-12-28 | Added selected puppet and tile graphics, 40 draft pose pairs and a taped weapon study. |
+| 0.17 | 2026-12-28 | Repository snapshot recording DA-049 and DA-050. |
+| 0.18 | 2026-12-29 | Added DA-051 through DA-053. Recorded hybrid operations, regional subsidiaries and NPC competition with Goodwill connections. Linked proposed catalog, Cinderpeak acquisition example and staged engineering plan. |
 
 ### Update template
 

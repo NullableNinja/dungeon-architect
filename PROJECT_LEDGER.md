@@ -16068,3 +16068,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261229-codex-d-handoff-001 -->
 ### 20261229-codex-d-handoff-001 — Hand off Foldhaven D as a test-only wireframe
 - Tommy directed that D remain an exploratory wireframe. Tommy selected D to explore. Code, content, art and interactions remain open for revision. Added a source snapshot, review prompts and local packer in docs/foldhaven/wireframe. Linked it from both READMEs. [Evidence](worklogs/codex/20261229-codex-d-handoff-001.md).
+
+<!-- change: 20261229-codex-enterprise-001 -->
+### 20261229-codex-enterprise-001 — Dungeon Enterprise design and implementation plan • READY FOR REVIEW
+- Tommy assigned Codex to capture the design and plan implementation on codex/foldhaven-review-1228. Scope covers docs/foldhaven, this ledger and the matching work log.
+- [Living design 0.18](docs/foldhaven/DESIGN.md) records DA-051 through DA-053. Tommy chose independently profitable businesses with optional supply chains, regional subsidiaries and competing NPC firms with Goodwill connections.
+- [Catalog](docs/foldhaven/ENTERPRISE_CATALOG.md) · [Cinderpeak competition and acquisitions](docs/foldhaven/ENTERPRISE.md) · [Claude and Codex plan](docs/foldhaven/ENTERPRISE_PLAN.md). Rival assignments, pricing, transfers, story clues, specific businesses and the proposed implementation remain open for review.
+- [Evidence](worklogs/codex/20261229-codex-enterprise-001.md) checks the proposal's arithmetic, catalog and links. Next decision is whether to test the two routes to 55% in a disposable company. No runtime, save, live site or wireframe changes.
