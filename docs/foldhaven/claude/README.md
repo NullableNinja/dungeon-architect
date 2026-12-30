@@ -1,6 +1,8 @@
 # Claude handoff · Four modes and one shared economy
 
-**Start with [How the four modes play and pay](GAMEPLAY_AND_ECONOMY.md).** It covers the player’s actions, the choices that change a run, the rewards each mode produces, what the other modes can use and how to verify the balances. The [decision register](../DESIGN.md#21-decision-register) is the authority for design status. This branch is for review. Claude owns game implementation. Tommy approves gameplay changes.
+**Start with [one Dungeon Defense shift](GAMEPLAY_AND_ECONOMY.md#first-playable-shift).** Tommy approved the [scope of all four modes](GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) and [eight priorities](../DESIGN.md#15-development-strategy--next-steps-not-release-commitments). The [register](../DESIGN.md#21-decision-register) records decisions. Use [EXPANSIONS.md](../EXPANSIONS.md) to park ideas. Earlier studies are reference material. Preserve existing saves, game code and live releases while reviewing integration.
+
+**Order for Claude.** Defense board → Hero Expedition → Enterprise with investors → Guild party → shared progression → world and story → regional competition and acquisitions → content and balance. Art can progress in parallel. Discuss the first fork, invasion and end-of-shift payout with Tommy before fixing numbers.
 
 **Use roles in gameplay work.** The title, setting, place names, company names, cast names and story examples are provisional. A directory, illustration or prototype label does not settle any of them. Keep existing asset, content and save IDs stable. Use editable display text for the commander, adventurer, party, supervisor and local rival. The story draft can change without changing any of the rules below.
 
@@ -10,14 +12,14 @@ Focus on Dungeon Defense, Hero Expeditions, Dungeon Enterprise and the Adventure
 
 | Start here | What to look for |
 |---|---|
-| [Scope review](GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) | Keep, simplify or consider later. These recommendations leave the existing decision register intact. |
+| [Approved scope](GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) | DA-061–066 cover the four modes, shared systems and delivery order. See the [expansion register](../EXPANSIONS.md) for deferred work. |
 | [Investor prestige](GAMEPLAY_AND_ECONOMY.md#investors-in-the-core-game) | DA-059 and DA-060 keep the restart inside Enterprise. Review what survives before touching existing buyouts or saves. |
 | [Dungeon Defense](GAMEPLAY_AND_ECONOMY.md#dungeon-defense) | A visible commander rolls across the board. Wounds, mutations and escalating invasions change the value of each fork. |
 | [Hero Expeditions](GAMEPLAY_AND_ECONOMY.md#hero-expeditions) | A visible traveler takes 30 rolls through changing scenery. Trip abilities interact. Job mastery persists. |
-| [Dungeon Enterprise](GAMEPLAY_AND_ECONOMY.md#dungeon-enterprise) | Compare production and automation, route supplies and weigh a local acquisition against organic growth. |
+| [Dungeon Enterprise](GAMEPLAY_AND_ECONOMY.md#dungeon-enterprise) | Reinvest, automate and rebuild with investors. Regional competition and acquisitions come later in the base game. |
 | [Adventurer’s Guild](GAMEPLAY_AND_ECONOMY.md#adventurers-guild) | Dispatch four heroes, observe a failed tactic and adjust it. Offline progress follows the same party rules. |
 | [Shared economy](GAMEPLAY_AND_ECONOMY.md#what-crosses-between-modes) | Resource sources and uses, optional links in both directions and alternative paths for a player who stays in one activity. |
-| [Earlier Enterprise funding proposals](GAMEPLAY_AND_ECONOMY.md#what-enterprise-can-fund) | DA-058 sets the two scales. Regional services and help with a Blacksmith bill are proposals. Compare with no transfer first. |
+| [Archived funding examples](GAMEPLAY_AND_ECONOMY.md#what-enterprise-can-fund) | ENT-05–07 are outside current scope. No subsidy or Revenue conversion in the base game. |
 | [Worked account](GAMEPLAY_AND_ECONOMY.md#one-account-across-four-modes) | Reconcile adventure Gold, ore and Enterprise Revenue after a loss, trip, dispatch, upgrade, purchase and reload. |
 | [Integration review](GAMEPLAY_AND_ECONOMY.md#current-build-and-integration) | Preserve existing behavior while testing the approved direction. Check the differences with the current release before changing it. |
 

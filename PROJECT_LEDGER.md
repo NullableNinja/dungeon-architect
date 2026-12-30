@@ -16122,3 +16122,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261229-codex-investors-001 — Four-mode scope review and investor prestige
 - 2026-12-29 · Codex · codex/foldhaven-review-1228 · DESIGN REVIEW. Tommy retained [investors](docs/foldhaven/DESIGN.md#investor-prestige) in the core game. Restarting with investors permanently raises future business profits. DA-060 protects the other three modes during the restart. Eligibility, rates and business carryover remain open.
 - [Four-mode recommendations](docs/foldhaven/claude/GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) and [review evidence](worklogs/codex/20261229-codex-investors-001.md). Ownership covers the design register, both entry points, gameplay guide and change records. Compare against the existing buyout before any implementation. Scope cuts remain proposals. No release or save changes.
+
+<!-- change: 20261229-codex-scope-lock-001 -->
+### 20261229-codex-scope-lock-001 — Approved four-mode scope, build order and deferred work
+- 2026-12-29 · Tommy accepted the four-mode review and eight priorities. Codex · codex/foldhaven-review-1228 · [Design 0.26](docs/foldhaven/DESIGN.md#21-decision-register), [Claude handoff](docs/foldhaven/claude/README.md) and [expansion register](docs/foldhaven/EXPANSIONS.md). Start with one complete Defense shift. Investors precede rival acquisitions. Each previously agreed investor boundary remains in force.
+- Design scope approved. Implementation, tuning, delivery dates and publishing remain separate. The [checks](worklogs/codex/20261229-codex-scope-lock-001.md) cover approval language, sequencing and deferred concepts. No runtime, asset, save or Pages changes.

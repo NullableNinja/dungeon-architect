@@ -1,6 +1,6 @@
 # Dungeon Architect — Living Game Design
 
-**Revision:** 0.25 · 2026-12-29<br>
+**Revision:** 0.26 · 2026-12-29<br>
 **Status:** Active creative redevelopment; not a production implementation specification
 **Working title:** Dungeon Architect (rename under consideration; no replacement selected)<br>
 **Product owner and final design authority:** Tommy<br>
@@ -15,7 +15,7 @@
 
 **Read first.** [Gameplay and economy for Claude](claude/GAMEPLAY_AND_ECONOMY.md) walks through the four modes, shared progression, optional transfers and sample balances. All world, company, character and region names in draft material are placeholders. Use roles for gameplay decisions and keep technical identifiers separate from display names. The project title remains open.
 
-**Current scope.** Focus on Dungeon Defense, Hero Expeditions, Dungeon Enterprise and the Adventurer’s Guild. [DA-057](#expansion-ideas-only) defers standalone minigames to a possible later expansion.
+**Approved scope · 29 December 2026.** Start with the [eight priorities and four playable loops](claude/GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review). DA-061 through DA-066 govern the redesign wherever older explorations suggest extra features. The [expansion register](EXPANSIONS.md) preserves deferred ideas. Exact prices, prototype counts, story specifics and release dates remain open.
 
 Dungeon Architect is an original, mobile-first, paper-craft fantasy game in which the player develops **both sides of the conflict between heroes and monsters**. The player builds profitable dungeon operations, defends against adventurers, develops heroes, embarks on roguelite expeditions and manages an adventurer's guild.
 
@@ -67,7 +67,7 @@ Do not silently promote a proposal to an agreed decision. Record changes in the 
 | DA-010 | AGREED | Both procedurally generated recruits and a substantial roster of authored, named characters and monsters. |
 | DA-011 | AGREED | Gold cannot be the only meaningful resource; include Gems and Souls and consider Bones as a monster crafting material. |
 | DA-012 | HARD LINE | No pay-to-win, mandatory repetitive daily chores or overwhelming task burden. Optional competition is welcome. |
-| DA-013 | AGREED | Business revenue must not translate into unrestricted adventure gold. Exact exchange model remains open. |
+| DA-013 | AGREED | Keep business Revenue separate from adventure Gold. Currency conversion programs are deferred under DA-063. |
 | DA-014 | HARD LINE | Prefer four deep, enjoyable modes over numerous shallow menus and timers. |
 | DA-015 | HARD LINE | Build data-driven, extensible content systems. ChatGPT will assist with content architecture, resource catalogs, schema/validation design and scalable production planning; implementation ownership is coordinated with the development team. |
 | DA-016 | DEFERRED | Sending player-owned heroes into player-owned dungeons, live PvP and UGC dungeon raids. No economic or combat system should rely on these features. |
@@ -75,7 +75,7 @@ Do not silently promote a proposal to an agreed decision. Record changes in the 
 | DA-018 | DEFERRED | Detailed story, lore, character arcs and in-world explanation of the dual-sided premise will be explored separately. The broad viewpoint concept may be explored now (DA-023) without fixing canon. |
 | DA-019 | AGREED | Special board spaces and events within the four modes can grant rewards. DA-057 defers separate minigames. |
 | DA-020 | AGREED | One interconnected fantasy world and shared world map; regions can introduce coherent content across all four modes and shared systems. Exact unlock conditions remain open. |
-| DA-021 | OPEN — leaning roguelite | Move away from permanent architectural dungeon construction as a primary mechanic. Favor a monster board roguelite with run-based builds; a lightweight hybrid remains under consideration. Do not assume room placement or construction is required, and do not delete existing implementation yet. |
+| DA-021 | AGREED | Use a board roguelite for Defense. Permanent construction, room editing and trap networks move to the [expansion register](EXPANSIONS.md#dungeon-defense). Preserve existing code. Temporary effects can be tested within a shift. |
 | DA-022 | OPEN | Consider renaming Dungeon Architect to reflect the broader dual-faction world and four gameplay modes. No final title, branding, or repository rename is approved. |
 | DA-023 | AGREED | A third-party observer/narrator follows two primary playable protagonists, one hero and one monster, with the story alternating perspectives across a shared world, including retelling shared events from both sides. Exact narrator, character identities, narrative cadence and story/gameplay details remain open. |
 | DA-024 | AGREED | The commander travels the board with selected companions and temporary reinforcements. Monster mutations, evolving boards and escalating lap invasions shape the run. Party size needs testing. DA-039 governs health persistence. |
@@ -115,6 +115,12 @@ Do not silently promote a proposal to an agreed decision. Record changes in the 
 | DA-058 | AGREED | [Different growth curves](#53-economic-isolation-and-conversion). Use incremental RPG numbers for combat (B) and extravagant exponential growth for Dungeon Enterprise (C). Specific values and how Revenue helps other modes remain open. |
 | DA-059 | AGREED | Keep [investors and prestige](#investor-prestige) in the core game. The player can start the businesses over with investors who increase future profits. |
 | DA-060 | AGREED | [Investor prestige](#investor-prestige) restarts the businesses only. Preserve progress in Dungeon Defense, Hero Expeditions and the Adventurer’s Guild. Exact business carryover remains open. |
+| DA-061 | AGREED | [Defense](claude/GAMEPLAY_AND_ECONOMY.md#dungeon-defense) starts with one changing board. Simplify preparation, reinforcement choices, events, temporary traps and reward collection. Keep dice, mutations, escalating battles, Auto Roll and persistent evolution. |
+| DA-062 | AGREED | [Expeditions](claude/GAMEPLAY_AND_ECONOMY.md#hero-expeditions) start with one traveler and 30 rolls. Keep scrolling art, automatic battles, complementary abilities, jobs and mastery. Other formats and road parties move to expansion. |
+| DA-063 | AGREED | [Enterprise](claude/GAMEPLAY_AND_ECONOMY.md#dungeon-enterprise) starts with production, bulk upgrades, supervisors, offline income and investors. Add simplified regional subsidiaries, market share, specialists and acquisitions later in core. Automate supply links. Reserve manual logistics, research trees, policy systems, insurance, subsidies and exchange for expansion. |
+| DA-064 | AGREED | [Guild](claude/GAMEPLAY_AND_ECONOMY.md#adventurers-guild) begins with one four-person party, presets and optional full tactics editing. Keep regional routes, endless descent and offline battles. Defer parallel parties, departments, extensive assignments and automated salvage. |
+| DA-065 | AGREED | [Shared progression](claude/GAMEPLAY_AND_ECONOMY.md#what-to-share) uses the world, dual story, equipment, discoveries, Blacksmith and faction training. Keep reincarnation for later in core. Simplify recipes, avoid extra currencies and compulsory cross-mode tasks. |
+| DA-066 | AGREED | Use the [eight priorities](#15-development-strategy--next-steps-not-release-commitments) in order. Keep the [expansion register](EXPANSIONS.md) separate. Product scope is approved. Implementation, tuning, migration and release still require their own review. |
 
 ## 3. The gameplay ecosystem
 
@@ -127,12 +133,12 @@ The game has two factions, each with an active mode and a longer-term progressio
 
 Working names are descriptive placeholders, not approved branding.
 
-Shared infrastructure includes the Blacksmith, staff recruitment, equipment and inventory, progression unlocks, and selected resources. A marketplace, research systems and collections are candidates for shared features, not mandatory standalone modes.
+Shared infrastructure includes the Blacksmith, staff recruitment, equipment and inventory, progression unlocks, and selected resources. Use the illustrated Compendium to track discoveries. The marketplace remains open. Corporate research trees are deferred.
 
 ```mermaid
 flowchart LR
     DD[Dungeon Defense] -->|Raid salvage and discoveries| DE[Dungeon Enterprise]
-    DE -->|Bounded conversion and business benefits| DD
+    DE -->|Optional discoveries| DD
     HE[Hero Expeditions] -->|Loot, recruits and discoveries| AG[Adventurer's Guild]
     AG -->|Party progression and mission rewards| HE
     DD -->|Biomes and discoveries| HE
@@ -195,7 +201,7 @@ Tommy approved viewing the story through an outside observer who follows two mai
 
 Dungeon Defense (working mode name) is a board-based roguelite. Dice rolls move a visible piece through a spatial board. As the run unfolds, spaces trigger raids, randomized events, resource discoveries, temporary upgrades and strategic choices. Adventurers arrive to challenge the monsters. Dungeon architecture is no longer assumed to be a core player activity.
 
-**Current design preference:** A run-centric roguelite is favored over permanent room construction and layout editing. Retain persistent monster collection, equipment, regional progression and enterprise growth. A lightweight hybrid (e.g., a permanent home base or pre-run defense choices combined with temporary run-specific traps/fortifications) remains a candidate, provided it adds meaningful strategy without turning the game into a construction simulator. Detailed room editing is not a prerequisite for the vertical slice. The decision is not final and existing code should not be removed at this stage.
+**DA-021 and DA-061.** Let the commander travel a changing board. Keep monster collection, equipment and evolution across shifts. Temporary effects can change a run. Leave permanent construction and trap editing in the expansion register. Do not delete existing implementations.
 
 A representative loop:
 
@@ -239,7 +245,7 @@ Square boards can feature special corner events; other layouts should have appro
 | Space | Role |
 |---|---|
 | Adventurer Raid | Defend against an invading party; resolve combat using the selected monsters and run-specific build. Rooms and traps are optional mechanics, not prerequisites. |
-| Reinforcement | Gain a temporary defensive improvement, recruit support or select a run modifier. A construction variant is under consideration only if the hybrid is chosen. |
+| Reinforcement | Gain a temporary improvement, recruit help or select a modifier for this shift. |
 | Recruitment | Opportunity to encounter or acquire potential employees. |
 | Treasure | Equipment, resources or discoveries. |
 | Trap Workshop | Obtain or improve dungeon defenses. |
@@ -261,9 +267,9 @@ When invading adventurers fail, the dungeon earns recoverable fictional treasure
 
 Other names to explore: Dungeon Dividends, Heroic Leftovers, Adventurer Forfeitures and Unclaimed Treasure. The narrative name and humorous flavor may be different from the technical resource/event ID.
 
-Dungeon defense should be meaningful: monster composition, equipment and ability synergies should affect outcomes beyond a single power score. Temporary traps or environmental defenses may add tactical flavor without requiring architectural room arrangement. Permanent building and room placement are optional candidates, not assumptions.
+Dungeon defense should be meaningful: monster composition, equipment and ability synergies should affect outcomes beyond a single power score. Temporary traps or environmental defenses may add tactical flavor without requiring architectural room arrangement. Permanent building and room editing are deferred.
 
-**OPEN:** Party size, enemy composition, combat pacing, whether any room/layout mechanics are retained, and what part of raid salvage becomes venture capital, gold, equipment or materials.
+**OPEN:** Party size, enemy composition, combat pacing, which temporary effects work best, and what part of raid salvage becomes venture capital, gold, equipment or materials.
 
 ## 5. Monster side — Dungeon Enterprise
 
@@ -282,7 +288,7 @@ Core mechanics:
 - Continued income while away, governed by transparent offline rules.
 - [Investor prestige](#investor-prestige) lets players rebuild their businesses with a lasting profit boost.
 - Appropriate numeric representation and formatting for very large values.
-- A conversion system connecting enterprise success to broader gameplay without breaking RPG progression.
+- Simple optional discoveries or benefits across modes. Keep Revenue within Enterprise.
 
 #### Investor prestige
 
@@ -296,7 +302,7 @@ Core mechanics:
 
 **AGREED • DA-051 and DA-052.** Start with a viable independent business. Offer optional supply links, specialist staff and automation. Expand one parent into regional subsidiaries, with headquarters for company-wide choices. A player should be able to enjoy growth without repeating the same setup for every location.
 
-**PROPOSED.** Use Raid Salvage or an equivalent Enterprise start to fund a Slime Farm. Automate it, choose a destination for surplus gel and open a regional subsidiary through a one-time charter. The [business catalog](ENTERPRISE_CATALOG.md) carries forward six proposed industries and 24 candidate businesses, their optional links, staff, corporate policies, regional growth, landmarks and possible unlocks. It supersedes the earlier illustrative list for discussion. Names and scope remain open.
+**Later example.** The business catalog is an idea pool. DA-063 defers its advanced policy and research features. Use Raid Salvage or an equivalent Enterprise start to fund a Slime Farm. Automate it, choose a destination for surplus gel and open a regional subsidiary through a one-time charter. The [business catalog](ENTERPRISE_CATALOG.md) carries forward six proposed industries and 24 candidate businesses, their optional links, staff, corporate policies, regional growth, landmarks and possible unlocks. It supersedes the earlier illustrative list for discussion. Names and scope remain open.
 
 ### 5.3 Economic isolation and conversion
 
@@ -304,7 +310,9 @@ Core mechanics:
 
 **AGREED:** Enterprise Revenue and shared adventure Gold are separate ledgers. Enterprise earnings can grow exponentially without becoming freely spendable adventure Gold. Business investment and ordinary supervisor acquisition should primarily use enterprise resources or recruitment mechanisms, not compete unnecessarily with the adventure equipment budget.
 
-**PROPOSED — escalating exchange:** Tommy suggested an exchange inspired by the purpose of Mega Bucks in an incremental economy. A player converts a progressively more expensive amount of business revenue into a controlled amount of spendable Gold. The system should not replicate another game's exact formulas, naming or implementation.
+**Deferred · ENT-06.** DA-063 supersedes the earlier exchange recommendation. The following alternatives and their tests are archived for a possible expansion. The base game uses zero currency conversion.
+
+**Earlier proposal.** Tommy suggested an exchange inspired by the purpose of Mega Bucks in an incremental economy. A player converts a progressively more expensive amount of business revenue into a controlled amount of spendable Gold. The system should not replicate another game's exact formulas, naming or implementation.
 
 Candidate mechanisms:
 
@@ -325,7 +333,7 @@ exchangeCount = k
 
 A separate entitlement or bounded award budget can be introduced if the cost curve alone does not keep up with enterprise income. An escalating price without a bounded supply is insufficient if enterprise earnings grow faster than that price. Avoid permanent punishment for exchanging early; define what resets per business prestige, what persists, and whether unused entitlements can accumulate.
 
-**Recommendation:** Compare direct escalating conversions against Treasury Notes and a hybrid in an economy simulator before deciding. Prefer the fewest understandable rules that actually hold up. Do not impose a business-level cap as a substitute for reliable modeling unless we decide that such a cap supports the player experience.
+**Only if reopened.** Compare direct escalating conversions against Treasury Notes and a hybrid in an economy simulator before deciding. Prefer the fewest understandable rules that actually hold up. Do not impose a business-level cap as a substitute for reliable modeling unless we decide that such a cap supports the player experience.
 
 The test must measure *combined* adventure Gold from enterprise conversion, hero guild rewards, active runs, events and shared progression. A huge balance in the enterprise ledger must not permit instant acquisition or maximum upgrades of all combat equipment, but enterprise success must feel genuinely helpful. Conversion should never be required every day, and missed days must not create a punitive catch-up burden.
 
@@ -364,10 +372,10 @@ Auto-travel, adjustable combat speeds, pauses for important decisions, resumable
 | Format | Status |
 |---|---|
 | Standard, 30 days | Agreed starting target; balance this first. |
-| Extended, 60 days | Open candidate for greater build depth. |
-| Short, 15 days | Proposed quick-session variant; validate against meaningful build development. |
-| Grand, 100 days | Proposed endgame format. |
-| Endless | Proposed optional challenge; its competitive and reward rules are unresolved. |
+| Extended, 60 days | Expansion only. More room for a build. |
+| Short, 15 days | Expansion only. Quick travel. |
+| Grand, 100 days | Expansion only. Long adventure. |
+| Endless | Expansion only. Sustained challenge. |
 
 The real-time session duration, encounter frequency and number of build choices require playtesting. Longer expeditions should provide new decisions, not merely repeat identical content with inflated rewards.
 
@@ -390,7 +398,7 @@ Example lightning build: Opening Thunder → Arc Jump → Static Charge → Over
 
 Ability data must model triggers, effects, targets, cooldowns or round intervals, chance, prerequisites, stacking rules, exclusions, synergy tags, per-run scope and reset behavior. Protect against recursive proc chains, unbounded damage and invalid combat states while retaining intentionally wild but bounded combinations. Permanent upgrades must be distinguishable from temporary run upgrades.
 
-**OPEN:** Individual hero versus party control in active expeditions, hero-specific skills, encounter pools and the appropriate amount of choice versus automated resolution.
+**Open.** Tune hero-specific skills, encounter pools and the frequency of active decisions for one traveler.
 
 ### 6.4 Permanent training and job mastery
 
@@ -447,7 +455,7 @@ The guild must be a genuinely engaging party-building and automated combat game,
 6. Claim rewards, inspect results, improve equipment and adjust party composition.
 7. Unlock harder missions, deeper dungeon floors, additional guild services or new recruits.
 
-Possible assignments include goblin patrols, herbal expeditions, caravan escorts, ruin exploration, monster hunts and long expeditions. Different assignments favor different party compositions and produce different mixtures of Gold, materials, equipment, reputation and discoveries. Mission times are tunable, and deeper routes may feature escalating floors or stages.
+Ideas for GLD-03 include goblin patrols, herbal expeditions, caravan escorts, ruin exploration, monster hunts and long expeditions. Different assignments favor different party compositions and produce different mixtures of Gold, materials, equipment, reputation and discoveries. Mission times are tunable, and deeper routes may feature escalating floors or stages.
 
 ### 7.2 Depth and automation
 
@@ -469,13 +477,13 @@ Regional dungeons belong to the shared world map. Return to a region for distinc
 
 **Endless descent.** Test a boss every ten floors. A defeated boss permanently unlocks the following floor as a starting point. Track the highest floor cleared separately. A wipe on floor 47 leaves floor 46 as the record and floor 41 as the latest starting point. Allow earlier starts for farming. Award first-clear prizes once. Remixed regional mechanics and enemy combinations make deeper floors distinct without requiring a unique sprite per floor.
 
-**Party planning.** Each Guild party has four adventurers. Test unrestricted role combinations and saved parties. Start with one dispatch to measure income and phone performance. Multiple simultaneous Guild parties and duplicate assignment within the Guild remain open.
+**Party planning.** Start with one four-person Guild party. Test role combinations and saved plans. Parallel dispatches are deferred under DA-064.
 
 **Repeat and recovery.** Carry HP and energy between floors in a sortie. Recover at the Guild before a new sortie. Offer repeat until target, retreat after a knockout, or push until defeat. Stop after two consecutive wipes on the same floor and explain the cause. Apply the same policies offline. Reconcile elapsed time once and summarize loot, deepest floor, stopping reason and one useful combat observation. No offline bonus for opening the battle viewer.
 
 **Example.** An endless boss uses Ink Blot faster than the healer can remove it. A regional mushroom route supplies thread for a resistant cloak. The player can also change jobs or equip a cleansing ability. Keep alternative solutions available so neither mode becomes compulsory.
 
-**Mobile test.** Reuse one combat viewer, party editor, results panel and dungeon simulation. Prototype one region and two ten-floor endless blocks with existing units before authoring further bosses. Check identical rewards online and offline for equal actions and elapsed time, safe resume during a wipe and no duplicate first-clear rewards. Test the Guild’s total Gold alongside enterprise conversion before enabling parallel parties.
+**Mobile test.** Reuse one combat viewer, party editor, results panel and dungeon simulation. Prototype one region and two ten-floor endless blocks with existing units before authoring further bosses. Check identical rewards online and offline for equal actions and elapsed time, safe resume during a wipe and no duplicate first-clear rewards. Check combined income from the Guild and active runs. Keep Enterprise Revenue separate.
 
 ### 7.5 Combat tactics (approved system, proposed interaction details)
 
@@ -503,8 +511,8 @@ Example test. One ally is down, another is at 22% HP with Ink Blot and Revive is
 ### 7.7 Guild growth and mobile scope (proposed)
 
 - Use a shared illustrated tavern with existing sprites. Group recruitment and roster functions in the tavern and barracks, dispatch and tactics at the quest board, and endless progress at the dungeon entrance. Add visual upgrades as Guild services unlock.
-- Staff specialties can improve recruitment, training, recovery, loot appraisal and expedition reports. Keep core automation free and available early.
-- Try objectives for depth, farming and experience. A freshly reincarnated character can train alongside three veterans. Offer start-floor, retreat, repeat and loot filters. Protect equipped, unique and favorited gear from automated salvage.
+- GLD-02 reserves separate staff departments for later. Keep core automation free and available early.
+- Try objectives for depth, farming and experience. A freshly reincarnated character can train alongside three veterans. Offer start-floor, retreat, repeat and loot filters. Automated salvage belongs to GLD-04.
 - The return report shows time away, floors gained, loot, levels, job mastery, discoveries and the reason each party stopped. Recommend changes using observed combat events. Render only the selected battle. Measure offline simulation cost before scaling dispatch count.
 
 ## 8. Cross-faction progression
@@ -654,8 +662,8 @@ For continuity and scalable authoring, use stable character IDs, role/region tag
 
 | Resource | Status | Primary source candidates | Primary purpose candidates |
 |---|---|---|---|
-| Gold | AGREED | Active runs, bounded enterprise conversion, guild rewards and events | Common purchases, upgrades and shared services |
-| Enterprise Revenue | AGREED | Monster businesses and applicable salvage | Reinvestment, business upgrades, eligible supervisors and exchange |
+| Gold | AGREED | Active runs, Guild rewards and in-mode events | Common purchases, upgrades and shared services |
+| Enterprise Revenue | AGREED | Business sales and eligible salvage | Reinvestment, upgrades, supervisors and local acquisitions |
 | Gems | AGREED resource, uses open | Potential earnable rewards and optional purchases if monetization is later approved | Premium resource; cosmetic and non-power benefits are the safest baseline |
 | Souls | AGREED for reincarnation | Boss victories, rare encounters, prestige or suitable milestones | Optional individual reincarnation for either faction |
 | Bones | PROPOSED | Monster raids, monster salvage and appropriate encounters | Monster equipment, traps or monster crafting recipes |
@@ -687,9 +695,9 @@ Test scenarios:
 - A player with unlucky recruitment or gear drops.
 - A player who prefers manual play versus one using extensive automation.
 - Spending on several progression systems simultaneously.
-- Exploit attempts against duplicate items, repeated reward claims and currency conversion.
+- Duplicate items, repeated reward claims and accidental transfers between ledgers.
 
-Track affordability, time to meaningful upgrades, resource accumulation, surplus or bottleneck, economic leakage, and whether players can progress without purchases. Avoid selecting final exchange or reward curves until these simulations and playtests establish acceptable behavior.
+Track affordability, time to meaningful upgrades, resource accumulation, surplus or bottleneck, economic leakage, and whether players can progress without purchases. Avoid selecting final reward curves until these simulations and playtests establish acceptable behavior.
 
 ## 12. Optional special events and minigames
 
@@ -699,7 +707,7 @@ A board landing can still offer a choice, a surprise encounter or a reward insid
 
 **DA-057 · Deferred.** Save the idea of minigames with their own levels, collections and mastery for a possible future expansion. The earlier concepts below are reference notes. Leave their screens, art, currencies, locations and links to Enterprise out of current work. No core reward, achievement or story beat should depend on them. There is no scheduled expansion.
 
-Earlier ideas for later consideration:
+These earlier concepts are indexed in the [expansion register](EXPANSIONS.md#standalone-minigames-and-events).
 
 - Goblin Pachinko — drop an earned token into a fantasy prize apparatus.
 - Mimic Jackpot — a playful randomized treasure reveal using earned non-purchasable event tokens.
@@ -943,22 +951,27 @@ Survivors carry HP and ultimate energy between encounters within a run. Save and
 
 ## 15. Development strategy — next steps, not release commitments
 
-**Do not begin a full rewrite solely because this document exists.** Resolve the creative redesign and engineering scope first.
+**DA-066 · Approved order.** Use the [Claude handoff](claude/GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) for the playable boundaries and test questions. Existing releases and saves remain intact. Scope approval leaves integration and release decisions with Tommy and Claude. The team can produce art in parallel. Before implementation, map existing components and saved progress to the revised design, review migration with Claude and test economy and combat separately from the public build.
 
-1. **Design foundation:** Agree on the four mode loops, the distinct player fantasies, the cross-faction rules and adventure/business resource boundaries.
-2. **Visual exploration:** Compare independent mobile-first paper-craft prototypes showing equivalent gameplay states; select and refine a direction.
-3. **Architecture audit:** Map existing systems to the revised design: retain, refactor, replace or defer; identify data models and save-state implications.
-4. **Economy and combat sandbox:** Prototype enterprise growth/exchange, active encounter resolution, ability combinations, guild combat and shared equipment with testable simulation state.
-5. **Vertical slices:** Prove one representative dungeon board, one business progression chain, one 30-day hero expedition and one guild automated-party route. Use placeholder or readily available original assets only where needed.
-6. **Integration:** Test shared resources, meaningful cross-faction unlocks, recruitment, save/resume, offline behavior and non-compulsory play patterns.
-7. **Content expansion:** Author and validate larger independent batches after the core loop is enjoyable and the content contracts are stable.
+| Order | Deliverable | Evidence to look for |
+|---|---|---|
+| 1 | One complete Dungeon Defense board | The player sees a roll, chooses a route, adapts to an invasion and wants another shift. |
+| 2 | One complete Hero Expedition | One traveler finishes a 30-day trip. A new combination changes how the next fight plays out. |
+| 3 | Dungeon Enterprise with investor prestige | Businesses earn, automate and rebuild faster after a voluntary restart. All three other modes retain progress. |
+| 4 | One four-person Guild party | Defaults work immediately. Changing one tactic changes a battle. Regional and endless routes have distinct goals. |
+| 5 | Shared progression, gear and characters | Equipment, discoveries and training persist. Each mode stays rewarding alone. |
+| 6 | World navigation and storytelling | A story lead offers a reason to move. Leaving and resuming a pending choice works. |
+| 7 | Regional expansion, competition and acquisitions | Compare organic growth, absorption and keeping a rival brand. Investors are already in play. |
+| 8 | More content and long-term balance | Compare a 15-minute session with three hours in each mode. Add variety and tune progress. |
+
+Step 8 expands content within the four modes. It does not activate the [expansion backlog](EXPANSIONS.md). Reuse common combat and save behavior from the first test. Step 5 connects progression across modes.
 
 ### 15.1 Evidence for a successful design
 
 - Each mode has a satisfying independent loop and a reason to return; do not judge success by feature count alone.
 - Intended visual and interaction differences between monster board play and hero scene travel are evident.
 - Multiple viable roguelite builds exist; abilities resolve predictably and combat speed does not change outcomes.
-- Enterprise progression feels exponential and conversion cannot overwhelm the shared economy.
+- Enterprise progression feels exponential. Investor prestige preserves the other modes. No Revenue exchange is needed.
 - Guild parties are meaningfully different; automated battles produce explainable outcomes.
 - The recruitment roster supports authored identities and varied generated hires.
 - Named content and new boards, items, missions or businesses can be added through validated data without per-entry engine rewrites.
@@ -975,11 +988,11 @@ The following topics should be discussed incrementally. Do not force every quest
 | ID | Topic | Key question |
 |---|---|---|
 | Q-01 | Monster board fantasy | Can players read the commander, companions and summons at speed? How much recovery does persistent health need? |
-| Q-02 | Dungeon defense strategy | Favor a run-based monster roguelite; will an optional lightweight hybrid offer sufficient value? How do monsters, traps and run upgrades influence raids without compulsory construction? |
-| Q-03 | Guild depth | How many simultaneous Guild parties should unlock? How should checkpoints, repeat limits and tactics editing work? |
-| Q-04 | Hero expeditions | Solo hero, small party or hero with companions; how many impactful build decisions occur in 30 days? |
+| Q-02 | Defense shift | At a fork, what does the player know, how many movement steps remain, and what ends a lap? |
+| Q-03 | Guild depth | How should checkpoints, repeat settings and optional tactics editing work for a single party? |
+| Q-04 | Hero expeditions | How many consequential ability choices fit one traveler’s 30 rolls? |
 | Q-05 | Progression structure | How can a player keep making progress in their chosen mode when Market Research or a cross-faction cap would otherwise block them? How do regions and difficulty unlock? |
-| Q-06 | Enterprise exchange | How do regional services and a limited contribution to a bill compare with an escalating Gold exchange, Treasury Notes, entitlements or a hybrid? What persists after a reset? |
+| Q-06 | Enterprise benefits | Which single passive discovery or optional benefit is worth testing first? Currency exchange belongs to ENT-06. |
 | Q-07 | Resource taxonomy | Soul income and reincarnation costs, uses for Gems and Bones, which candidates can be combined or eliminated? |
 | Q-08 | Recruitment | Named-character unlock paths, random hires, guarantees, specialties, duplication and assignment rules. |
 | Q-09 | Equipment | Final rarity name above Mythic, faction ratio, shared ownership, merge requirements and crafting tiers. |
@@ -1003,7 +1016,7 @@ These are discussion starters, not new approved requirements.
 - **Optional specialization:** Players may become enterprise enthusiasts, monster-run strategists, active adventurers or party optimizers. Cross-faction rewards should complement those identities, not invalidate them.
 - **Staff collection:** Named and procedural recruits can use the same assignment and ability engine while offering a different emotional experience. Story hooks for authored characters are reserved for the narrative discussion.
 
-Next Enterprise review compares the [two ownership options](ENTERPRISE.md#absorb-or-keep-the-brand) against organic expansion and considers later reorganization. The [implementation plan](ENTERPRISE_PLAN.md) describes a small test before expansion.
+Start with Q-01 and Q-02. The [ownership comparison](ENTERPRISE.md#absorb-or-keep-the-brand) and [acquisition test](ENTERPRISE_PLAN.md) belong to priority 7.
 
 ## 17. Revision log
 
@@ -1034,6 +1047,7 @@ Next Enterprise review compares the [two ownership options](ENTERPRISE.md#absorb
 | 0.23 | 2026-12-29 | Linked the four-mode handoff and replaced draft character labels with roles in the gameplay reference. World and cast names remain provisional. Repaired the tactics heading and corrected the Gems row to match DA-033. All decision statuses are unchanged. |
 | 0.24 | 2026-12-29 | Tommy chose incremental RPG combat and exponential Enterprise growth (DA-058). Added a services proposal for the three other modes and a purchase example. Q-06 and all rates remain open. |
 | 0.25 | 2026-12-29 | Tommy retained investor prestige and confirmed that only the businesses restart (DA-059, DA-060). Updated Q-10 and Q-18. [Four-mode review](claude/GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) proposes priorities without changing earlier approvals. |
+| 0.26 | 2026-12-29 | Tommy approved the four-mode review and build order. DA-021 moves from open to agreed. DA-061–066 set boundaries for the base game. Track later concepts in [EXPANSIONS.md](EXPANSIONS.md). First discussion covers Defense movement and pacing. |
 
 ### Update template
 

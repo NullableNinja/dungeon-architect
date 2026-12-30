@@ -8,9 +8,11 @@ The folder name is a technical reference. Story and sprite labels are examples. 
 
 Focus on Dungeon Defense, Hero Expeditions, Dungeon Enterprise and the Adventurer’s Guild. [DA-057](DESIGN.md#expansion-ideas-only) reserves standalone minigames for a possible future expansion.
 
-[DA-058](DESIGN.md#53-economic-isolation-and-conversion) sets different growth curves for combat and business. [Enterprise services](claude/GAMEPLAY_AND_ECONOMY.md#what-enterprise-can-fund) are examples for review.
+[DA-058](DESIGN.md#53-economic-isolation-and-conversion) sets separate growth curves. Revenue exchange and company subsidies are deferred.
 
-**[Four-mode scope review](claude/GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review)** · [DA-059 and DA-060](DESIGN.md#investor-prestige) keep investors in the base game. Restart the businesses for higher profits and protect the other three modes. The remaining scope recommendations are for discussion.
+**[Approved four-mode scope](claude/GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review)** · [Build order](DESIGN.md#15-development-strategy--next-steps-not-release-commitments) · [Expansion register](EXPANSIONS.md)
+
+Tommy approved DA-061–066. Start with [one full Defense shift](claude/GAMEPLAY_AND_ECONOMY.md#first-playable-shift). DA-059 and DA-060 keep investor prestige ahead of market competition. Only businesses restart. Preserve all three other modes.
 
 ## Player choice in Town
 
@@ -32,7 +34,9 @@ Tommy wants Claude to handle game development and ChatGPT to focus on graphics. 
 
 [Slime & Steam](play/README.md) and its Defense study document the earlier experiments. [Claude’s brief](claude/README.md) records the change of direction.
 
-## Dungeon Enterprise • Design workshop
+## Dungeon Enterprise · Later regional work
+
+These studies inform priority 7. Follow the approved scope above if a document suggests extra systems.
 
 Tommy approved independent businesses with optional supply chains, regional subsidiaries and competition involving a network of linked companies. Players choose whether to [absorb an acquisition or keep the brand](ENTERPRISE.md#absorb-or-keep-the-brand). The specific mechanics remain open for testing. No production changes are authorized by these notes.
 
@@ -55,7 +59,7 @@ The review pages use session memory, separate sample balances and scripted resul
 
 ## Reading order for Claude and Codex
 
-1. [Living design 0.25](DESIGN.md) carries forward Tommy's 0.16 snapshot and eight original art sheets. DA-049 retires weapon overlays. DA-050 records tone and tutorial villain. It is a redesign reference alongside the current release. Preserve existing game rules, public build and saves pending scope approval.
+1. [Living design 0.26](DESIGN.md) carries forward Tommy's 0.16 snapshot and eight original art sheets. DA-049 retires weapon overlays. DA-050 records tone and tutorial villain. It is a redesign reference alongside the current release. Preserve existing game rules, public build and saves pending scope approval.
 2. [Story treatment](STORY.md) explores one possible setting, cast and sequence of events. [Three bells](HOLLOWBELL.md) is the first paired script and continuity test. Internal spoilers. Treat drafts as proposals. Preserve existing character IDs across renames.
 3. Review [the four modes and their economy](claude/GAMEPLAY_AND_ECONOMY.md) before choosing an integration scope. Keep prototype currency and timers out of runtime.
 4. Codex should map existing save fields before proposing additions. Check resume mid-choice, one-time rewards across perspectives, guild dispatch snapshots, no duplicated income, inventory stats after swaps and no equipment layers on puppets. Recheck slow and fast battle playback, reduced motion and Android Back.

@@ -10,41 +10,43 @@ One player runs both sides of a dungeon company. On defense, the player wants a 
 
 ## Four-mode scope review
 
-**For review.** The [register](../DESIGN.md#21-decision-register) governs approved direction. Tommy has confirmed investor prestige and its boundary below. The suggested cuts, first tests and expansion ideas are recommendations. Preserve existing code, artwork, saves and decisions. A feature can belong in the base game without appearing in the first five minutes.
+**Approved by Tommy · 29 December 2026.** [DA-061–066](../DESIGN.md#21-decision-register) establish the four loops, the simplifications and [build order](../DESIGN.md#15-development-strategy--next-steps-not-release-commitments). Core features may arrive in stages. The [expansion register](../EXPANSIONS.md) holds work outside this scope. Retain earlier demos and calculations as reference. Numerical examples, test settings and release timing remain open.
+
+**First priority** is [one complete board](#first-playable-shift). Then build the single-traveler trip, Enterprise through its first investor restart, and one Guild party. Connect shared progression, integrate world and story, then expand into regional rivalries. Add content and balance the four modes before revisiting expansions.
 
 ### Dungeon Defense · Read the board
 
 - **Keep.** Visible dice and a commander on a changing stitched board. Companions, temporary recruits, mutations and escalating invasions make the route matter. Permanent monster evolution gives players a reason to repeat.
 - **Simplify.** First test one board that changes between laps. Show the next invasion. Play routine pickups on the tile and pause Auto Roll for forks or build decisions. Show the fight where it happened. Carry wounds and ultimate energy forward.
-- **Consider for expansion.** A permanent room editor, detailed trap construction and separate event campaigns. DA-021 leaves the long-term role of construction open. Try a temporary trap as a shift choice first.
+- **[Expansion](../EXPANSIONS.md#dungeon-defense).** A permanent room editor, detailed trap construction and separate event campaigns. A temporary trap can still be a shift choice.
 - **Test.** At 38% HP, is a sanctuary worth giving up a retaliation mutation? Run the same fork with a healthy crew. If both crews always want the same branch, improve the choice before adding tiles.
 
 ### Hero Expeditions · Build a different hero each trip
 
 - **Keep.** A visible traveler crossing scrolling scenery, 30 days in 30 rolls, encounters, automatic fights, temporary ability combinations and lasting job mastery.
 - **Simplify.** Test one traveler and one trip length. Put the interaction with the current build directly on each offer. Let routine travel flow. Show the effect in the next fight. Keep hero jobs and monster evolution available between runs.
-- **Consider for expansion.** Sixty-day trips, endless travel and separate party management on the road. Leave four-person planning to the Guild for now.
+- **[Expansion](../EXPANSIONS.md#hero-expeditions).** Sixty-day trips, endless travel and separate party management on the road. Leave four-person planning to the Guild for now.
 - **Test.** A hero opens with three hits. Do bouncing strikes clear the mob faster? Does healing on every hit help against a boss? Can the player explain why the same hero felt different on the second trip?
 
 ### Dungeon Enterprise · Grow, automate and rebuild faster
 
 - **Keep.** Independently profitable businesses, bulk upgrades, supervisors, visible income, offline progress and investors. Leave room in the base game for regional subsidiaries, specialists, market share and the choice to absorb a rival or keep its brand.
 - **Simplify.** Start with two businesses. Compare faster production with hiring a supervisor. Test the first investor offer before multiplying regions. Later, show one automatic supply link as its net profit, let headquarters carry settings to branches and introduce one local rival. Organic growth stays viable.
-- **Consider for expansion.** Manual freight routing, policy menus, research trees, insurance and sponsorship budgets. Hold the earlier depot, ongoing subsidies and exchange proposals out of this test. First try one passive discovery, such as revealing an ordinary recipe that salvage can also uncover. The crafting price stays the same.
+- **[Expansion](../EXPANSIONS.md#dungeon-enterprise).** Manual freight routing, policy menus, research trees, insurance and sponsorship budgets. Reserve depot services, subsidies and exchange programs for later. An optional passive discovery could reveal an ordinary recipe that salvage also uncovers. Keep the crafting price unchanged.
 - **Test.** Can a player explain why they would take the offer now or keep building? After restarting, can they see a familiar business reach a milestone sooner?
 
 ### Adventurer’s Guild · Coach a team
 
 - **Keep.** Four adventurers, equipment, watchable automatic combat and editable ordered tactics per recruit. Regional routes hunt particular loot. The endless dungeon measures depth. Heroes on assignment remain available to travel.
 - **Simplify.** Begin with one party and a ready-to-use plan. Show advanced rules when requested. After a wipe, show the event that turned the battle and let the player adjust one rule and retry. Use the same combat rules and rewards offline.
-- **Consider for expansion.** Simultaneous parties, separate support departments, elaborate mission catalogs and automated salvage. Keep ordinary inventory management shared.
+- **[Expansion](../EXPANSIONS.md#adventurers-guild).** Simultaneous parties, separate support departments, elaborate mission catalogs and automated salvage. Keep ordinary inventory management shared.
 - **Test.** The healer spent the turn attacking while an ally was at 22% HP. Can the player move healing above attacking, retry and watch the healer make a different choice?
 
 ### What to share
 
 Keep one illustrated map, one roster and inventory, one Blacksmith, common combat controls and one place to resume each activity. Retain faction training, mastery, equipment leveling and duplicate merging. Show relevant conditions as they occur. Leave advanced inheritance and optional reincarnation for later in the core progression. Keep the 15 combat conditions and the full tactics model available without teaching them all at once.
 
-The story gives the player a reason to move. No other activity should be an errand required to keep grinding. Start with shared discoveries and compatible loot. The twelve links below are alternatives to evaluate. Avoid four separate daily lists, mandatory visits, new exchange currencies, and a screen for every payout. Standalone minigames remain deferred under DA-057.
+The story gives the player a reason to move. No other activity should be an errand required to keep grinding. Start with shared discoveries and compatible loot. The twelve links below are examples. Skip anything requiring a deferred feature. Prefer simple recipes and existing resources over new currencies. Avoid four separate daily lists, mandatory visits, new exchange currencies, and a screen for every payout. Standalone minigames remain deferred under DA-057.
 
 **Two playtests per mode.** After 15 minutes, ask what changed and whether it is safe to stop. Resume at an unresolved decision and verify the same choices, health and rewards. Over three hours in one chosen mode, look for a new strategy, a worthwhile purchase or a higher personal best. Record any point where play stalls for an unrelated visit. In a separate switch test, leave both active runs paused, keep a Guild party out and accept an investor offer.
 
@@ -85,7 +87,21 @@ The story gives the player a reason to move. No other activity should be an erra
 
 **What pays off next time.** A stronger monster from training or evolution can survive the same opening fight with more HP. Extra HP makes the risky branch attractive next shift. A temporary mutation alone cannot improve the next shift.
 
-**Open.** Test two companions, up to three temporary reinforcements and five laps as adjustable values. Companion limits, permanent construction, trap placement, fork movement and salvage allocation are unsettled. No permanent room editor is required to evaluate the board. [Defense details](../DESIGN.md#411-monster-shift-prototype)
+**Test values.** Two companions, up to three temporary reinforcements and five laps are adjustable examples. Party limits, temporary effects, movement and salvage amounts await review. Permanent construction is deferred. [Defense details](../DESIGN.md#411-monster-shift-prototype)
+
+### First playable shift
+
+**Goal.** In about 15 minutes a player can start, see a die move a commander across a stitched board, make a choice that changes a battle, face an invasion and keep something worth using next time. Show the world in motion. Keep routine pickups on the board and the next invasion visible. Let the player resume even halfway through a choice.
+
+**Next discussion with Tommy · proposed movement rule.** A roll of five brings the commander to a fork after two spaces. Pause Auto Roll with three steps left. Show where each branch would land. One path ends at a sanctuary and the other at a retaliation mutation. Tap the route, spend the remaining three steps and resolve the landing once. No extra roll. Test the decision at 38% HP and again at full HP. If the same route always wins, revisit the tradeoff.
+
+| Still open | What to compare |
+|---|---|
+| Movement and the invasion gate | Preview exact landings or only visible hazards? If a roll crosses the gate, stop there or carry extra steps after battle? |
+| Pacing and recovery | How many laps, fights and meaningful choices fit a short shift? Can an injured crew recover without a lucky roll? |
+| Permanent reward | What improvement can a player afford after a loss? Preserve loot on defeat and reserve stage advancement for winning the last invasion. |
+
+**Playtest.** Leave at the fork, reopen, and verify the same roll, remaining steps, HP, energy and options. Choose a path, see the result in battle and reload after settlement. Verify one payout. Repeat on the same board with a different crew. Check the die, branches and party on a phone before requesting a full set of boards.
 
 ## Hero Expeditions
 
@@ -100,7 +116,7 @@ The story gives the player a reason to move. No other activity should be an erra
 
 **What pays off next time.** Mastering a job can change a future starting build or a Guild assignment. The three opening strikes disappear unless earned again during the next trip. The player can replay for a different combination even when the destination is unchanged.
 
-**Open.** Decide solo versus companions, number of meaningful choices, reward tables and how the existing rival ladder relates to the expedition map. Four heroes is a Guild rule. Longer expeditions are outside the initial comparison. [Trip and skill details](../DESIGN.md#63-roguelite-ability-model)
+**Open.** Tune the number of choices, reward tables and relationship to the existing rival ladder. Use one traveler for 30 rolls. Additional formats and road parties stay deferred. [Trip and skill details](../DESIGN.md#63-roguelite-ability-model)
 
 ## Dungeon Enterprise
 
@@ -108,9 +124,13 @@ The story gives the player a reason to move. No other activity should be an erra
 
 1. **Produce and sell.** Show what one cycle makes, time remaining, the sale value and current rate. Let a single business make money on its own. Show the next upgrade cost and resulting rate before purchase.
 2. **Reinvest.** Compare a production upgrade with a supervisor who automates cycles. Preview bulk purchases, including the total spend and next milestone. Report the actual change in earnings after buying.
-3. **Connect operations.** Route surplus to another business only when worthwhile. Preview the lost sale as well as the gain downstream. For a test batch, selling earns 12 Revenue. Diverting it adds 17 downstream, a net gain of 5. If capacity limits the gain to 8, diverting loses 4. The same batch cannot be sold and delivered.
-4. **Expand.** Manage company policy at headquarters. A regional branch should inherit routine settings. Show local demand, owned orders, how many can be served and what limits growth. The player can improve capacity, win customers or consider a rival.
-5. **Acquire or keep competing.** Preview the price, remaining Revenue, contracts that actually transfer, waiting customers and immediate income under both ownership choices. Absorption favors immediate benefit. Keeping the brand favors longer-term opportunities. Only execute the chosen purchase after confirmation.
+3. **Restart with investors.** Preview the increase to future profits, the businesses that restart and what persists. Let the player continue building or explicitly accept. See [investor prestige](#investors-in-the-core-game).
+
+**Later in the base game · priority 7.**
+
+1. **Connect operations.** Automate surplus deliveries when beneficial and show the net effect. Preview the lost sale as well as the gain downstream. For a test batch, selling earns 12 Revenue. Diverting it adds 17 downstream, a net gain of 5. If capacity limits the gain to 8, diverting loses 4. The same batch cannot be sold and delivered.
+2. **Expand.** Make common decisions at headquarters. A regional branch should inherit routine settings. Show local demand, owned orders, how many can be served and what limits growth. The player can improve capacity, win customers or consider a rival.
+3. **Acquire or keep competing.** Preview the price, remaining Revenue, contracts that actually transfer, waiting customers and immediate income under both ownership choices. Absorption favors immediate benefit. Keeping the brand favors longer-term opportunities. Only execute the chosen purchase after confirmation.
 
 **Worked acquisition test.** The [existing business study](../ENTERPRISE.md) uses 100 local contracts. You own 35, can serve 50 and earn 2 Revenue per served contract per minute. A competitor has 20 contracts. The sample quote is 600 + 20 × 30 = 1,200 Revenue. Starting with 2,000 leaves 800 after buying. The following figures cover contract income alone.
 
@@ -128,7 +148,7 @@ Settle time at the old rate before changing ownership. With 2,000 at the start o
 
 **Agreed · DA-006, 041, 042, 044–046.** The player manages a four-adventurer party and sees the consequences of its orders. Regional routes target particular loot. The central endless dungeon measures depth. Both routes support repeat play.
 
-1. **Prepare.** Pick a route, inspect likely rewards and hazards, then choose four recruits, gear and abilities. Give each recruit ordered rules containing a condition, a target and an action.
+1. **Prepare.** Pick a route, inspect likely rewards and hazards, then choose four recruits, gear and abilities. Provide working presets. Let players edit ordered rules with a condition, target and action when they choose.
 2. **Dispatch.** Capture equipment and stats at departure. Keep the hero available for active expeditions. A later gear change applies to the next dispatch. A record of an equipped item grants no additional copy of it.
 3. **Resolve.** Evaluate rules in priority order. Skip a false condition, missing target or unavailable ability. Use the first valid action. If none qualifies, make a legal basic attack or pass. Observing a fight and leaving it unattended should produce the same result for identical inputs.
 4. **Return.** Show the last cleared floor, what stopped the party, loot and mastery earned, and one decision that affected the result. A wipe ends the sortie with earned rewards. No offline rescue prompt.
@@ -138,7 +158,7 @@ Settle time at the old rate before changing ownership. With 2,000 at the start o
 
 **Offline test.** Start the same party twice with the same saved tactics, random seed and elapsed time. Watch one and leave the other offline. Within the supported time allowance, compare actions, remaining HP, floors, drops and stop reason. Settle only elapsed time since the last checkpoint. No second payout for watching the replay.
 
-**Open.** Try one party, snapshot skills and tactics too, and compare repeat-until-target with stop-on-wipe. A ten-floor checkpoint interval is experimental. If the team falls on 47 after clearing 46, a test restart at 41 should preserve the depth record and prior first-clear rewards. Simultaneous party count, automatic retreat, automatic repeating until the target quantity, away limit and pending XP during reincarnation need rulings. [Tactics and dispatch](../DESIGN.md#75-combat-tactics-approved-system-proposed-interaction-details)
+**Open.** With the single party, test saving skills and tactics at departure and compare repeat-until-target with stop-on-wipe. A ten-floor checkpoint interval is experimental. If the team falls on 47 after clearing 46, a test restart at 41 should preserve the depth record and prior first-clear rewards. Automatic retreat, automatic repeating until the target quantity, away limit and pending XP during reincarnation need rulings. [Tactics and dispatch](../DESIGN.md#75-combat-tactics-approved-system-proposed-interaction-details)
 
 ## Shared combat and recovery
 
@@ -198,6 +218,8 @@ Discovering the same route twice should reveal it once. Discovering a recipe sti
 
 ### What Enterprise can fund
 
+**Archived proposals · [ENT-05 to ENT-07](../EXPANSIONS.md#dungeon-enterprise).** Keep the following depot, sponsorship and exchange experiments outside the base game. DA-063 takes priority. The worked account in the next section still uses separate ledgers.
+
 **Agreed · DA-058 and DA-013.** Combat uses incremental RPG growth (B). Dungeon Enterprise uses extravagant exponential numbers (C). Enterprise Revenue stays separate from adventure Gold. Keep the first business test at zero transfer. Everything below is a proposal for a later comparison. No exchange, price or percentage has been selected.
 
 **What would a player notice after buying a regional supplier?** They could reinvest Revenue to set up a depot in the region. Put it beside the road on the map. Its carts carry the chosen stock into the other three modes. Offer the same depot through organic expansion. Keep the existing proposal for absorbing a rival versus preserving its brand. An acquisition could provide the supplier sooner.
@@ -239,7 +261,7 @@ Discovering the same route twice should reveal it once. Discovering a recipe sti
 
 **Alternate playstyle test.** From the same opening account, two defense payouts of 30 Gold and 1 ore each reach 110 Gold and 3 ore. The same upgrade is affordable without a trip, dispatch or conversion. If the player stays exclusively at headquarters they can grow production and win customers on Revenue alone. These examples test access. Compare elapsed effort before concluding that either route is balanced.
 
-**Where to test conversion.** Start the business test with zero transfer. Later compare an escalating Revenue price with a bounded Gold allowance and a hybrid. A rising cost alone may fail when income grows faster. Credit only an explicitly confirmed transfer. Test early and late companies, reloads, multiple idle parties, prestige and long absences together. Count all sources of adventure Gold in the same period. Compare time to the next meaningful upgrade and the number of upgrades a player can buy after returning. Flag a shortcut that makes normal drops irrelevant or an exchange people feel forced to perform each day. Exact rates, limits and resets need approval.
+**Deferred · ENT-06.** Keep conversion at zero. If reopened, compare the [historical alternatives](../DESIGN.md#53-economic-isolation-and-conversion) using combined earnings, offline play and prestige. Do not design a daily exchange task.
 
 ## Switching activities without losing a turn
 
@@ -261,7 +283,7 @@ Reference point is [v0.36.13 source at 12d40257](https://github.com/NullableNinj
 
 | Existing behavior or risk | Decision for integration review |
 |---|---|
-| The current dungeon sends raiders through staffed posts toward a Heart. | The design puts the commander on the board. Prototype this separately. The permanent role of room construction is still open. |
+| The current dungeon sends raiders through staffed posts toward a Heart. | The design puts the commander on the board. Prototype this separately. Permanent construction is deferred. |
 | The [current campaign](../../../src/v04/engine/acts/state.ts) opens the Tavern after HQ dungeon 3 and changes acts at ladder level 10. It uses GO guidance. | Keep the distinction between teaching a mode and forcing a rotation. The redesign drops GO. The current milestones are not new chapter requirements. |
 | [Cross-faction caps](../../../src/v04/engine/leapfrog.ts) can hold the next dungeon after a rival trip while existing dungeons remain playable. | Check how long each mode remains productive in isolation. Test a local path to essential progress before changing gates. The final rule is open. |
 | [Auto-continue](../../../src/v04/engine/autoplay.ts) requires a prior clear or eligible re-clear. | Treat repeating a run, rolling inside one run and resolving an automatic battle as three different controls. No unsolicited auto-purchases. |
@@ -276,11 +298,11 @@ Run the following as reproducible playtests after integration is authorized. Cap
 |---|---|
 | First defense | See the die, the moving commander, one consequential landing, an invasion and a result. Explain what survived and why. |
 | First expedition | Watch the world scroll, make a build choice and see its effect. Exactly 30 rolls complete the standard trip if the traveler survives. |
-| First business | Compare two investments, automate one, leave, return and explain the earnings. Test the acquisition with spare and constrained capacity. |
+| First business | Compare two investments, automate one, leave, return and explain the earnings. Test a voluntary investor restart. Check acquisitions separately at priority 7. |
 | First Guild assignment | Predict the first valid tactic, observe it, change it after a loss and compare the next run. Offline and watched results match under identical conditions. |
 | Stay or switch | Play one mode repeatedly without an unrelated chore. Then run the switching sequence above. No missing choices or repeated rewards. |
 | Failure and recovery | Try the commander last stand, first rescue, second wipe, expedition revival and Guild wipe. Check the exact retained inventory and energy. |
 | Economy | Reconcile the two worked examples. Try the no-switch route. An arbitrarily large Revenue balance cannot buy a combat upgrade directly. |
 | Phone readability | At 320, 390 and 430 CSS pixels wide, check tap reach, enlarged text, reduced motion, Back, pending choices and results. Confirm clarity on a physical phone before sign-off. |
 
-**Outstanding decisions for Tommy.** How much permanent dungeon building survives? What active party sizes read well on a phone? Which progression gates have a local alternative? Which cross-mode links are worth keeping? What transfer and away limits protect the economy? Bring back play evidence for those decisions before treating the examples as rules.
+**Next decisions for Tommy.** Begin with the [first playable shift](#first-playable-shift). Settle fork and gate movement, lap pacing and the reward for a failed defense. Treat trial values as adjustable. The [later ideas](../EXPANSIONS.md) do not block this board.
