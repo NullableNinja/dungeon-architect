@@ -1,6 +1,6 @@
 # Dungeon Architect — Living Game Design
 
-**Revision:** 0.23 · 2026-12-29<br>
+**Revision:** 0.24 · 2026-12-29<br>
 **Status:** Active creative redevelopment; not a production implementation specification
 **Working title:** Dungeon Architect (rename under consideration; no replacement selected)<br>
 **Product owner and final design authority:** Tommy<br>
@@ -112,6 +112,7 @@ Do not silently promote a proposal to an agreed decision. Record changes in the 
 | DA-055 | AGREED | Navigate through the world. Players choose what to grind, stay in one mode or switch and resume. No universal GO button, recommended activity or forced rotation. See [Player choice in Town](#player-choice-in-town). |
 | DA-056 | AGREED DIRECTION | [The story shapes where players invest time](#how-the-story-guides-play). They can follow a lead or spend a whole session upgrading for the pleasure of it. The story can wait. |
 | DA-057 | DEFERRED | [Standalone minigames and individual progression](#expansion-ideas-only) are expansion ideas only. Keep the current game independent of them. |
+| DA-058 | AGREED | [Different growth curves](#53-economic-isolation-and-conversion). Use incremental RPG numbers for combat (B) and extravagant exponential growth for Dungeon Enterprise (C). Specific values and how Revenue helps other modes remain open. |
 
 ## 3. The gameplay ecosystem
 
@@ -288,6 +289,8 @@ Core mechanics:
 **PROPOSED.** Use Raid Salvage or an equivalent Enterprise start to fund a Slime Farm. Automate it, choose a destination for surplus gel and open a regional subsidiary through a one-time charter. The [business catalog](ENTERPRISE_CATALOG.md) carries forward six proposed industries and 24 candidate businesses, their optional links, staff, corporate policies, regional growth, landmarks and possible unlocks. It supersedes the earlier illustrative list for discussion. Names and scope remain open.
 
 ### 5.3 Economic isolation and conversion
+
+**DA-058 · Agreed direction.** Let damage grow into large, readable RPG numbers while gear, team composition and tactics continue to matter. Let company income and valuations race through trillions and beyond. Price business investments against that economy. Never use company wealth to scale enemy difficulty. Example damage values, prices, training times and exchange rates remain open. See [what Enterprise can fund](claude/GAMEPLAY_AND_ECONOMY.md#what-enterprise-can-fund) for a proposal to test alongside the exchange options below.
 
 **AGREED:** Enterprise Revenue and shared adventure Gold are separate ledgers. Enterprise earnings can grow exponentially without becoming freely spendable adventure Gold. Business investment and ordinary supervisor acquisition should primarily use enterprise resources or recruitment mechanisms, not compete unnecessarily with the adventure equipment budget.
 
@@ -966,7 +969,7 @@ The following topics should be discussed incrementally. Do not force every quest
 | Q-03 | Guild depth | How many simultaneous Guild parties should unlock? How should checkpoints, repeat limits and tactics editing work? |
 | Q-04 | Hero expeditions | Solo hero, small party or hero with companions; how many impactful build decisions occur in 30 days? |
 | Q-05 | Progression structure | How can a player keep making progress in their chosen mode when Market Research or a cross-faction cap would otherwise block them? How do regions and difficulty unlock? |
-| Q-06 | Enterprise exchange | Direct escalating Gold exchange, Treasury Notes, entitlement model or hybrid; what resets and what persists? |
+| Q-06 | Enterprise exchange | How do regional services and a limited contribution to a bill compare with an escalating Gold exchange, Treasury Notes, entitlements or a hybrid? What persists after a reset? |
 | Q-07 | Resource taxonomy | Soul income and reincarnation costs, uses for Gems and Bones, which candidates can be combined or eliminated? |
 | Q-08 | Recruitment | Named-character unlock paths, random hires, guarantees, specialties, duplication and assignment rules. |
 | Q-09 | Equipment | Final rarity name above Mythic, faction ratio, shared ownership, merge requirements and crafting tiers. |
@@ -1019,6 +1022,7 @@ Next Enterprise review compares the [two ownership options](ENTERPRISE.md#absorb
 | 0.21 | 2026-12-29 | DA-056 records how the story guides player interest alongside DA-055. Tommy clarified that grinding for its own sake is a satisfying session. Updated Q-12. No story rewrite or fixed chapter count. |
 | 0.22 | 2026-12-29 | Tommy deferred standalone minigames and their progression to a potential expansion (DA-057). Clarified DA-019, section 12, event data and Q-11. |
 | 0.23 | 2026-12-29 | Linked the four-mode handoff and replaced draft character labels with roles in the gameplay reference. World and cast names remain provisional. Repaired the tactics heading and corrected the Gems row to match DA-033. All decision statuses are unchanged. |
+| 0.24 | 2026-12-29 | Tommy chose incremental RPG combat and exponential Enterprise growth (DA-058). Added a services proposal for the three other modes and a purchase example. Q-06 and all rates remain open. |
 
 ### Update template
 

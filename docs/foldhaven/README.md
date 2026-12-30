@@ -8,6 +8,8 @@ The folder name is a technical reference. Story and sprite labels are examples. 
 
 Focus on Dungeon Defense, Hero Expeditions, Dungeon Enterprise and the Adventurer’s Guild. [DA-057](DESIGN.md#expansion-ideas-only) reserves standalone minigames for a possible future expansion.
 
+[DA-058](DESIGN.md#53-economic-isolation-and-conversion) sets different growth curves for combat and business. [Enterprise services](claude/GAMEPLAY_AND_ECONOMY.md#what-enterprise-can-fund) are examples for review.
+
 ## Player choice in Town
 
 [DA-055](DESIGN.md#player-choice-in-town) supersedes the earlier GO and rotation plan for the redesign. Enter activities directly through the illustrated world. The player decides where to spend the session and when to switch or resume. The existing demos predate this decision.
@@ -51,7 +53,7 @@ The review pages use session memory, separate sample balances and scripted resul
 
 ## Reading order for Claude and Codex
 
-1. [Living design 0.23](DESIGN.md) carries forward Tommy's 0.16 snapshot and eight original art sheets. DA-049 retires weapon overlays. DA-050 records tone and tutorial villain. It is a redesign reference alongside the current release. Preserve existing game rules, public build and saves pending scope approval.
+1. [Living design 0.24](DESIGN.md) carries forward Tommy's 0.16 snapshot and eight original art sheets. DA-049 retires weapon overlays. DA-050 records tone and tutorial villain. It is a redesign reference alongside the current release. Preserve existing game rules, public build and saves pending scope approval.
 2. [Story treatment](STORY.md) explores one possible setting, cast and sequence of events. [Three bells](HOLLOWBELL.md) is the first paired script and continuity test. Internal spoilers. Treat drafts as proposals. Preserve existing character IDs across renames.
 3. Review [the four modes and their economy](claude/GAMEPLAY_AND_ECONOMY.md) before choosing an integration scope. Keep prototype currency and timers out of runtime.
 4. Codex should map existing save fields before proposing additions. Check resume mid-choice, one-time rewards across perspectives, guild dispatch snapshots, no duplicated income, inventory stats after swaps and no equipment layers on puppets. Recheck slow and fast battle playback, reduced motion and Android Back.

@@ -15,6 +15,7 @@ Focus on Dungeon Defense, Hero Expeditions, Dungeon Enterprise and the Adventure
 | [Dungeon Enterprise](GAMEPLAY_AND_ECONOMY.md#dungeon-enterprise) | Compare production and automation, route supplies and weigh a local acquisition against organic growth. |
 | [Adventurer’s Guild](GAMEPLAY_AND_ECONOMY.md#adventurers-guild) | Dispatch four heroes, observe a failed tactic and adjust it. Offline progress follows the same party rules. |
 | [Shared economy](GAMEPLAY_AND_ECONOMY.md#what-crosses-between-modes) | Resource sources and uses, optional links in both directions and alternative paths for a player who stays in one activity. |
+| [Enterprise funding](GAMEPLAY_AND_ECONOMY.md#what-enterprise-can-fund) | DA-058 sets the two scales. Regional services and help with a Blacksmith bill are proposals. Compare with no transfer first. |
 | [Worked account](GAMEPLAY_AND_ECONOMY.md#one-account-across-four-modes) | Reconcile adventure Gold, ore and Enterprise Revenue after a loss, trip, dispatch, upgrade, purchase and reload. |
 | [Integration review](GAMEPLAY_AND_ECONOMY.md#current-build-and-integration) | Preserve existing behavior while testing the approved direction. Check the differences with the current release before changing it. |
 

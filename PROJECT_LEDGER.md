@@ -16112,3 +16112,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261229-codex-mode-handoff-001 — Four modes, shared progression and separate business accounts
 - 2026-12-29 · Tommy clarified that world and character names remain unsettled and asked for detail on gameplay and economic connections. Codex on codex/foldhaven-review-1228 · [Claude’s handoff](docs/foldhaven/claude/README.md) and [play and economy guide](docs/foldhaven/claude/GAMEPLAY_AND_ECONOMY.md). The examples are test cases. Existing decision statuses stand.
 - Design 0.23 corrects the Gems row to match DA-033 and restores the tactics heading. [Checks and limits](worklogs/codex/20261229-codex-mode-handoff-001.md) cover the documents and example arithmetic. Balance, gates and integration still need review. No game, story, artwork, identifier, save or Pages changes.
+
+<!-- change: 20261229-codex-curves-001 -->
+### 20261229-codex-curves-001 — Different scales for combat and Enterprise
+- 2026-12-29 · Codex · codex/foldhaven-review-1228 · DESIGN REVIEW. Tommy chose B for combat and C for Enterprise. [DA-058](docs/foldhaven/DESIGN.md#53-economic-isolation-and-conversion) supplements DA-013. Keep combat growth readable and let business Revenue grow exponentially. Exact curves and any exchange remain open.
+- [Candidate services](docs/foldhaven/claude/GAMEPLAY_AND_ECONOMY.md#what-enterprise-can-fund) and [review checks](worklogs/codex/20261229-codex-curves-001.md). Scope is the design register and Claude handoff. Review the discount arithmetic, playtest costs and compare single-mode progress before adoption. No implementation or release changes.

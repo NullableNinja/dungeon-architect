@@ -6,7 +6,7 @@ One player runs both sides of a dungeon company. On defense, the player wants a 
 
 **How to read this guide.** The [decision register](../DESIGN.md#21-decision-register) records Tommy’s rulings. **Agreed** identifies design direction. **Example** and **test** describe candidate interactions and illustrative numbers. **Open** calls out decisions that affect implementation. [Current build](#current-build-and-integration) describes separate release behavior. Preserve saves and existing contracts until the integration plan is reviewed. No fictional setting, personal name, draft asset or story incident is a prerequisite.
 
-[Defense](#dungeon-defense) · [Expeditions](#hero-expeditions) · [Enterprise](#dungeon-enterprise) · [Guild](#adventurers-guild) · [Economy](#what-crosses-between-modes) · [Worked balances](#one-account-across-four-modes) · [Tests](#acceptance-checks)
+[Defense](#dungeon-defense) · [Expeditions](#hero-expeditions) · [Enterprise](#dungeon-enterprise) · [Guild](#adventurers-guild) · [Economy](#what-crosses-between-modes) · [Enterprise funding](#what-enterprise-can-fund) · [Worked balances](#one-account-across-four-modes) · [Tests](#acceptance-checks)
 
 ## What the player sees first
 
@@ -145,6 +145,32 @@ Each row below is a **proposal**, including its fallback. It shows what an extra
 | Enterprise → Guild | A regional contract reveals a route’s likely drops. | Scouting at the Guild provides the information. |
 
 Discovering the same route twice should reveal it once. Discovering a recipe still leaves the crafting cost to pay. An optional business benefit should never raise the enemy level or consume the materials of an unrelated party.
+
+### What Enterprise can fund
+
+**Agreed · DA-058 and DA-013.** Combat uses incremental RPG growth (B). Dungeon Enterprise uses extravagant exponential numbers (C). Enterprise Revenue stays separate from adventure Gold. Keep the first business test at zero transfer. Everything below is a proposal for a later comparison. No exchange, price or percentage has been selected.
+
+**What would a player notice after buying a regional supplier?** They could reinvest Revenue to set up a depot in the region. Put it beside the road on the map. Its carts carry the chosen stock into the other three modes. Offer the same depot through organic expansion. Keep the existing proposal for absorbing a rival versus preserving its brand. An acquisition could provide the supplier sooner.
+
+| Activity | What the depot changes | How to get the same help locally |
+|---|---|---|
+| Dungeon Defense | At an existing supply tile, choose a healing kit or a temporary reinforcement instead of receiving a random delivery. The player still has to land there and can take only one. | Research supply planning with salvage from shifts. |
+| Hero Expeditions | At a fork, see which route has a healing stop and which has a merchant. The hero must still travel that route and pay normal prices. | Scout the trails on expeditions. |
+| Adventurer’s Guild | Set a standing order for ore. On every fifth eligible common material drop, the crew can keep ore instead of a different common material from that encounter. | Earn the same order by mastering the route. |
+
+**Protect the value of the hunt.** Only count eligible drops that already include the target in their common pool. Restrict substitutions to comparable quantities, availability and value. Keep the original if the preference cannot improve it. Resolve rarity first and never roll an extra item. Preserve progress across trips, restarts and offline settlement. Record the order at dispatch, then use a stable event order across parties. A second depot or local unlock expands coverage or unlocks another choice. It cannot duplicate the service. For example, three eligible drops now and two later still yield five drops with one substitution opportunity. A route without ore always yields zero ore from this order.
+
+**An alternative way to spend repeatedly.** Test a company contribution at the shared Blacksmith. Show both costs on the existing purchase button. For eligible gear, a player can opt to pay the quoted Revenue bill instead of up to 10% of the Gold charge. Use a posted Revenue price for the project tier. The company can cover a bill for either faction, including a recruit who also serves in a Guild party. A local Blacksmith mastery benefit could earn the same discount. Apply the better offer once. The party already in the field keeps its original equipment snapshot.
+
+| Example payment for the same upgrade | Gold spent | Ore spent | Revenue spent |
+|---|---:|---:|---:|
+| Standard price | 100 | 3 | 0 |
+| Company contributes | 90 | 3 | 1,000,000 |
+| Local mastery earned | 90 | 3 | 0 |
+
+**Limits to test.** Calculate the maximum contribution as the base eligible Gold price divided by ten, rounded down. Never stack discounts. Require the item, its tier unlock and every material. Even unlimited Revenue leaves the same 90 Gold and 3 ore due. Credit no Gold to the wallet. Preview the standard price if company funds fall short, then let the player confirm. Charge both accounts and grant the upgrade once. Refund only the amounts paid in their original currencies. Exclude any upgrade whose resale or salvage would turn the discount into a profit loop.
+
+**Compare playstyles.** With 900 Gold, enough ore and identical repeat purchases at 100 Gold each, the standard price buys nine and the test price buys ten. If the player has just three ore, both routes buy one. Check upgrade timing at 15 minutes and three hours with and without headquarters, including offline Guild income and several subsidiaries. Do players pursue the same goal sooner, or feel obliged to leave the activity they enjoy? If the discount becomes mandatory, keep the services and drop the discount. Do not layer the trial on top of a Gold exchange.
 
 ### One account across four modes
 
