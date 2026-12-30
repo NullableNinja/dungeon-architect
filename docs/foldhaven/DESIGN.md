@@ -1,6 +1,6 @@
 # Dungeon Architect — Living Game Design
 
-**Revision:** 0.19 · 2026-12-29<br>
+**Revision:** 0.20 · 2026-12-29<br>
 **Status:** Active creative redevelopment; not a production implementation specification
 **Working title:** Dungeon Architect (rename under consideration; no replacement selected)<br>
 **Product owner and final design authority:** Tommy<br>
@@ -9,7 +9,7 @@
 
 > This document establishes our current creative direction and records the decisions, proposals and unresolved questions that will shape Dungeon Architect. It is intentionally editable. Agreement on a direction is not approval of a particular formula, content quantity, feature schedule or implementation.
 
-**Repository design snapshot.** Future direction for discussion alongside the current shipped game. [Start here](README.md) for the integration boundary and [story treatment](STORY.md) for the proposed resolution of DA-018. See [Dungeon Enterprise](ENTERPRISE.md) for the proposed competition and acquisition rules. DA-051 through DA-054 record the approved direction.
+**Repository design snapshot.** Future direction for discussion alongside the current shipped game. [Start here](README.md) for the integration boundary and [story treatment](STORY.md) for the proposed resolution of DA-018. See [Dungeon Enterprise](ENTERPRISE.md) for the proposed competition and acquisition rules. DA-051 through DA-054 cover Enterprise. [DA-055](#player-choice-in-town) covers navigation and player choice.
 
 ## 1. Vision
 
@@ -105,6 +105,7 @@ Do not silently promote a proposal to an agreed decision. Record changes in the 
 | DA-052 | AGREED | Corporate headquarters and regional subsidiaries. One parent company expands into distinctive local operations. Avoid repeating routine management at every branch. |
 | DA-053 | AGREED DIRECTION | NPC corporations compete for local market share. Some rivals have hidden ties to Goodwill. Explore acquiring competitors. Market rules, ownership transfers, prices, exact story clues and rival identities remain proposals. |
 | DA-054 | AGREED | When acquiring a competitor, the player chooses absorption for immediate economic benefits or a branded subsidiary for longer-term strategic benefits. The exact benefits, timing and ability to reorganize later remain open. |
+| DA-055 | AGREED | Navigate through the world. Players choose what to grind, stay in one mode or switch and resume. No universal GO button, recommended activity or forced rotation. See [Player choice in Town](#player-choice-in-town). |
 
 ## 3. The gameplay ecosystem
 
@@ -162,7 +163,7 @@ Other candidate regions: a haunted estate, a volcanic dragon realm, an enchanted
 
 New regions become reusable units of content production, supporting distinctive layouts, scenes, enemies, staff, loot, businesses and missions without introducing another primary gameplay mode. A region does not need to add every type of content on every release; curate additions that serve its identity and avoid superficial reskins.
 
-**OPEN:** Discovery routes, map navigation, whether regional access can be unlocked by any relevant mode or uses multiple optional paths, difficulty tiers for each faction, and the distinction between shared access and mode-specific milestones. Prefer allowing discovery in one mode to reveal a region for the others while letting each mode progress at its own appropriate difficulty; this is a proposal, not a finalized gate. Do not require players to clear every activity in a region simply to advance their favored mode. Story and geopolitical explanations remain deferred.
+**OPEN:** Discovery routes, the exact map layout, whether regional access can be unlocked by any relevant mode or uses multiple optional paths, difficulty tiers for each faction, and the distinction between shared access and mode-specific milestones. Prefer allowing discovery in one mode to reveal a region for the others while letting each mode progress at its own appropriate difficulty; this is a proposal, not a finalized gate. Do not require players to clear every activity in a region simply to advance their favored mode. Story and geopolitical explanations remain deferred.
 
 ### 3.3 Dual perspectives — agreed narrative framing
 
@@ -699,8 +700,21 @@ Daily, weekly, monthly and seasonal rotations are possible, not requirements. Ev
 - No requirement to log in every day to maintain progress, retain hard-earned rewards or remain viable.
 - No punitive streak resets or pressure to collect rewards at unreasonable intervals.
 - No artificially complicated overhead added merely to extend play time.
-- Provide clear next steps, understandable controls, meaningful choices, sensible automation and notifications only when useful.
-- Progression opportunities should encourage switching modes, not force it constantly.
+- Label the actions available at each destination. Give help on request. Show progress without ranking the player's options.
+- Reward players for going deeper into their chosen activity. Cross-mode benefits can make a detour appealing while leaving the current activity worthwhile.
+
+#### Player choice in Town
+
+**DA-055 · Agreed.** The world is the navigation. Tap the dungeon entrance to defend, the adventurer to travel, headquarters to manage Enterprise or the Guild to direct a party. Let players spend a whole session in any unlocked mode, repeat it after a win or loss, or leave and return without forfeiting progress. No universal GO button, recommended destination or automatic rotation. The narrator can tell the monster account first and the hero account second without scheduling the player's turns.
+
+**Example to test.** A player leaves the board on lap 3 with a mutation undecided. They send the Guild after thread and take their hero down the road. On returning to Town, the dungeon gate still says “Lap 3” and the traveler shows “Day 12.” Tapping the gate restores the same mutation choices. The Guild keeps its own schedule. Neither active run spends a roll or chooses an upgrade while parked. A raised flag at the Guild can show that the party has returned. The player can ignore it.
+
+**Review with Claude before implementation**
+
+- **Stay.** Play a full session in each mode on its own. A defense player should find a worthwhile next fight or upgrade without being sent on a hero errand. Check for equivalent goals in all four modes.
+- **Switch.** Leave at a pending choice, play elsewhere, close the app and resume. Check the original position, HP, energy, choices and rewards. No reroll or duplicate payment. Test with both active runs present and the two idle activities earning.
+- **Find the action.** Show readable labels and tappable scenery. Progress cues must work with motion disabled. Back and Town should leave control with the player. Roll and other actions stay inside the activity the player picked.
+- **Audit gates.** The existing campaign's GO prompts, Market Research check and cross-faction caps need separate review. Replace steering in the redesign. Flag any rule that stalls a preferred activity. One candidate is a local route to essential progress with a faster route through another mode. Exact unlocks, saves and balance still need design and testing.
 
 ### 13.2 Competition is opt-in
 
@@ -929,7 +943,7 @@ The following topics should be discussed incrementally. Do not force every quest
 | Q-02 | Dungeon defense strategy | Favor a run-based monster roguelite; will an optional lightweight hybrid offer sufficient value? How do monsters, traps and run upgrades influence raids without compulsory construction? |
 | Q-03 | Guild depth | How many simultaneous Guild parties should unlock? How should checkpoints, repeat limits and tactics editing work? |
 | Q-04 | Hero expeditions | Solo hero, small party or hero with companions; how many impactful build decisions occur in 30 days? |
-| Q-05 | Progression structure | Shared world map is agreed; how do region discovery, independent mode difficulty and cross-faction unlocks work? |
+| Q-05 | Progression structure | How can a player keep making progress in their chosen mode when Market Research or a cross-faction cap would otherwise block them? How do regions and difficulty unlock? |
 | Q-06 | Enterprise exchange | Direct escalating Gold exchange, Treasury Notes, entitlement model or hybrid; what resets and what persists? |
 | Q-07 | Resource taxonomy | Soul income and reincarnation costs, uses for Gems and Bones, which candidates can be combined or eliminated? |
 | Q-08 | Recruitment | Named-character unlock paths, random hires, guarantees, specialties, duplication and assignment rules. |
@@ -979,6 +993,7 @@ Next Enterprise review compares the [two ownership options](ENTERPRISE.md#absorb
 | 0.17 | 2026-12-28 | Repository snapshot recording DA-049 and DA-050. |
 | 0.18 | 2026-12-29 | Added DA-051 through DA-053. Recorded hybrid operations, regional subsidiaries and NPC competition with Goodwill connections. Linked proposed catalog, Cinderpeak acquisition example and staged engineering plan. |
 | 0.19 | 2026-12-29 | Tommy chose DA-054. Players can absorb an acquired rival or retain its brand as a subsidiary. Added a proposed comparison and test cases for both paths. |
+| 0.20 | 2026-12-29 | Tommy approved DA-055. Players navigate through the world and choose whether to focus, switch or resume. Updated Q-05 and added playtest cases. The earlier GO and rotation plan is superseded for the redesign. |
 
 ### Update template
 

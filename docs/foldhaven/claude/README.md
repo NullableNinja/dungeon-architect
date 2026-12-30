@@ -2,6 +2,12 @@
 
 **Design handoff · 29 December 2026 · Internal story spoilers**
 
+## Player choice in Town
+
+[DA-055 · approved direction](../DESIGN.md#player-choice-in-town) replaces the universal GO button and recommended activity in the redesign. Each destination opens its own activity. Let the player repeat it for the entire session or switch and return. Story order does not dictate play order.
+
+For integration review, try leaving a mutation offer open, taking a hero trip and coming back to exactly the same offer. Check Market Research and level caps for forced switching. The route around those gates is still open. Preserve production behavior and saves until integration is scoped.
+
 ## Sprite review • current direction
 
 [Art package for Claude](../art/cast/README.md) · [Review poses](https://nullableninja.github.io/dungeon-architect/wireframes/enterprise/cast/index.html#dr01/idle) · [100 creature studies](https://nullableninja.github.io/dungeon-architect/wireframes/enterprise/cast/bestiary.html)

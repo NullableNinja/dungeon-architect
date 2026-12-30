@@ -16092,3 +16092,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261229-codex-foldhaven-download-001 -->
 ### 20261229-codex-foldhaven-download-001 — Publish Foldhaven art downloads
 - 2026-12-29 • Codex on codex/foldhaven-review-1228. Added [three previews and 16 sprite archives](docs/foldhaven/art/cast/README.md#download-the-sprites) for Claude and Tommy. All 910 unique exports match the manifest. Art review only. Two werewolves still need edge cleanup. [Verification](worklogs/codex/20261229-codex-foldhaven-download-001.md).
+
+<!-- change: 20261229-codex-world-navigation-001 -->
+### 20261229-codex-world-navigation-001 — Choose activities directly in the world
+- 2026-12-29 · Tommy approved [DA-055](docs/foldhaven/DESIGN.md#player-choice-in-town) for the redesign. Players can focus on one activity or switch and resume. Remove GO, recommended destinations and automatic alternation from the design. The order of story scenes is independent of play order.
+- Codex · codex/foldhaven-review-1228 · Design register and Claude handoff only. [Review checks](worklogs/codex/20261229-codex-world-navigation-001.md) cover the decision, links and scope. Claude still needs to assess cross-faction gates and test switching. No gameplay, save or Pages changes.
