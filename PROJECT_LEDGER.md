@@ -16097,3 +16097,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261229-codex-world-navigation-001 — Choose activities directly in the world
 - 2026-12-29 · Tommy approved [DA-055](docs/foldhaven/DESIGN.md#player-choice-in-town) for the redesign. Players can focus on one activity or switch and resume. Remove GO, recommended destinations and automatic alternation from the design. The order of story scenes is independent of play order.
 - Codex · codex/foldhaven-review-1228 · Design register and Claude handoff only. [Review checks](worklogs/codex/20261229-codex-world-navigation-001.md) cover the decision, links and scope. Claude still needs to assess cross-faction gates and test switching. No gameplay, save or Pages changes.
+
+<!-- change: 20261229-codex-story-guidance-001 -->
+### 20261229-codex-story-guidance-001 — Let the story guide how players spend their time
+- 2026-12-29 · [DA-056](docs/foldhaven/DESIGN.md#how-the-story-guides-play) records Tommy’s direction. The story draws players toward goals. They can happily spend a session upgrading while the plot waits. Keep DA-055. The chapter example illustrates pacing and leaves the story and chapter count open.
+- Codex · codex/foldhaven-review-1228 · [Verification](worklogs/codex/20261229-codex-story-guidance-001.md) covers the design register, review guide, Claude handoff and change records. Test player motivation later. No changes to story files, game or Pages.

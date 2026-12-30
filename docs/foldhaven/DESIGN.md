@@ -1,6 +1,6 @@
 # Dungeon Architect — Living Game Design
 
-**Revision:** 0.20 · 2026-12-29<br>
+**Revision:** 0.21 · 2026-12-29<br>
 **Status:** Active creative redevelopment; not a production implementation specification
 **Working title:** Dungeon Architect (rename under consideration; no replacement selected)<br>
 **Product owner and final design authority:** Tommy<br>
@@ -9,7 +9,7 @@
 
 > This document establishes our current creative direction and records the decisions, proposals and unresolved questions that will shape Dungeon Architect. It is intentionally editable. Agreement on a direction is not approval of a particular formula, content quantity, feature schedule or implementation.
 
-**Repository design snapshot.** Future direction for discussion alongside the current shipped game. [Start here](README.md) for the integration boundary and [story treatment](STORY.md) for the proposed resolution of DA-018. See [Dungeon Enterprise](ENTERPRISE.md) for the proposed competition and acquisition rules. DA-051 through DA-054 cover Enterprise. [DA-055](#player-choice-in-town) covers navigation and player choice.
+**Repository design snapshot.** Future direction for discussion alongside the current shipped game. [Start here](README.md) for the integration boundary and [story treatment](STORY.md) for the proposed resolution of DA-018. See [Dungeon Enterprise](ENTERPRISE.md) for the proposed competition and acquisition rules. DA-051 through DA-054 cover Enterprise. [DA-055](#player-choice-in-town) covers navigation and player choice. [DA-056](#how-the-story-guides-play) explains how the story guides that choice.
 
 ## 1. Vision
 
@@ -106,6 +106,7 @@ Do not silently promote a proposal to an agreed decision. Record changes in the 
 | DA-053 | AGREED DIRECTION | NPC corporations compete for local market share. Some rivals have hidden ties to Goodwill. Explore acquiring competitors. Market rules, ownership transfers, prices, exact story clues and rival identities remain proposals. |
 | DA-054 | AGREED | When acquiring a competitor, the player chooses absorption for immediate economic benefits or a branded subsidiary for longer-term strategic benefits. The exact benefits, timing and ability to reorganize later remain open. |
 | DA-055 | AGREED | Navigate through the world. Players choose what to grind, stay in one mode or switch and resume. No universal GO button, recommended activity or forced rotation. See [Player choice in Town](#player-choice-in-town). |
+| DA-056 | AGREED DIRECTION | [The story shapes where players invest time](#how-the-story-guides-play). They can follow a lead or spend a whole session upgrading for the pleasure of it. The story can wait. |
 
 ## 3. The gameplay ecosystem
 
@@ -716,6 +717,18 @@ Daily, weekly, monthly and seasonal rotations are possible, not requirements. Ev
 - **Find the action.** Show readable labels and tappable scenery. Progress cues must work with motion disabled. Back and Town should leave control with the player. Roll and other actions stay inside the activity the player picked.
 - **Audit gates.** The existing campaign's GO prompts, Market Research check and cross-faction caps need separate review. Replace steering in the redesign. Flag any rule that stalls a preferred activity. One candidate is a local route to essential progress with a faster route through another mode. Exact unlocks, saves and balance still need design and testing.
 
+#### How the story guides play
+
+**DA-056 · Tommy’s direction.** Give the player a reason to care about a person, place or problem. Let that interest draw them into an activity. A chapter can give a particular dungeon, hero or business a new purpose. DA-055 still leaves the player in charge of what they do next.
+
+**Example using the existing opening.** The monsters call for help. Someone shuts the gate. A player curious about those boots overhead may spend the evening with the heroes to understand why. Another may stay underground training the crew. A third may spend the entire session buying upgrades because watching the numbers climb feels good. All three are successful sessions.
+
+Let the player set the story aside without losing their place, access to unlocked activities or ordinary rewards. When they return, the scene or a character can remind them what mattered. The player may still need to pursue a particular story objective to learn what happens next. Unrelated grinding need not advance the plot.
+
+**For playtesting.** After the scene, ask what players wanted to do and why. Could someone who ignored the lead still enjoy an evening of upgrades? When they returned, did they remember what they wanted to find out? A rising number alone can be a good reason to keep playing.
+
+The eight-chapter example illustrates how a change of perspective might redirect interest. Chapter count, plot, scene order and unlock conditions remain separate decisions.
+
 ### 13.2 Competition is opt-in
 
 Optional leaderboards, challenge modes and other forms of competition may appeal to players who want them. They must not become the default progression treadmill or a prerequisite for essential equipment, staff or major story content. Design fair scoring and access rules; examine every proposed purchase, paid convenience and time gate for competitive effects.
@@ -950,7 +963,7 @@ The following topics should be discussed incrementally. Do not force every quest
 | Q-09 | Equipment | Final rarity name above Mythic, faction ratio, shared ownership, merge requirements and crafting tiers. |
 | Q-10 | Long-term progression | Prestige behavior for enterprise and adventure systems; optional competition and achievable milestone structure. |
 | Q-11 | Special events | Choose a small set with distinct gameplay, fair reward limits and flexible windows. |
-| Q-12 | Narrative framing agreed / detailed story deferred | Develop the narrator, alternating perspectives and optional story pacing for two hybrid protagonists. Detailed plot, named characters, lore and arcs remain deferred. |
+| Q-12 | Narrative framing agreed / detailed story deferred | How can a story beat make players want to spend time in a particular activity? What makes it easy to return after a long detour? Plot and exact chapter structure remain open. |
 | Q-13 | Own-dungeon raids (deferred) | Isolated experiment only if the independent economies and difficulty curves work first. |
 | Q-14 | Project title | Explore a replacement name once the identity of the broader dual-faction game is clear. Keep the working title and repository unchanged for now. |
 | Q-15 | Protagonists and combat roster | Hybrid protagonists are approved; what customization is offered, and how do repeatable runs use collectible characters, squads or commander companions? |
@@ -994,6 +1007,7 @@ Next Enterprise review compares the [two ownership options](ENTERPRISE.md#absorb
 | 0.18 | 2026-12-29 | Added DA-051 through DA-053. Recorded hybrid operations, regional subsidiaries and NPC competition with Goodwill connections. Linked proposed catalog, Cinderpeak acquisition example and staged engineering plan. |
 | 0.19 | 2026-12-29 | Tommy chose DA-054. Players can absorb an acquired rival or retain its brand as a subsidiary. Added a proposed comparison and test cases for both paths. |
 | 0.20 | 2026-12-29 | Tommy approved DA-055. Players navigate through the world and choose whether to focus, switch or resume. Updated Q-05 and added playtest cases. The earlier GO and rotation plan is superseded for the redesign. |
+| 0.21 | 2026-12-29 | DA-056 records how the story guides player interest alongside DA-055. Tommy clarified that grinding for its own sake is a satisfying session. Updated Q-12. No story rewrite or fixed chapter count. |
 
 ### Update template
 

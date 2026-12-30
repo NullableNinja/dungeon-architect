@@ -4,6 +4,8 @@
 
 [DA-055](DESIGN.md#player-choice-in-town) supersedes the earlier GO and rotation plan for the redesign. Enter activities directly through the illustrated world. The player decides where to spend the session and when to switch or resume. The existing demos predate this decision.
 
+[DA-056](DESIGN.md#how-the-story-guides-play) gives the story a guiding role. A player may follow a lead straight away or spend the evening enjoying upgrades and come back later. The chapter example leaves the story treatment open.
+
 ## Sprite review • current direction
 
 [Art package for Claude](art/cast/README.md) · [Review poses](https://nullableninja.github.io/dungeon-architect/wireframes/enterprise/cast/index.html#dr01/idle) · [100 creature studies](https://nullableninja.github.io/dungeon-architect/wireframes/enterprise/cast/bestiary.html)
@@ -41,7 +43,7 @@ The review pages use session memory, separate sample balances and scripted resul
 
 ## Reading order for Claude and Codex
 
-1. [Living design 0.20](DESIGN.md) carries forward Tommy's 0.16 snapshot and eight original art sheets. DA-049 retires weapon overlays. DA-050 records tone and tutorial villain. It is a redesign reference alongside the current release. Preserve existing game rules, public build and saves pending scope approval.
+1. [Living design 0.21](DESIGN.md) carries forward Tommy's 0.16 snapshot and eight original art sheets. DA-049 retires weapon overlays. DA-050 records tone and tutorial villain. It is a redesign reference alongside the current release. Preserve existing game rules, public build and saves pending scope approval.
 2. [Story treatment](STORY.md) covers Foldhaven, the cast, corporate ownership, three campaigns, ten regions, clues and ending. [Three bells](HOLLOWBELL.md) is the first paired script and continuity test. Internal spoilers. Treat drafts as proposals. Preserve existing IDs for Pip the Slime and Kit the Thief.
 3. Claude's suggested first slice after approval is one region, four routes, a single active defense session and a read-only Chronicle replay. Reuse existing state and navigation contracts. Keep prototype currency and timers out of runtime.
 4. Codex should map existing save fields before proposing additions. Check resume mid-choice, one-time rewards across perspectives, guild dispatch snapshots, no duplicated income, inventory stats after swaps and no equipment layers on puppets. Recheck slow and fast battle playback, reduced motion and Android Back.

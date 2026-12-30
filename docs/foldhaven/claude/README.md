@@ -8,6 +8,12 @@
 
 For integration review, try leaving a mutation offer open, taking a hero trip and coming back to exactly the same offer. Check Market Research and level caps for forced switching. The route around those gates is still open. Preserve production behavior and saves until integration is scoped.
 
+## How the story guides play
+
+[DA-056](../DESIGN.md#how-the-story-guides-play) explains what draws players to a destination. Let a story beat give them a reason to spend time there. For example, hearing the gate slam from below might make them curious enough to follow the heroes. They can also spend the evening upgrading one monster just because they enjoy it.
+
+Test both paths. Does the scene make someone want to investigate without a recommendation prompt? Can someone ignore it, keep their ordinary progress and return later to a story they still care about? Preserve the distinction between advancing the plot and progressing in a chosen activity. The eight-chapter example leaves the existing story, chapter count and trigger rules open.
+
 ## Sprite review • current direction
 
 [Art package for Claude](../art/cast/README.md) · [Review poses](https://nullableninja.github.io/dungeon-architect/wireframes/enterprise/cast/index.html#dr01/idle) · [100 creature studies](https://nullableninja.github.io/dungeon-architect/wireframes/enterprise/cast/bestiary.html)
