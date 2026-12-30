@@ -1,0 +1,98 @@
+@font-face{font-family:Fraunces;src:url(assets/fraunces.woff);font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(assets/nunito.woff);font-weight:700;font-display:swap}
+:root{--proof-height:22px;color-scheme:dark;--gold:#ffcf71;--cream:#fff1cd;--ink:#332038;--mint:#89f4b3;--serif:Fraunces,Georgia,serif;--top:calc(66px + var(--proof-height) + env(safe-area-inset-top));--weave:repeating-linear-gradient(135deg,#fff1c405 0 1px,transparent 1px 5px),repeating-linear-gradient(45deg,#02000c0c 0 1px,transparent 1px 4px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--cream);font:700 16px/1.35 Nunito,system-ui,sans-serif;background:#20162b}
+body.still *,body.still *:before,body.still *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+button{cursor:pointer;font:inherit;color:inherit;border:0;background:none;padding:0;user-select:none}
+button:disabled{cursor:default}
+button,a{touch-action:manipulation}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);line-height:1.1}
+[hidden]{display:none!important}
+img{user-select:none;-webkit-user-drag:none}
+:focus-visible{outline:3px solid #7df9ff;outline-offset:2px}
+#pf-top{position:sticky;top:0;display:flex;align-items:center;height:var(--top);padding:calc(var(--proof-height) + env(safe-area-inset-top)) clamp(14px,2.1vw,50px) 0;gap:14px;z-index:1100;background:var(--weave),linear-gradient(#3d2b4b,#24182f 85%,#33213b);box-shadow:0 3px 0 #301f29,0 6px 14px #170b2e77;border-bottom:3px solid #be8852}
+#pf-top:after,.pf-bar:after{position:absolute;bottom:4px;left:0;right:0;content:"";border-top:1px dashed #ffcd8488;pointer-events:none}
+#pf-top h1{font-size:clamp(20px,2vw,30px);letter-spacing:-.5px;text-shadow:0 3px #180d22}
+#pf-top .pf-emblem,#pf-home img{width:54px;height:50px;object-fit:contain;filter:drop-shadow(0 3px 3px #140a24)}
+#pf-home{display:flex;gap:8px;align-items:center;color:#ffe096;text-decoration:none;border-right:1px dashed #dbac71;padding-right:18px;line-height:1;min-height:44px}
+#pf-top a:hover,#pf-top button:hover,.pf-button:hover{filter:brightness(1.13)}
+.pf-tools{display:flex;gap:10px;margin-left:auto;align-items:center}
+#pf-top .pf-tools button,.pf-bar button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;min-width:44px;border-radius:13px;background:linear-gradient(#594061,#342342);border:1px solid #997261;box-shadow:0 3px #130c1b,inset 0 1px #c5938266;color:#ffe1a3}
+#pf-top svg{height:22px;width:22px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2;fill:none}
+#pf-top button#pf-flask{padding:0 12px;color:#bffff7;position:relative}
+#pf-top #pf-flask svg{color:#6ff4d9}
+#pf-top #pf-flask.pf-testing{background:linear-gradient(#166563,#114c47)}
+#pf-top button#pf-wallet{background:#180f25;gap:7px;padding:0 18px 0 6px;color:var(--gold);font:700 20px/1 var(--serif);border-radius:24px 11px 11px 24px;box-shadow:inset 0 2px 6px #07020f8a,0 1px #966849}
+#pf-wallet img{height:39px;width:39px;object-fit:contain;margin-left:-12px;filter:drop-shadow(0px 3px 2px #100819)}
+body:has(#pf-dialog[open]){overflow:hidden}
+#pf-dialog{width:min(500px,calc(100vw - 24px));max-width:none;max-height:90dvh;background:var(--weave),linear-gradient(#483556,#23172f);color:var(--cream);border:3px solid #c79459;border-radius:22px;overflow:hidden;padding:0;box-shadow:inset 0 0 0 3px #2b173f,0 0 0 3px #170f21,0 22px 55px #17082399}
+#pf-dialog[open]{display:flex;flex-direction:column}
+#pf-dialog::backdrop{background:#100727b5;backdrop-filter:blur(4px)}
+.pf-bar{position:relative;display:flex;align-items:center;justify-content:space-between;padding:10px 14px 14px 21px;background:linear-gradient(#634665,#40274c);box-shadow:0 2px #1b0e20}
+.pf-bar h2{color:#ffdf95;font:700 clamp(20px,5vw,26px) var(--serif);text-shadow:0 2px #211127}
+.pf-bar button{font-size:26px;line-height:1;min-width:40px;min-height:40px;border-radius:50%}
+#pf-show,.pf-card{display:flex;flex-direction:column;gap:13px;padding:17px}
+#pf-show{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a47462 transparent}
+#pf-show>*{flex:none}
+#pf-show p{font:700 16px/1.38 Nunito,sans-serif;color:#e6d9e9}
+#pf-show h3{font:700 20px/1.15 var(--serif);color:#ffe0a9}
+#pf-show .pf-fine{font-size:14px;text-align:center;color:#dac5d7}
+.pf-card{background:#1a0d2b77;border:1px solid #816081;box-shadow:inset 0 3px 8px #1a0d3099;gap:9px;border-radius:14px;padding:14px}
+.pf-row,.pf-row b,.pf-flex,.pf-mini{display:flex;align-items:center;gap:10px}
+.pf-row{justify-content:space-between}.pf-row b{color:#ffda8d;text-align:right}.pf-row span{color:#e2d5e5}
+.pf-button{display:flex;justify-content:center;align-items:center;gap:5px;text-decoration:none;text-align:center;line-height:1.16;font-size:16px;min-height:46px;padding:9px 8px;border:2px solid #492935;border-radius:12px;color:#472018;box-shadow:inset 0 2px #fff1ab,0 3px #7e4728,0 4px #33151f;background:linear-gradient(#fcdc86,#ec9a36);transition:transform .12s}
+.pf-button.pf-muted{background:linear-gradient(#745884,#453354);box-shadow:inset 0 1px #ab829b,0 3px #1a1227;color:var(--cream);border-color:#281733}
+.pf-button.pf-positive{background:linear-gradient(#28b386,#137052);color:#fff9d3;text-shadow:0 1px #044c39;box-shadow:inset 0 2px #85e7a3,0 3px #124d39,0 4px #352536}
+.pf-button:active,#pf-top button:active{transform:translateY(2px)}
+.pf-avatar{width:74px;height:74px;object-fit:contain;filter:drop-shadow(0 3px 3px #100c1d88)}
+.pf-mini .pf-avatar{width:54px;height:54px}
+.pf-coin{height:22px;width:22px;object-fit:contain}
+.pf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+.pf-good{color:var(--mint)}
+#pf-note{width:100%;min-height:150px;border:2px solid #d7a15f;border-radius:12px;font:inherit;color:var(--ink);background:#fff4d6;padding:12px}
+#pf-toast,#pf-notice{position:fixed;left:50%;bottom:max(12svh,64px);translate:-50% 0;width:max-content;max-width:95vw;padding:12px 18px;border-radius:14px;background:#1b142cf5;border:2px solid #c89b66;text-align:center;color:#ffedb8;box-shadow:0 5px 16px #130f26aa;pointer-events:none;z-index:3000;font-size:16px}
+#pf-notice{position:absolute;bottom:10px;max-width:90%}
+@media(max-width:740px){
+ :root{--top:calc(56px + var(--proof-height) + env(safe-area-inset-top))}
+ #pf-top{gap:8px;padding-inline:10px}
+ #pf-top h1{font-size:19px}
+ #pf-top .pf-emblem{width:38px;height:42px}
+ #pf-home{padding:0;gap:0;min-width:44px;font-size:11px;flex-direction:column;border:0}
+ #pf-home img{width:36px;height:32px}
+ #pf-top .pf-tools{gap:6px}
+ #pf-top .pf-tools button{min-height:38px;min-width:38px;border-radius:11px}
+ #pf-top button#pf-flask{padding:0}
+ #pf-flask span{display:none}
+ #pf-top #pf-flask.pf-testing:after{position:absolute;font-size:9px;padding:1px 4px;border-radius:5px;color:#fff1ce;content:"TEST";bottom:-4px;background:#136555;letter-spacing:1px}
+ #pf-top button#pf-wallet{font-size:17px;padding:0 9px;gap:3px}
+ #pf-wallet img{height:29px;width:29px}
+ #pf-show,.pf-card{padding:13px}
+}
+@media(max-width:470px){
+ #pf-top h1{font-size:18px;line-height:1;max-width:8em}
+ #pf-top{padding-inline:6px 9px;gap:6px}
+ #pf-top .pf-tools button{min-width:36px}
+ #pf-top .pf-tools{gap:5px}
+ #pf-top svg{height:20px;width:20px}
+ #pf-top #pf-wallet{font-size:16px}
+ #pf-wallet img{height:25px;width:25px}
+ #pf-show .pf-mini p{font-size:13px}
+ .pf-mini .pf-avatar{width:40px}
+}
+@media(max-width:357px){#pf-top h1{font-size:16px}#pf-top button#pf-wallet{font-size:14px;padding-right:6px}}
+
+
+/* Paper bases keep each fighter grounded on the two rows of the battle stage. */
+.df-cast{position:relative;isolation:isolate}
+.gu-puppet::after,.df-cast::before{content:"";position:absolute;bottom:-.5%;left:50%;translate:-50% 0;z-index:-2;width:81%;height:clamp(10px,2.1svh,19px);border-radius:50%;background:radial-gradient(ellipse,#20132699 25%,transparent 70%),var(--weave),linear-gradient(#85c7cb,#338397);border:1px solid #ffdf99;box-shadow:0 3px #23536b,0 5px 0 #492536,0 6px 8px #1f0e2bbb}
+.df-opponents .df-cast::before,.gu-enemy .gu-puppet::after{background:radial-gradient(ellipse,#35162d99 25%,transparent 70%),var(--weave),linear-gradient(#ffb989,#be6046);box-shadow:0 3px #9e413a,0 5px 0 #452233,0 6px 8px #1f0e2bbb}
+.df-cast::before{width:68%;bottom:2%}
+
+
+.proof-flag{
+ position:absolute;inset:env(safe-area-inset-top) 0 auto;height:var(--proof-height);
+ text-align:center;background:#22152c;color:#fff1cd;border-bottom:1px dashed #ce925e99;
+ font:700 12px/21px Nunito,system-ui,sans-serif;letter-spacing:.25px;pointer-events:none
+}
+.proof-flag strong{color:#ffcf71;letter-spacing:.8px;text-transform:uppercase;font-size:11px}

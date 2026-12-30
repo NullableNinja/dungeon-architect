@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#20172e">
+<meta name="description" content="Run a paper-cut dungeon business, hire curious creatures and build an empire. Proof of concept for testing only.">
+<title>Dungeon Enterprise · Dungeon Architect · Proof of concept</title>
+<link rel="icon" href="assets/icon-0.webp">
+<link rel="preload" as="image" href="assets/scene0.webp">
+<link rel="stylesheet" href="world.css">
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<div id="app">
+<header>
+<div class="proof-flag"><strong>Proof of concept</strong> · For testing only</div>
+  <div class="brand"><a class="company-world" href="index.html" aria-label="World map"><img src="assets/icon-2.webp" alt=""><span>World</span></a><h1>Dungeon <em>Enterprise</em></h1></div>
+  <button class="wallet" data-do="books" aria-label="Revenue breakdown"><img src="assets/icon-4.webp" alt=""><span><strong id="cash">64</strong><small id="income">+0 / sec</small></span><i data-icon="chart"></i></button>
+  <div class="tools"><button id="time" class="tool" aria-label="Time speed" data-do="speed"><i data-icon="speed"></i><b id="speed">1×</b></button><button class="tool lab" data-do="lab" aria-label="Test Lab"><i data-icon="lab"></i><b>Test Lab</b></button><button class="tool" data-do="settings" aria-label="Settings and help"><i data-icon="gear"></i></button></div>
+</header>
+<main>
+  <section id="world" aria-label="Business district">
+    <div id="pan">
+      <div id="street"><img id="scene" fetchpriority="high" src="assets/scene0.webp" alt="Shops in a glowing mushroom cavern" draggable="false"><div id="lights"></div><div id="passers" aria-hidden="true"></div><div id="doors"></div><div id="crew"></div></div>
+    </div>
+    <div class="region"><button data-do="prev" aria-label="Previous region"><i data-icon="left"></i></button><button data-do="regions" id="regionTitle">Moss Hollow</button><button data-do="next" aria-label="Next region"><i data-icon="right"></i></button></div>
+    <div id="markers"></div>
+  </section>
+  <section id="deck" aria-label="Business upgrades">
+    <div class="rail"><h2 id="decktitle">Businesses</h2><div class="rule"></div><div class="quantity"><b>Buy</b><div id="amounts" role="group" aria-label="Upgrade quantity"><button data-do="qty:1">×1</button><button data-do="qty:10">×10</button><button data-do="qty:100">×100</button><button data-do="qty:max">Max</button></div></div></div>
+    <div id="shops"></div>
+  </section>
+</main>
+<nav aria-label="Enterprise">
+<button data-do="home" class="active"><img src="assets/icon-1.webp" alt=""><span>Businesses</span></button>
+<button data-do="bosses"><img src="assets/cast/rg01-idle.webp" alt=""><span>Supervisors</span><b id="hireAlert" hidden></b></button>
+<button data-do="regions"><img src="assets/icon-2.webp" alt=""><span>Regions</span><b id="regionAlert" hidden></b></button>
+<button data-do="market"><img src="assets/icon-5.webp" alt=""><span>Market</span></button>
+<button data-do="invest"><img src="assets/cast/sl10-idle.webp" alt=""><span>Investors</span><b id="offerAlert" hidden></b></button>
+</nav>
+</div>
+<dialog id="modal" aria-labelledby="sheetTitle"><div class="sheetHead"><button data-do="back" id="back" class="round" aria-label="Go back"><i data-icon="left"></i></button><h2 id="sheetTitle"></h2><button data-do="close" class="round" aria-label="Close window"><i data-icon="close"></i></button></div><div id="sheet"></div><div id="receipt" role="status" hidden></div></dialog>
+<div id="toast" role="status" hidden></div><div id="sparks"></div>
+<noscript>Enable JavaScript to run this playtest.</noscript>
+</body></html>

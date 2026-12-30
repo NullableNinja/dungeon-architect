@@ -1,0 +1,8 @@
+{
+  "name": "dungeon-architect-four-mode-proof-of-concept",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node tests/proof.cjs && node tests/account.cjs && node tests/defense.test.cjs && node tests/economy.cjs && node tests/guild.test.cjs && node tests/hero.test.cjs && node tests/switch.cjs"
+  }
+}

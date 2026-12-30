@@ -16058,3 +16058,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v03613-live-001 — v0.36.13 verified live
 - Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.13 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 8629a7e4 (bundle index-C8s1mRTX.js) after 80 s. Live phone smoke: 135 passed .
+
+<!-- change: 20261230-codex-four-modes-poc-001 -->
+### 20261230-codex-four-modes-poc-001 — Four-mode proof of concept for evaluation only
+
+- 2026-12-30 (America/Chicago) · POC-4 · Codex · codex/poc-four-modes-1230 · assigned by Tommy for GitHub publication. The isolated [four-mode test](proofs-of-concept/four-modes/README.md) is an experiment. Tommy retains all design decisions. Claude should use the approved design records for implementation.
+- Scope covers the standalone prototype, the [work log](worklogs/codex/20261230-codex-four-modes-poc-001.md) and this entry. All five entry pages carry a testing notice. The 40 checks cover gameplay, isolation, labels and assets. The original game, its saves and the design review in PR #179 remain independent. Status is ready for review only. Physical device testing and design approval remain open.
