@@ -16102,3 +16102,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261229-codex-story-guidance-001 — Let the story guide how players spend their time
 - 2026-12-29 · [DA-056](docs/foldhaven/DESIGN.md#how-the-story-guides-play) records Tommy’s direction. The story draws players toward goals. They can happily spend a session upgrading while the plot waits. Keep DA-055. The chapter example illustrates pacing and leaves the story and chapter count open.
 - Codex · codex/foldhaven-review-1228 · [Verification](worklogs/codex/20261229-codex-story-guidance-001.md) covers the design register, review guide, Claude handoff and change records. Test player motivation later. No changes to story files, game or Pages.
+
+<!-- change: 20261229-codex-core-scope-001 -->
+### 20261229-codex-core-scope-001 — Keep the four core modes first
+- 2026-12-29 · Tommy deferred standalone minigames and their progression to a possible future expansion. [DA-057](docs/foldhaven/DESIGN.md#expansion-ideas-only) clarifies DA-019. Ordinary board and encounter rewards remain available within the four modes.
+- Codex · codex/foldhaven-review-1228 · Design register and handoff updated. [Checks](worklogs/codex/20261229-codex-core-scope-001.md) cover scope, decision IDs and links. No changes to game code, saves, assets or Pages. The core modes still need playtesting.

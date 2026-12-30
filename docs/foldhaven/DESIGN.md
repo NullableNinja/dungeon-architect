@@ -1,6 +1,6 @@
 # Dungeon Architect — Living Game Design
 
-**Revision:** 0.21 · 2026-12-29<br>
+**Revision:** 0.22 · 2026-12-29<br>
 **Status:** Active creative redevelopment; not a production implementation specification
 **Working title:** Dungeon Architect (rename under consideration; no replacement selected)<br>
 **Product owner and final design authority:** Tommy<br>
@@ -12,6 +12,8 @@
 **Repository design snapshot.** Future direction for discussion alongside the current shipped game. [Start here](README.md) for the integration boundary and [story treatment](STORY.md) for the proposed resolution of DA-018. See [Dungeon Enterprise](ENTERPRISE.md) for the proposed competition and acquisition rules. DA-051 through DA-054 cover Enterprise. [DA-055](#player-choice-in-town) covers navigation and player choice. [DA-056](#how-the-story-guides-play) explains how the story guides that choice.
 
 ## 1. Vision
+
+**Current scope.** Focus on Dungeon Defense, Hero Expeditions, Dungeon Enterprise and the Adventurer’s Guild. [DA-057](#expansion-ideas-only) defers standalone minigames to a possible later expansion.
 
 Dungeon Architect is an original, mobile-first, paper-craft fantasy game in which the player develops **both sides of the conflict between heroes and monsters**. The player builds profitable dungeon operations, defends against adventurers, develops heroes, embarks on roguelite expeditions and manages an adventurer's guild.
 
@@ -69,7 +71,7 @@ Do not silently promote a proposal to an agreed decision. Record changes in the 
 | DA-016 | DEFERRED | Sending player-owned heroes into player-owned dungeons, live PvP and UGC dungeon raids. No economic or combat system should rely on these features. |
 | DA-017 | AGREED | Paper-craft remains fundamental; broaden the visual world beyond dull corporate office imagery. |
 | DA-018 | DEFERRED | Detailed story, lore, character arcs and in-world explanation of the dual-sided premise will be explored separately. The broad viewpoint concept may be explored now (DA-023) without fixing canon. |
-| DA-019 | AGREED | Special board spaces and rotating, optional minigame events can generate additional rewards. |
+| DA-019 | AGREED | Special board spaces and events within the four modes can grant rewards. DA-057 defers separate minigames. |
 | DA-020 | AGREED | One interconnected fantasy world and shared world map; regions can introduce coherent content across all four modes and shared systems. Exact unlock conditions remain open. |
 | DA-021 | OPEN — leaning roguelite | Move away from permanent architectural dungeon construction as a primary mechanic. Favor a monster board roguelite with run-based builds; a lightweight hybrid remains under consideration. Do not assume room placement or construction is required, and do not delete existing implementation yet. |
 | DA-022 | OPEN | Consider renaming Dungeon Architect to reflect the broader dual-faction world and four gameplay modes. No final title, branding, or repository rename is approved. |
@@ -107,6 +109,7 @@ Do not silently promote a proposal to an agreed decision. Record changes in the 
 | DA-054 | AGREED | When acquiring a competitor, the player chooses absorption for immediate economic benefits or a branded subsidiary for longer-term strategic benefits. The exact benefits, timing and ability to reorganize later remain open. |
 | DA-055 | AGREED | Navigate through the world. Players choose what to grind, stay in one mode or switch and resume. No universal GO button, recommended activity or forced rotation. See [Player choice in Town](#player-choice-in-town). |
 | DA-056 | AGREED DIRECTION | [The story shapes where players invest time](#how-the-story-guides-play). They can follow a lead or spend a whole session upgrading for the pleasure of it. The story can wait. |
+| DA-057 | DEFERRED | [Standalone minigames and individual progression](#expansion-ideas-only) are expansion ideas only. Keep the current game independent of them. |
 
 ## 3. The gameplay ecosystem
 
@@ -675,9 +678,13 @@ Track affordability, time to meaningful upgrades, resource accumulation, surplus
 
 ## 12. Optional special events and minigames
 
-Special spaces, run accomplishments or other participation can contribute to optional rotating events. These provide variety and additional rewards without replacing the four main modes.
+A board landing can still offer a choice, a surprise encounter or a reward inside the current run. Resolve it with the existing rules. Players should be able to enjoy and progress through all four modes without opening a separate game.
 
-Working event concepts:
+### Expansion ideas only
+
+**DA-057 · Deferred.** Save the idea of minigames with their own levels, collections and mastery for a possible future expansion. The earlier concepts below are reference notes. Leave their screens, art, currencies, locations and links to Enterprise out of current work. No core reward, achievement or story beat should depend on them. There is no scheduled expansion.
+
+Earlier ideas for later consideration:
 
 - Goblin Pachinko — drop an earned token into a fantasy prize apparatus.
 - Mimic Jackpot — a playful randomized treasure reveal using earned non-purchasable event tokens.
@@ -814,7 +821,7 @@ Retire the taped grip study and all runtime weapon overlays, including in attack
 | Enterprise markets | Region, industry, local rival and brand IDs, customer orders, gates, capacity, deal valuation, receipt, staff and evidence references. See [proposed contracts](ENTERPRISE_PLAN.md#proposed-data-and-command-boundaries). |
 | Guild missions | Party constraints, scenario/floor configuration, duration or completion conditions, risk profile, reward tables, repeat/offline eligibility. |
 | Resources | Stable resource IDs, display metadata, provenance, precision, source/sink rules, limits, eligibility and exchange rules. |
-| Events and minigames | Schedule/availability, entry rules, earned-token routes, reward limits, objectives, content assets and eligibility. |
+| Events within an existing mode | Trigger, eligibility, choices and rewards. Separate minigame systems are deferred under DA-057. |
 | Progression | Milestone definitions, unlock conditions, dependencies, reward grants and any difficulty or tier rules. |
 
 Store definitions in versioned, schema-validated catalogs or equivalent data sources. Keep engine behavior reusable across definitions and separate assets, display strings and balance parameters where useful.
@@ -962,7 +969,7 @@ The following topics should be discussed incrementally. Do not force every quest
 | Q-08 | Recruitment | Named-character unlock paths, random hires, guarantees, specialties, duplication and assignment rules. |
 | Q-09 | Equipment | Final rarity name above Mythic, faction ratio, shared ownership, merge requirements and crafting tiers. |
 | Q-10 | Long-term progression | Prestige behavior for enterprise and adventure systems; optional competition and achievable milestone structure. |
-| Q-11 | Special events | Choose a small set with distinct gameplay, fair reward limits and flexible windows. |
+| Q-11 | Minigames (deferred) | Revisit only if Tommy decides to pursue an expansion. No active design or production tasks. |
 | Q-12 | Narrative framing agreed / detailed story deferred | How can a story beat make players want to spend time in a particular activity? What makes it easy to return after a long detour? Plot and exact chapter structure remain open. |
 | Q-13 | Own-dungeon raids (deferred) | Isolated experiment only if the independent economies and difficulty curves work first. |
 | Q-14 | Project title | Explore a replacement name once the identity of the broader dual-faction game is clear. Keep the working title and repository unchanged for now. |
@@ -1008,6 +1015,7 @@ Next Enterprise review compares the [two ownership options](ENTERPRISE.md#absorb
 | 0.19 | 2026-12-29 | Tommy chose DA-054. Players can absorb an acquired rival or retain its brand as a subsidiary. Added a proposed comparison and test cases for both paths. |
 | 0.20 | 2026-12-29 | Tommy approved DA-055. Players navigate through the world and choose whether to focus, switch or resume. Updated Q-05 and added playtest cases. The earlier GO and rotation plan is superseded for the redesign. |
 | 0.21 | 2026-12-29 | DA-056 records how the story guides player interest alongside DA-055. Tommy clarified that grinding for its own sake is a satisfying session. Updated Q-12. No story rewrite or fixed chapter count. |
+| 0.22 | 2026-12-29 | Tommy deferred standalone minigames and their progression to a potential expansion (DA-057). Clarified DA-019, section 12, event data and Q-11. |
 
 ### Update template
 

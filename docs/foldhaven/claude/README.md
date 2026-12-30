@@ -2,6 +2,10 @@
 
 **Design handoff · 29 December 2026 · Internal story spoilers**
 
+## Current scope
+
+Focus on Dungeon Defense, Hero Expeditions, Dungeon Enterprise and the Adventurer’s Guild. [DA-057](../DESIGN.md#expansion-ideas-only) reserves standalone minigames for a possible future expansion. Leave their screens, art, currencies and progression hooks out of current work. Test the four modes without any dependency on them.
+
 ## Player choice in Town
 
 [DA-055 · approved direction](../DESIGN.md#player-choice-in-town) replaces the universal GO button and recommended activity in the redesign. Each destination opens its own activity. Let the player repeat it for the entire session or switch and return. Story order does not dictate play order.

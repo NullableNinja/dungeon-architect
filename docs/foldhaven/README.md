@@ -1,5 +1,9 @@
 # Foldhaven • Wireframe D • Test only
 
+## Current scope
+
+Focus on Dungeon Defense, Hero Expeditions, Dungeon Enterprise and the Adventurer’s Guild. [DA-057](DESIGN.md#expansion-ideas-only) reserves standalone minigames for a possible future expansion.
+
 ## Player choice in Town
 
 [DA-055](DESIGN.md#player-choice-in-town) supersedes the earlier GO and rotation plan for the redesign. Enter activities directly through the illustrated world. The player decides where to spend the session and when to switch or resume. The existing demos predate this decision.
@@ -43,7 +47,7 @@ The review pages use session memory, separate sample balances and scripted resul
 
 ## Reading order for Claude and Codex
 
-1. [Living design 0.21](DESIGN.md) carries forward Tommy's 0.16 snapshot and eight original art sheets. DA-049 retires weapon overlays. DA-050 records tone and tutorial villain. It is a redesign reference alongside the current release. Preserve existing game rules, public build and saves pending scope approval.
+1. [Living design 0.22](DESIGN.md) carries forward Tommy's 0.16 snapshot and eight original art sheets. DA-049 retires weapon overlays. DA-050 records tone and tutorial villain. It is a redesign reference alongside the current release. Preserve existing game rules, public build and saves pending scope approval.
 2. [Story treatment](STORY.md) covers Foldhaven, the cast, corporate ownership, three campaigns, ten regions, clues and ending. [Three bells](HOLLOWBELL.md) is the first paired script and continuity test. Internal spoilers. Treat drafts as proposals. Preserve existing IDs for Pip the Slime and Kit the Thief.
 3. Claude's suggested first slice after approval is one region, four routes, a single active defense session and a read-only Chronicle replay. Reuse existing state and navigation contracts. Keep prototype currency and timers out of runtime.
 4. Codex should map existing save fields before proposing additions. Check resume mid-choice, one-time rewards across perspectives, guild dispatch snapshots, no duplicated income, inventory stats after swaps and no equipment layers on puppets. Recheck slow and fast battle playback, reduced motion and Android Back.
