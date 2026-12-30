@@ -1,6 +1,6 @@
 # Dungeon Architect — Living Game Design
 
-**Revision:** 0.22 · 2026-12-29<br>
+**Revision:** 0.23 · 2026-12-29<br>
 **Status:** Active creative redevelopment; not a production implementation specification
 **Working title:** Dungeon Architect (rename under consideration; no replacement selected)<br>
 **Product owner and final design authority:** Tommy<br>
@@ -12,6 +12,8 @@
 **Repository design snapshot.** Future direction for discussion alongside the current shipped game. [Start here](README.md) for the integration boundary and [story treatment](STORY.md) for the proposed resolution of DA-018. See [Dungeon Enterprise](ENTERPRISE.md) for the proposed competition and acquisition rules. DA-051 through DA-054 cover Enterprise. [DA-055](#player-choice-in-town) covers navigation and player choice. [DA-056](#how-the-story-guides-play) explains how the story guides that choice.
 
 ## 1. Vision
+
+**Read first.** [Gameplay and economy for Claude](claude/GAMEPLAY_AND_ECONOMY.md) walks through the four modes, shared progression, optional transfers and sample balances. All world, company, character and region names in draft material are placeholders. Use roles for gameplay decisions and keep technical identifiers separate from display names. The project title remains open.
 
 **Current scope.** Focus on Dungeon Defense, Hero Expeditions, Dungeon Enterprise and the Adventurer’s Guild. [DA-057](#expansion-ideas-only) defers standalone minigames to a possible later expansion.
 
@@ -76,7 +78,7 @@ Do not silently promote a proposal to an agreed decision. Record changes in the 
 | DA-021 | OPEN — leaning roguelite | Move away from permanent architectural dungeon construction as a primary mechanic. Favor a monster board roguelite with run-based builds; a lightweight hybrid remains under consideration. Do not assume room placement or construction is required, and do not delete existing implementation yet. |
 | DA-022 | OPEN | Consider renaming Dungeon Architect to reflect the broader dual-faction world and four gameplay modes. No final title, branding, or repository rename is approved. |
 | DA-023 | AGREED | A third-party observer/narrator follows two primary playable protagonists, one hero and one monster, with the story alternating perspectives across a shared world, including retelling shared events from both sides. Exact narrator, character identities, narrative cadence and story/gameplay details remain open. |
-| DA-024 | AGREED | The commander travels the board with selected companions and temporary reinforcements. Monster mutations, evolving boards and escalating lap invasions shape the run. Test party size and health persistence before final tuning. |
+| DA-024 | AGREED | The commander travels the board with selected companions and temporary reinforcements. Monster mutations, evolving boards and escalating lap invasions shape the run. Party size needs testing. DA-039 governs health persistence. |
 | DA-025 | AGREED | Hybrid protagonists: two authored leads with distinctive established identities and personalities, combined with player customization of their presentation, equipment and combat builds. Exact appearance options, identity naming, and mechanical customization remain open. This approval is about the protagonists, not dungeon construction. |
 | DA-026 | AGREED | Named characters form a recurring ensemble of companions, rivals, operational specialists, regional characters and shared-world figures. They have optional personal stories and meaningful roster roles where appropriate. Exact cast structure and acquisition rules await design approval. |
 | DA-027 | AGREED | Hero job system. Specific unlocks and mastery rewards remain open. |
@@ -105,7 +107,7 @@ Do not silently promote a proposal to an agreed decision. Record changes in the 
 | DA-050 | AGREED | Dark corporate fantasy with a sincere emotional core. The friendly tutorial guide is the final villain. Tell shared events monster first, then hero. Exact pacing, names and resolution remain proposed. |
 | DA-051 | AGREED | Hybrid Dungeon Enterprise. Each business can earn independently. Supply chains, specialized staff, synergies and automation reward deeper management. |
 | DA-052 | AGREED | Corporate headquarters and regional subsidiaries. One parent company expands into distinctive local operations. Avoid repeating routine management at every branch. |
-| DA-053 | AGREED DIRECTION | NPC corporations compete for local market share. Some rivals have hidden ties to Goodwill. Explore acquiring competitors. Market rules, ownership transfers, prices, exact story clues and rival identities remain proposals. |
+| DA-053 | AGREED DIRECTION | NPC corporations compete for local market share. Some rivals have hidden ties to the same corporate network. Explore acquiring competitors. Market rules, ownership transfers, prices, exact story clues and rival identities remain proposals. |
 | DA-054 | AGREED | When acquiring a competitor, the player chooses absorption for immediate economic benefits or a branded subsidiary for longer-term strategic benefits. The exact benefits, timing and ability to reorganize later remain open. |
 | DA-055 | AGREED | Navigate through the world. Players choose what to grind, stay in one mode or switch and resume. No universal GO button, recommended activity or forced rotation. See [Player choice in Town](#player-choice-in-town). |
 | DA-056 | AGREED DIRECTION | [The story shapes where players invest time](#how-the-story-guides-play). They can follow a lead or spend a whole session upgrading for the pleasure of it. The story can wait. |
@@ -316,11 +318,11 @@ The test must measure *combined* adventure Gold from enterprise conversion, hero
 
 ### 5.4 Regional competition and acquisitions
 
-**AGREED DIRECTION • DA-053.** NPC firms compete in local markets. Some connect to Goodwill's hidden network. Explore gaining share through play and buying competitors. Competition should respect offline play, story order and the independence of all four modes.
+**AGREED DIRECTION • DA-053.** NPC firms compete in local markets. Some have hidden ties to the same network. Explore gaining share through play and buying competitors. Competition should respect offline play, story order and the independence of all four modes.
 
 **AGREED • DA-054.** Give the player the choice to absorb an acquisition into the parent business or keep its brand operating as a subsidiary. See the [Lowchimney comparison](ENTERPRISE.md#absorb-or-keep-the-brand) for a proposed way to show the tradeoff on the deed.
 
-**PROPOSED.** Start with one Cinderpeak market. Earn customer orders, meet rival-specific conditions and review a local acquisition paid from Enterprise Revenue. A player can achieve full coverage through organic expansion. Keep existing ladder rewards and the game's Investor Buyout separate. Read the [market rules and worked example](ENTERPRISE.md) and [implementation plan](ENTERPRISE_PLAN.md). All numbers, requirements, proposed firms and evidence are provisional. Wireframe D's single wallet remains a demo shortcut.
+**PROPOSED.** Start with one regional market. Earn customer orders, meet rival-specific conditions and review a local acquisition paid from Enterprise Revenue. A player can achieve full coverage through organic expansion. Keep existing ladder rewards and the game's Investor Buyout separate. Read the [market rules and worked example](ENTERPRISE.md) and [implementation plan](ENTERPRISE_PLAN.md). All numbers, requirements, proposed firms and evidence are provisional. Wireframe D's single wallet remains a demo shortcut.
 
 ## 6. Hero side — Hero Expeditions
 
@@ -379,7 +381,7 @@ Ability data must model triggers, effects, targets, cooldowns or round intervals
 
 ### 6.4 Permanent training and job mastery
 
-The first prototype gives each stat ten upgrades per cycle in any order. Each purchase improves that stat immediately. Completing all three tracks awards a substantial stat boost once, then resets only the counters. The final cycle also promotes the hero. Preserve training through job changes. Offer bulk upgrades with a cost preview.
+The first prototype gives each training track ten upgrades per cycle in any order. Each purchase improves that stat immediately. Completing all three tracks awards a substantial stat boost once, then resets only the counters. The final cycle also promotes the hero. Preserve training through job changes. Offer bulk upgrades with a cost preview.
 
 | Current rank | Cycles | Upgrades this rank | Cumulative on promotion |
 |---|---:|---:|---:|
@@ -400,7 +402,7 @@ Hero training applies to every hero. Monster enhancement applies to every monste
 
 Outside active runs, switch freely among unlocked jobs or forms. Preserve identity, personal level and accumulated mastery. A form changes appearance, stats, active skills, passives and affinities. Keep each named character recognizable across forms. Named heroes can have signature jobs and named monsters can have exclusive evolutionary branches alongside standard paths.
 
-Species trees include multiple branches and secret discoveries. A slime might follow Fire into Magma or Infernal, Water into Frost or Abyssal, Toxic into Plague or Corrosive, or King into Emperor or Divine. Sentient Pudding is an illustrative secret. Sir Squishworth III could keep his crown, mustache and monocle through an exclusive royal line ending in His Royal Gelatinousness. These examples illustrate design range without committing the art team to every variant.
+Species trees include multiple branches and secret discoveries. A slime might follow Fire into Magma or Infernal, Water into Frost or Abyssal, Toxic into Plague or Corrosive, or King into Emperor or Divine. A secret royal evolution could retain the recruit’s crown, mustache and monocle across several forms. These examples illustrate design range without committing the art team to every variant.
 
 Unlock conditions can include levels, materials, regional achievements, status applications, party challenges, mastery, business milestones and hidden feats. Provide alternative routes for essential progression. Mastery lets the player equip a limited selection of earned traits across forms or jobs. For example, a Toxic Slime could inherit fire resistance. Test one slot first. Decide which signature skills stay exclusive and how duplicate effects stack.
 
@@ -462,7 +464,7 @@ Regional dungeons belong to the shared world map. Return to a region for distinc
 
 **Mobile test.** Reuse one combat viewer, party editor, results panel and dungeon simulation. Prototype one region and two ten-floor endless blocks with existing units before authoring further bosses. Check identical rewards online and offline for equal actions and elapsed time, safe resume during a wipe and no duplicate first-clear rewards. Test the Guild’s total Gold alongside enterprise conversion before enabling parallel parties.
 
-## 8. Cross### 7.5 Combat tactics (approved system, proposed interaction details)
+### 7.5 Combat tactics (approved system, proposed interaction details)
 
 Each adventurer has an ordered list of conditions, targets and actions. A player can start with Balanced, Aggressive, Defensive, Boss Hunter, Treasure Hunter, Experience Farming or Survival, then edit a copy. Use touch-friendly rows with move up/down, enable, duplicate and test controls. A preview explains which rule will fire against a sample encounter. Keep basic presets available from the start.
 
@@ -600,7 +602,7 @@ Candidate acquisition routes: rotating hiring hall, earned contracts, guild miss
 
 Potential differentiators include species/class, role, rarity, growth pattern, abilities, specialization, traits, personality, equipment, promotion and assignment compatibility. Prioritize a readable set of meaningful differences rather than arbitrary stat inflation.
 
-Example operational hire: **Gribble Goldtooth** (illustrative placeholder), a frugal goblin supervisor specializing in mining. Example hero hire: **Bramble Stoneboot** (illustrative placeholder), a reckless dwarf with treasure-discovery and trap-resistance specialties. Neither is approved character canon.
+A mining supervisor could reduce production costs. A treasure hunter could detect caches and resist traps. Both are examples of roles, with names and identities still open.
 
 **OPEN:** Roster size, promotion and duplicate systems, persistence and progression of named characters, recruitment pricing and guarantees, hiring refresh rules, staff capacity, collection incentives and assignment constraints.
 
@@ -641,7 +643,7 @@ For continuity and scalable authoring, use stable character IDs, role/region tag
 |---|---|---|---|
 | Gold | AGREED | Active runs, bounded enterprise conversion, guild rewards and events | Common purchases, upgrades and shared services |
 | Enterprise Revenue | AGREED | Monster businesses and applicable salvage | Reinvestment, business upgrades, eligible supervisors and exchange |
-| Gems | AGREED for reincarnation | Potential earnable rewards and optional purchases if monetization is later approved | Premium resource; cosmetic and non-power benefits are the safest baseline |
+| Gems | AGREED resource, uses open | Potential earnable rewards and optional purchases if monetization is later approved | Premium resource; cosmetic and non-power benefits are the safest baseline |
 | Souls | AGREED for reincarnation | Boss victories, rare encounters, prestige or suitable milestones | Optional individual reincarnation for either faction |
 | Bones | PROPOSED | Monster raids, monster salvage and appropriate encounters | Monster equipment, traps or monster crafting recipes |
 | Crafting materials | AGREED direction | Loot, salvage, missions, crafting collection | Equipment levels, grades, recipes and optional defenses as appropriate |
@@ -768,33 +770,33 @@ Tommy prefers Stitched Squares from the hybrid comparison. Use clipped square co
 
 Start with familiar RPG silhouettes. Reserve unusual designs like the teapot golem for named characters with story arcs. Keep hands empty. Companions may stand separately at the feet.
 
-Each sheet reads left to right. Rows one and three show neutral poses. The row below each shows combat poses. Names and designs are provisional. Before production, align feet, check costume continuity and test tiny bats and slimes alongside large ogres and bosses.
+Each sheet reads left to right. Rows one and three show neutral poses. The row below each shows combat poses. The captions identify roles for art review. Names and designs are provisional. Before production, align feet, check costume continuity and test tiny bats and slimes alongside large ogres and bosses.
 
 #### Heroes 1
 
-- Top pair — Nell the Knight, Flint the Warrior, Jun the Ranger, Odo the Monk, Bea the White Mage.
-- Bottom pair — Kit the Thief, Soleil the Paladin, Bram the Berserker, Iris the Black Mage, Reed the Bard.
+- Top pair — Knight, Warrior, Ranger, Monk, White Mage.
+- Bottom pair — Thief, Paladin, Berserker, Black Mage, Bard.
 
 ![Heroes1 pose study](art/Heroes1.png)
 
 #### Heroes 2
 
-- Top pair — Mae the Samurai, Pax the Summoner, Tilda the Lancer, Finn the Ice Mage, Rue the Ninja.
-- Bottom pair — Otto the Gunner, Zia the Dancer, Moss the Druid, Cleo the Duelist, Sol the Spellblade.
+- Top pair — Samurai, Summoner, Lancer, Ice Mage, Ninja.
+- Bottom pair — Gunner, Dancer, Druid, Duelist, Spellblade.
 
 ![Heroes2 pose study](art/Heroes2.png)
 
 #### Monsters 1
 
-- Top pair — Pip the Slime, Mox the Goblin, Rattle the Skeleton, Grusk the Orc, Cinder the Dragon.
-- Bottom pair — Soot the Bat, Crumb the Mimic, Hex the Necromancer, Brutus the Ogre, Tor the Stone Golem.
+- Top pair — Slime, Goblin, Skeleton, Orc, Dragon.
+- Bottom pair — Bat, Mimic, Necromancer, Ogre, Stone Golem.
 
 ![Monsters1 pose study](art/Monsters1.png)
 
 #### Monsters 2
 
-- Top pair — Wick the Imp, Silk the Spider, Rot the Zombie, Fang the Werewolf, Horn the Minotaur.
-- Bottom pair — Wisp the Ghost, Vex the Kobold, Vlad the Vampire, Nyx the Lich, Malgor the Demon Lord.
+- Top pair — Imp, Spider, Zombie, Werewolf, Minotaur.
+- Bottom pair — Ghost, Kobold, Vampire, Lich, Demon Lord.
 
 ![Monsters2 pose study](art/Monsters2.png)
 
@@ -1016,6 +1018,7 @@ Next Enterprise review compares the [two ownership options](ENTERPRISE.md#absorb
 | 0.20 | 2026-12-29 | Tommy approved DA-055. Players navigate through the world and choose whether to focus, switch or resume. Updated Q-05 and added playtest cases. The earlier GO and rotation plan is superseded for the redesign. |
 | 0.21 | 2026-12-29 | DA-056 records how the story guides player interest alongside DA-055. Tommy clarified that grinding for its own sake is a satisfying session. Updated Q-12. No story rewrite or fixed chapter count. |
 | 0.22 | 2026-12-29 | Tommy deferred standalone minigames and their progression to a potential expansion (DA-057). Clarified DA-019, section 12, event data and Q-11. |
+| 0.23 | 2026-12-29 | Linked the four-mode handoff and replaced draft character labels with roles in the gameplay reference. World and cast names remain provisional. Repaired the tactics heading and corrected the Gems row to match DA-033. All decision statuses are unchanged. |
 
 ### Update template
 

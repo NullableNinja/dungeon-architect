@@ -16107,3 +16107,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261229-codex-core-scope-001 — Keep the four core modes first
 - 2026-12-29 · Tommy deferred standalone minigames and their progression to a possible future expansion. [DA-057](docs/foldhaven/DESIGN.md#expansion-ideas-only) clarifies DA-019. Ordinary board and encounter rewards remain available within the four modes.
 - Codex · codex/foldhaven-review-1228 · Design register and handoff updated. [Checks](worklogs/codex/20261229-codex-core-scope-001.md) cover scope, decision IDs and links. No changes to game code, saves, assets or Pages. The core modes still need playtesting.
+
+<!-- change: 20261229-codex-mode-handoff-001 -->
+### 20261229-codex-mode-handoff-001 — Four modes, shared progression and separate business accounts
+- 2026-12-29 · Tommy clarified that world and character names remain unsettled and asked for detail on gameplay and economic connections. Codex on codex/foldhaven-review-1228 · [Claude’s handoff](docs/foldhaven/claude/README.md) and [play and economy guide](docs/foldhaven/claude/GAMEPLAY_AND_ECONOMY.md). The examples are test cases. Existing decision statuses stand.
+- Design 0.23 corrects the Gems row to match DA-033 and restores the tactics heading. [Checks and limits](worklogs/codex/20261229-codex-mode-handoff-001.md) cover the documents and example arithmetic. Balance, gates and integration still need review. No game, story, artwork, identifier, save or Pages changes.
