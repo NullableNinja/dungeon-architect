@@ -1,8 +1,10 @@
 # Claude handoff · Four modes and one shared economy
 
-**Start with [one Dungeon Defense shift](GAMEPLAY_AND_ECONOMY.md#first-playable-shift).** Tommy approved the [scope of all four modes](GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) and [eight priorities](../DESIGN.md#15-development-strategy--next-steps-not-release-commitments). The [register](../DESIGN.md#21-decision-register) records decisions. Use [EXPANSIONS.md](../EXPANSIONS.md) to park ideas. Earlier studies are reference material. Preserve existing saves, game code and live releases while reviewing integration.
+**Immediate playtest · [Dungeon Enterprise](GAMEPLAY_AND_ECONOMY.md#dungeon-enterprise).** Tommy requested this standalone prototype first to identify gaps. Keep the live game and its saves separate.
 
-**Order for Claude.** Defense board → Hero Expedition → Enterprise with investors → Guild party → shared progression → world and story → regional competition and acquisitions → content and balance. Art can progress in parallel. Discuss the first fork, invasion and end-of-shift payout with Tommy before fixing numbers.
+**Integration begins with [one Dungeon Defense shift](GAMEPLAY_AND_ECONOMY.md#first-playable-shift).** Tommy approved the [scope of all four modes](GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) and [eight priorities](../DESIGN.md#15-development-strategy--next-steps-not-release-commitments). The [register](../DESIGN.md#21-decision-register) records decisions. Use [EXPANSIONS.md](../EXPANSIONS.md) to park ideas. Earlier studies are reference material. Preserve existing saves, game code and live releases while reviewing integration.
+
+**Order for Claude.** Defense board → Hero Expedition → Enterprise with investors → Guild party → shared progression → world and story → regional competition and acquisitions → content and balance. Art can progress in parallel. Use [DA-067](../DESIGN.md#hybrid-movement) for forks. Movement abilities, gate behavior and end-of-shift payouts still need review.
 
 **Use roles in gameplay work.** The title, setting, place names, company names, cast names and story examples are provisional. A directory, illustration or prototype label does not settle any of them. Keep existing asset, content and save IDs stable. Use editable display text for the commander, adventurer, party, supervisor and local rival. The story draft can change without changing any of the rules below.
 

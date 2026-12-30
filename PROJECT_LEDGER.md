@@ -16127,3 +16127,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261229-codex-scope-lock-001 — Approved four-mode scope, build order and deferred work
 - 2026-12-29 · Tommy accepted the four-mode review and eight priorities. Codex · codex/foldhaven-review-1228 · [Design 0.26](docs/foldhaven/DESIGN.md#21-decision-register), [Claude handoff](docs/foldhaven/claude/README.md) and [expansion register](docs/foldhaven/EXPANSIONS.md). Start with one complete Defense shift. Investors precede rival acquisitions. Each previously agreed investor boundary remains in force.
 - Design scope approved. Implementation, tuning, delivery dates and publishing remain separate. The [checks](worklogs/codex/20261229-codex-scope-lock-001.md) cover approval language, sequencing and deferred concepts. No runtime, asset, save or Pages changes.
+
+<!-- change: 20261229-codex-defense-movement-001 -->
+### 20261229-codex-defense-movement-001 — Hybrid movement in Dungeon Defense
+- 2026-12-29 · Tommy approved [DA-067](docs/foldhaven/DESIGN.md#hybrid-movement). Dice govern routine travel. Auto Roll pauses at forks, both landing spaces are visible, and the chosen route uses the remaining steps. Earned movement abilities are uncommon. The ability list and gate behavior remain open.
+- Codex · codex/foldhaven-review-1228 · Design register, overview and Claude handoff. Tommy requested a [standalone Enterprise playtest](docs/foldhaven/claude/GAMEPLAY_AND_ECONOMY.md#dungeon-enterprise) first. Preserve DA-066 for integration. [Checks](worklogs/codex/20261229-codex-defense-movement-001.md) cover documentation only. No live changes.

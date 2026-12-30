@@ -12,7 +12,7 @@ Focus on Dungeon Defense, Hero Expeditions, Dungeon Enterprise and the Adventure
 
 **[Approved four-mode scope](claude/GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review)** · [Build order](DESIGN.md#15-development-strategy--next-steps-not-release-commitments) · [Expansion register](EXPANSIONS.md)
 
-Tommy approved DA-061–066. Start with [one full Defense shift](claude/GAMEPLAY_AND_ECONOMY.md#first-playable-shift). DA-059 and DA-060 keep investor prestige ahead of market competition. Only businesses restart. Preserve all three other modes.
+Tommy requested an isolated [Dungeon Enterprise playtest](claude/GAMEPLAY_AND_ECONOMY.md#dungeon-enterprise) first. The integration order still begins with [one Defense shift](claude/GAMEPLAY_AND_ECONOMY.md#first-playable-shift) using [Option D movement](DESIGN.md#hybrid-movement). DA-059 and DA-060 keep investor prestige ahead of market competition. Only businesses restart. Preserve all three other modes.
 
 ## Player choice in Town
 
@@ -59,7 +59,7 @@ The review pages use session memory, separate sample balances and scripted resul
 
 ## Reading order for Claude and Codex
 
-1. [Living design 0.26](DESIGN.md) carries forward Tommy's 0.16 snapshot and eight original art sheets. DA-049 retires weapon overlays. DA-050 records tone and tutorial villain. It is a redesign reference alongside the current release. Preserve existing game rules, public build and saves pending scope approval.
+1. [Living design 0.27](DESIGN.md) carries forward Tommy's 0.16 snapshot and eight original art sheets. DA-049 retires weapon overlays. DA-050 records tone and tutorial villain. It is a redesign reference alongside the current release. Preserve existing game rules, public build and saves pending scope approval.
 2. [Story treatment](STORY.md) explores one possible setting, cast and sequence of events. [Three bells](HOLLOWBELL.md) is the first paired script and continuity test. Internal spoilers. Treat drafts as proposals. Preserve existing character IDs across renames.
 3. Review [the four modes and their economy](claude/GAMEPLAY_AND_ECONOMY.md) before choosing an integration scope. Keep prototype currency and timers out of runtime.
 4. Codex should map existing save fields before proposing additions. Check resume mid-choice, one-time rewards across perspectives, guild dispatch snapshots, no duplicated income, inventory stats after swaps and no equipment layers on puppets. Recheck slow and fast battle playback, reduced motion and Android Back.

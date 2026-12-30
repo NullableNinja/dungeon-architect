@@ -12,7 +12,9 @@ One player runs both sides of a dungeon company. On defense, the player wants a 
 
 **Approved by Tommy · 29 December 2026.** [DA-061–066](../DESIGN.md#21-decision-register) establish the four loops, the simplifications and [build order](../DESIGN.md#15-development-strategy--next-steps-not-release-commitments). Core features may arrive in stages. The [expansion register](../EXPANSIONS.md) holds work outside this scope. Retain earlier demos and calculations as reference. Numerical examples, test settings and release timing remain open.
 
-**First priority** is [one complete board](#first-playable-shift). Then build the single-traveler trip, Enterprise through its first investor restart, and one Guild party. Connect shared progression, integrate world and story, then expand into regional rivalries. Add content and balance the four modes before revisiting expansions.
+**Immediate standalone playtest.** Start with [Dungeon Enterprise](#dungeon-enterprise) to find gaps in the economy and controls. Isolate its progress from the live game. The integration order stays unchanged.
+
+**First integration priority** is [one complete board](#first-playable-shift). Then build the single-traveler trip, Enterprise through its first investor restart, and one Guild party. Connect shared progression, integrate world and story, then expand into regional rivalries. Add content and balance the four modes before revisiting expansions.
 
 ### Dungeon Defense · Read the board
 
@@ -78,7 +80,7 @@ The story gives the player a reason to move. No other activity should be an erra
 **Agreed · DA-002, 024, 035, 039, 041, 048.** Play a monster commander traveling a changing dungeon board. Keep the stitched tiles, animated die, party and actual battles in view. The tension comes from carrying damage into the next encounter while improving the crew for a stronger invasion.
 
 1. **Prepare.** Choose a region, commander, eligible companions and gear. Show the objective, the next invasion and what a clear earns. A resumed shift returns to its exact tile or unresolved choice.
-2. **Roll.** Animate the die, follow the commander space by space and reveal forks before movement commits to a branch. Resolve the landing once. Quick rewards can appear on the tile. Use a choice only when the outcome is meaningfully different.
+2. **Roll.** Animate the die and follow the commander. At a fork, show the remaining steps and exact landing tile for each route. Spend only the remaining steps on the chosen path. Resolve the landing once. Quick rewards can appear on the tile. Use a choice only when the outcome is meaningfully different.
 3. **Adapt.** A landing can trigger a raid, recovery, loot, a mutation or temporary help. Pause Auto Roll for a fork or build choice. Keep the crew strip visible so current injuries inform the decision.
 4. **Defend.** At the end of a lap, show the invading party and resolve automatic combat. Explain the decisive effect. On survival, change the board visibly and preview the next invasion. Only winning the final invasion advances the stage.
 5. **Settle.** Separate permanent loot, experience and discoveries from shift-only mutations and temporary reinforcements. Keep earned rewards after defeat. Offer another shift, a return to Town or inspection of the last fight. Existing recruits survive.
@@ -87,17 +89,20 @@ The story gives the player a reason to move. No other activity should be an erra
 
 **What pays off next time.** A stronger monster from training or evolution can survive the same opening fight with more HP. Extra HP makes the risky branch attractive next shift. A temporary mutation alone cannot improve the next shift.
 
-**Test values.** Two companions, up to three temporary reinforcements and five laps are adjustable examples. Party limits, temporary effects, movement and salvage amounts await review. Permanent construction is deferred. [Defense details](../DESIGN.md#411-monster-shift-prototype)
+**Test values.** Two companions, up to three temporary reinforcements and five laps are adjustable examples. Party limits, temporary effects, movement abilities and salvage amounts await review. Permanent construction is deferred. [Defense details](../DESIGN.md#411-monster-shift-prototype)
 
 ### First playable shift
 
 **Goal.** In about 15 minutes a player can start, see a die move a commander across a stitched board, make a choice that changes a battle, face an invasion and keep something worth using next time. Show the world in motion. Keep routine pickups on the board and the next invasion visible. Let the player resume even halfway through a choice.
 
-**Next discussion with Tommy · proposed movement rule.** A roll of five brings the commander to a fork after two spaces. Pause Auto Roll with three steps left. Show where each branch would land. One path ends at a sanctuary and the other at a retaliation mutation. Tap the route, spend the remaining three steps and resolve the landing once. No extra roll. Test the decision at 38% HP and again at full HP. If the same route always wins, revisit the tradeoff.
+**Approved · [DA-067, Option D](../DESIGN.md#hybrid-movement).** Most rolls resolve automatically. Pause Auto Roll for a fork, preview each exact landing and spend the remaining movement after the player chooses. Earned ways to influence a roll should be uncommon.
+
+**Example.** A roll of five brings the commander to a fork after two spaces. Pause Auto Roll with three steps left. Show where each branch would land. One path ends at a sanctuary and the other at a retaliation mutation. Tap the route, spend the remaining three steps and resolve the landing once. No extra roll. Test the decision at 38% HP and again at full HP. If the same route always wins, revisit the tradeoff.
 
 | Still open | What to compare |
 |---|---|
-| Movement and the invasion gate | Preview exact landings or only visible hazards? If a roll crosses the gate, stop there or carry extra steps after battle? |
+| Movement abilities | Which effects add a real decision? Try a reroll or a one-space adjustment. The effects, timing and frequency are open. |
+| Invasion gate | If a roll crosses the gate, stop there or carry extra steps after battle? |
 | Pacing and recovery | How many laps, fights and meaningful choices fit a short shift? Can an injured crew recover without a lucky roll? |
 | Permanent reward | What improvement can a player afford after a loss? Preserve loot on defeat and reserve stage advancement for winning the last invasion. |
 
@@ -305,4 +310,4 @@ Run the following as reproducible playtests after integration is authorized. Cap
 | Economy | Reconcile the two worked examples. Try the no-switch route. An arbitrarily large Revenue balance cannot buy a combat upgrade directly. |
 | Phone readability | At 320, 390 and 430 CSS pixels wide, check tap reach, enlarged text, reduced motion, Back, pending choices and results. Confirm clarity on a physical phone before sign-off. |
 
-**Next decisions for Tommy.** Begin with the [first playable shift](#first-playable-shift). Settle fork and gate movement, lap pacing and the reward for a failed defense. Treat trial values as adjustable. The [later ideas](../EXPANSIONS.md) do not block this board.
+**Next decisions for Tommy.** For the [first playable shift](#first-playable-shift), settle movement abilities, gate crossings, lap pacing and the reward for a failed defense. Treat trial values as adjustable. The [later ideas](../EXPANSIONS.md) do not block this board.

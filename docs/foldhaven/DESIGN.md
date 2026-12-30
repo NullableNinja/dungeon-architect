@@ -1,6 +1,6 @@
 # Dungeon Architect — Living Game Design
 
-**Revision:** 0.26 · 2026-12-29<br>
+**Revision:** 0.27 · 2026-12-29<br>
 **Status:** Active creative redevelopment; not a production implementation specification
 **Working title:** Dungeon Architect (rename under consideration; no replacement selected)<br>
 **Product owner and final design authority:** Tommy<br>
@@ -15,7 +15,7 @@
 
 **Read first.** [Gameplay and economy for Claude](claude/GAMEPLAY_AND_ECONOMY.md) walks through the four modes, shared progression, optional transfers and sample balances. All world, company, character and region names in draft material are placeholders. Use roles for gameplay decisions and keep technical identifiers separate from display names. The project title remains open.
 
-**Approved scope · 29 December 2026.** Start with the [eight priorities and four playable loops](claude/GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review). DA-061 through DA-066 govern the redesign wherever older explorations suggest extra features. The [expansion register](EXPANSIONS.md) preserves deferred ideas. Exact prices, prototype counts, story specifics and release dates remain open.
+**Approved scope · 29 December 2026.** Start with the [eight priorities and four playable loops](claude/GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review). DA-061 through DA-067 govern the redesign wherever older explorations suggest extra features. The [expansion register](EXPANSIONS.md) preserves deferred ideas. Exact prices, prototype counts, story specifics and release dates remain open.
 
 Dungeon Architect is an original, mobile-first, paper-craft fantasy game in which the player develops **both sides of the conflict between heroes and monsters**. The player builds profitable dungeon operations, defends against adventurers, develops heroes, embarks on roguelite expeditions and manages an adventurer's guild.
 
@@ -121,6 +121,7 @@ Do not silently promote a proposal to an agreed decision. Record changes in the 
 | DA-064 | AGREED | [Guild](claude/GAMEPLAY_AND_ECONOMY.md#adventurers-guild) begins with one four-person party, presets and optional full tactics editing. Keep regional routes, endless descent and offline battles. Defer parallel parties, departments, extensive assignments and automated salvage. |
 | DA-065 | AGREED | [Shared progression](claude/GAMEPLAY_AND_ECONOMY.md#what-to-share) uses the world, dual story, equipment, discoveries, Blacksmith and faction training. Keep reincarnation for later in core. Simplify recipes, avoid extra currencies and compulsory cross-mode tasks. |
 | DA-066 | AGREED | Use the [eight priorities](#15-development-strategy--next-steps-not-release-commitments) in order. Keep the [expansion register](EXPANSIONS.md) separate. Product scope is approved. Implementation, tuning, migration and release still require their own review. |
+| DA-067 | AGREED | [Hybrid movement](#hybrid-movement) for Dungeon Defense. Use dice for routine movement, a choice of visible landings at forks and occasional earned abilities to influence movement. Pause Auto Roll for the decision. |
 
 ## 3. The gameplay ecosystem
 
@@ -213,6 +214,12 @@ A representative loop:
 6. Survive escalating raids and pursue the run objective.
 7. Resolve the run, retain earned rewards and reinvest in permanent progression.
 
+#### Hybrid movement
+
+**DA-067 · Option D.** Let most rolls resolve without intervention. When a roll reaches a fork with movement left, pause Auto Roll. Show the steps remaining and highlight the exact landing tile on each route. Let the player choose, spend the remaining steps on that path and resolve the landing once. Keep the roll and choice intact across save and resume.
+
+Earned abilities occasionally let players influence movement. A reroll, a one-space adjustment in either direction, a doubled roll, a choice between two rolls or a jump to a tile type are examples only. Decide which to use, how they are earned and how they interact with gates after testing the [basic fork](claude/GAMEPLAY_AND_ECONOMY.md#first-playable-shift).
+
 ### 4.1.1 Monster shift prototype
 
 The player selects a commander and companions from eligible owned monsters. The commander travels the board. Start testing with two companions and up to three temporary reinforcements. Check that six combatants plus summons remain readable on a phone. Reduce the cap if necessary.
@@ -257,7 +264,7 @@ Square boards can feature special corner events; other layouts should have appro
 | Portal | Transition to another legal board region. |
 | Choice | Choose among run-specific upgrades. |
 
-Not every space must require a modal, combat or decision. Include fast resolutions and visual outcomes to keep movement enjoyable. Roll and auto-roll controls, combat speed options, clear result receipts and resumable runs are desirable quality-of-life behavior; exact interaction rules remain to be specified.
+Resolve routine pickups on the board. Offer Roll and Auto Roll, combat speed controls, clear results and the option to resume. Follow DA-067 at forks.
 
 ### 4.4 Failed adventurer raids
 
@@ -951,6 +958,8 @@ Survivors carry HP and ultimate energy between encounters within a run. Save and
 
 ## 15. Development strategy — next steps, not release commitments
 
+**Immediate playtest.** Tommy requested a standalone Dungeon Enterprise prototype first to identify gaps. Keep its state separate from the live game. DA-066 still governs integration.
+
 **DA-066 · Approved order.** Use the [Claude handoff](claude/GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) for the playable boundaries and test questions. Existing releases and saves remain intact. Scope approval leaves integration and release decisions with Tommy and Claude. The team can produce art in parallel. Before implementation, map existing components and saved progress to the revised design, review migration with Claude and test economy and combat separately from the public build.
 
 | Order | Deliverable | Evidence to look for |
@@ -988,7 +997,7 @@ The following topics should be discussed incrementally. Do not force every quest
 | ID | Topic | Key question |
 |---|---|---|
 | Q-01 | Monster board fantasy | Can players read the commander, companions and summons at speed? How much recovery does persistent health need? |
-| Q-02 | Defense shift | At a fork, what does the player know, how many movement steps remain, and what ends a lap? |
+| Q-02 | Defense shift | DA-067 settles route previews and the remaining roll. Which earned movement effects should be available, how often, and what happens to extra steps at the invasion gate? |
 | Q-03 | Guild depth | How should checkpoints, repeat settings and optional tactics editing work for a single party? |
 | Q-04 | Hero expeditions | How many consequential ability choices fit one traveler’s 30 rolls? |
 | Q-05 | Progression structure | How can a player keep making progress in their chosen mode when Market Research or a cross-faction cap would otherwise block them? How do regions and difficulty unlock? |
@@ -1016,7 +1025,7 @@ These are discussion starters, not new approved requirements.
 - **Optional specialization:** Players may become enterprise enthusiasts, monster-run strategists, active adventurers or party optimizers. Cross-faction rewards should complement those identities, not invalidate them.
 - **Staff collection:** Named and procedural recruits can use the same assignment and ability engine while offering a different emotional experience. Story hooks for authored characters are reserved for the narrative discussion.
 
-Start with Q-01 and Q-02. The [ownership comparison](ENTERPRISE.md#absorb-or-keep-the-brand) and [acquisition test](ENTERPRISE_PLAN.md) belong to priority 7.
+For Defense, continue with Q-01 and Q-02. The [ownership comparison](ENTERPRISE.md#absorb-or-keep-the-brand) and [acquisition test](ENTERPRISE_PLAN.md) belong to priority 7.
 
 ## 17. Revision log
 
@@ -1048,6 +1057,7 @@ Start with Q-01 and Q-02. The [ownership comparison](ENTERPRISE.md#absorb-or-kee
 | 0.24 | 2026-12-29 | Tommy chose incremental RPG combat and exponential Enterprise growth (DA-058). Added a services proposal for the three other modes and a purchase example. Q-06 and all rates remain open. |
 | 0.25 | 2026-12-29 | Tommy retained investor prestige and confirmed that only the businesses restart (DA-059, DA-060). Updated Q-10 and Q-18. [Four-mode review](claude/GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) proposes priorities without changing earlier approvals. |
 | 0.26 | 2026-12-29 | Tommy approved the four-mode review and build order. DA-021 moves from open to agreed. DA-061–066 set boundaries for the base game. Track later concepts in [EXPANSIONS.md](EXPANSIONS.md). First discussion covers Defense movement and pacing. |
+| 0.27 | 2026-12-29 | Tommy approved hybrid Defense movement (DA-067). Updated Q-02, the fork test and the handoff. The standalone Enterprise playtest comes first. Integration order is unchanged. |
 
 ### Update template
 
