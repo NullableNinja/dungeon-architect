@@ -1,0 +1,340 @@
+/* Adventurer’s Guild — an illustrated hall, four recruits and the field below it. */
+.gu {
+ --hem:1px dashed #ffe19d61;
+ --weave:repeating-linear-gradient(126deg,#ffffff04 0 1px,transparent 1px 4px),repeating-linear-gradient(54deg,#16053209 0 1px,transparent 1px 5px);
+ --gh:clamp(67px,9svh,84px);
+ --line:#906146;--gilt:#e5b162;
+ background:var(--weave),linear-gradient(#402347,#281831 80%);
+ color:var(--cream);
+ display:flex;flex-direction:column;min-height:calc(100svh - var(--top));isolation:isolate;
+}
+.gu img{display:block;object-fit:contain;pointer-events:none;user-select:none}
+.gu button{touch-action:manipulation;cursor:pointer;user-select:none}
+.gu button:focus-visible,.gu select:focus-visible{outline:3px solid #58fff1;outline-offset:2px}
+.gu svg{display:block;width:1.28em;height:1.28em;flex:none}
+.gu .gu-btn,.gu select,.gu-job {
+ display:flex;align-items:center;justify-content:center;gap:7px;min-height:45px;
+ padding:8px 14px;border:1px solid #926477;border-radius:12px;
+ background:linear-gradient(#674578,#40274e);color:#ffe9bc;
+ box-shadow:inset 0 2px #ffffff1c,0 3px #170b1e;
+ font-size:16px;font-weight:800;line-height:1.2;
+}
+.gu select{display:block;max-width:100%;width:100%;font-family:inherit;font-weight:700;background:#291830;color:#ffefcf;border:1px solid #8c668e}
+.gu .gu-main,.gu .is-active{
+ color:#3e1b22;border:2px solid #804125;
+ background:linear-gradient(#ffe89d,#ffc653 40%,#eb9734);
+ box-shadow:inset 0 2px #fff2bc,0 3px #83401f,0 5px #190e1e
+}
+.gu .gu-main{min-height:48px;font-size:18px}
+.gu .gu-flat{border-color:#a47583}
+.gu .gu-mini{font-size:14px;min-height:39px;padding:5px 10px}
+@media(hover:hover){.gu button:hover,.gu select:hover{filter:brightness(1.15)}}
+.gu button:active{translate:0 2px}
+.gu-live{display:flex;flex-direction:column;flex:auto}
+.gu-stage{
+ position:relative;box-shadow:inset 0 5px 13px #2c081999,inset 0 -10px 24px #2111239c;
+ flex:1 0 0;min-height:clamp(315px,41svh,720px);overflow:hidden;
+ background-size:cover;background-position:center 60%;isolation:isolate
+}
+.gu-plaque,.gu-ribbon strong{
+ padding:9px 22px;
+ background:var(--weave),linear-gradient(#754269,#442340);
+ border:2px solid #f2c27e;border-radius:8px;box-shadow:0 0 0 2px #392033,0 4px 9px #301227be,inset 0 0 0 3px #471e32,inset 0 0 0 4px #ecbb7177;
+ color:var(--cream);font:700 clamp(18px,1.7vw,25px)/1.23 var(--serif);text-shadow:0 2px #2c131a;
+}
+.gu-plaque{display:none}
+.gu-lineup{
+ position:absolute;inset:21% max(4%,(100% - 1180px)/2) 6%;
+ display:grid;grid-template-columns:repeat(4, minmax(0,1fr));align-items:stretch;
+}
+.gu-lineup button{position:relative;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:3.4%;overflow:visible;min-height:0}
+.gu-lineup button::before,.gu-puppet::before{
+ content:'';width:60%;height:7%;position:absolute;bottom:max(11%,39px);
+ background:#3e190eaa;border-radius:50%;filter:blur(4px);z-index:-1
+}
+.gu-lineup img{
+ width:100%;height:81%;object-position:bottom;filter:drop-shadow(3px 5px 3px #30203560);
+ animation:guBob 2.2s var(--stagger) infinite ease-in-out alternate
+}
+.gu-lineup button:nth-child(n+3) img{scale:-1 1}
+.gu-lineup span{
+ color:#58282c;border-radius:9px;background:var(--weave),linear-gradient(#fff1cb,#f2b769);border:2px solid #6c3928;
+ font:700 clamp(16px,1.6vw,24px)/1 var(--serif);
+ box-shadow:inset 0 1px #fff3bd,0 3px #7e441f,0 4px 6px #300d1a7d;
+ padding:7px clamp(10px,1.6vw,25px);min-width:52%;text-shadow:0 1px #fff2c7;z-index:1
+}
+@keyframes guBob{to{translate:0 -1.8%}}
+.gu-dock{
+ position:relative;display:flex;flex-direction:column;gap:15px;justify-content:center;
+ padding:19px max(4%,(100% - 1110px)/2) 20px;border-top:3px solid #ca8c52;
+ background:var(--weave),linear-gradient(#472c48,#251832);box-shadow:0 -4px 10px #1c0a24ae
+}
+.gu-dock:before,.gu-nav:before{
+ content:'';position:absolute;top:5px;inset-inline:0;border-top:var(--hem);pointer-events:none
+}
+.gu-roster,.gu-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gu .gu-portrait{
+ flex-direction:column;background:#22152889;font-size:14px;color:#fff0d1;
+ box-shadow:none;border:1px solid #82576b;gap:3px;padding:8px;
+}
+.gu-portrait strong{font:700 clamp(16px,1.45vw,22px)/1 var(--serif);color:var(--gold)}
+.gu-portrait span{color:var(--mint);font-size:14px}
+.gu-meter{
+ width:100%;height:7px;display:block;box-shadow:0 1px 2px #0005,inset 0 1px 3px #130b1b88;
+ background:#28182f;border-radius:9px;overflow:hidden
+}
+.gu-portrait .gu-meter{width:80%;height:5px}
+.gu-meter i{display:block;height:100%;background:linear-gradient(#99f588,#16bb91);border-radius:10px}
+.gu-meter.gu-red i{background:linear-gradient(#ffbd70,#ec554d)}
+.gu-meter.gu-power{height:4px}
+.gu-meter.gu-power i{background:#ffe37b}
+.gu-brief,.gu-controls,.gu-cta,.gu-ledger,.gu-row,.gu-presets,.gu-portraits,.gu-head{
+ display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.gu-brief{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}
+.gu-cta .gu-main{flex:1;min-height:58px;font-size:21px}
+.gu-cta .gu-flat{min-height:58px;min-width:74px}
+.gu-job{
+ justify-content:flex-start;background:var(--weave),linear-gradient(110deg,#fff1c8,#edbc79);
+ text-align:left;gap:16px;padding:7px 15px;color:#482632;
+ border:2px solid var(--line);box-shadow:0 3px #80452c,inset 0 1px #ffffc9,0 4px 8px #19112599
+}
+.gu-job>span{display:flex;flex:1;flex-direction:column;gap:2px;font-size:14px}
+.gu-job .gu-kicker{color:#7c4334}
+.gu-job strong,.gu-image strong{font:700 clamp(21px,2vw,30px)/1.08 var(--serif)}
+.gu-job img{width:69px;height:69px;filter:drop-shadow(1px 2px 2px #200e12aa)}
+.gu-kicker{color:var(--gold);font:800 12px/1.2 Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:1.4px}
+/* Field view */
+.gu-ribbon{position:absolute;top:3%;width:100%;z-index:3;display:flex;justify-content:center;align-items:center;gap:12px}
+.gu-chip{
+ display:inline-flex;align-items:center;justify-content:center;min-height:31px;
+ border-radius:16px;padding:5px 13px;background:#24162be8;border:1px solid #96645c;box-shadow:0 2px 3px #180d2299;
+ color:#ffe2a1;font-size:14px;line-height:1.2;white-space:nowrap
+}
+.gu-field{position:absolute;inset:17% 2% 5%}
+.gu-unit{
+ position:absolute;bottom:2%;width:13.6%;height:85%;--jump:65%;
+ display:flex;flex-direction:column;justify-content:end;align-items:center
+}
+.gu-puppet{position:relative;width:100%;height:70%;display:flex;justify-content:center;isolation:isolate}
+.gu-puppet:before{bottom:-2%;width:75%}
+.gu-puppet img{width:100%;height:100%;object-position:bottom;filter:drop-shadow(1px 5px 3px #1f0d2399)}
+.gu-enemy{--jump:-65%}
+.gu-enemy img{scale:-1 1}
+.gu-pos0{left:38%}.gu-pos1{left:13%}.gu-pos2{left:.5%}.gu-pos3{left:25.5%}
+.gu-enemy.gu-pos0{left:auto;right:32%}
+.gu-enemy.gu-pos1{left:auto;right:17%}
+.gu-enemy.gu-pos2{left:auto;right:2%}
+.gu-field:has(.gu-enemy.gu-pos2) .gu-enemy.gu-pos1{right:16%}
+.gu-field:not(:has(.gu-enemy.gu-pos2)) .gu-enemy.gu-pos0{right:22%}
+.gu-field:not(:has(.gu-enemy.gu-pos2)) .gu-enemy.gu-pos1{right:5%}
+.gu-unit.gu-boss{width:21%;height:104%}
+.gu-tag{
+ width:80%;display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:7px;
+ border-radius:9px;background:#261935ed;border:1px solid #d7b475;
+ padding:4px 8px 6px;color:var(--cream);font-size:14px;line-height:1.1;
+ box-shadow:0 2px 4px #120b1bb0;z-index:2
+}
+.gu-enemy .gu-tag{border-color:#f48d77;background:#381c2cee;padding-bottom:13px}
+.gu-ready .gu-tag{background:#225047;color:#fff7b5;outline:2px solid #e4ff90}
+.gu-action{z-index:4}
+.gu-action .gu-puppet{animation:guLunge .43s ease-in-out}
+.gu-action .gu-tag{border-color:var(--gold);box-shadow:0 0 7px 3px #ffd975a8}
+@keyframes guLunge{0%{transform:translateX(0)}42%{transform:translate(var(--jump),-6%)}100%{transform:translateX(0)}}
+.gu-down .gu-puppet{filter:grayscale(1);opacity:.42;rotate:-13deg}
+.gu-down .gu-tag{opacity:.7}
+.gu-number{
+ z-index:6;position:absolute;inset:auto 0 48%;
+ color:#ffcbc1;font:800 clamp(24px,3.6vw,56px)/1 var(--serif);
+ -webkit-text-stroke:4px #341a30;paint-order:stroke fill;text-shadow:0 4px 3px #401124a9;
+ animation:guDamage .75s ease both;pointer-events:none;
+}
+.gu-plus{color:#a6ffcc}
+@keyframes guDamage{0%{opacity:0;translate:0 20px}16%,70%{opacity:1}100%{translate:0 -50px;opacity:0}}
+.gu-ticker{text-align:center;display:flex;flex-direction:column;gap:5px;min-height:58px;justify-content:center}
+.gu-ticker b{font:700 clamp(19px,2.2vw,30px)/1.15 var(--serif);color:#ffe5b3}
+.gu-ticker span{color:#d4bfde;font-size:15px}
+.gu-ledger,.gu-controls{width:min(100%,780px);margin:0 auto;justify-content:center;gap:14px}
+.gu-ledger{color:var(--mint);font-size:15px}
+.gu-ledger input{accent-color:var(--gold);flex:1}
+.gu-controls .gu-btn{flex:1;min-height:50px;white-space:nowrap}
+.gu-controls .gu-main{flex:1.5}
+/* Party, orders and reports */
+.gu-nav{
+ position:sticky;bottom:0;z-index:7;
+ display:flex;justify-content:center;min-height:calc(var(--gh) + env(safe-area-inset-bottom));
+ padding:5px 2% env(safe-area-inset-bottom);
+ border-top:2px solid #ae794d;box-shadow:0 -4px 9px #1b0926ac;
+ background:var(--weave),linear-gradient(#412a43,#22162f)
+}
+.gu .gu-tab{
+ flex:1;max-width:178px;flex-direction:column;gap:4px;min-height:0;
+ font-size:15px;color:#efdadc;background:none;border:0;box-shadow:none;
+}
+.gu-tab svg{width:26px;height:26px;color:#ffc67a;filter:drop-shadow(1px 2px 1px #240d26)}
+.gu .gu-tab.is-active{color:var(--gold);background:radial-gradient(ellipse at 50% 115%,#d98b365c,transparent 76%)}
+.gu-panel{
+ flex:1;padding:16px 14px 26px;background:linear-gradient(#24162bcc,#22132bf7),url(assets/hall.webp) center top/cover fixed
+}
+.gu-paper{display:flex;flex-direction:column;gap:14px;max-width:720px;margin:0 auto}
+.gu-head{
+ position:sticky;top:var(--top);z-index:3;background:var(--weave),linear-gradient(#593952,#392340);
+ border-radius:12px;padding:9px 12px 9px 16px;box-shadow:0 3px 6px #160c1ec2;border:1px solid #ae7956
+}
+.gu h2,.gu h3{color:#ffdc96;font-size:24px;line-height:1.1}
+.gu h3{font-size:21px}
+.gu-hint{margin:0;color:#e5d6e6;line-height:1.4;font-size:15px}
+.gu-card{display:flex;flex-direction:column;gap:10px;border-radius:16px;padding:14px;border:1px solid #91637e;background:#21172cea;box-shadow:inset 0 3px 8px #15091f66}
+.gu-row{flex-wrap:wrap;gap:7px}
+.gu-row>.gu-avatar+div{flex:1}
+.gu-row strong:first-child{margin-right:auto}
+.gu-row select{flex:1;max-width:260px}
+.gu-avatar{width:82px;height:82px}
+.gu-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gu .gu-choice{flex-direction:column;padding:7px 2px;gap:3px;font-size:15px}
+.gu-choice img,.gu-swap img{height:58px;width:60px}
+.gu-portraits{justify-content:start;gap:5px}
+.gu-portraits img{width:21%;height:64px}
+.gu-swap span{display:flex;flex-direction:column;gap:4px;text-align:left;flex:1}
+.gu-swap b{color:var(--gold);font-size:17px}
+.gu-swap small{font-size:14px}
+.gu-rule{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.gu-selected{border:2px solid #ffd480}
+.gu-image{
+ color:#fff2d3;isolation:isolate;
+ text-align:left;display:flex;gap:12px;align-items:center;
+ position:relative;background-position:center 65%;background-size:cover;border-radius:12px;overflow:hidden;padding:10px 14px
+}
+.gu-image::before{content:'';background:linear-gradient(90deg,#140a26b0,#26122ad9 55%,#14091e40);position:absolute;inset:0;z-index:-1}
+.gu-image img{height:84px;width:78px;filter:drop-shadow(1px 3px 3px #1d0d20)}
+.gu-image span{display:flex;flex-direction:column;gap:4px;text-shadow:1px 2px #120e17}
+.gu-image small{font-size:15px}
+
+@media(min-width:1051px) and (max-height:790px){
+ .gu-dock{gap:10px;padding-block:13px}
+ .gu-portrait .gu-meter{display:none}
+ .gu-ticker{min-height:50px}
+ .gu-job img{height:56px;width:56px}
+ .gu-job strong{font-size:22px}
+ .gu-job>span{font-size:13px}
+ .gu-lineup{inset-block:13% 4%}
+}
+@media(max-width:1050px){
+ .gu{--gh:69px}
+ .gu-dock{padding-inline:14px;gap:13px}
+ .gu-brief{gap:14px}
+ .gu-job{gap:10px;padding-inline:11px}
+ .gu-job>span{font-size:13px}
+ .gu-job img{width:58px;height:58px}
+ .gu-job .gu-kicker{font-size:11px}
+ .gu-cta .gu-main{font-size:18px;padding-inline:9px}
+ .gu-stage{background-position:center 64%}
+ .gu-lineup{inset-inline:1%}
+}
+@media(max-width:760px){
+ .gu-dock{gap:12px;padding:15px 10px 14px}
+ .gu-roster{gap:5px}
+ .gu .gu-portrait{font-size:13px;padding:8px 3px;gap:4px}
+ .gu-portrait span{font-size:12px}
+ .gu-portrait strong{font-size:clamp(14px,3.7vw,17px)}
+ .gu-portrait .gu-meter{height:4px}
+ .gu-brief{grid-template-columns:1fr;gap:12px}
+ .gu-cta .gu-btn{min-height:49px}
+ .gu-cta .gu-main{font-size:20px}
+ .gu-job{padding:6px 14px 6px 10px;text-align:left}
+ .gu-job img{width:64px;height:64px}
+ .gu-job strong{font-size:21px}
+ .gu-controls{gap:6px}
+ .gu-controls .gu-btn{font-size:14px;min-height:46px;padding:5px 8px;gap:4px}
+ .gu-controls .gu-main{font-size:15px}
+ .gu-ledger{font-size:13px;gap:12px}
+ .gu-ticker{gap:4px;min-height:65px}
+ .gu-ticker b{font-size:18px}
+ .gu-ticker span{font-size:14px}
+ .gu-nav{padding-inline:1%}
+ .gu .gu-tab{font-size:13px;padding:7px 0}
+ .gu-tab svg{width:24px;height:24px}
+ .gu-lineup{inset:16% 0 6%}
+ .gu-lineup button:before{bottom:max(11%,35px)}
+ .gu-lineup span{font-size:16px;min-width:70%;padding:6px 8px}
+ .gu-hall{min-height:260px;background-position:center 66%}
+ .gu-stage{flex:1 0 auto}
+ .gu-field{inset:13% 0 1%}
+ .gu-unit{height:49%;width:23.8%;bottom:1%;--jump:42%}
+ .gu-pos0{left:22%}.gu-pos1{left:1%}.gu-pos2{left:3%}.gu-pos3{left:25%}
+ .gu-pos2,.gu-pos3{bottom:49%;height:46%}
+ .gu-field .gu-enemy.gu-pos0,.gu-field:not(:has(.gu-enemy.gu-pos2)) .gu-enemy.gu-pos0{right:23%}
+ .gu-field .gu-enemy.gu-pos1,.gu-field:has(.gu-enemy.gu-pos2) .gu-enemy.gu-pos1,.gu-field:not(:has(.gu-enemy.gu-pos2)) .gu-enemy.gu-pos1{right:1%}
+ .gu-field .gu-enemy.gu-pos2{right:11%}
+ .gu-field:not(:has(.gu-enemy.gu-pos2)) .gu-enemy.gu-pos1{bottom:42%;width:31%;height:50%}
+ .gu-field:not(:has(.gu-enemy.gu-pos2)) .gu-enemy.gu-pos0{height:57%;width:30%;right:18%}
+ .gu-field:not(:has(.gu-enemy.gu-pos2)) .gu-enemy.gu-boss{width:39%;height:66%;bottom:6%;right:13%}
+ .gu-tag{font-size:12px;gap:2px;padding:3px 4px 5px;width:80%;max-width:94px;margin-top:3px}
+ .gu-enemy .gu-tag{padding-bottom:9px}
+ .gu-meter{height:6px}
+ .gu-power{height:3px}
+ .gu-ribbon{gap:5px;top:2%}
+ .gu-ribbon strong{font-size:clamp(16px,4.15vw,19px);padding:8px 11px}
+ .gu-chip{font-size:13px;padding:4px 8px}
+ .gu-arena{min-height:355px;background-position:center bottom;background-size:auto 100%}
+ .gu-arena::before{
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,#220b2380,#1b0c210d 20%,#2413276b 60%,#170b2870)
+ }
+ .gu-panel{padding:9px 9px 24px}
+ .gu-head{padding:7px 8px 7px 13px}
+ .gu .gu-mini{padding:5px 8px;min-height:40px}
+ .gu-card{padding:12px}
+ .gu-paper{gap:12px}
+ .gu-row{gap:5px}
+ .gu-choices{gap:7px}
+ .gu-avatar{width:70px;height:70px}
+ .gu-rule,.gu-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gu-rule select:first-child{grid-column:1/-1}
+ .gu-image{gap:9px;padding:7px 10px}
+ .gu-image img{width:64px;height:74px}
+ .gu-rule select{padding:7px}
+ .gu-image strong{font-size:20px}
+}
+@media(max-width:520px){
+ .gu-lineup{inset:26% 0 7%}
+ .gu-lineup button:nth-child(even){translate:0 -16px}
+ .gu-lineup button:nth-child(even):active{translate:0 -14px}
+ .gu-lineup img{width:109%;height:78%}
+ .gu-lineup button::before{bottom:max(12%,33px)}
+ .gu-hall{background-position:center center}
+}
+@media(max-width:365px){
+ .gu .gu-mini{padding:5px 6px;font-size:13px}
+ .gu .gu-portrait strong{font-size:13px}
+ .gu-job img{width:52px}
+ .gu-job>span{font-size:12px}
+ .gu-ribbon strong{font-size:15px;padding:8px 7px}
+ .gu-chip{font-size:12px;padding:5px}
+ .gu-ribbon{gap:4px}
+ .gu-controls .gu-btn{font-size:13px;padding:5px}
+ .gu-ledger{gap:7px}
+ .gu-panel .gu-card{padding:9px}
+ .gu-choices .gu-choice{font-size:14px}
+}
+@media(max-height:705px) and (max-width:760px){
+ .gu{--gh:60px}
+ .gu-hall{min-height:224px}
+ .gu-dock{padding-block:12px;gap:10px}
+ .gu-job img{height:51px}
+ .gu-roster .gu-meter{display:none}
+ .gu-portrait strong{font-size:14px}
+ .gu-arena{min-height:307px}
+ .gu-field{top:14%}
+ .gu-tag{font-size:11px}
+ .gu-ticker{min-height:56px}
+ .gu-lineup{inset-block:13% 5%}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .gu-nav{position:relative}
+ .gu-stage{min-height:275px}
+ .gu-arena{min-height:334px}
+ .gu-lineup{inset-block:8% 5%}
+}
+body.still .gu *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.gu *{animation:none!important}}
