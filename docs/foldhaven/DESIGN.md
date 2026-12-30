@@ -1,6 +1,6 @@
 # Dungeon Architect — Living Game Design
 
-**Revision:** 0.24 · 2026-12-29<br>
+**Revision:** 0.25 · 2026-12-29<br>
 **Status:** Active creative redevelopment; not a production implementation specification
 **Working title:** Dungeon Architect (rename under consideration; no replacement selected)<br>
 **Product owner and final design authority:** Tommy<br>
@@ -113,6 +113,8 @@ Do not silently promote a proposal to an agreed decision. Record changes in the 
 | DA-056 | AGREED DIRECTION | [The story shapes where players invest time](#how-the-story-guides-play). They can follow a lead or spend a whole session upgrading for the pleasure of it. The story can wait. |
 | DA-057 | DEFERRED | [Standalone minigames and individual progression](#expansion-ideas-only) are expansion ideas only. Keep the current game independent of them. |
 | DA-058 | AGREED | [Different growth curves](#53-economic-isolation-and-conversion). Use incremental RPG numbers for combat (B) and extravagant exponential growth for Dungeon Enterprise (C). Specific values and how Revenue helps other modes remain open. |
+| DA-059 | AGREED | Keep [investors and prestige](#investor-prestige) in the core game. The player can start the businesses over with investors who increase future profits. |
+| DA-060 | AGREED | [Investor prestige](#investor-prestige) restarts the businesses only. Preserve progress in Dungeon Defense, Hero Expeditions and the Adventurer’s Guild. Exact business carryover remains open. |
 
 ## 3. The gameplay ecosystem
 
@@ -278,9 +280,17 @@ Core mechanics:
 - Visible production feedback, earnings per unit time and next milestone information.
 - Unlockable business categories and higher operational tiers.
 - Continued income while away, governed by transparent offline rules.
-- Prestige or recapitalization that resets selected business progress in exchange for meaningful longer-term benefits.
+- [Investor prestige](#investor-prestige) lets players rebuild their businesses with a lasting profit boost.
 - Appropriate numeric representation and formatting for very large values.
 - A conversion system connecting enterprise success to broader gameplay without breaking RPG progression.
+
+#### Investor prestige
+
+**DA-059 and DA-060 · Approved for the redesign.** A player can stay with the current company or start the businesses over with investors who increase future profits. Keep this in the base game. The restart affects Enterprise alone. Preserve adventure Gold, gear, training, roster, levels, jobs, monster evolutions, world and story progress, unlocked activities, Guild records, dispatches and both active runs. Preserve shared discoveries even if a business must be rebuilt.
+
+**Separate decisions.** Buying a rival expands the current business. Choosing investor prestige starts the businesses over. Reincarnation spends Souls on a single character. A choice in one of these systems cannot trigger the other two.
+
+**Open.** Decide what attracts investors, how profits scale, and what happens to Enterprise Revenue, supervisors, upgrades, branch operations, ownership and regional contracts. Keep the current [buyout implementation](../../src/v04/engine/buyout.ts) and old saves intact pending a migration plan. Its broader reset is historical behavior. See [the proposed comparison and safety checks](claude/GAMEPLAY_AND_ECONOMY.md#investors-in-the-core-game).
 
 ### 5.2 Businesses and regional subsidiaries
 
@@ -973,7 +983,7 @@ The following topics should be discussed incrementally. Do not force every quest
 | Q-07 | Resource taxonomy | Soul income and reincarnation costs, uses for Gems and Bones, which candidates can be combined or eliminated? |
 | Q-08 | Recruitment | Named-character unlock paths, random hires, guarantees, specialties, duplication and assignment rules. |
 | Q-09 | Equipment | Final rarity name above Mythic, faction ratio, shared ownership, merge requirements and crafting tiers. |
-| Q-10 | Long-term progression | Prestige behavior for enterprise and adventure systems; optional competition and achievable milestone structure. |
+| Q-10 | Long-term progression | Investor prestige stays inside Enterprise (DA-059 and DA-060). What makes an offer attractive, how much faster should rebuilding feel and how do earlier investors count? |
 | Q-11 | Minigames (deferred) | Revisit only if Tommy decides to pursue an expansion. No active design or production tasks. |
 | Q-12 | Narrative framing agreed / detailed story deferred | How can a story beat make players want to spend time in a particular activity? What makes it easy to return after a long detour? Plot and exact chapter structure remain open. |
 | Q-13 | Own-dungeon raids (deferred) | Isolated experiment only if the independent economies and difficulty curves work first. |
@@ -981,7 +991,7 @@ The following topics should be discussed incrementally. Do not force every quest
 | Q-15 | Protagonists and combat roster | Hybrid protagonists are approved; what customization is offered, and how do repeatable runs use collectible characters, squads or commander companions? |
 | Q-16 | Named ensemble | Which named characters are recurring companions, rivals, staff, regional figures or shared NPCs? Which can be recruited, and how do personal stories and roster ownership relate? |
 | Q-17 | Local competition | Do capacity, customer wins and the option to buy a division produce genuinely different strategies? |
-| Q-18 | Regional ownership | What remains after prestige? Can a player reorganize an acquired company later, and how should that affect its benefits? |
+| Q-18 | Regional ownership | Which business assets, supervisors, deeds and branch settings carry through investor prestige? Can a player reorganize an acquired company later? |
 
 ### Workshop notes: candidate dots to connect next
 
@@ -1023,6 +1033,7 @@ Next Enterprise review compares the [two ownership options](ENTERPRISE.md#absorb
 | 0.22 | 2026-12-29 | Tommy deferred standalone minigames and their progression to a potential expansion (DA-057). Clarified DA-019, section 12, event data and Q-11. |
 | 0.23 | 2026-12-29 | Linked the four-mode handoff and replaced draft character labels with roles in the gameplay reference. World and cast names remain provisional. Repaired the tactics heading and corrected the Gems row to match DA-033. All decision statuses are unchanged. |
 | 0.24 | 2026-12-29 | Tommy chose incremental RPG combat and exponential Enterprise growth (DA-058). Added a services proposal for the three other modes and a purchase example. Q-06 and all rates remain open. |
+| 0.25 | 2026-12-29 | Tommy retained investor prestige and confirmed that only the businesses restart (DA-059, DA-060). Updated Q-10 and Q-18. [Four-mode review](claude/GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) proposes priorities without changing earlier approvals. |
 
 ### Update template
 

@@ -16117,3 +16117,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261229-codex-curves-001 — Different scales for combat and Enterprise
 - 2026-12-29 · Codex · codex/foldhaven-review-1228 · DESIGN REVIEW. Tommy chose B for combat and C for Enterprise. [DA-058](docs/foldhaven/DESIGN.md#53-economic-isolation-and-conversion) supplements DA-013. Keep combat growth readable and let business Revenue grow exponentially. Exact curves and any exchange remain open.
 - [Candidate services](docs/foldhaven/claude/GAMEPLAY_AND_ECONOMY.md#what-enterprise-can-fund) and [review checks](worklogs/codex/20261229-codex-curves-001.md). Scope is the design register and Claude handoff. Review the discount arithmetic, playtest costs and compare single-mode progress before adoption. No implementation or release changes.
+
+<!-- change: 20261229-codex-investors-001 -->
+### 20261229-codex-investors-001 — Four-mode scope review and investor prestige
+- 2026-12-29 · Codex · codex/foldhaven-review-1228 · DESIGN REVIEW. Tommy retained [investors](docs/foldhaven/DESIGN.md#investor-prestige) in the core game. Restarting with investors permanently raises future business profits. DA-060 protects the other three modes during the restart. Eligibility, rates and business carryover remain open.
+- [Four-mode recommendations](docs/foldhaven/claude/GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) and [review evidence](worklogs/codex/20261229-codex-investors-001.md). Ownership covers the design register, both entry points, gameplay guide and change records. Compare against the existing buyout before any implementation. Scope cuts remain proposals. No release or save changes.

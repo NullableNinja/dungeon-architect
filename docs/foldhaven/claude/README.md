@@ -10,12 +10,14 @@ Focus on Dungeon Defense, Hero Expeditions, Dungeon Enterprise and the Adventure
 
 | Start here | What to look for |
 |---|---|
+| [Scope review](GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) | Keep, simplify or consider later. These recommendations leave the existing decision register intact. |
+| [Investor prestige](GAMEPLAY_AND_ECONOMY.md#investors-in-the-core-game) | DA-059 and DA-060 keep the restart inside Enterprise. Review what survives before touching existing buyouts or saves. |
 | [Dungeon Defense](GAMEPLAY_AND_ECONOMY.md#dungeon-defense) | A visible commander rolls across the board. Wounds, mutations and escalating invasions change the value of each fork. |
 | [Hero Expeditions](GAMEPLAY_AND_ECONOMY.md#hero-expeditions) | A visible traveler takes 30 rolls through changing scenery. Trip abilities interact. Job mastery persists. |
 | [Dungeon Enterprise](GAMEPLAY_AND_ECONOMY.md#dungeon-enterprise) | Compare production and automation, route supplies and weigh a local acquisition against organic growth. |
 | [Adventurer’s Guild](GAMEPLAY_AND_ECONOMY.md#adventurers-guild) | Dispatch four heroes, observe a failed tactic and adjust it. Offline progress follows the same party rules. |
 | [Shared economy](GAMEPLAY_AND_ECONOMY.md#what-crosses-between-modes) | Resource sources and uses, optional links in both directions and alternative paths for a player who stays in one activity. |
-| [Enterprise funding](GAMEPLAY_AND_ECONOMY.md#what-enterprise-can-fund) | DA-058 sets the two scales. Regional services and help with a Blacksmith bill are proposals. Compare with no transfer first. |
+| [Earlier Enterprise funding proposals](GAMEPLAY_AND_ECONOMY.md#what-enterprise-can-fund) | DA-058 sets the two scales. Regional services and help with a Blacksmith bill are proposals. Compare with no transfer first. |
 | [Worked account](GAMEPLAY_AND_ECONOMY.md#one-account-across-four-modes) | Reconcile adventure Gold, ore and Enterprise Revenue after a loss, trip, dispatch, upgrade, purchase and reload. |
 | [Integration review](GAMEPLAY_AND_ECONOMY.md#current-build-and-integration) | Preserve existing behavior while testing the approved direction. Check the differences with the current release before changing it. |
 
