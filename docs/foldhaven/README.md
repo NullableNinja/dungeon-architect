@@ -1,6 +1,10 @@
 # Four-mode game design and review materials
 
-**[Start here, Claude](claude/README.md)** · [How the four modes play and pay](claude/GAMEPLAY_AND_ECONOMY.md) · [Worked account](claude/GAMEPLAY_AND_ECONOMY.md#one-account-across-four-modes) · [Decision register](DESIGN.md#21-decision-register)
+**[Claude · Full development handoff](claude/DEVELOPMENT_HANDOFF.md)** · 31 December 2026
+
+Read the brief and run the [four playable references](https://github.com/NullableNinja/dungeon-architect/tree/03f35bd098a94b30781145e7966a101a03ff8995/proofs-of-concept/four-modes) from [draft PR #180](https://github.com/NullableNinja/dungeon-architect/pull/180). This is a proof of concept for testing only. Tommy’s recorded design decisions take precedence.
+
+**[Claude’s overview](claude/README.md)** · [How the four modes play and pay](claude/GAMEPLAY_AND_ECONOMY.md) · [Worked account](claude/GAMEPLAY_AND_ECONOMY.md#one-account-across-four-modes) · [Decision register](DESIGN.md#21-decision-register)
 
 The folder name is a technical reference. Story and sprite labels are examples. Refer to roles in gameplay work. The world, places and cast names remain provisional. Wireframe D is a test only.
 
@@ -16,7 +20,7 @@ Tommy requested an isolated [Dungeon Enterprise playtest](claude/GAMEPLAY_AND_EC
 
 ## Player choice in Town
 
-[DA-055](DESIGN.md#player-choice-in-town) supersedes the earlier GO and rotation plan for the redesign. Enter activities directly through the illustrated world. The player decides where to spend the session and when to switch or resume. The existing demos predate this decision.
+[DA-055](DESIGN.md#player-choice-in-town) supersedes the earlier GO and rotation plan for the redesign. Enter activities directly through the illustrated world. The player decides where to spend the session and when to switch or resume. The archived wireframes predate this decision.
 
 [DA-056](DESIGN.md#how-the-story-guides-play) gives the story a guiding role. A player may follow a lead straight away or spend the evening enjoying upgrades and come back later. The chapter example leaves the story treatment open.
 

@@ -1,6 +1,10 @@
 # Claude handoff · Four modes and one shared economy
 
-**Immediate playtest · [Dungeon Enterprise](GAMEPLAY_AND_ECONOMY.md#dungeon-enterprise).** Tommy requested this standalone prototype first to identify gaps. Keep the live game and its saves separate.
+**[Claude · Full development handoff](DEVELOPMENT_HANDOFF.md)** · 31 December 2026
+
+Read the brief and run the [four playable references](https://github.com/NullableNinja/dungeon-architect/tree/03f35bd098a94b30781145e7966a101a03ff8995/proofs-of-concept/four-modes) from [draft PR #180](https://github.com/NullableNinja/dungeon-architect/pull/180). This is a proof of concept for testing only. Tommy’s recorded design decisions take precedence.
+
+**Standalone experiment available.** The initial [Dungeon Enterprise playtest](GAMEPLAY_AND_ECONOMY.md#dungeon-enterprise) is part of PR #180. Keep its test state separate from the live game. Assess the four modes before starting integration.
 
 **Integration begins with [one Dungeon Defense shift](GAMEPLAY_AND_ECONOMY.md#first-playable-shift).** Tommy approved the [scope of all four modes](GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) and [eight priorities](../DESIGN.md#15-development-strategy--next-steps-not-release-commitments). The [register](../DESIGN.md#21-decision-register) records decisions. Use [EXPANSIONS.md](../EXPANSIONS.md) to park ideas. Earlier studies are reference material. Preserve existing saves, game code and live releases while reviewing integration.
 
