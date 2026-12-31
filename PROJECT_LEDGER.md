@@ -16058,3 +16058,84 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v03613-live-001 — v0.36.13 verified live
 - Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.13 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 8629a7e4 (bundle index-C8s1mRTX.js) after 80 s. Live phone smoke: 135 passed .
+
+<!-- change: 20261228-codex-foldhaven-001 -->
+### 20261228-codex-foldhaven-001 — Foldhaven design handoff • review requested
+- Tommy assigned ChatGPT/Codex with two isolated wireframe contributors. Branch codex/foldhaven-review-1228. Scope docs/foldhaven, this ledger and matching log only.
+- [Review guide](docs/foldhaven/README.md) includes the living redesign snapshot, DA-049/050, proposed narrative, cast, paired scene and two linked interaction studies. No runtime changes or release acceptance. Detailed canon and UI selection pending Tommy.
+- [Evidence](worklogs/codex/20261228-codex-foldhaven-001.md) covers simulated navigation and five laps. Browser and physical phone checks remain open.
+
+<!-- change: 20261229-codex-d-handoff-001 -->
+### 20261229-codex-d-handoff-001 — Hand off Foldhaven D as a test-only wireframe
+- Tommy directed that D remain an exploratory wireframe. Tommy selected D to explore. Code, content, art and interactions remain open for revision. Added a source snapshot, review prompts and local packer in docs/foldhaven/wireframe. Linked it from both READMEs. [Evidence](worklogs/codex/20261229-codex-d-handoff-001.md).
+
+<!-- change: 20261229-codex-enterprise-001 -->
+### 20261229-codex-enterprise-001 — Dungeon Enterprise design and implementation plan • READY FOR REVIEW
+- Tommy assigned Codex to capture the design and plan implementation on codex/foldhaven-review-1228. Scope covers docs/foldhaven, this ledger and the matching work log.
+- [Living design 0.18](docs/foldhaven/DESIGN.md) records DA-051 through DA-053. Tommy chose independently profitable businesses with optional supply chains, regional subsidiaries and competing NPC firms with Goodwill connections.
+- [Catalog](docs/foldhaven/ENTERPRISE_CATALOG.md) · [Cinderpeak competition and acquisitions](docs/foldhaven/ENTERPRISE.md) · [Claude and Codex plan](docs/foldhaven/ENTERPRISE_PLAN.md). Rival assignments, pricing, transfers, story clues, specific businesses and the proposed implementation remain open for review.
+- [Evidence](worklogs/codex/20261229-codex-enterprise-001.md) checks the proposal's arithmetic, catalog and links. Next decision is whether to test the two routes to 55% in a disposable company. No runtime, save, live site or wireframe changes.
+
+<!-- change: 20261229-codex-ownership-001 -->
+### 20261229-codex-ownership-001 — DA-054 • Player choice after acquisition
+- Tommy chose absorption for immediate economic benefit or a branded subsidiary for longer-term strategy. Codex updated [design 0.19](docs/foldhaven/DESIGN.md), [the Lowchimney comparison](docs/foldhaven/ENTERPRISE.md#absorb-or-keep-the-brand), the review guide and [Claude's plan](docs/foldhaven/ENTERPRISE_PLAN.md) on codex/foldhaven-review-1228.
+- [Evidence](worklogs/codex/20261229-codex-ownership-001.md) covers the proposed arithmetic and document checks. Benefits, reorganization and the optional family tree remain open. No game, save or Pages changes.
+
+<!-- change: 20261229-codex-slime-steam-001 -->
+### 20261229-codex-slime-steam-001 — Add Claude handoff, art studies and Slime & Steam example
+- 2026-12-29 • Tommy requested three coordinated workstreams. Only docs/foldhaven/ and these records on the open review branch. Includes the design handoff, deterministic fixture, art sources and WebPs, review page, demo source and tests. No production import, save migration or release change. [Log](worklogs/codex/20261229-codex-slime-steam-001.md).
+
+<!-- change: 20261229-codex-foldhaven-cast-001 -->
+### 20261229-codex-foldhaven-cast-001 — Add draft sprite exports, source art and review notes for Claude
+- 2026-12-29 • Added the art package and corrected development ownership under docs/foldhaven/ on the review branch, along with these review records. Includes 810 poses and 100 separate creature studies. No changes to game code or saves. [Log](worklogs/codex/20261229-codex-foldhaven-cast-001.md).
+
+<!-- change: 20261229-codex-foldhaven-download-001 -->
+### 20261229-codex-foldhaven-download-001 — Publish Foldhaven art downloads
+- 2026-12-29 • Codex on codex/foldhaven-review-1228. Added [three previews and 16 sprite archives](docs/foldhaven/art/cast/README.md#download-the-sprites) for Claude and Tommy. All 910 unique exports match the manifest. Art review only. Two werewolves still need edge cleanup. [Verification](worklogs/codex/20261229-codex-foldhaven-download-001.md).
+
+<!-- change: 20261229-codex-world-navigation-001 -->
+### 20261229-codex-world-navigation-001 — Choose activities directly in the world
+- 2026-12-29 · Tommy approved [DA-055](docs/foldhaven/DESIGN.md#player-choice-in-town) for the redesign. Players can focus on one activity or switch and resume. Remove GO, recommended destinations and automatic alternation from the design. The order of story scenes is independent of play order.
+- Codex · codex/foldhaven-review-1228 · Design register and Claude handoff only. [Review checks](worklogs/codex/20261229-codex-world-navigation-001.md) cover the decision, links and scope. Claude still needs to assess cross-faction gates and test switching. No gameplay, save or Pages changes.
+
+<!-- change: 20261229-codex-story-guidance-001 -->
+### 20261229-codex-story-guidance-001 — Let the story guide how players spend their time
+- 2026-12-29 · [DA-056](docs/foldhaven/DESIGN.md#how-the-story-guides-play) records Tommy’s direction. The story draws players toward goals. They can happily spend a session upgrading while the plot waits. Keep DA-055. The chapter example illustrates pacing and leaves the story and chapter count open.
+- Codex · codex/foldhaven-review-1228 · [Verification](worklogs/codex/20261229-codex-story-guidance-001.md) covers the design register, review guide, Claude handoff and change records. Test player motivation later. No changes to story files, game or Pages.
+
+<!-- change: 20261229-codex-core-scope-001 -->
+### 20261229-codex-core-scope-001 — Keep the four core modes first
+- 2026-12-29 · Tommy deferred standalone minigames and their progression to a possible future expansion. [DA-057](docs/foldhaven/DESIGN.md#expansion-ideas-only) clarifies DA-019. Ordinary board and encounter rewards remain available within the four modes.
+- Codex · codex/foldhaven-review-1228 · Design register and handoff updated. [Checks](worklogs/codex/20261229-codex-core-scope-001.md) cover scope, decision IDs and links. No changes to game code, saves, assets or Pages. The core modes still need playtesting.
+
+<!-- change: 20261229-codex-mode-handoff-001 -->
+### 20261229-codex-mode-handoff-001 — Four modes, shared progression and separate business accounts
+- 2026-12-29 · Tommy clarified that world and character names remain unsettled and asked for detail on gameplay and economic connections. Codex on codex/foldhaven-review-1228 · [Claude’s handoff](docs/foldhaven/claude/README.md) and [play and economy guide](docs/foldhaven/claude/GAMEPLAY_AND_ECONOMY.md). The examples are test cases. Existing decision statuses stand.
+- Design 0.23 corrects the Gems row to match DA-033 and restores the tactics heading. [Checks and limits](worklogs/codex/20261229-codex-mode-handoff-001.md) cover the documents and example arithmetic. Balance, gates and integration still need review. No game, story, artwork, identifier, save or Pages changes.
+
+<!-- change: 20261229-codex-curves-001 -->
+### 20261229-codex-curves-001 — Different scales for combat and Enterprise
+- 2026-12-29 · Codex · codex/foldhaven-review-1228 · DESIGN REVIEW. Tommy chose B for combat and C for Enterprise. [DA-058](docs/foldhaven/DESIGN.md#53-economic-isolation-and-conversion) supplements DA-013. Keep combat growth readable and let business Revenue grow exponentially. Exact curves and any exchange remain open.
+- [Candidate services](docs/foldhaven/claude/GAMEPLAY_AND_ECONOMY.md#what-enterprise-can-fund) and [review checks](worklogs/codex/20261229-codex-curves-001.md). Scope is the design register and Claude handoff. Review the discount arithmetic, playtest costs and compare single-mode progress before adoption. No implementation or release changes.
+
+<!-- change: 20261229-codex-investors-001 -->
+### 20261229-codex-investors-001 — Four-mode scope review and investor prestige
+- 2026-12-29 · Codex · codex/foldhaven-review-1228 · DESIGN REVIEW. Tommy retained [investors](docs/foldhaven/DESIGN.md#investor-prestige) in the core game. Restarting with investors permanently raises future business profits. DA-060 protects the other three modes during the restart. Eligibility, rates and business carryover remain open.
+- [Four-mode recommendations](docs/foldhaven/claude/GAMEPLAY_AND_ECONOMY.md#four-mode-scope-review) and [review evidence](worklogs/codex/20261229-codex-investors-001.md). Ownership covers the design register, both entry points, gameplay guide and change records. Compare against the existing buyout before any implementation. Scope cuts remain proposals. No release or save changes.
+
+<!-- change: 20261229-codex-scope-lock-001 -->
+### 20261229-codex-scope-lock-001 — Approved four-mode scope, build order and deferred work
+- 2026-12-29 · Tommy accepted the four-mode review and eight priorities. Codex · codex/foldhaven-review-1228 · [Design 0.26](docs/foldhaven/DESIGN.md#21-decision-register), [Claude handoff](docs/foldhaven/claude/README.md) and [expansion register](docs/foldhaven/EXPANSIONS.md). Start with one complete Defense shift. Investors precede rival acquisitions. Each previously agreed investor boundary remains in force.
+- Design scope approved. Implementation, tuning, delivery dates and publishing remain separate. The [checks](worklogs/codex/20261229-codex-scope-lock-001.md) cover approval language, sequencing and deferred concepts. No runtime, asset, save or Pages changes.
+
+<!-- change: 20261229-codex-defense-movement-001 -->
+### 20261229-codex-defense-movement-001 — Hybrid movement in Dungeon Defense
+- 2026-12-29 · Tommy approved [DA-067](docs/foldhaven/DESIGN.md#hybrid-movement). Dice govern routine travel. Auto Roll pauses at forks, both landing spaces are visible, and the chosen route uses the remaining steps. Earned movement abilities are uncommon. The ability list and gate behavior remain open.
+- Codex · codex/foldhaven-review-1228 · Design register, overview and Claude handoff. Tommy requested a [standalone Enterprise playtest](docs/foldhaven/claude/GAMEPLAY_AND_ECONOMY.md#dungeon-enterprise) first. Preserve DA-066 for integration. [Checks](worklogs/codex/20261229-codex-defense-movement-001.md) cover documentation only. No live changes.
+
+<!-- change: 20261231-codex-claude-handoff-001 -->
+### 20261231-codex-claude-handoff-001 — Claude development handoff and playable references
+
+- 2026-12-31 (America/Chicago) · Codex · codex/foldhaven-review-1228 · Tommy requested publication of the complete [Claude development prompt](docs/foldhaven/claude/DEVELOPMENT_HANDOFF.md). Scope covers that prompt, the two review indexes, this entry and the [work log](worklogs/codex/20261231-codex-claude-handoff-001.md).
+- The four-mode experiment in [draft PR #180](https://github.com/NullableNinja/dungeon-architect/pull/180) is available for comparison. The approved order still starts with one Defense shift under DA-066 and DA-067. No prototype behavior, art, story detail, balance value or release gains approval here.
+- Publication handoff ready for review. Checked all 13 sections, the 16 relative links and heading references, the five playable entry points and the seven test scripts at the referenced revisions. The staged ledger guard and whitespace check passed. This change is documentation only. Gameplay and physical device testing remain separate.

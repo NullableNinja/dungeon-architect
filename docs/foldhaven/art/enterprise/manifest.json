@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "collection": "foldhaven.art.enterprise",
+  "asOf": "2026-12-29",
+  "usage": "prototype-review-only",
+  "notes": [
+    "Paths are relative to this manifest in the design branch.",
+    "The identifiers below are local to this review. Never bind game saves to filenames.",
+    "Coordinates are normalized from the top left unless stated otherwise. Bounds use inclusive image pixels at alpha above 40/255.",
+    "Roles and colors are descriptive. No art or runtime approval is implied."
+  ],
+  "sources": [
+    {
+      "id": "cinderpeak",
+      "origin": "Original generated study",
+      "file": "cinderpeak.png",
+      "width": 1902,
+      "height": 827,
+      "alpha": false,
+      "bytes": 3368070,
+      "sha256": "43e1157c0f761a44c5147fb801b8933572e75cf7202c6153d3232127c617de1d"
+    },
+    {
+      "id": "chiefs",
+      "origin": "Original generated study",
+      "file": "chiefs.png",
+      "width": 2172,
+      "height": 724,
+      "alpha": true,
+      "bytes": 1254780,
+      "sha256": "a63aef534c9b506530540f5606cd962034054a7fe83c30bdf86477581adddd1a",
+      "bounds": {
+        "left": 284,
+        "top": 4,
+        "right": 1923,
+        "bottom": 715
+      },
+      "clearBorder": true
+    },
+    {
+      "id": "vat",
+      "origin": "Original generated study",
+      "file": "vat.png",
+      "width": 1312,
+      "height": 1199,
+      "alpha": true,
+      "bytes": 2544492,
+      "sha256": "0c870f4d516d4ff15114a8617878e59f8916a1214a8b549cb40630d1e6c911fe",
+      "bounds": {
+        "left": 47,
+        "top": 30,
+        "right": 1255,
+        "bottom": 1144
+      },
+      "clearBorder": true
+    },
+    {
+      "id": "icons",
+      "origin": "Original generated study",
+      "file": "icons.png",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "bytes": 2430962,
+      "sha256": "e0add64e13e120df1c83125a1aac9c5c72afc0f749656e75a4a270e9ea02fffb",
+      "bounds": {
+        "left": 88,
+        "top": 23,
+        "right": 1493,
+        "bottom": 971
+      },
+      "clearBorder": true
+    }
+  ],
+  "exports": [
+    {
+      "id": "district.cinderpeak",
+      "name": "Cinderpeak manufacturing street",
+      "role": "landscape",
+      "status": "new study",
+      "source": "cinderpeak",
+      "file": "../../play/assets/cinderpeak.webp",
+      "width": 1902,
+      "height": 827,
+      "alpha": false,
+      "bytes": 458490,
+      "sha256": "0f6f05ad6a9cdad1039d2e1bc1240c1221f63a84b4fb5c21ffaf36051d4eba2d",
+      "groundY": 0.875,
+      "streetRangeY": [
+        0.84,
+        0.905
+      ],
+      "stops": [
+        {
+          "id": "lowchimney_boilers",
+          "name": "Lowchimney Boilers",
+          "x": 0.179
+        },
+        {
+          "id": "foundry",
+          "name": "Infernal Foundry",
+          "x": 0.5
+        },
+        {
+          "id": "sootglen_instruments",
+          "name": "Sootglen Instruments",
+          "x": 0.868
+        }
+      ]
+    },
+    {
+      "id": "chief.lowchimney",
+      "name": "Bram Swarf",
+      "role": "puppet",
+      "status": "new study",
+      "source": "chiefs",
+      "part": "left",
+      "file": "../../play/assets/bram.webp",
+      "width": 680,
+      "height": 480,
+      "alpha": true,
+      "bytes": 64276,
+      "sha256": "4883681a3895b7a3b0450b0e13163ad77896dae7e7e1286e2ab1ba2f732e9932",
+      "bounds": {
+        "left": 153,
+        "top": 8,
+        "right": 485,
+        "bottom": 473
+      },
+      "clearBorder": true
+    },
+    {
+      "id": "chief.sootglen",
+      "name": "Ada Graycaliper",
+      "role": "puppet",
+      "status": "new study",
+      "source": "chiefs",
+      "part": "right",
+      "file": "../../play/assets/ada.webp",
+      "width": 689,
+      "height": 480,
+      "alpha": true,
+      "bytes": 57316,
+      "sha256": "f6b29afc05d15132befb22204ae9a1a99922ebec3118eb1244846b987b7425ae",
+      "bounds": {
+        "left": 195,
+        "top": 3,
+        "right": 537,
+        "bottom": 474
+      },
+      "clearBorder": true
+    },
+    {
+      "id": "prop.slime_farm",
+      "name": "Slime Farm vat",
+      "role": "prop",
+      "status": "new study",
+      "source": "vat",
+      "file": "../../play/assets/vat.webp",
+      "width": 680,
+      "height": 592,
+      "alpha": true,
+      "bytes": 144762,
+      "sha256": "be709daccf8c43acbb08aa89302b577b48ca0a937511affa11a7512b790ece83",
+      "bounds": {
+        "left": 25,
+        "top": 2,
+        "right": 660,
+        "bottom": 589
+      },
+      "clearBorder": true
+    },
+    {
+      "id": "district.fungal_caverns",
+      "name": "Fungal Caverns",
+      "role": "landscape",
+      "status": "reused study",
+      "reusedFrom": "../../wireframe/cave.webp",
+      "file": "../../play/assets/cave.webp",
+      "width": 2172,
+      "height": 724,
+      "alpha": false,
+      "bytes": 499194,
+      "sha256": "2548757c51d47bddca1ae7e627cb07960e10df5ca8e31db8a058d57ea2075397",
+      "groundY": 0.78
+    },
+    {
+      "id": "crew.mox",
+      "name": "Mox",
+      "role": "puppet",
+      "status": "reused study",
+      "reusedFrom": "../../wireframe/cast/mox.webp",
+      "file": "../../play/assets/mox.webp",
+      "width": 166,
+      "height": 202,
+      "alpha": true,
+      "bytes": 11064,
+      "sha256": "fcfea4d8c179cbdb874276eb406f8cefed55a05d5eb272bcfe87b7d43de6863f",
+      "bounds": {
+        "left": 3,
+        "top": 3,
+        "right": 162,
+        "bottom": 198
+      },
+      "clearBorder": true
+    },
+    {
+      "id": "guild.nell",
+      "name": "Nell",
+      "role": "puppet",
+      "status": "reused study",
+      "reusedFrom": "../../wireframe/cast/nell.webp",
+      "file": "../../play/assets/nell.webp",
+      "width": 199,
+      "height": 311,
+      "alpha": true,
+      "bytes": 24074,
+      "sha256": "49133f9ed3b8efe2b4acf71e70ef6cbf002d35730b038ce6639d92205002a1d7",
+      "bounds": {
+        "left": 3,
+        "top": 3,
+        "right": 195,
+        "bottom": 307
+      },
+      "clearBorder": true
+    },
+    {
+      "id": "symbol.slime",
+      "name": "slime",
+      "role": "icon",
+      "status": "new study",
+      "source": "icons",
+      "part": 0,
+      "file": "../../play/assets/icon-0.webp",
+      "width": 150,
+      "height": 150,
+      "alpha": true,
+      "bytes": 7202,
+      "sha256": "102b15c8cf7c3d60ea4323f3a636e1f42ca722aadeedf8634ee6f9592d87c591",
+      "bounds": {
+        "left": 29,
+        "top": 14,
+        "right": 131,
+        "bottom": 139
+      },
+      "clearBorder": true
+    },
+    {
+      "id": "symbol.foundry",
+      "name": "foundry",
+      "role": "icon",
+      "status": "new study",
+      "source": "icons",
+      "part": 1,
+      "file": "../../play/assets/icon-1.webp",
+      "width": 150,
+      "height": 150,
+      "alpha": true,
+      "bytes": 8442,
+      "sha256": "c873878466cd1ac8e39b4166e58ef55d243f341eec04b560b1d8602854167235",
+      "bounds": {
+        "left": 10,
+        "top": 6,
+        "right": 131,
+        "bottom": 140
+      },
+      "clearBorder": true
+    },
+    {
+      "id": "symbol.map",
+      "name": "map",
+      "role": "icon",
+      "status": "new study",
+      "source": "icons",
+      "part": 2,
+      "file": "../../play/assets/icon-2.webp",
+      "width": 150,
+      "height": 150,
+      "alpha": true,
+      "bytes": 7910,
+      "sha256": "3fced2cb313f18eb72093ea5d962c1bb253a295ff203c9ec6f1c0de91d54e298",
+      "bounds": {
+        "left": 10,
+        "top": 29,
+        "right": 137,
+        "bottom": 133
+      },
+      "clearBorder": true
+    },
+    {
+      "id": "symbol.book",
+      "name": "book",
+      "role": "icon",
+      "status": "new study",
+      "source": "icons",
+      "part": 3,
+      "file": "../../play/assets/icon-3.webp",
+      "width": 150,
+      "height": 150,
+      "alpha": true,
+      "bytes": 7614,
+      "sha256": "b85a9c9c8dcae3d7db68beefd11f0e7758bc999525b4b13bc9e9647b89e7a672",
+      "bounds": {
+        "left": 25,
+        "top": 9,
+        "right": 134,
+        "bottom": 134
+      },
+      "clearBorder": true
+    },
+    {
+      "id": "symbol.coin",
+      "name": "coin",
+      "role": "icon",
+      "status": "new study",
+      "source": "icons",
+      "part": 4,
+      "file": "../../play/assets/icon-4.webp",
+      "width": 150,
+      "height": 150,
+      "alpha": true,
+      "bytes": 7028,
+      "sha256": "43b7892f4204aadfc91f416a3f05c8e0c4603e2191069c4a9142922f726c2f80",
+      "bounds": {
+        "left": 13,
+        "top": 14,
+        "right": 126,
+        "bottom": 128
+      },
+      "clearBorder": true
+    },
+    {
+      "id": "symbol.cart",
+      "name": "cart",
+      "role": "icon",
+      "status": "new study",
+      "source": "icons",
+      "part": 5,
+      "file": "../../play/assets/icon-5.webp",
+      "width": 150,
+      "height": 150,
+      "alpha": true,
+      "bytes": 8940,
+      "sha256": "b5b64d1fb3594fe699cfb96fc41ad18a386647f4732d20b9fdde9af804149999",
+      "bounds": {
+        "left": 3,
+        "top": 8,
+        "right": 132,
+        "bottom": 134
+      },
+      "clearBorder": true
+    }
+  ]
+}

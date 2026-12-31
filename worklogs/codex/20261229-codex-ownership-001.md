@@ -1,0 +1,6 @@
+# DA-054 • Acquisition choices
+- Change ID: 20261229-codex-ownership-001
+- 29 December 2026 (America/Chicago) · Codex · PR #179 · codex/foldhaven-review-1228 from 8f18a4ef650a8b05d42454cd8a6e80133fb03199.
+- Tommy chose C. Documented the two ownership options in the design register, review guide, Enterprise workshop and integration plan. A fixed choice during the pilot, five slots, certification and a family tree are proposals.
+- Rechecked the previous design worksheet in Python 3. All 256 hypothetical contract transfers conserved 100. Verified decision sequence 001–054, local section targets, table structure and the following example with assertions. For each option compute served as min(55, 50 + bonus), income as 2 × served and simple payback as 1,200 divided by the increase over 70 per minute. Absorption gives 55 served, 110 per minute and 30 minutes. The subsidiary gives 50 served, 100 per minute and 40 minutes. After ten minutes at the old rate and ten at the new rate, 2,000 less the price plus income yields 2,600 or 2,500 respectively.
+- Review only. Future runtime checks must enforce a single choice per deed and preserve it on reload. No gameplay, production, save or device verification in this change.
