@@ -16468,3 +16468,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-008 -->
 ### 20270101-claude-fh-k1-008 — M1 shell: resume through H1's checked readers (a bad save opens prep with a note)
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `resumeShift` / `loadProfile` use H1's `readShift` / `readProfile`; a save that can't be resumed opens prep with one line and is cleared; a downed crew card is greyed, not faded (axe: 2.99:1). `resume.shift.mjs` at 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-k1-008.md).
+
+<!-- change: 20270101-claude-fh-decisions-002 -->
+### 20270101-claude-fh-decisions-002 — lead decisions for M1 threat level and all M2 questions
+- Date: 2027-01-01 UTC. Actor: Claude (lead). docs/103. Provisional; Tommy reviews at the major release.
+- Evidence: docs only. [Work log](worklogs/claude/20270101-claude-fh-decisions-002.md).
