@@ -16266,3 +16266,20 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged I1 9bf5cc0f onto e33e8489. The conflict was in the ledger alone: every parent block identical, no file deleted. The version stays 0.36.14.
 - Evidence: [Work log](worklogs/claude/20270101-claude-demo1-124.md).
 
+<!-- change: 20270101-claude-v1-e6-054 -->
+### 20270101-claude-v1-e6-054 — three live walkthrough fixes from e6-053 (fix-only, on v1-ui cb40ae2c)
+- Date: 2027-01-01 UTC. Actor: Claude (E6 session), the lead's ruling via I1. The flatHires part stays parked.
+- The fixes:
+  - GO's first hire opens the Mixer's Recruit section;
+  - an earlier due mark's off-screen control scrolls into view once (never a board tile or pop-up);
+  - the card and fork marks find S7's calm raid controls.
+- Evidence: tsc 0; vitest 4671 passed / 0 failed; e2e 393 passed / 42 skipped / 0 failed. [Work log](worklogs/claude/20270101-claude-v1-e6-054.md).
+
+<!-- change: 20270101-claude-v1-s2-084 -->
+### 20270101-claude-v1-s2-084 — S2 (Q3's per-hit dump on be87eaa51): once the raid board stands still, a plate painted over a stop button takes no taps (checked on the painted layout, not the settle's geometry)
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). A standalone fix for I1. [Work log](worklogs/claude/20270101-claude-v1-s2-084.md).
+
+<!-- change: 20270101-claude-v1-i1-084 -->
+### 20270101-claude-v1-i1-084 — I1: rounds 78b and 79, fixes only: S2 s2-083 (by path), E6 e6-054 (the three live intro fixes) and S2 s2-084 (cherry-picked)
+- Date: 2027-01-01 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead and DEMO-1 (no publish without the lead's word). [Work log](worklogs/claude/20270101-claude-v1-i1-084.md).
+- Gates, round 79: tsc 0; vitest 4,672 passed, 0 failed; e2e 393/393; a11y ×3 63/63; raid tap specs ×3 45/45. Entry JS 564,655 (+161); all CSS 152,155 / 156,000.

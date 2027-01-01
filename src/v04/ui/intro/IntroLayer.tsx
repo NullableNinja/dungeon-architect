@@ -201,6 +201,27 @@ function CoachBubble({ marks, lines, selectors, boardOnly = [], onAction }: { ma
   const line = found ? lines[found.index]! : '';
   const lineId = useId();
   const target = found?.el ?? null;
+  // The lead's audit A12 ("auto-scroll the target into view") and the round-77 check (free hiring on: the Mixer opened
+  // under its Expand panel and the hire's line had nothing on screen): when the first mark due is not the one showing and
+  // its control is on the page but scrolled away, bring it into view once. Never a board mark (the board pans) or a pop-up.
+  const scrolled = useRef(new Set<string>());
+  const upTo = found ? found.index : marks.length;
+  const ids = marks.slice(0, upTo).map(m => m.id).join('|');
+  useEffect(() => {
+    if (blocker || !ids) return;
+    const t = window.setTimeout(() => {
+      for (let i = 0; i < upTo; i++) {
+        const m = marks[i]!;
+        if (m.kind === 'popup' || boardOnly[i] || scrolled.current.has(m.id)) continue;
+        const el = selectors[i]?.map(sel => document.querySelector(sel)).find(e => !!e && !!e.closest('.v4-content') && !e.closest('[data-board]')); // the board pans; it never scrolls
+        if (!el || typeof el.scrollIntoView !== 'function') continue;
+        scrolled.current.add(m.id);
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+    }, 500);
+    return () => window.clearTimeout(t);
+  }, [ids, blocker]); // eslint-disable-line react-hooks/exhaustive-deps
   // Doing the thing closes the mark (R2): a tap on the control, or any tap for a watch-this moment.
   useEffect(() => {
     if (!target || !mark || mark.kind === 'popup') return;
