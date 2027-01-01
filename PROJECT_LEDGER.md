@@ -16621,3 +16621,13 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-m2-int-001 — M2 engine integration (ultimates, reroll, gift pool, gear, road forks)
 - Date: 2027-01-01 UTC. Actor: Claude (lead). H1 388b37242 + eec1a4806 engine files, S5 ffd4a1f7, S2 659e7e21e; road fork shape adapted.
 - Evidence: vitest 178 passed, 3 skipped. [Work log](worklogs/claude/20270101-claude-fh-m2-int-001.md).
+
+<!-- change: 20270101-claude-fh-k1-012 -->
+### 20270101-claude-fh-k1-012 — M2 shell on H1's M2 engine: forks, reroll, gift pool, gear, autoStep; S2's TripRoad; 20 MB guard
+- Date: 2027-01-01 UTC. Actor: Claude (K1). Store gains choose/reroll/auto (H1's autoStep; Auto stops at events); S2's TripRoad drives the day and routine fights; fork choice panel until S2's tags; S5's M2 stage files by path; axe fixes in S2's road and S5's reroll; art list adds the road; guard 20 MB. e2e 42/42. [Work log](worklogs/claude/20270101-claude-fh-k1-012.md).
+
+
+<!-- change: 20270101-claude-fh-m2-int-002 -->
+### 20270101-claude-fh-m2-int-002 — M2 Expedition complete on the new engine (shell, road, stage)
+- Date: 2027-01-01 UTC. Actor: Claude (lead). K1 d02972430 and S2 4a1dc7db4 by path; fork tags wired; a11y fixes.
+- Evidence: vitest 180 passed, 3 skipped; shift e2e 42/42. [Work log](worklogs/claude/20270101-claude-fh-m2-int-002.md).

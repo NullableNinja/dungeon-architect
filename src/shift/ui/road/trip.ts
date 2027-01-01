@@ -69,10 +69,19 @@ export function roadSceneOf(s: TripState, opts: { look?: string; landing?: strin
     const path = p.path ? ids(p.path) : [landmark];
     phase = { t: 'travel', day: p.day, roll: p.roll, kind: p.kind, path }; at = path.at(-1) ?? road.start;
   } else if (p.t === 'fork') {
-    // The engine gives the fork in Defense's shape (DA-067): where the walk stopped, the steps left, both exact
-    // landings and the paths (the walk so far, then each lane).
-    at = p.at ? stopOn(day, p.at) : road.start;
-    phase = { t: 'fork', day: p.day, roll: p.roll, at, stepsLeft: p.stepsLeft, landings: [stopOn(day, p.landings[0]), stopOn(day, p.landings[1])], pathA: p.pathA.map(ids) };
+    // Two engine shapes: fh-h1-014's `paths` (each branch's whole walk) and fh-h1-016's (`at`, `stepsLeft`, the landing
+    // ids and `pathA`, the scene's own). Both are read until the integration branch settles on one.
+    const f = p as unknown as { paths?: string[][]; at?: string; pathA?: string[][] };
+    let before: string[], previews: string[][];
+    if (f.pathA) { before = ids(f.pathA[0] ?? []); previews = f.pathA.slice(1).map(ids); }
+    else {
+      const paths = (f.paths ?? []).map(ids);
+      let common = 0; // the walk before the fork (the engine's roads fork at the start: none)
+      while (paths.every(x => x[common] !== undefined && x[common] === paths[0]![common])) common++;
+      before = paths[0]!.slice(0, common); previews = paths.map(x => x.slice(common));
+    }
+    at = before.at(-1) ?? road.start;
+    phase = { t: 'fork', day: p.day, roll: p.roll, at, stepsLeft: previews[0]!.length, landings: [previews[0]!.at(-1)!, previews[1]!.at(-1)!], pathA: [before, ...previews] };
   } else {
     phase = p;
     if (p.t !== 'ready') at = opts.landing && road.stops.some(x => x.id === opts.landing) ? opts.landing : fixedDay(DESTINATIONS[s.destination]!, day) ? landmark : road.start;

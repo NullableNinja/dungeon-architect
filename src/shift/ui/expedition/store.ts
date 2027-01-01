@@ -5,43 +5,40 @@
  *
  * Who advances each phase (no GO, nothing opens on its own):
  * - ready: the player's Roll, or Auto; the player may head home instead (leave early, docs/103 M2.8);
- * - travel: the game, once the day's walk has played (resolving a day is not a choice);
- * - battle: the game, once the stage has played (the stage's Continue);
- * - offer: the player, always. Auto pauses, unless the player turned on the policy "take the build match" (off by
- *   default) and one option plays with the build (docs/103 M2.12). Events never auto-pick;
+ * - travel: the game, once the day's walk has played on the road (resolving a day is not a choice);
+ * - fork (docs/103 M2.10, the Defense walk rule): the player picks road A or B; Auto takes the engine's pick
+ *   (H1's autoStep: camp when hurt, else treasure, a fight, camp);
+ * - battle: the game, once the fight has played (S5's stage's Continue, or the road skirmish);
+ * - offer: a gift always waits for the player, unless Auto and the policy "take the build match" are on (off by
+ *   default; the engine's bestMatch); the one free reroll is the player's. A road event always waits (the lead:
+ *   Auto stops at events);
  * - report: the player (the trip is banked once on arrival).
+ * Auto's own choices are H1's `autoStep` (src/expedition/engine/auto.ts); the shell only decides when it may act.
  * Speed changes only the waits, never the sequence.
  */
-import { EXPEDITION_PROFILE_KEY, TRIP_KEY, deserializeTrip, newExpeditionProfile, serializeTrip, settleTrip, type ExpeditionProfile } from '../../../expedition/engine/save';
-import { choose, fight, leave, newTrip, pick, resolve, roll } from '../../../expedition/engine/trip';
-import { forkChoice } from '../../../expedition/engine/auto';
-import { interactsWith } from '../../../expedition/engine/gifts';
+import { EXPEDITION_PROFILE_KEY, TRIP_KEY, deserializeTrip, newExpeditionProfile, profilePool, serializeTrip, settleTrip, type ExpeditionProfile } from '../../../expedition/engine/save';
+import { autoStep } from '../../../expedition/engine/auto';
+import { choose, fight, leave, newTrip, pick, reroll, resolve, roll } from '../../../expedition/engine/trip';
 import type { TravelerDef, TripCombatPort, TripState } from '../../../expedition/engine/types';
 import { travelerMaxHp } from '../../../expedition/combat';
 import type { KV, Speed } from '../store';
 
-export type TripAction = { t: 'roll' } | { t: 'resolve' } | { t: 'choose'; branch: number } | { t: 'pick'; option: number } | { t: 'fight' } | { t: 'leave' };
+export type TripAction = { t: 'roll' } | { t: 'resolve' } | { t: 'choose'; branch: number } | { t: 'pick'; option: number } | { t: 'reroll' } | { t: 'fight' } | { t: 'leave' }
+  /** Auto's own move this phase (H1's autoStep: the roll, the fork's road, the build match when the policy is on). */
+  | { t: 'auto'; buildMatch: boolean };
 
 /** Apply one action through the engine (an action that does not fit the phase returns the same state). */
 export function applyTrip(s: TripState, a: TripAction, combat: TripCombatPort): TripState {
   switch (a.t) {
     case 'roll': return roll(s);
     case 'resolve': return resolve(s);
-    case 'choose': return choose(s, a.branch); // H1 fh-h1-016: the road's fork (DA-067)
+    case 'choose': return choose(s, a.branch);
     case 'pick': return pick(s, a.option, { maxHpOf: travelerMaxHp }); // a gift that changes max HP re-reads it
+    case 'reroll': return reroll(s);
     case 'fight': return fight(s, combat);
     case 'leave': return leave(s);
+    case 'auto': return autoStep(s, { combat, buildMatch: a.buildMatch, maxHpOf: travelerMaxHp });
   }
-}
-
-/**
- * The policy "take the build match": the option that plays with the gifts already held (the engine's `interactsWith`;
- * the engine's offer puts such a gift first when there is one), or null when none does (then the player picks).
- */
-export function buildMatch(s: TripState): number | null {
-  if (s.phase.t !== 'offer' || s.phase.offer.kind !== 'gift') return null;
-  const i = s.phase.offer.options.findIndex(id => interactsWith(id, s.gifts).length > 0);
-  return i >= 0 ? i : null;
 }
 
 /** The step the game takes by itself now (after its wait), or null when it waits for the player. */
@@ -49,9 +46,8 @@ export function tripStep(s: TripState, auto: boolean, takeBuildMatch: boolean): 
   switch (s.phase.t) {
     case 'travel': return { t: 'resolve' };
     case 'battle': return { t: 'fight' };
-    case 'ready': return auto ? { t: 'roll' } : null;
-    case 'fork': return auto ? { t: 'choose', branch: forkChoice(s) } : null; // H1 fh-h1-016: Auto walks forks as Defense's does
-    case 'offer': { if (!auto || !takeBuildMatch) return null; const i = buildMatch(s); return i === null ? null : { t: 'pick', option: i }; }
+    case 'ready': case 'fork': return auto ? { t: 'auto', buildMatch: takeBuildMatch } : null;
+    case 'offer': return auto && takeBuildMatch && s.phase.offer.kind === 'gift' ? { t: 'auto', buildMatch: true } : null;
     default: return null; // report: the player's
   }
 }
@@ -59,7 +55,7 @@ export function tripStep(s: TripState, auto: boolean, takeBuildMatch: boolean): 
 /** Presentation timing (ms at 1×): the day's walk, a beat before Auto rolls or takes the policy's pick. */
 export const TRIP_TIMING = { walk: 700, autoRoll: 700, autoPick: 900 } as const;
 export function tripWaitMs(s: TripState, speed: Speed): number {
-  const ms = s.phase.t === 'travel' ? TRIP_TIMING.walk : s.phase.t === 'offer' ? TRIP_TIMING.autoPick : TRIP_TIMING.autoRoll;
+  const ms = s.phase.t === 'travel' ? TRIP_TIMING.walk : s.phase.t === 'offer' || s.phase.t === 'fork' ? TRIP_TIMING.autoPick : TRIP_TIMING.autoRoll;
   return Math.round(ms / speed);
 }
 
@@ -91,7 +87,8 @@ export function bankTrip(kv: KV, s: TripState): ExpeditionProfile {
   return after;
 }
 
-/** A fresh trip on the road for a traveler in a job at their mastery rank. */
-export function startTrip(traveler: TravelerDef, job: string, rank: number, seed: string): TripState {
-  return newTrip({ destination: 'road', traveler, job, rank, seed, tripId: `trip-${seed}`, maxHpOf: travelerMaxHp });
+/** A fresh trip on the road for a traveler in a job at their mastery rank; offers draw from the profile's gift pool
+ *  (docs/103 M2.5: 16 from the first trip, 6 more through mastery ranks; H1's profilePool). */
+export function startTrip(traveler: TravelerDef, job: string, rank: number, seed: string, profile?: ExpeditionProfile): TripState {
+  return newTrip({ destination: 'road', traveler, job, rank, seed, tripId: `trip-${seed}`, maxHpOf: travelerMaxHp, ...(profile ? { pool: profilePool(profile) } : {}) });
 }

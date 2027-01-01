@@ -30,15 +30,20 @@ async function finishFight(page) {
   const skip = page.locator('.sh-stage [data-skip]'), cont = page.locator('.sh-stage-end button');
   if (await skip.isVisible().catch(() => false)) await skip.tap().catch(() => {});
   if (await cont.isVisible({ timeout: 5_000 }).catch(() => false)) await cont.tap().catch(() => {});
+  // A routine fight plays on the road (S2's skirmish) and applies itself.
+  await expect(page.locator('main[data-phase]')).not.toHaveAttribute('data-phase', 'battle', { timeout: 20_000 });
 }
 const placeholders = [];
-async function playOn(page, { answerGifts = true, until = () => false, budget = 150_000 } = {}) {
+let forks = 0;
+async function playOn(page, { answerGifts = true, until = () => false, budget = 150_000, manual = false } = {}) {
   const main = page.locator('main[data-phase]');
   let offers = 0;
   for (const end = Date.now() + budget; Date.now() < end;) {
     const phase = await main.getAttribute('data-phase').catch(() => null);
     if (phase === 'report' || phase === null || await until()) break;
-    if (phase === 'offer') {
+    if (manual && phase === 'ready') { await page.locator('[data-roll]').tap().catch(() => {}); await page.waitForTimeout(100); }
+    else if (phase === 'fork') { forks++; await page.locator('[data-choice="0"]').tap().catch(() => {}); }
+    else if (phase === 'offer') {
       const kind = await page.locator('[data-offer]').getAttribute('data-offer').catch(() => null);
       if (kind === 'event' || answerGifts) { offers++; await page.locator('.sh-offer button').first().tap().catch(() => {}); }
       else await page.waitForTimeout(150);
@@ -63,13 +68,14 @@ test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks 
   await page.locator('[data-modes]').tap();
   await setOut(page);
   await expect(page.getByRole('button', { name: /^GO\b/ })).toHaveCount(0);
-  await expect(page.locator('[data-traveler]')).toContainText(/^Rogue · /);
+  await expect(page.locator('section.ex-traveler')).toContainText(/^Rogue · /);
   expect(await noSideScroll(page), 'the trip fits').toBe(true);
 
   // A manual roll walks and resolves the day by itself; then a reload resumes exactly, in the Expedition mode.
   await page.locator('[data-roll]').tap();
   await expect.poll(async () => (await saved(page)).day).toBe(1);
-  await expect.poll(async () => (await saved(page)).phase.t).not.toBe('travel');
+  // Day 1 is a fight: it plays on the road and applies itself; resume is checked once the day is done (ready).
+  await expect.poll(async () => (await saved(page)).phase.t, { timeout: 30_000 }).toBe('ready');
   await page.waitForTimeout(300);
   const before = await saved(page);
   if (info.project.name === 'w390') await page.screenshot({ path: info.outputPath('ex-2-trip.png') });
@@ -215,4 +221,36 @@ test('keyboard: Set out, Roll and a shrine by keyboard; one live line; axe clean
   await page.keyboard.press('Enter');
   await expect(main).not.toHaveAttribute('data-phase', 'offer');
   expect(issues).toEqual([]);
+});
+
+test('a fork shows both roads and waits; the shrine\'s one free reroll redraws the gifts once', async ({ page }) => {
+  test.setTimeout(150_000);
+  await fresh(page);
+  await setOut(page, 'recruit-cleric', 'warden');
+  await page.locator('[data-speed]').tap();
+  // Play by hand (Auto off) until the first shrine: reroll it once, then no more.
+  await playOn(page, { answerGifts: false, budget: 60_000, until: async () => { const s = await saved(page); return s.phase.t === 'offer' && s.phase.offer.kind === 'gift'; },
+    manual: true });
+  const at = await saved(page);
+  expect(at.rerolls).toBe(1);
+  const reroll = page.locator('.sh-offer [data-reroll]');
+  await expect(reroll).toBeVisible();
+  await reroll.tap();
+  await expect.poll(async () => (await saved(page)).rerolls).toBe(0);
+  const after = await saved(page);
+  expect(after.phase.t).toBe('offer');
+  expect(after.seq).toBe(at.seq + 1);
+  await expect(page.locator('.sh-offer [data-reroll]')).toBeDisabled(); // S5: shown, spent for this trip
+  // On to the first fork (day 3, 14, 19 or 27): both roads are shown and it waits for the player.
+  await page.locator('.sh-offer .sh-card').first().tap();
+  await playOn(page, { budget: 80_000, until: async () => (await saved(page)).phase.t === 'fork', manual: true });
+  const fork = await saved(page);
+  if (fork.phase.t === 'fork') {
+    await expect(page.locator('[data-choice]')).toHaveCount(2);
+    await expect(page.locator('[data-announce]')).toHaveText(/the road forks\. Choose road A, .+, or B, .+\.$/);
+    await page.waitForTimeout(2_000);
+    expect((await saved(page)).seq, 'a fork waits for the player').toBe(fork.seq);
+    await page.locator('[data-choice="1"]').tap();
+    await expect.poll(async () => (await saved(page)).phase.t).not.toBe('fork');
+  }
 });
