@@ -16905,3 +16905,45 @@ Each commit must include at least one new change marker. Include date/time with 
 - The L-03/L-07 interplay is flagged in docs/106.
 - Evidence: tsc 0; src/guild 47 passed (new: the L-03/L-04/L-07 test and S5's contract test); `GUILD_SIM=1`; full vitest 4931 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-022.md).
 
+
+<!-- change: 20270101-claude-fh-k1-018 -->
+### 20270101-claude-fh-k1-018 — Q3 M2 #1 blocker: controls one row in flow; Head home and the Auto policy in a trip menu; the covered-target guard at 4 widths
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `.sh-controls` no longer sticky (Defense, Expedition, both preps); ⋯ trip menu; S5's plates wrap long names; trip header shows the day to roll; `guard.mjs` fails on any button centre under the controls, in every phase, at 320/360/390/430 (negative-checked). e2e 68/68. [Work log](worklogs/claude/20270101-claude-fh-k1-018.md).
+
+
+<!-- change: 20270101-claude-fh-h1-023 -->
+### 20270101-claude-fh-h1-023 — M5 shared roster engine, first slice: one Gold wallet (L-05), one level curve with the 5-level floor (L-06), faction training, jobs and mastery, evolution, one inherit slot, the Blacksmith, a procedural hiring board; one small API and adapters for Defense, Expeditions and the Guild
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's M5 brief and docs/103 L-05/L-06. On claude/v1-h1, for the lead. Engine only, in the new src/roster/.
+- **Engine:**
+  - `newRoster`, `deposit`, `grantXp`, `grantMastery`, `switchJob`, `setInherit`, `evolve`, `switchForm`;
+  - `buyTraining`, `trainingBonus`;
+  - `bankGear`, `craft`, `levelGear`, `mergeGear`, `equip`, `unequip`, `gearStats`;
+  - `hiringBoard`, `hire`, `refreshBoard`;
+  - `readRoster` on `da:roster:1`.
+- **API:** `unitView`, `statModsOf`.
+- **Adapters:** `crewFromRoster`/`settleShift`, `travelerFromRoster`/`settleTrip`, `adventurersFromRoster`/`settleGuild`.
+- docs/107_M5_ROSTER_NOTES.md logs six small decisions. The modes' own saves are untouched.
+- Evidence: tsc 0; src/roster 12 passed (engine 8, adapters 4); full vitest 4943 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-023.md).
+
+
+<!-- change: 20270101-claude-fh-int-004 -->
+### 20270101-claude-fh-int-004 — M5 roster engine in; all stage fights capped; roster price rulings
+- Date: 2027-01-01 UTC. Actor: Claude (lead). H1 9b8f3afd7, S5 7152db53 by path; docs/103 L-06a/L-09/L-10/L-11.
+- Evidence: vitest 287 passed, 4 skipped; shift e2e 68/68. [Work log](worklogs/claude/20270101-claude-fh-int-004.md).
+
+<!-- change: 20270101-claude-fh-h1-024 -->
+### 20270101-claude-fh-h1-024 — Gold balance across the one wallet: endless gold 8+3f (L-04 amended), Expedition Gold ×0.75 (L-08), Q2's cross-mode guard landed; roster prices per L-09 to L-11 (three starter pieces, tier costs, training at 20% of a level's value, recruit fees by rarity); merge fh-shift
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's docs/103 L-03/L-04 amendments and L-08 to L-11 (Q2's wallet model). On claude/v1-h1.
+- **Guild:** ENDLESS.gold is 8 + 3f.
+- **Expedition:** treasure and battle Gold ×0.75 (rounded), boss 54, clear 110. Combat is unchanged, so the expedition band is unchanged.
+- **Q2's guard:** `tests/crossMode-balance.test.ts` (Q2's file, verbatim) passes on the real engines.
+- **Roster:**
+  - `RARITY` (fees 0 / 1,200 / 2,500 / 5,000; odds 60 / 25 / 11 / 4; a stat edge of 0 / 5 / 10 / 15%);
+  - `goldPerXp` and `levelValue` from Q2's table; training price at 20% of a level step's value;
+  - `BLACKSMITH.levelPrice` is 70 × 1.10^(tier+1);
+  - three starter pieces equipped on every unit and every hire;
+  - `rarity` on heroes and monsters.
+- Merged claude/fh-shift (the ledger is the union of both sides, 2358 entries).
+- Evidence: tsc 0; src/roster 15 passed (3 new); the guard, src/expedition and src/guild 104 passed; full vitest 4958 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-024.md).
+
+

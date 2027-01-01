@@ -115,7 +115,7 @@ export const ENDLESS = {
     const block = Math.floor((f - 1) / 10), pool = POOLS[block % POOLS.length]!, lv = ENDLESS.level(f);
     return f % 10 === 0 ? [foe(BOSSES[block % BOSSES.length]!, lv + 1, true), foe(pool[0]!, lv)] : trio(pool, f, lv);
   },
-  gold: (f: number) => 6 + f * 2, // L-04 (Q2's Guild check): 8 + 3f → 6 + 2f
+  gold: (f: number) => 8 + f * 3, // L-04 amended (Q2's re-check at 60 s floors): 8 + 3f
   /** A boss floor's first-clear prize, paid once. */
   firstClearGold: (f: number) => 50 * f,
 };
