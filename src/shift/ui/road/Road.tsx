@@ -180,7 +180,7 @@ function DayMarker({ day, days, region, posts, hp, maxHp }: { day: number; days:
   const pct = (v: number) => `${Math.max(0, Math.min(100, (v / Math.max(1, days)) * 100))}%`;
   return <div className="rd-day" data-day-marker>
     <p><b>Day {Math.max(1, day)} of {days}</b> <span>{region}</span></p>
-    <span className="rd-hp" aria-label={`${hp} of ${maxHp} HP`}><i style={{ width: `${Math.max(0, Math.min(100, (hp / Math.max(1, maxHp)) * 100))}%` }} /></span>
+    <span className="rd-hp" role="meter" aria-label="HP" aria-valuemin={0} aria-valuemax={maxHp} aria-valuenow={Math.max(0, hp)} aria-valuetext={`${Math.max(0, hp)} of ${maxHp} HP`}>{/* K1 (axe: aria-label on a plain span is prohibited) */}<i style={{ width: `${Math.max(0, Math.min(100, (hp / Math.max(1, maxHp)) * 100))}%` }} /></span>
     <span className="rd-track" aria-hidden="true">
       <i className="rd-track-fill" style={{ width: pct(day) }} />
       {posts.map(d => <i key={d} className={`rd-track-post${day >= d ? ' is-past' : ''}`} style={{ left: pct(d) }} />)}

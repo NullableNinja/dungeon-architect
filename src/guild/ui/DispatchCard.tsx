@@ -30,7 +30,7 @@ export function DispatchCard({ destination: d, party, roster, odds, repeat, onRe
       <div><small>{d.kind === 'endless' ? 'The central dungeon' : 'On the map'}</small><h3>{destinationLabel(d)}</h3><span>Floors {d.floors[0]}–{d.floors[1]} · boss on {d.floors[1]}</span></div>
     </header>
     <ul className="gd-drops" aria-label="Likely drops">{d.drops.map(x => <li key={x}>{x}</li>)}</ul>
-    <div className="gd-going" aria-label={`Party: ${ids.length} of 4`}>{ids.map(id => <Puppet key={id} a={by.get(id)!} />)}{Array.from({ length: 4 - ids.length }, (_, i) => <span key={i} className="gd-going-empty" aria-hidden="true" />)}</div>
+    <div className="gd-going" role="group" aria-label={`Party: ${ids.length} of 4`}>{ids.map(id => <Puppet key={id} a={by.get(id)!} />)}{Array.from({ length: 4 - ids.length }, (_, i) => <span key={i} className="gd-going-empty" aria-hidden="true" />)}</div>
     <div className={`gd-odds is-${odds.risk}`} data-odds={odds.clearPct}>
       <span className="gd-odds-bar" aria-hidden="true"><i style={{ width: `${odds.clearPct}%` }} /></span>
       <p><b>{odds.clearPct}% to clear</b> · {RISK[odds.risk]}</p>

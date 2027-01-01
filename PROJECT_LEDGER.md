@@ -16875,3 +16875,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-015 -->
 ### 20270101-claude-fh-s2-015 — S2 (M2 road): the trip adapter reads both engine fork shapes (fh-h1-014 `paths`; fh-h1-016 `at`/`stepsLeft`/`landings`/`pathA`/`kinds`)
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-015.md).
+
+<!-- change: 20270101-claude-fh-s2-016 -->
+### 20270101-claude-fh-s2-016 — S2 (a11y): K1's road fixes adopted (HP meter, today flag contrast); Guild rule-chip label contrast and party group role; axe clean on the road and Guild components
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-016.md).
