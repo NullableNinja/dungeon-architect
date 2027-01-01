@@ -65,6 +65,7 @@ describe('<Board>', () => {
     const tags = [...host.querySelectorAll<HTMLButtonElement>('button.sb-tag')];
     expect(tags.map(t => t.getAttribute('aria-label'))).toEqual(['A: Sanctuary, Heal 38% · revive', 'B: Mutation, Pick a perk']);
     expect(q('[data-node="a3"]')!.classList.contains('is-landing')).toBe(true);
+    expect(tags.map(t => t.dataset.branch)).toEqual(['0', '1']); // K1's e2e selector
     reactAct(() => tags[1]!.click());
     reactAct(() => q('[data-node="a3"]')!.click());
     expect(onChoose.mock.calls).toEqual([[1], [0]]);
