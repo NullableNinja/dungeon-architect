@@ -16269,3 +16269,276 @@ Each commit must include at least one new change marker. Include date/time with 
   - vitest src/shift 34 passed, 1 skipped, including a new one-scale test: the camp offer carries crewMaxHp at the commander's level, pick uses it, and without maxHpOf the fallback stands.
   - tsc 0; full vitest 4702 passed, 0 failed.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-004.md).
+<!-- change: 20270101-claude-fh-k1-003 -->
+### 20270101-claude-fh-k1-003 — M1 shell: one name source, the acceptance e2e, the crew strip at one row of three
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/names.ts` is the one display-name source (production content) for the shell and S5's stage; `acceptance.shift.mjs` runs the lead's scenario (Fork · 38% HP, reload identical, 3 steps, resolve once, the report pays once) at 320/390/430; the crew strip caps at three with temps as chips; `cd tests/e2e && npm run shift`. [Work log](worklogs/claude/20270101-claude-fh-k1-003.md).
+
+<!-- change: 20270101-claude-fh-shift-006 -->
+### 20270101-claude-fh-shift-006 — M1: stage sizing, one HP scale, acceptance e2e, no pause on identical landings
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Cherry-picked S5 2860e80b, H1 e7cc9c25/9ad2c4fb/8e92e15b, K1 8db7640d5; prep uses production HP; a fork with identical landings does not pause.
+- Evidence: vitest src/shift 36 passed, 1 skipped; shift e2e 6/6 at 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-shift-006.md).
+
+<!-- change: 20270101-claude-fh-h1-005 -->
+### 20270101-claude-fh-h1-005 — M1: the shift sim as a report Q2 can rerun (`npm run sim:shift`); the GO ping-pong bug noted and held
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask. On claude/v1-h1, for the lead's cherry-pick.
+- src/shift/sim/report.ts (new, pure): `starterCrew`, `autoStep` (Auto: forks alternate by roll count, first offer option; resolve passes `crewMaxHp`), `playShift`, `shiftSim({ seeds, levels })` and `simTable` (Markdown).
+  - Seeds are `sim-0…`, so runs compare across tuning changes.
+- src/shift/sim/report.test.ts: skipped unless SHIFT_SIM=1. It prints the table with the tunables in force; SHIFT_SIM_SEEDS, SHIFT_SIM_LEVELS and SHIFT_SIM_OUT are optional.
+- package.json: `npm run sim:shift` (SHIFT_SIM=1 vitest run src/shift/sim --silent=false). vitest 5 shows a passing test's console output only with `--silent=false`.
+- src/shift/combat.test.ts: the duplicate sim and its helpers moved to report.ts; its tests use `autoStep` and `starterCrew`.
+- Held (the lead, 2027-01-01): E6's GO ping-pong in the v0.36 preview. With flatHires on, after Bring your stars fills Dungeon 2, GO bounces between "Hire a monster" on Head Office and "Claim N Briefing rewards" on the Mixer.
+  - Cause: nextStep.ts offers `free-hire` whenever `hirePrice(c) === 0`, which is always true under flatHires, even with no open desk.
+  - Fix, when flatHires comes back: `&& (!featureOn('flatHires') || deskWaiting(c))` on that row, plus a test on E6's state.
+- Evidence:
+  - `npm run sim:shift` reproduces fh-h1-004's table exactly: level-1 lap 5 60% (53/89), raids won 97%, 23 shifts ended in a raid.
+  - vitest src/shift 34 passed, 1 skipped; tsc 0.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-005.md).
+<!-- change: 20270101-claude-fh-k1-004 -->
+### 20270101-claude-fh-k1-004 — M1 shell: one HP scale (prep uses production HP)
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `crewFor` and the Test Lab crew take maxHp from `crewMaxHp(kind, level)` (src/shift/combat.ts) instead of 60 + 12 per level. [Work log](worklogs/claude/20270101-claude-fh-k1-004.md).
+<!-- change: 20261228-claude-v1-s2-072 -->
+### 20261228-claude-v1-s2-072 — S2 (I1, raid-room:81 after a long run): plates re-measured and re-settled when a web font loads late; boardSettled waits for fonts and reads plate sizes
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-072.md).
+
+<!-- change: 20261228-claude-v1-s2-073 -->
+### 20261228-claude-v1-s2-073 — S2 (the lead; Tommy's empty purple band): on the build site's card choice the board fills the room the sheet leaves (empty calm dock takes no room; a spotlit tile keeps the fit unless a sheet covers the stage)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's order (S7's report). [Work log](worklogs/claude/20261228-claude-v1-s2-073.md).
+
+<!-- change: 20261228-claude-v1-s2-074 -->
+### 20261228-claude-v1-s2-074 — S2: s2-build-band also reads S7's calm card zone (town-091), where the calm build site is compact cards, not BuildSheet
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Tests only. [Work log](worklogs/claude/20261228-claude-v1-s2-074.md).
+
+<!-- change: 20261228-claude-v1-s2-075 -->
+### 20261228-claude-v1-s2-075 — S2 (marked, the lead's file, on the lead's word): the `redesignC` switch (docs/98), preview only, one line after flatHires
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), for the lead (owner of engine/features.ts). [Work log](worklogs/claude/20261228-claude-v1-s2-075.md).
+
+<!-- change: 20261228-claude-v1-s2-076 -->
+### 20261228-claude-v1-s2-076 — S2 (fix to s2-073): the build sheet's cover check measures again when the sheet's slide-in ends (qa-v011 small flaked 4 in 8)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-076.md).
+
+<!-- change: 20261228-claude-v1-s2-077 -->
+### 20261228-claude-v1-s2-077 — S2 (redesign C step 2, behind redesignC): the dice tray. Paper die, "Their roll · Hopping to X", the landing's line, the number, hops counted; the greyed Roll says "Moving… Roll unlocks when they land"
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), docs/98 step 2. [Work log](worklogs/claude/20261228-claude-v1-s2-077.md).
+
+<!-- change: 20261228-claude-v1-s2-078 -->
+### 20261228-claude-v1-s2-078 — S2 (redesign C step 2, behind redesignC): one label at a time. While the party moves, the board's one label is where they land ("Lands here · Hop 2", the place, its line); the next room's plate steps back to its crown
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), docs/98 rule 4. [Work log](worklogs/claude/20261228-claude-v1-s2-078.md).
+
+<!-- change: 20261228-claude-v1-s2-079 -->
+### 20261228-claude-v1-s2-079 — S2 (v0.36.14 blocker, fix to s2-071): on the Home board a boss room's plate (the post target) keeps its taps over a stop; in the raid a plate over a stop stays tap-through
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), the lead's top priority (DEMO-1: dungeons-first:153). [Work log](worklogs/claude/20261228-claude-v1-s2-079.md).
+
+<!-- change: 20261228-claude-v1-s2-080 -->
+### 20261228-claude-v1-s2-080 — S2 (fix to s2-073): the calm dock keeps `grid-template-columns: none` (S7's calm card zone is a grid .rc-dock; without it the classic 3-column dock template spread the cards and the sticky zone overlapped the board, C8-01 preview)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on S7's report. [Work log](worklogs/claude/20261228-claude-v1-s2-080.md).
+
+<!-- change: 20270101-claude-v1-s2-081 -->
+### 20270101-claude-v1-s2-081 — S2 (live-board maintenance, the lead; Q3's in-play stop check): in the raid a tile's badges (category tag, step coin) take no taps, so a tap over a neighbouring stop reaches that stop; s2-stop-hits asserts it at every settled raid step
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). A standalone fix for I1 to cherry-pick onto v1-ui. [Work log](worklogs/claude/20270101-claude-v1-s2-081.md).
+
+<!-- change: 20270101-claude-v1-s2-082 -->
+### 20270101-claude-v1-s2-082 — S2: merge claude/fh-shift fd3ad5d0a into claude/v1-s2 (the lead's M1 logistics: M1 commits are pushed here and cherry-picked onto fh-shift)
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-v1-s2-082.md).
+
+<!-- change: 20270101-claude-fh-s2-001 -->
+### 20270101-claude-fh-s2-001 — S2 (M1, docs/99): the Defense board scene, `<Board state onChoose onDone />`: stitched tiles with production art, the crew party on its tile, follow and fork cameras, the paper die and counted hops, the fork's A/B tags, the gate's invasion and lap-change preview, and the raid skirmish
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2), on the lead's M1 assignment. [Work log](worklogs/claude/20270101-claude-fh-s2-001.md).
+
+<!-- change: 20270101-claude-fh-shift-007 -->
+### 20270101-claude-fh-shift-007 — M1: the papercraft board in the shell
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Cherry-picked S2 46f2bf313, H1 fb7871ed, K1 9b20d170a, S5 025d2923. Board replaces BoardView and ForkPanel; landings resolve on the board's onDone(move) with a safety net; board takes ~half the screen.
+- Evidence: vitest src/shift 46 passed, 1 skipped; shift e2e 6/6 at 320/390/430; manual walk at 390 clean. [Work log](worklogs/claude/20270101-claude-fh-shift-007.md).
+<!-- change: 20270101-claude-fh-s2-002 -->
+### 20270101-claude-fh-s2-002 — S2 (M1): `<Board>`'s onChoose and onDone are optional, so `<Board state />` drops in for the shell's BoardView placeholder
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2), on the lead's integration ask. [Work log](worklogs/claude/20270101-claude-fh-s2-002.md).
+
+<!-- change: 20270101-claude-fh-k1-005 -->
+### 20270101-claude-fh-k1-005 — M1 hosting: the shift publishable at /shift/ beside the live game (not deployed)
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `docs/101_SHIFT_HOSTING.md` covers the live Pages setup (read only), why the live worker neither answers nor caches /shift/, and the steps to publish only `shift/` on gh-pages (dry-run checked locally, nothing pushed). `pages.shift.mjs` plays the shift from a subfolder beside a real live build and worker, at 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-k1-005.md).
+
+<!-- change: 20270101-claude-fh-shift-008 -->
+### 20270101-claude-fh-shift-008 — M1: /shift/ hosting ready (not deployed)
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Cherry-picked S2 cdb44a289, K1 f06d11706; pages e2e follows the board tags; live releases keep shift/.
+- Evidence: shift e2e 9/9 at 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-shift-008.md).
+<!-- change: 20270101-claude-fh-s2-003 -->
+### 20270101-claude-fh-s2-003 — S2 (M1): fork tags and the gate plate stay inside the board's view (the lead's 390×844 clip report); raids play on the board from the shell's StageBattle (`skirmish={stage}`)
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-003.md).
+
+<!-- change: 20270101-claude-fh-shift-009 -->
+### 20270101-claude-fh-shift-009 — M1: raids on the board, invasions on the stage
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Cherry-picked S2 f37be4121; raid skirmish wired with a safety net; invasions full-screen.
+- Evidence: vitest src/shift 48 passed, 1 skipped; shift e2e 9/9. [Work log](worklogs/claude/20270101-claude-fh-shift-009.md).
+
+<!-- change: 20270101-claude-fh-h1-006 -->
+### 20270101-claude-fh-h1-006 — M2 groundwork: the Hero Expedition engine (one traveler, 30 rolls, interacting gifts, job mastery) over production simulateBattle, with a sim report and Tommy's open questions
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's M2 assignment. Engine only, no UI. On claude/v1-h1, after merging claude/fh-shift f90fd1c7, for the lead's cherry-pick. Roles in code, no canon names.
+- Sources: docs/99 §M2; PR #179's docs/foldhaven/DESIGN.md §6 and claude/GAMEPLAY_AND_ECONOMY.md "Hero Expeditions" (DA-004, 005, 027, 031, 035, 039, 041, 062); the PoC's play/hero.js as reference only.
+- src/expedition/engine/ (pure, seeded, serializable, in src/shift's style):
+  - types.ts: TripState, the phases, TripCombatPort.
+  - content.ts: TRIP, MASTERY, 4 JOBS, the `road` DESTINATION with its day table, region pools, bosses, foe level and a scripted day-12 offer; EVENTS.
+  - gifts.ts: 22 GIFTS as data, with effects, prerequisites and synergy tags; `eligible`, `interactsWith`, `drawOffer` (the first option plays with the build), `effectsOf`, `tripValue`.
+  - trip.ts: newTrip, roll (a day counts once), resolve, pick (with `maxHpOf`), fight, leave, dayKind, startingGifts.
+  - save.ts: the isolated keys, ExpeditionProfile, settleTrip (once per trip id), masteryRank.
+- src/expedition/combat.ts: production `simulateBattle` with the traveler as the crew side and monsters as the enemy side.
+  - Gifts become production rules: run skills with cadence, skill upgrades (all, levels, burnStacks), BattleMods and the Merger hooks.
+  - The free resurrection is production's revive, so the same battle continues.
+  - `travelerMaxHp` keeps one HP scale; energy is shift-style and resets to 0 after a revive.
+  - Returns the outcome plus the stage, tagging the gift behind each event it caused.
+  - Tunables in EXPEDITION_COMBAT: foeMult 0.35, levelStride 2, bossMult 1.8, travelerHpMult 3.
+- src/expedition/sim/: `npm run sim:expedition` (package.json) prints clears by job and mastery rank, and the design's day-12 test.
+- docs/100_M2_EXPEDITION_NOTES.md: what is built, the sim, and 13 open questions for Tommy.
+- Sim, 100 seeds, level-1 knight, Auto. Cleared at mastery rank 0 / 3 / 5:
+  - vanguard 45 / 99 / 99%; duelist 40 / 84 / 92%; stormcaller 48 / 95 / 97%; warden 77 / 99 / 99%.
+  - Almost every loss is at the final boss (question 2 in docs/100).
+  - Day 12 (stormcaller, rank 0): Arc Jump clears 44%, Vampiric Grip 60%.
+- Evidence:
+  - vitest src/expedition 17 passed, 1 skipped (the opt-in sim).
+    - Engine: start and mastery gifts, one day per roll, the day table, the mid-offer reload, offers and prerequisites, clear vs loss, determinism, leave, settle once, catalog integrity.
+    - Combat: determinism and sides, the gift→rules mapping, stats, the in-battle resurrection with energy 0, the gift tags, the engine driving the port.
+  - Full vitest 4722 passed, 0 failed; tsc 0.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-006.md).
+
+<!-- change: 20270101-claude-fh-k1-006 -->
+### 20270101-claude-fh-k1-006 — M1 hosting: the shift carries only the art it can show (61 MB → 6.3 MB)
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `shiftArt.test.tsx` lists the 359 files the shift can render (`shiftArt.json`, drift fails); the shift config's `shift-art-only` plugin narrows the production art globs to them (shift build only; live untouched); `pages.shift.mjs` guards the size (under 10 MB) and fails on any placeholder during play. [Work log](worklogs/claude/20270101-claude-fh-k1-006.md).
+
+<!-- change: 20270101-claude-fh-k1-007 -->
+### 20270101-claude-fh-k1-007 — M1 accessibility: one live line, focus per phase, keyboard and reduced-motion e2e
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `a11y.ts` says each step once in one status line; a decision takes focus and focus never falls to the page; axe findings fixed (S2's fork tag name, my stale report CSS over S5's report); `keyboard.shift.mjs` plays a whole shift by keyboard under reduced motion at 320/390/430, axe clean. [Work log](worklogs/claude/20270101-claude-fh-k1-007.md).
+<!-- change: 20270101-claude-fh-shift-010 -->
+### 20270101-claude-fh-shift-010 — M1 build at 6.3 MB; M2 engine groundwork in
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Cherry-picked H1 2b29046c, K1 6618aa7ab; engine exports RAIDERS/TEMP_POOL for the art test.
+- Evidence: vitest 66 passed, 2 skipped; shift e2e 12/12; dist-shift 6.3 MB. [Work log](worklogs/claude/20270101-claude-fh-shift-010.md).
+<!-- change: 20270101-claude-fh-h1-007 -->
+### 20270101-claude-fh-h1-007 — M1: the between-shifts progression sim (banking, levels from XP, the next prep), as a second table in `npm run sim:shift`
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask. On claude/v1-h1, for the lead's cherry-pick. Touches src/shift/sim only; no tuning changed.
+- src/shift/sim/report.ts:
+  - `playShiftWith(seed, crew)`, which `playShift` now calls;
+  - `crewFromProfile` (the starter crew at the levels a profile has banked, via `levelFromXp`, as prep's crewFor does);
+  - `playCampaign(seed, shifts)`: play on Auto, settle, level up, next prep;
+  - `campaignTable(players, shifts)`: the first-clear distribution, then by shift number the clear rate, laps won, Gold and ore banked, and levels.
+- src/shift/sim/report.test.ts prints it as the second table; SHIFT_SIM_PLAYERS and SHIFT_SIM_SHIFTS are optional.
+- Result at today's tuning (100 players × 20 shifts, level 1 start):
+  - median first clear: shift 1 (97% by shift 2);
+  - cleared: shift 1 58%, shift 2 96%, shift 3 on 100%;
+  - levels after 5 / 10 / 20 shifts: 7.9 / 11.1 / 16.0;
+  - about 600 Gold and 9 ore banked per shift, flat.
+- Against the lead's target (first clear in shifts 2–4, shift 10 clearly easier): XP is too fast, and "first clear in 2–4" conflicts with the single-shift band (level-1 lap 5 around 60%), since a fresh crew already clears about 58% of shifts.
+- Proposal, not applied: halve XP (xpRaid 1, xpInvasion 3 + lap) and bossMult 2.2.
+  - First clear by shift 2: 59%; by shift 4: 100%.
+  - Shifts 1 / 2 / 3: 18% / 58% / 87%; shift 10: 100%.
+  - Levels after 5 / 10 / 20: 5.8 / 8.0 / 11.8.
+  - A fresh crew's single-shift clear drops to about 18%.
+  - Shift 10 onward is trivial on the one M1 board either way; Gold and ore don't scale with level.
+- Evidence:
+  - vitest src/shift 37 passed, 1 skipped; tsc 0.
+  - Variant tables in the work log.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-007.md).
+
+<!-- change: 20270101-claude-fh-h1-008 -->
+### 20270101-claude-fh-h1-008 — M1 tuning: halved XP and bossMult 2.0, so a fresh crew's first shift clears about 35% and the median first clear is shift 2
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ruling ("go for the middle"). On claude/v1-h1, for the lead's cherry-pick.
+- Target: a fresh crew's first shift clears about 35–40%, the median first clear is shift 2, and 90%+ have cleared by shift 4.
+- src/shift/engine/shift.ts (the lead's file, asked): TUNING.xpRaid 2 → 1; xpInvasion 5 + 2·lap → 3 + lap.
+- src/shift/combat.ts: SHIFT_COMBAT.bossMult 1.8 → 2.0.
+- Boss sweep (200 players, halved XP), shift-1 clear / median first clear / cleared by shift 2 / by 4:
+  - 1.9: 43% / 2 / 88% / 100%;
+  - 2.0: 37% / 2 / 81% / 100%;
+  - 2.05: 31%;
+  - 2.1: 28%.
+- `npm run sim:shift` after (100 players × 20 shifts):
+  - median first clear: shift 2; 75% by shift 2, 100% by 4;
+  - cleared: shift 1 33% (37% on 200), shift 2 74%, shift 3 95%, shift 5+ 100%;
+  - levels after 5 / 10 / 20: 5.9 / 8.0 / 11.8;
+  - Gold about 480–610 and ore about 7–9 per shift.
+  - The single-shift table at level 1: lap 5 45% (40/88).
+- For Tommy after he plays M1 (the lead's proposal, not built): a threat level that rises after each clear (invasions +1 level) with rewards scaling, since shift 10+ is trivial on the one board.
+- Evidence:
+  - vitest src/shift 37 passed, 1 skipped; tsc 0.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-008.md).
+
+<!-- change: 20270101-claude-fh-h1-009 -->
+### 20270101-claude-fh-h1-009 — M2: mid-trip risk (the day-13 elite and day-20 boss are real checks, the day-30 boss softer); every job's first trip clears 40–55%
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask. Target: rank-0 clears about 40–55% for every job, with at least a third of the losses before day 30. On claude/v1-h1, for the lead's cherry-pick; src/expedition and docs/100 only.
+- Engine:
+  - `Foe.scale` (types.ts); the destination's `bossScale` per region and `eliteScale` (content.ts), set by trip.ts's foesFor.
+  - The adapter multiplies foe stats by `scale`.
+  - road: bossScale [1, 1.7, 0.75], eliteScale 1.5.
+- Jobs rebalanced so each is in band:
+  - vanguard hp +26% / def +12%;
+  - duelist atk +16% / crit +12;
+  - stormcaller: no stat bonus (its lightning opener is the identity);
+  - warden hp +5% / res +5%, starting with Retribution; Bubble Wrap became its rank-3 signature (the shield on every battle made it 80–98%).
+- The sim adds a "losses before day 30" column.
+- Result, 200 seeds, rank 0 (cleared, losses before day 30):
+  - vanguard 50% / 71%; duelist 42% / 76%; stormcaller 42% / 72%; warden 44% / 52%.
+  - Nobody falls before day 11.
+  - At rank 3 / 5 (100 seeds): 82–100%.
+  - Day-12 test: Arc Jump 41%, Vampiric Grip 64%.
+- docs/100 updated: the sim section, and question 2 (the risk shape).
+- Evidence:
+  - vitest src/expedition and src/shift 54 passed, 2 skipped; tsc 0.
+  - Sweep tables in the work log.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-009.md).
+
+<!-- change: 20270101-claude-fh-h1-010 -->
+### 20270101-claude-fh-h1-010 — M1 robustness: reading a save back never throws (reasons for the "couldn't resume" note, migrations, a checked profile); a 500-shift property test
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask. On claude/v1-h1, for the lead's cherry-pick. Engine only (src/shift/engine/save.ts and a new test); K1 is told the hook.
+- `readShift(text)` returns `{ state, failure? }`, where failure is 'empty' | 'corrupt' | 'version' | 'board' | 'shape'. It never throws. It checks:
+  - the version: older saves go through `SHIFT_MIGRATIONS`, which is empty since v1 is the first; newer ones are refused;
+  - that the board still exists (BOARDS), and that every node the save names is on it;
+  - the whole shape: crew HP 0..maxHp and energy 0..100, known mutations and tile types, the earned numbers, and each phase's fields (fork landings, offer options, battle enemies, report).
+  - `deserialize` now returns `readShift(text).state`; the store's `loadShift` is unchanged.
+- `readProfile(text)`: every field checked, bad XP entries dropped, a new profile on garbage. It never throws.
+- src/shift/engine/robust.test.ts:
+  - every failure reason, a migration applying, and a fuzz (every field dropped or retyped) that never throws;
+  - the profile cases;
+  - a property test over 500 seeds × random choices through production combat (10,000+ transitions), including invalid option indexes.
+    - Each transition leaves its input untouched, and the same input gives the same output. Its `seq` rises by exactly one on a change.
+    - HP stays in 0..maxHp and energy in 0..100; every state saves and resumes equal.
+    - Actions outside their phase return the same state. Every shift reaches its report, and settle is idempotent.
+- Evidence:
+  - vitest src/shift and src/expedition 60 passed, 2 skipped (robust.test 6/6, about 11 s); tsc 0.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-010.md).
+
+<!-- change: 20270101-claude-fh-h1-011 -->
+### 20270101-claude-fh-h1-011 — docs/102: a one-page M1 playtest guide for Tommy
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask. On claude/v1-h1, for the lead's cherry-pick. Docs only.
+- docs/102_M1_PLAYTEST_GUIDE.md, plain language with no code:
+  - what a shift is: the roll, the tiles, forks with visible landings, the gate stop and invasions, five laps with the board changing (previewed), carried HP, keeping rewards on a loss, XP levels;
+  - Auto and 1×/2×;
+  - five things to try: the fork at low HP, a mutation pick and seeing it fire, a camp recruit, losing a shift, reloading mid-fork;
+  - the current difficulty in one line: a fresh crew clears about a third of first shifts;
+  - five questions: pace, difficulty, fork clarity, fight length, playing a second shift.
+- Facts checked against the engine and shell: the board preview (views.tsx nextLapChanges), the mutation flashes (the BattleStage), Auto's pauses (App.tsx), and the tuning from fh-h1-008.
+- Evidence: docs only.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-011.md).
+<!-- change: 20270101-claude-v1-s2-083 -->
+### 20270101-claude-v1-s2-083 — S2 (raid hit order, follow-up to s2-081): the raid's quiet tiles (box with no button) take no taps either; s2-stop-hits counts only covers inside the board (Q3's criterion); M1 board tags carry `data-branch` for K1's shift e2e
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-v1-s2-083.md).
+
+<!-- change: 20270101-claude-fh-s2-004 -->
+### 20270101-claude-fh-s2-004 — S2 (M1 polish, the lead's last three before Tommy): the raiders' HP bars sit under them on the crew's tile; the lap-change beat after an invasion win; a "you are here" ring on the crew's tile
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-004.md).
+
+<!-- change: 20270101-claude-fh-publish-002 -->
+### 20270101-claude-fh-publish-002 — M1 live at /shift/
+- Date: 2027-01-01 UTC. Actor: Claude (lead). gh-pages a99a9d2d; https://nullableninja.github.io/dungeon-architect/shift/ ; live game untouched.
+- Evidence: live walk at 320/390/430 clean. [Work log](worklogs/claude/20270101-claude-fh-publish-002.md).
+<!-- change: 20270101-claude-fh-s2-005 -->
+### 20270101-claude-fh-s2-005 — S2 (M1): the gate plate goes once the last invasion is won (K1: "Invasion 6 of 5" at the report)
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-005.md).
+
+<!-- change: 20270101-claude-fh-shift-011 -->
+### 20270101-claude-fh-shift-011 — M1: accessibility pass; the report takes the screen
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Cherry-picked K1 d86f35ebb, S2 a01532684; board and strip hide on the report.
+- Evidence: vitest 79 passed, 2 skipped; shift e2e 15/15. [Work log](worklogs/claude/20270101-claude-fh-shift-011.md).
+
+<!-- change: 20270101-claude-fh-k1-008 -->
+### 20270101-claude-fh-k1-008 — M1 shell: resume through H1's checked readers (a bad save opens prep with a note)
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `resumeShift` / `loadProfile` use H1's `readShift` / `readProfile`; a save that can't be resumed opens prep with one line and is cleared; a downed crew card is greyed, not faded (axe: 2.99:1). `resume.shift.mjs` at 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-k1-008.md).
+
+<!-- change: 20270101-claude-fh-decisions-002 -->
+### 20270101-claude-fh-decisions-002 — lead decisions for M1 threat level and all M2 questions
+- Date: 2027-01-01 UTC. Actor: Claude (lead). docs/103. Provisional; Tommy reviews at the major release.
+- Evidence: docs only. [Work log](worklogs/claude/20270101-claude-fh-decisions-002.md).

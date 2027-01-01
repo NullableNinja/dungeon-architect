@@ -1,0 +1,67 @@
+// @vitest-environment jsdom
+// K1, M1 hosting (docs/101): the art the shift can show, and nothing else, goes into its build.
+// This test renders every picture the shift can put on screen:
+// - every crew or recruit kind and every raid or invasion hero, in every look of its pool and both poses;
+// - the board on every lap, with each raid skirmish;
+// - the battle stage's backdrop.
+// It then lists the image files those renders name. The list is committed as shiftArt.json; vite.shift.config.ts
+// narrows the production art globs to it, so dist-shift carries these files only (the live build is not touched).
+// Refresh the list: UPDATE_SHIFT_ART=1 npx vitest run src/shift/ui/shiftArt.test.tsx
+import { act as reactAct, type ReactElement } from 'react';
+import { createRoot } from 'react-dom/client';
+// @ts-expect-error: Node built-ins; this project does not install @types/node (vitest runs under Node).
+import { readFileSync, writeFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { APPEARANCES } from '../../v04/engine/appearances';
+import { MONSTER_LOOKS } from '../../v04/engine/monsterLooks';
+import type { ClassId, MonsterId } from '../../v04/engine/types';
+import { CharacterSprite, MonsterSprite, battleStageUrl } from '../../v04/ui/art05';
+import { BOARDS } from '../engine/boards';
+import { newShift } from '../engine/shift';
+import { Board } from './board/Board';
+import { STARTERS } from './roster';
+import { RAIDERS, TEMP_POOL } from '../engine/shift';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const LIST = 'src/shift/ui/shiftArt.json'; // vitest runs from the repo root
+
+const FILE = /\/src\/[^"'()\s?]+?\.(?:webp|png|jpe?g|avif|svg)/g;
+function namedFiles(el: ReactElement): string[] {
+  const host = document.createElement('div'); document.body.appendChild(host);
+  const root = createRoot(host);
+  reactAct(() => { root.render(el); });
+  const html = host.innerHTML.replace(/&quot;/g, '"');
+  reactAct(() => root.unmount()); host.remove();
+  return html.match(FILE) ?? [];
+}
+
+function shiftArt(): string[] {
+  const out = new Set<string>();
+  const add = (files: string[]) => files.forEach(f => out.add(f.replace(/\?.*$/, '').replace(/^\/src\//, 'src/')));
+  const monsters = [...new Set([...STARTERS.map(s => s.kind), ...TEMP_POOL])] as MonsterId[];
+  const heroes = [...new Set([...RAIDERS, ...Object.values(BOARDS).flatMap(b => b.invasions.flatMap(i => i.enemies.map(e => e.kind)))])] as ClassId[];
+  for (const pose of ['idle', 'action'] as const) {
+    for (const m of monsters) for (const look of [undefined, ...(MONSTER_LOOKS[m] ?? [])]) add(namedFiles(<MonsterSprite type={m} look={look} pose={pose} />));
+    for (const c of heroes) for (const look of [undefined, ...(APPEARANCES[c] ?? [])]) add(namedFiles(<CharacterSprite classId={c} look={look} pose={pose} />));
+  }
+  const bg = battleStageUrl('basement'); if (bg) add([bg]);
+  const crew = STARTERS.slice(0, 3).map((s, i) => ({ id: `c${i}`, kind: s.kind, level: 1, maxHp: 80 }));
+  for (const boardId of Object.keys(BOARDS)) {
+    const s0 = newShift({ boardId, crew, seed: 'art' });
+    for (let lap = 0; lap < BOARDS[boardId]!.laps; lap++) {
+      const s = { ...s0, lap };
+      add(namedFiles(<Board state={s} />));
+      for (const k of RAIDERS) add(namedFiles(<Board state={s} skirmish={{ crew: crew.map(c => ({ id: c.id, kind: c.kind, maxHp: 80, hp: 80 })), foes: [{ id: 'e0', kind: k, maxHp: 60, hp: 60 }], beats: [], winner: 'crew' } as never} />));
+    }
+  }
+  return [...out].sort();
+}
+
+describe('the shift build carries only the art the shift can show', () => {
+  it('shiftArt.json lists exactly the files the shift renders', () => {
+    const files = shiftArt();
+    expect(files.length).toBeGreaterThan(20);
+    if ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.UPDATE_SHIFT_ART) writeFileSync(LIST, `${JSON.stringify(files, null, 1)}\n`);
+    expect(JSON.parse(readFileSync(LIST, 'utf8'))).toEqual(files);
+  });
+});

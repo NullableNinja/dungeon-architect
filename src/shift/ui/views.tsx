@@ -11,7 +11,7 @@
 import { levelFromXp, type ShiftProfile } from '../engine/save';
 import { board, nextInvasion, nextLapChanges, stepsToGate, tileAt } from '../engine/shift';
 import type { CrewMember, MutationId, Offer, Phase, ShiftState, TileType } from '../engine/types';
-import { starter } from './roster';
+import { kindName } from './names';
 
 export const TILE_NAME: Record<TileType, string> = { gate: 'Gate', path: 'Path', treasure: 'Treasure', raid: 'Raid', sanctuary: 'Sanctuary', mutation: 'Mutation', camp: 'Camp', trap: 'Trap' };
 const MUTATION: Record<MutationId, string> = { siphon: 'Siphon: hits heal a little', retaliate: 'Retaliate: strike back when hit', livewire: 'Livewire: shocks spread', thickhide: 'Thick hide: take less damage', frenzy: 'Frenzy: faster as HP falls', regrow: 'Regrow: heal between fights' };
@@ -31,19 +31,27 @@ export function BoardView({ state: s }: { state: ShiftState }) {
   </svg>;
 }
 
+/** The crew: one row of at most three cards (the commander and the companions), temporary allies as small chips under it. */
 export function CrewStrip({ crew }: { crew: readonly CrewMember[] }) {
-  return <ul className="sh-crewstrip" aria-label="Crew">{crew.map((c, i) => <li key={c.id} className={c.down ? 'is-down' : ''} data-crew={c.id}>
-    <b>{starter(c.kind).name}{i === 0 ? ' · Commander' : c.temp ? ' · Temp' : ''}</b>
-    <span className="sh-hp" role="meter" aria-label={`${starter(c.kind).name} HP`} aria-valuemin={0} aria-valuemax={c.maxHp} aria-valuenow={c.hp}><i style={{ width: `${Math.round(100 * c.hp / c.maxHp)}%` }} /></span>
-    <small>{c.down ? 'Down' : `${c.hp}/${c.maxHp} HP`}</small>
-  </li>)}</ul>;
+  const core = crew.filter(c => !c.temp).slice(0, 3), temps = crew.filter(c => c.temp);
+  const pct = (c: CrewMember) => Math.round(100 * c.hp / c.maxHp);
+  return <div className="sh-crew-wrap">
+    <ul className="sh-crewstrip" aria-label="Crew">{core.map(c => <li key={c.id} className={c.down ? 'is-down' : ''} data-crew={c.id}>
+      <b>{kindName(c.kind)}</b>{c === crew[0] && <em className="sh-cmd">Commander</em>}
+      <span className="sh-hp" role="meter" aria-label={`${kindName(c.kind)} HP`} aria-valuemin={0} aria-valuemax={c.maxHp} aria-valuenow={c.hp}><i style={{ width: `${pct(c)}%` }} /></span>
+      <small>{c.down ? 'Down' : `${c.hp}/${c.maxHp} HP`}</small>
+    </li>)}</ul>
+    {temps.length > 0 && <ul className="sh-temps" aria-label="Temporary allies">{temps.map(c => <li key={c.id} className={c.down ? 'is-down' : ''} data-crew={c.id} data-temp>
+      {kindName(c.kind)} <small>{c.down ? 'Down' : `${pct(c)}%`}</small>
+    </li>)}</ul>}
+  </div>;
 }
 
 export function ForkPanel({ state: s, onChoose }: { state: ShiftState; onChoose: (branch: number) => void }) {
   const p = s.phase as Extract<Phase, { t: 'fork' }>;
   return <section className="sh-choice" aria-labelledby="sh-fork-h" data-fork={p.at}>
     <h2 id="sh-fork-h">Rolled {p.roll} · {p.stepsLeft} step{p.stepsLeft === 1 ? '' : 's'} left: pick a path</h2>
-    <div className="sh-cards">{p.landings.map((at, i) => <button key={at} type="button" className="sh-card" data-branch={i} onClick={() => onChoose(i)}>
+    <div className="sh-cards">{p.landings.map((at, i) => <button key={i} type="button" className="sh-card" data-branch={i} onClick={() => onChoose(i)}>
       <b>Path {'AB'[i]}</b><span>Lands on {TILE_NAME[tileAt(s, at)]}</span></button>)}</div>
   </section>;
 }
@@ -54,7 +62,7 @@ export function OfferPanel({ offer, onPick }: { offer: Offer; onPick: (i: number
     <div className="sh-cards">{offer.kind === 'mutation'
       ? offer.options.map((m, i) => <button key={m} type="button" className="sh-card" data-option={m} onClick={() => onPick(i)}><b>{MUTATION[m].split(':')[0]}</b><span>{MUTATION[m].split(': ')[1]}</span></button>)
       : offer.options.map((o, i) => <button key={o} type="button" className="sh-card" data-option={o} onClick={() => onPick(i)}>
-        <b>{o === 'recruit' ? `Recruit ${starter(offer.recruit).name}` : 'Rest'}</b><span>{o === 'recruit' ? 'Joins for this shift' : 'Heal the crew a little'}</span></button>)}</div>
+        <b>{o === 'recruit' ? `Recruit ${kindName(offer.recruit)}` : 'Rest'}</b><span>{o === 'recruit' ? 'Joins for this shift' : 'Heal the crew a little'}</span></button>)}</div>
   </section>;
 }
 
@@ -79,7 +87,7 @@ export function ReportView({ state: s, profile, onNext }: { state: ShiftState; p
     <h2 id="sh-report-h">{won ? 'The gate held' : 'The shift is over'}</h2>
     <p>{won ? `All ${board(s).laps} invasions repelled.` : `Lap ${s.lap + 1} · ${s.rolls} rolls.`} Kept: {s.earned.gold} Gold · {s.earned.ore} ore.</p>
     <ul className="sh-xp">{s.crew.filter(c => !c.temp).map(c => { const xp = profile.xp[c.kind] ?? 0; return <li key={c.id}>
-      {starter(c.kind).name}: +{s.earned.xp[c.kind] ?? 0} XP · Lv {levelFromXp(xp)}</li>; })}</ul>
+      {kindName(c.kind)}: +{s.earned.xp[c.kind] ?? 0} XP · Lv {levelFromXp(xp)}</li>; })}</ul>
     <p className="sh-bank" data-banked>Banked · {profile.gold} Gold · {profile.ore} ore · {profile.clears} clear{profile.clears === 1 ? '' : 's'}</p>
     <button type="button" className="sh-primary" onClick={onNext}>Next shift</button>
   </section>;

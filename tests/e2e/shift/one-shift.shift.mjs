@@ -40,7 +40,7 @@ test('one shift: prep, play with Auto, resume after a reload, bank once, prep ag
   for (let i = 0; i < 400; i++) {
     const phase = await main.getAttribute('data-phase').catch(() => null);
     if (phase === 'report' || phase === null) break;
-    if (phase === 'fork') { forks++; if (forks === 1 && info.project.name === 'w390') await page.screenshot({ path: info.outputPath('3-fork.png') }); await page.locator('[data-branch="0"]').tap(); }
+    if (phase === 'fork') { forks++; if (forks === 1 && info.project.name === 'w390') await page.screenshot({ path: info.outputPath('3-fork.png') }); await page.locator('[data-choice="0"]').tap(); }
     else if (phase === 'offer') { offers++; await page.locator('.sh-slot .sh-card').first().tap(); }
     else if (phase === 'battle') { const skip = page.locator('[data-skip]'); if (await skip.isVisible().catch(() => false)) await skip.tap().catch(() => {}); else await page.waitForTimeout(150); }
     else await page.waitForTimeout(150);

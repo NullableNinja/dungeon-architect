@@ -5,8 +5,9 @@ import { newProfile, settle, SHIFT_KEY } from '../engine/save';
 import type { ShiftState } from '../engine/types';
 import { placeholderCombat } from './combat';
 import { isFork, SCENARIOS } from './lab';
-import { crewFor, maxHpAt, xpToNext } from './roster';
-import { apply, bank, gameStep, loadProfile, loadShift, saveShift, startShift, waitMs, type Action, type KV } from './store';
+import { crewFor, xpToNext } from './roster';
+import { crewMaxHp } from '../combat';
+import { apply, bank, gameStep, loadProfile, loadShift, resumeShift, saveShift, startShift, waitMs, type Action, type KV } from './store';
 
 const memKV = (): KV & { map: Map<string, string> } => { const map = new Map<string, string>(); return { map, getItem: k => map.get(k) ?? null, setItem: (k, v) => { map.set(k, v); }, removeItem: k => { map.delete(k); } }; };
 const CREW = crewFor(newProfile(), 'goblin_grunt', ['slime_intern', 'goblin_shaman']);
@@ -69,12 +70,12 @@ describe('saves: after every transition, resume exactly, bank once', () => {
 });
 
 describe('prep: the starter roster at its banked levels', () => {
-  it('commander first, levels from banked XP, the recruit HP rule', () => {
+  it('commander first, levels from banked XP, production HP (one HP scale)', () => {
     const p = { ...newProfile(), xp: { slime_intern: 30 } };
     const crew = crewFor(p, 'slime_intern', ['goblin_grunt', 'imp_marketing']);
     expect(crew.map(c => c.kind)).toEqual(['slime_intern', 'goblin_grunt', 'imp_marketing']);
-    expect(crew[0]).toMatchObject({ id: 'c0', level: 3, maxHp: maxHpAt(3) });
-    expect(crew[1]).toMatchObject({ level: 1, maxHp: maxHpAt(1) });
+    expect(crew[0]).toMatchObject({ id: 'c0', level: 3, maxHp: crewMaxHp(crew[0]!.kind, 3) });
+    expect(crew[1]).toMatchObject({ level: 1, maxHp: crewMaxHp(crew[1]!.kind, 1) });
     expect(xpToNext(p, 'slime_intern')).toEqual([0, 30]);
     expect(xpToNext(p, 'goblin_grunt')).toEqual([0, 10]);
   });
@@ -107,5 +108,30 @@ describe('the placeholder combat (until H1\u2019s adapter)', () => {
   it('is seeded: the same battle gives the same result', () => {
     const crew = startShift(CREW, 'pc').crew; const enemies = [{ kind: 'rogue', level: 2 }];
     expect(placeholderCombat.fight(crew, enemies, 'seed-1', [], 0)).toEqual(placeholderCombat.fight(crew, enemies, 'seed-1', [], 0));
+  });
+});
+
+describe('resume: a save that cannot be read back opens prep, never a crash (H1 readShift / readProfile)', () => {
+  it('a good save resumes exactly; none is simply a fresh prep (no note)', () => {
+    const kv = memKV(); const s = SCENARIOS[0]!.build(); saveShift(kv, s);
+    expect(resumeShift(kv)).toEqual({ state: s });
+    expect(resumeShift(memKV())).toEqual({ state: null });
+  });
+  it.each([
+    ['corrupt', '{not json'],
+    ['version', JSON.stringify({ v: 99 })],
+    ['board', JSON.stringify({ ...SCENARIOS[0]!.build(), boardId: 'gone' })],
+    ['shape', JSON.stringify({ ...SCENARIOS[0]!.build(), crew: [] })],
+  ])('%s: no state and the reason, and reading changes nothing', (failure, text) => {
+    const kv = memKV(); kv.setItem(SHIFT_KEY, text);
+    expect(resumeShift(kv)).toEqual({ state: null, failure });
+    expect(kv.getItem(SHIFT_KEY)).toBe(text); // the shell clears it once, after it shows the note
+  });
+  it('a damaged profile keeps what is sound: bad XP entries dropped, garbage is a new profile', () => {
+    const kv = memKV();
+    kv.setItem('da:shift:profile:1', JSON.stringify({ ...newProfile(), gold: 40, xp: { goblin_grunt: 30, slime_intern: 'x', imp_marketing: -5 } }));
+    expect(loadProfile(kv)).toMatchObject({ gold: 40, xp: { goblin_grunt: 30 } });
+    kv.setItem('da:shift:profile:1', '[]');
+    expect(loadProfile(kv)).toEqual(newProfile());
   });
 });

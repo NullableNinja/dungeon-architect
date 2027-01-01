@@ -36,7 +36,7 @@ import type { CombatPort, CrewMember, FightOutcome, InvasionDef, MutationId } fr
 /** The adapter's tunables (M1 balance, with the lead). */
 export const SHIFT_COMBAT = {
   /** A boss hero's stat multiplier. */
-  bossMult: 1.8,
+  bossMult: 2.0,
   /**
    * Hero strength at invasion level L: `heroBase × heroGrowth^(L−1)`, then production's HP and party-size multipliers.
    * (Production's `heroScale(n)` is a per-dungeon curve for a growing company: 1.9, 3.8, 8.7, 23, 30 over n = 1–5, far
