@@ -26,21 +26,21 @@ export function playTrip(seed: string, job: string, rank: number, policy: Policy
   return { result, day: s.day, rescueUsed: s.rescues === 0, gifts: s.gifts, gold: s.earned.gold };
 }
 
-export interface SimRow { job: string; rank: number; trips: number; clears: number; avgDay: number; rescues: number; lostBy: [number, number, number] }
+export interface SimRow { job: string; rank: number; trips: number; clears: number; avgDay: number; rescues: number; lostBy: [number, number, number]; lostBefore30: number; losses: number }
 export function expeditionSim(opts: { seeds?: number; jobs?: readonly string[]; ranks?: readonly number[] } = {}): SimRow[] {
   const seeds = opts.seeds ?? 100, jobs = opts.jobs ?? Object.keys(JOBS), ranks = opts.ranks ?? [0, 3, 5];
   return jobs.flatMap(job => ranks.map(rank => {
     const runs = Array.from({ length: seeds }, (_, k) => playTrip(`sim-${k}`, job, rank));
     const lost = runs.filter(r => r.result === 'loss');
     return { job, rank, trips: seeds, clears: runs.filter(r => r.result === 'clear').length, avgDay: runs.reduce((t, r) => t + r.day, 0) / seeds,
-      rescues: runs.filter(r => r.rescueUsed).length, lostBy: [lost.filter(r => r.day <= 10).length, lost.filter(r => r.day > 10 && r.day <= 20).length, lost.filter(r => r.day > 20).length] as [number, number, number] };
+      rescues: runs.filter(r => r.rescueUsed).length, losses: lost.length, lostBefore30: lost.filter(r => r.day < 30).length, lostBy: [lost.filter(r => r.day <= 10).length, lost.filter(r => r.day > 10 && r.day <= 20).length, lost.filter(r => r.day > 20).length] as [number, number, number] };
   }));
 }
 
 const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : '–');
 export function simTable(rows: readonly SimRow[]): string {
-  return ['| job | mastery rank | cleared | avg day reached | rescue used | lost on days 1–10 / 11–20 / 21–30 |', '|---|---|---|---|---|---|',
-    ...rows.map(r => `| ${r.job} | ${r.rank} | ${pct(r.clears, r.trips)} | ${r.avgDay.toFixed(1)} | ${pct(r.rescues, r.trips)} | ${r.lostBy.join(' / ')} |`)].join('\n');
+  return ['| job | mastery rank | cleared | avg day reached | rescue used | lost on days 1–10 / 11–20 / 21–30 | losses before day 30 |', '|---|---|---|---|---|---|---|',
+    ...rows.map(r => `| ${r.job} | ${r.rank} | ${pct(r.clears, r.trips)} | ${r.avgDay.toFixed(1)} | ${pct(r.rescues, r.trips)} | ${r.lostBy.join(' / ')} | ${pct(r.lostBefore30, r.losses)} |`)].join('\n');
 }
 
 /**

@@ -71,11 +71,11 @@ const heal = (t: TravelerState, pct: number): TravelerState => ({ ...t, hp: Math
 /** The foes for a fight day. */
 function foesFor(s: TripState, kind: 'battle' | 'elite' | 'boss', die: number, rng: number): [Foe[], number] {
   const d = destination(s), reg = region(d, s.day), level = d.foeLevel(s.day), pool = d.pools[reg]!;
-  if (kind === 'boss') return [[{ kind: d.bosses[reg]!, level: level + 1, boss: true }], rng];
+  if (kind === 'boss') return [[{ kind: d.bosses[reg]!, level: level + 1, boss: true, scale: d.bossScale[reg] ?? 1 }], rng];
   const count = kind === 'elite' ? 3 : die <= 2 ? 2 : die === 3 && s.day > 7 ? 3 : 1;
   const foes: Foe[] = [];
   let r = rng;
-  for (let i = 0; i < count; i++) { const [k, n] = int(r, pool.length); r = n; foes.push({ kind: pool[k]!, level: kind === 'elite' ? level + 1 : level }); }
+  for (let i = 0; i < count; i++) { const [k, n] = int(r, pool.length); r = n; foes.push({ kind: pool[k]!, level: kind === 'elite' ? level + 1 : level, ...(kind === 'elite' ? { scale: d.eliteScale } : {}) }); }
   return [foes, r];
 }
 

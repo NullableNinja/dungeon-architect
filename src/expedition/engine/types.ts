@@ -14,7 +14,7 @@ export interface TravelerDef { id: string; classId: string; level: number }
 export interface TravelerState { id: string; classId: string; job: string; level: number; /** Job mastery rank (0–MASTERY.maxRank), fixed for the trip. */ rank: number; hp: number; maxHp: number; energy: number }
 
 /** A monster the traveler meets (production MonsterId) at a level. */
-export interface Foe { kind: string; level: number; boss?: boolean }
+export interface Foe { kind: string; level: number; boss?: boolean; /** Strength multiplier for this fight (a boss's or the elite's, from the destination). */ scale?: number }
 
 export type Offer =
   | { kind: 'gift'; options: string[] }

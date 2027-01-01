@@ -16384,3 +16384,27 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence:
   - vitest src/shift 37 passed, 1 skipped; tsc 0.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-008.md).
+
+<!-- change: 20270101-claude-fh-h1-009 -->
+### 20270101-claude-fh-h1-009 — M2: mid-trip risk (the day-13 elite and day-20 boss are real checks, the day-30 boss softer); every job's first trip clears 40–55%
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask. Target: rank-0 clears about 40–55% for every job, with at least a third of the losses before day 30. On claude/v1-h1, for the lead's cherry-pick; src/expedition and docs/100 only.
+- Engine:
+  - `Foe.scale` (types.ts); the destination's `bossScale` per region and `eliteScale` (content.ts), set by trip.ts's foesFor.
+  - The adapter multiplies foe stats by `scale`.
+  - road: bossScale [1, 1.7, 0.75], eliteScale 1.5.
+- Jobs rebalanced so each is in band:
+  - vanguard hp +26% / def +12%;
+  - duelist atk +16% / crit +12;
+  - stormcaller: no stat bonus (its lightning opener is the identity);
+  - warden hp +5% / res +5%, starting with Retribution; Bubble Wrap became its rank-3 signature (the shield on every battle made it 80–98%).
+- The sim adds a "losses before day 30" column.
+- Result, 200 seeds, rank 0 (cleared, losses before day 30):
+  - vanguard 50% / 71%; duelist 42% / 76%; stormcaller 42% / 72%; warden 44% / 52%.
+  - Nobody falls before day 11.
+  - At rank 3 / 5 (100 seeds): 82–100%.
+  - Day-12 test: Arc Jump 41%, Vampiric Grip 64%.
+- docs/100 updated: the sim section, and question 2 (the risk shape).
+- Evidence:
+  - vitest src/expedition and src/shift 54 passed, 2 skipped; tsc 0.
+  - Sweep tables in the work log.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-009.md).
