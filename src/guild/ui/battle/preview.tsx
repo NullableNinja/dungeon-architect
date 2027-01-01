@@ -1,4 +1,7 @@
 // S5, dev only (not a Vite build input): a Guild fight with a rule tag on every party action, for the 320/390/430 captures.
+import { guildCombat, heroMaxHp } from '../../combat';
+import { ENDLESS } from '../../engine/content';
+import type { Fighter, Rule } from '../../engine/types';
 import { createRoot } from 'react-dom/client';
 import { GuildBattle, type GuildStageBattle, type GuildStageEvent, type TacticTag } from './index';
 
@@ -28,4 +31,12 @@ for (const [a, t, n, tag, kind] of plan) {
   push({ kind, actor: a, target: t, amount: n, text: '' });
 }
 push({ kind: 'end', text: '' });
-createRoot(document.getElementById('root')!).render(<GuildBattle battle={{ units, events: ev, winner: 'crew' }} floor={43} route="Endless descent" onDone={() => {}} />);
+// `?view=real`: H1's Guild combat (a cleric with Greater Heal on a hurt party against endless floor 5).
+const real = () => {
+  const m = (id: string, classId: string, role: Fighter['role'], rules: Rule[]): Fighter => { const maxHp = heroMaxHp(classId, 3); return { id, classId, role, level: 3, maxHp, stance: 'balanced', rules, hp: Math.round(maxHp * 0.5), energy: 100 }; };
+  const atk: Rule = { when: { t: 'always' }, target: 'frontEnemy', action: 'attack' };
+  return guildCombat.fight([m('k', 'knight', 'tank', [atk]), m('r', 'rogue', 'bruiser', [atk]), m('m', 'mage', 'caster', [atk]),
+    m('c', 'cleric', 'support', [{ when: { t: 'allyHpBelow', pct: 90 }, target: 'lowestAlly', action: 'greater_heal' }, atk])], ENDLESS.foes(5), 'heal').stage;
+};
+const isReal = new URLSearchParams(location.search).get('view') === 'real';
+createRoot(document.getElementById('root')!).render(<GuildBattle battle={isReal ? real() : { units, events: ev, winner: 'crew' }} floor={isReal ? 5 : 43} route="Endless descent" onDone={() => {}} />);

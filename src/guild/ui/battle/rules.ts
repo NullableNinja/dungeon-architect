@@ -18,9 +18,28 @@ export function ruleText(t: TacticTag): string {
   const act = ACTIONS[t.action] ?? t.action.replace(/_/g, ' '), tgt = TARGETS[t.target] ?? t.target.replace(/_/g, ' ');
   return t.index > 0 ? `Rule ${t.index}: ${act} → ${tgt}` : `No rule applied: ${act} → ${tgt}`;
 }
-/** The stage battle with each tagged action's rule in words (events without a tag pass through unchanged). */
+/**
+ * The stage battle with each tagged event's rule in words (events without a tag pass through unchanged). The stage plays
+ * one beat per `action` event; H1's adapter emits a rule's ability (heal, revive, strike, guard…) as its own events with
+ * no action before them, so each ability run gets an action event of its own here (the hero, the first target, the HP
+ * before it). Otherwise the ability would join the previous hero's beat under that hero's rule.
+ */
 export function withRuleTags(b: GuildStageBattle): StageBattle {
-  return { ...b, events: b.events.map(e => (e.tactic ? { ...e, rule: { index: e.tactic.index, text: ruleText(e.tactic) } } : e)) };
+  const out: StageEvent[] = [];
+  let run: string | null = null;
+  for (const e of b.events) {
+    const rule = e.tactic ? { index: e.tactic.index, text: ruleText(e.tactic) } : undefined;
+    const ability = !!e.tactic && e.kind !== 'action' && !!e.special;
+    const key = ability ? `${e.actor}|${e.special}|${e.tactic!.index}` : null;
+    if (ability && key !== run) {
+      const before = out.at(-1);
+      out.push({ i: e.i, kind: 'action', actor: e.actor, target: e.target, special: e.special, text: e.text, hp: before?.hp ?? e.hp, ...(before?.energy ? { energy: before.energy } : {}), rule });
+    }
+    run = key;
+    const { tactic: _t, ...rest } = e;
+    out.push(rule ? { ...rest, rule } : rest);
+  }
+  return { ...b, events: out };
 }
 /**
  * The order a party stands on the stage: the stage puts even places in front and odd ones behind, so a party's front row

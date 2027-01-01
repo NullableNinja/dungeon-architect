@@ -16242,6 +16242,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-016 — S5: Q3 M2: Expedition (and Guild) stage fights paced to about 12 s at 1× with 4× and Finish; build sheet portalled above the shell footer; gift text ≥ 12 px verified
 - Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest 4933 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-016.md).
 
+<!-- change: 20270101-claude-fh-s5-017 -->
+### 20270101-claude-fh-s5-017 — S5, M4: Guild floor fights over H1's combat (each rule's ability its own beat with its rule chip; capMs from GuildBattle); pacing keeps key beats whole; plate names wrap (K1)
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest 4941 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-017.md).
+
 <!-- change: 20270101-claude-fh-k1-001 -->
 ### 20270101-claude-fh-k1-001 — M1 shell (docs/99): shift.html isolated build, store over the engine (save every step, resume, bank once), prep, Test Lab, placeholder views
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/*`, `shift.html`, `vite.shift.config.ts` (dist-shift/, publicDir off, index.html), shell.test (10) and e2e at 320/390/430 (3/3). vitest 4671 passed, 0 failed. The engine's tsc errors are reported to the lead. [Work log](worklogs/claude/20270101-claude-fh-k1-001.md).
