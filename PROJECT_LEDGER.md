@@ -16124,3 +16124,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-town-099 — merge claude/v1-ui (9aa4ac98d, S2's canonical `redesignC` line) into claude/v1-town
 - Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7), per the lead. Brings S2's `redesignC: P` (5ee96341f, right after `flatHires`), so features.ts now matches v1-ui exactly. Only conflict: the ledger tail (both sides kept). Gates: see work log.
 - [Work log](worklogs/claude/20261228-claude-v1-town-099.md).
+
+<!-- change: 20261228-claude-v1-town-100 -->
+### 20261228-claude-v1-town-100 — calm.css: duplicate rules folded (I1's +106 CSS payback, partial: 7 bytes)
+- Date: 2027-01-01 UTC. Actor: Claude (Lane 6, S7). I1 (relaying the lead during the redesign C hold) allowed in-flight fixes such as the +106-byte CSS payback. `raid/calm.css` only, so it can be cherry-picked: the ticker slot's `.rr-ticker`/`.ds-ticker` share one rule (I1's suggestion); the two `.rc-party-wrap` rules become one; `.rc-chip`/`.rc-card` share `:active`; the title and the cards' sub-line share the two-line clamp. No visual change.
+- Measured (sum of per-file gzip -9 over dist CSS, as `perf-budget-bundle`'s allCss): 153,110 → 153,103, **−7 bytes only**: gzip already collapsed the duplicated declarations. The other ~99 bytes need real deletions; the candidate is the pre-compact Town layout in `town/town.css` (5.7 KB gzip), which `townCompact: true` (live since -090) replaced, but that retires the switch's old path and waits for the lead's word.
+- Gates: vitest v1-raid-calm 18/18; preview e2e raid-room + raid-actions + a11y 34 passed, 2 failed: raid-room C8-01 "the cards sit below the board" at small/small740, which **fails identically without this change** (stash) and passes live; it arrived with the v1-ui merge in -099 (S2's s2-073 board-fill change), reported to S2 and I1. [Work log](worklogs/claude/20261228-claude-v1-town-100.md).
