@@ -16442,3 +16442,23 @@ Each commit must include at least one new change marker. Include date/time with 
   - vitest src/expedition and src/shift 54 passed, 2 skipped; tsc 0.
   - Sweep tables in the work log.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-009.md).
+
+<!-- change: 20270101-claude-fh-h1-010 -->
+### 20270101-claude-fh-h1-010 — M1 robustness: reading a save back never throws (reasons for the "couldn't resume" note, migrations, a checked profile); a 500-shift property test
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask. On claude/v1-h1, for the lead's cherry-pick. Engine only (src/shift/engine/save.ts and a new test); K1 is told the hook.
+- `readShift(text)` returns `{ state, failure? }`, where failure is 'empty' | 'corrupt' | 'version' | 'board' | 'shape'. It never throws. It checks:
+  - the version: older saves go through `SHIFT_MIGRATIONS`, which is empty since v1 is the first; newer ones are refused;
+  - that the board still exists (BOARDS), and that every node the save names is on it;
+  - the whole shape: crew HP 0..maxHp and energy 0..100, known mutations and tile types, the earned numbers, and each phase's fields (fork landings, offer options, battle enemies, report).
+  - `deserialize` now returns `readShift(text).state`; the store's `loadShift` is unchanged.
+- `readProfile(text)`: every field checked, bad XP entries dropped, a new profile on garbage. It never throws.
+- src/shift/engine/robust.test.ts:
+  - every failure reason, a migration applying, and a fuzz (every field dropped or retyped) that never throws;
+  - the profile cases;
+  - a property test over 500 seeds × random choices through production combat (10,000+ transitions), including invalid option indexes.
+    - Each transition leaves its input untouched, and the same input gives the same output. Its `seq` rises by exactly one on a change.
+    - HP stays in 0..maxHp and energy in 0..100; every state saves and resumes equal.
+    - Actions outside their phase return the same state. Every shift reaches its report, and settle is idempotent.
+- Evidence:
+  - vitest src/shift and src/expedition 60 passed, 2 skipped (robust.test 6/6, about 11 s); tsc 0.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-010.md).
