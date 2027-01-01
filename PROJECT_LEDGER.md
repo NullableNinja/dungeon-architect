@@ -16058,3 +16058,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v03613-live-001 — v0.36.13 verified live
 - Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.13 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 8629a7e4 (bundle index-C8s1mRTX.js) after 80 s. Live phone smoke: 135 passed .
+
+<!-- change: 20270101-claude-fh-shift-001 -->
+### 20270101-claude-fh-shift-001 — four-mode assessment; isolated Defense shift engine (M1 start)
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Branch claude/fh-shift (from main 12d40257). Docs + new isolated module src/shift (not in the live bundle).
+- Assessment of PR #180 (40/40 checks, played on Chromium 390×844) and plan in docs/99. M1 engine: DA-067 fork pause with exact landings, gate stop (Q-02 recommendation, tunable), 5 laps with invasions and lap changes, tiles, mutations, camp, idempotent settlement.
+- Evidence: vitest src/shift 7/7. [Work log](worklogs/claude/20270101-claude-fh-shift-001.md).
