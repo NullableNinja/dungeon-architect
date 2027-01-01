@@ -16985,3 +16985,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Adapters: `crewFromRoster` uses the mods; `travelerMaxHpFrom(r, heroId)` is new.
 - The Guild's `guildReturn` now passes the `recalled` stop through (S2 added it).
 - Evidence: tsc 0; src/roster 20 passed, including the new statmods.test.ts (5: no mods gives an identical fight on every port; mods give a bigger unit); src/shift, src/expedition, src/guild and the cross-mode guard green; full vitest 4963 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-025.md).
+<!-- change: 20270101-claude-fh-h1-026 -->
+### 20270101-claude-fh-h1-026 — M5 roster prices per the lead's rulings: 1 shared XP per mastery point (L-06a), Blacksmith tier t at 70 × 1.10^t (L-09, tier 1 = 77), training 50 × 1.03^bought (L-10 re-ruled)
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's rulings from Q2's price review. On claude/v1-h1.
+- `HERO_XP_PER_MASTERY` 4 → 1; `BLACKSMITH.levelPrice` is 70 × 1.1^level; `TRAINING.price` is 50 × 1.03^bought.
+- Recruit fees by rarity are kept (L-11), since the rarity system exists and its stat edge is approved. docs/107 is updated.
+- Evidence: tsc 0; src/roster 21 passed (the L-10 test now checks Q2's cumulative 2.4k for 30 upgrades and 8.15k for 60); the cross-mode guard green; full vitest 4963 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-026.md).

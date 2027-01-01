@@ -10,7 +10,7 @@ import { deposit, grantMastery, grantXp } from '../engine/roster';
 import type { RosterState } from '../engine/types';
 
 /** Shared-curve XP for each point of the trip's mastery XP (L-06: the traveler levels on the shared curve). */
-export const HERO_XP_PER_MASTERY = 4;
+export const HERO_XP_PER_MASTERY = 1; // docs/103 L-06a (Q2: 4 was ~3.3× the other modes' XP per hour)
 
 export function travelerFromRoster(r: RosterState, heroId: string): { traveler: TravelerDef; job: string; rank: number } | null {
   const h = r.heroes.find(x => x.id === heroId);

@@ -32,8 +32,9 @@ export const levelValue = (level: number): number => goldPerXp(level) * 10 * lev
 /** DESIGN §6.4: ten upgrades a track a cycle; all three complete → one boost; rank r needs r cycles, then promotion. */
 export const TRAINING = {
   perTrack: 10, perUpgradePct: 1, boostPct: 5,
-  /** docs/103 L-10: an upgrade costs 20% of a level step's value; the k-th upgrade (0-based) is step k+1 → k+2. */
-  price: (bought: number) => Math.round(0.2 * levelValue(bought + 1)),
+  /** docs/103 L-10 (re-ruled): DA-028's stat tracks at 50 × 1.03^bought per faction (fitted to ~20% of break-even
+   *  income: cycle 1 about 2.4k Gold, cycle 2 about 8.2k). */
+  price: (bought: number) => Math.round(50 * 1.03 ** bought),
   tracks: ['atk', 'def', 'hp'] as Track[],
 };
 
@@ -66,8 +67,8 @@ export const RECIPES: Record<string, { gear: string; materials: Record<string, n
   thread_cloak: { gear: 'thread_cloak', materials: { thread: 3 }, gold: 150 },
 };
 export const BLACKSMITH = {
-  /** docs/103 L-09: an item's level is its tier; reaching tier t costs 70 × 1.10^t (so from `level` to the next). */
-  levelPrice: (level: number) => Math.round(70 * 1.1 ** (level + 1)),
+  /** docs/103 L-09: an item's level is its tier; the upgrade at tier t costs 70 × 1.10^t (tier 1: 77). */
+  levelPrice: (level: number) => Math.round(70 * 1.1 ** level),
   maxLevel: 20,
   /** Each level adds this share of the base stats; each grade multiplies them. */
   perLevel: 0.1, perGrade: 0.25, maxGrade: 7,
