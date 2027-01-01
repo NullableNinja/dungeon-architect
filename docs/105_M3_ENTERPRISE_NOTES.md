@@ -1,60 +1,41 @@
-# 105 — Dungeon Enterprise (M3): the engine's first slice
+# 105 — Dungeon Enterprise (M3): the engine
 
-H1, 1 January 2027 (fh-h1-015), for the lead and Q2.
+H1, 1 January 2027 (fh-h1-015, reworked in fh-h1-017), for the lead, Q2 and the Enterprise shell.
 
-Scope: the lead's M3 queue item, per DA-058, DA-059 and DA-060 and the PR #179 docs:
-- exponential growth;
-- supervisors;
-- offline;
-- investor prestige that restarts only Enterprise;
-- Revenue separate from Gold.
+**Who owns what.**
+- The rules and numbers are **Q2's economy**, in `src/enterprise/sim/economy.ts`:
+  - the catalog `biz1`…`biz12`, with `PROVISIONAL_NAMES` and `businessName`;
+  - prices, batches, milestones and speed-ups, the partner link and supervisors;
+  - the offline rule, investors and `formatRevenue`.
+- It comes with its own tests and the lead's pacing guards: run 1 restarts at 45–90 min, and each later run is faster and stays above 20 min.
+- **The engine** (`src/enterprise/engine`, H1) is the layer the game needs on top. It imports nothing but that file.
 
-It's engine only, in `src/enterprise/`. There is no shell, no district screen and no feature flag yet. Regions, market share, rivals and acquisitions are M7 (docs/99), so they are left out.
+## The engine API (`engine/enterprise.ts`)
 
-## Rules
+- `newEnterprise(now)` gives `{ v: 1, econ: freshEnterprise(), lastSettled: now, seq }`.
+- `settle(s, now)` returns `{ state, earned, seconds, capped }`:
+  - one rule online and away (Q2's `advance`);
+  - at most `offlineCapHours` counted per settlement;
+  - the checkpoint moves once even when time is capped;
+  - a clock rewind (or NaN) pays nothing and never moves it back;
+  - the same instant adds nothing.
+- `tap`, `buy(s, id, n | 'max', now)`, `hire` and `restart` settle first, then apply Q2's action.
+  - They return `{ ok: true, state }`, or `{ ok: false, state: <the same object>, reason }` with Q2's reason text.
+- `investorOffer(s, now)` is Q2's offer, read after settling.
+- It re-exports `formatRevenue`, `businessName` and `businessIds` for the shell. Every Revenue display goes through `formatRevenue`, and nothing keys on a name.
+- Save (`engine/save.ts`):
+  - the key `da:enterprise:1`;
+  - `readEnterprise(text)` returns `{ state, failure?: 'empty'|'corrupt'|'version'|'shape' }` and never throws;
+  - a business added later reads closed.
 
-- **Businesses (`BUSINESSES`, 10 of them).**
-  - Each level costs `growth` times the one before.
-  - A cycle pays `revenue × level × investor multiplier`.
-  - Milestone levels (10, 25, 50, … 1000) make the cycle twice as fast.
-  - A new company owns one Slime Farm level and no Revenue.
-  - Names are working copy and roles, and the numbers are this project's own.
-- **Taps and supervisors.** A tap runs one cycle, which pays when it ends. A supervisor (bought with Revenue) keeps it cycling.
-- **Time.**
-  - Every action takes an explicit game time and settles first.
-  - Online and away follow the same rule, capped at 8 hours (`ENTERPRISE.awayCapSec`).
-  - The checkpoint moves once even when time is capped.
-  - A clock rewind pays nothing and never moves the checkpoint back.
-  - Reopening at the same instant adds nothing.
-- **Investors (DA-059).**
-  - Offer = ⌊10 × √(all-time earnings ÷ 1e8)⌋ less those held.
-  - Each investor adds +2% profit.
-  - Spending never lowers the offer.
-  - `restart` starts only the businesses over; investors, all-time earnings and the restart count carry.
-  - The same earnings can't be offered twice.
-- **Isolation (DA-013, DA-058, DA-060).**
-  - Its own state and save key (`da:enterprise:1`, checked by `readEnterprise`).
-  - No import from Defense, Expeditions or the live game, and no Gold in the code (a test reads the sources).
+## Isolation (DA-013, DA-058, DA-060)
 
-## The curve (model player, `npm run sim:enterprise`)
+- Enterprise state has its own key.
+- The engine test scans the sources: no imports outside Enterprise and no Gold in the code. Q2's test checks the same for the sim.
+- A restart keeps exactly Q2's DA-060 fields: investors, restarts, lifetime and total time.
 
-The model player taps idle businesses half the time, and buys the best payback among a level and a supervisor (payback under an hour).
+## Open
 
-First run:
-- first supervisor at 1.3 min;
-- an offer worth ×1.5 at 22 min, ×2 at 34 min;
-- Revenue/s at 10 / 30 / 60 / 90 min: 2.0e5, 2.0e6, 8.0e6, 1.5e7. It levels off by 90 min, with the offer near ×5 (the restart point).
-
-Away 8 hours: about 4e11.
-
-Second run, after restarting at ×1.5:
-- every business opens about 40% sooner;
-- Revenue/s at 60 min: 2.9e7.
-
-## For Q2 and the lead
-
-1. The early pace. The first supervisor comes at 1.3 min; docs/99 asks for deliberate times. Target times are needed for the first supervisor, the first offer worth taking, and the first restart.
-2. The investor formula and +2% each (the PoC showed +10%).
-3. The 8-hour cap.
-4. Numbers are JavaScript doubles. They are exact enough into the 1e15 range, and fine for display far beyond. A reviewed big-number strategy (ENTERPRISE_PLAN) is still needed before "trillions and beyond".
-5. The Portal Rail and Dragon Exchange never open in two hours: they are the long game, or the next restart's goal.
+- The district interface (docs/99 M3 "district-as-interface"). The interaction cost of taps isn't modelled (Q2).
+- The big-number type. It's doubles for M3 (the lead); `Revenue` and `formatRevenue` are the seams.
+- Regions and markets are M7.

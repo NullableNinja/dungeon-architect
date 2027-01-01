@@ -16694,3 +16694,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - S5: src/expedition/ui/stage/expedition.test.tsx loops take forks; the gear row now expects the engine's count.
   - S2: src/shift/ui/road/trip.test.tsx's rolled-day check moves from day 3 (now a fork day) to day 11.
 - Evidence: tsc 0; the expedition, shift and enterprise tests (181 passed), including the new read.test.ts (4); the expedition sim at 200 seeds; full vitest: 4849 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-016.md).
+<!-- change: 20270101-claude-fh-h1-017 -->
+### 20270101-claude-fh-h1-017 — M3 Enterprise engine now runs on Q2's economy: a wall-clock layer (settle to a game time, the 8-hour cap, rewinds, one checkpoint), settle-first actions with Q2's reasons, a checked save of Q2's state
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on Q2's model (claude/v1-q2 fa8da63e, f657aca3; on fh-shift) and the lead's plan. On claude/v1-h1, for the lead.
+- My fh-h1-015 catalog (engine/content.ts) is retired. The rules, numbers and formatter are Q2's src/enterprise/sim/economy.ts, untouched; the engine imports only it.
+- Engine:
+  - `newEnterprise`, `settle`;
+  - `tap`, `buy` (n or max), `hire`, `restart`, returning `{ ok, state, reason? }` and the same object on refusal;
+  - `investorOffer(s, now)`;
+  - re-exports `formatRevenue`, `businessName`, `businessIds`.
+- Save: `readEnterprise` over `{ v, econ, lastSettled, seq }`.
+- docs/105 rewritten.
+- Evidence: tsc 0; src/enterprise 24 passed (the rewritten engine test 10, including a source scan for isolation, and Q2's economy tests and pacing guards); full vitest 4844 passed, 1 failed (tests/v10-navigation.test.tsx, a lazy-chunk timing flake in the untouched live game; alone, 22 of 22 pass). [Work log](worklogs/claude/20270101-claude-fh-h1-017.md).
