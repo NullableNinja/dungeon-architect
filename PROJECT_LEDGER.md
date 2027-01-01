@@ -16713,3 +16713,23 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s2-018 — S2 (M4 Guild polish): the dispatch return beat ("Party back: 3 floors cleared, +loot") and the formation's compare-on-swap stat deltas; GuildReturn and Stats in the stub contract, sent to H1
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-018.md).
 
+
+<!-- change: 20270101-claude-v1-q2-102 -->
+### 20270101-claude-v1-q2-102 — Q2: H1 Enterprise engine (7b2ac06d0) reviewed: no drift, report identical; settleAway now = advance over capped time (one offline rule), offlineRate removed
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-102.md).
+
+
+<!-- change: 20270101-claude-v1-q2-103 -->
+### 20270101-claude-v1-q2-103 — Q2: merge claude/fh-shift d5585464 (H1 Enterprise engine, S5 district) into v1-q2; offlineRate restored as fixed 1 for S5's away sheet
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-103.md).
+
+
+<!-- change: 20270101-claude-v1-q2-104 -->
+### 20270101-claude-v1-q2-104 — Q2: pacing guards run through H1's engine wall clock (engine-pacing.test.ts); no drift
+- Date/Actor: 2027-01-01 UTC, Claude (stream Q2, balance and replay).
+- The simulated player can now act through a `Driver` (default: the economy, behaviour-identical). The new test drives H1's engine: each tap, level and supervisor through `tap`/`buy`/`hire` at a game time in ms, time only by `settle`, each restart by `restart`.
+- Through the engine: runs 73 → 61 → 54 → 48 → 45 → 32 → 26 → 23 min (first 45–90, all ≥ 20, each faster); runs, offers, events and end states equal the economy's exactly. 8 h away at run 1's restart pays 49.4B (×15.37 the run's 3.21B), equal to `advance` over 8 h; 24 h away counts 8 h.
+- [Work log](worklogs/claude/20270101-claude-v1-q2-104.md).
+

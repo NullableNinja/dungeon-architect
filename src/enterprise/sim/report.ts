@@ -16,7 +16,7 @@ const table = (head: string[], rows: (string | number)[][]) =>
 export function constantsLine(): string {
   const e = ENTERPRISE;
   return `openingCash ${e.openingCash}, growth ${e.growth}, milestones ×${e.milestoneMult} at ${e.milestones.slice(0, 6).join('/')}…, speed-ups at ${e.speedups.join('/')}, partner +${e.partnerBonus * 100}%, `
-    + `offline ${e.offlineRate * 100}% up to ${e.offlineCapHours} h, investors: first at ${fmt(e.investorAt)} earned, ${e.investorScale}×(earned/(at×mult^${e.offerScale}))^${e.investorPower}, +${e.investorPct}% each`;
+    + `offline: the online rule up to ${e.offlineCapHours} h, investors: first at ${fmt(e.investorAt)} earned, ${e.investorScale}×(earned/(at×mult^${e.offerScale}))^${e.investorPower}, +${e.investorPct}% each`;
 }
 
 /** Loops in a row: when each restart is accepted, and what it brings. */
