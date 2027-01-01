@@ -1,12 +1,12 @@
 {
-  "version": "0.36.13",
-  "milestone": "Calm raid groundwork, Red Tape tap-to-land fixes, faster engine paths, test stability",
+  "version": "0.36.14",
+  "milestone": "v0.36.14: bug fixes only (boss post tap, raid tap fixes, search and A-Z data, three tutorial fixes); Tommy approved",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "b8dd2365492b6754d3b30eaa64b21b6c8746b02c",
-  "sourceTree": "721c37423ed819dc242110f270a0893249c247d5",
+  "sourceCommit": "cf97c1e11a348ad8663dfa0ef2c540cb40b59ec9",
+  "sourceTree": "e9807aa704580d07491754635d4681d92f54cc9a",
   "automatedTests": { "passed": , "total": , "skipped": , "phoneSmoke": "/" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "20f3ec4a"
+  "previousDeployment": "4b638e37"
 }
