@@ -16895,3 +16895,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-020 -->
 ### 20270101-claude-fh-s2-020 — S2 (M2 road, Q3's M2 QA): the traveler stays clear of the day marker (camera margin, leading on hops, no slide between days); the walk's report is covered by tests (remount, hidden tab)
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-020.md).
+
+<!-- change: 20270101-claude-fh-s2-021 -->
+### 20270101-claude-fh-s2-021 — S2 (M4 Guild): the views take H1's Guild engine (fh-h1-021): `execute` action, `recalled` stop, engine presets and evaluator as props, drop ids shown as words, fractional return minutes rounded
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-021.md).
