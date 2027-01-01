@@ -235,7 +235,8 @@ export function hubShown(c: CompanyState, cards: readonly HubCard[]): HubCard[] 
   // walkthrough is over; `town_heroes` alone would hide it.
   const actClosed = (h: HubCard) => h.id === 'tavern' && h.locked === TAVERN_ACT1;
   const allowed = (h: HubCard) => h.id === 'dungeons' || (actClosed(h) ? introAllows(c, 'town_others')
-    : introAllows(c, h.id === 'mixer' ? 'town_mixer' : h.id === 'tavern' ? 'town_heroes' : 'town_others'));
+    : introAllows(c, h.id === 'mixer' ? 'town_mixer' : h.id === 'tavern' ? 'town_heroes'
+      : h.id === 'headoffice' ? 'town_headoffice' : h.id === 'blacksmith' ? 'town_blacksmith' : 'town_others')); // E6 (audit A26): the buildings the tour visits stay up
   // The lead (docs/92): building levels never reveal what Dungeon 1 hides. A building that opens with a department (the
   // Notice Board's Daily Briefing) stays off the street during Dungeon 1 even when levels have unlocked that department.
   const d1Closed = (h: HubCard) => intro && (!!h.locked || !!HUB.find(x => x.id === h.id)?.feature);

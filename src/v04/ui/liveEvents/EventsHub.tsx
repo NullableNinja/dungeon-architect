@@ -18,6 +18,7 @@ import { gameScreen, hubTabs } from './registry';
 import './loadPlugins'; // E3b / E3c registrations, when their folders are present
 import { FootBar, KitButton, PaperTabs, TitleBar } from '../kit'; // K1's kit (LANGUAGE §6b)
 import { useBack } from '../nav';
+import { useDrawerHold } from '../paper';
 import { useStinger } from '../music'; // E7: the finale stinger
 import { eventCue, useEventRoute } from './sound'; // E7's routes and cues (doc 77 §6)
 import './liveEvents.css';
@@ -57,10 +58,10 @@ export function EventsHub({ company, act }: { company: CompanyState; act: Act })
 }
 
 /** Before the first event: when events open (Monday 2026-12-28, after 10 raids). */
-function ComingSoon({ company, onBack, backLabel }: { company: CompanyState; onBack: () => void; backLabel: string }) {
+function ComingSoon({ company, onBack, backLabel, embedded }: { company: CompanyState; onBack: () => void; backLabel: string; embedded?: boolean }) {
   const raids = company.counters.raids, gate = openAfterRaids();
-  return <div className="le-hub" role="dialog" aria-modal="true" aria-label="Events">
-    <header className="le-hub-head"><TitleBar back={backLabel} onBack={onBack} title="Events" /></header>
+  return <div className={`le-hub ${embedded ? 'le-hub--embedded' : ''}`} role={embedded ? 'region' : 'dialog'} aria-modal={embedded ? undefined : true} aria-label="Events">
+    {!embedded && <header className="le-hub-head"><TitleBar back={backLabel} onBack={onBack} title="Events" /></header>}
     <div className="le-hub-body">
       <section className="le-card headline"><BinIcon size={54} jackpot /><div><small className="le-kicker">Coming Monday</small><h3>{EVENT_TEXT.shred_week.name}</h3><p>{EVENT_TEXT.shred_week.tagline}</p></div></section>
       <p className="le-dim">{raids < gate ? `Events open after ${gate} raids (${raids} so far). ` : ''}Each week brings one headline event: stickers on your newest dungeon's board, a 30-step track and a mini-game.</p>
@@ -72,7 +73,8 @@ function ComingSoon({ company, onBack, backLabel }: { company: CompanyState; onB
  * The Events screen. Standalone use (the preview menu): `<EventsScreen company act onBack />`. Shows a "Coming Monday"
  * card before the first event.
  */
-export function EventsScreen({ company, act, onBack, tab: tabProp, onTab, backLabel = 'Town' }: { company: CompanyState; act: Act; onBack: () => void; tab?: string; onTab?: (t: TabId) => void; /** The back button names its destination (Q1-023). */ backLabel?: string }) {
+export function EventsScreen({ company, act, onBack, tab: tabProp, onTab, backLabel = 'Town', embedded = false }: { company: CompanyState; act: Act; onBack: () => void; tab?: string; onTab?: (t: TabId) => void; /** The back button names its destination (Q1-023). */ backLabel?: string;
+  /** Inside a host that has its own header and back (the preview menu): no full-screen overlay, no second back (audit P-01). */ embedded?: boolean }) {
   const [own, setOwn] = useState<string>('week');
   const tab = tabProp ?? own;
   const setTab = (t: string) => (onTab ? onTab(t as TabId) : setOwn(t));
@@ -82,8 +84,9 @@ export function EventsScreen({ company, act, onBack, tab: tabProp, onTab, backLa
   useStinger(company.liveEvents?.finale ? `finale:${company.liveEvents.finale.instance}` : null, company.liveEvents?.finale ? 'clear' : null);
   useEffect(() => { act(c => c); ref.current?.focus(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useBack(true, onBack); // the one back pattern (nav.ts): Escape and the GO bar's Back close the hub once
+  useDrawerHold(true); // audit P-01: an open hub counts as a sheet, so the GO bar's Back is live (and memos wait)
   const ev = company.liveEvents;
-  if (!ev?.instance || eventsHidden(company)) return <ComingSoon company={company} onBack={onBack} backLabel={backLabel} />;
+  if (!ev?.instance || eventsHidden(company)) return <ComingSoon company={company} onBack={onBack} backLabel={backLabel} embedded={embedded} />;
   const week = instanceWeek(ev.instance);
   const plan = week !== null ? weekPlan(week) : null;
   const headline = (ev.instance.split('@')[0] || 'shred_week') as HeadlineId;
@@ -97,9 +100,9 @@ export function EventsScreen({ company, act, onBack, tab: tabProp, onTab, backLa
   const game = gameScreen(), gameLabel = (game?.label(company)) ?? 'The Shredder';
   const extra = hubTabs(company);
   const next4 = Array.from({ length: 4 }, (_, k) => Math.min(ev.steps - 4, Math.max(0, ev.claimed - 1)) + k).filter(i => i >= 0 && i < ev.steps);
-  return <div className="le-hub" role="dialog" aria-modal="true" aria-label="Events" tabIndex={-1} ref={ref}>
+  return <div className={`le-hub ${embedded ? 'le-hub--embedded' : ''}`} role={embedded ? 'region' : 'dialog'} aria-modal={embedded ? undefined : true} aria-label="Events" tabIndex={-1} ref={ref}>
     <header className="le-hub-head">
-      <TitleBar back={backLabel} onBack={onBack} title="Events" />
+      {!embedded && <TitleBar back={backLabel} onBack={onBack} title="Events" />}
       <span className="le-pill le-tape"><TapeIcon size={15} />{eventRedTape(company)} <small>Red Tape</small></span>{/* Q1-023: named, so it never reads as tickets */}
     </header>
     <PaperTabs label="Events" value={tab} onChange={setTab}

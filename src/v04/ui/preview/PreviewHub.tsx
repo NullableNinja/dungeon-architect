@@ -3,6 +3,8 @@ import type { CompanyState } from '../../engine/company';
 import { featureOn } from '../../engine/features';
 import { introActive } from '../../engine/intro/progress';
 import type { Act } from '../act';
+import { useBack } from '../nav';
+import { useDrawerHold } from '../paper';
 import type { PreviewEntry } from './types';
 import './preview.css';
 
@@ -22,6 +24,10 @@ export function PreviewHub({ company, act, hidden = false }: { company: CompanyS
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const live = useMemo(() => PREVIEW_ENTRIES.filter(e => featureOn(e.id)), []);
+  // Audit P-01: the sheet is a drawer for the GO bar (Back is live). Back/Escape step back (a feature, then the list);
+  // Town closes it completely.
+  useBack(open, reason => { if (reason === 'back' && active !== null) setActive(null); else { setActive(null); setOpen(false); } });
+  useDrawerHold(open);
   if (live.length === 0) return null;
   const current = live.find(e => e.label === active);
   const close = () => setActive(null);

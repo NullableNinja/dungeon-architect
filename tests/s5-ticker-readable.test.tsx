@@ -68,3 +68,26 @@ describe('the ticker waits for a still board', () => {
     await rAct(async () => root.unmount());
   });
 });
+
+describe('a decision holds the ticker (audit B01)', () => {
+  it('while the Red Tape choice is open no card shows (the narration does); after it the held card returns', async () => {
+    vi.useFakeTimers();
+    const r0 = startRaid(newCompany('ticker-decision'), 1).raid!;
+    const e = { turn: r0.turn + 1, kind: 'trap', tile: 2, text: 'Spike Pit fires.', ev: { trap: 'spikes', heroes: 2, pct: 12, level: 1 } } as unknown as Landing;
+    const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
+    const draw = (r: RaidState, decision: boolean) => rAct(async () => root.render(
+      <RaidTicker raid={r} speed={1} autopilot={false} ready={!decision} blocked={false} decision={decision}><p data-narration>N</p></RaidTicker>));
+    await draw(r0, false);
+    const r1 = { ...r0, log: [...r0.log, e] };
+    await draw(r1, false);
+    const key = host.querySelector('[data-ticker-card]')!.getAttribute('data-ticker-card');
+    await draw(r1, true); // the next roll opens the choice
+    expect(host.querySelector('[data-ticker-card]')).toBeNull();
+    expect(host.querySelector('[data-narration]')).not.toBeNull();
+    await rAct(async () => { vi.advanceTimersByTime(HEADLINE_MIN_MS * 4); });
+    expect(host.querySelector('[data-ticker-card]')).toBeNull(); // still held, never pushed over the choice
+    await draw(r1, false); // chosen: the held card comes back
+    expect(host.querySelector('[data-ticker-card]')?.getAttribute('data-ticker-card')).toBe(key);
+    await rAct(async () => root.unmount());
+  });
+});

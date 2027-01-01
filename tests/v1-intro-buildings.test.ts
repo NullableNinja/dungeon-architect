@@ -8,6 +8,7 @@ import { setFeature } from '../src/v04/engine/features';
 import { BEAT_CARDS, COACH_LINE_MAX, coachMark, dueCoaches, introBeat } from '../src/v04/engine/intro';
 import { buildingLevel, nextBuildingLevel, startBuildingUpgrade } from '../src/v04/engine/buildings';
 import { introSelectors } from '../src/v04/ui/intro/api';
+import '../src/v04/engine/intro/postClear'; // E6: the post-clear marks (lazy in the app, with IntroLayer)
 
 /** A walkthrough company at b11: Dungeon 1 cleared, its clear card and story memo closed, with `gold`. */
 const atB11 = (gold: number): CompanyState => {

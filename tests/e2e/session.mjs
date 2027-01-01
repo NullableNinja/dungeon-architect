@@ -10,7 +10,7 @@ export const SAVE_KEY = 'dungeon-architect:v04:company';
  */
 export const PREVIEW = process.env.VITE_PREVIEW === '1';
 /** Switches on in every build (`true` in features.ts: the v0.36.1 demo set and v0.36.2's acts). */
-const LIVE_SWITCHES = new Set(['intro', 'names2', 'recruitTiers', 'trueScale', 'leapfrog', 'rivalLadder', 'acts']);
+const LIVE_SWITCHES = new Set(['intro', 'names2', 'recruitTiers', 'trueScale', 'leapfrog', 'rivalLadder', 'acts', 'townCompact']);
 export const featureOn = (id) => PREVIEW || LIVE_SWITCHES.has(id);
 
 /**

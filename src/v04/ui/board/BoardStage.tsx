@@ -25,6 +25,7 @@
  * (painted once); stand-ups are flat overlay elements as before. A frame budget drops props and decals for the rest of
  * the mount on a device that cannot keep up while the board moves (kitArt.ts FrameBudget).
  */
+import type { HopKind, TokenFrame } from './tokenMotion';
 import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { featureOn } from '../../engine/features'; // A1 trueScale (preview)
 import { CONTENT05, tileText, trapText } from '../../engine/content05';
@@ -421,6 +422,15 @@ type Placed = { el: HTMLElement; wx: number; wy: number; size: number; anchor: A
  * A tap box is placed by left/top with no z-index, so it makes no stacking context: its ring paints under the characters
  * while its badges (their own z-index) paint over them. Stand-ups take no pointer events, so taps still reach the boxes.
  */
+// S5 (S2's item 5; entry budget): the token's motion curves and the landing dust are a lazy chunk, fetched as this module
+// loads. Until it lands the token moves as it always did (a sine hop; the long jump, the lap, fades), so nothing waits on it.
+let motion: typeof import('./tokenMotion') | null = null;
+if (typeof window !== 'undefined') void import('./tokenMotion').then(m => { motion = m; }, () => { /* the plain hop stays */ });
+const plainFrame = (kind: HopKind, k: number): TokenFrame & { along: number } => kind === 'lap'
+  ? { lift: 0, sx: 1, sy: 1, dy: 0, opacity: Math.abs(1 - 2 * k), along: k >= 0.5 ? 1 : 0 }
+  : { lift: kind === 'brace' ? 0 : Math.sin(Math.PI * k) * 34, sx: 1, sy: 1, dy: 0, opacity: 1, along: kind === 'brace' ? 1 : k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2 };
+const tokenFrame = (kind: HopKind, k: number) => (motion ? motion.tokenFrame(kind, k) : plainFrame(kind, k));
+const hopMs = (kind: HopKind, pace: number) => (motion ? motion.hopMs(kind, pace) : kind === 'lap' ? 420 : 190);
 export const LAYER = { stand: 1000, badge: 2000, face: 2400, plate: 3000, label: 3200 } as const; // face: a posted monster's portrait on its tile (boardLayers.css), over every badge
 export function placeStyle(c: Camera, wx: number, wy: number, size: number, anchor: Anchor, view: { w: number; h: number; pinPlates?: boolean }): { transform: string; width?: number; height?: number; zIndex: number; hidden: boolean; off?: boolean; left?: number; top?: number; px?: number; py?: number } {
   const s = project(c, wx, wy);
@@ -563,8 +573,9 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   if (!cam.current) cam.current = { tilt: F.tilt, persp: F.persp, zoom: camGoal.zoom, cx: view.w / 2, cy: view.h * F.anchorY, tx: camGoal.x, ty: camGoal.y };
   const want = useRef({ ...camGoal, punch: 1 });
   want.current = { ...want.current, ...camGoal };
-  const tok = useRef<{ x: number; y: number; lift: number; from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ms: number; fade: boolean } | null>(null);
-  if (!tok.current && here) tok.current = { x: here.x, y: here.y, lift: 0, from: here, to: here, t0: 0, ms: 0, fade: false };
+  // S5 (S2's item 5): the token's motion curves live in tokenMotion (hop arc and squash, the lap's sink and drop-in, the brace).
+  const tok = useRef<{ x: number; y: number; lift: number; from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ms: number; kind: HopKind; sx: number; sy: number; dy: number } | null>(null);
+  if (!tok.current && here) tok.current = { x: here.x, y: here.y, lift: 0, from: here, to: here, t0: 0, ms: 0, kind: 'hop', sx: 1, sy: 1, dy: 0 };
   const placed = useRef<Map<string, Placed>>(new Map());
   const tokenEl = useRef<HTMLDivElement>(null);
   const countEl = useRef<HTMLSpanElement>(null); // the party count: unscaled, so its number stays 12 px and up
@@ -609,8 +620,8 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     if (t && tokenEl.current) {
       const s = project(c, t.x, t.y);
       // The party never shrinks below 90% on the far rows: it is the one thing the eye must find.
-      const foot = s.y + STOP * 0.18 * c.zoom * s.k - t.lift * s.k, scale = c.zoom * Math.max(0.9, s.k);
-      tokenEl.current.style.transform = `translate(${r2(s.x)}px, ${r2(foot)}px) translate(-50%, -100%) scale(${r3(scale)})`;
+      const foot = s.y + STOP * 0.18 * c.zoom * s.k - (t.lift - t.dy) * s.k, scale = c.zoom * Math.max(0.9, s.k);
+      tokenEl.current.style.transform = `translate(${r2(s.x)}px, ${r2(foot)}px) translate(-50%, -100%) scale(${r3(scale * t.sx)}, ${r3(scale * t.sy)})`; // S5: the squash (origin: the feet)
       tokenEl.current.style.zIndex = String(Math.round(s.y) + LAYER.stand + 1); // the party: among the stand-ups, by its row
       if (countEl.current) { countEl.current.style.transform = `translate(${r2(s.x + 30 * scale)}px, ${r2(foot - 120 * scale)}px)`; countEl.current.style.zIndex = String(Math.round(s.y) + LAYER.badge + 1); } // its count: a badge over the art
     }
@@ -625,10 +636,11 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const t = tok.current;
     if (t && t.ms > 0) {
       const k = Math.min(1, (now - t.t0) / t.ms);
-      const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-      if (t.fade) { if (k >= 0.5) { t.x = t.to.x; t.y = t.to.y; } if (tokenEl.current) tokenEl.current.style.opacity = String(Math.abs(1 - 2 * k)); }
-      else { t.x = t.from.x + (t.to.x - t.from.x) * e; t.y = t.from.y + (t.to.y - t.from.y) * e; t.lift = Math.sin(Math.PI * k) * 34; }
-      if (k >= 1) { t.ms = 0; t.lift = 0; t.x = t.to.x; t.y = t.to.y; if (tokenEl.current) tokenEl.current.style.opacity = ''; } else moving = true;
+      const f = tokenFrame(t.kind, k); // S5
+      t.x = t.from.x + (t.to.x - t.from.x) * f.along; t.y = t.from.y + (t.to.y - t.from.y) * f.along;
+      t.lift = f.lift; t.sx = f.sx; t.sy = f.sy; t.dy = f.dy;
+      if (tokenEl.current) tokenEl.current.style.opacity = f.opacity < 1 ? String(r3(f.opacity)) : '';
+      if (k >= 1) { t.ms = 0; t.lift = 0; t.sx = 1; t.sy = 1; t.dy = 0; t.x = t.to.x; t.y = t.to.y; if (tokenEl.current) tokenEl.current.style.opacity = ''; } else moving = true;
     }
     const ease = reduced ? 1 : 0.14;
     const zoomGoal = g.zoom * g.punch;
@@ -656,7 +668,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     if (lastAt.current !== token.at) {
       const far = Math.hypot(to.x - t.x, to.y - t.y) > UNIT * 0.42;
       if (reduced) { t.x = to.x; t.y = to.y; t.ms = 0; }
-      else { t.from = { x: t.x, y: t.y }; t.to = to; t.t0 = performance.now(); t.ms = far ? 420 : 190; t.fade = far; }
+      else { t.from = { x: t.x, y: t.y }; t.to = to; t.t0 = performance.now(); t.kind = far ? 'lap' : 'hop'; t.ms = hopMs(t.kind, token.pace ?? 1); } // S5: a long jump (the lift) is the lap's sink and drop-in
       lastAt.current = token.at;
       kick();
     }
@@ -665,6 +677,13 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     if (!wasHopping.current && token.hopping) setOverview(false); // raid room: a hop always follows the party
     wasHopping.current = !!token.hopping;
   }, [token?.at, token?.hopping]); // eslint-disable-line react-hooks/exhaustive-deps
+  // S5 (S2's item 5): the beat before a room fight: a short jump on the spot while RaidView pauses before the battle.
+  useEffect(() => {
+    const t = tok.current;
+    if (!token?.brace || !t || reduced) return;
+    t.from = { x: t.x, y: t.y }; t.to = t.from; t.t0 = performance.now(); t.kind = 'brace'; t.ms = hopMs('brace', token.pace ?? 1);
+    kick();
+  }, [token?.brace]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!ring) return; const t = window.setTimeout(() => setRing(null), 700); return () => window.clearTimeout(t); }, [ring]);
 
   // Register an overlay element at a world point (the frame loop places it).
@@ -903,7 +922,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       <div className="bs-over" onClickCapture={aimTap}>
         {staged && standups}
         {rooms}
-        {ring && (() => { const p = stopAt(ring.at); return <div key={ring.key} ref={reg('ring', p.x, p.y, STOP * 1.3, 'center')} className="bs-ring" style={{ ...at(p.x, p.y, STOP * 1.3, 'center'), width: STOP * 1.3, height: STOP * 1.3 }} aria-hidden="true" />; })()}
+        {ring && (() => { const p = stopAt(ring.at); return <div key={ring.key} ref={reg('ring', p.x, p.y, STOP * 1.3, 'center')} className="bs-ring" style={{ ...at(p.x, p.y, STOP * 1.3, 'center'), width: STOP * 1.3, height: STOP * 1.3 }} aria-hidden="true">{motion && <motion.LandingDust size={STOP} />}</div>; })()}{/* S5: paper dust on the floor where the party lands */}
         {token && t && <div className={`bs-token ${token.hopping ? 'hop' : ''}`} ref={tokenEl} aria-hidden="true">
           <i className="bs-token-base" />{baseOf(46)}<CharacterSprite look={token.look} classId={token.classId} pose="idle" />
         </div>}
