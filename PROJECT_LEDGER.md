@@ -16274,3 +16274,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-001 -->
 ### 20270101-claude-fh-s2-001 — S2 (M1, docs/99): the Defense board scene, `<Board state onChoose onDone />`: stitched tiles with production art, the crew party on its tile, follow and fork cameras, the paper die and counted hops, the fork's A/B tags, the gate's invasion and lap-change preview, and the raid skirmish
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2), on the lead's M1 assignment. [Work log](worklogs/claude/20270101-claude-fh-s2-001.md).
+
+<!-- change: 20270101-claude-fh-shift-007 -->
+### 20270101-claude-fh-shift-007 — M1: the papercraft board in the shell
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Cherry-picked S2 46f2bf313, H1 fb7871ed, K1 9b20d170a, S5 025d2923. Board replaces BoardView and ForkPanel; landings resolve on the board's onDone(move) with a safety net; board takes ~half the screen.
+- Evidence: vitest src/shift 46 passed, 1 skipped; shift e2e 6/6 at 320/390/430; manual walk at 390 clean. [Work log](worklogs/claude/20270101-claude-fh-shift-007.md).

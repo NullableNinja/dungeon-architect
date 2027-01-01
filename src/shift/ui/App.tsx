@@ -15,8 +15,12 @@ import { BattleStage, OfferCards, ShiftReport } from './stage';
 import { SCENARIOS } from './lab';
 import { crewFor, levelOf, STARTERS, xpToNext } from './roster';
 import { apply, bank, clearShift, gameStep, loadProfile, loadShift, saveShift, startShift, waitMs, type Action, type KV, type Speed } from './store';
-import { BoardView, CrewStrip, ForkPanel, GateNote } from './views';
+import { CrewStrip, GateNote } from './views';
+import { Board } from './board/Board';
 import './shift.css';
+
+/** The longest a landing waits for the board's die and hops before resolving anyway (ms at 1×). */
+const LANDED_SAFETY_MS = 8000;
 
 const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const labAllowed = (): boolean => import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).has('lab');
@@ -47,8 +51,10 @@ export function App() {
 
   // The game's own steps (resolve after the hops, fight after the stage, Auto's roll), after their wait.
   // A battle waits for its stage (the stage's Continue applies the fight), so the game never fights behind the player.
+  // The board drives a landing: its die and hops play, then onDone('move') resolves. A safety net resolves anyway if
+  // the board never reports (resolve only applies to a landed phase, so a late second call changes nothing).
   const step = shift && shift.phase.t !== 'battle' ? gameStep(shift, auto) : null;
-  const wait = shift ? waitMs(shift, speed) : 0;
+  const wait = shift ? (shift.phase.t === 'landed' ? Math.round(LANDED_SAFETY_MS / speed) : waitMs(shift, speed)) : 0;
   const seq = shift?.seq;
   useEffect(() => {
     if (!step) return;
@@ -71,10 +77,10 @@ export function App() {
       <b>Lap {Math.min(shift.lap + 1, 5)} of 5</b><span>{shift.earned.gold} Gold · {shift.earned.ore} ore</span>
     </header>
     {/* A fight takes the screen: the stage shows the crew itself, so the board and strip step aside until it ends. */}
-    {p.t !== 'battle' && <BoardView state={shift} />}
+    {p.t !== 'battle' && <Board state={shift} speed={speed} onChoose={branch => act({ t: 'choose', branch })} onDone={what => { if (what === 'move') act({ t: 'resolve' }); }} />}
     {p.t !== 'battle' && <CrewStrip crew={shift.crew} />}
     <div className="sh-slot" data-stage={p.t}>
-      {p.t === 'fork' && <ForkPanel state={shift} onChoose={branch => act({ t: 'choose', branch })} />}
+      {p.t === 'fork' && <p className="sh-line" aria-live="polite" data-fork-hint>Rolled {p.roll} · {p.stepsLeft} step{p.stepsLeft === 1 ? '' : 's'} left: tap path A or B on the board</p>}
       {p.t === 'offer' && <OfferCards offer={p.offer} crew={shift.crew} onPick={option => act({ t: 'pick', option })} />}
       {p.t === 'battle' && stagePlan && <BattleStage key={shift.seq} battle={stagePlan.stage} kind={p.kind} title={p.kind === 'invasion' ? `Invasion · lap ${shift.lap + 1} of 5` : 'Raid'} speed={speed} onSpeed={setSpeed} autoContinue={auto || p.kind === 'raid'} onDone={() => act({ t: 'fight' })} />}
       {p.t === 'landed' && <p className="sh-line" aria-live="polite">Rolled {p.roll} · moving {p.path.length}</p>}

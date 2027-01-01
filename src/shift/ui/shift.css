@@ -7,6 +7,8 @@ html, body { margin: 0; background: var(--sh-bg); color: var(--sh-card); font: 1
 .sh-app { display: grid; gap: 10px; min-height: 100dvh; max-width: 480px; margin: 0 auto; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); align-content: start; }
 .sh-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; }
 .sh-board { width: 100%; max-height: 42dvh; background: #2a2533; border-radius: 12px; }
+/* The board takes the room the phone has: about half the screen, never under 320 px. */
+.sh-app > .sb-view { height: clamp(320px, 52dvh, 560px); border-radius: 12px; }
 .sh-edge { stroke: var(--sh-line); stroke-width: 0.08; }
 .sh-node circle { fill: #8d8597; stroke: #1d1a24; stroke-width: 0.06; }
 .sh-node[data-tile='gate'] circle { fill: #d9d2c4; } .sh-node[data-tile='treasure'] circle { fill: var(--sh-gold); }
