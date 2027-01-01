@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { DESTINATIONS, JOBS, MASTERY, TRIP } from './content';
 import { GIFTS, drawOffer, eligible, interactsWith } from './gifts';
-import { dayKind, fight, leave, newTrip, pick, resolve, roll, startingGifts } from './trip';
+import { choose, dayKind, fight, leave, newTrip, pick, resolve, roll, startingGifts } from './trip';
 import { deserializeTrip, masteryRank, newExpeditionProfile, serializeTrip, settleTrip } from './save';
 import type { TripCombatPort, TripState } from './types';
 
@@ -16,6 +16,7 @@ function step(s: TripState, combat: TripCombatPort): TripState {
   switch (s.phase.t) {
     case 'ready': return roll(s);
     case 'travel': return resolve(s);
+    case 'fork': return choose(s, 0);
     case 'offer': return pick(s, 0);
     case 'battle': return fight(s, combat);
     default: return s;
@@ -36,7 +37,7 @@ describe('a trip', () => {
   });
   it('mastery: at the signature rank the job\'s signature gift joins the start (prerequisites respected)', () => {
     expect(startingGifts('stormcaller', MASTERY.signatureAt - 1)).toEqual(['opening_thunder']);
-    expect(startingGifts('stormcaller', MASTERY.signatureAt)).toEqual(['opening_thunder', 'arc_jump']);
+    expect(startingGifts('stormcaller', MASTERY.signatureAt)).toEqual(['opening_thunder', 'second_wind']);
     expect(startingGifts('vanguard', MASTERY.signatureAt)).toEqual(['bubble']);
   });
   it('one roll spends one day, once; rolling again before the day resolves does nothing', () => {
