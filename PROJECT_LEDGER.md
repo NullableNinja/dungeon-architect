@@ -15457,3 +15457,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - A/B-only ART-22/23/24 dropped;
   - a delivery tracker.
 - PRs target `claude/v1-a1`; the art ships behind `redesignC`. [Work log](worklogs/claude/20261228-claude-v1-a1-049.md).
+
+<!-- change: 20270101-claude-v1-a1-050 -->
+### 20270101-claude-v1-a1-050 — A1: docs/94 §RC (Redesign C art brief) withdrawn, superseded by DA-055 / PR #179
+- Date: 2027-01-01 UTC. Actor: Claude (stream A1), on the lead's instruction. Branch `claude/v1-lead-redesign`, docs only.
+- §RC is marked "WITHDRAWN: superseded by DA-055 / PR #179 (no GO button)", with a do-not-make note. Its tracker is closed; the text is kept as a record. No RC asset exists.
+- The bundle split (`claude/v1-a1-artlazy`) stays in I1's queue as maintenance; BL1 (046) stays held for Tommy. [Work log](worklogs/claude/20270101-claude-v1-a1-050.md).

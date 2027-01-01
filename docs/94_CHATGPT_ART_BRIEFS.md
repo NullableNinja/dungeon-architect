@@ -1,8 +1,11 @@
-# 94 — ChatGPT art briefs: Redesign C (RC, high priority), Row 2 fixes (R2F, R2G) and building levels (BL1, BL2)
+# 94 — ChatGPT art briefs: Row 2 fixes (R2F, R2G) and building levels (BL1, BL2); Redesign C (RC, withdrawn)
 
 Lead: Claude. Target branch for every PR: `claude/v1-a1`. Same rules as Row 2: run the art processor, bake the paper outline (`tools/bake-paper-outline.py`, then `--check`), pass the library validators in strict mode, keep filenames and asset IDs, one contact sheet per PR in `docs/proposals/`.
 
-## RC — Redesign C art (HIGH PRIORITY: deliver before anything else in this doc)
+## RC — Redesign C art: WITHDRAWN: superseded by DA-055 / PR #179 (no GO button)
+
+> **WITHDRAWN 2027-01-01 (the lead).** Tommy approved the Foldhaven direction (PR #179, `docs/foldhaven/DESIGN.md`, DA-055 to DA-067: the world is the navigation, no GO button). **Do not make or send any asset in this section.** It stays only as a record; new art requests come in their own section.
+
 
 Tommy approved redesign C on 2026-12-28 ([doc 98](98_REDESIGN_C_APPROVED.md)). This section is the brief: 21 assets in seven PRs, RC1 first. The source list, with the prototypes, is [`docs/redesign-1228/chatgpt-art-requests.md`](redesign-1228/chatgpt-art-requests.md); the screens they go on are in the gallery `docs/redesign-1228/best-of-both/index.html`. Where this section and the source differ, this section wins.
 
@@ -62,7 +65,7 @@ Tommy approved redesign C on 2026-12-28 ([doc 98](98_REDESIGN_C_APPROVED.md)). T
 | **RC6 — rewards** | ART-13 loot card, ART-14 damage digits and CRIT, ART-15 confetti and coin fly-up | Raid won, battle |
 | **RC7 — icons and signage** | ART-05 fork decals and Big Call ribbon, ART-17 inbox and memo icons, ART-18 plaques, ART-19 day-route markers, ART-21 takeover desk, ART-20 rank seals (last) | Polish |
 
-RC1–RC4 together unblock the raid stage, the dock and the first run. Send them in that order; each can land on its own.
+RC1–RC4 together would have unblocked the raid stage, the dock and the first run (withdrawn).
 
 **Not needed:** the source's ART-22 (printed board frame), ART-23 (five folder-tab pictograms) and ART-24 (wide street panorama) were for prototypes A and B only.
 
@@ -122,17 +125,17 @@ RC1–RC4 together unblock the raid stage, the dock and the first run. Send them
 | ART-21 | **Takeover desk** | Raid won / lost, Statement takeovers | 1170×2532 | `art21-desk`, `art21-desk-vignette` | A warm basalt desk with a faint wood or leather texture, so the paper statement sits on a desk, not on flat brown. |
 | ART-20 | **Rank seals R1–R8** (last) | HUD rank button | 128×128 each | `art20-rank-1` … `-8` | Brass wax-seal disc with a numeral; reads at 36 px. Replaces the CSS seal. |
 
-### Delivery tracker (A1 keeps this up to date)
+### Delivery tracker (closed: withdrawn 2027-01-01)
 
 | PR | Branch / PR # | Status | A1 review |
 |---|---|---|---|
-| RC1 | — | requested 2026-12-28 | — |
-| RC2 | — | requested 2026-12-28 | — |
-| RC3 | — | requested 2026-12-28 | — |
-| RC4 | — | requested 2026-12-28 | — |
-| RC5 | — | requested 2026-12-28 | — |
-| RC6 | — | requested 2026-12-28 | — |
-| RC7 | — | requested 2026-12-28 | — |
+| RC1 | — | withdrawn 2027-01-01 | — |
+| RC2 | — | withdrawn 2027-01-01 | — |
+| RC3 | — | withdrawn 2027-01-01 | — |
+| RC4 | — | withdrawn 2027-01-01 | — |
+| RC5 | — | withdrawn 2027-01-01 | — |
+| RC6 | — | withdrawn 2027-01-01 | — |
+| RC7 | — | withdrawn 2027-01-01 | — |
 
 A1 reviews each PR against this section, as for R2G:
 - the processor, bake `--check` and the strict validators;
