@@ -16236,3 +16236,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-v1-s2-084 -->
 ### 20270101-claude-v1-s2-084 — S2 (Q3's per-hit dump on be87eaa51): once the raid board stands still, a plate painted over a stop button takes no taps (checked on the painted layout, not the settle's geometry)
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). A standalone fix for I1. [Work log](worklogs/claude/20270101-claude-v1-s2-084.md).
+
+<!-- change: 20270101-claude-v1-i1-084 -->
+### 20270101-claude-v1-i1-084 — I1: rounds 78b and 79, fixes only: S2 s2-083 (by path), E6 e6-054 (the three live intro fixes) and S2 s2-084 (cherry-picked)
+- Date: 2027-01-01 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead and DEMO-1 (no publish without the lead's word). [Work log](worklogs/claude/20270101-claude-v1-i1-084.md).
+- Gates, round 79: tsc 0; vitest 4,672 passed, 0 failed; e2e 393/393; a11y ×3 63/63; raid tap specs ×3 45/45. Entry JS 564,655 (+161); all CSS 152,155 / 156,000.
