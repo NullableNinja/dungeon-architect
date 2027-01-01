@@ -69,12 +69,10 @@ export function roadSceneOf(s: TripState, opts: { look?: string; landing?: strin
     const path = p.path ? ids(p.path) : [landmark];
     phase = { t: 'travel', day: p.day, roll: p.roll, kind: p.kind, path }; at = path.at(-1) ?? road.start;
   } else if (p.t === 'fork') {
-    const paths = p.paths.map(ids);
-    let common = 0; // the walk before the fork (the engine's roads fork at the start: none)
-    while (paths.every(x => x[common] !== undefined && x[common] === paths[0]![common])) common++;
-    at = common ? paths[0]![common - 1]! : road.start;
-    const previews = paths.map(x => x.slice(common));
-    phase = { t: 'fork', day: p.day, roll: p.roll, at, stepsLeft: previews[0]!.length, landings: [previews[0]!.at(-1)!, previews[1]!.at(-1)!], pathA: [paths[0]!.slice(0, common), ...previews] };
+    // The engine gives the fork in Defense's shape (DA-067): where the walk stopped, the steps left, both exact
+    // landings and the paths (the walk so far, then each lane).
+    at = p.at ? stopOn(day, p.at) : road.start;
+    phase = { t: 'fork', day: p.day, roll: p.roll, at, stepsLeft: p.stepsLeft, landings: [stopOn(day, p.landings[0]), stopOn(day, p.landings[1])], pathA: p.pathA.map(ids) };
   } else {
     phase = p;
     if (p.t !== 'ready') at = opts.landing && road.stops.some(x => x.id === opts.landing) ? opts.landing : fixedDay(DESTINATIONS[s.destination]!, day) ? landmark : road.start;

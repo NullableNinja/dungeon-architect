@@ -17,6 +17,7 @@ export function tripAnnouncement(s: TripState, prev?: Phase['t']): string {
       if (prev === undefined) return s.day === 0 ? `Day 1 of ${s.days}. Roll when ready.` : `Day ${s.day} of ${s.days}. ${s.traveler.hp} of ${s.traveler.maxHp} HP. Roll when ready.`;
       return `${lastLog(s)}. ${s.traveler.hp} of ${s.traveler.maxHp} HP.`;
     case 'travel': return `Day ${p.day}: rolled ${p.roll}. ${DAY_NAME[p.kind]}.`;
+    case 'fork': return `Day ${p.day}: rolled ${p.roll}. A fork: ${list(p.kinds.map(k => DAY_NAME[k]))}. Choose a road.`; // H1 fh-h1-016: the engine's fork phase
     case 'offer': return p.offer.kind === 'gift'
       ? `Shrine: choose a gift: ${list(p.offer.options.map(g => GIFTS[g]?.name ?? g))}.`
       : `${EVENT_TEXT[p.offer.id]?.title ?? 'Road event'}: ${list(p.offer.options.map(o => EVENT_TEXT[p.offer.kind === 'event' ? p.offer.id : '']?.options[o]?.name ?? o))}.`;
@@ -26,4 +27,4 @@ export function tripAnnouncement(s: TripState, prev?: Phase['t']): string {
 }
 
 export const TRIP_FOCUS_DECISION: Partial<Record<Phase['t'], string>> = { offer: '.sh-offer button', report: '[data-report] button' };
-export const TRIP_FOCUS_FALLBACK = ['[data-roll]:not(:disabled)', '.sh-stage-end button', '.sh-stage [data-skip]', '[data-leave]:not(:disabled)', '[data-auto]'];
+export const TRIP_FOCUS_FALLBACK = ['[data-roll]:not(:disabled)', '[data-leave]:not(:disabled)', '[data-auto]'];

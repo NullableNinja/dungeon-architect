@@ -16596,3 +16596,28 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s2-012 — S2 (M2 road on H1's engine): `<Road state={TripState} onChoose onDone />` draws the day's road walk with fork tags; the stub and the public RoadState are retired
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-012.md).
 
+
+<!-- change: 20270101-claude-fh-h1-016 -->
+### 20270101-claude-fh-h1-016 — M2 engine fixed for the shells (the lead parked 388b37242): optional `earned.gear`, S2's fork shape, S5's `ultimate` tag, Auto stops at road events, checked trip and profile readers
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's rulings. On claude/v1-h1, for the lead's cherry-pick. Merges claude/fh-shift (e2e7ca92).
+- **Merge:**
+  - Q2's src/enterprise/sim takes its place (mine is retired);
+  - my M3 notes move to docs/105 (the lead's docs/104 is the art log);
+  - the duplicate package script and ledger blocks are deduped.
+- **Engine:**
+  - `earned.gear` optional on the type and on read; each GearDrop carries `day` (S5's shape).
+  - The fork phase is S2's and Defense's shape: `at`, `stepsLeft`, `landings` as two node ids, `pathA` (to the fork, then each branch), plus each landing's `kinds`.
+  - Ultimate stage events carry `ultimate: { job, name, text }` on the first event of the burst.
+  - Auto never answers a road event (the lead's ruling); `forkChoice` is exported. The sim player answers events itself, so the band is unchanged (re-run at 200 seeds: identical).
+  - `readTrip` returns `{ state, failure }` (empty, corrupt, version, destination, shape) and never throws. `deserializeTrip` delegates to it; `readExpeditionProfile` is added.
+- **Minimal changes in other streams' files** (owners told):
+  - K1: src/shift/ui/expedition/store.ts gains a `choose` action, and Auto walks forks; a11y.ts gains a fork line.
+  - S5: src/expedition/ui/stage/expedition.test.tsx loops take forks; the gear row now expects the engine's count.
+  - S2: src/shift/ui/road/trip.test.tsx's rolled-day check moves from day 3 (now a fork day) to day 11.
+- Evidence: tsc 0; the expedition, shift and enterprise tests (181 passed), including the new read.test.ts (4); the expedition sim at 200 seeds; full vitest: 4849 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-016.md).
+
+
+<!-- change: 20270101-claude-fh-m2-int-001 -->
+### 20270101-claude-fh-m2-int-001 — M2 engine integration (ultimates, reroll, gift pool, gear, road forks)
+- Date: 2027-01-01 UTC. Actor: Claude (lead). H1 388b37242 + eec1a4806 engine files, S5 ffd4a1f7, S2 659e7e21e; road fork shape adapted.
+- Evidence: vitest 178 passed, 3 skipped. [Work log](worklogs/claude/20270101-claude-fh-m2-int-001.md).

@@ -104,7 +104,7 @@ export const GEAR: string[][] = [
   ['compliance_seal', 'audit_gloves'],
   ['dragon_scale_vest', 'golden_parachute'],
 ];
-export interface GearDrop { id: string; /** `${destination}:boss${region}` */ from: string; trip: string }
+export interface GearDrop { id: string; /** The boss's day. */ day: number; /** `${destination}:boss${region}` */ from: string; trip: string }
 
 /**
  * H1 fh-h1-014 (docs/103 M2 §3): each job's ultimate. It fires by itself when the traveler's energy reaches 100, as a

@@ -13,19 +13,21 @@
  * Speed changes only the waits, never the sequence.
  */
 import { EXPEDITION_PROFILE_KEY, TRIP_KEY, deserializeTrip, newExpeditionProfile, serializeTrip, settleTrip, type ExpeditionProfile } from '../../../expedition/engine/save';
-import { fight, leave, newTrip, pick, resolve, roll } from '../../../expedition/engine/trip';
+import { choose, fight, leave, newTrip, pick, resolve, roll } from '../../../expedition/engine/trip';
+import { forkChoice } from '../../../expedition/engine/auto';
 import { interactsWith } from '../../../expedition/engine/gifts';
 import type { TravelerDef, TripCombatPort, TripState } from '../../../expedition/engine/types';
 import { travelerMaxHp } from '../../../expedition/combat';
 import type { KV, Speed } from '../store';
 
-export type TripAction = { t: 'roll' } | { t: 'resolve' } | { t: 'pick'; option: number } | { t: 'fight' } | { t: 'leave' };
+export type TripAction = { t: 'roll' } | { t: 'resolve' } | { t: 'choose'; branch: number } | { t: 'pick'; option: number } | { t: 'fight' } | { t: 'leave' };
 
 /** Apply one action through the engine (an action that does not fit the phase returns the same state). */
 export function applyTrip(s: TripState, a: TripAction, combat: TripCombatPort): TripState {
   switch (a.t) {
     case 'roll': return roll(s);
     case 'resolve': return resolve(s);
+    case 'choose': return choose(s, a.branch); // H1 fh-h1-016: the road's fork (DA-067)
     case 'pick': return pick(s, a.option, { maxHpOf: travelerMaxHp }); // a gift that changes max HP re-reads it
     case 'fight': return fight(s, combat);
     case 'leave': return leave(s);
@@ -48,6 +50,7 @@ export function tripStep(s: TripState, auto: boolean, takeBuildMatch: boolean): 
     case 'travel': return { t: 'resolve' };
     case 'battle': return { t: 'fight' };
     case 'ready': return auto ? { t: 'roll' } : null;
+    case 'fork': return auto ? { t: 'choose', branch: forkChoice(s) } : null; // H1 fh-h1-016: Auto walks forks as Defense's does
     case 'offer': { if (!auto || !takeBuildMatch) return null; const i = buildMatch(s); return i === null ? null : { t: 'pick', option: i }; }
     default: return null; // report: the player's
   }

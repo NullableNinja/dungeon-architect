@@ -8,6 +8,7 @@
 import { JOBS } from '../engine/content';
 import { autoStep, bestMatch } from '../engine/auto';
 import { giftPool } from '../engine/gifts';
+import { EVENTS } from '../engine/content';
 import { newTrip, pick } from '../engine/trip';
 import type { TripState } from '../engine/types';
 import { expeditionCombat, travelerMaxHp } from '../combat';
@@ -20,6 +21,14 @@ export const firstOption: Policy = () => 0;
 export const buildMatch: Policy = bestMatch;
 
 export interface TripRun { result: 'clear' | 'loss' | 'leave'; day: number; rescueUsed: boolean; gifts: string[]; gold: number }
+/** The sim player's answer to a road event (Auto never answers one): the largest heal below 60% HP, else the other option. */
+export function eventChoice(s: TripState): number {
+  if (s.phase.t !== 'offer' || s.phase.offer.kind !== 'event') return 0;
+  const ev = EVENTS[s.phase.offer.id]!.options;
+  if (s.traveler.hp < s.traveler.maxHp * 0.6) return ev.reduce((b, x, k) => ((x.heal ?? 0) > (ev[b]!.heal ?? 0) ? k : b), 0);
+  return Math.max(0, ev.findIndex(x => !x.heal));
+}
+
 /**
  * A full trip on Auto (forks, events and fights by Auto's rules), gifts by `policy`. The gift pool is the one a profile
  * would have at `rank` total mastery ranks (`pool`: 'all' for every gift, as the day-12 test needs).
@@ -27,7 +36,7 @@ export interface TripRun { result: 'clear' | 'loss' | 'leave'; day: number; resc
 export function playTrip(seed: string, job: string, rank: number, policy: Policy = buildMatch, classId = SIM_TRAVELER.classId, level = SIM_TRAVELER.level, pool: 'rank' | 'all' = 'rank'): TripRun {
   let s = newTrip({ destination: 'road', traveler: { ...SIM_TRAVELER, classId, level }, job, rank, seed, maxHpOf: travelerMaxHp, ...(pool === 'rank' ? { pool: giftPool(rank) } : {}) });
   for (let i = 0; i < 500 && s.phase.t !== 'report'; i++) {
-    s = s.phase.t === 'offer' && s.phase.offer.kind === 'gift' ? pick(s, policy(s), { maxHpOf: travelerMaxHp })
+    s = s.phase.t === 'offer' ? pick(s, s.phase.offer.kind === 'gift' ? policy(s) : eventChoice(s), { maxHpOf: travelerMaxHp })
       : autoStep(s, { combat: expeditionCombat, maxHpOf: travelerMaxHp });
   }
   const result = s.phase.t === 'report' ? s.phase.result : 'loss';
