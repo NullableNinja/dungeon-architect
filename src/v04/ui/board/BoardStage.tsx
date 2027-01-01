@@ -632,7 +632,12 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     { // S2 (Q3): the Whole-board button (top left, over the board) is an obstacle too, so no tag settles under it
       const zb = box.current?.parentElement?.querySelector<HTMLElement & { _bsBox?: Rect }>(':scope > .bs-zoom'); // the stage's sibling, same origin
       settlePlates(plates, pinView, stops, zb ? [zb._bsBox ??= { l: zb.offsetLeft - 4, t: zb.offsetTop - 4, r: zb.offsetLeft + zb.offsetWidth + 4, b: zb.offsetTop + zb.offsetHeight + 4 }] : [], !tok.current /* Home: target plates keep their taps */);
-      if (tok.current && typeof window !== 'undefined') { window.clearTimeout(verifyT.current); verifyT.current = window.setTimeout(() => { if (box.current) tapThroughPlates(box.current); }, 120); }
+      // In the raid a plate takes no taps while the board moves (the settle can lag what is painted mid-pan: Q3's brief hits);
+      // once it has stood still for 120 ms, the painted check gives the plates clear of every stop their taps back.
+      if (tok.current && typeof window !== 'undefined') {
+        for (const pl of plates) if (!pl.el.hasAttribute('data-choice')) pl.el.style.pointerEvents = 'none';
+        window.clearTimeout(verifyT.current); verifyT.current = window.setTimeout(() => { if (box.current) tapThroughPlates(box.current); }, 120);
+      }
     }
     const t = tok.current;
     if (t && tokenEl.current) {

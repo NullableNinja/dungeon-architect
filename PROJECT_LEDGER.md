@@ -16272,3 +16272,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-v1-s2-084 -->
 ### 20270101-claude-v1-s2-084 — S2 (Q3's per-hit dump on be87eaa51): once the raid board stands still, a plate painted over a stop button takes no taps (checked on the painted layout, not the settle's geometry)
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). A standalone fix for I1. [Work log](worklogs/claude/20270101-claude-v1-s2-084.md).
+
+<!-- change: 20270101-claude-v1-s2-085 -->
+### 20270101-claude-v1-s2-085 — S2 (Q3's rerun on 60418b05d): in the raid the tilted floor takes no taps (its near rows stand in front of the overlay in 3D); raid plates take no taps while the board moves, and get them back once it is still
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). A standalone fix for I1. [Work log](worklogs/claude/20270101-claude-v1-s2-085.md).
