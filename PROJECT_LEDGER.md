@@ -16538,3 +16538,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-010 -->
 ### 20270101-claude-fh-s2-010 — S2 (M2 road for K1's shell): `<TripRoad state={TripState} />`, the road scene on today's trip engine (one stop a day), a drop-in for RoadView with onDone('walk')
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-010.md).
+
+<!-- change: 20270101-claude-fh-art-001 -->
+### 20270101-claude-fh-art-001 — art request log for the major release
+- Date: 2027-01-01 UTC. Actor: Claude (lead). docs/104; first entry ENT-FACADE-01..12.
+- Evidence: docs only. [Work log](worklogs/claude/20270101-claude-fh-art-001.md).
