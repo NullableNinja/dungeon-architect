@@ -16891,3 +16891,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-019 -->
 ### 20270101-claude-fh-s2-019 — S2 (M1 board, Q3's 20-shift live QA): the move always reports onDone('move') (hops end by the clock too; a mid-landing mount plays and reports); no board text under 12 px; raid HP bars under each puppet; the lap note at the top edge; the gate plate never over the party
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-019.md).
+
+<!-- change: 20270101-claude-fh-s2-020 -->
+### 20270101-claude-fh-s2-020 — S2 (M2 road, Q3's M2 QA): the traveler stays clear of the day marker (camera margin, leading on hops, no slide between days); the walk's report is covered by tests (remount, hidden tab)
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-020.md).

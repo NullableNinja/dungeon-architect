@@ -118,8 +118,10 @@ export function RoadScene({ state, onChoose = () => {}, onDone = () => {}, speed
   // A short view (the shell's slot can be 260 px): the fork's line joins the day marker, so the tags sit right under it.
   const compact = view.h < COMPACT_H, floor = compact ? TAG_FLOOR_COMPACT : TAG_FLOOR;
   const forkWalker = compact ? [{ x: here.x - 40, y: here.y - 40 }, { x: here.x + 40, y: here.y + 8 }] : walkerBox; // short view: the feet (the head overlaps the lanes)
+  // While hopping the camera leads to the tile being hopped to, so the traveler never outruns it into the day marker.
+  const aim = anim.k === 'hop' && anim.path.length ? world.at(anim.path[Math.min(anim.step, anim.path.length - 1)]!) : here;
   const cam = fork ? fitCamera(world, view, [...forkWalker, ...fork.landings.flatMap(id => tagRoom(world.at(id)))], 12, { top: floor - TAG_H, bottom: 0 }, compact ? FORK_MIN_ZOOM_COMPACT : FORK_MIN_ZOOM)
-    : followCamera(world, view, { x: here.x, y: here.y - 40 });
+    : clearOfHud(followCamera(world, view, { x: aim.x, y: aim.y - 40 }), aim, view);
   const hopStep = anim.k === 'hop' ? anim.step : -1;
   const counted = anim.k === 'hop' ? anim.path : anim.k === 'die' ? anim.then : [];
   const battle = state.phase.t === 'battle' && state.phase.kind === 'battle' ? state.phase : null;
@@ -140,7 +142,7 @@ export function RoadScene({ state, onChoose = () => {}, onDone = () => {}, speed
 
   return <div className="sb-view rd-view" ref={view.ref} role="group" aria-label="The road" data-moving={moving || undefined} data-region={region}
     style={{ ['--sb-hi' as string]: sky?.hi ?? '#2c2f5e', ['--sb-lo' as string]: sky?.lo ?? '#0f1024' } as CSSProperties}>
-    <div className="sb-plane rd-plane" data-road-plane style={{ width: world.w, height: world.h, transform: planeTransform(cam, view) }}>
+    <div key={road.id} /* a new day's road appears in place (no camera slide across from yesterday's) */ className="sb-plane rd-plane" data-road-plane style={{ width: world.w, height: world.h, transform: planeTransform(cam, view) }}>
       {world.bands.map(b => <div key={b.region} className={`rd-band${entered === b.region ? ' is-entered' : ''}`} data-band={b.region} aria-hidden="true"
         style={{ top: b.top, height: b.bottom - b.top, ...(kits[b.region]?.floor ? { backgroundImage: `url("${kits[b.region]!.floor}")` } : {}), ['--rd-lo' as string]: kits[b.region]?.sky.lo ?? '#0f1024' } as CSSProperties}>
         <span className="rd-band-name">{regionLabel(road.regions[b.region])}</span>
@@ -205,6 +207,18 @@ function DayMarker({ day, days, region, posts, hp, maxHp, forkLine }: { day: num
 
 /** The region-change beat's length (ms). */
 const REGION_BEAT_MS = 2400;
+/**
+ * The follow camera, moved so the traveler stands clear of the day marker (Q3, M2 QA: at the top of a day's road the
+ * plate covered them, and at 360 the flag went under it): the flag or die above them (ABOVE world px over the feet)
+ * below the marker, and the feet above the bottom edge. On a view too short for both, the feet win.
+ */
+const ABOVE = 196;
+export function clearOfHud(cam: { zoom: number; x: number; y: number }, at: Pt, view: { w: number; h: number }) {
+  const maxY = at.y - ABOVE - (HUD + 22 - view.h / 2) / cam.zoom; // the top of the flag under the marker (room for a hop's arc)
+  const minY = at.y + 12 - (view.h / 2 - 6) / cam.zoom;          // the feet above the bottom edge
+  return { ...cam, y: Math.max(minY, Math.min(cam.y, maxY)) };
+}
+
 /** How far out a fork's camera may go (the stops get small; the tags on the view stay full size). */
 const FORK_MIN_ZOOM = 0.3, FORK_MIN_ZOOM_COMPACT = 0.24;
 /** A fork tag's half width (the road's tags are at most 160 px wide) and height, px. */
