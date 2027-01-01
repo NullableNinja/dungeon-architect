@@ -16513,3 +16513,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-009 -->
 ### 20270101-claude-fh-s2-009 — S2 (M2 road, canon rule): no invented region names; a region shows the engine's name, else "Region N of 3" and its kit's plain role
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-009.md).
+
+<!-- change: 20270101-claude-fh-s2-010 -->
+### 20270101-claude-fh-s2-010 — S2 (M2 road for K1's shell): `<TripRoad state={TripState} />`, the road scene on today's trip engine (one stop a day), a drop-in for RoadView with onDone('walk')
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-010.md).
