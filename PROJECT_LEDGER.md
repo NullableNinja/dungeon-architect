@@ -16294,3 +16294,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-003 -->
 ### 20270101-claude-fh-s2-003 — S2 (M1): fork tags and the gate plate stay inside the board's view (the lead's 390×844 clip report); raids play on the board from the shell's StageBattle (`skirmish={stage}`)
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-003.md).
+
+<!-- change: 20270101-claude-fh-shift-009 -->
+### 20270101-claude-fh-shift-009 — M1: raids on the board, invasions on the stage
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Cherry-picked S2 f37be4121; raid skirmish wired with a safety net; invasions full-screen.
+- Evidence: vitest src/shift 48 passed, 1 skipped; shift e2e 9/9. [Work log](worklogs/claude/20270101-claude-fh-shift-009.md).

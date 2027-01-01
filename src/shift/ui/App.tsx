@@ -21,6 +21,8 @@ import './shift.css';
 
 /** The longest a landing waits for the board's die and hops before resolving anyway (ms at 1×). */
 const LANDED_SAFETY_MS = 8000;
+/** The longest a raid waits for the board's skirmish before fighting anyway (ms at 1×). */
+const RAID_SAFETY_MS = 9000;
 
 const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const labAllowed = (): boolean => import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).has('lab');
@@ -53,8 +55,12 @@ export function App() {
   // A battle waits for its stage (the stage's Continue applies the fight), so the game never fights behind the player.
   // The board drives a landing: its die and hops play, then onDone('move') resolves. A safety net resolves anyway if
   // the board never reports (resolve only applies to a landed phase, so a late second call changes nothing).
-  const step = shift && shift.phase.t !== 'battle' ? gameStep(shift, auto) : null;
-  const wait = shift ? (shift.phase.t === 'landed' ? Math.round(LANDED_SAFETY_MS / speed) : waitMs(shift, speed)) : 0;
+  // An invasion waits for its stage's Continue. A raid plays on the board and fights on onDone('skirmish'), with the
+  // same kind of safety net (fight only applies to a battle phase, so a late second call changes nothing).
+  const invading = shift?.phase.t === 'battle' && shift.phase.kind === 'invasion';
+  const step = shift && !invading ? gameStep(shift, auto) : null;
+  const wait = !shift ? 0 : shift.phase.t === 'landed' ? Math.round(LANDED_SAFETY_MS / speed)
+    : shift.phase.t === 'battle' ? Math.round(RAID_SAFETY_MS / speed) : waitMs(shift, speed);
   const seq = shift?.seq;
   useEffect(() => {
     if (!step) return;
@@ -77,17 +83,19 @@ export function App() {
       <b>Lap {Math.min(shift.lap + 1, 5)} of 5</b><span>{shift.earned.gold} Gold · {shift.earned.ore} ore</span>
     </header>
     {/* A fight takes the screen: the stage shows the crew itself, so the board and strip step aside until it ends. */}
-    {p.t !== 'battle' && <Board state={shift} speed={speed} onChoose={branch => act({ t: 'choose', branch })} onDone={what => { if (what === 'move') act({ t: 'resolve' }); }} />}
-    {p.t !== 'battle' && <CrewStrip crew={shift.crew} />}
+    {!invading && <Board state={shift} speed={speed} skirmish={p.t === 'battle' && p.kind === 'raid' ? stagePlan?.stage ?? null : null}
+      onChoose={branch => act({ t: 'choose', branch })} onDone={what => { if (what === 'move') act({ t: 'resolve' }); else if (what === 'skirmish') act({ t: 'fight' }); }} />}
+    {!invading && <CrewStrip crew={shift.crew} />}
     <div className="sh-slot" data-stage={p.t}>
       {p.t === 'fork' && <p className="sh-line" aria-live="polite" data-fork-hint>Rolled {p.roll} · {p.stepsLeft} step{p.stepsLeft === 1 ? '' : 's'} left: tap path A or B on the board</p>}
       {p.t === 'offer' && <OfferCards offer={p.offer} crew={shift.crew} onPick={option => act({ t: 'pick', option })} />}
-      {p.t === 'battle' && stagePlan && <BattleStage key={shift.seq} battle={stagePlan.stage} kind={p.kind} title={p.kind === 'invasion' ? `Invasion · lap ${shift.lap + 1} of 5` : 'Raid'} speed={speed} onSpeed={setSpeed} autoContinue={auto || p.kind === 'raid'} onDone={() => act({ t: 'fight' })} />}
+      {invading && stagePlan && <BattleStage key={shift.seq} battle={stagePlan.stage} kind="invasion" title={`Invasion · lap ${shift.lap + 1} of 5`} speed={speed} onSpeed={setSpeed} autoContinue={auto} onDone={() => act({ t: 'fight' })} />}
+      {p.t === 'battle' && p.kind === 'raid' && <p className="sh-line" aria-live="polite" data-raid-line>Raid: {p.enemies.length} raider{p.enemies.length === 1 ? '' : 's'} on the board</p>}
       {p.t === 'landed' && <p className="sh-line" aria-live="polite">Rolled {p.roll} · moving {p.path.length}</p>}
       {p.t === 'ready' && <GateNote state={shift} />}
       {p.t === 'report' && <div data-report={p.won ? 'won' : 'lost'}><ShiftReport state={shift} before={before} onAnother={() => { clearShift(kv); latest.current = null; setShift(null); setAuto(false); }} onPrep={() => { clearShift(kv); latest.current = null; setShift(null); setAuto(false); }} /></div>}
     </div>
-    {p.t !== 'report' && p.t !== 'battle' && <footer className="sh-controls">
+    {p.t !== 'report' && !invading && <footer className="sh-controls">
       <button type="button" className={`sh-toggle${auto ? ' is-on' : ''}`} aria-pressed={auto} onClick={() => setAuto(a => !a)} data-auto>Auto</button>
       <button type="button" className="sh-primary" data-roll disabled={p.t !== 'ready' || auto} onClick={() => act({ t: 'roll' })}>Roll</button>
       <button type="button" className="sh-toggle" onClick={() => setSpeed(v => (v === 1 ? 2 : 1))} data-speed={speed} aria-label={`Speed ${speed}×`}>{speed}×</button>
