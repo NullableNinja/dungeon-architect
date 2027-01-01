@@ -13,6 +13,7 @@
 import { choose, fight, newShift, pick, resolve, roll } from '../engine/shift';
 import { deserialize, newProfile, PROFILE_KEY, serialize, settle, SHIFT_KEY, type ShiftProfile } from '../engine/save';
 import type { CombatPort, CrewMember, ShiftState } from '../engine/types';
+import { crewMaxHp } from '../combat'; // H1: one HP scale
 
 export type Speed = 1 | 2;
 /** A player action, or the game's own step. */
@@ -24,7 +25,7 @@ export function apply(s: ShiftState, a: Action, combat: CombatPort): ShiftState 
     case 'roll': return roll(s);
     case 'choose': return choose(s, a.branch);
     case 'pick': return pick(s, a.option);
-    case 'resolve': return resolve(s);
+    case 'resolve': return resolve(s, { maxHpOf: crewMaxHp }); // H1: one HP scale (production HP) for camp recruits
     case 'fight': return fight(s, combat);
   }
 }
