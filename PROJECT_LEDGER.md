@@ -16079,3 +16079,32 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-shift-003 — shift engine tsc clean
 - Date: 2027-01-01 UTC. Actor: Claude (lead). Strict-index fixes only.
 - Evidence: tsc clean for src/shift; vitest 7/7. [Work log](worklogs/claude/20270101-claude-fh-shift-003.md).
+<!-- change: 20270101-claude-fh-h1-001 -->
+### 20270101-claude-fh-h1-001 — M1 combat adapter: the Defense shift's CombatPort over production simulateBattle (MUTATION_RULES, S5's StageBattle), tuned by a 100-seed shift sim
+- Date: 2027-01-01 UTC. Actor: Claude (H1). On claude/v1-h1, after merging claude/fh-shift (d8fabc6f), per the lead, who cherry-picks onto fh-shift. Touches only src/shift/combat.ts and combat.test.ts; src/v04 and the engine are unchanged.
+- `shiftCombat.fight` (`shiftCombatPort` is the same function typed as the engine's CombatPort):
+  - Crew: production monsters through `buildCrew`/`monsterStats` on a plain company. One shift level is `levelStride` (5) production levels. Carried HP goes in and out as a share of maximum; `crewMaxHp(kind, level)` gives production HP.
+  - Heroes: production CLASSES stats × `heroBase × heroGrowth^(L−1)` (0.35, 1.3), then production raid HP and size multipliers; a boss ×1.9. Production's `heroScale(n)` (1.9, 3.8, 8.7, 23, 30) gave lap 1 at 1%.
+  - Mutations from engine/mutations.ts MUTATION_RULES: lifesteal, thorns, shieldStart and doubleStrike are production BattleMods.
+  - The adapter handles the two production lacks: `startEnergy` adds to crew energy at the start; `regenPct` heals survivors value% of max HP per action they took, after the fight. That's an approximation: it can't keep a monster standing mid-fight.
+  - Trap charges: one status each (poison, burn, bleed) on every hero.
+  - Energy (shift-only): carried in, + startEnergy, + 10 per action, capped at 100.
+  - Returns FightOutcome + `stage: StageBattle` = { units, events, winner } (S5's contract).
+  - Each stage event carries `energy` (0–100 per unit, after it). An event a mutation caused carries `mutation` { id, text }: a lifesteal heal (siphon), a thorns hit (retaliate), the extra strike (frenzy), or the start event (thickhide or livewire).
+- Sim (`SHIFT_SIM=1 npx vitest run src/shift/combat.test.ts`; Auto: forks alternate, first offer option), 100 seeds. Each cell is the lap's invasion won among shifts that reached it:
+
+  | crew level | lap 1 | lap 2 | lap 3 | lap 4 | lap 5 (clear) | raids lost / shift |
+  |---|---|---|---|---|---|---|
+  | 1 | 100% | 100% | 92% | 93% (86/92) | 60% (52/86) | 0.0 |
+  | 2 | 100% | 100% | 97% | 94% | 81% (74/91) | 0.0 |
+  | 3 | 100% | 100% | 100% | 98% | 93% (91/98) | 0.0 |
+  | 5 | 100% | 100% | 100% | 100% | 99% | 0.0 |
+
+- Open for the lead:
+  - Raids are never lost at this tuning.
+  - True in-fight regen, or energy that does something in a fight, needs a production hook (src/v04), which is not done per your rule.
+  - The fh-shift engine files already have tsc errors (possibly-undefined); none are added.
+- Evidence:
+  - vitest src/shift: 15 passed, 1 skipped (the opt-in sim). Covers determinism, the stage units and events, HP in and out, a member already down, the rules-table mods, the stage's energy and mutation tags, traps and boss, regrow and energy, and the engine driving the port.
+  - tsc: no errors outside the engine's existing ones.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-001.md).
