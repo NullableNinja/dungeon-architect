@@ -16249,3 +16249,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-v1-i1-083 — I1: round 78, fixes only (the live game is frozen): S6 s6-059…067 (the A to Z and search), S2 s2-080 (calm dock) and s2-081 (raid hit order), the last two cherry-picked
 - Date: 2027-01-01 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead and DEMO-1 (no publish without the lead's word). [Work log](worklogs/claude/20270101-claude-v1-i1-083.md).
 - Gates: tsc 0; vitest 4,670 passed, 0 failed; e2e 387/387, plus 68 passed and 1 skipped on the raid and board specs with s2-081; a11y ×3 63/63, then raid-room:81 and taps-clear 27/27. Entry JS 564,500; all CSS 152,149 / 156,000.
+
+<!-- change: 20270101-claude-demo1-123 -->
+### 20270101-claude-demo1-123 — v0.36.14 rebuilt: demo1-122 + I1 round 78 (cb40ae2c: S6 A–Z and search fixes, S2 s2-080/081); fixes only
+- Date: 2027-01-01 UTC. Actor: Claude (DEMO-1). Pushed to claude/v1-demo only. Nothing is published until Tommy's word (the lead).
+- Merged I1 round 78 onto 27da0709. The conflict was in the ledger alone: every parent block identical, no file deleted. The version stays 0.36.14.
+- Evidence: [Work log](worklogs/claude/20270101-claude-demo1-123.md).
+
