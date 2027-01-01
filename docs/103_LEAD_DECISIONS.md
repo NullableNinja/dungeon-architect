@@ -1,0 +1,47 @@
+# 103 · Lead decisions while building to the major release
+
+Tommy, 1 January 2027: build straight through M1–M8 without incremental playtests; he reviews one major release and keeps what works. The lead decides open design questions and asks only what truly needs him. Every decision here is provisional: Tommy can reverse any of it at the major-release review. Names stay roles (no canon).
+
+## M1 Dungeon Defense
+
+- **L-01 Threat level.** After each cleared shift the next shift's threat rises by one: invasions and raiders +1 level, treasure and clear rewards +20% per threat. A loss never lowers it; prep shows the threat and lets the player choose any threat they've reached. Reason: the one board is trivial by shift ~10 (H1 sim).
+
+## M2 Hero Expeditions (answers to docs/100's 13 questions)
+
+1. **Difficulty.** Keep the current targets: a fresh traveler clears about 40–55%, a mastered one (rank 5) about 90%+.
+2. **Risk shape.** Keep it: days 1–10 safe enough to build, the day-13 elite and day-20 boss are the checks, day 30 softer.
+3. **Ultimates.** Each job gets one ultimate that fires by itself at 100 energy (adapter-level strike, no production change). No manual timing in M2; a "hold" toggle can come with polish.
+4. **Choices.** Two options per shrine, one free reroll per trip. Keep 9 shrines, 2 road events, 2 discoveries.
+5. **Gift pool.** 16 gifts from the first trip; 6 unlock through mastery ranks (the signature and synergy gifts). No Compendium gating in M2.
+6. **Jobs and mastery.** Keep the four jobs, +3% per rank, signature gift at rank 3, 12 XP a rank. Inheritance (one slot) arrives with M5 shared progression.
+7. **Resurrection.** Automatic, with a clear on-stage beat ("Back on your feet!"). No pause.
+8. **Leaving early.** Yes: head home between days with what you hold, no clear reward.
+9. **Rewards.** Adventure Gold, mastery XP and one gear drop per boss (gear goes to the shared Blacksmith in M5; until then it is banked). Never Enterprise Revenue.
+10. **The roll.** It also moves: the roll is the distance along a short road per day, with a fork every few days showing both landings (same rule as Defense, DA-067), so the die means the same thing in both modes.
+11. **Travelers.** Procedural recruits, identified by job and a generated role title; no named heroes until the narrative author is approved. Level comes from the shared roster (M5); until then from mastery.
+12. **Auto.** Auto may roll and fight, never pick a gift. An optional policy "take the build match" may pick when the player turns it on.
+13. **Destinations.** One road in M2 (three regions). Destinations become places on the world map in M6.
+
+## M4 Adventurer's Guild and cross-mode economy (from Q2's Guild check, tools/sim/GUILD_ECON.md)
+
+- **L-02 Grotto difficulty.** GROTTO.base 2 → 3 (boss 12, 2 XP a floor): the first grotto clear lands within 2–4 dispatches.
+- **L-03 Repeat must end.** A repeat with no material target stops after 8 clears or 60 min of game time, whichever comes first (at 60 s floors the hour comes first, after 6 clears); the offline 8 h cap stays.
+- **L-04 Endless.** Endless opens after the first grotto clear. Gold stays 8+3f per floor: with 60 s floors (L-07) that lands endless near Defense's Gold/h (the 6+2f cut was for 45 s floors; Q2 re-check: cross-mode guard passes at about 1.35× with L-08).
+- **L-05 One adventure Gold.** Defense, Expeditions and the Guild pay into one shared adventure Gold wallet, owned by the M5 roster. Enterprise Revenue stays separate with no exchange.
+- **L-06 One hero level.** Expeditions level the traveler on the shared curve (plus job mastery); from M5 no XP is paid for floors or fights more than 5 levels below the hero.
+- **L-07 Away length.** One Guild dispatch should return in 10–60 minutes of game time; longer only by the player's own repeat target.
+
+## M5 shared roster economy (from Q2's wallet model, tools/sim/WALLET.md)
+
+- **L-08 Expedition Gold ×0.75** (clearGold 150 → 110, battle and treasure ×0.75) until real trip times are measured; keeps every mode's Gold/h within 1.5×.
+- **L-09 Blacksmith.** Cost = 70 × 1.10^tier per piece, three pieces; a recruit arrives with its first tier.
+- **L-10 Training** costs 20% of a level's value (24 Gold for 1→2, about 284 for 10→11).
+- **L-11 Recruit fees:** common free, uncommon ~1,200, rare ~2,500, epic ~5,000 Gold.
+- The grotto stays the material route (judged by thread's Blacksmith value, not Gold).
+
+## M5 roster prices (Q2's review of the first roster slice)
+
+- **L-06a** Expeditions pay 1 shared hero XP per mastery point (not 4): about 76–113 XP/h, in line with Defense and the Guild.
+- **L-09 holds:** Blacksmith 70 × 1.10^tier per piece (not 80 × 1.25^level).
+- **L-10 re-ruled:** training follows DA-028's stat tracks; price growth 1.03 per bought upgrade (cycles of about 5 h, 16 h, 44 h at the 20% budget).
+- **L-11 holds:** hiring is a flat fee by rarity; until rarity exists every hire is common and free. No rising hire price.

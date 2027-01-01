@@ -1,6 +1,6 @@
 {
   "name": "dungeon-architect",
-  "version": "0.36.12",
+  "version": "0.36.13",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,6 +10,11 @@
     "dev": "vite --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
+    "build:shift": "vite build --config vite.shift.config.ts",
+    "sim:shift": "SHIFT_SIM=1 vitest run src/shift/sim --silent=false",
+    "sim:enterprise": "ENTERPRISE_SIM=1 vitest run src/enterprise/sim --silent=false",
+    "sim:guild": "GUILD_SIM=1 vitest run src/guild/sim --silent=false",
+    "sim:expedition": "EXPEDITION_SIM=1 vitest run src/expedition/sim --silent=false",
     "test": "vitest run",
     "preview": "vite preview --host 0.0.0.0",
     "soak:engine": "node tools/soak/engine.mjs",

@@ -1,0 +1,14 @@
+/* K1, M2 Expedition shell: placeholder styles (S2's road and S5's stage replace theirs). Tokens from shift.css. */
+.ex-traveler { display: grid; gap: 4px; padding: 8px 10px; border-radius: 12px; background: #2f2a39; font-size: 14px; }
+.ex-traveler small { color: #cfc6d8; }
+.ex-battle ul { margin: 0; padding-left: 18px; color: #cfc6d8; }
+.ex-confirm { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: #2f2a39; }
+.ex-confirm .sh-controls { position: static; grid-template-columns: 1fr 1fr; background: none; }
+.ex-h { margin: 6px 0 0; font-size: 15px; color: #cfc6d8; }
+/* The temporary mode picker (the M6 world map replaces it). */
+.mode-picker .sh-picks .sh-card { min-height: 88px; }
+/* S5's BuildChip reads its stage tokens (--sh-paper, --sh-ink), which are scoped to its stage, cards and report: give
+   them here too (S5's values), or the chip is dark text on the page (axe: 1.14:1). */
+.ex-travel-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; --sh-paper: #f4ead6; --sh-ink: #2b2118; }
+.ex-road-box { height: clamp(260px, 42dvh, 520px); border-radius: 12px; overflow: hidden; }
+.ex-road-box > section { height: 100%; }

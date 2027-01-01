@@ -2,6 +2,6 @@
   "name": "dungeon-architect-phone-smoke",
   "private": true,
   "type": "module",
-  "scripts": { "test": "playwright test" },
+  "scripts": { "test": "playwright test", "shift": "playwright test -c shift/playwright.config.mjs" },
   "devDependencies": { "@playwright/test": "1.66.1" }
 }
