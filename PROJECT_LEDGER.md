@@ -16909,3 +16909,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - The new src/guild/vocab.ts is shared by views.ts and combat.ts. `destinationsOf` hides endless until it is open.
 - The L-03/L-07 interplay is flagged in docs/106.
 - Evidence: tsc 0; src/guild 47 passed (new: the L-03/L-04/L-07 test and S5's contract test); `GUILD_SIM=1`; full vitest 4931 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-022.md).
+<!-- change: 20270101-claude-fh-h1-023 -->
+### 20270101-claude-fh-h1-023 — M5 shared roster engine, first slice: one Gold wallet (L-05), one level curve with the 5-level floor (L-06), faction training, jobs and mastery, evolution, one inherit slot, the Blacksmith, a procedural hiring board; one small API and adapters for Defense, Expeditions and the Guild
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's M5 brief and docs/103 L-05/L-06. On claude/v1-h1, for the lead. Engine only, in the new src/roster/.
+- **Engine:**
+  - `newRoster`, `deposit`, `grantXp`, `grantMastery`, `switchJob`, `setInherit`, `evolve`, `switchForm`;
+  - `buyTraining`, `trainingBonus`;
+  - `bankGear`, `craft`, `levelGear`, `mergeGear`, `equip`, `unequip`, `gearStats`;
+  - `hiringBoard`, `hire`, `refreshBoard`;
+  - `readRoster` on `da:roster:1`.
+- **API:** `unitView`, `statModsOf`.
+- **Adapters:** `crewFromRoster`/`settleShift`, `travelerFromRoster`/`settleTrip`, `adventurersFromRoster`/`settleGuild`.
+- docs/107_M5_ROSTER_NOTES.md logs six small decisions. The modes' own saves are untouched.
+- Evidence: tsc 0; src/roster 12 passed (engine 8, adapters 4); full vitest 4943 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-023.md).
