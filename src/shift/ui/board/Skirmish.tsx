@@ -6,8 +6,8 @@
  * from the starting HP to the final HP. Presentation only.
  */
 import { useEffect, useState, type CSSProperties } from 'react';
-import type { ClassId } from '../../../v04/engine/types';
-import { CharacterSprite } from '../../../v04/ui/art05';
+import { CharacterSprite, MonsterSprite } from '../../../v04/ui/art05';
+import type { ClassId, MonsterId } from '../../../v04/engine/types';
 import { reducedMotion } from '../../../v04/ui/system/feel';
 import type { StageBattle } from '../stage/types';
 import { TILE, type Pt } from './layout';
@@ -70,7 +70,8 @@ export function beatsFor(p: SkirmishPlay, total: number): SkirmishBeat[] {
   return out;
 }
 
-export function Skirmish({ at, play, speed = 1, onDone }: { at: Pt; play: SkirmishPlay; speed?: number; onDone: () => void }) {
+/** `foes`: who the other side is, heroes (a Defense raid's raiders) or monsters (the road's foes, M2); the stamp follows. */
+export function Skirmish({ at, play, speed = 1, foes = 'heroes', onDone }: { at: Pt; play: SkirmishPlay; speed?: number; foes?: 'heroes' | 'monsters'; onDone: () => void }) {
   const total = reducedMotion() ? 600 : skirmishMs(speed);
   const [hp, setHp] = useState(() => ({ crew: play.crew.map(c => c.from), foe: play.foes.map(f => f.from) }));
   const [over, setOver] = useState(false);
@@ -84,13 +85,13 @@ export function Skirmish({ at, play, speed = 1, onDone }: { at: Pt; play: Skirmi
   return <div className="sb-skirmish" data-skirmish style={{ left: at.x, top: at.y, ['--sb-skirmish-ms' as string]: `${total}ms` } as CSSProperties} aria-hidden="true">
     <div className="sb-foes" style={{ left: TILE * 0.5 }}>
       {play.enemies.map((e, i) => <span key={i} className={`sb-foe${(hp.foe[i] ?? 1) <= 0 ? ' is-down' : ''}`} style={{ ['--sb-i' as string]: i } as CSSProperties}>
-        <CharacterSprite classId={e.kind as ClassId} look={e.look} />
+        {foes === 'monsters' ? <MonsterSprite type={e.kind as MonsterId} look={e.look} /> : <CharacterSprite classId={e.kind as ClassId} look={e.look} />}
         <i className="sb-hp is-foe"><i style={{ width: pct(hp.foe[i] ?? 0, play.foes[i]?.max ?? 1) }} /></i>
       </span>)}
     </div>
     <div className="sb-crew-hp" style={{ left: -TILE * 0.5 }}>
       {play.crew.map((c, i) => <i key={c.id} className="sb-hp"><i style={{ width: pct(hp.crew[i] ?? 0, c.max) }} /></i>)}
     </div>
-    {over && <b className={`sb-result${play.won ? ' is-won' : ''}`} data-skirmish-result>{play.won ? 'Repelled' : 'They got away'}</b>}
+    {over && <b className={`sb-result${play.won ? ' is-won' : ''}`} data-skirmish-result>{foes === 'monsters' ? (play.won ? 'Cleared' : 'Knocked down') : play.won ? 'Repelled' : 'They got away'}</b>}
   </div>;
 }

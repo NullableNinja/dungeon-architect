@@ -16473,3 +16473,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-decisions-002 — lead decisions for M1 threat level and all M2 questions
 - Date: 2027-01-01 UTC. Actor: Claude (lead). docs/103. Provisional; Tommy reviews at the major release.
 - Evidence: docs only. [Work log](worklogs/claude/20270101-claude-fh-decisions-002.md).
+
+<!-- change: 20270101-claude-fh-s2-007 -->
+### 20270101-claude-fh-s2-007 — S2 (M2): the Expedition road scene, `<Road state onChoose onDone speed />`, on a typed stub of H1's road movement
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-007.md).
