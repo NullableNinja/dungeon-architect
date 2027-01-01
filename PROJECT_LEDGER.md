@@ -16770,3 +16770,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-int-003 — M3 Enterprise shell, M1 board fixes, Guild battle presentation; Guild economy decisions
 - Date: 2027-01-01 UTC. Actor: Claude (lead). K1 0b12cd77d, S2 346ba711d, S5 d912a51f by path; docs/103 L-02..L-07.
 - Evidence: vitest 249 passed, 4 skipped; shift e2e 51/51. [Work log](worklogs/claude/20270101-claude-fh-int-003.md).
+
+<!-- change: 20270101-claude-v1-q2-105 -->
+### 20270101-claude-v1-q2-105 — Q2: merge claude/fh-shift 99aef8cd0 (H1 M4 Guild engine); Guild economy check (tools/sim/guildEcon.sim.ts, tools/sim/GUILD_ECON.md)
+- Date/Actor: 2027-01-01 UTC, Claude (stream Q2, balance and replay).
+- The merge keeps both sides of the ledger. The study drives the Guild engine's own dispatch, settle and recall through production combat, with 50 seeds. No shipped value changed; the recommendations go to H1 and the lead.
+- Findings:
+  - the first grotto clear is too easy: 25/50 on the first dispatch, the rest on the second. With `GROTTO.base` 2 → 3, 48/50 land in 2–4.
+  - grotto `repeat` with no target runs the full 8 h from level 3: 10,880 Gold and 1,280 XP a hero. It needs a target or a clear cap before M5.
+  - recurring endless Gold is 2,600–3,900/h against Defense's 1,950–2,390. Recommend `ENDLESS.gold` 6 + 2f.
+  - 2 XP a floor matches Defense's XP rate. No Revenue leakage.
+- [Work log](worklogs/claude/20270101-claude-v1-q2-105.md).
+
