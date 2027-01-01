@@ -16867,3 +16867,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-013 -->
 ### 20270101-claude-fh-s2-013 — S2: merge claude/fh-shift-m2int f83b914d (the M2 engine integration branch) into claude/v1-s2; the road on it is fh-s2-012's
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-013.md).
+
+<!-- change: 20270101-claude-fh-s2-014 -->
+### 20270101-claude-fh-s2-014 — S2 (M4 groundwork): the Adventurer's Guild scene's party formation, dispatch card and tactics rules (`src/guild/ui/*`), on a typed stub until H1's Guild engine
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-014.md).
