@@ -16214,3 +16214,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-v1-s2-081 -->
 ### 20270101-claude-v1-s2-081 — S2 (live-board maintenance, the lead; Q3's in-play stop check): in the raid a tile's badges (category tag, step coin) take no taps, so a tap over a neighbouring stop reaches that stop; s2-stop-hits asserts it at every settled raid step
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). A standalone fix for I1 to cherry-pick onto v1-ui. [Work log](worklogs/claude/20270101-claude-v1-s2-081.md).
+
+<!-- change: 20270101-claude-v1-i1-083 -->
+### 20270101-claude-v1-i1-083 — I1: round 78, fixes only (the live game is frozen): S6 s6-059…067 (the A to Z and search), S2 s2-080 (calm dock) and s2-081 (raid hit order), the last two cherry-picked
+- Date: 2027-01-01 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead and DEMO-1 (no publish without the lead's word). [Work log](worklogs/claude/20270101-claude-v1-i1-083.md).
+- Gates: tsc 0; vitest 4,670 passed, 0 failed; e2e 387/387, plus 68 passed and 1 skipped on the raid and board specs with s2-081; a11y ×3 63/63, then raid-room:81 and taps-clear 27/27. Entry JS 564,500; all CSS 152,149 / 156,000.
