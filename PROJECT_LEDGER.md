@@ -15389,3 +15389,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-079 -->
 ### 20261228-claude-v1-s2-079 — S2 (v0.36.14 blocker, fix to s2-071): on the Home board a boss room's plate (the post target) keeps its taps over a stop; in the raid a plate over a stop stays tap-through
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), the lead's top priority (DEMO-1: dungeons-first:153). [Work log](worklogs/claude/20261228-claude-v1-s2-079.md).
+
+<!-- change: 20261228-claude-v1-s2-080 -->
+### 20261228-claude-v1-s2-080 — S2 (fix to s2-073): the calm dock keeps `grid-template-columns: none` (S7's calm card zone is a grid .rc-dock; without it the classic 3-column dock template spread the cards and the sticky zone overlapped the board, C8-01 preview)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on S7's report. [Work log](worklogs/claude/20261228-claude-v1-s2-080.md).
