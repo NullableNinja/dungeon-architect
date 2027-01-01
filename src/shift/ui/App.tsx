@@ -70,8 +70,9 @@ export function App() {
     <header className="sh-top">
       <b>Lap {Math.min(shift.lap + 1, 5)} of 5</b><span>{shift.earned.gold} Gold · {shift.earned.ore} ore</span>
     </header>
-    <BoardView state={shift} />
-    <CrewStrip crew={shift.crew} />
+    {/* A fight takes the screen: the stage shows the crew itself, so the board and strip step aside until it ends. */}
+    {p.t !== 'battle' && <BoardView state={shift} />}
+    {p.t !== 'battle' && <CrewStrip crew={shift.crew} />}
     <div className="sh-slot" data-stage={p.t}>
       {p.t === 'fork' && <ForkPanel state={shift} onChoose={branch => act({ t: 'choose', branch })} />}
       {p.t === 'offer' && <OfferCards offer={p.offer} crew={shift.crew} onPick={option => act({ t: 'pick', option })} />}
@@ -80,7 +81,7 @@ export function App() {
       {p.t === 'ready' && <GateNote state={shift} />}
       {p.t === 'report' && <div data-report={p.won ? 'won' : 'lost'}><ShiftReport state={shift} before={before} onAnother={() => { clearShift(kv); latest.current = null; setShift(null); setAuto(false); }} onPrep={() => { clearShift(kv); latest.current = null; setShift(null); setAuto(false); }} /></div>}
     </div>
-    {p.t !== 'report' && <footer className="sh-controls">
+    {p.t !== 'report' && p.t !== 'battle' && <footer className="sh-controls">
       <button type="button" className={`sh-toggle${auto ? ' is-on' : ''}`} aria-pressed={auto} onClick={() => setAuto(a => !a)} data-auto>Auto</button>
       <button type="button" className="sh-primary" data-roll disabled={p.t !== 'ready' || auto} onClick={() => act({ t: 'roll' })}>Roll</button>
       <button type="button" className="sh-toggle" onClick={() => setSpeed(v => (v === 1 ? 2 : 1))} data-speed={speed} aria-label={`Speed ${speed}×`}>{speed}×</button>

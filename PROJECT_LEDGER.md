@@ -16129,3 +16129,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-shift-004 — M1 integration: production combat, battle stage, offer cards, report in the shell
 - Date: 2027-01-01 UTC. Actor: Claude (lead). claude/fh-shift. Cherry-picked H1 708d3b71, S5 7ada3d0e/763783d1, K1 6378d897/c6fe17b1; wired shiftCombatPort, BattleStage (autoContinue under Auto and for raids), OfferCards, ShiftReport; slot class renamed sh-slot.
 - Evidence: tsc clean (src/shift); vitest src/shift 32 passed, 1 skipped; shift e2e 320/390/430 3/3. [Work log](worklogs/claude/20270101-claude-fh-shift-004.md).
+
+<!-- change: 20270101-claude-fh-shift-005 -->
+### 20270101-claude-fh-shift-005 — M1: a fight takes the screen
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Board, crew strip and controls hide during the battle phase.
+- Evidence: manual walk at 390x844 (dist-shift), no overflow, no errors. [Work log](worklogs/claude/20270101-claude-fh-shift-005.md).
