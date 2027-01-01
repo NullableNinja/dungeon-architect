@@ -3,17 +3,20 @@
  * the isolated shift app. The M1 rules hold: no GO; nothing opens on its own (offers are in the slot); every transition
  * saves; a finished trip banks once; Auto rolls and lets fights play but never picks a gift, unless the player turned on
  * "Take the build match" (off by default, docs/103 M2.12); leaving early is a confirmed choice between days.
- * Placeholder views (views.tsx) are S2's road and S5's stage and cards to come.
+ * S5's stage, gift and event cards, trip report and build sheet (src/expedition/ui/stage) are wired in; the road is
+ * still the placeholder RoadView until H1's road movement lands (S2's Road reads it).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ExpeditionProfile } from '../../../expedition/engine/save';
 import type { Phase, TripState } from '../../../expedition/engine/types';
-import { expeditionCombatPort } from '../../../expedition/combat';
+import { expeditionCombat, expeditionCombatPort } from '../../../expedition/combat';
+import { DESTINATIONS } from '../../../expedition/engine/content';
+import { BattleStage, BuildChip, EventCards, GiftCards, TripReport, fightIntro } from '../../../expedition/ui/stage';
 import type { KV, Speed } from '../store';
 import { TRIP_FOCUS_DECISION, TRIP_FOCUS_FALLBACK, tripAnnouncement } from './a11y';
 import { applyTrip, bankTrip, clearTrip, loadExpeditionProfile, resumeTrip, saveTrip, startTrip, tripStep, tripWaitMs, type TripAction } from './store';
 import { JOB_IDS, JOB_TEXT, RECRUITS, mastery, recruitName } from './travelers';
-import { EventCards, GiftCards, RoadView, TravelerCard, TripBattle, TripReport } from './views';
+import { RoadView, TravelerCard } from './views';
 import './expedition.css';
 
 const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
@@ -21,6 +24,8 @@ const POLICY_KEY = 'da:expedition:policy:1'; // the player's Auto policy choice 
 
 export function ExpeditionApp({ onHome }: { onHome: () => void }) {
   const [profile, setProfile] = useState<ExpeditionProfile>(() => loadExpeditionProfile(kv));
+  // The profile as it was before the current trip banked (the report shows the mastery change against it).
+  const [before, setBefore] = useState<ExpeditionProfile>(profile);
   const [resumed] = useState(() => resumeTrip(kv));
   const [trip, setTrip] = useState<TripState | null>(resumed.state);
   const [note, setNote] = useState(!!resumed.failed);
@@ -33,7 +38,7 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
   const latest = useRef(trip);
   const commit = useCallback((next: TripState) => {
     latest.current = next; setTrip(next); saveTrip(kv, next);
-    if (next.phase.t === 'report') setProfile(bankTrip(kv, next));
+    if (next.phase.t === 'report') { setBefore(loadExpeditionProfile(kv)); setProfile(bankTrip(kv, next)); }
   }, []);
   const act = useCallback((a: TripAction) => {
     const cur = latest.current; if (!cur) return;
@@ -43,8 +48,10 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
   // A resumed report banks too (idempotent), so a reload after the last day still pays exactly once.
   useEffect(() => { if (trip?.phase.t === 'report') setProfile(bankTrip(kv, trip)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The game's own steps (walk, fight, Auto's roll, the policy's pick), after their wait.
-  const step = trip ? tripStep(trip, auto, policy) : null;
+  // The game's own steps (walk, Auto's roll, the policy's pick), after their wait. A fight waits for S5's stage: its
+  // Continue (or, under Auto, its own continue after the verdict) applies the fight, so the game never fights behind it.
+  const fighting = trip?.phase.t === 'battle';
+  const step = trip && !fighting ? tripStep(trip, auto, policy) : null;
   const wait = trip ? tripWaitMs(trip, speed) : 0;
   const seq = trip?.seq;
   useEffect(() => {
@@ -53,6 +60,12 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
     return () => window.clearTimeout(t);
   }, [seq, step?.t, wait, act, auto, policy]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (trip?.phase.t !== 'ready') setConfirmLeave(false); }, [seq]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The fight the stage plays: the same pure fight the engine applies (same traveler, foes, seed, gifts and rescues).
+  const stagePlan = useMemo(() => {
+    if (!trip || trip.phase.t !== 'battle') return null;
+    const p = trip.phase;
+    return expeditionCombat.fight(trip.traveler, p.foes, p.seed, trip.gifts, trip.rescues);
+  }, [seq]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Accessibility: one live line says each step once; a decision takes focus; focus never falls to the page.
   const mainRef = useRef<HTMLElement>(null);
@@ -87,21 +100,23 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
     <header className="sh-top"><b>Day {Math.max(1, trip.day)} of {trip.days}</b><span>{trip.earned.gold} Gold · {trip.earned.xp} XP</span>
       {/* The trip is saved every step: Modes leaves it waiting (the picker shows it in progress). */}
       <button type="button" className="sh-link" data-modes onClick={() => { setAuto(false); onHome(); }}>Modes</button></header>
-    {p.t !== 'report' && <RoadView state={trip} />}
-    {p.t !== 'report' && <TravelerCard state={trip} name={recruit ? recruitName(recruit) : trip.traveler.classId} />}
+    {/* A fight takes the screen: the stage shows the traveler itself, so the road and card step aside until it ends. */}
+    {p.t !== 'report' && !fighting && <RoadView state={trip} />}
+    {p.t !== 'report' && !fighting && <div className="ex-travel-row"><TravelerCard state={trip} name={recruit ? recruitName(recruit) : trip.traveler.classId} /><BuildChip trip={trip} /></div>}
     <div className="sh-slot" data-stage={p.t}>
       {p.t === 'travel' && <p className="sh-line" data-travel>Day {p.day}: rolled {p.roll} · {p.kind === 'gift' ? 'a shrine' : p.kind}</p>}
-      {p.t === 'offer' && p.offer.kind === 'gift' && <GiftCards state={trip} options={p.offer.options} onPick={option => act({ t: 'pick', option })} />}
-      {p.t === 'offer' && p.offer.kind === 'event' && <EventCards id={p.offer.id} onPick={option => act({ t: 'pick', option })} />}
-      {p.t === 'battle' && <TripBattle kind={p.kind} foes={p.foes} />}
+      {p.t === 'offer' && p.offer.kind === 'gift' && <GiftCards options={p.offer.options} owned={trip.gifts} onPick={option => act({ t: 'pick', option })} />}
+      {p.t === 'offer' && p.offer.kind === 'event' && <EventCards id={p.offer.id} traveler={trip.traveler} onPick={option => act({ t: 'pick', option })} />}
+      {p.t === 'battle' && stagePlan && <BattleStage key={trip.seq} battle={stagePlan.stage} kind={p.kind} title={`Day ${p.day} of ${trip.days}`}
+        intro={fightIntro(p, DESTINATIONS[trip.destination]?.bossDays ?? []) ?? undefined} speed={speed} onSpeed={setSpeed} autoContinue={auto} onDone={() => act({ t: 'fight' })} />}
       {p.t === 'ready' && confirmLeave && <div className="ex-confirm" role="group" aria-label="Head home now?">
         <p className="sh-line">Head home now with {trip.earned.gold} Gold and {trip.earned.xp} XP? A trip left early pays no clear reward.</p>
         <div className="sh-controls"><button type="button" className="sh-primary" data-leave-confirm autoFocus onClick={() => act({ t: 'leave' })}>Head home</button>
           <button type="button" className="sh-toggle" data-leave-cancel onClick={() => setConfirmLeave(false)}>Keep going</button></div>
       </div>}
-      {p.t === 'report' && <TripReport state={trip} profile={profile} onAgain={endTrip} onHome={() => { endTrip(); onHome(); }} />}
+      {p.t === 'report' && <div data-report={p.result}><TripReport state={trip} before={before} onAnother={endTrip} onPrep={endTrip} /></div>}
     </div>
-    {p.t !== 'report' && <footer className="sh-controls ex-controls">
+    {p.t !== 'report' && !fighting && <footer className="sh-controls ex-controls">
       <button type="button" className={`sh-toggle${auto ? ' is-on' : ''}`} aria-pressed={auto} onClick={() => setAuto(a => !a)} data-auto>Auto</button>
       <button type="button" className="sh-primary" data-roll disabled={p.t !== 'ready' || auto || confirmLeave} onClick={() => act({ t: 'roll' })}>Roll</button>
       <button type="button" className="sh-toggle" onClick={() => setSpeed(v => (v === 1 ? 2 : 1))} data-speed={speed} aria-label={`Speed ${speed}×`}>{speed}×</button>

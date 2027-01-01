@@ -49,3 +49,6 @@ html, body { margin: 0; background: var(--sh-bg); color: var(--sh-card); font: 1
 /* The sticky controls never cover what a scroll brings into view (the last card on a short phone). */
 html:has(.sh-app) { scroll-padding-bottom: calc(var(--sh-tap, 48px) * 2 + 32px); }
 .sh-app { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+.sh-threat { display: grid; gap: 6px; padding: 10px; border-radius: 12px; background: #2f2a39; }
+.sh-threat-h { margin: 0; font-size: 16px; }
+.sh-threat-row { display: flex; flex-wrap: wrap; gap: 6px; } .sh-threat-row .sh-toggle { min-width: var(--sh-tap); }
