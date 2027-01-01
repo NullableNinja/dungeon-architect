@@ -16733,3 +16733,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Through the engine: runs 73 → 61 → 54 → 48 → 45 → 32 → 26 → 23 min (first 45–90, all ≥ 20, each faster); runs, offers, events and end states equal the economy's exactly. 8 h away at run 1's restart pays 49.4B (×15.37 the run's 3.21B), equal to `advance` over 8 h; 24 h away counts 8 h.
 - [Work log](worklogs/claude/20270101-claude-v1-q2-104.md).
 
+
+<!-- change: 20270101-claude-fh-h1-020 -->
+### 20270101-claude-fh-h1-020 — Expedition Auto pauses at forks (the lead's ruling); merge fh-shift d5585464
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ruling (DA-067: as Defense does). On claude/v1-h1.
+- `autoStep` returns the same state at a fork; `forkChoice` stays, as a suggestion.
+- The sim player now takes forks itself (and events and gifts). The expedition sim at 200 seeds is identical.
+- K1's store.ts: at a fork, `tripStep` now waits for the player. K1's store.test loop chooses road A at a fork, and its title is updated (K1 told).
+- docs/100's Auto line is updated.
+- Merged claude/fh-shift d5585464. The owners' UI files take their side, and the ledger is the union of both sides (2333 entries).
+- Q2-102 (b86d7868) is **not taken**: it removes `ENTERPRISE.offlineRate`, which S5's `awayFromSim` still reads, and two S5 tests fail with it. Reported to Q2, S5 and the lead.
+- Evidence: tsc 0; the expedition, shift, enterprise and guild tests (229 passed); full vitest 4897 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-020.md).
+

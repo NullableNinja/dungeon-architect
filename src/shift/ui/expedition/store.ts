@@ -46,7 +46,8 @@ export function tripStep(s: TripState, auto: boolean, takeBuildMatch: boolean): 
   switch (s.phase.t) {
     case 'travel': return { t: 'resolve' };
     case 'battle': return { t: 'fight' };
-    case 'ready': case 'fork': return auto ? { t: 'auto', buildMatch: takeBuildMatch } : null;
+    case 'ready': return auto ? { t: 'auto', buildMatch: takeBuildMatch } : null;
+    case 'fork': return null; // Auto pauses at forks, as Defense does (DA-067)
     case 'offer': return auto && takeBuildMatch && s.phase.offer.kind === 'gift' ? { t: 'auto', buildMatch: true } : null;
     default: return null; // report: the player's
   }

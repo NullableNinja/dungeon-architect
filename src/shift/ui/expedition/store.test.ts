@@ -16,14 +16,15 @@ function play(s: TripState, combat: TripCombatPort, policy = false): { s: TripSt
   for (let i = 0; i < 500 && s.phase.t !== 'report'; i++) {
     const step = tripStep(s, true, policy);
     if (step) { const before = s; s = applyTrip(s, step, combat); if (before.phase.t === 'offer') picksByPolicy++; continue; }
-    expect(s.phase.t).toBe('offer'); // with Auto on, only an offer is left to the player mid-trip
+    if (s.phase.t === 'fork') { s = applyTrip(s, { t: 'choose', branch: 0 }, combat); continue; } // the lead: Auto pauses at forks
+    expect(s.phase.t).toBe('offer'); // with Auto on, only an offer or a fork is left to the player mid-trip
     picksByPlayer++; s = applyTrip(s, { t: 'pick', option: 0 }, combat);
   }
   return { s, picksByPlayer, picksByPolicy };
 }
 
 describe('the trip store', () => {
-  it('the game walks and fights by itself; Auto rolls and walks forks; a gift or event always waits for the player', () => {
+  it('the game walks and fights by itself; Auto rolls; a fork, a gift or an event always waits for the player', () => {
     const s = fresh();
     expect(tripStep(s, false, false)).toBeNull();
     expect(tripStep(s, true, false)).toEqual({ t: 'auto', buildMatch: false });
@@ -51,11 +52,12 @@ describe('the trip store', () => {
     for (let i = 0; i < 300 && !fork && s.phase.t !== 'report'; i++) {
       if (s.phase.t === 'fork') { fork = s; break; }
       s = applyTrip(s, tripStep(s, true, true) ?? { t: 'pick', option: 0 }, win);
+      if (s.phase.t === 'fork') expect(tripStep(s, true, true)).toBeNull(); // Auto pauses at a fork
     }
     expect(fork, 'a fork on the road').not.toBeNull();
     expect(tripStep(fork!, false, false)).toBeNull();
     const took = applyTrip(fork!, { t: 'choose', branch: 1 }, win);
-    expect(took.phase).toMatchObject({ t: 'travel', kind: (fork!.phase as { kinds: string[] }).kinds[1] }); // the engine's fork: kinds of the two landings
+    expect(took.phase).toMatchObject({ t: 'travel', kind: (fork!.phase as { kinds: string[] }).kinds[1] });
     const gift: TripState = { ...fresh(), phase: { t: 'offer', day: 2, offer: { kind: 'gift', options: ['frost', 'arc_jump'] } } };
     expect(gift.rerolls).toBe(1);
     const rerolled = applyTrip(gift, { t: 'reroll' }, win);
