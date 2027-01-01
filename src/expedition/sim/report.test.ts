@@ -16,7 +16,7 @@ describe.runIf(env.EXPEDITION_SIM === '1')('the Hero Expedition sim (EXPEDITION_
     const started = Date.now();
     const table = simTable(expeditionSim({ seeds }));
     const d12 = day12Test(seeds).map(r => `| ${r.choice} | offered on ${r.offered}/${r.trips} trips | cleared ${Math.round((100 * r.clears) / r.trips)}% | avg day ${r.avgDay.toFixed(1)} |`).join('\n');
-    const report = `Hero Expedition sim · ${seeds} seeds · knight, level 1 · Auto (first option) · ${Math.round((Date.now() - started) / 1000)} s\n`
+    const report = `Hero Expedition sim · ${seeds} seeds · knight, level 1 · Auto (build match; forks and events by Auto's rules) · ${Math.round((Date.now() - started) / 1000)} s\n`
       + `EXPEDITION_COMBAT ${JSON.stringify(EXPEDITION_COMBAT)}\n\n${table}\n\nDay-12 test (stormcaller, rank 0): Arc Jump vs Vampiric Grip\n| choice | | | |\n|---|---|---|---|\n${d12}\n`;
     console.log(`\n${report}`);
     if (env.EXPEDITION_SIM_OUT) writeFileSync(env.EXPEDITION_SIM_OUT, report);

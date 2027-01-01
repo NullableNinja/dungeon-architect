@@ -7,7 +7,8 @@
  * src/expedition/combat.ts). A failed trip keeps what was collected but forfeits the clear reward; gifts expire either way.
  */
 import { int, seedFrom } from '../../shift/engine/rng';
-import { DESTINATIONS, EVENTS, EVENT_ORDER, JOBS, MASTERY, TRIP, rolledKind, type DestinationDef } from './content';
+import { forkLandings, walkGraph, type WalkGraph } from '../../shift/engine/walk';
+import { DESTINATIONS, EVENTS, EVENT_ORDER, GEAR, JOBS, MASTERY, TRIP, rolledKind, type DestinationDef } from './content';
 import { GIFTS, drawOffer, eligible, tripValue } from './gifts';
 import type { DayKind, Foe, Phase, TravelerDef, TravelerState, TripCombatPort, TripState } from './types';
 
@@ -25,7 +26,7 @@ export function startingGifts(job: string, rank: number): string[] {
   return out;
 }
 
-export function newTrip(opts: { destination: string; traveler: TravelerDef; job: string; rank?: number; seed: string; tripId?: string; maxHpOf?: MaxHpOf }): TripState {
+export function newTrip(opts: { destination: string; traveler: TravelerDef; job: string; rank?: number; seed: string; tripId?: string; maxHpOf?: MaxHpOf; /** The gifts offers may draw (giftPool of the profile's ranks); absent = all. */ pool?: readonly string[] }): TripState {
   const d = DESTINATIONS[opts.destination]!;
   const rank = Math.max(0, Math.min(MASTERY.maxRank, opts.rank ?? 0));
   const gifts = startingGifts(opts.job, rank);
@@ -33,8 +34,9 @@ export function newTrip(opts: { destination: string; traveler: TravelerDef; job:
   const maxHp = Math.max(1, Math.round(opts.maxHpOf ? opts.maxHpOf(base, gifts) : 100));
   return {
     v: 1, tripId: opts.tripId ?? `trip-${opts.seed}`, destination: d.id, rng: seedFrom(opts.seed), day: 0, days: d.days,
-    traveler: { ...base, hp: maxHp, maxHp, energy: 0 }, gifts, rescues: TRIP.rescues, phase: { t: 'ready' },
-    earned: { gold: 0, xp: 0, finds: [] }, goldPct: 0, seq: 0, log: [],
+    traveler: { ...base, hp: maxHp, maxHp, energy: 0 }, gifts, rescues: TRIP.rescues, rerolls: TRIP.rerolls,
+    ...(opts.pool ? { pool: [...opts.pool] } : {}), phase: { t: 'ready' },
+    earned: { gold: 0, xp: 0, finds: [], gear: [] }, goldPct: 0, seq: 0, log: [],
   };
 }
 
@@ -52,14 +54,48 @@ export function dayKind(d: DestinationDef, day: number, roll: number): DayKind {
   return rolledKind(roll);
 }
 
+/** Whether a day is fixed by the destination's table (else it is rolled along the day's road). */
+export const fixedDay = (d: DestinationDef, day: number): boolean =>
+  [d.bossDays, d.eliteDays, d.giftDays, d.eventDays, d.discoveryDays, d.battleDays].some(l => l.includes(day));
+
+/** A day's road (docs/103 M2 §10): `start`, then `roadLength` tiles; on a fork day a second branch (`altRoad`). */
+export interface DayRoad { start: string; nodes: { id: string; kind: DayKind | null; next: string[] }[] }
+export function dayRoad(s: Pick<TripState, 'destination'>, day: number): DayRoad {
+  const d = destination(s), n = d.roadLength, fork = d.forkDays.includes(day);
+  const branch = (b: 'a' | 'b', kinds: (i: number) => DayKind) =>
+    Array.from({ length: n }, (_, i) => ({ id: `${b}${i + 1}`, kind: kinds(i), next: i + 1 < n ? [`${b}${i + 2}`] : [] }));
+  return { start: 'start', nodes: [{ id: 'start', kind: null, next: fork ? ['a1', 'b1'] : ['a1'] }, ...branch('a', i => rolledKind(i + 1)), ...(fork ? branch('b', i => d.altRoad[i] ?? rolledKind(i + 1)) : [])] };
+}
+const graphOf = (road: DayRoad): { g: WalkGraph; kind: (id: string) => DayKind } => {
+  const m = new Map(road.nodes.map(x => [x.id, x]));
+  return { g: { next: id => m.get(id)?.next ?? [] }, kind: id => m.get(id)?.kind ?? 'camp' };
+};
+
 /** Roll the day (1–6). `forced` is for tests only. A day is spent once, at the roll. */
 export function roll(s: TripState, forced?: number): TripState {
   if (s.phase.t !== 'ready' || s.day >= s.days) return s;
   let rng = s.rng, die = forced ?? 0;
   if (!forced) { const [v, r] = int(rng, 6); die = v + 1; rng = r; }
-  const day = s.day + 1;
-  const kind = dayKind(destination(s), day, die);
-  return bump(s, { rng, day, phase: { t: 'travel', day, roll: die, kind } }, `Day ${day} · rolled ${die}`);
+  const day = s.day + 1, d = destination(s);
+  if (fixedDay(d, day)) return bump(s, { rng, day, phase: { t: 'travel', day, roll: die, kind: dayKind(d, day, die) } }, `Day ${day} · rolled ${die}`);
+  // The roll walks the day's road (the Defense walk rule); a fork shows both landings and waits for a choice.
+  const road = dayRoad(s, day), { g, kind } = graphOf(road);
+  const w = walkGraph(g, road.start, die);
+  if (w.fork) {
+    const previews = forkLandings(g, w.at, w.left);
+    const landings = previews.map(p => kind(p.at));
+    if (landings.some(k => k !== landings[0])) return bump(s, { rng, day, phase: { t: 'fork', day, roll: die, landings, paths: previews.map(p => [...w.path, ...p.path]) } }, `Day ${day} · rolled ${die} · a fork`);
+    return bump(s, { rng, day, phase: { t: 'travel', day, roll: die, kind: landings[0]!, path: [...w.path, ...previews[0]!.path] } }, `Day ${day} · rolled ${die}`);
+  }
+  return bump(s, { rng, day, phase: { t: 'travel', day, roll: die, kind: kind(w.at), path: w.path } }, `Day ${day} · rolled ${die}`);
+}
+
+/** DA-067 at a fork: take branch `i`; the day's roll is spent on it. */
+export function choose(s: TripState, i: number): TripState {
+  if (s.phase.t !== 'fork') return s;
+  const kind = s.phase.landings[i], path = s.phase.paths[i];
+  if (!kind || !path) return s;
+  return bump(s, { phase: { t: 'travel', day: s.phase.day, roll: s.phase.roll, kind, path } }, `Took road ${'AB'[i] ?? i + 1}`);
 }
 
 /** The region (third of the trip) a day is in: 0, 1 or 2. */
@@ -101,7 +137,7 @@ export function resolve(s: TripState): TripState {
     }
     case 'gift': {
       const fixed = destination(s).fixedOffers?.[day];
-      const [options, r] = fixed && fixed.every(id => eligible(id, s.gifts)) ? [fixed, rng] : drawOffer(rng, s.gifts); rng = r;
+      const [options, r] = fixed && fixed.every(id => eligible(id, s.gifts, s.pool)) ? [fixed, rng] : drawOffer(rng, s.gifts, 2, { pool: s.pool }); rng = r;
       if (!options.length) return dayDone(s, { rng }, 'A quiet shrine');
       return bump(s, { rng, phase: { t: 'offer', day, offer: { kind: 'gift', options } } }, 'A shrine offers a gift');
     }
@@ -130,6 +166,16 @@ export function pick(s: TripState, i: number, opts: { maxHpOf?: MaxHpOf } = {}):
   return dayDone(s, { traveler: t, goldPct: s.goldPct + (opt.goldPct ?? 0) }, `Event · ${opt.id}`);
 }
 
+/** Docs/103 M2 §4: spend the trip's free reroll on a gift offer: two new options (none of the current ones, when the pool allows). */
+export function reroll(s: TripState): TripState {
+  if (s.phase.t !== 'offer' || s.phase.offer.kind !== 'gift' || (s.rerolls ?? 0) < 1) return s;
+  const current = s.phase.offer.options;
+  let [options, rng] = drawOffer(s.rng, s.gifts, 2, { pool: s.pool, exclude: current });
+  if (options.length < 2) [options, rng] = drawOffer(s.rng, s.gifts, 2, { pool: s.pool, exclude: options.length ? current : [] });
+  if (!options.length) return s;
+  return bump(s, { rng, rerolls: s.rerolls - 1, phase: { ...s.phase, offer: { kind: 'gift', options } } }, 'Rerolled the shrine');
+}
+
 /** Run the pending fight through the combat port and apply it. */
 export function fight(s: TripState, combat: TripCombatPort): TripState {
   if (s.phase.t !== 'battle') return s;
@@ -140,9 +186,15 @@ export function fight(s: TripState, combat: TripCombatPort): TripState {
   const log = [...s.log, ...out.log.slice(-4)].slice(-40);
   if (!out.won || traveler.hp <= 0) return bump(s, { traveler: { ...traveler, hp: 0 }, rescues, log, phase: { t: 'report', result: 'loss' } }, 'The road got the last word');
   const boss = p.kind === 'boss', g = gold(s, boss ? TRIP.bossGold : TRIP.battleGold(p.day, 1)), xp = boss ? TRIP.xpBoss : TRIP.xpBattle;
-  const earned = { ...s.earned, gold: s.earned.gold + g, xp: s.earned.xp + xp };
-  if (s.day >= s.days) return bump(s, { traveler, rescues, log, earned: { ...earned, gold: earned.gold + gold(s, TRIP.clearGold), xp: earned.xp + TRIP.xpClear }, phase: { t: 'report', result: 'clear' } }, 'The road is yours · trip cleared');
-  return bump(s, { traveler, rescues, log, earned, phase: { t: 'ready' } }, `${boss ? 'Guardian defeated' : 'Battle won'} · +${g} Gold`);
+  let rng = s.rng, gear = s.earned.gear ?? [];
+  if (boss) { // docs/103 M2 §9: one gear drop per boss, from the region's list
+    const reg = region(destination(s), p.day), list = GEAR[Math.min(reg, GEAR.length - 1)]!;
+    const [k, r] = int(rng, list.length); rng = r;
+    gear = [...gear, { id: list[k]!, from: `${s.destination}:boss${reg}`, trip: s.tripId }];
+  }
+  const earned = { ...s.earned, gold: s.earned.gold + g, xp: s.earned.xp + xp, gear };
+  if (s.day >= s.days) return bump(s, { rng, traveler, rescues, log, earned: { ...earned, gold: earned.gold + gold(s, TRIP.clearGold), xp: earned.xp + TRIP.xpClear }, phase: { t: 'report', result: 'clear' } }, 'The road is yours · trip cleared');
+  return bump(s, { rng, traveler, rescues, log, earned, phase: { t: 'ready' } }, `${boss ? 'Guardian defeated' : 'Battle won'} · +${g} Gold`);
 }
 
 /** Head home with what was collected (no clear reward). Only between days. */
