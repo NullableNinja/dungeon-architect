@@ -48,3 +48,6 @@
 .rd-region-beat small { font: 800 11px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #b3261e; }
 .rd-region-beat b { font: 900 18px/1.2 system-ui, sans-serif; }
 @media (prefers-reduced-motion: reduce) { .rd-band.is-entered { animation: none; } }
+
+/* The shell's slot (K1's Expedition trip): the road fills it. */
+.rd-section { position: relative; height: 100%; min-height: 320px; }
