@@ -4,7 +4,8 @@
  * front), and plays each roll: a paper die tumbles over the crew, then they hop tile by tile with the steps counted.
  * At a fork (DA-067) the camera frames the crew and both exact landings, tagged A and B, with "N steps left"; a tap on
  * a tag or its tile chooses. The gate shows the next invasion, and near it what the board becomes after it.
- * The shell (K1) owns the engine calls: it calls `resolve` after onDone('move') and `choose(i)` from onChoose(i).
+ * The shell (K1) owns the engine calls: it calls `choose(i)` from onChoose(i), and `resolve` after onDone('move') (or on its
+ * own timer: both callbacks are optional, so `<Board state />` is a drop-in for the placeholder BoardView).
  * Presentation only: everything comes from the ShiftState; nothing here changes it.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -24,9 +25,9 @@ export type BoardDone = 'move' | 'skirmish';
 export interface BoardProps {
   state: ShiftState;
   /** A fork's branch was chosen (0 = A, 1 = B): the shell calls `choose(state, i)`. */
-  onChoose: (i: number) => void;
+  onChoose?: (i: number) => void;
   /** 'move': the roll's die and hops have played, resolve the landing. 'skirmish': the raid's on-board fight has played. */
-  onDone: (what: BoardDone) => void;
+  onDone?: (what: BoardDone) => void;
   /** Board speed (1 or 2): the die and the hops. */
   speed?: number;
   /** A raid's fight to play on the board (from the shell's combat port); null/absent: none. */
@@ -38,7 +39,7 @@ export interface BoardProps {
 /** What the scene is doing with the last roll. */
 type Anim = { k: 'idle' } | { k: 'die'; value: number; then: string[]; done: BoardDone | null } | { k: 'hop'; path: string[]; step: number; done: BoardDone | null };
 
-export function Board({ state, onChoose, onDone, speed = 1, skirmish = null, kit = 'crypt' }: BoardProps) {
+export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1, skirmish = null, kit = 'crypt' }: BoardProps) {
   const b = boardOf(state);
   const world = useMemo(() => worldOf(b), [b]);
   const art = useMemo(() => boardKitArt(kit), [kit]);
