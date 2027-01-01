@@ -2,12 +2,12 @@
 // dungeon's crew in (a cleared dungeon keeps it under its supervisor, h1-045). It reads the next dungeon with its own
 // crew, the break room, and the hires affordable right now. Before, it predicted with the Basement's team moved in;
 // players then raided with fresh hires and won the first raid 45% of the time (Q2's G3 wants ≥ 85%).
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
 import { playRaid } from '../src/v04/engine/simulate';
 import { dismissOutcome } from '../src/v04/engine/raid';
 import { getStronger } from '../src/v04/engine/advice';
-import { setFeature } from '../src/v04/engine/features';
+import { FEATURE_DEFAULTS, featureOn, setFeature } from '../src/v04/engine/features';
 import { stationedIn } from '../src/v04/engine/dungeon';
 import { readyForNext, scratchRead } from '../src/v04/engine/progression';
 import { hirePrice } from '../src/v04/engine/actions';
@@ -15,15 +15,21 @@ import { relocateTeam } from '../src/v04/engine/staffing';
 import type { CompanyState } from '../src/v04/engine/company';
 
 function d1Clear(): CompanyState {
-  setFeature('intro', false);
+  // The fixture is the same save whatever the live default: played to the clear with flatHires pinned off (h1-058).
+  const was = featureOn('flatHires'); // restored after: a describe's own pin must survive the fixture
+  setFeature('intro', false); setFeature('flatHires', false);
   try {
     let c = newPlayerCompany('h1-clear');
     for (let k = 0; k < 40 && !c.dungeons[0]!.cleared; k++) { const r = playRaid(c, 1); c = dismissOutcome(r.company); if (!r.won) { const t = getStronger(c, 1)[0]; if (t && t.kind !== 'replay') c = t.apply(c); } }
     return c;
-  } finally { setFeature('intro', null); }
+  } finally { setFeature('intro', null); setFeature('flatHires', was === FEATURE_DEFAULTS.flatHires ? null : was); }
 }
 
 describe('Ready for the next dungeon reads it as the player will staff it', () => {
+  // h1-047's reads are the switch-off (paid-hire) flow: pinned off, so they hold once flatHires ships live (h1-058). The
+  // best-forward case below turns it on itself.
+  beforeEach(() => setFeature('flatHires', false));
+  afterEach(() => setFeature('flatHires', null));
   const c = d1Clear();
   it('the D1-clear save: the Basement staffed, Dungeon 2 empty, and no hire affordable at 0 gold', () => {
     expect(c.dungeons[0]!.cleared).toBe(true);

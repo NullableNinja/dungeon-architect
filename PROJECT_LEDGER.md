@@ -16102,3 +16102,21 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-k1-086 -->
 ### 20261228-claude-v1-k1-086 — The toast waits while a raid choice is open (calm cards and prompt, classic build site): nothing transient over the choice targets (docs/96)
 - Date: 2026-12-28 UTC. Actor: Claude (K1), S7's report. Toast.tsx's hold list adds `[data-calm-cards]`, `[data-raid-prompt]` and `.v61-build`. k1-toast-lane 4/4; k1-raid-toast preview 12/12, live 9/9; vitest 4656 passed, 0 failed. [Work log](worklogs/claude/20261228-claude-v1-k1-086.md).
+
+<!-- change: 20261228-claude-h1-058 -->
+### 20261228-claude-h1-058 — H1's post-clear and Ready tests hold with flatHires live: a pinned fixture, switch-off cases pinned off (I1's held flip, round 77)
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on I1's report. With `flatHires: true`, 6 of H1's tests failed (h1-post-clear 3, h1-ready-next 3); at P all passed.
+- Merged `claude/v1-ui` ff614c9b; it merged cleanly. I1's 47a177d0 is not on origin yet.
+- Causes (tests only; the engine was right):
+  - The `d1Clear` fixture plays a new company to the Dungeon 1 clear. With the switch live it plays with flat hires and ends a different, weaker save (top 212 vs 250), so the best-forward Ready case read 13/1000.
+  - `d1Clear` reset `flatHires` to null on exit, which undid a describe's switch-off pin ("Replay for gold, generally").
+  - h1-045's GO steps and h1-047's Ready reads assume paid hires, but ran on the live default.
+- Fix:
+  - tests/h1-post-clear and tests/h1-ready-next: `d1Clear` plays with `flatHires` pinned off and restores the previous setting.
+  - The switch-off describes pin it off with beforeEach/afterEach. The best-forward cases turn it on themselves.
+- Finding for Q2 and the lead: a company played to the D1 clear *with* flat hires is not best-forward Ready for Dungeon 2 (13/1000 on h1-clear). G3 is the measure for the flip.
+- Evidence:
+  - h1-post-clear, h1-ready-next and s3-bring-stars 25/25 with `flatHires: true` and 25/25 at P.
+  - Full vitest with `flatHires: true`: 25 failures, none in H1's files (listed to I1).
+  - Gates at P: tsc 0; vitest 4654 passed, 0 failed; LONG_GUARDS 62/62; G3 Q2_BEST_FORWARD with flatHires on 4 passed, 1 todo; e2e 381 passed, 42 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-058.md).
