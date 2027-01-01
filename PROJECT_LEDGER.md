@@ -16853,3 +16853,28 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-k1-018 — Q3 M2 #1 blocker: controls one row in flow; Head home and the Auto policy in a trip menu; the covered-target guard at 4 widths
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `.sh-controls` no longer sticky (Defense, Expedition, both preps); ⋯ trip menu; S5's plates wrap long names; trip header shows the day to roll; `guard.mjs` fails on any button centre under the controls, in every phase, at 320/360/390/430 (negative-checked). e2e 68/68. [Work log](worklogs/claude/20270101-claude-fh-k1-018.md).
 
+
+<!-- change: 20270101-claude-fh-h1-023 -->
+### 20270101-claude-fh-h1-023 — M5 shared roster engine, first slice: one Gold wallet (L-05), one level curve with the 5-level floor (L-06), faction training, jobs and mastery, evolution, one inherit slot, the Blacksmith, a procedural hiring board; one small API and adapters for Defense, Expeditions and the Guild
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's M5 brief and docs/103 L-05/L-06. On claude/v1-h1, for the lead. Engine only, in the new src/roster/.
+- **Engine:**
+  - `newRoster`, `deposit`, `grantXp`, `grantMastery`, `switchJob`, `setInherit`, `evolve`, `switchForm`;
+  - `buyTraining`, `trainingBonus`;
+  - `bankGear`, `craft`, `levelGear`, `mergeGear`, `equip`, `unequip`, `gearStats`;
+  - `hiringBoard`, `hire`, `refreshBoard`;
+  - `readRoster` on `da:roster:1`.
+- **API:** `unitView`, `statModsOf`.
+- **Adapters:** `crewFromRoster`/`settleShift`, `travelerFromRoster`/`settleTrip`, `adventurersFromRoster`/`settleGuild`.
+- docs/107_M5_ROSTER_NOTES.md logs six small decisions. The modes' own saves are untouched.
+- Evidence: tsc 0; src/roster 12 passed (engine 8, adapters 4); full vitest 4943 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-023.md).
+
+
+<!-- change: 20270101-claude-fh-s5-016 -->
+### 20270101-claude-fh-s5-016 — S5: Q3 M2: Expedition (and Guild) stage fights paced to about 12 s at 1× with 4× and Finish; build sheet portalled above the shell footer; gift text ≥ 12 px verified
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest 4933 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-016.md).
+
+
+<!-- change: 20270101-claude-fh-int-004 -->
+### 20270101-claude-fh-int-004 — M5 roster engine in; all stage fights capped; roster price rulings
+- Date: 2027-01-01 UTC. Actor: Claude (lead). H1 9b8f3afd7, S5 7152db53 by path; docs/103 L-06a/L-09/L-10/L-11.
+- Evidence: vitest 287 passed, 4 skipped; shift e2e 68/68. [Work log](worklogs/claude/20270101-claude-fh-int-004.md).

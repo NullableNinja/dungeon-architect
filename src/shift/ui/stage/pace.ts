@@ -16,7 +16,7 @@ export interface PacedBeat { events: StageEvent[]; summary?: number }
 const BASE_BEAT_MS = 950;
 /** Gap between beats: 950 ms at 1×, 475 at 2×, 238 at 4× (an effect stays up its own 650 ms either way). */
 export const stageDelay = (speed: number) => Math.max(200, Math.round(BASE_BEAT_MS / Math.max(1, speed)));
-/** The invasion's length at 1×, about 12 s (the lead). */
+/** A stage fight's length at 1×, about 12 s (the lead: Defense invasions, then Expedition fights). */
 export const INVASION_CAP_MS = 12_000;
 /** The opening kept beat for beat: the first two rounds, but never more than this many beats. */
 export const HEAD_BEATS = 5;
