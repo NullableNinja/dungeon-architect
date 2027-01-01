@@ -8,20 +8,32 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { groupBeats, beatDelay } from '../../../v04/ui/beats';
 import { CharacterSprite, MonsterSprite, battleStageUrl } from '../../../v04/ui/art05';
 import { CLASS_IDS, MONSTER_IDS, type ClassId, type MonsterId } from '../../../v04/engine/types';
-import { kindName } from './copy';
+import { MUTATION_RULES, kindName } from './copy';
 import type { StageBattle, StageEvent, StageUnit } from './types';
 import './stage.css';
 
 export type StageSpeed = 1 | 2;
 interface Float { key: string; unit: number; text: string; tone: 'hit' | 'crit' | 'heal' | 'miss' | 'mut' }
 
-/** Fighter slots: front and back rows per side, percent of the arena (feet on the floor band). Big puppets: a side of three
- *  overlaps front and back rows rather than shrinking them. */
+/**
+ * Fighter slots, percent of the arena: each side keeps to its own half (48%), front and back rows when a side has more
+ * than two, and a puppet is never taller than 38% of the arena (`cqh`: the arena is a size container), so a short phone
+ * or a crowded side shrinks the puppets instead of piling them up.
+ */
 export function stageSlot(side: 'crew' | 'enemy', index: number, count: number): CSSProperties {
-  const back = count > 2 && index % 2 === 1, col = count > 2 ? Math.floor(index / 2) : index;
-  const inset = 1 + col * (count > 2 ? 18 : 24) + (back ? 10 : 0), bottom = back ? 22 : 3;
-  const width = count <= 2 ? '40%' : count === 3 ? '35%' : '30%';
-  return { position: 'absolute', bottom: `${bottom}%`, [side === 'crew' ? 'left' : 'right']: `${inset}%`, width, zIndex: back ? 10 + index : 30 + index };
+  const rows = count > 2, cols = rows ? Math.ceil(count / 2) : Math.max(1, count);
+  const back = rows && index % 2 === 1, col = rows ? Math.floor(index / 2) : index;
+  // Big first: the width by crowd, then the step that fits the side in its half (the rows overlap rather than shrink).
+  const w = count <= 1 ? 40 : count === 2 ? 30 : count <= 4 ? 28 : 24;
+  const step = rows ? (48 - w) / (cols - 0.5) : cols > 1 ? (48 - w) / (cols - 1) : 0;
+  const inset = 1 + col * step + (back ? step / 2 : 0), bottom = back ? 13 : 3;
+  return { position: 'absolute', bottom: `${bottom}%`, [side === 'crew' ? 'left' : 'right']: `${inset.toFixed(1)}%`, width: `min(${w}%, 38cqh)`, zIndex: back ? 10 + index : 30 + index };
+}
+/** The flash's words: the mutation's name and what it did ("Retaliate −12", "Siphon +9"), else the adapter's own text. */
+export function mutationLabel(e: StageEvent): string {
+  const m = e.mutation!; const name = MUTATION_RULES[m.id]?.name;
+  if (name && e.amount && (e.kind === 'damage' || e.kind === 'heal')) return `${name} ${e.kind === 'heal' ? '+' : '−'}${e.amount}`;
+  return m.text.length <= 28 || !name ? m.text : name;
 }
 const pct = (v: number, max: number) => Math.max(0, Math.min(100, (v / Math.max(1, max)) * 100));
 
@@ -90,7 +102,7 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
       const to = e.target !== undefined ? index.get(e.target) : undefined;
       if (to === undefined) continue;
       const k = `${seq.current++}`;
-      if (e.mutation) add.push({ key: `m${k}`, unit: to, text: e.mutation.text, tone: 'mut' });
+      if (e.mutation) add.push({ key: `m${k}`, unit: to, text: mutationLabel(e), tone: 'mut' });
       else if (e.kind === 'damage' && e.amount) add.push({ key: k, unit: to, text: `−${e.amount}`, tone: e.crit ? 'crit' : 'hit' });
       else if (e.kind === 'heal' && e.amount) add.push({ key: k, unit: to, text: `+${e.amount}`, tone: 'heal' });
       else if (e.kind === 'miss') add.push({ key: k, unit: to, text: 'Miss', tone: 'miss' });
@@ -101,7 +113,8 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
   const { hp, energy } = useMemo(() => stageAt(battle, played), [battle, played]);
   const actor = cur?.events.find(e => e.kind === 'action')?.actor;
   const hitNow = new Set(cur?.events.filter(e => e.kind === 'damage').map(e => index.get(e.target ?? '')) ?? []);
-  const flash = cur?.events.find(e => e.mutation)?.mutation ?? null;
+  const flashEvent = cur?.events.find(e => e.mutation) ?? null;
+  const flash = flashEvent ? { id: flashEvent.mutation!.id, text: mutationLabel(flashEvent) } : null;
   const side = (s: 'crew' | 'enemy') => battle.units.map((u, i) => ({ u, i })).filter(x => x.u.side === s);
   const crew = side('crew'), foes = side('enemy');
   const won = battle.winner === 'crew';
@@ -120,7 +133,7 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
       {[...crew, ...foes].map(({ u, i }) => {
         const list = u.side === 'crew' ? crew : foes, at = list.findIndex(x => x.i === i);
         const down = (hp[i] ?? 0) <= 0;
-        return <div key={u.id} className={`sh-fighter${down ? ' is-down' : ''}`} style={stageSlot(u.side, at, list.length)} data-unit={u.id} data-side={u.side}>
+        return <div key={u.id} className={`sh-fighter${down ? ' is-down' : ''}`} style={stageSlot(u.side, at, list.length)} data-unit={u.id} data-side={u.side} data-back={(list.length > 2 && at % 2 === 1) || undefined}>
           <Puppet u={u} acting={actor === u.id} hit={hitNow.has(i)} />
           <i className="sh-bar sh-bar-hp sh-feet" aria-hidden="true"><span style={{ width: `${pct(hp[i] ?? 0, u.maxHp)}%` }} /></i>
           {floats.filter(f => f.unit === i).map(f => <span key={f.key} className="sh-float" data-tone={f.tone} onAnimationEnd={() => setFloats(l => l.filter(x => x.key !== f.key))}>{f.text}</span>)}

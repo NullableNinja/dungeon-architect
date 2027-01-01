@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { choose, fight, newShift, pick, resolve, roll } from '../../engine/shift';
 import { newProfile, settle } from '../../engine/save';
 import type { CombatPort, CrewMember, ShiftState } from '../../engine/types';
-import { BattleStage, MUTATION_RULES, OfferCards, ShiftReport, campCards, mutationCard, reportRows, stageAt, type StageBattle } from './index';
+import { BattleStage, MUTATION_RULES, mutationLabel, OfferCards, ShiftReport, campCards, mutationCard, reportRows, stageAt, type StageBattle } from './index';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null, host: HTMLElement;
@@ -78,6 +78,14 @@ describe('the battle stage', () => {
     run(475 + 50);
     expect(host.querySelector('.sh-verdict')!.textContent).toBe('The gate fell');
   });
+});
+
+it('the flash is short whatever text the adapter sends: name and amount, else a short text, else the name', () => {
+  const e = { i: 0, kind: 'damage' as const, amount: 12, text: '', hp: [] };
+  expect(mutationLabel({ ...e, mutation: { id: 'retaliate', text: 'Attackers take 30% of the damage they deal back.' } })).toBe('Retaliate −12');
+  expect(mutationLabel({ ...e, kind: 'heal', amount: 9, mutation: { id: 'siphon', text: 'x' } })).toBe('Siphon +9');
+  expect(mutationLabel({ ...e, kind: 'status', amount: undefined, mutation: { id: 'livewire', text: 'Live wire +40 energy' } })).toBe('Live wire +40 energy');
+  expect(mutationLabel({ ...e, kind: 'shield', amount: undefined, mutation: { id: 'thickhide', text: 'Begin every fight with a shield worth 20% of max HP.' } })).toBe('Thick hide');
 });
 
 describe('the offer cards', () => {
