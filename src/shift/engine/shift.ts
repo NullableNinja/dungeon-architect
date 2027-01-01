@@ -10,6 +10,7 @@ export const TUNING = {
   treasureGold: (lap: number) => 12 + lap * 6, treasureOre: 1,
   raidGold: (lap: number) => 18 + lap * 8,
   xpRaid: 2, xpInvasion: (lap: number) => 5 + lap * 2,
+  thirdRaiderFromLap: 3, thirdRaiderPct: 25, // H1 (the lead): raids with a third raider from lap 3 (1-based)
   clearGold: 150, clearOre: 3,
 };
 
@@ -55,6 +56,12 @@ export function roll(s: ShiftState, forced?: number): ShiftState {
   if (w.fork) {
     const n = nodeMap(b).get(w.at)!;
     const previews = n.next.map(br => walk(b, w.at, w.left, br));
+    // Every path lands on the same tile (the roll carries past the branches): nothing to choose, so no pause.
+    // Passing tiles never resolve, so any branch gives the same outcome; take the first.
+    if (previews.every(p => p.at === previews[0]!.at)) {
+      const land = previews[0]!;
+      return bump(s, { rng, at: land.at, rolls: s.rolls + 1, phase: { t: 'landed', roll: die, at: land.at, path: [...w.path, ...land.path] } }, `Rolled ${die}`);
+    }
     const phase: Phase = { t: 'fork', roll: die, stepsLeft: w.left, at: w.at, landings: previews.map(p => p.at), pathA: [w.path, ...previews.map(p => p.path)] };
     return bump(s, { rng, at: w.at, rolls: s.rolls + 1, phase }, `Rolled ${die} · fork with ${w.left} left`);
   }
@@ -73,8 +80,18 @@ export function choose(s: ShiftState, branch: number): ShiftState {
 const heal = (crew: CrewMember[], pct: number, revive: boolean) => crew.map(c =>
   c.down ? (revive ? { ...c, down: false, hp: Math.max(1, Math.round(c.maxHp * pct)) } : c) : { ...c, hp: Math.min(c.maxHp, c.hp + Math.round(c.maxHp * pct)) });
 
+/**
+ * H1 (the lead: one HP scale, production HP): how the engine learns a monster's max HP without importing production.
+ * The shell passes the combat adapter's `crewMaxHp`; without it, the old rule `recruitMaxHp` stands.
+ */
+export interface ResolveOptions { maxHpOf?: (kind: string, level: number) => number }
+/** The level a camp recruit joins at: the commander's. */
+export const recruitLevel = (s: Pick<ShiftState, 'crew'>): number => Math.max(1, s.crew[0]?.level ?? 1);
+/** The fallback recruit max HP (the rule before one HP scale), for offers without `recruitMaxHp`. */
+export const recruitMaxHp = (level: number): number => 60 + Math.max(1, level) * 12;
+
 /** Resolve the landing tile exactly once. */
-export function resolve(s: ShiftState): ShiftState {
+export function resolve(s: ShiftState, opts: ResolveOptions = {}): ShiftState {
   if (s.phase.t !== 'landed') return s;
   const at = s.phase.at; const t = tileAt(s, at); let rng = s.rng;
   const ready: Phase = { t: 'ready' };
@@ -89,7 +106,11 @@ export function resolve(s: ShiftState): ShiftState {
     }
     case 'raid': {
       const [k, r1] = int(rng, RAIDERS.length); const [two, r2] = int(r1, 2); rng = r2;
-      const lvl = s.lap + 1; const enemies = [{ kind: RAIDERS[k]!, level: lvl }, ...(two ? [{ kind: RAIDERS[(k + 1) % RAIDERS.length]!, level: lvl }] : [])];
+      // H1 (the lead, M1 tuning): raids bite a little: from lap 3 a third raider joins TUNING.thirdRaiderPct% of the time.
+      let three = false;
+      if (s.lap >= TUNING.thirdRaiderFromLap - 1) { const [p, r3] = int(rng, 100); three = p < TUNING.thirdRaiderPct; rng = r3; }
+      const lvl = s.lap + 1;
+      const enemies = [{ kind: RAIDERS[k]!, level: lvl }, ...(two || three ? [{ kind: RAIDERS[(k + 1) % RAIDERS.length]!, level: lvl }] : []), ...(three ? [{ kind: RAIDERS[(k + 2) % RAIDERS.length]!, level: lvl }] : [])];
       return bump(s, { rng, phase: { t: 'battle', at, kind: 'raid', enemies, seed: `${s.shiftId}:raid:${s.seq}` } }, 'Raid!');
     }
     case 'sanctuary':
@@ -107,7 +128,8 @@ export function resolve(s: ShiftState): ShiftState {
     case 'camp': {
       const [i, r1] = int(rng, TEMP_POOL.length); rng = r1;
       const temps = s.crew.filter(c => c.temp).length;
-      const offer: Offer = { kind: 'camp', options: temps < TUNING.maxTemps ? ['recruit', 'rest'] : ['rest'], recruit: TEMP_POOL[i]! };
+      const recruit = TEMP_POOL[i]!, level = recruitLevel(s);
+      const offer: Offer = { kind: 'camp', options: temps < TUNING.maxTemps ? ['recruit', 'rest'] : ['rest'], recruit, recruitLevel: level, recruitMaxHp: opts.maxHpOf ? opts.maxHpOf(recruit, level) : recruitMaxHp(level) };
       return bump(s, { rng, phase: { t: 'offer', at, offer } }, 'Camp');
     }
     default: return bump(s, { phase: ready });
@@ -120,7 +142,7 @@ export function pick(s: ShiftState, i: number): ShiftState {
   if (o.kind === 'mutation') { const m = o.options[i]; if (!m) return s; return bump(s, { phase: ready, mutations: [...s.mutations, m] }, `Mutation: ${m}`); }
   const c = o.options[i]; if (!c) return s;
   if (c === 'rest') return bump(s, { phase: ready, crew: heal(s.crew, TUNING.restPct, true) }, 'Rested');
-  const lvl = Math.max(1, s.crew[0]?.level ?? 1); const maxHp = 60 + lvl * 12;
+  const lvl = o.recruitLevel ?? recruitLevel(s); const maxHp = o.recruitMaxHp ?? recruitMaxHp(lvl); // H1: fixed at the offer
   return bump(s, { phase: ready, crew: [...s.crew, { id: `temp-${s.seq}`, kind: o.recruit, level: lvl, maxHp, hp: maxHp, energy: 0, temp: true }] }, `Recruited ${o.recruit} for this shift`);
 }
 

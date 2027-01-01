@@ -10,12 +10,14 @@
  * - Mutations come from the shared table (engine/mutations.ts MUTATION_RULES: each names a BattleMods field and its
  *   value). lifesteal, thorns, shieldStart and doubleStrike are production BattleMods. Two are the adapter's own, since
  *   production has neither and src/v04 is not changed: `startEnergy` adds to each crew member's energy at the start;
- *   `regenPct` heals survivors `value`% of max HP per round they took (their actions), after the fight. That's an
- *   approximation: it can't keep a monster standing mid-fight.
+ *   `regenPct` heals survivors `value`% of max HP per round they took (their actions), after the fight, shown as heal
+ *   events before the end. That's an approximation: it can't keep a monster standing mid-fight.
  * - Trap charges: each puts one status (poison, burn, bleed, in turn) on every hero at the start of the fight.
  * - Energy (shift-only): each crew member gains `energyPerAction` per action it took, up to 100.
- * - Returns the FightOutcome plus S5's stage contract, `stage: StageBattle` = { units, events, winner }. Each event
- *   carries `energy` (0–100 per unit, after it), and the events a mutation caused carry `mutation` ({ id, text }).
+ * - Returns the FightOutcome plus S5's stage contract (src/shift/ui/stage/types.ts), `stage: StageBattle` = { units,
+ *   events, winner }. Units carry `look` (the puppet art). Every event carries `energy` (0–100 per unit, after it). The
+ *   events a mutation caused carry `mutation` { id, text }, text as shown: "Retaliate −12", "Siphon +9", "Frenzy ×2",
+ *   "Regrow +7", and the start-of-fight "Thick hide shield 24" and "Live wire +40 energy" as their own events.
  * Deterministic for a seed: no clock, no Math.random.
  */
 import { simulateBattle, type BattleEvent, type BattleMods, type BattleResult, type Combatant } from '../v04/engine/battle';
@@ -23,6 +25,8 @@ import { newCompany, type CompanyState } from '../v04/engine/company';
 import { CLASSES } from '../v04/engine/data';
 import { RAID } from '../v04/engine/data05';
 import { heroResist } from '../v04/engine/heroes';
+import { pickAppearance } from '../v04/engine/appearances';
+import { pickMonsterLook } from '../v04/engine/monsterLooks';
 import { buildCrew } from '../v04/engine/shift';
 import { monsterStats } from '../v04/engine/stats';
 import type { ClassId, MonsterId, MonsterInstance, Stats, StatusId } from '../v04/engine/types';
@@ -32,7 +36,7 @@ import type { CombatPort, CrewMember, FightOutcome, InvasionDef, MutationId } fr
 /** The adapter's tunables (M1 balance, with the lead). */
 export const SHIFT_COMBAT = {
   /** A boss hero's stat multiplier. */
-  bossMult: 1.9,
+  bossMult: 1.8,
   /**
    * Hero strength at invasion level L: `heroBase × heroGrowth^(L−1)`, then production's HP and party-size multipliers.
    * (Production's `heroScale(n)` is a per-dungeon curve for a growing company: 1.9, 3.8, 8.7, 23, 30 over n = 1–5, far
@@ -53,7 +57,8 @@ let base: CompanyState | null = null;
 const company = (): CompanyState => (base ??= { ...newCompany('shift-combat'), monsters: [], inventory: [] });
 /** A shift level as a production monster level (`levelStride` production levels per shift level). */
 export const productionLevel = (level: number): number => 1 + (Math.max(1, level) - 1) * SHIFT_COMBAT.levelStride;
-const asMonster = (c: Pick<CrewMember, 'id' | 'kind' | 'level'>): MonsterInstance => ({ uid: c.id, type: c.kind as MonsterId, level: productionLevel(c.level), xp: 0, gear: {} });
+/** A crew member as a production monster; its look is stable per crew id (the puppet art). */
+const asMonster = (c: Pick<CrewMember, 'id' | 'kind' | 'level'>): MonsterInstance => ({ uid: c.id, type: c.kind as MonsterId, level: productionLevel(c.level), xp: 0, gear: {}, look: pickMonsterLook(c.kind as MonsterId, c.id) });
 
 /** Production max HP for a monster kind at a level (what a shift crew member's `maxHp` would be if the two matched). */
 export function crewMaxHp(kind: string, level: number): number {
@@ -72,7 +77,7 @@ function crewCombatants(crew: CrewMember[]): { units: Combatant[]; prodMax: Map<
 }
 
 /** Heroes at the invasion level: production class stats scaled as a production raid party at dungeon n = level. */
-export function heroCombatants(enemies: InvasionDef['enemies'], traps: number): Combatant[] {
+export function heroCombatants(enemies: InvasionDef['enemies'], traps: number, seed = 'shift'): Combatant[] {
   const size = Math.max(1, Math.min(4, enemies.length));
   const sizeMult = RAID.sizeMult[size] ?? 1;
   const statuses = Array.from({ length: Math.max(0, traps) }, (_, i) => SHIFT_COMBAT.trapStatuses[i % SHIFT_COMBAT.trapStatuses.length]!);
@@ -86,7 +91,7 @@ export function heroCombatants(enemies: InvasionDef['enemies'], traps: number): 
     stats.spd *= Math.min(2, 1 + 0.04 * (level - 1));
     for (const k of Object.keys(stats) as (keyof Stats)[]) stats[k] = Math.round(stats[k] * 10) / 10;
     return { id: `h:${slot}`, side: 'enemy' as const, name: classId.charAt(0).toUpperCase() + classId.slice(1), kind: classId, slot, role: spec.role, attack: spec.attack, special: spec.special,
-      taunt: spec.taunt, targetsBack: spec.targetsBack, stats, hp: Math.round(stats.hp), boss: !!e.boss, resist: heroResist(classId),
+      taunt: spec.taunt, targetsBack: spec.targetsBack, stats, hp: Math.round(stats.hp), boss: !!e.boss, resist: heroResist(classId), look: pickAppearance(classId, `${seed}:${slot}`),
       ...(statuses.length ? { statuses: [...statuses] } : {}) };
   });
 }
@@ -108,13 +113,13 @@ export interface StageBattle { units: BattleResult['units']; events: StageEvent[
 /** What `shiftCombat.fight` returns: the engine's FightOutcome, plus the stage. */
 export interface ShiftFight extends FightOutcome { stage: StageBattle }
 
-/** The mutation that caused a production event, if one did (by its special). */
-function causedBy(e: BattleEvent, mutations: readonly MutationId[]): MutationId | null {
+/** The mutation behind a production event, with its on-screen text (S5's banner), or null. */
+function tagFor(e: BattleEvent, mutations: readonly MutationId[]): StageEvent['mutation'] | null {
   const by = (mod: string) => mutations.find(m => MUTATION_RULES[m]?.mod === mod) ?? null;
-  if (e.special === 'lifesteal' && e.kind === 'heal') return by('lifesteal');
-  if (e.special === 'thorns') return by('thorns');
-  if (e.special === 'double_strike_card') return by('doubleStrike');
-  if (e.kind === 'start') return by('shieldStart') ?? by('startEnergy');
+  const tag = (m: MutationId | null, text: string) => (m ? { id: m, text: `${MUTATION_RULES[m].name} ${text}` } : null);
+  if (e.kind === 'heal' && e.special === 'lifesteal') return tag(by('lifesteal'), `+${e.amount ?? 0}`);
+  if (e.kind === 'damage' && e.special === 'thorns') return tag(by('thorns'), `−${e.amount ?? 0}`);
+  if (e.kind === 'damage' && e.special === 'double_strike_card') return tag(by('doubleStrike'), '×2');
   return null;
 }
 
@@ -122,7 +127,7 @@ function causedBy(e: BattleEvent, mutations: readonly MutationId[]): MutationId 
 export const shiftCombat: { fight: (...a: Parameters<CombatPort['fight']>) => ShiftFight } = {
   fight(crew, enemies, seed, mutations, trapCharges): ShiftFight {
     const { units: crewUnits, prodMax } = crewCombatants(crew);
-    const heroes = heroCombatants(enemies, trapCharges);
+    const heroes = heroCombatants(enemies, trapCharges, seed);
     if (!crewUnits.length) return { won: false, crew: crew.map(c => ({ id: c.id, hp: 0, energy: c.energy })), log: ['Nobody could fight.'], stage: { units: [], events: [], winner: 'enemy' } };
     const battle = simulateBattle({ crew: crewUnits, enemies: heroes, seed, mods: mutationMods(mutations) });
     const won = battle.winner === 'crew';
@@ -132,26 +137,48 @@ export const shiftCombat: { fight: (...a: Parameters<CombatPort['fight']>) => Sh
     const energy = battle.units.map(u => (u.side === 'crew' ? Math.min(100, (byId.get(u.id)?.energy ?? 0) + startEnergy) : 0));
     const index = new Map(battle.units.map((u, i) => [u.id, i]));
     const acted = new Map<string, number>();
-    const events: StageEvent[] = battle.events.map(e => {
+    const stage: StageEvent[] = [];
+    const push = (e: Omit<StageEvent, 'i'>) => stage.push({ ...e, i: stage.length, energy: [...energy] } as StageEvent);
+    const crewIdx = battle.units.flatMap((u, i) => (u.side === 'crew' ? [i] : []));
+    for (const e of battle.events) {
       if (e.kind === 'action' && e.actor) {
         acted.set(e.actor, (acted.get(e.actor) ?? 0) + 1);
         const i = index.get(e.actor);
         if (i !== undefined) energy[i] = Math.min(100, energy[i]! + SHIFT_COMBAT.energyPerAction);
       }
-      const m = causedBy(e, mutations);
-      return { ...e, energy: [...energy], ...(m ? { mutation: { id: m, text: MUTATION_RULES[m].text } } : {}) };
-    });
-    const regen = modValue(mutations, 'regenPct') / 100;
+      if (e.kind === 'end') break; // the adapter's own after-fight events go before the end
+      const tag = tagFor(e, mutations);
+      push({ ...e, ...(tag ? { mutation: tag } : {}) });
+      if (e.kind === 'start') { // the start-of-fight mutations, one event each (S5: on the fight's first events)
+        const shield = modValue(mutations, 'shieldStart'), thick = mutations.find(m => MUTATION_RULES[m]?.mod === 'shieldStart');
+        if (thick && shield > 0) {
+          const total = crewIdx.reduce((t, i) => t + Math.round(battle.units[i]!.maxHp * shield / 100), 0);
+          push({ kind: 'shield', text: `The crew braces: a shield worth ${shield}% of max HP.`, special: 'thickhide', hp: e.hp, mutation: { id: thick, text: `${MUTATION_RULES[thick].name} shield ${total}` } });
+        }
+        const live = mutations.find(m => MUTATION_RULES[m]?.mod === 'startEnergy');
+        if (live && startEnergy > 0) push({ kind: 'status', text: `The crew starts charged: +${startEnergy} energy.`, special: 'livewire', hp: e.hp, mutation: { id: live, text: `${MUTATION_RULES[live].name} +${startEnergy} energy` } });
+      }
+    }
+    // regenPct (the adapter's own): survivors heal value% of max HP per action they took, shown as heals before the end.
+    const regen = modValue(mutations, 'regenPct') / 100, regrow = mutations.find(m => MUTATION_RULES[m]?.mod === 'regenPct');
+    const hpNow = battle.units.map(u => battle.finalHp[u.id] ?? 0);
+    if (regrow && regen > 0) for (const i of crewIdx) {
+      const u = battle.units[i]!;
+      if (hpNow[i]! <= 0) continue;
+      const gain = Math.min(u.maxHp - hpNow[i]!, Math.round(u.maxHp * regen * Math.max(1, acted.get(u.id) ?? 0)));
+      if (gain <= 0) continue;
+      hpNow[i] = hpNow[i]! + gain;
+      push({ kind: 'heal', actor: u.id, target: u.id, amount: gain, special: 'regrow', text: `${u.name} regrows ${gain} HP.`, hp: [...hpNow], mutation: { id: regrow, text: `${MUTATION_RULES[regrow].name} +${gain}` } });
+    }
+    const end = battle.events.at(-1);
+    if (end?.kind === 'end') push({ ...end, hp: [...hpNow] });
     const out = crew.map(c => {
       const pm = prodMax.get(c.id), i = index.get(c.id);
       if (pm === undefined || i === undefined) return { id: c.id, hp: c.hp, energy: c.energy }; // down before the fight: unchanged
-      const left = battle.finalHp[c.id] ?? 0;
-      let hp = Math.round((left / pm) * c.maxHp);
-      if (hp > 0 && regen > 0) hp = Math.min(c.maxHp, hp + Math.round(c.maxHp * regen * Math.max(1, acted.get(c.id) ?? 0)));
-      return { id: c.id, hp: Math.max(0, hp), energy: energy[i]! };
+      return { id: c.id, hp: Math.max(0, Math.round((hpNow[i]! / pm) * c.maxHp)), energy: energy[i]! };
     });
     const log = [won ? `The crew won in ${battle.actions} actions` : `The crew fell after ${battle.actions} actions`, ...(battle.kills ? [`${battle.kills} heroes down`] : [])];
-    return { won, crew: out, log, stage: { units: battle.units, events, winner: battle.winner } };
+    return { won, crew: out, log, stage: { units: battle.units, events: stage, winner: battle.winner } };
   },
 };
 /** It is the engine's combat port (a ShiftFight is a FightOutcome). */

@@ -29,7 +29,7 @@ test('acceptance: fork at 38% HP, reload, choose, 3 steps, resolve once, report 
   const atFork = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
   expect(atFork.phase).toMatchObject({ t: 'fork', roll: 5, stepsLeft: 3 });
   for (const c of atFork.crew) expect(c.hp).toBe(Math.max(1, Math.round(c.maxHp * 0.38)));
-  await expect(page.locator('[data-branch]')).toHaveCount(2);
+  await expect(page.locator('[data-choice]')).toHaveCount(2);
 
   // Reload at the fork: identical state, the same fork on screen, nothing applied by itself.
   await page.goto(`${DEV}shift.html`);
@@ -41,7 +41,7 @@ test('acceptance: fork at 38% HP, reload, choose, 3 steps, resolve once, report 
 
   // Choose path A: one move of exactly 3 steps, then the landing resolves exactly once.
   const n0 = (await page.evaluate(() => window.__saves())).length;
-  await page.locator('[data-branch="0"]').tap();
+  await page.locator('[data-choice="0"]').tap();
   await expect.poll(async () => (await page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY)).seq).toBe(atFork.seq + 2);
   await page.waitForTimeout(600);
   const after = (await page.evaluate(() => window.__saves())).slice(n0);
@@ -64,7 +64,7 @@ test('acceptance: fork at 38% HP, reload, choose, 3 steps, resolve once, report 
   for (const end = Date.now() + 240_000; Date.now() < end;) {
     const phase = await main.getAttribute('data-phase').catch(() => null);
     if (phase === 'report' || phase === null) break;
-    if (phase === 'fork') await page.locator('[data-branch="0"]').tap().catch(() => {});
+    if (phase === 'fork') await page.locator('[data-choice="0"]').tap().catch(() => {});
     else if (phase === 'offer') await page.locator('.sh-slot button.sh-card, .sh-slot [data-offer] button').first().tap().catch(() => {});
     else if (phase === 'battle') { const skip = page.locator('[data-skip]'); if (await skip.isVisible().catch(() => false)) await skip.tap().catch(() => {}); else await page.waitForTimeout(150); }
     else await page.waitForTimeout(150);

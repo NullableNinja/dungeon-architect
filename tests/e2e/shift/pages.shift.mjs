@@ -40,7 +40,7 @@ test('the shift runs from /shift/ beside the live game; the live service worker 
   for (const end = Date.now() + 45_000; Date.now() < end && battles < 2;) {
     const phase = await main.getAttribute('data-phase').catch(() => null);
     if (phase === 'report' || phase === null) break;
-    if (phase === 'fork') await page.locator('[data-branch="0"]').tap().catch(() => {});
+    if (phase === 'fork') await page.locator('[data-choice="0"]').tap().catch(() => {});
     else if (phase === 'offer') await page.locator('.sh-slot button.sh-card').first().tap().catch(() => {});
     else if (phase === 'battle') { battles++; await page.waitForTimeout(1200); await page.locator('[data-skip]').tap().catch(() => {}); await page.waitForTimeout(400); }
     else await page.waitForTimeout(150);

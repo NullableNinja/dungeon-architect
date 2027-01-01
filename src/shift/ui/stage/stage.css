@@ -21,15 +21,20 @@
 .sh-stage-head { position: absolute; inset: 0 0 auto; z-index: 60; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 10px 0; }
 .sh-stage-head .sh-kicker { padding: 6px 10px; border-radius: 8px; background: rgb(255 255 255 / .9); color: var(--sh-ink); }
 .sh-stage-ctl { display: flex; gap: 6px; }
-.sh-stage-arena { position: relative; z-index: 2; grid-row: 1; }
+.sh-stage-arena { position: relative; z-index: 2; grid-row: 1; container-type: size; min-height: 0; }
 .sh-fighter { display: flex; flex-direction: column; align-items: center; transition: opacity .3s; }
 .sh-fighter.is-down { opacity: .35; filter: grayscale(1); }
-.sh-puppet { width: 100%; transition: transform .18s ease-out; }
+.sh-puppet { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; transition: transform .18s ease-out; }
+/* A puppet is always its square box: the production strip, or the old sprite's image when a look has no strip (without
+   the live sheets that image would keep its natural size and stretch the box). */
+.sh-puppet > * { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+.sh-puppet img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .sh-puppet.is-acting[data-side='crew'] { transform: translateX(12%) scale(1.04); }
 .sh-puppet.is-acting[data-side='enemy'] { transform: translateX(-12%) scale(1.04); }
 .sh-puppet.is-hit { animation: sh-hit .32s ease-out; }
 @keyframes sh-hit { 30% { transform: translateX(-5%); } 60% { transform: translateX(4%); } }
 .sh-puppet-missing { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--sh-paper); font: 700 .75rem/1.1 Inter, system-ui, sans-serif; text-align: center; padding: 8px; }
+.sh-fighter[data-back] .sh-feet { display: none; } /* it would cross the front row's heads; the roster has its HP */
 .sh-feet { width: 40%; height: 5px; margin-top: -4%; box-shadow: 0 0 0 2px rgb(20 14 10 / .55); }
 .sh-roster { grid-row: 2; position: relative; z-index: 50; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; background: rgb(20 14 10 / .78); }
 .sh-roster ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; align-content: start; }

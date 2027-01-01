@@ -1,0 +1,104 @@
+// @vitest-environment jsdom
+// M1 board scene (docs/99; S2): the layout maths, and <Board state onChoose onDone /> against the real shift engine.
+// The board draws every node with its current tile type (lap changes show), the crew on its tile (commander in front),
+// the fork's A and B tags on the exact landings with "N steps left", a tap on a tag or a landing tile chooses, a landed
+// move reports onDone('move'), and near the gate it previews the next invasion and the lap's tile changes.
+import { act as reactAct } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { HOLLOWS } from '../../engine/boards';
+import { choose, newShift, roll, tileAt } from '../../engine/shift';
+import type { ShiftState } from '../../engine/types';
+import { Board } from './Board';
+import { TILE, fitCamera, followCamera, toScreen, worldOf } from './layout';
+import { beatsFor } from './Skirmish';
+import { setMotionChoice } from '../../../v04/ui/system/feel';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const CREW = [
+  { id: 'c0', kind: 'goblin_grunt', level: 1, maxHp: 120 },
+  { id: 'c1', kind: 'slime_intern', level: 1, maxHp: 140 },
+  { id: 'c2', kind: 'imp_marketing', level: 1, maxHp: 110 },
+];
+const fresh = () => newShift({ boardId: 'hollows', crew: CREW, seed: 'board' });
+let host: HTMLDivElement, root: Root;
+beforeEach(() => { setMotionChoice('reduced'); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+afterEach(() => { reactAct(() => root.unmount()); host.remove(); setMotionChoice(null); });
+const draw = (s: ShiftState, onChoose = vi.fn(), onDone = vi.fn()) => { reactAct(() => root.render(<Board state={s} onChoose={onChoose} onDone={onDone} />)); return { onChoose, onDone }; };
+const q = (sel: string) => host.querySelector<HTMLElement>(sel);
+
+describe('layout', () => {
+  const world = worldOf(HOLLOWS), view = { w: 390, h: 600 };
+  it('places every node a tile apart inside the world', () => {
+    const g = world.at('G'), n1 = world.at('n1');
+    expect(n1.x - g.x).toBe(96);
+    for (const n of HOLLOWS.nodes) { const p = world.at(n.id); expect(p.x).toBeGreaterThan(0); expect(p.x).toBeLessThan(world.w); expect(p.y).toBeLessThan(world.h); }
+  });
+  it('the fork camera keeps the crew and both landings on screen, clear of the banner at the top', () => {
+    for (const v of [{ w: 320, h: 520 }, view, { w: 430, h: 760 }]) {
+      const pts = ['F1', 'a3', 'b3'].map(world.at), cam = fitCamera(world, v, pts, 28, { top: 64, bottom: 0 });
+      for (const p of pts) { const sp = toScreen(cam, v, p); expect(sp.x - (TILE / 2) * cam.zoom).toBeGreaterThanOrEqual(0); expect(sp.x + (TILE / 2) * cam.zoom).toBeLessThanOrEqual(v.w); expect(sp.y - (TILE / 2) * cam.zoom).toBeGreaterThanOrEqual(64); expect(sp.y).toBeLessThanOrEqual(v.h); }
+    }
+  });
+  it('the follow camera centres the crew where the world allows', () => {
+    const cam = followCamera(world, view, world.at('r2'));
+    const sp = toScreen(cam, view, world.at('r2'));
+    expect(Math.abs(sp.y - view.h / 2)).toBeLessThan(1);
+  });
+});
+
+describe('<Board>', () => {
+  it('draws every node with its current tile type, and the crew with the commander in front', () => {
+    const s = fresh();
+    draw({ ...s, tiles: { a1: 'raid' } }); // a lap change shows
+    expect(host.querySelectorAll('[data-node]')).toHaveLength(HOLLOWS.nodes.length);
+    expect(q('[data-node="a1"]')!.dataset.tile).toBe('raid');
+    expect(q('[data-node="a3"]')!.dataset.tile).toBe(tileAt(s, 'a3'));
+    expect(host.querySelectorAll('.sb-puppet')).toHaveLength(3);
+    expect(host.querySelectorAll('.sb-puppet.is-lead')).toHaveLength(1);
+  });
+  it('at a fork: A and B tags on the exact landings, the steps left, and a tap on a tag or a landing tile chooses', () => {
+    const s = roll(fresh(), 5);
+    expect(s.phase.t).toBe('fork');
+    const { onChoose } = draw(s);
+    expect(q('[data-fork-banner]')!.textContent).toBe('3 steps left · Pick a landing');
+    const tags = [...host.querySelectorAll<HTMLButtonElement>('button.sb-tag')];
+    expect(tags.map(t => t.getAttribute('aria-label'))).toEqual(['A: Sanctuary, Heal 38% · revive', 'B: Mutation, Pick a perk']);
+    expect(q('[data-node="a3"]')!.classList.contains('is-landing')).toBe(true);
+    reactAct(() => tags[1]!.click());
+    reactAct(() => q('[data-node="a3"]')!.click());
+    expect(onChoose.mock.calls).toEqual([[1], [0]]);
+  });
+  it('a chosen branch plays its move and then reports onDone("move") (the shell resolves the landing)', async () => {
+    const f = roll(fresh(), 5);
+    const { onDone } = draw(f);
+    draw(choose(f, 0), vi.fn(), onDone);
+    await reactAct(async () => { await new Promise(r => setTimeout(r, 0)); });
+    expect(onDone).toHaveBeenCalledWith('move');
+    expect(q('[data-fork-banner]')).toBeNull();
+  });
+  it('the gate plate names the next invasion; within a roll of the gate it lists what changes and marks those tiles', () => {
+    draw(fresh());
+    expect(q('[data-gate-plate] b')!.textContent).toBe('Novices · 2 heroes');
+    expect(q('[data-lap-changes]')).toBeNull(); // 30-odd steps from the gate
+    const near = { ...fresh(), at: 'l3' };
+    draw(near);
+    expect([...host.querySelectorAll('[data-lap-changes] li')].map(li => li.textContent)).toEqual(HOLLOWS.lapChanges[0]!.map(c => c.note));
+    expect(q('[data-node="a1"]')!.classList.contains('is-changing')).toBe(true);
+    expect(q('[data-node="a1"] .sb-change')!.textContent).toBe('→ Raid');
+  });
+});
+
+describe('the raid skirmish', () => {
+  it('without the fight\'s events, the bars move in three even beats from start to end, inside the skirmish', () => {
+    const beats = beatsFor({ enemies: [{ kind: 'rogue', level: 1 }], won: true, crew: [{ id: 'c0', from: 100, to: 70, max: 120 }], foes: [{ from: 80, to: 0, max: 80 }] }, 2600);
+    expect(beats.filter(b => b.side === 'foe').map(b => b.hp)).toEqual([53, 27, 0]);
+    expect(beats.filter(b => b.side === 'crew').map(b => b.hp)).toEqual([90, 80, 70]);
+    expect(Math.max(...beats.map(b => b.ms))).toBeLessThan(2600);
+  });
+  it('with the fight\'s events, keeps their order and scales them into the skirmish', () => {
+    const beats = beatsFor({ enemies: [], won: true, crew: [], foes: [], beats: [{ ms: 0, side: 'foe', i: 0, hp: 50 }, { ms: 900, side: 'crew', i: 0, hp: 40 }] }, 2000);
+    expect(beats.map(b => [b.side, b.hp])).toEqual([['foe', 50], ['crew', 40]]);
+    expect(beats[1]!.ms).toBeLessThan(2000);
+  });
+});

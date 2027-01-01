@@ -99,4 +99,12 @@ describe('shift flow', () => {
     const play = () => { let s = newShift({ boardId: 'hollows', crew: CREW, seed: 'det' }); for (let i = 0; i < 40; i++) { if (s.phase.t === 'ready') s = roll(s); else if (s.phase.t === 'fork') s = choose(s, i % 2); else if (s.phase.t === 'landed') s = resolve(s); else if (s.phase.t === 'offer') s = pick(s, 0); else if (s.phase.t === 'battle') s = fight(s, winCombat); } return s; };
     expect(play()).toEqual(play());
   });
+  it('a fork whose paths all land on the same tile does not pause', () => {
+    let s = newShift({ boardId: 'hollows', crew: CREW, seed: 'same-landing' });
+    s = { ...s, at: 'n1' };
+    s = roll(s, 6); // n1 → F1 (1 step), 5 left: both 4-tile branches carry on to J1
+    expect(s.phase.t).toBe('landed');
+    expect(s.at).toBe('J1');
+    expect((s.phase as { path: string[] }).path.length).toBe(6);
+  });
 });

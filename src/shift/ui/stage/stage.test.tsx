@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { choose, fight, newShift, pick, resolve, roll } from '../../engine/shift';
 import { newProfile, settle } from '../../engine/save';
 import type { CombatPort, CrewMember, ShiftState } from '../../engine/types';
-import { BattleStage, MUTATION_RULES, OfferCards, ShiftReport, campCards, mutationCard, reportRows, stageAt, type StageBattle } from './index';
+import { BattleStage, MUTATION_RULES, mutationLabel, OfferCards, ShiftReport, campCards, mutationCard, reportRows, stageAt, type StageBattle } from './index';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null, host: HTMLElement;
@@ -80,6 +80,14 @@ describe('the battle stage', () => {
   });
 });
 
+it('the flash is short whatever text the adapter sends: name and amount, else a short text, else the name', () => {
+  const e = { i: 0, kind: 'damage' as const, amount: 12, text: '', hp: [] };
+  expect(mutationLabel({ ...e, mutation: { id: 'retaliate', text: 'Attackers take 30% of the damage they deal back.' } })).toBe('Retaliate −12');
+  expect(mutationLabel({ ...e, kind: 'heal', amount: 9, mutation: { id: 'siphon', text: 'x' } })).toBe('Siphon +9');
+  expect(mutationLabel({ ...e, kind: 'status', amount: undefined, mutation: { id: 'livewire', text: 'Live wire +40 energy' } })).toBe('Live wire +40 energy');
+  expect(mutationLabel({ ...e, kind: 'shield', amount: undefined, mutation: { id: 'thickhide', text: 'Begin every fight with a shield worth 20% of max HP.' } })).toBe('Thick hide');
+});
+
 describe('the offer cards', () => {
   const crew: CrewMember[] = CREW.map((c, i) => ({ ...c, hp: i === 0 ? 50 : c.maxHp, energy: 0, ...(i === 2 ? { down: true, hp: 0 } : {}) }));
   it('each mutation states what it does for this crew, with the engine table\'s numbers', () => {
@@ -91,10 +99,22 @@ describe('the offer cards', () => {
     expect(mutationCard('siphon', crew).forCrew).toMatch(/\(50\/120 HP\) heals 22% of every hit it lands, starting now\.$/);
   });
   it('the camp: the recruit with its level and HP, and rest with what it restores and who it revives', () => {
-    const cards = campCards({ kind: 'camp', options: ['recruit', 'rest'], recruit: 'goblin_shaman' }, crew);
-    expect(cards[0]!.rule).toBe('Lv 3 · 96 HP joins the crew.');
+    // the offer carries the recruit's numbers (production HP, fixed when the offer is made): the card quotes them
+    const cards = campCards({ kind: 'camp', options: ['recruit', 'rest'], recruit: 'goblin_shaman', recruitLevel: 3, recruitMaxHp: 117 }, crew);
+    expect(cards[0]!.rule).toBe('Lv 3 · 117 HP joins the crew.');
+    // an offer saved before: the same fallback pick uses
+    expect(campCards({ kind: 'camp', options: ['recruit'], recruit: 'goblin_shaman' }, crew)[0]!.rule).toBe('Lv 3 · 96 HP joins the crew.');
     expect(cards[0]!.tag).toBe('Temporary ally');
     expect(cards[1]!.forCrew).toBe('Revives 1 and restores about 31 HP.');
+  });
+  it('the recruit joins with exactly the HP its card quotes (the engine\'s pick reads the same offer)', () => {
+    const base = newShift({ boardId: 'hollows', crew: CREW, seed: 'camp' });
+    for (const offer of [{ kind: 'camp' as const, options: ['recruit' as const, 'rest' as const], recruit: 'goblin_shaman', recruitLevel: 3, recruitMaxHp: 117 },
+      { kind: 'camp' as const, options: ['recruit' as const, 'rest' as const], recruit: 'goblin_shaman' }]) {
+      const card = campCards(offer, base.crew)[0]!;
+      const joined = pick({ ...base, phase: { t: 'offer', at: 'a2', offer } }, 0).crew.at(-1)!;
+      expect(card.rule).toBe(`Lv ${joined.level} · ${joined.maxHp} HP joins the crew.`);
+    }
   });
   it('one tap picks, in the engine order', () => {
     const onPick = vi.fn();
