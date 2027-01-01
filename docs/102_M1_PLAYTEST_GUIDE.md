@@ -1,5 +1,7 @@
 # 102 — Playtest guide: one Defense shift (M1)
 
+**Play it:** https://nullableninja.github.io/dungeon-architect/shift/ (its own save; the live game is untouched).
+
 For Tommy. About 15 minutes on your phone. The lead will send the link. It's a separate preview: it never touches the live game or your saves there.
 
 ## What a shift is
