@@ -16210,3 +16210,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-080 -->
 ### 20261228-claude-v1-s2-080 — S2 (fix to s2-073): the calm dock keeps `grid-template-columns: none` (S7's calm card zone is a grid .rc-dock; without it the classic 3-column dock template spread the cards and the sticky zone overlapped the board, C8-01 preview)
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), on S7's report. [Work log](worklogs/claude/20261228-claude-v1-s2-080.md).
+
+<!-- change: 20270101-claude-v1-s2-081 -->
+### 20270101-claude-v1-s2-081 — S2 (live-board maintenance, the lead; Q3's in-play stop check): in the raid a tile's badges (category tag, step coin) take no taps, so a tap over a neighbouring stop reaches that stop; s2-stop-hits asserts it at every settled raid step
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). A standalone fix for I1 to cherry-pick onto v1-ui. [Work log](worklogs/claude/20270101-claude-v1-s2-081.md).
