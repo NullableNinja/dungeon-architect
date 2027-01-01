@@ -1,4 +1,6 @@
-import type { ShiftState } from './types';
+import { BOARDS, nodeMap } from './boards';
+import { MUTATION_RULES } from './mutations';
+import type { BoardDef, ShiftState, TileType } from './types';
 
 /** Isolated save key (never the live game's keys). */
 export const SHIFT_KEY = 'da:shift:1';
@@ -9,8 +11,76 @@ export interface ShiftProfile { v: 1; gold: number; ore: number; xp: Record<stri
 export const newProfile = (): ShiftProfile => ({ v: 1, gold: 0, ore: 0, xp: {}, settled: [], clears: 0 });
 
 export function serialize(s: ShiftState): string { return JSON.stringify(s); }
-export function deserialize(text: string | null): ShiftState | null {
-  if (!text) return null; try { const s = JSON.parse(text); return s && s.v === 1 && s.phase ? s as ShiftState : null; } catch { return null; }
+
+// ---------------------------------------------------------------- reading a save back (H1: M1 robustness)
+/** Why a save could not be resumed (the shell shows prep with a one-line note). */
+export type ResumeFailure = 'empty' | 'corrupt' | 'version' | 'board' | 'shape';
+/** The current save version, and how to bring an older one up to it (none yet: v1 is the first). */
+export const SHIFT_VERSION = 1;
+export const SHIFT_MIGRATIONS: Record<number, (old: Record<string, unknown>) => Record<string, unknown>> = {};
+
+const TILES: readonly TileType[] = ['gate', 'path', 'treasure', 'raid', 'sanctuary', 'mutation', 'camp', 'trap'];
+const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+const num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+const int = (x: unknown, min = 0): x is number => num(x) && Number.isInteger(x) && x >= min;
+const str = (x: unknown): x is string => typeof x === 'string' && x.length > 0;
+const strs = (x: unknown): x is string[] => Array.isArray(x) && x.every(str);
+
+/**
+ * A save read back, checked against the engine's rules: the version (migrated when older, refused when newer), the
+ * board (it must still exist, and every node the save names must be on it), and the whole shape. Never throws: on any
+ * doubt it returns `state: null` and the reason, so a broken save can't crash the app.
+ */
+export function readShift(text: string | null | undefined): { state: ShiftState | null; failure?: ResumeFailure } {
+  if (!text) return { state: null, failure: 'empty' };
+  let raw: unknown;
+  try { raw = JSON.parse(text); } catch { return { state: null, failure: 'corrupt' }; }
+  if (!isObj(raw)) return { state: null, failure: 'corrupt' };
+  let o: Record<string, unknown> = raw;
+  if (!int(o.v, 0)) return { state: null, failure: 'version' };
+  try { while ((o.v as number) < SHIFT_VERSION) { const up = SHIFT_MIGRATIONS[o.v as number]; if (!up) return { state: null, failure: 'version' }; o = up(o); } } catch { return { state: null, failure: 'version' }; }
+  if (o.v !== SHIFT_VERSION) return { state: null, failure: 'version' };
+  const b = typeof o.boardId === 'string' ? BOARDS[o.boardId] : undefined;
+  if (!b) return { state: null, failure: 'board' };
+  try { return validShift(o, b) ? { state: o as unknown as ShiftState } : { state: null, failure: 'shape' }; } catch { return { state: null, failure: 'shape' }; }
+}
+/** The shift state a save holds, or null (see `readShift` for why). */
+export function deserialize(text: string | null): ShiftState | null { return readShift(text).state; }
+
+function validShift(o: Record<string, unknown>, b: BoardDef): boolean {
+  const nodes = nodeMap(b), node = (x: unknown) => str(x) && nodes.has(x);
+  if (!str(o.shiftId) || !num(o.rng) || !node(o.at) || !int(o.lap) || (o.lap as number) > b.laps || !int(o.rolls) || !int(o.seq) || !int(o.trapCharges)) return false;
+  if (!Array.isArray(o.crew) || o.crew.length === 0 || !o.crew.every(c => isObj(c) && str(c.id) && str(c.kind) && int(c.level, 1) && num(c.maxHp) && c.maxHp > 0 && num(c.hp) && c.hp >= 0 && c.hp <= c.maxHp && num(c.energy) && c.energy >= 0 && c.energy <= 100)) return false;
+  if (!strs(o.mutations) || !o.mutations.every(m => m in MUTATION_RULES) || !strs(o.log)) return false;
+  if (!isObj(o.tiles) || !Object.entries(o.tiles).every(([k, t]) => nodes.has(k) && TILES.includes(t as TileType))) return false;
+  const e = o.earned;
+  if (!isObj(e) || !num(e.gold) || !num(e.ore) || !isObj(e.xp) || !Object.values(e.xp).every(num)) return false;
+  const p = o.phase;
+  if (!isObj(p)) return false;
+  switch (p.t) {
+    case 'ready': return true;
+    case 'fork': return int(p.roll, 1) && int(p.stepsLeft, 1) && node(p.at) && Array.isArray(p.landings) && p.landings.length >= 2 && p.landings.every(node) && Array.isArray(p.pathA);
+    case 'landed': return int(p.roll, 1) && node(p.at) && Array.isArray(p.path) && p.path.every(node);
+    case 'offer': {
+      const f = p.offer;
+      if (!node(p.at) || !isObj(f) || !strs(f.options) || f.options.length === 0) return false;
+      return f.kind === 'mutation' ? f.options.every(m => m in MUTATION_RULES) : f.kind === 'camp' && str(f.recruit) && f.options.every(x => x === 'recruit' || x === 'rest');
+    }
+    case 'battle': return node(p.at) && (p.kind === 'raid' || p.kind === 'invasion') && str(p.seed) && Array.isArray(p.enemies) && p.enemies.length > 0 && p.enemies.every(x => isObj(x) && str(x.kind) && int(x.level, 1));
+    case 'report': return typeof p.won === 'boolean';
+    default: return false;
+  }
+}
+
+/** The profile a save holds, or a new one (never throws): every number checked, unknown fields dropped. */
+export function readProfile(text: string | null | undefined): ShiftProfile {
+  if (!text) return newProfile();
+  try {
+    const p: unknown = JSON.parse(text);
+    if (!isObj(p) || p.v !== 1 || !num(p.gold) || !num(p.ore) || !isObj(p.xp) || !strs(p.settled) || !int(p.clears)) return newProfile();
+    const xp = Object.fromEntries(Object.entries(p.xp).filter(([, v]) => num(v) && v >= 0)) as Record<string, number>;
+    return { v: 1, gold: Math.max(0, p.gold), ore: Math.max(0, p.ore), xp, settled: p.settled.slice(-200), clears: p.clears };
+  } catch { return newProfile(); }
 }
 
 /** Bank a finished shift's earnings once (earned rewards are kept after defeat; only a win counts as a clear). */
