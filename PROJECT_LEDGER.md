@@ -16120,3 +16120,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - Full vitest with `flatHires: true`: 25 failures, none in H1's files (listed to I1).
   - Gates at P: tsc 0; vitest 4654 passed, 0 failed; LONG_GUARDS 62/62; G3 Q2_BEST_FORWARD with flatHires on 4 passed, 1 todo; e2e 381 passed, 42 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-058.md).
+
+<!-- change: 20261228-claude-v1-i1-082 -->
+### 20261228-claude-v1-i1-082 — I1: round 77c, the v0.36.14 candidate: S2 s2-076 and s2-079 (the dungeons-first:153 fix, cherry-picked), K1 k1-086, H1 h1-058 (with E6); redesign C stopped; flatHires held
+- Date: 2026-12-28 to 2027-01-01 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead. [Work log](worklogs/claude/20261228-claude-v1-i1-082.md).
+- Rounds 77 (47a177d0), 77b (1324def8, not released: s2-071's tap regression) and the redesignC landing (9aa4ac98) are recorded there too.
+- s2-079 was cherry-picked with -x because it sits on top of S2's redesign C commits s2-077 and s2-078; the lead stopped redesign C (the Foldhaven direction). S6 7af8e07a is held pending the lead's ruling. The allCss raise to 164,000 was for redesign C and is not applied.
+- Gates: tsc 0; vitest 4,660 passed, 0 failed; dungeons-first:153 ×10 30/30; e2e 382 passed, 0 failed; a11y ×3 63/63, then raid-room:81 and taps-clear 27/27. Entry JS 564,514; all CSS 152,139 / 156,000.
