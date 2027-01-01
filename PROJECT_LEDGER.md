@@ -16064,3 +16064,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-01 UTC. Actor: Claude (lead). Branch claude/fh-shift (from main 12d40257). Docs + new isolated module src/shift (not in the live bundle).
 - Assessment of PR #180 (40/40 checks, played on Chromium 390×844) and plan in docs/99. M1 engine: DA-067 fork pause with exact landings, gate stop (Q-02 recommendation, tunable), 5 laps with invasions and lap changes, tiles, mutations, camp, idempotent settlement.
 - Evidence: vitest src/shift 7/7. [Work log](worklogs/claude/20270101-claude-fh-shift-001.md).
+
+<!-- change: 20270101-claude-fh-shift-002 -->
+### 20270101-claude-fh-shift-002 — shift mutation rules table
+- Date: 2027-01-01 UTC. Actor: Claude (lead). claude/fh-shift. One MUTATION_RULES table for the engine, the adapter and the cards (example values).
+- Evidence: vitest src/shift 7/7. [Work log](worklogs/claude/20270101-claude-fh-shift-002.md).
