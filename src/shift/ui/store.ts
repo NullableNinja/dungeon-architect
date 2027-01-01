@@ -15,7 +15,7 @@ import { PROFILE_KEY, readProfile, readShift, serialize, settle, SHIFT_KEY, type
 import type { CombatPort, CrewMember, ShiftState } from '../engine/types';
 import { crewMaxHp } from '../combat'; // H1: one HP scale
 
-export type Speed = 1 | 2 | 4; // S5: the stage plays 1×, 2× and 4× and the shell keeps the speed it picks (the lead, Q3 M1)
+export type Speed = 1 | 2 | 4;
 /** A player action, or the game's own step. */
 export type Action = { t: 'roll' } | { t: 'choose'; branch: number } | { t: 'pick'; option: number } | { t: 'resolve' } | { t: 'fight' };
 
