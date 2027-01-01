@@ -16820,3 +16820,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-decisions-003 — M5 roster economy decisions L-08..L-11; Q2 wallet model
 - Date: 2027-01-01 UTC. Actor: Claude (lead). docs/103; tools/sim/wallet.sim.ts by path from v1-q2 22e09968f.
 - Evidence: docs and sim only. [Work log](worklogs/claude/20270101-claude-fh-decisions-003.md).
+
+<!-- change: 20270101-claude-fh-s2-020 -->
+### 20270101-claude-fh-s2-020 — S2 (M2 road, Q3's M2 QA): the traveler stays clear of the day marker (camera margin, leading on hops, no slide between days); the walk's report is covered by tests (remount, hidden tab)
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-020.md).
+
