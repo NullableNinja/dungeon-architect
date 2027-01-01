@@ -140,7 +140,10 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
   }, [cur, index]);
   const played = useMemo(() => beats.slice(0, beat).flatMap(b => b.events), [beats, beat]);
   const { hp, energy } = useMemo(() => stageAt(battle, played), [battle, played]);
-  const actor = cur?.events.find(e => e.kind === 'action')?.actor;
+  const actionEvent = cur?.events.find(e => e.kind === 'action');
+  const actor = actionEvent?.actor;
+  // Guild (M4): the tactics rule behind this action, shown beside the actor and on its roster plate while it acts.
+  const rule = actionEvent?.rule ?? null;
   const hitNow = new Set(cur?.events.filter(e => e.kind === 'damage').map(e => index.get(e.target ?? '')) ?? []);
   // One flash per beat: an ultimate or a resurrection outranks a gift or a mutation.
   const beats_ = (cur?.events ?? []).map(beatOf).filter((b): b is NonNullable<ReturnType<typeof beatOf>> => !!b);
@@ -164,8 +167,9 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
       {[...crew, ...foes].map(({ u, i }) => {
         const list = u.side === 'crew' ? crew : foes, at = list.findIndex(x => x.i === i);
         const down = (hp[i] ?? 0) <= 0;
-        return <div key={u.id} className={`sh-fighter${down ? ' is-down' : ''}`} style={stageSlot(u.side, at, list.length)} data-unit={u.id} data-side={u.side} data-back={(list.length > 2 && at % 2 === 1) || undefined}>
+        return <div key={u.id} className={`sh-fighter${down ? ' is-down' : ''}`} style={rule && actor === u.id ? { ...stageSlot(u.side, at, list.length), zIndex: 45 } : stageSlot(u.side, at, list.length)} data-unit={u.id} data-side={u.side} data-back={(list.length > 2 && at % 2 === 1) || undefined}>
           <Puppet u={u} acting={actor === u.id} hit={hitNow.has(i)} />
+          {rule && actor === u.id && <span className="sh-rule" key={`r${beat}`} data-rule={rule.index} aria-hidden="true">{rule.text}</span>}
           <i className="sh-bar sh-bar-hp sh-feet" aria-hidden="true"><span style={{ width: `${pct(hp[i] ?? 0, u.maxHp)}%` }} /></i>
           {floats.filter(f => f.unit === i).map(f => <span key={f.key} className="sh-float" data-tone={f.tone} onAnimationEnd={() => setFloats(l => l.filter(x => x.key !== f.key))}>{f.text}</span>)}
         </div>;
@@ -175,13 +179,14 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
       {[crew, foes].map((list, k) => <ul key={k} data-side={k ? 'enemy' : 'crew'}>
         {list.map(({ u, i }) => <li key={u.id} className="sh-plate" data-plate={u.id} data-down={(hp[i] ?? 0) <= 0 || undefined} aria-label={`${kindName(u.kind)}: ${Math.max(0, hp[i] ?? 0)} of ${u.maxHp} HP`}>
           <b>{kindName(u.kind)}</b><small aria-hidden="true">{Math.max(0, hp[i] ?? 0)}</small>
+          {rule && actor === u.id && <em className="sh-plate-rule" data-plate-rule>{rule.text}</em>}
           <i className="sh-bar sh-bar-hp" aria-hidden="true"><span style={{ width: `${pct(hp[i] ?? 0, u.maxHp)}%` }} /></i>
           <i className="sh-bar sh-bar-en" aria-hidden="true"><span style={{ width: `${pct(energy[i] ?? 0, 100)}%` }} /></i>
         </li>)}
       </ul>)}
     </div>
-    {intro && beat === 0 && <button type="button" className="sh-intro" data-intro onClick={() => setBeat(1)} aria-label={`${intro.kicker}: ${intro.title}${intro.sub ? `, ${intro.sub}` : ''}. Tap to start`}>
-      <small>{intro.kicker}</small><b>{intro.title}</b>{intro.sub && <span>{intro.sub}</span>}</button>}
+    {intro && beat === 0 && <button type="button" className="sh-intro" data-intro onClick={() => setBeat(1)}>{/* named by its visible text (axe label-content-name-mismatch) */}
+      <small>{intro.kicker}</small> <b>{intro.title}</b>{intro.sub && <> <span>{intro.sub}</span></>}</button>}
     {flash && <div className="sh-mut-flash" key={`${beat}`} role="status" data-beat={flash.tone} data-mutation={flash.tone === 'mut' ? flash.id : undefined} data-gift={flash.tone === 'gift' || flash.tone === 'rescue' ? flash.id : undefined}>
       {flash.tone === 'ult' && <small>Ultimate</small>}{flash.text}</div>}
     {ended && <div className="sh-stage-end" role="status">

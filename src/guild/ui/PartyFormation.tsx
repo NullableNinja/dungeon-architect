@@ -7,8 +7,8 @@
 import { useState, type DragEvent } from 'react';
 import { pickAppearance } from '../../v04/engine/appearances';
 import { CharacterSprite } from '../../v04/ui/art05';
-import { CLASS_NAME } from './stub';
-import type { Adventurer, Party, Row, Slot } from './types';
+import { CLASS_NAME, swapDelta } from './stub';
+import type { Adventurer, Party, Row, Slot, Stats } from './types';
 import './guild.css';
 
 type Held = { from: 'bench'; id: string } | { from: 'slot'; id: string; slot: Slot } | null;
@@ -48,9 +48,11 @@ export function PartyFormation({ roster, party, onChange }: { roster: Adventurer
       <div className="gd-places">{[0, 1].map(i => {
         const s: Slot = { row, i: i as 0 | 1 }, id = party[row][i as 0 | 1], a = id ? by.get(id) : undefined;
         const isHeld = held?.from === 'slot' && held.slot.row === row && held.slot.i === i;
+        const delta = held && !isHeld ? deltaText(swapDelta(party, roster, held.id, s)) : null; // compare on swap
         return <button key={i} type="button" className={`gd-place${a ? ' is-filled' : ''}${isHeld ? ' is-held' : ''}${held && !isHeld ? ' is-target' : ''}`} data-place={`${row}-${i}`}
-          aria-pressed={isHeld} aria-label={`${row === 'front' ? 'Front' : 'Back'} row, place ${i + 1}: ${a ? `${CLASS_NAME[a.classId]}, level ${a.level}` : 'empty'}`}
+          aria-pressed={isHeld} aria-label={`${row === 'front' ? 'Front' : 'Back'} row, place ${i + 1}: ${a ? `${CLASS_NAME[a.classId]}, level ${a.level}` : 'empty'}${delta ? `. Placing here: ${delta.words}` : ''}`}
           onClick={() => tapSlot(s)} onDragOver={e => e.preventDefault()} onDrop={drop(s)} draggable={!!a} onDragStart={a ? drag(a.id) : undefined}>
+          {delta && <span className="gd-delta" aria-hidden="true" data-delta>{delta.parts.length ? delta.parts.map(d => <span key={d.k} className={d.v > 0 ? 'is-up' : 'is-down'}>{d.v > 0 ? '+' : '−'}{Math.abs(d.v)} {d.k}</span>) : <span>Swap places</span>}</span>}
           {a ? <><Puppet a={a} /><span className="gd-place-name" aria-hidden="true">{CLASS_NAME[a.classId]} · Lv {a.level}</span></> : <span className="gd-place-empty" aria-hidden="true">+</span>}
         </button>;
       })}</div>
@@ -63,6 +65,12 @@ export function PartyFormation({ roster, party, onChange }: { roster: Adventurer
       {!bench.length && <p className="gd-bench-empty">Everyone is in the party.</p>}
     </div>
   </section>;
+}
+
+/** A swap's stat deltas, the changed ones only, as chips and as words. */
+export function deltaText(d: Stats): { parts: { k: string; v: number }[]; words: string } {
+  const parts = (['hp', 'atk', 'mag', 'def'] as const).filter(k => d[k] !== 0).map(k => ({ k: k.toUpperCase(), v: d[k] }));
+  return { parts, words: parts.length ? parts.map(p => `${p.v > 0 ? 'plus' : 'minus'} ${Math.abs(p.v)} ${p.k}`).join(', ') : 'a swap of places, no change in stats' };
 }
 
 /** An adventurer's production puppet. */

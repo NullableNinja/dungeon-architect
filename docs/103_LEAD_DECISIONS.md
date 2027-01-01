@@ -21,3 +21,12 @@ Tommy, 1 January 2027: build straight through M1–M8 without incremental playte
 11. **Travelers.** Procedural recruits, identified by job and a generated role title; no named heroes until the narrative author is approved. Level comes from the shared roster (M5); until then from mastery.
 12. **Auto.** Auto may roll and fight, never pick a gift. An optional policy "take the build match" may pick when the player turns it on.
 13. **Destinations.** One road in M2 (three regions). Destinations become places on the world map in M6.
+
+## M4 Adventurer's Guild and cross-mode economy (from Q2's Guild check, tools/sim/GUILD_ECON.md)
+
+- **L-02 Grotto difficulty.** GROTTO.base 2 → 3 (boss 12, 2 XP a floor): the first grotto clear lands within 2–4 dispatches.
+- **L-03 Repeat must end.** A repeat with no material target stops after 8 clears (about an hour); the offline 8 h cap stays.
+- **L-04 Endless.** ENDLESS.gold 8+3f → 6+2f; endless opens after the first grotto clear.
+- **L-05 One adventure Gold.** Defense, Expeditions and the Guild pay into one shared adventure Gold wallet, owned by the M5 roster. Enterprise Revenue stays separate with no exchange.
+- **L-06 One hero level.** Expeditions level the traveler on the shared curve (plus job mastery); from M5 no XP is paid for floors or fights more than 5 levels below the hero.
+- **L-07 Away length.** One Guild dispatch should return in 10–60 minutes of game time; longer only by the player's own repeat target.

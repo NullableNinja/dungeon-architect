@@ -38,10 +38,10 @@ Scope: DA-041, 042, 044, 046 and 064, plus DA register §7.3–7.6 and GAMEPLAY 
 
 | party level | grotto cleared | endless deepest (median) |
 |---|---|---|
-| 1 | 46% | 16 |
+| 1 | 8% | 16 |
 | 3 | 100% | 20 |
 | 5 | 100% | 21 |
-| 8 | 100% | 23 |
+| 8 | 100% | 24 |
 
 ## The views (S2's types; `src/guild/views.ts`, fh-h1-021)
 
@@ -55,9 +55,24 @@ Scope: DA-041, 042, 044, 046 and 064, plus DA register §7.3–7.6 and GAMEPLAY 
 - **Odds.** `oddsOf(g, party, dest)` runs 8 short sorties on the real adapter, cached per party and destination.
 - **Return.** `guildReturn(g)` gives S2's `GuildReturn`. `recalled` reads as `done`, and loot names are ids until data has names.
 
+## The lead's rulings and decisions (fh-h1-022)
+
+- **Tactics (b) approved.** Status resets at a cut are accepted for now (an M8 polish item). Checkpoints every 10 floors on the boss floors are fine.
+- **L-02.** GROTTO.base 3. A fresh party clears the grotto on 8% of first dispatches; a level-3 party always does.
+- **L-03 and L-07.**
+  - A floor takes 60 s, so a grotto run takes 10 min.
+  - A sortie without a material target comes home within 60 min of game time (`done`).
+  - A repeat without a target also stops after 8 clears. At 60 s a floor the hour comes first (6 clears); with a target, only the target or the 8-hour away cap ends it. *Lead: L-03's "8 clears ≈ an hour" assumed 45 s floors. I chose 60 s floors for L-07's 10-minute minimum, so the hour limit binds first. Say if you'd rather have 45 s floors (the grotto at 7.5 min) and 8 clears.*
+  - A report's time away runs to the last floor's end; `recall` counts to its own time.
+- **L-04.** `ENDLESS.gold` is 6 + 2f. The endless descent opens after the first grotto clear (`endlessOpen`), and `destinationsOf` lists it only once open.
+- **S5's stage contract.**
+  - Crew units stand in stage order (front0, back0, front1, back1).
+  - Every hero action event carries `tactic: { index, action, target }` in S2's ids. Index is 1-based, the first enabled basic rule that applies, or 0 for a plain basic attack.
+  - The adapter's ability events carry their own rule.
+  - The vocabulary lives in src/guild/vocab.ts, shared by views.ts and combat.ts.
+
 ## Open
 
-- The lead's ruling on the tactics mechanism (b).
 - Statuses across cuts, so cleanse means something.
 - Recruitment, gear and the shared roster (M5).
 - XP pacing.

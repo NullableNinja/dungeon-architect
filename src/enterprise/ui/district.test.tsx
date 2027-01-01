@@ -5,6 +5,9 @@ import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { advance, freshEnterprise, investorOffer, levelsPrice, maxAffordable, type EnterpriseState } from '../sim/economy';
+import { awayFromEngine, engineActions, fromEngine } from './index';
+import { newEnterprise, tap as engineTap } from '../engine/enterprise';
+import type { Enterprise } from '../engine/types';
 import { District, WelcomeBack, awayFromSim, duration, fromSim, milestonesCrossed, revenue, revenueNum, revenueRate, simActions, type BuyMode } from './index';
 import { buyLevels, hireSupervisor, startBatch } from '../sim/economy';
 
@@ -159,5 +162,39 @@ describe('polish: welcome back, milestone beats, partners', () => {
     expect(host.querySelector('[data-beat]')).toBeNull();
     tap('[data-biz="biz1"] [data-buy]');
     expect(host.querySelector('[data-biz="biz1"] [data-beat]')!.textContent).toBe('Lv 25! payout ×2 · batches twice as fast');
+  });
+});
+
+describe('the seam over H1\'s engine (docs/105)', () => {
+  const must = (r: { ok: boolean; state: Enterprise }) => { if (!r.ok) throw new Error('refused'); return r.state; };
+  it('fromEngine reads the district settled to now, without changing the state', () => {
+    const s = must(engineTap(newEnterprise(0), 'biz1', 0));
+    const before = fromEngine(s, 1, 0), later = fromEngine(s, 1, 60_000);
+    expect(later.revenue).toBeGreaterThan(before.revenue);
+    expect(s.lastSettled).toBe(0); // pure: the read doesn't settle the saved state
+    expect(later.businesses).toHaveLength(12);
+  });
+  it('engineActions settle first and set a new state only when the engine accepts', () => {
+    let cur = newEnterprise(0), sets = 0, t = 0;
+    const act = engineActions(() => cur, n => { cur = n; sets++; }, () => t);
+    act.run('biz1'); expect(sets).toBe(1); expect(cur.econ.ops.biz1!.running).toBe(true);
+    act.buy('biz2', 1); expect(sets).toBe(1); // 20 Revenue can't open a 60 business: refused, nothing set
+    t = 120_000; act.buy('biz1', 'max');
+    expect(sets).toBe(2); expect(cur.lastSettled).toBe(120_000); expect(cur.econ.ops.biz1!.level).toBeGreaterThan(1);
+  });
+  it('awayFromEngine: the lines add up to exactly what the engine paid; past 8 h it says what counted', () => {
+    let e = newEnterprise(0);
+    e = { ...e, econ: { ...e.econ, cash: 1e6 } };
+    e = { ...e, econ: (buyLevels(e.econ, 'biz1', 20) as { state: EnterpriseState }).state };
+    e = { ...e, econ: (hireSupervisor(e.econ, 'biz1') as { state: EnterpriseState }).state };
+    e = { ...e, econ: (buyLevels(e.econ, 'biz2', 5) as { state: EnterpriseState }).state };
+    e = { ...e, econ: (startBatch(e.econ, 'biz2') as { state: EnterpriseState }).state };
+    const { state, view } = awayFromEngine(e, 3 * 3600_000);
+    expect(new Set(view.lines.map(l => `${l.id}:${l.how}`))).toEqual(new Set(['biz1:supervised', 'biz2:finished']));
+    expect(view.lines.reduce((t, l) => t + l.earned, 0)).toBeCloseTo(view.earned, 4);
+    expect(state.econ.cash - e.econ.cash).toBeCloseTo(view.earned, 4);
+    expect(state.lastSettled).toBe(3 * 3600_000);
+    const long = awayFromEngine(e, 11.5 * 3600_000).view;
+    expect(long).toMatchObject({ capped: true, countedSeconds: 8 * 3600, awaySeconds: 11.5 * 3600 });
   });
 });

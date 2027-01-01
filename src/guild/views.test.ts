@@ -44,12 +44,14 @@ describe('the views bridge', () => {
     expect(typeof scan).toBe('function');
   });
   it('destinations: the grotto and the endless block from the latest checkpoint, with minutes a floor and drops', () => {
-    const d = destinationsOf(newGuild(T0));
+    expect(destinationsOf(newGuild(T0)).map(x => x.id)).toEqual(['mushroom_grotto']); // L-04: endless opens after a grotto clear
+    const open = { ...newGuild(T0), records: { endlessBest: 0, endlessCheckpoint: 1, firstClears: ['mushroom_grotto:clear'] } };
+    const d = destinationsOf(open);
     expect(d.map(x => x.id)).toEqual(['mushroom_grotto', 'endless']);
     expect(d[0]).toMatchObject({ kind: 'regional', floors: [1, 10], minutesPerFloor: GUILD.floorMs / 60_000 });
     expect(d[0]!.drops).toContain('thread');
     expect(d[1]).toMatchObject({ kind: 'endless', floors: [1, 10] });
-    const far = { ...newGuild(T0), records: { endlessBest: 46, endlessCheckpoint: 41, firstClears: [] } };
+    const far = { ...newGuild(T0), records: { endlessBest: 46, endlessCheckpoint: 41, firstClears: ['mushroom_grotto:clear'] } };
     expect(destinationsOf(far)[1]!.floors).toEqual([41, 50]);
   });
   it('odds come from short sorties on the real adapter: a fresh party is a coin flip in the grotto, a strong one is safe', () => {
@@ -66,7 +68,7 @@ describe('the views bridge', () => {
     let g = withFormation(newGuild(T0), { front: ['r0', 'r1'], back: ['r2', 'r3'] });
     expect(guildReturn(g)).toBeNull();
     g = settle(dispatch(g, { kind: 'regional', id: 'mushroom_grotto' }, 'once', T0), T0 + GUILD.floorMs * 12, wins).state;
-    expect(guildReturn(g)).toEqual({ destination: 'mushroom_grotto', floorsCleared: 10, deepest: 10, timeAwayMin: 12 * GUILD.floorMs / 60_000, stop: 'done',
+    expect(guildReturn(g)).toEqual({ destination: 'mushroom_grotto', floorsCleared: 10, deepest: 10, timeAwayMin: 10 * GUILD.floorMs / 60_000, stop: 'done',
       loot: [{ id: 'thread', name: 'thread', count: 1 }], gold: g.lastReport!.loot.gold, xp: GUILD.xpPerFloor * 10, levelUps: g.lastReport!.levelUps, note: 'Cleric: Healed.' });
   });
 });

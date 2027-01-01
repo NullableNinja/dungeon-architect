@@ -5,5 +5,4 @@ export { revenue, revenueNum, revenueRate } from './revenue';
 export { WelcomeBack, duration } from './WelcomeBack';
 export { awayFromSim, milestonesCrossed, type AwayView } from './model';
 export { BEAT_MS } from './District';
-// H1 fh-h1-018: the same seam on the real engine (src/enterprise/engine).
-export { awayFromEngine, engineActions, fromEngine } from './engineModel';
+export { fromEngine, engineActions, awayFromEngine } from './engineModel';

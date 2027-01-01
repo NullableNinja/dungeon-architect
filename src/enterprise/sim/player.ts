@@ -9,8 +9,22 @@
  */
 import {
   ENTERPRISE, advance, batchPay, businessIds, cycleAt, def, freshEnterprise, hireSupervisor, investorOffer, levelsPrice,
-  restartWithInvestors, runRate, startBatch, buyLevels, type EnterpriseState,
+  restartWithInvestors, runRate, startBatch, buyLevels, type EnterpriseState, type Result,
 } from './economy';
+
+/**
+ * How the player's choices and the passing of time reach the game. The default is the economy itself; a test can pass
+ * the engine's wall-clock layer instead (src/enterprise/sim/engine-pacing.test.ts), so the same player drives both.
+ */
+export interface Driver {
+  tap(s: EnterpriseState, id: string): Result;
+  buyOne(s: EnterpriseState, id: string): Result;
+  hire(s: EnterpriseState, id: string): Result;
+  advance(s: EnterpriseState, seconds: number): EnterpriseState;
+}
+export const ECONOMY: Driver = {
+  tap: startBatch, buyOne: (s, id) => buyLevels(s, id, 1), hire: hireSupervisor, advance: (s, seconds) => advance(s, seconds).state,
+};
 
 export interface PlayerStyle {
   attention: number; patience: number;
@@ -55,9 +69,9 @@ function options(s: EnterpriseState, p: PlayerStyle): Option[] {
 }
 
 /** One look: tap idle businesses, then buy by payback. */
-export function look(s0: EnterpriseState, p: PlayerStyle, log?: (e: string, s: EnterpriseState) => void): EnterpriseState {
+export function look(s0: EnterpriseState, p: PlayerStyle, log?: (e: string, s: EnterpriseState) => void, d: Driver = ECONOMY): EnterpriseState {
   let s = s0;
-  for (const id of businessIds()) { const o = s.ops[id]!; if (o.level > 0 && !o.auto && !o.running) { const r = startBatch(s, id); if (r.ok) s = r.state; } }
+  for (const id of businessIds()) { const o = s.ops[id]!; if (o.level > 0 && !o.auto && !o.running) { const r = d.tap(s, id); if (r.ok) s = r.state; } }
   for (let guard = 0; guard < 400; guard++) {
     const opts = options(s, p);
     if (!opts.length) break;
@@ -65,12 +79,12 @@ export function look(s0: EnterpriseState, p: PlayerStyle, log?: (e: string, s: E
     const best = Math.min(...opts.map(pay));
     const pick = opts.filter(x => x.price <= s.cash && pay(x) <= best * p.patience).sort((a, b) => pay(a) - pay(b))[0];
     if (!pick) break;
-    const r = pick.kind === 'supervisor' ? hireSupervisor(s, pick.id) : buyLevels(s, pick.id, 1);
+    const r = pick.kind === 'supervisor' ? d.hire(s, pick.id) : d.buyOne(s, pick.id);
     if (!r.ok) break;
     const was = s; s = r.state;
     if (log && (pick.kind === 'supervisor' || was.ops[pick.id]!.level === 0)) log(pick.kind === 'supervisor' ? `supervisor:${pick.id}` : `open:${pick.id}`, s);
     // A business just opened starts producing on this look.
-    if (pick.kind === 'level' && was.ops[pick.id]!.level === 0) { const t = startBatch(s, pick.id); if (t.ok) s = t.state; }
+    if (pick.kind === 'level' && was.ops[pick.id]!.level === 0) { const t = d.tap(s, pick.id); if (t.ok) s = t.state; }
   }
   return s;
 }
@@ -108,7 +122,8 @@ export interface LoopResult {
 /** Play one run from `start` until a restart pays (or `maxSeconds`). */
 /** When the player accepts: 'double' (the offer at least doubles profits) or 'pays' (restartPays over `horizon`). */
 export type RestartRule = 'double' | 'pays';
-export function playLoop(start: EnterpriseState, p: PlayerStyle = ACTIVE, opts: { checkEvery?: number; maxSeconds?: number; horizon?: number; curveAt?: number[]; rule?: RestartRule } = {}): LoopResult {
+export function playLoop(start: EnterpriseState, p: PlayerStyle = ACTIVE, opts: { checkEvery?: number; maxSeconds?: number; horizon?: number; curveAt?: number[]; rule?: RestartRule; driver?: Driver } = {}): LoopResult {
+  const d = opts.driver ?? ECONOMY;
   const checkEvery = opts.checkEvery ?? 300, maxSeconds = opts.maxSeconds ?? 4 * 3600, horizon = opts.horizon ?? 1800;
   const curveAt = opts.curveAt ?? [60, 120, 300, 600, 900, 1800, 2700, 3600, 5400];
   const events: Record<string, number> = {};
@@ -120,7 +135,7 @@ export function playLoop(start: EnterpriseState, p: PlayerStyle = ACTIVE, opts: 
     if (m > maxSeconds) break;
     // Play to the mark in looks, logging events at their look time.
     const steps = Math.round((m - t) / p.attention);
-    for (let i = 0; i < steps; i++) { s = look(s, p, log); s = advance(s, p.attention).state; t += p.attention; if (firstOfferAt === null && investorOffer(s).gain > 0) firstOfferAt = t; }
+    for (let i = 0; i < steps; i++) { s = look(s, p, log, d); s = d.advance(s, p.attention); t += p.attention; if (firstOfferAt === null && investorOffer(s).gain > 0) firstOfferAt = t; }
     t = m;
     if (curveAt.includes(m)) curve.push({ t: m, rate: totalRate(s, p), earned: s.earned, cash: s.cash });
     const offer = investorOffer(s);

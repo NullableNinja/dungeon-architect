@@ -52,6 +52,8 @@ export interface Sortie {
   /** Redeploys so far (seeds differ per run). */
   runs: number;
   floorsCleared: number; deepest: number;
+  /** Floors fought and route clears this sortie (L-03, L-07). */
+  fought: number; clears: number;
   loot: { gold: number; materials: Record<string, number> };
   note?: string;
   log: string[];
