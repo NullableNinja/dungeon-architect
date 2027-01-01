@@ -5,7 +5,8 @@ import { newProfile, settle, SHIFT_KEY } from '../engine/save';
 import type { ShiftState } from '../engine/types';
 import { placeholderCombat } from './combat';
 import { isFork, SCENARIOS } from './lab';
-import { crewFor, maxHpAt, xpToNext } from './roster';
+import { crewFor, xpToNext } from './roster';
+import { crewMaxHp } from '../combat';
 import { apply, bank, gameStep, loadProfile, loadShift, saveShift, startShift, waitMs, type Action, type KV } from './store';
 
 const memKV = (): KV & { map: Map<string, string> } => { const map = new Map<string, string>(); return { map, getItem: k => map.get(k) ?? null, setItem: (k, v) => { map.set(k, v); }, removeItem: k => { map.delete(k); } }; };
@@ -69,12 +70,12 @@ describe('saves: after every transition, resume exactly, bank once', () => {
 });
 
 describe('prep: the starter roster at its banked levels', () => {
-  it('commander first, levels from banked XP, the recruit HP rule', () => {
+  it('commander first, levels from banked XP, production HP (one scale)', () => {
     const p = { ...newProfile(), xp: { slime_intern: 30 } };
     const crew = crewFor(p, 'slime_intern', ['goblin_grunt', 'imp_marketing']);
     expect(crew.map(c => c.kind)).toEqual(['slime_intern', 'goblin_grunt', 'imp_marketing']);
-    expect(crew[0]).toMatchObject({ id: 'c0', level: 3, maxHp: maxHpAt(3) });
-    expect(crew[1]).toMatchObject({ level: 1, maxHp: maxHpAt(1) });
+    expect(crew[0]).toMatchObject({ id: 'c0', level: 3, maxHp: crewMaxHp('slime_intern', 3) });
+    expect(crew[1]).toMatchObject({ level: 1, maxHp: crewMaxHp('goblin_grunt', 1) });
     expect(xpToNext(p, 'slime_intern')).toEqual([0, 30]);
     expect(xpToNext(p, 'goblin_grunt')).toEqual([0, 10]);
   });

@@ -6,6 +6,7 @@
 import { levelFromXp, type ShiftProfile } from '../engine/save';
 import type { CrewMember } from '../engine/types';
 import { kindName } from './names';
+import { crewMaxHp } from '../combat';
 
 export interface StarterMonster { kind: string; name: string; role: string }
 const ROLES: readonly (readonly [string, string])[] = [
@@ -25,5 +26,5 @@ export function xpToNext(p: ShiftProfile, kind: string): [number, number] {
 }
 /** The crew a shift starts with: the commander first, then the companions, at their banked levels. */
 export function crewFor(p: ShiftProfile, commander: string, companions: readonly string[]): Omit<CrewMember, 'hp' | 'energy'>[] {
-  return [commander, ...companions].map((kind, i) => { const level = levelOf(p, kind); return { id: `c${i}`, kind, level, maxHp: maxHpAt(level) }; });
+  return [commander, ...companions].map((kind, i) => { const level = levelOf(p, kind); return { id: `c${i}`, kind, level, maxHp: crewMaxHp(kind, level) }; });
 }

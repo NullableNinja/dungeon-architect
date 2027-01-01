@@ -51,7 +51,7 @@ export function ForkPanel({ state: s, onChoose }: { state: ShiftState; onChoose:
   const p = s.phase as Extract<Phase, { t: 'fork' }>;
   return <section className="sh-choice" aria-labelledby="sh-fork-h" data-fork={p.at}>
     <h2 id="sh-fork-h">Rolled {p.roll} · {p.stepsLeft} step{p.stepsLeft === 1 ? '' : 's'} left: pick a path</h2>
-    <div className="sh-cards">{p.landings.map((at, i) => <button key={at} type="button" className="sh-card" data-branch={i} onClick={() => onChoose(i)}>
+    <div className="sh-cards">{p.landings.map((at, i) => <button key={i} type="button" className="sh-card" data-branch={i} onClick={() => onChoose(i)}>
       <b>Path {'AB'[i]}</b><span>Lands on {TILE_NAME[tileAt(s, at)]}</span></button>)}</div>
   </section>;
 }
