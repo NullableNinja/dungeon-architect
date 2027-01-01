@@ -118,7 +118,7 @@ describe('invasion pacing on the stage (Q3: 4×, about 12 s, Finish)', () => {
     render(<BattleStage battle={BATTLE} kind="invasion" title="x" speed={4} onDone={() => {}} />);
     expect(chip().textContent).toBe('4×'); // follows the shell's speed
   });
-  it('a 44-beat invasion plays in about 12 s at 1× with summary beats, and the same fight elsewhere keeps every beat', () => {
+  it('a 44-beat invasion plays in about 12 s at 1× with summary beats, and a raid keeps every beat', () => {
     vi.useFakeTimers();
     const b = longFight();
     render(<BattleStage battle={b} kind="invasion" title="x" onDone={() => {}} />);
@@ -130,9 +130,9 @@ describe('invasion pacing on the stage (Q3: 4×, about 12 s, Finish)', () => {
     expect(host.querySelector('.sh-verdict')!.textContent).toBe('The gate held');
     expect(sawSummary).toBe(true);
     expect(host.querySelector('[data-plate="e2"]')!.getAttribute('aria-label')).toBe('Cleric: 0 of 400 HP');
-    render(<BattleStage battle={b} kind="battle" title="x" onDone={() => {}} />);
+    render(<BattleStage battle={b} kind="raid" title="x" onDone={() => {}} />);
     run(12_000);
-    expect(host.querySelector('.sh-verdict')).toBeNull(); // uncapped outside invasions
+    expect(host.querySelector('.sh-verdict')).toBeNull(); // a raid (the board's skirmish, not a stage fight) stays uncapped
   });
   it('Finish appears once the heroes cannot come back and jumps to the verdict; Skip is there all along', () => {
     vi.useFakeTimers();
