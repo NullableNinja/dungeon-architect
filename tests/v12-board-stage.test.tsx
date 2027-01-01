@@ -87,7 +87,7 @@ describe('the camera (one tilted plane, a projected flat overlay)', () => {
     expect(project(c, 360, 700).k).toBeGreaterThan(1);
     expect(project(c, 360, 300).k).toBeLessThan(1);
     expect(project(c, 360, 300).y).toBeLessThan(170);
-    expect(planeTransform(c)).toBe('translate(195px, 170px) perspective(1100px) rotateX(46deg) scale(0.65) translate(-360px, -500px)');
+    expect(planeTransform(c)).toBe('translate(195px, 170px) rotateX(46deg) scale(0.65) translate(-360px, -500px)');
   });
   it('keeps every slot a 48 px tap target, far rows included', () => {
     for (const shape of ['loop', 'run', 'lanes', 'twin'] as ShapeId[]) {

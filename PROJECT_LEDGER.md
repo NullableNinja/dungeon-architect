@@ -16284,3 +16284,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-v1-s2-087 -->
 ### 20270101-claude-v1-s2-087 — S2 (record only): s2-086's cause was a QA false positive (clipped off-view stops); s2-086 is not needed and stays off v1-ui; the raid stop hit-order thread is closed at 9 of 11,081 (neighbouring stop boxes only)
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). No code. [Work log](worklogs/claude/20270101-claude-v1-s2-087.md).
+
+<!-- change: 20270101-claude-v1-s2-088 -->
+### 20270101-claude-v1-s2-088 — S2: revert s2-086 (the plane's own perspective) on claude/v1-s2; it was not needed (s2-087) and it breaks dungeons-first:153 on the small project (I1)
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-v1-s2-088.md).
