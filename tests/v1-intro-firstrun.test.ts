@@ -75,6 +75,7 @@ describe('no dead ends', () => {
     const c = afterRaid1();
     expect(introBeat(c)).toBe('b4');
     expect(introGoTask(c)?.id).toBe('intro-hire');
+    expect(introGoTask(c)?.go).toEqual({ place: 'hire' }); // the Mixer's Recruit section, not its top (the preview's Expand panel hid the candidates)
     expect(go(c)).toBe('intro-hire');
     // raid 1's statement opens on the Dungeons page, where GO is otherwise Defend: the walkthrough's task still leads
     expect(goTaskOf(c, defendState(c), 0, '2026-12-27', { room: 'dungeons' }).task.id).toBe('intro-hire');
@@ -92,7 +93,7 @@ describe('no dead ends', () => {
     runGoTask(c, pick.task, pick.step, { act: (fn: (x: CompanyState) => CompanyState) => { now = fn(now); }, go: (t: unknown) => { went.push(t); }, onDefend: () => { throw new Error('GO must not start raid 2'); } } as never);
     expect(now.lastOutcome).toBeNull();
     expect(introBeat(introSync(now))).toBe('b4');
-    expect(went).toEqual([{ room: 'crew' }]); // the Monster Mixer
+    expect(went).toEqual([{ room: 'hire' }]); // the Monster Mixer's Recruit section (V04App maps { room: 'hire' })
   });
   it('the Mixer\'s candidates carry their own line; a hire that lands at a desk moves GO on to Might', () => {
     expect(coachMark('b4.recruit')).toMatchObject({ beat: 'b4', target: 'mixer-recruit' });
@@ -151,5 +152,12 @@ describe('the lead\'s audit A26: the Town never hides a building the tour visits
     expect(shown(at(c, 'b8'))).not.toContain('blacksmith');
     const cleared = { ...at(c, 'b9'), dungeons: c.dungeons.map(d => (d.n === 1 ? { ...d, cleared: true } : d)) };
     expect(shown(cleared)).toEqual(expect.arrayContaining(['headoffice', 'blacksmith']));
+  });
+});
+
+describe('round-77 check (free hiring and S7\'s calm raid on in the preview build)', () => {
+  it('the card and fork marks also find the calm raid\'s controls (no card sheet, no fork bar there)', () => {
+    expect(introSelectors(coachMark('b6.card')!.target)).toContain('[data-calm-cards] [data-calm-card]');
+    expect(introSelectors(coachMark('b7.fork')!.target)).toContain('[data-board] button.fork-option');
   });
 });

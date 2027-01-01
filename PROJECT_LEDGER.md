@@ -16223,3 +16223,12 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-v1-s2-083 -->
 ### 20270101-claude-v1-s2-083 — S2 (raid hit order, follow-up to s2-081): the raid's quiet tiles (box with no button) take no taps either; s2-stop-hits counts only covers inside the board (Q3's criterion); M1 board tags carry `data-branch` for K1's shift e2e
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-v1-s2-083.md).
+
+<!-- change: 20270101-claude-v1-e6-054 -->
+### 20270101-claude-v1-e6-054 — three live walkthrough fixes from e6-053 (fix-only, on v1-ui cb40ae2c)
+- Date: 2027-01-01 UTC. Actor: Claude (E6 session), the lead's ruling via I1. The flatHires part stays parked.
+- The fixes:
+  - GO's first hire opens the Mixer's Recruit section;
+  - an earlier due mark's off-screen control scrolls into view once (never a board tile or pop-up);
+  - the card and fork marks find S7's calm raid controls.
+- Evidence: tsc 0; vitest 4671 passed / 0 failed; e2e 393 passed / 42 skipped / 0 failed. [Work log](worklogs/claude/20270101-claude-v1-e6-054.md).
