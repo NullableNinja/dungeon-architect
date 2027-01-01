@@ -16845,3 +16845,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source cf97c1e11a348ad8663dfa0ef2c540cb40b59ec9 (tree e9807aa704580d07491754635d4681d92f54cc9a) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check,  tests ( skipped), phone smoke /. Previous deployment 4b638e37.
 - Milestone: v0.36.14: bug fixes only (boss post tap, raid tap fixes, search and A-Z data, three tutorial fixes); Tommy approved
 - Evidence: [work log](worklogs/claude/20270101-claude-v03614-publish-001.md); live verification follows.
+
+<!-- change: 20270101-claude-fh-publish-005 -->
+### 20270101-claude-fh-publish-005 — /shift/ republished for QA (Expedition shell, prep fix)
+- Date: 2027-01-01 UTC. Actor: Claude (lead). From claude/fh-shift 7b66bd22; shift/ only.
+- Evidence: shift e2e 39/39. [Work log](worklogs/claude/20270101-claude-fh-publish-005.md).
