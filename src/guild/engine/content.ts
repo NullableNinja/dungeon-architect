@@ -5,8 +5,12 @@
 import type { ActionId, Adventurer, Foe, PresetId, Role, Rule } from './types';
 
 export const GUILD = {
-  /** Game time one floor takes (a fight and the walk to the next). */
-  floorMs: 45_000,
+  /** Game time one floor takes (a fight and the walk to the next). L-07: 60 s, so a grotto run takes 10 min. */
+  floorMs: 60_000,
+  /** L-07: a dispatch without a material target comes home within this much game time (min). */
+  maxSortieMin: 60,
+  /** L-03: a repeat without a material target stops after this many route clears. */
+  repeatClears: 8,
   /** The most away time one settlement counts. */
   awayCapHours: 8,
   /** Consecutive wipes on one floor that stop a repeat. */
@@ -94,7 +98,7 @@ const foe = (kind: string, level: number, boss = false): Foe => ({ kind, level, 
 const trio = (pool: string[], floor: number, level: number): Foe[] => [0, 1, 2].map(i => foe(pool[(floor + i) % pool.length]!, level));
 
 /** The grotto's difficulty (tuned with the sim: a fresh party should not clear it every time). */
-export const GROTTO = { base: 2, perFloor: 1, bossLevel: 12 };
+export const GROTTO = { base: 3, perFloor: 1, bossLevel: 12 }; // L-02 (Q2's Guild check): base 2 → 3
 
 export interface RouteDef { id: string; floors: number; material: string; materialPerClear: number; foes: (floor: number) => Foe[]; gold: (floor: number) => number }
 /** Regional routes (DA-042): ten floors and a local boss; the completion material is guaranteed. One to start (M4). */
@@ -111,7 +115,7 @@ export const ENDLESS = {
     const block = Math.floor((f - 1) / 10), pool = POOLS[block % POOLS.length]!, lv = ENDLESS.level(f);
     return f % 10 === 0 ? [foe(BOSSES[block % BOSSES.length]!, lv + 1, true), foe(pool[0]!, lv)] : trio(pool, f, lv);
   },
-  gold: (f: number) => 8 + f * 3,
+  gold: (f: number) => 6 + f * 2, // L-04 (Q2's Guild check): 8 + 3f → 6 + 2f
   /** A boss floor's first-clear prize, paid once. */
   firstClearGold: (f: number) => 50 * f,
 };

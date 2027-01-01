@@ -16830,3 +16830,21 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-015 — S5: invasion length (Q3 M1): 4× speed, about 12 s at 1× (summary beats), Finish once decided, stage text ≥ 12 px; awayFromSim without offlineRate
 - Date: 2027-01-01 UTC. Actor: Claude (S5). One type line in K1's src/shift/ui/store.ts (Speed 1|2|4). tsc 0; vitest 4911 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-015.md).
 
+
+<!-- change: 20270101-claude-fh-h1-022 -->
+### 20270101-claude-fh-h1-022 — M4 Guild: the lead's L-02, L-03, L-04 and L-07 (grotto base 3, untargeted sorties home within the hour or after 8 clears, endless gold 6+2f and opening after the grotto, 60 s floors); S5's stage contract (stage order, a `tactic` tag on every hero action); merge fh-shift 15dd602b
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's rulings (tactics (b) approved) and docs/103 L-02 to L-07, plus S5's contract. On claude/v1-h1.
+- **Merge:**
+  - my src/guild engine files keep my side (fh-shift held my unchanged 9388b31e4 copies);
+  - the owners' files (S5's engineModel.ts and index.ts, K1's store.ts and test) take fh-shift's side;
+  - the ledger is the union of both sides (2351 entries).
+- Q2-102 and Q2-103 are already on fh-shift (`settleAway` is `advance`; `offlineRate` kept for S5).
+- **Engine:**
+  - GROTTO.base 3; ENDLESS.gold 6 + 2f; `endlessOpen`;
+  - `GUILD.floorMs` 60 s, `maxSortieMin` 60, `repeatClears` 8; the sortie adds `fought` and `clears`;
+  - the return time is the last floor's end.
+- **Adapter:** crew units in S5's stage order; `TacticTag { index, action, target }` (S2's ids) on every hero action, and on ability events.
+- The new src/guild/vocab.ts is shared by views.ts and combat.ts. `destinationsOf` hides endless until it is open.
+- The L-03/L-07 interplay is flagged in docs/106.
+- Evidence: tsc 0; src/guild 47 passed (new: the L-03/L-04/L-07 test and S5's contract test); `GUILD_SIM=1`; full vitest 4931 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-022.md).
+

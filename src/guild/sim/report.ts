@@ -9,7 +9,8 @@ import type { GuildState, RouteRef } from '../engine/types';
 import { guildCombatPort, heroMaxHp } from '../combat';
 
 const party = (seed: string, level = 1): GuildState => {
-  const g = setParty(newGuild(0, seed), ['r0', 'r1', 'r2', 'r3']);
+  const g0 = setParty(newGuild(0, seed), ['r0', 'r1', 'r2', 'r3']);
+  const g = { ...g0, records: { ...g0.records, firstClears: ['mushroom_grotto:clear'] } }; // the endless column measures depth, so it is open
   return { ...g, roster: g.roster.map(r => ({ ...r, level })) };
 };
 /** One sortie with `once` from the start: the report. */
