@@ -31,6 +31,7 @@ import { DieIcon } from '../kit';
 import { UiIcon } from '../art';
 import { TOWN_TAB_ICON } from '../Navigation';
 import { overlaySurfaceUp, runOverlayPrimary, useOverlayPrimary, type OverlayPrimary } from './overlayPrimary'; // H1 h1-038, h1-042
+import { REQUEST_MS, useGoCardRequest, type GoCardMode } from './goCardStore'; // H1 h1-059 (redesign C): the Today list opens GO's card
 import './v2-gobar.css';
 
 /** The one next task GO names and runs. */
@@ -202,6 +203,12 @@ export interface GoBarProps {
   townDot?: string;
   /** Render in place instead of in a portal (static-markup tests). */
   inline?: boolean;
+  /**
+   * H1 h1-059 (redesign C step 1, behind `redesignC`): GO's hold card ("why + alternatives", ./GoHoldCard) in place of
+   * the long-press list. While held, GO reads "Release to do it": releasing on GO does the task; sliding off first keeps
+   * the card open, so an alternative can be tapped. The Today list opens it too (`openGoCard`).
+   */
+  card?: (mode: GoCardMode, close: () => void) => ReactNode;
 }
 
 /** Marks the document while the bar is up, so sheets and full screens stop above it (v2-gobar.css). */
@@ -224,7 +231,7 @@ function useSlimMark(slim: boolean) {
   }, [slim]);
 }
 
-export function GoBar({ task, onGo, list, onPick, canBack, onBack, onTown, atTown, townDot, inline }: GoBarProps) {
+export function GoBar({ task, onGo, list, onPick, canBack, onBack, onTown, atTown, townDot, inline, card }: GoBarProps) {
   useGoBarMark();
   useSlimMark(task.id === 'in-raid');
   useEffect(() => { publishGoTask(task); }, [task]); // one red primary per screen: pages compare with GO's task
@@ -233,7 +240,17 @@ export function GoBar({ task, onGo, list, onPick, canBack, onBack, onTown, atTow
   const menuId = useId();
   const [open, setOpen] = useState(false);
   const hold = useRef<{ t: number; fired: boolean } | null>(null);
-  const canList = !!list && list.length > 1 && !!onPick;
+  const [mode, setMode] = useState<GoCardMode>('why');
+  const [holding, setHolding] = useState(false);
+  const canList = !!card || (!!list && list.length > 1 && !!onPick);
+  const request = useGoCardRequest(); // H1 h1-059: the Today list's GO row and "See all"
+  const seen = useRef(request?.n ?? 0);
+  useEffect(() => {
+    if (!request || request.n === seen.current || !card) return; // no card yet (a sheet closing): the request waits
+    seen.current = request.n;
+    if (Date.now() - request.at > REQUEST_MS) return; // too late: never open out of the blue
+    setMode(request.mode); setOpen(true);
+  }, [request, card]);
   useBack(open, () => setOpen(false)); // Back and Escape close the list first
   useEffect(() => () => { if (hold.current) window.clearTimeout(hold.current.t); }, []);
   const navRef = useRef<HTMLElement>(null);
@@ -247,32 +264,42 @@ export function GoBar({ task, onGo, list, onPick, canBack, onBack, onTown, atTow
     if (!canList) return;
     if (hold.current) window.clearTimeout(hold.current.t);
     const h = { t: 0, fired: false };
-    h.t = window.setTimeout(() => { h.fired = true; haptic('tick'); setOpen(true); }, HOLD_MS);
+    h.t = window.setTimeout(() => { h.fired = true; haptic('tick'); setMode('why'); setHolding(!!card); setOpen(true); }, HOLD_MS);
     hold.current = h;
   };
-  const endHold = () => { if (hold.current && !hold.current.fired) { window.clearTimeout(hold.current.t); hold.current = null; } };
+  const endHold = () => { setHolding(false); if (hold.current && !hold.current.fired) { window.clearTimeout(hold.current.t); hold.current = null; } };
   const bar: ReactNode = <nav ref={navRef} className={`k-gobar${task.id === 'in-raid' ? ' is-raid' : ''}`} aria-label="Main" data-gobar data-focus-keep>
     <button type="button" className="k-gobar-btn k-gobar-back ds-press" aria-disabled={!canBack || undefined}
       onClick={e => { if (!canBack) { nope(e.currentTarget); return; } onBack(); }}>
       <Icon name="back" /><span>Back</span>
     </button>
-    {open && canList && <div className="k-gobar-more" id={menuId} role="menu" aria-label="Next tasks">
+    {open && card && <div className="k-gobar-more k-gobar-card" id={menuId} role="dialog" aria-label="Why GO, and what else">{card(mode, () => setOpen(false))}</div>}
+    {open && canList && !card && <div className="k-gobar-more" id={menuId} role="menu" aria-label="Next tasks">
       <b className="k-gobar-more-head" aria-hidden="true">Next up</b>
       {list!.map((t, i) => <button key={t.id} type="button" role="menuitem" className="k-gobar-more-row ds-press" data-go-row={t.id} aria-disabled={t.disabled || undefined}
         onClick={e => { if (t.disabled) { nope(e.currentTarget); return; } setOpen(false); onPick!(i); }}><span>{i + 1}</span>{t.text}</button>)}
     </div>}
     <button type="button" className="k-gobar-btn k-gobar-go ds-press" data-go={task.id} aria-disabled={task.disabled || undefined} aria-describedby={lineId}
-      aria-haspopup={canList ? 'menu' : undefined} aria-expanded={canList ? open : undefined} aria-controls={open ? menuId : undefined}
+      aria-haspopup={card ? 'dialog' : canList ? 'menu' : undefined} aria-expanded={canList ? open : undefined} aria-controls={open ? menuId : undefined}
       onPointerDown={startHold} onPointerUp={endHold} onPointerLeave={endHold} onPointerCancel={endHold}
       onContextMenu={e => { if (!canList) return; e.preventDefault(); endHold(); setOpen(o => !o); }}
       onClick={e => {
-        if (hold.current?.fired) { hold.current = null; return; } // the press opened the list: the release is not a tap
+        if (hold.current?.fired) { // the press opened the list: the release is not a tap
+          hold.current = null;
+          if (!card) return;
+          // H1 h1-059: the card's "Release to do it". Released on GO, GO does its task; released off it (a touch keeps
+          // its target, so the release point decides), the card stays open for an alternative.
+          const r = e.currentTarget.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+          setOpen(false);
+          if (task.disabled) { nope(e.currentTarget); return; } haptic('medium', e.currentTarget); onGo(); return;
+        }
         hold.current = null;
         if (task.disabled) { nope(e.currentTarget); return; } haptic('medium', e.currentTarget); onGo();
       }}>
       {task.id === 'defend' || task.id === 'resume-raid' ? <DieIcon /> : null}
       <b>GO</b>
-      <small id={lineId}>{task.text}</small>
+      <small id={lineId}>{holding && card ? 'Release to do it' : task.text}</small>
     </button>
     <button type="button" className="k-gobar-btn k-gobar-town ds-press" aria-current={atTown ? 'page' : undefined}
       aria-label={townDot ? `Town, ${townDot}` : undefined} onClick={onTown}>

@@ -109,7 +109,7 @@ function lostContext(c: CompanyState): string | undefined {
  * Promotion is the one thing players wait on without a reason shown (help audit: the HQ dot nobody explained). I1 (C7):
  * the lock / progress form, "Promotion · Might 60 of 70" with a bar, never a truncated sentence.
  */
-function promotionWaiting(c: CompanyState): Waiting | null {
+export function promotionWaiting(c: CompanyState): Waiting | null {
   if (c.rank >= MAX_RANK) return null;
   const cap = rankCap(c.rank);
   if (!canPromote(c.attributes, c.rank)) {

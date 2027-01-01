@@ -21,6 +21,8 @@ import { introActive, introAllows, introBeat } from '../../engine/intro/progress
 import { INTRO_SKIP_EVENT, SKIP_COPY, TOUR_STEP, TOUR_STEPS } from '../../engine/intro/layerCopy'; // E6 (audit A05): Skip tour lives here
 import { whatNext, type WhatNext } from './whatNext';
 import type { HelpMenuProps } from './HelpMenu';
+import { featureOn } from '../../engine/features';
+import { openGoCard } from '../shell/goCardStore'; // H1 h1-059 (redesign C): GO is the one advisor
 import './hub.css';
 
 /** The sheet's lower half (./HubMore): search results, quick settings and the help rows. */
@@ -56,7 +58,11 @@ export function HelpHub(p: HelpMenuProps & { onClose: () => void; onMoved: () =>
       <input ref={input} type="search" placeholder="Find a room or a rule" aria-label="Find a room or a rule" value={q} onChange={e => setQ(e.target.value)} data-help-search />
     </label>
     {!q.trim() && note && <p className="hh-note" data-strength-note>{note.line}</p>}
-    {!q.trim() && showNext && <NextCard answer={answer} onRun={run} />}
+    {/* H1 h1-059 (redesign C step 1, docs/98): GO is the single advisor; the Menu points at it instead of answering again. */}
+    {!q.trim() && showNext && (featureOn('redesignC')
+      ? <button type="button" className="hh-more-row ds-press" data-next-go-card onClick={() => { play('tap'); p.onClose(); openGoCard('why'); }}>
+        <span><b>What should I do next?</b><small>GO knows. Hold GO for why, and two other things worth doing.</small></span><Icon name="next" /></button>
+      : <NextCard answer={answer} onRun={run} />)}
     {!q.trim() && introActive(p.company) && <TourRow company={p.company} onSkip={() => { p.onClose(); window.dispatchEvent(new Event(INTRO_SKIP_EVENT)); }} />}
     <Suspense fallback={null}>
       <HubMoreLazy company={p.company} q={q} quick={p.quick} onQuick={p.onQuick} onGo={t => { p.onClose(); p.go(t); }} onRule={page => { p.onClose(); p.onHandbook(page); }}

@@ -317,6 +317,9 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
 
     <DivisionsHandoff company={c} onOpen={() => setEndless(true)} />
 
+    {/* H1 h1-059 (redesign C step 1, docs/98): GO is the single advisor, so "Next up" goes; the stop cue stays. */}
+    {featureOn('redesignC') ? (next.length === 0 && <p className="hq-note" data-stop-cue="desk"><b>All caught up.</b> While you are away your branches fill up for {trayMin} min, then wait. A good place to stop.</p>)
+    : <>
     <section className="hq-tray" aria-labelledby="hq-next-h" data-next-up data-tray-count={next.length}>
       <div className="hq-tray-head"><h2 id="hq-next-h">Next up</h2></div>
       {next.length ? <ul className="hq-tray-list">{next.map(s => <li key={s.id} data-next-row={s.id}>
@@ -328,6 +331,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
         }}>Go</button></li>)}</ul>
         : <p className="hq-note" data-stop-cue="desk"><b>All caught up.</b> While you are away your branches fill up for {trayMin} min, then wait. A good place to stop.</p>}
     </section>
+    </>}
     {after}
 
     {/* until their buildings take them (Tavern, Notice Board, Blacksmith, Dungeons): one row of chips, never stacked cards */}

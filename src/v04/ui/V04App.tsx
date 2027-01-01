@@ -27,6 +27,7 @@ import { explainerDue, nextExplainer } from './help/seen';
 import { CHESTS, chestPrice } from '../engine/treasury';
 import { backStack, useBack } from './nav';
 import { GoBar, GoBarSpacer, goList, runGoTask, useGoTask } from './shell/GoBar'; // K1: the case study's ‹ Back · GO · Town bar, the only bar
+import { GoHoldCard } from './shell/GoHoldCard'; // H1 h1-059 (redesign C): GO held, why + alternatives
 // v0.10 navigation (docs/42_NAVIGATION.md): rooms, the Defend button, Company HQ, focus management
 import { EverythingIndex, RoomBack, RoomHeader } from './Navigation';
 import { hqGroups, isTabRoot, PARENT, roomOf, targetOfTab, targetOfWhere, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
@@ -623,8 +624,13 @@ export function V04App() {
   // H1 h1-031: GO's Collect all while the away sheet is up banks the haul and closes the sheet (as its own button).
   const goHandlers = { act, go, onDefend: defend, onFix: fix, onCollect: () => { act(c => collectAll(c, Date.now()), 'coin'); closeAwayAndFile(); } };
   const goRows = goTask ? goList(goTask) : [];
+  // H1 h1-059 (redesign C step 1): GO is the one advisor; held, it shows why, the odds change and two alternatives. Not
+  // while GO mirrors a sheet or a raid (its task is that surface's own).
+  const cardOk = !!goTask && featureOn('redesignC') && !['overlay-primary', 'away-collect', 'away-close', 'in-raid'].includes(goTask.task.id);
+  const goCardEl = cardOk ? (mode: 'why' | 'all', close: () => void) => <GoHoldCard company={company} defend={defendNow} now={clock} today={today} pick={goTask!} mode={mode}
+    onRun={r => { close(); runGoTask(company, r.task, r.step, goHandlers); }} /> : undefined;
   const goBarEl = goTask ? <GoBar key="go-bar" task={goTask.task} onGo={() => runGoTask(company, goTask.task, goTask.step, goHandlers)}
-    list={goRows.map(r => r.task)} onPick={i => { const r = goRows[i]; if (r) runGoTask(company, r.task, r.step, goHandlers); }}
+    list={goRows.map(r => r.task)} onPick={i => { const r = goRows[i]; if (r) runGoTask(company, r.task, r.step, goHandlers); }} card={goCardEl}
     canBack={room !== 'town' || raidMode || drawerOpen} onBack={() => { play('tap'); backStack.pop(); }} onTown={toTown}
     atTown={room === 'town' && !raidMode && !drawerOpen} townDot={marks.hire ? 'a free hire' : undefined} /> : null;
   // Package D §10: the frequent free jobs (collect, post idle staff, a free hire, the Briefing) are the HQ desk's in-tray.

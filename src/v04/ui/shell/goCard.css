@@ -1,0 +1,19 @@
+/* H1 h1-059 (redesign C step 1): GO's hold card, in the long-press slot above the bar (.k-gobar-more's place). */
+.k-gobar-card { gap: 6px; padding: 12px; max-height: min(70vh, 520px); overflow-y: auto; }
+.k-gocard { display: grid; gap: 6px; }
+.k-gocard-k, .k-gocard-h { font: 800 var(--t-caption)/1.2 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--v9-ink-3); }
+.k-gocard-h { margin-top: 4px; }
+.k-gocard-t { font: 800 var(--t-body)/1.25 var(--f-body); color: var(--ink-strong); }
+.k-gocard-why { margin: 0; font: 500 var(--t-small)/1.35 var(--f-body); color: var(--v9-ink-2); }
+.k-gocard-odds { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding: 8px 10px; border-radius: 8px; background: var(--v9-page); }
+.k-gocard-odds-k { font: 700 var(--t-small)/1.2 var(--f-body); color: var(--v9-ink-3); }
+.k-gocard-was { font: 600 var(--t-small)/1.2 var(--f-body); color: var(--v9-ink-3); }
+.k-gocard-now { font: 800 var(--t-small)/1.2 var(--f-body); color: var(--ink-strong); }
+.k-gocard-odds small { flex-basis: 100%; font: 500 var(--t-caption)/1.2 var(--f-body); color: var(--v9-ink-3); }
+.k-gocard-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.k-gocard-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 48px; }
+.k-gocard-row { display: grid; gap: 2px; min-width: 0; }
+.k-gocard-row b { font: 700 var(--t-small)/1.25 var(--f-body); }
+.k-gocard-row small { font: 500 var(--t-caption)/1.2 var(--f-body); color: var(--v9-ink-3); }
+.k-gocard-do { min-height: 44px; }
+.k-gocard-wait, .k-gocard-note { margin: 0; font: 500 var(--t-caption)/1.3 var(--f-body); color: var(--v9-ink-3); }

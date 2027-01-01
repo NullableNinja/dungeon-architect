@@ -16108,3 +16108,34 @@ Each commit must include at least one new change marker. Include date/time with 
   - Full vitest with `flatHires: true`: 25 failures, none in H1's files (listed to I1).
   - Gates at P: tsc 0; vitest 4654 passed, 0 failed; LONG_GUARDS 62/62; G3 Q2_BEST_FORWARD with flatHires on 4 passed, 1 todo; e2e 381 passed, 42 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-058.md).
+
+<!-- change: 20261228-claude-h1-059 -->
+### 20261228-claude-h1-059 — HELD, DO NOT MERGE. Redesign C step 1 (H1): GO is the single advisor. A hold card (why, odds before → after, two alternatives), a Today feed for S7, and the Menu's "What next" and Head Office's "Next up" give way. Behind `redesignC` (P)
+- Date: 2026-12-28 UTC (committed 2027-01-01). Actor: Claude (H1), on docs/98 (Tommy approved prototype C; the lead's step 1 for H1).
+- **Status: held, do not merge.** The lead stopped redesign C on 2027-01-01 (Tommy's new direction, PR #179 / DA-055, removes the universal GO and recommended activity). It is committed only so the finished work isn't lost; the lead decides whether it is dropped. I1: merge claude/v1-h1 only up to ddd31b66 (h1-058).
+- Not done, because the work stopped: the card's CSS (goCard.css, 1,720 bytes) is imported with the card in the entry chunk, not `html[data-redesign-c]`-scoped and lazy per the lead's size ruling.
+- The `redesignC: P` switch is S2's s2-075 line from claude/v1-ui 9aa4ac98 (merged here); H1 doesn't add it.
+- engine/advisor.ts (new): what a task does to the next raid's odds, built on the one odds read (`nextRaidOdds`) and its words (`oddsWord`).
+  - `oddsChange`: the frontier's next-raid odds before and after the task's own `apply`. The after-state is cached per (company, task id), so deferred browser reads finish.
+  - `oddsText` ("Even odds 50%"), `changeText`, `gainText` (none for no change), and `lowersDefence`.
+- ui/shell/goAdvice.ts (new), all read off GO's own pick (`goTaskOf`):
+  - `goCard`: GO's task, why, the odds change, two alternatives that never lower the defence, all rows, and the promotion line.
+  - `todayList(c, defend, now, today, max)`: GO's task first (the only GO row), then Defend, then GO's next rows, plus `more`.
+  - `openGoCard` (ui/shell/goCardStore.ts).
+- ui/shell/GoHoldCard.tsx + goCard.css (new): the card. "Do this" buttons are secondary, so GO stays the one red.
+- ui/shell/GoBar.tsx (K1's file, told): optional `card` prop.
+  - A long press opens the card instead of the list, and GO reads "Release to do it".
+  - Released on GO, it does the task. Released off GO (the release point decides, since a touch keeps its target), the card stays open.
+  - The Today list opens it through `openGoCard`; a request waits up to 2 s for the card, e.g. while the Menu closes.
+- ui/V04App.tsx: passes the card when `redesignC` is on and GO isn't mirroring a sheet or a raid.
+- ui/help/HubSheet.tsx (S6's file): with the switch on, "What should I do next?" is one row that opens GO's card.
+- ui/hq/HqDesk.tsx: with the switch on, "Next up" goes; the "good place to stop" note stays when nothing waits.
+- ui/help/whatNext.ts: `promotionWaiting` exported.
+- Deviation from the mock: the band words stay the canonical ones (h1-033: Likely win / Even odds / Long odds), not "Fair/Good". Percentages come from the existing 4-sim read.
+- Evidence:
+  - tests/h1-go-advisor 12/12: the selector; card and Today read GO's pick; GoBar held, released on and off GO, plain tap, openGoCard('all'); Menu and Head Office with the switch on and off.
+  - Preview build at 390×844 and 360×740: the card opens, stays pinned when released off GO, and does GO's task when released on it.
+  - Neighbouring suites (k1-gobar, help-hub, v1-hq-desk, v1-features, h1-go-overlay, hotfix-v031): 100/100.
+  - Gates before the stop: tsc 0; vitest 4665 passed plus the lint fix; live e2e 381 passed, 42 skipped, 0 failed; preview e2e (k1-one-primary, nav-depth, first-session, h1-raid-loop-guard, k1-gobar, town) 56 passed, 4 skipped, 0 failed.
+  - On the v1-ui merge: tsc 0; vitest 4668 passed, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-059.md).
