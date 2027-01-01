@@ -11,7 +11,7 @@ import { choose, newShift, roll, tileAt } from '../../engine/shift';
 import type { ShiftState } from '../../engine/types';
 import { Board } from './Board';
 import { TILE, fitCamera, followCamera, toScreen, worldOf } from './layout';
-import { beatsFor } from './Skirmish';
+import { beatsFor, playOf } from './Skirmish';
 import { setMotionChoice } from '../../../v04/ui/system/feel';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -69,6 +69,14 @@ describe('<Board>', () => {
     reactAct(() => q('[data-node="a3"]')!.click());
     expect(onChoose.mock.calls).toEqual([[1], [0]]);
   });
+  it('the fork tags stay inside the view, whatever side of the screen their landings are on', () => {
+    for (const at of ['F1', 'F2']) {
+      const s = roll({ ...fresh(), at: at === 'F1' ? 'G' : 'r2' }, at === 'F1' ? 5 : 3);
+      if (s.phase.t !== 'fork') continue;
+      draw(s);
+      for (const t of host.querySelectorAll<HTMLElement>('button.sb-tag')) { const x = parseFloat(t.style.left); expect(x).toBeGreaterThanOrEqual(108); expect(x).toBeLessThanOrEqual(390 - 108); }
+    }
+  });
   it('a chosen branch plays its move and then reports onDone("move") (the shell resolves the landing)', async () => {
     const f = roll(fresh(), 5);
     const { onDone } = draw(f);
@@ -90,8 +98,25 @@ describe('<Board>', () => {
 });
 
 describe('the raid skirmish', () => {
+  it('maps the shell\'s StageBattle: each side\'s starting and final HP, one beat per HP change, the winner', () => {
+    const units = [
+      { id: 'c0', side: 'crew' as const, name: 'Grunt', kind: 'goblin_grunt', maxHp: 120, slot: 0 },
+      { id: 'h:0', side: 'enemy' as const, name: 'Rogue', kind: 'rogue', maxHp: 80, slot: 0, look: 'rogue_a' },
+    ];
+    const play = playOf({ units, winner: 'crew', events: [
+      { i: 0, kind: 'start', text: '', hp: [120, 80] },
+      { i: 1, kind: 'damage', text: '', hp: [120, 50] },
+      { i: 2, kind: 'damage', text: '', hp: [100, 50] },
+      { i: 3, kind: 'ko', text: '', hp: [100, -4] },
+    ] });
+    expect(play.won).toBe(true);
+    expect(play.enemies).toEqual([{ kind: 'rogue', look: 'rogue_a' }]);
+    expect(play.crew).toEqual([{ id: 'c0', from: 120, to: 100, max: 120 }]);
+    expect(play.foes).toEqual([{ from: 80, to: 0, max: 80 }]);
+    expect(play.beats).toEqual([{ ms: 1, side: 'foe', i: 0, hp: 50 }, { ms: 2, side: 'crew', i: 0, hp: 100 }, { ms: 3, side: 'foe', i: 0, hp: 0 }]);
+  });
   it('without the fight\'s events, the bars move in three even beats from start to end, inside the skirmish', () => {
-    const beats = beatsFor({ enemies: [{ kind: 'rogue', level: 1 }], won: true, crew: [{ id: 'c0', from: 100, to: 70, max: 120 }], foes: [{ from: 80, to: 0, max: 80 }] }, 2600);
+    const beats = beatsFor({ enemies: [{ kind: 'rogue' }], won: true, crew: [{ id: 'c0', from: 100, to: 70, max: 120 }], foes: [{ from: 80, to: 0, max: 80 }] }, 2600);
     expect(beats.filter(b => b.side === 'foe').map(b => b.hp)).toEqual([53, 27, 0]);
     expect(beats.filter(b => b.side === 'crew').map(b => b.hp)).toEqual([90, 80, 70]);
     expect(Math.max(...beats.map(b => b.ms))).toBeLessThan(2600);

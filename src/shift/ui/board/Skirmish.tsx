@@ -9,13 +9,14 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import type { ClassId } from '../../../v04/engine/types';
 import { CharacterSprite } from '../../../v04/ui/art05';
 import { reducedMotion } from '../../../v04/ui/system/feel';
+import type { StageBattle } from '../stage/types';
 import { TILE, type Pt } from './layout';
 
 /** One hit: after `ms`, side `side`'s member `i` is at `hp`. */
 export interface SkirmishBeat { ms: number; side: 'crew' | 'foe'; i: number; hp: number }
 export interface SkirmishPlay {
-  /** The raiders (hero class ids and levels). */
-  enemies: { kind: string; level: number }[];
+  /** The raiders (hero class ids, and the look the fight gave them). */
+  enemies: { kind: string; look?: string }[];
   /** The crew's HP before and after (by crew order on the board). */
   crew: { id: string; from: number; to: number; max: number }[];
   /** The raiders' HP before and after. */
@@ -23,6 +24,31 @@ export interface SkirmishPlay {
   won: boolean;
   /** The fight's events, in order (optional; the combat adapter's stream). */
   beats?: SkirmishBeat[];
+}
+
+/**
+ * The shell's raid fight (H1's StageBattle: production BattleResult's units and events, every event carrying all units'
+ * HP) as the skirmish's play: each side's starting HP (the first event's, else full), its final HP, and one beat per HP
+ * change, in event order. The stage's own energy and mutation flashes are the full stage's; the board shows the HP.
+ */
+export function playOf(b: StageBattle): SkirmishPlay {
+  const first = b.events[0]?.hp ?? b.units.map(u => u.maxHp), last = b.events.at(-1)?.hp ?? first;
+  const idx = b.units.map((u, i) => ({ u, i }));
+  const crew = idx.filter(x => x.u.side === 'crew'), foes = idx.filter(x => x.u.side === 'enemy');
+  const sideOf = new Map<number, ['crew' | 'foe', number]>();
+  crew.forEach((x, k) => sideOf.set(x.i, ['crew', k])); foes.forEach((x, k) => sideOf.set(x.i, ['foe', k]));
+  const beats: SkirmishBeat[] = [];
+  let prev = first;
+  b.events.forEach((e, n) => {
+    e.hp?.forEach((hp, i) => { if (hp !== prev[i]) { const [side, k] = sideOf.get(i)!; beats.push({ ms: n, side, i: k, hp: Math.max(0, hp) }); } });
+    if (e.hp) prev = e.hp;
+  });
+  return {
+    enemies: foes.map(x => ({ kind: x.u.kind, look: x.u.look })),
+    crew: crew.map(x => ({ id: x.u.id, from: first[x.i] ?? x.u.maxHp, to: Math.max(0, last[x.i] ?? 0), max: x.u.maxHp })),
+    foes: foes.map(x => ({ from: first[x.i] ?? x.u.maxHp, to: Math.max(0, last[x.i] ?? 0), max: x.u.maxHp })),
+    won: b.winner === 'crew', beats,
+  };
 }
 
 /** The skirmish's length at board speed: about 2.6 s at 1×, never under 1.6 s. */
@@ -58,7 +84,7 @@ export function Skirmish({ at, play, speed = 1, onDone }: { at: Pt; play: Skirmi
   return <div className="sb-skirmish" data-skirmish style={{ left: at.x, top: at.y, ['--sb-skirmish-ms' as string]: `${total}ms` } as CSSProperties} aria-hidden="true">
     <div className="sb-foes" style={{ left: TILE * 0.8 }}>
       {play.enemies.map((e, i) => <span key={i} className={`sb-foe${(hp.foe[i] ?? 1) <= 0 ? ' is-down' : ''}`} style={{ ['--sb-i' as string]: i } as CSSProperties}>
-        <CharacterSprite classId={e.kind as ClassId} />
+        <CharacterSprite classId={e.kind as ClassId} look={e.look} />
         <i className="sb-hp is-foe"><i style={{ width: pct(hp.foe[i] ?? 0, play.foes[i]?.max ?? 1) }} /></i>
       </span>)}
     </div>
