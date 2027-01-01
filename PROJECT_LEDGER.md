@@ -16796,3 +16796,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Sim: a fresh party clears the grotto 46% of the time; endless median depth is 16 at level 1 and 23 at level 8.
 - Evidence: tsc 0; src/guild 38 passed, including the new views.test.ts (7), and S2's Guild UI tests unchanged; `GUILD_SIM=1`; full vitest 4905 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-021.md).
 
+
+<!-- change: 20270101-claude-fh-k1-017 -->
+### 20270101-claude-fh-k1-017 — Q3 M1 fixes (offer under the bar, Auto kept across reloads, 12 px strip text, names wrap); district via fromEngine
+- Date: 2027-01-01 UTC. Actor: Claude (K1). Slot clears the sticky controls and a decision scrolls into view; `usePlay` keeps Auto and speed per mode; crew strip text at least 12 px and names wrap; EnterpriseApp reads S5's `fromEngine`. e2e 51/51 with new checks. [Work log](worklogs/claude/20270101-claude-fh-k1-017.md).
+
