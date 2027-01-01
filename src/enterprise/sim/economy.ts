@@ -62,6 +62,11 @@ export const ENTERPRISE = {
   /** Offline (the lead, approved): the online rule for up to this many hours away; manual businesses finish one batch. */
   offlineCapHours: 8,
   /**
+   * Fixed at 1: away time follows the online rule (`advance`), so there is no separate offline rate to tune. Kept only
+   * because S5's away sheet (src/enterprise/ui/model.ts) multiplies its per-business lines by it. Do not change it.
+   */
+  offlineRate: 1,
+  /**
    * Investors (DA-059): the offer counts Revenue earned this run. The first investor comes at `investorAt`; the total a run
    * can attract is floor(investorScale × (earned / investorAt)^investorPower). Each investor adds `investorPct`% to all
    * profits, for good. Spending never lowers the offer.

@@ -209,7 +209,7 @@ function Party({ crew }: { crew: CrewMember[] }) {
 const slot = (j: number, n: number) => (n <= 1 ? 0.6 : -1 + (2 * j) / (n - 1));
 
 /** The paper die: tumbles through faces for its landing time, then rests on the roll. */
-function PaperDie({ value, speed }: { value: number; speed: number }) {
+export function PaperDie({ value, speed }: { value: number; speed: number }) {
   const [face, setFace] = useState(1 + (value % 6));
   useEffect(() => {
     const t = rollTiming(speed);
@@ -235,7 +235,7 @@ function GatePlate({ at, name, heroes, toGate, lap, laps, notes }: { at: Pt; nam
 const INVASION_NAME: Record<string, string> = { novices: 'Novices', organized: 'An organised party', veterans: 'Veterans', elites: 'Elites', legends: 'Legends' };
 
 /** The view's size (the camera's frame), kept current. */
-function useViewSize() {
+export function useViewSize() {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 390, h: 600 });
   useLayoutEffect(() => {

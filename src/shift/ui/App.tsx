@@ -17,6 +17,7 @@ import { crewFor, levelOf, STARTERS, xpToNext } from './roster';
 import { apply, bank, clearShift, gameStep, loadProfile, resumeShift, saveShift, startShift, waitMs, type Action, type KV, type Speed } from './store';
 import { CrewStrip, GateNote } from './views';
 import { Board } from './board/Board';
+import { threatChoices, withThreat } from '../engine/shift';
 import { announcement, FOCUS_DECISION, FOCUS_FALLBACK } from './a11y';
 import './shift.css';
 
@@ -28,7 +29,7 @@ const RAID_SAFETY_MS = 9000;
 const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const labAllowed = (): boolean => import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).has('lab');
 
-export function App() {
+export function App({ onHome }: { onHome?: () => void } = {}) {
   const [profile, setProfile] = useState<ShiftProfile>(() => loadProfile(kv));
   // A save that can't be resumed opens prep with a one-line note (and is cleared below), never a crash.
   const [resumed] = useState(() => resumeShift(kv));
@@ -103,11 +104,12 @@ export function App() {
   }, [seq, shift?.phase.t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (lab) return <LabScreen onPick={s => { commit(s); setLab(false); }} onClose={() => setLab(false)} />;
-  if (!shift) return <PrepScreen profile={profile} note={resumeNote ? "Couldn't resume your last shift, so this one starts fresh." : null} onStart={(commander, companions) => { setResumeNote(false); commit(startShift(crewFor(profile, commander, companions), `${Date.now().toString(36)}`)); }} />;
+  if (!shift) return <PrepScreen profile={profile} onHome={onHome} note={resumeNote ? "Couldn't resume your last shift, so this one starts fresh." : null} onStart={(commander, companions, threat) => { setResumeNote(false); commit(startShift(crewFor(profile, commander, companions), `${Date.now().toString(36)}`, withThreat(profile, threat))); }} />;
   const p = shift.phase;
   return <main ref={mainRef} className="sh-app" data-phase={p.t} data-seq={shift.seq}>
     <header className="sh-top">
-      <b>Lap {Math.min(shift.lap + 1, 5)} of 5</b><span>{shift.earned.gold} Gold · {shift.earned.ore} ore</span>
+      <b>Lap {Math.min(shift.lap + 1, 5)} of 5{shift.threat ? ` · Threat ${shift.threat}` : ''}</b><span>{shift.earned.gold} Gold · {shift.earned.ore} ore</span>
+      {onHome && <button type="button" className="sh-link" data-modes onClick={onHome}>Modes</button>}
     </header>
     {/* A fight takes the screen: the stage shows the crew itself, so the board and strip step aside until it ends. */}
     {!invading && p.t !== 'report' && <Board state={shift} speed={speed} skirmish={p.t === 'battle' && p.kind === 'raid' ? stagePlan?.stage ?? null : null}
@@ -133,10 +135,14 @@ export function App() {
 }
 
 /** Prep: a commander and two companions from the starter roster, each at its banked level. */
-function PrepScreen({ profile, note = null, onStart }: { profile: ShiftProfile; note?: string | null; onStart: (commander: string, companions: string[]) => void }) {
+function PrepScreen({ profile, note = null, onHome, onStart }: { profile: ShiftProfile; note?: string | null; onHome?: () => void; onStart: (commander: string, companions: string[], threat: number) => void }) {
   const [picked, setPicked] = useState<string[]>(() => STARTERS.slice(0, 3).map(m => m.kind));
   const toggle = (kind: string) => setPicked(cur => cur.includes(kind) ? cur.filter(k => k !== kind) : cur.length < 3 ? [...cur, kind] : cur);
   const lead = (kind: string) => setPicked(cur => [kind, ...cur.filter(k => k !== kind)]);
+  // L-01 (docs/103): any threat reached so far; the highest by default. Each threat adds a level to the invaders and
+  // raiders and 20% to treasure and the clear.
+  const threats = threatChoices(profile);
+  const [threat, setThreat] = useState(threats[threats.length - 1] ?? 0);
   // Back from a report (or on open): the keyboard starts on Start, the crew already chosen.
   const start = useRef<HTMLButtonElement>(null);
   useEffect(() => { const a = document.activeElement; if (!a || a === document.body) start.current?.focus({ preventScroll: true }); }, []);
@@ -144,12 +150,18 @@ function PrepScreen({ profile, note = null, onStart }: { profile: ShiftProfile; 
     <header className="sh-top"><b>Choose your crew</b><span>{profile.gold} Gold banked</span></header>
     {note && <p className="sh-line sh-note" role="status" data-resume-note>{note}</p>}
     <p className="sh-line">A commander and two companions. Tap to choose; the first chosen leads.</p>
-    <ul className="sh-roster">{STARTERS.map(m => { const i = picked.indexOf(m.kind); const [have, need] = xpToNext(profile, m.kind);
+    <section className="sh-threat" aria-labelledby="sh-threat-h" data-threat-pick>
+      <h2 id="sh-threat-h" className="sh-threat-h">Threat {threat}</h2>
+      <p className="sh-line">{threats.length > 1 ? `Invaders +${threat} level${threat === 1 ? '' : 's'}, treasure and the clear +${threat * 20}%. Clear a shift to raise the highest.` : 'Clear a shift to unlock threat 1: tougher invaders, bigger rewards.'}</p>
+      {threats.length > 1 && <div className="sh-threat-row" role="group" aria-label="Threat level">{threats.map(t => <button key={t} type="button" className={`sh-toggle${t === threat ? ' is-on' : ''}`} aria-pressed={t === threat} data-threat={t} onClick={() => setThreat(t)}>{t}</button>)}</div>}
+    </section>
+    <ul className="sh-picks">{STARTERS.map(m => { const i = picked.indexOf(m.kind); const [have, need] = xpToNext(profile, m.kind);
       return <li key={m.kind}><button type="button" className={`sh-card${i >= 0 ? ' is-picked' : ''}`} aria-pressed={i >= 0} data-monster={m.kind} onClick={() => toggle(m.kind)} onDoubleClick={() => lead(m.kind)}>
         <b>{m.name}{i === 0 ? ' · Commander' : i > 0 ? ' · Companion' : ''}</b><span>Lv {levelOf(profile, m.kind)} · {m.role}</span>
         <span className="sh-hp" aria-hidden="true"><i style={{ width: `${Math.round(100 * have / need)}%` }} /></span>
       </button>{i > 0 && <button type="button" className="sh-link" onClick={() => lead(m.kind)}>Make commander</button>}</li>; })}</ul>
-    <footer className="sh-controls"><button ref={start} type="button" className="sh-primary" data-start disabled={picked.length !== 3} onClick={() => onStart(picked[0] ?? STARTERS[0]!.kind, picked.slice(1))}>Start the shift</button></footer>
+    <footer className="sh-controls"><button ref={start} type="button" className="sh-primary" data-start disabled={picked.length !== 3} onClick={() => onStart(picked[0] ?? STARTERS[0]!.kind, picked.slice(1), threat)}>Start the shift</button>
+      {onHome && <button type="button" className="sh-link" data-modes onClick={onHome}>Modes</button>}</footer>
   </main>;
 }
 
@@ -160,6 +172,6 @@ function LabScreen({ onPick, onClose }: { onPick: (s: ShiftState) => void; onClo
   useEffect(() => first.current?.focus(), []);
   return <main className="sh-app" data-screen="lab">
     <header className="sh-top"><b>Test Lab</b><button type="button" className="sh-link" onClick={onClose}>Close</button></header>
-    <ul className="sh-roster">{list.map((sc, i) => <li key={sc.id}><button ref={i === 0 ? first : undefined} type="button" className="sh-card" data-scenario={sc.id} onClick={() => onPick(sc.build())}><b>{sc.name}</b></button></li>)}</ul>
+    <ul className="sh-picks">{list.map((sc, i) => <li key={sc.id}><button ref={i === 0 ? first : undefined} type="button" className="sh-card" data-scenario={sc.id} onClick={() => onPick(sc.build())}><b>{sc.name}</b></button></li>)}</ul>
   </main>;
 }

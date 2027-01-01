@@ -25,7 +25,7 @@ const focused = page => page.evaluate(() => {
 test('a whole shift by keyboard: focus follows each phase, one line says each step, reduced motion resolves at once', async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto('./');
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('da:shift:mode:1', 'defense'); }); // the Defense mode (M2's mode picker comes first otherwise)
   await page.reload();
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
 

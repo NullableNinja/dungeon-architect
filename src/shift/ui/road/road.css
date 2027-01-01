@@ -1,0 +1,57 @@
+/* M2 road scene (docs/103 §M2): built on the Defense board's pieces (../board/board.css: the view, plane, tiles, coins,
+   die, tags, banner, skirmish). Here: the region bands, the road bed, the traveler, the boss posts and the day marker.
+   Its own entry (shift.html): nothing here reaches the live game's bundle. */
+.rd-view { touch-action: pan-y; }
+.rd-band { position: absolute; left: 0; right: 0; background: var(--rd-lo) 0 0 / 512px repeat; box-shadow: inset 0 0 90px 30px color-mix(in srgb, var(--rd-lo) 80%, transparent); }
+.rd-band + .rd-band { border-bottom: 4px dashed #f3e6c855; }
+.rd-band-name { position: absolute; left: 14px; bottom: 10px; padding: 4px 12px; border-radius: 8px; background: #f5ecd9; color: #2b1f2f; font: 800 18px/1.2 system-ui, sans-serif;
+  letter-spacing: .04em; box-shadow: 0 4px 10px #0008; }
+
+.rd-road { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.rd-bed { stroke: #c9a777; stroke-width: 34; stroke-linecap: round; opacity: .9; }
+.rd-dash { stroke: #fbf4e6; stroke-width: 5; stroke-dasharray: 12 12; stroke-linecap: round; opacity: .8; }
+
+.rd-stop.is-boss { border-radius: 20px; background-color: #5a2a24; box-shadow: 0 8px 0 #1a1220, 0 0 0 4px #e0503a; }
+.rd-stop.is-elite { box-shadow: 0 6px 0 #1a1220, 0 0 0 4px #e0503a99; }
+.rd-post { position: absolute; left: 50%; top: calc(100% + 8px); translate: -50% 0; display: grid; justify-items: center; padding: 3px 10px 4px; border-radius: 8px;
+  background: #f5ecd9; color: #2b1f2f; font: 700 13px/1.2 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 4px 10px #0008; }
+.rd-post b { color: #b3261e; font: 900 15px/1.2 system-ui, sans-serif; }
+.rd-post.is-due { outline: 3px solid #e0503a; }
+
+.rd-puppet { position: absolute; left: 0; top: 10px; display: block; width: 104px; translate: -50% -86%; }
+.rd-puppet .v5-char { position: relative; width: 100%; aspect-ratio: 1; }
+.rd-puppet .v4-sprite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+
+.rd-day { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 9; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; row-gap: 4px;
+  padding: 6px 10px 7px; border-radius: 10px; background: #f5ecd9; color: #2b1f2f; box-shadow: 0 4px 12px #0009; font: 600 13px/1.2 system-ui, sans-serif; pointer-events: none; }
+.rd-day p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-day p b { font: 900 15px/1.2 system-ui, sans-serif; }
+.rd-day p span { color: #5b4a5e; }
+.rd-hp { display: block; width: 84px; height: 8px; border-radius: 4px; background: #2b1f2f33; overflow: hidden; }
+.rd-hp > i { display: block; height: 100%; background: #2f9a55; }
+.rd-track { position: relative; grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: #2b1f2f22; }
+.rd-track-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #c98b12; }
+.rd-track-post { position: absolute; top: 50%; width: 12px; height: 12px; translate: -50% -50%; rotate: 45deg; border-radius: 2px; background: #b3261e; box-shadow: 0 0 0 2px #f5ecd9; }
+.rd-track-post.is-past { background: #2b1f2f66; }
+.rd-decision { top: 66px; }
+
+/* Today: a flag above the traveler naming the day and the stop they stand on. */
+.rd-today { position: absolute; left: 0; top: -150px; translate: -50% 0; display: grid; justify-items: center; padding: 3px 10px 4px; border-radius: 8px; background: #f5ecd9; color: #2b1f2f;
+  font: 700 13px/1.2 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 4px 10px #0008; }
+.rd-today b { color: #8a5a06; /* 5.0:1 on the paper (was 2.48:1) */ font: 900 14px/1.2 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.rd-today::after { content: ''; position: absolute; left: 50%; bottom: -7px; translate: -50% 0; border: 7px solid transparent; border-bottom: 0; border-top-color: #f5ecd9; }
+
+/* The region-change beat: the new region's band lights up, and one line names it. */
+.rd-band.is-entered { animation: rd-enter 2.4s ease-out both; }
+@keyframes rd-enter { 0% { filter: brightness(1.6) saturate(1.3); } 100% { filter: none; } }
+.rd-region-beat { display: grid; justify-items: center; gap: 2px; }
+.rd-region-beat small { font: 800 11px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #b3261e; }
+.rd-region-beat b { font: 900 18px/1.2 system-ui, sans-serif; }
+@media (prefers-reduced-motion: reduce) { .rd-band.is-entered { animation: none; } }
+
+/* The shell's slot (K1's Expedition trip): the road fills it. */
+.rd-section { position: relative; height: 100%; min-height: 320px; }
+/* The road's fork tags: narrower than the Defense board's, so two fit side by side on a 320 px view. */
+.rd-view .sb-tag { min-width: 0; } /* its width is set per view (two fit side by side) */
+/* A region's floor runs past the road's sides, so a narrow road never shows the bare view beside it. */
+.rd-band { left: -1600px; right: -1600px; }
