@@ -23,9 +23,9 @@ export const BANDS: Record<number, [number, number]> = { 1: [2, 4], 2: [4, 5], 3
 for (let n = 6; n <= 13; n++) BANDS[n] = [3 * n - 3, 3 * n];
 
 export const TARGETS = {
-  // Lead ruling 2026-12-28: under the adopted best-forward design (Q2_BEST_FORWARD=1 or =engine in the sim) the smoke floor is 70%
+  // Lead ruling 2026-12-28: under the adopted best-forward design (Q2_BEST_FORWARD=1 in the sim) the smoke floor is 70%
   // (best forward's frontier win, today's economy, 8 seeds × 40 h: 73% median). Today's rules keep 75%.
-  smoke: [(globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.Q2_BEST_FORWARD ? 70 : 75, 92] as const, wall: [45, 70] as const, sellerWallMax: 80, paceMax: 1.2,
+  smoke: [(globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.Q2_BEST_FORWARD === '1' ? 70 : 75, 92] as const, wall: [45, 70] as const, sellerWallMax: 80, paceMax: 1.2,
   idleDepth: [0.8, 1.5] as const, idlePeakTimes: 1e4, firstSaleH: 12, firstSaleGainPct: 100,
 };
 

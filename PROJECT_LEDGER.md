@@ -16930,3 +16930,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Open with the lead: Expedition hero XP of 4 per mastery point (1 recommended), and the L-10 re-rule for training.
 - [Work log](worklogs/claude/20270101-claude-v1-q2-108.md).
 
+
+<!-- change: 20270101-claude-fh-int-005 -->
+### 20270101-claude-fh-int-005 — restore live-game sim files taken by mistake
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Reverted six v1 sim files to the fh-shift versions.
+- Evidence: diff limited to those files. [Work log](worklogs/claude/20270101-claude-fh-int-005.md).

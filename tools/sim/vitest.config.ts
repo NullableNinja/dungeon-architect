@@ -8,6 +8,6 @@ export default defineConfig({
   // run.sh children inherit both from the gate run.
   test: {
     include: ['tools/sim/**/*.sim.ts'], disableConsoleIntercept: true,
-    setupFiles: [...(env.Q2_SHIP ? ['tools/sim/shipOn.setup.ts'] : []), ...(env.Q2_DEMO ? ['tools/sim/demoSet.setup.ts'] : []), ...(env.Q2_FLAT ? ['tools/sim/flatHires.setup.ts'] : [])],
+    setupFiles: [...(env.Q2_SHIP ? ['tools/sim/shipOn.setup.ts'] : []), ...(env.Q2_DEMO ? ['tools/sim/demoSet.setup.ts'] : [])],
   },
 });
