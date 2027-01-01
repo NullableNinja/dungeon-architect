@@ -1,132 +1,119 @@
 // @vitest-environment jsdom
-// M2 road scene (docs/103 §M2; S2): the road layout, the stand-in movement (DA-067 on the road), and <Road state onChoose
-// onDone />. It draws every stop in its region, the boss posts at days 10, 20 and 30, the traveler, and the day marker.
-// At a fork it shows A and B tags on the exact landings with "N steps left", and a tap on a tag or a landing chooses.
-// A walk reports onDone('move'), and a routine fight plays on the road as a skirmish with monsters for foes.
+// M2 road scene (docs/103 §M2; S2): <Road state={TripState} onChoose onDone /> on the trip engine (H1's road walk with
+// forks). It draws the day's road in its region, the day marker with the trip's boss posts, the traveler and today's
+// flag. At a fork: A and B tags on the exact landings with "N steps left"; a tap on a tag or a landing chooses. A walk
+// reports onDone('walk') once, a routine fight plays on the road, and crossing into a region names it. The shell's hooks
+// stay and there is no live region inside.
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expeditionCombat } from '../../../expedition/combat';
+import { DESTINATIONS } from '../../../expedition/engine/content';
+import { newTrip, roll } from '../../../expedition/engine/trip';
+import type { TripState } from '../../../expedition/engine/types';
 import { setMotionChoice } from '../../../v04/ui/system/feel';
 import { TILE, fitCamera, toScreen } from '../board/layout';
-import { regionLabel, roadWorld } from './layout';
-import { Road } from './Road';
-import { stubChoose, stubRoad, stubRoll, stubState } from './stub';
-import type { RoadState } from './types';
+import { roadWorld } from './layout';
+import { Road } from './TripRoad';
+import { tagSpots } from './Road';
+import { dayRoadDef, roadSceneOf, stopOn } from './trip';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const D = DESTINATIONS.road!, FORK = D.forkDays[0]!, ROLLED = 11;
+const trip = (day = 0): TripState => ({ ...newTrip({ destination: 'road', traveler: { id: 't1', classId: 'knight', level: 3 }, job: 'vanguard', seed: 'road-scene' }), day });
 let host: HTMLDivElement, root: Root;
 beforeEach(() => { setMotionChoice('reduced'); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(() => { reactAct(() => root.unmount()); host.remove(); setMotionChoice(null); });
-const draw = (s: RoadState, props: Partial<Parameters<typeof Road>[0]> = {}) => {
-  const onChoose = vi.fn(), onDone = vi.fn();
-  reactAct(() => root.render(<Road state={s} onChoose={onChoose} onDone={onDone} {...props} />));
+const draw = (s: TripState, props: Partial<Parameters<typeof Road>[0]> = {}) => {
+  const onChoose = props.onChoose ?? vi.fn(), onDone = props.onDone ?? vi.fn();
+  reactAct(() => root.render(<Road state={s} {...props} onChoose={onChoose} onDone={onDone} />));
   return { onChoose, onDone };
 };
 const q = (sel: string) => host.querySelector<HTMLElement>(sel);
-/** Roll from the start until the stand-in stops at a fork. */
-function toFork(): RoadState {
-  let s = stubState();
-  for (let i = 0; i < 20 && s.phase.t !== 'fork'; i++) s = s.phase.t === 'travel' ? { ...s, seq: s.seq + 1, phase: { t: 'ready' } } : stubRoll(s, 3);
-  return s;
-}
-
-describe('road layout and stand-in movement', () => {
-  const road = stubRoad(), world = roadWorld(road);
-  it('three regions climb the screen: each band above the last, every stop inside its own band', () => {
-    expect(world.bands).toHaveLength(3);
-    for (let i = 1; i < 3; i++) expect(world.bands[i]!.bottom).toBeLessThanOrEqual(world.bands[i - 1]!.top + 1);
-    for (const s of road.stops) { const b = world.bands[s.region]!, y = world.at(s.id).y; expect(y).toBeGreaterThanOrEqual(b.top); expect(y).toBeLessThanOrEqual(b.bottom); }
-  });
-  it('regions show only an engine-provided name; with none, the kit’s plain role (no invented canon)', () => {
-    expect(road.regions.every(r => r.name === undefined)).toBe(true);
-    expect(road.regions.map(regionLabel)).toEqual(['Sewers', 'Foundry', 'Tower']);
-    expect(regionLabel({ kit: 'sewer', name: 'Engine name', provisional: true })).toBe('Engine name');
-  });
-  it('a boss post closes each region, on days 10, 20 and 30', () => {
-    expect(road.stops.filter(s => s.kind === 'boss').map(s => [s.region, s.day])).toEqual([[0, 10], [1, 20], [2, 30]]);
-  });
-  it('a roll that passes a fork stops there with both exact landings and the steps left; a choice walks the rest', () => {
-    const s = toFork();
-    if (s.phase.t !== 'fork') throw new Error('no fork');
-    const { landings, stepsLeft, pathA } = s.phase;
-    expect(pathA[1]!.at(-1)).toBe(landings[0]); expect(pathA[2]!.at(-1)).toBe(landings[1]);
-    expect(pathA[1]).toHaveLength(stepsLeft); expect(pathA[2]).toHaveLength(stepsLeft);
-    const b = stubChoose(s, 1);
-    expect(b.phase.t).toBe('travel'); expect(b.at).toBe(landings[1]);
-  });
-  it('the fork camera keeps the traveler and both landings on screen, under the day marker and the banner', () => {
-    const s = toFork();
-    if (s.phase.t !== 'fork') throw new Error('no fork');
-    for (const v of [{ w: 320, h: 360 }, { w: 390, h: 440 }, { w: 430, h: 560 }]) {
-      const pts = [s.at, ...s.phase.landings].map(world.at), cam = fitCamera(world, v, pts, 12, { top: 116, bottom: 0 });
-      for (const p of pts) { const sp = toScreen(cam, v, p); expect(sp.x).toBeGreaterThan(0); expect(sp.x).toBeLessThan(v.w); expect(sp.y - (TILE / 2) * cam.zoom).toBeGreaterThanOrEqual(116 - 1); expect(sp.y).toBeLessThanOrEqual(v.h); }
-    }
-  });
-});
 
 describe('<Road>', () => {
-  it('draws every stop by kind, the three boss posts with their days, the traveler, and the day marker', () => {
-    const s = stubState({ day: 7 });
+  it('the day’s road, the day marker with the three boss posts, the traveler and today’s flag; the shell’s hooks, no live region', () => {
+    const s = trip(ROLLED - 1);
     draw(s);
-    expect(host.querySelectorAll('[data-stop]')).toHaveLength(s.road.stops.length);
-    expect([...host.querySelectorAll<HTMLElement>('[data-boss-post]')].map(e => e.dataset.bossPost)).toEqual(['10', '20', '30']);
-    expect(q('[data-traveler] .rd-puppet')).not.toBeNull();
-    expect(q('[data-day-marker]')!.textContent).toContain('Day 7 of 30');
-    expect(q('[data-day-marker]')!.textContent).toContain('Sewers');
+    expect(host.querySelectorAll('[data-stop]')).toHaveLength(1 + D.roadLength);
+    expect(q('[data-day-marker]')!.textContent).toContain(`Day ${ROLLED} of 30`);
+    expect(q('[data-day-marker]')!.textContent).toContain('Foundry');
     expect(host.querySelectorAll('.rd-track-post')).toHaveLength(3);
-    expect(host.querySelectorAll('[data-band]')).toHaveLength(3);
+    expect(q('[data-traveler] .rd-puppet')).not.toBeNull();
+    expect(q('[data-today]')!.dataset.today).toBe(stopOn(ROLLED, 'start'));
+    const sec = q('[data-road]')!;
+    expect(sec.dataset.day).toBe(String(ROLLED - 1));
+    expect(sec.getAttribute('aria-label')).toBe(`Day ${ROLLED - 1} of 30, guardian on day 20`);
+    expect(host.querySelector('[role="status"], [aria-live]')).toBeNull();
+  });
+  it('a boss day’s guardian post shows its day', () => {
+    draw(trip(D.bossDays[0]! - 1));
+    expect(q('[data-boss-post]')!.dataset.bossPost).toBe(String(D.bossDays[0]));
   });
   it('at a fork: A and B tags named by their landings, the steps left, and a tap on a tag or a landing chooses', () => {
-    const s = toFork();
+    const s = roll(trip(FORK - 1), 2);
     if (s.phase.t !== 'fork') throw new Error('no fork');
     const { onChoose } = draw(s);
     const tags = host.querySelectorAll<HTMLButtonElement>('button[data-choice]');
     expect(tags).toHaveLength(2);
-    expect(q('[data-fork-banner]')!.textContent).toContain(`${s.phase.stepsLeft} step`);
+    expect(tags[0]!.textContent).toBe('A Ambush A fight');
+    expect(tags[1]!.textContent).toBe('B Camp Rest and heal');
+    expect(q('[data-fork-banner]')!.textContent).toBe('2 steps left · Pick a landing');
     reactAct(() => tags[1]!.click()); expect(onChoose).toHaveBeenLastCalledWith(1);
-    reactAct(() => q(`[data-stop="${s.phase.t === 'fork' ? s.phase.landings[0] : ''}"]`)!.click()); expect(onChoose).toHaveBeenLastCalledWith(0);
+    reactAct(() => q(`[data-stop="${stopOn(FORK, 'a2')}"]`)!.click()); expect(onChoose).toHaveBeenLastCalledWith(0);
   });
-  it('a walk reports onDone("move") once', async () => {
-    const s = stubState(), { onDone } = draw(s);
-    const next = stubRoll(s, 2);
-    draw(next, { onDone });
+  it('a walk reports onDone("walk") once; the traveler stays on the landing through the offer or fight after it', async () => {
+    const s0 = trip(ROLLED - 1), onDone = vi.fn();
+    draw(s0, { onDone });
+    const s1 = roll(s0, 3);
+    draw(s1, { onDone });
     await new Promise(r => setTimeout(r, 5));
-    expect(onDone).toHaveBeenCalledWith('move'); expect(onDone).toHaveBeenCalledTimes(1);
-    expect(q('[data-here]')!.dataset.here).toBe(next.at);
+    expect(onDone).toHaveBeenCalledWith('walk'); expect(onDone).toHaveBeenCalledTimes(1);
+    expect(q('[data-here]')!.dataset.here).toBe(stopOn(ROLLED, 'a3'));
+    draw({ ...s1, seq: s1.seq + 1, phase: { t: 'battle', day: ROLLED, kind: 'battle', foes: [], seed: 'x' } }, { onDone });
+    expect(q('[data-here]')!.dataset.here).toBe(stopOn(ROLLED, 'a3'));
   });
-  it('a routine fight plays on the road: the foes stand as monsters, and it reports onDone("skirmish")', async () => {
-    const s0 = stubState();
+  it('a routine fight plays on the road with monster foes and reports onDone("skirmish"); an elite or boss does not', async () => {
+    const s0 = trip(ROLLED);
     const foes = [{ kind: 'slime_intern', level: 2 }, { kind: 'goblin_grunt', level: 2 }];
     const stage = expeditionCombat.fight(s0.traveler, foes, 'road-test', [], 1).stage;
-    const s: RoadState = { ...s0, seq: 3, phase: { t: 'battle', day: 1, kind: 'battle', foes, seed: 'road-test' } };
-    const { onDone } = draw(s, { skirmish: stage });
-    expect(host.querySelectorAll('.sb-foe')).toHaveLength(2);
+    const { onDone } = draw({ ...s0, seq: 3, phase: { t: 'battle', day: ROLLED, kind: 'battle', foes, seed: 'road-test' } }, { skirmish: stage });
     expect(host.querySelectorAll('.sb-foe .v5-mon')).toHaveLength(2);
     await new Promise(r => setTimeout(r, 700));
     expect(onDone).toHaveBeenCalledWith('skirmish');
+    draw({ ...s0, seq: 4, phase: { t: 'battle', day: ROLLED, kind: 'elite', foes, seed: 'e' } }, { skirmish: stage });
+    expect(q('[data-skirmish]')).toBeNull();
   });
-  it('today: a flag over the traveler names the day and the stop; none while walking, at a fork or in a fight', () => {
-    const s = stubState({ day: 7 });
-    draw(s);
-    expect(q('[data-today]')!.dataset.today).toBe(s.at);
-    expect(q('[data-today]')!.textContent).toBe('Day 7 Trailhead');
-    draw(toFork());
-    expect(q('[data-today]')).toBeNull();
-  });
-  it('crossing into a new region names it once and lights its band (the region-change beat)', () => {
-    const road = stubRoad(), post = road.stops.find(x => x.kind === 'boss' && x.region === 0)!;
-    const s = stubState({ road, at: post.id, day: 10, seq: 5 });
-    draw(s);
+  it('a new day’s road in the same region never replays the region beat', () => {
+    draw({ ...trip(10), seq: 5 });
+    draw({ ...trip(11), seq: 9 });
     expect(q('[data-region-beat]')).toBeNull();
-    draw({ ...s, at: post.next[0]!, day: 11, seq: 6 });
+  });
+  it('fork tags never sit under the banner or over each other', () => {
+    for (const w of [320, 360, 390]) {
+      const spots = tagSpots([{ x: w / 2 - 30, y: 90 }, { x: w / 2 + 30, y: 92 }], 0.35, w);
+      expect(Math.abs(spots[0]!.x - spots[1]!.x)).toBeGreaterThanOrEqual(spots[0]!.half * 2 + 8);
+      for (const p of spots) { expect(p.y - 50).toBeGreaterThanOrEqual(52 + 14 + 44); expect(p.x - p.half).toBeGreaterThanOrEqual(0); expect(p.x + p.half).toBeLessThanOrEqual(w); expect(p.half * 2).toBeGreaterThanOrEqual(150); }
+    }
+  });
+  it('crossing into a new region names it once and lights its band', () => {
+    const s9 = trip(9); // the next road is day 10's (region 1 of 3)
+    draw(s9);
+    expect(q('[data-region-beat]')).toBeNull();
+    draw({ ...trip(10), seq: 5 }); // the next road is day 11's (region 2)
     expect(q('[data-region-beat]')!.dataset.regionBeat).toBe('1');
     expect(q('[data-region-beat]')!.textContent).toBe('Region 2 of 3 Foundry');
     expect(q('[data-band="1"]')!.classList.contains('is-entered')).toBe(true);
   });
-  it('an elite or a boss is not played on the road (S5’s stage)', () => {
-    const s0 = stubState();
-    draw({ ...s0, seq: 2, phase: { t: 'battle', day: 10, kind: 'boss', foes: [{ kind: 'ogre_bouncer', level: 6, boss: true }], seed: 'x' } }, { skirmish: expeditionCombat.fight(s0.traveler, [{ kind: 'ogre_bouncer', level: 6, boss: true }], 'x', [], 1).stage });
-    expect(q('[data-skirmish]')).toBeNull();
+});
+
+describe('road camera', () => {
+  it('at a fork the traveler and both landings stay on screen, under the day marker and the banner', () => {
+    for (const [die, v] of [[3, { w: 320, h: 320 }], [3, { w: 390, h: 440 }], [6, { w: 390, h: 440 }], [6, { w: 430, h: 560 }]] as const) {
+      const s = roll(trip(FORK - 1), die), sc = roadSceneOf(s), world = roadWorld(dayRoadDef(s, FORK));
+      if (sc.phase.t !== 'fork') throw new Error('no fork');
+      const pts = [sc.at, ...sc.phase.landings].map(world.at), cam = fitCamera(world, v, pts, 12, { top: 116, bottom: 0 }, 0.3);
+      for (const p of pts) { const sp = toScreen(cam, v, p); expect(sp.x).toBeGreaterThan(0); expect(sp.x).toBeLessThan(v.w); expect(sp.y - (TILE / 2) * cam.zoom).toBeGreaterThanOrEqual(115); expect(sp.y).toBeLessThanOrEqual(v.h); }
+    }
   });
 });

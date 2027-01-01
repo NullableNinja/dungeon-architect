@@ -51,3 +51,7 @@
 
 /* The shell's slot (K1's Expedition trip): the road fills it. */
 .rd-section { position: relative; height: 100%; min-height: 320px; }
+/* The road's fork tags: narrower than the Defense board's, so two fit side by side on a 320 px view. */
+.rd-view .sb-tag { min-width: 0; } /* its width is set per view (two fit side by side) */
+/* A region's floor runs past the road's sides, so a narrow road never shows the bare view beside it. */
+.rd-band { left: -1600px; right: -1600px; }

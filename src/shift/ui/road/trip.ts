@@ -1,57 +1,83 @@
 /**
- * M2 road scene on today's trip engine (src/expedition, before H1's road movement): one step a day (K1's shell). The
- * trip's destination becomes a winding road of `days` stops after the trailhead, one per day, in three regions (the
- * destination's thirds), with the boss posts on its boss days. A fixed day's stop shows what the day holds (gift,
- * event, discovery, battle, elite, boss); a rolled day shows a plain stretch until it is rolled, then today's kind.
- * When H1's road movement lands, RoadState comes from the engine and this adapter goes.
+ * M2 road scene from the trip engine (H1 fh-h1-014, docs/103 M2 §10). A rolled day is a short road the roll walks
+ * (`dayRoad`: a start, then `roadLength` tiles; on a fork day a second branch, both landings shown, DA-067); a fixed day
+ * (boss, elite, shrine, event, discovery, set fight) is one step to its landmark. The scene draws the day's road ahead
+ * of the traveler: before the roll, the next day's road (what the die can reach); after it, today's, with the traveler
+ * on the landing. Region names are engine data only (there are none yet), so regions show their kit's plain role.
  */
 import { DESTINATIONS } from '../../../expedition/engine/content';
+import { dayKind, dayRoad, fixedDay } from '../../../expedition/engine/trip';
 import type { DayKind, TripState } from '../../../expedition/engine/types';
-import type { RoadDef, RoadPhase, RoadState, StopKind } from './types';
+import type { RoadDef, RoadPhase, RoadScene, RoadStop, StopKind } from './types';
 
-/** The board kit under each region (art only; names come from engine data, which has none yet). */
+/** The board kit under each region (art only). */
 export const TRIP_KITS = ['sewer', 'foundry', 'tower'];
-
-/** What a fixed day holds on a destination, or null for a rolled day (unknown until rolled). */
-export function fixedKind(destination: string, day: number): DayKind | null {
-  const d = DESTINATIONS[destination];
-  if (!d) return null;
-  return d.bossDays.includes(day) ? 'boss' : d.eliteDays.includes(day) ? 'elite' : d.giftDays.includes(day) ? 'gift' : d.eventDays.includes(day) ? 'event'
-    : d.discoveryDays.includes(day) ? 'discovery' : d.battleDays.includes(day) ? 'battle' : null;
-}
 
 /** A day kind as a stop. */
 export const stopKindOf = (k: DayKind): StopKind => (k === 'gift' ? 'shrine' : k === 'battle' ? 'fight' : k);
-export const stopId = (day: number) => `d${day}`;
 
-const roads = new Map<string, RoadDef>();
-/** The destination's road: the trailhead (day 0) and one stop a day, winding up the screen. */
-export function tripRoad(destination: string, days: number): RoadDef {
-  const key = `${destination}:${days}`, hit = roads.get(key);
-  if (hit) return hit;
-  const thirds = DESTINATIONS[destination]?.pools.length ?? 3;
-  const stops = Array.from({ length: days + 1 }, (_, day) => {
-    const region = day === 0 ? 0 : Math.min(thirds - 1, Math.floor(((day - 1) * thirds) / days));
-    const k = day === 0 ? null : fixedKind(destination, day);
-    // One stop a day, swinging side to side up the screen; a gap between regions; a boss post on the centre line.
-    const y = -day * 1.55 - region * 0.8 - (k === 'boss' ? 0.4 : 0);
-    const x = k === 'boss' ? 2.4 : 2.4 + Math.round(Math.sin((day * Math.PI) / 4) * 1.6 * 10) / 10;
-    return { id: stopId(day), kind: (day === 0 ? 'start' : k ? stopKindOf(k) : 'path') as StopKind, region, x, y, next: day < days ? [stopId(day + 1)] : [], ...(k === 'boss' ? { day } : {}) };
-  });
-  const road: RoadDef = { id: key, start: stopId(0), regions: TRIP_KITS.slice(0, thirds).map(kit => ({ kit })), stops };
-  roads.set(key, road);
-  return road;
+/** The region (third of the trip) a day is in. */
+export function regionOf(destination: string, day: number): number {
+  const d = DESTINATIONS[destination]!, n = d.pools.length;
+  return Math.max(0, Math.min(n - 1, Math.floor(((Math.max(1, day) - 1) * n) / d.days)));
 }
 
-/** The trip as the road scene reads it: the traveler on today's stop; a roll walks one stop. */
-export function roadStateOf(s: TripState, look?: string): RoadState {
-  const base = tripRoad(s.destination, s.days);
-  const p = s.phase;
-  // Today's stop shows the day's kind once it is known (a rolled day: at the roll).
-  const todayKind = p.t === 'travel' ? p.kind : p.t === 'battle' ? p.kind : p.t === 'offer' ? (p.offer.kind === 'gift' ? 'gift' : 'event') : null;
-  const road = todayKind && base.stops[s.day]?.kind !== stopKindOf(todayKind)
-    ? { ...base, stops: base.stops.map((st, i) => (i === s.day ? { ...st, kind: stopKindOf(todayKind) } : st)) } : base;
-  // K1 stop-gap for H1's M2 fork phase (S2 is drawing its tags): the traveler holds their stop until a road is chosen.
-  const phase: RoadPhase = p.t === 'travel' ? { t: 'travel', day: p.day, roll: p.roll, kind: p.kind, path: [stopId(p.day)] } : p.t === 'fork' ? { t: 'ready' } : p;
-  return { road, at: stopId(s.day), day: s.day, days: s.days, rolls: s.day, seq: s.seq, traveler: { ...s.traveler, ...(look ? { look } : {}) }, phase };
+/** A stop id on day `day`'s road (the engine's node id, prefixed so two days never share one). */
+export const stopOn = (day: number, node: string) => `d${day}:${node}`;
+/** A fixed day's landmark node. */
+export const LANDMARK = 'landmark';
+
+const cache = new Map<string, RoadDef>();
+/** Day `day`'s road as the scene draws it. */
+export function dayRoadDef(s: Pick<TripState, 'destination' | 'days'>, day: number): RoadDef {
+  const key = `${s.destination}:${day}`, hit = cache.get(key);
+  if (hit) return hit;
+  const d = DESTINATIONS[s.destination]!, region = regionOf(s.destination, day);
+  const regions = TRIP_KITS.slice(0, d.pools.length).map(kit => ({ kit }));
+  let stops: RoadStop[];
+  if (fixedDay(d, day)) {
+    const kind = stopKindOf(dayKind(d, day, 1));
+    stops = [
+      { id: stopOn(day, 'start'), kind: 'start', region, x: 2.4, y: 0, next: [stopOn(day, LANDMARK)] },
+      { id: stopOn(day, LANDMARK), kind, region, x: 2.4, y: -2.4, next: [], ...(kind === 'boss' ? { day } : {}) },
+    ];
+  } else {
+    const road = dayRoad(s, day), fork = (road.nodes.find(n => n.id === road.start)?.next.length ?? 0) > 1;
+    stops = road.nodes.map(n => {
+      const lane = n.id === road.start ? 0 : n.id.startsWith('b') ? 1 : 0, i = n.id === road.start ? 0 : Number(n.id.slice(1));
+      // One lane winds up the screen; on a fork day the two lanes run side by side.
+      const x = n.id === road.start ? 2.4 : fork ? (lane ? 3.7 : 1.1) : 2.4 + Math.round(Math.sin((i * Math.PI) / 3) * 1.2 * 10) / 10;
+      return { id: stopOn(day, n.id), kind: n.kind ? stopKindOf(n.kind) : 'start', region, x, y: -i * (fork ? 1.0 : 1.2), next: n.next.map(x => stopOn(day, x)) };
+    });
+  }
+  const def: RoadDef = { id: key, start: stopOn(day, 'start'), regions, stops, posts: d.bossDays };
+  cache.set(key, def);
+  return def;
+}
+
+/** The days the scene shows: the next day's road before the roll (or the last day's once the trip is over). */
+export const viewDay = (s: TripState): number =>
+  s.phase.t === 'ready' ? Math.min(s.days, s.day + 1) : s.phase.t === 'report' ? Math.max(1, s.day) : s.phase.day;
+
+/** The trip as the road scene draws it. `landing`: where today's walk ended (the phase after the walk no longer says). */
+export function roadSceneOf(s: TripState, opts: { look?: string; landing?: string } = {}): RoadScene {
+  const day = viewDay(s), road = dayRoadDef(s, day), p = s.phase;
+  const ids = (path: readonly string[]) => path.map(n => stopOn(day, n));
+  const landmark = stopOn(day, LANDMARK);
+  let phase: RoadPhase, at = road.start;
+  if (p.t === 'travel') {
+    const path = p.path ? ids(p.path) : [landmark];
+    phase = { t: 'travel', day: p.day, roll: p.roll, kind: p.kind, path }; at = path.at(-1) ?? road.start;
+  } else if (p.t === 'fork') {
+    const paths = p.paths.map(ids);
+    let common = 0; // the walk before the fork (the engine's roads fork at the start: none)
+    while (paths.every(x => x[common] !== undefined && x[common] === paths[0]![common])) common++;
+    at = common ? paths[0]![common - 1]! : road.start;
+    const previews = paths.map(x => x.slice(common));
+    phase = { t: 'fork', day: p.day, roll: p.roll, at, stepsLeft: previews[0]!.length, landings: [previews[0]!.at(-1)!, previews[1]!.at(-1)!], pathA: [paths[0]!.slice(0, common), ...previews] };
+  } else {
+    phase = p;
+    if (p.t !== 'ready') at = opts.landing && road.stops.some(x => x.id === opts.landing) ? opts.landing : fixedDay(DESTINATIONS[s.destination]!, day) ? landmark : road.start;
+  }
+  return { road, at, day, days: s.days, rolls: s.day, seq: s.seq, traveler: { ...s.traveler, ...(opts.look ? { look: opts.look } : {}) }, phase };
 }

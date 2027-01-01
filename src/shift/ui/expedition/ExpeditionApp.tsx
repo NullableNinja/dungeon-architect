@@ -4,7 +4,7 @@
  * saves; a finished trip banks once; Auto rolls and lets fights play but never picks a gift, unless the player turned on
  * "Take the build match" (off by default, docs/103 M2.12); leaving early is a confirmed choice between days.
  * S2's road (TripRoad) and S5's stage, gift and event cards, trip report and build sheet are wired in. On H1's M2
- * engine: a fork day shows both roads (a choice panel here until S2's road draws the tags), one free reroll per trip,
+ * engine: a fork day shows both roads with S2's A/B tags on the road, one free reroll per trip,
  * the profile's gift pool, boss gear in the report, and Auto through the engine's autoStep (it stops at road events).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -110,16 +110,12 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
       <button type="button" className="sh-link" data-modes onClick={() => { setAuto(false); onHome(); }}>Modes</button></header>
     {/* A fight takes the screen: the stage shows the traveler itself, so the road and card step aside until it ends. */}
     {p.t !== 'report' && !fighting && <div className="ex-road-box"><TripRoad state={trip} speed={speed} skirmish={p.t === 'battle' ? stagePlan?.stage ?? null : null}
-      onDone={what => act(what === 'walk' ? { t: 'resolve' } : { t: 'fight' })} /></div>}
+      onChoose={branch => act({ t: 'choose', branch })} onDone={what => act(what === 'walk' ? { t: 'resolve' } : { t: 'fight' })} /></div>}
     {p.t !== 'report' && !fighting && <div className="ex-travel-row"><TravelerCard state={trip} name={recruit ? recruitName(recruit) : trip.traveler.classId} /><BuildChip trip={trip} /></div>}
     <div className="sh-slot" data-stage={p.t}>
       {p.t === 'travel' && <p className="sh-line" data-travel>Day {p.day}: rolled {p.roll} · {DAY_NAME[p.kind]}</p>}
-      {/* The fork's two roads (until S2's road draws its A/B tags): a player's choice; Auto takes the engine's pick. */}
-      {p.t === 'fork' && <section className="sh-offer ex-fork" aria-label="The road forks · pick a road" data-fork>
-        <h2 className="sh-kicker">Day {p.day} · rolled {p.roll} · the road forks</h2>
-        <div className="sh-cards">{p.landings.map((k, i) => <button key={i} type="button" className="sh-card" data-choice={i} onClick={() => act({ t: 'choose', branch: i })}>
-          <b>Road {'AB'[i]}</b><span>{DAY_NAME[k]}</span></button>)}</div>
-      </section>}
+      {/* A fork: S2's road draws both landings with A/B tags (a player's choice; Auto takes the engine's pick). */}
+      {p.t === 'fork' && <p className="sh-line" data-fork-hint>Day {p.day}: rolled {p.roll} · tap road A or B on the road</p>}
       {p.t === 'offer' && p.offer.kind === 'gift' && <GiftCards options={p.offer.options} owned={trip.gifts} onPick={option => act({ t: 'pick', option })} rerollsLeft={trip.rerolls ?? 0} onReroll={() => act({ t: 'reroll' })} />}
       {p.t === 'offer' && p.offer.kind === 'event' && <EventCards id={p.offer.id} traveler={trip.traveler} onPick={option => act({ t: 'pick', option })} />}
       {p.t === 'battle' && stagePlan && <BattleStage key={trip.seq} battle={stagePlan.stage} kind={p.kind} title={`Day ${p.day} of ${trip.days}`}
