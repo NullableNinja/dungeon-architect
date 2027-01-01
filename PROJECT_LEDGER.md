@@ -16261,6 +16261,14 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-002 — S5, M1: offer cards read the engine's MUTATION_RULES (no local table)
 - Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest src/shift 14/14. [Work log](worklogs/claude/20270101-claude-fh-s5-002.md).
 
+<!-- change: 20270101-claude-fh-s5-003 -->
+### 20270101-claude-fh-s5-003 — S5, M1: the stage in the real shell: puppets sized to the arena, each side in its half, short mutation flashes
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest src/shift 33 passed, 1 skipped; shell at 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-s5-003.md).
+
+<!-- change: 20270101-claude-fh-s5-004 -->
+### 20270101-claude-fh-s5-004 — S5, M1: the camp card quotes the recruit's level and HP from the offer (one HP scale), the engine's fallback for old offers
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest src/shift 36 passed, 1 skipped. [Work log](worklogs/claude/20270101-claude-fh-s5-004.md).
+
 <!-- change: 20270101-claude-fh-k1-001 -->
 ### 20270101-claude-fh-k1-001 — M1 shell (docs/99): shift.html isolated build, store over the engine (save every step, resume, bank once), prep, Test Lab, placeholder views
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/*`, `shift.html`, `vite.shift.config.ts` (dist-shift/, publicDir off, index.html), shell.test (10) and e2e at 320/390/430 (3/3). vitest 4671 passed, 0 failed. The engine's tsc errors are reported to the lead. [Work log](worklogs/claude/20270101-claude-fh-k1-001.md).
@@ -16278,6 +16286,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-shift-005 — M1: a fight takes the screen
 - Date: 2027-01-01 UTC. Actor: Claude (lead). Board, crew strip and controls hide during the battle phase.
 - Evidence: manual walk at 390x844 (dist-shift), no overflow, no errors. [Work log](worklogs/claude/20270101-claude-fh-shift-005.md).
+
 
 <!-- change: 20270101-claude-fh-h1-004 -->
 ### 20270101-claude-fh-h1-004 — M1: one HP scale (production HP) for camp recruits, fixed on the offer; balance: level-1 lap 5 at 60%
@@ -16304,6 +16313,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; full vitest 4702 passed, 0 failed.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-004.md).
 
+<!-- change: 20270101-claude-fh-k1-003 -->
+### 20270101-claude-fh-k1-003 — M1 shell: one name source, the acceptance e2e, the crew strip at one row of three
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/names.ts` is the one display-name source (production content) for the shell and S5's stage; `acceptance.shift.mjs` runs the lead's scenario (Fork · 38% HP, reload identical, 3 steps, resolve once, the report pays once) at 320/390/430; the crew strip caps at three with temps as chips; `cd tests/e2e && npm run shift`. [Work log](worklogs/claude/20270101-claude-fh-k1-003.md).
+
+<!-- change: 20270101-claude-fh-shift-006 -->
+### 20270101-claude-fh-shift-006 — M1: stage sizing, one HP scale, acceptance e2e, no pause on identical landings
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Cherry-picked S5 2860e80b, H1 e7cc9c25/9ad2c4fb/8e92e15b, K1 8db7640d5; prep uses production HP; a fork with identical landings does not pause.
+- Evidence: vitest src/shift 36 passed, 1 skipped; shift e2e 6/6 at 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-shift-006.md).
+
 <!-- change: 20270101-claude-fh-h1-005 -->
 ### 20270101-claude-fh-h1-005 — M1: the shift sim as a report Q2 can rerun (`npm run sim:shift`); the GO ping-pong bug noted and held
 - Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask. On claude/v1-h1, for the lead's cherry-pick.
@@ -16319,3 +16337,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - `npm run sim:shift` reproduces fh-h1-004's table exactly: level-1 lap 5 60% (53/89), raids won 97%, 23 shifts ended in a raid.
   - vitest src/shift 34 passed, 1 skipped; tsc 0.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-005.md).
+
+<!-- change: 20270101-claude-fh-k1-004 -->
+### 20270101-claude-fh-k1-004 — M1 shell: one HP scale (prep uses production HP)
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `crewFor` and the Test Lab crew take maxHp from `crewMaxHp(kind, level)` (src/shift/combat.ts) instead of 60 + 12 per level. [Work log](worklogs/claude/20270101-claude-fh-k1-004.md).

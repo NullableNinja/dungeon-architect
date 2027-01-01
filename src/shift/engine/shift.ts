@@ -56,6 +56,12 @@ export function roll(s: ShiftState, forced?: number): ShiftState {
   if (w.fork) {
     const n = nodeMap(b).get(w.at)!;
     const previews = n.next.map(br => walk(b, w.at, w.left, br));
+    // Every path lands on the same tile (the roll carries past the branches): nothing to choose, so no pause.
+    // Passing tiles never resolve, so any branch gives the same outcome; take the first.
+    if (previews.every(p => p.at === previews[0]!.at)) {
+      const land = previews[0]!;
+      return bump(s, { rng, at: land.at, rolls: s.rolls + 1, phase: { t: 'landed', roll: die, at: land.at, path: [...w.path, ...land.path] } }, `Rolled ${die}`);
+    }
     const phase: Phase = { t: 'fork', roll: die, stepsLeft: w.left, at: w.at, landings: previews.map(p => p.at), pathA: [w.path, ...previews.map(p => p.path)] };
     return bump(s, { rng, at: w.at, rolls: s.rolls + 1, phase }, `Rolled ${die} · fork with ${w.left} left`);
   }

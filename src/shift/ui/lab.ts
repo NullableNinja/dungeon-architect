@@ -11,11 +11,12 @@ import { nodeMap } from '../engine/boards';
 import { board, roll } from '../engine/shift';
 import type { CrewMember, ShiftState } from '../engine/types';
 import { startShift } from './store';
+import { crewMaxHp } from '../combat';
 
 const LAB_CREW: Omit<CrewMember, 'hp' | 'energy'>[] = [
-  { id: 'c0', kind: 'goblin_grunt', level: 3, maxHp: 96 },
-  { id: 'c1', kind: 'slime_intern', level: 3, maxHp: 96 },
-  { id: 'c2', kind: 'goblin_shaman', level: 3, maxHp: 96 },
+  { id: 'c0', kind: 'goblin_grunt', level: 3, maxHp: crewMaxHp('goblin_grunt', 3) },
+  { id: 'c1', kind: 'slime_intern', level: 3, maxHp: crewMaxHp('slime_intern', 3) },
+  { id: 'c2', kind: 'goblin_shaman', level: 3, maxHp: crewMaxHp('goblin_shaman', 3) },
 ];
 const base = (name: string) => startShift(LAB_CREW, `lab-${name}-${Date.now().toString(36)}`);
 /** The node whose only next is the gate (one step before it). */
