@@ -40,3 +40,22 @@ export interface TacticRule { id: string; condition: string; target: string; act
 
 /** A sample encounter for the rules preview (DESIGN §7.5's test). */
 export interface SampleFight { allyDown: boolean; lowestAllyPct: number; alliesBelow60: number; allyInk: boolean; boss: boolean; foeHealer: boolean; weakestFoePct: number; selfPct: number; cooling: string[] }
+
+/** The stats the formation compares on a swap (the engine's per-adventurer numbers). */
+export interface Stats { hp: number; atk: number; mag: number; def: number }
+
+/** A party back from a sortie (DESIGN §7.7's return report): what it did, why it stopped, what it brought. */
+export interface GuildReturn {
+  destination: string;
+  floorsCleared: number;
+  /** The deepest floor reached (the endless descent's record line). */
+  deepest?: number;
+  timeAwayMin: number;
+  stop: 'done' | 'target' | 'knockout' | 'wipe' | 'two_wipes';
+  loot: { id: string; name: string; count: number }[];
+  gold: number;
+  xp: number;
+  levelUps: { id: string; from: number; to: number }[];
+  /** One useful observation from the fights (DESIGN §7.7). */
+  note?: string;
+}

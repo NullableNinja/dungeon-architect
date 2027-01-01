@@ -1,8 +1,9 @@
-// S5, dev only (not a Vite build input): the district over Q2's model, ticking 4× a second. `?view=fresh|mid|late|away|beat`.
+// S5, dev only (not a Vite build input): the district over H1's engine (docs/105), re-read 4× a second. `?view=fresh|mid|late|away|beat`.
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { advance, buyLevels, freshEnterprise, hireSupervisor, startBatch, type EnterpriseState } from '../sim/economy';
-import { District, WelcomeBack, awayFromSim, fromSim, simActions, type AwayView, type BuyMode } from './index';
+import { buyLevels, freshEnterprise, hireSupervisor, startBatch, type EnterpriseState } from '../sim/economy';
+import { District, WelcomeBack, awayFromEngine, engineActions, fromEngine, type AwayView, type BuyMode } from './index';
+import type { Enterprise } from '../engine/types';
 
 function seeded(view: string): EnterpriseState {
   let s = freshEnterprise();
@@ -19,12 +20,14 @@ function seeded(view: string): EnterpriseState {
 }
 function Live() {
   const view = new URLSearchParams(location.search).get('view') ?? 'fresh';
-  const [first] = useState(() => (view === 'away' ? awayFromSim(seeded('mid'), 11.5 * 3600) : null));
-  const [s, setS] = useState(() => first?.state ?? seeded(view)); const [mode, setMode] = useState<BuyMode>(1);
+  const t0 = useRef(Date.now()).current;
+  const [first] = useState(() => (view === 'away' ? awayFromEngine({ v: 1, econ: seeded('mid'), lastSettled: t0 - 11.5 * 3600_000, seq: 0 }, t0) : null));
+  const [s, setS] = useState<Enterprise>(() => first?.state ?? { v: 1, econ: seeded(view), lastSettled: t0, seq: 0 }); const [mode, setMode] = useState<BuyMode>(1);
   const [away, setAway] = useState<AwayView | null>(first?.view ?? null);
+  const [now, setNow] = useState(t0);
   const cur = useRef(s); cur.current = s;
-  useEffect(() => { const t = setInterval(() => setS(x => advance(x, 0.25).state), 250); return () => clearInterval(t); }, []);
-  return <><District view={fromSim(s, mode)} act={simActions(() => cur.current, setS)} mode={mode} onMode={setMode} />
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, []);
+  return <><District view={fromEngine(s, mode, now)} act={engineActions(() => cur.current, setS)} mode={mode} onMode={setMode} />
     {away && <WelcomeBack away={away} onClose={() => setAway(null)} />}</>;
 }
 createRoot(document.getElementById('root')!).render(<Live />);

@@ -16703,3 +16703,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Sim: src/guild/sim (`npm run sim:guild`). A fresh party clears the grotto 50% of the time; endless median depth 17 at level 1, 24 at level 8.
 - docs/106_M4_GUILD_NOTES.md.
 - Evidence: tsc 0; src/guild 21 passed (tactics 5, the engine 11 with a stub port, the adapter 5); the sim; full vitest 4881 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-019.md).
+
+<!-- change: 20270101-claude-fh-s5-013 -->
+### 20270101-claude-fh-s5-013 — S5, M3: the district seam over H1's Enterprise engine (fromEngine, engineActions, awayFromEngine), components unchanged
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest 204 passed, 3 skipped. [Work log](worklogs/claude/20270101-claude-fh-s5-013.md).
+
+
+<!-- change: 20270101-claude-fh-s2-018 -->
+### 20270101-claude-fh-s2-018 — S2 (M4 Guild polish): the dispatch return beat ("Party back: 3 floors cleared, +loot") and the formation's compare-on-swap stat deltas; GuildReturn and Stats in the stub contract, sent to H1
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-018.md).
+

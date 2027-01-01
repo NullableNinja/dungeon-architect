@@ -8,7 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DispatchCard, destinationLabel, returnText } from './DispatchCard';
 import { PartyFormation } from './PartyFormation';
 import { TacticsRules } from './TacticsRules';
-import { DESTINATIONS, EMPTY_PARTY, PRESETS, ROSTER, SAMPLE, STARTER_PARTY, firing, oddsOf } from './stub';
+import { ReturnBeat } from './ReturnBeat';
+import { DESTINATIONS, EMPTY_PARTY, PRESETS, ROSTER, SAMPLE, SAMPLE_RETURN, STARTER_PARTY, firing, oddsOf, statsOf, swapDelta } from './stub';
 import type { Party } from './types';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -38,6 +39,41 @@ describe('party formation', () => {
     draw(STARTER_PARTY);
     expect(q('[data-place="front-0"]').getAttribute('aria-label')).toBe('Front row, place 1: Knight, level 6');
     expect([...host.querySelectorAll<HTMLElement>('[data-adventurer]')].map(e => e.dataset.adventurer)).toEqual(['a4', 'a5']);
+  });
+});
+
+describe('compare on swap', () => {
+  it('while an adventurer is held, each other place shows the party’s stat change, in its name too', () => {
+    reactAct(() => root.render(<PartyFormation roster={ROSTER} party={STARTER_PARTY} onChange={() => {}} />));
+    expect(host.querySelector('[data-delta]')).toBeNull();
+    tap('[data-adventurer="a4"]'); // the rogue, from the bench
+    const d = swapDelta(STARTER_PARTY, ROSTER, 'a4', { row: 'front', i: 1 }), r = statsOf(ROSTER[3]!), b = statsOf(ROSTER[5]!);
+    expect(d).toEqual({ hp: r.hp - b.hp, atk: r.atk - b.atk, mag: r.mag - b.mag, def: r.def - b.def });
+    const chip = q('[data-place="front-1"] [data-delta]');
+    expect(chip.textContent).toContain(`${d.hp > 0 ? '+' : '−'}${Math.abs(d.hp)} HP`);
+    expect(q('[data-place="front-1"]').getAttribute('aria-label')).toContain('Placing here: ');
+    expect(host.querySelectorAll('[data-delta]')).toHaveLength(4);
+  });
+  it('moving someone inside the party changes no stats: the place says "Swap places"', () => {
+    reactAct(() => root.render(<PartyFormation roster={ROSTER} party={STARTER_PARTY} onChange={() => {}} />));
+    tap('[data-place="front-0"]');
+    expect(q('[data-place="back-1"] [data-delta]').textContent).toBe('Swap places');
+    expect(host.querySelector('[data-place="front-0"] [data-delta]')).toBeNull(); // not on the held place itself
+  });
+});
+
+describe('return beat', () => {
+  it('"Party back": floors cleared and loot, where and how long, why they stopped, what they brought, level-ups, one observation', () => {
+    const onAgain = vi.fn(), onDone = vi.fn();
+    reactAct(() => root.render(<ReturnBeat report={SAMPLE_RETURN} destination={DESTINATIONS[0]} roster={ROSTER} onAgain={onAgain} onDone={onDone} />));
+    expect(q('[data-return-beat] h3').textContent).toBe('Party back: 3 floors cleared, +loot');
+    expect(q('[data-return-beat]').textContent).toContain('Regional route · Sewers · away 12 min');
+    expect(q('[data-stop]').textContent).toBe('Came back after a knockout');
+    expect(q('[data-loot="thread"]').textContent).toBe('Thread ×4');
+    expect(q('[data-level-ups]').textContent).toBe('Cleric reached level 6');
+    expect(q('[data-note]').textContent).toContain('second healer');
+    tap('[data-again]'); expect(onAgain).toHaveBeenCalled();
+    tap('[data-done]'); expect(onDone).toHaveBeenCalled();
   });
 });
 

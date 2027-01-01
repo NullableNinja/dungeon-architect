@@ -5,7 +5,7 @@
  * available; a basic attack otherwise). Copy is working text; ids are stable.
  */
 import { CLASSES } from '../../v04/engine/data';
-import type { Adventurer, Destination, Odds, Party, SampleFight, TacticRule } from './types';
+import type { Adventurer, Destination, GuildReturn, Odds, Party, SampleFight, Slot, Stats, TacticRule } from './types';
 
 export const ROSTER: Adventurer[] = [
   { id: 'a1', classId: 'knight', level: 6, title: 'Shield-bearer' },
@@ -92,3 +92,31 @@ export function firing(rules: TacticRule[], f: SampleFight): { index: number; sk
   }
   return { index: -1, skipped };
 }
+
+/** A stand-in adventurer's stats: the production class base, grown 10% a level. */
+export function statsOf(a: Adventurer): Stats {
+  const b = CLASSES[a.classId]!.base, g = 1 + 0.1 * (a.level - 1);
+  return { hp: Math.round(b.hp * g), atk: Math.round(b.atk * g), mag: Math.round(b.mag * g), def: Math.round(b.def * g) };
+}
+/** The party's totals (the formation's compare line). */
+export function partyStats(p: Party, roster: Adventurer[]): Stats {
+  const by = new Map(roster.map(a => [a.id, a]));
+  return partyIds(p).reduce((t, id) => { const s = statsOf(by.get(id)!); return { hp: t.hp + s.hp, atk: t.atk + s.atk, mag: t.mag + s.mag, def: t.def + s.def }; }, { hp: 0, atk: 0, mag: 0, def: 0 });
+}
+/** What moving `id` to a place would change: the party's stat deltas (zero for a swap inside the party). */
+export function swapDelta(p: Party, roster: Adventurer[], id: string, to: Slot): Stats {
+  const next: Party = { front: [...p.front], back: [...p.back] };
+  const from = (['front', 'back'] as const).flatMap(row => [0, 1].map(i => ({ row, i: i as 0 | 1 }))).find(s => next[s.row][s.i] === id);
+  const there = next[to.row][to.i];
+  if (from) next[from.row][from.i] = there ?? null;
+  next[to.row][to.i] = id;
+  const a = partyStats(p, roster), b = partyStats(next, roster);
+  return { hp: b.hp - a.hp, atk: b.atk - a.atk, mag: b.mag - a.mag, def: b.def - a.def };
+}
+
+/** A sample return (dev page and tests). */
+export const SAMPLE_RETURN: GuildReturn = {
+  destination: 'region-1', floorsCleared: 3, timeAwayMin: 12, stop: 'knockout', gold: 240, xp: 36,
+  loot: [{ id: 'thread', name: 'Thread', count: 4 }, { id: 'spore', name: 'Spore cap', count: 2 }],
+  levelUps: [{ id: 'a2', from: 5, to: 6 }], note: 'The cleric spent three turns reviving; a second healer would have kept the knight up.',
+};

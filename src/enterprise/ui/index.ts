@@ -5,4 +5,4 @@ export { revenue, revenueNum, revenueRate } from './revenue';
 export { WelcomeBack, duration } from './WelcomeBack';
 export { awayFromSim, milestonesCrossed, type AwayView } from './model';
 export { BEAT_MS } from './District';
-export { awayFromEngine, engineActions, fromEngine } from './engineModel';
+export { fromEngine, engineActions, awayFromEngine } from './engineModel';
