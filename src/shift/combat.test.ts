@@ -3,7 +3,7 @@
 // @ts-ignore -- Node built-in (the sim writes its table)
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { choose, fight, newShift, pick, resolve, roll } from './engine/shift';
+import { choose, fight, newShift, pick, recruitMaxHp, resolve, roll } from './engine/shift';
 import type { CrewMember, ShiftState } from './engine/types';
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
 import { crewMaxHp, heroCombatants, mutationMods, shiftCombat, shiftCombatPort, SHIFT_COMBAT } from './combat';
@@ -99,6 +99,25 @@ describe('the combat port (production simulateBattle)', () => {
     for (let i = 0; i < crew.length; i++) if (plain.crew[i]!.hp > 0) expect(grown.crew[i]!.hp).toBeGreaterThanOrEqual(plain.crew[i]!.hp);
     expect(plain.crew.some(c => c.energy > 0)).toBe(true);
   });
+  it('one HP scale: a camp recruit\'s max HP is production HP, fixed on the offer, and pick uses it', () => {
+    // a2 is a camp on the upper branch (roll 5: fork after 2, branch A lands a3; roll 4 lands a2).
+    let s = newShift({ boardId: 'hollows', crew: crewAt(3), seed: 'camp' });
+    s = choose(roll(s, 4), 0);
+    expect(s.phase.t === 'landed' && s.phase.at).toBe('a2');
+    const withHp = resolve(s, { maxHpOf: crewMaxHp });
+    if (withHp.phase.t !== 'offer' || withHp.phase.offer.kind !== 'camp') throw new Error('no camp offer');
+    const offer = withHp.phase.offer;
+    expect(offer.recruitLevel).toBe(3);
+    expect(offer.recruitMaxHp).toBe(crewMaxHp(offer.recruit, 3));
+    const joined = pick(withHp, offer.options.indexOf('recruit'));
+    const temp = joined.crew.find(c => c.temp)!;
+    expect(temp.maxHp).toBe(offer.recruitMaxHp);
+    expect(temp.hp).toBe(temp.maxHp);
+    // Without the function (a test, an old caller), the old rule stands.
+    const plain = resolve(s);
+    if (plain.phase.t !== 'offer' || plain.phase.offer.kind !== 'camp') throw new Error('no camp offer');
+    expect(plain.phase.offer.recruitMaxHp).toBe(recruitMaxHp(3));
+  });
   it('plugs into the shift engine: a battle phase resolves through the port', () => {
     let s = newShift({ boardId: 'hollows', crew: crewAt(1), seed: 'plug' });
     for (let i = 0; i < 400 && s.phase.t !== 'battle' && s.phase.t !== 'report'; i++) s = step(s, i);
@@ -113,7 +132,7 @@ function step(s: ShiftState, i: number): ShiftState {
   switch (s.phase.t) {
     case 'ready': return roll(s);
     case 'fork': return choose(s, s.rolls % 2);
-    case 'landed': return resolve(s);
+    case 'landed': return resolve(s, { maxHpOf: crewMaxHp });
     case 'offer': return pick(s, 0);
     case 'battle': return fight(s, shiftCombat);
     default: return s;

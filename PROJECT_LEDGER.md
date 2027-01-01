@@ -16171,3 +16171,28 @@ Each commit must include at least one new change marker. Include date/time with 
   - vitest src/shift 16 passed, 1 skipped. Covers: looks, start/end order, `i`, energy 0–100 on every event, the start-mutation events and texts, thorns, siphon, frenzy and regrow texts, regrow heals before the end, and the outcome matching the last event.
   - tsc: no new errors.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-003.md).
+
+<!-- change: 20270101-claude-fh-h1-004 -->
+### 20270101-claude-fh-h1-004 — M1: one HP scale (production HP) for camp recruits, fixed on the offer; balance: level-1 lap 5 at 60%
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ruling after S5's finding: the stage showed production HP while the board and cards showed engine HP. On claude/v1-h1, after merging claude/fh-shift 10112072. combat.ts and combat.test.ts: took v1-h1's newer versions; fh-shift held only fh-h1-001.
+- src/shift/engine/types.ts (the lead's contract, asked): the camp offer carries `recruitLevel` and `recruitMaxHp`, fixed when the offer is made, so a card shows what pick gives.
+- src/shift/engine/shift.ts (the lead's file, asked). The engine still imports nothing from production:
+  - `resolve(s, { maxHpOf })` with `ResolveOptions`; `recruitLevel(s)` (the commander's level).
+  - `recruitMaxHp(level)`: the old 60 + 12·level, as a fallback for offers without the field.
+  - `pick` uses the offer's values.
+  - `TUNING.thirdRaiderPct` 35 → 25.
+- src/shift/ui/store.ts: `apply`'s resolve passes `maxHpOf: crewMaxHp`. K1 switches prep's `crewFor`/roster `maxHpAt` to `crewMaxHp`; S5 switches the camp card to `offer.recruitMaxHp`.
+- src/shift/combat.ts: `bossMult` 1.9 → 1.8. thirdRaiderPct alone moved lap 5 only to 53–54%, at 25 or 15; the boss sets lap 5.
+- Sim (100 seeds, Auto):
+
+  | crew level | lap 1 | lap 2 | lap 3 | lap 4 | lap 5 (clear) | raids won | shifts ended in a raid |
+  |---|---|---|---|---|---|---|---|
+  | 1 | 100% | 100% | 94% | 95% | 60% (53/89) | 97% of 867 | 23 |
+  | 2 | 100% | 100% | 97% | 97% | 86% (81/94) | 99% of 892 | 9 |
+  | 3 | 100% | 100% | 99% | 98% | 96% | 100% of 903 | 2 |
+  | 5 | 100% | 100% | 100% | 100% | 99% | 100% of 913 | 0 |
+
+- Evidence:
+  - vitest src/shift 34 passed, 1 skipped, including a new one-scale test: the camp offer carries crewMaxHp at the commander's level, pick uses it, and without maxHpOf the fallback stands.
+  - tsc 0; full vitest 4702 passed, 0 failed.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-004.md).

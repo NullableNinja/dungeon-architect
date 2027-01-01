@@ -34,7 +34,10 @@ export type MutationId = 'siphon' | 'retaliate' | 'livewire' | 'thickhide' | 'fr
 
 export type Offer =
   | { kind: 'mutation'; options: MutationId[] }
-  | { kind: 'camp'; options: ('recruit' | 'rest')[]; recruit: string };
+  | { kind: 'camp'; options: ('recruit' | 'rest')[]; recruit: string;
+      /** H1 (one HP scale): the recruit's level and max HP, fixed when the offer is made (the card shows them; pick uses
+       *  them). Absent on offers saved before: pick falls back to `recruitMaxHp`. */
+      recruitLevel?: number; recruitMaxHp?: number };
 
 export type Phase =
   | { t: 'ready' }                                                        // waiting for Roll
