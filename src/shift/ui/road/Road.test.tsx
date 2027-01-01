@@ -15,7 +15,7 @@ import { setMotionChoice } from '../../../v04/ui/system/feel';
 import { TILE, fitCamera, toScreen } from '../board/layout';
 import { roadWorld } from './layout';
 import { Road } from './TripRoad';
-import { tagSpots } from './Road';
+import { clearOfHud, tagSpots } from './Road';
 import { dayRoadDef, roadSceneOf, stopOn } from './trip';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -119,7 +119,37 @@ describe('<Road>', () => {
   });
 });
 
+describe('the walk always reports (Q3 M2 QA: a step once waited 8.2 s for the safety net)', () => {
+  it('mounted while a walk waits (a remount), it still reports onDone("walk")', async () => {
+    const onDone = vi.fn();
+    draw(roll(trip(ROLLED - 1), 3), { onDone });
+    await new Promise(r => setTimeout(r, 5));
+    expect(onDone).toHaveBeenCalledWith('walk');
+  });
+  it('with motion on and no animation frames (a hidden tab), the hops still finish by the clock and report', async () => {
+    setMotionChoice(null);
+    const raf = window.requestAnimationFrame;
+    window.requestAnimationFrame = (() => 0) as typeof raf;
+    try {
+      const s0 = trip(ROLLED - 1), onDone = vi.fn();
+      reactAct(() => root.render(<Road state={s0} onDone={onDone} speed={2} />));
+      reactAct(() => root.render(<Road state={roll(s0, 4)} onDone={onDone} speed={2} />));
+      for (let t = 0; t < 60 && !onDone.mock.calls.length; t++) await reactAct(() => new Promise(r => setTimeout(r, 100))); // a cold run is slow: wait up to 6 s
+      expect(onDone).toHaveBeenCalledWith('walk'); expect(onDone).toHaveBeenCalledTimes(1);
+    } finally { window.requestAnimationFrame = raf; setMotionChoice('reduced'); }
+  });
+});
+
 describe('road camera', () => {
+  it('the follow camera keeps the traveler (and the flag above them) clear of the day marker, feet on screen', () => {
+    for (const v of [{ w: 360, h: 333 }, { w: 390, h: 440 }, { w: 360, h: 260 }]) {
+      const zoom = 0.8, at = { x: 200, y: 300 };
+      const cam = clearOfHud({ zoom, x: 200, y: 500 }, at, v); // a camera that would put them at the very top
+      const y = (p: number) => v.h / 2 + (p - cam.y) * zoom;
+      expect(y(at.y - 196)).toBeGreaterThanOrEqual(52 + 8);
+      expect(y(at.y + 12)).toBeLessThanOrEqual(v.h);
+    }
+  });
   it('at a fork the traveler and both landings stay on screen, under the day marker and the banner', () => {
     for (const [die, v] of [[3, { w: 320, h: 320 }], [3, { w: 390, h: 440 }], [6, { w: 390, h: 440 }], [6, { w: 430, h: 560 }]] as const) {
       const s = roll(trip(FORK - 1), die), sc = roadSceneOf(s), world = roadWorld(dayRoadDef(s, FORK));

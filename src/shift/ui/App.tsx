@@ -19,7 +19,7 @@ import { CrewStrip, GateNote } from './views';
 import { Board } from './board/Board';
 import { threatChoices, withThreat } from '../engine/shift';
 import { announcement, FOCUS_DECISION, FOCUS_FALLBACK } from './a11y';
-import { PLAY_KEYS, usePlay } from './play';
+import { PLAY_KEYS, nextSpeed, usePlay } from './play';
 import './shift.css';
 
 /** The longest a landing waits for the board's die and hops before resolving anyway (ms at 1×). */
@@ -129,7 +129,7 @@ export function App({ onHome }: { onHome?: () => void } = {}) {
     {p.t !== 'report' && !invading && <footer className="sh-controls">
       <button type="button" className={`sh-toggle${auto ? ' is-on' : ''}`} aria-pressed={auto} onClick={() => setAuto(a => !a)} data-auto>Auto</button>
       <button type="button" className="sh-primary" data-roll disabled={p.t !== 'ready' || auto} onClick={() => act({ t: 'roll' })}>Roll</button>
-      <button type="button" className="sh-toggle" onClick={() => setSpeed(v => (v === 1 ? 2 : 1))} data-speed={speed} aria-label={`Speed ${speed}×`}>{speed}×</button>
+      <button type="button" className="sh-toggle" onClick={() => setSpeed(nextSpeed)} data-speed={speed} aria-label={`Speed ${speed}×`}>{speed}×</button>
     </footer>}
     <p className="sh-log">{shift.log[shift.log.length - 1] ?? ''}</p>
     <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>

@@ -1,9 +1,13 @@
 // S5, dev only (not a Vite build input): the stage, the offer cards and the report for screenshots at 320/390/430.
-// `?view=stage|stage-end|offer|camp|report|fell`.
+// `?view=stage|stage-end|long|offer|camp|report|fell` (long: the longest of a few real seeded invasions, paced).
 import { createRoot } from 'react-dom/client';
 import { newShift } from '../../engine/shift';
 import { newProfile } from '../../engine/save';
 import type { CrewMember, ShiftState } from '../../engine/types';
+import { shiftCombat, shiftCombatPort } from '../../combat';
+import { newProfile as profile0 } from '../../engine/save';
+import { crewFor } from '../roster';
+import { apply, gameStep, startShift, type Action } from '../store';
 import { BattleStage, OfferCards, ShiftReport, type StageBattle, type StageEvent } from './index';
 
 const units: StageBattle['units'] = [
@@ -42,9 +46,27 @@ function shift(won: boolean): ShiftState {
   return { ...s, rolls: 31, lap: won ? 5 : 3, mutations: ['retaliate', 'regrow'], crew: [...s.crew, { id: 'temp-9', kind: 'goblin_shaman', level: 3, maxHp: 96, hp: 40, energy: 0, temp: true }],
     phase: { t: 'report', won }, earned: { gold: won ? 362 : 141, ore: won ? 8 : 3, xp: { imp_marketing: 27, skeleton_clerk: 27, slime_intern: 20 } } };
 }
+/** The longest invasion the real combat fights over a few seeded shifts (it ran over a minute at 1× before pacing). */
+function longest(): StageBattle {
+  let best: StageBattle | null = null;
+  const c = crewFor(profile0(), 'goblin_grunt', ['slime_intern', 'goblin_shaman']);
+  for (let k = 0; k < 8; k++) {
+    let s: ShiftState = startShift(c, `pace-${k}`);
+    for (let i = 0; i < 3000 && s.phase.t !== 'report'; i++) {
+      if (s.phase.t === 'battle' && s.phase.kind === 'invasion') {
+        const b = shiftCombat.fight(s.crew.filter(x => !x.down), s.phase.enemies, s.phase.seed, s.mutations, s.trapCharges).stage;
+        if (!best || b.events.length > best.events.length) best = b;
+      }
+      const a: Action = gameStep(s, true) ?? (s.phase.t === 'fork' ? { t: 'choose', branch: i % 2 } : { t: 'pick', option: 0 });
+      s = apply(s, a, shiftCombatPort);
+    }
+  }
+  return best!;
+}
 const view = new URLSearchParams(location.search).get('view') ?? 'stage';
 const before = { ...newProfile(), xp: { imp_marketing: 40, skeleton_clerk: 8 } };
-const el = view.startsWith('stage') ? <BattleStage battle={battle()} kind="invasion" title="Invasion · lap 2 of 5 · Organized" onDone={() => {}} />
+const el = view === 'long' ? <BattleStage battle={longest()} kind="invasion" title="Invasion · lap 5 of 5" onDone={() => {}} />
+  : view.startsWith('stage') ? <BattleStage battle={battle()} kind="invasion" title="Invasion · lap 2 of 5 · Organized" onDone={() => {}} />
   : view === 'offer' ? <OfferCards offer={{ kind: 'mutation', options: ['siphon', 'regrow'] }} crew={crew} onPick={() => {}} />
   : view === 'camp' ? <OfferCards offer={{ kind: 'camp', options: ['recruit', 'rest'], recruit: 'goblin_shaman', recruitLevel: 3, recruitMaxHp: 117 }} crew={crew} onPick={() => {}} />
   : <ShiftReport state={shift(view !== 'fell')} before={before} onAnother={() => {}} onPrep={() => {}} onInspect={() => {}} />;

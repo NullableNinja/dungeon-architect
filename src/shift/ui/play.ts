@@ -9,7 +9,7 @@ export interface Play { auto: boolean; speed: Speed }
 export const PLAY_KEYS = { defense: 'da:shift:play:1', expedition: 'da:expedition:play:1' } as const;
 
 export function loadPlay(kv: KV, key: string): Play {
-  try { const p = JSON.parse(kv.getItem(key) ?? 'null'); return { auto: p?.auto === true, speed: p?.speed === 2 ? 2 : 1 }; } catch { return { auto: false, speed: 1 }; }
+  try { const p = JSON.parse(kv.getItem(key) ?? 'null'); return { auto: p?.auto === true, speed: p?.speed === 2 || p?.speed === 4 ? p.speed : 1 }; } catch { return { auto: false, speed: 1 }; }
 }
 export const savePlay = (kv: KV, key: string, p: Play): void => kv.setItem(key, JSON.stringify(p));
 
@@ -21,3 +21,5 @@ export function usePlay(kv: KV, key: string): [boolean, (v: boolean | ((a: boole
   const setSpeed = useCallback((v: Speed | ((s: Speed) => Speed)) => update(p => ({ ...p, speed: typeof v === 'function' ? v(p.speed) : v })), [update]);
   return [play.auto, setAuto, play.speed, setSpeed];
 }
+/** The speed button's cycle in every mode: 1× → 2× → 4× → 1× (S5's stage chip cycles the same). */
+export const nextSpeed = (v: Speed): Speed => (v === 1 ? 2 : v === 2 ? 4 : 1);

@@ -4,7 +4,7 @@
  * touching a component. Everything here is Revenue (DA-058, DA-063): no Gold, no combat, no other mode.
  */
 import { v05File } from '../../v04/ui/artFiles';
-import { ENTERPRISE, batchPay, businessIds, businessName, buyLevels, cycleAt, def, hireSupervisor, investorMult, investorOffer, levelsPrice, maxAffordable,
+import { ENTERPRISE, advance, batchPay, businessIds, businessName, buyLevels, cycleAt, def, hireSupervisor, investorMult, investorOffer, levelsPrice, maxAffordable,
   restartWithInvestors, runRate, settleAway, startBatch, autoRate, type EnterpriseState } from '../sim/economy';
 
 export type BuyMode = 1 | 10 | 'max';
@@ -95,17 +95,17 @@ export interface AwayView {
   lines: { id: string; name: string; earned: number; how: 'supervised' | 'finished' }[];
 }
 /**
- * Settle time away over Q2's model (the stub) and describe it. The lines add up to exactly what `settleAway` paid: the
- * supervised businesses at their rate × counted time × offlineRate, and each manual batch that was running and finished.
+ * Settle time away over Q2's model (the stub) and describe it. Each line is what that business earned on its own over
+ * the counted time (`advance` with only it running), so the lines add up exactly to what `settleAway` paid.
  */
 export function awayFromSim(s0: EnterpriseState, secondsAway: number): { state: EnterpriseState; view: AwayView } {
   const r = settleAway(s0, secondsAway);
   const lines: AwayView['lines'] = [];
   for (const id of businessIds()) {
     const o = s0.ops[id]!;
-    if (o.level <= 0) continue;
-    if (o.auto) lines.push({ id, name: businessName(id), earned: runRate(s0, id) * r.countedSeconds * ENTERPRISE.offlineRate, how: 'supervised' });
-    else if (o.running && r.countedSeconds >= (1 - o.progress) * cycleAt(id, o.level)) lines.push({ id, name: businessName(id), earned: batchPay(s0, id), how: 'finished' });
+    if (o.level <= 0 || !o.running) continue;
+    const alone = { ...s0, ops: Object.fromEntries(Object.entries(s0.ops).map(([k, v]) => [k, k === id ? { ...v } : { ...v, running: false }])) };
+    lines.push({ id, name: businessName(id), earned: advance(alone, r.countedSeconds).earned, how: o.auto ? 'supervised' : 'finished' });
   }
   return { state: r.state, view: { awaySeconds: secondsAway, countedSeconds: r.countedSeconds, capped: r.capped, capHours: ENTERPRISE.offlineCapHours, earned: r.earned, lines: lines.filter(l => l.earned > 0).sort((a, b) => b.earned - a.earned) } };
 }

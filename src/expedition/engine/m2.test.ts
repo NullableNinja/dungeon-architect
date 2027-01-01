@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { DESTINATIONS, GEAR, rolledKind } from './content';
 import { GIFTS, LOCKED_GIFTS, STARTER_GIFTS, drawOffer, eligible, giftPool } from './gifts';
-import { autoStep, bestMatch } from './auto';
+import { autoStep, bestMatch, forkChoice } from './auto';
 import { choose, dayRoad, fight, newTrip, pick, reroll, resolve, roll } from './trip';
 import { deserializeTrip, newExpeditionProfile, serializeTrip, settleTrip, totalRanks } from './save';
 import type { TripCombatPort, TripState } from './types';
@@ -147,23 +147,25 @@ describe('M2 §12 Auto rolls and fights, never picks a gift unless the build-mat
     const i = bestMatch(s);
     expect(autoStep(s, { combat: win, buildMatch: true })).toEqual(pick(s, i));
   });
-  it('rolls, resolves, forks and fights by itself; stops at every road event (the lead: never answers one)', () => {
-    let s = trip(), events = 0;
+  it('rolls, resolves and fights by itself; stops at every road event and every fork (the lead\'s rulings)', () => {
+    let s = trip(), events = 0, forks = 0;
     for (let k = 0; k < 400 && s.phase.t !== 'report'; k++) {
       let n = autoStep(s, { combat: win, buildMatch: true });
       if (s.phase.t === 'offer' && s.phase.offer.kind === 'event') { expect(n).toBe(s); events++; n = pick(s, 0); }
+      if (s.phase.t === 'fork') { expect(n).toBe(s); forks++; n = choose(s, forkChoice(s)); }
       expect(n).not.toBe(s);
       s = n;
     }
     expect(s.phase).toEqual({ t: 'report', result: 'clear' });
     expect(events).toBe(d.eventDays.length);
+    expect(forks).toBeGreaterThan(0);
   });
-  it('at a fork, low HP heads for camp', () => {
+  it('Auto pauses at a fork; its suggestion sends low HP to camp', () => {
     const day = rolledDay(true);
     const r = [1, 2, 3, 4, 5, 6].find(x => rolledKind(x) === 'camp' || d.altRoad[x - 1] === 'camp')!;
     let s = roll(onDay(trip(), day), r);
     s = { ...s, traveler: { ...s.traveler, hp: 1 } };
-    const n = autoStep(s, { combat: win });
-    expect(n.phase).toMatchObject({ t: 'travel', kind: 'camp' });
+    expect(autoStep(s, { combat: win })).toBe(s); // the lead: Auto pauses at a fork
+    expect(choose(s, forkChoice(s)).phase).toMatchObject({ t: 'travel', kind: 'camp' });
   });
 });

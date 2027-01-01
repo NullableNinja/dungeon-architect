@@ -14,7 +14,7 @@ import { expeditionCombat, expeditionCombatPort } from '../../../expedition/comb
 import { DESTINATIONS } from '../../../expedition/engine/content';
 import { BattleStage, BuildChip, EventCards, GiftCards, TripReport, fightIntro } from '../../../expedition/ui/stage';
 import type { KV, Speed } from '../store';
-import { PLAY_KEYS, usePlay } from '../play';
+import { PLAY_KEYS, nextSpeed, usePlay } from '../play';
 import { TRIP_FOCUS_DECISION, TRIP_FOCUS_FALLBACK, tripAnnouncement } from './a11y';
 import { applyTrip, bankTrip, clearTrip, loadExpeditionProfile, resumeTrip, saveTrip, startTrip, tripStep, tripWaitMs, type TripAction } from './store';
 import { JOB_IDS, JOB_TEXT, RECRUITS, mastery, recruitName } from './travelers';
@@ -139,7 +139,7 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
     {p.t !== 'report' && !fighting && <footer className="sh-controls">
       <button type="button" className={`sh-toggle${auto ? ' is-on' : ''}`} aria-pressed={auto} onClick={() => setAuto(a => !a)} data-auto>Auto</button>
       <button type="button" className="sh-primary" data-roll disabled={p.t !== 'ready' || auto || confirmLeave} onClick={() => act({ t: 'roll' })}>Roll</button>
-      <button type="button" className="sh-toggle" onClick={() => setSpeed(v => (v === 1 ? 2 : 1))} data-speed={speed} aria-label={`Speed ${speed}×`}>{speed}×</button>
+      <button type="button" className="sh-toggle" onClick={() => setSpeed(nextSpeed)} data-speed={speed} aria-label={`Speed ${speed}×`}>{speed}×</button>
     </footer>}
     <p className="sh-log">{trip.log[trip.log.length - 1] ?? ''}</p>
     <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>
