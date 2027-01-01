@@ -70,12 +70,12 @@ describe('saves: after every transition, resume exactly, bank once', () => {
 });
 
 describe('prep: the starter roster at its banked levels', () => {
-  it('commander first, levels from banked XP, production HP (one scale)', () => {
+  it('commander first, levels from banked XP, production HP (one HP scale)', () => {
     const p = { ...newProfile(), xp: { slime_intern: 30 } };
     const crew = crewFor(p, 'slime_intern', ['goblin_grunt', 'imp_marketing']);
     expect(crew.map(c => c.kind)).toEqual(['slime_intern', 'goblin_grunt', 'imp_marketing']);
-    expect(crew[0]).toMatchObject({ id: 'c0', level: 3, maxHp: crewMaxHp('slime_intern', 3) });
-    expect(crew[1]).toMatchObject({ level: 1, maxHp: crewMaxHp('goblin_grunt', 1) });
+    expect(crew[0]).toMatchObject({ id: 'c0', level: 3, maxHp: crewMaxHp(crew[0]!.kind, 3) });
+    expect(crew[1]).toMatchObject({ level: 1, maxHp: crewMaxHp(crew[1]!.kind, 1) });
     expect(xpToNext(p, 'slime_intern')).toEqual([0, 30]);
     expect(xpToNext(p, 'goblin_grunt')).toEqual([0, 10]);
   });

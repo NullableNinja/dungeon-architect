@@ -16220,3 +16220,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - `npm run sim:shift` reproduces fh-h1-004's table exactly: level-1 lap 5 60% (53/89), raids won 97%, 23 shifts ended in a raid.
   - vitest src/shift 34 passed, 1 skipped; tsc 0.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-005.md).
+<!-- change: 20270101-claude-fh-k1-004 -->
+### 20270101-claude-fh-k1-004 — M1 shell: one HP scale (prep uses production HP)
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `crewFor` and the Test Lab crew take maxHp from `crewMaxHp(kind, level)` (src/shift/combat.ts) instead of 60 + 12 per level. [Work log](worklogs/claude/20270101-claude-fh-k1-004.md).
