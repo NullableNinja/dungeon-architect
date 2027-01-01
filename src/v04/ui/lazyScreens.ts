@@ -98,6 +98,9 @@ export const CompetitorScreen = competitor.Component;
 // K1 (bundle budget, the lead and I1, 2026-12-27): the wallet sheet behind every HUD "+" opens on a tap, so it is a chunk.
 const wallet = screen(() => import('./WalletSheet'), m => m.WalletSheet);
 export const WalletSheetScreen = wallet.Component;
+// S6 (bundle budget, 2026-12-28): the Menu's "Everything, A to Z" sheet opens on a tap, so it is a chunk.
+const atoz = screen(() => import('./help/AtoZ'), m => m.EverythingIndex);
+export const EverythingIndexScreen = atoz.Component;
 // K1 (bundle budget): a room's manage sheet opens on a tap (the board and the raid), so it is a chunk; nothing renders while
 // it is closed. HomeScreen and RaidView import `ManageDrawerLazy as ManageDrawer` (the props are the same).
 const manage = screen(() => import('./ManageDrawer'), m => m.ManageDrawer);
@@ -128,7 +131,7 @@ let prefetched = false;
 export function prefetchScreens(schedule: (run: () => void) => void = defaultSchedule): void {
   if (prefetched) return;
   prefetched = true;
-  schedule(() => { for (const s of [crew, gear, company, hq, tavern, notices, branches, competitor, remodel, reward, handbook, handbookPageSheet, wallet, manage, staffingPlan]) s.fetch().catch(() => { /* retried on first use */ }); });
+  schedule(() => { for (const s of [crew, gear, company, hq, tavern, notices, branches, competitor, remodel, reward, handbook, handbookPageSheet, wallet, atoz, manage, staffingPlan]) s.fetch().catch(() => { /* retried on first use */ }); });
 }
 function defaultSchedule(run: () => void): void {
   if (typeof window === 'undefined') return;

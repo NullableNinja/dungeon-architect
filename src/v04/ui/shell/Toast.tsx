@@ -44,8 +44,12 @@ let saidToast: string | null = null;
 const RAID = '.v6-raid-mode', DOCK = '.v5-raid .v5-raid-controls';
 /** The ticker strip that sits between the board and the dock in the classic raid (S7's calm raid has none). */
 const TICKER = '.v5-raid .rr-ticker';
-/** The raid's decision prompts: its dialogs (the Big Call, a pick, a memo) and the Incident Report card on the board. */
-const PROMPT = ':is(.v5-raid, .v6-raid-mode) :is(.v5-overlay, .v5-intro.s2-first)';
+/**
+ * The raid's decision prompts: its dialogs (the Big Call, a pick, a memo, the build site), the Incident Report card on
+ * the board, and a calm raid's choice (S7 docs/96: the dock becomes a prompt or the choice cards, and the targets light
+ * up on the board; nothing transient over them, so the toast waits).
+ */
+const PROMPT = ':is(.v5-raid, .v6-raid-mode) :is(.v5-overlay, .v5-intro.s2-first, .v61-build, [data-raid-prompt], [data-calm-cards])';
 /** The Quarterly Statement, open (B33: its Next raid / Do it row is never covered; the toast waits for it). */
 const STATEMENT = ".pa-sheet[data-kind='statement']";
 type Place = { hold: boolean; bottom: number | null };

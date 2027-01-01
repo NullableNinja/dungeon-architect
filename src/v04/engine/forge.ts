@@ -66,9 +66,10 @@ export function autoMerge(c: CompanyState): { company: CompanyState; merges: Mer
   const top = Math.min(RARITY_IDS.indexOf(c.rank >= UNLOCKS.absurdMerge ? 'mythic' : 'legendary'), capFor(c, 'gearGrade') - 1);
   for (let guard = 0; guard < 10_000; guard++) {
     let target: ItemInstance | undefined;
+    const worn = new Set(c.monsters.flatMap(m => Object.values(m.gear))); // Q2 perf: one pass per merge, not wornBy per item (same test)
     for (let r = top; r >= 0 && !target; r--) {
       const rarity = RARITY_IDS[r]!;
-      const free = c.inventory.filter(i => i.rarity === rarity && !i.locked && !wornBy(c, i.uid));
+      const free = c.inventory.filter(i => i.rarity === rarity && !i.locked && !worn.has(i.uid));
       const counts = new Map<string, number>();
       for (const i of free) counts.set(i.defId, (counts.get(i.defId) ?? 0) + 1);
       // Keep the highest-level copy; the two lowest-level copies are consumed.

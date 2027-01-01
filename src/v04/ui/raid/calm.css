@@ -33,12 +33,12 @@
 /* ---- the one action zone ---- */
 .v6-raid-mode .v5-raid.is-calm > .rc-dock { flex: none; display: flex; align-items: stretch; gap: var(--s2); min-height: var(--rc-dock-h); grid-template-columns: none; }
 .v5-raid.is-calm > .rc-dock > .s2-roll { flex: 1 1 auto; width: auto; }
-.v5-raid.is-calm > .rc-dock > .rr-mode-chip { flex: 0 0 auto; width: auto; min-width: 76px; padding: 0 var(--s2); }
+.v5-raid.is-calm > .rc-dock > .rr-mode-chip { flex: none; width: auto; min-width: 76px; padding: 0 var(--s2); }
 .v6-raid-mode .v5-raid.is-calm > .rc-dock.is-prompt { align-items: center; justify-content: center; }
 .v5-raid.is-calm > .rc-dock.is-prompt > .rc-prompt { flex: 1; min-height: var(--tap); display: flex; align-items: center; justify-content: center; }
 .rc-prompt { margin: 0; padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--s2-room); color: var(--s2-ink); box-shadow: var(--lift-1);
   font: 800 var(--t-body)/1.25 var(--f-body); text-align: center; }
-.rc-dock.is-empty { min-height: 0; }
+.v6-raid-mode .v5-raid.is-calm > .rc-dock.is-empty { display: none; }
 
 /* docs/96: an option that cannot be taken is not drawn ("−1 · Already a 1") */
 .v5-raid.is-calm .v9-rt-chip.off { display: none; }

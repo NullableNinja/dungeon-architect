@@ -16073,3 +16073,179 @@ Each commit must include at least one new change marker. Include date/time with 
 
   The pip test sets flatHires itself.
 - Evidence: intro tests 73/73 with flatHires at P and live; first-session e2e 3/3 with flatHires live; vitest 4656 / 0; e2e 381 passed / 0 failed; the preview build played from a fresh company through "Make Pip supervisor", Bring your stars and Pip's Crew pop-up. [Work log](worklogs/claude/20261228-claude-v1-e6-053.md).
+<!-- change: 20261228-claude-v1-s2-071 -->
+### 20261228-claude-v1-s2-071 — S2 (the lead, raid-room:81): a name plate never takes a stop's tap; one the settle cannot keep clear of every stop takes no pointer events while over one
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's first priority. [Work log](worklogs/claude/20261228-claude-v1-s2-071.md).
+
+<!-- change: 20261228-claude-v1-s2-072 -->
+### 20261228-claude-v1-s2-072 — S2 (I1, raid-room:81 after a long run): plates re-measured and re-settled when a web font loads late; boardSettled waits for fonts and reads plate sizes
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-072.md).
+
+<!-- change: 20261228-claude-v1-s2-073 -->
+### 20261228-claude-v1-s2-073 — S2 (the lead; Tommy's empty purple band): on the build site's card choice the board fills the room the sheet leaves (empty calm dock takes no room; a spotlit tile keeps the fit unless a sheet covers the stage)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's order (S7's report). [Work log](worklogs/claude/20261228-claude-v1-s2-073.md).
+
+<!-- change: 20261228-claude-v1-s2-074 -->
+### 20261228-claude-v1-s2-074 — S2: s2-build-band also reads S7's calm card zone (town-091), where the calm build site is compact cards, not BuildSheet
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Tests only. [Work log](worklogs/claude/20261228-claude-v1-s2-074.md).
+
+<!-- change: 20261228-claude-v1-q2-095 -->
+### 20261228-claude-v1-q2-095 — Q2: sim speed step 2 (desk-total cache, autoMerge worn set); byte-identical; quiet-CPU best-forward −51%, roaming −33% vs pre-fix
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-095.md).
+
+<!-- change: 20261228-claude-v1-q2-096 -->
+### 20261228-claude-v1-q2-096 — Q2: G3 green on I1 v1-ui round 76 (ff614c9b, H1 bringStars read) with flatHires on, both economies: clear for the round-77 flip
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-096.md).
+
+<!-- change: 20261228-claude-v1-q2-097 -->
+### 20261228-claude-v1-q2-097 — Q2: engine-faithful best forward in the sim (Q2_BEST_FORWARD=engine: sticky + H1 bringStars + S3 refill); first D2 raid won 8/8 today, v2 D2–D3 +25%; Q2_FLAT setup
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-097.md).
+
+<!-- change: 20261228-claude-v1-s2-075 -->
+### 20261228-claude-v1-s2-075 — S2 (marked, the lead's file, on the lead's word): the `redesignC` switch (docs/98), preview only, one line after flatHires
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), for the lead (owner of engine/features.ts). [Work log](worklogs/claude/20261228-claude-v1-s2-075.md).
+
+<!-- change: 20261228-claude-v1-s2-076 -->
+### 20261228-claude-v1-s2-076 — S2 (fix to s2-073): the build sheet's cover check measures again when the sheet's slide-in ends (qa-v011 small flaked 4 in 8)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-076.md).
+
+<!-- change: 20261228-claude-v1-s2-079 -->
+### 20261228-claude-v1-s2-079 — S2 (v0.36.14 blocker, fix to s2-071): on the Home board a boss room's plate (the post target) keeps its taps over a stop; in the raid a plate over a stop stays tap-through
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), the lead's top priority (DEMO-1: dungeons-first:153). [Work log](worklogs/claude/20261228-claude-v1-s2-079.md).
+
+<!-- change: 20261228-claude-v1-k1-086 -->
+### 20261228-claude-v1-k1-086 — The toast waits while a raid choice is open (calm cards and prompt, classic build site): nothing transient over the choice targets (docs/96)
+- Date: 2026-12-28 UTC. Actor: Claude (K1), S7's report. Toast.tsx's hold list adds `[data-calm-cards]`, `[data-raid-prompt]` and `.v61-build`. k1-toast-lane 4/4; k1-raid-toast preview 12/12, live 9/9; vitest 4656 passed, 0 failed. [Work log](worklogs/claude/20261228-claude-v1-k1-086.md).
+
+<!-- change: 20261228-claude-h1-058 -->
+### 20261228-claude-h1-058 — H1's post-clear and Ready tests hold with flatHires live: a pinned fixture, switch-off cases pinned off (I1's held flip, round 77)
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on I1's report. With `flatHires: true`, 6 of H1's tests failed (h1-post-clear 3, h1-ready-next 3); at P all passed.
+- Merged `claude/v1-ui` ff614c9b; it merged cleanly. I1's 47a177d0 is not on origin yet.
+- Causes (tests only; the engine was right):
+  - The `d1Clear` fixture plays a new company to the Dungeon 1 clear. With the switch live it plays with flat hires and ends a different, weaker save (top 212 vs 250), so the best-forward Ready case read 13/1000.
+  - `d1Clear` reset `flatHires` to null on exit, which undid a describe's switch-off pin ("Replay for gold, generally").
+  - h1-045's GO steps and h1-047's Ready reads assume paid hires, but ran on the live default.
+- Fix:
+  - tests/h1-post-clear and tests/h1-ready-next: `d1Clear` plays with `flatHires` pinned off and restores the previous setting.
+  - The switch-off describes pin it off with beforeEach/afterEach. The best-forward cases turn it on themselves.
+- Finding for Q2 and the lead: a company played to the D1 clear *with* flat hires is not best-forward Ready for Dungeon 2 (13/1000 on h1-clear). G3 is the measure for the flip.
+- Evidence:
+  - h1-post-clear, h1-ready-next and s3-bring-stars 25/25 with `flatHires: true` and 25/25 at P.
+  - Full vitest with `flatHires: true`: 25 failures, none in H1's files (listed to I1).
+  - Gates at P: tsc 0; vitest 4654 passed, 0 failed; LONG_GUARDS 62/62; G3 Q2_BEST_FORWARD with flatHires on 4 passed, 1 todo; e2e 381 passed, 42 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-058.md).
+
+<!-- change: 20261228-claude-v1-i1-082 -->
+### 20261228-claude-v1-i1-082 — I1: round 77c, the v0.36.14 candidate: S2 s2-076 and s2-079 (the dungeons-first:153 fix, cherry-picked), K1 k1-086, H1 h1-058 (with E6); redesign C stopped; flatHires held
+- Date: 2026-12-28 to 2027-01-01 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead. [Work log](worklogs/claude/20261228-claude-v1-i1-082.md).
+- Rounds 77 (47a177d0), 77b (1324def8, not released: s2-071's tap regression) and the redesignC landing (9aa4ac98) are recorded there too.
+- s2-079 was cherry-picked with -x because it sits on top of S2's redesign C commits s2-077 and s2-078; the lead stopped redesign C (the Foldhaven direction). S6 7af8e07a is held pending the lead's ruling. The allCss raise to 164,000 was for redesign C and is not applied.
+- Gates: tsc 0; vitest 4,660 passed, 0 failed; dungeons-first:153 ×10 30/30; e2e 382 passed, 0 failed; a11y ×3 63/63, then raid-room:81 and taps-clear 27/27. Entry JS 564,514; all CSS 152,139 / 156,000.
+
+<!-- change: 20261228-claude-s6-059 -->
+### 20261228-claude-s6-059 — S6: A to Z places say where they really are; Replay and the preview places get rows (audit A35, M-01; K1's places.ts, Q3's routes.ts)
+- Date: 2026-12-28 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, K1, Q3. The lead approved S6's redesign-C scope 1–5 (2026-12-28).
+- nav/places.ts (K1) now says where each place really is:
+  - Case Files: Tavern › Case Files (it opens the Tavern section);
+  - Competitor Analysis: Tavern;
+  - Trial shifts: Monster Mixer › Trial shifts, or Dungeons › More;
+  - Staffing plan: Monster Mixer › Staffing, or Dungeons › Staffing chip.
+- New places:
+  - Replay (search words: Replay raid, farm, redo, play again);
+  - Store (shop), Bestiary (codex), Events (live events, season) and Endless Dungeon, each with `on`, its v1.0 switch.
+- nav/routes.ts (Q3): the Replay row now takes its one name from places and is 2 taps (Dungeons → Replay, landed in s6-054); its todo is removed. The preview rows take their names from places.
+- [Work log](worklogs/claude/20261228-claude-s6-059.md).
+
+<!-- change: 20261228-claude-s6-060 -->
+### 20261228-claude-s6-060 — S6 (lead-owned rooms.ts): the A to Z carries each place's switch; everythingShown() leaves out switched-off places
+- Date: 2026-12-28 UTC. Actor: Claude (S6). A lead-owned file, in its own commit (doc 78).
+- rooms.ts:
+  - IndexEntry gains `on`, mapped from places.ts;
+  - new `everythingShown()` filters EVERYTHING by featureOn. EVERYTHING is unchanged, so k1-places still sees every place.
+- [Work log](worklogs/claude/20261228-claude-s6-060.md).
+
+<!-- change: 20261228-claude-s6-061 -->
+### 20261228-claude-s6-061 — S6: search and the A to Z find Replay first and show preview places only while switched on (audit A35, M-01)
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- The Menu search (HubMore), the A to Z (Navigation) and the Head Office search (HqDesk) now read `everythingShown()`.
+- The Menu search puts a place whose own name matches first, so "replay" lists Replay before Orientation replay.
+- Tests:
+  - new tests/s6-search-az.test.tsx (11 cases): replay, farm, redo and play again; the switches off and on; store, shop, bestiary, codex, event and endless; every building path names the building its row opens.
+  - tests/v10-navigation: the Case Files target is now the Tavern section, and the 'company' room is excluded with its reason.
+- Gates: tsc 0; search-az, k1-places, nav-depth, v10-navigation, help-hub and preview-hub: 169 passed.
+- [Work log](worklogs/claude/20261228-claude-s6-061.md).
+
+<!-- change: 20261228-claude-s6-062 -->
+### 20261228-claude-s6-062 — S6: the A to Z sheet in its own file (help/AtoZ.tsx), and the s6-061 test typings fixed
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- New help/AtoZ.tsx: EverythingIndex, moved from Navigation.tsx with no change, so it can load as a chunk (s6-063).
+- tests/s6-search-az: the strict-index typings are fixed (tsc 0). s6-061 committed them with tsc errors in the test file only.
+- [Work log](worklogs/claude/20261228-claude-s6-062.md).
+
+<!-- change: 20261228-claude-s6-063 -->
+### 20261228-claude-s6-063 — S6 (lead-owned lazyScreens.ts, V04App.tsx): the Everything A to Z sheet loads as a chunk
+- Date: 2026-12-28 UTC. Actor: Claude (S6). Lead-owned files, in their own commit.
+- lazyScreens: new EverythingIndexScreen, which loads ./help/AtoZ.
+- V04App: the "Everything, A to Z" drawer renders EverythingIndexScreen. The Drawer mounts it only when open.
+- Why: the entry budget (lead and I1: entry growth needs an equal trim). s6-059's new A to Z rows added 164 B gzip.
+- [Work log](worklogs/claude/20261228-claude-s6-063.md).
+
+<!-- change: 20261228-claude-s6-064 -->
+### 20261228-claude-s6-064 — S6: Navigation.tsx drops its copy of the A to Z; entry 570,875 B gzip (−160 B against 6dfbe15a)
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- Navigation.tsx keeps the title bar, Back and the Town icon. The A to Z now lives only in help/AtoZ.tsx, a chunk.
+- Entry, measured with a vite build to memory and gzip level 9:
+  - 571,035 at 6dfbe15a;
+  - 571,199 after s6-059 to s6-061 (+164);
+  - 570,875 now (−160 net).
+- [Work log](worklogs/claude/20261228-claude-s6-064.md).
+
+<!-- change: 20261228-claude-s6-065 -->
+### 20261228-claude-s6-065 — S6: Bestiary search words are Monster book and Field guide (the no-AI-names guard)
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- s6-059 gave the Bestiary the search word "Codex", which hotfix-v031's guard (no player-visible AI names) rightly refuses.
+- It is now "Monster book" and "Field guide"; tests/s6-search-az searches "field guide".
+- [Work log](worklogs/claude/20261228-claude-s6-065.md).
+
+<!-- change: 20261228-claude-s6-066 -->
+### 20261228-claude-s6-066 — S6 (lead-owned lazyScreens.ts): the A to Z chunk is prefetched on idle with the other sheets
+- Date: 2026-12-28 UTC. Actor: Claude (S6). A lead-owned file, in its own commit.
+- prefetchScreens now also loads `atoz` (s6-063), so a first tap on Everything, A to Z rarely waits.
+- [Work log](worklogs/claude/20261228-claude-s6-066.md).
+
+<!-- change: 20261228-claude-s6-067 -->
+### 20261228-claude-s6-067 — S6: v10-navigation waits for the A to Z chunk before walking its buttons
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- tests/v10-navigation (the drawer-focus test) waits up to 5 s for `.v10-index` inside the A to Z sheet before it checks Tab.
+- It failed once under full-suite load, when the chunk had not yet arrived. It passed 22 of 22 alone, twice. Every assertion is unchanged.
+- Gates: tsc 0; full vitest 365 files passed (4626 tests, 247 skipped, 42 todo).
+- [Work log](worklogs/claude/20261228-claude-s6-067.md).
+
+<!-- change: 20261228-claude-v1-s2-080 -->
+### 20261228-claude-v1-s2-080 — S2 (fix to s2-073): the calm dock keeps `grid-template-columns: none` (S7's calm card zone is a grid .rc-dock; without it the classic 3-column dock template spread the cards and the sticky zone overlapped the board, C8-01 preview)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on S7's report. [Work log](worklogs/claude/20261228-claude-v1-s2-080.md).
+
+<!-- change: 20270101-claude-v1-s2-081 -->
+### 20270101-claude-v1-s2-081 — S2 (live-board maintenance, the lead; Q3's in-play stop check): in the raid a tile's badges (category tag, step coin) take no taps, so a tap over a neighbouring stop reaches that stop; s2-stop-hits asserts it at every settled raid step
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). A standalone fix for I1 to cherry-pick onto v1-ui. [Work log](worklogs/claude/20270101-claude-v1-s2-081.md).
+
+<!-- change: 20270101-claude-v1-i1-083 -->
+### 20270101-claude-v1-i1-083 — I1: round 78, fixes only (the live game is frozen): S6 s6-059…067 (the A to Z and search), S2 s2-080 (calm dock) and s2-081 (raid hit order), the last two cherry-picked
+- Date: 2027-01-01 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead and DEMO-1 (no publish without the lead's word). [Work log](worklogs/claude/20270101-claude-v1-i1-083.md).
+- Gates: tsc 0; vitest 4,670 passed, 0 failed; e2e 387/387, plus 68 passed and 1 skipped on the raid and board specs with s2-081; a11y ×3 63/63, then raid-room:81 and taps-clear 27/27. Entry JS 564,500; all CSS 152,149 / 156,000.
+
+<!-- change: 20270101-claude-v1-e6-054 -->
+### 20270101-claude-v1-e6-054 — three live walkthrough fixes from e6-053 (fix-only, on v1-ui cb40ae2c)
+- Date: 2027-01-01 UTC. Actor: Claude (E6 session), the lead's ruling via I1. The flatHires part stays parked.
+- The fixes:
+  - GO's first hire opens the Mixer's Recruit section;
+  - an earlier due mark's off-screen control scrolls into view once (never a board tile or pop-up);
+  - the card and fork marks find S7's calm raid controls.
+- Evidence: tsc 0; vitest 4671 passed / 0 failed; e2e 393 passed / 42 skipped / 0 failed. [Work log](worklogs/claude/20270101-claude-v1-e6-054.md).
+
+<!-- change: 20270101-claude-v1-e6-055 -->
+### 20270101-claude-v1-e6-055 — merge e6-054 (v1-ui cb40ae2c) into claude/v1-e6
+- Date: 2027-01-01 UTC. Actor: Claude (E6 session). Only the ledger conflicted. tsc 0; vitest 4671 / 0; e2e not rerun on the merge (d28809ef 393/0, 61dc83fd 381/0). [Work log](worklogs/claude/20270101-claude-v1-e6-055.md).

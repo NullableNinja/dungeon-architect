@@ -3,7 +3,7 @@
 // Report, the speaker card); it waits while the Quarterly Statement is open too. And the Incident Report's party title
 // wraps to two lines instead of truncating. Measured at 390x844, 360x640 and 360x740.
 import { readFileSync } from 'node:fs';
-import { SAVE_KEY, backToWhereItWas, dismissAway, dismissTip, expect, goButton, resumeRaid, test } from './session.mjs';
+import { PREVIEW, SAVE_KEY, backToWhereItWas, dismissAway, dismissTip, expect, goButton, resumeRaid, test } from './session.mjs';
 
 const raw = JSON.parse(readFileSync(new URL('../fixtures/saves/raid-roll.json', import.meta.url), 'utf8'));
 // A real toast: a career notice the game turns into a toast on the next action (collecting the away pay), still up
@@ -83,4 +83,20 @@ test('the toast waits while the Quarterly Statement is open', async ({ app: { pa
   await expect(page.locator(".pa-sheet[data-kind='statement']")).toBeVisible();
   await page.waitForTimeout(500);
   await expect(toasts, `no toast over the Statement (one was up on the Town: ${town})`).toHaveCount(0);
+});
+
+// S7 / S2 (docs/96, calm raid): nothing transient over the board's choice targets. At a calm build site the choice cards
+// fill the dock and a tile is spotlit on the board: the toast (here a career notice raised on the Town) waits.
+if (PREVIEW) test('in a calm raid the toast waits while the build site\u2019s choice cards are up', async ({ app: { page } }) => {
+  const build = JSON.parse(readFileSync(new URL('../fixtures/saves/raid-build.json', import.meta.url), 'utf8'));
+  build.company.careerNotice = [{ uid: build.company.monsters[0].uid, career: 'enforcer' }];
+  await page.addInitScript(([k, v]) => { if (sessionStorage.getItem('__s')) return; sessionStorage.setItem('__s', '1'); localStorage.clear(); localStorage.setItem(k, v);
+    localStorage.setItem('dungeon-architect:v04:settings', JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'off' })); }, [SAVE_KEY, JSON.stringify(build)]);
+  await page.goto('./');
+  await dismissAway(page);
+  await expect(page.locator('.ds-toast')).toBeVisible(); // the career notice, on the Town
+  await resumeRaid(page);
+  await expect(page.locator('[data-calm-cards]')).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page.locator('.ds-toast'), 'no toast while the choice is open').toHaveCount(0);
 });
