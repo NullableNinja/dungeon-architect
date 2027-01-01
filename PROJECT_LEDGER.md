@@ -16227,22 +16227,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-004 -->
 ### 20270101-claude-fh-k1-004 — M1 shell: one HP scale (prep uses production HP)
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `crewFor` and the Test Lab crew take maxHp from `crewMaxHp(kind, level)` (src/shift/combat.ts) instead of 60 + 12 per level. [Work log](worklogs/claude/20270101-claude-fh-k1-004.md).
-<!-- change: 20261228-claude-v1-s2-072 -->
-### 20261228-claude-v1-s2-072 — S2 (I1, raid-room:81 after a long run): plates re-measured and re-settled when a web font loads late; boardSettled waits for fonts and reads plate sizes
-- Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-072.md).
-
-<!-- change: 20261228-claude-v1-s2-073 -->
-### 20261228-claude-v1-s2-073 — S2 (the lead; Tommy's empty purple band): on the build site's card choice the board fills the room the sheet leaves (empty calm dock takes no room; a spotlit tile keeps the fit unless a sheet covers the stage)
-- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's order (S7's report). [Work log](worklogs/claude/20261228-claude-v1-s2-073.md).
-
-<!-- change: 20261228-claude-v1-s2-074 -->
-### 20261228-claude-v1-s2-074 — S2: s2-build-band also reads S7's calm card zone (town-091), where the calm build site is compact cards, not BuildSheet
-- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Tests only. [Work log](worklogs/claude/20261228-claude-v1-s2-074.md).
-
-<!-- change: 20261228-claude-v1-s2-075 -->
-### 20261228-claude-v1-s2-075 — S2 (marked, the lead's file, on the lead's word): the `redesignC` switch (docs/98), preview only, one line after flatHires
-- Date: 2026-12-28 UTC. Actor: Claude (stream S2), for the lead (owner of engine/features.ts). [Work log](worklogs/claude/20261228-claude-v1-s2-075.md).
-
 <!-- change: 20261228-claude-v1-s2-076 -->
 ### 20261228-claude-v1-s2-076 — S2 (fix to s2-073): the build sheet's cover check measures again when the sheet's slide-in ends (qa-v011 small flaked 4 in 8)
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-076.md).
@@ -16490,3 +16474,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - K1's store: `startShift(crew, seed, threat = 0)`; the prep picker is K1's.
 - The sim (src/shift/sim): `threatTable` (clear rate by crew level and threat) and campaign threat policies (retreat by default, or max or base), with threat columns.
 - Evidence: tsc 0; new src/shift/engine/threat.test.ts (8 tests); `SHIFT_SIM=1 SHIFT_SIM_SHIFTS=30`; full vitest. [Work log](worklogs/claude/20270101-claude-fh-h1-012.md).
+<!-- change: 20270101-claude-fh-h1-013 -->
+### 20270101-claude-fh-h1-013 — ledger: drop four duplicate entries (s2-072 to s2-075) left by the fh-shift merge
+- Date: 2027-01-01 UTC. Actor: Claude (H1). Merging claude/fh-shift into v1-h1 (in fh-h1-012) kept a second, identical copy of S2's s2-072 to s2-075. The guard failed, and fh-h1-012 went in without a passing guard. This removes the copies; nothing else changes.
+- Evidence: `python3 scripts/check_ledger.py --staged` passes. [Work log](worklogs/claude/20270101-claude-fh-h1-013.md).
