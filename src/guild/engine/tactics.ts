@@ -45,20 +45,31 @@ function targetOf(t: TargetRule, c: Condition, x: TacticsContext): string | null
     case 'weakestEnemy': return low(c.t === 'enemyHpBelow' ? en.filter(e => e.hpPct < c.pct) : en);
     case 'boss': return en.find(e => e.boss)?.id ?? null;
     case 'healerEnemy': return en.find(e => e.role === 'healer')?.id ?? null;
+    case 'allEnemies': return en.length ? 'foes' : null;
   }
 }
-const ready = (a: ActionId, x: TacticsContext) => !(x.cooldowns[a] ?? 0) && x.energy >= ABILITIES[a].cost;
 
-/** The decision for one turn. */
-export function evaluate(rules: readonly Rule[], x: TacticsContext): Decision {
+export type SkipWhy = 'off' | 'condition' | 'cooling' | 'energy' | 'target';
+/** The scan itself: the decision, and why each rule above it was skipped (the editor's preview reads this). */
+export function scan(rules: readonly Rule[], x: TacticsContext): Decision & { skipped: { index: number; why: SkipWhy }[] } {
+  const skipped: { index: number; why: SkipWhy }[] = [];
   for (let i = 0; i < rules.length; i++) {
     const r = rules[i]!;
-    if (r.off || !holds(r.when, x) || !ready(r.action, x)) continue;
+    if (r.off) { skipped.push({ index: i, why: 'off' }); continue; }
+    if (!holds(r.when, x)) { skipped.push({ index: i, why: 'condition' }); continue; }
+    if (x.cooldowns[r.action]) { skipped.push({ index: i, why: 'cooling' }); continue; }
+    if (x.energy < ABILITIES[r.action].cost) { skipped.push({ index: i, why: 'energy' }); continue; }
     const target = targetOf(r.target, r.when, x);
-    if (target !== null) return { rule: i, action: r.action, target };
+    if (target === null) { skipped.push({ index: i, why: 'target' }); continue; }
+    return { rule: i, action: r.action, target, skipped };
   }
   const front = living(x.enemies)[0]?.id ?? null;
-  return front ? { rule: -1, action: 'attack', target: front } : { rule: -1, action: 'pass', target: null };
+  return front ? { rule: -1, action: 'attack', target: front, skipped } : { rule: -1, action: 'pass', target: null, skipped };
+}
+/** The decision for one turn. */
+export function evaluate(rules: readonly Rule[], x: TacticsContext): Decision {
+  const { rule, action, target } = scan(rules, x);
+  return { rule, action, target };
 }
 
 /** The report line for a decision: rules skipped for a reason worth telling (cooldowns, energy), then what happened. */

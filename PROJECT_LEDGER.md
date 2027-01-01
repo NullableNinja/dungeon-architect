@@ -16785,3 +16785,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged claude/fh-shift d5585464. The owners' UI files take their side, and the ledger is the union of both sides (2333 entries).
 - Q2-102 (b86d7868) is **not taken**: it removes `ENTERPRISE.offlineRate`, which S5's `awayFromSim` still reads, and two S5 tests fail with it. Reported to Q2, S5 and the lead.
 - Evidence: tsc 0; the expedition, shift, enterprise and guild tests (229 passed); full vitest 4897 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-020.md).
+<!-- change: 20270101-claude-fh-h1-021 -->
+### 20270101-claude-fh-h1-021 — M4 Guild engine in S2's shapes: policy and stop names, front/back formation, views bridge (rules vocabulary, `firing` on the engine's scan, `statsOf`, `rowFit`, destinations, odds from real sorties, `guildReturn`)
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask to match S2's stub (src/guild/ui/types.ts on fh-shift). On claude/v1-h1.
+- Engine:
+  - policies `once`, `until_target`, `retreat_on_knockout`, `push` (regional push repeats the route until a wipe);
+  - stops `done`, `target`, `knockout`, `wipe`, `two_wipes`, `recalled`;
+  - the report adds `awayMs`, `xp` and `levelUps`; the sortie adds `dispatchedAt`;
+  - a power-strike ability and an every-foe target;
+  - `scan` returns skip reasons; presets use the views' fixed thresholds, and cleanse watches Ink Blot.
+- The new src/guild/views.ts bridges the engine to S2's types (docs/106).
+- Sim: a fresh party clears the grotto 46% of the time; endless median depth is 16 at level 1 and 23 at level 8.
+- Evidence: tsc 0; src/guild 38 passed, including the new views.test.ts (7), and S2's Guild UI tests unchanged; `GUILD_SIM=1`; full vitest 4905 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-021.md).

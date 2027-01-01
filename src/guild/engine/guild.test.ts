@@ -85,7 +85,7 @@ describe('the endless dungeon (DA-042)', () => {
 describe('regional routes and policies', () => {
   const route = ROUTES.mushroom_grotto!;
   it('a ten-floor route ends at its boss with the guaranteed completion material; repeat until the target, then return', () => {
-    let g = dispatch(guild(), { kind: 'regional', id: 'mushroom_grotto' }, 'repeat', T0, { material: route.material, count: 3 });
+    let g = dispatch(guild(), { kind: 'regional', id: 'mushroom_grotto' }, 'until_target', T0, { material: route.material, count: 3 });
     g = settle(g, T0 + floor * 100, upTo(99)).state;
     expect(g.sortie).toBeNull();
     expect(g.materials[route.material]).toBe(3);
@@ -93,16 +93,16 @@ describe('regional routes and policies', () => {
     expect(g.lastReport!.floorsCleared).toBe(30);
   });
   it('repeat recovers and redeploys after a wipe, but stops after two wipes on the same floor, naming it', () => {
-    let g = dispatch(guild(), { kind: 'regional', id: 'mushroom_grotto' }, 'repeat', T0, { material: route.material, count: 5 });
+    let g = dispatch(guild(), { kind: 'regional', id: 'mushroom_grotto' }, 'until_target', T0, { material: route.material, count: 5 });
     g = settle(g, T0 + floor * 100, upTo(7)).state;
     expect(g.sortie).toBeNull();
-    expect(g.lastReport).toMatchObject({ stop: 'wipes', floor: 7 });
+    expect(g.lastReport).toMatchObject({ stop: 'two_wipes', floor: 7 });
     expect(g.lastReport!.text).toMatch(/floor 7/);
     expect(g.lastReport!.note).toBe('Fell on floor 7.');
   });
   it('retreat comes home after a knockout; push stops at the first wipe; recall comes home with what was earned', () => {
     const ko: GuildCombatPort = { fight: (party, _f, seed) => ({ won: true, party: party.map((p, i) => ({ id: p.id, hp: i === 0 && /:f3:/.test(seed) ? 0 : p.hp, energy: p.energy })), log: [] }) };
-    let g = dispatch(guild(), { kind: 'regional', id: 'mushroom_grotto' }, 'retreat', T0);
+    let g = dispatch(guild(), { kind: 'regional', id: 'mushroom_grotto' }, 'retreat_on_knockout', T0);
     g = settle(g, T0 + floor * 10, ko).state;
     expect(g.lastReport).toMatchObject({ stop: 'knockout', floor: 3 });
     let p = dispatch(guild(), { kind: 'regional', id: 'mushroom_grotto' }, 'push', T0);
@@ -115,8 +115,20 @@ describe('regional routes and policies', () => {
     expect(home.lastReport!.stop).toBe('recalled');
     expect(home.gold).toBe(r.sortie!.loot.gold);
   });
+  it('once stops at the route\'s end; push repeats the route until a wipe; the report says how long and who levelled up', () => {
+    let o = dispatch(guild(), { kind: 'regional', id: 'mushroom_grotto' }, 'once', T0);
+    o = settle(o, T0 + floor * 30, upTo(99)).state;
+    expect(o.lastReport).toMatchObject({ stop: 'done', floor: 10, floorsCleared: 10, awayMs: floor * 30, xp: GUILD.xpPerFloor * 10 });
+    expect(o.lastReport!.levelUps.length).toBe(4);
+    let p = dispatch(guild(), { kind: 'regional', id: 'mushroom_grotto' }, 'push', T0);
+    const wallOnSecondRun: GuildCombatPort = { fight: (party, _f, seed) => (/:r1$/.test(seed) && /:f4:/.test(seed)
+      ? { won: false, party: party.map(m => ({ id: m.id, hp: 0, energy: 0 })), log: [] } : { won: true, party: party.map(m => ({ id: m.id, hp: m.hp, energy: m.energy })), log: [] }) };
+    p = settle(p, T0 + floor * 40, wallOnSecondRun).state;
+    expect(p.lastReport).toMatchObject({ stop: 'wipe', floor: 4, floorsCleared: 13 });
+    expect(p.materials[route.material]).toBe(1);
+  });
   it('XP is applied once to the roster when the party comes home', () => {
-    let g = dispatch(guild(), { kind: 'regional', id: 'mushroom_grotto' }, 'push', T0);
+    let g = dispatch(guild(), { kind: 'regional', id: 'mushroom_grotto' }, 'once', T0);
     g = settle(g, T0 + floor * 4, upTo(4)).state;
     expect(g.roster.slice(0, 4).every(r => r.xp === GUILD.xpPerFloor * 3)).toBe(true);
     expect(settle(g, g.lastSettled + floor * 10, upTo(4)).state.roster).toEqual(g.roster);

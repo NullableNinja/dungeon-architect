@@ -62,7 +62,7 @@ describe('the tactics evaluator', () => {
     expect(Object.keys(PRESETS).sort()).toEqual(['aggressive', 'balanced', 'boss_hunter', 'defensive', 'experience', 'survival', 'treasure'].sort());
     for (const p of Object.values(PRESETS)) for (const role of ['tank', 'bruiser', 'caster', 'support'] as const) {
       const d = evaluate(p.rules[role], ctx());
-      expect(['attack', 'pass', 'revive', 'greater_heal', 'group_heal', 'cleanse', 'blessing', 'execute', 'ultimate', 'guard']).toContain(d.action);
+      expect(['attack', 'pass', 'revive', 'greater_heal', 'group_heal', 'cleanse', 'blessing', 'execute', 'strike', 'ultimate', 'guard']).toContain(d.action);
     }
   });
 });
