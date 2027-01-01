@@ -1,0 +1,93 @@
+/* S5, M1 (docs/99): battle stage, offer cards and shift report. Self-contained (the shift entry loads no live sheets);
+   scoped under sh-. Phone-first at 320–430 px; tap targets 44 px; transforms and opacity only for motion. */
+.sh-stage, .sh-offer, .sh-report {
+  --sh-ink: #2b2118; --sh-ink2: #6b5a48; --sh-paper: #f4ead6; --sh-paper2: #e9dcc1; --sh-edge: #cdb892;
+  --sh-red: #b3362b; --sh-good: #3f6a4c; --sh-gold: #b88a2e; --sh-night: #1d1712;
+  font-family: Inter, system-ui, sans-serif; color: var(--sh-ink); box-sizing: border-box;
+}
+.sh-stage *, .sh-offer *, .sh-report * { box-sizing: border-box; }
+.sh-kicker { margin: 0; font: 800 .72rem/1.2 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--sh-ink2); }
+.sh-primary { min-height: 52px; width: 100%; border: 0; border-radius: 12px; background: var(--sh-red); color: #fff; font: 800 1.05rem/1.1 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 3px 0 #7d2119; }
+.sh-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 #7d2119; }
+.sh-link { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--sh-ink); font: 700 .95rem/1 Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sh-chip { min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 22px; background: rgb(255 255 255 / .9); color: var(--sh-ink); font: 800 .9rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.sh-chip[aria-pressed='true'] { background: var(--sh-gold); color: #fff; }
+
+/* ---------- the stage ---------- */
+.sh-stage { position: relative; width: 100%; height: min(86vh, 680px); min-height: 440px; overflow: hidden; border-radius: 14px; background: var(--sh-night); isolation: isolate;
+  display: grid; grid-template-rows: 1fr auto auto; }
+.sh-stage-scene { position: absolute; inset: 0; background: center 40% / cover no-repeat; z-index: 0; }
+.sh-stage-floor { position: absolute; inset: auto 0 0; height: 46%; background: linear-gradient(to top, rgb(20 14 10 / .55), transparent); z-index: 1; }
+.sh-stage-head { position: absolute; inset: 0 0 auto; z-index: 60; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 10px 0; }
+.sh-stage-head .sh-kicker { padding: 6px 10px; border-radius: 8px; background: rgb(255 255 255 / .9); color: var(--sh-ink); }
+.sh-stage-ctl { display: flex; gap: 6px; }
+.sh-stage-arena { position: relative; z-index: 2; grid-row: 1; }
+.sh-fighter { display: flex; flex-direction: column; align-items: center; transition: opacity .3s; }
+.sh-fighter.is-down { opacity: .35; filter: grayscale(1); }
+.sh-puppet { width: 100%; transition: transform .18s ease-out; }
+.sh-puppet.is-acting[data-side='crew'] { transform: translateX(12%) scale(1.04); }
+.sh-puppet.is-acting[data-side='enemy'] { transform: translateX(-12%) scale(1.04); }
+.sh-puppet.is-hit { animation: sh-hit .32s ease-out; }
+@keyframes sh-hit { 30% { transform: translateX(-5%); } 60% { transform: translateX(4%); } }
+.sh-puppet-missing { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--sh-paper); font: 700 .75rem/1.1 Inter, system-ui, sans-serif; text-align: center; padding: 8px; }
+.sh-feet { width: 40%; height: 5px; margin-top: -4%; box-shadow: 0 0 0 2px rgb(20 14 10 / .55); }
+.sh-roster { grid-row: 2; position: relative; z-index: 50; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; background: rgb(20 14 10 / .78); }
+.sh-roster ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; align-content: start; }
+.sh-plate { display: grid; grid-template-columns: 1fr auto; column-gap: 6px; align-items: center; padding: 3px 6px 4px; border-radius: 7px; background: rgb(255 255 255 / .94); }
+.sh-plate[data-down] { opacity: .5; }
+.sh-plate b { font: 800 .75rem/1.2 Inter, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-plate small { font: 800 .72rem/1 Inter, system-ui, sans-serif; color: var(--sh-ink2); }
+.sh-plate .sh-bar { grid-column: 1 / -1; }
+.sh-bar { display: block; height: 6px; margin-top: 2px; border-radius: 3px; background: #d9cdb6; overflow: hidden; }
+.sh-bar > span { display: block; height: 100%; border-radius: 3px; transition: width .35s ease-out; }
+.sh-bar-hp > span { background: var(--sh-good); }
+[data-side='enemy'] .sh-bar-hp > span { background: var(--sh-red); }
+.sh-bar-en { height: 4px; }
+.sh-bar-en > span { background: #3d7fc4; }
+.sh-float { position: absolute; top: 8%; left: 50%; z-index: 70; translate: -50% 0; pointer-events: none; font: 900 1.25rem/1 Inter, system-ui, sans-serif; color: #fff;
+  -webkit-text-stroke: 4px var(--sh-night); paint-order: stroke fill; animation: sh-float 900ms ease-out forwards; }
+.sh-float[data-tone='crit'] { font-size: 1.6rem; color: #ffd54d; }
+.sh-float[data-tone='heal'] { color: #8be39b; }
+.sh-float[data-tone='miss'] { font-size: 1rem; color: #e6e0d6; }
+.sh-float[data-tone='mut'] { top: -2%; font-size: 1rem; padding: 3px 8px; border-radius: 8px; background: #6b3fa0; -webkit-text-stroke: 0; box-shadow: 0 0 0 3px rgb(107 63 160 / .35); }
+@keyframes sh-float { from { opacity: 0; transform: translateY(8px) scale(.9); } 20% { opacity: 1; transform: translateY(0) scale(1.08); } to { opacity: 0; transform: translateY(-28px) scale(1); } }
+.sh-mut-flash { position: absolute; left: 50%; top: 18%; z-index: 65; translate: -50% 0; padding: 8px 14px; border-radius: 10px; background: #6b3fa0; color: #fff;
+  font: 900 1rem/1.1 Inter, system-ui, sans-serif; box-shadow: 0 0 0 4px rgb(107 63 160 / .3), 0 6px 14px rgb(0 0 0 / .35); animation: sh-flash 1.1s ease-out forwards; pointer-events: none; }
+@keyframes sh-flash { from { opacity: 0; transform: scale(.7); } 15% { opacity: 1; transform: scale(1.06); } 80% { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1); } }
+.sh-stage-end { grid-row: 3; position: relative; z-index: 80; display: grid; gap: 8px; padding: 4px 8px 10px; background: rgb(20 14 10 / .78); } /* under the roster: the final HP stays readable */
+.sh-verdict { margin: 0; text-align: center; font: 900 1.6rem/1.1 Caladea, Georgia, serif; color: #fff; text-shadow: 0 2px 6px rgb(0 0 0 / .6); }
+.sh-verdict:not([data-won]) { color: #ffb3a8; }
+
+/* ---------- offer cards ---------- */
+.sh-offer { display: grid; gap: 10px; padding: 12px; border-radius: 14px; background: var(--sh-paper); }
+.sh-offer-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 10px; }
+.sh-card { display: grid; align-content: start; gap: 6px; min-height: 152px; padding: 12px; border: 2px solid var(--sh-edge); border-radius: 12px; background: #fffaf0; color: var(--sh-ink); text-align: left; cursor: pointer; font: inherit; }
+.sh-card:active { transform: scale(.98); }
+.sh-card:focus-visible { outline: 3px solid var(--sh-gold); outline-offset: 2px; }
+.sh-card-tag { justify-self: start; padding: 2px 8px; border-radius: 10px; background: var(--sh-paper2); font: 800 .68rem/1.3 Inter, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--sh-ink2); }
+.sh-card-title { font: 900 1.05rem/1.15 Inter, system-ui, sans-serif; }
+.sh-card-rule { font: 600 .85rem/1.3 Inter, system-ui, sans-serif; color: var(--sh-ink2); }
+.sh-card-crew { padding-top: 6px; border-top: 1px dashed var(--sh-edge); font: 800 .85rem/1.3 Inter, system-ui, sans-serif; color: var(--sh-good); }
+
+/* ---------- shift report ---------- */
+.sh-report { display: grid; gap: 12px; padding: 16px 14px 14px; border-radius: 14px; background: var(--sh-paper); }
+.sh-report-title { margin: 0; font: 900 2rem/1.05 Caladea, Georgia, serif; }
+.sh-report:not([data-won]) .sh-report-title { color: var(--sh-red); }
+.sh-report-facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 0; }
+.sh-report-facts div { padding: 8px 10px; border-radius: 10px; background: #fffaf0; box-shadow: inset 0 0 0 1px var(--sh-edge); }
+.sh-report-facts dt { font: 700 .75rem/1.2 Inter, system-ui, sans-serif; color: var(--sh-ink2); }
+.sh-report-facts dd { margin: 2px 0 0; font: 900 1.25rem/1.1 Inter, system-ui, sans-serif; }
+.sh-report-xp { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.sh-report-xp li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; min-height: 36px; padding: 4px 10px; border-radius: 8px; background: #fffaf0; font: 700 .9rem/1.2 Inter, system-ui, sans-serif; }
+.sh-report-xp li b { color: var(--sh-good); font-weight: 900; }
+.sh-report-xp li small { color: var(--sh-ink2); font: 700 .8rem/1 Inter, system-ui, sans-serif; }
+.sh-report-expire { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--sh-paper2); font: 600 .85rem/1.35 Inter, system-ui, sans-serif; color: var(--sh-ink2); }
+.sh-report-actions { display: grid; gap: 4px; }
+.sh-report-links { display: flex; justify-content: center; gap: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-puppet, .sh-bar > span, .sh-fighter { transition: none; }
+  .sh-puppet.is-hit { animation: none; }
+  .sh-float, .sh-mut-flash { animation-name: sh-fade; } /* still readable: opacity only, no travel */
+}
+@keyframes sh-fade { from, 75% { opacity: 1; } to { opacity: 0; } }

@@ -16103,6 +16103,44 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-k1-086 -->
 ### 20261228-claude-v1-k1-086 — The toast waits while a raid choice is open (calm cards and prompt, classic build site): nothing transient over the choice targets (docs/96)
 - Date: 2026-12-28 UTC. Actor: Claude (K1), S7's report. Toast.tsx's hold list adds `[data-calm-cards]`, `[data-raid-prompt]` and `.v61-build`. k1-toast-lane 4/4; k1-raid-toast preview 12/12, live 9/9; vitest 4656 passed, 0 failed. [Work log](worklogs/claude/20261228-claude-v1-k1-086.md).
+<!-- change: 20270101-claude-fh-h1-001 -->
+### 20270101-claude-fh-h1-001 — M1 combat adapter: the Defense shift's CombatPort over production simulateBattle (MUTATION_RULES, S5's StageBattle), tuned by a 100-seed shift sim
+- Date: 2027-01-01 UTC. Actor: Claude (H1). On claude/v1-h1, after merging claude/fh-shift (d8fabc6f), per the lead, who cherry-picks onto fh-shift. Touches only src/shift/combat.ts and combat.test.ts; src/v04 and the engine are unchanged.
+- `shiftCombat.fight` (`shiftCombatPort` is the same function typed as the engine's CombatPort):
+  - Crew: production monsters through `buildCrew`/`monsterStats` on a plain company. One shift level is `levelStride` (5) production levels. Carried HP goes in and out as a share of maximum; `crewMaxHp(kind, level)` gives production HP.
+  - Heroes: production CLASSES stats × `heroBase × heroGrowth^(L−1)` (0.35, 1.3), then production raid HP and size multipliers; a boss ×1.9. Production's `heroScale(n)` (1.9, 3.8, 8.7, 23, 30) gave lap 1 at 1%.
+  - Mutations from engine/mutations.ts MUTATION_RULES: lifesteal, thorns, shieldStart and doubleStrike are production BattleMods.
+  - The adapter handles the two production lacks: `startEnergy` adds to crew energy at the start; `regenPct` heals survivors value% of max HP per action they took, after the fight. That's an approximation: it can't keep a monster standing mid-fight.
+  - Trap charges: one status each (poison, burn, bleed) on every hero.
+  - Energy (shift-only): carried in, + startEnergy, + 10 per action, capped at 100.
+  - Returns FightOutcome + `stage: StageBattle` = { units, events, winner } (S5's contract).
+  - Each stage event carries `energy` (0–100 per unit, after it). An event a mutation caused carries `mutation` { id, text }: a lifesteal heal (siphon), a thorns hit (retaliate), the extra strike (frenzy), or the start event (thickhide or livewire).
+- Sim (`SHIFT_SIM=1 npx vitest run src/shift/combat.test.ts`; Auto: forks alternate, first offer option), 100 seeds. Each cell is the lap's invasion won among shifts that reached it:
+
+  | crew level | lap 1 | lap 2 | lap 3 | lap 4 | lap 5 (clear) | raids lost / shift |
+  |---|---|---|---|---|---|---|
+  | 1 | 100% | 100% | 92% | 93% (86/92) | 60% (52/86) | 0.0 |
+  | 2 | 100% | 100% | 97% | 94% | 81% (74/91) | 0.0 |
+  | 3 | 100% | 100% | 100% | 98% | 93% (91/98) | 0.0 |
+  | 5 | 100% | 100% | 100% | 100% | 99% | 0.0 |
+
+- Open for the lead:
+  - Raids are never lost at this tuning.
+  - True in-fight regen, or energy that does something in a fight, needs a production hook (src/v04), which is not done per your rule.
+  - The fh-shift engine files already have tsc errors (possibly-undefined); none are added.
+- Evidence:
+  - vitest src/shift: 15 passed, 1 skipped (the opt-in sim). Covers determinism, the stage units and events, HP in and out, a member already down, the rules-table mods, the stage's energy and mutation tags, traps and boss, regrow and energy, and the engine driving the port.
+  - tsc: no errors outside the engine's existing ones.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-001.md).
+<!-- change: 20270101-claude-fh-s5-001 -->
+### 20270101-claude-fh-s5-001 — S5, M1: the battle stage, offer cards and shift report (src/shift/ui/stage) for the shell to compose
+- Date: 2027-01-01 UTC. Actor: Claude (S5). Base: claude/fh-shift 29e55b07. Captures at 320, 390 and 430.
+- vitest src/shift 14/14; no type errors in src/shift/ui (the base's 18 engine errors reported). [Work log](worklogs/claude/20270101-claude-fh-s5-001.md).
+
+<!-- change: 20270101-claude-fh-s5-002 -->
+### 20270101-claude-fh-s5-002 — S5, M1: offer cards read the engine's MUTATION_RULES (no local table)
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest src/shift 14/14. [Work log](worklogs/claude/20270101-claude-fh-s5-002.md).
+
 <!-- change: 20270101-claude-fh-k1-001 -->
 ### 20270101-claude-fh-k1-001 — M1 shell (docs/99): shift.html isolated build, store over the engine (save every step, resume, bank once), prep, Test Lab, placeholder views
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/*`, `shift.html`, `vite.shift.config.ts` (dist-shift/, publicDir off, index.html), shell.test (10) and e2e at 320/390/430 (3/3). vitest 4671 passed, 0 failed. The engine's tsc errors are reported to the lead. [Work log](worklogs/claude/20270101-claude-fh-k1-001.md).
@@ -16110,3 +16148,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-002 -->
 ### 20270101-claude-fh-k1-002 — package.json (lead-owned): `npm run build:shift` builds dist-shift/
 - Date: 2027-01-01 UTC. Actor: Claude (K1). One script line: `vite build --config vite.shift.config.ts`. [Work log](worklogs/claude/20270101-claude-fh-k1-002.md).
+
+<!-- change: 20270101-claude-fh-shift-004 -->
+### 20270101-claude-fh-shift-004 — M1 integration: production combat, battle stage, offer cards, report in the shell
+- Date: 2027-01-01 UTC. Actor: Claude (lead). claude/fh-shift. Cherry-picked H1 708d3b71, S5 7ada3d0e/763783d1, K1 6378d897/c6fe17b1; wired shiftCombatPort, BattleStage (autoContinue under Auto and for raids), OfferCards, ShiftReport; slot class renamed sh-slot.
+- Evidence: tsc clean (src/shift); vitest src/shift 32 passed, 1 skipped; shift e2e 320/390/430 3/3. [Work log](worklogs/claude/20270101-claude-fh-shift-004.md).
+
+<!-- change: 20270101-claude-fh-shift-005 -->
+### 20270101-claude-fh-shift-005 — M1: a fight takes the screen
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Board, crew strip and controls hide during the battle phase.
+- Evidence: manual walk at 390x844 (dist-shift), no overflow, no errors. [Work log](worklogs/claude/20270101-claude-fh-shift-005.md).

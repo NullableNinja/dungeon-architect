@@ -10,10 +10,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ShiftProfile } from '../engine/save';
 import type { ShiftState } from '../engine/types';
 import { currentCombat } from './combat';
+import { shiftCombat } from '../combat';
+import { BattleStage, OfferCards, ShiftReport } from './stage';
 import { SCENARIOS } from './lab';
 import { crewFor, levelOf, STARTERS, xpToNext } from './roster';
 import { apply, bank, clearShift, gameStep, loadProfile, loadShift, saveShift, startShift, waitMs, type Action, type KV, type Speed } from './store';
-import { BattleView, BoardView, CrewStrip, ForkPanel, GateNote, OfferPanel, ReportView } from './views';
+import { BoardView, CrewStrip, ForkPanel, GateNote } from './views';
 import './shift.css';
 
 const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
@@ -25,13 +27,15 @@ export function App() {
   const [lab, setLab] = useState(labAllowed);
   const [auto, setAuto] = useState(false);
   const [speed, setSpeed] = useState<Speed>(1);
+  // The profile as it was before the current shift banked (the report shows level-ups against it).
+  const [before, setBefore] = useState<ShiftProfile>(profile);
 
   // Every transition saves; a finished shift banks once. `latest` is the shift as of the last transition, so a second tap
   // before the next paint applies to the new state (and an action that no longer fits its phase changes nothing).
   const latest = useRef(shift);
   const commit = useCallback((next: ShiftState) => {
     latest.current = next; setShift(next); saveShift(kv, next);
-    if (next.phase.t === 'report') setProfile(bank(kv, next));
+    if (next.phase.t === 'report') { setBefore(loadProfile(kv)); setProfile(bank(kv, next)); }
   }, []);
   const act = useCallback((a: Action) => {
     const cur = latest.current; if (!cur) return;
@@ -42,7 +46,8 @@ export function App() {
   useEffect(() => { if (shift?.phase.t === 'report') setProfile(bank(kv, shift)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The game's own steps (resolve after the hops, fight after the stage, Auto's roll), after their wait.
-  const step = shift ? gameStep(shift, auto) : null;
+  // A battle waits for its stage (the stage's Continue applies the fight), so the game never fights behind the player.
+  const step = shift && shift.phase.t !== 'battle' ? gameStep(shift, auto) : null;
   const wait = shift ? waitMs(shift, speed) : 0;
   const seq = shift?.seq;
   useEffect(() => {
@@ -51,6 +56,13 @@ export function App() {
     return () => window.clearTimeout(t);
   }, [seq, step?.t, wait, act]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The battle the stage plays: the same pure fight the engine will apply (same crew, seed, mutations and traps).
+  const stagePlan = useMemo(() => {
+    if (!shift || shift.phase.t !== 'battle') return null;
+    const ph = shift.phase;
+    return shiftCombat.fight(shift.crew.filter(c => !c.down), ph.enemies, ph.seed, shift.mutations, shift.trapCharges);
+  }, [seq]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (lab) return <LabScreen onPick={s => { commit(s); setLab(false); }} onClose={() => setLab(false)} />;
   if (!shift) return <PrepScreen profile={profile} onStart={(commander, companions) => commit(startShift(crewFor(profile, commander, companions), `${Date.now().toString(36)}`))} />;
   const p = shift.phase;
@@ -58,17 +70,18 @@ export function App() {
     <header className="sh-top">
       <b>Lap {Math.min(shift.lap + 1, 5)} of 5</b><span>{shift.earned.gold} Gold · {shift.earned.ore} ore</span>
     </header>
-    <BoardView state={shift} />
-    <CrewStrip crew={shift.crew} />
-    <div className="sh-stage" data-stage={p.t}>
+    {/* A fight takes the screen: the stage shows the crew itself, so the board and strip step aside until it ends. */}
+    {p.t !== 'battle' && <BoardView state={shift} />}
+    {p.t !== 'battle' && <CrewStrip crew={shift.crew} />}
+    <div className="sh-slot" data-stage={p.t}>
       {p.t === 'fork' && <ForkPanel state={shift} onChoose={branch => act({ t: 'choose', branch })} />}
-      {p.t === 'offer' && <OfferPanel offer={p.offer} onPick={option => act({ t: 'pick', option })} />}
-      {p.t === 'battle' && <BattleView phase={p} />}
+      {p.t === 'offer' && <OfferCards offer={p.offer} crew={shift.crew} onPick={option => act({ t: 'pick', option })} />}
+      {p.t === 'battle' && stagePlan && <BattleStage key={shift.seq} battle={stagePlan.stage} kind={p.kind} title={p.kind === 'invasion' ? `Invasion · lap ${shift.lap + 1} of 5` : 'Raid'} speed={speed} onSpeed={setSpeed} autoContinue={auto || p.kind === 'raid'} onDone={() => act({ t: 'fight' })} />}
       {p.t === 'landed' && <p className="sh-line" aria-live="polite">Rolled {p.roll} · moving {p.path.length}</p>}
       {p.t === 'ready' && <GateNote state={shift} />}
-      {p.t === 'report' && <ReportView state={shift} profile={profile} onNext={() => { clearShift(kv); latest.current = null; setShift(null); setAuto(false); }} />}
+      {p.t === 'report' && <div data-report={p.won ? 'won' : 'lost'}><ShiftReport state={shift} before={before} onAnother={() => { clearShift(kv); latest.current = null; setShift(null); setAuto(false); }} onPrep={() => { clearShift(kv); latest.current = null; setShift(null); setAuto(false); }} /></div>}
     </div>
-    {p.t !== 'report' && <footer className="sh-controls">
+    {p.t !== 'report' && p.t !== 'battle' && <footer className="sh-controls">
       <button type="button" className={`sh-toggle${auto ? ' is-on' : ''}`} aria-pressed={auto} onClick={() => setAuto(a => !a)} data-auto>Auto</button>
       <button type="button" className="sh-primary" data-roll disabled={p.t !== 'ready' || auto} onClick={() => act({ t: 'roll' })}>Roll</button>
       <button type="button" className="sh-toggle" onClick={() => setSpeed(v => (v === 1 ? 2 : 1))} data-speed={speed} aria-label={`Speed ${speed}×`}>{speed}×</button>

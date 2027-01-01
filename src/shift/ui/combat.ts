@@ -6,6 +6,7 @@
  */
 import { int, seedFrom } from '../engine/rng';
 import type { CombatPort } from '../engine/types';
+import { shiftCombatPort } from '../combat';
 
 export const placeholderCombat: CombatPort = {
   fight(crew, enemies, seed, _mutations, traps) {
@@ -23,7 +24,8 @@ export const placeholderCombat: CombatPort = {
   },
 };
 
-let combat: CombatPort = placeholderCombat;
+/** Production combat (H1's adapter over simulateBattle) by default; tests may swap in the placeholder. */
+let combat: CombatPort = shiftCombatPort;
 /** H1's adapter: register the production combat port (or null for the placeholder again). */
-export function setCombat(port: CombatPort | null): void { combat = port ?? placeholderCombat; }
+export function setCombat(port: CombatPort | null): void { combat = port ?? shiftCombatPort; }
 export const currentCombat = (): CombatPort => combat;
