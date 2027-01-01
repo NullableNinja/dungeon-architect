@@ -1,0 +1,70 @@
+/**
+ * M1 (docs/99 "Improve · Defense raids"): a raid plays as a 2–3 s skirmish on the board, at the tile where it happened.
+ * The raiders hop in beside the crew, the two sides trade hits, the HP bars move, and a stamp says how it went. The
+ * invasions use the full battle stage (S5); this is the short one. Driven by the shell's combat outcome: `beats` are
+ * the fight's events in order (from the combat adapter's event stream); without them the bars move in three even beats
+ * from the starting HP to the final HP. Presentation only.
+ */
+import { useEffect, useState, type CSSProperties } from 'react';
+import type { ClassId } from '../../../v04/engine/types';
+import { CharacterSprite } from '../../../v04/ui/art05';
+import { reducedMotion } from '../../../v04/ui/system/feel';
+import { TILE, type Pt } from './layout';
+
+/** One hit: after `ms`, side `side`'s member `i` is at `hp`. */
+export interface SkirmishBeat { ms: number; side: 'crew' | 'foe'; i: number; hp: number }
+export interface SkirmishPlay {
+  /** The raiders (hero class ids and levels). */
+  enemies: { kind: string; level: number }[];
+  /** The crew's HP before and after (by crew order on the board). */
+  crew: { id: string; from: number; to: number; max: number }[];
+  /** The raiders' HP before and after. */
+  foes: { from: number; to: number; max: number }[];
+  won: boolean;
+  /** The fight's events, in order (optional; the combat adapter's stream). */
+  beats?: SkirmishBeat[];
+}
+
+/** The skirmish's length at board speed: about 2.6 s at 1×, never under 1.6 s. */
+export const skirmishMs = (speed: number) => Math.max(1600, Math.round(2600 / Math.max(1, Math.min(2, speed))));
+
+/** The beats to play: the fight's own, scaled into the skirmish's length, or three even beats from start to end. */
+export function beatsFor(p: SkirmishPlay, total: number): SkirmishBeat[] {
+  const span = total * 0.72, start = total * 0.18;
+  if (p.beats?.length) {
+    const last = Math.max(1, ...p.beats.map(b => b.ms));
+    return p.beats.map(b => ({ ...b, ms: Math.round(start + (b.ms / last) * span) }));
+  }
+  const out: SkirmishBeat[] = [];
+  for (let k = 1; k <= 3; k++) {
+    const ms = Math.round(start + (span * k) / 3);
+    p.foes.forEach((f, i) => out.push({ ms, side: 'foe', i, hp: Math.round(f.from + ((f.to - f.from) * k) / 3) }));
+    p.crew.forEach((c, i) => out.push({ ms: ms + 90, side: 'crew', i, hp: Math.round(c.from + ((c.to - c.from) * k) / 3) }));
+  }
+  return out;
+}
+
+export function Skirmish({ at, play, speed = 1, onDone }: { at: Pt; play: SkirmishPlay; speed?: number; onDone: () => void }) {
+  const total = reducedMotion() ? 600 : skirmishMs(speed);
+  const [hp, setHp] = useState(() => ({ crew: play.crew.map(c => c.from), foe: play.foes.map(f => f.from) }));
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    const timers = beatsFor(play, total).map(b => window.setTimeout(() => setHp(h => ({ ...h, [b.side]: h[b.side].map((v, i) => (i === b.i ? b.hp : v)) })), b.ms));
+    timers.push(window.setTimeout(() => setOver(true), Math.round(total * 0.92)));
+    timers.push(window.setTimeout(onDone, total));
+    return () => timers.forEach(t => window.clearTimeout(t));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const pct = (v: number, max: number) => `${Math.max(0, Math.min(100, (v / Math.max(1, max)) * 100))}%`;
+  return <div className="sb-skirmish" data-skirmish style={{ left: at.x, top: at.y, ['--sb-skirmish-ms' as string]: `${total}ms` } as CSSProperties} aria-hidden="true">
+    <div className="sb-foes" style={{ left: TILE * 0.8 }}>
+      {play.enemies.map((e, i) => <span key={i} className={`sb-foe${(hp.foe[i] ?? 1) <= 0 ? ' is-down' : ''}`} style={{ ['--sb-i' as string]: i } as CSSProperties}>
+        <CharacterSprite classId={e.kind as ClassId} />
+        <i className="sb-hp is-foe"><i style={{ width: pct(hp.foe[i] ?? 0, play.foes[i]?.max ?? 1) }} /></i>
+      </span>)}
+    </div>
+    <div className="sb-crew-hp" style={{ left: -TILE * 0.5 }}>
+      {play.crew.map((c, i) => <i key={c.id} className="sb-hp"><i style={{ width: pct(hp.crew[i] ?? 0, c.max) }} /></i>)}
+    </div>
+    {over && <b className={`sb-result${play.won ? ' is-won' : ''}`} data-skirmish-result>{play.won ? 'Repelled' : 'They got away'}</b>}
+  </div>;
+}
