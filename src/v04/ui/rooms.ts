@@ -15,6 +15,7 @@ import { BRANCHES, NODES_PER_BRANCH, nextTalentCost, talentsOwned } from '../eng
 import { breakRoom } from '../engine/staffing';
 import { abbreviate } from '../engine/format';
 import { UNLOCKS } from '../engine/data';
+import { featureOn, type FeatureSwitch } from '../engine/features';
 import { isUnlocked, opensAtLabel, previewOnly, type FeatureId, type FeatureWhere } from '../engine/unlocks';
 import { frontierOf } from './defend';
 import { activeDirective, envelopesHeld } from '../engine/boardMeeting'; // v1.0 R-061
@@ -183,7 +184,7 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
 
 // ---------- The Everything index (A to Z): every screen and panel, and where it lives ----------
 
-export interface IndexEntry { name: string; where: string; target: NavTarget; feature?: FeatureId; also?: readonly string[] }
+export interface IndexEntry { name: string; where: string; target: NavTarget; feature?: FeatureId; also?: readonly string[]; on?: FeatureSwitch }
 /**
  * Everything, A to Z: generated from nav/places.ts (Phase 3 of the navigation case study, K1), the one source of each
  * place's name, how to get there and where its row goes; the route table (nav/routes.ts) takes the same names. Sorted by
@@ -191,5 +192,7 @@ export interface IndexEntry { name: string; where: string; target: NavTarget; fe
  * every target resolves to a room.
  */
 export const EVERYTHING: readonly IndexEntry[] = (Object.values(PLACES) as readonly Place[])
-  .map(p => ({ name: p.name, where: p.where, target: p.go, ...(p.feature ? { feature: p.feature } : {}), ...(p.also ? { also: p.also } : {}) }))
+  .map(p => ({ name: p.name, where: p.where, target: p.go, ...(p.feature ? { feature: p.feature } : {}), ...(p.also ? { also: p.also } : {}), ...(p.on ? { on: p.on } : {}) }))
   .sort((a, b) => a.name.localeCompare(b.name));
+/** S6 (audit M-01): the entries a player can reach now; a place behind a v1.0 switch that is off stays out of the A to Z and search. */
+export const everythingShown = (): IndexEntry[] => EVERYTHING.filter(e => !e.on || featureOn(e.on));
