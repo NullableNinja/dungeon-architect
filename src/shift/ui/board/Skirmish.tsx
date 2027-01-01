@@ -82,7 +82,7 @@ export function Skirmish({ at, play, speed = 1, onDone }: { at: Pt; play: Skirmi
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const pct = (v: number, max: number) => `${Math.max(0, Math.min(100, (v / Math.max(1, max)) * 100))}%`;
   return <div className="sb-skirmish" data-skirmish style={{ left: at.x, top: at.y, ['--sb-skirmish-ms' as string]: `${total}ms` } as CSSProperties} aria-hidden="true">
-    <div className="sb-foes" style={{ left: TILE * 0.8 }}>
+    <div className="sb-foes" style={{ left: TILE * 0.5 }}>
       {play.enemies.map((e, i) => <span key={i} className={`sb-foe${(hp.foe[i] ?? 1) <= 0 ? ' is-down' : ''}`} style={{ ['--sb-i' as string]: i } as CSSProperties}>
         <CharacterSprite classId={e.kind as ClassId} look={e.look} />
         <i className="sb-hp is-foe"><i style={{ width: pct(hp.foe[i] ?? 0, play.foes[i]?.max ?? 1) }} /></i>
