@@ -42,3 +42,11 @@ export const STOP_EFFECT: Record<StopKind, string> = {
 
 /** A boss post's slab is bigger than a stop. */
 export const POST = Math.round(TILE * 1.5);
+
+/** A board kit's plain role (what the place is, not a name), shown for a region the engine's data names nothing. */
+export const KIT_ROLE: Record<string, string> = {
+  basement: 'Basement', crypt: 'Crypt', vault: 'Vault', sewer: 'Sewers', foundry: 'Foundry', tower: 'Tower', parking: 'Car park', callcentre: 'Call centre',
+  servers: 'Server room', hr: 'Offices', marketing: 'Studio', legal: 'Archive', executive: 'Top floor', postal: 'Sorting office', kitchen: 'Kitchen',
+};
+/** What a region is called on screen: the engine's name, else its kit's plain role. */
+export const regionLabel = (r: { kit: string; name?: string; provisional?: boolean } | undefined): string => (r ? r.name ?? KIT_ROLE[r.kit] ?? '' : '');

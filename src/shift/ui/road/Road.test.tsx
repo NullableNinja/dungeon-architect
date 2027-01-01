@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expeditionCombat } from '../../../expedition/combat';
 import { setMotionChoice } from '../../../v04/ui/system/feel';
 import { TILE, fitCamera, toScreen } from '../board/layout';
-import { roadWorld } from './layout';
+import { regionLabel, roadWorld } from './layout';
 import { Road } from './Road';
 import { stubChoose, stubRoad, stubRoll, stubState } from './stub';
 import type { RoadState } from './types';
@@ -37,6 +37,11 @@ describe('road layout and stand-in movement', () => {
     expect(world.bands).toHaveLength(3);
     for (let i = 1; i < 3; i++) expect(world.bands[i]!.bottom).toBeLessThanOrEqual(world.bands[i - 1]!.top + 1);
     for (const s of road.stops) { const b = world.bands[s.region]!, y = world.at(s.id).y; expect(y).toBeGreaterThanOrEqual(b.top); expect(y).toBeLessThanOrEqual(b.bottom); }
+  });
+  it('regions show only an engine-provided name; with none, the kit’s plain role (no invented canon)', () => {
+    expect(road.regions.every(r => r.name === undefined)).toBe(true);
+    expect(road.regions.map(regionLabel)).toEqual(['Sewers', 'Foundry', 'Tower']);
+    expect(regionLabel({ kit: 'sewer', name: 'Engine name', provisional: true })).toBe('Engine name');
   });
   it('a boss post closes each region, on days 10, 20 and 30', () => {
     expect(road.stops.filter(s => s.kind === 'boss').map(s => [s.region, s.day])).toEqual([[0, 10], [1, 20], [2, 30]]);
@@ -68,7 +73,7 @@ describe('<Road>', () => {
     expect([...host.querySelectorAll<HTMLElement>('[data-boss-post]')].map(e => e.dataset.bossPost)).toEqual(['10', '20', '30']);
     expect(q('[data-traveler] .rd-puppet')).not.toBeNull();
     expect(q('[data-day-marker]')!.textContent).toContain('Day 7 of 30');
-    expect(q('[data-day-marker]')!.textContent).toContain('The Outskirts');
+    expect(q('[data-day-marker]')!.textContent).toContain('Sewers');
     expect(host.querySelectorAll('.rd-track-post')).toHaveLength(3);
     expect(host.querySelectorAll('[data-band]')).toHaveLength(3);
   });
@@ -100,6 +105,24 @@ describe('<Road>', () => {
     expect(host.querySelectorAll('.sb-foe .v5-mon')).toHaveLength(2);
     await new Promise(r => setTimeout(r, 700));
     expect(onDone).toHaveBeenCalledWith('skirmish');
+  });
+  it('today: a flag over the traveler names the day and the stop; none while walking, at a fork or in a fight', () => {
+    const s = stubState({ day: 7 });
+    draw(s);
+    expect(q('[data-today]')!.dataset.today).toBe(s.at);
+    expect(q('[data-today]')!.textContent).toBe('Day 7 Trailhead');
+    draw(toFork());
+    expect(q('[data-today]')).toBeNull();
+  });
+  it('crossing into a new region names it once and lights its band (the region-change beat)', () => {
+    const road = stubRoad(), post = road.stops.find(x => x.kind === 'boss' && x.region === 0)!;
+    const s = stubState({ road, at: post.id, day: 10, seq: 5 });
+    draw(s);
+    expect(q('[data-region-beat]')).toBeNull();
+    draw({ ...s, at: post.next[0]!, day: 11, seq: 6 });
+    expect(q('[data-region-beat]')!.dataset.regionBeat).toBe('1');
+    expect(q('[data-region-beat]')!.textContent).toBe('Region 2 of 3 Foundry');
+    expect(q('[data-band="1"]')!.classList.contains('is-entered')).toBe(true);
   });
   it('an elite or a boss is not played on the road (S5’s stage)', () => {
     const s0 = stubState();
