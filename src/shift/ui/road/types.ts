@@ -1,9 +1,8 @@
 /**
- * M2 Expedition road scene (docs/103 §M2 q10): the typed stub of what the road scene reads, until H1's road movement
- * lands in src/expedition. It is the trip (TripState's day, traveler and phase) plus where the traveler stands on a
- * winding road, with the same movement shape as the Defense shift (DA-067): a roll walks a path; at a fork the traveler
- * waits with both exact landings and the steps left. When H1's engine lands, `RoadState` becomes its TripState and
- * these names follow it.
+ * M2 Expedition road scene (docs/103 §M2 q10): the scene's own view of a trip, built from the engine's TripState by
+ * ./trip (the public component is `<Road state={TripState} />`, ./TripRoad). A road of stops in regions, where the
+ * traveler stands, and the movement in the Defense shift's shape (DA-067): a roll walks a path; at a fork the traveler
+ * waits with both exact landings and the steps left. Internal to src/shift/ui/road.
  */
 import type { DayKind, Foe, Offer, TravelerState } from '../../../expedition/engine/types';
 
@@ -30,6 +29,8 @@ export interface RoadDef {
    *  name the scene shows the kit's plain role ("Sewers"). */
   regions: { kit: string; name?: string; provisional?: boolean }[];
   stops: RoadStop[];
+  /** The trip's boss days (the day marker's track), when the stops don't hold them all. */
+  posts?: number[];
 }
 
 export type RoadPhase =
@@ -40,8 +41,8 @@ export type RoadPhase =
   | { t: 'battle'; day: number; kind: 'battle' | 'elite' | 'boss'; foes: Foe[]; seed: string }
   | { t: 'report'; result: 'clear' | 'loss' | 'leave' };
 
-/** What the road scene reads. */
-export interface RoadState {
+/** What the road scene draws (built from the trip by ./trip). */
+export interface RoadScene {
   road: RoadDef;
   at: string;
   day: number;

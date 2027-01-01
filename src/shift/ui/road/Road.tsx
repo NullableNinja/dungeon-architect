@@ -7,7 +7,8 @@
  * chooses. A routine fight plays on the road (the Defense board's skirmish, foes as monsters); elites and bosses are
  * S5's stage, so the shell unmounts or covers the road for them.
  * The shell owns the engine calls: `choose(i)` from onChoose(i), `resolve` after onDone('move'), `fight`'s result after
- * onDone('skirmish'). Presentation only: everything comes from the state (RoadState, ./types, the stub of H1's engine).
+ * onDone('skirmish'). Presentation only: everything comes from the scene (./types), which ./trip builds from the trip;
+ * the public component is `<Road state={TripState} />` in ./TripRoad.
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { ClassId } from '../../../v04/engine/types';
@@ -22,13 +23,13 @@ import { PaperDie, useViewSize } from '../board/Board';
 import { Skirmish, playOf, type SkirmishPlay } from '../board/Skirmish';
 import type { StageBattle } from '../stage/types';
 import { BOSS_GATE, POST, STOP_ART, STOP_EFFECT, STOP_NAME, regionLabel, roadWorld } from './layout';
-import type { RoadState, RoadStop } from './types';
+import type { RoadScene, RoadStop } from './types';
 import '../board/board.css';
 import './road.css';
 
 export type RoadDone = 'move' | 'skirmish';
-export interface RoadProps {
-  state: RoadState;
+export interface RoadSceneProps {
+  state: RoadScene;
   /** A fork's branch was chosen (0 = A, 1 = B). */
   onChoose?: (i: number) => void;
   /** 'move': the roll's die and hops have played, resolve the landing. 'skirmish': the road fight has played. */
@@ -44,7 +45,7 @@ type Anim = { k: 'idle' } | { k: 'die'; value: number; then: string[]; done: Roa
 /** The day marker's height on the view (px): the fork banner and the camera keep clear of it. */
 const HUD = 52;
 
-export function Road({ state, onChoose = () => {}, onDone = () => {}, speed = 1, skirmish = null }: RoadProps) {
+export function RoadScene({ state, onChoose = () => {}, onDone = () => {}, speed = 1, skirmish = null }: RoadSceneProps) {
   const road = state.road;
   const world = useMemo(() => roadWorld(road), [road]);
   const kits = useMemo(() => road.regions.map(r => boardKitArt(r.kit)), [road]);
@@ -52,15 +53,17 @@ export function Road({ state, onChoose = () => {}, onDone = () => {}, speed = 1,
   const view = useViewSize();
   const [shown, setShown] = useState(() => (state.phase.t === 'travel' ? prevOf(state) : state.at));
   const [anim, setAnim] = useState<Anim>({ k: 'idle' });
-  const seen = useRef({ seq: state.seq, rolls: state.rolls });
+  const seen = useRef({ seq: state.seq, rolls: state.rolls, road: road.id });
   const done = useRef(onDone); done.current = onDone;
   const reduced = useRef(reducedMotion()).current;
 
   // A new state: play the roll's die and hops, or the chosen branch's hops.
   useEffect(() => {
-    const last = seen.current; seen.current = { seq: state.seq, rolls: state.rolls };
+    const last = seen.current; seen.current = { seq: state.seq, rolls: state.rolls, road: road.id };
     if (state.seq === last.seq) return;
     const p = state.phase;
+    // A new day's road: the traveler sets out from its start (the walk begins there, not where yesterday ended).
+    if (road.id !== last.road) setShown(road.start);
     if (p.t === 'travel' || p.t === 'fork') {
       const path = p.t === 'travel' ? p.path : p.pathA[0] ?? [];
       const then: RoadDone | null = p.t === 'travel' ? 'move' : null;
@@ -97,10 +100,10 @@ export function Road({ state, onChoose = () => {}, onDone = () => {}, speed = 1,
   const moving = anim.k !== 'idle';
   const fork = !moving && state.phase.t === 'fork' ? state.phase : null;
   const here = world.at(shown);
-  const region = stopById.get(shown)?.region ?? 0;
+  const region = stopById.get(shown)?.region ?? road.stops[0]?.region ?? 0; // a new day's road: its own region (never a blip to 0)
   const walkerBox = [{ x: here.x - 70, y: here.y - 120 }, { x: here.x + 70, y: here.y }];
   const tagRoom = (p: Pt) => [{ x: p.x - 110, y: p.y - TILE / 2 - 70 }, { x: p.x + 110, y: p.y + TILE / 2 }];
-  const cam = fork ? fitCamera(world, view, [...walkerBox, ...fork.landings.flatMap(id => tagRoom(world.at(id)))], 12, { top: HUD + 64, bottom: 0 })
+  const cam = fork ? fitCamera(world, view, [...walkerBox, ...fork.landings.flatMap(id => tagRoom(world.at(id)))], 12, { top: TAG_FLOOR - TAG_H, bottom: 0 }, FORK_MIN_ZOOM)
     : followCamera(world, view, { x: here.x, y: here.y - 40 });
   const hopStep = anim.k === 'hop' ? anim.step : -1;
   const counted = anim.k === 'hop' ? anim.path : anim.k === 'die' ? anim.then : [];
@@ -154,10 +157,10 @@ export function Road({ state, onChoose = () => {}, onDone = () => {}, speed = 1,
       </div>
       {battle && skirmish && <Skirmish key={battle.seed} at={world.at(state.at)} play={'units' in skirmish ? playOf(skirmish) : skirmish} speed={speed} foes="monsters" onDone={() => done.current('skirmish')} />}
     </div>
-    <DayMarker day={state.day} days={state.days} region={regionLabel(road.regions[region])} posts={road.stops.filter(s => s.kind === 'boss' && s.day).map(s => s.day!)} hp={state.traveler.hp} maxHp={state.traveler.maxHp} />
-    {fork && fork.landings.map((id, i) => {
-      const p = toScreen(cam, view, world.at(id)), s = stopById.get(id)!;
-      return <button key={id} type="button" className={`sb-tag is-${'ab'[i]}`} data-choice={i} style={{ left: clampX(p.x, view.w, TAG_HALF), top: Math.max(HUD + 60, p.y - (TILE / 2) * cam.zoom - 6) }} onClick={() => onChoose(i)}>
+    <DayMarker day={state.day} days={state.days} region={regionLabel(road.regions[region])} posts={road.posts ?? road.stops.filter(s => s.kind === 'boss' && s.day).map(s => s.day!)} hp={state.traveler.hp} maxHp={state.traveler.maxHp} />
+    {fork && tagSpots(fork.landings.map(id => toScreen(cam, view, world.at(id))), cam.zoom, view.w).map((at, i) => {
+      const id = fork.landings[i]!, s = stopById.get(id)!;
+      return <button key={id} type="button" className={`sb-tag is-${'ab'[i]}`} data-choice={i} style={{ left: at.x, top: at.y, minWidth: at.half * 2, maxWidth: at.half * 2 }} onClick={() => onChoose(i)}>
         <b>{'AB'[i]}</b> <span>{STOP_NAME[s.kind]}</span> <small>{STOP_EFFECT[s.kind]}</small>
       </button>;
     })}
@@ -187,11 +190,30 @@ function DayMarker({ day, days, region, posts, hp, maxHp }: { day: number; days:
 
 /** The region-change beat's length (ms). */
 const REGION_BEAT_MS = 2400;
-const TAG_HALF = 108;
-const clampX = (x: number, w: number, half: number) => Math.max(half, Math.min(w - half, x));
+/** How far out a fork's camera may go (the stops get small; the tags on the view stay full size). */
+const FORK_MIN_ZOOM = 0.3;
+/** A fork tag's half width (the road's tags are at most 160 px wide) and height, px. */
+const TAG_HALF = 80, TAG_H = 50;
+/** The lowest a tag's bottom edge may sit: under the day marker and the fork banner (its tags hang above their point). */
+const TAG_FLOOR = HUD + 14 + 44 + 8 + TAG_H;
+const clampX = (x: number, w: number, half: number) => Math.max(half + 4, Math.min(w - half - 4, x));
+/**
+ * Where the two fork tags sit on the view: above their landings, never under the day marker or the banner, and never
+ * over each other (lanes drawn close at a low zoom push their tags apart, each kept inside the view).
+ */
+export function tagSpots(pts: Pt[], zoom: number, w: number): (Pt & { half: number })[] {
+  const half = Math.min(TAG_HALF, Math.floor((w - 16) / 4)); // two side by side fit any view (320 px: 76)
+  const at = pts.map(p => ({ x: clampX(p.x, w, half), y: Math.max(TAG_FLOOR, p.y - (TILE / 2) * zoom - 6), half }));
+  if (at.length === 2 && Math.abs(at[0]!.y - at[1]!.y) < TAG_H + 6 && Math.abs(at[0]!.x - at[1]!.x) < half * 2 + 8) {
+    const [l, r] = at[0]!.x <= at[1]!.x ? [at[0]!, at[1]!] : [at[1]!, at[0]!];
+    const mid = Math.max(half * 2 + 8, Math.min(w - half * 2 - 8, (l.x + r.x) / 2));
+    l.x = mid - half - 4; r.x = mid + half + 4;
+  }
+  return at;
+}
 
 /** Where the traveler stood before a travel phase's walk (for a mount mid-walk). */
-function prevOf(s: RoadState): string {
+function prevOf(s: RoadScene): string {
   if (s.phase.t !== 'travel') return s.at;
   const first = s.phase.path[0];
   return s.road.stops.find(n => n.next.includes(first ?? ''))?.id ?? s.at;
