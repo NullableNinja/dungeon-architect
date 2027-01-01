@@ -16691,3 +16691,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - S5's src/enterprise/ui is copied unchanged from claude/v1-s5 (5c3f6342), so the seam compiles on v1-h1. The one change is an export line in index.ts (S5 told).
 - Evidence: tsc 0; src/enterprise 39 passed, including the new engineModel.test.ts (4); full vitest 4860 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-018.md).
 
+<!-- change: 20270101-claude-fh-h1-019 -->
+### 20270101-claude-fh-h1-019 — M4 Adventurer's Guild engine, first slice: one party, the departure snapshot, the grotto and endless routes, repeat / retreat / push, offline once; the tactics evaluator and seven presets; the production adapter with rule abilities between stretches
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's queue (DA-041, 042, 044, 046, 064, register §7.3–7.6). On claude/v1-h1, for the lead. Engine only, in the new src/guild/.
+- Engine:
+  - `newGuild`, `setParty`, `dispatch`, `settle`, `recall`, `endlessStarts`;
+  - `evaluate` and `explain` (tactics);
+  - `PRESETS`, `ROUTES`, `ENDLESS`, `GUILD`;
+  - `readGuild` on `da:guild:1`.
+- Adapter: src/guild/combat.ts (`guildCombat`, `heroMaxHp`) over production `simulateBattle`, with the party as the crew side. Production is unchanged.
+- Sim: src/guild/sim (`npm run sim:guild`). A fresh party clears the grotto 50% of the time; endless median depth 17 at level 1, 24 at level 8.
+- docs/106_M4_GUILD_NOTES.md.
+- Evidence: tsc 0; src/guild 21 passed (tactics 5, the engine 11 with a stub port, the adapter 5); the sim; full vitest 4881 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-019.md).
