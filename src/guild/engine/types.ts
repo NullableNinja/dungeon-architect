@@ -17,8 +17,8 @@ export type Condition =
   | { t: 'bossPresent'; lacking?: string }
   | { t: 'enemyHpBelow'; pct: number }
   | { t: 'enemyRole'; role: 'healer' | 'caster' };
-export type TargetRule = 'self' | 'party' | 'downAlly' | 'lowestAlly' | 'statusAlly' | 'frontEnemy' | 'weakestEnemy' | 'boss' | 'healerEnemy';
-export type ActionId = 'attack' | 'pass' | 'guard' | 'revive' | 'greater_heal' | 'group_heal' | 'cleanse' | 'blessing' | 'execute' | 'ultimate';
+export type TargetRule = 'self' | 'party' | 'downAlly' | 'lowestAlly' | 'statusAlly' | 'frontEnemy' | 'weakestEnemy' | 'boss' | 'healerEnemy' | 'allEnemies';
+export type ActionId = 'attack' | 'pass' | 'guard' | 'revive' | 'greater_heal' | 'group_heal' | 'cleanse' | 'blessing' | 'execute' | 'strike' | 'ultimate';
 /** One row: if `when` holds, do `action` to `target`. `off` disables the row (the editor's switch). */
 export interface Rule { when: Condition; target: TargetRule; action: ActionId; off?: boolean }
 /** A hero's plan: a preset, or the player's edited copy of one (`rules` present). */
@@ -30,8 +30,11 @@ export interface Adventurer { id: string; classId: string; role: Role; level: nu
 export interface Snapshot { id: string; classId: string; role: Role; level: number; maxHp: number; stance: string; rules: Rule[] }
 export interface Foe { kind: string; level: number; boss?: boolean; role?: 'healer' | 'caster' }
 export type RouteRef = { kind: 'regional'; id: string } | { kind: 'endless'; start: number };
-export type Policy = 'repeat' | 'retreat' | 'push';
-export type StopReason = 'target' | 'complete' | 'wipe' | 'wipes' | 'knockout' | 'recalled';
+/** Repeat and recovery (DESIGN §7.4), S2's names: `once` runs the route once (the endless descent: until defeat);
+ *  `until_target` repeats, recovering after a wipe, until the target count (two wipes on one floor stop it);
+ *  `retreat_on_knockout` comes home after any knockout; `push` repeats a regional route until a wipe (endless: until defeat). */
+export type Policy = 'once' | 'until_target' | 'retreat_on_knockout' | 'push';
+export type StopReason = 'done' | 'target' | 'knockout' | 'wipe' | 'two_wipes' | 'recalled';
 
 export interface Sortie {
   id: string;
@@ -49,18 +52,24 @@ export interface Sortie {
   /** Redeploys so far (seeds differ per run). */
   runs: number;
   floorsCleared: number; deepest: number;
+  /** Floors fought and route clears this sortie (L-03, L-07). */
+  fought: number; clears: number;
   loot: { gold: number; materials: Record<string, number> };
   note?: string;
   log: string[];
+  /** Game time of the departure (ms). */
+  dispatchedAt: number;
 }
-export interface Report { route: RouteRef; stop: StopReason; floor: number; floorsCleared: number; deepest: number; loot: Sortie['loot']; note?: string; text: string }
+export interface Report { route: RouteRef; stop: StopReason; floor: number; floorsCleared: number; deepest: number; loot: Sortie['loot']; note?: string; text: string;
+  /** Game time from dispatch to return (ms), XP each member earned, and who levelled up. */
+  awayMs: number; xp: number; levelUps: { id: string; from: number; to: number }[] }
 
 export interface GuildState {
   v: 1;
   /** Seeds every fight (with the sortie and floor), so two Guilds differ and one replays exactly. */
   seed: string;
   roster: Adventurer[];
-  /** The one party: four roster ids (DA-044, DA-064). */
+  /** The one party: four roster ids, front row then back row: [front0, front1, back0, back1] (DA-044, DA-064). */
   party: string[];
   sortie: Sortie | null;
   /** DA-042 endless: the highest floor cleared, the floor a new sortie may start from, first-clear prizes taken. */

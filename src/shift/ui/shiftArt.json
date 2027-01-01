@@ -478,5 +478,18 @@
  "src/v04/art/v05/tiles/tower-memo.webp",
  "src/v04/art/v05/tiles/tower-minion_room.webp",
  "src/v04/art/v05/tiles/tower-start.webp",
- "src/v04/art/v05/tiles/tower-vault.webp"
+ "src/v04/art/v05/tiles/tower-vault.webp",
+ "src/v04/art/v05/town/archive-base.webp",
+ "src/v04/art/v05/town/clinic-base.webp",
+ "src/v04/art/v05/town/elevator-base.webp",
+ "src/v04/art/v05/town/events-base.webp",
+ "src/v04/art/v05/town/forge-l3-base.webp",
+ "src/v04/art/v05/town/forge-l5-base.webp",
+ "src/v04/art/v05/town/lot-base.webp",
+ "src/v04/art/v05/town/mergers-base.webp",
+ "src/v04/art/v05/town/mixer-base.webp",
+ "src/v04/art/v05/town/store-base.webp",
+ "src/v04/art/v05/town/tavern-base.webp",
+ "src/v04/art/v05/town/training-base.webp",
+ "src/v04/art/v05/town/treasury-base.webp"
 ]

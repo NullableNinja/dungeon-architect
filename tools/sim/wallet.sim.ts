@@ -6,15 +6,14 @@
  *   training:   a level step L→L+1 bought with Gold costs 20% of the XP-level value (the Gold a player earns while earning
  *               that step's XP, at the modes' mean Gold per XP);
  *   recruits:   a flat fee by rarity.
- * The Guild runs with docs/103 L-02 and L-04 (GROTTO.base 3, ENDLESS.gold 6 + 2f) patched in memory until H1's constants
- * land; each patch is restored after the run. Nothing else is patched.
+ * Everything runs on the engines' own values (no patches): the Guild's L-02/L-03/L-07 landed in fh-shift b03a60783.
  *
  *   Q2_WALLET=1 [Q2_SEEDS=30] npx vitest run --config tools/sim/vitest.config.ts tools/sim/wallet.sim.ts
  */
 import { describe, it } from 'vitest';
 // @ts-ignore -- The root browser project deliberately has no Node type dependency.
 import { env } from 'node:process';
-import { ENDLESS, GROTTO, GUILD } from '../../src/guild/engine/content';
+import { GUILD } from '../../src/guild/engine/content';
 import { dispatch, newGuild, recall, settle, setParty } from '../../src/guild/engine/guild';
 import type { GuildState, RouteRef } from '../../src/guild/engine/types';
 import { guildCombatPort, heroMaxHp } from '../../src/guild/combat';
@@ -32,11 +31,8 @@ const xpStep = (level: number) => xpTo(level + 1) - xpTo(level);
 const MINUTES_PER_RUN = Number(env.Q2_RUN_MIN ?? 15);
 const LEVELS = [1, 3, 5, 8, 10];
 
-const ADOPTED = () => {
-  const was = { base: GROTTO.base, gold: ENDLESS.gold };
-  GROTTO.base = 3; ENDLESS.gold = (f: number) => 6 + 2 * f;
-  return () => { GROTTO.base = was.base; ENDLESS.gold = was.gold; };
-};
+/** The engines' own values: docs/103 L-02/L-03/L-07 are in the Guild engine (fh-shift b03a60783); nothing is patched. */
+const ADOPTED = () => () => {};
 
 const party = (seed: string, level: number): GuildState => {
   const g = setParty(newGuild(0, seed), ['r0', 'r1', 'r2', 'r3']);
@@ -74,7 +70,7 @@ function report(rs: Rate[]): string {
   const modes = [...new Set(rs.map(r => r.mode))];
   const at = (m: string, l: number) => rs.find(r => r.mode === m && r.level === l)!;
   const lines: string[] = [];
-  lines.push(`## Gold per hour by mode (${SEEDS} seeds; Defense and Expedition at ${MINUTES_PER_RUN} min a run; Guild per game hour of dispatch, first-clear prizes excluded; docs/103 L-02/L-04 applied)`);
+  lines.push(`## Gold per hour by mode (${SEEDS} seeds; Defense and Expedition at ${MINUTES_PER_RUN} min a run; Guild per game hour of dispatch, first-clear prizes excluded; the engines' own values)`);
   lines.push(['| mode | ' + LEVELS.map(l => `L${l}`).join(' | ') + ' |', '|---|' + LEVELS.map(() => '---').join('|') + '|',
     ...modes.map(m => `| ${m} | ${LEVELS.map(l => r0(at(m, l).goldH)).join(' | ')} |`),
     `| **max ÷ min** | ${LEVELS.map(l => { const v = modes.map(m => at(m, l).goldH); return `**${r2(Math.max(...v) / Math.min(...v))}**`; }).join(' | ')} |`,

@@ -71,7 +71,9 @@ export function beatsFor(p: SkirmishPlay, total: number): SkirmishBeat[] {
 }
 
 /** `foes`: who the other side is, heroes (a Defense raid's raiders) or monsters (the road's foes, M2); the stamp follows. */
-export function Skirmish({ at, play, speed = 1, foes = 'heroes', onDone }: { at: Pt; play: SkirmishPlay; speed?: number; foes?: 'heroes' | 'monsters'; onDone: () => void }) {
+/** `crewAt`: each crew member's feet relative to `at` (the board's party layout); with it each HP bar sits under its own
+ *  puppet, without it they stack beside the tile. */
+export function Skirmish({ at, play, speed = 1, foes = 'heroes', crewAt, onDone }: { at: Pt; play: SkirmishPlay; speed?: number; foes?: 'heroes' | 'monsters'; crewAt?: ({ x: number; y: number } | null)[]; onDone: () => void }) {
   const total = reducedMotion() ? 600 : skirmishMs(speed);
   const [hp, setHp] = useState(() => ({ crew: play.crew.map(c => c.from), foe: play.foes.map(f => f.from) }));
   const [over, setOver] = useState(false);
@@ -89,9 +91,10 @@ export function Skirmish({ at, play, speed = 1, foes = 'heroes', onDone }: { at:
         <i className="sb-hp is-foe"><i style={{ width: pct(hp.foe[i] ?? 0, play.foes[i]?.max ?? 1) }} /></i>
       </span>)}
     </div>
-    <div className="sb-crew-hp" style={{ left: -TILE * 0.5 }}>
+    {crewAt ? play.crew.map((c, i) => { const f = crewAt[i]; return f ? <i key={c.id} className="sb-hp sb-hp-at" data-crew-hp={i} style={{ left: f.x, top: f.y }}><i style={{ width: pct(hp.crew[i] ?? 0, c.max) }} /></i> : null; })
+      : <div className="sb-crew-hp" style={{ left: -TILE * 0.5 }}>
       {play.crew.map((c, i) => <i key={c.id} className="sb-hp"><i style={{ width: pct(hp.crew[i] ?? 0, c.max) }} /></i>)}
-    </div>
+    </div>}
     {over && <b className={`sb-result${play.won ? ' is-won' : ''}`} data-skirmish-result>{foes === 'monsters' ? (play.won ? 'Cleared' : 'Knocked down') : play.won ? 'Repelled' : 'They got away'}</b>}
   </div>;
 }

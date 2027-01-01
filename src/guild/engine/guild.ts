@@ -7,8 +7,9 @@
  *   fights each floor that elapsed through the combat port: the same code online and away.
  * - A win carries HP and energy to the next floor, banks the floor's Gold into the sortie's loot, and updates the
  *   endless record, checkpoint and first clears. A wipe (DA-041) ends the sortie with what it earned, except that
- *   `repeat` recovers and redeploys, stopping after GUILD.wipeStop consecutive wipes on one floor. `retreat` comes home
- *   after any knockout; `push` runs until defeat or the route's end. Rewards and XP are banked once, at the return.
+ *   `until_target` recovers and redeploys, stopping after GUILD.wipeStop consecutive wipes on one floor.
+ *   `retreat_on_knockout` comes home after any knockout; `once` stops at the route's end; `push` repeats a regional
+ *   route until a wipe (the endless descent runs until defeat either way). Rewards and XP are banked once, at the return.
  */
 import { ENDLESS, GUILD, PRESETS, ROUTES, STARTING_RECRUITS, levelFromXp } from './content';
 import type { Fighter, GuildCombatPort, GuildState, Policy, Report, RouteRef, Snapshot, Sortie, StopReason } from './types';
@@ -27,6 +28,8 @@ export function setParty(g: GuildState, ids: string[]): GuildState {
   return bump(g, { party: [...ids] });
 }
 
+/** L-04: the endless descent opens after the first grotto clear. */
+export const endlessOpen = (g: GuildState): boolean => g.records.firstClears.includes('mushroom_grotto:clear');
 /** Endless floors a sortie may start from: 1 and every checkpoint reached (after each boss beaten). */
 export const endlessStarts = (g: GuildState): number[] => {
   const out: number[] = [];
@@ -38,7 +41,7 @@ const startFloor = (r: RouteRef) => (r.kind === 'endless' ? r.start : 1);
 /** Send the party out (the Guild has one party: refused while it is away, or for an unreached start or unknown route). */
 export function dispatch(g: GuildState, route: RouteRef, policy: Policy, now: number, target?: { material: string; count: number }, opts: { maxHpOf?: MaxHpOf } = {}): GuildState {
   if (g.sortie || g.party.length !== 4) return g;
-  if (route.kind === 'regional' ? !ROUTES[route.id] : !endlessStarts(g).includes(route.start)) return g;
+  if (route.kind === 'regional' ? !ROUTES[route.id] : !endlessOpen(g) || !endlessStarts(g).includes(route.start)) return g;
   const t = settleTo(g, now);
   const snapshot: Snapshot[] = t.party.map(id => {
     const a = t.roster.find(r => r.id === id)!, p = PRESETS[a.plan.preset];
@@ -47,24 +50,32 @@ export function dispatch(g: GuildState, route: RouteRef, policy: Policy, now: nu
   });
   const sortie: Sortie = {
     id: `sortie-${t.sorties + 1}`, route, policy, ...(target ? { target: { ...target } } : {}), snapshot, floor: startFloor(route), clockMs: 0,
-    hp: snapshot.map(m => m.maxHp), energy: snapshot.map(() => 0), wipes: 0, wipeFloor: null, runs: 0, floorsCleared: 0, deepest: 0,
-    loot: { gold: 0, materials: {} }, log: [],
+    hp: snapshot.map(m => m.maxHp), energy: snapshot.map(() => 0), wipes: 0, wipeFloor: null, runs: 0, floorsCleared: 0, deepest: 0, fought: 0, clears: 0,
+    loot: { gold: 0, materials: {} }, log: [], dispatchedAt: now,
   };
   return bump(t, { sortie, sorties: t.sorties + 1, lastReport: null });
 }
 const settleTo = (g: GuildState, now: number): GuildState => (now > g.lastSettled ? { ...g, lastSettled: now } : g);
 
 const STOP_TEXT: Record<StopReason, (f: number) => string> = {
-  target: () => 'Target reached.', complete: () => 'Route cleared.', wipe: f => `Wiped on floor ${f}.`,
-  wipes: f => `Stopped after two wipes on floor ${f}.`, knockout: f => `Came home after a knockout on floor ${f}.`, recalled: () => 'Called home.',
+  target: () => 'Target reached.', done: () => 'Route cleared.', wipe: f => `Wiped on floor ${f}.`,
+  two_wipes: f => `Stopped after two wipes on floor ${f}.`, knockout: f => `Came home after a knockout on floor ${f}.`, recalled: () => 'Called home.',
 };
 /** Bring the party home: bank loot and XP once, write the report. */
-function comeHome(g: GuildState, s: Sortie, stop: StopReason, floor: number): GuildState {
+/** `at`: the game time of the return (the last floor's end; `recall` passes its own time). */
+function comeHome(g: GuildState, s: Sortie, stop: StopReason, floor: number, at = s.dispatchedAt + s.fought * GUILD.floorMs): GuildState {
   const materials = { ...g.materials };
   for (const [k, v] of Object.entries(s.loot.materials)) materials[k] = (materials[k] ?? 0) + v;
   const xp = s.floorsCleared * GUILD.xpPerFloor, ids = new Set(s.snapshot.map(m => m.id));
-  const roster = g.roster.map(r => (ids.has(r.id) ? { ...r, xp: r.xp + xp, level: levelFromXp(r.xp + xp) } : r));
-  const report: Report = { route: s.route, stop, floor, floorsCleared: s.floorsCleared, deepest: s.deepest, loot: s.loot, ...(s.note ? { note: s.note } : {}), text: STOP_TEXT[stop](floor) };
+  const levelUps: Report['levelUps'] = [];
+  const roster = g.roster.map(r => {
+    if (!ids.has(r.id)) return r;
+    const level = Math.max(r.level, levelFromXp(r.xp + xp));
+    if (level > r.level) levelUps.push({ id: r.id, from: r.level, to: level });
+    return { ...r, xp: r.xp + xp, level };
+  });
+  const report: Report = { route: s.route, stop, floor, floorsCleared: s.floorsCleared, deepest: s.deepest, loot: s.loot, ...(s.note ? { note: s.note } : {}), text: STOP_TEXT[stop](floor),
+    awayMs: Math.max(0, at - s.dispatchedAt), xp, levelUps };
   return { ...g, sortie: null, roster, gold: g.gold + s.loot.gold, materials, lastReport: report };
 }
 const recover = (s: Sortie): Sortie => ({ ...s, floor: startFloor(s.route), hp: s.snapshot.map(m => m.maxHp), energy: s.snapshot.map(() => 0), runs: s.runs + 1 });
@@ -83,8 +94,8 @@ function fightFloor(g: GuildState, s: Sortie, port: GuildCombatPort): GuildState
   if (!out.won || hp.every(h => h <= 0)) {
     const wipes = s.wipeFloor === f ? s.wipes + 1 : 1;
     const lost: Sortie = { ...s, hp, energy, log, wipes, wipeFloor: f, ...(out.note ? { note: out.note } : {}) };
-    if (s.policy !== 'repeat') return comeHome(g, lost, 'wipe', f);
-    if (wipes >= GUILD.wipeStop) return comeHome(g, lost, 'wipes', f);
+    if (s.policy !== 'until_target') return comeHome(g, lost, 'wipe', f);
+    if (wipes >= GUILD.wipeStop) return comeHome(g, lost, 'two_wipes', f);
     return { ...g, sortie: recover(lost) };
   }
   let records = g.records, loot = { ...s.loot, gold: s.loot.gold + (regional ? regional.gold(f) : ENDLESS.gold(f)) };
@@ -106,10 +117,11 @@ function fightFloor(g: GuildState, s: Sortie, port: GuildCombatPort): GuildState
     if (!records.firstClears.includes(id)) h = { ...h, records: { ...h.records, firstClears: [...h.records.firstClears, id] } };
     const tg = s.target, have = tg ? (h.materials[tg.material] ?? 0) + (next.loot.materials[tg.material] ?? 0) : 0;
     if (tg && have >= tg.count) return comeHome(h, next, 'target', f);
-    if (s.policy === 'repeat') return { ...h, sortie: recover(next) };
-    return comeHome(h, next, 'complete', f);
+    next = { ...next, clears: next.clears + 1 };
+    if ((s.policy === 'until_target' || s.policy === 'push') && (tg || next.clears < GUILD.repeatClears)) return { ...h, sortie: recover(next) };
+    return comeHome(h, next, 'done', f);
   }
-  if (s.policy === 'retreat' && hp.some(x => x <= 0)) return comeHome(h, next, 'knockout', f);
+  if (s.policy === 'retreat_on_knockout' && hp.some(x => x <= 0)) return comeHome(h, next, 'knockout', f);
   return { ...h, sortie: next };
 }
 
@@ -120,7 +132,13 @@ export function settle(g: GuildState, now: number, port: GuildCombatPort): { sta
   let h: GuildState = { ...g, lastSettled: now, seq: g.seq + 1 }, floors = 0;
   if (h.sortie) {
     let clock = h.sortie.clockMs + dt;
-    while (h.sortie && clock >= GUILD.floorMs) { clock -= GUILD.floorMs; h = fightFloor(h, h.sortie, port); floors++; }
+    while (h.sortie && clock >= GUILD.floorMs) {
+      clock -= GUILD.floorMs;
+      h = fightFloor(h, { ...h.sortie, fought: h.sortie.fought + 1 }, port); floors++;
+      // L-07: without a material target the party comes home within the hour.
+      const s = h.sortie;
+      if (s && !s.target && s.fought * GUILD.floorMs >= GUILD.maxSortieMin * 60_000) h = comeHome(h, s, 'done', s.floor - 1);
+    }
     if (h.sortie) h = { ...h, sortie: { ...h.sortie, clockMs: clock } };
   }
   return { state: h, floors, seconds: dt / 1000, capped: full > cap };
@@ -130,5 +148,5 @@ export function settle(g: GuildState, now: number, port: GuildCombatPort): { sta
 export function recall(g: GuildState, now: number, port: GuildCombatPort): GuildState {
   const t = settle(g, now, port).state;
   if (!t.sortie) return t;
-  return bump(comeHome(t, t.sortie, 'recalled', t.sortie.floor), {});
+  return bump(comeHome(t, t.sortie, 'recalled', t.sortie.floor, t.lastSettled), {});
 }

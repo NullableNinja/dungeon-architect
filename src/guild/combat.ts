@@ -23,13 +23,14 @@ import { buildCrew } from '../v04/engine/shift';
 import type { StanceId } from '../v04/engine/battleControls';
 import type { ClassId, MonsterId, MonsterInstance, Stats } from '../v04/engine/types';
 import { ABILITIES } from './engine/content';
-import { evaluate, explain, type Decision, type TacticsContext } from './engine/tactics';
-import type { ActionId, Fighter, Foe, GuildCombatPort, GuildFightOutcome } from './engine/types';
+import { evaluate, explain, scan, type Decision, type TacticsContext } from './engine/tactics';
+import { ACTION_ID, TARGET_ID } from './vocab';
+import type { ActionId, Fighter, Foe, GuildCombatPort, GuildFightOutcome, Rule } from './engine/types';
 
 export const GUILD_COMBAT = {
   heroBase: 1, heroGrowth: 1.08, heroHpMult: 1.5,
   foeMult: 0.45, bossMult: 1.6, levelStride: 2,
-  energyPerAction: 10, maxCuts: 12,
+  energyPerAction: 10, maxCuts: 12, strikePower: 1.5,
   revivePct: 0.3, greaterHealPct: 0.35, groupHealPct: 0.18, executeBelowPct: 20, ultimatePower: 2.2,
   guardShieldPct: 10, blessingShieldPct: 15,
 };
@@ -61,15 +62,25 @@ function foeCombatants(foes: readonly Foe[]): Combatant[] {
   });
 }
 
-export interface GuildStageEvent extends BattleEvent { energy?: number[]; tactic?: { hero: string; rule: number; action: ActionId; text: string } }
+/** S5's stage contract: the rule behind an action, in S2's ids; `index` is 1-based, 0 when no rule applied (a basic attack). */
+export interface TacticTag { index: number; action: string; target: string }
+export interface GuildStageEvent extends BattleEvent { energy?: number[]; tactic?: TacticTag }
 export interface GuildStage { units: BattleResult['units']; events: GuildStageEvent[]; winner: 'crew' | 'enemy' }
 export interface GuildFight extends GuildFightOutcome { stage: GuildStage }
 
 const BASIC: ActionId[] = ['attack', 'pass'];
+/** The rule behind a hero's basic action: the first enabled basic rule that applies now (abilities are the adapter's own events). */
+function basicTag(rules: readonly Rule[], x: TacticsContext): TacticTag {
+  const s = scan(rules.map(r => (BASIC.includes(r.action) ? r : { ...r, off: true })), x);
+  const r = s.rule >= 0 ? rules[s.rule]! : null;
+  return r ? { index: s.rule + 1, action: ACTION_ID[r.action] ?? 'attack', target: TARGET_ID[r.target] ?? 'foe_any' } : { index: 0, action: 'attack', target: 'foe_any' };
+}
+/** S5's stage order: front0, back0, front1, back1 (the engine's party is front0, front1, back0, back1). */
+const stageOrder = <T>(p: readonly T[]): T[] => (p.length === 4 ? [p[0]!, p[2]!, p[1]!, p[3]!] : [...p]);
 
 export const guildCombat: { fight: (...a: Parameters<GuildCombatPort['fight']>) => GuildFight } = {
-  fight(party, foes, seed): GuildFight {
-    const crew = party.map(heroCombatant), enemies = foeCombatants(foes);
+  fight(inParty, foes, seed): GuildFight {
+    const party = stageOrder(inParty), crew = party.map(heroCombatant), enemies = foeCombatants(foes);
     const stance = (party[0]?.stance ?? 'balanced') as StanceId;
     const baseMods: BattleMods = { lifesteal: 0, thorns: 0, doubleStrike: 0, shieldStart: 0, executeBelow: 0, reviveCharges: 0, reviveHpPct: 0, stance };
     let hp = [...crew.map(c => c.hp), ...enemies.map(e => e.hp)];
@@ -99,7 +110,7 @@ export const guildCombat: { fight: (...a: Parameters<GuildCombatPort['fight']>) 
           energy[a] = Math.min(100, energy[a]! + GUILD_COMBAT.energyPerAction);
           for (const k of Object.keys(cooldowns[a]!) as ActionId[]) cooldowns[a]![k] = Math.max(0, (cooldowns[a]![k] ?? 0) - 1);
         }
-        events.push({ ...e, energy: [...energy] });
+        events.push({ ...e, energy: [...energy], ...(a >= 0 ? { tactic: basicTag(party[a]!.rules, context(a, events.at(-1)?.hp ?? e.hp)) } : {}) });
         if (a >= 0 && n < GUILD_COMBAT.maxCuts) {
           const d = evaluate(party[a]!.rules, context(a, e.hp));
           if (!BASIC.includes(d.action)) pending = { i: a, d };
@@ -112,7 +123,7 @@ export const guildCombat: { fight: (...a: Parameters<GuildCombatPort['fight']>) 
       energy[i] = Math.max(0, energy[i]! - ab.cost);
       cooldowns[i]![d.action] = ab.cooldown;
       note ??= `${hero.classId.charAt(0).toUpperCase() + hero.classId.slice(1)}: ${text}`;
-      const tactic = { hero: hero.id, rule: d.rule, action: d.action, text };
+      const rule = hero.rules[d.rule]!, tactic: TacticTag = { index: d.rule + 1, action: ACTION_ID[d.action] ?? d.action, target: TARGET_ID[rule.target] ?? rule.target };
       const push = (kind: BattleEvent['kind'], target: string | undefined, amount: number) => events.push({ i: 0, kind, actor: hero.id, ...(target ? { target } : {}), amount, special: d.action, text, hp: [...hp], energy: [...energy], tactic });
       const t = d.target && d.target !== 'party' ? idx(d.target) : -1;
       const heal = (k: number, pct: number) => { const amt = Math.min(units[k]!.maxHp - hp[k]!, Math.round(units[k]!.maxHp * pct)); hp[k] = hp[k]! + amt; return amt; };
@@ -125,6 +136,11 @@ export const guildCombat: { fight: (...a: Parameters<GuildCombatPort['fight']>) 
         case 'guard': shieldNext += GUILD_COMBAT.guardShieldPct; push('shield', hero.id, 0); break;
         case 'blessing': shieldNext += GUILD_COMBAT.blessingShieldPct; blessed.push('blessed'); push('shield', hero.id, 0); break;
         case 'execute': if (t >= 0 && hp[t]! > 0 && (100 * hp[t]!) / units[t]!.maxHp < GUILD_COMBAT.executeBelowPct) { const amt = hp[t]!; hp[t] = 0; push('damage', units[t]!.id, amt); push('ko', units[t]!.id, 0); } break;
+        case 'strike': {
+          const ks = d.target === 'foes' ? units.map((u, k) => k).filter(k => units[k]!.side === 'enemy' && hp[k]! > 0) : t >= 0 && hp[t]! > 0 ? [t] : [];
+          for (const k of ks) { const amt = Math.min(hp[k]!, Math.round(best * GUILD_COMBAT.strikePower)); hp[k] = hp[k]! - amt; push('damage', units[k]!.id, amt); if (hp[k] === 0) push('ko', units[k]!.id, 0); }
+          break;
+        }
         case 'ultimate': if (t >= 0 && hp[t]! > 0) { const amt = Math.min(hp[t]!, Math.round(best * GUILD_COMBAT.ultimatePower)); hp[t] = hp[t]! - amt; push('damage', units[t]!.id, amt); if (hp[t] === 0) push('ko', units[t]!.id, 0); } break;
         default: break;
       }
@@ -132,7 +148,8 @@ export const guildCombat: { fight: (...a: Parameters<GuildCombatPort['fight']>) 
     }
     const won = winner === 'crew';
     const stageEvents = events.map((e, i) => ({ ...e, i }));
-    const out = party.map((p, k) => ({ id: p.id, hp: Math.max(0, Math.min(p.maxHp, Math.round(hp[k]!))), energy: energy[k]! }));
+    // In the engine's order (the input's), by id: the stage order is the stage's business.
+    const out = inParty.map(p => { const k = party.indexOf(p); return { id: p.id, hp: Math.max(0, Math.min(p.maxHp, Math.round(hp[k]!))), energy: energy[k]! }; });
     if (!won) note ??= `Fell to ${foes.map(f => f.kind.replace(/_/g, ' ')).join(', ')}.`;
     return { won, party: out, log: [won ? 'Floor cleared' : 'The party fell'], ...(note ? { note } : {}), stage: { units, events: stageEvents, winner } };
   },

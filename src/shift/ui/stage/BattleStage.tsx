@@ -1,18 +1,20 @@
 /**
  * S5, M1 (docs/99): the invasion battle stage. Big production puppets (crew left, heroes right) on a layered scene, HP
  * and energy bars under their feet (plates never cover faces), floating damage, a flash when a shift mutation fires
- * ("Retaliate −12"), speed 1×/2× and Skip. Playback only: the fight was already decided by the seeded simulation, so
- * speed and Skip never change the outcome. Driven by H1's adapter's StageBattle (types.ts).
+ * ("Retaliate −12"), speed 1×/2×/4× and Skip; an invasion plays in about 12 s at 1× (pace.ts: later exchanges merge into
+ * summary beats) and offers Finish once it is decided. Playback only: the fight was already decided by the seeded
+ * simulation, so speed, pacing, Skip and Finish never change the outcome. Driven by H1's adapter's StageBattle (types.ts).
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { groupBeats, beatDelay } from '../../../v04/ui/beats';
+import { groupBeats } from '../../../v04/ui/beats';
 import { CharacterSprite, MonsterSprite, battleStageUrl } from '../../../v04/ui/art05';
 import { CLASS_IDS, MONSTER_IDS, type ClassId, type MonsterId } from '../../../v04/engine/types';
 import { MUTATION_RULES, kindName } from './copy';
+import { INVASION_CAP_MS, foregoneAt, paceBeats, stageDelay, type PacedBeat, type StageSpeed } from './pace';
 import type { StageBattle, StageEvent, StageUnit } from './types';
 import './stage.css';
 
-export type StageSpeed = 1 | 2;
+export type { StageSpeed } from './pace';
 type BeatTone = 'mut' | 'gift' | 'rescue' | 'ult';
 interface Float { key: string; unit: number; text: string; tone: 'hit' | 'crit' | 'heal' | 'miss' | BeatTone }
 
@@ -86,21 +88,31 @@ export interface BattleStageProps {
   title: string;
   /** Background image URL (default: the production basement battle stage). */
   stage?: string;
+  /** Playback speed 1×, 2× or 4×: pass the shell's so the stage follows it (the chip cycles 1 → 2 → 4). */
   speed?: StageSpeed;
-  onSpeed?: (s: StageSpeed) => void;
+  onSpeed?(s: StageSpeed): void;
   /** Continue after the result; `winner` is the simulation's. */
   onDone: (winner: 'crew' | 'enemy') => void;
   /** Continue by itself a beat after the verdict (Auto, and routine raids); the player can still tap Continue first. */
   autoContinue?: boolean;
   /** A nameplate before the first blow (an Expedition elite or guardian): "Day 13 · Elite", a role title, no names. */
   intro?: StageIntro;
+  /** The fight's length at 1× in ms: later exchanges merge into summary beats to fit (default: about 12 s for an
+   *  invasion, no cap otherwise; 0 turns it off). */
+  capMs?: number;
 }
 
-export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSpeed, onDone, autoContinue, verdict: verdictProp, intro }: BattleStageProps) {
-  const beats = useMemo(() => groupBeats(battle.events) as { events: StageEvent[] }[], [battle]);
+export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSpeed, onDone, autoContinue, verdict: verdictProp, intro, capMs }: BattleStageProps) {
+  const cap = capMs ?? (kind === 'invasion' ? INVASION_CAP_MS : 0);
+  const beats = useMemo(() => {
+    const raw = groupBeats(battle.events) as PacedBeat[];
+    return cap > 0 ? paceBeats(raw, battle.units.length, cap, intro ? INTRO_MS : 450) : raw;
+  }, [battle, cap, intro]);
+  const decided = useMemo(() => foregoneAt(battle, beats), [battle, beats]);
   const [own, setOwn] = useState<StageSpeed>(1);
   const speed = speedProp ?? own;
   const setSpeed = (s: StageSpeed) => { setOwn(s); onSpeed?.(s); };
+  const nextSpeed: StageSpeed = speed === 1 ? 2 : speed === 2 ? 4 : 1;
   const [beat, setBeat] = useState(0);
   const [floats, setFloats] = useState<Float[]>([]);
   const ended = beat >= beats.length;
@@ -108,7 +120,7 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
   // Advance one beat per beatDelay(speed) (production pacing: speed changes the gap, not how long an effect shows).
   useEffect(() => {
     if (ended) return;
-    const t = window.setTimeout(() => setBeat(b => b + 1), beat === 0 ? (intro ? Math.round(INTRO_MS / speed) : 450) : beatDelay(speed));
+    const t = window.setTimeout(() => setBeat(b => b + 1), beat === 0 ? (intro ? Math.round(INTRO_MS / speed) : 450) : stageDelay(speed));
     return () => window.clearTimeout(t);
   }, [beat, speed, ended]);
   const doneOnce = useRef(false);
@@ -131,16 +143,32 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
       if (to === undefined) continue;
       const k = `${seq.current++}`;
       const b = beatOf(e);
+      if (cur.summary) continue; // a summary beat: one total per fighter, below
       if (b) add.push({ key: `m${k}`, unit: to, text: b.text, tone: b.tone });
       else if (e.kind === 'damage' && e.amount) add.push({ key: k, unit: to, text: `−${e.amount}`, tone: e.crit ? 'crit' : 'hit' });
       else if (e.kind === 'heal' && e.amount) add.push({ key: k, unit: to, text: `+${e.amount}`, tone: 'heal' });
       else if (e.kind === 'miss') add.push({ key: k, unit: to, text: 'Miss', tone: 'miss' });
     }
+    if (cur.summary) {
+      // A merged run: each fighter's damage and healing as one number, and the strongest flash still plays above.
+      const dmg = new Map<number, number>(), heal = new Map<number, number>();
+      for (const e of cur.events) {
+        const to = e.target !== undefined ? index.get(e.target) : undefined;
+        if (to === undefined || !e.amount) continue;
+        if (e.kind === 'damage') dmg.set(to, (dmg.get(to) ?? 0) + e.amount);
+        else if (e.kind === 'heal') heal.set(to, (heal.get(to) ?? 0) + e.amount);
+      }
+      for (const [to, n] of dmg) add.push({ key: `s${seq.current++}`, unit: to, text: `−${n}`, tone: 'hit' });
+      for (const [to, n] of heal) add.push({ key: `s${seq.current++}`, unit: to, text: `+${n}`, tone: 'heal' });
+    }
     if (add.length) setFloats(f => [...f.slice(-12), ...add]);
   }, [cur, index]);
   const played = useMemo(() => beats.slice(0, beat).flatMap(b => b.events), [beats, beat]);
   const { hp, energy } = useMemo(() => stageAt(battle, played), [battle, played]);
-  const actor = cur?.events.find(e => e.kind === 'action')?.actor;
+  const actionEvent = cur?.summary ? undefined : cur?.events.find(e => e.kind === 'action');
+  const actor = actionEvent?.actor;
+  // Guild (M4): the tactics rule behind this action, shown beside the actor and on its roster plate while it acts.
+  const rule = actionEvent?.rule ?? null;
   const hitNow = new Set(cur?.events.filter(e => e.kind === 'damage').map(e => index.get(e.target ?? '')) ?? []);
   // One flash per beat: an ultimate or a resurrection outranks a gift or a mutation.
   const beats_ = (cur?.events ?? []).map(beatOf).filter((b): b is NonNullable<ReturnType<typeof beatOf>> => !!b);
@@ -156,7 +184,7 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
     <div className="sh-stage-floor" aria-hidden="true" />
     <header className="sh-stage-head"><span className="sh-kicker">{title}</span>
       {!ended && <span className="sh-stage-ctl">
-        <button type="button" className="sh-chip" aria-pressed={speed === 2} onClick={() => setSpeed(speed === 1 ? 2 : 1)} aria-label={`Speed ${speed}×, tap for ${speed === 1 ? 2 : 1}×`}>{speed}×</button>
+        <button type="button" className="sh-chip" data-speed={speed} onClick={() => setSpeed(nextSpeed)} aria-label={`Speed ${speed}×, tap for ${nextSpeed}×`}>{speed}×</button>
         <button type="button" className="sh-chip" data-skip onClick={() => setBeat(beats.length)}>Skip</button>
       </span>}
     </header>
@@ -164,8 +192,9 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
       {[...crew, ...foes].map(({ u, i }) => {
         const list = u.side === 'crew' ? crew : foes, at = list.findIndex(x => x.i === i);
         const down = (hp[i] ?? 0) <= 0;
-        return <div key={u.id} className={`sh-fighter${down ? ' is-down' : ''}`} style={stageSlot(u.side, at, list.length)} data-unit={u.id} data-side={u.side} data-back={(list.length > 2 && at % 2 === 1) || undefined}>
+        return <div key={u.id} className={`sh-fighter${down ? ' is-down' : ''}`} style={rule && actor === u.id ? { ...stageSlot(u.side, at, list.length), zIndex: 45 } : stageSlot(u.side, at, list.length)} data-unit={u.id} data-side={u.side} data-back={(list.length > 2 && at % 2 === 1) || undefined}>
           <Puppet u={u} acting={actor === u.id} hit={hitNow.has(i)} />
+          {rule && actor === u.id && <span className="sh-rule" key={`r${beat}`} data-rule={rule.index} aria-hidden="true">{rule.text}</span>}
           <i className="sh-bar sh-bar-hp sh-feet" aria-hidden="true"><span style={{ width: `${pct(hp[i] ?? 0, u.maxHp)}%` }} /></i>
           {floats.filter(f => f.unit === i).map(f => <span key={f.key} className="sh-float" data-tone={f.tone} onAnimationEnd={() => setFloats(l => l.filter(x => x.key !== f.key))}>{f.text}</span>)}
         </div>;
@@ -175,6 +204,7 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
       {[crew, foes].map((list, k) => <ul key={k} data-side={k ? 'enemy' : 'crew'}>
         {list.map(({ u, i }) => <li key={u.id} className="sh-plate" data-plate={u.id} data-down={(hp[i] ?? 0) <= 0 || undefined} aria-label={`${kindName(u.kind)}: ${Math.max(0, hp[i] ?? 0)} of ${u.maxHp} HP`}>
           <b>{kindName(u.kind)}</b><small aria-hidden="true">{Math.max(0, hp[i] ?? 0)}</small>
+          {rule && actor === u.id && <em className="sh-plate-rule" data-plate-rule>{rule.text}</em>}
           <i className="sh-bar sh-bar-hp" aria-hidden="true"><span style={{ width: `${pct(hp[i] ?? 0, u.maxHp)}%` }} /></i>
           <i className="sh-bar sh-bar-en" aria-hidden="true"><span style={{ width: `${pct(energy[i] ?? 0, 100)}%` }} /></i>
         </li>)}
@@ -183,7 +213,9 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
     {intro && beat === 0 && <button type="button" className="sh-intro" data-intro onClick={() => setBeat(1)}>{/* named by its visible text (axe label-content-name-mismatch) */}
       <small>{intro.kicker}</small> <b>{intro.title}</b>{intro.sub && <> <span>{intro.sub}</span></>}</button>}
     {flash && <div className="sh-mut-flash" key={`${beat}`} role="status" data-beat={flash.tone} data-mutation={flash.tone === 'mut' ? flash.id : undefined} data-gift={flash.tone === 'gift' || flash.tone === 'rescue' ? flash.id : undefined}>
-      {flash.tone === 'ult' && <small>Ultimate</small>}{flash.text}</div>}
+      {flash.tone === 'ult' && <small>Ultimate</small>}{cur?.summary && <small className="sh-sum-in" data-summary={cur.summary}>{cur.summary} exchanges</small>}{flash.text}</div>}
+    {cur?.summary && !flash && <div className="sh-sum" key={`s${beat}`} data-summary={cur.summary} aria-hidden="true">{cur.summary} exchanges</div>}
+    {!ended && beat > 0 && beat >= decided && <div className="sh-stage-end"><button type="button" className="sh-primary sh-finish" data-finish onClick={() => setBeat(beats.length)}>Finish</button></div>}
     {ended && <div className="sh-stage-end" role="status">
       <p className="sh-verdict" data-won={won || undefined}>{verdict}</p>
       <button type="button" className="sh-primary" onClick={finish} autoFocus>Continue</button>

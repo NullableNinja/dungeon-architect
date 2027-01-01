@@ -31,24 +31,37 @@ describe('the Guild combat port', () => {
     const heal = rules([{ when: { t: 'allyHpBelow', pct: 90 }, target: 'lowestAlly', action: 'greater_heal' }, ATTACK]);
     const p = party(heal).map(m => ({ ...m, energy: 100, hp: Math.round(m.maxHp * 0.5) }));
     const f = guildCombat.fight(p, ENDLESS.foes(5), 'heal');
-    const acts = f.stage.events.filter(e => e.tactic);
+    const acts = f.stage.events.filter(e => e.tactic && e.kind !== 'action');
     expect(acts.length).toBeGreaterThan(0);
-    expect(acts[0]).toMatchObject({ actor: 'c', kind: 'heal', tactic: { rule: 0, action: 'greater_heal' } });
+    expect(acts.find(e => e.kind === 'heal')).toMatchObject({ actor: 'c', kind: 'heal', tactic: { index: 1, action: 'heal' } });
     expect(f.stage.events.filter(e => e.kind === 'start')).toHaveLength(1);
     expect(f.stage.events.filter(e => e.kind === 'end')).toHaveLength(1);
     expect(f.stage.events.map(e => e.i)).toEqual(f.stage.events.map((_, i) => i));
-    const k = f.stage.events.indexOf(acts[0]!), ci = f.stage.units.findIndex(u => u.id === 'c');
+    const k = f.stage.events.indexOf(acts.find(e => e.kind === 'heal')!), ci = f.stage.units.findIndex(u => u.id === 'c');
     expect(f.stage.events[k]!.energy![ci]).toBe(100 - 30); // Greater Heal costs 30
   });
   it('revive brings a fallen ally back at GUILD_COMBAT.revivePct; without the rule the ally stays down', () => {
     const rev = rules([{ when: { t: 'allyDown' }, target: 'downAlly', action: 'revive' }, ATTACK]);
     const down = (rs: Rule[]) => party(rs).map(m => (m.id === 'r' ? { ...m, hp: 0 } : m.id === 'c' ? { ...m, energy: 100 } : m));
     const f = guildCombat.fight(down(rev), ENDLESS.foes(4), 'rev');
-    const ev = f.stage.events.find(e => e.tactic?.action === 'revive');
+    const ev = f.stage.events.find(e => e.tactic?.action === 'revive' && e.kind === 'heal');
     expect(ev?.target).toBe('r');
     expect(ev?.amount).toBe(Math.round(heroMaxHp('rogue', 3) * GUILD_COMBAT.revivePct));
     const g = guildCombat.fight(down([ATTACK]), ENDLESS.foes(4), 'rev');
-    expect(g.stage.events.some(e => e.tactic)).toBe(false);
+    expect(g.stage.events.some(e => e.tactic && e.kind !== 'action')).toBe(false);
+  });
+  it('S5\'s contract: crew units in stage order (front0, back0, front1, back1); every hero action carries its rule in S2\'s ids', () => {
+    const heal = rules([{ when: { t: 'allyHpBelow', pct: 90 }, target: 'lowestAlly', action: 'greater_heal' }, ATTACK]);
+    const p = party(heal).map(m => ({ ...m, energy: 100, hp: Math.round(m.maxHp * 0.5) })); // engine order: k, r (front), m, c (back)
+    const f = guildCombat.fight(p, ENDLESS.foes(5), 'tags');
+    expect(f.stage.units.filter(u => u.side === 'crew').map(u => u.id)).toEqual(['k', 'm', 'r', 'c']);
+    const heroActs = f.stage.events.filter(e => e.kind === 'action' && ['k', 'r', 'm', 'c'].includes(e.actor ?? ''));
+    expect(heroActs.length).toBeGreaterThan(0);
+    expect(heroActs.every(e => e.tactic && e.tactic.action === 'attack' && e.tactic.target === 'foe_any')).toBe(true);
+    expect(heroActs.filter(e => e.actor === 'k').every(e => e.tactic!.index === 1)).toBe(true); // rule 1 of [attack]
+    const ability = f.stage.events.find(e => e.tactic?.action === 'heal')!;
+    expect(ability.tactic).toEqual({ index: 1, action: 'heal', target: 'ally_low' });
+    expect(guildCombat.fight(party([]), ENDLESS.foes(2), 'none').stage.events.filter(e => e.kind === 'action' && e.actor === 'c').every(e => e.tactic?.index === 0)).toBe(true);
   });
   it('the report note names a decision that mattered', () => {
     const heal = rules([{ when: { t: 'allyHpBelow', pct: 90 }, target: 'lowestAlly', action: 'greater_heal' }, ATTACK]);
@@ -57,7 +70,7 @@ describe('the Guild combat port', () => {
   });
   it('a real sortie runs on it: the starting party clears the first floors of the grotto', () => {
     let g = setParty(newGuild(0), ['r0', 'r1', 'r2', 'r3']);
-    g = dispatch(g, { kind: 'regional', id: 'mushroom_grotto' }, 'push', 0, undefined, { maxHpOf: heroMaxHp });
+    g = dispatch(g, { kind: 'regional', id: 'mushroom_grotto' }, 'once', 0, undefined, { maxHpOf: heroMaxHp });
     g = settle(g, GUILD.floorMs * ROUTES.mushroom_grotto!.floors, guildCombatPort).state;
     expect(g.lastReport?.floorsCleared ?? g.sortie!.floorsCleared).toBeGreaterThanOrEqual(3);
   });

@@ -23,13 +23,13 @@
 .gd-card { display: grid; justify-items: center; gap: 1px; min-height: 48px; padding: 6px 4px 8px; border: 0; border-radius: 12px; background: #f5ecd9; color: #2b1f2f; box-shadow: 0 4px 10px #0007; cursor: grab; }
 .gd-card .gd-puppet { width: 64px; }
 .gd-card b { font: 800 14px/1.2 system-ui, sans-serif; }
-.gd-card small { font: 600 11px/1.2 system-ui, sans-serif; color: #5b4a5e; }
+.gd-card small { font: 600 12px/1.2 system-ui, sans-serif; color: #5b4a5e; }
 .gd-bench-empty { grid-column: 1 / -1; margin: 0; color: #f5ecd9; text-align: center; }
 
 .gd-dispatch { padding: 12px; border-radius: 16px; background: linear-gradient(#f5ecd9f2, #f5ecd9f2), var(--gd-floor, none) 0 0 / 256px; box-shadow: 0 8px 20px #000a, inset 0 0 0 3px #2b1f2f22; }
 .gd-dest { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
 .gd-dest-art { width: 84px; height: 84px; object-fit: contain; border-radius: 12px; background: var(--gd-sky); }
-.gd-dest small { color: #b3261e; font: 800 11px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.gd-dest small { color: #b3261e; font: 800 12px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 .gd-dest h3 { margin: 2px 0; font: 900 18px/1.2 system-ui, sans-serif; }
 .gd-dest span { color: #5b4a5e; }
 .gd-drops { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -59,7 +59,7 @@
 .gd-rule-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #2b1f2f; color: #f5ecd9; font: 900 14px/1 system-ui, sans-serif; }
 .gd-rule-parts { display: flex; flex-wrap: wrap; gap: 6px; }
 .gd-part { display: grid; justify-items: start; min-height: 48px; padding: 4px 10px; border: 2px solid #2b1f2f33; border-radius: 10px; background: #fffaf0; color: #2b1f2f; font: 800 13px/1.2 system-ui, sans-serif; text-align: left; cursor: pointer; }
-.gd-part small { color: #6e560f; /* 4.5:1+ on the open chip's #fbe7b0 too */ font: 800 10px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.gd-part small { color: #6e560f; /* 4.5:1+ on the open chip's #fbe7b0 too */ font: 800 12px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 .gd-part.is-open { border-color: #c98b12; background: #fbe7b0; }
 .gd-rule-tools { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
 .gd-tool { min-width: 48px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: #2b1f2f14; color: #2b1f2f; font: 800 14px/1 system-ui, sans-serif; cursor: pointer; }
@@ -87,7 +87,7 @@
 @media (prefers-reduced-motion: reduce) { .gd-return-beat, .gd-stamp, .gd-rb-line { animation: none; } }
 
 /* Compare on swap: while an adventurer is held, each place shows what putting them there changes. */
-.gd-delta { position: absolute; left: 4px; right: 4px; top: 4px; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px; padding: 2px 6px; border-radius: 6px; background: #2b1f2fe6; color: #f5ecd9; font: 800 11px/1.35 system-ui, sans-serif; }
+.gd-delta { position: absolute; left: 4px; right: 4px; top: 4px; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px; padding: 2px 6px; border-radius: 6px; background: #2b1f2fe6; color: #f5ecd9; font: 800 12px/1.35 system-ui, sans-serif; }
 .gd-delta > span { white-space: nowrap; }
 .gd-delta .is-up { color: #8be0a4; }
 .gd-delta .is-down { color: #ff9b8a; }

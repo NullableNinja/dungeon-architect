@@ -16727,10 +16727,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date/Actor: 2027-01-01 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20270101-claude-v1-q2-102.md).
 
+
+
 <!-- change: 20270101-claude-v1-q2-103 -->
 ### 20270101-claude-v1-q2-103 — Q2: merge claude/fh-shift d5585464 (H1 Enterprise engine, S5 district) into v1-q2; offlineRate restored as fixed 1 for S5's away sheet
 - Date/Actor: 2027-01-01 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20270101-claude-v1-q2-103.md).
+
+
 
 <!-- change: 20261228-claude-v1-s2-072 -->
 ### 20261228-claude-v1-s2-072 — S2 (I1, raid-room:81 after a long run): plates re-measured and re-settled when a web font loads late; boardSettled waits for fonts and reads plate sizes
@@ -16759,6 +16763,44 @@ Each commit must include at least one new change marker. Include date/time with 
 - Through the engine: runs 73 → 61 → 54 → 48 → 45 → 32 → 26 → 23 min (first 45–90, all ≥ 20, each faster); runs, offers, events and end states equal the economy's exactly. 8 h away at run 1's restart pays 49.4B (×15.37 the run's 3.21B), equal to `advance` over 8 h; 24 h away counts 8 h.
 - [Work log](worklogs/claude/20270101-claude-v1-q2-104.md).
 
+
+<!-- change: 20270101-claude-fh-h1-020 -->
+### 20270101-claude-fh-h1-020 — Expedition Auto pauses at forks (the lead's ruling); merge fh-shift d5585464
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ruling (DA-067: as Defense does). On claude/v1-h1.
+- `autoStep` returns the same state at a fork; `forkChoice` stays, as a suggestion.
+- The sim player now takes forks itself (and events and gifts). The expedition sim at 200 seeds is identical.
+- K1's store.ts: at a fork, `tripStep` now waits for the player. K1's store.test loop chooses road A at a fork, and its title is updated (K1 told).
+- docs/100's Auto line is updated.
+- Merged claude/fh-shift d5585464. The owners' UI files take their side, and the ledger is the union of both sides (2333 entries).
+- Q2-102 (b86d7868) is **not taken**: it removes `ENTERPRISE.offlineRate`, which S5's `awayFromSim` still reads, and two S5 tests fail with it. Reported to Q2, S5 and the lead.
+- Evidence: tsc 0; the expedition, shift, enterprise and guild tests (229 passed); full vitest 4897 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-020.md).
+
+
+<!-- change: 20270101-claude-fh-k1-015 -->
+### 20270101-claude-fh-k1-015 — Expedition Auto pauses at forks (the lead's DA-067 ruling); fh-shift 7c18770f pulled
+- Date: 2027-01-01 UTC. Actor: Claude (K1). tripStep never acts at a fork (Auto or not); K1's newer shell files kept over the by-path copy. vitest 160, e2e 42/42. [Work log](worklogs/claude/20270101-claude-fh-k1-015.md).
+
+
+<!-- change: 20270101-claude-fh-k1-016 -->
+### 20270101-claude-fh-k1-016 — M3 Enterprise shell: picker card, S5's District over H1's engine, clock, saves, Welcome back
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/enterprise/` (store over H1's engine; app with S5's District and WelcomeBack; 250 ms clock; saves on action, every 2 s, on hide; a bad save opens fresh with a note); Enterprise card on the picker; art list adds the district; `enterprise.shift.mjs` at 320/390/430. e2e 51/51. [Work log](worklogs/claude/20270101-claude-fh-k1-016.md).
+
+
+<!-- change: 20270101-claude-fh-s2-019 -->
+### 20270101-claude-fh-s2-019 — S2 (M1 board, Q3's 20-shift live QA): the move always reports onDone('move') (hops end by the clock too; a mid-landing mount plays and reports); no board text under 12 px; raid HP bars under each puppet; the lap note at the top edge; the gate plate never over the party
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-019.md).
+
+
+<!-- change: 20270101-claude-fh-s5-014 -->
+### 20270101-claude-fh-s5-014 — S5, M4: Guild battle on the shared BattleStage (party of 4, tactics rule tag per action: StageEvent.rule, GuildBattle, withRuleTags, stageOrder)
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest 4875 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-014.md).
+
+
+<!-- change: 20270101-claude-fh-int-003 -->
+### 20270101-claude-fh-int-003 — M3 Enterprise shell, M1 board fixes, Guild battle presentation; Guild economy decisions
+- Date: 2027-01-01 UTC. Actor: Claude (lead). K1 0b12cd77d, S2 346ba711d, S5 d912a51f by path; docs/103 L-02..L-07.
+- Evidence: vitest 249 passed, 4 skipped; shift e2e 51/51. [Work log](worklogs/claude/20270101-claude-fh-int-003.md).
+
 <!-- change: 20270101-claude-v1-q2-105 -->
 ### 20270101-claude-v1-q2-105 — Q2: merge claude/fh-shift 99aef8cd0 (H1 M4 Guild engine); Guild economy check (tools/sim/guildEcon.sim.ts, tools/sim/GUILD_ECON.md)
 - Date/Actor: 2027-01-01 UTC, Claude (stream Q2, balance and replay).
@@ -16769,6 +16811,25 @@ Each commit must include at least one new change marker. Include date/time with 
   - recurring endless Gold is 2,600–3,900/h against Defense's 1,950–2,390. Recommend `ENDLESS.gold` 6 + 2f.
   - 2 XP a floor matches Defense's XP rate. No Revenue leakage.
 - [Work log](worklogs/claude/20270101-claude-v1-q2-105.md).
+
+
+<!-- change: 20270101-claude-fh-h1-021 -->
+### 20270101-claude-fh-h1-021 — M4 Guild engine in S2's shapes: policy and stop names, front/back formation, views bridge (rules vocabulary, `firing` on the engine's scan, `statsOf`, `rowFit`, destinations, odds from real sorties, `guildReturn`)
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask to match S2's stub (src/guild/ui/types.ts on fh-shift). On claude/v1-h1.
+- Engine:
+  - policies `once`, `until_target`, `retreat_on_knockout`, `push` (regional push repeats the route until a wipe);
+  - stops `done`, `target`, `knockout`, `wipe`, `two_wipes`, `recalled`;
+  - the report adds `awayMs`, `xp` and `levelUps`; the sortie adds `dispatchedAt`;
+  - a power-strike ability and an every-foe target;
+  - `scan` returns skip reasons; presets use the views' fixed thresholds, and cleanse watches Ink Blot.
+- The new src/guild/views.ts bridges the engine to S2's types (docs/106).
+- Sim: a fresh party clears the grotto 46% of the time; endless median depth is 16 at level 1 and 23 at level 8.
+- Evidence: tsc 0; src/guild 38 passed, including the new views.test.ts (7), and S2's Guild UI tests unchanged; `GUILD_SIM=1`; full vitest 4905 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-021.md).
+
+
+<!-- change: 20270101-claude-fh-k1-017 -->
+### 20270101-claude-fh-k1-017 — Q3 M1 fixes (offer under the bar, Auto kept across reloads, 12 px strip text, names wrap); district via fromEngine
+- Date: 2027-01-01 UTC. Actor: Claude (K1). Slot clears the sticky controls and a decision scrolls into view; `usePlay` keeps Auto and speed per mode; crew strip text at least 12 px and names wrap; EnterpriseApp reads S5's `fromEngine`. e2e 51/51 with new checks. [Work log](worklogs/claude/20270101-claude-fh-k1-017.md).
 
 <!-- change: 20270101-claude-v1-q2-106 -->
 ### 20270101-claude-v1-q2-106 — Q2: M5 shared adventure Gold wallet model (tools/sim/wallet.sim.ts, tools/sim/WALLET.md)
@@ -16782,3 +16843,51 @@ Each commit must include at least one new change marker. Include date/time with 
   - recruits at 0, 1,200, 2,500 and 5,000 Gold by rarity.
 - No shipped value changed.
 - [Work log](worklogs/claude/20270101-claude-v1-q2-106.md).
+
+
+<!-- change: 20270101-claude-fh-decisions-003 -->
+### 20270101-claude-fh-decisions-003 — M5 roster economy decisions L-08..L-11; Q2 wallet model
+- Date: 2027-01-01 UTC. Actor: Claude (lead). docs/103; tools/sim/wallet.sim.ts by path from v1-q2 22e09968f.
+- Evidence: docs and sim only. [Work log](worklogs/claude/20270101-claude-fh-decisions-003.md).
+
+<!-- change: 20270101-claude-fh-s2-020 -->
+### 20270101-claude-fh-s2-020 — S2 (M2 road, Q3's M2 QA): the traveler stays clear of the day marker (camera margin, leading on hops, no slide between days); the walk's report is covered by tests (remount, hidden tab)
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-020.md).
+
+
+<!-- change: 20270101-claude-fh-s5-015 -->
+### 20270101-claude-fh-s5-015 — S5: invasion length (Q3 M1): 4× speed, about 12 s at 1× (summary beats), Finish once decided, stage text ≥ 12 px; awayFromSim without offlineRate
+- Date: 2027-01-01 UTC. Actor: Claude (S5). One type line in K1's src/shift/ui/store.ts (Speed 1|2|4). tsc 0; vitest 4911 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-015.md).
+
+
+<!-- change: 20270101-claude-fh-h1-022 -->
+### 20270101-claude-fh-h1-022 — M4 Guild: the lead's L-02, L-03, L-04 and L-07 (grotto base 3, untargeted sorties home within the hour or after 8 clears, endless gold 6+2f and opening after the grotto, 60 s floors); S5's stage contract (stage order, a `tactic` tag on every hero action); merge fh-shift 15dd602b
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's rulings (tactics (b) approved) and docs/103 L-02 to L-07, plus S5's contract. On claude/v1-h1.
+- **Merge:**
+  - my src/guild engine files keep my side (fh-shift held my unchanged 9388b31e4 copies);
+  - the owners' files (S5's engineModel.ts and index.ts, K1's store.ts and test) take fh-shift's side;
+  - the ledger is the union of both sides (2351 entries).
+- Q2-102 and Q2-103 are already on fh-shift (`settleAway` is `advance`; `offlineRate` kept for S5).
+- **Engine:**
+  - GROTTO.base 3; ENDLESS.gold 6 + 2f; `endlessOpen`;
+  - `GUILD.floorMs` 60 s, `maxSortieMin` 60, `repeatClears` 8; the sortie adds `fought` and `clears`;
+  - the return time is the last floor's end.
+- **Adapter:** crew units in S5's stage order; `TacticTag { index, action, target }` (S2's ids) on every hero action, and on ability events.
+- The new src/guild/vocab.ts is shared by views.ts and combat.ts. `destinationsOf` hides endless until it is open.
+- The L-03/L-07 interplay is flagged in docs/106.
+- Evidence: tsc 0; src/guild 47 passed (new: the L-03/L-04/L-07 test and S5's contract test); `GUILD_SIM=1`; full vitest 4931 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-022.md).
+
+
+<!-- change: 20270101-claude-v1-q2-107 -->
+### 20270101-claude-v1-q2-107 — Q2: merge claude/fh-shift b03a60783 (Guild L-02/L-03/L-07); Guild sim on the new policy names; M4 rerun; wallet on the engines' own values
+- Date/Actor: 2027-01-01 UTC, Claude (stream Q2, balance and replay).
+- The merge keeps both sides of the ledger.
+- `tools/sim/guildEcon.sim.ts` now uses the policies once, until_target, retreat_on_knockout and push. Endless runs have the grotto clear, as L-04's opening requires.
+- `tools/sim/wallet.sim.ts` no longer patches GROTTO or ENDLESS.
+- Rerun results:
+  - 46/50 first clears within 2–4 dispatches;
+  - dispatches return in 10–60 min;
+  - 8 h away is bounded;
+  - no Revenue leakage.
+  - Drift: 60 s floors cut Guild Gold/h by 25%, to 1,589/h recurring endless at L5. The lead has amended L-04 to 8 + 3f, which H1 will push.
+- [Work log](worklogs/claude/20270101-claude-v1-q2-107.md).

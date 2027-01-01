@@ -114,3 +114,78 @@ Files under src/guild: 19; importing Enterprise or Revenue: none. GuildState key
 | 13 | 3 | 2 | 2/26/49/50 of 50 | 2 (mean 2.4) | 2 / 28 / 18 / 2 / 0 | 3 |
 | 12 | 3 | 1 | 2/26/49/50 of 50 | 3 (mean 3.3) | 2 / 2 / 31 / 9 / 6 | 2.3 |
 | 12 | 4 | 2 | 0/3/40/49 of 50 | 4 (mean 3.5) | 0 / 4 / 18 / 26 / 2 | 3.5 |
+
+## Rerun on the L-02/L-03/L-07 engine (v1-h1 404f33545 = fh-shift b03a60783), 50 seeds
+
+The sim now uses S2's policy names (once, until_target, retreat_on_knockout, push); endless parties have the grotto clear (L-04 opening).
+
+- The first clear lands within 2–4 dispatches for 46 of 50 seeds (4 on the first, median 2).
+- Every dispatch returns within 10–60 minutes.
+- 8 h away is bounded: at most 1,020 Gold and 120 XP per hero.
+- No Revenue leakage.
+- Drift: 60 s floors cut Guild Gold/h by 25%, so recurring endless is 1,589/h at L5. The lead amended L-04 to endless 8 + 3f (H1 to push); the cross-mode guard waits for that and L-08.
+
+### Dispatch return times
+| level | dispatch | minutes to home: median (range) | floors cleared (median) | Gold (median) | Gold/h (mean) | XP/h per hero (mean) |
+|---|---|---|---|---|---|---|
+| 1 | grotto once | 9 (7–10) | 8 | 120 | 792 | 107 |
+| 1 | grotto push (repeats) | 9 (7–29) | 8 | 120 | 783 | 107 |
+| 1 | endless push | 17 (15–18) | 16 | 868 | 3068 | 113 |
+| 1 | endless retreat on knockout | 15 (9–17) | 15 | 830 | 3190 | 120 |
+| 1 | grotto until_target (no target) | 33 (16–60); at cap 0/50 | 29 | 414 | 790 | 107 |
+| 3 | grotto once | 10 (10–10) | 10 | 170 | 1020 | 120 |
+| 3 | grotto push (repeats) | 60 (19–60) | 60 | 1020 | 1017 | 120 |
+| 3 | endless push | 21 (20–21) | 20 | 2040 | 5032 | 114 |
+| 3 | endless retreat on knockout | 20 (18–20) | 20 | 2040 | 4989 | 120 |
+| 3 | grotto until_target (no target) | 60 (60–60); at cap 0/50 | 60 | 1020 | 1019 | 120 |
+| 5 | grotto once | 10 (10–10) | 10 | 170 | 1020 | 120 |
+| 5 | grotto push (repeats) | 60 (60–60) | 60 | 1020 | 1020 | 120 |
+| 5 | endless push | 22 (21–23) | 21 | 2088 | 5716 | 115 |
+| 5 | endless retreat on knockout | 21 (20–22) | 21 | 2088 | 5920 | 119 |
+| 5 | grotto until_target (no target) | 60 (60–60); at cap 0/50 | 60 | 1020 | 1020 | 120 |
+| 8 | grotto once | 10 (10–10) | 10 | 170 | 1020 | 120 |
+| 8 | grotto push (repeats) | 60 (60–60) | 60 | 1020 | 1020 | 120 |
+| 8 | endless push | 25 (24–26) | 24 | 2244 | 5425 | 115 |
+| 8 | endless retreat on knockout | 24 (22–25) | 23 | 2190 | 5589 | 118 |
+| 8 | grotto until_target (no target) | 60 (60–60); at cap 0/50 | 60 | 1020 | 1020 | 120 |
+### A fresh party to the first grotto clear
+Dispatches to the first grotto clear, fresh party, one grotto run a dispatch (50 seeds): median 2; within 2–4: 46/50; on the 1st: 4; more than 4: 0.
+Distribution: 1: 4, 2: 33, 3: 13, 4: 0, 5: 0, 6: 0; >6: 0.
+Game time to the clear (minutes, median): 19; party level on the clearing dispatch (median): 2.
+### Endless depth by level
+| level | endless deepest from floor 1 (median) | range |
+|---|---|---|
+| 1 | 16 | 14–17 |
+| 3 | 20 | 19–20 |
+| 5 | 21 | 20–22 |
+| 8 | 24 | 23–25 |
+| 10 | 27 | 25–29 |
+| 15 | 30 | 29–38 |
+| 20 | 50 | 49–50 |
+| 30 | 59 | 59–59 |
+### Gold and XP per hour, across modes
+| mode (party/crew level) | Gold per run | minutes per run | Gold/h | XP/h per member | hours of that to reach level 5 / 10 |
+|---|---|---|---|---|---|
+| Defense shift (L1, cleared 22/50) | 486 | 15 (assumed) | 1946 | 115.7 | 0.9 / 3.9 |
+| Defense shift (L3, cleared 48/50) | 592 | 15 (assumed) | 2367 | 135.1 | 0.7 / 3.3 |
+| Defense shift (L5, cleared 50/50) | 598 | 15 (assumed) | 2391 | 136.2 | 0.7 / 3.3 |
+| Expedition trip (vanguard rank 0, cleared 25/50) | 665 | 15 (assumed) | 2660 | job mastery only (10 a clear; 12 a rank), no hero XP | – |
+| Guild grotto once (L1) | – | 60 s a floor | 792 | 107.1 | 0.9 / 4.2 |
+| Guild grotto once (L3) | – | 60 s a floor | 1020 | 120 | 0.8 / 3.8 |
+| Guild grotto once (L5) | – | 60 s a floor | 1020 | 120 | 0.8 / 3.8 |
+| Guild endless push (L1), first time (with first-clear prizes) | – | 60 s a floor | 3068 | | |
+| Guild endless push (L3), first time (with first-clear prizes) | – | 60 s a floor | 5032 | | |
+| Guild endless push (L5), first time (with first-clear prizes) | – | 60 s a floor | 5716 | | |
+| Guild endless push (L1), again (recurring) | – | 60 s a floor | 1300 | 112.9 | 0.9 / 4 |
+| Guild endless push (L3), again (recurring) | – | 60 s a floor | 2034 | 114.2 | 0.9 / 3.9 |
+| Guild endless push (L5), again (recurring) | – | 60 s a floor | 1594 | 114.5 | 0.9 / 3.9 |
+### Away (8 h)
+| level | 8 h grotto until_target, no target: Gold | thread | XP per hero (level after) | still out at 8 h | 8 h endless push: Gold |
+|---|---|---|---|---|---|
+| 1 | 414 | 0 | 58 (→ L3) | 0/50 | 868 |
+| 3 | 1020 | 6 | 120 (→ L6) | 0/50 | 2040 |
+| 5 | 1020 | 6 | 120 (→ L7) | 0/50 | 2088 |
+| 8 | 1020 | 6 | 120 (→ L9) | 0/50 | 2244 |
+### Revenue leakage
+Files under src/guild: 27; importing Enterprise or Revenue: none. GuildState keys: v, seed, roster, party, sortie, records, gold, materials, lastReport, lastSettled, seq, sorties.
+(20 s)

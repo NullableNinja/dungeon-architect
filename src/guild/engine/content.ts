@@ -5,8 +5,12 @@
 import type { ActionId, Adventurer, Foe, PresetId, Role, Rule } from './types';
 
 export const GUILD = {
-  /** Game time one floor takes (a fight and the walk to the next). */
-  floorMs: 45_000,
+  /** Game time one floor takes (a fight and the walk to the next). L-07: 60 s, so a grotto run takes 10 min. */
+  floorMs: 60_000,
+  /** L-07: a dispatch without a material target comes home within this much game time (min). */
+  maxSortieMin: 60,
+  /** L-03: a repeat without a material target stops after this many route clears. */
+  repeatClears: 8,
   /** The most away time one settlement counts. */
   awayCapHours: 8,
   /** Consecutive wipes on one floor that stop a repeat. */
@@ -28,46 +32,51 @@ export const ABILITIES: Record<ActionId, { name: string; cost: number; cooldown:
   cleanse: { name: 'Cleanse', cost: 20, cooldown: 1, done: 'Cleansed an ally.' },
   blessing: { name: 'Defensive Blessing', cost: 30, cooldown: 4, done: 'Blessed the party.' },
   execute: { name: 'Execute', cost: 20, cooldown: 1, done: 'Finished off a weakened foe.' },
+  strike: { name: 'Power strike', cost: 20, cooldown: 1, done: 'Landed a power strike.' },
   ultimate: { name: 'Ultimate', cost: 100, cooldown: 0, done: 'Unleashed an ultimate.' },
 };
 
 const R = (when: Rule['when'], target: Rule['target'], action: Rule['action']): Rule => ({ when, target, action });
+// The vocabulary's fixed thresholds (S2's views, src/guild/ui/stub.ts): an ally below 30%, two allies below 60%, a foe
+// below 25%, my HP below 30%. Presets use only these, so every preset reads in the editor exactly as it plays.
 const ATTACK = R({ t: 'always' }, 'frontEnemy', 'attack');
-const healer = (heal: number, group: number): Rule[] => [
-  R({ t: 'allyDown' }, 'downAlly', 'revive'), R({ t: 'allyHpBelow', pct: heal }, 'lowestAlly', 'greater_heal'),
-  R({ t: 'alliesBelow', count: 2, pct: group }, 'party', 'group_heal'), R({ t: 'allyHasStatus', status: 'poison' }, 'statusAlly', 'cleanse'),
+const ALLY_LOW = { t: 'allyHpBelow', pct: 30 } as const, ALLIES_HURT = { t: 'alliesBelow', count: 2, pct: 60 } as const;
+const FOE_WEAK = { t: 'enemyHpBelow', pct: 25 } as const, SELF_LOW = { t: 'selfHpBelow', pct: 30 } as const;
+const healer: Rule[] = [
+  R({ t: 'allyDown' }, 'downAlly', 'revive'), R(ALLY_LOW, 'lowestAlly', 'greater_heal'),
+  R(ALLIES_HURT, 'party', 'group_heal'), R({ t: 'allyHasStatus', status: 'ink_blot' }, 'statusAlly', 'cleanse'),
 ];
 /** The seven presets (DA register §7.5): a production stance plus default rules by role. Edit a copy to customise. */
 export const PRESETS: Record<PresetId, { name: string; stance: string; rules: Record<Role, Rule[]> }> = {
   balanced: { name: 'Balanced', stance: 'balanced', rules: {
-    tank: [R({ t: 'alliesBelow', count: 2, pct: 50 }, 'party', 'guard'), ATTACK],
-    bruiser: [R({ t: 'enemyHpBelow', pct: 20 }, 'weakestEnemy', 'execute'), ATTACK],
+    tank: [R(ALLIES_HURT, 'party', 'guard'), ATTACK],
+    bruiser: [R(FOE_WEAK, 'weakestEnemy', 'execute'), ATTACK],
     caster: [R({ t: 'bossPresent' }, 'boss', 'ultimate'), ATTACK],
-    support: [...healer(30, 60), ATTACK] } },
+    support: [...healer, R({ t: 'bossPresent', lacking: 'blessed' }, 'party', 'blessing'), ATTACK] } },
   aggressive: { name: 'Aggressive', stance: 'allout', rules: {
     tank: [R({ t: 'always' }, 'frontEnemy', 'ultimate'), ATTACK],
-    bruiser: [R({ t: 'always' }, 'frontEnemy', 'ultimate'), R({ t: 'enemyHpBelow', pct: 30 }, 'weakestEnemy', 'execute'), ATTACK],
+    bruiser: [R(FOE_WEAK, 'weakestEnemy', 'strike'), R({ t: 'enemyRole', role: 'healer' }, 'healerEnemy', 'strike'), ATTACK],
     caster: [R({ t: 'always' }, 'frontEnemy', 'ultimate'), ATTACK],
-    support: [R({ t: 'allyDown' }, 'downAlly', 'revive'), R({ t: 'allyHpBelow', pct: 20 }, 'lowestAlly', 'greater_heal'), ATTACK] } },
+    support: [R({ t: 'allyDown' }, 'downAlly', 'revive'), R(ALLY_LOW, 'lowestAlly', 'greater_heal'), ATTACK] } },
   defensive: { name: 'Defensive', stance: 'hold', rules: {
-    tank: [R({ t: 'allyHpBelow', pct: 60 }, 'party', 'guard'), ATTACK],
-    bruiser: [ATTACK], caster: [R({ t: 'bossPresent' }, 'boss', 'ultimate'), ATTACK],
-    support: [...healer(50, 70), R({ t: 'bossPresent', lacking: 'blessed' }, 'party', 'blessing'), ATTACK] } },
+    tank: [R(ALLY_LOW, 'party', 'guard'), ATTACK],
+    bruiser: [R(SELF_LOW, 'self', 'guard'), ATTACK], caster: [R({ t: 'bossPresent' }, 'boss', 'ultimate'), ATTACK],
+    support: [...healer, R({ t: 'bossPresent', lacking: 'blessed' }, 'party', 'blessing'), ATTACK] } },
   boss_hunter: { name: 'Boss Hunter', stance: 'protect', rules: {
     tank: [R({ t: 'bossPresent' }, 'party', 'guard'), ATTACK],
-    bruiser: [R({ t: 'bossPresent' }, 'boss', 'ultimate'), R({ t: 'bossPresent' }, 'boss', 'attack'), ATTACK],
-    caster: [R({ t: 'bossPresent' }, 'boss', 'ultimate'), R({ t: 'bossPresent' }, 'boss', 'attack'), ATTACK],
-    support: [...healer(30, 60), R({ t: 'bossPresent', lacking: 'blessed' }, 'party', 'blessing'), ATTACK] } },
+    bruiser: [R({ t: 'bossPresent' }, 'boss', 'ultimate'), R({ t: 'bossPresent' }, 'boss', 'strike'), ATTACK],
+    caster: [R({ t: 'bossPresent' }, 'boss', 'ultimate'), R({ t: 'bossPresent' }, 'boss', 'strike'), ATTACK],
+    support: [...healer, R({ t: 'bossPresent', lacking: 'blessed' }, 'party', 'blessing'), ATTACK] } },
   treasure: { name: 'Treasure Hunter', stance: 'balanced', rules: {
-    tank: [ATTACK], bruiser: [R({ t: 'enemyHpBelow', pct: 25 }, 'weakestEnemy', 'execute'), ATTACK],
-    caster: [R({ t: 'bossPresent' }, 'boss', 'ultimate'), ATTACK], support: [...healer(30, 60), ATTACK] } },
+    tank: [ATTACK], bruiser: [R(FOE_WEAK, 'weakestEnemy', 'execute'), ATTACK],
+    caster: [R({ t: 'bossPresent' }, 'boss', 'ultimate'), ATTACK], support: [...healer, ATTACK] } },
   experience: { name: 'Experience Farming', stance: 'balanced', rules: {
-    tank: [ATTACK], bruiser: [ATTACK], caster: [ATTACK], support: [...healer(30, 60), ATTACK] } },
+    tank: [ATTACK], bruiser: [R({ t: 'always' }, 'allEnemies', 'strike'), ATTACK], caster: [R({ t: 'always' }, 'allEnemies', 'strike'), ATTACK], support: [...healer, ATTACK] } },
   survival: { name: 'Survival', stance: 'hold', rules: {
-    tank: [R({ t: 'allyHpBelow', pct: 70 }, 'party', 'guard'), ATTACK],
-    bruiser: [R({ t: 'selfHpBelow', pct: 30 }, 'self', 'guard'), ATTACK],
-    caster: [R({ t: 'selfHpBelow', pct: 30 }, 'self', 'guard'), ATTACK],
-    support: [...healer(60, 80), R({ t: 'bossPresent', lacking: 'blessed' }, 'party', 'blessing'), ATTACK] } },
+    tank: [R(ALLIES_HURT, 'party', 'guard'), ATTACK],
+    bruiser: [R(SELF_LOW, 'self', 'guard'), ATTACK],
+    caster: [R(SELF_LOW, 'self', 'guard'), ATTACK],
+    support: [R({ t: 'allyDown' }, 'downAlly', 'revive'), R(SELF_LOW, 'self', 'guard'), R(ALLIES_HURT, 'party', 'group_heal'), ATTACK] } },
 };
 
 /** The first four recruits (production hero classes; names come later, with the narrative author). */
@@ -89,7 +98,7 @@ const foe = (kind: string, level: number, boss = false): Foe => ({ kind, level, 
 const trio = (pool: string[], floor: number, level: number): Foe[] => [0, 1, 2].map(i => foe(pool[(floor + i) % pool.length]!, level));
 
 /** The grotto's difficulty (tuned with the sim: a fresh party should not clear it every time). */
-export const GROTTO = { base: 2, perFloor: 1, bossLevel: 12 };
+export const GROTTO = { base: 3, perFloor: 1, bossLevel: 12 }; // L-02 (Q2's Guild check): base 2 → 3
 
 export interface RouteDef { id: string; floors: number; material: string; materialPerClear: number; foes: (floor: number) => Foe[]; gold: (floor: number) => number }
 /** Regional routes (DA-042): ten floors and a local boss; the completion material is guaranteed. One to start (M4). */
@@ -106,7 +115,7 @@ export const ENDLESS = {
     const block = Math.floor((f - 1) / 10), pool = POOLS[block % POOLS.length]!, lv = ENDLESS.level(f);
     return f % 10 === 0 ? [foe(BOSSES[block % BOSSES.length]!, lv + 1, true), foe(pool[0]!, lv)] : trio(pool, f, lv);
   },
-  gold: (f: number) => 8 + f * 3,
+  gold: (f: number) => 6 + f * 2, // L-04 (Q2's Guild check): 8 + 3f → 6 + 2f
   /** A boss floor's first-clear prize, paid once. */
   firstClearGold: (f: number) => 50 * f,
 };
