@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   ENTERPRISE, advance, autoRate, batchPay, businessIds, buyLevels, freshEnterprise, hireSupervisor, investorOffer, levelsPrice,
-  maxAffordable, restartWithInvestors, settleAway, startBatch, type EnterpriseState,
+  maxAffordable, restartWithInvestors, settleAway, startBatch, formatRevenue, PROVISIONAL_NAMES, type EnterpriseState,
 } from './economy';
 import { ACTIVE, play, playLoops } from './player';
 
@@ -35,32 +35,32 @@ describe('Enterprise economy: the model', () => {
   });
   it('actions are pure, refuse what is unaffordable or invalid, and never go below zero cash', () => {
     const s = freshEnterprise(), before = JSON.stringify(s);
-    expect(buyLevels(s, 'slime', 1).ok).toBe(true);
-    expect(buyLevels(s, 'bank', 1).ok).toBe(false);
-    expect(hireSupervisor(s, 'slime').ok).toBe(false);
-    expect(hireSupervisor(s, 'grove').ok).toBe(false); // not open
-    expect(buyLevels(s, 'slime', 0).ok).toBe(false);
-    expect(startBatch(s, 'grove').ok).toBe(false);
+    expect(buyLevels(s, 'biz1', 1).ok).toBe(true);
+    expect(buyLevels(s, 'biz12', 1).ok).toBe(false);
+    expect(hireSupervisor(s, 'biz1').ok).toBe(false);
+    expect(hireSupervisor(s, 'biz2').ok).toBe(false); // not open
+    expect(buyLevels(s, 'biz1', 0).ok).toBe(false);
+    expect(startBatch(s, 'biz2').ok).toBe(false);
     expect(JSON.stringify(s)).toBe(before);
   });
   it('time: a supervised company earns the same in one long step as in many short ones, and a manual batch pays once', () => {
     let s = withCash(1e9);
-    for (const id of ['slime', 'grove', 'distillery']) { s = (buyLevels(s, id, s.ops[id]!.level ? 20 : 21) as { state: EnterpriseState }).state; s = (hireSupervisor(s, id) as { state: EnterpriseState }).state; }
+    for (const id of ['biz1', 'biz2', 'biz3']) { s = (buyLevels(s, id, s.ops[id]!.level ? 20 : 21) as { state: EnterpriseState }).state; s = (hireSupervisor(s, id) as { state: EnterpriseState }).state; }
     const long = advance(s, 600).earned;
     let short = 0, x = s; for (let i = 0; i < 200; i++) { const r = advance(x, 3); short += r.earned; x = r.state; }
     expect(short / long).toBeCloseTo(1, 6);
-    const m = (startBatch(freshEnterprise(), 'slime') as { state: EnterpriseState }).state;
-    expect(advance(m, 3600).earned).toBeCloseTo(batchPay(m, 'slime'), 9);
+    const m = (startBatch(freshEnterprise(), 'biz1') as { state: EnterpriseState }).state;
+    expect(advance(m, 3600).earned).toBeCloseTo(batchPay(m, 'biz1'), 9);
   });
   it('offline: supervised businesses earn their full rate up to the cap, a manual batch finishes once, and it settles once', () => {
     let s = withCash(1e9);
-    s = (buyLevels(s, 'slime', 30) as { state: EnterpriseState }).state; s = (hireSupervisor(s, 'slime') as { state: EnterpriseState }).state;
-    s = (buyLevels(s, 'grove', 10) as { state: EnterpriseState }).state; s = (startBatch(s, 'grove') as { state: EnterpriseState }).state;
+    s = (buyLevels(s, 'biz1', 30) as { state: EnterpriseState }).state; s = (hireSupervisor(s, 'biz1') as { state: EnterpriseState }).state;
+    s = (buyLevels(s, 'biz2', 10) as { state: EnterpriseState }).state; s = (startBatch(s, 'biz2') as { state: EnterpriseState }).state;
     const cap = ENTERPRISE.offlineCapHours * 3600;
     const a = settleAway(s, 3600), b = settleAway(s, cap * 3);
-    expect(a.earned).toBeCloseTo(autoRate(s) * 3600 + batchPay(s, 'grove'), 3);
+    expect(a.earned).toBeCloseTo(autoRate(s) * 3600 + batchPay(s, 'biz2'), 3);
     expect(b.capped).toBe(true); expect(b.countedSeconds).toBe(cap);
-    expect(b.earned).toBeCloseTo(autoRate(s) * cap + batchPay(s, 'grove'), 3);
+    expect(b.earned).toBeCloseTo(autoRate(s) * cap + batchPay(s, 'biz2'), 3);
     expect(settleAway(a.state, 0).earned).toBe(0);
   });
   it('investors: none before the first threshold, the offer never shrinks as earnings grow, spending never lowers it', () => {
@@ -79,8 +79,20 @@ describe('Enterprise economy: the model', () => {
     expect(n.investors).toBe(s.investors + investorOffer(s).gain);
     expect(n.restarts).toBe(1); expect(n.lifetime).toBe(s.lifetime); expect(n.totalSeconds).toBe(s.totalSeconds);
     expect(n.cash).toBe(ENTERPRISE.openingCash); expect(n.earned).toBe(0);
-    expect(businessIds().every(id => n.ops[id]!.level === (id === 'slime' ? 1 : 0) && !n.ops[id]!.auto)).toBe(true);
+    expect(businessIds().every(id => n.ops[id]!.level === (id === 'biz1' ? 1 : 0) && !n.ops[id]!.auto)).toBe(true);
     expect(restartWithInvestors(freshEnterprise()).ok).toBe(false);
+  });
+  it('ids are role-based (biz1 … biz12) and every business has a provisional display name; partners resolve', () => {
+    expect(businessIds()).toEqual(Array.from({ length: 12 }, (_, i) => `biz${i + 1}`));
+    for (const b of ENTERPRISE.businesses) { expect(PROVISIONAL_NAMES[b.id], b.id).toBeTruthy(); expect(businessIds(), b.id).toContain(b.partner); }
+  });
+  it('one Revenue formatter: compact suffixes, and the report and refusals format through it', () => {
+    expect(formatRevenue(950)).toBe('950'); expect(formatRevenue(1500)).toBe('1.50K'); expect(formatRevenue(3.2e12)).toBe('3.20T');
+    expect(formatRevenue(Number.POSITIVE_INFINITY)).toBe('—');
+    const src = readFileSync('src/enterprise/sim/report.ts', 'utf8');
+    expect(src).toMatch(/const fmt = formatRevenue;/);
+    expect(src).not.toMatch(/toLocaleString|toExponential/);
+    expect((hireSupervisor(freshEnterprise(), 'biz1') as { reason: string }).reason).toBe(`Need ${formatRevenue(60 - ENTERPRISE.openingCash)} more Revenue.`);
   });
   it('Revenue stays in Enterprise: the model imports nothing from the other modes (no Gold, combat or live game)', () => {
     for (const f of ['economy.ts', 'player.ts', 'report.ts']) {
@@ -92,21 +104,22 @@ describe('Enterprise economy: the model', () => {
 });
 
 describe('Enterprise economy: the lead\'s pacing targets (active player, restart when the offer doubles profits)', () => {
-  const loops = playLoops(6, ACTIVE, { checkEvery: 60, maxSeconds: 4 * 3600, rule: 'double' });
+  const loops = playLoops(8, ACTIVE, { checkEvery: 60, maxSeconds: 4 * 3600, rule: 'double' });
   it('the first investor restart comes at 45–90 minutes of active play', () => {
     expect(loops[0]!.paysAt).not.toBeNull();
     expect(loops[0]!.paysAt! / 60).toBeGreaterThanOrEqual(45);
     expect(loops[0]!.paysAt! / 60).toBeLessThanOrEqual(90);
   });
-  it('each later run is faster', () => {
-    expect(loops.length).toBe(6);
+  it('each later run is faster, and every run through run 8 stays above 20 minutes (the lead, 2027-01-01: until M7 regions)', () => {
+    expect(loops.length).toBe(8);
     for (let i = 1; i < loops.length; i++) expect(loops[i]!.paysAt!, `run ${i + 1}`).toBeLessThan(loops[i - 1]!.paysAt!);
+    for (let i = 0; i < loops.length; i++) expect(loops[i]!.paysAt! / 60, `run ${i + 1}`).toBeGreaterThanOrEqual(20);
   });
-  it('the early game is slower than the PoC (level 41 in ~30 s): the first business under level 30 at 2 minutes, a first supervisor after 30 s', () => {
+  it('the early game is slower than the PoC (level 41 in ~30 s): the first business (biz1) under level 30 at 2 minutes, a first supervisor after 30 s', () => {
     const log: Record<string, number> = {};
     let t = 0;
     const s = play(freshEnterprise(), 120, ACTIVE, e => { log[e] ??= t; });
-    expect(s.ops.slime!.level).toBeLessThan(30);
+    expect(s.ops.biz1!.level).toBeLessThan(30);
     let x = freshEnterprise(), first = Infinity;
     for (t = 0; t < 600 && first === Infinity; t += ACTIVE.attention) { x = play(x, ACTIVE.attention, ACTIVE); if (businessIds().some(id => x.ops[id]!.auto)) first = t; }
     expect(first).toBeGreaterThanOrEqual(30);

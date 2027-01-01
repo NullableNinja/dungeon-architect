@@ -2,7 +2,9 @@
  * Q2 (M3): the Dungeon Enterprise economy report, the tables the lead and H1 tune against. Pure and deterministic.
  * Runner: src/enterprise/sim/report.test.ts (`npm run sim:enterprise`, or ENTERPRISE_SIM=1 npx vitest run src/enterprise/sim).
  */
-import { ENTERPRISE, autoRate, businessIds, cycleAt, def, fmt, freshEnterprise, investorOffer, levelsPrice, settleAway, type EnterpriseState } from './economy';
+import { ENTERPRISE, autoRate, businessIds, businessName, cycleAt, def, formatRevenue, freshEnterprise, investorOffer, levelsPrice, settleAway, type EnterpriseState } from './economy';
+/** Every Revenue amount in the report goes through the one formatter. */
+const fmt = formatRevenue;
 const supervised = (s: EnterpriseState) => businessIds().filter(id => s.ops[id]!.auto).length;
 const autoRateOf = (s: EnterpriseState) => autoRate(s);
 import { ACTIVE, play, playLoop, playLoops, restartPays, totalRate, type LoopResult, type PlayerStyle, type RestartRule } from './player';
@@ -27,14 +29,14 @@ export function curveTable(l: LoopResult): string {
   return table(['Minute', 'Revenue/s', 'Earned this run', 'Cash'], l.curve.map(c => [c.t / 60, fmt(c.rate), fmt(c.earned), fmt(c.cash)]));
 }
 /** When each business opened and its supervisor was hired. */
-export function automationTable(runs: LoopResult[]): string {
-  return table(['Business', ...runs.flatMap((_, i) => [`Run ${i + 1}: opened (min)`, `Run ${i + 1}: supervisor (min)`])],
-    businessIds().map(id => [def(id).name, ...runs.flatMap(r => [min(r.events[`open:${id}`] ?? (id === businessIds()[0] ? 0 : null)), min(r.events[`supervisor:${id}`] ?? null)])]));
+export function automationTable(runs: LoopResult[], labels = runs.map((_, i) => i + 1)): string {
+  return table(['Business', ...runs.flatMap((_, i) => [`Run ${labels[i]}: opened (min)`, `Run ${labels[i]}: supervisor (min)`])],
+    businessIds().map(id => [businessName(id), ...runs.flatMap(r => [min(r.events[`open:${id}`] ?? (id === businessIds()[0] ? 0 : null)), min(r.events[`supervisor:${id}`] ?? null)])]));
 }
 /** Level prices (the price of that one level) and the supervisor, per business. */
 export function priceTable(levels = [1, 10, 25, 50, 100, 200]): string {
   return table(['Business', 'Batch (s)', ...levels.map(l => `Level ${l}`), 'Supervisor'],
-    businessIds().map(id => [def(id).name, def(id).cycle, ...levels.map(l => fmt(levelsPrice(id, l - 1, l))), fmt(def(id).supervisor)]));
+    businessIds().map(id => [businessName(id), def(id).cycle, ...levels.map(l => fmt(levelsPrice(id, l - 1, l))), fmt(def(id).supervisor)]));
 }
 /** Offline earnings after time away: what it adds against the run so far, and against the same time played actively. */
 export function offlineTable(s: EnterpriseState, p: PlayerStyle = ACTIVE): string {
@@ -64,11 +66,11 @@ export function enterpriseReport(opts: { loops?: number } = {}): EnterpriseRepor
   const at30 = play(freshEnterprise(), 1800, ACTIVE);
   const pays1 = playLoop(freshEnterprise(), ACTIVE, { checkEvery: 60, maxSeconds: 4 * 3600, rule: 'pays' });
   const text = [
-    `Dungeon Enterprise economy (M3) · active player looks every ${ACTIVE.attention} s · restart when the offer doubles profits`,
+    `Dungeon Enterprise economy (M3) · business names are PROVISIONAL (PoC names) · active player looks every ${ACTIVE.attention} s · restart when the offer doubles profits`,
     constantsLine(),
     '', '**Runs in a row**', loopTable(loops),
     '', `**Run 1 revenue curve** (restart pays by the 30-minute comparison at ${min(pays1.paysAt)} min)`, curveTable(run1),
-    '', '**Opening and automation**', automationTable(loops.slice(0, 3)),
+    '', '**Opening and automation** (runs 1, 4 and 8)', automationTable([loops[0]!, loops[3] ?? loops[0]!, loops.at(-1)!], [1, loops[3] ? 4 : 1, loops.length]),
     '', '**Prices**', priceTable(),
     '', `**Offline, 30 min into run 1** (${supervised(at30)} supervisors, ${fmt(totalRate(at30, ACTIVE))}/s active, ${fmt(autoRateOf(at30))}/s supervised)`, offlineTable(at30),
     '', `**Offline, at run 1's restart** (${supervised(run1.end)} supervisors, ${fmt(totalRate(run1.end, ACTIVE))}/s active, ${fmt(autoRateOf(run1.end))}/s supervised)`, offlineTable(run1.end),

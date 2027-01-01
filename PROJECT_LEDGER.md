@@ -16526,3 +16526,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-009 -->
 ### 20270101-claude-fh-k1-009 — M2 Expedition shell: mode picker, traveler prep, the trip, leave early, the Auto policy, banking once
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `Root.tsx` (temporary Defense / Expedition picker), `src/shift/ui/expedition/` (store, travelers, placeholder views for S2/S5, a11y, app) on H1's src/expedition engine; `expedition.shift.mjs` at 320/390/430; prep lists renamed off S5's unscoped `.sh-roster`. Reroll, threat level and a checked trip reader wait for H1. [Work log](worklogs/claude/20270101-claude-fh-k1-009.md).
+
+<!-- change: 20270101-claude-v1-q2-101 -->
+### 20270101-claude-v1-q2-101 — Q2: M3 Enterprise with the lead's decisions: 12 businesses (biz1–biz12, provisional names), one Revenue formatter, offerScale 2; runs 73→61→54→48→45→32→26→23 min
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-101.md).
