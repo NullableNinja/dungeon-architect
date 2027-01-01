@@ -16252,3 +16252,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-002 -->
 ### 20270101-claude-fh-s2-002 — S2 (M1): `<Board>`'s onChoose and onDone are optional, so `<Board state />` drops in for the shell's BoardView placeholder
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2), on the lead's integration ask. [Work log](worklogs/claude/20270101-claude-fh-s2-002.md).
+
+<!-- change: 20270101-claude-fh-s2-003 -->
+### 20270101-claude-fh-s2-003 — S2 (M1): fork tags and the gate plate stay inside the board's view (the lead's 390×844 clip report); raids play on the board from the shell's StageBattle (`skirmish={stage}`)
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-003.md).
