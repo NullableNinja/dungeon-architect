@@ -16686,3 +16686,73 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-015 -->
 ### 20270101-claude-fh-k1-015 — Expedition Auto pauses at forks (the lead's DA-067 ruling); fh-shift 7c18770f pulled
 - Date: 2027-01-01 UTC. Actor: Claude (K1). tripStep never acts at a fork (Auto or not); K1's newer shell files kept over the by-path copy. vitest 160, e2e 42/42. [Work log](worklogs/claude/20270101-claude-fh-k1-015.md).
+
+<!-- change: 20270101-claude-fh-h1-017 -->
+### 20270101-claude-fh-h1-017 — M3 Enterprise engine now runs on Q2's economy: a wall-clock layer (settle to a game time, the 8-hour cap, rewinds, one checkpoint), settle-first actions with Q2's reasons, a checked save of Q2's state
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on Q2's model (claude/v1-q2 fa8da63e, f657aca3; on fh-shift) and the lead's plan. On claude/v1-h1, for the lead.
+- My fh-h1-015 catalog (engine/content.ts) is retired. The rules, numbers and formatter are Q2's src/enterprise/sim/economy.ts, untouched; the engine imports only it.
+- Engine:
+  - `newEnterprise`, `settle`;
+  - `tap`, `buy` (n or max), `hire`, `restart`, returning `{ ok, state, reason? }` and the same object on refusal;
+  - `investorOffer(s, now)`;
+  - re-exports `formatRevenue`, `businessName`, `businessIds`.
+- Save: `readEnterprise` over `{ v, econ, lastSettled, seq }`.
+- docs/105 rewritten.
+- Evidence: tsc 0; src/enterprise 24 passed (the rewritten engine test 10, including a source scan for isolation, and Q2's economy tests and pacing guards); full vitest 4844 passed, 1 failed (tests/v10-navigation.test.tsx, a lazy-chunk timing flake in the untouched live game; alone, 22 of 22 pass). [Work log](worklogs/claude/20270101-claude-fh-h1-017.md).
+
+
+<!-- change: 20270101-claude-fh-s5-011 -->
+### 20270101-claude-fh-s5-011 — S5, M3 district polish: the welcome-back sheet (8 h cap, who earned what), milestone beats, partner links
+- Date: 2027-01-01 UTC. Actor: Claude (S5). 48 passed, 1 skipped in my suites; 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-s5-011.md).
+
+
+<!-- change: 20270101-claude-fh-s2-014 -->
+### 20270101-claude-fh-s2-014 — S2 (M4 groundwork): the Adventurer's Guild scene's party formation, dispatch card and tactics rules (`src/guild/ui/*`), on a typed stub until H1's Guild engine
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-014.md).
+<!-- change: 20270101-claude-fh-s2-016 -->
+### 20270101-claude-fh-s2-016 — S2 (a11y): K1's road fixes adopted (HP meter, today flag contrast); Guild rule-chip label contrast and party group role; axe clean on the road and Guild components
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-016.md).
+
+
+<!-- change: 20270101-claude-fh-s2-017 -->
+### 20270101-claude-fh-s2-017 — S2 (M2 road): fits K1's 260 px slot; on a short view the fork's line rides in the day marker and the tags sit under it, so a six-step fork keeps the traveler on screen
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-017.md).
+
+
+<!-- change: 20270101-claude-fh-s5-012 -->
+### 20270101-claude-fh-s5-012 — S5: accessible names match the visible text (K1's reroll fix taken; the district's façades, buy and supervisor buttons; the intro nameplate); axe clean
+- Date: 2027-01-01 UTC. Actor: Claude (S5). 48 passed, 1 skipped. [Work log](worklogs/claude/20270101-claude-fh-s5-012.md).
+
+
+<!-- change: 20270101-claude-fh-h1-018 -->
+### 20270101-claude-fh-h1-018 — M3: S5's district seam on the real engine (`fromEngine`, `engineActions`, `awayFromEngine`)
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask. On claude/v1-h1, for the lead.
+- The new src/enterprise/ui/engineModel.ts works in S5's types:
+  - `fromEngine(s, mode, now)` is S5's view of the engine settled to now, pure;
+  - `engineActions(get, set, now)`: buy ×1, ×10 or Max, run, hire and restart through the engine, each settling first; a refusal leaves the state as it was;
+  - `awayFromEngine(s, now)`: the engine's capped settlement, with lines by business that add up to what it paid.
+- S5's src/enterprise/ui is copied unchanged from claude/v1-s5 (5c3f6342), so the seam compiles on v1-h1. The one change is an export line in index.ts (S5 told).
+- Evidence: tsc 0; src/enterprise 39 passed, including the new engineModel.test.ts (4); full vitest 4860 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-018.md).
+
+<!-- change: 20270101-claude-fh-h1-019 -->
+### 20270101-claude-fh-h1-019 — M4 Adventurer's Guild engine, first slice: one party, the departure snapshot, the grotto and endless routes, repeat / retreat / push, offline once; the tactics evaluator and seven presets; the production adapter with rule abilities between stretches
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's queue (DA-041, 042, 044, 046, 064, register §7.3–7.6). On claude/v1-h1, for the lead. Engine only, in the new src/guild/.
+- Engine:
+  - `newGuild`, `setParty`, `dispatch`, `settle`, `recall`, `endlessStarts`;
+  - `evaluate` and `explain` (tactics);
+  - `PRESETS`, `ROUTES`, `ENDLESS`, `GUILD`;
+  - `readGuild` on `da:guild:1`.
+- Adapter: src/guild/combat.ts (`guildCombat`, `heroMaxHp`) over production `simulateBattle`, with the party as the crew side. Production is unchanged.
+- Sim: src/guild/sim (`npm run sim:guild`). A fresh party clears the grotto 50% of the time; endless median depth 17 at level 1, 24 at level 8.
+- docs/106_M4_GUILD_NOTES.md.
+- Evidence: tsc 0; src/guild 21 passed (tactics 5, the engine 11 with a stub port, the adapter 5); the sim; full vitest 4881 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-019.md).
+
+<!-- change: 20270101-claude-fh-s5-013 -->
+### 20270101-claude-fh-s5-013 — S5, M3: the district seam over H1's Enterprise engine (fromEngine, engineActions, awayFromEngine), components unchanged
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest 204 passed, 3 skipped. [Work log](worklogs/claude/20270101-claude-fh-s5-013.md).
+
+
+<!-- change: 20270101-claude-fh-s2-018 -->
+### 20270101-claude-fh-s2-018 — S2 (M4 Guild polish): the dispatch return beat ("Party back: 3 floors cleared, +loot") and the formation's compare-on-swap stat deltas; GuildReturn and Stats in the stub contract, sent to H1
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-018.md).
+

@@ -1,0 +1,93 @@
+/* M4 Adventurer's Guild groundwork (docs/foldhaven DESIGN §7): the party formation, the dispatch card and the tactics
+   rules. Paper cards over the tavern's dark wood; 48 px targets; chips, never dropdowns. Its own entry (not the live game). */
+.gd-formation, .gd-dispatch, .gd-tactics { display: grid; gap: 10px; color: #2b1f2f; font: 600 14px/1.3 system-ui, sans-serif; }
+.gd-hint { margin: 0; padding: 8px 12px; border-radius: 10px; background: #f5ecd9; box-shadow: 0 3px 8px #0006; text-align: center; }
+
+.gd-row { display: grid; gap: 6px; padding: 8px; border-radius: 12px; background: #2a1d2cdd; }
+.gd-row.is-front { box-shadow: inset 0 0 0 2px #e0503a66; }
+.gd-row.is-back { box-shadow: inset 0 0 0 2px #3fb0a466; }
+.gd-row-name { color: #f5ecd9; font: 800 12px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.gd-places { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gd-place { position: relative; display: grid; place-items: center; min-height: 112px; padding: 0; border: 3px dashed #f5ecd966; border-radius: 12px; background: #0003; cursor: pointer; }
+.gd-place.is-filled { border-style: solid; border-color: #f5ecd9aa; background: #f5ecd922; }
+.gd-place.is-target { border-color: #e7b23a; }
+.gd-place.is-held, .gd-card.is-held { outline: 4px solid #e7b23a; outline-offset: 1px; }
+.gd-place-empty { color: #f5ecd9aa; font: 800 34px/1 system-ui, sans-serif; }
+.gd-place:focus-visible, .gd-card:focus-visible, .gd-chip:focus-visible, .gd-part:focus-visible, .gd-tool:focus-visible, .gd-send:focus-visible { outline: 3px solid #e7b23a; outline-offset: 2px; }
+
+.gd-puppet { display: block; width: 88px; aspect-ratio: 1; }
+.gd-puppet .v5-char { position: relative; width: 100%; height: 100%; }
+.gd-puppet .v4-sprite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+
+.gd-bench { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.gd-card { display: grid; justify-items: center; gap: 1px; min-height: 48px; padding: 6px 4px 8px; border: 0; border-radius: 12px; background: #f5ecd9; color: #2b1f2f; box-shadow: 0 4px 10px #0007; cursor: grab; }
+.gd-card .gd-puppet { width: 64px; }
+.gd-card b { font: 800 14px/1.2 system-ui, sans-serif; }
+.gd-card small { font: 600 11px/1.2 system-ui, sans-serif; color: #5b4a5e; }
+.gd-bench-empty { grid-column: 1 / -1; margin: 0; color: #f5ecd9; text-align: center; }
+
+.gd-dispatch { padding: 12px; border-radius: 16px; background: linear-gradient(#f5ecd9f2, #f5ecd9f2), var(--gd-floor, none) 0 0 / 256px; box-shadow: 0 8px 20px #000a, inset 0 0 0 3px #2b1f2f22; }
+.gd-dest { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.gd-dest-art { width: 84px; height: 84px; object-fit: contain; border-radius: 12px; background: var(--gd-sky); }
+.gd-dest small { color: #b3261e; font: 800 11px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.gd-dest h3 { margin: 2px 0; font: 900 18px/1.2 system-ui, sans-serif; }
+.gd-dest span { color: #5b4a5e; }
+.gd-drops { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.gd-drops li { padding: 3px 10px; border-radius: 999px; background: #2b1f2f14; font: 700 12px/1.4 system-ui, sans-serif; }
+.gd-going { display: flex; justify-content: center; gap: 2px; }
+.gd-going .gd-puppet { width: 64px; }
+.gd-going-empty { width: 56px; height: 56px; margin: 4px; border: 3px dashed #2b1f2f44; border-radius: 50%; }
+.gd-odds p { margin: 4px 0 0; }
+.gd-odds-bar { display: block; height: 10px; border-radius: 5px; background: #2b1f2f22; overflow: hidden; }
+.gd-odds-bar > i { display: block; height: 100%; }
+.gd-odds.is-low .gd-odds-bar > i { background: #2f9a55; }
+.gd-odds.is-medium .gd-odds-bar > i { background: #c98b12; }
+.gd-odds.is-high .gd-odds-bar > i { background: #b3261e; }
+.gd-return { margin: 0; }
+
+.gd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gd-chip { min-height: 44px; padding: 6px 12px; border: 2px solid #2b1f2f33; border-radius: 999px; background: #fffaf0; color: #2b1f2f; font: 700 13px/1.2 system-ui, sans-serif; cursor: pointer; }
+.gd-chip.is-on { border-color: #c98b12; background: #e7b23a; }
+.gd-send { min-height: 52px; border: 0; border-radius: 12px; background: #2f7a4f; color: #fff; font: 900 17px/1 system-ui, sans-serif; box-shadow: 0 4px 0 #1d4d31; cursor: pointer; }
+.gd-send:disabled { background: #8a7f86; box-shadow: none; cursor: default; }
+
+.gd-tactics > .gd-chips { padding: 8px; border-radius: 12px; background: #2a1d2cdd; }
+.gd-rules { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.gd-rule { display: grid; grid-template-columns: 28px 1fr; gap: 6px 8px; padding: 8px; border-radius: 12px; background: #f5ecd9; box-shadow: 0 3px 8px #0006; }
+.gd-rule.is-off { opacity: .6; }
+.gd-rule.is-firing { box-shadow: 0 0 0 4px #e7b23a, 0 3px 8px #0006; }
+.gd-rule-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #2b1f2f; color: #f5ecd9; font: 900 14px/1 system-ui, sans-serif; }
+.gd-rule-parts { display: flex; flex-wrap: wrap; gap: 6px; }
+.gd-part { display: grid; justify-items: start; min-height: 48px; padding: 4px 10px; border: 2px solid #2b1f2f33; border-radius: 10px; background: #fffaf0; color: #2b1f2f; font: 800 13px/1.2 system-ui, sans-serif; text-align: left; cursor: pointer; }
+.gd-part small { color: #6e560f; /* 4.5:1+ on the open chip's #fbe7b0 too */ font: 800 10px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.gd-part.is-open { border-color: #c98b12; background: #fbe7b0; }
+.gd-rule-tools { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
+.gd-tool { min-width: 48px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: #2b1f2f14; color: #2b1f2f; font: 800 14px/1 system-ui, sans-serif; cursor: pointer; }
+.gd-tool[aria-pressed="false"] { background: #b3261e22; }
+.gd-tool:disabled { opacity: .35; cursor: default; }
+.gd-choices { grid-column: 1 / -1; padding: 6px; border-radius: 10px; background: #2b1f2f10; }
+.gd-rule-skip { grid-column: 2; color: #5b4a5e; }
+.gd-preview { margin: 0; padding: 8px 12px; border-radius: 10px; background: #f5ecd9; box-shadow: 0 3px 8px #0006; }
+.gd-place-name { padding: 2px 8px 4px; border-radius: 6px; background: #f5ecd9; color: #2b1f2f; font: 800 12px/1.2 system-ui, sans-serif; }
+
+/* The return beat: a paper card with a stamp; its lines land one after another. */
+.gd-return-beat { position: relative; display: grid; gap: 8px; padding: 16px 14px 14px; border-radius: 16px; background: #f5ecd9; color: #2b1f2f; box-shadow: 0 8px 20px #000a;
+  font: 600 14px/1.35 system-ui, sans-serif; animation: gd-arrive .45s cubic-bezier(.2,.8,.3,1.2) both; }
+.gd-return-beat h3 { margin: 0; padding-right: 96px; font: 900 18px/1.25 system-ui, sans-serif; }
+.gd-stamp { position: absolute; right: 12px; top: 10px; rotate: -10deg; padding: 2px 10px; border: 3px solid #24633f; border-radius: 6px; color: #24633f; /* 6.1:1 on the paper */ font: 900 16px/1.3 system-ui, sans-serif;
+  letter-spacing: .06em; text-transform: uppercase; animation: gd-stamp .35s .25s cubic-bezier(.2,1.6,.4,1) both; }
+.gd-rb-line { margin: 0; animation: gd-line .35s ease-out both; animation-delay: calc(.35s + var(--gd-i) * 160ms); }
+.gd-rb-stop.is-wipe, .gd-rb-stop.is-two_wipes { color: #b3261e; font-weight: 800; }
+.gd-rb-note { padding: 8px 10px; border-left: 4px solid #c98b12; border-radius: 6px; background: #2b1f2f0d; }
+.gd-rb-actions { display: flex; gap: 8px; }
+.gd-rb-actions .gd-send { flex: 1; }
+@keyframes gd-arrive { 0% { opacity: 0; transform: translateY(24px) scale(.96); } 100% { opacity: 1; transform: none; } }
+@keyframes gd-stamp { 0% { opacity: 0; scale: 1.6; } 100% { opacity: 1; scale: 1; } }
+@keyframes gd-line { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gd-return-beat, .gd-stamp, .gd-rb-line { animation: none; } }
+
+/* Compare on swap: while an adventurer is held, each place shows what putting them there changes. */
+.gd-delta { position: absolute; left: 4px; right: 4px; top: 4px; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px; padding: 2px 6px; border-radius: 6px; background: #2b1f2fe6; color: #f5ecd9; font: 800 11px/1.35 system-ui, sans-serif; }
+.gd-delta > span { white-space: nowrap; }
+.gd-delta .is-up { color: #8be0a4; }
+.gd-delta .is-down { color: #ff9b8a; }
