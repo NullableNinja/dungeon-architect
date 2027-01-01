@@ -41,7 +41,8 @@ test('one shift: prep, play with Auto, resume after a reload, bank once, prep ag
     const phase = await main.getAttribute('data-phase').catch(() => null);
     if (phase === 'report' || phase === null) break;
     if (phase === 'fork') { forks++; if (forks === 1 && info.project.name === 'w390') await page.screenshot({ path: info.outputPath('3-fork.png') }); await page.locator('[data-branch="0"]').tap(); }
-    else if (phase === 'offer') { offers++; await page.locator('.sh-stage .sh-card').first().tap(); }
+    else if (phase === 'offer') { offers++; await page.locator('.sh-slot .sh-card').first().tap(); }
+    else if (phase === 'battle') { const skip = page.locator('[data-skip]'); if (await skip.isVisible().catch(() => false)) await skip.tap().catch(() => {}); else await page.waitForTimeout(150); }
     else await page.waitForTimeout(150);
   }
   await expect(page.locator('[data-report]')).toBeVisible({ timeout: 60_000 });
@@ -56,7 +57,7 @@ test('one shift: prep, play with Auto, resume after a reload, bank once, prep ag
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('da:shift:profile:1')).settled.length)).toBe(1);
 
   // Next shift: back to prep with the banked Gold.
-  await page.getByRole('button', { name: 'Next shift' }).tap();
+  await page.getByRole('button', { name: 'Another shift' }).tap();
   await expect(page.locator('[data-screen="prep"]')).toContainText(`${banked} Gold banked`);
   expect(await page.evaluate(() => localStorage.getItem('da:shift:1'))).toBeNull();
 });

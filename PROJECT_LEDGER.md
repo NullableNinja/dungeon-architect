@@ -16124,3 +16124,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-002 -->
 ### 20270101-claude-fh-k1-002 — package.json (lead-owned): `npm run build:shift` builds dist-shift/
 - Date: 2027-01-01 UTC. Actor: Claude (K1). One script line: `vite build --config vite.shift.config.ts`. [Work log](worklogs/claude/20270101-claude-fh-k1-002.md).
+
+<!-- change: 20270101-claude-fh-shift-004 -->
+### 20270101-claude-fh-shift-004 — M1 integration: production combat, battle stage, offer cards, report in the shell
+- Date: 2027-01-01 UTC. Actor: Claude (lead). claude/fh-shift. Cherry-picked H1 708d3b71, S5 7ada3d0e/763783d1, K1 6378d897/c6fe17b1; wired shiftCombatPort, BattleStage (autoContinue under Auto and for raids), OfferCards, ShiftReport; slot class renamed sh-slot.
+- Evidence: tsc clean (src/shift); vitest src/shift 32 passed, 1 skipped; shift e2e 320/390/430 3/3. [Work log](worklogs/claude/20270101-claude-fh-shift-004.md).

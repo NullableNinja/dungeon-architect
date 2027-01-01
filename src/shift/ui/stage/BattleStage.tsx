@@ -52,9 +52,11 @@ export interface BattleStageProps {
   onSpeed?: (s: StageSpeed) => void;
   /** Continue after the result; `winner` is the simulation's. */
   onDone: (winner: 'crew' | 'enemy') => void;
+  /** Continue by itself a beat after the verdict (Auto, and routine raids); the player can still tap Continue first. */
+  autoContinue?: boolean;
 }
 
-export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSpeed, onDone }: BattleStageProps) {
+export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSpeed, onDone, autoContinue }: BattleStageProps) {
   const beats = useMemo(() => groupBeats(battle.events) as { events: StageEvent[] }[], [battle]);
   const [own, setOwn] = useState<StageSpeed>(1);
   const speed = speedProp ?? own;
@@ -69,6 +71,14 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
     const t = window.setTimeout(() => setBeat(b => b + 1), beat === 0 ? 450 : beatDelay(speed));
     return () => window.clearTimeout(t);
   }, [beat, speed, ended]);
+  const doneOnce = useRef(false);
+  useEffect(() => { doneOnce.current = false; }, [battle]);
+  const finish = () => { if (doneOnce.current) return; doneOnce.current = true; onDone(battle.winner); };
+  useEffect(() => {
+    if (!ended || !autoContinue) return;
+    const t = window.setTimeout(finish, Math.round(900 / speed));
+    return () => window.clearTimeout(t);
+  }, [ended, autoContinue, speed]); // eslint-disable-line react-hooks/exhaustive-deps
   const index = useMemo(() => new Map(battle.units.map((u, i) => [u.id, i])), [battle]);
   // The beat just played: its floats and its mutation flash.
   const cur = beat > 0 && beat <= beats.length ? beats[beat - 1]! : null;
@@ -129,7 +139,7 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
     {flash && <div className="sh-mut-flash" key={`${beat}`} role="status" data-mutation={flash.id}>{flash.text}</div>}
     {ended && <div className="sh-stage-end" role="status">
       <p className="sh-verdict" data-won={won || undefined}>{verdict}</p>
-      <button type="button" className="sh-primary" onClick={() => onDone(battle.winner)} autoFocus>Continue</button>
+      <button type="button" className="sh-primary" onClick={finish} autoFocus>Continue</button>
     </div>}
   </section>;
 }

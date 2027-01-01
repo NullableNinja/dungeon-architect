@@ -18,7 +18,7 @@ html, body { margin: 0; background: var(--sh-bg); color: var(--sh-card); font: 1
 .sh-crewstrip li { display: grid; gap: 3px; padding: 6px 8px; border-radius: 10px; background: #2f2a39; font-size: 13px; }
 .sh-crewstrip li.is-down { opacity: .55; }
 .sh-hp { display: block; height: 6px; border-radius: 3px; background: #4a4356; overflow: hidden; } .sh-hp > i { display: block; height: 100%; background: #6cc28a; }
-.sh-stage { display: grid; gap: 8px; min-height: 120px; align-content: start; }
+.sh-slot { display: grid; gap: 8px; min-height: 120px; align-content: start; }
 .sh-choice h2, .sh-battle h2, .sh-report h2 { margin: 0 0 6px; font-size: 18px; }
 .sh-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sh-card { display: grid; gap: 4px; min-height: 64px; width: 100%; padding: 10px; border: 0; border-radius: 12px; background: var(--sh-card); color: var(--sh-ink); text-align: left; font: inherit; cursor: pointer; }
