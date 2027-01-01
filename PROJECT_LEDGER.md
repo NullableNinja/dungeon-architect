@@ -16108,3 +16108,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - vitest src/shift: 15 passed, 1 skipped (the opt-in sim). Covers determinism, the stage units and events, HP in and out, a member already down, the rules-table mods, the stage's energy and mutation tags, traps and boss, regrow and energy, and the engine driving the port.
   - tsc: no errors outside the engine's existing ones.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-001.md).
+<!-- change: 20270101-claude-fh-s5-001 -->
+### 20270101-claude-fh-s5-001 — S5, M1: the battle stage, offer cards and shift report (src/shift/ui/stage) for the shell to compose
+- Date: 2027-01-01 UTC. Actor: Claude (S5). Base: claude/fh-shift 29e55b07. Captures at 320, 390 and 430.
+- vitest src/shift 14/14; no type errors in src/shift/ui (the base's 18 engine errors reported). [Work log](worklogs/claude/20270101-claude-fh-s5-001.md).
+
