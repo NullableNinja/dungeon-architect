@@ -16333,6 +16333,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-k1-006 — M1 hosting: the shift carries only the art it can show (61 MB → 6.3 MB)
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `shiftArt.test.tsx` lists the 359 files the shift can render (`shiftArt.json`, drift fails); the shift config's `shift-art-only` plugin narrows the production art globs to them (shift build only; live untouched); `pages.shift.mjs` guards the size (under 10 MB) and fails on any placeholder during play. [Work log](worklogs/claude/20270101-claude-fh-k1-006.md).
 
+<!-- change: 20270101-claude-fh-k1-007 -->
+### 20270101-claude-fh-k1-007 — M1 accessibility: one live line, focus per phase, keyboard and reduced-motion e2e
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `a11y.ts` says each step once in one status line; a decision takes focus and focus never falls to the page; axe findings fixed (S2's fork tag name, my stale report CSS over S5's report); `keyboard.shift.mjs` plays a whole shift by keyboard under reduced motion at 320/390/430, axe clean. [Work log](worklogs/claude/20270101-claude-fh-k1-007.md).
 <!-- change: 20270101-claude-fh-shift-010 -->
 ### 20270101-claude-fh-shift-010 — M1 build at 6.3 MB; M2 engine groundwork in
 - Date: 2027-01-01 UTC. Actor: Claude (lead). Cherry-picked H1 2b29046c, K1 6618aa7ab; engine exports RAIDERS/TEMP_POOL for the art test.
@@ -16453,9 +16456,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-publish-002 — M1 live at /shift/
 - Date: 2027-01-01 UTC. Actor: Claude (lead). gh-pages a99a9d2d; https://nullableninja.github.io/dungeon-architect/shift/ ; live game untouched.
 - Evidence: live walk at 320/390/430 clean. [Work log](worklogs/claude/20270101-claude-fh-publish-002.md).
-<!-- change: 20270101-claude-fh-k1-007 -->
-### 20270101-claude-fh-k1-007 — M1 accessibility: one live line, focus per phase, keyboard and reduced-motion e2e
-- Date: 2027-01-01 UTC. Actor: Claude (K1). `a11y.ts` says each step once in one status line; a decision takes focus and focus never falls to the page; axe findings fixed (S2's fork tag name, my stale report CSS over S5's report); `keyboard.shift.mjs` plays a whole shift by keyboard under reduced motion at 320/390/430, axe clean. [Work log](worklogs/claude/20270101-claude-fh-k1-007.md).
 <!-- change: 20270101-claude-fh-s2-005 -->
 ### 20270101-claude-fh-s2-005 — S2 (M1): the gate plate goes once the last invasion is won (K1: "Invasion 6 of 5" at the report)
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-005.md).
@@ -16464,3 +16464,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-shift-011 — M1: accessibility pass; the report takes the screen
 - Date: 2027-01-01 UTC. Actor: Claude (lead). Cherry-picked K1 d86f35ebb, S2 a01532684; board and strip hide on the report.
 - Evidence: vitest 79 passed, 2 skipped; shift e2e 15/15. [Work log](worklogs/claude/20270101-claude-fh-shift-011.md).
+
+<!-- change: 20270101-claude-fh-k1-008 -->
+### 20270101-claude-fh-k1-008 — M1 shell: resume through H1's checked readers (a bad save opens prep with a note)
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `resumeShift` / `loadProfile` use H1's `readShift` / `readProfile`; a save that can't be resumed opens prep with one line and is cleared; a downed crew card is greyed, not faded (axe: 2.99:1). `resume.shift.mjs` at 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-k1-008.md).
