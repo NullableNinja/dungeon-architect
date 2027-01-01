@@ -5,8 +5,8 @@
  * and never as Gold. The investor panel says when restarting is worth it: when the offer at least doubles profits.
  * Reads a DistrictView and calls DistrictActions (model.ts), so H1's engine swaps in without touching this file.
  */
-import { useRef, useState } from 'react';
-import type { BusinessView, BuyMode, DistrictActions, DistrictView, InvestorView } from './model';
+import { useEffect, useRef, useState } from 'react';
+import { milestonesCrossed, type BusinessView, type BuyMode, type DistrictActions, type DistrictView, type InvestorView } from './model';
 import { revenue, revenueNum, revenueRate } from './revenue';
 import './enterprise.css';
 
@@ -19,7 +19,7 @@ export function BuyToggle({ mode, onMode }: { mode: BuyMode; onMode: (m: BuyMode
   </div>;
 }
 
-export function Facade({ b, act, mode }: { b: BusinessView; act: DistrictActions; mode: BuyMode }) {
+export function Facade({ b, act, mode, beat }: { b: BusinessView; act: DistrictActions; mode: BuyMode; /** a milestone just reached */ beat?: { key: number; text: string } | null }) {
   const canRun = b.opened && !b.supervisor.hired && !b.batch.running;
   const status = !b.opened ? 'Empty lot' : b.supervisor.hired ? `Supervised · ${revenueRate(b.rate)}` : b.batch.running ? `Producing · ${revenueNum(b.batch.pay)}` : `Tap to produce · ${revenueNum(b.batch.pay)}`;
   return <li className="en-biz" data-biz={b.id} data-opened={b.opened || undefined} data-auto={b.supervisor.hired || undefined}>
@@ -27,11 +27,15 @@ export function Facade({ b, act, mode }: { b: BusinessView; act: DistrictActions
       aria-label={`${b.name}${b.opened ? `, level ${b.level}` : ', not open'}. ${status}`}>
       {b.facade ? <img src={b.facade} alt="" draggable={false} /> : <span className="en-facade-missing" aria-hidden="true" />}
       <span className="en-sign" aria-hidden="true"><b>{b.name}</b>{b.opened && <small>Lv {b.level}</small>}</span>
+      {beat && <span className="en-beat" key={beat.key} role="status" data-beat>{beat.text}</span>}
     </button>
     <div className="en-bar" role="progressbar" aria-label={`${b.name} batch`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((b.batch.running ? b.batch.progress : 0) * 100)}>
       <span style={{ width: `${Math.round((b.batch.running ? b.batch.progress : 0) * 100)}%` }} />
     </div>
     <p className="en-status">{status}{b.opened && b.next ? <small> · Lv {b.next.level}: {b.next.effect}</small> : null}</p>
+    {b.opened && <p className="en-partner" data-partner={b.partner.active ? 'on' : 'off'}>{b.partner.active
+      ? `Partner ${b.partner.name} open: +${b.partner.bonusPct}% payout`
+      : `+${b.partner.bonusPct}% payout once ${b.partner.name} opens`}</p>}
     <button type="button" className="en-buy" data-buy onClick={() => act.buy(b.id, mode)} disabled={!b.buy.affordable}
       aria-label={`${b.opened ? `Buy ${b.buy.levels} level${b.buy.levels === 1 ? '' : 's'}` : 'Open'} ${b.name} for ${revenue(b.buy.price)}${b.buy.affordable ? '' : ': not enough Revenue yet'}`}>
       <b>{b.opened ? `+${b.buy.levels} Lv` : 'Open'}</b><span>{revenueNum(b.buy.price)}</span>
@@ -63,18 +67,36 @@ export function InvestorPanel({ inv, onRestart }: { inv: InvestorView; onRestart
   </section>;
 }
 
+/** How long a milestone beat shows on its façade. */
+export const BEAT_MS = 1800;
+
 export interface DistrictProps { view: DistrictView; act: DistrictActions; mode: BuyMode; onMode: (m: BuyMode) => void }
 
 /** The district screen: the Revenue header, the buy toggle, the street and the investor panel. */
 export function District({ view, act, mode, onMode }: DistrictProps) {
   const top = useRef<HTMLElement>(null);
+  // Milestone beats: a purchase that crosses a milestone or speed-up flashes it on that façade for a moment.
+  const levels = useRef<Record<string, number>>(Object.fromEntries(view.businesses.map(b => [b.id, b.level])));
+  const [beats, setBeats] = useState<Record<string, { key: number; text: string }>>({});
+  useEffect(() => {
+    const found: Record<string, { key: number; text: string }> = {};
+    for (const b of view.businesses) {
+      const was = levels.current[b.id] ?? b.level;
+      if (b.level > was) { const hit = milestonesCrossed(was, b.level).at(-1); if (hit) found[b.id] = { key: Date.now() + b.level, text: `Lv ${hit.level}! ${hit.text}` }; }
+      levels.current[b.id] = b.level;
+    }
+    if (!Object.keys(found).length) return;
+    setBeats(x => ({ ...x, ...found }));
+    const t = window.setTimeout(() => setBeats(x => { const y = { ...x }; for (const id of Object.keys(found)) if (y[id]?.key === found[id]!.key) delete y[id]; return y; }), BEAT_MS);
+    return () => window.clearTimeout(t);
+  }, [view.businesses]);
   return <section className="en-district" ref={top} aria-label="Enterprise district">
     <header className="en-head">
       <p className="en-rev" data-revenue><b>{revenueNum(view.revenue)}</b> <small>Revenue</small></p>
       <p className="en-rate">{revenueRate(view.perSecond)}{view.supervisedPerSecond > 0 && <small> · {revenueRate(view.supervisedPerSecond)} while away</small>}</p>
       <BuyToggle mode={mode} onMode={onMode} />
     </header>
-    <ul className="en-street" aria-label="Businesses">{view.businesses.map(b => <Facade key={b.id} b={b} act={act} mode={mode} />)}</ul>
+    <ul className="en-street" aria-label="Businesses">{view.businesses.map(b => <Facade key={b.id} b={b} act={act} mode={mode} beat={beats[b.id] ?? null} />)}</ul>
     <InvestorPanel inv={view.investors} onRestart={act.restart} />
   </section>;
 }

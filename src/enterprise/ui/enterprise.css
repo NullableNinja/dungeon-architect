@@ -47,4 +47,24 @@ p.en-super { margin: 0; padding: 4px 8px; border-radius: 10px; background: rgb(1
 .en-secondary { background: var(--en-paper2); color: var(--en-ink); }
 .en-link { min-height: 44px; border: 0; background: none; color: var(--en-ink); font: 700 .95rem/1 Inter, system-ui, sans-serif; text-decoration: underline; cursor: pointer; }
 .en-inv-confirm { display: grid; gap: 4px; }
-@media (prefers-reduced-motion: reduce) { .en-bar > span { transition: none; } }
+.en-partner { margin: 0; font: 700 .72rem/1.25 Inter, system-ui, sans-serif; color: #a99a84; }
+.en-partner[data-partner='on'] { color: #9fdcb8; }
+.en-beat { position: absolute; left: 50%; top: 38%; translate: -50% 0; width: max-content; max-width: 94%; padding: 6px 10px; border-radius: 10px; background: var(--en-rev); color: #fff;
+  font: 900 .8rem/1.2 Inter, system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 4px rgb(111 207 151 / .4), 0 6px 14px rgb(0 0 0 / .4); animation: en-beat 1.8s ease-out forwards; pointer-events: none; }
+@keyframes en-beat { from { opacity: 0; transform: scale(.7); } 12% { opacity: 1; transform: scale(1.08); } 80% { opacity: 1; transform: none; } to { opacity: 0; } }
+.en-sheet-back { position: fixed; inset: 0; z-index: 200; display: grid; align-items: end; background: rgb(20 14 10 / .6); }
+.en-sheet { --en-ink: #2b2118; --en-ink2: #6b5a48; --en-paper: #f4ead6; --en-paper2: #e9dcc1; --en-rev: #2f6b57;
+  display: grid; gap: 8px; max-height: 82vh; overflow: auto; padding: 16px 14px calc(14px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; background: var(--en-paper); color: var(--en-ink); font-family: Inter, system-ui, sans-serif; }
+.en-sheet h2 { margin: 0; font: 900 1.4rem/1.1 Caladea, Georgia, serif; }
+.en-sheet p { margin: 0; font: 600 .9rem/1.35 Inter, system-ui, sans-serif; }
+.en-away-cap { padding: 6px 8px; border-radius: 8px; background: var(--en-paper2); color: var(--en-ink2); }
+.en-away-total b { font: 900 1.8rem/1 Inter, system-ui, sans-serif; color: var(--en-rev); }
+.en-away-total small { font: 800 .85rem/1 Inter, system-ui, sans-serif; color: var(--en-rev); }
+.en-away-lines { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.en-away-lines li { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; min-height: 36px; padding: 4px 10px; border-radius: 8px; background: #fffaf0; font: 700 .9rem/1.2 Inter, system-ui, sans-serif; }
+.en-away-lines small { font: 600 .75rem/1 Inter, system-ui, sans-serif; color: var(--en-ink2); }
+.en-away-lines b { color: var(--en-rev); }
+.en-away-none { color: var(--en-ink2); }
+.en-sheet .en-secondary { background: var(--en-paper2); color: var(--en-ink); }
+@media (prefers-reduced-motion: reduce) { .en-bar > span { transition: none; } .en-beat { animation-name: en-fade; } }
+@keyframes en-fade { from, 80% { opacity: 1; } to { opacity: 0; } }
