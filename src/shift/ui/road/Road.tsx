@@ -107,11 +107,23 @@ export function Road({ state, onChoose = () => {}, onDone = () => {}, speed = 1,
   const battle = state.phase.t === 'battle' && state.phase.kind === 'battle' ? state.phase : null;
   const look = state.traveler.look ?? pickAppearance(state.traveler.classId as ClassId, state.traveler.id);
   const sky = kits[region]?.sky;
+  // The region-change beat: crossing into a new region (after its boss post) names it once, and its band lights up.
+  const [entered, setEntered] = useState<number | null>(null);
+  const lastRegion = useRef(region);
+  useEffect(() => {
+    const was = lastRegion.current; lastRegion.current = region;
+    if (region <= was) return;
+    setEntered(region);
+    const t = window.setTimeout(() => setEntered(null), reduced ? 1600 : REGION_BEAT_MS);
+    return () => window.clearTimeout(t);
+  }, [region]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Today: the stop the traveler stands on for the day, flagged above them while they stand still (not in a fight).
+  const today = !moving && state.phase.t !== 'battle' && state.phase.t !== 'fork' ? stopById.get(shown) : undefined;
 
   return <div className="sb-view rd-view" ref={view.ref} role="group" aria-label="The road" data-moving={moving || undefined} data-region={region}
     style={{ ['--sb-hi' as string]: sky?.hi ?? '#2c2f5e', ['--sb-lo' as string]: sky?.lo ?? '#0f1024' } as CSSProperties}>
     <div className="sb-plane rd-plane" data-road-plane style={{ width: world.w, height: world.h, transform: planeTransform(cam, view) }}>
-      {world.bands.map(b => <div key={b.region} className="rd-band" data-band={b.region} aria-hidden="true"
+      {world.bands.map(b => <div key={b.region} className={`rd-band${entered === b.region ? ' is-entered' : ''}`} data-band={b.region} aria-hidden="true"
         style={{ top: b.top, height: b.bottom - b.top, ...(kits[b.region]?.floor ? { backgroundImage: `url("${kits[b.region]!.floor}")` } : {}), ['--rd-lo' as string]: kits[b.region]?.sky.lo ?? '#0f1024' } as CSSProperties}>
         <span className="rd-band-name">{road.regions[b.region]?.name}</span>
       </div>)}
@@ -137,6 +149,7 @@ export function Road({ state, onChoose = () => {}, onDone = () => {}, speed = 1,
       <div ref={walker} className="sb-crew rd-walker" data-traveler style={anim.k === 'hop' ? undefined : { transform: `translate(${here.x}px, ${here.y}px)` }}>
         <span className="rd-puppet" aria-hidden="true"><CharacterSprite look={look} classId={state.traveler.classId as ClassId} pose="idle" /></span>
         {anim.k === 'idle' && !reduced && <LandingDust key={shown} size={56} />}
+        {today && <span className="rd-today" data-today={today.id}><b>{state.day >= 1 ? `Day ${state.day}` : 'Start'}</b> {STOP_NAME[today.kind]}</span>}
         {anim.k === 'die' && <PaperDie key={state.rolls} value={anim.value} speed={speed} />}
       </div>
       {battle && skirmish && <Skirmish key={battle.seed} at={world.at(state.at)} play={'units' in skirmish ? playOf(skirmish) : skirmish} speed={speed} foes="monsters" onDone={() => done.current('skirmish')} />}
@@ -148,6 +161,7 @@ export function Road({ state, onChoose = () => {}, onDone = () => {}, speed = 1,
         <b>{'AB'[i]}</b> <span>{STOP_NAME[s.kind]}</span> <small>{STOP_EFFECT[s.kind]}</small>
       </button>;
     })}
+    {entered !== null && !fork && <p className="sb-decision rd-decision rd-region-beat" data-region-beat={entered}><small>Region {entered + 1} of {road.regions.length}</small> <b>{road.regions[entered]?.name}</b></p>}
     {fork && <p className="sb-decision rd-decision" data-fork-banner><b>{fork.stepsLeft} step{fork.stepsLeft === 1 ? '' : 's'} left</b> · Pick a landing</p>}
   </div>;
 }
@@ -171,6 +185,8 @@ function DayMarker({ day, days, region, posts, hp, maxHp }: { day: number; days:
   </div>;
 }
 
+/** The region-change beat's length (ms). */
+const REGION_BEAT_MS = 2400;
 const TAG_HALF = 108;
 const clampX = (x: number, w: number, half: number) => Math.max(half, Math.min(w - half, x));
 
