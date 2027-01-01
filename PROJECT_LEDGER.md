@@ -16935,3 +16935,21 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-int-005 — restore live-game sim files taken by mistake
 - Date: 2027-01-01 UTC. Actor: Claude (lead). Reverted six v1 sim files to the fh-shift versions.
 - Evidence: diff limited to those files. [Work log](worklogs/claude/20270101-claude-fh-int-005.md).
+
+<!-- change: 20270101-claude-fh-h1-025 -->
+### 20270101-claude-fh-h1-025 — M5: the roster's stat mods (training, form, gear, rarity) in the three combat adapters, behind optional `modsOf` (plain ports and sims unchanged); `guildReturn` passes `recalled`
+- Date: 2027-01-01 UTC. Actor: Claude (H1), the next step logged in docs/107. On claude/v1-h1.
+- **Roster API:** `applyStatMods` (flat, then percent), `ModsOf`, `modsFrom(r)`.
+- **Ports:**
+  - shift: `shiftCombatWith`, with `crewMaxHp(…, mods)` and HP carried on the modded scale;
+  - expedition: `expeditionCombatWith`, with `travelerMaxHp(…, mods)`;
+  - guild: `guildCombatWith`, with `heroMaxHp(…, mods)`.
+- Adapters: `crewFromRoster` uses the mods; `travelerMaxHpFrom(r, heroId)` is new.
+- The Guild's `guildReturn` now passes the `recalled` stop through (S2 added it).
+- Evidence: tsc 0; src/roster 20 passed, including the new statmods.test.ts (5: no mods gives an identical fight on every port; mods give a bigger unit); src/shift, src/expedition, src/guild and the cross-mode guard green; full vitest 4963 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-025.md).
+
+
+<!-- change: 20270101-claude-fh-int-006 -->
+### 20270101-claude-fh-int-006 — roster stat mods in combat; L-10 and L-06a applied
+- Date: 2027-01-01 UTC. Actor: Claude (lead). H1 06a8ef023 by path; training 50 x 1.03^bought; 1 hero XP per mastery point.
+- Evidence: vitest 299 passed, 4 skipped, guard green. [Work log](worklogs/claude/20270101-claude-fh-int-006.md).

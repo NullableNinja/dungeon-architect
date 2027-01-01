@@ -28,6 +28,7 @@ import { heroResist } from '../v04/engine/heroes';
 import { pickAppearance } from '../v04/engine/appearances';
 import { pickMonsterLook } from '../v04/engine/monsterLooks';
 import { buildCrew } from '../v04/engine/shift';
+import { applyStatMods, type ModsOf, type StatMods } from '../roster/api';
 import { monsterStats } from '../v04/engine/stats';
 import type { ClassId, MonsterId, MonsterInstance, Stats, StatusId } from '../v04/engine/types';
 import { MUTATION_RULES } from './engine/mutations';
@@ -61,19 +62,22 @@ export const productionLevel = (level: number): number => 1 + (Math.max(1, level
 const asMonster = (c: Pick<CrewMember, 'id' | 'kind' | 'level'>): MonsterInstance => ({ uid: c.id, type: c.kind as MonsterId, level: productionLevel(c.level), xp: 0, gear: {}, look: pickMonsterLook(c.kind as MonsterId, c.id) });
 
 /** Production max HP for a monster kind at a level (what a shift crew member's `maxHp` would be if the two matched). */
-export function crewMaxHp(kind: string, level: number): number {
+export function crewMaxHp(kind: string, level: number, mods?: StatMods): number {
   const m = asMonster({ id: 'probe', kind, level });
-  return Math.max(1, Math.round(monsterStats({ ...company(), monsters: [m] }, m).hp));
+  return Math.max(1, Math.round(applyStatMods(monsterStats({ ...company(), monsters: [m] }, m), mods).hp));
 }
 
 /** The crew as production Combatants, with carried HP as a share of the production maximum. */
-function crewCombatants(crew: CrewMember[]): { units: Combatant[]; prodMax: Map<string, number> } {
+function crewCombatants(crew: CrewMember[], modsOf?: ModsOf): { units: Combatant[]; prodMax: Map<string, number> } {
   const live = crew.filter(c => !c.down && c.hp > 0);
   const monsters = live.map(asMonster);
   const co = { ...company(), monsters };
-  const prodMax = new Map(live.map(c => [c.id, crewMaxHp(c.kind, c.level)]));
+  const prodMax = new Map(live.map(c => [c.id, crewMaxHp(c.kind, c.level, modsOf?.(c.id))]));
   const carried = Object.fromEntries(live.map(c => [c.id, Math.max(1, Math.round((c.hp / Math.max(1, c.maxHp)) * prodMax.get(c.id)!))]));
-  return { units: buildCrew(co, live.map(c => c.id), [], carried, 1), prodMax };
+  const units = buildCrew(co, live.map(c => c.id), [], carried, 1);
+  if (!modsOf) return { units, prodMax };
+  // M5 (H1 fh-h1-025): the roster's training, form, gear and rarity on top of production's stats; HP on the modded scale.
+  return { units: units.map(u => ({ ...u, stats: applyStatMods(u.stats, modsOf(u.id)), hp: carried[u.id] ?? u.hp })), prodMax };
 }
 
 /** Heroes at the invasion level: production class stats scaled as a production raid party at dungeon n = level. */
@@ -124,9 +128,12 @@ function tagFor(e: BattleEvent, mutations: readonly MutationId[]): StageEvent['m
 }
 
 /** The combat port: one production battle per shift fight. */
-export const shiftCombat: { fight: (...a: Parameters<CombatPort['fight']>) => ShiftFight } = {
-  fight(crew, enemies, seed, mutations, trapCharges): ShiftFight {
-    const { units: crewUnits, prodMax } = crewCombatants(crew);
+export const shiftCombat: { fight: (...a: Parameters<CombatPort['fight']>) => ShiftFight } = { fight: (...a) => shiftFight(undefined, ...a) };
+/** M5: the same port with the roster's stat mods for the crew (`statModsOf`); without them it is `shiftCombat`. */
+export const shiftCombatWith = (modsOf: ModsOf): { fight: (...a: Parameters<CombatPort['fight']>) => ShiftFight } => ({ fight: (...a) => shiftFight(modsOf, ...a) });
+function shiftFight(modsOf: ModsOf | undefined, ...[crew, enemies, seed, mutations, trapCharges]: Parameters<CombatPort['fight']>): ShiftFight {
+  {
+    const { units: crewUnits, prodMax } = crewCombatants(crew, modsOf);
     const heroes = heroCombatants(enemies, trapCharges, seed);
     if (!crewUnits.length) return { won: false, crew: crew.map(c => ({ id: c.id, hp: 0, energy: c.energy })), log: ['Nobody could fight.'], stage: { units: [], events: [], winner: 'enemy' } };
     const battle = simulateBattle({ crew: crewUnits, enemies: heroes, seed, mods: mutationMods(mutations) });
@@ -179,7 +186,7 @@ export const shiftCombat: { fight: (...a: Parameters<CombatPort['fight']>) => Sh
     });
     const log = [won ? `The crew won in ${battle.actions} actions` : `The crew fell after ${battle.actions} actions`, ...(battle.kills ? [`${battle.kills} heroes down`] : [])];
     return { won, crew: out, log, stage: { units: battle.units, events: stage, winner: battle.winner } };
-  },
-};
+  }
+}
 /** It is the engine's combat port (a ShiftFight is a FightOutcome). */
 export const shiftCombatPort: CombatPort = shiftCombat;
