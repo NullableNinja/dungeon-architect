@@ -2,7 +2,7 @@
 // S2 s2-058 (the lead's layering pass): boss-room plates never overlap each other, stay inside the board, and move off
 // the tiles' tap boxes (Tommy's plate: a stop under a plate still takes its tap), drawing a leader back to their room.
 import { describe, expect, it } from 'vitest';
-import { settlePlates, type Rect } from '../src/v04/ui/board/BoardStage';
+import { settlePlates, tapThroughPlates, type Rect } from '../src/v04/ui/board/BoardStage';
 
 // jsdom lays nothing out: a plate measures 0, so settlePlates takes its 120 × 44 default.
 const plate = (x: number, y: number) => ({ el: document.createElement('div'), x, y });
@@ -95,5 +95,19 @@ describe('settlePlates', () => {
     const tag = plate(200, 100); tag.el.setAttribute('data-choice', '3'); // a Red Tape tag keeps its taps in the raid too
     settlePlates([tag], view, [wall], [], false);
     expect(tag.el.style.pointerEvents).toBe('');
+  });
+  it('once still, a raid plate painted over a stop button takes no taps; clear of every stop it takes them back (Q3\'s dump)', () => {
+    const stage = document.createElement('div');
+    const rect = (el: HTMLElement, l: number, t: number, w: number, h: number) => { el.getBoundingClientRect = () => ({ left: l, top: t, right: l + w, bottom: t + h, width: w, height: h, x: l, y: t, toJSON: () => ({}) }) as DOMRect; return el; };
+    const stop = rect(Object.assign(document.createElement('button'), { className: 'bs-tap' }), 94, 474, 54, 48);
+    const hidden = rect(Object.assign(document.createElement('button'), { className: 'bs-tap' }), 300, 100, 48, 48); hidden.style.clipPath = 'inset(50%)';
+    const over = rect(Object.assign(document.createElement('button'), { className: 'bs-room next tappable' }), 35, 496, 164, 56); // Q3's steady case
+    const clear = rect(Object.assign(document.createElement('button'), { className: 'bs-room' }), 290, 90, 44, 48); clear.style.pointerEvents = 'none';
+    const tag = rect(Object.assign(document.createElement('button'), { className: 'bs-room' }), 90, 470, 80, 48); tag.setAttribute('data-choice', '2');
+    stage.append(stop, hidden, over, clear, tag);
+    tapThroughPlates(stage);
+    expect(over.style.pointerEvents).toBe('none');
+    expect(clear.style.pointerEvents).toBe(''); // only a clipped-away (off-board) stop near it: its taps come back
+    expect(tag.style.pointerEvents).toBe(''); // a Red Tape tag keeps its taps
   });
 });

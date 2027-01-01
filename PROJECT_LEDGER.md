@@ -16268,3 +16268,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-005 -->
 ### 20270101-claude-fh-s2-005 — S2 (M1): the gate plate goes once the last invasion is won (K1: "Invasion 6 of 5" at the report)
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-005.md).
+
+<!-- change: 20270101-claude-v1-s2-084 -->
+### 20270101-claude-v1-s2-084 — S2 (Q3's per-hit dump on be87eaa51): once the raid board stands still, a plate painted over a stop button takes no taps (checked on the painted layout, not the settle's geometry)
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). A standalone fix for I1. [Work log](worklogs/claude/20270101-claude-v1-s2-084.md).
