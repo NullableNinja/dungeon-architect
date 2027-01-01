@@ -16612,3 +16612,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - `EXPEDITION_SIM=1 EXPEDITION_SIM_SEEDS=200`;
   - full vitest: 4782 passed, 0 failed.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-014.md).
+<!-- change: 20270101-claude-fh-h1-015 -->
+### 20270101-claude-fh-h1-015 — M3 Dungeon Enterprise engine, first slice: exponential businesses, taps and supervisors, capped away time, investor prestige that restarts only Enterprise; Revenue isolated; the curve sim for Q2
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's queue (DA-058, 059 and 060). On claude/v1-h1, for the lead's cherry-pick. Engine only, in the new src/enterprise/ (no shell, no flag).
+- Engine:
+  - `newEnterprise`, `tap`, `buy` (n or max), `hire`, `settle` (one rule online and away, with an 8-hour cap, rewind-safe, checkpoint once);
+  - `investorOffer` (from all-time earnings), `restart`;
+  - `costOf`, `buyCost`, `maxAffordable`, `cycleMs`, `perCycle`, `revenuePerSec`, `profitMult`.
+- Save: `readEnterprise` (never throws; version and shape checks; later businesses read at level 0) on its own key.
+- Sim: src/enterprise/sim (`npm run sim:enterprise`): the model-player curve, the away payout, and a second run after a ×1.5 restart.
+- docs/104_M3_ENTERPRISE_NOTES.md: the rules, the curve, and the questions for Q2 and the lead.
+- Evidence: tsc 0; src/enterprise/engine/enterprise.test.ts (14 tests, including a source scan for isolation); the sim; full vitest: 4796 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-015.md).

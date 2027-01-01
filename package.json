@@ -13,6 +13,7 @@
     "build:shift": "vite build --config vite.shift.config.ts",
     "sim:shift": "SHIFT_SIM=1 vitest run src/shift/sim --silent=false",
     "sim:expedition": "EXPEDITION_SIM=1 vitest run src/expedition/sim --silent=false",
+    "sim:enterprise": "ENTERPRISE_SIM=1 vitest run src/enterprise/sim --silent=false",
     "test": "vitest run",
     "preview": "vite preview --host 0.0.0.0",
     "soak:engine": "node tools/soak/engine.mjs",
