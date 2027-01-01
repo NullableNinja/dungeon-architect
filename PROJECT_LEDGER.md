@@ -16303,3 +16303,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - vitest src/shift 34 passed, 1 skipped, including a new one-scale test: the camp offer carries crewMaxHp at the commander's level, pick uses it, and without maxHpOf the fallback stands.
   - tsc 0; full vitest 4702 passed, 0 failed.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-004.md).
+
+<!-- change: 20270101-claude-fh-h1-005 -->
+### 20270101-claude-fh-h1-005 — M1: the shift sim as a report Q2 can rerun (`npm run sim:shift`); the GO ping-pong bug noted and held
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask. On claude/v1-h1, for the lead's cherry-pick.
+- src/shift/sim/report.ts (new, pure): `starterCrew`, `autoStep` (Auto: forks alternate by roll count, first offer option; resolve passes `crewMaxHp`), `playShift`, `shiftSim({ seeds, levels })` and `simTable` (Markdown).
+  - Seeds are `sim-0…`, so runs compare across tuning changes.
+- src/shift/sim/report.test.ts: skipped unless SHIFT_SIM=1. It prints the table with the tunables in force; SHIFT_SIM_SEEDS, SHIFT_SIM_LEVELS and SHIFT_SIM_OUT are optional.
+- package.json: `npm run sim:shift` (SHIFT_SIM=1 vitest run src/shift/sim --silent=false). vitest 5 shows a passing test's console output only with `--silent=false`.
+- src/shift/combat.test.ts: the duplicate sim and its helpers moved to report.ts; its tests use `autoStep` and `starterCrew`.
+- Held (the lead, 2027-01-01): E6's GO ping-pong in the v0.36 preview. With flatHires on, after Bring your stars fills Dungeon 2, GO bounces between "Hire a monster" on Head Office and "Claim N Briefing rewards" on the Mixer.
+  - Cause: nextStep.ts offers `free-hire` whenever `hirePrice(c) === 0`, which is always true under flatHires, even with no open desk.
+  - Fix, when flatHires comes back: `&& (!featureOn('flatHires') || deskWaiting(c))` on that row, plus a test on E6's state.
+- Evidence:
+  - `npm run sim:shift` reproduces fh-h1-004's table exactly: level-1 lap 5 60% (53/89), raids won 97%, 23 shifts ended in a raid.
+  - vitest src/shift 34 passed, 1 skipped; tsc 0.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-005.md).
