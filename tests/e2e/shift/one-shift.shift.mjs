@@ -13,6 +13,7 @@ test('one shift: prep, play with Auto, resume after a reload, bank once, prep ag
   // Prep
   await expect(page.locator('[data-screen="prep"]')).toBeVisible();
   await expect(page.locator('[data-monster][aria-pressed="true"]')).toHaveCount(3);
+  await expect(page.locator('[data-threat-pick]')).toContainText('Threat 0'); // L-01: a new profile has reached threat 0
   expect(await noSideScroll(page), 'prep fits the width').toBe(true);
   if (info.project.name === 'w390') await page.screenshot({ path: info.outputPath('1-prep.png') });
   await page.locator('[data-start]').tap();
@@ -59,5 +60,10 @@ test('one shift: prep, play with Auto, resume after a reload, bank once, prep ag
   // Next shift: back to prep with the banked Gold.
   await page.getByRole('button', { name: 'Another shift' }).tap();
   await expect(page.locator('[data-screen="prep"]')).toContainText(`${banked} Gold banked`);
+  // L-01: a cleared shift raises the highest threat; prep then offers 0 and 1, the highest picked.
+  if (await page.evaluate(() => JSON.parse(localStorage.getItem('da:shift:profile:1')).threat) === 1) {
+    await expect(page.locator('[data-threat]')).toHaveCount(2);
+    await expect(page.locator('[data-threat="1"]')).toHaveAttribute('aria-pressed', 'true');
+  } else await expect(page.locator('[data-threat]')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('da:shift:1'))).toBeNull();
 });

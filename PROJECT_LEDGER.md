@@ -16808,6 +16808,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s2-010 — S2 (M2 road for K1's shell): `<TripRoad state={TripState} />`, the road scene on today's trip engine (one stop a day), a drop-in for RoadView with onDone('walk')
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-010.md).
 
+<!-- change: 20270101-claude-fh-art-001 -->
+### 20270101-claude-fh-art-001 — art request log for the major release
+- Date: 2027-01-01 UTC. Actor: Claude (lead). docs/104; first entry ENT-FACADE-01..12.
+- Evidence: docs only. [Work log](worklogs/claude/20270101-claude-fh-art-001.md).
+
+<!-- change: 20270101-claude-fh-k1-011 -->
+### 20270101-claude-fh-k1-011 — M2 shell: S5's Expedition stage, cards, report and build sheet wired; L-01 threat on Defense prep
+- Date: 2027-01-01 UTC. Actor: Claude (K1). ExpeditionApp uses S5's GiftCards, EventCards, BattleStage (the trip fight's stage; Continue applies it), TripReport and BuildChip; Defense prep shows and picks the threat reached (H1's threatChoices/withThreat). Road stays a placeholder until H1's road movement. e2e 39/39. [Work log](worklogs/claude/20270101-claude-fh-k1-011.md).
+
 <!-- change: 20270101-claude-fh-h1-014 -->
 ### 20270101-claude-fh-h1-014 — M2 per docs/103: job ultimates, the reroll, 16 + 6 gifts, boss gear, the road with forks, Auto's build-match policy; re-tuned into the band
 - Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's queue. On claude/v1-h1, for the lead's cherry-pick. Engine and adapter only (no shell).
@@ -16833,6 +16842,20 @@ Each commit must include at least one new change marker. Include date/time with 
   - full vitest: 4782 passed, 0 failed.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-014.md).
 
+<!-- change: 20270101-claude-fh-s5-008 -->
+### 20270101-claude-fh-s5-008 — S5, M3 (placeholder-first): the Enterprise district as the interface, over a typed view and Q2's model
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest 135 passed, 3 skipped; 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-s5-008.md).
+
+
+<!-- change: 20270101-claude-fh-s5-009 -->
+### 20270101-claude-fh-s5-009 — S5: M2 stage, cards and report on H1's M2 engine (ultimate beat, typed gear, reroll); M3 district on Q2's 12 businesses and formatRevenue
+- Date: 2027-01-01 UTC. Actor: Claude (S5). No type errors in my files; my suites 81 passed, 2 skipped (K1's 2 and S2's 1 failures reported). [Work log](worklogs/claude/20270101-claude-fh-s5-009.md).
+
+
+<!-- change: 20270101-claude-fh-s5-010 -->
+### 20270101-claude-fh-s5-010 — S5: the Expedition build chip defines its own colours (K1's axe finding, 1.14:1 on the trip screen)
+- Date: 2027-01-01 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-010.md).
+
 <!-- change: 20270101-claude-fh-s2-011 -->
 ### 20270101-claude-fh-s2-011 — S2: merge claude/fh-shift-m2-engine 8d9f8631 (H1's M2 engine: road walk with forks) into claude/v1-s2 for the road adaptation
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-011.md).
@@ -16840,3 +16863,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-012 -->
 ### 20270101-claude-fh-s2-012 — S2 (M2 road on H1's engine): `<Road state={TripState} onChoose onDone />` draws the day's road walk with fork tags; the stub and the public RoadState are retired
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-012.md).
+
+<!-- change: 20270101-claude-fh-s2-013 -->
+### 20270101-claude-fh-s2-013 — S2: merge claude/fh-shift-m2int f83b914d (the M2 engine integration branch) into claude/v1-s2; the road on it is fh-s2-012's
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-013.md).
