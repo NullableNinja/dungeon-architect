@@ -99,10 +99,22 @@ describe('the offer cards', () => {
     expect(mutationCard('siphon', crew).forCrew).toMatch(/\(50\/120 HP\) heals 22% of every hit it lands, starting now\.$/);
   });
   it('the camp: the recruit with its level and HP, and rest with what it restores and who it revives', () => {
-    const cards = campCards({ kind: 'camp', options: ['recruit', 'rest'], recruit: 'goblin_shaman' }, crew);
-    expect(cards[0]!.rule).toBe('Lv 3 · 96 HP joins the crew.');
+    // the offer carries the recruit's numbers (production HP, fixed when the offer is made): the card quotes them
+    const cards = campCards({ kind: 'camp', options: ['recruit', 'rest'], recruit: 'goblin_shaman', recruitLevel: 3, recruitMaxHp: 117 }, crew);
+    expect(cards[0]!.rule).toBe('Lv 3 · 117 HP joins the crew.');
+    // an offer saved before: the same fallback pick uses
+    expect(campCards({ kind: 'camp', options: ['recruit'], recruit: 'goblin_shaman' }, crew)[0]!.rule).toBe('Lv 3 · 96 HP joins the crew.');
     expect(cards[0]!.tag).toBe('Temporary ally');
     expect(cards[1]!.forCrew).toBe('Revives 1 and restores about 31 HP.');
+  });
+  it('the recruit joins with exactly the HP its card quotes (the engine\'s pick reads the same offer)', () => {
+    const base = newShift({ boardId: 'hollows', crew: CREW, seed: 'camp' });
+    for (const offer of [{ kind: 'camp' as const, options: ['recruit' as const, 'rest' as const], recruit: 'goblin_shaman', recruitLevel: 3, recruitMaxHp: 117 },
+      { kind: 'camp' as const, options: ['recruit' as const, 'rest' as const], recruit: 'goblin_shaman' }]) {
+      const card = campCards(offer, base.crew)[0]!;
+      const joined = pick({ ...base, phase: { t: 'offer', at: 'a2', offer } }, 0).crew.at(-1)!;
+      expect(card.rule).toBe(`Lv ${joined.level} · ${joined.maxHp} HP joins the crew.`);
+    }
   });
   it('one tap picks, in the engine order', () => {
     const onPick = vi.fn();

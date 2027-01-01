@@ -1,0 +1,23 @@
+# 103 · Lead decisions while building to the major release
+
+Tommy, 1 January 2027: build straight through M1–M8 without incremental playtests; he reviews one major release and keeps what works. The lead decides open design questions and asks only what truly needs him. Every decision here is provisional: Tommy can reverse any of it at the major-release review. Names stay roles (no canon).
+
+## M1 Dungeon Defense
+
+- **L-01 Threat level.** After each cleared shift the next shift's threat rises by one: invasions and raiders +1 level, treasure and clear rewards +20% per threat. A loss never lowers it; prep shows the threat and lets the player choose any threat they've reached. Reason: the one board is trivial by shift ~10 (H1 sim).
+
+## M2 Hero Expeditions (answers to docs/100's 13 questions)
+
+1. **Difficulty.** Keep the current targets: a fresh traveler clears about 40–55%, a mastered one (rank 5) about 90%+.
+2. **Risk shape.** Keep it: days 1–10 safe enough to build, the day-13 elite and day-20 boss are the checks, day 30 softer.
+3. **Ultimates.** Each job gets one ultimate that fires by itself at 100 energy (adapter-level strike, no production change). No manual timing in M2; a "hold" toggle can come with polish.
+4. **Choices.** Two options per shrine, one free reroll per trip. Keep 9 shrines, 2 road events, 2 discoveries.
+5. **Gift pool.** 16 gifts from the first trip; 6 unlock through mastery ranks (the signature and synergy gifts). No Compendium gating in M2.
+6. **Jobs and mastery.** Keep the four jobs, +3% per rank, signature gift at rank 3, 12 XP a rank. Inheritance (one slot) arrives with M5 shared progression.
+7. **Resurrection.** Automatic, with a clear on-stage beat ("Back on your feet!"). No pause.
+8. **Leaving early.** Yes: head home between days with what you hold, no clear reward.
+9. **Rewards.** Adventure Gold, mastery XP and one gear drop per boss (gear goes to the shared Blacksmith in M5; until then it is banked). Never Enterprise Revenue.
+10. **The roll.** It also moves: the roll is the distance along a short road per day, with a fork every few days showing both landings (same rule as Defense, DA-067), so the die means the same thing in both modes.
+11. **Travelers.** Procedural recruits, identified by job and a generated role title; no named heroes until the narrative author is approved. Level comes from the shared roster (M5); until then from mastery.
+12. **Auto.** Auto may roll and fight, never pick a gift. An optional policy "take the build match" may pick when the player turns it on.
+13. **Destinations.** One road in M2 (three regions). Destinations become places on the world map in M6.

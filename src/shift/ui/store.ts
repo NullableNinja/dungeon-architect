@@ -11,7 +11,7 @@
  * Speed changes only the waits, never the sequence, so a shift is the same at 1× and 2×.
  */
 import { choose, fight, newShift, pick, resolve, roll } from '../engine/shift';
-import { deserialize, newProfile, PROFILE_KEY, serialize, settle, SHIFT_KEY, type ShiftProfile } from '../engine/save';
+import { PROFILE_KEY, readProfile, readShift, serialize, settle, SHIFT_KEY, type ResumeFailure, type ShiftProfile } from '../engine/save';
 import type { CombatPort, CrewMember, ShiftState } from '../engine/types';
 import { crewMaxHp } from '../combat'; // H1: one HP scale
 
@@ -55,13 +55,21 @@ export function waitMs(s: ShiftState, speed: Speed): number {
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 
 /** The saved shift to resume, exactly as it was (or null). */
-export const loadShift = (kv: KV): ShiftState | null => deserialize(kv.getItem(SHIFT_KEY));
+export const loadShift = (kv: KV): ShiftState | null => readShift(kv.getItem(SHIFT_KEY)).state;
+/**
+ * The shift to resume, read through the engine's checks (H1's `readShift`: never throws). `failure` is set when a save
+ * was there but can't be resumed (corrupt, a newer version, a board that is gone, a bad shape): the shell opens prep
+ * with a one-line note and clears it (`clearShift`). Reading has no side effect, so it is safe in a state initializer.
+ */
+export function resumeShift(kv: KV): { state: ShiftState | null; failure?: Exclude<ResumeFailure, 'empty'> } {
+  const r = readShift(kv.getItem(SHIFT_KEY));
+  return r.state || !r.failure || r.failure === 'empty' ? { state: r.state } : { state: null, failure: r.failure };
+}
 /** Save after every transition. */
 export const saveShift = (kv: KV, s: ShiftState): void => kv.setItem(SHIFT_KEY, serialize(s));
 export const clearShift = (kv: KV): void => kv.removeItem(SHIFT_KEY);
-export function loadProfile(kv: KV): ShiftProfile {
-  try { const p = JSON.parse(kv.getItem(PROFILE_KEY) ?? 'null'); return p && p.v === 1 ? p as ShiftProfile : newProfile(); } catch { return newProfile(); }
-}
+/** The banked profile, checked (H1's `readProfile`: bad XP entries dropped, a new profile for anything unreadable). */
+export const loadProfile = (kv: KV): ShiftProfile => readProfile(kv.getItem(PROFILE_KEY));
 export const saveProfile = (kv: KV, p: ShiftProfile): void => kv.setItem(PROFILE_KEY, JSON.stringify(p));
 /** Bank a finished shift once (settle is idempotent by shift id); returns the profile to show. */
 export function bank(kv: KV, s: ShiftState): ShiftProfile {

@@ -3,21 +3,15 @@
  * The rule and its number come from the engine's MUTATION_RULES (engine/mutations.ts: the same table the combat adapter
  * maps into BattleMods), so a card never quotes a number the fight does not use.
  */
-import { classText, monsterText } from '../../../v04/engine/content';
-import { CLASS_IDS, MONSTER_IDS, type ClassId, type MonsterId } from '../../../v04/engine/types';
+import { kindName } from '../names';
 import type { CrewMember, MutationId, Offer } from '../../engine/types';
 import { MUTATION_RULES } from '../../engine/mutations';
-import { TUNING } from '../../engine/shift';
+import { TUNING, recruitLevel, recruitMaxHp } from '../../engine/shift';
 
 export { MUTATION_RULES };
 
-const isMonster = (k: string): k is MonsterId => (MONSTER_IDS as readonly string[]).includes(k);
-const isClass = (k: string): k is ClassId => (CLASS_IDS as readonly string[]).includes(k);
-/** Display name of a crew or hero kind (production content), falling back to the id in words. */
-export function kindName(kind: string): string {
-  try { if (isMonster(kind)) return monsterText(kind).name; if (isClass(kind)) return classText(kind).name; } catch { /* fall through */ }
-  return kind.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
-}
+/** Display names live in ../names (one source for the shell and the stage). */
+export { kindName };
 
 export interface OfferCardText { key: string; title: string; rule: string; forCrew: string; tag?: string }
 const fighting = (crew: CrewMember[]) => crew.filter(c => !c.down);
@@ -40,7 +34,8 @@ export function mutationCard(id: MutationId, crew: CrewMember[]): OfferCardText 
 
 /** The camp's cards: a temporary ally, or rest (heal and revive). */
 export function campCards(offer: Extract<Offer, { kind: 'camp' }>, crew: CrewMember[]): OfferCardText[] {
-  const lvl = Math.max(1, crew[0]?.level ?? 1), maxHp = 60 + lvl * 12; // the engine's recruit (shift.ts pick)
+  // H1 (one HP scale): the recruit's level and max HP are fixed on the offer; an older offer falls back exactly as pick does.
+  const lvl = offer.recruitLevel ?? recruitLevel({ crew }), maxHp = offer.recruitMaxHp ?? recruitMaxHp(lvl);
   const pct = Math.round(TUNING.restPct * 100), down = crew.filter(c => c.down).length;
   const hurt = fighting(crew).reduce((t, c) => t + Math.min(c.maxHp - c.hp, Math.round(c.maxHp * TUNING.restPct)), 0);
   return offer.options.map(o => o === 'recruit'
