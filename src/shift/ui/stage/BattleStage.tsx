@@ -13,7 +13,8 @@ import type { StageBattle, StageEvent, StageUnit } from './types';
 import './stage.css';
 
 export type StageSpeed = 1 | 2;
-interface Float { key: string; unit: number; text: string; tone: 'hit' | 'crit' | 'heal' | 'miss' | 'mut' }
+type BeatTone = 'mut' | 'gift' | 'rescue' | 'ult';
+interface Float { key: string; unit: number; text: string; tone: 'hit' | 'crit' | 'heal' | 'miss' | BeatTone }
 
 /**
  * Fighter slots, percent of the arena: each side keeps to its own half (48%), front and back rows when a side has more
@@ -35,6 +36,20 @@ export function mutationLabel(e: StageEvent): string {
   if (name && e.amount && (e.kind === 'damage' || e.kind === 'heal')) return `${name} ${e.kind === 'heal' ? '+' : '−'}${e.amount}`;
   return m.text.length <= 28 || !name ? m.text : name;
 }
+/** The rule behind an event, as the stage plays it: a mutation, a gift, the resurrection or a job ultimate (null: none). */
+export function beatOf(e: StageEvent): { tone: BeatTone; id: string; text: string } | null {
+  if (e.ultimate) return { tone: 'ult', id: e.ultimate.job, text: e.ultimate.text || e.ultimate.name };
+  if (e.gift?.id === 'rescue') return { tone: 'rescue', id: 'rescue', text: 'Back on your feet!' };
+  if (e.gift) return { tone: 'gift', id: e.gift.id, text: e.gift.text };
+  if (e.mutation) return { tone: 'mut', id: e.mutation.id, text: mutationLabel(e) };
+  return null;
+}
+/** Verdict lines by fight kind (Defense raids and invasions, Expedition battles, elites and guardians). */
+export type StageKind = 'raid' | 'invasion' | 'battle' | 'elite' | 'boss';
+const VERDICT: Record<StageKind, [won: string, lost: string]> = {
+  invasion: ['The gate held', 'The gate fell'], raid: ['Raid repelled', 'The raiders got through'],
+  battle: ['Victory', 'The road got the last word'], elite: ['The elites fall', 'The road got the last word'], boss: ['Guardian defeated', 'The road got the last word'],
+};
 const pct = (v: number, max: number) => Math.max(0, Math.min(100, (v / Math.max(1, max)) * 100));
 
 /** HP and energy after `upTo` beats (the last event that carries them). */
@@ -44,18 +59,23 @@ export function stageAt(battle: StageBattle, events: StageEvent[]): { hp: number
   return { hp, energy };
 }
 
+/** A puppet faces the other side: monster art faces right and hero art faces left, so each is mirrored on the side it
+ *  does not face from (a traveler on the left, monsters on the right in an Expedition). */
 function Puppet({ u, acting, hit }: { u: StageUnit; acting: boolean; hit: boolean }) {
   const pose = acting ? 'action' : 'idle';
-  const body = u.side === 'crew' && (MONSTER_IDS as readonly string[]).includes(u.kind)
-    ? <MonsterSprite type={u.kind as MonsterId} look={u.look} pose={pose} />
-    : (CLASS_IDS as readonly string[]).includes(u.kind) ? <CharacterSprite classId={u.kind as ClassId} look={u.look} pose={pose} />
+  const monster = (MONSTER_IDS as readonly string[]).includes(u.kind), hero = !monster && (CLASS_IDS as readonly string[]).includes(u.kind);
+  const flip: CSSProperties | undefined = (monster && u.side === 'enemy') || (hero && u.side === 'crew') ? { transform: 'scaleX(-1)' } : undefined;
+  const body = monster ? <MonsterSprite type={u.kind as MonsterId} look={u.look} pose={pose} style={flip} />
+    : hero ? <CharacterSprite classId={u.kind as ClassId} look={u.look} pose={pose} style={flip} />
     : <div className="sh-puppet-missing">{kindName(u.kind)}</div>;
   return <div className={`sh-puppet${acting ? ' is-acting' : ''}${hit ? ' is-hit' : ''}`} data-side={u.side}>{body}</div>;
 }
 
 export interface BattleStageProps {
   battle: StageBattle;
-  kind: 'raid' | 'invasion';
+  kind: StageKind;
+  /** Override the verdict lines ([won, lost]); default by kind. */
+  verdict?: [string, string];
   /** The kicker line, e.g. "Invasion · lap 2 of 5". */
   title: string;
   /** Background image URL (default: the production basement battle stage). */
@@ -68,7 +88,7 @@ export interface BattleStageProps {
   autoContinue?: boolean;
 }
 
-export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSpeed, onDone, autoContinue }: BattleStageProps) {
+export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSpeed, onDone, autoContinue, verdict: verdictProp }: BattleStageProps) {
   const beats = useMemo(() => groupBeats(battle.events) as { events: StageEvent[] }[], [battle]);
   const [own, setOwn] = useState<StageSpeed>(1);
   const speed = speedProp ?? own;
@@ -102,7 +122,8 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
       const to = e.target !== undefined ? index.get(e.target) : undefined;
       if (to === undefined) continue;
       const k = `${seq.current++}`;
-      if (e.mutation) add.push({ key: `m${k}`, unit: to, text: mutationLabel(e), tone: 'mut' });
+      const b = beatOf(e);
+      if (b) add.push({ key: `m${k}`, unit: to, text: b.text, tone: b.tone });
       else if (e.kind === 'damage' && e.amount) add.push({ key: k, unit: to, text: `−${e.amount}`, tone: e.crit ? 'crit' : 'hit' });
       else if (e.kind === 'heal' && e.amount) add.push({ key: k, unit: to, text: `+${e.amount}`, tone: 'heal' });
       else if (e.kind === 'miss') add.push({ key: k, unit: to, text: 'Miss', tone: 'miss' });
@@ -113,14 +134,16 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
   const { hp, energy } = useMemo(() => stageAt(battle, played), [battle, played]);
   const actor = cur?.events.find(e => e.kind === 'action')?.actor;
   const hitNow = new Set(cur?.events.filter(e => e.kind === 'damage').map(e => index.get(e.target ?? '')) ?? []);
-  const flashEvent = cur?.events.find(e => e.mutation) ?? null;
-  const flash = flashEvent ? { id: flashEvent.mutation!.id, text: mutationLabel(flashEvent) } : null;
+  // One flash per beat: an ultimate or a resurrection outranks a gift or a mutation.
+  const beats_ = (cur?.events ?? []).map(beatOf).filter((b): b is NonNullable<ReturnType<typeof beatOf>> => !!b);
+  const flash = beats_.find(b => b.tone === 'ult') ?? beats_.find(b => b.tone === 'rescue') ?? beats_[0] ?? null;
   const side = (s: 'crew' | 'enemy') => battle.units.map((u, i) => ({ u, i })).filter(x => x.u.side === s);
   const crew = side('crew'), foes = side('enemy');
   const won = battle.winner === 'crew';
-  const verdict = kind === 'invasion' ? (won ? 'The gate held' : 'The gate fell') : (won ? 'Raid repelled' : 'The raiders got through');
+  const [wonLine, lostLine] = verdictProp ?? VERDICT[kind];
+  const verdict = won ? wonLine : lostLine;
   const bg = stage ?? battleStageUrl('basement');
-  return <section className="sh-stage" data-kind={kind} data-ended={ended || undefined} aria-label={`${title}: ${kind === 'invasion' ? 'invasion' : 'raid'} battle`}>
+  return <section className="sh-stage" data-kind={kind} data-ended={ended || undefined} aria-label={`${title}: ${kind === 'boss' ? 'guardian' : kind} battle`}>
     <div className="sh-stage-scene" style={bg ? { backgroundImage: `url("${bg}")` } : undefined} aria-hidden="true" />
     <div className="sh-stage-floor" aria-hidden="true" />
     <header className="sh-stage-head"><span className="sh-kicker">{title}</span>
@@ -149,7 +172,8 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
         </li>)}
       </ul>)}
     </div>
-    {flash && <div className="sh-mut-flash" key={`${beat}`} role="status" data-mutation={flash.id}>{flash.text}</div>}
+    {flash && <div className="sh-mut-flash" key={`${beat}`} role="status" data-beat={flash.tone} data-mutation={flash.tone === 'mut' ? flash.id : undefined} data-gift={flash.tone === 'gift' || flash.tone === 'rescue' ? flash.id : undefined}>
+      {flash.tone === 'ult' && <small>Ultimate</small>}{flash.text}</div>}
     {ended && <div className="sh-stage-end" role="status">
       <p className="sh-verdict" data-won={won || undefined}>{verdict}</p>
       <button type="button" className="sh-primary" onClick={finish} autoFocus>Continue</button>
