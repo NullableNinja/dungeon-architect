@@ -16158,3 +16158,94 @@ Each commit must include at least one new change marker. Include date/time with 
 - Version 0.36.13 → 0.36.14.
 - Evidence: [Work log](worklogs/claude/20270101-claude-demo1-122.md).
 
+<!-- change: 20261228-claude-s6-059 -->
+### 20261228-claude-s6-059 — S6: A to Z places say where they really are; Replay and the preview places get rows (audit A35, M-01; K1's places.ts, Q3's routes.ts)
+- Date: 2026-12-28 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, K1, Q3. The lead approved S6's redesign-C scope 1–5 (2026-12-28).
+- nav/places.ts (K1) now says where each place really is:
+  - Case Files: Tavern › Case Files (it opens the Tavern section);
+  - Competitor Analysis: Tavern;
+  - Trial shifts: Monster Mixer › Trial shifts, or Dungeons › More;
+  - Staffing plan: Monster Mixer › Staffing, or Dungeons › Staffing chip.
+- New places:
+  - Replay (search words: Replay raid, farm, redo, play again);
+  - Store (shop), Bestiary (codex), Events (live events, season) and Endless Dungeon, each with `on`, its v1.0 switch.
+- nav/routes.ts (Q3): the Replay row now takes its one name from places and is 2 taps (Dungeons → Replay, landed in s6-054); its todo is removed. The preview rows take their names from places.
+- [Work log](worklogs/claude/20261228-claude-s6-059.md).
+
+<!-- change: 20261228-claude-s6-060 -->
+### 20261228-claude-s6-060 — S6 (lead-owned rooms.ts): the A to Z carries each place's switch; everythingShown() leaves out switched-off places
+- Date: 2026-12-28 UTC. Actor: Claude (S6). A lead-owned file, in its own commit (doc 78).
+- rooms.ts:
+  - IndexEntry gains `on`, mapped from places.ts;
+  - new `everythingShown()` filters EVERYTHING by featureOn. EVERYTHING is unchanged, so k1-places still sees every place.
+- [Work log](worklogs/claude/20261228-claude-s6-060.md).
+
+<!-- change: 20261228-claude-s6-061 -->
+### 20261228-claude-s6-061 — S6: search and the A to Z find Replay first and show preview places only while switched on (audit A35, M-01)
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- The Menu search (HubMore), the A to Z (Navigation) and the Head Office search (HqDesk) now read `everythingShown()`.
+- The Menu search puts a place whose own name matches first, so "replay" lists Replay before Orientation replay.
+- Tests:
+  - new tests/s6-search-az.test.tsx (11 cases): replay, farm, redo and play again; the switches off and on; store, shop, bestiary, codex, event and endless; every building path names the building its row opens.
+  - tests/v10-navigation: the Case Files target is now the Tavern section, and the 'company' room is excluded with its reason.
+- Gates: tsc 0; search-az, k1-places, nav-depth, v10-navigation, help-hub and preview-hub: 169 passed.
+- [Work log](worklogs/claude/20261228-claude-s6-061.md).
+
+<!-- change: 20261228-claude-s6-062 -->
+### 20261228-claude-s6-062 — S6: the A to Z sheet in its own file (help/AtoZ.tsx), and the s6-061 test typings fixed
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- New help/AtoZ.tsx: EverythingIndex, moved from Navigation.tsx with no change, so it can load as a chunk (s6-063).
+- tests/s6-search-az: the strict-index typings are fixed (tsc 0). s6-061 committed them with tsc errors in the test file only.
+- [Work log](worklogs/claude/20261228-claude-s6-062.md).
+
+<!-- change: 20261228-claude-s6-063 -->
+### 20261228-claude-s6-063 — S6 (lead-owned lazyScreens.ts, V04App.tsx): the Everything A to Z sheet loads as a chunk
+- Date: 2026-12-28 UTC. Actor: Claude (S6). Lead-owned files, in their own commit.
+- lazyScreens: new EverythingIndexScreen, which loads ./help/AtoZ.
+- V04App: the "Everything, A to Z" drawer renders EverythingIndexScreen. The Drawer mounts it only when open.
+- Why: the entry budget (lead and I1: entry growth needs an equal trim). s6-059's new A to Z rows added 164 B gzip.
+- [Work log](worklogs/claude/20261228-claude-s6-063.md).
+
+<!-- change: 20261228-claude-s6-064 -->
+### 20261228-claude-s6-064 — S6: Navigation.tsx drops its copy of the A to Z; entry 570,875 B gzip (−160 B against 6dfbe15a)
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- Navigation.tsx keeps the title bar, Back and the Town icon. The A to Z now lives only in help/AtoZ.tsx, a chunk.
+- Entry, measured with a vite build to memory and gzip level 9:
+  - 571,035 at 6dfbe15a;
+  - 571,199 after s6-059 to s6-061 (+164);
+  - 570,875 now (−160 net).
+- [Work log](worklogs/claude/20261228-claude-s6-064.md).
+
+<!-- change: 20261228-claude-s6-065 -->
+### 20261228-claude-s6-065 — S6: Bestiary search words are Monster book and Field guide (the no-AI-names guard)
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- s6-059 gave the Bestiary the search word "Codex", which hotfix-v031's guard (no player-visible AI names) rightly refuses.
+- It is now "Monster book" and "Field guide"; tests/s6-search-az searches "field guide".
+- [Work log](worklogs/claude/20261228-claude-s6-065.md).
+
+<!-- change: 20261228-claude-s6-066 -->
+### 20261228-claude-s6-066 — S6 (lead-owned lazyScreens.ts): the A to Z chunk is prefetched on idle with the other sheets
+- Date: 2026-12-28 UTC. Actor: Claude (S6). A lead-owned file, in its own commit.
+- prefetchScreens now also loads `atoz` (s6-063), so a first tap on Everything, A to Z rarely waits.
+- [Work log](worklogs/claude/20261228-claude-s6-066.md).
+
+<!-- change: 20261228-claude-s6-067 -->
+### 20261228-claude-s6-067 — S6: v10-navigation waits for the A to Z chunk before walking its buttons
+- Date: 2026-12-28 UTC. Actor: Claude (S6).
+- tests/v10-navigation (the drawer-focus test) waits up to 5 s for `.v10-index` inside the A to Z sheet before it checks Tab.
+- It failed once under full-suite load, when the chunk had not yet arrived. It passed 22 of 22 alone, twice. Every assertion is unchanged.
+- Gates: tsc 0; full vitest 365 files passed (4626 tests, 247 skipped, 42 todo).
+- [Work log](worklogs/claude/20261228-claude-s6-067.md).
+
+<!-- change: 20261228-claude-v1-s2-080 -->
+### 20261228-claude-v1-s2-080 — S2 (fix to s2-073): the calm dock keeps `grid-template-columns: none` (S7's calm card zone is a grid .rc-dock; without it the classic 3-column dock template spread the cards and the sticky zone overlapped the board, C8-01 preview)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on S7's report. [Work log](worklogs/claude/20261228-claude-v1-s2-080.md).
+
+<!-- change: 20270101-claude-v1-s2-081 -->
+### 20270101-claude-v1-s2-081 — S2 (live-board maintenance, the lead; Q3's in-play stop check): in the raid a tile's badges (category tag, step coin) take no taps, so a tap over a neighbouring stop reaches that stop; s2-stop-hits asserts it at every settled raid step
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). A standalone fix for I1 to cherry-pick onto v1-ui. [Work log](worklogs/claude/20270101-claude-v1-s2-081.md).
+
+<!-- change: 20270101-claude-v1-i1-083 -->
+### 20270101-claude-v1-i1-083 — I1: round 78, fixes only (the live game is frozen): S6 s6-059…067 (the A to Z and search), S2 s2-080 (calm dock) and s2-081 (raid hit order), the last two cherry-picked
+- Date: 2027-01-01 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead and DEMO-1 (no publish without the lead's word). [Work log](worklogs/claude/20270101-claude-v1-i1-083.md).
+- Gates: tsc 0; vitest 4,670 passed, 0 failed; e2e 387/387, plus 68 passed and 1 skipped on the raid and board specs with s2-081; a11y ×3 63/63, then raid-room:81 and taps-clear 27/27. Entry JS 564,500; all CSS 152,149 / 156,000.

@@ -7,7 +7,7 @@ import type { KeyboardEvent } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { featureUnlock, isUnlocked, opensAtLabel, pendingAnnouncements } from '../../engine/unlocks';
 import { UiIcon, uiIconUrl, type UiIconName } from '../art';
-import { EVERYTHING, type NavTarget } from '../rooms';
+import { everythingShown, type NavTarget } from '../rooms';
 import { play } from '../sound';
 import { Icon } from '../system/primitives';
 import type { PageId } from './handbookCore';
@@ -78,7 +78,9 @@ function Row({ icon, title, line, id, onClick }: { icon: UiIconName; title: stri
 
 /** Rooms (the A to Z) and Rules (the Handbook's questions) that match, each with where it lives. */
 export function SearchResults({ company, q, onGo, onRule }: { company: CompanyState; q: string; onGo: (t: NavTarget) => void; onRule: (page: PageId) => void }) {
-  const rooms = EVERYTHING.filter(e => matches(q, e.name, e.where, ...(e.also ?? []))); // K1 Phase 3: older names are search words
+  // K1 Phase 3: older names are search words. S6 (audit A35): a place whose own name matches comes first ("replay" finds Replay before Orientation replay).
+  const rooms = everythingShown().filter(e => matches(q, e.name, e.where, ...(e.also ?? [])))
+    .sort((a, b) => Number(!matches(q, a.name)) - Number(!matches(q, b.name)) || Number(!a.name.toLowerCase().startsWith(q.trim().toLowerCase())) - Number(!b.name.toLowerCase().startsWith(q.trim().toLowerCase())));
   const rules = CHAPTERS.flatMap(ch => ch.rows.filter(r => !pageHidden(company, r.page) && matches(q, r.q, ch.title, r.page.replace(/_/g, ' '))).map(r => ({ ...r, chapter: ch.title })));
   if (!rooms.length && !rules.length) return <p className="hh-empty" data-search-empty>Nothing called “{q.trim()}”. Try one word, like “hire” or “gems”.</p>;
   return <div className="hh-results">
