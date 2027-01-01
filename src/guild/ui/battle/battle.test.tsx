@@ -85,6 +85,17 @@ describe('the Guild fight on the stage', () => {
   });
 });
 
+it('an ability the engine already opened with an action keeps one beat (no second action added)', () => {
+  const tag: TacticTag = { index: 1, action: 'heal', target: 'ally_low' };
+  const b: GuildStageBattle = { units: [], winner: 'crew', events: [
+    { i: 0, kind: 'action', actor: 'c', target: 'k', text: '', hp: [] },
+    { i: 1, kind: 'heal', actor: 'c', target: 'k', amount: 40, special: 'greater_heal', text: '', hp: [], tactic: tag },
+  ] };
+  const out = withRuleTags(b).events;
+  expect(out.map(e => e.kind)).toEqual(['action', 'heal']);
+  expect(out[0]!.rule).toEqual({ index: 1, text: 'Rule 1: Greater Heal → Lowest ally' });
+});
+
 describe('over H1\'s Guild combat (src/guild/combat.ts)', () => {
   const member = (id: string, classId: string, role: Fighter['role'], rs: Rule[], hpPct = 0.5): Fighter => {
     const maxHp = heroMaxHp(classId, 3);

@@ -31,8 +31,10 @@ export function withRuleTags(b: GuildStageBattle): StageBattle {
     const rule = e.tactic ? { index: e.tactic.index, text: ruleText(e.tactic) } : undefined;
     const ability = !!e.tactic && e.kind !== 'action' && !!e.special;
     const key = ability ? `${e.actor}|${e.special}|${e.tactic!.index}` : null;
-    if (ability && key !== run) {
-      const before = out.at(-1);
+    const before = out.at(-1);
+    if (ability && key !== run && before?.kind === 'action' && before.actor === e.actor) {
+      out[out.length - 1] = { ...before, rule: rule! }; // the engine already opened the beat: it carries the ability's rule
+    } else if (ability && key !== run) {
       out.push({ i: e.i, kind: 'action', actor: e.actor, target: e.target, special: e.special, text: e.text, hp: before?.hp ?? e.hp, ...(before?.energy ? { energy: before.energy } : {}), rule });
     }
     run = key;

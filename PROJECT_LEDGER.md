@@ -16899,3 +16899,34 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-017 — S5, M4: Guild floor fights over H1's combat (each rule's ability its own beat with its rule chip; capMs from GuildBattle); pacing keeps key beats whole; plate names wrap (K1)
 - Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest 4941 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-017.md).
 
+
+<!-- change: 20270101-claude-fh-s5-018 -->
+### 20270101-claude-fh-s5-018 — S5, M4: withRuleTags adds no second action when the engine already opened an ability's beat
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest src/guild 50 passed. [Work log](worklogs/claude/20270101-claude-fh-s5-018.md).
+
+
+<!-- change: 20270101-claude-v1-q2-107 -->
+### 20270101-claude-v1-q2-107 — Q2: merge claude/fh-shift b03a60783 (Guild L-02/L-03/L-07); Guild sim on the new policy names; M4 rerun; wallet on the engines' own values
+- Date/Actor: 2027-01-01 UTC, Claude (stream Q2, balance and replay).
+- The merge keeps both sides of the ledger.
+- `tools/sim/guildEcon.sim.ts` now uses the policies once, until_target, retreat_on_knockout and push. Endless runs have the grotto clear, as L-04's opening requires.
+- `tools/sim/wallet.sim.ts` no longer patches GROTTO or ENDLESS.
+- Rerun results:
+  - 46/50 first clears within 2–4 dispatches;
+  - dispatches return in 10–60 min;
+  - 8 h away is bounded;
+  - no Revenue leakage.
+  - Drift: 60 s floors cut Guild Gold/h by 25%, to 1,589/h recurring endless at L5. The lead has amended L-04 to 8 + 3f, which H1 will push.
+- [Work log](worklogs/claude/20270101-claude-v1-q2-107.md).
+
+
+<!-- change: 20270101-claude-v1-q2-108 -->
+### 20270101-claude-v1-q2-108 — Q2: merge claude/fh-shift fad0b172c (cross-mode guard, endless 8 + 3f, L-08, roster prices); WALLET and GUILD_ECON rerun
+- Date/Actor: 2027-01-01 UTC, Claude (stream Q2, balance and replay).
+- The merge keeps both sides of the ledger.
+- tests/crossMode-balance.test.ts arrived through fh-shift. It is identical to Q2's guard apart from H1's one comment line, and it's green.
+- `tools/sim/wallet.sim.ts` adds a max ÷ min row without the grotto, the guard's view: 1.05–1.36× across L1–L10.
+- WALLET.md and GUILD_ECON.md have rerun sections. Recurring endless is 2,334 Gold/h at L5. 46/50 first clears within 2–4 dispatches.
+- Open with the lead: Expedition hero XP of 4 per mastery point (1 recommended), and the L-10 re-rule for training.
+- [Work log](worklogs/claude/20270101-claude-v1-q2-108.md).
+
