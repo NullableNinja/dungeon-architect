@@ -16883,3 +16883,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-017 -->
 ### 20270101-claude-fh-s2-017 — S2 (M2 road): fits K1's 260 px slot; on a short view the fork's line rides in the day marker and the tags sit under it, so a six-step fork keeps the traveler on screen
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-017.md).
+
+<!-- change: 20270101-claude-fh-s2-018 -->
+### 20270101-claude-fh-s2-018 — S2 (M4 Guild polish): the dispatch return beat ("Party back: 3 floors cleared, +loot") and the formation's compare-on-swap stat deltas; GuildReturn and Stats in the stub contract, sent to H1
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-018.md).
