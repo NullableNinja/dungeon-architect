@@ -74,7 +74,7 @@ export function foeCombatants(foes: readonly Foe[]): Combatant[] {
   const monsters: MonsterInstance[] = foes.map((f, i) => ({ uid: `m:${i}`, type: f.kind as MonsterId, level: 1 + (Math.max(1, f.level) - 1) * EXPEDITION_COMBAT.levelStride, xp: 0, gear: {}, look: pickMonsterLook(f.kind as MonsterId, `foe:${f.kind}:${i}`) }));
   const units = buildCrew({ ...company(), monsters }, monsters.map(m => m.uid), [], {}, 1);
   return units.map((u, i) => {
-    const mult = EXPEDITION_COMBAT.foeMult * (foes[i]?.boss ? EXPEDITION_COMBAT.bossMult : 1);
+    const mult = EXPEDITION_COMBAT.foeMult * (foes[i]?.boss ? EXPEDITION_COMBAT.bossMult : 1) * (foes[i]?.scale ?? 1);
     const stats = { ...u.stats };
     for (const k of SCALED) stats[k] *= mult;
     return { ...u, side: 'enemy' as const, stats, hp: Math.round(stats.hp), boss: !!foes[i]?.boss };

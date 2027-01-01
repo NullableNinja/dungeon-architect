@@ -34,23 +34,25 @@ Each offer shows two gifts, and the first plays with the current build when one 
 
 **Combat** (`src/expedition/combat.ts`) is production `simulateBattle`, with the sides turned round from Defense. The traveler is the production crew side, so run skills and BattleMods are the traveler's gifts, and monsters are the enemy side. A fight returns the outcome plus the stage: units with art, energy after every event, and the gift behind an event.
 
-**The sim**, `npm run sim:expedition`, runs 100 seeds with a level-1 knight on Auto (first option):
+**The sim**, `npm run sim:expedition`, runs 200 seeds with a level-1 knight on Auto (first option). It was tuned in fh-h1-009 so days 11–25 matter: the day-13 elite and the day-20 boss are real checks, and the day-30 boss is softer.
 
-| job | mastery rank | cleared | lost on days 1–10 / 11–20 / 21–30 |
+| job | cleared at mastery rank 0 | losses before day 30 | cleared at rank 3 / 5 (100 seeds) |
 |---|---|---|---|
-| vanguard | 0 / 3 / 5 | 45% / 99% / 99% | 0 / 0 / 55 at rank 0 |
-| duelist | 0 / 3 / 5 | 40% / 84% / 92% | 0 / 1 / 59 at rank 0 |
-| stormcaller | 0 / 3 / 5 | 48% / 95% / 97% | 0 / 0 / 52 at rank 0 |
-| warden | 0 / 3 / 5 | 77% / 99% / 99% | 0 / 0 / 23 at rank 0 |
+| vanguard | 50% | 71% | 96% / 96% |
+| duelist | 42% | 76% | 82% / 91% |
+| stormcaller | 42% | 72% | 95% / 97% |
+| warden | 44% | 52% | 100% / 100% |
 
-The design's day-12 test, on the same seeds: a stormcaller at rank 0 is offered a bounce to every foe (Arc Jump) or healing on hits (Vampiric Grip).
-- Arc Jump clears 44% and Vampiric Grip 60%.
-- The danger is the lone final boss, so healing beats the bounce, as the design predicts.
+Nobody falls before day 11. The mid-trip losses fall on the elite and the day-20 boss.
+
+The design's day-12 test, on the same seeds (100): a stormcaller at rank 0 is offered a bounce to every foe (Arc Jump) or healing on hits (Vampiric Grip).
+- Arc Jump clears 41% and Vampiric Grip 64%.
+- The lone bosses are the danger, so healing beats the bounce, as the design predicts.
 
 ## Open questions for Tommy
 
 1. **Difficulty targets.** What should a fresh traveler's clear rate be, and a mastered one's? I tuned to about half for a fresh traveler and near-certain at mastery rank 5, but that's a placeholder.
-2. **Where the risk sits.** Almost every loss today is at the final boss; nobody falls before day 21. Should the road be risky throughout (steeper regular foes, a softer final boss), or is a climactic final fight the intent?
+2. **Where the risk sits.** The risk is now spread: the day-13 elite and the day-20 boss are the mid-trip checks, and the day-30 boss is softer (the lead's call, fh-h1-009). Days 1–10 are still safe. Is that the right shape, or should the first region bite too?
 3. **Ultimates and energy** (DA-035). Energy is carried and shown, but production combat has no ultimate. What is the traveler's ultimate, and does manual timing matter in M2? Building one means either a production combat hook or an adapter-level strike.
 4. **How many choices.** Today there are 9 gift shrines, 2 road events and 2 discoveries in 30 days (DESIGN §6.3 leaves the number open). Is two options per shrine right, and should a reroll exist?
 5. **The gift pool.** Are all 22 gifts available from the first trip, or do some unlock through mastery or the Compendium (DA-032)? The PoC remixed the pool on replays.

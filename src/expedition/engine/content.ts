@@ -31,10 +31,11 @@ export interface JobDef {
 }
 /** Four starting jobs: a tank, a striker, a caster and a guard. */
 export const JOBS: Record<string, JobDef> = {
-  vanguard:    { id: 'vanguard',    stats: { hp: 20, def: 10 },  start: [],                  signature: 'bubble' },
-  duelist:     { id: 'duelist',     stats: { atk: 12, crit: 8 }, start: [],                  signature: 'frenzy' },
-  stormcaller: { id: 'stormcaller', stats: { mag: 10 },          start: ['opening_thunder'], signature: 'arc_jump' },
-  warden:      { id: 'warden',      stats: { hp: 10, res: 10 },  start: ['bubble'],          signature: 'retribution' },
+  // fh-h1-009: balanced so every job's first trip clears 40–55% (the lead); the warden's shield moved to its signature.
+  vanguard:    { id: 'vanguard',    stats: { hp: 26, def: 12 },   start: [],                  signature: 'bubble' },
+  duelist:     { id: 'duelist',     stats: { atk: 16, crit: 12 }, start: [],                  signature: 'frenzy' },
+  stormcaller: { id: 'stormcaller', stats: {},                    start: ['opening_thunder'], signature: 'arc_jump' },
+  warden:      { id: 'warden',      stats: { hp: 5, res: 5 },     start: ['retribution'],     signature: 'bubble' },
 };
 
 export interface DestinationDef {
@@ -48,6 +49,8 @@ export interface DestinationDef {
   foeLevel: (day: number) => number;
   /** Scripted gift offers by day (the design's teaching choices), used when every option is eligible; else drawn. */
   fixedOffers?: Record<number, string[]>;
+  /** Strength of each region's boss and of elite foes (the mid-trip checks), multiplying the adapter's own scaling. */
+  bossScale: number[]; eliteScale: number;
 }
 /** The first destination: a road in three regions, a boss at the end of each (days 10, 20, 30). */
 export const DESTINATIONS: Record<string, DestinationDef> = {
@@ -60,6 +63,9 @@ export const DESTINATIONS: Record<string, DestinationDef> = {
     foeLevel: day => 1 + Math.floor((day - 1) / 2),
     // The design's test (GAMEPLAY_AND_ECONOMY, Hero Expeditions): on day 12, a bounce to every foe or healing on hits.
     fixedOffers: { 12: ['arc_jump', 'vampiric_grip'] },
+    // fh-h1-009 (the lead: days 11–25 should matter): the day-13 elite and the day-20 boss are the mid-trip checks; the
+    // day-30 boss is softer, so the trip isn't one coin flip at the end.
+    bossScale: [1, 1.7, 0.75], eliteScale: 1.5,
   },
 };
 
