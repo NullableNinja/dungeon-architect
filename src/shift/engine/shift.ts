@@ -10,6 +10,7 @@ export const TUNING = {
   treasureGold: (lap: number) => 12 + lap * 6, treasureOre: 1,
   raidGold: (lap: number) => 18 + lap * 8,
   xpRaid: 2, xpInvasion: (lap: number) => 5 + lap * 2,
+  thirdRaiderFromLap: 3, thirdRaiderPct: 35, // H1 (the lead): raids with a third raider from lap 3 (1-based)
   clearGold: 150, clearOre: 3,
 };
 
@@ -89,7 +90,11 @@ export function resolve(s: ShiftState): ShiftState {
     }
     case 'raid': {
       const [k, r1] = int(rng, RAIDERS.length); const [two, r2] = int(r1, 2); rng = r2;
-      const lvl = s.lap + 1; const enemies = [{ kind: RAIDERS[k]!, level: lvl }, ...(two ? [{ kind: RAIDERS[(k + 1) % RAIDERS.length]!, level: lvl }] : [])];
+      // H1 (the lead, M1 tuning): raids bite a little: from lap 3 a third raider joins TUNING.thirdRaiderPct% of the time.
+      let three = false;
+      if (s.lap >= TUNING.thirdRaiderFromLap - 1) { const [p, r3] = int(rng, 100); three = p < TUNING.thirdRaiderPct; rng = r3; }
+      const lvl = s.lap + 1;
+      const enemies = [{ kind: RAIDERS[k]!, level: lvl }, ...(two || three ? [{ kind: RAIDERS[(k + 1) % RAIDERS.length]!, level: lvl }] : []), ...(three ? [{ kind: RAIDERS[(k + 2) % RAIDERS.length]!, level: lvl }] : [])];
       return bump(s, { rng, phase: { t: 'battle', at, kind: 'raid', enemies, seed: `${s.shiftId}:raid:${s.seq}` } }, 'Raid!');
     }
     case 'sanctuary':

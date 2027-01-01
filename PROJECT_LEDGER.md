@@ -16134,3 +16134,23 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-shift-005 — M1: a fight takes the screen
 - Date: 2027-01-01 UTC. Actor: Claude (lead). Board, crew strip and controls hide during the battle phase.
 - Evidence: manual walk at 390x844 (dist-shift), no overflow, no errors. [Work log](worklogs/claude/20270101-claude-fh-shift-005.md).
+
+<!-- change: 20270101-claude-fh-h1-002 -->
+### 20270101-claude-fh-h1-002 — M1: raids bite (a third raider, 35% of the time, from lap 3); the sim reports raid wins and raid wipes
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's tuning ask. On claude/v1-h1, for the lead to cherry-pick with fh-h1-001 (708d3b71).
+- src/shift/engine/shift.ts (the lead's file, at their request): `resolve`'s raid case draws a third raider, `TUNING.thirdRaiderPct` (35)% of the time, from lap `TUNING.thirdRaiderFromLap` (3, 1-based). The draw happens only on those laps, so earlier laps keep their rng stream.
+- src/shift/combat.test.ts: the sim's last columns are now raids won and shifts ended in a raid wipe. The old "raiders got away" count was always 0, because a lost raid here always leaves nobody standing.
+- Sim (100 seeds, Auto):
+
+  | crew level | lap 1 | lap 2 | lap 3 | lap 4 | lap 5 (clear) | raids won | shifts ended in a raid |
+  |---|---|---|---|---|---|---|---|
+  | 1 | 100% | 100% | 94% | 94% (88/94) | 51% (45/88) | 97% of 862 | 24 |
+  | 2 | 100% | 100% | 97% | 97% | 79% (74/94) | 99% of 892 | 10 |
+  | 3 | 100% | 100% | 98% | 99% | 94% (91/97) | 100% of 901 | 2 |
+  | 5 | 100% | 100% | 100% | 100% | 99% | 100% of 913 | 0 |
+
+- Lap 5 at level 1 is now at the bottom of the 50–70% target, down from 60%. If the lead wants it back in the middle, lower `thirdRaiderPct` or `bossMult`.
+- Evidence:
+  - vitest src/shift 15 passed, 1 skipped, engine tests included;
+  - tsc: no new errors.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-002.md).
