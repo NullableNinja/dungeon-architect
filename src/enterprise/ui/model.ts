@@ -4,7 +4,7 @@
  * touching a component. Everything here is Revenue (DA-058, DA-063): no Gold, no combat, no other mode.
  */
 import { v05File } from '../../v04/ui/artFiles';
-import { ENTERPRISE, batchPay, businessIds, buyLevels, cycleAt, def, hireSupervisor, investorMult, investorOffer, levelsPrice, maxAffordable,
+import { ENTERPRISE, batchPay, businessIds, businessName, buyLevels, cycleAt, def, hireSupervisor, investorMult, investorOffer, levelsPrice, maxAffordable,
   restartWithInvestors, runRate, startBatch, autoRate, type EnterpriseState } from '../sim/economy';
 
 export type BuyMode = 1 | 10 | 'max';
@@ -35,8 +35,8 @@ export interface DistrictActions { buy(id: string, mode: BuyMode): void; run(id:
 
 /** Placeholder façades: production town buildings until the Enterprise art batch lands (an art request, not a claim). */
 export const FACADE: Record<string, string> = {
-  slime: 'mixer-base', grove: 'store-base', distillery: 'clinic-base', mimic: 'mergers-base',
-  mine: 'forge-l3-base', foundry: 'forge-l5-base', traps: 'training-base', bank: 'treasury-base',
+  biz1: 'mixer-base', biz2: 'store-base', biz3: 'clinic-base', biz4: 'mergers-base', biz5: 'forge-l3-base', biz6: 'forge-l5-base',
+  biz7: 'training-base', biz8: 'treasury-base', biz9: 'archive-base', biz10: 'tavern-base', biz11: 'events-base', biz12: 'elevator-base',
 };
 const facadeFor = (id: string, opened: boolean) => v05File('town', opened ? FACADE[id] ?? 'lot-base' : 'lot-base');
 
@@ -58,11 +58,11 @@ export function fromSim(s: EnterpriseState, mode: BuyMode): DistrictView {
   const businesses = businessIds().map((id): BusinessView => {
     const d = def(id), o = s.ops[id]!, opened = o.level > 0, partner = def(d.partner);
     return {
-      id, name: d.name, level: o.level, opened, facade: facadeFor(id, opened),
+      id, name: businessName(id), level: o.level, opened, facade: facadeFor(id, opened),
       batch: { running: o.running, progress: o.progress, seconds: opened ? cycleAt(id, o.level) : d.cycle, pay: opened ? batchPay(s, id) : 0 },
       rate: runRate(s, id), buy: buyFor(s, id, mode),
       supervisor: { hired: o.auto, price: d.supervisor, affordable: s.cash >= d.supervisor },
-      partner: { name: partner.name, active: (s.ops[d.partner]?.level ?? 0) > 0, bonusPct: Math.round(ENTERPRISE.partnerBonus * 100) },
+      partner: { name: businessName(partner.id), active: (s.ops[d.partner]?.level ?? 0) > 0, bonusPct: Math.round(ENTERPRISE.partnerBonus * 100) },
       next: opened ? nextStep(o.level) : null,
     };
   });

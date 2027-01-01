@@ -9,10 +9,10 @@ function seeded(view: string): EnterpriseState {
   if (view === 'fresh') return s;
   s = { ...s, cash: 5e6 };
   const must = (r: ReturnType<typeof buyLevels>) => (r.ok ? r.state : s);
-  s = must(buyLevels(s, 'slime', 30)); s = must(hireSupervisor(s, 'slime'));
-  s = must(buyLevels(s, 'grove', 20)); s = must(hireSupervisor(s, 'grove'));
-  s = must(buyLevels(s, 'distillery', 12)); s = must(startBatch(s, 'distillery'));
-  s = must(buyLevels(s, 'mimic', 3));
+  s = must(buyLevels(s, 'biz1', 30)); s = must(hireSupervisor(s, 'biz1'));
+  s = must(buyLevels(s, 'biz2', 20)); s = must(hireSupervisor(s, 'biz2'));
+  s = must(buyLevels(s, 'biz3', 12)); s = must(startBatch(s, 'biz3'));
+  s = must(buyLevels(s, 'biz4', 3));
   if (view === 'late') s = { ...s, cash: s.cash + 4e9, earned: 4e9 };
   return s;
 }

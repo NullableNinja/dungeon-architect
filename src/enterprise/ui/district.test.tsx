@@ -34,14 +34,14 @@ describe('Revenue, one formatter', () => {
 describe('the view over the model', () => {
   it('a fresh company: the Slime Farm open at level 1 on its façade, the rest empty lots; buy prices by mode', () => {
     const s = freshEnterprise(), v = fromSim(s, 1);
-    expect(v.businesses).toHaveLength(8);
+    expect(v.businesses).toHaveLength(12);
     const [slime, grove] = v.businesses;
-    expect(slime).toMatchObject({ id: 'slime', level: 1, opened: true });
+    expect(slime).toMatchObject({ id: 'biz1', name: 'Slime Farm', level: 1, opened: true });
     expect(slime!.facade).toMatch(/mixer-base/);
     expect(grove!.facade).toMatch(/lot-base/);
-    expect(slime!.buy).toEqual({ levels: 1, price: levelsPrice('slime', 1, 2), affordable: true });
-    expect(fromSim(s, 10).businesses[0]!.buy).toEqual({ levels: 10, price: levelsPrice('slime', 1, 11), affordable: false });
-    const max = maxAffordable(s, 'slime');
+    expect(slime!.buy).toEqual({ levels: 1, price: levelsPrice('biz1', 1, 2), affordable: true });
+    expect(fromSim(s, 10).businesses[0]!.buy).toEqual({ levels: 10, price: levelsPrice('biz1', 1, 11), affordable: false });
+    const max = maxAffordable(s, 'biz1');
     expect(fromSim(s, 'max').businesses[0]!.buy).toEqual({ levels: max.levels, price: max.price, affordable: true });
     expect(slime!.next).toEqual({ level: 25, effect: 'payout ×2 and batches twice as fast' });
     expect(v.investors).toMatchObject({ held: 0, multNow: 1, worthIt: false, offer: { gain: 0 } });
@@ -59,30 +59,30 @@ describe('the view over the model', () => {
 });
 
 describe('the district', () => {
-  it('a street of eight façades; the toggle changes every buy; tapping the open façade runs a batch; buying levels up', () => {
+  it('a street of twelve façades; the toggle changes every buy; tapping the open façade runs a batch; buying levels up', () => {
     let last: EnterpriseState | null = null;
     render(freshEnterprise(), s => { last = s; });
-    expect(host.querySelectorAll('.en-biz')).toHaveLength(8);
+    expect(host.querySelectorAll('.en-biz')).toHaveLength(12);
     expect(host.querySelector('[data-revenue]')!.textContent).toBe('20.0 Revenue');
-    tap('[data-biz="slime"] .en-facade');
-    expect(last!.ops.slime!.running).toBe(true);
-    expect(host.querySelector('[data-biz="slime"] .en-status')!.textContent).toMatch(/^Producing/);
-    tap('[data-biz="slime"] [data-buy]');
-    expect(last!.ops.slime!.level).toBe(2);
+    tap('[data-biz="biz1"] .en-facade');
+    expect(last!.ops.biz1!.running).toBe(true);
+    expect(host.querySelector('[data-biz="biz1"] .en-status')!.textContent).toMatch(/^Producing/);
+    tap('[data-biz="biz1"] [data-buy]');
+    expect(last!.ops.biz1!.level).toBe(2);
     tap('[data-mode="10"]');
-    expect(host.querySelector('[data-biz="slime"] [data-buy]')!.textContent).toMatch(/^\+10 Lv/);
-    expect(host.querySelector<HTMLButtonElement>('[data-biz="slime"] [data-buy]')!.disabled).toBe(true);
-    expect(host.querySelector('[data-biz="grove"] [data-buy]')!.textContent).toMatch(/^Open/);
-    expect(host.querySelector('[data-biz="grove"] .en-status')!.textContent).toBe('Empty lot');
+    expect(host.querySelector('[data-biz="biz1"] [data-buy]')!.textContent).toMatch(/^\+10 Lv/);
+    expect(host.querySelector<HTMLButtonElement>('[data-biz="biz1"] [data-buy]')!.disabled).toBe(true);
+    expect(host.querySelector('[data-biz="biz2"] [data-buy]')!.textContent).toMatch(/^Open/);
+    expect(host.querySelector('[data-biz="biz2"] .en-status')!.textContent).toBe('Empty lot');
   });
   it('a supervisor once affordable: it runs by itself and says so', () => {
     let s = freshEnterprise(); s = { ...s, cash: 1000 };
     let last: EnterpriseState | null = null;
     render(s, n => { last = n; });
-    tap('[data-biz="slime"] [data-super="hire"]');
-    expect(last!.ops.slime!.auto).toBe(true);
-    expect(host.querySelector('[data-biz="slime"] [data-super="hired"]')!.textContent).toMatch(/runs by itself, also while you're away/);
-    expect(host.querySelector('[data-biz="slime"] .en-facade')!.hasAttribute('disabled')).toBe(true);
+    tap('[data-biz="biz1"] [data-super="hire"]');
+    expect(last!.ops.biz1!.auto).toBe(true);
+    expect(host.querySelector('[data-biz="biz1"] [data-super="hired"]')!.textContent).toMatch(/runs by itself, also while you're away/);
+    expect(host.querySelector('[data-biz="biz1"] .en-facade')!.hasAttribute('disabled')).toBe(true);
   });
   it('the investor panel: not yet (with the Revenue it needs), then worth it, and a restart asks once before it starts over', () => {
     render(freshEnterprise());
