@@ -16453,3 +16453,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-publish-002 — M1 live at /shift/
 - Date: 2027-01-01 UTC. Actor: Claude (lead). gh-pages a99a9d2d; https://nullableninja.github.io/dungeon-architect/shift/ ; live game untouched.
 - Evidence: live walk at 320/390/430 clean. [Work log](worklogs/claude/20270101-claude-fh-publish-002.md).
+<!-- change: 20270101-claude-fh-k1-007 -->
+### 20270101-claude-fh-k1-007 — M1 accessibility: one live line, focus per phase, keyboard and reduced-motion e2e
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `a11y.ts` says each step once in one status line; a decision takes focus and focus never falls to the page; axe findings fixed (S2's fork tag name, my stale report CSS over S5's report); `keyboard.shift.mjs` plays a whole shift by keyboard under reduced motion at 320/390/430, axe clean. [Work log](worklogs/claude/20270101-claude-fh-k1-007.md).
