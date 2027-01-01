@@ -16894,3 +16894,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged claude/fh-shift (the ledger is the union of both sides, 2358 entries).
 - Evidence: tsc 0; src/roster 15 passed (3 new); the guard, src/expedition and src/guild 104 passed; full vitest 4958 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-024.md).
 
+
+<!-- change: 20270101-claude-fh-s5-017 -->
+### 20270101-claude-fh-s5-017 — S5, M4: Guild floor fights over H1's combat (each rule's ability its own beat with its rule chip; capMs from GuildBattle); pacing keeps key beats whole; plate names wrap (K1)
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest 4941 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-017.md).
+
