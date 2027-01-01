@@ -38,3 +38,10 @@ Tommy, 1 January 2027: build straight through M1–M8 without incremental playte
 - **L-10 Training** costs 20% of a level's value (24 Gold for 1→2, about 284 for 10→11).
 - **L-11 Recruit fees:** common free, uncommon ~1,200, rare ~2,500, epic ~5,000 Gold.
 - The grotto stays the material route (judged by thread's Blacksmith value, not Gold).
+
+## M5 roster prices (Q2's review of the first roster slice)
+
+- **L-06a** Expeditions pay 1 shared hero XP per mastery point (not 4): about 76–113 XP/h, in line with Defense and the Guild.
+- **L-09 holds:** Blacksmith 70 × 1.10^tier per piece (not 80 × 1.25^level).
+- **L-10 re-ruled:** training follows DA-028's stat tracks; price growth 1.03 per bought upgrade (cycles of about 5 h, 16 h, 44 h at the 20% budget).
+- **L-11 holds:** hiring is a flat fee by rarity; until rarity exists every hire is common and free. No rising hire price.

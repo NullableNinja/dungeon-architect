@@ -74,6 +74,7 @@ function report(rs: Rate[]): string {
   lines.push(['| mode | ' + LEVELS.map(l => `L${l}`).join(' | ') + ' |', '|---|' + LEVELS.map(() => '---').join('|') + '|',
     ...modes.map(m => `| ${m} | ${LEVELS.map(l => r0(at(m, l).goldH)).join(' | ')} |`),
     `| **max ÷ min** | ${LEVELS.map(l => { const v = modes.map(m => at(m, l).goldH); return `**${r2(Math.max(...v) / Math.min(...v))}**`; }).join(' | ')} |`,
+    `| **max ÷ min without the grotto** (the guard's view) | ${LEVELS.map(l => { const v = modes.filter(m => m !== 'Guild grotto').map(m => at(m, l).goldH); return `**${r2(Math.max(...v) / Math.min(...v))}**`; }).join(' | ')} |`,
   ].join('\n'));
   lines.push('## Hero XP per hour per member (shared curve 10·n(n−1)/2)');
   lines.push(['| mode | ' + LEVELS.map(l => `L${l}`).join(' | ') + ' | hours L1→L10 at the L5 rate |', '|---|' + LEVELS.map(() => '---').join('|') + '|---|',
