@@ -2,11 +2,13 @@
  * Hero Expedition sim (M2 groundwork, for tuning): one traveler plays full 30-day trips on Auto through the production
  * combat adapter, over many seeds, by job and mastery rank. Pure and deterministic (seeds `sim-0…`).
  * Runner: src/expedition/sim/report.test.ts (`npm run sim:expedition`).
- * Auto's choices: the first option of every offer (the gift that plays with the build, when one does), unless a policy
+ * Auto's choices (src/expedition/engine/auto.ts): forks and road events by Auto's rules, gifts by the build-match policy, unless a policy
  * says otherwise (the design's day-12 test forces one gift).
  */
 import { JOBS } from '../engine/content';
-import { fight, newTrip, pick, resolve, roll } from '../engine/trip';
+import { autoStep, bestMatch } from '../engine/auto';
+import { giftPool } from '../engine/gifts';
+import { newTrip, pick } from '../engine/trip';
 import type { TripState } from '../engine/types';
 import { expeditionCombat, travelerMaxHp } from '../combat';
 
@@ -14,13 +16,19 @@ export const SIM_TRAVELER = { id: 'traveler', classId: 'knight', level: 1 };
 /** Which option to take at an offer (index). */
 export type Policy = (s: TripState) => number;
 export const firstOption: Policy = () => 0;
+/** Auto's "take the build match" policy (docs/103 M2 §12), the sim's default player. */
+export const buildMatch: Policy = bestMatch;
 
 export interface TripRun { result: 'clear' | 'loss' | 'leave'; day: number; rescueUsed: boolean; gifts: string[]; gold: number }
-export function playTrip(seed: string, job: string, rank: number, policy: Policy = firstOption, classId = SIM_TRAVELER.classId, level = SIM_TRAVELER.level): TripRun {
-  let s = newTrip({ destination: 'road', traveler: { ...SIM_TRAVELER, classId, level }, job, rank, seed, maxHpOf: travelerMaxHp });
+/**
+ * A full trip on Auto (forks, events and fights by Auto's rules), gifts by `policy`. The gift pool is the one a profile
+ * would have at `rank` total mastery ranks (`pool`: 'all' for every gift, as the day-12 test needs).
+ */
+export function playTrip(seed: string, job: string, rank: number, policy: Policy = buildMatch, classId = SIM_TRAVELER.classId, level = SIM_TRAVELER.level, pool: 'rank' | 'all' = 'rank'): TripRun {
+  let s = newTrip({ destination: 'road', traveler: { ...SIM_TRAVELER, classId, level }, job, rank, seed, maxHpOf: travelerMaxHp, ...(pool === 'rank' ? { pool: giftPool(rank) } : {}) });
   for (let i = 0; i < 500 && s.phase.t !== 'report'; i++) {
-    s = s.phase.t === 'ready' ? roll(s) : s.phase.t === 'travel' ? resolve(s) : s.phase.t === 'offer' ? pick(s, policy(s), { maxHpOf: travelerMaxHp })
-      : s.phase.t === 'battle' ? fight(s, expeditionCombat) : s;
+    s = s.phase.t === 'offer' && s.phase.offer.kind === 'gift' ? pick(s, policy(s), { maxHpOf: travelerMaxHp })
+      : autoStep(s, { combat: expeditionCombat, maxHpOf: travelerMaxHp });
   }
   const result = s.phase.t === 'report' ? s.phase.result : 'loss';
   return { result, day: s.day, rescueUsed: s.rescues === 0, gifts: s.gifts, gold: s.earned.gold };
@@ -59,7 +67,7 @@ export function day12Test(seeds = 100): { choice: string; trips: number; offered
       const avoid = s.day < 12 ? ['arc_jump', 'vampiric_grip'] : [choice === 'arc_jump' ? 'vampiric_grip' : 'arc_jump'];
       return Math.max(0, s.phase.offer.options.findIndex(o => !avoid.includes(o)));
     };
-    const runs = Array.from({ length: seeds }, (_, k) => playTrip(`sim-${k}`, 'stormcaller', 0, policy));
+    const runs = Array.from({ length: seeds }, (_, k) => playTrip(`sim-${k}`, 'stormcaller', 0, policy, undefined, undefined, 'all'));
     return { choice, trips: seeds, offered, clears: runs.filter(r => r.result === 'clear').length, avgDay: runs.reduce((t, r) => t + r.day, 0) / seeds };
   });
 }

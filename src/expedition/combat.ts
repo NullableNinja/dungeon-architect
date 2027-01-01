@@ -24,14 +24,14 @@ import { pickMonsterLook } from '../v04/engine/monsterLooks';
 import { buildCrew } from '../v04/engine/shift';
 import { SKILL_MAX_LEVEL } from '../v04/engine/skills';
 import type { BattleSkillId, ClassId, MonsterId, MonsterInstance, Stats } from '../v04/engine/types';
-import { JOBS, MASTERY, TRIP } from './engine/content';
+import { JOBS, MASTERY, TRIP, ULTIMATES } from './engine/content';
 import { GIFTS, effectsOf, tripValue } from './engine/gifts';
 import type { Foe, TravelerState, TripCombatPort, TripFightOutcome } from './engine/types';
 
 /** The adapter's tunables (M2 balance; the sim in src/expedition/sim reads them). */
 export const EXPEDITION_COMBAT = {
   travelerBase: 1, travelerGrowth: 1.08, travelerHpMult: 3,
-  foeMult: 0.35, bossMult: 1.8, levelStride: 2,
+  foeMult: 0.38, bossMult: 1.8, levelStride: 2, // fh-h1-014: 0.35 → 0.38 with the ultimates and forks
   energyPerAction: 10,
 };
 
@@ -119,22 +119,75 @@ function giftTag(e: BattleEvent, gifts: readonly string[]): TripStageEvent['gift
   return null;
 }
 
+/** Most stretches a fight is cut into by ultimates (the last one always runs to the end). */
+const MAX_STRETCHES = 6;
+
+/**
+ * H1 fh-h1-014 (docs/103 M2 §3): the fight, with the job's ultimate. Production `simulateBattle` runs the fight; when
+ * the traveler's energy reaches 100 (after the action that filled it, or at the start if it came in full) the adapter
+ * stops the stream there, strikes (ULTIMATES: one foe or all, a heal, a shield), sets energy to 0 and runs the rest as a
+ * new production battle from everyone's current HP (seed `${seed}:u${n}`). Across a cut, statuses, shields and skill
+ * cadences start afresh (the ultimate's shield is the next stretch's `shieldStart`); the ambush and the gifts' start
+ * shield are the first stretch's only. One `start` and one `end` event; event `i` renumbered in order.
+ */
 export const expeditionCombat: { fight: (...a: Parameters<TripCombatPort['fight']>) => TripFight } = {
   fight(traveler, foes, seed, gifts, rescues): TripFight {
-    const me = travelerCombatant(traveler, gifts);
-    const battle = simulateBattle({ crew: [me], enemies: foeCombatants(foes), seed, mods: giftMods(gifts, rescues) });
-    const won = battle.winner === 'crew';
-    const i = battle.units.findIndex(u => u.id === traveler.id);
-    const energy = battle.units.map((u, k) => (k === i ? Math.min(100, traveler.energy + tripValue(gifts, 'startEnergy')) : 0));
-    const events: TripStageEvent[] = battle.events.map(e => {
-      if (e.kind === 'action' && e.actor === traveler.id) energy[i] = Math.min(100, energy[i]! + EXPEDITION_COMBAT.energyPerAction);
-      if (e.kind === 'heal' && e.special === 'revive' && e.target === traveler.id) energy[i] = 0; // revived with no energy
-      const g = giftTag(e, gifts);
-      return { ...e, energy: [...energy], ...(g ? { gift: g } : {}) };
-    });
-    const hp = Math.max(0, Math.min(traveler.maxHp, Math.round(battle.finalHp[traveler.id] ?? 0)));
-    const log = [won ? `Won in ${battle.actions} actions` : `Fell after ${battle.actions} actions`, ...(battle.revivesUsed ? ['Back on your feet'] : [])];
-    return { won, traveler: { hp, energy: energy[i]! }, rescuesUsed: battle.revivesUsed, log, stage: { units: battle.units, events, winner: battle.winner } };
+    const me = travelerCombatant(traveler, gifts), enemies = foeCombatants(foes);
+    const ult = ULTIMATES[traveler.job], stats = travelerStats(traveler, gifts);
+    const baseMods = giftMods(gifts, rescues);
+    let hp = [traveler.hp, ...enemies.map(e => e.hp)];
+    let revivesLeft = baseMods.reviveCharges, revivesUsed = 0, actions = 0, shieldNext = 0;
+    let units: BattleResult['units'] = [];
+    const events: TripStageEvent[] = [];
+    let energy: number[] = [];
+    let winner: 'crew' | 'enemy' = 'enemy', finalHp = traveler.hp;
+    for (let n = 0; n < MAX_STRETCHES; n++) {
+      const mods: BattleMods = n === 0 ? baseMods : { ...baseMods, ambush: false, shieldStart: shieldNext, reviveCharges: revivesLeft };
+      const battle = simulateBattle({ crew: [{ ...me, hp: hp[0]! }], enemies: enemies.map((e, k) => ({ ...e, hp: hp[k + 1]! })), seed: n === 0 ? seed : `${seed}:u${n}`, mods });
+      if (n === 0) { units = battle.units; energy = units.map((_, k) => (k === 0 ? Math.min(100, traveler.energy + tripValue(gifts, 'startEnergy')) : 0)); }
+      const canCut = !!ult && n < MAX_STRETCHES - 1;
+      let armed = canCut && energy[0]! >= 100, cut = false;
+      for (const e of battle.events) {
+        if (n > 0 && e.kind === 'start') continue;
+        if (armed && e.kind === 'action') { cut = true; break; }
+        if (e.kind === 'action' && e.actor === me.id) { energy[0] = Math.min(100, energy[0]! + EXPEDITION_COMBAT.energyPerAction); actions++; }
+        else if (e.kind === 'action') actions++;
+        if (e.kind === 'heal' && e.special === 'revive' && e.target === me.id) { energy[0] = 0; revivesUsed++; revivesLeft = Math.max(0, revivesLeft - 1); }
+        const g = giftTag(e, gifts);
+        events.push({ ...e, energy: [...energy], ...(g ? { gift: g } : {}) });
+        if (canCut && energy[0]! >= 100 && e.kind !== 'end') armed = true;
+      }
+      if (!cut) { winner = battle.winner; finalHp = battle.finalHp[me.id] ?? 0; break; }
+      // The ultimate, between two stretches.
+      hp = [...events.at(-1)!.hp];
+      energy[0] = 0;
+      const tag = (text: string) => ({ id: ult!.id, text: `${ult!.name} ${text}` });
+      const push = (e: Omit<TripStageEvent, 'i' | 'hp' | 'energy'>) => events.push({ i: 0, ...e, hp: [...hp], energy: [...energy] } as TripStageEvent);
+      const alive = units.map((u, k) => k).filter(k => units[k]!.side === 'enemy' && hp[k]! > 0);
+      const targets = ult!.hit === 'all' ? alive : alive.length ? [alive.reduce((a, b) => (hp[b]! < hp[a]! ? b : a))] : [];
+      const amount = Math.max(1, Math.round(Math.max(stats.atk, stats.mag) * ult!.power));
+      for (const k of targets) {
+        hp[k] = Math.max(0, hp[k]! - amount);
+        push({ kind: 'damage', actor: me.id, target: units[k]!.id, amount, special: 'ultimate', text: `${ult!.name}!`, gift: tag(`−${amount}`) });
+        if (hp[k] === 0) push({ kind: 'ko', actor: me.id, target: units[k]!.id, special: 'ultimate', text: `${units[k]!.name} is down.`, gift: tag('') });
+      }
+      if (ult!.healPct) {
+        const max = units[0]!.maxHp, heal = Math.min(max - hp[0]!, Math.round((max * ult!.healPct) / 100));
+        hp[0] = hp[0]! + heal;
+        push({ kind: 'heal', actor: me.id, target: me.id, amount: heal, special: 'ultimate', text: `${ult!.name}: +${heal} HP`, gift: tag(`+${heal}`) });
+      }
+      shieldNext = ult!.shieldPct ?? 0;
+      if (shieldNext) push({ kind: 'shield', actor: me.id, target: me.id, amount: Math.round((units[0]!.maxHp * shieldNext) / 100), special: 'ultimate', text: `${ult!.name}: a shield`, gift: tag('shield') });
+      if (!units.some((u, k) => u.side === 'enemy' && hp[k]! > 0)) {
+        push({ kind: 'end', text: 'Shift saved! The adventurers are out.' });
+        winner = 'crew'; finalHp = hp[0]!; break;
+      }
+    }
+    const stageEvents = events.map((e, i) => ({ ...e, i }));
+    const won = winner === 'crew';
+    const out = Math.max(0, Math.min(traveler.maxHp, Math.round(finalHp)));
+    const log = [won ? `Won in ${actions} actions` : `Fell after ${actions} actions`, ...(revivesUsed ? ['Back on your feet'] : []), ...(stageEvents.some(e => e.special === 'ultimate') ? [`${ult!.name}!`] : [])];
+    return { won, traveler: { hp: out, energy: energy[0]! }, rescuesUsed: revivesUsed, log, stage: { units, events: stageEvents, winner } };
   },
 };
 /** The same function, typed as the engine's combat port. */

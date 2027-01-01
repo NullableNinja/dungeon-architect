@@ -16588,3 +16588,27 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-h1-013 — ledger: drop four duplicate entries (s2-072 to s2-075) left by the fh-shift merge
 - Date: 2027-01-01 UTC. Actor: Claude (H1). Merging claude/fh-shift into v1-h1 (in fh-h1-012) kept a second, identical copy of S2's s2-072 to s2-075. The guard failed, and fh-h1-012 went in without a passing guard. This removes the copies; nothing else changes.
 - Evidence: `python3 scripts/check_ledger.py --staged` passes. [Work log](worklogs/claude/20270101-claude-fh-h1-013.md).
+<!-- change: 20270101-claude-fh-h1-014 -->
+### 20270101-claude-fh-h1-014 — M2 per docs/103: job ultimates, the reroll, 16 + 6 gifts, boss gear, the road with forks, Auto's build-match policy; re-tuned into the band
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's queue. On claude/v1-h1, for the lead's cherry-pick. Engine and adapter only (no shell).
+- **Shared walk:** src/shift/engine/walk.ts (`walkGraph`, `forkLandings`). The shift's `walk` now calls it, with the same behaviour and the shift tests unchanged.
+- **Expedition engine:**
+  - `dayRoad`, the `fork` phase, `choose`, `reroll`, `fixedDay`;
+  - `TripState.rerolls` and `pool`, `earned.gear`;
+  - `LOCKED_GIFTS`, `STARTER_GIFTS`, `giftPool`, pool-aware `eligible` and `drawOffer`;
+  - `GEAR`, `ULTIMATES`;
+  - the profile's `gear`, `totalRanks`, `profilePool`;
+  - new `auto.ts` (`autoStep`, `bestMatch`).
+- Older trip saves read with 0 rerolls and no gear.
+- **Adapter:** the ultimate fires at 100 energy between stretches of production `simulateBattle` (see docs/100's new section).
+- **Tuning:**
+  - `foeMult` 0.38;
+  - job stats: vanguard hp 14 def 10, stormcaller hp −5, warden hp −3 res 5;
+  - the stormcaller's signature is now Second Wind (flagged).
+- The sim uses Auto with the build match.
+- Evidence:
+  - tsc 0;
+  - the expedition and shift tests: 114 passed, including the new m2.test.ts (16) and the ultimate tests (5);
+  - `EXPEDITION_SIM=1 EXPEDITION_SIM_SEEDS=200`;
+  - full vitest: 4782 passed, 0 failed.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-014.md).
