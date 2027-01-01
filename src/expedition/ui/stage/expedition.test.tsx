@@ -143,7 +143,7 @@ describe('the trip report', () => {
     expect(host.querySelector('[data-no-clear]')!.textContent).toMatch(/clear reward stays on the road/);
     expect(host.querySelector('[data-expire]')!.textContent).toContain('Opening Thunder');
     expect(host.querySelector('[data-inspect]')).toBeNull();
-    expect(host.querySelector('[data-gear]')!.textContent).toBe(String(home.earned.gear.length)); // the engine records gear (one per guardian)
+    expect(host.querySelector('[data-gear]')!.textContent).toBe(String((home.earned.gear ?? []).length)); // the engine records gear (one per guardian)
     // a full trip (cleared or fell): its headline and mastery row agree with the banked profile
     const { s: full } = playTrip(start('warden', 'full'));
     render(<TripReport state={full} before={before} onAnother={() => {}} onPrep={() => {}} onInspect={() => {}} />);

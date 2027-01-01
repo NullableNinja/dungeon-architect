@@ -16,7 +16,7 @@
  * Auto's own choices are H1's `autoStep` (src/expedition/engine/auto.ts); the shell only decides when it may act.
  * Speed changes only the waits, never the sequence.
  */
-import { EXPEDITION_PROFILE_KEY, TRIP_KEY, deserializeTrip, newExpeditionProfile, profilePool, serializeTrip, settleTrip, type ExpeditionProfile } from '../../../expedition/engine/save';
+import { EXPEDITION_PROFILE_KEY, TRIP_KEY, profilePool, readExpeditionProfile, readTrip, serializeTrip, settleTrip, type ExpeditionProfile } from '../../../expedition/engine/save';
 import { autoStep } from '../../../expedition/engine/auto';
 import { choose, fight, leave, newTrip, pick, reroll, resolve, roll } from '../../../expedition/engine/trip';
 import type { TravelerDef, TripCombatPort, TripState } from '../../../expedition/engine/types';
@@ -60,25 +60,18 @@ export function tripWaitMs(s: TripState, speed: Speed): number {
 }
 
 // ---------------------------------------------------------------- saves
-export const loadTrip = (kv: KV): TripState | null => deserializeTrip(kv.getItem(TRIP_KEY));
-/** The trip to resume; `failed` when a save was there but can't be read back (the shell shows prep with a note). */
+export const loadTrip = (kv: KV): TripState | null => readTrip(kv.getItem(TRIP_KEY)).state;
+/** The trip to resume, read through the engine's checks (H1's `readTrip`: never throws); `failed` when a save was there
+ *  but can't be resumed (corrupt, a newer version, a destination that is gone, a bad shape): prep shows a note. */
 export function resumeTrip(kv: KV): { state: TripState | null; failed?: true } {
-  const text = kv.getItem(TRIP_KEY), state = deserializeTrip(text);
-  return state || !text ? { state } : { state: null, failed: true };
+  const r = readTrip(kv.getItem(TRIP_KEY));
+  return r.state || !r.failure || r.failure === 'empty' ? { state: r.state } : { state: null, failed: true };
 }
 export const saveTrip = (kv: KV, s: TripState): void => kv.setItem(TRIP_KEY, serializeTrip(s));
 export const clearTrip = (kv: KV): void => kv.removeItem(TRIP_KEY);
 
-const num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
-/** The banked profile, or a new one for anything unreadable (bad mastery entries dropped). */
-export function loadExpeditionProfile(kv: KV): ExpeditionProfile {
-  try {
-    const p = JSON.parse(kv.getItem(EXPEDITION_PROFILE_KEY) ?? 'null');
-    if (!p || p.v !== 1 || !num(p.gold) || typeof p.mastery !== 'object' || !Array.isArray(p.settled)) return newExpeditionProfile();
-    const mastery = Object.fromEntries(Object.entries(p.mastery as Record<string, unknown>).filter(([, v]) => num(v) && v >= 0)) as Record<string, number>;
-    return { ...newExpeditionProfile(), ...p, mastery };
-  } catch { return newExpeditionProfile(); }
-}
+/** The banked profile, checked (H1's `readExpeditionProfile`: a new one for anything unreadable). */
+export const loadExpeditionProfile = (kv: KV): ExpeditionProfile => readExpeditionProfile(kv.getItem(EXPEDITION_PROFILE_KEY));
 export const saveExpeditionProfile = (kv: KV, p: ExpeditionProfile): void => kv.setItem(EXPEDITION_PROFILE_KEY, JSON.stringify(p));
 /** Bank a finished trip once (settleTrip is idempotent by trip id); returns the profile to show. */
 export function bankTrip(kv: KV, s: TripState): ExpeditionProfile {

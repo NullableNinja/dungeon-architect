@@ -86,6 +86,8 @@ describe('the job ultimates', () => {
       expect(u.length, job).toBeGreaterThan(0);
       expect(u[0]!.gift?.id).toBe(ULTIMATES[job]!.id);
       expect(u[0]!.actor).toBe('hero-1');
+      expect(u[0]!.ultimate).toMatchObject({ job, name: ULTIMATES[job]!.name });
+      expect(u.slice(1).every(e => !e.ultimate || f.stage.events[e.i - 1]!.special !== 'ultimate')).toBe(true);
       const k = f.stage.events.indexOf(u[0]!);
       expect(f.stage.events[k]!.energy![0]).toBe(0);
       expect(f.stage.events[k - 1]!.energy![0]).toBe(100);
