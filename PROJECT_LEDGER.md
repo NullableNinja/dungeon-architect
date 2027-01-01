@@ -16283,3 +16283,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-v1-i1-084 — I1: rounds 78b and 79, fixes only: S2 s2-083 (by path), E6 e6-054 (the three live intro fixes) and S2 s2-084 (cherry-picked)
 - Date: 2027-01-01 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead and DEMO-1 (no publish without the lead's word). [Work log](worklogs/claude/20270101-claude-v1-i1-084.md).
 - Gates, round 79: tsc 0; vitest 4,672 passed, 0 failed; e2e 393/393; a11y ×3 63/63; raid tap specs ×3 45/45. Entry JS 564,655 (+161); all CSS 152,155 / 156,000.
+
+<!-- change: 20270101-claude-demo1-125 -->
+### 20270101-claude-demo1-125 — v0.36.14 final: demo1-124 + I1 round 79 (c5d5306b: E6 e6-054 intro fixes, S2 s2-084 plate tap-through)
+- Date: 2027-01-01 UTC. Actor: Claude (DEMO-1). The final v0.36.14 content (the lead); later fixes go to v0.36.15. Pushed to claude/v1-demo only; nothing is published until Tommy's word.
+- Merged I1 c5d5306b onto 0e49e7d0. The conflict was in the ledger alone: every parent block identical, no file deleted. The version stays 0.36.14.
+- Evidence: [Work log](worklogs/claude/20270101-claude-demo1-125.md).
+
