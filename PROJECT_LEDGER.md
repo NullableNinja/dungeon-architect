@@ -15802,6 +15802,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Expand (B46):** expand.css is one row per level, with no mid-word breaks. CSS is net smaller.
 - **Tests:** new k1-toast-lane (unit) and k1-expand-layout (e2e); k1-raid-toast and s2-modal-lane updated. All fail on the old code.
 - **Gates:** tsc 0; vitest 4618 passed, 0 failed; live e2e green after the ticker fix; preview 12/12. [Work log](worklogs/claude/20261228-claude-v1-k1-085.md).
+
 <!-- change: 20261228-claude-v1-s5-087 -->
 ### 20261228-claude-v1-s5-087 — S5 with S7 (docs/96): under raidCalm the ticker is one compact line in S7's status-band slot (the floor line too); never in the column over the board
 - Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Pairs with S7's -092. v10-navigation:335 waits briefly for the raid screen (a load flake).
@@ -15880,6 +15881,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v03611-live-001 — v0.36.11 verified live
 - Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.11 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 956fe2dc (bundle index-CnGlY9xu.js) after 100 s. Live phone smoke: 135 passed .
+
 <!-- change: 20261228-claude-h1-056 -->
 ### 20261228-claude-h1-056 — The free-common floor is the best free common right now, probed without hiring (S3's s3-068)
 - Date: 2026-12-28 UTC. Actor: Claude (H1), on S3's two findings after h1-053. The lead kept the rule: "a star beats the best monster you could get free right now".
@@ -15925,6 +15927,20 @@ Each commit must include at least one new change marker. Include date/time with 
   - s3-bring-stars, h1-post-clear and h1-ready-next 25/25;
   - tsc 0; vitest 4620 passed, 0 failed; LONG_GUARDS 62/62; G3 default and Q2_BEST_FORWARD with flatHires on, 4 passed and 1 todo each; e2e 330 passed, 9 skipped, 0 failed.
   - [Work log](worklogs/claude/20261228-claude-h1-057.md).
+<!-- change: 20261228-claude-v1-q2-090 -->
+### 20261228-claude-v1-q2-090 — Q2: LONG under the adopted design: 7 files green in both economies; 3 files timed out (full crews ~5× slower), rerunning with longer timeouts
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-090.md).
+
+<!-- change: 20261228-claude-v1-q2-091 -->
+### 20261228-claude-v1-q2-091 — Q2: sim speed fix for full crews: O(n²) loops removed (gear hand-out, career effects, junk sell, station, unchanged posts skipped); byte-identical drives; best-forward −43%, roaming −25%
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-091.md).
+
+<!-- change: 20261228-claude-v1-q2-092 -->
+### 20261228-claude-v1-q2-092 — Q2: seatPosts skips unchanged posts (65564051, behaviour-identical); ledger record for that commit, which the guard failed (pipe hid the exit code)
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-092.md).
 
 <!-- change: 20261228-claude-v1-i1-080 -->
 ### 20261228-claude-v1-i1-080 — I1: v1-build 7c4edcbc (v0.36.11, with S2's s2-069 placeStyle fix) and H1 b3be20be merged
@@ -15932,6 +15948,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - dungeonsfirst.css keeps v1-ui's settled rules; s3-bring-stars takes H1's (refill hook registered). Entry JS 563,625 (+81).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,652 passed, 0 failed; e2e 380 passed, 1 failed (raid-room:81, S2's, 1 in 5 alone, reported); a11y ×3 63 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-080.md).
 
+<!-- change: 20261228-claude-demo1-118 -->
+### 20261228-claude-demo1-118 — v0.36.13 candidate: 6d286fe8 (v0.36.12) + I1 round 75 (07840dae); version 0.36.13
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1).
+- Merged I1 round 75 (claude/v1-ui 07840dae, which carries v0.36.11 and H1 b3be20be) onto v0.36.12. Ledger conflict only, both sides kept. Ledger ids of both parents present. divisions.css is removed by S5 75951c5d on purpose and has no references.
+- Version 0.36.12 → 0.36.13. S2 5d149fb2 is held until S2 confirms the plate hit-test.
+- Evidence: [Work log](worklogs/claude/20261228-claude-demo1-118.md).
 <!-- change: 20261227-claude-v1-q2-074 -->
 ### 20261227-claude-v1-q2-074 — Q2: v0.36.1 demo-set gate config (tools/sim/vitest.demo.config.ts, Q2_DEMO=1); runs on claude/v1-demo 970ae882 in progress
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On a35ba21a.
@@ -16012,21 +16034,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date/Actor: 2026-12-28 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261228-claude-v1-q2-089.md).
 
-<!-- change: 20261228-claude-v1-q2-090 -->
-### 20261228-claude-v1-q2-090 — Q2: LONG under the adopted design: 7 files green in both economies; 3 files timed out (full crews ~5× slower), rerunning with longer timeouts
-- Date/Actor: 2026-12-28 UTC, Claude (Q2).
-- [Work log](worklogs/claude/20261228-claude-v1-q2-090.md).
-
-<!-- change: 20261228-claude-v1-q2-091 -->
-### 20261228-claude-v1-q2-091 — Q2: sim speed fix for full crews: O(n²) loops removed (gear hand-out, career effects, junk sell, station, unchanged posts skipped); byte-identical drives; best-forward −43%, roaming −25%
-- Date/Actor: 2026-12-28 UTC, Claude (Q2).
-- [Work log](worklogs/claude/20261228-claude-v1-q2-091.md).
-
-<!-- change: 20261228-claude-v1-q2-092 -->
-### 20261228-claude-v1-q2-092 — Q2: seatPosts skips unchanged posts (65564051, behaviour-identical); ledger record for that commit, which the guard failed (pipe hid the exit code)
-- Date/Actor: 2026-12-28 UTC, Claude (Q2).
-- [Work log](worklogs/claude/20261228-claude-v1-q2-092.md).
-
 <!-- change: 20261228-claude-v1-s2-070 -->
 ### 20261228-claude-v1-s2-070 — S2 (Q3's calm-gate rerun residuals): Red Tape tags kept clear of the Whole-board button; identical tags say "one more" / "one less"; Keep checked present; I1's board-spec load flakes hardened
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's order (Q3's residuals first). [Work log](worklogs/claude/20261228-claude-v1-s2-070.md).
@@ -16036,6 +16043,22 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - marcus.ts takes Q2's side with H1's seedBuildings. Entry JS 564,124 (+499).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,654 passed, 0 failed on the second run (first run 1 v10-navigation load flake); e2e 380 passed, 1 failed (s2-taps-clear); a11y ×3 63 passed. raid-room:81 is still intermittent under load (3 in 5 right after a11y, 0 in 30 after), reported to S2. [Work log](worklogs/claude/20261228-claude-v1-i1-081.md).
+<!-- change: 20261228-claude-v03612-live-001 -->
+### 20261228-claude-v03612-live-001 — v0.36.12 verified live
+- Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.12 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 20f3ec4a (bundle index-Vdq4ixae.js) after 90 s. Live phone smoke: 135 passed .
+
+<!-- change: 20261228-claude-demo1-119 -->
+### 20261228-claude-demo1-119 — v0.36.13: demo1-118 + I1 round 76 (ff614c9b: S2 5d149fb2 s2-070, Q2 edc409db) + v0.36.12 live record (b2d53a31)
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1).
+- Merged I1 round 76 and the release branch b2d53a31 onto demo1-118. Ledger-only conflicts: both sides kept, duplicates dropped, every parent block identical. No parent file deleted. Version stays 0.36.13.
+- Evidence: [Work log](worklogs/claude/20261228-claude-demo1-119.md).
+
+
+<!-- change: 20261228-claude-v03613-live-001 -->
+### 20261228-claude-v03613-live-001 — v0.36.13 verified live
+- Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.13 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 8629a7e4 (bundle index-C8s1mRTX.js) after 80 s. Live phone smoke: 135 passed .
 
 <!-- change: 20261228-claude-v1-town-093 -->
 ### 20261228-claude-v1-town-093 — level names on the Town cards; the calm band's one-line ticker card (after v1-ui round 75)
@@ -16127,6 +16150,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Rounds 77 (47a177d0), 77b (1324def8, not released: s2-071's tap regression) and the redesignC landing (9aa4ac98) are recorded there too.
 - s2-079 was cherry-picked with -x because it sits on top of S2's redesign C commits s2-077 and s2-078; the lead stopped redesign C (the Foldhaven direction). S6 7af8e07a is held pending the lead's ruling. The allCss raise to 164,000 was for redesign C and is not applied.
 - Gates: tsc 0; vitest 4,660 passed, 0 failed; dungeons-first:153 ×10 30/30; e2e 382 passed, 0 failed; a11y ×3 63/63, then raid-room:81 and taps-clear 27/27. Entry JS 564,514; all CSS 152,139 / 156,000.
+
+<!-- change: 20270101-claude-demo1-122 -->
+### 20270101-claude-demo1-122 — v0.36.14: v0.36.13 + I1 round 77c (77059865: S2 s2-076/079, K1 k1-086, H1 h1-058); bug fixes only; version 0.36.14
+- Date: 2027-01-01 UTC. Actor: Claude (DEMO-1). The live v0.36 game is frozen to bug fixes (the lead, with Tommy's approval). Nothing is published without the lead's word.
+- Fast-forwarded the v0.36.13 live record (12d40257) and merged I1 round 77c. The conflict was in the ledger alone: both sides kept, every parent block identical, no parent file deleted. No redesign C code beyond the inert `redesignC: P` line; flatHires stays P.
+- Version 0.36.13 → 0.36.14.
+- Evidence: [Work log](worklogs/claude/20270101-claude-demo1-122.md).
 
 <!-- change: 20261228-claude-s6-059 -->
 ### 20261228-claude-s6-059 — S6: A to Z places say where they really are; Replay and the preview places get rows (audit A35, M-01; K1's places.ts, Q3's routes.ts)
@@ -16220,9 +16250,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-01 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead and DEMO-1 (no publish without the lead's word). [Work log](worklogs/claude/20270101-claude-v1-i1-083.md).
 - Gates: tsc 0; vitest 4,670 passed, 0 failed; e2e 387/387, plus 68 passed and 1 skipped on the raid and board specs with s2-081; a11y ×3 63/63, then raid-room:81 and taps-clear 27/27. Entry JS 564,500; all CSS 152,149 / 156,000.
 
+<!-- change: 20270101-claude-demo1-123 -->
+### 20270101-claude-demo1-123 — v0.36.14 rebuilt: demo1-122 + I1 round 78 (cb40ae2c: S6 A–Z and search fixes, S2 s2-080/081); fixes only
+- Date: 2027-01-01 UTC. Actor: Claude (DEMO-1). Pushed to claude/v1-demo only. Nothing is published until Tommy's word (the lead).
+- Merged I1 round 78 onto 27da0709. The conflict was in the ledger alone: every parent block identical, no file deleted. The version stays 0.36.14.
+- Evidence: [Work log](worklogs/claude/20270101-claude-demo1-123.md).
+
 <!-- change: 20270101-claude-v1-s2-083 -->
 ### 20270101-claude-v1-s2-083 — S2 (raid hit order, follow-up to s2-081): the raid's quiet tiles (box with no button) take no taps either; s2-stop-hits counts only covers inside the board (Q3's criterion); M1 board tags carry `data-branch` for K1's shift e2e
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-v1-s2-083.md).
+
+<!-- change: 20270101-claude-demo1-124 -->
+### 20270101-claude-demo1-124 — v0.36.14 refreshed: demo1-123 + I1 9bf5cc0f (S2 s2-083: the raid's quiet tiles take no taps); fixes only
+- Date: 2027-01-01 UTC. Actor: Claude (DEMO-1). Pushed to claude/v1-demo only. Nothing is published until Tommy's word.
+- Merged I1 9bf5cc0f onto e33e8489. The conflict was in the ledger alone: every parent block identical, no file deleted. The version stays 0.36.14.
+- Evidence: [Work log](worklogs/claude/20270101-claude-demo1-124.md).
 
 <!-- change: 20270101-claude-v1-e6-054 -->
 ### 20270101-claude-v1-e6-054 — three live walkthrough fixes from e6-053 (fix-only, on v1-ui cb40ae2c)
@@ -16250,3 +16292,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-v1-i1-085 — I1: round 80, the first v0.36.15 fix: S2 s2-085 (the raid floor and moving plates take no taps), cherry-picked onto the frozen v0.36.14 content c5d5306b
 - Date: 2027-01-01 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead and DEMO-1 (no publish without the lead's word). [Work log](worklogs/claude/20270101-claude-v1-i1-085.md).
 - Gates: tsc 0; vitest 4,672 passed, 0 failed; e2e 393/393; a11y ×3 63/63; raid tap specs ×3 45/45. Entry JS 564,680; all CSS 152,158 / 156,000.
+
+<!-- change: 20270101-claude-demo1-125 -->
+### 20270101-claude-demo1-125 — v0.36.14 final: demo1-124 + I1 round 79 (c5d5306b: E6 e6-054 intro fixes, S2 s2-084 plate tap-through)
+- Date: 2027-01-01 UTC. Actor: Claude (DEMO-1). The final v0.36.14 content (the lead); later fixes go to v0.36.15. Pushed to claude/v1-demo only; nothing is published until Tommy's word.
+- Merged I1 c5d5306b onto 0e49e7d0. The conflict was in the ledger alone: every parent block identical, no file deleted. The version stays 0.36.14.
+- Evidence: [Work log](worklogs/claude/20270101-claude-demo1-125.md).
+
+
+<!-- change: 20270101-claude-v03614-live-001 -->
+### 20270101-claude-v03614-live-001 — v0.36.14 verified live
+- Date: 2027-01-01 (America/Chicago); actor: Claude; task: V0.36.14 release verification, branch claude/focused-ptolemy-0g8hln. Tommy approved this release.
+- GitHub Pages served gh-pages a0f42922 (bundle index-BWg0qooi.js) after 70 s. Live phone smoke: 134 passed, 1 failed then passed on retry (raid-room:53 small740, the known flaky whole-board tap). gh-pages shift/ (M1 preview) kept.
