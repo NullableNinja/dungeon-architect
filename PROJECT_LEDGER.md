@@ -16153,3 +16153,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-01 UTC. Actor: Claude (S5). Base: claude/fh-shift 29e55b07. Captures at 320, 390 and 430.
 - vitest src/shift 14/14; no type errors in src/shift/ui (the base's 18 engine errors reported). [Work log](worklogs/claude/20270101-claude-fh-s5-001.md).
 
+<!-- change: 20270101-claude-fh-s5-002 -->
+### 20270101-claude-fh-s5-002 — S5, M1: offer cards read the engine's MUTATION_RULES (no local table)
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest src/shift 14/14. [Work log](worklogs/claude/20270101-claude-fh-s5-002.md).
+

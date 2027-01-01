@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { choose, fight, newShift, pick, resolve, roll } from '../../engine/shift';
 import { newProfile, settle } from '../../engine/save';
 import type { CombatPort, CrewMember, ShiftState } from '../../engine/types';
-import { BattleStage, OfferCards, ShiftReport, campCards, mutationCard, reportRows, stageAt, type StageBattle } from './index';
+import { BattleStage, MUTATION_RULES, OfferCards, ShiftReport, campCards, mutationCard, reportRows, stageAt, type StageBattle } from './index';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null, host: HTMLElement;
@@ -82,11 +82,13 @@ describe('the battle stage', () => {
 
 describe('the offer cards', () => {
   const crew: CrewMember[] = CREW.map((c, i) => ({ ...c, hp: i === 0 ? 50 : c.maxHp, energy: 0, ...(i === 2 ? { down: true, hp: 0 } : {}) }));
-  it('each mutation states what it does for this crew', () => {
-    expect(mutationCard('thickhide', crew).forCrew).toMatch(/: 120 → 144 max HP; the whole crew gains 42 HP\.$/); // the fallen slime gains nothing
-    expect(mutationCard('regrow', crew).forCrew).toMatch(/regrows ~6 HP a turn\.$/);
-    expect(mutationCard('frenzy', crew).forCrew).toBe('1 of your crew is under half HP right now.');
-    expect(mutationCard('livewire', crew).rule).toBe('Attacks shock; 10% chance to stun.');
+  it('each mutation states what it does for this crew, with the engine table\'s numbers', () => {
+    expect(mutationCard('thickhide', crew).rule).toBe(MUTATION_RULES.thickhide.text);
+    expect(mutationCard('thickhide', crew).forCrew).toMatch(/behind a 24 HP shield; 42 across the crew\.$/); // 20% of 120 and of 90; the fallen slime gets none
+    expect(mutationCard('regrow', crew).forCrew).toMatch(/regrows ~7 HP a round\.$/); // 6% of 120
+    expect(mutationCard('frenzy', crew).forCrew).toBe("About 1 in 4 of your crew's attacks lands twice.");
+    expect(mutationCard('livewire', crew).forCrew).toBe('2 monsters open every fight with +40 energy.');
+    expect(mutationCard('siphon', crew).forCrew).toMatch(/\(50\/120 HP\) heals 22% of every hit it lands, starting now\.$/);
   });
   it('the camp: the recruit with its level and HP, and rest with what it restores and who it revives', () => {
     const cards = campCards({ kind: 'camp', options: ['recruit', 'rest'], recruit: 'goblin_shaman' }, crew);

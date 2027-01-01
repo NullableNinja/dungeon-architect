@@ -1,21 +1,15 @@
 /**
  * S5, M1: the words on offer cards. Each card says what the pick does *for this crew* (the PoC Hero gifts' strength).
- * MUTATION_RULES is PROVISIONAL: replace it with the numbers the engine maps into BattleMods (H1 / the lead) when they
- * are exported; until then these are the values the copy quotes.
+ * The rule and its number come from the engine's MUTATION_RULES (engine/mutations.ts: the same table the combat adapter
+ * maps into BattleMods), so a card never quotes a number the fight does not use.
  */
 import { classText, monsterText } from '../../../v04/engine/content';
 import { CLASS_IDS, MONSTER_IDS, type ClassId, type MonsterId } from '../../../v04/engine/types';
 import type { CrewMember, MutationId, Offer } from '../../engine/types';
+import { MUTATION_RULES } from '../../engine/mutations';
 import { TUNING } from '../../engine/shift';
 
-export const MUTATION_RULES: Record<MutationId, { name: string; pct: number }> = {
-  siphon: { name: 'Siphon', pct: 15 },        // the attacker heals pct% of the damage it deals
-  retaliate: { name: 'Retaliate', pct: 20 },  // pct% of damage taken is dealt back to the attacker
-  livewire: { name: 'Live wire', pct: 10 },   // attacks shock; pct% chance to stun
-  thickhide: { name: 'Thick hide', pct: 20 }, // +pct% max HP for the shift
-  frenzy: { name: 'Frenzy', pct: 25 },        // +pct% speed while under half HP
-  regrow: { name: 'Regrow', pct: 5 },         // heal pct% max HP at the start of each turn
-};
+export { MUTATION_RULES };
 
 const isMonster = (k: string): k is MonsterId => (MONSTER_IDS as readonly string[]).includes(k);
 const isClass = (k: string): k is ClassId => (CLASS_IDS as readonly string[]).includes(k);
@@ -29,20 +23,19 @@ export interface OfferCardText { key: string; title: string; rule: string; forCr
 const fighting = (crew: CrewMember[]) => crew.filter(c => !c.down);
 const pctOf = (n: number, pct: number) => Math.max(1, Math.round((n * pct) / 100));
 
-/** One card's words for a mutation, against the crew as it stands. */
+/** One card's words for a mutation, against the crew as it stands (the rule's text, then what its value means here). */
 export function mutationCard(id: MutationId, crew: CrewMember[]): OfferCardText {
-  const r = MUTATION_RULES[id], cmd = crew[0], live = fighting(crew), n = live.length;
-  const cmdName = cmd ? kindName(cmd.kind) : 'commander';
-  const lines: Record<MutationId, () => [string, string]> = {
-    siphon: () => [`Every hit heals the attacker ${r.pct}% of the damage.`, `Your ${cmdName} (${cmd?.hp ?? 0}/${cmd?.maxHp ?? 0} HP) heals a share of every hit it lands${cmd && cmd.hp < cmd.maxHp ? ', starting now' : ''}.`],
-    retaliate: () => [`${r.pct}% of damage taken hits back at the attacker.`, `${n} of your crew reflect hits; your ${cmdName} soaks the most.`],
-    livewire: () => [`Attacks shock; ${r.pct}% chance to stun.`, `${n} attacker${n === 1 ? '' : 's'} on your side: about one stun every ${Math.max(1, Math.round(100 / r.pct / Math.max(1, n)))} rounds.`],
-    thickhide: () => [`+${r.pct}% max HP for this shift.`, `Your ${cmdName}: ${cmd?.maxHp ?? 0} → ${Math.round((cmd?.maxHp ?? 0) * (1 + r.pct / 100))} max HP; the whole crew gains ${live.reduce((t, c) => t + pctOf(c.maxHp, r.pct), 0)} HP.`],
-    frenzy: () => [`+${r.pct}% speed while under half HP.`, (() => { const low = live.filter(c => c.hp < c.maxHp / 2).length; return low ? `${low} of your crew ${low === 1 ? 'is' : 'are'} under half HP right now.` : 'Nobody is under half HP yet: it kicks in as fights wear on.'; })()],
-    regrow: () => [`Heal ${r.pct}% max HP at the start of each turn.`, `Your ${cmdName} regrows ~${pctOf(cmd?.maxHp ?? 0, r.pct)} HP a turn.`],
+  const r = MUTATION_RULES[id], v = r.value, cmd = crew[0], live = fighting(crew), n = live.length;
+  const cmdName = cmd ? kindName(cmd.kind) : 'commander', cmdMax = cmd?.maxHp ?? 0;
+  const forCrew: Record<typeof r.mod, () => string> = {
+    lifesteal: () => `Your ${cmdName} (${cmd?.hp ?? 0}/${cmdMax} HP) heals ${v}% of every hit it lands${cmd && cmd.hp < cmdMax ? ', starting now' : ''}.`,
+    thorns: () => `${n} of your crew hit back for ${v}% of what they take; your ${cmdName} (${cmdMax} HP) soaks the most.`,
+    startEnergy: () => `${n} monster${n === 1 ? '' : 's'} open${n === 1 ? 's' : ''} every fight with +${v} energy.`,
+    shieldStart: () => `Your ${cmdName} starts each fight behind a ${pctOf(cmdMax, v)} HP shield; ${live.reduce((t, c) => t + pctOf(c.maxHp, v), 0)} across the crew.`,
+    doubleStrike: () => `About 1 in ${Math.max(1, Math.round(100 / Math.max(1, v)))} of your crew's attacks lands twice.`,
+    regenPct: () => `Your ${cmdName} regrows ~${pctOf(cmdMax, v)} HP a round.`,
   };
-  const [rule, forCrew] = lines[id]();
-  return { key: id, title: r.name, rule, forCrew, tag: 'Lasts this shift' };
+  return { key: id, title: r.name, rule: r.text, forCrew: forCrew[r.mod](), tag: 'Lasts this shift' };
 }
 
 /** The camp's cards: a temporary ally, or rest (heal and revive). */

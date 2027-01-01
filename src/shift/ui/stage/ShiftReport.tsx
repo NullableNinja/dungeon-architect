@@ -6,7 +6,8 @@
 import { board } from '../../engine/shift';
 import { levelFromXp, type ShiftProfile } from '../../engine/save';
 import type { ShiftState } from '../../engine/types';
-import { MUTATION_RULES, kindName } from './copy';
+import { MUTATION_RULES } from '../../engine/mutations';
+import { kindName } from './copy';
 import './stage.css';
 
 export interface ReportRow { kind: string; name: string; xp: number; from: number; to: number }
