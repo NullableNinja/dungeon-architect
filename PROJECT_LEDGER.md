@@ -16162,3 +16162,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-003 -->
 ### 20270101-claude-fh-k1-003 — M1 shell: one name source, the acceptance e2e, the crew strip at one row of three
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/names.ts` is the one display-name source (production content) for the shell and S5's stage; `acceptance.shift.mjs` runs the lead's scenario (Fork · 38% HP, reload identical, 3 steps, resolve once, the report pays once) at 320/390/430; the crew strip caps at three with temps as chips; `cd tests/e2e && npm run shift`. [Work log](worklogs/claude/20270101-claude-fh-k1-003.md).
+
+<!-- change: 20270101-claude-fh-k1-004 -->
+### 20270101-claude-fh-k1-004 — M1 shell: one HP scale (prep uses production HP)
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `crewFor` and the Test Lab crew take maxHp from `crewMaxHp(kind, level)` (src/shift/combat.ts) instead of 60 + 12 per level. [Work log](worklogs/claude/20270101-claude-fh-k1-004.md).

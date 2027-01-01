@@ -1,11 +1,12 @@
 /**
  * K1, M1 shell: the prep screen's starter roster. Production monster kinds (their puppets and art come with S5's stage);
- * each one's level comes from the XP it has banked in the profile (`levelFromXp`). Max HP follows the engine's own rule
- * for a recruit (60 + 12 per level), so a crew member and a camp recruit of one level are equal.
+ * each one's level comes from the XP it has banked in the profile (`levelFromXp`). Max HP is production HP
+ * (`crewMaxHp(kind, level)`, src/shift/combat.ts): one HP scale for the strip, cards, stage, report and camp recruits.
  */
 import { levelFromXp, type ShiftProfile } from '../engine/save';
 import type { CrewMember } from '../engine/types';
 import { kindName } from './names';
+import { crewMaxHp } from '../combat';
 
 export interface StarterMonster { kind: string; name: string; role: string }
 const ROLES: readonly (readonly [string, string])[] = [
@@ -16,7 +17,6 @@ const ROLES: readonly (readonly [string, string])[] = [
 export const STARTERS: readonly StarterMonster[] = ROLES.map(([kind, role]) => ({ kind, name: kindName(kind), role }));
 export const starter = (kind: string): StarterMonster => STARTERS.find(s => s.kind === kind) ?? { kind, name: kindName(kind), role: '' };
 export const levelOf = (p: ShiftProfile, kind: string): number => levelFromXp(p.xp[kind] ?? 0);
-export const maxHpAt = (level: number): number => 60 + level * 12;
 /** XP banked toward the next level (for the prep card's bar): [have, need] within the current level. */
 export function xpToNext(p: ShiftProfile, kind: string): [number, number] {
   const xp = p.xp[kind] ?? 0, l = levelFromXp(xp);
@@ -25,5 +25,5 @@ export function xpToNext(p: ShiftProfile, kind: string): [number, number] {
 }
 /** The crew a shift starts with: the commander first, then the companions, at their banked levels. */
 export function crewFor(p: ShiftProfile, commander: string, companions: readonly string[]): Omit<CrewMember, 'hp' | 'energy'>[] {
-  return [commander, ...companions].map((kind, i) => { const level = levelOf(p, kind); return { id: `c${i}`, kind, level, maxHp: maxHpAt(level) }; });
+  return [commander, ...companions].map((kind, i) => { const level = levelOf(p, kind); return { id: `c${i}`, kind, level, maxHp: crewMaxHp(kind, level) }; });
 }
