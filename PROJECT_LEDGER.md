@@ -16370,3 +16370,29 @@ Each commit must include at least one new change marker. Include date/time with 
     - Combat: determinism and sides, the gift→rules mapping, stats, the in-battle resurrection with energy 0, the gift tags, the engine driving the port.
   - Full vitest 4722 passed, 0 failed; tsc 0.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-006.md).
+
+<!-- change: 20270101-claude-fh-h1-007 -->
+### 20270101-claude-fh-h1-007 — M1: the between-shifts progression sim (banking, levels from XP, the next prep), as a second table in `npm run sim:shift`
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask. On claude/v1-h1, for the lead's cherry-pick. Touches src/shift/sim only; no tuning changed.
+- src/shift/sim/report.ts:
+  - `playShiftWith(seed, crew)`, which `playShift` now calls;
+  - `crewFromProfile` (the starter crew at the levels a profile has banked, via `levelFromXp`, as prep's crewFor does);
+  - `playCampaign(seed, shifts)`: play on Auto, settle, level up, next prep;
+  - `campaignTable(players, shifts)`: the first-clear distribution, then by shift number the clear rate, laps won, Gold and ore banked, and levels.
+- src/shift/sim/report.test.ts prints it as the second table; SHIFT_SIM_PLAYERS and SHIFT_SIM_SHIFTS are optional.
+- Result at today's tuning (100 players × 20 shifts, level 1 start):
+  - median first clear: shift 1 (97% by shift 2);
+  - cleared: shift 1 58%, shift 2 96%, shift 3 on 100%;
+  - levels after 5 / 10 / 20 shifts: 7.9 / 11.1 / 16.0;
+  - about 600 Gold and 9 ore banked per shift, flat.
+- Against the lead's target (first clear in shifts 2–4, shift 10 clearly easier): XP is too fast, and "first clear in 2–4" conflicts with the single-shift band (level-1 lap 5 around 60%), since a fresh crew already clears about 58% of shifts.
+- Proposal, not applied: halve XP (xpRaid 1, xpInvasion 3 + lap) and bossMult 2.2.
+  - First clear by shift 2: 59%; by shift 4: 100%.
+  - Shifts 1 / 2 / 3: 18% / 58% / 87%; shift 10: 100%.
+  - Levels after 5 / 10 / 20: 5.8 / 8.0 / 11.8.
+  - A fresh crew's single-shift clear drops to about 18%.
+  - Shift 10 onward is trivial on the one M1 board either way; Gold and ore don't scale with level.
+- Evidence:
+  - vitest src/shift 37 passed, 1 skipped; tsc 0.
+  - Variant tables in the work log.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-007.md).
