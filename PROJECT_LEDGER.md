@@ -16871,3 +16871,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-014 -->
 ### 20270101-claude-fh-s2-014 — S2 (M4 groundwork): the Adventurer's Guild scene's party formation, dispatch card and tactics rules (`src/guild/ui/*`), on a typed stub until H1's Guild engine
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-014.md).
+
+<!-- change: 20270101-claude-fh-s2-015 -->
+### 20270101-claude-fh-s2-015 — S2 (M2 road): the trip adapter reads both engine fork shapes (fh-h1-014 `paths`; fh-h1-016 `at`/`stepsLeft`/`landings`/`pathA`/`kinds`)
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-015.md).
