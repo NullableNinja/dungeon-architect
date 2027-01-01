@@ -16694,3 +16694,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-006 -->
 ### 20270101-claude-fh-k1-006 — M1 hosting: the shift carries only the art it can show (61 MB → 6.3 MB)
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `shiftArt.test.tsx` lists the 359 files the shift can render (`shiftArt.json`, drift fails); the shift config's `shift-art-only` plugin narrows the production art globs to them (shift build only; live untouched); `pages.shift.mjs` guards the size (under 10 MB) and fails on any placeholder during play. [Work log](worklogs/claude/20270101-claude-fh-k1-006.md).
+
+<!-- change: 20270101-claude-v1-q2-104 -->
+### 20270101-claude-v1-q2-104 — Q2: pacing guards run through H1's engine wall clock (engine-pacing.test.ts); no drift
+- Date/Actor: 2027-01-01 UTC, Claude (stream Q2, balance and replay).
+- The simulated player can now act through a `Driver` (default: the economy, behaviour-identical). The new test drives H1's engine: each tap, level and supervisor through `tap`/`buy`/`hire` at a game time in ms, time only by `settle`, each restart by `restart`.
+- Through the engine: runs 73 → 61 → 54 → 48 → 45 → 32 → 26 → 23 min (first 45–90, all ≥ 20, each faster); runs, offers, events and end states equal the economy's exactly. 8 h away at run 1's restart pays 49.4B (×15.37 the run's 3.21B), equal to `advance` over 8 h; 24 h away counts 8 h.
+- [Work log](worklogs/claude/20270101-claude-v1-q2-104.md).
