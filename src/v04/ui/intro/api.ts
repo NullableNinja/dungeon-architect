@@ -42,6 +42,8 @@ export const INTRO_ALIASES: Partial<Record<CoachTarget, readonly CoachTarget[]>>
 export const ROOM_SELECTORS: Partial<Record<CoachTarget, readonly string[]>> = {
   'mixer-recruit': ['[data-mixer] #mx-recruit [data-candidate] .v4-buy:not([disabled])', '[data-mixer] #mx-recruit [data-candidate]'], // the Hire button first (tapping only the card hired nobody)
   screen: ['body'], // docs/95: a pop-up that may show on any screen
+  fork: ['[data-board] button.fork-option'], // S7's calm raid: the fork is chosen on the board's tiles (no fork bar)
+  'card-offer': ['[data-calm-cards] [data-calm-card]'], // S7's calm card row (docs/96); the classic overlay carries introTarget('card-offer')
   'win-banner': ['[data-win-banner]'], // S5's quiet-win banner
   'room-fill': ['.v6-staff-picker .v6-picker-head .v4-secondary:not([disabled])'], // ManageDrawer (no hook of its own)
   'room-save': ['.v6-staff-picker > .v4-primary:not([disabled])'], // a direct child (the "Move X here" button sits in .ux2-move)
