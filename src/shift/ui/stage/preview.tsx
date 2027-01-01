@@ -46,6 +46,6 @@ const view = new URLSearchParams(location.search).get('view') ?? 'stage';
 const before = { ...newProfile(), xp: { imp_marketing: 40, skeleton_clerk: 8 } };
 const el = view.startsWith('stage') ? <BattleStage battle={battle()} kind="invasion" title="Invasion · lap 2 of 5 · Organized" onDone={() => {}} />
   : view === 'offer' ? <OfferCards offer={{ kind: 'mutation', options: ['siphon', 'regrow'] }} crew={crew} onPick={() => {}} />
-  : view === 'camp' ? <OfferCards offer={{ kind: 'camp', options: ['recruit', 'rest'], recruit: 'goblin_shaman' }} crew={crew} onPick={() => {}} />
+  : view === 'camp' ? <OfferCards offer={{ kind: 'camp', options: ['recruit', 'rest'], recruit: 'goblin_shaman', recruitLevel: 3, recruitMaxHp: 117 }} crew={crew} onPick={() => {}} />
   : <ShiftReport state={shift(view !== 'fell')} before={before} onAnother={() => {}} onPrep={() => {}} onInspect={() => {}} />;
 createRoot(document.getElementById('root')!).render(el);
