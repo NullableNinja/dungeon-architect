@@ -16490,3 +16490,37 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-009 -->
 ### 20270101-claude-fh-s2-009 — S2 (M2 road, canon rule): no invented region names; a region shows the engine's name, else "Region N of 3" and its kit's plain role
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-009.md).
+<!-- change: 20261228-claude-v1-q2-094 -->
+### 20261228-claude-v1-q2-094 — Q2: adopted design gate complete: all 10 economy LONG files green in both economies (Q2_BEST_FORWARD=1, smoke floor 70)
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-094.md).
+
+<!-- change: 20261228-claude-v1-q2-095 -->
+### 20261228-claude-v1-q2-095 — Q2: sim speed step 2 (desk-total cache, autoMerge worn set); byte-identical; quiet-CPU best-forward −51%, roaming −33% vs pre-fix
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-095.md).
+
+<!-- change: 20261228-claude-v1-q2-096 -->
+### 20261228-claude-v1-q2-096 — Q2: G3 green on I1 v1-ui round 76 (ff614c9b, H1 bringStars read) with flatHires on, both economies: clear for the round-77 flip
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-096.md).
+
+<!-- change: 20261228-claude-v1-q2-097 -->
+### 20261228-claude-v1-q2-097 — Q2: engine-faithful best forward in the sim (Q2_BEST_FORWARD=engine: sticky + H1 bringStars + S3 refill); first D2 raid won 8/8 today, v2 D2–D3 +25%; Q2_FLAT setup
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-097.md).
+
+<!-- change: 20270101-claude-v1-q2-098 -->
+### 20270101-claude-v1-q2-098 — Q2: engine-faithful best forward fails 3 LONG guards (smoke 66.5%, depth ~D25); engine-always/full partly recover; Q2-094 gate measured the sim's dedicated policy; flatHires paused for DA-055
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-098.md).
+
+<!-- change: 20270101-claude-v1-q2-099 -->
+### 20270101-claude-v1-q2-099 — Q2: merge claude/fh-shift into v1-q2 (before the M3 Enterprise sim)
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-099.md).
+
+<!-- change: 20270101-claude-v1-q2-100 -->
+### 20270101-claude-v1-q2-100 — Q2: M3 Dungeon Enterprise economy model (src/enterprise/sim): pure model, player, report; first restart 73 min, runs 73→50→39→26→19→15→11→10
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-100.md).
