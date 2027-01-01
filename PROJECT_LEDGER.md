@@ -16505,3 +16505,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-009 -->
 ### 20270101-claude-fh-k1-009 — M2 Expedition shell: mode picker, traveler prep, the trip, leave early, the Auto policy, banking once
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `Root.tsx` (temporary Defense / Expedition picker), `src/shift/ui/expedition/` (store, travelers, placeholder views for S2/S5, a11y, app) on H1's src/expedition engine; `expedition.shift.mjs` at 320/390/430; prep lists renamed off S5's unscoped `.sh-roster`. Reroll, threat level and a checked trip reader wait for H1. [Work log](worklogs/claude/20270101-claude-fh-k1-009.md).
+
+<!-- change: 20270101-claude-fh-k1-010 -->
+### 20270101-claude-fh-k1-010 — shift art list: the Expedition's travelers and road monsters (S5's trip stage)
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `shiftArt.test.tsx` adds RECRUITS' hero looks and every DESTINATIONS pool and guardian; 454 files; dist-shift 8.7 MB (guard 10 MB). [Work log](worklogs/claude/20270101-claude-fh-k1-010.md).
