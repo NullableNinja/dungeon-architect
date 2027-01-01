@@ -1,0 +1,62 @@
+// @vitest-environment jsdom
+// S2 s2-058 (the lead's layering pass): boss-room plates never overlap each other, stay inside the board, and move off
+// the tiles' tap boxes (Tommy's plate: a stop under a plate still takes its tap), drawing a leader back to their room.
+import { describe, expect, it } from 'vitest';
+import { settlePlates, type Rect } from '../src/v04/ui/board/BoardStage';
+
+// jsdom lays nothing out: a plate measures 0, so settlePlates takes its 120 × 44 default.
+const plate = (x: number, y: number) => ({ el: document.createElement('div'), x, y });
+const at = (p: { el: HTMLElement }) => {
+  const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(p.el.style.transform)!;
+  const x = Number(m[1]), y = Number(m[2]);
+  return { l: x - 60, r: x + 60, t: y, b: y + 44 };
+};
+const overlap = (a: Rect, b: Rect) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+const view = { w: 390, h: 480 };
+
+describe('settlePlates', () => {
+  it('leaves a plate with nothing under it where it is', () => {
+    const p = plate(200, 100);
+    settlePlates([p], view, [{ l: 10, t: 300, r: 70, b: 348 }]);
+    expect(at(p).t).toBe(100);
+    expect(p.el.style.getPropertyValue('--bs-lh')).toBe('0px'); // no leader
+  });
+
+  it('moves a plate off a stop to the nearest free height, with a leader back to its room', () => {
+    const p = plate(200, 100), stop = { l: 170, t: 120, r: 235, b: 168 };
+    settlePlates([p], view, [stop]);
+    const r = at(p);
+    expect(overlap(r, stop)).toBe(false);
+    expect(r.t).toBeLessThan(100); // up is nearer than below the stop
+    // Moved up: the leader drops from the plate's bottom (top = its height, 44 in jsdom) down to the room.
+    expect(p.el.style.getPropertyValue('--bs-lt')).toBe('44px');
+    expect(Number.parseFloat(p.el.style.getPropertyValue('--bs-lh'))).toBeCloseTo(100 - r.t, 0);
+  });
+
+  it('two plates on one spot never overlap, and none leaves the board', () => {
+    const ps = [plate(200, 420), plate(210, 430), plate(190, 440)];
+    settlePlates(ps, view, [{ l: 150, t: 300, r: 250, b: 348 }]);
+    const rs = ps.map(at);
+    for (let i = 0; i < rs.length; i++) {
+      expect(rs[i]!.t).toBeGreaterThanOrEqual(0);
+      expect(rs[i]!.b).toBeLessThanOrEqual(view.h);
+      for (let j = i + 1; j < rs.length; j++) expect(overlap(rs[i]!, rs[j]!)).toBe(false);
+    }
+  });
+
+  it('a room below the board edge brings its plate to the edge, then off the stop there', () => {
+    const p = plate(286, 584), stop = { l: 236, t: 423, r: 301, b: 471 }; // the fight-panel case (a11y UX pass 2)
+    settlePlates([p], view, [stop]);
+    const r = at(p);
+    expect(r.b).toBeLessThanOrEqual(view.h);
+    expect(overlap(r, stop)).toBe(false);
+  });
+  it('never settles a tag on a hard obstacle (Q3: the Whole-board button), even when every height near it is taken', () => {
+    const zoom = { l: 2, t: 2, r: 54, b: 54 }; // the top-left button, padded
+    const p = plate(60, 10); // a tag pinned to the left edge, at the top
+    // Tiles everywhere within reach below, so no free height: the fallback still keeps clear of the button.
+    const stops = Array.from({ length: 4 }, (_, k) => ({ l: 0, t: 60 + k * 40, r: 140, b: 96 + k * 40 }));
+    settlePlates([p], view, stops, [zoom]);
+    expect(overlap(at(p), zoom)).toBe(false);
+  });
+});

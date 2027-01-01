@@ -18,6 +18,7 @@ import { VISIT_CARD_SIZE, layoutVisitCard } from '../src/v04/ui/siteVisit/visitS
 import { momentLine, shareInput } from '../src/v04/ui/siteVisit/FieldReport';
 import type { Act } from '../src/v04/ui/act';
 import type { ClassId } from '../src/v04/engine/types';
+import { featureOn, setFeature } from '../src/v04/engine/features';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const AXE_RULES = ['aria-allowed-attr', 'aria-allowed-role', 'aria-prohibited-attr', 'aria-required-children', 'aria-required-parent', 'aria-valid-attr-value',
@@ -183,6 +184,9 @@ describe('the Site Visit screen, P10 (docs/58 §13)', () => {
 
 describe('the share card (docs/58 §13.6) and the Liaison hooks (§9.3)', () => {
   it('lays out a 1080×1350 card, inside its bounds, deterministically, with the Merger first and no tracking', () => {
+    // chapter mode (Brimstone): with the ladder on (v0.36.1) a trip plays E9's C2 firms
+    const ladderWas = featureOn('rivalLadder'); setFeature('rivalLadder', false);
+    try {
     const c = playOut(beginVisit(at('ui-share'), agent('mage'), 0));
     const r = reportOf(c, 0);
     const { input, art } = shareInput({ ...r, build: ['burnout', ...(r.build ?? [])] });
@@ -194,6 +198,7 @@ describe('the share card (docs/58 §13.6) and the Liaison hooks (§9.3)', () => 
     expect(text).toMatch(/BRIMSTONE SOLUTIONS/);
     expect(text).not.toMatch(/https?:|utm_/);
     expect(layoutVisitCard(input, {}).some(o => o.op === 'image')).toBe(false); // no art: paper shapes only
+    } finally { setFeature('rivalLadder', ladderWas); }
   });
   it('Market Intelligence shows the party after next on Home; the HQ wall shows trophies, defectors and the certificate', () => {
     const c = at('ui-li', { tree: { li: 6 }, chapters: 3, best: { 1: 33, 2: 30 } });

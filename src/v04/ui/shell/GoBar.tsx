@@ -13,6 +13,7 @@ import { useBack } from '../nav';
 import { createPortal } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
 import { introAllows } from '../../engine/intro/progress';
+import { introGoTask } from '../../engine/intro/go'; // E6: GO follows the walkthrough until b11
 import type { NextStep } from '../../engine/nextStep';
 import { dismissOutcome } from '../../engine/raid';
 import type { Act } from '../act';
@@ -29,6 +30,7 @@ import { Icon } from '../system/primitives';
 import { DieIcon } from '../kit';
 import { UiIcon } from '../art';
 import { TOWN_TAB_ICON } from '../Navigation';
+import { overlaySurfaceUp, runOverlayPrimary, useOverlayPrimary, type OverlayPrimary } from './overlayPrimary'; // H1 h1-038, h1-042
 import './v2-gobar.css';
 
 /** The one next task GO names and runs. */
@@ -104,11 +106,14 @@ const isRaid = (t: Task) => t.tier === 'raid' || 'defend' in t.go || 'resume' in
  * controls are the task). On the Dungeons page GO is Defend (the case study's mock-up: "Dungeons · GO Defend · Even
  * odds"), and the engine's rows stay a long press away; elsewhere Defend is the list's last row.
  */
-export function goTaskOf(c: CompanyState, defend: DefendState, now: number, today: string, opts: { raidOnScreen?: boolean; room?: Room; awayOpen?: boolean } = {}): GoPick {
+export function goTaskOf(c: CompanyState, defend: DefendState, now: number, today: string, opts: { raidOnScreen?: boolean; room?: Room; awayOpen?: boolean; overlay?: OverlayPrimary | null } = {}): GoPick {
   // H1 h1-031/h1-032/h1-034 (Q3's B2, the lead's ruling): while "While you were away" is open, GO is that sheet's own
   // action ("Collect all", else "Close") and nothing behind it, above a raid in progress, a loss or a Risky fix. Defend
   // reads 'collect' only with no raid on, so the app also passes `awayOpen`.
   if (opts.awayOpen || defend.mode === 'collect') return { task: awaySummary(c, now).meaningful ? { id: 'away-collect', text: 'Collect all' } : { id: 'away-close', text: 'Close' } };
+  // H1 h1-038 (the lead's extension of B2): any popup or takeover holding the modal lane: GO is its own primary action
+  // (its label, its disabled state), above everything else, and never a raid or anything behind it.
+  if (opts.overlay) return { task: { id: 'overlay-primary', text: opts.overlay.label, disabled: opts.overlay.disabled } };
   if (c.raid) return opts.raidOnScreen
     ? { task: { id: 'in-raid', text: `Raid in progress · D${c.raid.dungeon}`, disabled: true } }
     : { task: { id: 'resume-raid', text: `Resume raid · D${c.raid.dungeon}` } };
@@ -117,8 +122,14 @@ export function goTaskOf(c: CompanyState, defend: DefendState, now: number, toda
   // H1 h1-031 (Q3's B1): a go-there task whose place is already on screen is done as far as GO can take it (the player
   // chooses there), so it is not offered again; GO moves on.
   const here = (t: Task) => !!opts.room && !('apply' in t.go) && !('collect' in t.go) && stepTarget(t)?.room === opts.room;
-  const tasks = introAllows(c, 'next_step') ? uxNextTask(c, now, today, GO_MORE + 1).filter(t => !here(t)).slice(0, GO_MORE) : [];
+  // E6 (the lead, 2026-12-27): before the walkthrough teaches GO's own list (b11), GO's task follows the walkthrough
+  // (the free hire, then Might), so it never skips them into the next raid. Otherwise Defend, as before.
+  const intro = introAllows(c, 'next_step') ? null : introGoTask(c);
+  // On the page it points to, the walkthrough's task stays GO's (a no-op tap), so GO never offers Defend past the hire.
+  const tasks = introAllows(c, 'next_step') ? uxNextTask(c, now, today, GO_MORE + 1).filter(t => !here(t)).slice(0, GO_MORE) : intro ? [intro] : [];
   const rows = tasks.filter(t => !isRaid(t));
+  // E6: the walkthrough's task leads even on Dungeons (raid 1's statement opens there), so GO never skips the hire.
+  if (intro && tasks[0] === intro) return { task: { id: intro.id, text: taskLine(intro) }, step: intro, defend: defendPick };
   if (opts.room === 'dungeons') return { task: defendPick, more: rows.slice(0, GO_MORE - 1) };
   const first = tasks[0];
   if (!first || isRaid(first)) return { task: defendPick, more: rows.slice(0, GO_MORE - 1) };
@@ -143,10 +154,15 @@ export function runGoTask(c: CompanyState, task: GoTask, step: NextStep | undefi
   if (task.disabled) return;
   if (task.id === 'defend-fix') { h.onFix?.(); return; }
   if (task.id === 'away-collect' || task.id === 'away-close') { h.onCollect?.(); return; } // H1 h1-031, h1-032
+  // H1 h1-038/h1-042: the surface's own button, nothing behind it. Also while a popup or takeover is painted but GO's line
+  // has not caught up yet (it mirrors a surface once it has settled): the tap still goes to the surface, never behind it.
+  if (task.id === 'overlay-primary' || (overlaySurfaceUp() && task.id !== 'away-collect' && task.id !== 'away-close')) { runOverlayPrimary(); return; }
   if (task.id === 'resume-raid' || task.id === 'defend' || !step) { h.onDefend(); return; }
   if (step.id.startsWith('event:')) { openEvents('week', 'Go'); return; }
   // A finished report covers the board: a row that needs the board files it first.
   if (c.lastOutcome && step.id !== 'read-report' && stepTarget(step)?.room === 'dungeons') h.act(dismissOutcome);
+  // E6: a walkthrough task files raid 1's statement first (closing it is what moves the walkthrough on to the hire).
+  else if (c.lastOutcome && step.id.startsWith('intro-')) h.act(dismissOutcome);
   runStep(step, { act: h.act, go: h.go });
 }
 
@@ -160,12 +176,14 @@ export function useGoTask(company: CompanyState, defend: DefendState, now: numbe
   const minute = Math.floor(now / 60_000); // the engine's clock reads move per minute, not per tick
   const { raidOnScreen, off, room, awayOpen } = opts;
   const odds = useOddsVersion(); // H1: the odds-ranked fix after a loss arrives once its reads finish
+  const overlay = useOverlayPrimary(); // H1 h1-038: a popup or takeover holding the lane
   return useMemo(() => {
     if (off) return null; // the switch is off: no reads at all
     if (awayOpen) return goTaskOf(company, defend, now, today, { awayOpen }); // h1-034: the sheet's action, at once (not deferred)
+    if (overlay) return goTaskOf(company, defend, now, today, { overlay }); // h1-038: the surface's primary, at once
     try { return goTaskOf(c, d, now, today, { raidOnScreen, room }); }
     catch { return { task: defendTask(d) } as GoPick; } // never a broken bar: Defend stands in
-  }, [c, d, minute, today, raidOnScreen, off, room, odds, awayOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [c, d, minute, today, raidOnScreen, off, room, odds, awayOpen, overlay]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 export interface GoBarProps {

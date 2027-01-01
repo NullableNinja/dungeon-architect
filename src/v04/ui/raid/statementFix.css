@@ -2,6 +2,10 @@
    primary (the dock's wide right cell) and Next raid steps back to its left; Back to the dungeon joins the links. Tokens only (a system sheet). */
 .pa-outcome .pa-dock .pa-fix-primary { position: relative; min-height: var(--tap-primary); width: 100%; padding: 4px var(--s3); }
 .pa-outcome .pa-dock .pa-fix-primary .pa-next-label b { font-size: var(--t-title); line-height: 1.15; white-space: normal; }
+/* K1 (the lead, 2026-12-27: GO owns the only red): the diagnosed fix stands out in the kit's gold (as .v4-buy), not as a
+   second red beside GO's Defend. Tokens only. */
+.pa-outcome .pa-dock .pa-fix-primary { color: var(--v9-ink); --pm-btn: var(--v9-mustard); --pm-e: var(--v9-mustard-dk); }
+.pa-outcome .pa-dock .pa-fix-primary .pa-next-label :is(b, small) { color: var(--v9-ink); }
 .pa-outcome .pa-dock .pa-next.v4-secondary .pa-next-label b { font-size: var(--t-title); color: var(--ds-text); }
 .pa-outcome .pa-dock .pa-next.v4-secondary .pa-next-label small { color: var(--ds-text-2); }
 /* the pause card's fix as the red primary keeps the card's height (the links below stay clear of the sticky dock) */
@@ -19,7 +23,7 @@
 
 /* R2: the statement page (doc 69 step 2, lane 1 results). A kicker line, the result as one big word with its stamp,
    the takings on one line, then why, what next and the blocks. */
-.pa-outcome .s2-st { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-room, var(--v9-page)); color: var(--ds-text); box-shadow: var(--lift-1); }
+.pa-outcome .s2-st { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-room); color: var(--ds-text); box-shadow: var(--lift-1); }
 .s2-st-head { display: grid; gap: 2px; }
 .s2-st-kicker { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font: 800 var(--t-caption)/1.3 var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ds-text-2); }
 .s2-st-kicker .s2-st-h2 { margin: 0; font: inherit; letter-spacing: inherit; color: inherit; }
@@ -45,3 +49,5 @@
 .pa-outcome .s2-st[data-revealed] .s2-st-title .v6-stamp, .pa-outcome .s2-st[data-revealed] .pa-headline { animation: none; }
 :root[data-motion='reduced'] .pa-outcome .s2-st .s2-st-title .v6-stamp, :root[data-motion='reduced'] .pa-outcome .s2-st .pa-headline { animation: none; }
 @media (prefers-reduced-motion: reduce) { .pa-outcome .s2-st .s2-st-title .v6-stamp, .pa-outcome .s2-st .pa-headline { animation: none; } }
+/* The lead (Q3, K1): on the statement the toast sits at the bottom, just above the GO bar, never over the title. */
+html:has(.pa-sheet[data-kind='statement']) .ds-toast { position: fixed; top: auto; bottom: calc(var(--gobar-h, 0px) + var(--s2)); left: var(--s3); right: var(--s3); max-width: 456px; margin-inline: auto; }

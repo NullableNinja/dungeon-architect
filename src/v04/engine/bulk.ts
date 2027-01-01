@@ -3,12 +3,13 @@ import { equip, exitVouchers, hireUnplaced, levelItem, levelItemCost, replacemen
 import { gearDef } from './content';
 import { stationedIn } from './dungeon';
 import { hireCostFor } from './roster';
-import { deskCount, idleMonsters, monsterPower, staffAll } from './staffing';
+import { idleMonsters, monsterPower, openDeskTotal, staffAll } from './staffing';
 import { gearLevelCapFor } from './caps'; // v1 E8 caps (level 100 while off)
 import { autoEquip } from './equip';
 import { chestPrice, CHESTS, openChest, type ChestId } from './treasury';
-import { SLOTS, type ItemInstance, type MonsterInstance, type Slot } from './types';
+import { MONSTER_RARITIES, SLOTS, type ItemInstance, type MonsterInstance, type Slot } from './types';
 import { onTrial } from './trialState'; // v1.0 S3
+import { featureOn } from './features'; // S3: flatHires
 
 /**
  * Package B bulk operations (docs/proposals/pkg-B §6, build order step 1): one order size (×1 / ×10 / Max / All) for the
@@ -168,19 +169,19 @@ export function openChests(c: CompanyState, id: ChestId, n: number): { company: 
 }
 
 // ---------- the Tavern (Package B §5: needs back-office hiring, "×10 hire must not ship before R1") ----------
-/** Desks with no real monster on them (a temp's desk counts as open), skipping a dungeon whose fight is on. */
-export function openDeskCount(c: CompanyState): number {
-  const owned = new Set(c.monsters.map(m => m.uid));
-  const fighting = c.raid?.stage === 'battle' ? c.raid.dungeon : null;
-  return c.dungeons.reduce((t, d) => (d.n === fighting ? t : t + Math.max(0, deskCount(d, c) - stationedIn(d).filter(uid => owned.has(uid)).length)), 0);
-}
+/** Desks with no real monster on them (staffing.ts `openDeskTotal`, shared with the free-hire desk check). */
+export const openDeskCount = openDeskTotal;
 /** Break-room monsters that could take an open desk right now. */
 export const idleCount = (c: CompanyState) => idleMonsters(c).length;
 /** The seat a bulk hire takes next: the cheapest candidate on offer, then the left-most. */
-export function cheapestSeat(c: CompanyState): number {
+/** v1.0 S3 (the lead, after Tommy's "why can't I bulk buy anymore?"): with Recruit tiers live, a bulk order is plain hires
+ * only (common and uncommon). Rare and up stay one at a time on their cards, at their tier's price and level gate. */
+const PLAIN_TOP = 1; // rarityIndex('uncommon')
+const seatOk = (plain: boolean | undefined, rarity: string | undefined) => !plain || MONSTER_RARITIES.indexOf((rarity ?? 'common') as never) <= PLAIN_TOP;
+export function cheapestSeat(c: CompanyState, plain?: boolean): number {
   const r = tavernRarities(c);
   let best = -1, price = Infinity;
-  c.tavern.candidates.forEach((t, i) => { const p = hireCostFor(c, t, r[i]); if (p < price) { price = p; best = i; } });
+  c.tavern.candidates.forEach((t, i) => { if (!seatOk(plain, r[i])) return; const p = hireCostFor(c, t, r[i]); if (p < price) { price = p; best = i; } });
   return best;
 }
 export interface HirePlan { n: number; gold: number; vouchers: number; short: number; openDesks: number; idle: number; target: number }
@@ -190,11 +191,11 @@ interface HireRun { company: CompanyState; hired: MonsterInstance[]; gold: numbe
  * once (`staffAll`: the strongest recruit to the most important open desk). Stops when it can't pay. `place: false`
  * skips the posting (a plan only needs the prices).
  */
-export function hireMany(c: CompanyState, n: number, opts: { place?: boolean } = {}): HireRun {
+export function hireMany(c: CompanyState, n: number, opts: { place?: boolean; plain?: boolean } = {}): HireRun {
   const start = c.gold, before = new Set(c.monsters.map(m => m.uid));
   let vouchers = 0;
   for (let k = 0; k < n; k++) {
-    const seat = cheapestSeat(c);
+    const seat = cheapestSeat(c, opts.plain);
     if (seat < 0) break;
     const cost = hireCostFor(c, c.tavern.candidates[seat]!, tavernRarities(c)[seat]);
     const voucher = cost > 0 && exitVouchers(c) > 0;
@@ -210,12 +211,13 @@ export function hireMany(c: CompanyState, n: number, opts: { place?: boolean } =
  * The prices of `n` bulk hires without making them: the same seat choice, voucher use and seeded replacements as
  * `hireMany` (a test holds them equal), at a fraction of the cost, for a total shown on every render.
  */
-export function quoteHires(c: CompanyState, n: number): { n: number; gold: number; vouchers: number } {
+export function quoteHires(c: CompanyState, n: number, plain?: boolean): { n: number; gold: number; vouchers: number } {
   const cands = [...c.tavern.candidates], rars: (string | undefined)[] = [...tavernRarities(c)];
   let gold = c.gold, held = exitVouchers(c), spent = 0, used = 0, k = 0;
   for (; k < n && cands.length; k++) {
-    let seat = 0, cost = Infinity;
-    cands.forEach((t, i) => { const p = hireCostFor(c, t, rars[i] as never, c.monsters.length + k); if (p < cost) { cost = p; seat = i; } });
+    let seat = -1, cost = Infinity;
+    cands.forEach((t, i) => { if (!seatOk(plain, rars[i])) return; const p = hireCostFor(c, t, rars[i] as never, c.monsters.length + k); if (p < cost) { cost = p; seat = i; } });
+    if (seat < 0) break; // no plain seat left on the board
     const voucher = cost > 0 && held > 0;
     if (!voucher && gold < cost) break;
     if (voucher) { held--; used++; } else { gold -= cost; spent += cost; }
@@ -228,18 +230,20 @@ export function quoteHires(c: CompanyState, n: number): { n: number; gold: numbe
  * The Tavern's order sizes. Max fills the open desks the break room can't (it never over-hires) as far as the gold goes;
  * ×10 is ten hires or a reason (how short you are); ×1 is one.
  */
-export function planHires(c: CompanyState, size: BulkSize): HirePlan {
+export function planHires(c: CompanyState, size: BulkSize, opts: { plain?: boolean } = {}): HirePlan {
   const openDesks = openDeskCount(c), idle = idleCount(c);
-  const target = size === '1' ? 1 : size === '10' ? 10 : Math.max(0, openDesks - idle);
-  if (size === 'max') return { ...quoteHires(c, target), short: 0, openDesks, idle, target };
-  const rich = quoteHires({ ...c, gold: c.gold + 1e15 }, target); // what the whole order costs, to say how short you are
+  // S3 (flatHires): commons are free, so every order size is capped by the open desks the break room can't fill
+  const room = Math.max(0, openDesks - idle);
+  const target = size === 'max' ? room : Math.min(size === '1' ? 1 : 10, featureOn('flatHires') ? room : Infinity);
+  if (size === 'max') return { ...quoteHires(c, target, opts.plain), short: 0, openDesks, idle, target };
+  const rich = quoteHires({ ...c, gold: c.gold + 1e15 }, target, opts.plain); // what the whole order costs, to say how short you are
   return { ...rich, short: Math.max(0, rich.gold - c.gold), openDesks, idle, target };
 }
 /** Run a Tavern order (×10 is all or nothing). */
-export function applyHires(c: CompanyState, size: BulkSize): HireRun {
-  const p = planHires(c, size);
+export function applyHires(c: CompanyState, size: BulkSize, opts: { plain?: boolean } = {}): HireRun {
+  const p = planHires(c, size, opts);
   if (p.short > 0) return { company: c, hired: [], gold: 0, vouchers: 0 };
-  return hireMany(c, p.n);
+  return hireMany(c, p.n, { plain: opts.plain });
 }
 /** "Staff every desk" (Package B §3): post every idle monster, then hire for the desks still open, as far as the gold goes. */
 export function staffEveryDesk(c: CompanyState): { posted: number; company: CompanyState; hired: MonsterInstance[]; gold: number } {

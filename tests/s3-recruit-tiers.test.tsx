@@ -24,7 +24,7 @@ import { staffAll } from '../src/v04/engine/staffing';
 import { stationedIn } from '../src/v04/engine/dungeon';
 import { equip } from '../src/v04/engine/actions';
 import { autoEquip } from '../src/v04/engine/equip';
-import { optimiseFor } from '../src/v04/engine/bulk';
+import { applyHires, cheapestSeat, optimiseFor, planHires } from '../src/v04/engine/bulk';
 import { promoteDonors, promotePreview } from '../src/v04/engine/roster';
 import { dismissOutcome, finishRaid, startRaid } from '../src/v04/engine/raid';
 import { autoMergeMonsters } from '../src/v04/engine/staffing';
@@ -260,5 +260,67 @@ describe('trial pacing and desks (the lead after Q2’s guard)', () => {
     const gone = sendHome(t, uid);
     expect(gone.monsters.some(m => m.uid === uid)).toBe(false);
     expect(postOf(gone, 'm:spare')?.n).toBe(n);
+  });
+});
+
+describe('v0.36.1: tiers live (vouchers, the walkthrough)', () => {
+  afterEach(() => { setFeature('intro', null); });
+  it('a voucher never buys a tier that is not for sale (legendary and up show no voucher button)', () => {
+    setFeature('recruitTiers', true);
+    const html = renderToStaticMarkup(<HiringBoard company={{ ...board(), exitVouchers: 2 }} act={() => {}} />);
+    const card = (r: string) => html.split('<article').find(x => x.includes(`data-rarity="${r}" class="v4-candidate`))!.split('</article>')[0]!;
+    expect(card('legendary')).not.toContain('data-voucher-hire');
+    expect(card('mythic')).not.toContain('data-voucher-hire');
+    expect(card('rare')).toContain('data-voucher-hire');
+  });
+  it('during the Dungeon 1 walkthrough a common is a plain hire (no trial), so b4 stays done', () => {
+    setFeature('recruitTiers', true); setFeature('intro', true);
+    const start: CompanyState = { ...board(), intro: { beat: 'b4' } as unknown as CompanyState['intro'] };
+    const html = renderToStaticMarkup(<HiringBoard company={start} act={() => {}} />);
+    expect(html).not.toContain('data-trial-start');
+    const live = { c: start };
+    function Live() {
+      const [c, setC] = useState(start);
+      const act: Act = fn => setC(cur => { live.c = fn(cur); return live.c; });
+      return <HiringBoard company={c} act={act} />;
+    }
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    reactAct(() => root.render(<Live />));
+    reactAct(() => host.querySelector<HTMLButtonElement>('[data-rarity="common"] .v4-buy')!.click());
+    expect(live.c).toEqual(hireTier(start, 0)); // a real hire, unplaced for the "post X" beat
+    expect(trialsOf(live.c)).toEqual([]);
+    reactAct(() => root.unmount());
+  });
+});
+
+describe('bulk hire with tiers live (the lead, after Tommy: "why can\'t I bulk buy anymore?")', () => {
+  const save = (name: string): CompanyState => ({ ...decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8')), gold: 1e15 });
+  const plainOnly = (c: CompanyState, uids: string[]) => uids.every(u => ['common', 'uncommon'].includes(c.monsters.find(m => m.uid === u)!.rarity ?? 'common'));
+  for (const name of ['3h', '8h']) for (const size of ['10', 'max'] as const) {
+    it(`${name} save, ×${size}: plain hires only (common and uncommon), the existing desk check, all through one order`, () => {
+      const c = save(name);
+      const p = planHires(c, size, { plain: true });
+      const run = applyHires(c, size, { plain: true });
+      expect(run.hired.length).toBe(p.n);
+      expect(plainOnly(run.company, run.hired.map(m => m.uid))).toBe(true);
+      if (size === 'max') expect(run.hired.length).toBeLessThanOrEqual(Math.max(0, p.openDesks - p.idle)); // never over-hires
+      expect(trialsOf(run.company)).toEqual([]); // real hires, not trials
+    });
+  }
+  it('the cheapest plain seat skips rare and up; with no plain seat on the board the order is empty', () => {
+    const c = board();
+    expect(['common', 'uncommon']).toContain(c.tavern.rarities![cheapestSeat(c, true)]);
+    const rareOnly = { ...c, tavern: { ...c.tavern, rarities: c.tavern.rarities!.map(() => 'rare' as const) } };
+    expect(cheapestSeat(rareOnly, true)).toBe(-1);
+    expect(planHires(rareOnly, 'max', { plain: true }).n).toBe(0);
+  });
+  it('the board shows the ×1 / ×10 / Max control again (plain), with its coach target; a candidate card carries mixer-recruit', () => {
+    setFeature('recruitTiers', true);
+    const html = renderToStaticMarkup(<HiringBoard company={save('8h')} act={() => {}} />);
+    expect(html).toContain('data-intro="mixer-hire"');
+    expect(html).toContain('data-bulk-plain="true"');
+    expect(html).toContain('Plain hires, common and uncommon.');
+    expect((html.match(/data-intro="mixer-recruit"/g) ?? []).length).toBe(1);
   });
 });

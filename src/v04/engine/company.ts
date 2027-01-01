@@ -136,6 +136,8 @@ export interface CompanyState {
   siteVisits?: SiteVisitDept;
   /** Package C rules batch 1: supervisor levels are Branch Offices levels (absent = an older save, migrated on load). */
   branchRules?: number;
+  /** H1 h1-035 (docs/92): Town building levels, with at most one upgrade running (buildings.ts). Absent = every building at Lv 1. */
+  buildings?: import('./buildings').BuildingsState;
   /** v1.0 E6 (docs/74): the Dungeon 1 walkthrough, new companies only (absent = never started: nothing is hidden). */
   intro?: import('./intro/state').IntroState;
   /** C3 (docs/90): the three acts (absent = a pre-acts save, migrated on first sync while `acts` is on). Repaired by `repairActs`. */

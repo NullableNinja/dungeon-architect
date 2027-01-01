@@ -6,6 +6,7 @@ import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setFeature } from '../src/v04/engine/features';
 import type { CompanyState } from '../src/v04/engine/company';
 import { awaySummary } from '../src/v04/engine/away';
 import { stationedIn } from '../src/v04/engine/dungeon';
@@ -28,6 +29,11 @@ const TODAY = '2026-12-24';
 const empty = () => ({ mini: [], mid: [], final: [] });
 /** Nobody posted in dungeon n (bosses and rooms). */
 const unstaff = (c: CompanyState, n: number): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === n ? { ...d, bosses: empty(), rooms: {} } : d)) });
+
+// v0.36.2: an established save lands in Act 2 and shows its arrival cards (live); this file guards navigation without them
+// (tests/v1-acts-ui covers the cards), so the acts are pinned off.
+beforeEach(() => { setFeature('acts', false); });
+afterEach(() => { setFeature('acts', null); });
 
 describe('Defend: states and targets', () => {
   it('a fresh company defends its frontier: the next party and its threat read on the button', () => {
@@ -73,7 +79,9 @@ describe('Defend: states and targets', () => {
     expect(next.raid?.dungeon).toBe(frontierOf(c).n);
   });
 
-  it('disabled with a one-tap fix: relocate the previous team to a fresh frontier', () => {
+  // H1 h1-045 (the lead, from Tommy's Basement clear): the fix is no longer relocating the cleared dungeon's team (it stays
+  // with its supervisor); it is posting anyone idle, else a hire. Relocation stays manual.
+  it('disabled with a one-tap fix that never moves the cleared team: post idle or hire', () => {
     const base = load('0.5h');
     const d2 = base.dungeons.find(d => d.n === 2)!;
     // Dungeon 1 holds the team; dungeon 2 (the frontier) is empty.
@@ -81,11 +89,11 @@ describe('Defend: states and targets', () => {
     const s = defendState(c);
     expect(s.mode).toBe('blocked');
     expect(s.status).toMatch(/^Staff .+ first$/);
-    expect(s.fix).toMatchObject({ kind: 'relocate', from: 1, to: 2 });
+    expect(['fill', 'hire']).toContain(s.fix?.kind);
     expect(runDefend(c, s, 0)).toBe(c); // the disabled button itself does nothing
     const fixed = runFix(c, s.fix!, Date.now());
-    expect(canDefend(fixed, 2)).toBe(true);
-    expect(defendState(fixed).mode).toBe('start');
+    expect(fixed.dungeons.find(d => d.n === 1)!.bosses).toEqual(c.dungeons.find(d => d.n === 1)!.bosses); // D1 keeps its team
+    if (s.fix!.kind === 'fill') { expect(canDefend(fixed, 2)).toBe(true); expect(defendState(fixed).mode).toBe('start'); }
   });
 
   it('disabled with idle monsters: the fix posts them at the frontier', () => {
@@ -176,7 +184,21 @@ describe('the information architecture', () => {
 describe('V04App navigation', () => {
   // The Handbook and the reward reveal are lazy chunks (v1.0 W8, docs/46 §6), prefetched on idle in the app. Load them
   // before the first mount so a first open never races the chunk (it failed on a cold module cache).
-  beforeAll(async () => { await import('../src/v04/ui/reward/RewardReveal'); await import('../src/v04/ui/help/HandbookDrawer'); await new Promise(r => setTimeout(r, 0)); }, 120_000); // a cold import under load can take longer than the default 10 s hook timeout
+  // I1 (the lead, DEMO-1's flake report: different cases timed out run to run, 25/25 alone): every room these tests open is
+  // a lazy chunk, and a cold first import under a loaded full run can outlast a 30 s case. Warm them all here, once, under
+  // the hook's long timeout, so each case only renders; the app's lazyScreen fetches then resolve at once.
+  beforeAll(async () => {
+    await Promise.all([
+      import('../src/v04/ui/V04App'), import('../src/v04/ui/reward/RewardReveal'), import('../src/v04/ui/help/HandbookDrawer'),
+      import('../src/v04/ui/CrewScreen'), import('../src/v04/ui/GearScreen'), import('../src/v04/ui/CompanyScreen'), import('../src/v04/ui/hq/HqDesk'),
+      import('../src/v04/ui/hq/TavernPage'), import('../src/v04/ui/notices/NoticeBoardRoom'), import('../src/v04/ui/hq/BranchOfficesRoom'),
+      import('../src/v04/ui/hq/CompetitorRoom'), import('../src/v04/ui/FranchiseEditor'), import('../src/v04/ui/WalletSheet'),
+      import('../src/v04/ui/ManageDrawer'), import('../src/v04/ui/StaffingPlan'), import('../src/v04/ui/results/Statement'),
+      import('../src/v04/ui/system/RaidTicker'), import('../src/v04/ui/intro/IntroLayer'), import('../src/v04/ui/acts/ActsLayer'),
+    ]);
+    (await import('../src/v04/ui/lazyScreens')).prefetchScreens(run => run()); // mark the app's own lazy screens as loading now
+    await new Promise(r => setTimeout(r, 0));
+  }, 120_000); // a cold import under load can take longer than the default 10 s hook timeout
   let host: HTMLDivElement, root: Root;
   beforeEach(() => { localStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
   afterEach(() => { reactAct(() => root.unmount()); host.remove(); localStorage.clear(); document.body.innerHTML = ''; });
@@ -195,8 +217,10 @@ describe('V04App navigation', () => {
       await click(b);
     }
   };
-  const mount = async (save?: string) => {
-    if (save) localStorage.setItem(V04_SAVE_KEY, save);
+  // v0.36.1 (lead): the intro walkthrough is live, so a brand-new company starts in it (v1-intro-* tests cover that).
+  // These tests are about an established player's navigation: with no save given they open the 0.5 h golden company.
+  const mount = async (save: string = fixture('0.5h')) => {
+    localStorage.setItem(V04_SAVE_KEY, save);
     const { V04App } = await import('../src/v04/ui/V04App');
     reactAct(() => root.render(<V04App />));
     await settle(10);
@@ -287,6 +311,10 @@ describe('V04App navigation', () => {
     // Head Office shows the buyout inline (six buildings); the Investor Buyout drawer is still on the Rank room (the HUD ring)
     await click([...document.querySelectorAll<HTMLButtonElement>('button')].find(b => /Open Company$/.test(b.getAttribute('aria-label') ?? '')));
     await vi.waitFor(() => expect(document.querySelector('[data-spot="buyout"]')).not.toBeNull(), { timeout: 5000 });
+    // v0.36.1: with the intro switch live, an established company's first Company visit can open its Case Files guide by
+    // itself; close whatever the game opened, as a player would, so this test starts from the room with no sheet.
+    for (let i = 0; i < 4 && document.querySelector('[role="dialog"]'); i++) await escape();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
     await click(document.querySelector('[data-spot="buyout"]'));
     await settle(20);
     const buyout = dialog('Investor Buyout')!;
@@ -318,10 +346,12 @@ describe('V04App navigation', () => {
     expect(goButton()!.getAttribute('data-go')).toBe('resume-raid');
     expect(goButton()!.textContent).toMatch(/Resume raid · D\d/);
     await click(goButton());
+    // The raid screen sits behind lazy chunks (the ticker, the token motion): under a loaded full run it can take a few ticks.
+    for (let i = 0; i < 40 && !document.querySelector('.v5-raid'); i++) await settle(25);
     expect(document.querySelector('.v5-raid')).toBeTruthy();
   }, 30_000);
 
-  it('a blocked Defend: on the Dungeons page GO carries the one-tap fix, and the raid is open after it', async () => {
+  it('a blocked Defend: on the Dungeons page GO carries the one-tap fix, and it never relocates the cleared team (h1-045)', async () => {
     const raw = JSON.parse(fixture('0.5h'));
     const d2 = raw.company.dungeons.find((d: { n: number }) => d.n === 2);
     raw.company.lastOutcome = null;
@@ -329,11 +359,10 @@ describe('V04App navigation', () => {
     await mount(JSON.stringify(raw));
     await go('dungeons');
     expect(goButton()!.getAttribute('data-go')).toBe('defend-fix');
-    expect(goButton()!.textContent).toMatch(/Relocate the D\d team/);
+    // H1 h1-045: the fix never moves the cleared Dungeon 1 team (it stays with its supervisor): post idle, else hire.
+    expect(goButton()!.textContent).toMatch(/Hire a monster|Post \d+ idle/);
+    expect(goButton()!.textContent).not.toMatch(/Relocate/);
     expect(document.querySelector('[data-dock]')).toBeNull(); // the Defend docks retire under the GO bar
-    await click(goButton());
-    await vi.waitFor(() => expect(goButton()!.getAttribute('data-go')).toBe('defend'));
-    expect(goButton()!.getAttribute('aria-disabled')).toBeNull();
   }, 30_000);
 
   it('every v0.9 destination is reachable: each room, each Gear section, each Company drawer, each HQ sheet', async () => {

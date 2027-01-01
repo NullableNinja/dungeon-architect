@@ -181,7 +181,7 @@ export function whyCapped(c: CapsShape, kind: CapKind, want?: string | number): 
       const at = firstFrom(n, r => gradeIndex(kind, r[kind]) >= need);
       if (!at) return null;
       return kind === 'crewGrade' ? `${title(target)} crew open at Dungeon ${at}`
-        : kind === 'gearGrade' ? `${title(target)} gear opens at Dungeon ${at}` : `${title(target)} hires join the Tavern at Dungeon ${at}`;
+        : kind === 'gearGrade' ? `${title(target)} gear opens at Dungeon ${at}` : `${title(target)} hires join the Monster Mixer at Dungeon ${at}`;
     }
     case 'monsterLevel': case 'gearLevel': {
       const cap = capFor(c, kind);

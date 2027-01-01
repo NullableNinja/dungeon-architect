@@ -2,6 +2,7 @@
 // or WRITTEN OFF stamp; the finding; the timeline (a chip a day, an elite in tomato, a secret room in sky); the best
 // moment; the rewards, counting up (still under reduced motion); the stop cue; Share card · Back to the map · Spend
 // Intel. It is a hard stop: nothing here starts another visit. Copy is draft for the narrative owner.
+import { ladderLevelOpen } from '../../engine/ladderGate';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { VISIT, foeLabel, nextVoucherIn, reportMilestone, reportRival, type FieldReport } from '../../engine/siteVisit';
@@ -119,7 +120,9 @@ export function FieldReportV2({ r, company, reduced, onFile }: { r: FieldReport;
   }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
   const file = (then: 'map' | 'intel' | 'again') => { if (filing) return; setFiling(true); onFile(then); };
   // the rival ladder (S5): file, then send the same agent on the next level (a cleared trip moves on; a miss runs it again)
-  const again = r.ladder ? (r.ladder.completed ? Math.min(1000, r.ladder.level + 1) : r.ladder.level) : null;
+  const next = r.ladder ? (r.ladder.completed ? Math.min(1000, r.ladder.level + 1) : r.ladder.level) : null;
+  // building levels (docs/92): a level in a classification the Tavern has not opened is not offered
+  const again = next !== null && ladderLevelOpen(company, next) ? next : null;
   return <Sheet label="Field Report" data="report">
     <div className="sv-report-head" style={plate ? { backgroundImage: `url("${plate}")` } : undefined}>
       <span className="sv-report-logo"><RivalLogo rival={rival} size={56} /></span>
@@ -135,7 +138,7 @@ export function FieldReportV2({ r, company, reduced, onFile }: { r: FieldReport;
     <ul className="sv-list" data-rewards>{rows.map(x => <li key={x.data} data-report={x.data}>{x.icon}<span>{x.name}{x.note && <small>{x.note}</small>}</span><span className="sv-v">{x.prefix ?? ''}<CountUp value={x.value} delay={120 * i++} reduced={reduced} format={x.format} />{x.suffix ?? ''}</span></li>)}
       {r.intel && <li data-report="intel"><img src={themeArtUrl('seal_horn_ember') ?? ''} alt="" aria-hidden="true" /><span>Intel on {nem}<small>{r.spied ? 'Industrial Espionage filed it without a voucher. ' : ''}{r.intelItem ? `Their next visit comes without ${r.intelItem}` : 'Filed: nothing up their sleeve yet'}</small></span><span className="sv-v">Filed</span></li>}
       {r.stars ? <li data-report="stars"><span className="sv-stars" aria-hidden="true">{[0, 1, 2].map(k => <i key={k} data-on={(r.stars! >> k) & 1 ? '' : undefined} />)}</span><span>Dossier stars: {rival.short}<small>{fresh ? `${fresh} new: ${STAR_INTEL} Intel each, once` : 'Already filed'}</small></span><span className="sv-v">{starCount(r.stars)}/3</span></li> : null}
-      {r.referral && <li data-report="referral"><UiIcon name="card" /><span>Exit Interview referral<small>A free Tavern hire</small></span><span className="sv-v">x1</span></li>}
+      {r.referral && <li data-report="referral"><UiIcon name="card" /><span>Exit Interview referral<small>A free monster hire</small></span><span className="sv-v">x1</span></li>}
       <li data-report="seniority"><UiIcon name="card" /><span>Seniority: {r.agent.name}<small>{r.seniorityUp ? 'Seniority up: +3% to every stat on their next visit' : 'Days on the job count towards the next level'}</small></span><span className="sv-v">{r.seniority}</span></li>
     </ul>
     {r.build?.length ? <div className="sv-report-build" role="img" aria-label={`The build: ${r.build.map(id => cardName(id)).join(', ')}`}>{r.build.slice(0, 8).map(id => <span key={id} className="sv-sk" aria-hidden="true" data-merged={visitCard(id)?.merger ? '' : undefined}><CardArt id={id} /></span>)}</div> : null}

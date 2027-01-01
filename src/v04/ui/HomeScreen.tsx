@@ -9,7 +9,6 @@ import { addXp } from '../engine/actions';
 import { abbreviate } from '../engine/format';
 import { generateRaidParty } from '../engine/heroes';
 import { isNemesisSlot, nemesisIdentity } from '../engine/nemesis'; // v1.0 docs/50
-import { startRaid } from '../engine/raid';
 import { UiIcon } from './art';
 import type { Act } from './act';
 import { withReward } from './reward/store'; // v0.8 WP-06
@@ -41,7 +40,6 @@ import { DirectorChair } from './Directors';
 import { Explainer, OrientationOffer, ScreenExplainer } from './help/Help';
 import { explainerDue } from './help/seen';
 import { play } from './sound';
-import { relocateSource, relocateTeam } from '../engine/staffing'; // v0.8 WP-10
 import { isInterim } from '../engine/firstSession'; // v0.8 WP-03
 import { InterimOffice } from './InterimSupervisor'; // v0.8 WP-03
 import { FEATURE_UNLOCKS, isEarned, isUnlocked } from '../engine/unlocks'; // v0.8 rollout; v0.9.2 R-051 isEarned
@@ -54,6 +52,7 @@ import { WhyNot } from './guide/Cues';
 import { DungeonsStrip } from './results/DungeonsStrip'; // Package A
 import { RankTrack } from './results/Stars'; // Package A 05: in the board-first header
 import { DungeonChips } from './dungeons/DungeonChips';
+import { ReplayAction } from './dungeons/ReplayAction'; // S6: a cleared dungeon's main action, above the chips
 import { Later } from './dungeons/Later'; // Q3 perf: the chips and Now mount a task after the board // S2 (six buildings): the Office's tools as chips under the board
 import { EndlessCard } from './endless/EndlessCard'; // E2: the Endless Dungeon's entry (doc 71 §0)
 const EndlessOverlay = lazy(() => import('./endless/EndlessScreen').then(m => ({ default: m.EndlessOverlay }))); // E2: its own chunk
@@ -73,7 +72,8 @@ const dname = (c: CompanyState, n: number) => { const d = dungeonOf(c, n); retur
  * Home (design §12–14): the current dungeon IS the home screen. Tap rooms, traps, corridors or boss rooms to staff or
  * upgrade them; switch dungeons with the arrows; one big horned OPEN FOR RAIDS button in the middle.
  */
-export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyState; act: Act; focus?: number; onFocus?: (n: number) => void }) {
+export function HomeScreen({ company, act, focus, onFocus, onResume }: { company: CompanyState; act: Act; focus?: number; onFocus?: (n: number) => void;
+  /** S6: reopen the raid in progress (Replay's "Resume the D2 raid"). */ onResume?: () => void }) {
   const frontier = company.dungeons.filter(x => !x.cleared).at(-1) ?? company.dungeons.at(-1)!;
   const [n, setN] = useState(focus ?? frontier.n);
   useEffect(() => { if (focus) setN(focus); }, [focus]);
@@ -194,7 +194,6 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const banner: 'now' | 'boardNote' | 'orientation' = nowShown ? 'now' : company.boardNote ? 'boardNote' : 'orientation';
   if (boardFirst) {
     // ---------- Package A prototype 03: board first (change 20261225-claude-dungeons-first-001) ----------
-    const relocateFrom = relocateSource(company, d.n);
     const carrying = !!crew.carry;
     return <div className="v6-home df-home" data-fold data-board-first ref={crew.rootRef} data-staffing={crew.open || undefined} data-carrying={carrying || undefined}>
       <Explainer id="managers" company={company} act={act} when={explainerDue(company, 'managers')} />
@@ -221,13 +220,12 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
             <button type="button" className="df-pill" onClick={() => setNoteOpen(true)}>Floor plans renovated<small>Read</small></button>
             <button type="button" className="df-pill df-pill-go" onClick={() => act(dismissBoardNote)} aria-label="OK: dismiss the floor plans note">OK</button></span>}
           {crew.undo && <button type="button" className="df-pill" data-staff-undo onClick={crew.undoLast} aria-label={`Undo: ${crew.undo.label}`}>Undo<small>{crew.undo.label}</small></button>}
-          {!crew.open && relocateFrom !== null && <button type="button" className="v4-primary v8-relocate df-relocate" data-relocate={relocateFrom} onClick={() => act(c => relocateTeam(c, relocateFrom, d.n, Date.now()), 'level')}>
-            Relocate team from {dname(company, relocateFrom)}<small>Strongest to the Heart first{isEarned(company, 'temp_agency') ? ' · temps cover the old desks' : ''}</small></button>}
         </div>
         {carrying && <p className="df-carry" role="status">Carrying {crew.carry!.name}: {crew.carry!.via === 'tap' ? 'tap' : 'drop on'} a post{crew.carry!.from ? ', or the break room to bench them' : ''}</p>}
         {raidHere && <p className="df-carry">Raid on: manage rooms between rolls</p>}
       </div>
       {crew.open ? crew.tray : <Later hold={118} defer={staging}>
+        {!isFrontier && !raidHere && <ReplayAction company={company} act={act} d={d} onStaff={() => setStaffing(true)} onResume={() => onResume?.()} />}{/* S6 (lead): never in the chip row */}
         <DungeonChips company={company} act={act} d={d} raidNo={raidNo} total={total} isFrontier={isFrontier} now={now} tourTarget={touring ? tourTarget : undefined}
           onSupervisor={openSupervisor} onRemodel={() => setRemodel(true)} onHome={onHome} />
         {/* the one best action, in thumb reach (the next-step engine's first row) */}
@@ -269,14 +267,12 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
     </section>}
     <div className="v6-home-plan">
       <BoardStage company={company} d={d} follow={false} scrollTail={isFrontier || !staff || !!company.raid ? 24 : 96} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
-      {(() => { const from = relocateSource(company, d.n); return from !== null && <button type="button" className="v4-primary v8-relocate" data-relocate={from} onClick={() => act(c => relocateTeam(c, from, d.n, Date.now()), 'level')}>
-        Relocate team from {dname(company, from)}<small>Strongest to the Heart first{isEarned(company, 'temp_agency') ? ' · temps cover the old desks' : ''}</small>{/* v0.8 review I-1 */}</button>; })()}
+      {/* The lead (2026-12-28): no "Relocate team" suggestion here; never suggest moving crew out of a staffed, supervised
+          branch. Moving crew by hand stays in Staffing. */}
       <p className="v6-plan-hint">{company.raid?.dungeon === d.n ? 'Raid on: manage rooms between rolls' : 'Tap a room, trap or boss room to staff or upgrade it'}</p>
       {/* v0.10 navigation (docs/42): the red Defend button in the bar opens raids at the frontier from every screen, so
           the board keeps its whole height here. A cleared dungeon you are looking at keeps its own Replay button. */}
-      {!isFrontier && staff > 0 && !company.raid && <button type="button" className="v6-play v10-replay" onClick={() => act(c => startRaid(c, d.n), 'card')}>
-        <b>Replay raid</b><small>{dname(company, d.n)} · {next ? next.name : 'random party at top difficulty'}</small>
-      </button>}
+      {!isFrontier && company.raid?.dungeon !== d.n && <ReplayAction company={company} act={act} d={d} onStaff={() => setManage({ gate: 'final' })} onResume={() => onResume?.()} />}{/* S6: always there on a cleared dungeon */}
     </div>
     <ManageDrawer company={company} act={act} n={d.n} target={manage} onClose={() => setManage(null)} />
     {remodel && <DialogScope><Suspense fallback={null}><FranchiseEditor company={company} act={act} n={d.n} onClose={() => setRemodel(false)} /></Suspense></DialogScope>}{/* v1.0 W5 R-033: focus */}{/* v0.9 WP-12 */}

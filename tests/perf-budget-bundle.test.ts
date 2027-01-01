@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { build, type Rollup } from 'vite';
 // @ts-ignore -- a plain .mjs build plugin
 import { artTablePlugin } from '../scripts/art-table.mjs';
+// @ts-ignore -- a plain .mjs build plugin
+import { artLibrarySplitPlugin } from '../scripts/art-library-split.mjs';
 import { FEATURE_DEFAULTS } from '../src/v04/engine/features';
 // @ts-ignore -- a plain .mjs build helper
 import { liveChunkFiles } from '../scripts/live-chunks.mjs';
@@ -47,6 +49,8 @@ export const MUST_STAY_LAZY = [
   'src/v04/ui/music/director.ts', // doc 77: the synths load after the first tap with Music on
   'src/v04/ui/CrewScreen.tsx', 'src/v04/ui/GearScreen.tsx', 'src/v04/ui/CompanyScreen.tsx', 'src/v04/ui/TavernScreen.tsx',
   'src/v04/ui/siteVisit/SiteVisitScreen.tsx', 'src/v04/ui/help/HandbookDrawer.tsx', 'src/v04/ui/FranchiseEditor.tsx',
+  'src/v04/engine/intro/postClear.ts', // E6 (I1, the lead): the post-clear walkthrough's marks and copy load with IntroLayer
+  'src/v04/engine/buildings.ts', // H1 h1-040: the building-level table (buildingsCore.ts is the entry's part)
 ] as const;
 
 declare const process: { env: Record<string, string | undefined>; cwd(): string };
@@ -59,7 +63,7 @@ describe('budget: bundle size and lazy chunks', () => {
     process.env.NODE_ENV = 'production';
     const out = await build({
       configFile: false, root: process.cwd(), base: './', logLevel: 'silent', mode: 'production',
-      plugins: [artTablePlugin(), rawJsonMinPlugin()],
+      plugins: [artTablePlugin(), artLibrarySplitPlugin(), rawJsonMinPlugin()],
       define: { __BUILD_SHA__: JSON.stringify('budget'), __BUILD_DATE__: JSON.stringify('2026-01-01') },
       build: { write: false, assetsInlineLimit: 0, reportCompressedSize: false },
     }).finally(() => { process.env.NODE_ENV = env; }) as Rollup.RollupOutput | Rollup.RollupOutput[];

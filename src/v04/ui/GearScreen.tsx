@@ -1,4 +1,5 @@
 import { startTransition, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { BuildingExpand } from './kit/expand/BuildingExpand'; // K1: building levels' Expand section
 import type { CompanyState } from '../engine/company';
 import { itemValue, levelItem, levelItemCost, mergeCandidates, mergeItems, sellItem, toggleLock } from '../engine/actions';
 import { CONTENT, gearDef, monsterText, rankTitle } from '../engine/content';
@@ -11,7 +12,7 @@ import { BulkControl, type BulkQuote } from './bulk/BulkControl';
 import { abbreviate } from '../engine/format';
 import type { ItemInstance, MonsterInstance, Rarity, Slot, SubId } from '../engine/types';
 import { GearIcon, UiIcon, chestArtUrl, gearIconUrl } from './art';
-import { MonsterSprite, monsterStripUrl } from './art05';
+import { MonsterSprite, fitStripStyle, monsterStripUrl } from './art05';
 import { Chip, ChipRow, DetailPanel, ItemTile, KitButton, LockChip, SoftWallLine, RarityWord, TileGrid, ToolRow, type StatDelta } from './kit'; // v1.0 K1 kit
 import { Drawer } from './paper';
 import { AuditView } from './AuditView';
@@ -259,8 +260,9 @@ function Inventory({ company, items, filter, setFilter, worn, act, selected, onP
     <ToolRow count={<span className="g6-count v6-num" data-full={full || undefined}>{filtered
       ? <>{items.length} of {total} items</>
       : <>{total} / {STOCKROOM} items{full ? <> · <b>Full</b></> : null}</>}</span>}>
-      {/* Lead's rule (Q1 playtest): when the game has diagnosed a fix, the fix is the red primary. */}
-      {total > 0 && <KitButton variant={equipChanges ? 'primary' : 'outline'} reason={company.raid ? 'Paused during a raid' : undefined} onClick={onEquipBest}
+      {/* Lead's rule (Q1 playtest): a diagnosed fix stands out. K1 (the lead, 2026-12-27): GO owns the only red, so the fix
+          is the gold call (buy), not a second red beside GO. */}
+      {total > 0 && <KitButton variant={equipChanges ? 'buy' : 'outline'} reason={company.raid ? 'Paused during a raid' : undefined} onClick={onEquipBest}
         aria-label={equipChanges ? `Equip best · ${equipChanges} better item${equipChanges === 1 ? '' : 's'} waiting` : 'Equip best gear'}>{equipChanges ? `Equip best · ${equipChanges}` : 'Equip best'}</KitButton>}
       <details className="gx-more">
         <summary aria-label="More gear actions"><i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" /></summary>
@@ -298,10 +300,10 @@ function Inventory({ company, items, filter, setFilter, worn, act, selected, onP
  * One Inventory tile: K1's ItemTile (art, "Lv 21", the affix diamond, the rarity letter, the wearer's face), named
  * "Lv 21 M, <name>, <Rarity>…" so its name starts with its visible text (WCAG 2.5.3). The lock rides in as an overlay.
  */
-function GearTile({ item: i, wearer: m, selected, onPick }: { item: ItemInstance; wearer?: MonsterInstance; selected: boolean; onPick: (uid: string) => void }) {
+export function GearTile({ item: i, wearer: m, selected, onPick }: { item: ItemInstance; wearer?: MonsterInstance; selected: boolean; onPick: (uid: string) => void }) {
   const strip = m?.look ? monsterStripUrl(m.look) : undefined;
   return <ItemTile art={gearArt(i)} level={i.level} rarity={i.rarity} name={`${gearDef(i.defId).name}${i.locked ? ', locked' : ''}`} selected={selected} onClick={() => onPick(i.uid)}
-    wearer={m ? (strip ? <span className="k-strip" style={{ backgroundImage: `url("${strip}")` }} /> : <MonsterSprite look={m.look} type={m.type} />) : undefined}
+    wearer={m ? (strip ? <span className="k-strip" style={{ backgroundImage: `url("${strip}")`, ...fitStripStyle('monsters', m.look, 'idle') }} /> : <MonsterSprite look={m.look} type={m.type} />) : undefined} /* A1: a true-scale look fills the badge */
     wearerName={m ? monsterName(m) : undefined}>
     {i.locked && <span className="gx-lock-badge" aria-hidden="true"><LockGlyph /></span>}
   </ItemTile>;
@@ -572,7 +574,8 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
   const pick = (uid: string) => setSheet({ uid, mode: 'item' });
   // The strongest item is the one worth auditing first (mastery lifts stats past level 100).
   const auditPick = useMemo(() => [...company.inventory].sort((x, y) => effectiveLevel(y) - effectiveLevel(x))[0] ?? null, [company.inventory]);
-  // One deep-red primary on the page: Equip best when better spares wait (the diagnosed fix), else the Forge's upgrade.
+  // The page's one stand-out call (gold since K1's one-red pass; GO owns the only red): Equip best when better spares
+  // wait (the diagnosed fix), else the Forge's upgrade.
   const red: 'stockroom' | 'forge' = equipChanges > 0 ? 'stockroom' : 'forge';
   // E6: the Dungeon 1 walkthrough is the only voice until its end; Gear waits (introAllows is true for every other company).
   if (!introAllows(company, 'gear_screen')) return <div className="v4-screen g6-screen gx" data-intro-hidden>
@@ -582,6 +585,7 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
   if (storeOpen) return <div className="v4-screen g6-screen gx" data-page="store"><StoreScreen company={company} onBack={() => setStoreOpen(false)} /></div>;
   // The six-buildings plan (Tommy, 2026-12-27): the Blacksmith is everything gear on one scrolling page, in sections.
   return <div className="v4-screen g6-screen gx" data-page="blacksmith">
+    <BuildingExpand company={company} act={act} building="blacksmith" name="Blacksmith" />{/* K1, building levels (docs/92): renders nothing until the engine is registered (buildingLevels) */}
     <section id="bs-inventory" data-section="stockroom" aria-labelledby="bs-h-stockroom" data-red={red === 'stockroom' || undefined}>
       <h2 className="gx-h" id="bs-h-stockroom">Stockroom</h2>
       <Inventory company={company} items={items} filter={filter} setFilter={setFilter} equipChanges={equipChanges} worn={worn} act={act} selected={null} onPick={pick} onEquipBest={equipBest} onMergeAll={mergeAll} onNotice={onNotice} />

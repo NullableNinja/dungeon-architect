@@ -12,6 +12,7 @@ import { promotionTarget } from './roster';
 import { talentsOwned } from './talents';
 import { tempCount } from './dungeon';
 import type { MonsterId, MonsterRarity } from './types';
+import { buildingLevel, buildingsOn, buildingsTable, type BuildingId } from './buildingsCore'; // H1 h1-035 docs/92; h1-040: the table loads lazily
 
 export const FEATURE_IDS = [
   // The core loop: open from the first minute.
@@ -39,7 +40,9 @@ export type UnlockRule =
   /** v0.10 R-011 (Decision 12): any item in the stockroom has reached `level` (the Forge cap: Item Audits go past it). */
   | { kind: 'item_level'; level: number }
   /** v0.10 R-011: `wins` raids won in Headquarters dungeon `dungeon` (a mid-dungeon beat), or that dungeon cleared. */
-  | { kind: 'wins'; dungeon: number; wins: number };
+  | { kind: 'wins'; dungeon: number; wins: number }
+  /** H1 h1-035 (docs/92): a Town building at `level` or above. With `buildingLevels` on it replaces the table features' rules. */
+  | { kind: 'building'; building: BuildingId; level: number };
 
 /** Where a department lives, for "Show me" (the app maps it to a tab and, on Gear, a section). */
 export type FeatureWhere = 'home' | 'crew' | 'gear' | 'gear:forge' | 'gear:treasury' | 'hire' | 'company' | /** v1.0 B7: the Town street */ 'town';
@@ -64,7 +67,7 @@ export interface FeatureUnlock {
  * nudge has no fixed dungeon, so it sits where it usually lands (three of a kind around dungeons 4 and 5).
  */
 export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
-  { id: 'hire', name: 'Hiring', rule: { kind: 'always' }, where: 'hire', line: 'Recruit monsters at the Tavern.' },
+  { id: 'hire', name: 'Hiring', rule: { kind: 'always' }, where: 'hire', line: 'Recruit monsters at the Monster Mixer.' },
   { id: 'stations', name: 'Staffing', rule: { kind: 'always' }, where: 'home', line: 'Post monsters in rooms and boss rooms.' },
   { id: 'raids', name: 'Raids', rule: { kind: 'always' }, where: 'home', line: 'Tap Defend and herd the party.' },
   { id: 'auto_equip', name: 'Gear', rule: { kind: 'always' }, where: 'gear', line: 'Loot goes straight onto your crew.' },
@@ -140,6 +143,22 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
 ];
 
 export const featureUnlock = (id: FeatureId): FeatureUnlock => FEATURE_UNLOCKS.find(f => f.id === id)!;
+/**
+ * H1 h1-049 (BL2 copy): the "New department opened" memo's line. With `buildingLevels` on and the table loaded, the
+ * level's own done memo ("Rare recruits can now appear. Eligible monsters can choose a career."); otherwise the
+ * department's line, as before.
+ */
+export const unlockLine = (id: FeatureId): string => (buildingsOn() ? buildingsTable()?.memo(id) : null) ?? featureUnlock(id).line;
+/**
+ * H1 h1-035 (docs/92): the rule in force. With `buildingLevels` on, a feature in the building table opens at its building
+ * level (the old rule is ignored); every other feature, and everything with the switch off, keeps `f.rule`.
+ */
+export function ruleOf(id: FeatureId): UnlockRule {
+  const f = featureUnlock(id);
+  if (!buildingsOn()) return f.rule;
+  const b = buildingsTable()?.rules.get(id);
+  return b ? { kind: 'building', building: b.building, level: b.level } : f.rule;
+}
 
 const seenList = (c: CompanyState): readonly string[] => (Array.isArray(c.seen) ? c.seen : []);
 const has = (c: CompanyState, id: string) => seenList(c).includes(id);
@@ -187,6 +206,7 @@ export function ruleMet(c: CompanyState, rule: UnlockRule): boolean {
     case 'buyouts': return (c.buyouts ?? 0) >= rule.buyouts;
     case 'item_level': return postBuyout || (c.inventory ?? []).some(i => (i?.level ?? 0) >= rule.level);
     case 'wins': return everDeepest(c) >= rule.dungeon || (hqTrack(c).find(d => d.n === rule.dungeon)?.raidsWon ?? 0) >= rule.wins;
+    case 'building': return buildingLevel(c, rule.building) >= rule.level;
   }
 }
 /** v0.10: the Headquarters track, wherever the company is (a division keeps HQ parked in `divisions.hq`). */
@@ -230,8 +250,17 @@ export function usedBefore(c: CompanyState, id: FeatureId): boolean {
 
 /** Opened by play: the schedule, grandfathering, or an announcement already made (so nothing ever closes again). */
 export function isEarned(c: CompanyState, id: FeatureId): boolean {
-  const f = featureUnlock(id);
-  return ruleMet(c, f.rule) || usedBefore(c, id) || has(c, announceMark(id));
+  return ruleMet(c, ruleOf(id)) || usedBefore(c, id) || has(c, announceMark(id));
+}
+/**
+ * H1 h1-039 (the lead's ruling, the earned-progress rule the ladder uses): a save with no `buildings` slice (any save
+ * from before `buildingLevels`, a real player's once it ships) gets, per building, the lowest level that keeps every
+ * department it opened under the old rules open. Nothing a player ever opened closes. Identity with the switch off,
+ * or when the slice is there (a new company is created with it, at Lv 1).
+ */
+export function grandfatherBuildings(c: CompanyState): CompanyState {
+  if (c.buildings || !buildingsOn()) return c;
+  return buildingsTable()?.grandfather(c) ?? c; // h1-040: the rule lives with the table (buildings.ts), loaded before the first save is read
 }
 /**
  * Whether the player sees this department now (`showAllFeatures` opens everything). Presentation only: v0.9.2 R-051
@@ -287,8 +316,9 @@ export function announceUnlocks(c: CompanyState, ids: readonly FeatureId[]): Com
 
 /** The quiet chip text for a locked department ("Opens after Dungeon 3"). */
 export function opensAtLabel(id: FeatureId): string {
-  const rule = featureUnlock(id).rule;
+  const rule = ruleOf(id);
   switch (rule.kind) {
+    case 'building': return `Opens at ${buildingsTable()?.name[rule.building] ?? rule.building} Lv ${rule.level}`;
     case 'always': return 'Open';
     case 'cleared': return `Opens after Dungeon ${rule.dungeon}`;
     case 'raids': return `Opens after ${rule.raids} raids`;

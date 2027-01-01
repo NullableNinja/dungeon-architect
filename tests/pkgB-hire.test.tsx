@@ -10,6 +10,11 @@ import { HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hi
 import { StaffingPlan } from '../src/v04/ui/StaffingPlan';
 import type { Act } from '../src/v04/ui/act';
 import { V2_ACTIVE } from './econGate';
+// v0.36.1 (S3): this file tests the legacy Tavern board; Recruit tiers (live from v0.36.1) are tests/s3-recruit-tiers.test.tsx
+import { afterAll as afterAllTiers, beforeAll as pinTiersOff } from 'vitest';
+import { setFeature as setTiers } from '../src/v04/engine/features';
+pinTiersOff(() => setTiers('recruitTiers', false));
+afterAllTiers(() => setTiers('recruitTiers', null));
 
 /**
  * Package B step 4 (docs/proposals/pkg-B §3, §5, §6): Tavern bulk hiring ×1 / ×10 / Max with one reveal and the rate

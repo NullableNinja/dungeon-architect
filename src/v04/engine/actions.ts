@@ -6,7 +6,7 @@ import { gearDef } from './content';
 import { attributeCost, canPromote, gearLevelCost, hireCost, rankCap, soulCost } from './economy';
 import { fullAmount } from './format'; // v0.10-int
 import { hireCostFor, recruitLevel, rollTavernType } from './roster';
-import { stationBest } from './staffing';
+import { deskWaiting, stationBest } from './staffing';
 import { bonesLevelCost, rescaleAffix, rollAffix } from './forge';
 import { bonesHeld, currencyLabel, mergedPrice, payBones } from './currency'; // v1.0 E9 currency merge
 import type { CompanyState } from './company';
@@ -20,6 +20,7 @@ import { capFor, capsOn, clampGearGrade, crewGradeCap, crewGradeOpen, gearGradeO
 import { monsterLevelCap } from './careers'; // v1 E8 caps
 import { RARITY_IDS, type MonsterRarity, type Affix, type CoreId, type ItemInstance, type MonsterId, type Rarity, type Slot, type SubId } from './types';
 import { onTrial } from './trialState'; // v1.0 S3
+import { featureOn } from './features'; // S3: flatHires
 
 const fail = (message: string): never => { throw new Error(message); };
 // v0.10-int: a price that is not a finite, non-negative number is refused (it used to pass `gold < NaN` and charge NaN);
@@ -102,6 +103,8 @@ export function hireUnplaced(c: CompanyState, index: number, opts: { voucher?: b
   const cost = hireCostFor(c, type!, rarity);
   if (opts.voucher && exitVouchers(c) <= 0) fail('No Exit Interview voucher to use.');
   if (opts.voucher && cost === 0) fail('This hire is already free. Keep the voucher.');
+  // S3 (flatHires, the lead's desk rule): a 0-price hire needs an open desk the break room can't fill.
+  if (featureOn('flatHires') && cost === 0 && !deskWaiting(c)) fail('A free hire needs an open desk.');
   const paid = bump(opts.voucher ? { ...c, exitVouchers: exitVouchers(c) - 1 } : spend(c, cost), 'hires');
   const uid = `m:${c.nextUid}`;
   const monsters = [...c.monsters, { uid, type: type!, level: recruitLevel(c, 'tavern'), xp: 0, gear: {}, ...identity, rarity }]; // v0.8 WP-07: half the top-5 average

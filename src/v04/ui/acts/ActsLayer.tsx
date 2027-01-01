@@ -8,7 +8,7 @@ import type { CompanyState } from '../../engine/company';
 import { actsBusy } from '../../engine/acts/sync';
 import { actsDue, markActs, type ActItem } from '../../engine/acts/items';
 import { SPEAKER, beatOf, cardsOf } from '../../engine/acts/content';
-import { cardDue, dueCoaches, introActive } from '../../engine/intro';
+import { cardDue, dueCoaches, introActive, introPastClear } from '../../engine/intro';
 import { DisplayHeading, KitButton, Panel } from '../kit';
 import '../intro/intro.css';
 
@@ -18,15 +18,31 @@ export interface ActsLayerProps { company: CompanyState; act: Update }
 /** How long a beat line stays before it files itself (a tap files it sooner). */
 export const BEAT_MS = 7000;
 
+/** Another modal is open (the away sheet, a drawer, a memo): an act's cards wait for it (docs/90: never over a modal). */
+const OTHER_MODAL = '[aria-modal="true"]:not(.ix-acts [aria-modal="true"])';
+function useOtherModal(): boolean {
+  const [open, setOpen] = useState(() => typeof document !== 'undefined' && !!document.querySelector(OTHER_MODAL));
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
+    const check = () => setOpen(!!document.querySelector(OTHER_MODAL));
+    check();
+    const mo = new MutationObserver(check);
+    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-modal'] });
+    return () => mo.disconnect();
+  }, []);
+  return open;
+}
+
 export function ActsLayer({ company, act }: ActsLayerProps) {
   const due = actsDue(company);
+  const modal = useOtherModal();
   if (!due || actsBusy(company) || typeof document === 'undefined') return null;
   const walk = introActive(company);
   if (due.kind === 'beat') {
-    if (walk && (cardDue(company, 'premise') || cardDue(company, 'story') || dueCoaches(company).length > 0)) return null;
+    if (walk && (cardDue(company, 'premise') || cardDue(company, 'story') || dueCoaches(company).length > 0 || introPastClear(company))) return null; // E6: past the Dungeon 1 clear the walkthrough holds the acts until Dungeon 2 (its marks load with the lazy IntroLayer)
     return createPortal(<div className="ix-layer ix-acts"><BeatLine key={due.id} item={due} onDone={() => act(c => markActs(c, due.id))} /></div>, document.body);
   }
-  if (walk) return null; // cards wait for the walkthrough's end (Act 1's opening card is its premise)
+  if (walk || modal) return null; // cards wait for the walkthrough's end (Act 1's opening card is its premise) and for any other modal
   return createPortal(<div className="ix-layer ix-acts"><ActCards key={due.id} item={due} onDone={() => act(c => markActs(c, due.id))} /></div>, document.body);
 }
 

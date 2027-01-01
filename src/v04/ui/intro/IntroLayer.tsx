@@ -8,11 +8,16 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
 import {
-  PREMISE, SKIP_COPY, STORY_MEMO, TOUR_STEP, TOUR_STEPS, BEAT_CARDS, cardDue, coachLine, dueCoaches, introActive, introBeat, type CoachMark,
+  PIP, BEAT_CARDS, cardDue, coachLine, dueCoaches, introActive, introBeat, type CoachMark,
 } from '../../engine/intro';
-import { bindIntro, introMark, introSelectors, introSkip } from './api';
+import { STORY_MEMO, postClearStep } from '../../engine/intro/postClear'; // I1 (entry budget): the post-clear marks, gates and memo load with this layer
+import { INTRO_SKIP_EVENT, PREMISE, SKIP_COPY } from '../../engine/intro/layerCopy'; // and its own copy
+import { BOARD_ONLY_TARGETS, bindIntro, coachSelectors, introMark, introSkip } from './api';
+import { showSpeaker } from '../system/speakerQueue'; // S5's speaker card (docs/95: Pip's pop-ups)
+import { supervisorPortraitUrl } from '../art05';
 import './raidHooks'; // registers the walkthrough's rule with S2's raid chrome hook, once S2's hooks are merged
-import { useGuideTurn } from '../guide/queue';
+import { setGuideQuiet, useGuideTurn } from '../guide/queue';
+import { hireManager } from '../../engine/dungeon'; // the post-clear sequence: Make Pip supervisor (free for the Interim post)
 import { DisplayHeading, KitButton, Panel } from '../kit';
 import './intro.css';
 import { cue } from '../music';
@@ -32,11 +37,18 @@ export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
   useEffect(() => { bindIntro(act); return () => bindIntro(null); }, [act]);
   const active = introActive(company);
   const [skipping, setSkipping] = useState(false);
+  // The lead's audit A05: no floating "n/12 · Skip tour" pill over real controls; the Menu's row asks for the skip.
+  useEffect(() => { const ask = () => setSkipping(true); window.addEventListener(INTRO_SKIP_EVENT, ask); return () => window.removeEventListener(INTRO_SKIP_EVENT, ask); }, []);
   const premise = active && cardDue(company, 'premise');
   const story = active && !premise && cardDue(company, 'story');
   const coaches = active && !premise && !story ? dueCoaches(company) : [];
   // The walkthrough holds the guidance turn for all of Dungeon 1 (docs/74 §8), so no other tour or memo talks over it.
   const turn = useGuideTurn('spotlight', 'intro', active);
+  // The lead's post-clear sequence: one calm script. K1's hold keeps memos, explainers, tours and the away sheet back
+  // until Dungeon 2 is staffed (it is in memory only, so it follows the saved state on every render, reloads included).
+  const quiet = !!postClearStep(company);
+  useEffect(() => { setGuideQuiet('e6:post-clear', quiet); }, [quiet]);
+  useEffect(() => () => setGuideQuiet('e6:post-clear', false), []);
   // E7 (doc 77 §6): each new beat's payoff gets a soft "noted"; b10 is the soft wall, b11 the Ready card, and the end of
   // the walkthrough (from b11, not a skip) its own. Music only: the beats keep their own sounds.
   const beatNow = introBeat(company);
@@ -48,15 +60,10 @@ export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
   }, [beatNow]);
   if (!active || typeof document === 'undefined') return null;
   const beat = introBeat(company);
-  const step = beat === 'done' ? TOUR_STEPS : TOUR_STEP[beat];
   return createPortal(<div className="ix-layer" data-intro-beat={beat}>
-    {!premise && <div className="ix-tourchip">
-      <span className="ix-tourchip-step" aria-label={`Tour ${step} of ${TOUR_STEPS}`}>{step}/{TOUR_STEPS}</span>
-      <button type="button" className="ix-tourchip-skip" onClick={() => setSkipping(true)}>{SKIP_COPY.chip}</button>
-    </div>}
-    {premise && <PremiseCard onDefend={() => { introMark(BEAT_CARDS.premise); onDefend(); }} onSkip={() => setSkipping(true)} />}
+    {premise && <PremiseCard onDefend={() => { introMark(BEAT_CARDS.premise); }} onSkip={() => setSkipping(true)} />}{/* docs/95: the Act 1 card, then Pip's b0.pip pop-up defends */}
     {story && <StoryMemo onContinue={() => introMark(BEAT_CARDS.story)} />}
-    {coaches.length > 0 && turn && !skipping && <CoachBubble key={coaches.map(m => m.id).join('|')} marks={coaches} lines={coaches.map(m => coachLine(company, m))} />}
+    {coaches.length > 0 && turn && !skipping && <CoachBubble key={coaches.map(m => m.id).join('|')} marks={coaches} lines={coaches.map(m => coachLine(company, m))} selectors={coaches.map(m => coachSelectors(company, m.target))} boardOnly={coaches.map(m => BOARD_ONLY_TARGETS.includes(m.target))} onAction={id => { if (id === 'b0.pip') onDefend(); if (id === 'b9.pipsup') act(c => { try { return hireManager(c, 1, Date.now()); } catch { return c; } }); }} />}
     {skipping && <SkipSheet onYes={() => { setSkipping(false); introSkip(); }} onNo={() => setSkipping(false)} />}
   </div>, document.body);
 }
@@ -106,10 +113,50 @@ function SkipSheet({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
   </div>;
 }
 
+/**
+ * docs/95: one of Pip's pop-up beats as S5's speaker card (centred, the modal lane, one at a time; Back and Escape count
+ * as its button). Reading it records the mark; `onAction` runs the button's action (b0.pip: Defend the Basement).
+ */
+function PipPopup({ mark, line, onAction }: { mark: CoachMark; line: string; onAction: (id: string) => void }) {
+  useEffect(() => {
+    void showSpeaker({ ...PIP, portrait: supervisorPortraitUrl('basement'), focus: { x: 50, y: 28 }, line, ...(mark.button ? { button: mark.button } : {}) },
+      { onceKey: `intro:${mark.id}`, autoDismissMs: null, onDone: () => { introMark(mark.id); onAction(mark.id); } });
+  }, [mark.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 type Box = { left: number; top: number; width: number; height: number };
-/** The first visible control among `groups` (each a target's selectors, in priority order), measured every 200 ms. */
-function useTargetBox(groups: readonly (readonly string[])[]): { index: number; el: Element; box: Box } | null {
-  const key = groups.map(g => g.join('|')).join('||');
+/** A board-only mark's control: no battle up, and nothing covers its centre (S5, E6's package b). */
+function onBoard(el: Element, r: DOMRect): boolean {
+  if (document.querySelector('[data-battle-up]')) return false;
+  if (typeof document.elementFromPoint !== 'function') return true; // jsdom
+  const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return !top || el.contains(top);
+}
+/**
+ * The first visible control among `groups` (each a target's selectors, in priority order), measured live: every 200 ms,
+ * on resize and on any scroll. `boardOnly[i]`: group i's control must be on the raid board itself (onBoard).
+ */
+/**
+ * The lead's audit A12 (the Mixer's Hire scrolled 500 px up sat under the HUD, and the coach line pointed at the rank
+ * badge): a target counts only if no fixed or sticky layer that does not hold it covers its centre. Board overlays are
+ * absolute, so they never hide a board mark. Without elementFromPoint (jsdom) nothing is covered.
+ */
+function underChrome(el: Element, r: DOMRect): boolean {
+  if (typeof document.elementFromPoint !== 'function') return false;
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return true; // half scrolled away
+  const hit = document.elementFromPoint(x, y);
+  if (!hit || el.contains(hit) || hit.contains(el)) return false;
+  for (let n: Element | null = hit; n && n !== document.body; n = n.parentElement) {
+    const pos = getComputedStyle(n).position;
+    if (pos === 'fixed' || pos === 'sticky') return !n.contains(el);
+  }
+  return false;
+}
+
+function useTargetBox(groups: readonly (readonly string[])[], boardOnly: readonly boolean[] = []): { index: number; el: Element; box: Box } | null {
+  const key = groups.map(g => g.join('|')).join('||') + boardOnly.join('');
   const [found, setFound] = useState<{ index: number; el: Element; box: Box } | null>(null);
   useLayoutEffect(() => {
     let last = '';
@@ -118,6 +165,8 @@ function useTargetBox(groups: readonly (readonly string[])[]): { index: number; 
       groups.some((selectors, index) => selectors.some(sel => Array.from(document.querySelectorAll(sel)).some(el => {
         const r = el.getBoundingClientRect();
         if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth) return false; // off screen either way (the Town's street scrolls sideways)
+        if (boardOnly[index] && !onBoard(el, r)) return false;
+        if (underChrome(el, r)) return false; // the lead's audit A12: scrolled under the HUD, the GO bar or a sheet
         hit = { index, el, box: { left: r.left, top: r.top, width: r.width, height: r.height } };
         return true;
       })));
@@ -128,7 +177,8 @@ function useTargetBox(groups: readonly (readonly string[])[]): { index: number; 
     measure();
     const t = window.setInterval(measure, 200);
     window.addEventListener('resize', measure);
-    return () => { window.clearInterval(t); window.removeEventListener('resize', measure); };
+    window.addEventListener('scroll', measure, true); // live rect: any scroller (the board pans, a sheet scrolls)
+    return () => { window.clearInterval(t); window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure, true); };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return found;
 }
@@ -143,9 +193,9 @@ function useTargetBox(groups: readonly (readonly string[])[]): { index: number; 
  */
 const PROMPT_CARDS = ['[data-coach="raid.open-doors"]', '[data-coach="raid.first-card"]'];
 
-function CoachBubble({ marks, lines }: { marks: readonly CoachMark[]; lines: readonly string[] }) {
+function CoachBubble({ marks, lines, selectors, boardOnly = [], onAction }: { marks: readonly CoachMark[]; lines: readonly string[]; selectors: readonly (readonly string[])[]; boardOnly?: readonly boolean[]; onAction: (id: string) => void }) {
   const blocker = useTargetBox([PROMPT_CARDS]);
-  const found0 = useTargetBox(marks.map(m => introSelectors(m.target)));
+  const found0 = useTargetBox(selectors, boardOnly);
   const found = blocker ? null : found0;
   const mark = found ? marks[found.index]! : null;
   const line = found ? lines[found.index]! : '';
@@ -153,7 +203,7 @@ function CoachBubble({ marks, lines }: { marks: readonly CoachMark[]; lines: rea
   const target = found?.el ?? null;
   // Doing the thing closes the mark (R2): a tap on the control, or any tap for a watch-this moment.
   useEffect(() => {
-    if (!target || !mark) return;
+    if (!target || !mark || mark.kind === 'popup') return;
     const close = (e: Event) => {
       if (mark.closeOn === 'any' || (e.target instanceof Node && target.contains(e.target))) window.setTimeout(() => introMark(mark.id), 60);
     };
@@ -163,6 +213,7 @@ function CoachBubble({ marks, lines }: { marks: readonly CoachMark[]; lines: rea
     return () => { document.removeEventListener('click', close, true); target.removeAttribute('aria-describedby'); target.removeAttribute('data-coached'); };
   }, [target, mark, lineId]);
   if (!found || !mark) return null;
+  if (mark.kind === 'popup') return <PipPopup key={mark.id} mark={mark} line={line} onAction={onAction} />;
   const { box } = found;
   const vh = window.innerHeight, vw = window.innerWidth, pad = 6;
   const below = box.top + box.height / 2 < vh / 2;

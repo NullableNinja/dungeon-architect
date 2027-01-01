@@ -12,6 +12,7 @@ import { RivalryFile } from '../special/Special'; // v1.0 docs/50: the Nemesis's
 import { APPEARANCES } from '../../engine/appearances';
 import { CHAMPION_IDS, MONSTER_IDS, MONSTER_RARITIES, type ChampionId, type ClassId, type MonsterId, type ThemeId } from '../../engine/types';
 import { v05File } from '../artFiles';
+import { fitStripStyle } from '../art05'; // A1: true-scale looks fill a picture
 import { EntryFile } from './dossier/EntryFile'; // E4b: every entry's file (dossier, poster, biography, report)
 import { PageComplete } from './dossier/PageComplete'; // E4b: one page's ceremony
 import { useMusicRoute } from '../music/cues'; // E7 (doc 77 §6): the room's theme (the page_complete and secret stingers play in E4b's cues, at the moment itself)
@@ -29,14 +30,14 @@ type MonsterC = Content['monsters'][number];
 const LAYER_NAMES = ['Classified', 'Silhouette', 'Basics', 'Full dossier', 'Secret'] as const;
 const GRADE_T: Record<string, string> = Object.fromEntries(B.grades.map(g => [g.id, g.title]));
 /** Art for a content path `v05/<group>/<id>.webp`: its bundled URL, and whether it is a two-frame strip (idle, action). */
-export interface Art { url: string; strip: boolean }
+export interface Art { url: string; strip: boolean; group?: 'characters' | 'monsters'; look?: string }
 const STRIPS = new Set(['monsters', 'characters']);
 export function artOf(path: string | null | undefined): Art | undefined {
   const m = path && /^v05\/(.+)\/([^/]+)\.webp$/.exec(path);
   const url = m ? v05File(m[1]!, m[2]!) : undefined;
-  return url ? { url, strip: STRIPS.has(m![1]!) } : undefined;
+  return url ? { url, strip: STRIPS.has(m![1]!), ...(STRIPS.has(m![1]!) ? { group: m![1] as 'characters' | 'monsters', look: m![2]! } : {}) } : undefined;
 }
-const stripArt = (group: 'characters' | 'monsters', id: string): Art | undefined => { const url = v05File(group, id); return url ? { url, strip: true } : undefined; };
+const stripArt = (group: 'characters' | 'monsters', id: string): Art | undefined => { const url = v05File(group, id); return url ? { url, strip: true, group, look: id } : undefined; };
 /**
  * docs/75 §8 art (ART-B2/B6/B7/B8/B10), wired by name so A1 only drops files into `src/v04/art/v05/bestiary/`:
  * `frame_<grade>` (six grade frames), `wing_<crew|grades|visitors|board|sites>`, `poster_paper`, `folder_classified`,
@@ -115,7 +116,7 @@ function nextHint(c: CompanyState, dayOne: BestiaryPageProgress): string {
   const crew = (['crew-ground', 'crew-mezzanine', 'crew-middle'] as const).map(id => bestiaryPages(c).find(p => p.id === id)!).find(p => !p.complete);
   return crew ? `${pageDef(crew.id).name}: ${crew.need - crew.have} full dossiers to go` : 'Every page waits for you';
 }
-const GO_LABEL: Record<NonNullable<NextStep['where']>, string> = { tavern: 'Tavern', defend: 'Defend', hr: 'Crew', boardroom: 'Boardroom', contracts: 'Tavern' };
+const GO_LABEL: Record<NonNullable<NextStep['where']>, string> = { tavern: 'Monster Mixer', defend: 'Defend', hr: 'Monster Mixer', boardroom: 'Boardroom', contracts: 'Monster Mixer' };
 /** The file's one primary (C2): the next step, when the mount point can navigate there. */
 function goStep(c: CompanyState, entry: string, onGo?: (where: NonNullable<NextStep['where']>) => void): { label: string; onGo: () => void } | null {
   if (!onGo || !isEntryId(entry)) return null;
@@ -237,11 +238,12 @@ function PageTiles({ c, page, layers, fresh, onOpen }: { c: CompanyState; page: 
   return <div className="b-grid" role="list">{tiles}</div>;
 }
 
-/** One picture: a strip shows its idle frame; a silhouette is the art in black; no art is a closed folder. */
-const Pic = ({ src, sil }: { src?: Art; sil?: boolean }) => {
+/** One picture: a strip shows its idle frame; a silhouette is the art in black; no art is a closed folder. A true-scale
+ * look is zoomed to fill the picture (A1: art05 fitStripStyle). */
+export const Pic = ({ src, sil }: { src?: Art; sil?: boolean }) => {
   if (!src) { const f = bArt('folder_classified'); return f ? <img src={f} alt="" className="b-folder-art" draggable={false} /> : <span className="b-folder" aria-hidden="true">?</span>; }
   if (!src.strip) return <img src={src.url} alt="" className={sil ? 'b-sil' : undefined} draggable={false} />;
-  return <span className={`b-strip ${sil ? 'b-sil' : ''}`} aria-hidden="true" style={{ backgroundImage: `url("${src.url}")` }} />;
+  return <span className={`b-strip ${sil ? 'b-sil' : ''}`} aria-hidden="true" style={{ backgroundImage: `url("${src.url}")`, ...(src.group ? fitStripStyle(src.group, src.look, 'idle') : undefined) }} />;
 };
 const Meter = ({ v, gold }: { v: number; gold?: boolean }) => <span className={`b-meter ${gold ? 'is-gold' : ''}`}><i style={{ ['--v' as string]: `${Math.round(Math.max(0, Math.min(1, v)) * 100)}%` }} /></span>;
 

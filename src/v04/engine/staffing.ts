@@ -1,14 +1,15 @@
 import type { CompanyState } from './company';
-import { addXp, hire, tavernRarities } from './actions';
+import { addXp, hire, tavernOffers, tavernRarities } from './actions';
 import { capacity, claimIncome, dungeonOf, emptyDesks, hireTemps, postKey, postOf, postsOf, station, stationedIn, tempsAt, type DungeonState, type Post } from './dungeon';
 import { divisionPostOf } from './divisions';
 import { endlessHolds } from './endless/hold'; // E2
 import { monsterRarity, rarityIndex } from './recruit';
-import { hireCostFor, lockedByRaid, onAuditCrew, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
+import { hireCostFor, lockedByRaid, recruitLevel, onAuditCrew, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { monsterStats } from './stats';
 import { isEarned } from './unlocks';
-import { BOSS_GATES, MONSTER_IDS, type BossGate, type MonsterId, type MonsterInstance, type MonsterRarity } from './types';
+import { BOSS_GATES, COMMON_MONSTER_IDS, MONSTER_IDS, type BossGate, type MonsterId, type MonsterInstance, type MonsterRarity } from './types';
 import { onTrial, trialOver } from './trialState'; // v1.0 S3
+import { featureOn } from './features'; // H1 h1-051: Bring your stars ships with flatHires
 
 /**
  * v0.8 WP-09 / WP-10 (designer brief 2026-12-23): one-tap staffing. Relocate a team to a newly opened dungeon, fill
@@ -117,7 +118,7 @@ export function autoContinuePrep(c: CompanyState, n: number): CompanyState {
   for (let guard = 0; guard < 10; guard++) {
     const free = next.tavern.candidates.findIndex((type, i) => hireCostFor(next, type, tavernRarities(next)[i]) === 0);
     if (free < 0) break;
-    next = hire(next, free);
+    try { next = hire(next, free); } catch { break; } // S3 flatHires: a free common needs an open desk, so this stops there
   }
   if (!next.dungeons.some(d => d.n === n)) return next;
   next = autoStaff(next, n);
@@ -193,6 +194,13 @@ export const bossDesks = (d: DungeonState, c: CompanyState) => BOSS_GATES.reduce
 export const deskCount = (d: DungeonState, c: CompanyState) => postsOf(d).reduce((t, post) => t + capacity(d, post, c), 0);
 
 /** Break-room monsters: hired, posted nowhere in any division, and not knocked out in the raid in progress. */
+/** S3 (flatHires): a desk is open that the break room can't fill, so a free common has somewhere to go. */
+export const deskWaiting = (c: CompanyState): boolean => openDeskTotal(c) > idleMonsters(c).length;
+/** Desks with no real monster on them (a temp's desk counts as open), skipping a dungeon whose fight is on. */
+export function openDeskTotal(c: CompanyState): number {
+  const owned = new Set(c.monsters.map(m => m.uid)), fighting = c.raid?.stage === 'battle' ? c.raid.dungeon : null;
+  return c.dungeons.reduce((t, d) => (d.n === fighting ? t : t + Math.max(0, deskCount(d, c) - stationedIn(d).filter(uid => owned.has(uid)).length)), 0);
+}
 export function idleMonsters(c: CompanyState): MonsterInstance[] {
   return c.monsters.filter(m => !divisionPostOf(c, m.uid) && !knockedOut(c, m.uid) && !endlessHolds(c, m.uid)); // E2: the Endless crew lock
 }
@@ -396,3 +404,104 @@ export function mergeLedger(c: CompanyState, opts: { includePinned?: boolean; or
 }
 const hirePriceOf = (c: CompanyState) => { const r = tavernRarities(c); const offers = c.tavern.candidates.map((t, i) => hireCostFor(c, t, r[i])); return offers.length ? Math.min(...offers) : 0; };
 
+/**
+ * H1 h1-046 (the lead's ruling, from Tommy's Basement clear): who one tap may move into dungeon `n`'s empty boss room
+ * when nobody is idle: the strongest guard of one of `n`'s own minion rooms; else the weakest of one of its boss rooms
+ * that has company; else a room guard of another dungeon that has no supervisor. A supervised branch keeps its crew:
+ * it is never a source (the player can still move one there by hand). Knocked-out monsters (`raidHp` 0) never move.
+ */
+export function bossMoveCandidate(c: CompanyState, n: number, raidHp: Record<string, number> = {}): string | null {
+  const up = (uid: string) => (raidHp[uid] ?? 1) > 0 && c.monsters.some(m => m.uid === uid);
+  const power = (uid: string) => { const m = c.monsters.find(x => x.uid === uid); return m ? monsterPower(c, m) : 0; };
+  const d = dungeonOf(c, n);
+  const busy = c.raid && c.raid.dungeon !== n ? c.raid.dungeon : null; // a monster defending another raid can't move
+  const rooms = Object.values(d.rooms).flat().filter(up).sort((a, b) => power(b) - power(a));
+  if (rooms[0]) return rooms[0];
+  for (const g of BOSS_GATES) {
+    const here = d.bosses[g].filter(up);
+    if (here.length > 1) return [...here].sort((a, b) => power(a) - power(b))[0]!;
+  }
+  if (busy === null) for (const x of c.dungeons) {
+    if (x.n === n || x.manager) continue; // a supervised branch keeps its crew
+    const spare = Object.values(x.rooms).flat().filter(up).sort((a, b) => power(b) - power(a))[0];
+    if (spare) return spare;
+  }
+  return null;
+}
+
+/**
+ * H1 h1-050 (Q2-087, the lead's "best forward" ruling): after a clear, the company's best monsters move to the new
+ * dungeon ("Bring your stars"); every other dungeon keeps as full a crew as the rest of the company allows.
+ * - The stars: the strongest monsters by `monsterPower` (merged and geared ones rank by their power), as many as `to`
+ *   has desks. Endless-held monsters and ended trials never move.
+ * - `to` keeps the stars it already has; anyone else posted there steps off, and the stars are seated, boss rooms first.
+ * - The desks the stars left are refilled from the break room (those who stepped off, then anyone idle), deepest
+ *   dungeon first, then by S3's refill hook (`registerStarRefill`: free commons), so the dungeon they left stays staffed.
+ * - A supervised dungeon banks its income before it changes (as `relocateTeam` does).
+ * The lead (Tommy's core ask, "keep the Basement staffed"): it ships with S3's free hires and refill, behind
+ * `flatHires`. With the switch off it changes nothing, and GO keeps the h1-045 post-clear steps.
+ */
+export function bringStars(c: CompanyState, to: number, now: number): CompanyState {
+  if (!starsOn() || busy(c, to)) return c;
+  const stars = starsFor(c, to);
+  if (!stars) return c;
+  const sources = [...new Set(stars.map(uid => postOf(c, uid)?.n).filter((n): n is number => n !== undefined && n !== to))];
+  let next = c;
+  for (const n of sources) if (dungeonOf(next, n).manager && !busy(next, n)) next = claimIncome(next, n, now, addXp);
+  // Make room in `to` for the incoming stars: the weakest non-stars step off, only as many as the stars need (h1-053:
+  // a monster weaker than a free common stays where it is). Then seat the stars, boss rooms first.
+  const here = stationedIn(dungeonOf(next, to)), incoming = stars.filter(uid => !here.includes(uid));
+  const desks = postsOf(dungeonOf(next, to)).reduce((t, post) => t + capacity(dungeonOf(next, to), post, next), 0);
+  const need = Math.max(0, incoming.length - (desks - here.length));
+  const drop = new Set(need ? strongestFirst(next, here.filter(uid => !stars.includes(uid))).slice(-need) : []);
+  if (need) for (const post of postsOf(dungeonOf(next, to))) next = station(next, to, post, atPost(dungeonOf(next, to), post).filter(uid => !drop.has(uid)));
+  next = seat(next, to, incoming);
+  for (const n of [...sources].sort((a, b) => b - a)) if (!busy(next, n)) next = autoStaff(next, n);
+  if (!starRefill) return next;
+  // The dungeons the stars left refill first (keep the Basement staffed), then `to`'s remaining desks: free commons.
+  if (sources.length) next = starRefill(next, sources);
+  return busy(next, to) ? next : starRefill(next, [to]);
+}
+/** S3's `flatHires` refill: fills the desks still empty in `dungeons` with free commons. Registered while it is on
+ *  (main.tsx loads it lazily), so refill.ts stays out of the entry bundle. */
+let starRefill: ((c: CompanyState, dungeons: number[]) => CompanyState) | null = null;
+export function registerStarRefill(fn: ((c: CompanyState, dungeons: number[]) => CompanyState) | null): void { starRefill = fn; }
+/** Whether the free-commons refill is registered (GO's "Staff <dungeon> · Free" needs it to do anything). */
+export const starRefillOn = (): boolean => starRefill !== null;
+/**
+ * The lead (h1-053): a star is a monster stronger than "the best monster you could get free right now". H1 h1-056
+ * (S3's s3-068): the strongest of the board's free seats and every common type at today's recruit level, the same
+ * choice S3's refill makes for each hire. It is probed without hiring, so full desks (a free hire needs an open desk)
+ * never zero it. Cached per company.
+ */
+export function freeCommonPower(c: CompanyState): number {
+  const hit = floorCache.get(c);
+  if (hit !== undefined) return hit;
+  const level = recruitLevel(c, 'tavern'), r = tavernRarities(c), offers = tavernOffers(c);
+  const probe = (m: MonsterInstance) => monsterPower({ ...c, monsters: [...c.monsters, m] }, m);
+  const base = { uid: 'm:probe', level, xp: 0, gear: {} };
+  let power = 0;
+  c.tavern.candidates.forEach((type, i) => { if (hireCostFor(c, type, r[i]) === 0) power = Math.max(power, probe({ ...base, ...offers[i], type, rarity: r[i] })); });
+  for (const type of COMMON_MONSTER_IDS) power = Math.max(power, probe({ ...base, type, rarity: 'common' }));
+  floorCache.set(c, power);
+  return power;
+}
+const floorCache = new WeakMap<CompanyState, number>();
+/** The stars for `to`: movable monsters above the free-common power, strongest first, as many as `to` has desks.
+ *  null when `to` has no desks. */
+function starsFor(c: CompanyState, to: number): string[] | null {
+  const target = dungeonOf(c, to);
+  const desks = postsOf(target).reduce((t, post) => t + capacity(target, post, c), 0);
+  if (desks <= 0) return null;
+  const floor = freeCommonPower(c);
+  const movable = c.monsters.filter(m => !endlessHolds(c, m.uid) && !trialOver(c, m.uid) && !lockedByRaid(c, m.uid) && monsterPower(c, m) > floor);
+  return strongestFirst(c, movable.map(m => m.uid)).slice(0, desks);
+}
+/** "Bring your stars" is on: it ships with S3's flat-price free hires and refill (the lead). */
+export const starsOn = (): boolean => featureOn('flatHires');
+/** What `bringStars` would move: the stars that are not in `to` yet (none: nothing to bring, or the switch is off). */
+export function starsToBring(c: CompanyState, to: number): string[] {
+  if (!starsOn() || busy(c, to)) return [];
+  const here = new Set(stationedIn(dungeonOf(c, to)));
+  return (starsFor(c, to) ?? []).filter(uid => !here.has(uid));
+}

@@ -75,7 +75,8 @@ describe.runIf(FM)('guard 4: Farm mode (formula, every golden save, absences 30 
     } finally { setFeature(LADDER_ID, null); }
   });
   it('the switch off: Farm mode pays nothing', () => {
-    setFeature(LADDER_ID, false); // explicit: the demo set ships rivalLadder on by default (Q2, v0.36.1)
+    // v0.36.1: the rival ladder ships live, so the case turns it off.
+    setFeature(LADDER_ID, false);
     try {
       const { c, t0 } = farming('20h');
       expect(farm.farmPay(c, t0 + 8 * H)).toEqual({ hours: 0, trips: 0, gold: 0, intel: 0 });

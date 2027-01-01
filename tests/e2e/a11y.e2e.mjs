@@ -3,7 +3,7 @@
 // Runs with the phone smoke (playwright.config.mjs). The measuring helpers are shared with the manual a11y-probe.mjs.
 import { readFileSync } from 'node:fs';
 import { clearOfFooter, runAxe, tinyText } from './a11y-probe.mjs';
-import { barItem, button, defendButton, dismissAway, dismissTip, expect, mainNav, openMenuItem, resumeRaid, SAVE_KEY, selectRoom, test } from './session.mjs';
+import { barItem, boardSettled, button, defendButton, dismissAway, dismissTip, expect, featureOn, mainNav, openMenuItem, resumeRaid, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
@@ -160,9 +160,11 @@ test('the raid: axe on the Incident Report and the board, and the live region re
   await button(report, /^open the doors$/i).tap();
   await closeExplainers(page);
   await clearOfRaidControls(page);
+  await boardSettled(page); // S2: the camera eases in and the plates settle first (I1: flaky under full load)
   await checkHere(page, `${info.project.name} raid board`);
   // The board legend shows the ring patterns as well as colours (R-056).
-  await page.locator('.v8b-legend-btn').tap();
+  if (featureOn('raidCalm')) { await page.locator('.rc-menu').tap(); await page.locator('[data-raid-menu-item="legend"]').tap(); } // docs/96: the legend moves into the raid menu
+  else await page.locator('.v8b-legend-btn').tap();
   const legend = page.getByRole('dialog', { name: 'Board legend' });
   await expect(legend).toBeVisible();
   await expect(legend).toContainText('dashed: loot');
@@ -238,6 +240,19 @@ test('UX pass 2: the Big Call card under Auto-continue passes axe, keeps focus a
   await expect(card).toHaveCount(0);
   await dismissAway(page);
   await resumeRaid(page); // GO bar: a saved raid opens on the Town and GO resumes it (a no-op with the tab bar)
+  if (featureOn('raidCalm')) {
+    // docs/96 (the lead): under calm the Big Call is chosen on the board: its prompt line counts down, the corridors are the targets
+    const prompt = page.locator('[data-big-call-calm]');
+    await expect(prompt).toBeVisible();
+    await expect(prompt).toContainText('This fork decides the raid');
+    await expect(prompt).toContainText(/Autopilot takes its pick in \d s/);
+    await expect(card).toHaveCount(0);
+    await clearOfRaidControls(page);
+    await checkHere(page, `${info.project.name} Big Call (calm)`);
+    await tapSize(page.locator('.bs-tap.fork-option'));
+    await expect(prompt).toBeHidden({ timeout: 15_000 }); // unattended play never stalls: autopilot takes its pick
+    return;
+  }
   await expect(card).toBeVisible();
   await expect(card.locator('[data-big-call-timer]')).toBeVisible();
   await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-big-call]'))).toBe(true);

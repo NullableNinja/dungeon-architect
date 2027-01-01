@@ -29,7 +29,7 @@ import type { NavTarget } from '../rooms';
 import { BUILDINGS, facadeOf, todoOf, type FacadeState, type TownArtId } from './buildings';
 import { TOWN_EXTRAS, type TownExtra } from './extras';
 
-export type HubId = 'dungeons' | 'mixer' | 'tavern' | 'blacksmith' | 'headoffice' | 'noticeboard' | 'store';
+export type HubId = 'dungeons' | 'mixer' | 'tavern' | 'blacksmith' | 'headoffice' | 'noticeboard' | 'store' | 'events';
 
 /** A card's one-tap action: an engine call done on the card, Defend (the app's own), or a room to open. */
 export type HubAction = { label: string; price?: string } & (
@@ -54,6 +54,8 @@ export interface HubCard {
   /** Things waiting inside (its places' to-dos): the badge shows only when this is above 0. */
   badge: number;
   action: HubAction | null;
+  /** Building levels (docs/92, preview `buildingLevels`): its level and next-unlock line (town/levels.ts). */
+  lv?: { level: number; line: string };
   /** A small secondary action beside the primary (the Dungeons card's Collect), never the loud button. */
   chip?: HubAction;
   /** The frame each `state` part of the facade shows (its place's state: the Treasury's crates, the Memo's notes). */
@@ -171,7 +173,7 @@ export const HUB: readonly HubDef[] = [
     } },
   // Today's jobs and rewards: S6's Notice Board page (the Briefing, Board Meetings, memos, (preview) live events). Its
   // line, its count and its Claim are S6's own leaf read (ui/notices/summary.ts, engine-only), so card and page agree.
-  { id: 'noticeboard', name: 'Notice Board', art: 'noticeboard', home: 'noticeboard', places: ['noticeboard'], extras: ['board_meeting', 'events'], target: { room: 'notices' }, feature: 'daily_briefing',
+  { id: 'noticeboard', name: 'Notice Board', art: 'noticeboard', home: 'noticeboard', places: ['noticeboard'], extras: ['board_meeting'], target: { room: 'notices' }, feature: 'daily_briefing',
     card: (c, now, today) => {
       const s = noticesSummary(c, now, today); const ready = s.briefing.ready, env = s.board.envelopes;
       const action: HubAction | null = ready ? { kind: 'run', label: 'Claim', price: `${ready * DAILY_REWARD.perObjective} gems`, run: x => claimBriefing(x, today), sound: 'coin' }
@@ -180,6 +182,10 @@ export const HUB: readonly HubDef[] = [
     } },
   // The small seventh shop at the end of the street (preview, behind its switch).
   { id: 'store', name: 'Store', art: 'store', places: [], extras: ['store'], target: null, extra: 'store', card: () => ({ status: 'Chests and contracts for gold and souls', action: null }) },
+  // A1 (lead, 2026-12-27; Codex S4 #144): Live Events gets its own place on the street with its painted facade (town.events,
+  // shredder cels as the `shred` part). Like the Store it is hidden while its extra is (switch `liveEvents` off, or no event open).
+  { id: 'events', name: 'Events', art: 'events', places: [], extras: ['events'], target: null, extra: 'events',
+    card: c => ({ status: safe(() => TOWN_EXTRAS.find(e => e.id === 'events')!.line(c), 'Events'), action: null }) },
 ];
 
 /** Every hub building with what its card says now (Store hidden while its switch is off). */
@@ -229,8 +235,12 @@ export function hubShown(c: CompanyState, cards: readonly HubCard[]): HubCard[] 
   // walkthrough is over; `town_heroes` alone would hide it.
   const actClosed = (h: HubCard) => h.id === 'tavern' && h.locked === TAVERN_ACT1;
   const allowed = (h: HubCard) => h.id === 'dungeons' || (actClosed(h) ? introAllows(c, 'town_others')
-    : introAllows(c, h.id === 'mixer' ? 'town_mixer' : h.id === 'tavern' ? 'town_heroes' : 'town_others'));
-  const out = cards.filter(h => !h.hidden && allowed(h) && !(intro && h.locked));
+    : introAllows(c, h.id === 'mixer' ? 'town_mixer' : h.id === 'tavern' ? 'town_heroes'
+      : h.id === 'headoffice' ? 'town_headoffice' : h.id === 'blacksmith' ? 'town_blacksmith' : 'town_others')); // E6 (audit A26): the buildings the tour visits stay up
+  // The lead (docs/92): building levels never reveal what Dungeon 1 hides. A building that opens with a department (the
+  // Notice Board's Daily Briefing) stays off the street during Dungeon 1 even when levels have unlocked that department.
+  const d1Closed = (h: HubCard) => intro && (!!h.locked || !!HUB.find(x => x.id === h.id)?.feature);
+  const out = cards.filter(h => !h.hidden && allowed(h) && !d1Closed(h));
   // Never an empty Town: before the walkthrough's Tavern beat, Dungeons stands alone.
   return out.length ? out : cards.filter(h => h.id === 'dungeons');
 }

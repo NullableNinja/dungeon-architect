@@ -36,6 +36,9 @@ function settle(s: State): State {
     if (next) { modal = [next]; waiting = waiting.filter(w => w !== next); }
   }
   const blocked = modal.some(m => m.tier >= TIER.popup);
+  // A toast already showing when a popup or a takeover takes the screen steps back to the front of the queue and shows
+  // again after it (Q3's C1 rerun via I1: "3 level-ups" sat over the unlock memo's title). ToastHost says it only once.
+  if (toast && blocked) { waiting = [toast, ...waiting]; toast = null; }
   if (!toast && !blocked) {
     const next = waiting.find(w => w.kind === 'toast');
     if (next) { toast = next; waiting = waiting.filter(w => w !== next); }

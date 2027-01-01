@@ -241,7 +241,7 @@ describe('R-047 Since you left headlines', () => {
   });
   it('one thing ready: a free hire, then today’s Briefing, then an empty Director’s Chair', () => {
     const fresh = newPlayerCompany('news-fresh');
-    expect(sinceYouLeft(fresh, summary({}), today).at(-1)).toEqual({ id: 'hire', text: '1 free hire at the Tavern.' });
+    expect(sinceYouLeft(fresh, summary({}), today).at(-1)).toEqual({ id: 'hire', text: '1 free hire at the Monster Mixer.' });
     const noHire = { ...c3, tavern: { ...c3.tavern, candidates: [] } };
     const brief = sinceYouLeft(noHire, summary({}), today).at(-1);
     expect(brief?.id === 'briefing' || brief === undefined).toBe(true);
@@ -344,7 +344,7 @@ describe('JUN-12 / R-063 the Dungeons header folds into one desk row on a short 
     expect(document.querySelector('[data-office-open]')).toBeNull();
     expect(document.querySelectorAll('.v1p-desk-row .v8-goal')).toHaveLength(1); // Now, one tap away
     const chips = document.querySelector('[data-dungeon-chips]')!;
-    for (const sel of ['[data-dchip="supervisor"]', '[data-staffing-chip]', '[data-dchip="goals"]']) expect(chips.querySelector(sel), sel).toBeTruthy();
+    for (const sel of ['[data-dchip="supervisor"]', '[data-staffing-chip]', '[data-dchip="more"]']) expect(chips.querySelector(sel), sel).toBeTruthy(); // S6 (lead's ruling b): the rest under More
     reactAct(() => chips.querySelector<HTMLButtonElement>('[data-dchip="supervisor"]')!.click());
     expect(document.querySelector('[role="dialog"]')!.textContent).toMatch(/supervisor|dungeon/i);
   });
@@ -366,7 +366,9 @@ describe('JUN-12 / R-063 the Dungeons header folds into one desk row on a short 
     const rules = ['aria-allowed-attr', 'aria-valid-attr-value', 'button-name', 'nested-interactive', 'duplicate-id-aria', 'list', 'listitem'];
     const run = async () => (await axe.run(document.body, { runOnly: { type: 'rule', values: rules }, resultTypes: ['violations'] })).violations.map(v => v.id);
     expect(await run()).toEqual([]);
-    reactAct(() => document.querySelector<HTMLButtonElement>('[data-dchip="goals"]')!.click());
+    reactAct(() => document.querySelector<HTMLButtonElement>('[data-dchip="more"]')!.click()); // S6: Goals is under More
+    expect(await run()).toEqual([]);
+    reactAct(() => document.querySelector<HTMLButtonElement>('[data-more-tools] [data-dchip="goals"]')!.click());
     expect(await run()).toEqual([]);
   });
 });

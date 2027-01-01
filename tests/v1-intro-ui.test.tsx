@@ -6,12 +6,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { newCompany } from '../src/v04/engine/company';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
-import { FEATURES } from '../src/v04/engine/features';
+import { FEATURES, setFeature } from '../src/v04/engine/features';
 import { startRaid } from '../src/v04/engine/raid';
 import { BEAT_CARDS, introSync, markIntro, skipIntro } from '../src/v04/engine/intro';
 import { IntroLayer } from '../src/v04/ui/intro/IntroLayer';
 import { introRaidChrome, introTarget } from '../src/v04/ui/intro/api';
 import { resetGuide } from '../src/v04/ui/guide/queue';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { HelpHub } from '../src/v04/ui/help/HubSheet';
+import { INTRO_SKIP_EVENT } from '../src/v04/engine/intro/layerCopy';
+import '../src/v04/engine/intro/postClear'; // E6: the post-clear marks (lazy in the app, with IntroLayer)
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -36,6 +40,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+// v0.36.2: the walkthrough on its own; the three acts (live) are pinned off here. tests/v1-acts*.ts cover the two together
+// (the Tavern then waits for Act 2, and the premise carries Act 1's cards).
+beforeEach(() => { setFeature('acts', false); });
+afterEach(() => { setFeature('acts', null); });
+
 describe('IntroLayer', () => {
   it('draws nothing for a company outside the walkthrough', async () => {
     company = newCompany('plain', 0, { firstSession: true });
@@ -43,14 +52,15 @@ describe('IntroLayer', () => {
     expect(document.querySelector('.ix-layer')).toBeNull();
   });
 
-  it('b0: the premise card; Defend records it and starts the app’s Defend', async () => {
+  it('b0: the premise card; Continue records it (docs/95: Pip\'s b0.pip pop-up then defends)', async () => {
     company = newPlayerCompany('ui-premise');
     await draw();
     expect(document.querySelector('.ix-premise h1')?.textContent).toBe('Welcome to middle management');
     expect(document.querySelector('.ix-tourchip')).toBeNull(); // the card carries its own skip
     const go = document.querySelector<HTMLButtonElement>('.ix-premise .ix-go')!;
+    expect(go.textContent).toBe('Continue');
     await reactAct(async () => { go.click(); });
-    expect(onDefend).toHaveBeenCalledTimes(1);
+    expect(onDefend).not.toHaveBeenCalled();
     expect(company.intro?.marks).toContain(BEAT_CARDS.premise);
   });
 
@@ -59,9 +69,9 @@ describe('IntroLayer', () => {
     company = introSync(startRaid(markIntro(newPlayerCompany('ui-roll'), BEAT_CARDS.premise), 1));
     await draw(<button type="button" {...introTarget('roll')}>Roll</button>);
     await reactAct(async () => { vi.advanceTimersByTime(250); });
-    expect(document.querySelector('.ix-coach')?.textContent).toBe('Tap Roll to move the heroes.');
+    expect(document.querySelector('.ix-coach')?.textContent).toBe('Heroes move by dice. Tap Roll and watch where they land.');
     expect(document.querySelectorAll('.ix-coach').length).toBe(1);
-    expect(document.querySelector('.ix-tourchip')?.textContent).toContain('2/12');
+    expect(document.querySelector('.ix-tourchip')).toBeNull(); // the lead's audit A05: no pill over the HUD; Skip is in the menus
     const roll = document.querySelector<HTMLButtonElement>('[data-intro="roll"]')!;
     expect(roll.getAttribute('data-coached')).toBe('true');
     await reactAct(async () => { roll.click(); vi.advanceTimersByTime(100); });
@@ -72,7 +82,12 @@ describe('IntroLayer', () => {
   it('Skip tour asks once, then opens everything', async () => {
     company = introSync(startRaid(markIntro(newPlayerCompany('ui-skip'), BEAT_CARDS.premise), 1));
     await draw();
-    await reactAct(async () => { document.querySelector<HTMLButtonElement>('.ix-tourchip-skip')!.click(); });
+    // the lead's audit A05: the Menu's row (and the raid menu's item) fire the event; the layer asks once
+    const html = renderToStaticMarkup(<HelpHub company={company} act={() => {}} go={() => {}} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={() => {}}
+      onSettings={() => {}} onHandbook={() => {}} onAtoZ={() => {}} onClose={() => {}} onMoved={() => {}} showNext={false} />);
+    expect(html).toContain('data-intro-skip');
+    expect(html).toContain('Tour 2 of 12');
+    await reactAct(async () => { window.dispatchEvent(new Event(INTRO_SKIP_EVENT)); });
     expect(document.querySelector('.ix-sheet-line')?.textContent).toBe('Skip the tour? Everything it would show opens now.');
     await reactAct(async () => { document.querySelector<HTMLButtonElement>('.ix-sheet .ix-go')!.click(); });
     expect(company.intro?.skipped).toBe(true);
@@ -90,7 +105,7 @@ describe('S2 coach ids', () => {
     company = introSync(startRaid(markIntro(newPlayerCompany('ui-s2'), BEAT_CARDS.premise), 1));
     await draw(<button type="button" data-coach="raid.roll">Roll</button>);
     await reactAct(async () => { vi.advanceTimersByTime(250); });
-    expect(document.querySelector('.ix-coach')?.textContent).toBe('Tap Roll to move the heroes.');
+    expect(document.querySelector('.ix-coach')?.textContent).toBe('Heroes move by dice. Tap Roll and watch where they land.');
     vi.useRealTimers();
   });
   it('introRaidChrome hides Speed until b1b and Autopilot until b6, and nothing outside the walkthrough', () => {
@@ -134,7 +149,7 @@ describe('one coach mark at a time, first on screen', () => {
     await draw(<button type="button" data-coach="raid.roll">Roll</button>);
     await reactAct(async () => { vi.advanceTimersByTime(250); });
     expect(document.querySelectorAll('.ix-coach').length).toBe(1);
-    expect(document.querySelector('.ix-coach')?.textContent).toBe('Tap Roll to move the heroes.');
+    expect(document.querySelector('.ix-coach')?.textContent).toBe('Heroes move by dice. Tap Roll and watch where they land.');
     vi.useRealTimers();
   });
 });

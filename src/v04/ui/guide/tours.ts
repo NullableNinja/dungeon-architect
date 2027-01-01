@@ -95,7 +95,8 @@ export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | '
     { target: '[data-arrange-open]', line: 'Arrange posts: drag a monster onto a post, swap guards or bench them. Undo puts it back.' },
   ],
   town: [
-    { target: '[data-hub="dungeons"]', line: 'Six buildings, one job each. Tap a card to go in; its button does the job here. Raids start at Dungeons.' },
+    // S7 (docs/93, the compact Town live): the Dungeons tab in the line, or its card in the old six-card Town
+    { target: '[data-hub-tab="dungeons"], [data-hub="dungeons"]', line: 'Six buildings, one job each. Pick one to see its card; its button does the job here. Raids start at Dungeons.' },
     { target: '.tw-district', line: 'The Directory lists the six buildings and everything inside each one.' },
   ],
 };
@@ -131,6 +132,6 @@ export function stepTour(step: NextStep): SpotStep[] {
   if ('chair' in go) return [{ target: '.v7-chair[data-empty="true"] .v7d-btn', line: 'Seat a Lord in the Chair. Their aura covers every battle in this dungeon.' }];
   if ('tab' in go && go.tab === 'company' && step.id === 'promote') return [{ target: '.v4-rank-card .v4-primary', line: 'Your training and review are complete. File the promotion.' }];
   if ('tab' in go && go.tab === 'company' && step.id.startsWith('train-free')) return [{ target: '.v4-attr-list .v4-buy', line: 'Train an attribute. Its first level is free at each rank.' }];
-  if ('tab' in go && go.tab === 'hire') return [{ target: '.v4-candidate .v4-buy', line: 'Pick a candidate at the Tavern. Your first 5 hires are free.' }];
+  if ('tab' in go && go.tab === 'hire') return [{ target: '.v4-candidate .v4-buy', line: 'Pick a candidate at the Monster Mixer. Your first 5 hires are free.' }];
   return [];
 }

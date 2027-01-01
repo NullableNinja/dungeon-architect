@@ -9,7 +9,9 @@ export const SAVE_KEY = 'dungeon-architect:v04:company';
  * src/v04/engine/features.ts on; a normal build has them all off. Specs read a switch the way the game does.
  */
 export const PREVIEW = process.env.VITE_PREVIEW === '1';
-export const featureOn = (_id) => PREVIEW;
+/** Switches on in every build (`true` in features.ts: the v0.36.1 demo set and v0.36.2's acts). */
+const LIVE_SWITCHES = new Set(['intro', 'names2', 'recruitTiers', 'trueScale', 'leapfrog', 'rivalLadder', 'acts', 'townCompact']);
+export const featureOn = (id) => PREVIEW || LIVE_SWITCHES.has(id);
 
 /**
  * H1: E6's Dungeon 1 walkthrough opens a fresh company on its premise card, over every control. A returning player
@@ -24,14 +26,38 @@ export async function skipTour(page) {
     await expect(sheet).toBeHidden();
   });
 }
+/**
+ * C3 three acts (preview builds, `acts` on): an established save lands in Act 2 or later and queues that act's arrival
+ * cards (docs/90: "at most the arrival memo"). Read them through the way a player would, and file a beat line that sits
+ * over the header. The walkthrough's own premise (also `data-act-card`, but `.ix-premise`) is skipTour's.
+ */
+export async function readActCards(page) {
+  // An arrival is two cards (Next, then Get to work), then often a beat line: tap until the acts layer is quiet.
+  await page.addLocatorHandler(page.locator('.ix-acts'), async () => {
+    for (let i = 0; i < 8; i++) {
+      const go = page.locator('.ix-acts .ix-act .ix-go'), line = page.locator('.ix-acts .ix-beat');
+      if (await go.isVisible().catch(() => false)) await go.tap();
+      else if (await line.isVisible().catch(() => false)) await line.tap();
+      else break;
+      await page.waitForTimeout(50);
+    }
+  });
+}
 const badCopy = /undefined|\bNaN\b|\[object|\{n\}|\{class\}|\broom \d+/i;
 
 export const test = playwrightTest.extend({
+  // Every page of every spec (the bare `page`, and pages a spec opens itself): the preview builds' walkthrough premise
+  // and act cards are read through the way a returning player would.
+  context: async ({ context }, use) => {
+    const arm = p => { void skipTour(p); void readActCards(p); }; // H1: E6's premise card; C3: an act's arrival cards and beat lines
+    context.pages().forEach(arm);
+    context.on('page', arm);
+    await use(context);
+  },
   app: async ({ page }, use, info) => {
     // Model a phone without vibration hardware. Headless Chromium exposes the API but logs a
     // policy error when the automatic first briefing invokes it before any touch.
     await page.addInitScript(() => { delete Navigator.prototype.vibrate; });
-    await skipTour(page); // H1: E6's premise card (preview builds) is skipped the way a returning player skips it
     const errors = [];
     page.on('pageerror', error => errors.push(`pageerror: ${error.message}`));
     page.on('console', message => {
@@ -69,6 +95,12 @@ export async function dismissAway(page) {
 export async function dismissTip(page) {
   const skip = page.getByRole('button', { name: 'Skip tip' });
   for (let i = 0; i < 3 && await skip.first().isVisible().catch(() => false); i++) await skip.first().tap().catch(() => {});
+  await dismissSpeaker(page);
+}
+/** S5: the speaker dialogue card (a party's line at a raid's start): a player reads it and taps Continue. */
+export async function dismissSpeaker(page) {
+  const go = page.locator('[data-speaker-continue]');
+  for (let i = 0; i < 3 && await go.first().isVisible().catch(() => false); i++) await go.first().tap().catch(() => {});
 }
 
 export const mainNav = page => page.getByRole('navigation', { name: 'Main' });
@@ -263,3 +295,53 @@ export const redPrimaries = page => page.evaluate(() => {
   }
   return out;
 });
+/**
+ * S2: wait until the board stands still (the camera has eased in, the plates and tags have settled, the party has landed):
+ * the plane's and the party's transforms are unchanged over three looks, 120 ms apart. Measure the board after this.
+ */
+/**
+ * S2 (the lead, a11y:144): on a settled board every tile button keeps a clear target. Each tile button on the board (not
+ * clipped away as an off-board stop) must have a 24 × 24 px area that is its own (WCAG 2.5.8, what axe target-size checks):
+ * no other button's box (a tile button, a name plate, a Red Tape tag; not its aria-hidden badges) over all of it: the
+ * a11y:144 failure. Returns
+ * the ones that do not, with what covers them. `art: true` counts non-interactive cover too (badges, art, the party), and
+ * `centres: true` lists every tile button whose centre is under anything else: stricter, diagnostic reads.
+ */
+export const tapsCovered = (page, { centres = false, art = false } = {}) => page.evaluate(([centres, art]) => {
+  const stage = document.querySelector('.bs-stage')?.getBoundingClientRect();
+  if (!stage) return [];
+  const name = e => `${e.tagName.toLowerCase()}.${String(e.className).trim().split(/\s+/).join('.')}${e.closest('.bs-stage') ? '' : ' (outside the board)'}`;
+  return [...document.querySelectorAll('.bs-stage button.bs-tap')].flatMap(b => {
+    if (!b.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || getComputedStyle(b).clipPath.startsWith('inset(50%')) return [];
+    const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (!(x > stage.left && x < stage.right && y > stage.top && y < stage.bottom && x < innerWidth && y < innerHeight && y > 0)) return [];
+    const at = (px, py) => px >= Math.max(0, stage.left) && px < Math.min(innerWidth, stage.right) && py >= Math.max(0, stage.top) && py < Math.min(innerHeight, stage.bottom) ? document.elementFromPoint(px, py) : null;
+    if (centres) { const hit = at(x, y); return hit && !b.contains(hit) ? [`${b.getAttribute('aria-label')} under ${name(hit)}`] : []; }
+    const S = 4, cols = Math.floor(r.width / S) + 1, rows = Math.floor(r.height / S) + 1, own = [], by = new Set();
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const hit = at(Math.min(r.right - 0.5, r.left + i * S), Math.min(r.bottom - 0.5, r.top + j * S));
+      const lost = !!hit && !b.contains(hit) && (art || (!!hit.closest('button') && !hit.closest('[aria-hidden="true"]')));
+      own.push(!!hit && !lost); if (lost) by.add(name(hit));
+    }
+    const n = 24 / S; // a 24 px window spans n + 1 grid points
+    for (let j = 0; j + n < rows; j++) for (let i = 0; i + n < cols; i++) {
+      let clear = true;
+      for (let v = 0; v <= n && clear; v++) for (let u = 0; u <= n && clear; u++) clear = own[(j + v) * cols + i + u];
+      if (clear) return [];
+    }
+    return [`${b.getAttribute('aria-label')}: no clear 24 px, under ${[...by].join(', ') || 'the board edge'}`];
+  });
+}, [centres, art]);
+
+export async function boardSettled(page, timeout = 10_000) {
+  // The board mounts as a transition (slow under the full parallel run): wait for it first, or an empty board reads as
+  // never settled and this returns early at its timeout, unsettled (I1, round 73).
+  await page.locator('.bs-stage .bs-plane').first().waitFor({ state: 'attached', timeout: 20_000 }).catch(() => {});
+  let last = '', same = 0;
+  const end = Date.now() + timeout;
+  while (Date.now() < end && same < 2) {
+    const now = await page.evaluate(() => [...document.querySelectorAll('.bs-plane, .bs-token, .bs-room, button[data-choice]')].map(e => e.style.transform).join('|')).catch(() => '');
+    same = now && now === last ? same + 1 : 0; last = now;
+    await page.waitForTimeout(120);
+  }
+}

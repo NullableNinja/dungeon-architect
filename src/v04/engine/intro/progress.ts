@@ -7,7 +7,7 @@ import type { CompanyState } from '../company';
 import type { DungeonState } from '../dungeon';
 import { featureOn } from '../features';
 import { STARTER_MONSTERS } from '../data';
-import { BEAT_CARDS, BEAT_IDS, COACH_MARKS, beatIndex, coachMark, laterBeat, type BeatCard, type BeatId, type CoachMark, type CoachTarget } from './beats';
+import { BEAT_CARDS, BEAT_IDS, COACH_MARKS, POST_CLEAR_IDS, beatIndex, coachMark, laterBeat, type BeatCard, type BeatId, type CoachMark, type CoachTarget } from './beats';
 import type { IntroState } from './state';
 import { actsAllows } from '../acts/state'; // C3: the Tavern's act gate
 
@@ -102,7 +102,11 @@ export function introSync(c0: CompanyState): CompanyState {
   if (!s || s.done || s.skipped || !featureOn('intro')) return c;
   const beat = introBeat(c);
   if (beat === 'done') return { ...c, intro: { ...s, beat: BEAT_IDS[BEAT_IDS.length - 1]!, done: true } };
-  return beat === s.beat ? c : { ...c, intro: { ...s, beat } };
+  // The lead (Tommy: "the alarm notice stays up well into the first battle"): a board line whose beat has come closes
+  // for good when a battle opens (closeOn 'any' lines otherwise wait for a tap, and a fight has none).
+  const shut = c.raid?.stage === 'battle' ? CLOSED_BY_BATTLE.filter(id => !marked(s, id) && beatIndex(beat) >= beatIndex(coachMark(id)!.beat)) : [];
+  const next = shut.length ? { ...s, marks: [...(s.marks ?? []), ...shut] } : s;
+  return beat === s.beat && next === s ? c : { ...c, intro: { ...next, beat } };
 }
 
 /**
@@ -129,7 +133,7 @@ export function quietVeterans(c: CompanyState): CompanyState {
 /** Record a coach mark or beat card as shown and closed (idempotent), then sync. Unknown ids are ignored. */
 export function markIntro(c: CompanyState, id: string): CompanyState {
   const s = c.intro;
-  if (!introActive(c) || !s || (!coachMark(id) && !(Object.values(BEAT_CARDS) as string[]).includes(id)) || marked(s, id)) return c;
+  if (!introActive(c) || !s || (!coachMark(id) && !(POST_CLEAR_IDS as readonly string[]).includes(id) && !(Object.values(BEAT_CARDS) as string[]).includes(id)) || marked(s, id)) return c;
   return introSync({ ...c, intro: { ...s, marks: [...(s.marks ?? []), id] } });
 }
 
@@ -151,7 +155,9 @@ export const INTRO_OPENS = {
   // The bar (Defend is always there).
   tab_town: 'b4', tab_dungeons: 'b4', tab_hq: 'b5', tab_crew: 'b7',
   // Raid HUD and battle.
-  roll: 'b1', speed_2x: 'b1b', odds_chip: 'b3', auto_roll: 'b6', fork_card: 'b7',
+  // The lead (2026-12-27, Tommy: "1× looks just about perfect for the intro"): walkthrough raids run at 1×, Speed hidden
+  // until the end; the player's own speed setting applies after (it is never overwritten).
+  roll: 'b1', speed_2x: 'end', odds_chip: 'b3', auto_roll: 'b6', fork_card: 'b7',
   speed_4x: 'end', auto_path: 'end', auto_continue: 'end', souls_stub: 'end', mini_mid_boss: 'end', red_tape: 'end',
   // Results.
   stars: 'end', loot_toast: 'b7',
@@ -159,6 +165,9 @@ export const INTRO_OPENS = {
   // Hiring lives in the Monster Mixer from 2026-12-27: `town_mixer` lights its Town card at b4. `town_tavern` is kept for
   // the old Tavern card until the Town ships the Mixer; the adventurers' Tavern itself waits with `town_others`.
   town_mixer: 'b4', town_tavern: 'b4', town_others: 'end', tavern_bulk: 'end',
+  // The lead's audit A26 (never hide a building the player has visited): Head Office stands from b5, where GO sends the
+  // player to train Might (with the HQ tab); the Blacksmith from the clear (b9), where GO offers its first expansion.
+  town_headoffice: 'b5', town_blacksmith: 'b9',
   // The adventurers' Tavern (the hero side, Tommy's "two sides") opens with the Ready prompt, introduced by `b11.heroes`.
   town_heroes: 'b11',
   // HQ: rank and Might only.
@@ -212,7 +221,49 @@ export function dueCoaches(c: CompanyState): CoachMark[] {
   const beat = introBeat(c);
   if (beat === 'done') return [];
   const at = beatIndex(beat);
-  return COACH_MARKS.filter(m => !marked(c.intro, m.id) && (m.beat === beat || (m.waits && at >= beatIndex(m.beat))));
+  const battle = c.raid?.stage === 'battle';
+  return COACH_MARKS.filter(m => !marked(c.intro, m.id) && (m.beat === beat || (m.waits && at >= beatIndex(m.beat))) && markApplies(c, m.id)
+    && (!battle || BATTLE_TARGETS.has(m.target))); // the lead: a board line never shows over a battle
+}
+/** Coach targets that live in the battle view; every other mark waits while a battle is open. */
+const BATTLE_TARGETS: ReadonlySet<CoachTarget> = new Set<CoachTarget>(['battle', 'battle-speed']);
+/** Marks that belong to the board before a fight: the battle opening closes them for good (they never come back after it). */
+const CLOSED_BY_BATTLE = ['b1c.alarm', 'b1a.trap'] as const;
+/**
+ * Marks that only make sense in some states. The first expansion (docs/92) needs building levels on and a Blacksmith
+ * still at Lv 1 with the expansion affordable (once it is Lv 2 the lesson is learnt: "New department opened" says the rest). The Tavern's mark waits
+ * while the acts keep it closed (C3), so the walkthrough never rings a locked building.
+ */
+const POST_MARKS: ReadonlySet<string> = new Set(['b4.post', 'b4.fill', 'b4.save', 'b4.gopost']);
+const HIRE_MARKS: ReadonlySet<string> = new Set(['b2.go', 'b4.go']);
+
+/** The walkthrough is past the Dungeon 1 clear (the post-clear sequence, then b11). The acts hold until Dungeon 2. */
+export function introPastClear(c: CompanyState): boolean {
+  return introActive(c) && !!hqTrack(c).find(d => d.n === 1)?.cleared;
+}
+/** postClear.ts (lazy, with IntroLayer) registers the post-clear marks' gates; undefined = not one of its marks. */
+let lateGate: ((c: CompanyState, id: string) => boolean | undefined) | null = null;
+export function setLateGate(gate: (c: CompanyState, id: string) => boolean | undefined): void { lateGate = gate; }
+/** postClear.ts only: the helpers its gates read. */
+export const introSave = { hqTrack, marked, postedUids } as const;
+function markApplies(c: CompanyState, id: string): boolean {
+  const late = lateGate?.(c, id);
+  if (late !== undefined) return late;
+  // docs/95 Pip's pop-ups with a moment of their own in raid 1 (the board's state says when):
+  if (id === 'b0.pip') return !c.raid && playedIn(hqTrack(c).find(d => d.n === 1)) === 0; // before the first raid
+  if (id === 'b1.levers' || id === 'b1b.after') {
+    const r = c.raid && !c.raid.replay && c.raid.dungeon === 1 ? c.raid : null;
+    const d1 = hqTrack(c).find(d => d.n === 1);
+    if (!r || r.stage !== 'roll' || !d1 || playedIn(d1) > 0) return false; // raid 1, on the board between rolls
+    const fought = r.log.some(l => l.kind === 'minion_room' || l.kind === 'boss');
+    return id === 'b1.levers' ? r.turn >= 1 && !fought : fought; // after the first move, before any fight / after the first fight
+  }
+  // S5 (E6's first-run c, Town and back): b4's marks show the first whose control is on screen, so back on Dungeons
+  // before the hire the empty room read "Tap the empty room to post your hire" while GO said "Hire your first monster".
+  // Posting needs a hire waiting; the free-hire lines need none yet.
+  if (POST_MARKS.has(id)) return !!hireToPost(c);
+  if (HIRE_MARKS.has(id)) return !hireToPost(c);
+  return true;
 }
 /** The line of a coach mark with `{name}` filled in (b4's hire). */
 export function coachLine(c: CompanyState, mark: CoachMark): string {

@@ -17,7 +17,17 @@ async function gotIt(page, title) {
   for (let i = 0; i < 4 && await button(page, /^got it$/i).first().isVisible().catch(() => false); i++) { await button(page, /^got it$/i).first().tap(); await page.waitForTimeout(150); }
 }
 const here = page => page.locator('.tw-slot.is-here .tw-b');
-const body = (page, id) => page.locator(`.tw-card[data-hub="${id}"] .tw-card-body`);
+/** docs/93 (`townCompact`, preview first): a line of tabs and one detail card instead of six cards. */
+const COMPACT = featureOn('townCompact');
+/** A building's card: the compact Town selects its tab first, then shows it in the one detail card. */
+async function card(page, id) {
+  if (!COMPACT) return page.locator(`.tw-card[data-hub="${id}"]`);
+  const tab = page.locator(`[role="tab"][data-hub-tab="${id}"]`);
+  if (await tab.getAttribute('aria-selected') !== 'true') await tab.tap();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  return page.locator(`[role="tabpanel"] .tw-dcard[data-hub="${id}"]`);
+}
+const body = async (page, id) => (await card(page, id)).locator('.tw-card-body');
 /** A finger swipe across the street, right to left by `px` (raw touch events, so the browser scrolls and snaps natively). */
 async function swipe(page, px) {
   const box = await page.locator('.tw-street').boundingBox();
@@ -47,12 +57,21 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await expectRoom(page, 'town');
   await expect(page.getByRole('region', { name: 'Town' })).toBeVisible();
   // Six buildings in the fixed order, on the street and as cards; the street is about a third of the screen.
-  const order = ['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard', ...(featureOn('store') ? ['store'] : [])]; // the Store in preview
-  await expect(page.locator('.tw-card')).toHaveCount(order.length);
-  expect(await page.locator('.tw-card').evaluateAll(els => els.map(e => e.dataset.hub))).toEqual(order);
+  const order = ['dungeons', 'mixer', 'tavern', 'blacksmith', 'headoffice', 'noticeboard', ...(featureOn('store') ? ['store'] : []), ...(featureOn('liveEvents') ? ['events'] : [])]; // the Store and (A1, #144) Events in preview
+  if (COMPACT) { // docs/93: the hero facade fills most of the screen; one tab per building; one detail card
+    const six = order.filter(id => id !== 'store' && id !== 'events'); // the lead: exactly the six; the Store and Events stay on the street
+    await expect(page.locator('[role="tablist"] [role="tab"]')).toHaveCount(six.length);
+    expect(await page.locator('[role="tab"]').evaluateAll(els => els.map(e => e.dataset.hubTab))).toEqual(six);
+    await expect(page.locator('[role="tabpanel"]')).toHaveCount(1);
+    for (const t of await page.locator('[role="tab"]').all()) expect((await t.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  } else {
+    await expect(page.locator('.tw-card')).toHaveCount(order.length);
+    expect(await page.locator('.tw-card').evaluateAll(els => els.map(e => e.dataset.hub))).toEqual(order);
+  }
   expect(await page.locator('.tw-b').evaluateAll(els => els.map(e => e.dataset.b))).toEqual(order);
   const vh = page.viewportSize().height; const scene = await page.locator('.tw-scene').boundingBox();
-  expect(scene.height / vh).toBeGreaterThan(0.22); expect(scene.height / vh).toBeLessThan(0.42);
+  const [lo, hi] = COMPACT ? [0.3, 0.66] : [0.22, 0.42];
+  expect(scene.height / vh).toBeGreaterThan(lo); expect(scene.height / vh).toBeLessThan(hi);
   await checkScreen(app, info, 'town-8h');
 
   // The arrows step one building; Home goes to the first.
@@ -78,13 +97,14 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await expect.poll(async () => Math.abs((await at()) % w)).toBeLessThan(3); // snapped on a building
 
   // A card body opens its building in one tap; Back returns to the Town on that building.
-  await body(page, 'blacksmith').tap();
+  await (await body(page, 'blacksmith')).tap();
   await expectRoom(page, 'gear');
   await gotIt(page);
   await dismissTip(page);
   await page.goBack(); // the phone's Back: Gear goes back to where it was opened
   await expectRoom(page, 'town');
-  await expect(here(page)).toHaveAttribute('data-b', 'blacksmith');
+  await expect(here(page)).toHaveAttribute('data-b', 'blacksmith'); // the lead (docs/93 too): Back returns to the building left from
+  if (COMPACT) await expect(page.locator('[role="tab"][aria-selected="true"]')).toHaveAttribute('data-hub-tab', 'blacksmith');
 
   // The Directory: the six, and the places inside each open directly (Forge, inside the Blacksmith).
   await page.locator('.tw-district').tap();
@@ -102,7 +122,7 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await expectRoom(page, 'town');
 
   // The Tavern's card opens S5's Tavern page; its title bar goes back to the Town.
-  await body(page, 'tavern').tap();
+  await (await body(page, 'tavern')).tap();
   await expectRoom(page, 'tavern'); // S7 (lead ruling): the Tavern card opens S5's Tavern room
   await gotIt(page);
   await checkScreen(app, info, 'town-tavern');
@@ -124,12 +144,18 @@ test('a card’s action works on the card: Equip best on the Blacksmith', async 
   await dismissAway(page);
   await dismissTip(page);
   await selectRoom(page, 'Town');
-  const equip = page.locator('.tw-card[data-hub="blacksmith"] .tw-act');
+  const bs = await card(page, 'blacksmith');
+  const equip = bs.locator('.tw-act');
+  // Building levels (docs/92, preview): a ready level-up is the card's one tap first. Expand (an instant level), then Equip best.
+  for (let i = 0; i < 4 && featureOn('buildingLevels') && /^Expand/.test(await equip.textContent()); i++) {
+    await equip.tap(); await page.waitForTimeout(200); // instant levels land at once; a timed one starts upgrading
+  }
+  if (featureOn('buildingLevels')) await expect(bs.locator(COMPACT ? '.tw-lvchip [aria-hidden]' : '.tw-lv')).not.toHaveText('Lv 1');
   await expect(equip).toHaveText(/^Equip best · \d+$/);
   await equip.tap();
   await expectRoom(page, 'town'); // done right here
   await expect(equip).not.toHaveText(/^Equip best/); // done; S4's card then offers the Forge's upgrade, or Open (never blank)
-  await expect(page.locator('.tw-card[data-hub="blacksmith"] .tw-st')).toHaveText(/\d+ \/ 200 items/);
+  await expect(bs.locator('.tw-st')).toHaveText(/\d+ \/ 200 items/);
 });
 
 test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, nothing closed', async ({ app }, info) => {
@@ -152,7 +178,7 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'page'); // a new company's home is the Town
   await expectRoom(page, 'town');
   await expect(page.locator('.tw-slot.is-lot')).toHaveCount(0);
-  await expect(page.locator('.tw-card[data-hub="noticeboard"]')).toHaveCount(0); // closed during Dungeon 1: hidden
+  await expect(page.locator('[data-hub="noticeboard"], [data-hub-tab="noticeboard"]')).toHaveCount(0); // closed during Dungeon 1: hidden (building levels never reveal it, the lead)
   await checkScreen(app, info, 'town-fresh');
   await page.locator('.tw-district').tap();
   const dir = page.getByRole('dialog', { name: 'Town directory' });
@@ -162,8 +188,9 @@ test('the Town during Dungeon 1: only open buildings, the Tavern’s free hire, 
   await expect(dir).toBeHidden();
   // The six buildings: monster hiring is the Monster Mixer's Recruit section. The free hire is one tap from the Mixer
   // card (K1's GO bar, in preview, has no Crew tab to go through).
-  await expect(page.locator('.tw-card[data-hub="mixer"] .tw-act')).toHaveText('Hire · Free');
-  await page.locator('.tw-card[data-hub="mixer"] .tw-act').tap();
+  const mixer = (await card(page, 'mixer')).locator('.tw-act');
+  await expect(mixer).toHaveText('Hire · Free');
+  await mixer.tap();
   await expectRoom(page, 'crew');
   await expect(page.locator('[data-mixer] #mx-recruit')).toBeAttached();
 });

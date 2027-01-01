@@ -12,6 +12,7 @@
  */
 import { addXp, tavernRarities as q2TavernRarities } from '../../src/v04/engine/actions';
 import { newCompany, type CompanyState } from '../../src/v04/engine/company';
+import { seedBuildings } from '../../src/v04/engine/buildingsCore'; // H1 h1-041
 import { claimIncome, dungeonOf, hireManager as q2HireManager } from '../../src/v04/engine/dungeon';
 import { managerCost as q2ManagerCost } from '../../src/v04/engine/data05';
 import { TUNING as Q2_TUNING } from '../../src/v04/engine/data';
@@ -165,7 +166,7 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
   const opts = simOptions(bestForward ? { ...sim0, crew: bfEngine ? 'sticky' : 'dedicated', policy: { ...(sim0.policy ?? {}), hirePrice: ruledPrice } }
     : crewStays ? { ...sim0, crew: 'sticky' } : sim0);
   const schedule = o.schedule ?? CONTINUOUS;
-  let c = newCompany(seed, 0);
+  let c = seedBuildings(newCompany(seed, 0)); // H1 h1-041: as newPlayerCompany, so the sim buys building levels while the switch is on
   let active = 0; // seconds of active play
   let real = 0; // ms of real time
   let losses = 0, raids = 0, wins = 0;

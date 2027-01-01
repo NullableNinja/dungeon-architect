@@ -17,6 +17,11 @@ import {
 } from './siteVisitData';
 import { agentStats, seniorityLevel, type Chaperone, type FieldAgent, type KitItem, type SiteVisitDept, type SiteVisitState } from './siteVisitCore';
 import { deptAt } from './siteVisitSave';
+import { heroRosterBonus } from './buildingsCore'; // H1 h1-043: the entry's part (the table stays lazy)
+// H1, building levels (docs/92): the Tavern adds roster slots (Lv 3 +2, Lv 4 +4)
+
+/** How many Field Agents (heroes) the roster holds: 16, plus the Tavern's slots while building levels are on. */
+export const rosterCap = (c: CompanyState): number => FIELD.rosterMax + heroRosterBonus(c);
 
 const fail = (message: string): never => { throw new Error(message); };
 const deptOf = (c: CompanyState, now: number): SiteVisitDept => deptAt(c, now) ?? fail('Competitor Analysis is not open yet.');
@@ -63,7 +68,7 @@ export function recruitHero(c: CompanyState, hero: { card: string; cls: ClassId;
     const agent = { ...held, points: (held.points ?? 0) + 1, ...(copies?.length ? { copies } : {}) };
     return { company: { ...c, siteVisits: { ...dept, roster: roster.map(a => (a === held ? agent : a)) } }, agent, duplicate: true };
   }
-  if (roster.length >= FIELD.rosterMax) fail('The roster is full.');
+  if (roster.length >= rosterCap(c)) fail('The roster is full.');
   const agent: FieldAgent = { card: hero.card, cls: hero.cls, name: hero.name, look: hero.look, personality: personalityOf(hero.card) };
   const agents = { ...dept.agents };
   if (opts.seniority1) agents[hero.card] = { ...(agents[hero.card] ?? { days: 0, best: 0 }), days: Math.max(agents[hero.card]?.days ?? 0, VISIT.seniorityDays) };

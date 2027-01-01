@@ -7,7 +7,7 @@
  * Auto-continue the Next raid button fills like a bar (the same 4 s countdown as before) with a Stop chip on it.
  *
  * It keeps every behaviour of the v1.0 statement it replaces (moved from DungeonsScreen.tsx): the LossPause card, the
- * StopCue (Clock out), Relocate team and Staff the new dungeon, Stop, the paused banners and the announce() lines.
+ * StopCue (Clock out), Staff the new dungeon, Stop, the paused banners and the announce() lines.
  * No rule changes: every number here is read from the outcome and the company.
  */
 import { useOddsVersion } from '../useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
@@ -25,6 +25,7 @@ import { featureOn } from '../../engine/features';
 import { navigateTo } from '../help/runStep';
 /** E9 leapfrog (preview): the Market Research clearance line, its own chunk. */
 const ClearanceLine = lazy(() => import('../system/ClearanceLine'));
+const RefillDesksButton = lazy(() => import('../crew/RefillDesks').then(m => ({ default: m.RefillDesksButton }))); // S3, behind `flatHires`
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
 import { dungeonName } from '../../engine/data05';
@@ -33,7 +34,7 @@ import { stageNextBoard, worldOf } from '../board/BoardStage';
 import { abbreviate } from '../../engine/format';
 import { dismissOutcome, startRaid, type RaidOutcome } from '../../engine/raid';
 import { EXIT_INTERVIEW } from '../../engine/data07';
-import { autoContinuePrep, relocateSource, relocateTeam } from '../../engine/staffing';
+import { autoContinuePrep } from '../../engine/staffing';
 import { isUnlocked } from '../../engine/unlocks';
 import { directorName } from '../../engine/directors';
 import { directorLine } from '../../engine/text07';
@@ -52,6 +53,7 @@ import { NemesisStatement, directiveRow } from '../special/Special';
 import { FirstLossPointer, HandPlayInvite } from '../guide/Cues';
 import { AUTO_LOSS_PAUSE, LossPause, lossPauseRead } from '../ux2/LossPause';
 import { armTapShield } from '../shell/tapShield'; // REX29-03
+import { GO_RAID_IDS, usePagePrimary } from '../shell/GoBar'; // K1: one red primary per screen
 import { StopCue, stopReason } from '../ux2/StopCue';
 import { Term } from '../help/Help';
 import { markSeen } from '../help/seen';
@@ -69,6 +71,7 @@ const nameOf = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
 // The loss counter and the Auto-continue limits live in ./lossStreak (so this file can be a lazy chunk); re-exported here.
 import { AUTO_LOSS_LIMIT, AUTO_NEXT_SECONDS, noteOutcome } from './lossStreak';
 export { AUTO_LOSS_LIMIT, AUTO_NEXT_SECONDS, noteOutcome };
+export { WinBanner } from '../system/WinBanner'; // S5: the raid-won banner rides in this chunk (fetched as a raid starts)
 
 /** Extension points for later Package A pieces (stars, the Petty Cash envelope) without another seam in this file. */
 export interface StatementSlots {
@@ -105,7 +108,8 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   const settle = slots.settle ?? settlePettyCash; // an unopened envelope opens by itself (never lost)
   // v0.8 WP-09: under Auto-continue the next raid starts after the free-hire and fill-the-desks step, so judge "staffed" after it.
   const nextStaffed = stationedIn(dungeonOf(autopilot === 'continue' ? autoContinuePrep(company, nextN) : company, nextN)).length > 0;
-  const relocateFrom = relocateSource(company, nextN); // v0.8 WP-10
+  // The lead (Tommy's Basement clear, H1 h1-045): the statement never suggests moving crew out of a staffed, supervised
+  // branch; v0.8 WP-10's "Relocate team" is retired here (moving crew by hand stays, in the stations).
   const counted = noteOutcome(o.won, `${o.dungeon}:${o.raidNo ?? ''}:${company.counters.raids}`);
   const streak = o.won ? 0 : company.lossStreak ?? counted; // v0.9.2 R-071: the saved streak (survives a reload)
   const tooManyLosses = streak >= AUTO_LOSS_LIMIT;
@@ -184,7 +188,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   const paused: { key: string; text: string } | null = autopilot !== 'continue' ? null
     : leftByHand ? { key: 'left', text: 'you left the raid. Start the next one when you\u2019re ready and Auto-continue picks up from there.' }
     : tooManyLosses ? null /* v1.0 UX pass 2: the LossPause card says why, the one fix and invites hand play */
-    : !nextStaffed ? { key: 'staff', text: `staff the new dungeon first${relocateFrom !== null ? ' (one tap: Relocate team)' : ''}.` }
+    : !nextStaffed ? { key: 'staff', text: 'staff the new dungeon first.' }
     : fixFirst ? { key: 'fix', text: 'take the fix below first, or start the next raid yourself.' }
     : !autoOk ? { key: 'frontier', text: AUTO_LOCKED_LINE }
     : null;
@@ -239,9 +243,8 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
       {nextStaffed
         ? <NextButton label={ready && ready.next === nextN ? `Go to Dungeon ${nextN}` : o.newDungeon ? 'Next dungeon' : 'Next raid'} sub={nextSub(o, forecast)} countdown={countdown} secondary={fixFirst || (pausedCard && lossRead?.fix.kind === 'apply')}
             onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} onStop={countdown > 0 ? () => onAutopilot('path') : undefined} />
-        : relocateFrom !== null
-          ? <button type="button" className="v4-primary pa-next" data-relocate={relocateFrom} onClick={() => act(c => relocateTeam(c, relocateFrom, nextN, Date.now()), 'level')}>Relocate team from {nameOf(dungeonOf(company, relocateFrom))}</button>
-          : <button type="button" className="v4-primary pa-next" onClick={() => openStations(nextN)}>Staff the new dungeon</button>}
+        : <button type="button" className="v4-primary pa-next" onClick={() => openStations(nextN)}>Staff the new dungeon</button>}
+      {!nextStaffed && featureOn('flatHires') && <div style={{ gridColumn: '1 / -1', display: 'grid' }}><Suspense fallback={null}><RefillDesksButton company={company} act={act} n={nextN} onDone={line => announce(line, { kind: 'toast' })} /></Suspense></div>}{/* S3 (the lead): after a clear, one free tap fills the new dungeon */}
       {nextStaffed && fixFirst && dockFix && (() => { const fix = dockFix; return <button type="button" className="v4-primary pa-fix-primary" data-loss-fix="apply"
           onClick={() => { act(fix.apply, 'level'); setFixed(true); armTapShield(); /* REX29-03 */ }}>
           <span className="pa-next-label"><b>Do it: {fix.title}</b><small>{fix.cost}{forecast?.raidNo ? ` · before raid ${forecast.raidNo}` : ''}</small></span></button>; })()}
@@ -336,17 +339,22 @@ function WhyFix({ company, act, why, nextRaid, inDock = false, dockTitle, note }
   </section>;
 }
 
+/** The button's caption. H1 h1-033 (one odds word): the band word exactly as GO and the next card show it, never re-cased. */
 function nextSub(o: RaidOutcome, f: NextForecast | null): string {
   if (!f) return o.newDungeon ? 'A brand-new floor plan' : '';
-  return `${!o.won && f.partyName === o.partyName ? 'Retry' : 'Raid'} ${f.raidNo} · ${f.label.toLowerCase()}`;
+  return `${!o.won && f.partyName === o.partyName ? 'Retry' : 'Raid'} ${f.raidNo} · ${f.label}`;
 }
 
 /** The big Next raid button. Under Auto-continue it fills like a bar and carries a Stop chip. */
 function NextButton({ label, sub, countdown, onGo, onStop, secondary = false }: { label: string; sub: string; countdown: number; onGo: () => void; onStop?: () => void; /** a fix is the primary (Q1-001) */ secondary?: boolean }) {
   const auto = countdown > 0;
   const filled = auto ? ((AUTO_NEXT_SECONDS - countdown + 1) / AUTO_NEXT_SECONDS) * 100 : 0;
+  // K1 / lead ruling (one red primary per screen, GO owns it): while GO shows Defend or Resume raid this button does the
+  // same thing, so it goes secondary; otherwise it stays red and marks itself so GO turns neutral.
+  const page = usePagePrimary(GO_RAID_IDS);
+  const red = !secondary && page.primary;
   return <div className="pa-next-wrap">
-    <button type="button" className={`${secondary ? 'v4-secondary' : 'v4-primary'} pa-next`} data-auto-next={auto ? countdown : undefined} onClick={onGo}
+    <button type="button" className={`${red ? 'v4-primary' : 'v4-secondary'} pa-next`} {...(red ? page.mark : {})} data-auto-next={auto ? countdown : undefined} onClick={onGo}
       aria-label={auto ? `${label}: starts when the bar fills, in ${countdown} seconds. Tap to start now` : undefined}>
       {auto && <span className="pa-fill" aria-hidden="true" style={{ width: `${filled}%` }} />}
       <span className="pa-next-label"><b>{label}</b>{auto ? <small className="v5-autonext">Auto-continue · next raid in {countdown}…</small> : sub && <small>{sub}</small>}</span>

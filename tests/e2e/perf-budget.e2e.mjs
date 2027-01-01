@@ -37,7 +37,7 @@ function instrument([k, v, sk, s]) {
     if (q('.v5-battle-overlay')) return 'battle';
     if (q('.v5-dice-stage, .dd-scene')) return 'dice';
     if (q('.bs-token.hop, .v5-token.hop')) return 'hop';
-    if (q('.v5-fork-bar, [data-big-call]')) return 'fork';
+    if (q('.v5-fork-bar, [data-big-call], .bs-tap.fork-option')) return 'fork'; // docs/96 (calm): the fork is the board's corridor tiles
     if (q('.v5-memo')) return 'memo';
     if (q('[role="dialog"][aria-label^="Build site" i]')) return 'build';
     if (q('.v5-sheet')) return 'card';
@@ -70,9 +70,12 @@ async function oneRun(browser, use, name) {
           // K1 GO bar (the only bar since ad2ebc0b): GO is Defend on the Dungeons page and Resume while a raid waits;
           // elsewhere, the Town's Dungeons card (its button) opens the Dungeons page, and Town gets there first.
           const go = document.querySelector('nav.k-gobar .k-gobar-go');
-          const card = document.querySelector('.tw-card[data-hub="dungeons"] .tw-card-body');
-          if (go && /^(defend|resume-raid|away-collect)$/.test(go.dataset.go ?? '')) go.click(); // H1 h1-031: with the away sheet up GO is its Collect all
+          // docs/93 (`townCompact`, preview): one detail card for the selected building; the Dungeons tab selects it first
+          const card = document.querySelector('.tw-card[data-hub="dungeons"] .tw-card-body, .tw-dcard[data-hub="dungeons"] .tw-card-body');
+          const tab = document.querySelector('[role="tab"][data-hub-tab="dungeons"]');
+          if (go && /^(defend|resume-raid|away-collect|overlay-primary)$/.test(go.dataset.go ?? '') && go.getAttribute('aria-disabled') !== 'true') go.click(); // H1 h1-031: with the away sheet up GO is its Collect all; h1-038: over a popup or takeover, its primary
           else if (card) card.click();
+          else if (tab) tab.click();
           else document.querySelector('nav.k-gobar .k-gobar-town')?.click();
         }
         return document.querySelector('.v5-raid') ? 'raid' : 'outside';

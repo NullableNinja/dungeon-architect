@@ -25,7 +25,7 @@
 .df-step { width: var(--tap-std); height: var(--tap-std); padding: 0; border: 0; border-radius: var(--r-card); background: var(--surface-sheet); color: var(--ds-text);
   box-shadow: var(--lift-btn); font: 900 var(--t-h1)/1 var(--f-body); cursor: pointer; }
 .df-step:disabled { opacity: .45; box-shadow: var(--lift-off); cursor: default; }
-.df-name { grid-column: 2; display: flex; justify-content: center; align-items: baseline; gap: var(--s2); min-width: 0; min-height: var(--tap); padding: 0 var(--s1); border: 0; border-radius: var(--r-card);
+.df-name { grid-column: 2; display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: var(--tap); padding: 0 var(--s1); border: 0; border-radius: var(--r-card);
   background: transparent; color: var(--ds-text); text-align: center; cursor: pointer; }
 .df-name > small { flex: none; font: 800 var(--t-caption)/1 var(--f-body); color: var(--ds-text-2); white-space: nowrap; }
 .df-name > h2.v10-home-name { min-width: 0; margin: 0; font: 400 var(--t-h1)/1.1 var(--f-brush); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: none; }
@@ -53,10 +53,10 @@
 
 /* posts on the board: the weakest guard's face on a room, every guard (and open desks) under a boss room's name */
 .bs-tap > .df-face.v5-portrait { position: absolute; will-change: transform; left: -6px; bottom: -6px; width: 26px; height: 26px; border-radius: var(--r-pill); overflow: hidden;
-  background: var(--surface-sheet); box-shadow: 0 0 0 2px var(--role-crew); pointer-events: none; }
+  background: var(--surface-sheet); box-shadow: 0 0 0 2px var(--role-crew); pointer-events: none; z-index: calc(var(--bs-row, 0) + 2400); /* S2: over the badge band (LAYER.face) */ }
 .bs-room .df-faces { display: flex; will-change: transform; justify-content: center; gap: 2px; margin-top: 2px; }
 .bs-room .df-faces > .v5-portrait { width: 24px; height: 24px; border-radius: var(--r-pill); overflow: hidden; background: var(--surface-sheet); }
-.df-faces > .df-empty { width: 24px; height: 24px; box-sizing: border-box; border: 2px dashed var(--tint-ink-2); border-radius: var(--r-pill); }
+.df-faces > .df-empty { width: 24px; height: 24px; border: 2px dashed var(--tint-ink-2); border-radius: var(--r-pill); }
 .df-faces > .df-more::after { content: attr(data-more); font: 900 var(--t-caption)/24px var(--f-body); color: var(--ds-text-2); }
 /* while carrying: posts come forward with their fit; everything else steps back */
 .df-home[data-carrying] .bs-over > [data-post] { z-index: 5000 !important; }
@@ -74,12 +74,14 @@
 /* the Now row (the one best action) and the tools as chips under the board (S2, six buildings) */
 .df-home .v1p-desk-row { display: flex; align-items: stretch; gap: var(--s1); }
 .df-home .v1p-desk-row > .v8-goal { flex: 1 1 auto; min-width: 0; }
-.s2-dchips { display: flex; gap: var(--s1); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 2px; }
-.s2-dchips::-webkit-scrollbar { display: none; }
-.s2-dchips > button { position: relative; flex: none; display: grid; align-content: center; min-height: var(--tap); max-width: 168px; margin: 0; padding: 2px var(--s2); border: 0; border-radius: var(--r-card);
+/* S6 (lead's ruling b): one line, Supervisor, Staffing, Remodel and "More · N"; Replay is the main action above it */
+.s2-dchips { display: flex; gap: var(--s1); padding: 2px; }
+.s2-best-fix .k-btn-label { white-space: normal; } /* S2: the Incident Report's Best fix wraps (Q3, 360 px) */
+.s2-dchips > button { position: relative; flex: 0 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-height: var(--tap); max-width: 168px; margin: 0; padding: 2px var(--s2); border: 0; border-radius: var(--r-card);
   background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-btn); font: 900 var(--t-body)/1.15 var(--f-body); text-align: start; white-space: nowrap; cursor: pointer; }
 .s2-dchips > button > :is(small, .v6-label) { font: 700 var(--t-caption)/1.15 var(--f-body); color: var(--ds-text-2); }
 .s2-dchips > button > b { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 380px) { .s2-dchips > button { padding-inline: 6px; } }
 .s2-dchips > button:disabled { opacity: .55; box-shadow: var(--lift-off); cursor: default; }
 .s2-dchips .v8-goal-dot { position: absolute; right: 3px; top: 3px; }
 
