@@ -13488,3 +13488,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v1-q2-097 — Q2: engine-faithful best forward in the sim (Q2_BEST_FORWARD=engine: sticky + H1 bringStars + S3 refill); first D2 raid won 8/8 today, v2 D2–D3 +25%; Q2_FLAT setup
 - Date/Actor: 2026-12-28 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261228-claude-v1-q2-097.md).
+
+<!-- change: 20270101-claude-v1-q2-098 -->
+### 20270101-claude-v1-q2-098 — Q2: engine-faithful best forward fails 3 LONG guards (smoke 66.5%, depth ~D25); engine-always/full partly recover; Q2-094 gate measured the sim's dedicated policy; flatHires paused for DA-055
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-098.md).
