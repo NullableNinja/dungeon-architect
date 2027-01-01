@@ -16706,3 +16706,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Save: `readEnterprise` over `{ v, econ, lastSettled, seq }`.
 - docs/105 rewritten.
 - Evidence: tsc 0; src/enterprise 24 passed (the rewritten engine test 10, including a source scan for isolation, and Q2's economy tests and pacing guards); full vitest 4844 passed, 1 failed (tests/v10-navigation.test.tsx, a lazy-chunk timing flake in the untouched live game; alone, 22 of 22 pass). [Work log](worklogs/claude/20270101-claude-fh-h1-017.md).
+<!-- change: 20270101-claude-fh-h1-018 -->
+### 20270101-claude-fh-h1-018 — M3: S5's district seam on the real engine (`fromEngine`, `engineActions`, `awayFromEngine`)
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask. On claude/v1-h1, for the lead.
+- The new src/enterprise/ui/engineModel.ts works in S5's types:
+  - `fromEngine(s, mode, now)` is S5's view of the engine settled to now, pure;
+  - `engineActions(get, set, now)`: buy ×1, ×10 or Max, run, hire and restart through the engine, each settling first; a refusal leaves the state as it was;
+  - `awayFromEngine(s, now)`: the engine's capped settlement, with lines by business that add up to what it paid.
+- S5's src/enterprise/ui is copied unchanged from claude/v1-s5 (5c3f6342), so the seam compiles on v1-h1. The one change is an export line in index.ts (S5 told).
+- Evidence: tsc 0; src/enterprise 39 passed, including the new engineModel.test.ts (4); full vitest 4860 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-018.md).
