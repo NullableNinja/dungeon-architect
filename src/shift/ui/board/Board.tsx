@@ -150,13 +150,13 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
     {/* The fork's tags sit on the view at their landings' screen points (never scaled: 48 px targets at any zoom). */}
       {fork && fork.landings.map((id, i) => {
         const p = toScreen(cam, view, world.at(id)), t = tileAt(state, id);
-        return <button key={id} type="button" className={`sb-tag is-${'ab'[i]}`} data-choice={i} style={{ left: clampX(p.x, view.w, TAG_HALF), top: Math.max(60, p.y - (TILE / 2) * cam.zoom - 6) }} onClick={() => onChoose(i)}
-          aria-label={`${'AB'[i]}: ${TILE_NAME[t]}, ${tileEffect(t, state.lap)}`}>
-          <b>{'AB'[i]}</b><span>{TILE_NAME[t]}</span><small>{tileEffect(t, state.lap)}</small>
+        return <button key={id} type="button" className={`sb-tag is-${'ab'[i]}`} data-choice={i} style={{ left: clampX(p.x, view.w, TAG_HALF), top: Math.max(60, p.y - (TILE / 2) * cam.zoom - 6) }} onClick={() => onChoose(i)}>
+          {/* K1 (a11y pass): the name is the visible text, spaced ("A Sanctuary +38% HP"), so speech and sight match. */}
+          <b>{'AB'[i]}</b> <span>{TILE_NAME[t]}</span> <small>{tileEffect(t, state.lap)}</small>
         </button>;
       })}
     {/* The one active decision: at a fork, the steps left. */}
-    {fork && <p className="sb-decision" role="status" data-fork-banner><b>{fork.stepsLeft} step{fork.stepsLeft === 1 ? '' : 's'} left</b> · Pick a landing</p>}
+    {fork && <p className="sb-decision" data-fork-banner>{/* read by the shell's one status line (K1 a11y pass), not live here */}<b>{fork.stepsLeft} step{fork.stepsLeft === 1 ? '' : 's'} left</b> · Pick a landing</p>}
   </div>;
 }
 

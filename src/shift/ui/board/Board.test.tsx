@@ -63,7 +63,9 @@ describe('<Board>', () => {
     const { onChoose } = draw(s);
     expect(q('[data-fork-banner]')!.textContent).toBe('3 steps left · Pick a landing');
     const tags = [...host.querySelectorAll<HTMLButtonElement>('button.sb-tag')];
-    expect(tags.map(t => t.getAttribute('aria-label'))).toEqual(['A: Sanctuary, Heal 38% · revive', 'B: Mutation, Pick a perk']);
+    // K1 (a11y pass): each tag is named by its visible text (no separate aria-label), so speech and sight match.
+    expect(tags.map(t => t.getAttribute('aria-label'))).toEqual([null, null]);
+    expect(tags.map(t => t.textContent)).toEqual(['A Sanctuary Heal 38% · revive', 'B Mutation Pick a perk']);
     expect(q('[data-node="a3"]')!.classList.contains('is-landing')).toBe(true);
     reactAct(() => tags[1]!.click());
     reactAct(() => q('[data-node="a3"]')!.click());
