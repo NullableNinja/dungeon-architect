@@ -3,7 +3,7 @@
 // This test renders every picture the shift can put on screen:
 // - every crew or recruit kind and every raid or invasion hero, in every look of its pool and both poses;
 // - the Expedition's travelers (RECRUITS) and every road's monsters and guardians (DESTINATIONS), likewise;
-// - the board on every lap, with each raid skirmish;
+// - the board on every lap, with each raid skirmish; the Expedition road on every day;
 // - the battle stage's backdrop.
 // It then lists the image files those renders name. The list is committed as shiftArt.json; vite.shift.config.ts
 // narrows the production art globs to it, so dist-shift carries these files only (the live build is not touched).
@@ -24,6 +24,8 @@ import { STARTERS } from './roster';
 import { RAIDERS, TEMP_POOL } from '../engine/shift';
 import { DESTINATIONS } from '../../expedition/engine/content';
 import { RECRUITS } from './expedition/travelers';
+import { TripRoad } from './road/TripRoad';
+import { startTrip } from './expedition/store';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const LIST = 'src/shift/ui/shiftArt.json'; // vitest runs from the repo root
@@ -58,6 +60,11 @@ function shiftArt(): string[] {
       add(namedFiles(<Board state={s} />));
       for (const k of RAIDERS) add(namedFiles(<Board state={s} skirmish={{ crew: crew.map(c => ({ id: c.id, kind: c.kind, maxHp: 80, hp: 80 })), foes: [{ id: 'e0', kind: k, maxHp: 60, hp: 60 }], beats: [], winner: 'crew' } as never} />));
     }
+  }
+  // Expedition: S2's road on every day of every destination (its region kits, stops, posts and the traveler).
+  for (const dest of Object.keys(DESTINATIONS)) {
+    const t0 = { ...startTrip(RECRUITS[0]!, 'vanguard', 0, 'art'), destination: dest };
+    for (let day = 0; day <= t0.days; day++) add(namedFiles(<TripRoad state={{ ...t0, day }} />));
   }
   return [...out].sort();
 }

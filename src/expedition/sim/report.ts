@@ -6,10 +6,10 @@
  * says otherwise (the design's day-12 test forces one gift).
  */
 import { JOBS } from '../engine/content';
-import { autoStep, bestMatch } from '../engine/auto';
+import { autoStep, bestMatch, forkChoice } from '../engine/auto';
 import { giftPool } from '../engine/gifts';
 import { EVENTS } from '../engine/content';
-import { newTrip, pick } from '../engine/trip';
+import { choose, newTrip, pick } from '../engine/trip';
 import type { TripState } from '../engine/types';
 import { expeditionCombat, travelerMaxHp } from '../combat';
 
@@ -36,7 +36,9 @@ export function eventChoice(s: TripState): number {
 export function playTrip(seed: string, job: string, rank: number, policy: Policy = buildMatch, classId = SIM_TRAVELER.classId, level = SIM_TRAVELER.level, pool: 'rank' | 'all' = 'rank'): TripRun {
   let s = newTrip({ destination: 'road', traveler: { ...SIM_TRAVELER, classId, level }, job, rank, seed, maxHpOf: travelerMaxHp, ...(pool === 'rank' ? { pool: giftPool(rank) } : {}) });
   for (let i = 0; i < 500 && s.phase.t !== 'report'; i++) {
+    // The sim player answers what Auto leaves to the player: gifts (by the policy), road events and forks.
     s = s.phase.t === 'offer' ? pick(s, s.phase.offer.kind === 'gift' ? policy(s) : eventChoice(s), { maxHpOf: travelerMaxHp })
+      : s.phase.t === 'fork' ? choose(s, forkChoice(s))
       : autoStep(s, { combat: expeditionCombat, maxHpOf: travelerMaxHp });
   }
   const result = s.phase.t === 'report' ? s.phase.result : 'loss';

@@ -41,13 +41,14 @@ export function followCamera(world: World, view: { w: number; h: number }, at: P
 /**
  * The fork camera: every point (the crew's tile and both landings) in frame with `pad` px of screen around them, no
  * closer than the follow zoom. `reserve` keeps screen px free at the top and bottom (the one decision's banner).
+ * `minZoom`: how far out it may go (the road's forks go further: their tags stay full size on the view).
  */
-export function fitCamera(world: World, view: { w: number; h: number }, pts: Pt[], pad = 56, reserve = { top: 0, bottom: 0 }): Camera {
+export function fitCamera(world: World, view: { w: number; h: number }, pts: Pt[], pad = 56, reserve = { top: 0, bottom: 0 }, minZoom = ZOOM_MIN): Camera {
   const l = Math.min(...pts.map(p => p.x)) - TILE / 2, r = Math.max(...pts.map(p => p.x)) + TILE / 2;
   const t = Math.min(...pts.map(p => p.y)) - TILE / 2, b = Math.max(...pts.map(p => p.y)) + TILE / 2;
   const vw = Math.max(1, view.w - pad * 2), vh = Math.max(1, view.h - pad * 2 - reserve.top - reserve.bottom);
   const follow = clamp(view.w / (UNIT * FOLLOW_TILES), ZOOM_MIN, ZOOM_MAX);
-  const zoom = clamp(Math.min(vw / (r - l), vh / (b - t), follow), ZOOM_MIN, ZOOM_MAX);
+  const zoom = clamp(Math.min(vw / (r - l), vh / (b - t), follow), minZoom, ZOOM_MAX);
   const cy = (t + b) / 2 - (reserve.top - reserve.bottom) / 2 / zoom; // the free band's middle
   return { zoom, x: (l + r) / 2, y: cy };
 }

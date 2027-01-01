@@ -6,7 +6,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expeditionCombat, travelerMaxHp } from '../../combat';
 import { MASTERY } from '../../engine/content';
-import { choose, fight, leave, newTrip, pick, resolve, roll } from '../../engine/trip';
+import { choose, fight, leave, newTrip, pick, reroll, resolve, roll } from '../../engine/trip';
 import { newExpeditionProfile } from '../../engine/save';
 import type { TripState } from '../../engine/types';
 import { BattleStage, BuildChip, EventCards, GiftCards, TripReport, beatOf, eventCards, fightIntro, giftCard, giftLines, masteryChange, tripHeadline } from './index';
@@ -143,7 +143,7 @@ describe('the trip report', () => {
     expect(host.querySelector('[data-no-clear]')!.textContent).toMatch(/clear reward stays on the road/);
     expect(host.querySelector('[data-expire]')!.textContent).toContain('Opening Thunder');
     expect(host.querySelector('[data-inspect]')).toBeNull();
-    expect(host.querySelector('[data-gear]')!.textContent).toBe(String(home.earned.gear!.length)); // H1 fh-h1-016: the engine banks gear now (none before the day-10 boss)
+    expect(host.querySelector('[data-gear]')!.textContent).toBe(String((home.earned.gear ?? []).length)); // the engine records gear (one per guardian)
     // a full trip (cleared or fell): its headline and mastery row agree with the banked profile
     const { s: full } = playTrip(start('warden', 'full'));
     render(<TripReport state={full} before={before} onAnother={() => {}} onPrep={() => {}} onInspect={() => {}} />);
@@ -153,7 +153,7 @@ describe('the trip report', () => {
     expect(!!host.querySelector('[data-mastery][data-level-up]')).toBe(m.to > m.from);
   });
   it('a rank-up that reaches the signature rank names the signature gift', () => {
-    const s = { ...start('vanguard', 'sig'), phase: { t: 'report' as const, result: 'clear' as const }, earned: { gold: 300, xp: 4, finds: [] }, day: 30 };
+    const s = { ...start('vanguard', 'sig'), phase: { t: 'report' as const, result: 'clear' as const }, earned: { gold: 300, xp: 4, finds: [], gear: [] }, day: 30 };
     const before = { ...newExpeditionProfile(), mastery: { 'trav-1:vanguard': MASTERY.xpPerRank * MASTERY.signatureAt - 2 } };
     expect(masteryChange(s, before)).toMatchObject({ from: 2, to: 3, signature: 'bubble' });
     render(<TripReport state={s} before={before} onAnother={() => {}} onPrep={() => {}} />);
@@ -215,5 +215,39 @@ describe('the build sheet', () => {
     reactAct(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
     expect(document.querySelector('[data-build-sheet]')).toBeNull();
     expect(document.activeElement).toBe(chip);
+  });
+});
+
+describe('H1\'s M2 engine (fh-h1-014): ultimates and the reroll', () => {
+  it('the adapter\'s ultimate events (special "ultimate") play the ultimate beat with its name and effect', () => {
+    const e = { i: 0, kind: 'damage' as const, actor: 't', target: 'm', amount: 64, special: 'ultimate', text: 'Thunderhead!', hp: [], gift: { id: 'thunderhead', text: 'Thunderhead −64' } };
+    expect(beatOf(e)).toEqual({ tone: 'ult', id: 'thunderhead', text: 'Thunderhead −64' });
+    expect(beatOf({ ...e, kind: 'ko', gift: { id: 'thunderhead', text: 'Thunderhead ' } })).toEqual({ tone: 'ult', id: 'thunderhead', text: 'Thunderhead' });
+    // a real trip: some fight has the ultimate in it, and the stage reads each of its events as the ultimate beat
+    let s = start('stormcaller', 'ult'), seen = 0;
+    for (let i = 0; i < 500 && s.phase.t !== 'report' && !seen; i++) {
+      const p = s.phase;
+      if (p.t === 'battle') { const f = expeditionCombat.fight(s.traveler, p.foes, p.seed, s.gifts, s.rescues); seen = f.stage.events.filter(x => x.special === 'ultimate' && beatOf(x)?.tone === 'ult').length; s = fight(s, { fight: () => f }); continue; }
+      s = p.t === 'ready' ? roll(s) : p.t === 'fork' ? choose(s, 0) : p.t === 'travel' ? resolve(s) : p.t === 'offer' ? pick(s, 0, { maxHpOf: travelerMaxHp }) : s;
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+  it('the reroll: the card counts the trip\'s rerolls, and the engine redraws once', () => {
+    let s = start('stormcaller', 'reroll');
+    for (let i = 0; i < 400 && !(s.phase.t === 'offer' && s.phase.offer.kind === 'gift') && s.phase.t !== 'report'; i++) {
+      const p = s.phase;
+      s = p.t === 'ready' ? roll(s) : p.t === 'fork' ? choose(s, 0) : p.t === 'travel' ? resolve(s) : p.t === 'offer' ? pick(s, 0, { maxHpOf: travelerMaxHp }) : p.t === 'battle' ? fight(s, expeditionCombat) : s;
+    }
+    if (s.phase.t !== 'offer' || s.phase.offer.kind !== 'gift') throw new Error('no gift offer');
+    expect(s.rerolls).toBe(1);
+    const onReroll = vi.fn();
+    render(<GiftCards options={s.phase.offer.options} owned={s.gifts} onPick={() => {}} rerollsLeft={s.rerolls} onReroll={onReroll} />);
+    expect(host.querySelector('[data-reroll]')!.textContent).toBe('Reroll both · 1 left this trip');
+    const after = reroll(s);
+    expect(after.rerolls).toBe(0);
+    expect(reroll(after)).toBe(after); // none left: nothing changes
+    if (after.phase.t !== 'offer' || after.phase.offer.kind !== 'gift') throw new Error('not an offer');
+    render(<GiftCards options={after.phase.offer.options} owned={after.gifts} onPick={() => {}} rerollsLeft={after.rerolls} onReroll={onReroll} />);
+    expect(host.querySelector<HTMLButtonElement>('[data-reroll]')!.disabled).toBe(true);
   });
 });

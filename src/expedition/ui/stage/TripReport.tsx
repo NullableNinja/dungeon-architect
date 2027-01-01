@@ -27,8 +27,8 @@ export interface TripReportProps { state: TripState; before: ExpeditionProfile; 
 export function TripReport({ state: s, before, onAnother, onPrep, onInspect }: TripReportProps) {
   const result = s.phase.t === 'report' ? s.phase.result : 'loss';
   const m = masteryChange(s, before);
-  const gear = (s.earned as { gear?: { id: string; day: number }[] }).gear;
-  return <section className="sh-report" aria-labelledby="ex-report-title" data-won={result === 'clear' || undefined} data-result={result}>
+  const gear = s.earned.gear; // one per guardian beaten, banked for the Blacksmith (docs/103 M2 §9)
+  return <section className="sh-report" aria-labelledby="ex-report-title" data-won={result === 'clear' || undefined} data-result={result} data-report={result}>
     <p className="sh-kicker">Trip report · {jobName(s.traveler.job)} {kindName(s.traveler.classId)}</p>
     <h2 id="ex-report-title" className="sh-report-title">{tripHeadline(s)}</h2>
     <dl className="sh-report-facts">
