@@ -16586,3 +16586,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261229-codex-foldhaven-cast-pages-001 -->
 ### 20261229-codex-foldhaven-cast-pages-001 — Publish the separate sprite and creature galleries
 - 2026-12-29 • Added only wireframes/enterprise/cast/ and the review records on gh-pages. Includes 810 poses and 100 separate creature studies. No changes to game code or saves. [Log](worklogs/codex/20261229-codex-foldhaven-cast-pages-001.md).
+
+<!-- change: 20270101-claude-fh-publish-001 -->
+### 20270101-claude-fh-publish-001 — M1 Defense shift preview published at /shift/
+- Date: 2027-01-01 UTC. Actor: Claude (lead). gh-pages shift/ from claude/fh-shift f102d9ff; live game untouched. Tommy approved the isolated path.
+- Evidence: vitest 74 passed, 2 skipped; shift e2e 12/12. [Work log](worklogs/claude/20270101-claude-fh-publish-001.md).
