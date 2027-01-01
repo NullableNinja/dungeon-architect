@@ -18,7 +18,8 @@ import { reducedMotion } from '../../../v04/ui/system/feel';
 import type { ShiftState, CrewMember } from '../../engine/types';
 import { board as boardOf, nextInvasion, nextLapChanges, stepsToGate, tileAt } from '../../engine/shift';
 import { TILE, TILE_ART, TILE_NAME, fitCamera, followCamera, planeTransform, tileEffect, toScreen, worldOf, type Pt } from './layout';
-import { Skirmish, type SkirmishPlay } from './Skirmish';
+import { Skirmish, playOf, type SkirmishPlay } from './Skirmish';
+import type { StageBattle } from '../stage/types';
 import './board.css';
 
 export type BoardDone = 'move' | 'skirmish';
@@ -30,8 +31,9 @@ export interface BoardProps {
   onDone?: (what: BoardDone) => void;
   /** Board speed (1 or 2): the die and the hops. */
   speed?: number;
-  /** A raid's fight to play on the board (from the shell's combat port); null/absent: none. */
-  skirmish?: SkirmishPlay | null;
+  /** A raid's fight to play on the board: the shell's StageBattle (`shiftCombat.fight(...).stage`), or an already mapped
+   *  play; null/absent: none. The board reports onDone('skirmish') when it has played. */
+  skirmish?: StageBattle | SkirmishPlay | null;
   /** The board kit (production art), default the crypt (the fungal hollows). */
   kit?: string;
 }
@@ -96,7 +98,8 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
   const here = world.at(shown);
   // The camera: at a fork the crew and both landings (room for the banner at the top); otherwise it follows the crew.
   const crewBox = [{ x: here.x - 96, y: here.y - 110 }, { x: here.x + 96, y: here.y }]; // the party stands wider and taller than its tile
-  const cam = fork ? fitCamera(world, view, [...crewBox, ...fork.landings.map(world.at)], 28, { top: 64, bottom: 0 }) : followCamera(world, view, here);
+  const tagRoom = (p: Pt) => [{ x: p.x - 110, y: p.y - TILE / 2 - 70 }, { x: p.x + 110, y: p.y + TILE / 2 }]; // a tag stands above its landing
+  const cam = fork ? fitCamera(world, view, [...crewBox, ...fork.landings.flatMap(id => tagRoom(world.at(id)))], 12, { top: 64, bottom: 0 }) : followCamera(world, view, here);
   const hopStep = anim.k === 'hop' ? anim.step : -1;
   const counted = anim.k === 'hop' ? anim.path : anim.k === 'die' ? anim.then : [];
   const battle = state.phase.t === 'battle' && state.phase.kind === 'raid' ? state.phase : null;
@@ -128,19 +131,26 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
         </Tag>;
       })}
       {/* The gate: the next invasion (and, within a roll of it, what changes after it). */}
-      <GatePlate at={world.at(b.gate)} name={inv?.id ?? ""} heroes={inv?.enemies.length ?? 0} toGate={toGate} lap={state.lap} laps={b.laps} notes={changes.map(c => c.note)} />
+
       {/* The crew on their tile: commander in front, companions and temps behind. */}
       <div ref={crewEl} className="sb-crew" data-crew style={anim.k === 'hop' ? undefined : { transform: `translate(${here.x}px, ${here.y}px)` }}>
         <Party crew={state.crew} />
         {anim.k === 'idle' && !reduced && <LandingDust key={shown} size={56} />}
         {anim.k === 'die' && <PaperDie key={state.rolls} value={anim.value} speed={speed} />}
       </div>
-      {battle && skirmish && <Skirmish key={battle.seed} at={world.at(battle.at)} play={skirmish} speed={speed} onDone={() => done.current('skirmish')} />}
+      {battle && skirmish && <Skirmish key={battle.seed} at={world.at(battle.at)} play={'units' in skirmish ? playOf(skirmish) : skirmish} speed={speed} onDone={() => done.current('skirmish')} />}
     </div>
+    {/* The gate's plate, on the view under the gate while the gate is on screen (never scaled; kept inside the view). */}
+    {(() => { const g = toScreen(cam, view, world.at(b.gate)), half = (TILE / 2) * cam.zoom;
+      // Under the gate; with no room there, beside it on the roomier side (never over the gate or the crew above it).
+      const tall = changes.length ? 140 : 66, side = g.y + half + 6 + tall > view.h;
+      const at = side ? { x: clampX(g.x < view.w / 2 ? g.x + half + 8 + GATE_HALF : g.x - half - 8 - GATE_HALF, view.w, GATE_HALF), y: Math.max(60, Math.min(view.h - tall - 6, g.y - tall / 2)) } : { x: clampX(g.x, view.w, GATE_HALF), y: g.y + half + 6 };
+      return g.x > -half && g.x < view.w + half && g.y > -half && g.y < view.h + half
+        ? <GatePlate at={at} name={inv?.id ?? ''} heroes={inv?.enemies.length ?? 0} toGate={toGate} lap={state.lap} laps={b.laps} notes={changes.map(c => c.note)} /> : null; })()}
     {/* The fork's tags sit on the view at their landings' screen points (never scaled: 48 px targets at any zoom). */}
       {fork && fork.landings.map((id, i) => {
         const p = toScreen(cam, view, world.at(id)), t = tileAt(state, id);
-        return <button key={id} type="button" className={`sb-tag is-${'ab'[i]}`} data-choice={i} style={{ left: p.x, top: p.y - (TILE / 2) * cam.zoom - 6 }} onClick={() => onChoose(i)}
+        return <button key={id} type="button" className={`sb-tag is-${'ab'[i]}`} data-choice={i} style={{ left: clampX(p.x, view.w, TAG_HALF), top: Math.max(60, p.y - (TILE / 2) * cam.zoom - 6) }} onClick={() => onChoose(i)}
           aria-label={`${'AB'[i]}: ${TILE_NAME[t]}, ${tileEffect(t, state.lap)}`}>
           <b>{'AB'[i]}</b><span>{TILE_NAME[t]}</span><small>{tileEffect(t, state.lap)}</small>
         </button>;
@@ -149,6 +159,10 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
     {fork && <p className="sb-decision" role="status" data-fork-banner><b>{fork.stepsLeft} step{fork.stepsLeft === 1 ? '' : 's'} left</b> · Pick a landing</p>}
   </div>;
 }
+
+/** Half a tag's and the gate plate's widest width, px: their centres stay this far inside the view's sides. */
+const TAG_HALF = 108, GATE_HALF = 118;
+const clampX = (x: number, w: number, half: number) => Math.max(half, Math.min(w - half, x));
 
 /** Where the crew stood before a landed move (the path's start), for a mount mid-move. */
 function prevOf(s: ShiftState): string {
@@ -188,7 +202,7 @@ const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0,
 
 /** The gate's plate: the next invasion, the steps to it, and near it what the board becomes after it. */
 function GatePlate({ at, name, heroes, toGate, lap, laps, notes }: { at: Pt; name: string; heroes: number; toGate: number; lap: number; laps: number; notes: string[] }) {
-  return <div className="sb-gate" data-gate-plate style={{ left: at.x, top: at.y + TILE / 2 + 6 }}>
+  return <div className="sb-gate" data-gate-plate style={{ left: at.x, top: at.y }}>
     <small>Invasion {lap + 1} of {laps}</small>
     <b>{INVASION_NAME[name] ?? name} · {heroes} heroes</b>
     <span>{toGate} to the gate</span>
