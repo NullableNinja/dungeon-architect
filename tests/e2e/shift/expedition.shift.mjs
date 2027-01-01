@@ -58,7 +58,7 @@ async function playOn(page, { answerGifts = true, until = () => false, budget = 
 test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks once', async ({ page }, info) => {
   test.setTimeout(240_000);
   await fresh(page);
-  await expect(page.locator('[data-mode-pick]')).toHaveCount(2);
+  await expect(page.locator('[data-mode-pick]')).toHaveCount(3); // Defense, Expedition, Enterprise (M3)
   await page.locator('[data-mode-pick="expedition"]').tap();
   await expect(page.locator('[data-recruit]')).toHaveCount(4);
   await expect(page.locator('[data-job]')).toHaveCount(4);

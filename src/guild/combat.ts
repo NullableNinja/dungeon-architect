@@ -29,7 +29,7 @@ import type { ActionId, Fighter, Foe, GuildCombatPort, GuildFightOutcome } from 
 export const GUILD_COMBAT = {
   heroBase: 1, heroGrowth: 1.08, heroHpMult: 1.5,
   foeMult: 0.45, bossMult: 1.6, levelStride: 2,
-  energyPerAction: 10, maxCuts: 12,
+  energyPerAction: 10, maxCuts: 12, strikePower: 1.5,
   revivePct: 0.3, greaterHealPct: 0.35, groupHealPct: 0.18, executeBelowPct: 20, ultimatePower: 2.2,
   guardShieldPct: 10, blessingShieldPct: 15,
 };
@@ -125,6 +125,11 @@ export const guildCombat: { fight: (...a: Parameters<GuildCombatPort['fight']>) 
         case 'guard': shieldNext += GUILD_COMBAT.guardShieldPct; push('shield', hero.id, 0); break;
         case 'blessing': shieldNext += GUILD_COMBAT.blessingShieldPct; blessed.push('blessed'); push('shield', hero.id, 0); break;
         case 'execute': if (t >= 0 && hp[t]! > 0 && (100 * hp[t]!) / units[t]!.maxHp < GUILD_COMBAT.executeBelowPct) { const amt = hp[t]!; hp[t] = 0; push('damage', units[t]!.id, amt); push('ko', units[t]!.id, 0); } break;
+        case 'strike': {
+          const ks = d.target === 'foes' ? units.map((u, k) => k).filter(k => units[k]!.side === 'enemy' && hp[k]! > 0) : t >= 0 && hp[t]! > 0 ? [t] : [];
+          for (const k of ks) { const amt = Math.min(hp[k]!, Math.round(best * GUILD_COMBAT.strikePower)); hp[k] = hp[k]! - amt; push('damage', units[k]!.id, amt); if (hp[k] === 0) push('ko', units[k]!.id, 0); }
+          break;
+        }
         case 'ultimate': if (t >= 0 && hp[t]! > 0) { const amt = Math.min(hp[t]!, Math.round(best * GUILD_COMBAT.ultimatePower)); hp[t] = hp[t]! - amt; push('damage', units[t]!.id, amt); if (hp[t] === 0) push('ko', units[t]!.id, 0); } break;
         default: break;
       }

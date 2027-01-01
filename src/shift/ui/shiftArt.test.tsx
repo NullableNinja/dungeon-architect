@@ -3,7 +3,7 @@
 // This test renders every picture the shift can put on screen:
 // - every crew or recruit kind and every raid or invasion hero, in every look of its pool and both poses;
 // - the Expedition's travelers (RECRUITS) and every road's monsters and guardians (DESTINATIONS), likewise;
-// - the board on every lap, with each raid skirmish; the Expedition road on every day;
+// - the board on every lap, with each raid skirmish; the Expedition road on every day; the Enterprise district;
 // - the battle stage's backdrop.
 // It then lists the image files those renders name. The list is committed as shiftArt.json; vite.shift.config.ts
 // narrows the production art globs to it, so dist-shift carries these files only (the live build is not touched).
@@ -26,6 +26,8 @@ import { DESTINATIONS } from '../../expedition/engine/content';
 import { RECRUITS } from './expedition/travelers';
 import { TripRoad } from './road/TripRoad';
 import { startTrip } from './expedition/store';
+import { District, fromSim } from '../../enterprise/ui';
+import { freshEnterprise } from '../../enterprise/sim/economy';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const LIST = 'src/shift/ui/shiftArt.json'; // vitest runs from the repo root
@@ -66,6 +68,9 @@ function shiftArt(): string[] {
     const t0 = { ...startTrip(RECRUITS[0]!, 'vanguard', 0, 'art'), destination: dest };
     for (let day = 0; day <= t0.days; day++) add(namedFiles(<TripRoad state={{ ...t0, day }} />));
   }
+  // Enterprise (M3): S5's district with every business unopened (empty lots) and every one opened (the façades).
+  const e0 = freshEnterprise(), e1 = { ...e0, ops: Object.fromEntries(Object.entries(e0.ops).map(([id, o]) => [id, { ...o, level: 1 }])) };
+  for (const e of [e0, e1]) add(namedFiles(<District view={fromSim(e, 1)} act={{ buy() {}, run() {}, hire() {}, restart() {} }} mode={1} onMode={() => {}} />));
   return [...out].sort();
 }
 

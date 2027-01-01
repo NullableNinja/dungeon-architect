@@ -57,7 +57,7 @@ describe('the Guild combat port', () => {
   });
   it('a real sortie runs on it: the starting party clears the first floors of the grotto', () => {
     let g = setParty(newGuild(0), ['r0', 'r1', 'r2', 'r3']);
-    g = dispatch(g, { kind: 'regional', id: 'mushroom_grotto' }, 'push', 0, undefined, { maxHpOf: heroMaxHp });
+    g = dispatch(g, { kind: 'regional', id: 'mushroom_grotto' }, 'once', 0, undefined, { maxHpOf: heroMaxHp });
     g = settle(g, GUILD.floorMs * ROUTES.mushroom_grotto!.floors, guildCombatPort).state;
     expect(g.lastReport?.floorsCleared ?? g.sortie!.floorsCleared).toBeGreaterThanOrEqual(3);
   });

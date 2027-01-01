@@ -17,16 +17,20 @@ html, body { margin: 0; background: var(--sh-bg); color: var(--sh-card); font: 1
 .sh-node.is-lit circle { stroke: #fff; stroke-width: 0.12; }
 .sh-crew circle { fill: #fff; stroke: var(--sh-red); stroke-width: 0.08; }
 .sh-crewstrip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.sh-cmd { font-style: normal; font-size: 11px; color: var(--sh-gold); }
+.sh-cmd { font-style: normal; font-size: 12px; color: var(--sh-gold); } /* Q3 M1-5: 12 px minimum */
 .sh-crew-wrap { display: grid; gap: 4px; }
-.sh-crewstrip li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-crewstrip li b { overflow-wrap: anywhere; line-height: 1.2; } /* Q3 M1-6: names wrap to two lines, never an ellipsis */
 .sh-temps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .sh-temps li { padding: 2px 8px; border-radius: 999px; background: #2f2a39; font-size: 12px; } .sh-temps li.is-down { color: #c3bccd; text-decoration: line-through; }
 .sh-crewstrip li { display: grid; gap: 3px; padding: 6px 8px; border-radius: 10px; background: #2f2a39; font-size: 13px; }
+.sh-crewstrip small, .sh-temps small { font-size: 12px; } /* Q3 M1-5: the HP labels, Down and the chips' % (a <small> was 10.8 px) */
 .sh-crewstrip li.is-down { color: #c3bccd; } /* down: greyed, not faded (fading took the Commander line under 4.5:1) */
 .sh-crewstrip li.is-down .sh-hp > i { background: #6b6478; }
 .sh-hp { display: block; height: 6px; border-radius: 3px; background: #4a4356; overflow: hidden; } .sh-hp > i { display: block; height: 100%; background: #6cc28a; }
-.sh-slot { display: grid; gap: 8px; min-height: 120px; align-content: start; }
+.sh-slot { display: grid; gap: 8px; min-height: 120px; align-content: start; scroll-margin-bottom: calc(var(--sh-tap) + 24px); }
+/* Q3 M1-2: the sticky Auto/Roll/1× bar never covers the end of the slot (an offer's last card, its text): the slot ends
+   a bar's height above it when scrolled to the bottom. */
+.sh-app[data-phase] .sh-slot { padding-bottom: calc(var(--sh-tap) + 14px); }
 .sh-choice h2, .sh-battle h2 { margin: 0 0 6px; font-size: 18px; }
 .sh-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sh-card { display: grid; gap: 4px; min-height: 64px; width: 100%; padding: 10px; border: 0; border-radius: 12px; background: var(--sh-card); color: var(--sh-ink); text-align: left; font: inherit; cursor: pointer; }

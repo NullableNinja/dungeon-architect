@@ -74,6 +74,14 @@ export function RoadScene({ state, onChoose = () => {}, onDone = () => {}, speed
     setAnim({ k: 'idle' }); setShown(state.at);
   }, [state.seq]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Mounted mid-walk (the shell remounts the road while a walk waits): play it and report, as the Defense board does.
+  useEffect(() => {
+    const p = state.phase;
+    if (p.t !== 'travel') return;
+    if (reduced) { setShown(state.at); const t = window.setTimeout(() => done.current('move'), 0); return () => window.clearTimeout(t); }
+    setAnim({ k: 'hop', path: p.path, step: 0, done: 'move' });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (anim.k !== 'die') return;
     const t = window.setTimeout(() => setAnim({ k: 'hop', path: anim.then, step: 0, done: anim.done }), rollTiming(speed).hopAt);
@@ -85,16 +93,20 @@ export function RoadScene({ state, onChoose = () => {}, onDone = () => {}, speed
     if (anim.k !== 'hop') return;
     if (anim.step >= anim.path.length) { setAnim({ k: 'idle' }); if (anim.done) done.current(anim.done); return; }
     const from = world.at(anim.step === 0 ? shown : anim.path[anim.step - 1]!), to = world.at(anim.path[anim.step]!);
-    const ms = hopMs('hop', speed), t0 = performance.now(); let raf = 0;
+    // Each hop ends by the clock as well as by the frames: rAF pauses in a hidden tab, and a walk must still report
+    // (Q3, M1 live QA: a landing hung 8.6 s until the shell's 8 s safety net).
+    const ms = hopMs('hop', speed), t0 = performance.now(); let raf = 0, over = false;
+    const land = () => { if (over) return; over = true; cancelAnimationFrame(raf); window.clearTimeout(byClock); setShown(anim.path[anim.step]!); setAnim({ ...anim, step: anim.step + 1 }); };
+    const byClock = window.setTimeout(land, ms + 80);
     const frame = (now: number) => {
       const k = Math.min(1, (now - t0) / ms), f = tokenFrame('hop', k);
       const x = from.x + (to.x - from.x) * f.along, y = from.y + (to.y - from.y) * f.along - f.lift;
       if (walker.current) walker.current.style.transform = `translate(${x}px, ${y}px) scale(${f.sx}, ${f.sy})`;
       if (k < 1) raf = requestAnimationFrame(frame);
-      else { setShown(anim.path[anim.step]!); setAnim({ ...anim, step: anim.step + 1 }); }
+      else land();
     };
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => { over = true; cancelAnimationFrame(raf); window.clearTimeout(byClock); };
   }, [anim]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const moving = anim.k !== 'idle';
@@ -106,8 +118,10 @@ export function RoadScene({ state, onChoose = () => {}, onDone = () => {}, speed
   // A short view (the shell's slot can be 260 px): the fork's line joins the day marker, so the tags sit right under it.
   const compact = view.h < COMPACT_H, floor = compact ? TAG_FLOOR_COMPACT : TAG_FLOOR;
   const forkWalker = compact ? [{ x: here.x - 40, y: here.y - 40 }, { x: here.x + 40, y: here.y + 8 }] : walkerBox; // short view: the feet (the head overlaps the lanes)
+  // While hopping the camera leads to the tile being hopped to, so the traveler never outruns it into the day marker.
+  const aim = anim.k === 'hop' && anim.path.length ? world.at(anim.path[Math.min(anim.step, anim.path.length - 1)]!) : here;
   const cam = fork ? fitCamera(world, view, [...forkWalker, ...fork.landings.flatMap(id => tagRoom(world.at(id)))], 12, { top: floor - TAG_H, bottom: 0 }, compact ? FORK_MIN_ZOOM_COMPACT : FORK_MIN_ZOOM)
-    : followCamera(world, view, { x: here.x, y: here.y - 40 });
+    : clearOfHud(followCamera(world, view, { x: aim.x, y: aim.y - 40 }), aim, view);
   const hopStep = anim.k === 'hop' ? anim.step : -1;
   const counted = anim.k === 'hop' ? anim.path : anim.k === 'die' ? anim.then : [];
   const battle = state.phase.t === 'battle' && state.phase.kind === 'battle' ? state.phase : null;
@@ -128,7 +142,7 @@ export function RoadScene({ state, onChoose = () => {}, onDone = () => {}, speed
 
   return <div className="sb-view rd-view" ref={view.ref} role="group" aria-label="The road" data-moving={moving || undefined} data-region={region}
     style={{ ['--sb-hi' as string]: sky?.hi ?? '#2c2f5e', ['--sb-lo' as string]: sky?.lo ?? '#0f1024' } as CSSProperties}>
-    <div className="sb-plane rd-plane" data-road-plane style={{ width: world.w, height: world.h, transform: planeTransform(cam, view) }}>
+    <div key={road.id} /* a new day's road appears in place (no camera slide across from yesterday's) */ className="sb-plane rd-plane" data-road-plane style={{ width: world.w, height: world.h, transform: planeTransform(cam, view) }}>
       {world.bands.map(b => <div key={b.region} className={`rd-band${entered === b.region ? ' is-entered' : ''}`} data-band={b.region} aria-hidden="true"
         style={{ top: b.top, height: b.bottom - b.top, ...(kits[b.region]?.floor ? { backgroundImage: `url("${kits[b.region]!.floor}")` } : {}), ['--rd-lo' as string]: kits[b.region]?.sky.lo ?? '#0f1024' } as CSSProperties}>
         <span className="rd-band-name">{regionLabel(road.regions[b.region])}</span>
@@ -158,7 +172,7 @@ export function RoadScene({ state, onChoose = () => {}, onDone = () => {}, speed
         {today && <span className="rd-today" data-today={today.id}><b>{state.day >= 1 ? `Day ${state.day}` : 'Start'}</b> {STOP_NAME[today.kind]}</span>}
         {anim.k === 'die' && <PaperDie key={state.rolls} value={anim.value} speed={speed} />}
       </div>
-      {battle && skirmish && <Skirmish key={battle.seed} at={world.at(state.at)} play={'units' in skirmish ? playOf(skirmish) : skirmish} speed={speed} foes="monsters" onDone={() => done.current('skirmish')} />}
+      {battle && skirmish && <Skirmish key={battle.seed} at={world.at(state.at)} play={'units' in skirmish ? playOf(skirmish) : skirmish} speed={speed} foes="monsters" crewAt={[{ x: 0, y: 28 }]} onDone={() => done.current('skirmish')} />}
     </div>
     <DayMarker day={state.day} days={state.days} region={regionLabel(road.regions[region])} posts={road.posts ?? road.stops.filter(s => s.kind === 'boss' && s.day).map(s => s.day!)} hp={state.traveler.hp} maxHp={state.traveler.maxHp} forkLine={fork && compact ? `${fork.stepsLeft} step${fork.stepsLeft === 1 ? '' : 's'} left` : undefined} />
     {fork && tagSpots(fork.landings.map(id => toScreen(cam, view, world.at(id))), cam.zoom, view.w, floor).map((at, i) => {
@@ -193,6 +207,18 @@ function DayMarker({ day, days, region, posts, hp, maxHp, forkLine }: { day: num
 
 /** The region-change beat's length (ms). */
 const REGION_BEAT_MS = 2400;
+/**
+ * The follow camera, moved so the traveler stands clear of the day marker (Q3, M2 QA: at the top of a day's road the
+ * plate covered them, and at 360 the flag went under it): the flag or die above them (ABOVE world px over the feet)
+ * below the marker, and the feet above the bottom edge. On a view too short for both, the feet win.
+ */
+const ABOVE = 196;
+export function clearOfHud(cam: { zoom: number; x: number; y: number }, at: Pt, view: { w: number; h: number }) {
+  const maxY = at.y - ABOVE - (HUD + 22 - view.h / 2) / cam.zoom; // the top of the flag under the marker (room for a hop's arc)
+  const minY = at.y + 12 - (view.h / 2 - 6) / cam.zoom;          // the feet above the bottom edge
+  return { ...cam, y: Math.max(minY, Math.min(cam.y, maxY)) };
+}
+
 /** How far out a fork's camera may go (the stops get small; the tags on the view stay full size). */
 const FORK_MIN_ZOOM = 0.3, FORK_MIN_ZOOM_COMPACT = 0.24;
 /** A fork tag's half width (the road's tags are at most 160 px wide) and height, px. */

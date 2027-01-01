@@ -1,8 +1,9 @@
 /**
- * Hero Expedition Auto (docs/103 M2 §12; H1 fh-h1-014, the lead's ruling): Auto rolls, resolves, walks forks and
- * fights. It never answers a road event, and never picks a gift unless the player turns on the "take the build match"
- * policy; at either it returns the state unchanged (the shell shows the choice). Pure: the combat port is passed in.
- * - Forks: low HP (below `lowHpPct`) heads for camp; otherwise treasure, then a fight, then camp.
+ * Hero Expedition Auto (docs/103 M2 §12; the lead's rulings): Auto rolls, resolves and fights. It pauses at a fork
+ * (like Defense, DA-067), never answers a road event, and never picks a gift unless the player turns on the "take the
+ * build match" policy; at each it returns the state unchanged (the shell shows the choice). Pure: the combat port is
+ * passed in. `forkChoice` is a suggestion the shell or a sim player may use: low HP (below `lowHpPct`) heads for camp;
+ * otherwise treasure, then a fight, then camp.
  * - The build match: the option that plays with the most owned gifts (ties: the first, which the offer already puts first).
  */
 import { interactsWith } from './gifts';
@@ -32,11 +33,10 @@ export function forkChoice(s: TripState, lowHpPct = 0.5): number {
 
 /** One Auto step, or the same state when Auto must wait for the player (a gift offer without the policy; the report). */
 export function autoStep(s: TripState, o: AutoOptions): TripState {
-  const lowHp = o.lowHpPct ?? 0.5;
   switch (s.phase.t) {
     case 'ready': return roll(s);
     case 'travel': return resolve(s);
-    case 'fork': return choose(s, forkChoice(s, lowHp));
+    case 'fork': return s; // the lead: Auto pauses at forks, as Defense does (DA-067)
     case 'offer': {
       const f = s.phase.offer;
       return f.kind === 'gift' && o.buildMatch ? pick(s, bestMatch(s), { maxHpOf: o.maxHpOf }) : s;

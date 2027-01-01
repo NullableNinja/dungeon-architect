@@ -13,10 +13,11 @@ Scope: DA-041, 042, 044, 046 and 064, plus DA register §7.3–7.6 and GAMEPLAY 
   - Endless: a boss every 10 floors. Beating the boss on floor 10k unlocks floor 10k+1 as a start (`endlessStarts`).
   - The record is the highest floor cleared, and first-clear prizes are paid once.
   - The design's case holds: a wipe on 47 after clearing 46 leaves the record at 46 and the latest start at 41.
-- **Policies.**
-  - `push` runs until defeat or the route's end.
-  - `retreat` comes home after any knockout.
-  - `repeat` recovers and redeploys, until the target material count is reached. It stops after two consecutive wipes on the same floor, and names that floor.
+- **Policies** (S2's names, fh-h1-021).
+  - `once` runs the route once; the endless descent runs until defeat.
+  - `until_target` recovers and redeploys until the target material count is reached. It stops after two consecutive wipes on the same floor (`two_wipes`) and names that floor.
+  - `retreat_on_knockout` comes home after any knockout.
+  - `push` repeats a regional route until a wipe.
   - A wipe (DA-041) ends the sortie with what it earned.
   - `recall` brings the party home now.
 - **Time.** A floor is fought every `GUILD.floorMs` (45 s) of game time. `settle(g, now, port)` fights every elapsed floor. The code is the same online and away, capped at 8 h and settled once; a rewind pays nothing.
@@ -33,14 +34,26 @@ Scope: DA-041, 042, 044, 046 and 064, plus DA register §7.3–7.6 and GAMEPLAY 
   - The abilities: revive at 30%, Greater Heal for 35%, Group Heal for 18%, cleanse, guard and blessing shields, execute below 20%, and the ultimate.
   - Statuses reset at each cut. That's the M2 caveat, and cleanse has no status to remove yet.
 
-## Sim (`npm run sim:guild`, 50 Guild seeds, push)
+## Sim (`npm run sim:guild`, 50 Guild seeds, `once`)
 
 | party level | grotto cleared | endless deepest (median) |
 |---|---|---|
-| 1 | 50% | 17 |
+| 1 | 46% | 16 |
 | 3 | 100% | 20 |
 | 5 | 100% | 21 |
-| 8 | 100% | 24 |
+| 8 | 100% | 23 |
+
+## The views (S2's types; `src/guild/views.ts`, fh-h1-021)
+
+- **Formation.** The engine's party is [front0, front1, back0, back1]. `partyOf(g)` gives it as a `Party`, `withFormation(g, party)` sets all four or nothing, and production slots follow that order.
+- **Rules.**
+  - `toRule` and `fromRule` translate S2's vocabulary (stub.ts CONDITIONS, TARGETS and ACTIONS, plus `execute`). The vocabulary's thresholds are fixed (30%, two below 60%, 25%, 30%), and the presets use only those.
+  - `presetView(preset, role)`.
+  - `firing(rules, sample)` is the engine's own `scan`; an energy skip reads as `cooling`, a missing target as `condition`.
+- **Stats and rows.** `statsOf(a)` gives production HP, atk, mag and def. `rowFit(classId)` is front for tanks and melee bruisers, back for the rest.
+- **Destinations.** `destinationsOf(g)`: the grotto, and the endless block from the latest checkpoint. `power` uses the stub's sum (HP/2 + 4·atk + 4·mag) for the starting classes at a recommended level, which is an estimate.
+- **Odds.** `oddsOf(g, party, dest)` runs 8 short sorties on the real adapter, cached per party and destination.
+- **Return.** `guildReturn(g)` gives S2's `GuildReturn`. `recalled` reads as `done`, and loot names are ids until data has names.
 
 ## Open
 

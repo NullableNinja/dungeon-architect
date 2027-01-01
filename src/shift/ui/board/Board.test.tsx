@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLLOWS } from '../../engine/boards';
 import { choose, newShift, roll, tileAt } from '../../engine/shift';
 import type { ShiftState } from '../../engine/types';
-import { Board } from './Board';
+import { Board, gatePlateSpot, partyFeet } from './Board';
 import { TILE, fitCamera, followCamera, toScreen, worldOf } from './layout';
 import { beatsFor, playOf } from './Skirmish';
 import { setMotionChoice } from '../../../v04/ui/system/feel';
@@ -100,6 +100,50 @@ describe('<Board>', () => {
   it('once the last invasion is won, the gate plate goes (no "Invasion 6 of 5")', () => {
     draw({ ...fresh(), lap: HOLLOWS.laps, phase: { t: 'report', won: true } });
     expect(q('[data-gate-plate]')).toBeNull();
+  });
+});
+
+describe('the move always reports (Q3, M1 live QA: a landing once hung until the 8 s safety net)', () => {
+  const landed = () => { let s = fresh(); for (let n = 1; n <= 6 && s.phase.t !== 'landed'; n++) s = roll(fresh(), n); return s; };
+  it('mounted while a landing waits (a remount), it still reports onDone("move")', async () => {
+    const s = landed(); expect(s.phase.t).toBe('landed');
+    const { onDone } = draw(s);
+    await new Promise(r => setTimeout(r, 5));
+    expect(onDone).toHaveBeenCalledWith('move');
+  });
+  it('with motion on and no animation frames (a hidden tab), the hops still finish by the clock and report', async () => {
+    setMotionChoice(null);
+    const raf = window.requestAnimationFrame;
+    window.requestAnimationFrame = (() => 0) as typeof raf;
+    try {
+      const s = landed(), onDone = vi.fn();
+      reactAct(() => root.render(<Board state={s} onDone={onDone} speed={2} />));
+      await reactAct(() => new Promise(r => setTimeout(r, 2500)));
+      expect(onDone).toHaveBeenCalledWith('move');
+    } finally { window.requestAnimationFrame = raf; setMotionChoice('reduced'); }
+  });
+});
+
+describe('Q3 layout findings', () => {
+  it('the gate plate never covers the crew: at 360 with the party by the gate at the bottom, it moves aside or above', () => {
+    const view = { w: 360, h: 330 }, g = { x: 180, y: 290 }, half = 30, zoom = 0.8;
+    const crew = { x: 180, y: 300 }; // standing at the gate, at the bottom edge
+    const at = gatePlateSpot(g, half, 66, crew, zoom, view)!;
+    const box = { l: crew.x - 96 * zoom, r: crew.x + 96 * zoom, t: crew.y - 120 * zoom, b: crew.y + 14 * zoom };
+    expect(at.x + 118 < box.l || at.x - 118 > box.r || at.y + 66 < box.t || at.y > box.b).toBe(true);
+    expect(gatePlateSpot({ x: 180, y: 100 }, half, 66, { x: 60, y: 300 }, zoom, view)).toEqual({ x: 180, y: 136 }); // room under the gate: under it
+  });
+  it('each crew member\'s HP bar sits under their own puppet in a raid (not stacked under the commander)', () => {
+    const s = fresh(), feet = partyFeet(s.crew);
+    expect(feet).toHaveLength(3);
+    expect(new Set(feet.map(f => `${f!.x},${f!.y}`)).size).toBe(3);
+    expect(partyFeet([{ ...s.crew[0]! }, { ...s.crew[1]!, down: true }, s.crew[2]!])[1]).toBeNull();
+    const stage = { units: [...s.crew.map((c, i) => ({ id: c.id, side: 'crew', kind: c.kind, maxHp: 100, i })), { id: 'h', side: 'enemy', kind: 'knight', maxHp: 80 }], events: [], winner: 'crew' } as never;
+    const p = { ...s, seq: s.seq + 1, phase: { t: 'battle', kind: 'raid', at: s.at, enemies: [{ kind: 'knight' }], seed: 'r' } } as unknown as ShiftState;
+    reactAct(() => root.render(<Board state={p} skirmish={stage} />));
+    const bars = [...host.querySelectorAll<HTMLElement>('[data-crew-hp]')];
+    expect(bars).toHaveLength(3);
+    expect(new Set(bars.map(b => `${b.style.left},${b.style.top}`)).size).toBe(3);
   });
 });
 
