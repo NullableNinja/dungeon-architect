@@ -5,17 +5,16 @@
  */
 import { levelFromXp, type ShiftProfile } from '../engine/save';
 import type { CrewMember } from '../engine/types';
+import { kindName } from './names';
 
 export interface StarterMonster { kind: string; name: string; role: string }
-/** The starter roster (ids are production monster kinds; names are display copy). */
-export const STARTERS: readonly StarterMonster[] = [
-  { kind: 'goblin_grunt', name: 'Goblin Grunt', role: 'Front line' },
-  { kind: 'slime_intern', name: 'Slime Intern', role: 'Soaks hits' },
-  { kind: 'imp_marketing', name: 'Marketing Imp', role: 'Burns from range' },
-  { kind: 'skeleton_clerk', name: 'Skeleton Clerk', role: 'Steady damage' },
-  { kind: 'goblin_shaman', name: 'Goblin Shaman', role: 'Heals the crew' },
+const ROLES: readonly (readonly [string, string])[] = [
+  ['goblin_grunt', 'Front line'], ['slime_intern', 'Soaks hits'], ['imp_marketing', 'Burns from range'],
+  ['skeleton_clerk', 'Steady damage'], ['goblin_shaman', 'Heals the crew'],
 ];
-export const starter = (kind: string): StarterMonster => STARTERS.find(s => s.kind === kind) ?? { kind, name: kind.replace(/_/g, ' '), role: '' };
+/** The starter roster (ids are production monster kinds; names from ./names, the one name source; roles are copy). */
+export const STARTERS: readonly StarterMonster[] = ROLES.map(([kind, role]) => ({ kind, name: kindName(kind), role }));
+export const starter = (kind: string): StarterMonster => STARTERS.find(s => s.kind === kind) ?? { kind, name: kindName(kind), role: '' };
 export const levelOf = (p: ShiftProfile, kind: string): number => levelFromXp(p.xp[kind] ?? 0);
 export const maxHpAt = (level: number): number => 60 + level * 12;
 /** XP banked toward the next level (for the prep card's bar): [have, need] within the current level. */

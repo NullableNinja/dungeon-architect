@@ -14,7 +14,12 @@ html, body { margin: 0; background: var(--sh-bg); color: var(--sh-card); font: 1
 .sh-node[data-tile='mutation'] circle { fill: #8a63c9; } .sh-node[data-tile='camp'] circle { fill: #c98a4b; } .sh-node[data-tile='trap'] circle { fill: #5b7cb5; }
 .sh-node.is-lit circle { stroke: #fff; stroke-width: 0.12; }
 .sh-crew circle { fill: #fff; stroke: var(--sh-red); stroke-width: 0.08; }
-.sh-crewstrip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
+.sh-crewstrip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sh-cmd { font-style: normal; font-size: 11px; color: var(--sh-gold); }
+.sh-crew-wrap { display: grid; gap: 4px; }
+.sh-crewstrip li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-temps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.sh-temps li { padding: 2px 8px; border-radius: 999px; background: #2f2a39; font-size: 12px; } .sh-temps li.is-down { opacity: .55; }
 .sh-crewstrip li { display: grid; gap: 3px; padding: 6px 8px; border-radius: 10px; background: #2f2a39; font-size: 13px; }
 .sh-crewstrip li.is-down { opacity: .55; }
 .sh-hp { display: block; height: 6px; border-radius: 3px; background: #4a4356; overflow: hidden; } .sh-hp > i { display: block; height: 100%; background: #6cc28a; }

@@ -3,21 +3,15 @@
  * The rule and its number come from the engine's MUTATION_RULES (engine/mutations.ts: the same table the combat adapter
  * maps into BattleMods), so a card never quotes a number the fight does not use.
  */
-import { classText, monsterText } from '../../../v04/engine/content';
-import { CLASS_IDS, MONSTER_IDS, type ClassId, type MonsterId } from '../../../v04/engine/types';
+import { kindName } from '../names';
 import type { CrewMember, MutationId, Offer } from '../../engine/types';
 import { MUTATION_RULES } from '../../engine/mutations';
 import { TUNING } from '../../engine/shift';
 
 export { MUTATION_RULES };
 
-const isMonster = (k: string): k is MonsterId => (MONSTER_IDS as readonly string[]).includes(k);
-const isClass = (k: string): k is ClassId => (CLASS_IDS as readonly string[]).includes(k);
-/** Display name of a crew or hero kind (production content), falling back to the id in words. */
-export function kindName(kind: string): string {
-  try { if (isMonster(kind)) return monsterText(kind).name; if (isClass(kind)) return classText(kind).name; } catch { /* fall through */ }
-  return kind.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
-}
+/** Display names live in ../names (one source for the shell and the stage). */
+export { kindName };
 
 export interface OfferCardText { key: string; title: string; rule: string; forCrew: string; tag?: string }
 const fighting = (crew: CrewMember[]) => crew.filter(c => !c.down);
