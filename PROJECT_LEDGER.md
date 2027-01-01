@@ -16264,3 +16264,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-004 -->
 ### 20270101-claude-fh-s2-004 — S2 (M1 polish, the lead's last three before Tommy): the raiders' HP bars sit under them on the crew's tile; the lap-change beat after an invasion win; a "you are here" ring on the crew's tile
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-004.md).
+
+<!-- change: 20270101-claude-fh-s2-005 -->
+### 20270101-claude-fh-s2-005 — S2 (M1): the gate plate goes once the last invasion is won (K1: "Invasion 6 of 5" at the report)
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-005.md).

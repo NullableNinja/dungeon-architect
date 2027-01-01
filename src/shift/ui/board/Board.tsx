@@ -163,7 +163,7 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
       // Under the gate; with no room there, beside it on the roomier side (never over the gate or the crew above it).
       const tall = changes.length ? 140 : 66, side = g.y + half + 6 + tall > view.h;
       const at = side ? { x: clampX(g.x < view.w / 2 ? g.x + half + 8 + GATE_HALF : g.x - half - 8 - GATE_HALF, view.w, GATE_HALF), y: Math.max(60, Math.min(view.h - tall - 6, g.y - tall / 2)) } : { x: clampX(g.x, view.w, GATE_HALF), y: g.y + half + 6 };
-      return g.x > -half && g.x < view.w + half && g.y > -half && g.y < view.h + half
+      return state.lap < b.laps && g.x > -half && g.x < view.w + half && g.y > -half && g.y < view.h + half // no invasion left: no plate (K1: "Invasion 6 of 5")
         ? <GatePlate at={at} name={inv?.id ?? ''} heroes={inv?.enemies.length ?? 0} toGate={toGate} lap={state.lap} laps={b.laps} notes={changes.map(c => c.note)} /> : null; })()}
     {/* The fork's tags sit on the view at their landings' screen points (never scaled: 48 px targets at any zoom). */}
       {fork && fork.landings.map((id, i) => {
