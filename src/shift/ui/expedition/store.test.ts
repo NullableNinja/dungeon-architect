@@ -55,7 +55,7 @@ describe('the trip store', () => {
     expect(fork, 'a fork on the road').not.toBeNull();
     expect(tripStep(fork!, false, false)).toBeNull();
     const took = applyTrip(fork!, { t: 'choose', branch: 1 }, win);
-    expect(took.phase).toMatchObject({ t: 'travel', kind: (fork!.phase as { kinds: string[] }).kinds[1] });
+    expect(took.phase).toMatchObject({ t: 'travel', kind: (fork!.phase as { kinds: string[] }).kinds[1] }); // the engine's fork: kinds of the two landings
     const gift: TripState = { ...fresh(), phase: { t: 'offer', day: 2, offer: { kind: 'gift', options: ['frost', 'arc_jump'] } } };
     expect(gift.rerolls).toBe(1);
     const rerolled = applyTrip(gift, { t: 'reroll' }, win);

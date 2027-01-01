@@ -16655,3 +16655,39 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s2-014 — S2 (M4 groundwork): the Adventurer's Guild scene's party formation, dispatch card and tactics rules (`src/guild/ui/*`), on a typed stub until H1's Guild engine
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-014.md).
 
+
+<!-- change: 20270101-claude-fh-k1-013 -->
+### 20270101-claude-fh-k1-013 — M2 shell on claude/fh-shift-m2int: forks through S2's road tags
+- Date: 2027-01-01 UTC. Actor: Claude (K1). Merged the M2 integration branch; the fork is S2's A/B tags on the road (onChoose → choose), the temporary panel removed; art list refreshed. tsc 0, vitest 155, e2e 42/42. [Work log](worklogs/claude/20270101-claude-fh-k1-013.md).
+
+
+<!-- change: 20270101-claude-fh-k1-014 -->
+### 20270101-claude-fh-k1-014 — M2 shell on m2int 730b1b7b: the engine's fork shape and readTrip
+- Date: 2027-01-01 UTC. Actor: Claude (K1). Merged claude/fh-shift-m2int 730b1b7b; kept K1's store/a11y over H1's small edits, adapted to the fork's `kinds`; resume and profile through H1's readTrip / readExpeditionProfile. vitest 159, e2e 42/42. [Work log](worklogs/claude/20270101-claude-fh-k1-014.md).
+
+
+<!-- change: 20270101-claude-fh-s2-016 -->
+### 20270101-claude-fh-s2-016 — S2 (a11y): K1's road fixes adopted (HP meter, today flag contrast); Guild rule-chip label contrast and party group role; axe clean on the road and Guild components
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-016.md).
+
+
+<!-- change: 20270101-claude-fh-s2-017 -->
+### 20270101-claude-fh-s2-017 — S2 (M2 road): fits K1's 260 px slot; on a short view the fork's line rides in the day marker and the tags sit under it, so a six-step fork keeps the traveler on screen
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-017.md).
+
+
+<!-- change: 20270101-claude-fh-s5-012 -->
+### 20270101-claude-fh-s5-012 — S5: accessible names match the visible text (K1's reroll fix taken; the district's façades, buy and supervisor buttons; the intro nameplate); axe clean
+- Date: 2027-01-01 UTC. Actor: Claude (S5). 48 passed, 1 skipped. [Work log](worklogs/claude/20270101-claude-fh-s5-012.md).
+
+
+<!-- change: 20270101-claude-fh-h1-018 -->
+### 20270101-claude-fh-h1-018 — M3: S5's district seam on the real engine (`fromEngine`, `engineActions`, `awayFromEngine`)
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask. On claude/v1-h1, for the lead.
+- The new src/enterprise/ui/engineModel.ts works in S5's types:
+  - `fromEngine(s, mode, now)` is S5's view of the engine settled to now, pure;
+  - `engineActions(get, set, now)`: buy ×1, ×10 or Max, run, hire and restart through the engine, each settling first; a refusal leaves the state as it was;
+  - `awayFromEngine(s, now)`: the engine's capped settlement, with lines by business that add up to what it paid.
+- S5's src/enterprise/ui is copied unchanged from claude/v1-s5 (5c3f6342), so the seam compiles on v1-h1. The one change is an export line in index.ts (S5 told).
+- Evidence: tsc 0; src/enterprise 39 passed, including the new engineModel.test.ts (4); full vitest 4860 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-018.md).
+

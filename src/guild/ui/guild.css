@@ -59,7 +59,7 @@
 .gd-rule-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #2b1f2f; color: #f5ecd9; font: 900 14px/1 system-ui, sans-serif; }
 .gd-rule-parts { display: flex; flex-wrap: wrap; gap: 6px; }
 .gd-part { display: grid; justify-items: start; min-height: 48px; padding: 4px 10px; border: 2px solid #2b1f2f33; border-radius: 10px; background: #fffaf0; color: #2b1f2f; font: 800 13px/1.2 system-ui, sans-serif; text-align: left; cursor: pointer; }
-.gd-part small { color: #8a6d14; font: 800 10px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.gd-part small { color: #6e560f; /* 4.5:1+ on the open chip's #fbe7b0 too */ font: 800 10px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 .gd-part.is-open { border-color: #c98b12; background: #fbe7b0; }
 .gd-rule-tools { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
 .gd-tool { min-width: 48px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: #2b1f2f14; color: #2b1f2f; font: 800 14px/1 system-ui, sans-serif; cursor: pointer; }

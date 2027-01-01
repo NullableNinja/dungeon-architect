@@ -47,6 +47,7 @@ p.en-super { margin: 0; padding: 4px 8px; border-radius: 10px; background: rgb(1
 .en-secondary { background: var(--en-paper2); color: var(--en-ink); }
 .en-link { min-height: 44px; border: 0; background: none; color: var(--en-ink); font: 700 .95rem/1 Inter, system-ui, sans-serif; text-decoration: underline; cursor: pointer; }
 .en-inv-confirm { display: grid; gap: 4px; }
+.en-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .en-partner { margin: 0; font: 700 .72rem/1.25 Inter, system-ui, sans-serif; color: #a99a84; }
 .en-partner[data-partner='on'] { color: #9fdcb8; }
 .en-beat { position: absolute; left: 50%; top: 38%; translate: -50% 0; width: max-content; max-width: 94%; padding: 6px 10px; border-radius: 10px; background: var(--en-rev); color: #fff;

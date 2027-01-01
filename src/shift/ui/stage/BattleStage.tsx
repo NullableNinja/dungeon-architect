@@ -180,8 +180,8 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
         </li>)}
       </ul>)}
     </div>
-    {intro && beat === 0 && <button type="button" className="sh-intro" data-intro onClick={() => setBeat(1)} aria-label={`${intro.kicker}: ${intro.title}${intro.sub ? `, ${intro.sub}` : ''}. Tap to start`}>
-      <small>{intro.kicker}</small><b>{intro.title}</b>{intro.sub && <span>{intro.sub}</span>}</button>}
+    {intro && beat === 0 && <button type="button" className="sh-intro" data-intro onClick={() => setBeat(1)}>{/* named by its visible text (axe label-content-name-mismatch) */}
+      <small>{intro.kicker}</small> <b>{intro.title}</b>{intro.sub && <> <span>{intro.sub}</span></>}</button>}
     {flash && <div className="sh-mut-flash" key={`${beat}`} role="status" data-beat={flash.tone} data-mutation={flash.tone === 'mut' ? flash.id : undefined} data-gift={flash.tone === 'gift' || flash.tone === 'rescue' ? flash.id : undefined}>
       {flash.tone === 'ult' && <small>Ultimate</small>}{flash.text}</div>}
     {ended && <div className="sh-stage-end" role="status">
