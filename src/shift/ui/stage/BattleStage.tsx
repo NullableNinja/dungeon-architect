@@ -39,6 +39,8 @@ export function mutationLabel(e: StageEvent): string {
 /** The rule behind an event, as the stage plays it: a mutation, a gift, the resurrection or a job ultimate (null: none). */
 export function beatOf(e: StageEvent): { tone: BeatTone; id: string; text: string } | null {
   if (e.ultimate) return { tone: 'ult', id: e.ultimate.job, text: e.ultimate.text || e.ultimate.name };
+  // H1's adapter (fh-h1-014) marks the ultimate's strikes, heal and shield with special 'ultimate' and tags them with it.
+  if (e.special === 'ultimate') return { tone: 'ult', id: e.gift?.id ?? 'ultimate', text: (e.gift?.text ?? e.text).trim() || 'Ultimate' };
   if (e.gift?.id === 'rescue') return { tone: 'rescue', id: 'rescue', text: 'Back on your feet!' };
   if (e.gift) return { tone: 'gift', id: e.gift.id, text: e.gift.text };
   if (e.mutation) return { tone: 'mut', id: e.mutation.id, text: mutationLabel(e) };

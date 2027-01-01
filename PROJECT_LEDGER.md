@@ -16617,3 +16617,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-art-001 — art request log for the major release
 - Date: 2027-01-01 UTC. Actor: Claude (lead). docs/104; first entry ENT-FACADE-01..12.
 - Evidence: docs only. [Work log](worklogs/claude/20270101-claude-fh-art-001.md).
+
+<!-- change: 20270101-claude-fh-k1-012 -->
+### 20270101-claude-fh-k1-012 — M2 shell on H1's M2 engine: forks, reroll, gift pool, gear, autoStep; S2's TripRoad; 20 MB guard
+- Date: 2027-01-01 UTC. Actor: Claude (K1). Store gains choose/reroll/auto (H1's autoStep; Auto stops at events); S2's TripRoad drives the day and routine fights; fork choice panel until S2's tags; S5's M2 stage files by path; axe fixes in S2's road and S5's reroll; art list adds the road; guard 20 MB. e2e 42/42. [Work log](worklogs/claude/20270101-claude-fh-k1-012.md).

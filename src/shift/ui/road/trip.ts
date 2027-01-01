@@ -51,6 +51,7 @@ export function roadStateOf(s: TripState, look?: string): RoadState {
   const todayKind = p.t === 'travel' ? p.kind : p.t === 'battle' ? p.kind : p.t === 'offer' ? (p.offer.kind === 'gift' ? 'gift' : 'event') : null;
   const road = todayKind && base.stops[s.day]?.kind !== stopKindOf(todayKind)
     ? { ...base, stops: base.stops.map((st, i) => (i === s.day ? { ...st, kind: stopKindOf(todayKind) } : st)) } : base;
-  const phase: RoadPhase = p.t === 'travel' ? { t: 'travel', day: p.day, roll: p.roll, kind: p.kind, path: [stopId(p.day)] } : p;
+  // K1 stop-gap for H1's M2 fork phase (S2 is drawing its tags): the traveler holds their stop until a road is chosen.
+  const phase: RoadPhase = p.t === 'travel' ? { t: 'travel', day: p.day, roll: p.roll, kind: p.kind, path: [stopId(p.day)] } : p.t === 'fork' ? { t: 'ready' } : p;
   return { road, at: stopId(s.day), day: s.day, days: s.days, rolls: s.day, seq: s.seq, traveler: { ...s.traveler, ...(look ? { look } : {}) }, phase };
 }

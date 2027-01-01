@@ -34,8 +34,10 @@ describe('the trip road', () => {
     const r = roadStateOf(s);
     expect(r.at).toBe(stopId(1)); expect(r.rolls).toBe(1);
     expect(r.phase).toMatchObject({ t: 'travel', path: [stopId(1)] });
-    const day3 = roadStateOf(roll({ ...trip(), day: 2 }, 4)); // day 3 is rolled on this destination; a 4 is a camp
-    expect(day3.road.stops[3]!.kind).toBe('camp');
+    // K1 (H1's M2 engine): day 3 became a fork day (forkDays 3, 14, 19, 27); day 11 is a plain rolled day. A 4 walks
+    // the day's road to its fourth tile, a camp (rolledKind(4)).
+    const day11 = roadStateOf(roll({ ...trip(), day: 10 }, 4));
+    expect(day11.road.stops[11]!.kind).toBe('camp');
   });
   it('<TripRoad>: the shell’s hooks, no live region inside, and onDone("walk") after the step', async () => {
     const s0 = trip(), onDone = vi.fn();

@@ -134,8 +134,8 @@ or republish `shift/` right after.
   - The modules' own source and the live build are untouched. The live `dist/` is 73 MB and has 0 `da:shift` hits, as
     before.
   - When the shift adds a kind, a look or a board, the list test fails until the list is refreshed.
-- **The hosting e2e guards it too:**
-  - `dist-shift` must stay under 10 MB;
+- **The hosting e2e guards it too (20 MB since fh-k1-012):**
+  - `dist-shift` must stay under 20 MB (the lead, for the isolated preview; shared assets are revisited at the major release);
   - no placeholder may be drawn during play: the atlas stand-in `.v4-sprite-atlas`, the emoji icon
     `.v5-icon-fallback`, or the missing puppet `.sh-puppet-missing`.
 
