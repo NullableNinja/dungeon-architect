@@ -626,3 +626,20 @@ describe('docs/93: the compact Town (hero facade, a line of tabs, one detail car
     expect(document.querySelectorAll('.tw-card').length).toBeGreaterThan(1);
   });
 });
+
+describe('H1 h1-054 (the lead): the level\'s name on the Town cards', () => {
+  it('from Lv 2 the level line leads with the level\'s name; Lv 1 shows none (it would only repeat the building)', async () => {
+    const { buildingsTable } = await import('../src/v04/engine/buildingsCore');
+    const now = Date.now();
+    const base = load('3h');
+    setFeature('buildingLevels', true);
+    try {
+      const at = (lvl: number) => ({ ...base, gold: 1e12, buildings: { ...newBuildings(), blacksmith: { level: lvl } } } as CompanyState);
+      const card = (c: CompanyState) => withLevels(hubShown(c, hubCards(c, now, TODAY)), c, now).find(h => h.id === 'blacksmith')!;
+      const title = buildingsTable()!.title('blacksmith', 2);
+      expect(title).not.toBe('Blacksmith');
+      expect(card(at(2)).lv!.line.startsWith(`${title} · `)).toBe(true);
+      expect(card(at(1)).lv!.line.startsWith(`${buildingsTable()!.title('blacksmith', 1)} · `)).toBe(false);
+    } finally { setFeature('buildingLevels', null); }
+  });
+});

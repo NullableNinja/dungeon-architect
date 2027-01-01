@@ -10810,6 +10810,31 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261228-claude-demo1-117 -->
+### 20261228-claude-demo1-117 — v0.36.12: 3ca87faa (round 73 + s2-069) + H1 b3be20be (h1-057) + Q2-091 (sim speed, H1-approved); version 0.36.12
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). The lead shipped 7c4edcbc as v0.36.11, so 3ca87faa becomes v0.36.12.
+- Merged:
+  - the release branch (9070c06d, v0.36.11's live record);
+  - H1 b3be20be (h1-056, h1-057). tests/s3-bring-stars differed only in a comment, so H1's side.
+- Cherry-picked Q2 2d7c17e9 (q2-091: O(n²) loops removed from the sim; byte-identical drives), 65564051 (seatPosts skips unchanged posts) and edc409db (its ledger record). The rest of claude/v1-q2 is study work and is not taken.
+- Ledger: the cherry-pick's ledger merge carried Q2's 20261228-claude-v1-q2-090 block. Its work log is copied from claude/v1-q2 (the guard keeps history). Ledger ids of all parents present; work-log links all resolve; no file deleted.
+- Version 0.36.11 → 0.36.12.
+- Evidence: tsc 0. Gates are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-117.md).
+
+<!-- change: 20261228-claude-demo1-116 -->
+### 20261228-claude-demo1-116 — v0.36.11 on I1 round 73 (33a1f955: every audit fix) + S2 6a8e926f (s2-069, the a11y:144 fix)
+- Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On 7c4edcbc. 7c4edcbc = d0c817b8 + S2 6a8e926f, the lead's named fallback, pushed with: phone a11y:144 ×10 10/10; vitest 4638/0; e2e 368 passed, 1 load flake (s2-board-layers:42 small, 12/12 alone), 39 skipped; perf 2 passed.
+- The lead's order: build on round 73 if it merges cleanly, with the timebox at about 09:15 UTC.
+- Merged I1 33a1f955: E3 a9273685, E4b c6912350, S3 281e997b, K1 62fb1afe, S5 504ab33f, S6 6dfbe15a, E6 f8a5dc9c, S7 d5e63890 and H1 928c383b. Only the ledger conflicted.
+- S2's s2-069 clip in BoardStage is kept.
+- Checks:
+  - ledger ids of both parents present, 1 duplicate dropped;
+  - work-log links 2086, 0 missing;
+  - no file deleted;
+  - only S5's speaker card.
+- The version stays 0.36.11.
+- Evidence: tsc 0. Gates are in the work log. [Work log](worklogs/claude/20261228-claude-demo1-116.md).
+
 <!-- change: 20261228-claude-demo1-115 -->
 ### 20261228-claude-demo1-115 — v0.36.11 rebuilt: S2 1ec3e02e (s2-067: board specs measure after the settle; audit B14, A42, B02; Red Tape choices as tags) on 0dca4544
 - Date: 2026-12-28 UTC. Actor: Claude (DEMO-1). On 0dca4544 (demo1-114).
@@ -15777,6 +15802,29 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Expand (B46):** expand.css is one row per level, with no mid-word breaks. CSS is net smaller.
 - **Tests:** new k1-toast-lane (unit) and k1-expand-layout (e2e); k1-raid-toast and s2-modal-lane updated. All fail on the old code.
 - **Gates:** tsc 0; vitest 4618 passed, 0 failed; live e2e green after the ticker fix; preview 12/12. [Work log](worklogs/claude/20261228-claude-v1-k1-085.md).
+<!-- change: 20261228-claude-v1-s5-087 -->
+### 20261228-claude-v1-s5-087 — S5 with S7 (docs/96): under raidCalm the ticker is one compact line in S7's status-band slot (the floor line too); never in the column over the board
+- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Pairs with S7's -092. v10-navigation:335 waits briefly for the raid screen (a load flake).
+- typecheck 0; vitest 4,603 passed, 0 failed; e2e phone live 9 and preview 5 passed. [Work log](worklogs/claude/20261228-claude-v1-s5-087.md).
+<!-- change: 20261228-claude-v1-s2-065 -->
+### 20261228-claude-v1-s2-065 — S2: merge v1-ui round 70 into claude/v1-s2 (redTapeChoices import kept; the Best-fix wrap stands alone after v1-ui dropped the .dr-* rules)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-065.md).
+
+<!-- change: 20261228-claude-v1-s2-066 -->
+### 20261228-claude-v1-s2-066 — S2 (Q3's calm-gate NO-GO): Red Tape choices are their tags, each a clear 44 px button settled inside the board, leading "Keep ·" / "Spend 1 tape ·"; the candidate tiles are not buttons; calm only (the NudgeBar hides under calm)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), the lead's top priority. New e2e taps Keep and Spend on 8h, 20h and raid-memo at 360 and 390. [Work log](worklogs/claude/20261228-claude-v1-s2-066.md).
+
+<!-- change: 20261228-claude-v1-s2-067 -->
+### 20261228-claude-v1-s2-067 — S2 (I1's hold): the board specs wait for the board to stand still (camera eased, plates settled) before measuring; 54/54 under repeat-each=3 with 4 workers
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Tests only. [Work log](worklogs/claude/20261228-claude-v1-s2-067.md).
+
+<!-- change: 20261228-claude-v1-s2-068 -->
+### 20261228-claude-v1-s2-068 — S2 (audit): B14 tile tooltips only when asked (long press, Tab); A42 one odds selector (HUD and Incident Report agree); B02 a statement is filed once left by any route; A16 rechecked and closed
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's audit list. B09 was s2-064. [Work log](worklogs/claude/20261228-claude-v1-s2-068.md).
+
+<!-- change: 20261228-claude-v1-s2-069 -->
+### 20261228-claude-v1-s2-069 — S2 (v0.36.11 blocker): a11y:144 off-board tap boxes clipped away (no stacked boxes at the board edge); s2-taps-clear asserts a settled raid board keeps every tile button's target clear
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's top priority (DEMO-1, S5's probe). [Work log](worklogs/claude/20261228-claude-v1-s2-069.md).
 
 <!-- change: 20261228-claude-v1-e4b-016 -->
 ### 20261228-claude-v1-e4b-016 — Bestiary claim: one tap, and the ceremony always closes (audit P-05)
@@ -15796,11 +15844,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; vitest 4,618 passed, 0 failed; e2e 26 passed, 1 skipped.
   - CrewScreen chunk only: entry and CSS unchanged.
   - [Work log](worklogs/claude/20261228-claude-v1-s3-070.md).
-
-<!-- change: 20261228-claude-v1-s5-087 -->
-### 20261228-claude-v1-s5-087 — S5 with S7 (docs/96): under raidCalm the ticker is one compact line in S7's status-band slot (the floor line too); never in the column over the board
-- Date: 2026-12-28 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Pairs with S7's -092. v10-navigation:335 waits briefly for the raid screen (a load flake).
-- typecheck 0; vitest 4,603 passed, 0 failed; e2e phone live 9 and preview 5 passed. [Work log](worklogs/claude/20261228-claude-v1-s5-087.md).
 
 <!-- change: 20261228-claude-v1-s5-088 -->
 ### 20261228-claude-v1-s5-088 — S5 (audit B47): the Divisions sheet is readable rows: art thumbnail, name and status on their own surface, Switch or Here, a blocked division's reason in words
@@ -15833,6 +15876,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - raidHud.css re-merged three-way to keep S2's rules. RaidView combines S7's band ticker and Big Call with S5's props. Entry JS 562,965 (+620). All CSS 152,666 (+189; S5 and E3 asked to trim).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,649 passed, 0 failed; e2e 367 passed, with 2 intermittent S2 board specs (they pass alone and in a second full phone run, 125/0); a11y ×3 63 passed; preview overlay exits 24/24. [Work log](worklogs/claude/20261228-claude-v1-i1-078.md).
 
+<!-- change: 20261228-claude-v03611-live-001 -->
+### 20261228-claude-v03611-live-001 — v0.36.11 verified live
+- Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.11 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 956fe2dc (bundle index-CnGlY9xu.js) after 100 s. Live phone smoke: 135 passed .
 <!-- change: 20261228-claude-h1-056 -->
 ### 20261228-claude-h1-056 — The free-common floor is the best free common right now, probed without hiring (S3's s3-068)
 - Date: 2026-12-28 UTC. Actor: Claude (H1), on S3's two findings after h1-053. The lead kept the rule: "a star beats the best monster you could get free right now".
@@ -15862,31 +15909,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - None.
 - [Work log](worklogs/claude/20261228-claude-e3-040.md).
 
-<!-- change: 20261228-claude-v1-s2-065 -->
-### 20261228-claude-v1-s2-065 — S2: merge v1-ui round 70 into claude/v1-s2 (redTapeChoices import kept; the Best-fix wrap stands alone after v1-ui dropped the .dr-* rules)
-- Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-065.md).
-
-<!-- change: 20261228-claude-v1-s2-066 -->
-### 20261228-claude-v1-s2-066 — S2 (Q3's calm-gate NO-GO): Red Tape choices are their tags, each a clear 44 px button settled inside the board, leading "Keep ·" / "Spend 1 tape ·"; the candidate tiles are not buttons; calm only (the NudgeBar hides under calm)
-- Date: 2026-12-28 UTC. Actor: Claude (stream S2), the lead's top priority. New e2e taps Keep and Spend on 8h, 20h and raid-memo at 360 and 390. [Work log](worklogs/claude/20261228-claude-v1-s2-066.md).
-
-<!-- change: 20261228-claude-v1-s2-067 -->
-### 20261228-claude-v1-s2-067 — S2 (I1's hold): the board specs wait for the board to stand still (camera eased, plates settled) before measuring; 54/54 under repeat-each=3 with 4 workers
-- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Tests only. [Work log](worklogs/claude/20261228-claude-v1-s2-067.md).
-
-<!-- change: 20261228-claude-v1-s2-068 -->
-### 20261228-claude-v1-s2-068 — S2 (audit): B14 tile tooltips only when asked (long press, Tab); A42 one odds selector (HUD and Incident Report agree); B02 a statement is filed once left by any route; A16 rechecked and closed
-- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's audit list. B09 was s2-064. [Work log](worklogs/claude/20261228-claude-v1-s2-068.md).
-
 <!-- change: 20261228-claude-v1-i1-079 -->
 ### 20261228-claude-v1-i1-079 — I1: S2 1ec3e02e (Red Tape tap-to-land) with S7's calm chrome in one head, plus H1 53ce981b, S5 75951c5d and E3 0d97cd19 (CSS paid back)
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1, Q3 and the lead.
 - RaidView keeps S7's calm block, with S2's calm-only board choices and S5's ticker props. Entry JS 563,544 (+579). All CSS 152,037 (−629).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,653 passed, 0 failed; e2e 374 passed, 1 failed; a11y ×3 62 passed, 1 failed (the known intermittent S2 board pair, s2-board-layers:42 and a11y:144, with S2); preview calm 78 passed. [Work log](worklogs/claude/20261228-claude-v1-i1-079.md).
-
-<!-- change: 20261228-claude-v1-s2-069 -->
-### 20261228-claude-v1-s2-069 — S2 (v0.36.11 blocker): a11y:144 off-board tap boxes clipped away (no stacked boxes at the board edge); s2-taps-clear asserts a settled raid board keeps every tile button's target clear
-- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's top priority (DEMO-1, S5's probe). [Work log](worklogs/claude/20261228-claude-v1-s2-069.md).
 
 <!-- change: 20261228-claude-h1-057 -->
 ### 20261228-claude-h1-057 — Merge v1-build c57e8fcb (v0.36.10) into v1-h1; S3's Bring your stars test registers the refill hook (as on claude/v1-s3)
@@ -16009,6 +16036,60 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - marcus.ts takes Q2's side with H1's seedBuildings. Entry JS 564,124 (+499).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,654 passed, 0 failed on the second run (first run 1 v10-navigation load flake); e2e 380 passed, 1 failed (s2-taps-clear); a11y ×3 63 passed. raid-room:81 is still intermittent under load (3 in 5 right after a11y, 0 in 30 after), reported to S2. [Work log](worklogs/claude/20261228-claude-v1-i1-081.md).
+
+<!-- change: 20261228-claude-v1-town-093 -->
+### 20261228-claude-v1-town-093 — level names on the Town cards; the calm band's one-line ticker card (after v1-ui round 75)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7). `claude/v1-town` fast-forwarded to v1-ui 07840dae5 (round 75). It carries my -092, S2's camera fit (2b03fed1) and Red Tape tag fixes (5b9c4754), S5's compact ticker (3e376d43) and H1's level titles (h1-054, e980045d).
+- **Level names (H1 h1-054, the lead):** from Lv 2 the Town card's level line leads with the level's name, read through the lazy `buildingsTable().title`: "Executive Search · Lv 5 opens merging into …". Lv 1 shows none, since it would only repeat the building's name. On the compact card the line may take three lines rather than an ellipsis (doc 93: no truncation).
+- **Ticker in the band (S5 -087):** S5's `.ds-ticker.is-compact` card fills the band's slot as one line (art, headline with ellipsis, stamp; no timer bar). RaidView's local ticker element is renamed `tickerEl`, since it shadowed the lazy `ticker` module handle. It already passes `calm` and `decision`.
+- Tests: `tests/v1-town.test.tsx` +1 (the Lv 2 line leads with the level's name; Lv 1 doesn't).
+- Gates: tsc 0; vitest 4,653 passed, 0 failed (+1 since). E2E (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-one-primary, results): 93/93 in preview, 90/90 live. At 360 and 390 the compact card has no overflow and no text under 12 px.
+- Seen: the build-site board still leaves an empty band below the board with 2b03fed1 in (reported to S2). [Work log](worklogs/claude/20261228-claude-v1-town-093.md).
+
+<!-- change: 20261228-claude-v1-q2-093 -->
+### 20261228-claude-v1-q2-093 — Q2: adopted-design LONG: econv2-guard green both economies (smoke floor 70); 8/10 files green; play-guard and one v10 test per economy timed out, relaunched on the faster sim
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-093.md).
+
+<!-- change: 20261228-claude-v1-q2-094 -->
+### 20261228-claude-v1-q2-094 — Q2: adopted design gate complete: all 10 economy LONG files green in both economies (Q2_BEST_FORWARD=1, smoke floor 70)
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-094.md).
+
+<!-- change: 20261228-claude-v1-s2-071 -->
+### 20261228-claude-v1-s2-071 — S2 (the lead, raid-room:81): a name plate never takes a stop's tap; one the settle cannot keep clear of every stop takes no pointer events while over one
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's first priority. [Work log](worklogs/claude/20261228-claude-v1-s2-071.md).
+
+<!-- change: 20261228-claude-v1-s2-072 -->
+### 20261228-claude-v1-s2-072 — S2 (I1, raid-room:81 after a long run): plates re-measured and re-settled when a web font loads late; boardSettled waits for fonts and reads plate sizes
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-072.md).
+
+<!-- change: 20261228-claude-v1-s2-073 -->
+### 20261228-claude-v1-s2-073 — S2 (the lead; Tommy's empty purple band): on the build site's card choice the board fills the room the sheet leaves (empty calm dock takes no room; a spotlit tile keeps the fit unless a sheet covers the stage)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's order (S7's report). [Work log](worklogs/claude/20261228-claude-v1-s2-073.md).
+
+<!-- change: 20261228-claude-v1-s2-074 -->
+### 20261228-claude-v1-s2-074 — S2: s2-build-band also reads S7's calm card zone (town-091), where the calm build site is compact cards, not BuildSheet
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Tests only. [Work log](worklogs/claude/20261228-claude-v1-s2-074.md).
+
+<!-- change: 20261228-claude-v1-q2-095 -->
+### 20261228-claude-v1-q2-095 — Q2: sim speed step 2 (desk-total cache, autoMerge worn set); byte-identical; quiet-CPU best-forward −51%, roaming −33% vs pre-fix
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-095.md).
+
+<!-- change: 20261228-claude-v1-q2-096 -->
+### 20261228-claude-v1-q2-096 — Q2: G3 green on I1 v1-ui round 76 (ff614c9b, H1 bringStars read) with flatHires on, both economies: clear for the round-77 flip
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-096.md).
+
+<!-- change: 20261228-claude-v1-q2-097 -->
+### 20261228-claude-v1-q2-097 — Q2: engine-faithful best forward in the sim (Q2_BEST_FORWARD=engine: sticky + H1 bringStars + S3 refill); first D2 raid won 8/8 today, v2 D2–D3 +25%; Q2_FLAT setup
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-097.md).
+
+<!-- change: 20261228-claude-v1-s2-075 -->
+### 20261228-claude-v1-s2-075 — S2 (marked, the lead's file, on the lead's word): the `redesignC` switch (docs/98), preview only, one line after flatHires
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), for the lead (owner of engine/features.ts). [Work log](worklogs/claude/20261228-claude-v1-s2-075.md).
 
 <!-- change: 20261228-claude-h1-058 -->
 ### 20261228-claude-h1-058 — H1's post-clear and Ready tests hold with flatHires live: a pinned fixture, switch-off cases pinned off (I1's held flip, round 77)
