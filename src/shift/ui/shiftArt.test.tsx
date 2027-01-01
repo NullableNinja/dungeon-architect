@@ -20,12 +20,10 @@ import { BOARDS } from '../engine/boards';
 import { newShift } from '../engine/shift';
 import { Board } from './board/Board';
 import { STARTERS } from './roster';
+import { RAIDERS, TEMP_POOL } from '../engine/shift';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const LIST = 'src/shift/ui/shiftArt.json'; // vitest runs from the repo root
-/** The engine's raiders and camp recruits (src/shift/engine/shift.ts RAIDERS, TEMP_POOL: not exported). */
-const RAIDERS = ['rogue', 'ranger', 'barbarian'];
-const TEMP_POOL = ['imp_marketing', 'skeleton_clerk', 'slime_intern', 'goblin_shaman'];
 
 const FILE = /\/src\/[^"'()\s?]+?\.(?:webp|png|jpe?g|avif|svg)/g;
 function namedFiles(el: ReactElement): string[] {

@@ -15,8 +15,10 @@ export const TUNING = {
 };
 
 const MUTATIONS: MutationId[] = ['siphon', 'retaliate', 'livewire', 'thickhide', 'frenzy', 'regrow'];
-const TEMP_POOL = ['imp_marketing', 'skeleton_clerk', 'slime_intern', 'goblin_shaman'];
-const RAIDERS = ['rogue', 'ranger', 'barbarian'];
+/** Camp recruits a shift can offer (exported so the art list covers them). */
+export const TEMP_POOL = ['imp_marketing', 'skeleton_clerk', 'slime_intern', 'goblin_shaman'];
+/** Raid classes (exported so the art list covers them). */
+export const RAIDERS = ['rogue', 'ranger', 'barbarian'];
 
 export function board(s: Pick<ShiftState, 'boardId'>): BoardDef { return BOARDS[s.boardId]!; }
 export function tileAt(s: ShiftState, id: string): TileType { return s.tiles[id] ?? nodeMap(board(s)).get(id)!.type; }
