@@ -16459,3 +16459,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-005 -->
 ### 20270101-claude-fh-s2-005 — S2 (M1): the gate plate goes once the last invasion is won (K1: "Invasion 6 of 5" at the report)
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-005.md).
+
+<!-- change: 20270101-claude-fh-shift-011 -->
+### 20270101-claude-fh-shift-011 — M1: accessibility pass; the report takes the screen
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Cherry-picked K1 d86f35ebb, S2 a01532684; board and strip hide on the report.
+- Evidence: vitest 79 passed, 2 skipped; shift e2e 15/15. [Work log](worklogs/claude/20270101-claude-fh-shift-011.md).

@@ -106,9 +106,9 @@ export function App() {
       <b>Lap {Math.min(shift.lap + 1, 5)} of 5</b><span>{shift.earned.gold} Gold · {shift.earned.ore} ore</span>
     </header>
     {/* A fight takes the screen: the stage shows the crew itself, so the board and strip step aside until it ends. */}
-    {!invading && <Board state={shift} speed={speed} skirmish={p.t === 'battle' && p.kind === 'raid' ? stagePlan?.stage ?? null : null}
+    {!invading && p.t !== 'report' && <Board state={shift} speed={speed} skirmish={p.t === 'battle' && p.kind === 'raid' ? stagePlan?.stage ?? null : null}
       onChoose={branch => act({ t: 'choose', branch })} onDone={what => { if (what === 'move') act({ t: 'resolve' }); else if (what === 'skirmish') act({ t: 'fight' }); }} />}
-    {!invading && <CrewStrip crew={shift.crew} />}
+    {!invading && p.t !== 'report' && <CrewStrip crew={shift.crew} />}
     <div className="sh-slot" data-stage={p.t}>
       {p.t === 'fork' && <p className="sh-line" data-fork-hint>Rolled {p.roll} · {p.stepsLeft} step{p.stepsLeft === 1 ? '' : 's'} left: tap path A or B on the board</p>}
       {p.t === 'offer' && <OfferCards offer={p.offer} crew={shift.crew} onPick={option => act({ t: 'pick', option })} />}
