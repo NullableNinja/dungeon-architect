@@ -4,10 +4,6 @@
 .ex-battle ul { margin: 0; padding-left: 18px; color: #cfc6d8; }
 .ex-confirm { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: #2f2a39; }
 .ex-confirm .sh-controls { position: static; grid-template-columns: 1fr 1fr; background: none; }
-/* Five controls: Auto, Roll (wide), speed on the first row; Head home and the Auto policy on the second. */
-.ex-controls { grid-template-columns: 1fr 2fr 1fr; }
-.ex-controls [data-leave], .ex-controls [data-policy] { grid-column: span 1; font-size: 15px; }
-.ex-controls [data-policy] { grid-column: span 2; }
 .ex-h { margin: 6px 0 0; font-size: 15px; color: #cfc6d8; }
 /* The temporary mode picker (the M6 world map replaces it). */
 .mode-picker .sh-picks .sh-card { min-height: 88px; }

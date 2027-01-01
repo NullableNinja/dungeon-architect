@@ -16764,3 +16764,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-017 -->
 ### 20270101-claude-fh-k1-017 — Q3 M1 fixes (offer under the bar, Auto kept across reloads, 12 px strip text, names wrap); district via fromEngine
 - Date: 2027-01-01 UTC. Actor: Claude (K1). Slot clears the sticky controls and a decision scrolls into view; `usePlay` keeps Auto and speed per mode; crew strip text at least 12 px and names wrap; EnterpriseApp reads S5's `fromEngine`. e2e 51/51 with new checks. [Work log](worklogs/claude/20270101-claude-fh-k1-017.md).
+
+<!-- change: 20270101-claude-fh-k1-018 -->
+### 20270101-claude-fh-k1-018 — Q3 M2 #1 blocker: controls one row in flow; Head home and the Auto policy in a trip menu; the covered-target guard at 4 widths
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `.sh-controls` no longer sticky (Defense, Expedition, both preps); ⋯ trip menu; S5's plates wrap long names; trip header shows the day to roll; `guard.mjs` fails on any button centre under the controls, in every phase, at 320/360/390/430 (negative-checked). e2e 68/68. [Work log](worklogs/claude/20270101-claude-fh-k1-018.md).

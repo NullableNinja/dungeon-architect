@@ -3,6 +3,7 @@
 // resumes exactly → the report banks once → the next shift's prep shows the banked Gold. No GO button anywhere; nothing
 // opens on its own (the fork and offer cards are in the stage, not over it). Nothing overflows sideways.
 import { expect, test } from '@playwright/test';
+import { coveredByControls } from './guard.mjs';
 
 const noSideScroll = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
@@ -15,6 +16,7 @@ test('one shift: prep, play with Auto, resume after a reload, bank once, prep ag
   await expect(page.locator('[data-monster][aria-pressed="true"]')).toHaveCount(3);
   await expect(page.locator('[data-threat-pick]')).toContainText('Threat 0'); // L-01: a new profile has reached threat 0
   expect(await noSideScroll(page), 'prep fits the width').toBe(true);
+  expect(await coveredByControls(page), 'prep: nothing under the controls').toEqual([]);
   if (info.project.name === 'w390') await page.screenshot({ path: info.outputPath('1-prep.png') });
   await page.locator('[data-start]').tap();
   await expect(page.locator('main[data-phase]')).toBeVisible();
@@ -46,10 +48,11 @@ test('one shift: prep, play with Auto, resume after a reload, bank once, prep ag
   expect(strip.filter(x => x.px < 12), 'crew strip text under 12 px').toEqual([]);
   expect(strip.filter(x => x.cut), 'crew names cut off').toEqual([]);
   const main = page.locator('main[data-phase]');
-  let forks = 0, offers = 0;
+  let forks = 0, offers = 0; const covered = [], seenPhase = new Set();
   for (let i = 0; i < 400; i++) {
     const phase = await main.getAttribute('data-phase').catch(() => null);
     if (phase === 'report' || phase === null) break;
+    if (!seenPhase.has(phase)) { seenPhase.add(phase); covered.push(...(await coveredByControls(page)).map(c => `${phase}: ${c}`)); }
     if (phase === 'fork') { forks++; if (forks === 1 && info.project.name === 'w390') await page.screenshot({ path: info.outputPath('3-fork.png') }); await page.locator('[data-choice="0"]').tap(); }
     else if (phase === 'offer') {
       offers++;
@@ -65,6 +68,7 @@ test('one shift: prep, play with Auto, resume after a reload, bank once, prep ag
   }
   await expect(page.locator('[data-report]')).toBeVisible({ timeout: 60_000 });
   expect(forks + offers, 'the player made choices on the way').toBeGreaterThan(0);
+  expect(covered, 'no tap target under the controls in any phase').toEqual([]);
   if (info.project.name === 'w390') await page.screenshot({ path: info.outputPath('4-report.png') });
 
   // Banked once: a reload on the report does not pay again.
