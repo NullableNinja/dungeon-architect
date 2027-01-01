@@ -16245,3 +16245,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-v1-s2-085 -->
 ### 20270101-claude-v1-s2-085 — S2 (Q3's rerun on 60418b05d): in the raid the tilted floor takes no taps (its near rows stand in front of the overlay in 3D); raid plates take no taps while the board moves, and get them back once it is still
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). A standalone fix for I1. [Work log](worklogs/claude/20270101-claude-v1-s2-085.md).
+
+<!-- change: 20270101-claude-v1-i1-085 -->
+### 20270101-claude-v1-i1-085 — I1: round 80, the first v0.36.15 fix: S2 s2-085 (the raid floor and moving plates take no taps), cherry-picked onto the frozen v0.36.14 content c5d5306b
+- Date: 2027-01-01 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead and DEMO-1 (no publish without the lead's word). [Work log](worklogs/claude/20270101-claude-v1-i1-085.md).
+- Gates: tsc 0; vitest 4,672 passed, 0 failed; e2e 393/393; a11y ×3 63/63; raid tap specs ×3 45/45. Entry JS 564,680; all CSS 152,158 / 156,000.
