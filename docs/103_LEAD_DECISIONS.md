@@ -30,3 +30,11 @@ Tommy, 1 January 2027: build straight through M1–M8 without incremental playte
 - **L-05 One adventure Gold.** Defense, Expeditions and the Guild pay into one shared adventure Gold wallet, owned by the M5 roster. Enterprise Revenue stays separate with no exchange.
 - **L-06 One hero level.** Expeditions level the traveler on the shared curve (plus job mastery); from M5 no XP is paid for floors or fights more than 5 levels below the hero.
 - **L-07 Away length.** One Guild dispatch should return in 10–60 minutes of game time; longer only by the player's own repeat target.
+
+## M5 shared roster economy (from Q2's wallet model, tools/sim/WALLET.md)
+
+- **L-08 Expedition Gold ×0.75** (clearGold 150 → 110, battle and treasure ×0.75) until real trip times are measured; keeps every mode's Gold/h within 1.5×.
+- **L-09 Blacksmith.** Cost = 70 × 1.10^tier per piece, three pieces; a recruit arrives with its first tier.
+- **L-10 Training** costs 20% of a level's value (24 Gold for 1→2, about 284 for 10→11).
+- **L-11 Recruit fees:** common free, uncommon ~1,200, rare ~2,500, epic ~5,000 Gold.
+- The grotto stays the material route (judged by thread's Blacksmith value, not Gold).

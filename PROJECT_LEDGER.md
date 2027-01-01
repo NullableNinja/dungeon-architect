@@ -16801,3 +16801,22 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-k1-017 — Q3 M1 fixes (offer under the bar, Auto kept across reloads, 12 px strip text, names wrap); district via fromEngine
 - Date: 2027-01-01 UTC. Actor: Claude (K1). Slot clears the sticky controls and a decision scrolls into view; `usePlay` keeps Auto and speed per mode; crew strip text at least 12 px and names wrap; EnterpriseApp reads S5's `fromEngine`. e2e 51/51 with new checks. [Work log](worklogs/claude/20270101-claude-fh-k1-017.md).
 
+
+<!-- change: 20270101-claude-v1-q2-106 -->
+### 20270101-claude-v1-q2-106 — Q2: M5 shared adventure Gold wallet model (tools/sim/wallet.sim.ts, tools/sim/WALLET.md)
+- Date/Actor: 2027-01-01 UTC, Claude (stream Q2, balance and replay).
+- Measures Gold and hero XP per hour for Defense, Expedition, Guild grotto and Guild endless, through the engines. The Guild runs with L-02 and L-04 patched in memory and restored. It also solves the docs/103 sink shapes.
+- Results: Expedition is the outlier at 4,155 Gold/h at L5 (15-minute trips), against 2,130–2,349 for the others.
+- Recommendations:
+  - Expedition Gold ×0.75, until trip time is measured;
+  - Blacksmith growth 1.15 → 1.10, with base about 70 a piece;
+  - training at 20% of the level value, as proposed;
+  - recruits at 0, 1,200, 2,500 and 5,000 Gold by rarity.
+- No shipped value changed.
+- [Work log](worklogs/claude/20270101-claude-v1-q2-106.md).
+
+
+<!-- change: 20270101-claude-fh-decisions-003 -->
+### 20270101-claude-fh-decisions-003 — M5 roster economy decisions L-08..L-11; Q2 wallet model
+- Date: 2027-01-01 UTC. Actor: Claude (lead). docs/103; tools/sim/wallet.sim.ts by path from v1-q2 22e09968f.
+- Evidence: docs and sim only. [Work log](worklogs/claude/20270101-claude-fh-decisions-003.md).
