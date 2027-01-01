@@ -97,6 +97,10 @@ describe('<Board>', () => {
     expect(q('[data-node="a1"]')!.classList.contains('is-changing')).toBe(true);
     expect(q('[data-node="a1"] .sb-change')!.textContent).toBe('→ Raid');
   });
+  it('once the last invasion is won, the gate plate goes (no "Invasion 6 of 5")', () => {
+    draw({ ...fresh(), lap: HOLLOWS.laps, phase: { t: 'report', won: true } });
+    expect(q('[data-gate-plate]')).toBeNull();
+  });
 });
 
 describe('polish (the lead, before M1 goes to Tommy)', () => {
