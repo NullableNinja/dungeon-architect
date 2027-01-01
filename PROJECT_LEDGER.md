@@ -16290,3 +16290,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged I1 c5d5306b onto 0e49e7d0. The conflict was in the ledger alone: every parent block identical, no file deleted. The version stays 0.36.14.
 - Evidence: [Work log](worklogs/claude/20270101-claude-demo1-125.md).
 
+
+<!-- change: 20270101-claude-v03614-live-001 -->
+### 20270101-claude-v03614-live-001 — v0.36.14 verified live
+- Date: 2027-01-01 (America/Chicago); actor: Claude; task: V0.36.14 release verification, branch claude/focused-ptolemy-0g8hln. Tommy approved this release.
+- GitHub Pages served gh-pages a0f42922 (bundle index-BWg0qooi.js) after 70 s. Live phone smoke: 134 passed, 1 failed then passed on retry (raid-room:53 small740, the known flaky whole-board tap). gh-pages shift/ (M1 preview) kept.
