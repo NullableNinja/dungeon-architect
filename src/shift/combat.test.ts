@@ -50,19 +50,42 @@ describe('the combat port (production simulateBattle)', () => {
     expect(all).toMatchObject({ lifesteal: MUTATION_RULES.siphon.value, thorns: MUTATION_RULES.retaliate.value, doubleStrike: MUTATION_RULES.frenzy.value, shieldStart: MUTATION_RULES.thickhide.value });
     expect(all).not.toHaveProperty('startEnergy'); // the adapter's own: production has no energy
   });
-  it('stage contract: energy per unit after every event (0–100), and mutation tags on the events they caused', () => {
-    const out = shiftCombat.fight(crew, enemies, 'seed-5', ['retaliate', 'livewire'], 0);
-    expect(out.stage.winner).toBe(out.won ? 'crew' : 'enemy');
-    for (const e of out.stage.events) { expect(e.energy!.length).toBe(out.stage.units.length); expect(e.energy!.every(x => x >= 0 && x <= 100)).toBe(true); }
-    const first = out.stage.events[0]!;
-    expect(first.mutation?.id).toBe('livewire'); // start of fight: the extra energy
-    expect(first.energy!.slice(0, crew.length).every(x => x === MUTATION_RULES.livewire.value)).toBe(true);
-    const thorns = out.stage.events.filter(e => e.special === 'thorns');
-    expect(thorns.every(e => e.mutation?.id === 'retaliate')).toBe(true);
-    // The outcome's energy is the stage's last energy for each crew member.
-    const last = out.stage.events.at(-1)!.energy!;
-    out.crew.forEach((c, i) => expect(c.energy).toBe(last[out.stage.units.findIndex(u => u.id === crew[i]!.id)]));
+  it('stage contract: looks on units, energy after every event (0–100), mutation tags with the on-screen text', () => {
+    const out = shiftCombat.fight(crew, enemies, 'seed-5', ['retaliate', 'livewire', 'thickhide'], 0);
+    const st = out.stage;
+    expect(st.winner).toBe(out.won ? 'crew' : 'enemy');
+    expect(st.units.every(u => typeof u.look === 'string' && u.look.length > 0)).toBe(true);
+    expect(st.events[0]!.kind).toBe('start');
+    expect(st.events.at(-1)!.kind).toBe('end');
+    expect(st.events.map(e => e.i)).toEqual(st.events.map((_, i) => i));
+    for (const e of st.events) { expect(e.energy!.length).toBe(st.units.length); expect(e.energy!.every(x => x >= 0 && x <= 100)).toBe(true); }
+    // The start-of-fight mutations are their own events right after the start.
+    const startTags = st.events.slice(1, 3).map(e => e.mutation?.text);
+    expect(startTags[0]).toMatch(/^Thick hide shield \d+$/);
+    expect(startTags[1]).toBe(`Live wire +${MUTATION_RULES.livewire.value} energy`);
+    expect(st.events[2]!.energy!.slice(0, crew.length).every(x => x === MUTATION_RULES.livewire.value)).toBe(true);
+    const thorns = st.events.filter(e => e.kind === 'damage' && e.special === 'thorns');
+    expect(thorns.every(e => e.mutation?.id === 'retaliate' && e.mutation.text === `Retaliate −${e.amount}`)).toBe(true);
+    // The outcome's energy and HP are the stage's last ones.
+    const last = st.events.at(-1)!;
+    out.crew.forEach((c, i) => { const u = st.units.findIndex(x => x.id === crew[i]!.id); expect(c.energy).toBe(last.energy![u]); expect(c.hp).toBe(Math.round(last.hp[u]! / st.units[u]!.maxHp * crew[i]!.maxHp)); });
     expect(shiftCombatPort.fight).toBe(shiftCombat.fight);
+  });
+  it('siphon, frenzy and regrow tag their own events ("Siphon +9", "Frenzy ×2", "Regrow +7"), regrow heals before the end', () => {
+    const hurt = crew.map(c => ({ ...c, hp: Math.round(c.maxHp * 0.6) }));
+    const tags = new Set<string>();
+    for (let k = 0; k < 20; k++) {
+      const out = shiftCombat.fight(hurt, [{ kind: 'rogue', level: 1 }], `tag-${k}`, ['siphon', 'frenzy', 'regrow'], 0);
+      for (const e of out.stage.events) if (e.mutation) {
+        tags.add(e.mutation.id);
+        if (e.mutation.id === 'siphon') expect(e.mutation.text).toBe(`Siphon +${e.amount}`);
+        if (e.mutation.id === 'frenzy') expect(e.mutation.text).toBe('Frenzy ×2');
+        if (e.mutation.id === 'regrow') { expect(e.mutation.text).toBe(`Regrow +${e.amount}`); expect(e.kind).toBe('heal'); }
+      }
+      const regrows = out.stage.events.findIndex(e => e.mutation?.id === 'regrow');
+      if (regrows >= 0) expect(out.stage.events.slice(regrows).every(e => e.mutation?.id === 'regrow' || e.kind === 'end')).toBe(true);
+    }
+    expect([...tags].sort()).toEqual(['frenzy', 'regrow', 'siphon']);
   });
   it('trap charges put statuses on every hero; a boss is stronger', () => {
     const h = heroCombatants([{ kind: 'knight', level: 3 }, { kind: 'knight', level: 3, boss: true }], 2);
