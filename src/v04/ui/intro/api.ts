@@ -42,12 +42,14 @@ export const INTRO_ALIASES: Partial<Record<CoachTarget, readonly CoachTarget[]>>
 export const ROOM_SELECTORS: Partial<Record<CoachTarget, readonly string[]>> = {
   'mixer-recruit': ['[data-mixer] #mx-recruit [data-candidate] .v4-buy:not([disabled])', '[data-mixer] #mx-recruit [data-candidate]'], // the Hire button first (tapping only the card hired nobody)
   screen: ['body'], // docs/95: a pop-up that may show on any screen
+  fork: ['[data-board] button.fork-option'], // S7's calm raid: the fork is chosen on the board's tiles (no fork bar)
+  'card-offer': ['[data-calm-cards] [data-calm-card]'], // S7's calm card row (docs/96); the classic overlay carries introTarget('card-offer')
   'win-banner': ['[data-win-banner]'], // S5's quiet-win banner
   'room-fill': ['.v6-staff-picker .v6-picker-head .v4-secondary:not([disabled])'], // ManageDrawer (no hook of its own)
   'room-save': ['.v6-staff-picker > .v4-primary:not([disabled])'], // a direct child (the "Move X here" button sits in .ux2-move)
-  'bring-stars': ['[data-bring-stars]'], // S3's action (stub until it lands: then this line simply does not show)
+  'bring-stars': ['nav.k-gobar .k-gobar-go[data-go^="stars:"]', '[data-bring-stars]'], // H1's GO row runs Bring your stars in place (round-77 check); S3's button on the room sheet
   'refill-d2': ['[data-refill-desks="2"]'], // S3's Refill desks for Dungeon 2
-  'go-staff': ['nav.k-gobar .k-gobar-go[data-go="staff:2"]'], // H1's post-clear row (h1-045)
+  'go-staff': ['nav.k-gobar .k-gobar-go[data-go="staff:2"]', 'nav.k-gobar .k-gobar-go[data-go="stars:2"]'], // H1's post-clear row (h1-045; stars:2 with flatHires, h1-051)
   'go-hire': ['nav.k-gobar .k-gobar-go[data-go="intro-hire"]'], // GO's walkthrough task (engine/intro/go.ts)
   'go-post': ['nav.k-gobar .k-gobar-go[data-go="intro-post"]'],
   'go-might': ['nav.k-gobar .k-gobar-go[data-go="intro-might"]'],

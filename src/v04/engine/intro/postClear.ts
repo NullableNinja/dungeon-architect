@@ -3,6 +3,7 @@
 // the marks to COACH_MARKS. Their gates stay in progress.ts `markApplies`, their ids in beats.ts `POST_CLEAR_IDS`.
 import type { CompanyState } from '../company';
 import { featureOn } from '../features';
+import { emptyDesksIn } from '../refill'; // S3: Dungeon 2's empty desks
 import { actsAllows } from '../acts/state'; // C3: the Tavern's act gate
 import { isInterim } from '../firstSession'; // Pip's Interim post made permanent
 import { buildingLevel, buildingsOn, buildingsTable } from '../buildingsCore'; // docs/92: the first expansion (H1 h1-043: the table stays lazy)
@@ -46,6 +47,9 @@ export function postClearStep(c: CompanyState): 'supervisor' | 'stars' | 'crew' 
   const d2 = track.find(d => d.n === 2);
   if (!d2) return null; // no Dungeon 2 on the track: nothing to staff
   if (postedUids(d2).length === 0) return 'stars';
+  // Bring your stars can leave Dungeon 2 full (round-77 check): then the Crew lesson is Pip's news alone (free basic
+  // staff), with nothing to point at, and it ends when that pop-up closes. Never a step that waits on a desk to fill.
+  if (featureOn('flatHires') && emptyDesksIn(c, 2) === 0) return marked(c.intro, 'b11.crew') ? null : 'crew';
   return marked(c.intro, 'b11.recruit') || marked(c.intro, 'b11.refill') ? null : 'crew';
 }
 /** The post-clear marks' gates (progress.ts `markApplies` asks here first; undefined = not one of these). */
@@ -57,8 +61,9 @@ function postClearGate(c: CompanyState, id: string): boolean | undefined {
     // rows are supervisor, then Staff Dungeon 2). Without it the step is plain staffing: GO, then the Mixer's Hire.
     case 'b11.stars': return post === 'stars' && featureOn('flatHires');
     case 'b11.gostaff': return post === 'stars' || post === 'crew'; // GO's "Staff Dungeon 2" guides both
-    case 'b11.crew': case 'b11.refill': return post === 'crew' && featureOn('flatHires');
-    case 'b11.recruit': return post === 'crew' || (post === 'stars' && !featureOn('flatHires'));
+    case 'b11.crew': return post === 'crew' && featureOn('flatHires');
+    case 'b11.refill': return post === 'crew' && featureOn('flatHires') && emptyDesksIn(c, 2) > 0; // a desk to fill
+    case 'b11.recruit': return (post === 'crew' && (!featureOn('flatHires') || emptyDesksIn(c, 2) > 0)) || (post === 'stars' && !featureOn('flatHires'));
     case 'b9.supervisor': return post !== 'supervisor'; // Collect: once Pip runs the Basement
     // nothing else talks in the sequence
     case 'b11.forge': return !post && buildingsOn() && buildingLevel(c, 'blacksmith') < 2 && (buildingsTable()?.can(c, 'blacksmith', Date.now()).ok ?? false);

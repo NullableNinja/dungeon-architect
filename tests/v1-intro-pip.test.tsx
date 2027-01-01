@@ -132,13 +132,15 @@ describe('the post-clear sequence: one calm script (the lead, Tommy after the D1
     expect(after.gold).toBe(c.gold); // free
     expect(posted(after, 1)).toEqual(crew); // no relocation
     expect(after.raid).toBeNull(); // nothing forces a raid
-    // live (flatHires off, H1 h1-051): plain staffing — GO's "Staff Dungeon 2", then the Mixer's Hire; no free-commons talk
+    // flatHires off (H1 h1-051): plain staffing — GO's "Staff Dungeon 2", then the Mixer's Hire; no free-commons talk.
+    // Each half sets the switch itself, so the case holds whether the build ships flatHires live or not (I1, round 77).
+    const { setFeature } = await import('../src/v04/engine/features');
+    setFeature('flatHires', false);
+    try {
     expect(postClearStep(after)).toBe('stars');
     expect(ids(after).slice(0, 2)).toEqual(['b11.gostaff', 'b11.recruit']);
     expect(ids(after)).not.toContain('b11.crew');
-    const { setFeature } = await import('../src/v04/engine/features');
     setFeature('flatHires', true);
-    try {
     // with flatHires: "Bring your stars" (S3's action; GO's "Staff Dungeon 2" guides it too)
     expect(postClearStep(after)).toBe('stars');
     expect(ids(after).slice(0, 2)).toEqual(['b11.stars', 'b11.gostaff']);
@@ -153,6 +155,15 @@ describe('the post-clear sequence: one calm script (the lead, Tommy after the D1
     const done = markIntro(starred, 'b11.recruit');
     expect(postClearStep(done)).toBeNull();
     expect(ids(done)).toContain('b11.go');
+    // round-77 check: Bring your stars and its free refill can leave Dungeon 2 full; then there is no Crew lesson to wait on
+    const { refillDesks, emptyDesksIn } = await import('../src/v04/engine/refill');
+    const full = refillDesks(starred, 2).company;
+    expect(emptyDesksIn(full, 2)).toBe(0);
+    expect(postClearStep(full)).toBe('crew'); // Pip's news still plays…
+    expect(ids(full)[0]).toBe('b11.crew');
+    expect(ids(full)).not.toContain('b11.refill'); // …with nothing to point at
+    expect(ids(full)).not.toContain('b11.recruit');
+    expect(postClearStep(markIntro(full, 'b11.crew'))).toBeNull(); // and ends when the pop-up closes
     } finally { setFeature('flatHires', null); }
   });
   it('the guidance queue is held (K1\'s quiet) for the whole sequence and released after it', async () => {

@@ -16060,3 +16060,16 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-e6-052 -->
 ### 20261228-claude-v1-e6-052 — merge claude/v1-ui (47a177d0) into claude/v1-e6
 - Date: 2026-12-28 UTC. Actor: Claude (E6 session). A clean merge ahead of the round-77 flatHires check. tsc 0; full gates on e6-053. [Work log](worklogs/claude/20261228-claude-v1-e6-052.md).
+
+<!-- change: 20261228-claude-v1-e6-053 -->
+### 20261228-claude-v1-e6-053 — the flatHires-on post-clear sequence, checked end to end: five walkthrough gaps fixed; the pip test holds with flatHires live
+- Date: 2026-12-28 to 2027-01-01 UTC. Actor: Claude (E6 session), the lead's round-77 check and I1's hold condition. Bug fixes only; redesign work stopped.
+- The fixes:
+  - GO's first hire opens the Mixer's Recruit section;
+  - a due mark's off-screen control scrolls into view once;
+  - the card and fork marks find S7's calm controls;
+  - the Bring your stars pointer rings H1's `stars:<n>` GO row;
+  - a Dungeon 2 left full by Bring your stars makes the Crew lesson Pip's pop-up alone, instead of a step that waits forever.
+
+  The pip test sets flatHires itself.
+- Evidence: intro tests 73/73 with flatHires at P and live; first-session e2e 3/3 with flatHires live; vitest 4656 / 0; e2e 381 passed / 0 failed; the preview build played from a fresh company through "Make Pip supervisor", Bring your stars and Pip's Crew pop-up. [Work log](worklogs/claude/20261228-claude-v1-e6-053.md).
