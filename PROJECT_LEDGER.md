@@ -16596,3 +16596,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-publish-003 — M1 /shift/ republished
 - Date: 2027-01-01 UTC. Actor: Claude (lead). From claude/fh-shift 777155e3; shift/ only.
 - Evidence: shift e2e 15/15. [Work log](worklogs/claude/20270101-claude-fh-publish-003.md).
+
+<!-- change: 20270101-claude-fh-publish-004 -->
+### 20270101-claude-fh-publish-004 — M1 /shift/ republished (safe resume)
+- Date: 2027-01-01 UTC. Actor: Claude (lead). From claude/fh-shift f215a909; shift/ only.
+- Evidence: shift e2e 24/24. [Work log](worklogs/claude/20270101-claude-fh-publish-004.md).
