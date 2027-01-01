@@ -4,10 +4,26 @@
 // 2. The shift opens from /dungeon-architect/shift/ and plays: every request stays in /shift/ and none fails.
 // 3. The live service worker never caches a /shift/ file, and the live game's own saves are untouched by the shift.
 // 4. The live game still opens afterwards, on the same service worker build.
+import { readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
+
+const SHIFT_DIR = fileURLToPath(new URL('../../../dist-pages/dungeon-architect/shift', import.meta.url));
+const bytes = dir => readdirSync(dir).reduce((n, f) => { const p = join(dir, f); const st = statSync(p); return n + (st.isDirectory() ? bytes(p) : st.size); }, 0);
+/**
+ * Placeholders drawn when a picture's file is not in the build: art.tsx's atlas stand-in, art05's emoji icon and the
+ * stage's missing puppet. (`.v5-mon-fallback` is not one: it is the type sprite for a monster drawn without a look.)
+ */
+const FALLBACKS = '.v4-sprite-atlas, .v5-icon-fallback, .sh-puppet-missing';
 
 const SITE = `http://localhost:${Number(process.env.SHIFT_PAGES_PORT || 4874)}/dungeon-architect/`;
 const SHIFT = `${SITE}shift/`;
+
+test('the shift build stays small: only the art it can show', () => {
+  const mb = bytes(SHIFT_DIR) / 1e6;
+  expect(mb, `dist-shift is ${mb.toFixed(1)} MB`).toBeLessThan(10);
+});
 
 test('the shift runs from /shift/ beside the live game; the live service worker never caches it', async ({ page }) => {
   // 1. The live game, with its service worker installed and in control.
@@ -36,16 +52,18 @@ test('the shift runs from /shift/ beside the live game; the live service worker 
   await page.locator('[data-speed]').tap();
   await page.locator('[data-auto]').tap();
   const main = page.locator('main[data-phase]');
-  let battles = 0;
+  let battles = 0; const fallbacks = [];
   for (const end = Date.now() + 45_000; Date.now() < end && battles < 2;) {
     const phase = await main.getAttribute('data-phase').catch(() => null);
     if (phase === 'report' || phase === null) break;
     if (phase === 'fork') await page.locator('[data-choice="0"]').tap().catch(() => {});
     else if (phase === 'offer') await page.locator('.sh-slot button.sh-card').first().tap().catch(() => {});
-    else if (phase === 'battle') { battles++; await page.waitForTimeout(1200); await page.locator('[data-skip]').tap().catch(() => {}); await page.waitForTimeout(400); }
+    else if (phase === 'battle') { battles++; await page.waitForTimeout(1200); fallbacks.push(...await page.locator(FALLBACKS).evaluateAll(els => els.map(e => e.outerHTML.slice(0, 120)))); await page.locator('[data-skip]').tap().catch(() => {}); await page.waitForTimeout(400); }
     else await page.waitForTimeout(150);
   }
   expect(battles, 'a fight (and its art) was shown').toBeGreaterThan(0);
+  expect(fallbacks, 'every fighter drawn with its file (shiftArt.json covers it)').toEqual([]);
+  expect(await page.locator(FALLBACKS).count(), 'the board and crew drawn with their files').toBe(0);
   const broken = await page.evaluate(() => [...document.images].filter(i => i.complete && i.naturalWidth === 0).map(i => i.src));
   expect(broken, 'every image the shift shows loads from the subfolder').toEqual([]);
   expect(failures, 'no request failed').toEqual([]);

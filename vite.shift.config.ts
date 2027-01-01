@@ -4,9 +4,9 @@
  * the live service worker (no sw plugin here). The Test Lab is dev only (import.meta.env.DEV).
  */
 // @ts-expect-error: Node built-in; this project does not install @types/node (the config runs under Node only).
-import { renameSync } from 'node:fs';
+import { readFileSync, renameSync } from 'node:fs';
 // @ts-expect-error: Node built-in (as above).
-import { join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
 /**
@@ -22,10 +22,40 @@ const asIndex = (): Plugin => {
   };
 };
 
+/**
+ * Only the art the shift can show (docs/101). The production art tables glob every image in the game (about 61 MB).
+ * For this build only, each of those globs is narrowed to the files in src/shift/ui/shiftArt.json. shiftArt.test.tsx
+ * writes that list by rendering every sprite, look, pose and board the shift can put on screen, and fails when it
+ * drifts. The live build and the modules' own source are untouched.
+ */
+const ART_GLOBS: Record<string, { under: string; not?: string }> = {
+  'src/v04/ui/art.tsx': { under: 'src/v04/art/', not: 'src/v04/art/v05/' },
+  'src/v04/ui/artFiles.ts': { under: 'src/v04/art/v05/' },
+  'src/V03Art.tsx': { under: 'src/assets/v03-' },
+};
+const onlyShiftArt = (): Plugin => {
+  const list: string[] = JSON.parse(readFileSync('src/shift/ui/shiftArt.json', 'utf8'));
+  let root = '';
+  return {
+    name: 'shift-art-only', enforce: 'pre',
+    configResolved(c) { root = c.root; },
+    transform(code, id) {
+      const rel = relative(root, id.split('?')[0]!).split('\\').join('/');
+      const spec = ART_GLOBS[rel]; if (!spec) return null;
+      const files = list.filter(f => f.startsWith(spec.under) && !(spec.not && f.startsWith(spec.not)))
+        .map(f => { const r = relative(dirname(rel), f).split('\\').join('/'); return r.startsWith('.') ? r : `./${r}`; });
+      let n = 0;
+      const out = code.replace(/import\.meta\.glob\(\s*(\[[^\]]*\]|'[^']*'|"[^"]*")/g, () => { n++; return `import.meta.glob(${JSON.stringify(files.length ? files : ['./__no_shift_art__.webp'])}`; });
+      if (n !== 1) this.error(`shift-art-only: expected one art glob in ${rel}, found ${n}`);
+      return { code: out, map: null };
+    },
+  };
+};
+
 export default defineConfig({
   // Relative URLs: the bundle works from /shift/, /dungeon-architect/shift/ or any other folder, with no rebuild.
   base: './',
-  plugins: [asIndex()],
+  plugins: [onlyShiftArt(), asIndex()],
   publicDir: false, // not the live game's manifest, icons or service worker
   build: {
     outDir: 'dist-shift',

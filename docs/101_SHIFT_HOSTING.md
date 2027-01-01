@@ -80,7 +80,7 @@ npm ci
 npx tsc --noEmit -p .                      # 0
 npx vitest run src/shift                   # green
 npm run build:shift                        # → dist-shift/index.html + dist-shift/assets/
-(cd tests/e2e && npm ci && npm run shift -- --trace off)   # one-shift, acceptance, pages: 9/9
+(cd tests/e2e && npm ci && npm run shift -- --trace off)   # one-shift, acceptance, pages: 12/12
 test -f dist-shift/index.html && ! ls dist-shift | grep -qx 'sw.js\|manifest.webmanifest'   # no live worker or manifest in it
 ```
 
@@ -115,12 +115,31 @@ or republish `shift/` right after.
 
 ### Size
 
-- `dist-shift/` is about 61 MB in 2,676 files. The shift's stage imports the production art tables, and Vite emits
-  every file those globs name (their URLs are bundled; an image downloads only when it is shown).
-- Each publish that changes the art therefore adds a copy to `gh-pages`' history.
-- The names are content hashes, the same as the live `assets/` names for the same bytes. A later step could point the
-  shift at `../assets/` instead of carrying copies, but that would tie the shift to the live build, so it is not done
-  here.
+`dist-shift/` is about **6.3 MB in 362 files**. It was 61 MB in 2,676 files before the art was narrowed (fh-k1-006).
+
+- **The cause:** the stage and board import the production art tables. Those tables are eager `?url` globs of every image
+  in the game: `src/v04/ui/art.tsx`, `src/v04/ui/artFiles.ts` and `src/V03Art.tsx`. Vite emits every file a glob
+  names.
+- **The list:** `src/shift/ui/shiftArt.test.tsx` renders every picture the shift can show and writes the files those
+  renders name to `src/shift/ui/shiftArt.json`: 359 files, 4.75 MB. It covers:
+  - the starter and camp-recruit monsters, in every look of their pool and both poses;
+  - every raid and invasion hero, in every appearance and both poses;
+  - the board on every lap, with each raid skirmish;
+  - the battle stage's backdrop.
+
+  The test fails if the committed list and the renders disagree. Refresh it with
+  `UPDATE_SHIFT_ART=1 npx vitest run src/shift/ui/shiftArt.test.tsx`.
+- **The filter:** `vite.shift.config.ts`'s `shift-art-only` plugin rewrites those three globs to the listed files, for
+  the shift's build and dev server only.
+  - The modules' own source and the live build are untouched. The live `dist/` is 73 MB and has 0 `da:shift` hits, as
+    before.
+  - When the shift adds a kind, a look or a board, the list test fails until the list is refreshed.
+- **The hosting e2e guards it too:**
+  - `dist-shift` must stay under 10 MB;
+  - no placeholder may be drawn during play: the atlas stand-in `.v4-sprite-atlas`, the emoji icon
+    `.v5-icon-fallback`, or the missing puppet `.sh-puppet-missing`.
+
+  A negative check (the monster type sprites removed from the list) failed as it should.
 
 ## 5. The hosting e2e
 
@@ -142,5 +161,9 @@ specs: `cd tests/e2e && npm run shift -- --trace off`.
   4. No cache holds a `/shift/` URL, the live keys are unchanged, and every new key is `da:shift:*`.
   5. The live game opens again, on the same `da-shell-*` version.
 
-Evidence, 2027-01-01: tsc 0; `vitest run src/shift` 32 passed, 1 skipped (the lead's opt-in sim report); shift e2e
-9/9 (one-shift, acceptance and pages, each at w320, w390 and w430).
+Also in `pages.shift.mjs`: the size guard (under 10 MB) and the no-placeholder check (§4, Size).
+
+Evidence, 2027-01-01 (fh-k1-006, after the fh-shift merge with the Board):
+- tsc 0;
+- `vitest run src/shift`: 47 passed, 1 skipped (the lead's opt-in sim report);
+- shift e2e 12/12: one-shift, acceptance, pages and the size guard, each at w320, w390 and w430.
