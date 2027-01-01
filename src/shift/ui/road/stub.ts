@@ -38,7 +38,7 @@ export function stubRoad(): RoadDef {
     y -= 1.2;
     link(add({ kind: 'boss', region: r, x: 2.4, y, day: (r + 1) * 10 }));
   }
-  return { id: 'stub', start: 's0', regions: [{ name: 'The Outskirts', kit: 'sewer' }, { name: 'The Old Works', kit: 'foundry' }, { name: 'The High Tower', kit: 'tower' }], stops };
+  return { id: 'stub', start: 's0', regions: [{ kit: 'sewer' }, { kit: 'foundry' }, { kit: 'tower' }] /* no names: the engine's data has none */, stops };
 }
 
 const stopOf = (r: RoadDef, id: string) => r.stops.find(s => s.id === id)!;
