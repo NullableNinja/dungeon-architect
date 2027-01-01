@@ -16206,3 +16206,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - It failed once under full-suite load, when the chunk had not yet arrived. It passed 22 of 22 alone, twice. Every assertion is unchanged.
 - Gates: tsc 0; full vitest 365 files passed (4626 tests, 247 skipped, 42 todo).
 - [Work log](worklogs/claude/20261228-claude-s6-067.md).
+
+<!-- change: 20261228-claude-v1-s2-080 -->
+### 20261228-claude-v1-s2-080 — S2 (fix to s2-073): the calm dock keeps `grid-template-columns: none` (S7's calm card zone is a grid .rc-dock; without it the classic 3-column dock template spread the cards and the sticky zone overlapped the board, C8-01 preview)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on S7's report. [Work log](worklogs/claude/20261228-claude-v1-s2-080.md).
