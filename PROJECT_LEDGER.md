@@ -16530,3 +16530,24 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-decisions-002 — lead decisions for M1 threat level and all M2 questions
 - Date: 2027-01-01 UTC. Actor: Claude (lead). docs/103. Provisional; Tommy reviews at the major release.
 - Evidence: docs only. [Work log](worklogs/claude/20270101-claude-fh-decisions-002.md).
+
+<!-- change: 20270101-claude-fh-s2-007 -->
+### 20270101-claude-fh-s2-007 — S2 (M2): the Expedition road scene, `<Road state onChoose onDone speed />`, on a typed stub of H1's road movement
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-007.md).
+<!-- change: 20270101-claude-fh-h1-012 -->
+### 20270101-claude-fh-h1-012 — M1 L-01 threat level (docs/103): harder invaders and raiders, richer treasure and clears, the highest reached kept on the profile
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's queue. On claude/v1-h1, for the lead's cherry-pick. Merges claude/fh-shift (dfabf659, docs/103).
+- Engine (src/shift/engine):
+  - `ShiftState.threat` (optional only so older saves read; they read as 0); `newShift({ threat })`.
+  - Invaders and raiders get +1 level per threat (`TUNING.threatLevels`); `invasionAt` and `nextInvasion` show the raised levels.
+  - Treasure Gold and the clear's Gold and ore pay +20% per threat (`TUNING.threatRewardPct`, `threatMult`). Raid Gold and XP don't change.
+  - `ShiftProfile.threat` is the highest threat reached: a clear at threat t reaches t+1, and a loss never lowers it.
+  - Prep helpers: `threatChoices(profile)` (0 up to reached) and `withThreat(profile, want)` (clamped).
+  - readShift and readProfile: a missing threat reads as 0; a bad one is refused (shift) or dropped to 0 (profile).
+- K1's store: `startShift(crew, seed, threat = 0)`; the prep picker is K1's.
+- The sim (src/shift/sim): `threatTable` (clear rate by crew level and threat) and campaign threat policies (retreat by default, or max or base), with threat columns.
+- Evidence: tsc 0; new src/shift/engine/threat.test.ts (8 tests); `SHIFT_SIM=1 SHIFT_SIM_SHIFTS=30`; full vitest. [Work log](worklogs/claude/20270101-claude-fh-h1-012.md).
+<!-- change: 20270101-claude-fh-h1-013 -->
+### 20270101-claude-fh-h1-013 — ledger: drop four duplicate entries (s2-072 to s2-075) left by the fh-shift merge
+- Date: 2027-01-01 UTC. Actor: Claude (H1). Merging claude/fh-shift into v1-h1 (in fh-h1-012) kept a second, identical copy of S2's s2-072 to s2-075. The guard failed, and fh-h1-012 went in without a passing guard. This removes the copies; nothing else changes.
+- Evidence: `python3 scripts/check_ledger.py --staged` passes. [Work log](worklogs/claude/20270101-claude-fh-h1-013.md).

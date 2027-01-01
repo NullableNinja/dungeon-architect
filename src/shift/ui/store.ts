@@ -78,7 +78,7 @@ export function bank(kv: KV, s: ShiftState): ShiftProfile {
   return after;
 }
 
-/** A fresh shift for the chosen crew (commander first). */
-export function startShift(crew: Omit<CrewMember, 'hp' | 'energy'>[], seed: string): ShiftState {
-  return newShift({ boardId: 'hollows', crew, seed, shiftId: `shift-${seed}` });
+/** A fresh shift for the chosen crew (commander first), at a threat prep picked (H1 L-01; clamp it with `withThreat`). */
+export function startShift(crew: Omit<CrewMember, 'hp' | 'energy'>[], seed: string, threat = 0): ShiftState {
+  return newShift({ boardId: 'hollows', crew, seed, shiftId: `shift-${seed}`, threat });
 }
