@@ -9,7 +9,9 @@ import { MASTERY } from '../../engine/content';
 import { fight, leave, newTrip, pick, resolve, roll } from '../../engine/trip';
 import { newExpeditionProfile } from '../../engine/save';
 import type { TripState } from '../../engine/types';
-import { BattleStage, EventCards, GiftCards, TripReport, beatOf, eventCards, giftCard, masteryChange, tripHeadline } from './index';
+import { BattleStage, BuildChip, EventCards, GiftCards, TripReport, beatOf, eventCards, fightIntro, giftCard, giftLines, masteryChange, tripHeadline } from './index';
+import { DESTINATIONS } from '../../engine/content';
+import { travelerStats } from '../../combat';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null, host: HTMLElement;
@@ -157,5 +159,61 @@ describe('the trip report', () => {
     render(<TripReport state={s} before={before} onAnother={() => {}} onPrep={() => {}} />);
     expect(host.querySelector('[data-signature]')!.textContent).toContain('Bubble Wrap');
     expect(host.querySelector('.sh-report-title')!.textContent).toBe('Road cleared');
+  });
+});
+
+describe('the elite and guardian intro', () => {
+  const bossDays = DESTINATIONS.road!.bossDays;
+  it('a nameplate with the day, the kind and the foes by role; none for an ordinary battle', () => {
+    expect(fightIntro({ day: 13, kind: 'elite', foes: [{ kind: 'skeleton_clerk' }, { kind: 'spider_hr' }, { kind: 'skeleton_clerk' }] }, bossDays))
+      .toEqual({ kicker: 'Day 13 · Elite', title: 'An elite patrol', sub: '2 × Skeleton Clerk · Spider HR' });
+    const first = fightIntro({ day: 10, kind: 'boss', foes: [{ kind: 'ogre_bouncer', boss: true }] }, bossDays)!;
+    expect(first.kicker).toBe('Day 10 · Guardian');
+    expect(first.title).toBe('The first guardian of the road');
+    expect(first.sub).toBe('Ogre Bouncer');
+    expect(fightIntro({ day: 30, kind: 'boss', foes: [{ kind: 'dragon_cfo', boss: true }] }, bossDays)!.title).toBe('The last guardian of the road');
+    expect(fightIntro({ day: 4, kind: 'battle', foes: [{ kind: 'slime_intern' }] }, bossDays)).toBeNull();
+  });
+  it('the stage holds the first blow for the nameplate; a tap or Skip passes it', () => {
+    const { lastStage } = playTrip(start('warden', 'intro'), 5);
+    vi.useFakeTimers();
+    const intro = { kicker: 'Day 10 · Guardian', title: 'The first guardian of the road', sub: 'Ogre Bouncer' };
+    render(<BattleStage battle={lastStage!} kind="boss" title="Day 10" intro={intro} onDone={() => {}} />);
+    expect(host.querySelector('[data-intro]')!.textContent).toBe('Day 10 · GuardianThe first guardian of the roadOgre Bouncer');
+    run(1000);
+    expect(host.querySelector('[data-intro]')).toBeTruthy(); // still held at 1 s (1.8 s at 1×)
+    run(900);
+    expect(host.querySelector('[data-intro]')).toBeNull();
+    render(<BattleStage battle={lastStage!} kind="boss" title="Day 10" intro={intro} onDone={() => {}} />);
+    reactAct(() => { host.querySelector<HTMLButtonElement>('[data-intro]')!.click(); });
+    expect(host.querySelector('[data-intro]')).toBeNull();
+  });
+});
+
+describe('the build sheet', () => {
+  const t = { ...start('stormcaller', 'build').traveler };
+  const gifts = ['opening_thunder', 'overloaded', 'iron_resolve', 'bubble'];
+  it('each gift says what it does to this traveler, from the fight\'s own numbers', () => {
+    expect(giftLines('opening_thunder', t, gifts)).toEqual(['You act first in every battle', 'Chain Lightning: every 2nd action (from your first), level 3']);
+    expect(giftLines('overloaded', t, gifts)).toEqual(['Chain Lightning: +2 levels (now 3)']);
+    const a = travelerStats(t, gifts).atk, b = travelerStats(t, gifts.filter(g => g !== 'iron_resolve')).atk;
+    const [, was, now] = giftLines('iron_resolve', t, gifts)[0]!.match(/^Attack ([\d.]+) → ([\d.]+)$/)!;
+    expect([Number(was), Number(now)]).toEqual([Math.round(b * 10) / 10, Math.round(a * 10) / 10].map(v => (Math.abs(v - Math.round(v)) < 0.05 ? Math.round(v) : v)));
+    expect(giftLines('bubble', t, gifts)).toEqual([`Each battle opens behind a ${Math.round(t.maxHp * 0.2)} HP shield`]);
+  });
+  it('the chip opens a dialog with every gift; Close and Escape shut it and focus returns to the chip', () => {
+    render(<BuildChip trip={{ traveler: t, gifts }} />);
+    const chip = host.querySelector<HTMLButtonElement>('[data-build-chip]')!;
+    expect(chip.textContent).toBe('Build · 4 gifts');
+    reactAct(() => { chip.click(); });
+    const sheet = document.querySelector('[data-build-sheet]')!;
+    expect(sheet.getAttribute('role')).toBe('dialog');
+    expect([...sheet.querySelectorAll('[data-gift]')].map(li => li.getAttribute('data-gift'))).toEqual(gifts);
+    expect(sheet.querySelector('[data-gift="opening_thunder"]')!.textContent).toContain('job gift');
+    expect(sheet.querySelector('[data-gift="overloaded"] em')!.textContent).toBe('Plays with Opening Thunder');
+    expect(document.activeElement!.textContent).toBe('Close');
+    reactAct(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+    expect(document.querySelector('[data-build-sheet]')).toBeNull();
+    expect(document.activeElement).toBe(chip);
   });
 });

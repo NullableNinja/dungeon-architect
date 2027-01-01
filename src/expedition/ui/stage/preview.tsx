@@ -1,11 +1,11 @@
 // S5, dev only (not a Vite build input): the Expedition stage, cards and report for screenshots at 320/390/430.
-// `?view=fight|beats|gift|upgrade|event|clear|home|fell`.
+// `?view=fight|beats|intro|build|gift|upgrade|event|clear|home|fell`.
 import { createRoot } from 'react-dom/client';
 import { expeditionCombat, travelerMaxHp } from '../../combat';
 import { fight, leave, newTrip, pick, resolve, roll } from '../../engine/trip';
 import { newExpeditionProfile } from '../../engine/save';
 import type { TripState } from '../../engine/types';
-import { BattleStage, EventCards, GiftCards, TripReport } from './index';
+import { BattleStage, BuildChip, EventCards, GiftCards, TripReport } from './index';
 
 const start = (job: string, seed: string) => newTrip({ destination: 'road', traveler: { id: 'trav-1', classId: 'mage', level: 1 }, job, seed, maxHpOf: travelerMaxHp });
 function play(s: TripState, stopAt = 99) {
@@ -39,6 +39,8 @@ const before = { ...newExpeditionProfile(), mastery: { 'trav-1:stormcaller': 30,
 let el;
 if (view === 'fight') el = <BattleStage battle={play(start('stormcaller', 'pv'), 9).stage!} kind="battle" title="Day 7 · Ambush" onDone={() => {}} />;
 else if (view === 'beats') el = <BattleStage battle={beats} kind="boss" title="Day 10 · Guardian" onDone={() => {}} />;
+else if (view === 'intro') el = <BattleStage battle={beats} kind="boss" title="Day 10 · Guardian" intro={{ kicker: 'Day 10 · Guardian', title: 'The first guardian of the road', sub: 'Ogre Bouncer' }} onDone={() => {}} />;
+else if (view === 'build') { const { s } = play(start('stormcaller', 'pv-build'), 16); el = <div style={{ display: 'grid', gap: 8 }}><BuildChip trip={s} /></div>; }
 else if (view === 'gift') el = <GiftCards options={['vampiric_grip', 'blade_rhythm']} owned={['opening_thunder', 'four_leaves']} onPick={() => {}} rerollsLeft={1} onReroll={() => {}} />;
 else if (view === 'upgrade') el = <GiftCards options={['arc_jump', 'vampiric_grip']} owned={['opening_thunder']} onPick={() => {}} rerollsLeft={0} onReroll={() => {}} />;
 else if (view === 'event') el = <EventCards id="lunch" traveler={{ hp: 140, maxHp: 380, energy: 30 }} onPick={() => {}} />;
