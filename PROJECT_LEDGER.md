@@ -16612,3 +16612,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - `EXPEDITION_SIM=1 EXPEDITION_SIM_SEEDS=200`;
   - full vitest: 4782 passed, 0 failed.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-014.md).
+
+<!-- change: 20270101-claude-fh-art-001 -->
+### 20270101-claude-fh-art-001 — art request log for the major release
+- Date: 2027-01-01 UTC. Actor: Claude (lead). docs/104; first entry ENT-FACADE-01..12.
+- Evidence: docs only. [Work log](worklogs/claude/20270101-claude-fh-art-001.md).
