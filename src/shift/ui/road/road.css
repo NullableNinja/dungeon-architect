@@ -34,3 +34,17 @@
 .rd-track-post { position: absolute; top: 50%; width: 12px; height: 12px; translate: -50% -50%; rotate: 45deg; border-radius: 2px; background: #b3261e; box-shadow: 0 0 0 2px #f5ecd9; }
 .rd-track-post.is-past { background: #2b1f2f66; }
 .rd-decision { top: 66px; }
+
+/* Today: a flag above the traveler naming the day and the stop they stand on. */
+.rd-today { position: absolute; left: 0; top: -150px; translate: -50% 0; display: grid; justify-items: center; padding: 3px 10px 4px; border-radius: 8px; background: #f5ecd9; color: #2b1f2f;
+  font: 700 13px/1.2 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 4px 10px #0008; }
+.rd-today b { color: #c98b12; font: 900 14px/1.2 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.rd-today::after { content: ''; position: absolute; left: 50%; bottom: -7px; translate: -50% 0; border: 7px solid transparent; border-bottom: 0; border-top-color: #f5ecd9; }
+
+/* The region-change beat: the new region's band lights up, and one line names it. */
+.rd-band.is-entered { animation: rd-enter 2.4s ease-out both; }
+@keyframes rd-enter { 0% { filter: brightness(1.6) saturate(1.3); } 100% { filter: none; } }
+.rd-region-beat { display: grid; justify-items: center; gap: 2px; }
+.rd-region-beat small { font: 800 11px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #b3261e; }
+.rd-region-beat b { font: 900 18px/1.2 system-ui, sans-serif; }
+@media (prefers-reduced-motion: reduce) { .rd-band.is-entered { animation: none; } }

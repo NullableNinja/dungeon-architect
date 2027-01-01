@@ -101,6 +101,24 @@ describe('<Road>', () => {
     await new Promise(r => setTimeout(r, 700));
     expect(onDone).toHaveBeenCalledWith('skirmish');
   });
+  it('today: a flag over the traveler names the day and the stop; none while walking, at a fork or in a fight', () => {
+    const s = stubState({ day: 7 });
+    draw(s);
+    expect(q('[data-today]')!.dataset.today).toBe(s.at);
+    expect(q('[data-today]')!.textContent).toBe('Day 7 Trailhead');
+    draw(toFork());
+    expect(q('[data-today]')).toBeNull();
+  });
+  it('crossing into a new region names it once and lights its band (the region-change beat)', () => {
+    const road = stubRoad(), post = road.stops.find(x => x.kind === 'boss' && x.region === 0)!;
+    const s = stubState({ road, at: post.id, day: 10, seq: 5 });
+    draw(s);
+    expect(q('[data-region-beat]')).toBeNull();
+    draw({ ...s, at: post.next[0]!, day: 11, seq: 6 });
+    expect(q('[data-region-beat]')!.dataset.regionBeat).toBe('1');
+    expect(q('[data-region-beat]')!.textContent).toContain('The Old Works');
+    expect(q('[data-band="1"]')!.classList.contains('is-entered')).toBe(true);
+  });
   it('an elite or a boss is not played on the road (S5’s stage)', () => {
     const s0 = stubState();
     draw({ ...s0, seq: 2, phase: { t: 'battle', day: 10, kind: 'boss', foes: [{ kind: 'ogre_bouncer', level: 6, boss: true }], seed: 'x' } }, { skirmish: expeditionCombat.fight(s0.traveler, [{ kind: 'ogre_bouncer', level: 6, boss: true }], 'x', [], 1).stage });
