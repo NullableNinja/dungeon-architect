@@ -44,6 +44,10 @@ export function beatOf(e: StageEvent): { tone: BeatTone; id: string; text: strin
   if (e.mutation) return { tone: 'mut', id: e.mutation.id, text: mutationLabel(e) };
   return null;
 }
+/** An intro nameplate: the day and kind, a role title, and a line under it (the foes by role). */
+export interface StageIntro { kicker: string; title: string; sub?: string }
+/** How long the intro holds the first blow at 1× (2× halves it; Skip and a tap pass it). */
+export const INTRO_MS = 1800;
 /** Verdict lines by fight kind (Defense raids and invasions, Expedition battles, elites and guardians). */
 export type StageKind = 'raid' | 'invasion' | 'battle' | 'elite' | 'boss';
 const VERDICT: Record<StageKind, [won: string, lost: string]> = {
@@ -86,9 +90,11 @@ export interface BattleStageProps {
   onDone: (winner: 'crew' | 'enemy') => void;
   /** Continue by itself a beat after the verdict (Auto, and routine raids); the player can still tap Continue first. */
   autoContinue?: boolean;
+  /** A nameplate before the first blow (an Expedition elite or guardian): "Day 13 · Elite", a role title, no names. */
+  intro?: StageIntro;
 }
 
-export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSpeed, onDone, autoContinue, verdict: verdictProp }: BattleStageProps) {
+export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSpeed, onDone, autoContinue, verdict: verdictProp, intro }: BattleStageProps) {
   const beats = useMemo(() => groupBeats(battle.events) as { events: StageEvent[] }[], [battle]);
   const [own, setOwn] = useState<StageSpeed>(1);
   const speed = speedProp ?? own;
@@ -100,7 +106,7 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
   // Advance one beat per beatDelay(speed) (production pacing: speed changes the gap, not how long an effect shows).
   useEffect(() => {
     if (ended) return;
-    const t = window.setTimeout(() => setBeat(b => b + 1), beat === 0 ? 450 : beatDelay(speed));
+    const t = window.setTimeout(() => setBeat(b => b + 1), beat === 0 ? (intro ? Math.round(INTRO_MS / speed) : 450) : beatDelay(speed));
     return () => window.clearTimeout(t);
   }, [beat, speed, ended]);
   const doneOnce = useRef(false);
@@ -172,6 +178,8 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
         </li>)}
       </ul>)}
     </div>
+    {intro && beat === 0 && <button type="button" className="sh-intro" data-intro onClick={() => setBeat(1)} aria-label={`${intro.kicker}: ${intro.title}${intro.sub ? `, ${intro.sub}` : ''}. Tap to start`}>
+      <small>{intro.kicker}</small><b>{intro.title}</b>{intro.sub && <span>{intro.sub}</span>}</button>}
     {flash && <div className="sh-mut-flash" key={`${beat}`} role="status" data-beat={flash.tone} data-mutation={flash.tone === 'mut' ? flash.id : undefined} data-gift={flash.tone === 'gift' || flash.tone === 'rescue' ? flash.id : undefined}>
       {flash.tone === 'ult' && <small>Ultimate</small>}{flash.text}</div>}
     {ended && <div className="sh-stage-end" role="status">

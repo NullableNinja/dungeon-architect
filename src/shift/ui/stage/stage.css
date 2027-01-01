@@ -64,6 +64,12 @@
 .sh-mut-flash[data-beat='ult'] small { font: 900 .7rem/1 Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #ffd54d; }
 .sh-float[data-tone='gift'] { top: -2%; font-size: 1rem; padding: 3px 8px; border-radius: 8px; background: #a2741d; -webkit-text-stroke: 0; }
 .sh-float[data-tone='rescue'], .sh-float[data-tone='ult'] { display: none; } /* the banner says it; no second label on the puppet */
+.sh-intro { position: absolute; left: 50%; top: 30%; z-index: 66; translate: -50% 0; display: grid; justify-items: center; gap: 4px; min-width: min(80%, 300px); padding: 14px 20px 16px;
+  border: 0; border-radius: 12px; background: var(--sh-paper); color: var(--sh-ink); box-shadow: 0 0 0 4px rgb(184 138 46 / .55), 0 10px 24px rgb(0 0 0 / .5); cursor: pointer; animation: sh-intro .45s ease-out; }
+.sh-intro small { font: 900 .72rem/1 Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--sh-red); }
+.sh-intro b { font: 900 1.5rem/1.1 Caladea, Georgia, serif; text-align: center; }
+.sh-intro span { font: 700 .85rem/1.3 Inter, system-ui, sans-serif; color: var(--sh-ink2); text-align: center; }
+@keyframes sh-intro { from { opacity: 0; transform: translateY(-10px) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes sh-flash { from { opacity: 0; transform: scale(.7); } 15% { opacity: 1; transform: scale(1.06); } 80% { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1); } }
 .sh-stage-end { grid-row: 3; position: relative; z-index: 80; display: grid; gap: 8px; padding: 4px 8px 10px; background: rgb(20 14 10 / .78); } /* under the roster: the final HP stays readable */
 .sh-verdict { margin: 0; text-align: center; font: 900 1.6rem/1.1 Caladea, Georgia, serif; color: #fff; text-shadow: 0 2px 6px rgb(0 0 0 / .6); }
@@ -89,6 +95,21 @@
 .sh-reroll { justify-self: center; }
 .sh-reroll:disabled { color: var(--sh-ink2); text-decoration: none; cursor: default; }
 
+/* ---------- build sheet (Expedition) ---------- */
+.sh-build-chip { background: var(--sh-paper); }
+.sh-sheet-back { position: fixed; inset: 0; z-index: 200; display: grid; align-items: end; background: rgb(20 14 10 / .6); }
+.sh-sheet { --sh-ink: #2b2118; --sh-ink2: #6b5a48; --sh-paper: #f4ead6; --sh-paper2: #e9dcc1; --sh-edge: #cdb892; --sh-good: #3f6a4c;
+  display: grid; gap: 8px; max-height: 82vh; overflow: auto; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; background: var(--sh-paper); color: var(--sh-ink); font-family: Inter, system-ui, sans-serif; }
+.sh-sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sh-sheet-head h2 { margin: 0; font: 900 1.15rem/1.2 Caladea, Georgia, serif; }
+.sh-sheet-line { margin: 0; font: 600 .85rem/1.35 Inter, system-ui, sans-serif; color: var(--sh-ink2); }
+.sh-build { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sh-build li { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: #fffaf0; box-shadow: inset 0 0 0 1px var(--sh-edge); }
+.sh-build b { font: 900 .95rem/1.2 Inter, system-ui, sans-serif; }
+.sh-build b small { font: 700 .75rem/1 Inter, system-ui, sans-serif; color: var(--sh-ink2); }
+.sh-build span { font: 600 .85rem/1.3 Inter, system-ui, sans-serif; }
+.sh-build em { font: 700 .8rem/1.3 Inter, system-ui, sans-serif; font-style: normal; color: var(--sh-good); }
+
 /* ---------- shift report ---------- */
 .sh-report { display: grid; gap: 12px; padding: 16px 14px 14px; border-radius: 14px; background: var(--sh-paper); }
 .sh-report-title { margin: 0; font: 900 2rem/1.05 Caladea, Georgia, serif; }
@@ -109,6 +130,7 @@
 @media (prefers-reduced-motion: reduce) {
   .sh-puppet, .sh-bar > span, .sh-fighter { transition: none; }
   .sh-puppet.is-hit { animation: none; }
+  .sh-intro { animation: none; }
   .sh-float, .sh-mut-flash { animation-name: sh-fade; } /* still readable: opacity only, no travel */
 }
 @keyframes sh-fade { from, 75% { opacity: 1; } to { opacity: 0; } }

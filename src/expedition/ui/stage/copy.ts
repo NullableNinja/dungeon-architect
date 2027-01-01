@@ -5,6 +5,7 @@
 import { EVENTS, JOBS, MASTERY } from '../../engine/content';
 import { GIFTS, interactsWith } from '../../engine/gifts';
 import type { TravelerState } from '../../engine/types';
+import { kindName } from '../../../shift/ui/names';
 
 /** A job's display name (ids are roles: vanguard → Vanguard). */
 export const jobName = (job: string): string => job.charAt(0).toUpperCase() + job.slice(1);
@@ -45,3 +46,15 @@ export function eventCards(id: string, t: Pick<TravelerState, 'hp' | 'maxHp' | '
 /** The job's signature gift (unlocked at MASTERY.signatureAt) and whether a rank change crosses it. */
 export const signatureOf = (job: string): string | null => JOBS[job]?.signature ?? null;
 export const unlocksSignature = (from: number, to: number): boolean => from < MASTERY.signatureAt && to >= MASTERY.signatureAt;
+
+/**
+ * The intro nameplate for an elite or guardian fight (null for an ordinary battle): the day and kind, a role title and
+ * the foes by role ("Ogre Bouncer"): production monster types are roles, never names (docs/103 decision 11).
+ */
+export function fightIntro(p: { day: number; kind: 'battle' | 'elite' | 'boss'; foes: { kind: string; boss?: boolean }[] }, bossDays: readonly number[]): { kicker: string; title: string; sub?: string } | null {
+  if (p.kind === 'battle') return null;
+  const roles = (foes: { kind: string }[]) => { const count = new Map<string, number>(); for (const f of foes) count.set(f.kind, (count.get(f.kind) ?? 0) + 1); return [...count].map(([k, n]) => (n > 1 ? `${n} × ${kindName(k)}` : kindName(k))).join(' · '); };
+  if (p.kind === 'elite') return { kicker: `Day ${p.day} · Elite`, title: 'An elite patrol', sub: roles(p.foes) };
+  const i = bossDays.indexOf(p.day), nth = i < 0 ? 'A' : i === bossDays.length - 1 ? 'The last' : ['The first', 'The second', 'The third'][i] ?? 'A';
+  return { kicker: `Day ${p.day} · Guardian`, title: `${nth} guardian of the road`, sub: roles(p.foes) };
+}
