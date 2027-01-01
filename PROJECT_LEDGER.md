@@ -16396,3 +16396,25 @@ Each commit must include at least one new change marker. Include date/time with 
   - vitest src/shift 37 passed, 1 skipped; tsc 0.
   - Variant tables in the work log.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-007.md).
+
+<!-- change: 20270101-claude-fh-h1-008 -->
+### 20270101-claude-fh-h1-008 — M1 tuning: halved XP and bossMult 2.0, so a fresh crew's first shift clears about 35% and the median first clear is shift 2
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ruling ("go for the middle"). On claude/v1-h1, for the lead's cherry-pick.
+- Target: a fresh crew's first shift clears about 35–40%, the median first clear is shift 2, and 90%+ have cleared by shift 4.
+- src/shift/engine/shift.ts (the lead's file, asked): TUNING.xpRaid 2 → 1; xpInvasion 5 + 2·lap → 3 + lap.
+- src/shift/combat.ts: SHIFT_COMBAT.bossMult 1.8 → 2.0.
+- Boss sweep (200 players, halved XP), shift-1 clear / median first clear / cleared by shift 2 / by 4:
+  - 1.9: 43% / 2 / 88% / 100%;
+  - 2.0: 37% / 2 / 81% / 100%;
+  - 2.05: 31%;
+  - 2.1: 28%.
+- `npm run sim:shift` after (100 players × 20 shifts):
+  - median first clear: shift 2; 75% by shift 2, 100% by 4;
+  - cleared: shift 1 33% (37% on 200), shift 2 74%, shift 3 95%, shift 5+ 100%;
+  - levels after 5 / 10 / 20: 5.9 / 8.0 / 11.8;
+  - Gold about 480–610 and ore about 7–9 per shift.
+  - The single-shift table at level 1: lap 5 45% (40/88).
+- For Tommy after he plays M1 (the lead's proposal, not built): a threat level that rises after each clear (invasions +1 level) with rewards scaling, since shift 10+ is trivial on the one board.
+- Evidence:
+  - vitest src/shift 37 passed, 1 skipped; tsc 0.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-008.md).

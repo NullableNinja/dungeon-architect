@@ -9,7 +9,7 @@ export const TUNING = {
   sanctuaryPct: 0.38, restPct: 0.26,
   treasureGold: (lap: number) => 12 + lap * 6, treasureOre: 1,
   raidGold: (lap: number) => 18 + lap * 8,
-  xpRaid: 2, xpInvasion: (lap: number) => 5 + lap * 2,
+  xpRaid: 1, xpInvasion: (lap: number) => 3 + lap, // H1 fh-h1-008 (the lead): halved, so the first clear takes about two shifts
   thirdRaiderFromLap: 3, thirdRaiderPct: 25, // H1 (the lead): raids with a third raider from lap 3 (1-based)
   clearGold: 150, clearOre: 3,
 };
