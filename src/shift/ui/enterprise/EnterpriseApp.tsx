@@ -8,7 +8,7 @@
  *   fresh company with a note. Only Revenue here (DA-058/063): no Gold, no other mode's save.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { District, WelcomeBack, fromSim, type AwayView, type BuyMode, type DistrictActions } from '../../../enterprise/ui';
+import { District, WelcomeBack, fromEngine, type AwayView, type BuyMode, type DistrictActions } from '../../../enterprise/ui';
 import type { Enterprise } from '../../../enterprise/engine/types';
 import type { KV } from '../store';
 import { SAVE_EVERY_MS, TICK_MS, applyEnterprise, openEnterprise, resumeEnterprise, saveEnterprise, tick, type EnterpriseAction } from './store';
@@ -47,7 +47,9 @@ export function EnterpriseApp({ onHome }: { onHome: () => void }) {
     latest.current = r.state; setEnt(r.state);
     if (r.ok) { save(r.state); setSaid(done); setNote(false); } else setSaid(r.reason);
   }, [save]);
-  const view = useMemo(() => fromSim(ent.econ, mode), [ent, mode]);
+  // S5's seam: the district as it stands at the clock's time (fromEngine settles a copy). The actions are the shell's own
+  // over the same engine calls as S5's engineActions, so a refusal can say the engine's reason on the status line.
+  const view = useMemo(() => fromEngine(ent, mode, Math.max(ent.lastSettled, now())), [ent, mode]);
   const actions: DistrictActions = useMemo(() => ({
     run: id => act({ t: 'tap', id }, 'Batch started.'),
     buy: (id, m) => act({ t: 'buy', id, count: m }, m === 'max' ? 'Bought as many levels as Revenue allows.' : `Bought ${m} level${m === 1 ? '' : 's'}.`),

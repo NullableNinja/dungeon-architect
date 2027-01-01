@@ -19,6 +19,7 @@ import { CrewStrip, GateNote } from './views';
 import { Board } from './board/Board';
 import { threatChoices, withThreat } from '../engine/shift';
 import { announcement, FOCUS_DECISION, FOCUS_FALLBACK } from './a11y';
+import { PLAY_KEYS, usePlay } from './play';
 import './shift.css';
 
 /** The longest a landing waits for the board's die and hops before resolving anyway (ms at 1×). */
@@ -37,8 +38,7 @@ export function App({ onHome }: { onHome?: () => void } = {}) {
   const [resumeNote, setResumeNote] = useState(!!resumed.failure);
   useEffect(() => { if (resumed.failure) clearShift(kv); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [lab, setLab] = useState(labAllowed);
-  const [auto, setAuto] = useState(false);
-  const [speed, setSpeed] = useState<Speed>(1);
+  const [auto, setAuto, speed, setSpeed] = usePlay(kv, PLAY_KEYS.defense); // Q3 M1-4: kept across a reload and Modes
   // The profile as it was before the current shift banked (the report shows level-ups against it).
   const [before, setBefore] = useState<ShiftProfile>(profile);
   // Accessibility (K1): one live line says each step once; a decision takes focus, and focus never falls to the page.
@@ -99,6 +99,8 @@ export function App({ onHome }: { onHome?: () => void } = {}) {
       const el = (want && main.querySelector<HTMLElement>(want)) || (lost ? FOCUS_FALLBACK.map(q => main.querySelector<HTMLElement>(q)).find(Boolean) ?? null : null);
       parked.current = el && !want ? el : null;
       if (el && el !== a) el.focus({ preventScroll: true });
+      // Q3 M1-2: a decision's panel comes fully into view above the sticky controls (html's scroll-padding-bottom).
+      if (want && el) (el.closest('.sh-offer, .sh-report, section') ?? el).scrollIntoView({ block: 'nearest' });
     });
     return () => window.cancelAnimationFrame(id);
   }, [seq, shift?.phase.t]); // eslint-disable-line react-hooks/exhaustive-deps
