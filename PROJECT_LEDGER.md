@@ -16509,3 +16509,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-v1-q2-099 — Q2: merge claude/fh-shift into v1-q2 (before the M3 Enterprise sim)
 - Date/Actor: 2027-01-01 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20270101-claude-v1-q2-099.md).
+
+<!-- change: 20270101-claude-v1-q2-100 -->
+### 20270101-claude-v1-q2-100 — Q2: M3 Dungeon Enterprise economy model (src/enterprise/sim): pure model, player, report; first restart 73 min, runs 73→50→39→26→19→15→11→10
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-100.md).
