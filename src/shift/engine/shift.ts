@@ -18,11 +18,11 @@ const MUTATIONS: MutationId[] = ['siphon', 'retaliate', 'livewire', 'thickhide',
 const TEMP_POOL = ['imp_marketing', 'skeleton_clerk', 'slime_intern', 'goblin_shaman'];
 const RAIDERS = ['rogue', 'ranger', 'barbarian'];
 
-export function board(s: Pick<ShiftState, 'boardId'>): BoardDef { return BOARDS[s.boardId]; }
+export function board(s: Pick<ShiftState, 'boardId'>): BoardDef { return BOARDS[s.boardId]!; }
 export function tileAt(s: ShiftState, id: string): TileType { return s.tiles[id] ?? nodeMap(board(s)).get(id)!.type; }
 
 export function newShift(opts: { boardId: string; crew: Omit<CrewMember, 'hp' | 'energy'>[]; seed: string; shiftId?: string }): ShiftState {
-  const b = BOARDS[opts.boardId];
+  const b = BOARDS[opts.boardId]!;
   return {
     v: 1, shiftId: opts.shiftId ?? `shift-${opts.seed}`, boardId: b.id, rng: seedFrom(opts.seed), at: b.gate, lap: 0, rolls: 0,
     crew: opts.crew.map(c => ({ ...c, hp: c.maxHp, energy: 0 })), mutations: [], trapCharges: 0, tiles: {},
@@ -40,7 +40,7 @@ function walk(b: BoardDef, from: string, steps: number, firstBranch?: string): {
     const n = m.get(cur)!;
     let nx: string;
     if (n.next.length > 1) { if (branch === undefined) return { path, at: cur, left, fork: true }; nx = branch; branch = undefined; }
-    else nx = n.next[0];
+    else nx = n.next[0]!;
     cur = nx; path.push(cur); left--;
     if (TUNING.gateStops && cur === b.gate) return { path, at: cur, left: 0, fork: false };
   }
@@ -81,7 +81,7 @@ export function resolve(s: ShiftState): ShiftState {
   const ready: Phase = { t: 'ready' };
   switch (t) {
     case 'gate': {
-      const inv = board(s).invasions[s.lap];
+      const inv = board(s).invasions[s.lap]!;
       return bump(s, { phase: { t: 'battle', at, kind: 'invasion', enemies: inv.enemies, seed: `${s.shiftId}:inv:${s.lap}:${s.seq}` } }, `Invasion: ${inv.id}`);
     }
     case 'treasure': {
@@ -104,15 +104,15 @@ export function resolve(s: ShiftState): ShiftState {
     case 'mutation': {
       const pool = MUTATIONS.filter(m => !s.mutations.includes(m));
       if (pool.length < 1) return bump(s, { phase: ready }, 'No new mutations');
-      const [i, r1] = int(rng, pool.length); const a = pool[i]; const rest = pool.filter(m => m !== a);
+      const [i, r1] = int(rng, pool.length); const a = pool[i]!; const rest = pool.filter(m => m !== a);
       let opts: MutationId[] = [a]; rng = r1;
-      if (rest.length) { const [j, r2] = int(rng, rest.length); opts = [a, rest[j]]; rng = r2; }
+      if (rest.length) { const [j, r2] = int(rng, rest.length); opts = [a, rest[j]!]; rng = r2; }
       return bump(s, { rng, phase: { t: 'offer', at, offer: { kind: 'mutation', options: opts } } }, 'Mutation offered');
     }
     case 'camp': {
       const [i, r1] = int(rng, TEMP_POOL.length); rng = r1;
       const temps = s.crew.filter(c => c.temp).length;
-      const offer: Offer = { kind: 'camp', options: temps < TUNING.maxTemps ? ['recruit', 'rest'] : ['rest'], recruit: TEMP_POOL[i] };
+      const offer: Offer = { kind: 'camp', options: temps < TUNING.maxTemps ? ['recruit', 'rest'] : ['rest'], recruit: TEMP_POOL[i]! };
       return bump(s, { rng, phase: { t: 'offer', at, offer } }, 'Camp');
     }
     default: return bump(s, { phase: ready });
@@ -125,7 +125,7 @@ export function pick(s: ShiftState, i: number): ShiftState {
   if (o.kind === 'mutation') { const m = o.options[i]; if (!m) return s; return bump(s, { phase: ready, mutations: [...s.mutations, m] }, `Mutation: ${m}`); }
   const c = o.options[i]; if (!c) return s;
   if (c === 'rest') return bump(s, { phase: ready, crew: heal(s.crew, TUNING.restPct, true) }, 'Rested');
-  const lvl = Math.max(1, s.crew[0].level); const maxHp = 60 + lvl * 12;
+  const lvl = Math.max(1, s.crew[0]?.level ?? 1); const maxHp = 60 + lvl * 12;
   return bump(s, { phase: ready, crew: [...s.crew, { id: `temp-${s.seq}`, kind: o.recruit, level: lvl, maxHp, hp: maxHp, energy: 0, temp: true }] }, `Recruited ${o.recruit} for this shift`);
 }
 
@@ -157,4 +157,4 @@ export function fight(s: ShiftState, combat: CombatPort): ShiftState {
 export function nextLapChanges(s: ShiftState) { return board(s).lapChanges[s.lap] ?? []; }
 export function nextInvasion(s: ShiftState) { return board(s).invasions[Math.min(s.lap, board(s).laps - 1)]; }
 /** Steps from the current node to the gate along first branches (for "N to gate"). */
-export function stepsToGate(s: ShiftState): number { const b = board(s); const m = nodeMap(b); let cur = s.at, n = 0; do { cur = m.get(cur)!.next[0]; n++; } while (cur !== b.gate && n < 200); return n; }
+export function stepsToGate(s: ShiftState): number { const b = board(s); const m = nodeMap(b); let cur = s.at, n = 0; do { cur = m.get(cur)!.next[0]!; n++; } while (cur !== b.gate && n < 200); return n; }

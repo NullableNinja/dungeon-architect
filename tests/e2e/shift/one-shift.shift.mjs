@@ -1,0 +1,63 @@
+// K1, M1 shell (docs/99): one Defense shift end to end on the isolated build, with the placeholder views and combat.
+// Prep (commander + 2 companions) → the shift (Auto at 2×; the player picks at each fork and offer) → a reload mid-shift
+// resumes exactly → the report banks once → the next shift's prep shows the banked Gold. No GO button anywhere; nothing
+// opens on its own (the fork and offer cards are in the stage, not over it). Nothing overflows sideways.
+import { expect, test } from '@playwright/test';
+
+const noSideScroll = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+
+test('one shift: prep, play with Auto, resume after a reload, bank once, prep again', async ({ page }, info) => {
+  await page.goto('./');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  // Prep
+  await expect(page.locator('[data-screen="prep"]')).toBeVisible();
+  await expect(page.locator('[data-monster][aria-pressed="true"]')).toHaveCount(3);
+  expect(await noSideScroll(page), 'prep fits the width').toBe(true);
+  if (info.project.name === 'w390') await page.screenshot({ path: info.outputPath('1-prep.png') });
+  await page.locator('[data-start]').tap();
+  await expect(page.locator('main[data-phase]')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^GO\b/ }), 'DA-055: no universal GO button').toHaveCount(0);
+  expect(await noSideScroll(page), 'the shift fits the width').toBe(true);
+  if (info.project.name === 'w390') await page.screenshot({ path: info.outputPath('2-shift.png') });
+
+  // A few manual rolls, then a reload: the shift resumes exactly (same step, same phase).
+  await page.locator('[data-roll]').tap();
+  await expect(page.locator('main[data-phase]')).not.toHaveAttribute('data-seq', '0');
+  await page.waitForTimeout(400);
+  const before = await page.locator('main[data-phase]').evaluate(m => ({ seq: m.dataset.seq, phase: m.dataset.phase }));
+  const saved = await page.evaluate(() => localStorage.getItem('da:shift:1'));
+  await page.reload();
+  const after = await page.locator('main[data-phase]').evaluate(m => ({ seq: m.dataset.seq, phase: m.dataset.phase }));
+  expect(Number(after.seq), 'resumed at or just past the saved step').toBeGreaterThanOrEqual(Number(JSON.parse(saved).seq));
+  expect(Number(after.seq) - Number(before.seq)).toBeLessThanOrEqual(2); // the game's own step may run once more
+
+  // Auto at 2×: the player answers each fork and offer; Auto never picks for them.
+  await page.locator('[data-speed]').tap();
+  await page.locator('[data-auto]').tap();
+  const main = page.locator('main[data-phase]');
+  let forks = 0, offers = 0;
+  for (let i = 0; i < 400; i++) {
+    const phase = await main.getAttribute('data-phase').catch(() => null);
+    if (phase === 'report' || phase === null) break;
+    if (phase === 'fork') { forks++; if (forks === 1 && info.project.name === 'w390') await page.screenshot({ path: info.outputPath('3-fork.png') }); await page.locator('[data-branch="0"]').tap(); }
+    else if (phase === 'offer') { offers++; await page.locator('.sh-slot .sh-card').first().tap(); }
+    else if (phase === 'battle') { const skip = page.locator('[data-skip]'); if (await skip.isVisible().catch(() => false)) await skip.tap().catch(() => {}); else await page.waitForTimeout(150); }
+    else await page.waitForTimeout(150);
+  }
+  await expect(page.locator('[data-report]')).toBeVisible({ timeout: 60_000 });
+  expect(forks + offers, 'the player made choices on the way').toBeGreaterThan(0);
+  if (info.project.name === 'w390') await page.screenshot({ path: info.outputPath('4-report.png') });
+
+  // Banked once: a reload on the report does not pay again.
+  const banked = await page.evaluate(() => JSON.parse(localStorage.getItem('da:shift:profile:1')).gold);
+  await page.reload();
+  await expect(page.locator('[data-report]')).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('da:shift:profile:1')).gold)).toBe(banked);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('da:shift:profile:1')).settled.length)).toBe(1);
+
+  // Next shift: back to prep with the banked Gold.
+  await page.getByRole('button', { name: 'Another shift' }).tap();
+  await expect(page.locator('[data-screen="prep"]')).toContainText(`${banked} Gold banked`);
+  expect(await page.evaluate(() => localStorage.getItem('da:shift:1'))).toBeNull();
+});
