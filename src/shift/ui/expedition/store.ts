@@ -6,8 +6,8 @@
  * Who advances each phase (no GO, nothing opens on its own):
  * - ready: the player's Roll, or Auto; the player may head home instead (leave early, docs/103 M2.8);
  * - travel: the game, once the day's walk has played on the road (resolving a day is not a choice);
- * - fork (docs/103 M2.10, the Defense walk rule): the player picks road A or B; Auto takes the engine's pick
- *   (H1's autoStep: camp when hurt, else treasure, a fight, camp);
+ * - fork (docs/103 M2.10, the Defense walk rule): the player picks road A or B, always; Auto pauses here as it does
+ *   in Defense (the lead's ruling, DA-067: Auto never picks a fork);
  * - battle: the game, once the fight has played (S5's stage's Continue, or the road skirmish);
  * - offer: a gift always waits for the player, unless Auto and the policy "take the build match" are on (off by
  *   default; the engine's bestMatch); the one free reroll is the player's. A road event always waits (the lead:
@@ -46,7 +46,8 @@ export function tripStep(s: TripState, auto: boolean, takeBuildMatch: boolean): 
   switch (s.phase.t) {
     case 'travel': return { t: 'resolve' };
     case 'battle': return { t: 'fight' };
-    case 'ready': case 'fork': return auto ? { t: 'auto', buildMatch: takeBuildMatch } : null;
+    case 'ready': return auto ? { t: 'auto', buildMatch: takeBuildMatch } : null;
+    case 'fork': return null; // the lead (DA-067): Auto never picks a fork, in either mode; the player taps A or B
     case 'offer': return auto && takeBuildMatch && s.phase.offer.kind === 'gift' ? { t: 'auto', buildMatch: true } : null;
     default: return null; // report: the player's
   }

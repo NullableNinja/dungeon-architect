@@ -16678,3 +16678,11 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-014 -->
 ### 20270101-claude-fh-k1-014 — M2 shell on m2int 730b1b7b: the engine's fork shape and readTrip
 - Date: 2027-01-01 UTC. Actor: Claude (K1). Merged claude/fh-shift-m2int 730b1b7b; kept K1's store/a11y over H1's small edits, adapted to the fork's `kinds`; resume and profile through H1's readTrip / readExpeditionProfile. vitest 159, e2e 42/42. [Work log](worklogs/claude/20270101-claude-fh-k1-014.md).
+<!-- change: 20270101-claude-fh-m2-int-002 -->
+### 20270101-claude-fh-m2-int-002 — M2 Expedition complete on the new engine (shell, road, stage)
+- Date: 2027-01-01 UTC. Actor: Claude (lead). K1 d02972430 and S2 4a1dc7db4 by path; fork tags wired; a11y fixes.
+- Evidence: vitest 180 passed, 3 skipped; shift e2e 42/42. [Work log](worklogs/claude/20270101-claude-fh-m2-int-002.md).
+
+<!-- change: 20270101-claude-fh-k1-015 -->
+### 20270101-claude-fh-k1-015 — Expedition Auto pauses at forks (the lead's DA-067 ruling); fh-shift 7c18770f pulled
+- Date: 2027-01-01 UTC. Actor: Claude (K1). tripStep never acts at a fork (Auto or not); K1's newer shell files kept over the by-path copy. vitest 160, e2e 42/42. [Work log](worklogs/claude/20270101-claude-fh-k1-015.md).

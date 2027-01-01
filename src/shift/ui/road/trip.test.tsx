@@ -63,6 +63,11 @@ describe('the trip as the scene draws it', () => {
     const b = roadSceneOf(choose(s, 1));
     expect(b.phase).toMatchObject({ t: 'travel', path: [stopOn(FORK, 'b1'), stopOn(FORK, 'b2')] });
   });
+  it('the fork shape of fh-h1-016 (at, stepsLeft, landing ids, pathA, kinds) reads the same', () => {
+    const s = { ...trip(FORK), phase: { t: 'fork', day: FORK, roll: 2, at: 'start', stepsLeft: 2, landings: ['a2', 'b2'], pathA: [[], ['a1', 'a2'], ['b1', 'b2']], kinds: ['battle', 'camp'] } } as unknown as TripState;
+    const sc = roadSceneOf(s);
+    expect(sc.phase).toEqual({ t: 'fork', day: FORK, roll: 2, at: stopOn(FORK, 'start'), stepsLeft: 2, landings: [stopOn(FORK, 'a2'), stopOn(FORK, 'b2')], pathA: [[], [stopOn(FORK, 'a1'), stopOn(FORK, 'a2')], [stopOn(FORK, 'b1'), stopOn(FORK, 'b2')]] });
+  });
   it('after the walk (an offer or a fight), the traveler stays on the landing the scene was told', () => {
     const s = { ...trip(ROLLED), phase: { t: 'battle' as const, day: ROLLED, kind: 'battle' as const, foes: [], seed: 'x' } };
     expect(roadSceneOf(s, { landing: stopOn(ROLLED, 'a3') }).at).toBe(stopOn(ROLLED, 'a3'));
