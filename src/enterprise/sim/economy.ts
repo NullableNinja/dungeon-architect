@@ -8,17 +8,24 @@
  * Everything here is Enterprise Revenue. Nothing reads or writes Gold, combat or any other mode.
  */
 
-/** One business in the M3 district. Prices and payouts are in Revenue; `cycle` is seconds per batch at level 1. */
+/**
+ * Enterprise Revenue. A plain number (a double) for now; the lead (2027-01-01) keeps doubles for M3, so every amount is
+ * typed `Revenue` and every display goes through `formatRevenue`, and a big-number type can drop in later at one place.
+ */
+export type Revenue = number;
+
+/** One business in the M3 district, by role-based id (`biz1` … `biz12`). Prices and payouts are in Revenue; `cycle` is
+ *  seconds per batch at level 1. Display names live in PROVISIONAL_NAMES. */
 export interface BusinessDef {
-  id: string; name: string;
+  id: string;
   /** Price of the first level (opening the business). */
-  base: number;
+  base: Revenue;
   /** Revenue per batch per level, before milestones, the partner link and investors. */
-  payout: number;
+  payout: Revenue;
   /** Seconds per batch before milestone speed-ups. */
   cycle: number;
   /** One-time price of its supervisor (runs every batch by itself, online and offline). */
-  supervisor: number;
+  supervisor: Revenue;
   /** The business whose being open adds the partner bonus to this one (DA-051's optional supply link). */
   partner: string;
 }
@@ -39,14 +46,18 @@ export const ENTERPRISE = {
   /** The highest level a business can reach (a safeguard; prices pass 1e60 long before). */
   maxLevel: 1000,
   businesses: [
-    { id: 'slime', name: 'Slime Farm', base: 4, payout: 1, cycle: 2, supervisor: 60, partner: 'grove' },
-    { id: 'grove', name: 'Mushroom Grove', base: 60, payout: 16, cycle: 4, supervisor: 900, partner: 'distillery' },
-    { id: 'distillery', name: 'Potion Distillery', base: 1_200, payout: 240, cycle: 8, supervisor: 15_000, partner: 'slime' },
-    { id: 'mimic', name: 'Mimic Workshop', base: 30_000, payout: 4_500, cycle: 12, supervisor: 400_000, partner: 'mine' },
-    { id: 'mine', name: 'Goblin Mine', base: 900_000, payout: 100_000, cycle: 18, supervisor: 12_000_000, partner: 'foundry' },
-    { id: 'foundry', name: 'Infernal Foundry', base: 36_000_000, payout: 3_000_000, cycle: 30, supervisor: 500_000_000, partner: 'mimic' },
-    { id: 'traps', name: 'Trap Works', base: 1.5e9, payout: 9e7, cycle: 45, supervisor: 2.5e10, partner: 'foundry' },
-    { id: 'bank', name: 'Dragon Bank', base: 7e10, payout: 3e9, cycle: 60, supervisor: 1.2e12, partner: 'traps' },
+    { id: 'biz1', base: 4, payout: 1, cycle: 2, supervisor: 60, partner: 'biz2' },
+    { id: 'biz2', base: 60, payout: 16, cycle: 4, supervisor: 900, partner: 'biz3' },
+    { id: 'biz3', base: 1_200, payout: 240, cycle: 8, supervisor: 15_000, partner: 'biz1' },
+    { id: 'biz4', base: 30_000, payout: 4_500, cycle: 12, supervisor: 400_000, partner: 'biz5' },
+    { id: 'biz5', base: 900_000, payout: 100_000, cycle: 18, supervisor: 12_000_000, partner: 'biz6' },
+    { id: 'biz6', base: 36_000_000, payout: 3_000_000, cycle: 30, supervisor: 500_000_000, partner: 'biz4' },
+    { id: 'biz7', base: 1.5e9, payout: 9e7, cycle: 45, supervisor: 2.5e10, partner: 'biz6' },
+    { id: 'biz8', base: 7e10, payout: 3e9, cycle: 60, supervisor: 1.2e12, partner: 'biz7' },
+    { id: 'biz9', base: 3.5e12, payout: 1.2e11, cycle: 75, supervisor: 6e13, partner: 'biz10' },
+    { id: 'biz10', base: 1.8e14, payout: 5e12, cycle: 90, supervisor: 3e15, partner: 'biz11' },
+    { id: 'biz11', base: 9e15, payout: 2e14, cycle: 120, supervisor: 1.5e17, partner: 'biz12' },
+    { id: 'biz12', base: 4.5e17, payout: 8e15, cycle: 150, supervisor: 7.5e18, partner: 'biz9' },
   ] as BusinessDef[],
   /** Offline: supervised businesses earn their full rate for up to this many hours away; manual ones finish one batch. */
   offlineCapHours: 8,
@@ -60,9 +71,23 @@ export const ENTERPRISE = {
   investorScale: 1,
   investorPower: 0.5,
   investorPct: 10,
-  /** Later offers scale with the multiplier already held (PoC rule): the threshold is investorAt × multiplier^offerScale. */
-  offerScale: 0.5,
+  /**
+   * Later offers scale with the multiplier already held (PoC rule): the threshold is investorAt × multiplier^offerScale.
+   * 2 keeps runs above ~20 min through run 8 with 12 businesses (the lead, 2027-01-01), until M7's regions.
+   */
+  offerScale: 2,
 };
+
+/**
+ * Display names: PROVISIONAL (the lead, 2027-01-01). They are the PoC's names (codex/poc-four-modes-1230), kept only so
+ * tables read; the design owns the final names. Ids are role-based and never change with a name.
+ */
+export const PROVISIONAL_NAMES: Record<string, string> = {
+  biz1: 'Slime Farm', biz2: 'Mushroom Grove', biz3: 'Potion Distillery', biz4: 'Mimic Workshop',
+  biz5: 'Goblin Mine', biz6: 'Infernal Foundry', biz7: 'Trap Works', biz8: 'Dragon Bank',
+  biz9: 'Haunted Lumber', biz10: 'Screaming Tavern', biz11: 'Enchantment Emporium', biz12: 'Portal Freight',
+};
+export const businessName = (id: string): string => PROVISIONAL_NAMES[id] ?? id;
 
 export interface BusinessState { level: number; auto: boolean; running: boolean; progress: number }
 /** The Enterprise slice. Nothing else in the company is touched by a restart (DA-060). */
@@ -136,7 +161,7 @@ export function buyLevels(s0: EnterpriseState, id: string, n: number): Result {
   if (!op || !Number.isInteger(n) || n < 1) return { ok: false, reason: 'Invalid purchase.' };
   if (op.level + n > ENTERPRISE.maxLevel) return { ok: false, reason: 'Maximum level reached.' };
   const price = levelsPrice(id, op.level, op.level + n);
-  if (s0.cash < price) return { ok: false, reason: `Need ${price - s0.cash} more Revenue.` };
+  if (s0.cash < price) return { ok: false, reason: `Need ${formatRevenue(price - s0.cash)} more Revenue.` };
   const s = clone(s0), o = s.ops[id]!;
   s.cash -= price;
   o.level += n;
@@ -156,7 +181,7 @@ export function hireSupervisor(s0: EnterpriseState, id: string): Result {
   if (!op || op.level <= 0) return { ok: false, reason: 'Open this business first.' };
   if (op.auto) return { ok: false, reason: 'Already supervised.' };
   const price = def(id).supervisor;
-  if (s0.cash < price) return { ok: false, reason: `Need ${price - s0.cash} more Revenue.` };
+  if (s0.cash < price) return { ok: false, reason: `Need ${formatRevenue(price - s0.cash)} more Revenue.` };
   const s = clone(s0), o = s.ops[id]!;
   s.cash -= price; o.auto = true; o.running = true;
   return { ok: true, state: s };
@@ -223,8 +248,8 @@ export function restartWithInvestors(s: EnterpriseState): Result {
   return { ok: true, state: freshEnterprise({ investors: s.investors + gain, restarts: s.restarts + 1, lifetime: s.lifetime, totalSeconds: s.totalSeconds }) };
 }
 
-/** Compact number for tables (K, M, B, T, Qa, …). */
-export function fmt(x: number): string {
+/** The one Revenue formatter (K, M, B, T, Qa, …): every Revenue display goes through here (a big-number type drops in here). */
+export function formatRevenue(x: Revenue): string {
   if (!Number.isFinite(x)) return '—';
   if (x < 1000) return x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2);
   const sfx = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
