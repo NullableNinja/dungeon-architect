@@ -16034,21 +16034,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date/Actor: 2026-12-28 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261228-claude-v1-q2-089.md).
 
-<!-- change: 20261228-claude-v1-q2-090 -->
-### 20261228-claude-v1-q2-090 — Q2: LONG under the adopted design: 7 files green in both economies; 3 files timed out (full crews ~5× slower), rerunning with longer timeouts
-- Date/Actor: 2026-12-28 UTC, Claude (Q2).
-- [Work log](worklogs/claude/20261228-claude-v1-q2-090.md).
-
-<!-- change: 20261228-claude-v1-q2-091 -->
-### 20261228-claude-v1-q2-091 — Q2: sim speed fix for full crews: O(n²) loops removed (gear hand-out, career effects, junk sell, station, unchanged posts skipped); byte-identical drives; best-forward −43%, roaming −25%
-- Date/Actor: 2026-12-28 UTC, Claude (Q2).
-- [Work log](worklogs/claude/20261228-claude-v1-q2-091.md).
-
-<!-- change: 20261228-claude-v1-q2-092 -->
-### 20261228-claude-v1-q2-092 — Q2: seatPosts skips unchanged posts (65564051, behaviour-identical); ledger record for that commit, which the guard failed (pipe hid the exit code)
-- Date/Actor: 2026-12-28 UTC, Claude (Q2).
-- [Work log](worklogs/claude/20261228-claude-v1-q2-092.md).
-
 <!-- change: 20261228-claude-v1-s2-070 -->
 ### 20261228-claude-v1-s2-070 — S2 (Q3's calm-gate rerun residuals): Red Tape tags kept clear of the Whole-board button; identical tags say "one more" / "one less"; Keep checked present; I1's board-spec load flakes hardened
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's order (Q3's residuals first). [Work log](worklogs/claude/20261228-claude-v1-s2-070.md).
@@ -16118,3 +16103,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-k1-086 -->
 ### 20261228-claude-v1-k1-086 — The toast waits while a raid choice is open (calm cards and prompt, classic build site): nothing transient over the choice targets (docs/96)
 - Date: 2026-12-28 UTC. Actor: Claude (K1), S7's report. Toast.tsx's hold list adds `[data-calm-cards]`, `[data-raid-prompt]` and `.v61-build`. k1-toast-lane 4/4; k1-raid-toast preview 12/12, live 9/9; vitest 4656 passed, 0 failed. [Work log](worklogs/claude/20261228-claude-v1-k1-086.md).
+<!-- change: 20270101-claude-fh-k1-001 -->
+### 20270101-claude-fh-k1-001 — M1 shell (docs/99): shift.html isolated build, store over the engine (save every step, resume, bank once), prep, Test Lab, placeholder views
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/*`, `shift.html`, `vite.shift.config.ts` (dist-shift/, publicDir off, index.html), shell.test (10) and e2e at 320/390/430 (3/3). vitest 4671 passed, 0 failed. The engine's tsc errors are reported to the lead. [Work log](worklogs/claude/20270101-claude-fh-k1-001.md).
