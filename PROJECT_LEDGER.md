@@ -16531,3 +16531,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-v1-q2-101 — Q2: M3 Enterprise with the lead's decisions: 12 businesses (biz1–biz12, provisional names), one Revenue formatter, offerScale 2; runs 73→61→54→48→45→32→26→23 min
 - Date/Actor: 2027-01-01 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20270101-claude-v1-q2-101.md).
+<!-- change: 20270101-claude-fh-k1-010 -->
+### 20270101-claude-fh-k1-010 — shift art list: the Expedition's travelers and road monsters (S5's trip stage)
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `shiftArt.test.tsx` adds RECRUITS' hero looks and every DESTINATIONS pool and guardian; 454 files; dist-shift 8.7 MB (guard 10 MB). [Work log](worklogs/claude/20270101-claude-fh-k1-010.md).

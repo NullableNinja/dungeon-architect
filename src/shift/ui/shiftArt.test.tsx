@@ -2,6 +2,7 @@
 // K1, M1 hosting (docs/101): the art the shift can show, and nothing else, goes into its build.
 // This test renders every picture the shift can put on screen:
 // - every crew or recruit kind and every raid or invasion hero, in every look of its pool and both poses;
+// - the Expedition's travelers (RECRUITS) and every road's monsters and guardians (DESTINATIONS), likewise;
 // - the board on every lap, with each raid skirmish;
 // - the battle stage's backdrop.
 // It then lists the image files those renders name. The list is committed as shiftArt.json; vite.shift.config.ts
@@ -21,6 +22,8 @@ import { newShift } from '../engine/shift';
 import { Board } from './board/Board';
 import { STARTERS } from './roster';
 import { RAIDERS, TEMP_POOL } from '../engine/shift';
+import { DESTINATIONS } from '../../expedition/engine/content';
+import { RECRUITS } from './expedition/travelers';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const LIST = 'src/shift/ui/shiftArt.json'; // vitest runs from the repo root
@@ -38,8 +41,10 @@ function namedFiles(el: ReactElement): string[] {
 function shiftArt(): string[] {
   const out = new Set<string>();
   const add = (files: string[]) => files.forEach(f => out.add(f.replace(/\?.*$/, '').replace(/^\/src\//, 'src/')));
-  const monsters = [...new Set([...STARTERS.map(s => s.kind), ...TEMP_POOL])] as MonsterId[];
-  const heroes = [...new Set([...RAIDERS, ...Object.values(BOARDS).flatMap(b => b.invasions.flatMap(i => i.enemies.map(e => e.kind)))])] as ClassId[];
+  // Defense: the crew and camp recruits. Expedition (M2): every road's monsters and guardians (S5's trip stage).
+  const monsters = [...new Set([...STARTERS.map(s => s.kind), ...TEMP_POOL, ...Object.values(DESTINATIONS).flatMap(d => [...d.pools.flat(), ...d.bosses])])] as MonsterId[];
+  // Defense: raiders and invasion heroes. Expedition: every recruit who can travel (the traveler's puppet).
+  const heroes = [...new Set([...RAIDERS, ...Object.values(BOARDS).flatMap(b => b.invasions.flatMap(i => i.enemies.map(e => e.kind))), ...RECRUITS.map(r => r.classId)])] as ClassId[];
   for (const pose of ['idle', 'action'] as const) {
     for (const m of monsters) for (const look of [undefined, ...(MONSTER_LOOKS[m] ?? [])]) add(namedFiles(<MonsterSprite type={m} look={look} pose={pose} />));
     for (const c of heroes) for (const look of [undefined, ...(APPEARANCES[c] ?? [])]) add(namedFiles(<CharacterSprite classId={c} look={look} pose={pose} />));
