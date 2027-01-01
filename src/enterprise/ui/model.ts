@@ -5,7 +5,7 @@
  */
 import { v05File } from '../../v04/ui/artFiles';
 import { ENTERPRISE, batchPay, businessIds, businessName, buyLevels, cycleAt, def, hireSupervisor, investorMult, investorOffer, levelsPrice, maxAffordable,
-  restartWithInvestors, runRate, startBatch, autoRate, type EnterpriseState } from '../sim/economy';
+  restartWithInvestors, runRate, settleAway, startBatch, autoRate, type EnterpriseState } from '../sim/economy';
 
 export type BuyMode = 1 | 10 | 'max';
 export interface BusinessView {
@@ -86,4 +86,37 @@ export function simActions(get: () => EnterpriseState, set: (s: EnterpriseState)
     hire: id => apply(hireSupervisor(get(), id)),
     restart: () => apply(restartWithInvestors(get())),
   };
+}
+
+/** What the Welcome-back sheet shows: the time away, what counted (capped), and who earned what. */
+export interface AwayView {
+  awaySeconds: number; countedSeconds: number; capped: boolean; capHours: number; earned: number;
+  /** Supervised businesses (their rate × the counted time) and manual batches that finished once. */
+  lines: { id: string; name: string; earned: number; how: 'supervised' | 'finished' }[];
+}
+/**
+ * Settle time away over Q2's model (the stub) and describe it. The lines add up to exactly what `settleAway` paid: the
+ * supervised businesses at their rate × counted time × offlineRate, and each manual batch that was running and finished.
+ */
+export function awayFromSim(s0: EnterpriseState, secondsAway: number): { state: EnterpriseState; view: AwayView } {
+  const r = settleAway(s0, secondsAway);
+  const lines: AwayView['lines'] = [];
+  for (const id of businessIds()) {
+    const o = s0.ops[id]!;
+    if (o.level <= 0) continue;
+    if (o.auto) lines.push({ id, name: businessName(id), earned: runRate(s0, id) * r.countedSeconds * ENTERPRISE.offlineRate, how: 'supervised' });
+    else if (o.running && r.countedSeconds >= (1 - o.progress) * cycleAt(id, o.level)) lines.push({ id, name: businessName(id), earned: batchPay(s0, id), how: 'finished' });
+  }
+  return { state: r.state, view: { awaySeconds: secondsAway, countedSeconds: r.countedSeconds, capped: r.capped, capHours: ENTERPRISE.offlineCapHours, earned: r.earned, lines: lines.filter(l => l.earned > 0).sort((a, b) => b.earned - a.earned) } };
+}
+
+/** The milestones and speed-ups a purchase crosses (from → to levels): what the façade's beat announces. */
+export function milestonesCrossed(from: number, to: number): { level: number; text: string }[] {
+  const out: { level: number; text: string }[] = [];
+  const levels = [...new Set([...ENTERPRISE.milestones, ...ENTERPRISE.speedups])].filter(l => l > from && l <= to).sort((a, b) => a - b);
+  for (const l of levels) {
+    const m = ENTERPRISE.milestones.includes(l), sp = ENTERPRISE.speedups.includes(l);
+    out.push({ level: l, text: [m ? `payout ×${ENTERPRISE.milestoneMult}` : '', sp ? 'batches twice as fast' : ''].filter(Boolean).join(' · ') });
+  }
+  return out;
 }

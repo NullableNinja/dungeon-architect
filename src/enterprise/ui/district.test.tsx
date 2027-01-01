@@ -5,7 +5,8 @@ import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { advance, freshEnterprise, investorOffer, levelsPrice, maxAffordable, type EnterpriseState } from '../sim/economy';
-import { District, fromSim, revenue, revenueNum, revenueRate, simActions, type BuyMode } from './index';
+import { District, WelcomeBack, awayFromSim, duration, fromSim, milestonesCrossed, revenue, revenueNum, revenueRate, simActions, type BuyMode } from './index';
+import { buyLevels, hireSupervisor, startBatch } from '../sim/economy';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null, host: HTMLElement;
@@ -101,5 +102,62 @@ describe('the district', () => {
     // Revenue is never shown as Gold: the only mention of Gold is the note that Gold stays through a restart
     expect(host.textContent!.match(/\bGold\b/g)).toHaveLength(1);
     expect(host.querySelector('.en-inv-keep')!.textContent).toMatch(/^Restarting starts the businesses over\. Gold, heroes/);
+  });
+});
+
+describe('polish: welcome back, milestone beats, partners', () => {
+  const must = (r: ReturnType<typeof buyLevels>) => { if (!r.ok) throw new Error(r.reason); return r.state; };
+  function company(): EnterpriseState {
+    let s = { ...freshEnterprise(), cash: 1e6 };
+    s = must(buyLevels(s, 'biz1', 20)); s = must(hireSupervisor(s, 'biz1'));
+    s = must(buyLevels(s, 'biz2', 5)); s = must(startBatch(s, 'biz2'));
+    return s;
+  }
+  it('the milestones a purchase crosses', () => {
+    expect(milestonesCrossed(20, 30)).toEqual([{ level: 25, text: 'payout ×2 · batches twice as fast' }]);
+    expect(milestonesCrossed(30, 60)).toEqual([{ level: 50, text: 'payout ×2' }]);
+    expect(milestonesCrossed(1, 2)).toEqual([]);
+  });
+  it('time away: the lines add up to exactly what the model paid; past 8 h the sheet says what counted', () => {
+    const s = company();
+    const { state, view } = awayFromSim(s, 3 * 3600);
+    expect(view.capped).toBe(false);
+    expect(new Set(view.lines.map(l => `${l.id}:${l.how}`))).toEqual(new Set(['biz1:supervised', 'biz2:finished']));
+    expect(view.lines.reduce((t, l) => t + l.earned, 0)).toBeCloseTo(view.earned, 6);
+    expect(state.cash - s.cash).toBeCloseTo(view.earned, 6);
+    const long = awayFromSim(s, 11.5 * 3600).view;
+    expect(long).toMatchObject({ capped: true, countedSeconds: 8 * 3600, capHours: 8 });
+    expect(duration(11.5 * 3600)).toBe('11 h 30 min');
+    expect(duration(45 * 60)).toBe('45 min');
+    expect(duration(40)).toBe('40 s');
+  });
+  it('the welcome-back sheet: time away, the cap when it applied, the total and who earned it; focus and Escape', () => {
+    const { view } = awayFromSim(company(), 11.5 * 3600);
+    let closed = 0;
+    reactAct(() => { root = createRoot(host); root.render(<WelcomeBack away={view} onClose={() => { closed++; }} />); });
+    const sheet = document.querySelector('[data-welcome-back]')!;
+    expect(sheet.querySelector('.en-away-time')!.textContent).toBe('You were away 11 h 30 min.');
+    expect(sheet.querySelector('[data-capped]')!.textContent).toBe("Supervisors work up to 8 h while you're away, so 8 h counted.");
+    expect(sheet.querySelector('[data-away-total]')!.textContent).toBe(`+${revenueNum(view.earned)} Revenue`);
+    expect(sheet.querySelector('[data-away="biz1"]')!.textContent).toContain('supervised');
+    expect(document.activeElement!.textContent).toBe('Back to the district');
+    reactAct(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+    expect(closed).toBe(1);
+  });
+  it('the partner line: the bonus waits until the partner opens, then says it is on', () => {
+    let last: EnterpriseState | null = null;
+    render({ ...freshEnterprise(), cash: 100 }, n => { last = n; });
+    expect(host.querySelector('[data-biz="biz1"] .en-partner')!.textContent).toBe('+25% payout once Mushroom Grove opens');
+    tap('[data-biz="biz2"] [data-buy]');
+    expect(last!.ops.biz2!.level).toBe(1);
+    expect(host.querySelector('[data-biz="biz1"] [data-partner="on"]')!.textContent).toBe('Partner Mushroom Grove open: +25% payout');
+  });
+  it('buying across level 25 flashes the milestone on that façade', () => {
+    let s = { ...freshEnterprise(), cash: 1e6 };
+    s = must(buyLevels(s, 'biz1', 23)); // level 24
+    render(s);
+    expect(host.querySelector('[data-beat]')).toBeNull();
+    tap('[data-biz="biz1"] [data-buy]');
+    expect(host.querySelector('[data-biz="biz1"] [data-beat]')!.textContent).toBe('Lv 25! payout ×2 · batches twice as fast');
   });
 });
