@@ -16341,3 +16341,32 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-004 -->
 ### 20270101-claude-fh-k1-004 — M1 shell: one HP scale (prep uses production HP)
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `crewFor` and the Test Lab crew take maxHp from `crewMaxHp(kind, level)` (src/shift/combat.ts) instead of 60 + 12 per level. [Work log](worklogs/claude/20270101-claude-fh-k1-004.md).
+
+<!-- change: 20270101-claude-fh-h1-006 -->
+### 20270101-claude-fh-h1-006 — M2 groundwork: the Hero Expedition engine (one traveler, 30 rolls, interacting gifts, job mastery) over production simulateBattle, with a sim report and Tommy's open questions
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's M2 assignment. Engine only, no UI. On claude/v1-h1, after merging claude/fh-shift f90fd1c7, for the lead's cherry-pick. Roles in code, no canon names.
+- Sources: docs/99 §M2; PR #179's docs/foldhaven/DESIGN.md §6 and claude/GAMEPLAY_AND_ECONOMY.md "Hero Expeditions" (DA-004, 005, 027, 031, 035, 039, 041, 062); the PoC's play/hero.js as reference only.
+- src/expedition/engine/ (pure, seeded, serializable, in src/shift's style):
+  - types.ts: TripState, the phases, TripCombatPort.
+  - content.ts: TRIP, MASTERY, 4 JOBS, the `road` DESTINATION with its day table, region pools, bosses, foe level and a scripted day-12 offer; EVENTS.
+  - gifts.ts: 22 GIFTS as data, with effects, prerequisites and synergy tags; `eligible`, `interactsWith`, `drawOffer` (the first option plays with the build), `effectsOf`, `tripValue`.
+  - trip.ts: newTrip, roll (a day counts once), resolve, pick (with `maxHpOf`), fight, leave, dayKind, startingGifts.
+  - save.ts: the isolated keys, ExpeditionProfile, settleTrip (once per trip id), masteryRank.
+- src/expedition/combat.ts: production `simulateBattle` with the traveler as the crew side and monsters as the enemy side.
+  - Gifts become production rules: run skills with cadence, skill upgrades (all, levels, burnStacks), BattleMods and the Merger hooks.
+  - The free resurrection is production's revive, so the same battle continues.
+  - `travelerMaxHp` keeps one HP scale; energy is shift-style and resets to 0 after a revive.
+  - Returns the outcome plus the stage, tagging the gift behind each event it caused.
+  - Tunables in EXPEDITION_COMBAT: foeMult 0.35, levelStride 2, bossMult 1.8, travelerHpMult 3.
+- src/expedition/sim/: `npm run sim:expedition` (package.json) prints clears by job and mastery rank, and the design's day-12 test.
+- docs/100_M2_EXPEDITION_NOTES.md: what is built, the sim, and 13 open questions for Tommy.
+- Sim, 100 seeds, level-1 knight, Auto. Cleared at mastery rank 0 / 3 / 5:
+  - vanguard 45 / 99 / 99%; duelist 40 / 84 / 92%; stormcaller 48 / 95 / 97%; warden 77 / 99 / 99%.
+  - Almost every loss is at the final boss (question 2 in docs/100).
+  - Day 12 (stormcaller, rank 0): Arc Jump clears 44%, Vampiric Grip 60%.
+- Evidence:
+  - vitest src/expedition 17 passed, 1 skipped (the opt-in sim).
+    - Engine: start and mastery gifts, one day per roll, the day table, the mid-offer reload, offers and prerequisites, clear vs loss, determinism, leave, settle once, catalog integrity.
+    - Combat: determinism and sides, the gift→rules mapping, stats, the in-battle resurrection with energy 0, the gift tags, the engine driving the port.
+  - Full vitest 4722 passed, 0 failed; tsc 0.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-006.md).
