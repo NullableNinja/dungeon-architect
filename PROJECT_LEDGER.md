@@ -16519,3 +16519,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-v1-q2-101 — Q2: M3 Enterprise with the lead's decisions: 12 businesses (biz1–biz12, provisional names), one Revenue formatter, offerScale 2; runs 73→61→54→48→45→32→26→23 min
 - Date/Actor: 2027-01-01 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20270101-claude-v1-q2-101.md).
+
+<!-- change: 20270101-claude-v1-q2-102 -->
+### 20270101-claude-v1-q2-102 — Q2: H1 Enterprise engine (7b2ac06d0) reviewed: no drift, report identical; settleAway now = advance over capped time (one offline rule), offlineRate removed
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-102.md).

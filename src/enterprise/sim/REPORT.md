@@ -18,7 +18,7 @@ Q2 · 2027-01-01 (revised with the lead's decisions: the doubling rule, the 8 h 
 | milestones | ×2 payout at 25, 50, 100, then every 50 to 400, then every 100 to 1000 | The big "next goal" jumps |
 | speedups | Batch time halves at 25 and 100 | As the PoC |
 | partnerBonus | +25% while the partner business is open | DA-051's optional supply link, simplified |
-| offline (the lead, approved) | Supervised businesses at 100% for up to 8 h; a manual batch in progress finishes once | Transparent, settled once |
+| offline (the lead, approved) | The online rule (`advance`) for up to 8 h away: supervised businesses run every batch; a manual batch in progress finishes once | One rule online and away (H1's engine settles the same way); settled once |
 | investorAt | 30M Revenue earned this run for the first investor | |
 | investors | floor((earned / (30M × multiplier²))^0.5) | Square-root growth; the threshold rises with the square of the multiplier already held, so later runs shorten gradually (above 20 min through run 8) |
 | investorPct | +10% profits per investor, for good | As the PoC |
@@ -60,7 +60,7 @@ Twelve businesses. Ids are role-based (`biz1` … `biz12`). **Names are provisio
 ## Report
 
 Dungeon Enterprise economy (M3) · business names are PROVISIONAL (PoC names) · active player looks every 3 s · restart when the offer doubles profits
-openingCash 20, growth 1.12, milestones ×2 at 25/50/100/150/200/250…, speed-ups at 25/100, partner +25%, offline 100% up to 8 h, investors: first at 30.0M earned, 1×(earned/(at×mult^2))^0.5, +10% each
+openingCash 20, growth 1.12, milestones ×2 at 25/50/100/150/200/250…, speed-ups at 25/100, partner +25%, offline: the online rule up to 8 h, investors: first at 30.0M earned, 1×(earned/(at×mult^2))^0.5, +10% each
 
 **Runs in a row**
 | Run | Restart at (min) | First offer (min) | Investors gained | Profits before → after | Earned this run | Revenue/s at restart |

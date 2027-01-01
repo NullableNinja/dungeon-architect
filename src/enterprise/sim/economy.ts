@@ -59,9 +59,8 @@ export const ENTERPRISE = {
     { id: 'biz11', base: 9e15, payout: 2e14, cycle: 120, supervisor: 1.5e17, partner: 'biz12' },
     { id: 'biz12', base: 4.5e17, payout: 8e15, cycle: 150, supervisor: 7.5e18, partner: 'biz9' },
   ] as BusinessDef[],
-  /** Offline: supervised businesses earn their full rate for up to this many hours away; manual ones finish one batch. */
+  /** Offline (the lead, approved): the online rule for up to this many hours away; manual businesses finish one batch. */
   offlineCapHours: 8,
-  offlineRate: 1,
   /**
    * Investors (DA-059): the offer counts Revenue earned this run. The first investor comes at `investorAt`; the total a run
    * can attract is floor(investorScale × (earned / investorAt)^investorPower). Each investor adds `investorPct`% to all
@@ -212,24 +211,14 @@ export function advance(s0: EnterpriseState, seconds: number): { state: Enterpri
 }
 
 /**
- * Time away (the app closed): supervised businesses earn `offlineRate` × their rate for up to `offlineCapHours`; a manual
- * batch already running completes once. Settled once; the same rule as online within the cap. Returns the state and the
- * summary a Welcome-back sheet shows.
+ * Time away (the app closed): the same rule as online (`advance`), counting at most `offlineCapHours`. Supervised
+ * businesses run every batch; a manual batch already running completes once. One rule online and away (H1's engine
+ * settles with `advance` too, so the two can't drift). Returns the state and the summary a Welcome-back sheet shows.
  */
-export function settleAway(s0: EnterpriseState, secondsAway: number): { state: EnterpriseState; earned: number; countedSeconds: number; capped: boolean } {
+export function settleAway(s0: EnterpriseState, secondsAway: number): { state: EnterpriseState; earned: Revenue; countedSeconds: number; capped: boolean } {
   const cap = ENTERPRISE.offlineCapHours * 3600, counted = Math.max(0, Math.min(secondsAway, cap));
-  let s = clone(s0), earned = 0;
-  // Manual batches in progress finish once; supervised ones run for the counted time at the offline rate.
-  for (const id of businessIds()) {
-    const o = s.ops[id]!;
-    if (o.running && !o.auto && o.level > 0 && counted >= (1 - o.progress) * cycleAt(id, o.level)) {
-      earned += batchPay(s, id); o.running = false; o.progress = 0;
-    }
-  }
-  const auto = autoRate(s) * counted * ENTERPRISE.offlineRate;
-  earned += auto;
-  s = { ...s, cash: s.cash + earned, earned: s.earned + earned, lifetime: s.lifetime + earned };
-  return { state: s, earned, countedSeconds: counted, capped: secondsAway > cap };
+  const { state, earned } = advance(s0, counted);
+  return { state, earned, countedSeconds: counted, capped: secondsAway > cap };
 }
 
 /** The investor offer now: how many new investors, and the multiplier before and after. */

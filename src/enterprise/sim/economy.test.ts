@@ -58,9 +58,11 @@ describe('Enterprise economy: the model', () => {
     s = (buyLevels(s, 'biz2', 10) as { state: EnterpriseState }).state; s = (startBatch(s, 'biz2') as { state: EnterpriseState }).state;
     const cap = ENTERPRISE.offlineCapHours * 3600;
     const a = settleAway(s, 3600), b = settleAway(s, cap * 3);
-    expect(a.earned).toBeCloseTo(autoRate(s) * 3600 + batchPay(s, 'biz2'), 3);
+    // One rule online and away: exactly `advance` over the counted time (whole batches), so within one batch of rate × time.
+    expect(a.earned).toBe(advance(s, 3600).earned);
+    expect(Math.abs(a.earned - (autoRate(s) * 3600 + batchPay(s, 'biz2')))).toBeLessThanOrEqual(batchPay(s, 'biz1'));
     expect(b.capped).toBe(true); expect(b.countedSeconds).toBe(cap);
-    expect(b.earned).toBeCloseTo(autoRate(s) * cap + batchPay(s, 'biz2'), 3);
+    expect(b.earned).toBe(advance(s, cap).earned);
     expect(settleAway(a.state, 0).earned).toBe(0);
   });
   it('investors: none before the first threshold, the offer never shrinks as earnings grow, spending never lowers it', () => {
