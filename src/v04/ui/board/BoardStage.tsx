@@ -179,7 +179,10 @@ export function project(c: Camera, wx: number, wy: number): { x: number; y: numb
   return { x: c.cx + u * k, y: c.cy + v * Math.cos(t) * k, k, z };
 }
 /** The CSS that puts the plane under camera `c` (the same matrix `project` applies). */
-export const planeTransform = (c: Camera) => `translate(${r2(c.cx)}px, ${r2(c.cy)}px) rotateX(${c.tilt}deg) scale(${r3(c.zoom)}) translate(${r2(-c.tx)}px, ${r2(-c.ty)}px)`;
+// S2 s2-086 (Q3: a near-row stop's centre hit-tested to the stage, the stop not in elementsFromPoint at all): the
+// perspective is the plane's own (about its camera point, as `project` has it), not the stage's. A stage with
+// `perspective` put the plane and the flat overlay in one 3D hit-test, where the floor's near rows stood in front.
+export const planeTransform = (c: Camera) => `translate(${r2(c.cx)}px, ${r2(c.cy)}px) perspective(${c.persp}px) rotateX(${c.tilt}deg) scale(${r3(c.zoom)}) translate(${r2(-c.tx)}px, ${r2(-c.ty)}px)`;
 const r2 = (x: number) => Math.round(x * 100) / 100, r3 = (x: number) => Math.round(x * 1000) / 1000;
 /** Every stop is at least this big as a tap target (px), whatever the perspective does to its slab. */
 export const TAP_MIN = 48;
@@ -941,7 +944,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       <svg viewBox="0 0 24 24" aria-hidden="true" className="ds-i">{overview ? <><circle cx="12" cy="12" r="3.2" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3" /></> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg>
       <span className="a11y-sr">Whole board</span>
     </button>}
-    <div className={`bs-stage v5-plan-stage bs-${family}`} ref={box} data-lean={lean || undefined} data-choosing={onChoice && choices?.length ? '' : undefined} data-moving={moving ? '' : undefined} style={{ perspective: `${F.persp}px`, perspectiveOrigin: `${view.w / 2}px ${view.h * F.anchorY}px`,
+    <div className={`bs-stage v5-plan-stage bs-${family}`} ref={box} data-lean={lean || undefined} data-choosing={onChoice && choices?.length ? '' : undefined} data-moving={moving ? '' : undefined} style={{
       ...(art ? { background: `radial-gradient(120% 78% at 50% ${family === 'run' ? 85 : 78}%, ${art.sky.hi}, ${art.sky.lo} 74%)`, ['--bs-lip' as string]: art.sky.lip } : {}) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {planeEl}

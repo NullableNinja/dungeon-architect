@@ -16276,3 +16276,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-v1-s2-085 -->
 ### 20270101-claude-v1-s2-085 — S2 (Q3's rerun on 60418b05d): in the raid the tilted floor takes no taps (its near rows stand in front of the overlay in 3D); raid plates take no taps while the board moves, and get them back once it is still
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). A standalone fix for I1. [Work log](worklogs/claude/20270101-claude-v1-s2-085.md).
+
+<!-- change: 20270101-claude-v1-s2-086 -->
+### 20270101-claude-v1-s2-086 — S2 (Q3's dump on 1bf9df229): the board's perspective is the floor plane's own, not the stage's, so a near-row stop's centre hit-tests to the stop and not to the stage
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). A standalone fix for I1, to take after s2-085. [Work log](worklogs/claude/20270101-claude-v1-s2-086.md).
