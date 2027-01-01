@@ -15,8 +15,8 @@ describe('the trip status line', () => {
     expect(tripAnnouncement(at({ t: 'offer', day: 2, offer: { kind: 'gift', options: ['arc_jump', 'frost'] } }))).toBe('Shrine: choose a gift: Arc Jump and Ice Shard.');
     expect(tripAnnouncement(at({ t: 'offer', day: 8, offer: { kind: 'event', id: 'lunch', options: ['feast', 'share'] } }))).toBe('A traveller shares their lunch: Eat well and Trade stories.');
     expect(tripAnnouncement(at({ t: 'battle', day: 10, kind: 'boss', foes: [{ kind: 'ogre_bouncer', level: 6, boss: true }], seed: 'x' }))).toMatch(/^Guardian: Ogre/);
-    expect(tripAnnouncement(at({ t: 'fork', day: 3, roll: 5, at: 'r0', stepsLeft: 1, landings: ['a1', 'b1'], pathA: [[], ['a1'], ['b1']], kinds: ['treasure', 'camp'] }, { day: 3 }))).toBe('Day 3: rolled 5, the road forks. Choose road A, Treasure, or B, Camp.');
-    expect(tripAnnouncement(at({ t: 'report', result: 'clear' }, { day: 30, earned: { gold: 500, xp: 20, finds: [], gear: [{ id: 'g', from: 'road:boss0', trip: 't', day: 30 }] } }))).toBe('Trip cleared on day 30. 500 Gold and 20 mastery XP banked, and 1 gear for the Blacksmith.');
+    expect(tripAnnouncement(at({ t: 'fork', day: 3, roll: 5, at: 'start', stepsLeft: 5, landings: ['a5', 'b5'], pathA: [['a1'], ['b1']], kinds: ['treasure', 'camp'] }, { day: 3 }))).toBe('Day 3: rolled 5, the road forks. Choose road A, Treasure, or B, Camp.');
+    expect(tripAnnouncement(at({ t: 'report', result: 'clear' }, { day: 30, earned: { gold: 500, xp: 20, finds: [], gear: [{ id: 'g', from: 'road:boss0', trip: 't', day: 10 }] } }))).toBe('Trip cleared on day 30. 500 Gold and 20 mastery XP banked, and 1 gear for the Blacksmith.');
     expect(tripAnnouncement(at({ t: 'report', result: 'leave' }, { day: 6, earned: { gold: 44, xp: 2, finds: [], gear: [] } }))).toBe('Home early on day 6. 44 Gold and 2 mastery XP banked.');
   });
   it('after a day, says what happened and the HP', () => {
