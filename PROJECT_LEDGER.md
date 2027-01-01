@@ -16571,3 +16571,18 @@ Each commit must include at least one new change marker. Include date/time with 
   - `EXPEDITION_SIM=1 EXPEDITION_SIM_SEEDS=200`;
   - full vitest: 4782 passed, 0 failed.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-014.md).
+
+<!-- change: 20270101-claude-fh-s5-008 -->
+### 20270101-claude-fh-s5-008 — S5, M3 (placeholder-first): the Enterprise district as the interface, over a typed view and Q2's model
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest 135 passed, 3 skipped; 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-s5-008.md).
+
+
+<!-- change: 20270101-claude-fh-s5-009 -->
+### 20270101-claude-fh-s5-009 — S5: M2 stage, cards and report on H1's M2 engine (ultimate beat, typed gear, reroll); M3 district on Q2's 12 businesses and formatRevenue
+- Date: 2027-01-01 UTC. Actor: Claude (S5). No type errors in my files; my suites 81 passed, 2 skipped (K1's 2 and S2's 1 failures reported). [Work log](worklogs/claude/20270101-claude-fh-s5-009.md).
+
+
+<!-- change: 20270101-claude-fh-s5-010 -->
+### 20270101-claude-fh-s5-010 — S5: the Expedition build chip defines its own colours (K1's axe finding, 1.14:1 on the trip screen)
+- Date: 2027-01-01 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-010.md).
+
