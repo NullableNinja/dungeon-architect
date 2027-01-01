@@ -16462,3 +16462,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence:
   - vitest src/shift and src/expedition 60 passed, 2 skipped (robust.test 6/6, about 11 s); tsc 0.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-010.md).
+
+<!-- change: 20270101-claude-fh-h1-011 -->
+### 20270101-claude-fh-h1-011 — docs/102: a one-page M1 playtest guide for Tommy
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ask. On claude/v1-h1, for the lead's cherry-pick. Docs only.
+- docs/102_M1_PLAYTEST_GUIDE.md, plain language with no code:
+  - what a shift is: the roll, the tiles, forks with visible landings, the gate stop and invasions, five laps with the board changing (previewed), carried HP, keeping rewards on a loss, XP levels;
+  - Auto and 1×/2×;
+  - five things to try: the fork at low HP, a mutation pick and seeing it fire, a camp recruit, losing a shift, reloading mid-fork;
+  - the current difficulty in one line: a fresh crew clears about a third of first shifts;
+  - five questions: pace, difficulty, fork clarity, fight length, playing a second shift.
+- Facts checked against the engine and shell: the board preview (views.tsx nextLapChanges), the mutation flashes (the BattleStage), Auto's pauses (App.tsx), and the tuning from fh-h1-008.
+- Evidence: docs only.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-011.md).
