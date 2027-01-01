@@ -16232,3 +16232,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - an earlier due mark's off-screen control scrolls into view once (never a board tile or pop-up);
   - the card and fork marks find S7's calm raid controls.
 - Evidence: tsc 0; vitest 4671 passed / 0 failed; e2e 393 passed / 42 skipped / 0 failed. [Work log](worklogs/claude/20270101-claude-v1-e6-054.md).
+
+<!-- change: 20270101-claude-v1-s2-084 -->
+### 20270101-claude-v1-s2-084 — S2 (Q3's per-hit dump on be87eaa51): once the raid board stands still, a plate painted over a stop button takes no taps (checked on the painted layout, not the settle's geometry)
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). A standalone fix for I1. [Work log](worklogs/claude/20270101-claude-v1-s2-084.md).

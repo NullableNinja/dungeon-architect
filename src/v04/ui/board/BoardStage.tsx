@@ -395,6 +395,23 @@ export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[]
 /** Bumped when a web font finishes loading: a plate measured in the fallback face is re-measured (it grows), so the
  * settle and its no-taps-over-a-stop rule work on the plate's real size (I1: raid-room:81 right after a long run). */
 let fontGen = 0;
+/**
+ * S2 (Q3's per-hit dump, v0.36.14): the settle decides a plate's tap-through from the geometry it computes, yet in play a
+ * raid plate was painted over a stop with its taps on (4 steady cases, 63 brief ones right after a roll or pan). So once
+ * the board stands still, check what is painted: in the raid, a visible plate whose box overlaps a visible stop button's
+ * box takes no pointer events; one clear of every stop takes them back. A Red Tape tag is the choice and keeps its taps.
+ */
+export function tapThroughPlates(stage: Element): void {
+  const vis = (e: HTMLElement) => e.style.visibility !== 'hidden' && e.style.opacity !== '0' && !e.style.clipPath.startsWith('inset(50%');
+  const stops = [...stage.querySelectorAll<HTMLElement>('button.bs-tap')].filter(vis).map(e => e.getBoundingClientRect());
+  for (const p of stage.querySelectorAll<HTMLElement>('.bs-room')) {
+    if (p.hasAttribute('data-choice') || !vis(p)) continue;
+    const r = p.getBoundingClientRect();
+    const over = stops.some(o => r.left < o.right && o.left < r.right && r.top < o.bottom && o.top < r.bottom);
+    p.style.pointerEvents = over ? 'none' : '';
+  }
+}
+
 /** A plate that is itself a tap target (never made tap-through by the settle). */
 const PLATE_TARGET = 'button, [data-post], .tappable';
 /** How far (px) a plate may move off its room to clear the stops and the other plates. */
@@ -612,6 +629,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     { // S2 (Q3): the Whole-board button (top left, over the board) is an obstacle too, so no tag settles under it
       const zb = box.current?.parentElement?.querySelector<HTMLElement & { _bsBox?: Rect }>(':scope > .bs-zoom'); // the stage's sibling, same origin
       settlePlates(plates, pinView, stops, zb ? [zb._bsBox ??= { l: zb.offsetLeft - 4, t: zb.offsetTop - 4, r: zb.offsetLeft + zb.offsetWidth + 4, b: zb.offsetTop + zb.offsetHeight + 4 }] : [], !tok.current /* Home: target plates keep their taps */);
+      if (tok.current && typeof window !== 'undefined') { window.clearTimeout(verifyT.current); verifyT.current = window.setTimeout(() => { if (box.current) tapThroughPlates(box.current); }, 120); }
     }
     const t = tok.current;
     if (t && tokenEl.current) {
@@ -624,6 +642,9 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     }
   }, [pinView]);
 
+  // S2: once the board has stood still for a moment, check the painted plates against the stops (raid only; tapThroughPlates).
+  const verifyT = useRef(0);
+  useEffect(() => () => window.clearTimeout(verifyT.current), []);
   const lastFrame = useRef(0);
   const tick = useCallback((now: number) => {
     frame.current = 0;
