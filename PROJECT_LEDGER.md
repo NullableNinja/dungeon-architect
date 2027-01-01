@@ -16219,3 +16219,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-v1-i1-083 — I1: round 78, fixes only (the live game is frozen): S6 s6-059…067 (the A to Z and search), S2 s2-080 (calm dock) and s2-081 (raid hit order), the last two cherry-picked
 - Date: 2027-01-01 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead and DEMO-1 (no publish without the lead's word). [Work log](worklogs/claude/20270101-claude-v1-i1-083.md).
 - Gates: tsc 0; vitest 4,670 passed, 0 failed; e2e 387/387, plus 68 passed and 1 skipped on the raid and board specs with s2-081; a11y ×3 63/63, then raid-room:81 and taps-clear 27/27. Entry JS 564,500; all CSS 152,149 / 156,000.
+
+<!-- change: 20270101-claude-v1-s2-083 -->
+### 20270101-claude-v1-s2-083 — S2 (raid hit order, follow-up to s2-081): the raid's quiet tiles (box with no button) take no taps either; s2-stop-hits counts only covers inside the board (Q3's criterion); M1 board tags carry `data-branch` for K1's shift e2e
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-v1-s2-083.md).

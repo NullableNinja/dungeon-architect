@@ -18,7 +18,7 @@ const stopCovers = page => page.evaluate(() => {
     const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     if (!(x > stage.left && x < stage.right && y > stage.top && y < stage.bottom && y < innerHeight)) return [];
     const hit = document.elementFromPoint(x, y);
-    if (!hit || b.contains(hit)) return [];
+    if (!hit || b.contains(hit) || !hit.closest('.bs-stage')) return []; // Q3's check: a cover inside the board (the Whole-board button is a control over its corner)
     const by = hit.closest('.bs-tap');
     return [{ stop: b.getAttribute('aria-label'), by: `${hit.tagName.toLowerCase()}.${String(hit.className).trim().split(/\s+/).join('.')}`, neighbour: !!by && by.tagName === 'BUTTON' && by === hit }];
   });
