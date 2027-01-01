@@ -38,9 +38,9 @@ describe('DA-067 acceptance (handoff §10)', () => {
     expect(a.phase.t).toBe('landed');
     if (a.phase.t !== 'landed') throw 0;
     expect(a.phase.path).toEqual(['a1', 'a2', 'a3']);
-    const hpBefore = a.crew[0].hp;
+    const hpBefore = a.crew[0]!.hp;
     a = resolve(a);
-    expect(a.crew[0].hp).toBe(hpBefore + Math.round(120 * 0.38));
+    expect(a.crew[0]!.hp).toBe(hpBefore + Math.round(120 * 0.38));
     expect(resolve(a)).toBe(a);                       // resolves once
     // The other branch offers a mutation instead.
     const b = resolve(choose(r, 1));
@@ -77,7 +77,7 @@ describe('shift flow', () => {
     let s = newShift({ boardId: 'hollows', crew: CREW, seed: 'carry' });
     s = { ...s, at: 'b1', phase: { t: 'landed', roll: 1, at: 'b2', path: ['b2'] } };
     s = fight(resolve(s), winCombat);
-    expect(s.crew[0].hp).toBe(110); expect(s.crew[0].energy).toBe(20);
+    expect(s.crew[0]!.hp).toBe(110); expect(s.crew[0]!.energy).toBe(20);
     const gold = s.earned.gold; expect(gold).toBeGreaterThan(0);
     s = { ...s, at: 'l4', phase: { t: 'ready' } };
     s = fight(resolve(roll(s, 1)), loseCombat);

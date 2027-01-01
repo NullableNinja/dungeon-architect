@@ -50,7 +50,7 @@ export function validateBoard(b: BoardDef): string[] {
   for (const n of b.nodes) for (const x of n.next) if (!m.has(x)) errs.push(`${n.id} → missing ${x}`);
   for (const n of b.nodes) if (n.next.length > 1) for (const start of n.next) {
     let cur = start;
-    for (let i = 1; i < 6; i++) { const c = m.get(cur); if (!c) break; if (c.next.length > 1) { errs.push(`fork ${c.id} within ${i} of ${n.id}`); break; } cur = c.next[0]; }
+    for (let i = 1; i < 6; i++) { const c = m.get(cur); if (!c) break; if (c.next.length > 1) { errs.push(`fork ${c.id} within ${i} of ${n.id}`); break; } cur = c.next[0]!; }
   }
   if (b.invasions.length !== b.laps) errs.push('invasions must match laps');
   return errs;
