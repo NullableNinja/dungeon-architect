@@ -16256,3 +16256,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged I1 round 78 onto 27da0709. The conflict was in the ledger alone: every parent block identical, no file deleted. The version stays 0.36.14.
 - Evidence: [Work log](worklogs/claude/20270101-claude-demo1-123.md).
 
+<!-- change: 20270101-claude-v1-s2-083 -->
+### 20270101-claude-v1-s2-083 — S2 (raid hit order, follow-up to s2-081): the raid's quiet tiles (box with no button) take no taps either; s2-stop-hits counts only covers inside the board (Q3's criterion); M1 board tags carry `data-branch` for K1's shift e2e
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-v1-s2-083.md).
