@@ -102,7 +102,9 @@ export function giftMods(gifts: readonly string[], rescues: number): BattleMods 
 }
 
 /** The stage: the production battle plus energy per unit after each event and the gift behind an event. */
-export interface TripStageEvent extends BattleEvent { energy?: number[]; gift?: { id: string; text: string } }
+export interface TripStageEvent extends BattleEvent { energy?: number[]; gift?: { id: string; text: string };
+  /** The job ultimate fires on this event (the first of its burst; S5's big beat). Docs/103 M2 §3. */
+  ultimate?: { job: string; name: string; text: string } }
 export interface TripStage { units: BattleResult['units']; events: TripStageEvent[]; winner: 'crew' | 'enemy' }
 export interface TripFight extends TripFightOutcome { stage: TripStage }
 
@@ -162,7 +164,11 @@ export const expeditionCombat: { fight: (...a: Parameters<TripCombatPort['fight'
       hp = [...events.at(-1)!.hp];
       energy[0] = 0;
       const tag = (text: string) => ({ id: ult!.id, text: `${ult!.name} ${text}` });
-      const push = (e: Omit<TripStageEvent, 'i' | 'hp' | 'energy'>) => events.push({ i: 0, ...e, hp: [...hp], energy: [...energy] } as TripStageEvent);
+      let first = true;
+      const push = (e: Omit<TripStageEvent, 'i' | 'hp' | 'energy'>) => {
+        events.push({ i: 0, ...e, hp: [...hp], energy: [...energy], ...(first ? { ultimate: { job: traveler.job, name: ult!.name, text: e.gift?.text ?? ult!.name } } : {}) } as TripStageEvent);
+        first = false;
+      };
       const alive = units.map((u, k) => k).filter(k => units[k]!.side === 'enemy' && hp[k]! > 0);
       const targets = ult!.hit === 'all' ? alive : alive.length ? [alive.reduce((a, b) => (hp[b]! < hp[a]! ? b : a))] : [];
       const amount = Math.max(1, Math.round(Math.max(stats.atk, stats.mag) * ult!.power));

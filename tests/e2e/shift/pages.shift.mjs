@@ -22,7 +22,7 @@ const SHIFT = `${SITE}shift/`;
 
 test('the shift build stays small: only the art it can show', () => {
   const mb = bytes(SHIFT_DIR) / 1e6;
-  expect(mb, `dist-shift is ${mb.toFixed(1)} MB`).toBeLessThan(10);
+  expect(mb, `dist-shift is ${mb.toFixed(1)} MB`).toBeLessThan(20); // the lead: 20 MB for the isolated preview (shared assets at the major release)
 });
 
 test('the shift runs from /shift/ beside the live game; the live service worker never caches it', async ({ page }) => {

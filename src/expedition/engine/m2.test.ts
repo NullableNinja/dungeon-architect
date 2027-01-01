@@ -35,8 +35,9 @@ describe('M2 §10 the roll moves along the day\'s road', () => {
     const s = roll(onDay(trip(), day), 2);
     expect(s.phase.t).toBe('fork');
     if (s.phase.t !== 'fork') throw 0;
-    expect(s.phase.landings).toEqual([rolledKind(2), d.altRoad[1]]);
-    expect(s.phase.landings[0]).not.toBe(s.phase.landings[1]);
+    expect(s.phase.kinds).toEqual([rolledKind(2), d.altRoad[1]]);
+    expect(s.phase.kinds[0]).not.toBe(s.phase.kinds[1]);
+    expect(s.phase).toMatchObject({ at: 'start', stepsLeft: 2, landings: ['a2', 'b2'], pathA: [[], ['a1', 'a2'], ['b1', 'b2']] });
     expect(reload(s)).toEqual(s);
     expect(roll(s, 3)).toBe(s);
     const b = choose(s, 1);
@@ -110,8 +111,8 @@ describe('M2 §9 one gear drop per boss, banked', () => {
   it('a boss win drops one piece of that region\'s gear; settlement banks it once; a loss keeps what dropped', () => {
     const s = fight(resolve(roll(onDay(trip(), d.bossDays[0]!), 1)), win);
     expect(s.earned.gear).toHaveLength(1);
-    expect(GEAR[0]).toContain(s.earned.gear[0]!.id);
-    expect(s.earned.gear[0]!.from).toBe('road:boss0');
+    expect(GEAR[0]).toContain(s.earned.gear![0]!.id);
+    expect(s.earned.gear![0]).toMatchObject({ from: 'road:boss0', day: d.bossDays[0] });
     const after = fight(resolve(roll(onDay(s, d.bossDays[1]!), 1)), lose);
     expect(after.phase).toEqual({ t: 'report', result: 'loss' });
     let p = settleTrip(newExpeditionProfile(), after);
@@ -146,14 +147,16 @@ describe('M2 §12 Auto rolls and fights, never picks a gift unless the build-mat
     const i = bestMatch(s);
     expect(autoStep(s, { combat: win, buildMatch: true })).toEqual(pick(s, i));
   });
-  it('rolls, resolves, forks and fights by itself', () => {
-    let s = trip();
+  it('rolls, resolves, forks and fights by itself; stops at every road event (the lead: never answers one)', () => {
+    let s = trip(), events = 0;
     for (let k = 0; k < 400 && s.phase.t !== 'report'; k++) {
-      const n = autoStep(s, { combat: win, buildMatch: true });
+      let n = autoStep(s, { combat: win, buildMatch: true });
+      if (s.phase.t === 'offer' && s.phase.offer.kind === 'event') { expect(n).toBe(s); events++; n = pick(s, 0); }
       expect(n).not.toBe(s);
       s = n;
     }
     expect(s.phase).toEqual({ t: 'report', result: 'clear' });
+    expect(events).toBe(d.eventDays.length);
   });
   it('at a fork, low HP heads for camp', () => {
     const day = rolledDay(true);
