@@ -16878,3 +16878,19 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-int-004 — M5 roster engine in; all stage fights capped; roster price rulings
 - Date: 2027-01-01 UTC. Actor: Claude (lead). H1 9b8f3afd7, S5 7152db53 by path; docs/103 L-06a/L-09/L-10/L-11.
 - Evidence: vitest 287 passed, 4 skipped; shift e2e 68/68. [Work log](worklogs/claude/20270101-claude-fh-int-004.md).
+
+<!-- change: 20270101-claude-fh-h1-024 -->
+### 20270101-claude-fh-h1-024 — Gold balance across the one wallet: endless gold 8+3f (L-04 amended), Expedition Gold ×0.75 (L-08), Q2's cross-mode guard landed; roster prices per L-09 to L-11 (three starter pieces, tier costs, training at 20% of a level's value, recruit fees by rarity); merge fh-shift
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's docs/103 L-03/L-04 amendments and L-08 to L-11 (Q2's wallet model). On claude/v1-h1.
+- **Guild:** ENDLESS.gold is 8 + 3f.
+- **Expedition:** treasure and battle Gold ×0.75 (rounded), boss 54, clear 110. Combat is unchanged, so the expedition band is unchanged.
+- **Q2's guard:** `tests/crossMode-balance.test.ts` (Q2's file, verbatim) passes on the real engines.
+- **Roster:**
+  - `RARITY` (fees 0 / 1,200 / 2,500 / 5,000; odds 60 / 25 / 11 / 4; a stat edge of 0 / 5 / 10 / 15%);
+  - `goldPerXp` and `levelValue` from Q2's table; training price at 20% of a level step's value;
+  - `BLACKSMITH.levelPrice` is 70 × 1.10^(tier+1);
+  - three starter pieces equipped on every unit and every hire;
+  - `rarity` on heroes and monsters.
+- Merged claude/fh-shift (the ledger is the union of both sides, 2358 entries).
+- Evidence: tsc 0; src/roster 15 passed (3 new); the guard, src/expedition and src/guild 104 passed; full vitest 4958 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-024.md).
+

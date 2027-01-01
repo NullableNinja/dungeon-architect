@@ -7,15 +7,33 @@ export const ROSTER = {
   /** DA-031: a job's mastery XP needed before its trait can fill the inherit slot (Expedition rank 3 at 12 XP a rank). */
   inheritAtXp: 36,
   boardSize: 4,
-  /** A hire's Gold price, rising gently with hires made. */
-  hirePrice: (hires: number) => 200 + 100 * hires,
 };
+
+/** docs/103 L-11: recruit fees flat by rarity (Q2's wallet model), the board's odds, and a small stat edge. */
+export const RARITY: Record<'common' | 'uncommon' | 'rare' | 'epic', { fee: number; weight: number; statPct: number }> = {
+  common: { fee: 0, weight: 60, statPct: 0 }, uncommon: { fee: 1200, weight: 25, statPct: 5 },
+  rare: { fee: 2500, weight: 11, statPct: 10 }, epic: { fee: 5000, weight: 4, statPct: 15 },
+};
+export type Rarity = keyof typeof RARITY;
+
+/** Q2's mean Gold per XP across the modes by level (tools/sim/WALLET.md), held at level 10's beyond it. */
+const GOLD_PER_XP: [number, number][] = [[1, 11.9], [3, 13], [5, 13.2], [8, 13.7], [10, 14.2]];
+export function goldPerXp(level: number): number {
+  const L = Math.max(1, Math.min(10, level));
+  for (let i = 1; i < GOLD_PER_XP.length; i++) {
+    const [l1, g1] = GOLD_PER_XP[i - 1]!, [l2, g2] = GOLD_PER_XP[i]!;
+    if (L <= l2) return g1 + ((g2 - g1) * (L - l1)) / (l2 - l1);
+  }
+  return GOLD_PER_XP.at(-1)![1];
+}
+/** A level step's value (L → L+1): Gold per XP × the step's XP on the shared curve (10·L). */
+export const levelValue = (level: number): number => goldPerXp(level) * 10 * level;
 
 /** DESIGN §6.4: ten upgrades a track a cycle; all three complete → one boost; rank r needs r cycles, then promotion. */
 export const TRAINING = {
   perTrack: 10, perUpgradePct: 1, boostPct: 5,
-  /** Gold for the next upgrade, by the faction's total upgrades bought. */
-  price: (bought: number) => Math.round(50 * 1.06 ** bought),
+  /** docs/103 L-10: an upgrade costs 20% of a level step's value; the k-th upgrade (0-based) is step k+1 → k+2. */
+  price: (bought: number) => Math.round(0.2 * levelValue(bought + 1)),
   tracks: ['atk', 'def', 'hp'] as Track[],
 };
 
@@ -37,14 +55,19 @@ export const GEAR_DEFS: Record<string, GearDef> = {
   dragon_scale_vest: { id: 'dragon_scale_vest', slot: 'armor', faction: 'any', stats: { def: 10, res: 6 } },
   golden_parachute: { id: 'golden_parachute', slot: 'trinket', faction: 'any', stats: { hp: 40 } },
   thread_cloak: { id: 'thread_cloak', slot: 'armor', faction: 'hero', stats: { res: 6, hp: 15 } },
+  // docs/103 L-09: every unit wears three pieces; a recruit arrives with them at tier 1.
+  starter_blade: { id: 'starter_blade', slot: 'weapon', faction: 'any', stats: { atk: 2, mag: 2 } },
+  starter_vest: { id: 'starter_vest', slot: 'armor', faction: 'any', stats: { def: 2, hp: 6 } },
+  starter_charm: { id: 'starter_charm', slot: 'trinket', faction: 'any', stats: { res: 2 } },
 };
+export const STARTER_GEAR = ['starter_blade', 'starter_vest', 'starter_charm'];
 /** Blacksmith recipes from the materials the modes bank. */
 export const RECIPES: Record<string, { gear: string; materials: Record<string, number>; gold: number }> = {
   thread_cloak: { gear: 'thread_cloak', materials: { thread: 3 }, gold: 150 },
 };
 export const BLACKSMITH = {
-  /** Gold to level an item from `level`. */
-  levelPrice: (level: number) => Math.round(80 * 1.25 ** (level - 1)),
+  /** docs/103 L-09: an item's level is its tier; reaching tier t costs 70 × 1.10^t (so from `level` to the next). */
+  levelPrice: (level: number) => Math.round(70 * 1.1 ** (level + 1)),
   maxLevel: 20,
   /** Each level adds this share of the base stats; each grade multiplies them. */
   perLevel: 0.1, perGrade: 0.25, maxGrade: 7,

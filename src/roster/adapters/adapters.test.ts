@@ -22,7 +22,7 @@ describe('the roster API', () => {
     r = buyTraining(r, 'hero', 'atk');
     const id = Object.keys(GEAR_DEFS).find(k => GEAR_DEFS[k]!.faction !== 'monster' && GEAR_DEFS[k]!.stats.atk)!;
     r = bankGear(r, [{ id, day: 10, from: 'x', trip: 't' }]);
-    r = equip(r, r.gear[0]!.uid, 'h1');
+    r = equip(r, r.gear.at(-1)!.uid, 'h1');
     const m = statModsOf(r, 'h1');
     expect(m.atkPct).toBe(1);
     expect(m.flat.atk).toBeGreaterThan(0);
@@ -59,7 +59,7 @@ describe('Expeditions read a hero and pay in', () => {
     trip = { ...trip, day: 20, phase: { t: 'report', result: 'leave' }, earned: { gold: 300, xp: 8, finds: [], gear: [{ id: 'bouncer_buckler', day: 10, from: 'road:boss0', trip: trip.tripId }] } };
     r = settleTrip(r, trip);
     expect(r.gold).toBe(300);
-    expect(r.gear.map(g => g.id)).toEqual(['bouncer_buckler']);
+    expect(r.gear.filter(g => g.from !== 'recruit').map(g => g.id)).toEqual(['bouncer_buckler']);
     const h = r.heroes.find(x => x.id === 'h3')!;
     expect(h.mastery.stormcaller).toBe(8);
     expect(h.xp).toBeGreaterThan(0);
