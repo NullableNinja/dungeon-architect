@@ -72,3 +72,36 @@ The design's day-12 test, on the same seeds (100): a stormcaller at rank 0 is of
 ## Not in M2
 
 Permanent training tracks (DA-028), reincarnation (DA-033), inheritance (DA-031), longer formats (DA-062, expansion) and road parties (expansion).
+
+## Built from the lead's answers (docs/103; fh-h1-014)
+
+The engine and the combat adapter now do what docs/103 decided. The shell is not wired yet.
+
+- **Ultimates (Q3).** Each job has one ultimate, which fires by itself when energy reaches 100 (`ULTIMATES`):
+  - vanguard Bulwark: one foe, plus a shield;
+  - duelist Final Cut: one big strike on the weakest foe;
+  - stormcaller Thunderfall: every foe;
+  - warden Judgement: every foe, plus a heal.
+
+  The adapter stops the production battle after the action that filled the energy, strikes, then runs the rest as a new production battle from everyone's HP. Across that cut, statuses, shields and skill cadences start afresh. Stage events carry `special: 'ultimate'` and the ultimate's tag. Production code is unchanged.
+- **Reroll (Q4).** `reroll(s)` redraws a gift offer once per trip (`TRIP.rerolls`).
+- **Gift pool (Q5).**
+  - 16 gifts are open from the first trip (`STARTER_GIFTS`).
+  - 6 unlock by the profile's total mastery ranks (`LOCKED_GIFTS`): Arc Jump 1, Bubble Wrap 2, Frenzy 4, Frostbite 6, Static Charge 8, Leech 10.
+  - `profilePool(profile)` goes to `newTrip({ pool })`.
+  - A job's signature still joins its own start at rank 3.
+  - The day-12 scripted offer stands only if both gifts are unlocked.
+- **Leaving early (Q8).** `leave(s)` between days; no clear reward.
+- **Gear (Q9).** Each boss beaten drops one piece from its region's `GEAR` list, into `earned.gear`. `settleTrip` banks it on the profile's `gear` for the Blacksmith (M5).
+- **The roll (Q10).**
+  - A rolled day is a road of 6 tiles (`dayRoad`) that the roll walks, using Defense's walk rule (`src/shift/engine/walk.ts`, shared).
+  - On fork days (3, 14, 19, 27) the road splits: the `fork` phase shows both landings and `choose(s, i)` takes one.
+  - Every roll's two landings differ. Fixed days ignore forks.
+- **Auto (Q12).** `autoStep(s, { combat, buildMatch })` rolls, walks forks (camp when low, else treasure, then a fight), answers road events and fights. It stops at a gift offer unless `buildMatch` is on; then it picks the option that plays with the most of the build.
+- **Balance (Q1).** Sim at 200 seeds, knight level 1, build match, cleared at rank 0 / 3 / 5:
+  - vanguard 49% / 89% / 90%;
+  - duelist 40% / 75% / 91%;
+  - stormcaller 53% / 88% / 88%;
+  - warden 43% / 93% / 94%.
+
+  The changes: `foeMult` 0.35 → 0.38, job stats lowered, and the stormcaller's signature moved to Second Wind. With Arc Jump, its mastered traveler stalled near 75%, and Arc Jump also loses the day-12 test. This is flagged for the lead.

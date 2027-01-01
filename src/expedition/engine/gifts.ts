@@ -74,9 +74,19 @@ export const GIFTS: Record<string, GiftDef> = {
     effects: [{ t: 'trip', startEnergy: 30 }] },
 };
 
-/** Whether `id` can be offered to a build: not owned, and its prerequisites owned. */
-export const eligible = (id: string, owned: readonly string[]): boolean =>
-  !owned.includes(id) && (GIFTS[id]?.requires ?? []).every(r => owned.includes(r));
+/**
+ * H1 fh-h1-014 (docs/103 M2 §5): six gifts (the signatures and the deepest synergies) unlock by the profile's total
+ * mastery ranks (every traveler and job); the other 16 are in the pool from the first trip. A job's signature still
+ * joins its own start at MASTERY.signatureAt, locked or not.
+ */
+export const LOCKED_GIFTS: Record<string, number> = { arc_jump: 1, bubble: 2, frenzy: 4, frostbite: 6, static_charge: 8, leech: 10 };
+export const STARTER_GIFTS: string[] = Object.keys(GIFTS).filter(id => !(id in LOCKED_GIFTS));
+/** The gifts a profile with `ranks` total mastery ranks may be offered (GIFTS order). */
+export const giftPool = (ranks: number): string[] => Object.keys(GIFTS).filter(id => !(id in LOCKED_GIFTS) || ranks >= LOCKED_GIFTS[id]!);
+
+/** Whether `id` can be offered to a build: in the trip's pool (absent = every gift), not owned, and its prerequisites owned. */
+export const eligible = (id: string, owned: readonly string[], pool?: readonly string[]): boolean =>
+  !!GIFTS[id] && (!pool || pool.includes(id)) && !owned.includes(id) && (GIFTS[id]?.requires ?? []).every(r => owned.includes(r));
 
 /** The owned gifts a gift plays with: the ones it upgrades, and the ones sharing a synergy tag (the offer's build line). */
 export function interactsWith(id: string, owned: readonly string[]): string[] {
@@ -89,8 +99,8 @@ export function interactsWith(id: string, owned: readonly string[]): string[] {
  * A gift offer: two eligible gifts, drawn with the seed. The first prefers one that plays with the build (DESIGN: show
  * complementary abilities), when any does; the second is any other eligible gift. Returns the options and the next rng.
  */
-export function drawOffer(rng: number, owned: readonly string[], size = 2): [string[], number] {
-  const pool = Object.keys(GIFTS).filter(id => eligible(id, owned));
+export function drawOffer(rng: number, owned: readonly string[], size = 2, opts: { pool?: readonly string[]; exclude?: readonly string[] } = {}): [string[], number] {
+  const pool = Object.keys(GIFTS).filter(id => eligible(id, owned, opts.pool) && !opts.exclude?.includes(id));
   const fits = pool.filter(id => interactsWith(id, owned).length > 0);
   const out: string[] = [];
   let r = rng;

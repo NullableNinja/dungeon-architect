@@ -49,6 +49,8 @@ export type Phase =
 
 export interface ShiftState {
   v: 1;
+  /** L-01 (docs/103): the threat this shift plays at (0 = base). Optional only so saves from before it still read. */
+  threat?: number;
   shiftId: string;
   boardId: string;
   /** Seeded RNG state (mulberry32 counter). */

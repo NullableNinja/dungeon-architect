@@ -22,7 +22,8 @@ export type Offer =
 
 export type Phase =
   | { t: 'ready' }                                                            // waiting for the day's roll
-  | { t: 'travel'; day: number; roll: number; kind: DayKind }                 // rolled; the day not yet resolved (the UI walks)
+  | { t: 'travel'; day: number; roll: number; kind: DayKind; /** The day road's tiles walked (rolled days; fh-h1-014). */ path?: string[] } // rolled; the day not yet resolved (the UI walks)
+  | { t: 'fork'; day: number; roll: number; /** Each branch's landing, and its path (DA-067: both shown). */ landings: DayKind[]; paths: string[][] }
   | { t: 'offer'; day: number; offer: Offer }                                 // a choice (pauses Auto)
   | { t: 'battle'; day: number; kind: 'battle' | 'elite' | 'boss'; foes: Foe[]; seed: string }
   | { t: 'report'; result: 'clear' | 'loss' | 'leave' };
@@ -40,9 +41,13 @@ export interface TripState {
   gifts: string[];
   /** Free resurrections left (DA-041: one per trip, at 30% HP, in the same battle). */
   rescues: number;
+  /** Free gift rerolls left (docs/103 M2 §4: one per trip). */
+  rerolls: number;
+  /** The gifts this trip may offer (the profile's unlocks, docs/103 M2 §5); absent = every gift. */
+  pool?: string[];
   phase: Phase;
   /** Earned this trip; banked once at settlement. `clear` is paid only on a cleared trip. */
-  earned: { gold: number; xp: number; finds: string[] };
+  earned: { gold: number; xp: number; finds: string[]; /** One per boss beaten (docs/103 M2 §9). */ gear: import('./content').GearDrop[] };
   /** Gold multiplier from gifts and events (Harvest), percent. */
   goldPct: number;
   seq: number;

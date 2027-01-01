@@ -8,7 +8,7 @@ for (const [why, text] of [['corrupt', '{not json'], ['newer version', JSON.stri
   test(`a ${why} save opens prep with a note, clears it, and the next shift starts clean`, async ({ page }) => {
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.goto('./');
-    await page.evaluate(([k, p, t]) => { localStorage.clear(); localStorage.setItem(k, t); localStorage.setItem(p, JSON.stringify({ v: 1, gold: 40, ore: 2, xp: { goblin_grunt: 30, slime_intern: 'x' }, settled: [], clears: 0 })); }, [KEY, PROFILE, text]);
+    await page.evaluate(([k, p, t]) => { localStorage.clear(); localStorage.setItem('da:shift:mode:1', 'defense'); localStorage.setItem(k, t); localStorage.setItem(p, JSON.stringify({ v: 1, gold: 40, ore: 2, xp: { goblin_grunt: 30, slime_intern: 'x' }, settled: [], clears: 0 })); }, [KEY, PROFILE, text]);
     await page.reload();
     await expect(page.locator('[data-screen="prep"]')).toBeVisible();
     await expect(page.locator('[data-resume-note]')).toHaveText("Couldn't resume your last shift, so this one starts fresh.");
