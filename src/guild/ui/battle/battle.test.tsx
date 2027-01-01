@@ -1,0 +1,79 @@
+// @vitest-environment jsdom
+// S5, M4: a Guild fight on the shared stage: the party of four in its rows, a floor nameplate, and the tactics rule behind
+// every action, in S2's words, agreeing with S2's own rule evaluator on DESIGN §7.5's sample fight.
+import { act as reactAct } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PRESETS, SAMPLE, STARTER_PARTY, firing } from '../stub';
+import { GuildBattle, ruleText, stageOrder, withRuleTags, type GuildStageBattle, type TacticTag } from './index';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let root: Root | null = null, host: HTMLElement;
+beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); });
+afterEach(() => { reactAct(() => root?.unmount()); root = null; document.body.innerHTML = ''; vi.useRealTimers(); });
+const run = (ms: number, tick = 50) => { for (let t = 0; t < ms; t += tick) reactAct(() => { vi.advanceTimersByTime(tick); }); };
+
+/** The party in stage order (front, back, front, back) against two floor monsters; the cleric heals by rule 2. */
+function fight(tag: TacticTag): GuildStageBattle {
+  const units: GuildStageBattle['units'] = [
+    { id: 'a1', side: 'crew', name: 'Knight', kind: 'knight', maxHp: 300, slot: 0 },
+    { id: 'a2', side: 'crew', name: 'Cleric', kind: 'cleric', maxHp: 200, slot: 1 },
+    { id: 'a6', side: 'crew', name: 'Barbarian', kind: 'barbarian', maxHp: 320, slot: 2 },
+    { id: 'a3', side: 'crew', name: 'Mage', kind: 'mage', maxHp: 180, slot: 3 },
+    { id: 'm1', side: 'enemy', name: 'Skeleton', kind: 'skeleton_clerk', maxHp: 150, slot: 0 },
+    { id: 'm2', side: 'enemy', name: 'Spider', kind: 'spider_hr', maxHp: 150, slot: 1 },
+  ];
+  const hp = units.map(u => u.maxHp);
+  return {
+    units, winner: 'crew',
+    events: [
+      { i: 0, kind: 'start', text: '', hp: [...hp] },
+      { i: 1, kind: 'action', actor: 'm1', target: 'a1', text: '', hp: [...hp] },
+      { i: 2, kind: 'damage', actor: 'm1', target: 'a1', amount: 240, text: '', hp: [60, 200, 320, 180, 150, 150] },
+      { i: 3, kind: 'action', actor: 'a2', target: 'a1', text: '', hp: [60, 200, 320, 180, 150, 150], tactic: tag },
+      { i: 4, kind: 'heal', actor: 'a2', target: 'a1', amount: 120, text: '', hp: [180, 200, 320, 180, 150, 150] },
+      { i: 5, kind: 'action', actor: 'a6', target: 'm1', text: '', hp: [180, 200, 320, 180, 150, 150], tactic: { index: 0, action: 'attack', target: 'foe_any' } },
+      { i: 6, kind: 'damage', actor: 'a6', target: 'm1', amount: 150, text: '', hp: [180, 200, 320, 180, 0, 150] },
+      { i: 7, kind: 'end', text: '', hp: [180, 200, 320, 180, 0, 0] },
+    ],
+  };
+}
+
+describe('the tactics rule behind an action', () => {
+  it('in S2\'s words: the rule number, the action and its target; a fallback says no rule applied', () => {
+    expect(ruleText({ index: 2, action: 'heal', target: 'ally_low' })).toBe('Rule 2: Greater Heal → Lowest ally');
+    expect(ruleText({ index: 0, action: 'attack', target: 'foe_any' })).toBe('No rule applied: Basic attack → Nearest foe');
+    expect(withRuleTags(fight({ index: 2, action: 'heal', target: 'ally_low' })).events[3]!.rule).toEqual({ index: 2, text: 'Rule 2: Greater Heal → Lowest ally' });
+  });
+  it('agrees with S2\'s evaluator on DESIGN §7.5\'s sample: Revive is cooling, so rule 2 (Greater Heal) fires', () => {
+    const rules = PRESETS.Balanced!(), f = firing(rules, SAMPLE), r = rules[f.index]!;
+    expect(f.skipped).toEqual([{ index: 0, why: 'cooling' }]);
+    expect(ruleText({ index: f.index + 1, action: r.action, target: r.target })).toBe('Rule 2: Greater Heal → Lowest ally');
+  });
+  it('the party stands in its rows: front on the stage\'s front places, back behind', () => {
+    expect(stageOrder(STARTER_PARTY)).toEqual(['a1', 'a2', 'a6', 'a3']);
+    expect(stageOrder({ front: ['a1', null], back: [null, 'a3'] })).toEqual(['a1', 'a3']);
+  });
+});
+
+describe('the Guild fight on the stage', () => {
+  it('a floor nameplate, then each action shows its rule beside the actor and on its plate; the verdict is the Guild\'s', () => {
+    vi.useFakeTimers();
+    const onDone = vi.fn();
+    reactAct(() => { root = createRoot(host); root.render(<GuildBattle battle={fight({ index: 2, action: 'heal', target: 'ally_low' })} floor={43} route="Endless descent" onDone={onDone} />); });
+    expect(host.querySelector('[data-intro]')!.textContent).toBe('Floor 43 Endless descent Skeleton Clerk · Spider HR');
+    expect(host.querySelectorAll('.sh-fighter[data-side="crew"]')).toHaveLength(4);
+    expect(host.querySelector('[data-unit="a2"]')!.hasAttribute('data-back')).toBe(true); // the cleric behind
+    expect(host.querySelector('[data-unit="a1"]')!.hasAttribute('data-back')).toBe(false);
+    run(1800 + 950); // the nameplate, then beat 2 (the skeleton's blow)
+    expect(host.querySelector('[data-rule]')).toBeNull(); // a monster's action has no rule
+    run(950); // beat 3: the cleric heals by rule 2
+    expect(host.querySelector('[data-unit="a2"] [data-rule="2"]')!.textContent).toBe('Rule 2: Greater Heal → Lowest ally');
+    expect(host.querySelector('[data-plate="a2"] [data-plate-rule]')!.textContent).toBe('Rule 2: Greater Heal → Lowest ally');
+    run(950); // beat 4: the barbarian's fallback
+    expect(host.querySelector('[data-unit="a6"] [data-rule="0"]')!.textContent).toBe('No rule applied: Basic attack → Nearest foe');
+    expect(host.querySelector('[data-unit="a2"] [data-rule]')).toBeNull();
+    run(2000);
+    expect(host.querySelector('.sh-verdict')!.textContent).toBe('Floor cleared');
+  });
+});

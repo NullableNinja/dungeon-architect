@@ -83,6 +83,15 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
     setAnim({ k: 'idle' }); setShown(state.at);
   }, [state.seq]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Mounted mid-move (the shell remounts the board while a landing waits): play the hops from where the crew stood and
+  // report the move, so the landing never waits on the shell's safety net (Q3, M1 live QA).
+  useEffect(() => {
+    const p = state.phase;
+    if (p.t !== 'landed') return;
+    if (reduced) { setShown(state.at); const t = window.setTimeout(() => done.current('move'), 0); return () => window.clearTimeout(t); }
+    setAnim({ k: 'hop', path: p.path, step: 0, done: 'move' });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // The die: tumbles for its landing time, holds the face, then the hops start.
   useEffect(() => {
     if (anim.k !== 'die') return;
@@ -96,16 +105,20 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
     if (anim.k !== 'hop') return;
     if (anim.step >= anim.path.length) { setAnim({ k: 'idle' }); if (anim.done) done.current(anim.done); return; }
     const from = world.at(anim.step === 0 ? shown : anim.path[anim.step - 1]!), to = world.at(anim.path[anim.step]!);
-    const ms = hopMs('hop', speed); const t0 = performance.now(); let raf = 0;
+    // Each hop ends by the clock as well as by the frames: rAF pauses in a hidden tab, and a walk must still report
+    // (Q3, M1 live QA: a landing hung 8.6 s until the shell's 8 s safety net).
+    const ms = hopMs('hop', speed), t0 = performance.now(); let raf = 0, over = false;
+    const land = () => { if (over) return; over = true; cancelAnimationFrame(raf); window.clearTimeout(byClock); setShown(anim.path[anim.step]!); setAnim({ ...anim, step: anim.step + 1 }); };
+    const byClock = window.setTimeout(land, ms + 80);
     const frame = (now: number) => {
       const k = Math.min(1, (now - t0) / ms), f = tokenFrame('hop', k);
       const x = from.x + (to.x - from.x) * f.along, y = from.y + (to.y - from.y) * f.along - f.lift;
       if (crewEl.current) crewEl.current.style.transform = `translate(${x}px, ${y}px) scale(${f.sx}, ${f.sy})`;
       if (k < 1) raf = requestAnimationFrame(frame);
-      else { setShown(anim.path[anim.step]!); setAnim({ ...anim, step: anim.step + 1 }); }
+      else land();
     };
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => { over = true; cancelAnimationFrame(raf); window.clearTimeout(byClock); };
   }, [anim]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const moving = anim.k !== 'idle';
@@ -156,15 +169,13 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
         {anim.k === 'idle' && !reduced && <LandingDust key={shown} size={56} />}
         {anim.k === 'die' && <PaperDie key={state.rolls} value={anim.value} speed={speed} />}
       </div>
-      {battle && skirmish && <Skirmish key={battle.seed} at={world.at(battle.at)} play={'units' in skirmish ? playOf(skirmish) : skirmish} speed={speed} onDone={() => done.current('skirmish')} />}
+      {battle && skirmish && <Skirmish key={battle.seed} at={world.at(battle.at)} play={'units' in skirmish ? playOf(skirmish) : skirmish} speed={speed} crewAt={partyFeet(state.crew)} onDone={() => done.current('skirmish')} />}
     </div>
     {/* The gate's plate, on the view under the gate while the gate is on screen (never scaled; kept inside the view). */}
     {(() => { const g = toScreen(cam, view, world.at(b.gate)), half = (TILE / 2) * cam.zoom;
-      // Under the gate; with no room there, beside it on the roomier side (never over the gate or the crew above it).
-      const tall = changes.length ? 140 : 66, side = g.y + half + 6 + tall > view.h;
-      const at = side ? { x: clampX(g.x < view.w / 2 ? g.x + half + 8 + GATE_HALF : g.x - half - 8 - GATE_HALF, view.w, GATE_HALF), y: Math.max(60, Math.min(view.h - tall - 6, g.y - tall / 2)) } : { x: clampX(g.x, view.w, GATE_HALF), y: g.y + half + 6 };
-      return state.lap < b.laps && g.x > -half && g.x < view.w + half && g.y > -half && g.y < view.h + half // no invasion left: no plate (K1: "Invasion 6 of 5")
-        ? <GatePlate at={at} name={inv?.id ?? ''} heroes={inv?.enemies.length ?? 0} toGate={toGate} lap={state.lap} laps={b.laps} notes={changes.map(c => c.note)} /> : null; })()}
+      if (!(state.lap < b.laps && g.x > -half && g.x < view.w + half && g.y > -half && g.y < view.h + half)) return null; // no invasion left: no plate (K1: "Invasion 6 of 5")
+      const at = gatePlateSpot(g, half, changes.length ? 140 : 66, toScreen(cam, view, here), cam.zoom, view);
+      return at ? <GatePlate at={at} name={inv?.id ?? ''} heroes={inv?.enemies.length ?? 0} toGate={toGate} lap={state.lap} laps={b.laps} notes={changes.map(c => c.note)} /> : null; })()}
     {/* The fork's tags sit on the view at their landings' screen points (never scaled: 48 px targets at any zoom). */}
       {fork && fork.landings.map((id, i) => {
         const p = toScreen(cam, view, world.at(id)), t = tileAt(state, id);
@@ -182,6 +193,25 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
 /** The lap-change beat's length (ms), and the steps it has already played (a remount never replays one). */
 const LAP_BEAT_MS = 2800;
 const BEATS_PLAYED = new Set<string>();
+
+/**
+ * Where the gate's plate goes on the view (its top centre), or null when it fits nowhere: under the gate; else beside it
+ * on the roomier side; else above it (and above the party when it stands by the gate). Never over the crew (Q3, 360 px: the party sat behind the plate at the bottom
+ * edge) and never over the top band where the decision banner sits.
+ */
+export function gatePlateSpot(g: Pt, half: number, tall: number, crew: Pt, zoom: number, view: { w: number; h: number }): Pt | null {
+  const crewBox = { l: crew.x - 96 * zoom, r: crew.x + 96 * zoom, t: crew.y - 120 * zoom, b: crew.y + 14 * zoom };
+  const clear = (p: Pt) => p.y >= 56 && p.y + tall <= view.h - 4 && (p.x + GATE_HALF < crewBox.l || p.x - GATE_HALF > crewBox.r || p.y + tall < crewBox.t || p.y > crewBox.b);
+  const roomy = g.x < view.w / 2 ? 1 : -1;
+  const spots: Pt[] = [
+    { x: clampX(g.x, view.w, GATE_HALF), y: g.y + half + 6 },
+    { x: clampX(g.x + roomy * (half + 8 + GATE_HALF), view.w, GATE_HALF), y: Math.max(56, Math.min(view.h - tall - 6, g.y - tall / 2)) },
+    { x: clampX(g.x - roomy * (half + 8 + GATE_HALF), view.w, GATE_HALF), y: Math.max(56, Math.min(view.h - tall - 6, g.y - tall / 2)) },
+    { x: clampX(g.x, view.w, GATE_HALF), y: g.y - half - 6 - tall },
+    { x: clampX(g.x, view.w, GATE_HALF), y: Math.min(g.y - half - 6, crewBox.t - 6) - tall }, // above the party too (it stands by the gate)
+  ];
+  return spots.find(clear) ?? null;
+}
 
 /** Half a tag's and the gate plate's widest width, px: their centres stay this far inside the view's sides. */
 const TAG_HALF = 108, GATE_HALF = 118;
@@ -204,6 +234,21 @@ function Party({ crew }: { crew: CrewMember[] }) {
     </span>)}
     {standing[0]?.i === 0 && <span className="sb-puppet is-lead"><MonsterSprite type={crew[0]!.kind as MonsterId} /></span>}
   </div>;
+}
+/**
+ * Where each crew member's feet are, relative to the crew's tile point (px), by crew order; null for one who is down
+ * (not standing). The raid skirmish puts each HP bar there, so the bars sit under their own puppets (Q3: they stacked
+ * under the commander). Matches Party's layout: the commander 124 px wide at top 14, the back row 86 px (temps 72) at
+ * −8, spread by slot × 44 px; puppets stand on 86% of their height.
+ */
+export function partyFeet(crew: CrewMember[]): ({ x: number; y: number } | null)[] {
+  const back = crew.map((c, i) => ({ c, i })).filter(x => !x.c.down && x.i > 0);
+  return crew.map((c, i) => {
+    if (c.down) return null;
+    if (i === 0) return { x: 0, y: Math.round(14 + 124 * 0.14) + 4 };
+    const j = back.findIndex(x => x.i === i), w = c.temp ? 72 : 86;
+    return { x: Math.round(slot(j, back.length) * 44), y: Math.round(-8 + w * 0.14) + 2 };
+  });
 }
 /** A back-row slot's offset (−1…1) spread behind the commander. */
 const slot = (j: number, n: number) => (n <= 1 ? 0.6 : -1 + (2 * j) / (n - 1));

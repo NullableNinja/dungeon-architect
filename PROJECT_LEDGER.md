@@ -16745,3 +16745,28 @@ Each commit must include at least one new change marker. Include date/time with 
 - Q2-102 (b86d7868) is **not taken**: it removes `ENTERPRISE.offlineRate`, which S5's `awayFromSim` still reads, and two S5 tests fail with it. Reported to Q2, S5 and the lead.
 - Evidence: tsc 0; the expedition, shift, enterprise and guild tests (229 passed); full vitest 4897 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-020.md).
 
+
+<!-- change: 20270101-claude-fh-k1-015 -->
+### 20270101-claude-fh-k1-015 — Expedition Auto pauses at forks (the lead's DA-067 ruling); fh-shift 7c18770f pulled
+- Date: 2027-01-01 UTC. Actor: Claude (K1). tripStep never acts at a fork (Auto or not); K1's newer shell files kept over the by-path copy. vitest 160, e2e 42/42. [Work log](worklogs/claude/20270101-claude-fh-k1-015.md).
+
+
+<!-- change: 20270101-claude-fh-k1-016 -->
+### 20270101-claude-fh-k1-016 — M3 Enterprise shell: picker card, S5's District over H1's engine, clock, saves, Welcome back
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/enterprise/` (store over H1's engine; app with S5's District and WelcomeBack; 250 ms clock; saves on action, every 2 s, on hide; a bad save opens fresh with a note); Enterprise card on the picker; art list adds the district; `enterprise.shift.mjs` at 320/390/430. e2e 51/51. [Work log](worklogs/claude/20270101-claude-fh-k1-016.md).
+
+
+<!-- change: 20270101-claude-fh-s2-019 -->
+### 20270101-claude-fh-s2-019 — S2 (M1 board, Q3's 20-shift live QA): the move always reports onDone('move') (hops end by the clock too; a mid-landing mount plays and reports); no board text under 12 px; raid HP bars under each puppet; the lap note at the top edge; the gate plate never over the party
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-019.md).
+
+
+<!-- change: 20270101-claude-fh-s5-014 -->
+### 20270101-claude-fh-s5-014 — S5, M4: Guild battle on the shared BattleStage (party of 4, tactics rule tag per action: StageEvent.rule, GuildBattle, withRuleTags, stageOrder)
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest 4875 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-014.md).
+
+
+<!-- change: 20270101-claude-fh-int-003 -->
+### 20270101-claude-fh-int-003 — M3 Enterprise shell, M1 board fixes, Guild battle presentation; Guild economy decisions
+- Date: 2027-01-01 UTC. Actor: Claude (lead). K1 0b12cd77d, S2 346ba711d, S5 d912a51f by path; docs/103 L-02..L-07.
+- Evidence: vitest 249 passed, 4 skipped; shift e2e 51/51. [Work log](worklogs/claude/20270101-claude-fh-int-003.md).

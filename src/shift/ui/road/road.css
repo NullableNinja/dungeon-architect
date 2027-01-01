@@ -45,7 +45,7 @@
 .rd-band.is-entered { animation: rd-enter 2.4s ease-out both; }
 @keyframes rd-enter { 0% { filter: brightness(1.6) saturate(1.3); } 100% { filter: none; } }
 .rd-region-beat { display: grid; justify-items: center; gap: 2px; }
-.rd-region-beat small { font: 800 11px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #b3261e; }
+.rd-region-beat small { font: 800 12px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #b3261e; }
 .rd-region-beat b { font: 900 18px/1.2 system-ui, sans-serif; }
 @media (prefers-reduced-motion: reduce) { .rd-band.is-entered { animation: none; } }
 

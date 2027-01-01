@@ -75,6 +75,11 @@
 .sh-verdict { margin: 0; text-align: center; font: 900 1.6rem/1.1 Caladea, Georgia, serif; color: #fff; text-shadow: 0 2px 6px rgb(0 0 0 / .6); }
 .sh-verdict:not([data-won]) { color: #ffb3a8; }
 
+.sh-rule { position: absolute; left: 50%; top: -14%; z-index: 72; translate: -50% 0; width: max-content; max-width: 46vw; padding: 3px 8px; border-radius: 8px;
+  background: #23304b; color: #fff; font: 800 .72rem/1.2 Inter, system-ui, sans-serif; text-align: center; box-shadow: 0 2px 6px rgb(0 0 0 / .4); animation: sh-rule .25s ease-out; pointer-events: none; }
+@keyframes sh-rule { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.sh-plate-rule { grid-column: 1 / -1; font: 700 .68rem/1.2 Inter, system-ui, sans-serif; font-style: normal; color: #23304b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* ---------- offer cards ---------- */
 .sh-offer { display: grid; gap: 10px; padding: 12px; border-radius: 14px; background: var(--sh-paper); }
 .sh-offer-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 10px; }
@@ -131,6 +136,7 @@
   .sh-puppet, .sh-bar > span, .sh-fighter { transition: none; }
   .sh-puppet.is-hit { animation: none; }
   .sh-intro { animation: none; }
+  .sh-rule { animation: none; }
   .sh-float, .sh-mut-flash { animation-name: sh-fade; } /* still readable: opacity only, no travel */
 }
 @keyframes sh-fade { from, 75% { opacity: 1; } to { opacity: 0; } }
