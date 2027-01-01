@@ -7,7 +7,7 @@ import { classText, monsterText } from '../../../v04/engine/content';
 import { CLASS_IDS, MONSTER_IDS, type ClassId, type MonsterId } from '../../../v04/engine/types';
 import type { CrewMember, MutationId, Offer } from '../../engine/types';
 import { MUTATION_RULES } from '../../engine/mutations';
-import { TUNING } from '../../engine/shift';
+import { TUNING, recruitLevel, recruitMaxHp } from '../../engine/shift';
 
 export { MUTATION_RULES };
 
@@ -40,7 +40,8 @@ export function mutationCard(id: MutationId, crew: CrewMember[]): OfferCardText 
 
 /** The camp's cards: a temporary ally, or rest (heal and revive). */
 export function campCards(offer: Extract<Offer, { kind: 'camp' }>, crew: CrewMember[]): OfferCardText[] {
-  const lvl = Math.max(1, crew[0]?.level ?? 1), maxHp = 60 + lvl * 12; // the engine's recruit (shift.ts pick)
+  // H1 (one HP scale): the recruit's level and max HP are fixed on the offer; an older offer falls back exactly as pick does.
+  const lvl = offer.recruitLevel ?? recruitLevel({ crew }), maxHp = offer.recruitMaxHp ?? recruitMaxHp(lvl);
   const pct = Math.round(TUNING.restPct * 100), down = crew.filter(c => c.down).length;
   const hurt = fighting(crew).reduce((t, c) => t + Math.min(c.maxHp - c.hp, Math.round(c.maxHp * TUNING.restPct)), 0);
   return offer.options.map(o => o === 'recruit'
