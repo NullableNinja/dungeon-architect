@@ -1,0 +1,182 @@
+/**
+ * M2 Expedition road scene (docs/103 §M2; built like the Defense board, ../board/Board.tsx). `<Road state onChoose
+ * onDone speed />` draws the trip's winding road across its three regions (each on its production board kit), the
+ * traveler on their stop, the day marker, and the boss posts at days 10, 20 and 30. Each roll plays as the Defense
+ * board's does: a paper die over the traveler, then hops stop by stop with the steps counted. At a fork (DA-067) the
+ * camera frames the traveler and both exact landings, tagged A and B, with "N steps left"; a tap on a tag or its stop
+ * chooses. A routine fight plays on the road (the Defense board's skirmish, foes as monsters); elites and bosses are
+ * S5's stage, so the shell unmounts or covers the road for them.
+ * The shell owns the engine calls: `choose(i)` from onChoose(i), `resolve` after onDone('move'), `fight`'s result after
+ * onDone('skirmish'). Presentation only: everything comes from the state (RoadState, ./types, the stub of H1's engine).
+ */
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import type { ClassId } from '../../../v04/engine/types';
+import { pickAppearance } from '../../../v04/engine/appearances';
+import { BoardTileIcon, CharacterSprite } from '../../../v04/ui/art05';
+import { boardKitArt, type BoardKitArt } from '../../../v04/ui/board/kitArt';
+import { rollTiming } from '../../../v04/ui/dice/RaidDie';
+import { hopMs, tokenFrame, LandingDust } from '../../../v04/ui/board/tokenMotion';
+import { reducedMotion } from '../../../v04/ui/system/feel';
+import { TILE, fitCamera, followCamera, planeTransform, toScreen, type Pt } from '../board/layout';
+import { PaperDie, useViewSize } from '../board/Board';
+import { Skirmish, playOf, type SkirmishPlay } from '../board/Skirmish';
+import type { StageBattle } from '../stage/types';
+import { BOSS_GATE, POST, STOP_ART, STOP_EFFECT, STOP_NAME, roadWorld } from './layout';
+import type { RoadState, RoadStop } from './types';
+import '../board/board.css';
+import './road.css';
+
+export type RoadDone = 'move' | 'skirmish';
+export interface RoadProps {
+  state: RoadState;
+  /** A fork's branch was chosen (0 = A, 1 = B). */
+  onChoose?: (i: number) => void;
+  /** 'move': the roll's die and hops have played, resolve the landing. 'skirmish': the road fight has played. */
+  onDone?: (what: RoadDone) => void;
+  /** Board speed (1 or 2). */
+  speed?: number;
+  /** A routine fight to play on the road: the trip fight's stage (`expeditionCombat.fight(...).stage`) or a mapped play. */
+  skirmish?: StageBattle | SkirmishPlay | null;
+}
+
+type Anim = { k: 'idle' } | { k: 'die'; value: number; then: string[]; done: RoadDone | null } | { k: 'hop'; path: string[]; step: number; done: RoadDone | null };
+
+/** The day marker's height on the view (px): the fork banner and the camera keep clear of it. */
+const HUD = 52;
+
+export function Road({ state, onChoose = () => {}, onDone = () => {}, speed = 1, skirmish = null }: RoadProps) {
+  const road = state.road;
+  const world = useMemo(() => roadWorld(road), [road]);
+  const kits = useMemo(() => road.regions.map(r => boardKitArt(r.kit)), [road]);
+  const stopById = useMemo(() => new Map(road.stops.map(s => [s.id, s])), [road]);
+  const view = useViewSize();
+  const [shown, setShown] = useState(() => (state.phase.t === 'travel' ? prevOf(state) : state.at));
+  const [anim, setAnim] = useState<Anim>({ k: 'idle' });
+  const seen = useRef({ seq: state.seq, rolls: state.rolls });
+  const done = useRef(onDone); done.current = onDone;
+  const reduced = useRef(reducedMotion()).current;
+
+  // A new state: play the roll's die and hops, or the chosen branch's hops.
+  useEffect(() => {
+    const last = seen.current; seen.current = { seq: state.seq, rolls: state.rolls };
+    if (state.seq === last.seq) return;
+    const p = state.phase;
+    if (p.t === 'travel' || p.t === 'fork') {
+      const path = p.t === 'travel' ? p.path : p.pathA[0] ?? [];
+      const then: RoadDone | null = p.t === 'travel' ? 'move' : null;
+      if (reduced) { setShown(state.at); setAnim({ k: 'idle' }); if (then) window.setTimeout(() => done.current(then), 0); return; }
+      setAnim(state.rolls > last.rolls ? { k: 'die', value: p.roll, then: path, done: then } : { k: 'hop', path, step: 0, done: then });
+      return;
+    }
+    setAnim({ k: 'idle' }); setShown(state.at);
+  }, [state.seq]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (anim.k !== 'die') return;
+    const t = window.setTimeout(() => setAnim({ k: 'hop', path: anim.then, step: 0, done: anim.done }), rollTiming(speed).hopAt);
+    return () => window.clearTimeout(t);
+  }, [anim, speed]);
+
+  const walker = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (anim.k !== 'hop') return;
+    if (anim.step >= anim.path.length) { setAnim({ k: 'idle' }); if (anim.done) done.current(anim.done); return; }
+    const from = world.at(anim.step === 0 ? shown : anim.path[anim.step - 1]!), to = world.at(anim.path[anim.step]!);
+    const ms = hopMs('hop', speed), t0 = performance.now(); let raf = 0;
+    const frame = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms), f = tokenFrame('hop', k);
+      const x = from.x + (to.x - from.x) * f.along, y = from.y + (to.y - from.y) * f.along - f.lift;
+      if (walker.current) walker.current.style.transform = `translate(${x}px, ${y}px) scale(${f.sx}, ${f.sy})`;
+      if (k < 1) raf = requestAnimationFrame(frame);
+      else { setShown(anim.path[anim.step]!); setAnim({ ...anim, step: anim.step + 1 }); }
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [anim]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const moving = anim.k !== 'idle';
+  const fork = !moving && state.phase.t === 'fork' ? state.phase : null;
+  const here = world.at(shown);
+  const region = stopById.get(shown)?.region ?? 0;
+  const walkerBox = [{ x: here.x - 70, y: here.y - 120 }, { x: here.x + 70, y: here.y }];
+  const tagRoom = (p: Pt) => [{ x: p.x - 110, y: p.y - TILE / 2 - 70 }, { x: p.x + 110, y: p.y + TILE / 2 }];
+  const cam = fork ? fitCamera(world, view, [...walkerBox, ...fork.landings.flatMap(id => tagRoom(world.at(id)))], 12, { top: HUD + 64, bottom: 0 })
+    : followCamera(world, view, { x: here.x, y: here.y - 40 });
+  const hopStep = anim.k === 'hop' ? anim.step : -1;
+  const counted = anim.k === 'hop' ? anim.path : anim.k === 'die' ? anim.then : [];
+  const battle = state.phase.t === 'battle' && state.phase.kind === 'battle' ? state.phase : null;
+  const look = state.traveler.look ?? pickAppearance(state.traveler.classId as ClassId, state.traveler.id);
+  const sky = kits[region]?.sky;
+
+  return <div className="sb-view rd-view" ref={view.ref} role="group" aria-label="The road" data-moving={moving || undefined} data-region={region}
+    style={{ ['--sb-hi' as string]: sky?.hi ?? '#2c2f5e', ['--sb-lo' as string]: sky?.lo ?? '#0f1024' } as CSSProperties}>
+    <div className="sb-plane rd-plane" data-road-plane style={{ width: world.w, height: world.h, transform: planeTransform(cam, view) }}>
+      {world.bands.map(b => <div key={b.region} className="rd-band" data-band={b.region} aria-hidden="true"
+        style={{ top: b.top, height: b.bottom - b.top, ...(kits[b.region]?.floor ? { backgroundImage: `url("${kits[b.region]!.floor}")` } : {}), ['--rd-lo' as string]: kits[b.region]?.sky.lo ?? '#0f1024' } as CSSProperties}>
+        <span className="rd-band-name">{road.regions[b.region]?.name}</span>
+      </div>)}
+      <svg className="rd-road" width={world.w} height={world.h} aria-hidden="true">
+        {road.stops.flatMap(s => s.next.map(nx => { const a = world.at(s.id), c = world.at(nx); return <line key={`b${s.id}-${nx}`} className="rd-bed" x1={a.x} y1={a.y} x2={c.x} y2={c.y} />; }))}
+        {road.stops.flatMap(s => s.next.map(nx => { const a = world.at(s.id), c = world.at(nx); return <line key={`d${s.id}-${nx}`} className="rd-dash" x1={a.x} y1={a.y} x2={c.x} y2={c.y} />; }))}
+        {fork && fork.pathA.slice(1).map((p, i) => <polyline key={i} className={`sb-route is-${'ab'[i]}`} points={[fork.at, ...p].map(id => { const q = world.at(id); return `${q.x},${q.y}`; }).join(' ')} />)}
+      </svg>
+      {road.stops.map(s => {
+        const p = world.at(s.id), landing = fork ? fork.landings.indexOf(s.id) : -1, step = counted.indexOf(s.id);
+        const kit = kits[s.region] ?? null, post = s.kind === 'boss', size = post ? POST : TILE;
+        const src = post ? kit?.bossroom[BOSS_GATE[Math.min(2, s.region)]!] : stopArt(kit, s);
+        const Tag = landing >= 0 ? 'button' : 'div';
+        return <Tag key={s.id} className={`sb-tile rd-stop is-${s.kind}${landing >= 0 ? ` is-landing is-${'ab'[landing]}` : ''}${!moving && s.id === shown ? ' is-here' : ''}`} data-stop={s.id} data-kind={s.kind}
+          style={{ left: p.x - size / 2, top: p.y - size / 2, width: size, height: size, ...(src ? { backgroundImage: `url("${src}")` } : {}) }}
+          {...(landing >= 0 ? { type: 'button' as const, tabIndex: -1, 'aria-hidden': true, onClick: () => onChoose(landing) } : { 'aria-hidden': true })}>
+          {!src && <BoardTileIcon id={STOP_ART[s.kind] as never} kit={kit?.kit} className="sb-tile-art" />}
+          {step >= 0 && <b className={`sb-coin${step < hopStep ? ' is-passed' : ''}`} style={kit?.coin ? { backgroundImage: `url("${kit.coin}")` } : undefined}>{step + 1}</b>}
+          {post && s.day && <span className={`rd-post${state.day >= s.day ? ' is-due' : ''}`} data-boss-post={s.day}><b>Day {s.day}</b> Guardian</span>}
+        </Tag>;
+      })}
+      {!moving && <span className="sb-here" data-here={shown} aria-hidden="true" style={{ left: here.x, top: here.y }} />}
+      <div ref={walker} className="sb-crew rd-walker" data-traveler style={anim.k === 'hop' ? undefined : { transform: `translate(${here.x}px, ${here.y}px)` }}>
+        <span className="rd-puppet" aria-hidden="true"><CharacterSprite look={look} classId={state.traveler.classId as ClassId} pose="idle" /></span>
+        {anim.k === 'idle' && !reduced && <LandingDust key={shown} size={56} />}
+        {anim.k === 'die' && <PaperDie key={state.rolls} value={anim.value} speed={speed} />}
+      </div>
+      {battle && skirmish && <Skirmish key={battle.seed} at={world.at(state.at)} play={'units' in skirmish ? playOf(skirmish) : skirmish} speed={speed} foes="monsters" onDone={() => done.current('skirmish')} />}
+    </div>
+    <DayMarker day={state.day} days={state.days} region={road.regions[region]?.name ?? ''} posts={road.stops.filter(s => s.kind === 'boss' && s.day).map(s => s.day!)} hp={state.traveler.hp} maxHp={state.traveler.maxHp} />
+    {fork && fork.landings.map((id, i) => {
+      const p = toScreen(cam, view, world.at(id)), s = stopById.get(id)!;
+      return <button key={id} type="button" className={`sb-tag is-${'ab'[i]}`} data-choice={i} style={{ left: clampX(p.x, view.w, TAG_HALF), top: Math.max(HUD + 60, p.y - (TILE / 2) * cam.zoom - 6) }} onClick={() => onChoose(i)}>
+        <b>{'AB'[i]}</b> <span>{STOP_NAME[s.kind]}</span> <small>{STOP_EFFECT[s.kind]}</small>
+      </button>;
+    })}
+    {fork && <p className="sb-decision rd-decision" data-fork-banner><b>{fork.stepsLeft} step{fork.stepsLeft === 1 ? '' : 's'} left</b> · Pick a landing</p>}
+  </div>;
+}
+
+/** A stop's art from its region's kit (the biome tile atlas or the kit's own stop sheet); none: the icon sheet. */
+function stopArt(kit: BoardKitArt | null, s: RoadStop): string | undefined {
+  if (!kit) return undefined;
+  return kit.stop(STOP_ART[s.kind]) ?? (s.kind === 'path' ? kit.slab.plain : undefined);
+}
+
+/** The day marker: the day of the trip, the region, the traveler's HP, and the trip's track with its boss posts. */
+function DayMarker({ day, days, region, posts, hp, maxHp }: { day: number; days: number; region: string; posts: number[]; hp: number; maxHp: number }) {
+  const pct = (v: number) => `${Math.max(0, Math.min(100, (v / Math.max(1, days)) * 100))}%`;
+  return <div className="rd-day" data-day-marker>
+    <p><b>Day {Math.max(1, day)} of {days}</b> <span>{region}</span></p>
+    <span className="rd-hp" aria-label={`${hp} of ${maxHp} HP`}><i style={{ width: `${Math.max(0, Math.min(100, (hp / Math.max(1, maxHp)) * 100))}%` }} /></span>
+    <span className="rd-track" aria-hidden="true">
+      <i className="rd-track-fill" style={{ width: pct(day) }} />
+      {posts.map(d => <i key={d} className={`rd-track-post${day >= d ? ' is-past' : ''}`} style={{ left: pct(d) }} />)}
+    </span>
+  </div>;
+}
+
+const TAG_HALF = 108;
+const clampX = (x: number, w: number, half: number) => Math.max(half, Math.min(w - half, x));
+
+/** Where the traveler stood before a travel phase's walk (for a mount mid-walk). */
+function prevOf(s: RoadState): string {
+  if (s.phase.t !== 'travel') return s.at;
+  const first = s.phase.path[0];
+  return s.road.stops.find(n => n.next.includes(first ?? ''))?.id ?? s.at;
+}

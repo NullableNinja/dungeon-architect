@@ -16501,3 +16501,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-006 -->
 ### 20270101-claude-fh-s2-006 — S2 (M2 start): merge claude/fh-shift dfabf659 (docs/103, src/expedition) into claude/v1-s2 for the Expedition road scene
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-006.md).
+
+<!-- change: 20270101-claude-fh-s2-007 -->
+### 20270101-claude-fh-s2-007 — S2 (M2): the Expedition road scene, `<Road state onChoose onDone speed />`, on a typed stub of H1's road movement
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-007.md).
