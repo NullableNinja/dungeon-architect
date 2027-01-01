@@ -21,9 +21,10 @@ html, body { margin: 0; background: var(--sh-bg); color: var(--sh-card); font: 1
 .sh-crew-wrap { display: grid; gap: 4px; }
 .sh-crewstrip li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sh-temps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
-.sh-temps li { padding: 2px 8px; border-radius: 999px; background: #2f2a39; font-size: 12px; } .sh-temps li.is-down { opacity: .55; }
+.sh-temps li { padding: 2px 8px; border-radius: 999px; background: #2f2a39; font-size: 12px; } .sh-temps li.is-down { color: #c3bccd; text-decoration: line-through; }
 .sh-crewstrip li { display: grid; gap: 3px; padding: 6px 8px; border-radius: 10px; background: #2f2a39; font-size: 13px; }
-.sh-crewstrip li.is-down { opacity: .55; }
+.sh-crewstrip li.is-down { color: #c3bccd; } /* down: greyed, not faded (fading took the Commander line under 4.5:1) */
+.sh-crewstrip li.is-down .sh-hp > i { background: #6b6478; }
 .sh-hp { display: block; height: 6px; border-radius: 3px; background: #4a4356; overflow: hidden; } .sh-hp > i { display: block; height: 100%; background: #6cc28a; }
 .sh-slot { display: grid; gap: 8px; min-height: 120px; align-content: start; }
 .sh-choice h2, .sh-battle h2 { margin: 0 0 6px; font-size: 18px; }
@@ -43,3 +44,4 @@ html, body { margin: 0; background: var(--sh-bg); color: var(--sh-card); font: 1
 /* K1 accessibility pass: the one live line (read, not shown) and a visible keyboard focus on every shell control. */
 .sh-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .sh-app :is(button, [tabindex]):focus-visible { outline: 3px solid var(--sh-gold, #e7b23a); outline-offset: 2px; }
+.sh-note { color: var(--sh-gold); }

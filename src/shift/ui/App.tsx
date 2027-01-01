@@ -14,7 +14,7 @@ import { shiftCombat } from '../combat';
 import { BattleStage, OfferCards, ShiftReport } from './stage';
 import { SCENARIOS } from './lab';
 import { crewFor, levelOf, STARTERS, xpToNext } from './roster';
-import { apply, bank, clearShift, gameStep, loadProfile, loadShift, saveShift, startShift, waitMs, type Action, type KV, type Speed } from './store';
+import { apply, bank, clearShift, gameStep, loadProfile, resumeShift, saveShift, startShift, waitMs, type Action, type KV, type Speed } from './store';
 import { CrewStrip, GateNote } from './views';
 import { Board } from './board/Board';
 import { announcement, FOCUS_DECISION, FOCUS_FALLBACK } from './a11y';
@@ -30,7 +30,11 @@ const labAllowed = (): boolean => import.meta.env.DEV && typeof location !== 'un
 
 export function App() {
   const [profile, setProfile] = useState<ShiftProfile>(() => loadProfile(kv));
-  const [shift, setShift] = useState<ShiftState | null>(() => loadShift(kv));
+  // A save that can't be resumed opens prep with a one-line note (and is cleared below), never a crash.
+  const [resumed] = useState(() => resumeShift(kv));
+  const [shift, setShift] = useState<ShiftState | null>(resumed.state);
+  const [resumeNote, setResumeNote] = useState(!!resumed.failure);
+  useEffect(() => { if (resumed.failure) clearShift(kv); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [lab, setLab] = useState(labAllowed);
   const [auto, setAuto] = useState(false);
   const [speed, setSpeed] = useState<Speed>(1);
@@ -99,7 +103,7 @@ export function App() {
   }, [seq, shift?.phase.t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (lab) return <LabScreen onPick={s => { commit(s); setLab(false); }} onClose={() => setLab(false)} />;
-  if (!shift) return <PrepScreen profile={profile} onStart={(commander, companions) => commit(startShift(crewFor(profile, commander, companions), `${Date.now().toString(36)}`))} />;
+  if (!shift) return <PrepScreen profile={profile} note={resumeNote ? "Couldn't resume your last shift, so this one starts fresh." : null} onStart={(commander, companions) => { setResumeNote(false); commit(startShift(crewFor(profile, commander, companions), `${Date.now().toString(36)}`)); }} />;
   const p = shift.phase;
   return <main ref={mainRef} className="sh-app" data-phase={p.t} data-seq={shift.seq}>
     <header className="sh-top">
@@ -129,7 +133,7 @@ export function App() {
 }
 
 /** Prep: a commander and two companions from the starter roster, each at its banked level. */
-function PrepScreen({ profile, onStart }: { profile: ShiftProfile; onStart: (commander: string, companions: string[]) => void }) {
+function PrepScreen({ profile, note = null, onStart }: { profile: ShiftProfile; note?: string | null; onStart: (commander: string, companions: string[]) => void }) {
   const [picked, setPicked] = useState<string[]>(() => STARTERS.slice(0, 3).map(m => m.kind));
   const toggle = (kind: string) => setPicked(cur => cur.includes(kind) ? cur.filter(k => k !== kind) : cur.length < 3 ? [...cur, kind] : cur);
   const lead = (kind: string) => setPicked(cur => [kind, ...cur.filter(k => k !== kind)]);
@@ -138,6 +142,7 @@ function PrepScreen({ profile, onStart }: { profile: ShiftProfile; onStart: (com
   useEffect(() => { const a = document.activeElement; if (!a || a === document.body) start.current?.focus({ preventScroll: true }); }, []);
   return <main className="sh-app sh-prep" data-screen="prep">
     <header className="sh-top"><b>Choose your crew</b><span>{profile.gold} Gold banked</span></header>
+    {note && <p className="sh-line sh-note" role="status" data-resume-note>{note}</p>}
     <p className="sh-line">A commander and two companions. Tap to choose; the first chosen leads.</p>
     <ul className="sh-roster">{STARTERS.map(m => { const i = picked.indexOf(m.kind); const [have, need] = xpToNext(profile, m.kind);
       return <li key={m.kind}><button type="button" className={`sh-card${i >= 0 ? ' is-picked' : ''}`} aria-pressed={i >= 0} data-monster={m.kind} onClick={() => toggle(m.kind)} onDoubleClick={() => lead(m.kind)}>
