@@ -16591,3 +16591,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-publish-001 — M1 Defense shift preview published at /shift/
 - Date: 2027-01-01 UTC. Actor: Claude (lead). gh-pages shift/ from claude/fh-shift f102d9ff; live game untouched. Tommy approved the isolated path.
 - Evidence: vitest 74 passed, 2 skipped; shift e2e 12/12. [Work log](worklogs/claude/20270101-claude-fh-publish-001.md).
+
+<!-- change: 20270101-claude-fh-publish-003 -->
+### 20270101-claude-fh-publish-003 — M1 /shift/ republished
+- Date: 2027-01-01 UTC. Actor: Claude (lead). From claude/fh-shift 777155e3; shift/ only.
+- Evidence: shift e2e 15/15. [Work log](worklogs/claude/20270101-claude-fh-publish-003.md).
