@@ -16202,6 +16202,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-006 — S5, M2: the elite and guardian intro nameplate on the stage; the Expedition build sheet (each gift's effect on this traveler)
 - Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest src/expedition + src/shift 114 passed, 2 skipped; 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-s5-006.md).
 
+<!-- change: 20270101-claude-fh-s5-007 -->
+### 20270101-claude-fh-s5-007 — S5, M2: the stage's `.sh-roster` scoped to `.sh-stage` (K1's prep lists); `data-report` on the trip report
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest 114 passed, 2 skipped. [Work log](worklogs/claude/20270101-claude-fh-s5-007.md).
+
 <!-- change: 20270101-claude-fh-k1-001 -->
 ### 20270101-claude-fh-k1-001 — M1 shell (docs/99): shift.html isolated build, store over the engine (save every step, resume, bank once), prep, Test Lab, placeholder views
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/*`, `shift.html`, `vite.shift.config.ts` (dist-shift/, publicDir off, index.html), shell.test (10) and e2e at 320/390/430 (3/3). vitest 4671 passed, 0 failed. The engine's tsc errors are reported to the lead. [Work log](worklogs/claude/20270101-claude-fh-k1-001.md).

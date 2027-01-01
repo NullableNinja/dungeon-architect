@@ -36,8 +36,8 @@
 .sh-puppet-missing { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--sh-paper); font: 700 .75rem/1.1 Inter, system-ui, sans-serif; text-align: center; padding: 8px; }
 .sh-fighter[data-back] .sh-feet { display: none; } /* it would cross the front row's heads; the roster has its HP */
 .sh-feet { width: 40%; height: 5px; margin-top: -4%; box-shadow: 0 0 0 2px rgb(20 14 10 / .55); }
-.sh-roster { grid-row: 2; position: relative; z-index: 50; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; background: rgb(20 14 10 / .78); }
-.sh-roster ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; align-content: start; }
+.sh-stage .sh-roster { grid-row: 2; position: relative; z-index: 50; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; background: rgb(20 14 10 / .78); }
+.sh-stage .sh-roster ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; align-content: start; }
 .sh-plate { display: grid; grid-template-columns: 1fr auto; column-gap: 6px; align-items: center; padding: 3px 6px 4px; border-radius: 7px; background: rgb(255 255 255 / .94); }
 .sh-plate[data-down] { opacity: .5; }
 .sh-plate b { font: 800 .75rem/1.2 Inter, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
