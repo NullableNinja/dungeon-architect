@@ -16974,3 +16974,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - `rarity` on heroes and monsters.
 - Merged claude/fh-shift (the ledger is the union of both sides, 2358 entries).
 - Evidence: tsc 0; src/roster 15 passed (3 new); the guard, src/expedition and src/guild 104 passed; full vitest 4958 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-024.md).
+<!-- change: 20270101-claude-fh-h1-025 -->
+### 20270101-claude-fh-h1-025 — M5: the roster's stat mods (training, form, gear, rarity) in the three combat adapters, behind optional `modsOf` (plain ports and sims unchanged); `guildReturn` passes `recalled`
+- Date: 2027-01-01 UTC. Actor: Claude (H1), the next step logged in docs/107. On claude/v1-h1.
+- **Roster API:** `applyStatMods` (flat, then percent), `ModsOf`, `modsFrom(r)`.
+- **Ports:**
+  - shift: `shiftCombatWith`, with `crewMaxHp(…, mods)` and HP carried on the modded scale;
+  - expedition: `expeditionCombatWith`, with `travelerMaxHp(…, mods)`;
+  - guild: `guildCombatWith`, with `heroMaxHp(…, mods)`.
+- Adapters: `crewFromRoster` uses the mods; `travelerMaxHpFrom(r, heroId)` is new.
+- The Guild's `guildReturn` now passes the `recalled` stop through (S2 added it).
+- Evidence: tsc 0; src/roster 20 passed, including the new statmods.test.ts (5: no mods gives an identical fight on every port; mods give a bigger unit); src/shift, src/expedition, src/guild and the cross-mode guard green; full vitest 4963 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-025.md).

@@ -2,11 +2,12 @@
 import { crewMaxHp } from '../../shift/combat';
 import type { CrewMember, ShiftState } from '../../shift/engine/types';
 import { deposit, grantXp } from '../engine/roster';
+import { statModsOf } from '../api';
 import type { RosterState } from '../engine/types';
 
 /** The crew for prep: the given monster ids (default: the first three), commander first, at their roster levels. */
 export function crewFromRoster(r: RosterState, ids = r.monsters.slice(0, 3).map(m => m.id)): Omit<CrewMember, 'hp' | 'energy'>[] {
-  return ids.flatMap(id => { const m = r.monsters.find(x => x.id === id); return m ? [{ id: m.id, kind: m.kind, level: m.level, maxHp: crewMaxHp(m.kind, m.level) }] : []; });
+  return ids.flatMap(id => { const m = r.monsters.find(x => x.id === id); return m ? [{ id: m.id, kind: m.kind, level: m.level, maxHp: crewMaxHp(m.kind, m.level, statModsOf(r, m.id)) }] : []; });
 }
 /** Bank a finished shift once: Gold and ore into the wallet, XP to each crew member (by kind, the shift's ledger), no XP
  *  from content more than five levels below (L-06; the shift's invasion level is lap + threat). */

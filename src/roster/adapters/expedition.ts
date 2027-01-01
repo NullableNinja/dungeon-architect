@@ -3,6 +3,9 @@
 import { DESTINATIONS, MASTERY } from '../../expedition/engine/content';
 import type { TravelerDef, TripState } from '../../expedition/engine/types';
 import { bankGear } from '../engine/blacksmith';
+import { travelerMaxHp } from '../../expedition/combat';
+import { statModsOf } from '../api';
+import type { MaxHpOf } from '../../expedition/engine/trip';
 import { deposit, grantMastery, grantXp } from '../engine/roster';
 import type { RosterState } from '../engine/types';
 
@@ -15,6 +18,9 @@ export function travelerFromRoster(r: RosterState, heroId: string): { traveler: 
   const rank = Math.min(MASTERY.maxRank, Math.floor((h.mastery[h.job] ?? 0) / MASTERY.xpPerRank));
   return { traveler: { id: h.id, classId: h.classId, level: h.level }, job: h.job, rank };
 }
+/** The trip's `maxHpOf` for a roster hero: the traveler's max HP with the roster's mods (pair with `expeditionCombatWith`). */
+export const travelerMaxHpFrom = (r: RosterState, heroId: string): MaxHpOf => (t, gifts) => travelerMaxHp(t, gifts, statModsOf(r, heroId));
+
 export function settleTrip(r: RosterState, s: TripState): RosterState {
   if (s.phase.t !== 'report' || r.settled.includes(`expedition:${s.tripId}`)) return r;
   let out = deposit(r, { source: 'expedition', id: s.tripId, gold: s.earned.gold });

@@ -19,6 +19,17 @@ export function unitView(r: RosterState, id: string): UnitView | null {
   return m ? { id, faction: 'monster', level: m.level, kind: m.kind, form: m.form, inherit: m.inherit, gear } : null;
 }
 
+/** Apply stat mods to a stat block: flat first, then percent (hp, atk, def, mag, res); other stats as they were. */
+export function applyStatMods<S extends Partial<Record<StatKey, number>>>(stats: S, mods: StatMods | undefined): S {
+  if (!mods) return stats;
+  const out = { ...stats } as Record<string, number>;
+  const pct: Record<StatKey, number> = { hp: mods.hpPct, atk: mods.atkPct, def: mods.defPct, mag: mods.magPct, res: mods.resPct };
+  for (const k of ['hp', 'atk', 'def', 'mag', 'res'] as StatKey[]) if (typeof out[k] === 'number') out[k] = (out[k]! + (mods.flat[k] ?? 0)) * (1 + pct[k] / 100);
+  return out as S;
+}
+/** A mode's lookup of a unit's mods (the roster's `statModsOf`, or nothing). */
+export type ModsOf = (id: string) => StatMods | undefined;
+
 /** Stat mods for a unit: its faction's training (percent), its form (percent), its equipped gear (flat). */
 export function statModsOf(r: RosterState, id: string): StatMods {
   const v = unitView(r, id);
@@ -34,3 +45,6 @@ export function statModsOf(r: RosterState, id: string): StatMods {
   for (const g of r.gear) if (g.owner === id && GEAR_DEFS[g.id]) for (const [k, n] of Object.entries(gearStats(g))) out.flat[k as StatKey] = (out.flat[k as StatKey] ?? 0) + n!;
   return out;
 }
+
+/** The roster's mods as a mode's lookup (pass to `shiftCombatWith`, `expeditionCombatWith`, `guildCombatWith`). */
+export const modsFrom = (r: RosterState): ModsOf => id => (unitView(r, id) ? statModsOf(r, id) : undefined);
