@@ -25,8 +25,10 @@ export interface RoadStop {
 export interface RoadDef {
   id: string;
   start: string;
-  /** The three regions: a name, and the production board kit drawn under them. */
-  regions: { name: string; kit: string }[];
+  /** The three regions: the production board kit drawn under each, and a name only when the engine's data has one
+   *  (handoff: no unapproved canon). `provisional` marks a placeholder name in data; the UI never says so. With no
+   *  name the scene shows the kit's plain role ("Sewers"). */
+  regions: { kit: string; name?: string; provisional?: boolean }[];
   stops: RoadStop[];
 }
 

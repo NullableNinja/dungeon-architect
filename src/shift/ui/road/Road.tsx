@@ -21,7 +21,7 @@ import { TILE, fitCamera, followCamera, planeTransform, toScreen, type Pt } from
 import { PaperDie, useViewSize } from '../board/Board';
 import { Skirmish, playOf, type SkirmishPlay } from '../board/Skirmish';
 import type { StageBattle } from '../stage/types';
-import { BOSS_GATE, POST, STOP_ART, STOP_EFFECT, STOP_NAME, roadWorld } from './layout';
+import { BOSS_GATE, POST, STOP_ART, STOP_EFFECT, STOP_NAME, regionLabel, roadWorld } from './layout';
 import type { RoadState, RoadStop } from './types';
 import '../board/board.css';
 import './road.css';
@@ -125,7 +125,7 @@ export function Road({ state, onChoose = () => {}, onDone = () => {}, speed = 1,
     <div className="sb-plane rd-plane" data-road-plane style={{ width: world.w, height: world.h, transform: planeTransform(cam, view) }}>
       {world.bands.map(b => <div key={b.region} className={`rd-band${entered === b.region ? ' is-entered' : ''}`} data-band={b.region} aria-hidden="true"
         style={{ top: b.top, height: b.bottom - b.top, ...(kits[b.region]?.floor ? { backgroundImage: `url("${kits[b.region]!.floor}")` } : {}), ['--rd-lo' as string]: kits[b.region]?.sky.lo ?? '#0f1024' } as CSSProperties}>
-        <span className="rd-band-name">{road.regions[b.region]?.name}</span>
+        <span className="rd-band-name">{regionLabel(road.regions[b.region])}</span>
       </div>)}
       <svg className="rd-road" width={world.w} height={world.h} aria-hidden="true">
         {road.stops.flatMap(s => s.next.map(nx => { const a = world.at(s.id), c = world.at(nx); return <line key={`b${s.id}-${nx}`} className="rd-bed" x1={a.x} y1={a.y} x2={c.x} y2={c.y} />; }))}
@@ -154,14 +154,14 @@ export function Road({ state, onChoose = () => {}, onDone = () => {}, speed = 1,
       </div>
       {battle && skirmish && <Skirmish key={battle.seed} at={world.at(state.at)} play={'units' in skirmish ? playOf(skirmish) : skirmish} speed={speed} foes="monsters" onDone={() => done.current('skirmish')} />}
     </div>
-    <DayMarker day={state.day} days={state.days} region={road.regions[region]?.name ?? ''} posts={road.stops.filter(s => s.kind === 'boss' && s.day).map(s => s.day!)} hp={state.traveler.hp} maxHp={state.traveler.maxHp} />
+    <DayMarker day={state.day} days={state.days} region={regionLabel(road.regions[region])} posts={road.stops.filter(s => s.kind === 'boss' && s.day).map(s => s.day!)} hp={state.traveler.hp} maxHp={state.traveler.maxHp} />
     {fork && fork.landings.map((id, i) => {
       const p = toScreen(cam, view, world.at(id)), s = stopById.get(id)!;
       return <button key={id} type="button" className={`sb-tag is-${'ab'[i]}`} data-choice={i} style={{ left: clampX(p.x, view.w, TAG_HALF), top: Math.max(HUD + 60, p.y - (TILE / 2) * cam.zoom - 6) }} onClick={() => onChoose(i)}>
         <b>{'AB'[i]}</b> <span>{STOP_NAME[s.kind]}</span> <small>{STOP_EFFECT[s.kind]}</small>
       </button>;
     })}
-    {entered !== null && !fork && <p className="sb-decision rd-decision rd-region-beat" data-region-beat={entered}><small>Region {entered + 1} of {road.regions.length}</small> <b>{road.regions[entered]?.name}</b></p>}
+    {entered !== null && !fork && <p className="sb-decision rd-decision rd-region-beat" data-region-beat={entered}><small>Region {entered + 1} of {road.regions.length}</small> <b>{regionLabel(road.regions[entered])}</b></p>}
     {fork && <p className="sb-decision rd-decision" data-fork-banner><b>{fork.stepsLeft} step{fork.stepsLeft === 1 ? '' : 's'} left</b> · Pick a landing</p>}
   </div>;
 }
