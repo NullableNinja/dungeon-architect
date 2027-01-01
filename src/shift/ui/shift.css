@@ -1,0 +1,35 @@
+/* K1, M1 shell: placeholder styling, mobile portrait first (320, 390, 430). The art and motion come with S2's board and
+   S5's stage; this only keeps the shell legible. Its own page, so no production tokens are assumed. */
+:root { --sh-bg: #1d1a24; --sh-card: #f6ecd9; --sh-ink: #2a2433; --sh-dim: #6f6678; --sh-red: #c2361f; --sh-gold: #e0a92a; --sh-line: #4a4356;
+  --sh-tap: 48px; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--sh-bg); color: var(--sh-card); font: 16px/1.35 system-ui, sans-serif; }
+.sh-app { display: grid; gap: 10px; min-height: 100dvh; max-width: 480px; margin: 0 auto; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); align-content: start; }
+.sh-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; }
+.sh-board { width: 100%; max-height: 42dvh; background: #2a2533; border-radius: 12px; }
+.sh-edge { stroke: var(--sh-line); stroke-width: 0.08; }
+.sh-node circle { fill: #8d8597; stroke: #1d1a24; stroke-width: 0.06; }
+.sh-node[data-tile='gate'] circle { fill: #d9d2c4; } .sh-node[data-tile='treasure'] circle { fill: var(--sh-gold); }
+.sh-node[data-tile='raid'] circle { fill: #b0523f; } .sh-node[data-tile='sanctuary'] circle { fill: #5fa77a; }
+.sh-node[data-tile='mutation'] circle { fill: #8a63c9; } .sh-node[data-tile='camp'] circle { fill: #c98a4b; } .sh-node[data-tile='trap'] circle { fill: #5b7cb5; }
+.sh-node.is-lit circle { stroke: #fff; stroke-width: 0.12; }
+.sh-crew circle { fill: #fff; stroke: var(--sh-red); stroke-width: 0.08; }
+.sh-crewstrip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
+.sh-crewstrip li { display: grid; gap: 3px; padding: 6px 8px; border-radius: 10px; background: #2f2a39; font-size: 13px; }
+.sh-crewstrip li.is-down { opacity: .55; }
+.sh-hp { display: block; height: 6px; border-radius: 3px; background: #4a4356; overflow: hidden; } .sh-hp > i { display: block; height: 100%; background: #6cc28a; }
+.sh-stage { display: grid; gap: 8px; min-height: 120px; align-content: start; }
+.sh-choice h2, .sh-battle h2, .sh-report h2 { margin: 0 0 6px; font-size: 18px; }
+.sh-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sh-card { display: grid; gap: 4px; min-height: 64px; width: 100%; padding: 10px; border: 0; border-radius: 12px; background: var(--sh-card); color: var(--sh-ink); text-align: left; font: inherit; cursor: pointer; }
+.sh-card span { color: var(--sh-dim); font-size: 14px; } .sh-card.is-picked { box-shadow: inset 0 0 0 3px var(--sh-gold); }
+.sh-roster { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sh-controls { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px; position: sticky; bottom: 0; padding-top: 6px; background: var(--sh-bg); }
+.sh-prep .sh-controls { grid-template-columns: 1fr; }
+.sh-primary, .sh-toggle { min-height: var(--sh-tap); border: 0; border-radius: 12px; font: 700 17px/1 system-ui, sans-serif; cursor: pointer; }
+.sh-primary { background: var(--sh-red); color: #fff; } .sh-primary:disabled { background: #5a4f61; color: #bcb3c4; cursor: default; }
+.sh-toggle { background: #3a3445; color: var(--sh-card); } .sh-toggle.is-on { background: var(--sh-gold); color: var(--sh-ink); }
+.sh-link { min-height: 44px; border: 0; background: none; color: var(--sh-gold); font: inherit; text-decoration: underline; cursor: pointer; }
+.sh-line, .sh-gatenote, .sh-log { margin: 0; color: #cfc6d8; font-size: 14px; }
+.sh-report { display: grid; gap: 6px; padding: 12px; border-radius: 12px; background: #2f2a39; } .sh-xp { margin: 0; padding-left: 18px; }
+@media (max-width: 340px) { .sh-cards { grid-template-columns: 1fr; } }
