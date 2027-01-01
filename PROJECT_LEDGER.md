@@ -16166,3 +16166,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-004 -->
 ### 20270101-claude-fh-k1-004 — M1 shell: one HP scale (prep uses production HP)
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `crewFor` and the Test Lab crew take maxHp from `crewMaxHp(kind, level)` (src/shift/combat.ts) instead of 60 + 12 per level. [Work log](worklogs/claude/20270101-claude-fh-k1-004.md).
+
+<!-- change: 20270101-claude-fh-k1-005 -->
+### 20270101-claude-fh-k1-005 — M1 hosting: the shift publishable at /shift/ beside the live game (not deployed)
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `docs/101_SHIFT_HOSTING.md` covers the live Pages setup (read only), why the live worker neither answers nor caches /shift/, and the steps to publish only `shift/` on gh-pages (dry-run checked locally, nothing pushed). `pages.shift.mjs` plays the shift from a subfolder beside a real live build and worker, at 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-k1-005.md).
