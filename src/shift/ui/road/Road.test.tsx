@@ -89,6 +89,18 @@ describe('<Road>', () => {
     draw({ ...trip(11), seq: 9 });
     expect(q('[data-region-beat]')).toBeNull();
   });
+  it('a short view (the shell’s 260 px slot): the fork’s line rides in the day marker and the tags sit just under it', () => {
+    const s = roll(trip(FORK - 1), 6);
+    const ch = Object.getOwnPropertyDescriptor(Element.prototype, 'clientHeight')!, cw = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth')!;
+    Object.defineProperty(Element.prototype, 'clientHeight', { configurable: true, get: () => 260 });
+    Object.defineProperty(Element.prototype, 'clientWidth', { configurable: true, get: () => 360 });
+    try {
+      draw(s);
+      expect(q('[data-day-marker] [data-fork-banner]')!.textContent).toBe('6 steps left');
+      expect(host.querySelectorAll('[data-fork-banner]')).toHaveLength(1);
+      expect(host.querySelectorAll('button[data-choice]')).toHaveLength(2);
+    } finally { Object.defineProperty(Element.prototype, 'clientHeight', ch); Object.defineProperty(Element.prototype, 'clientWidth', cw); }
+  });
   it('fork tags never sit under the banner or over each other', () => {
     for (const w of [320, 360, 390]) {
       const spots = tagSpots([{ x: w / 2 - 30, y: 90 }, { x: w / 2 + 30, y: 92 }], 0.35, w);

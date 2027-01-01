@@ -17,7 +17,7 @@ export function tripAnnouncement(s: TripState, prev?: Phase['t']): string {
       if (prev === undefined) return s.day === 0 ? `Day 1 of ${s.days}. Roll when ready.` : `Day ${s.day} of ${s.days}. ${s.traveler.hp} of ${s.traveler.maxHp} HP. Roll when ready.`;
       return `${lastLog(s)}. ${s.traveler.hp} of ${s.traveler.maxHp} HP.`;
     case 'travel': return `Day ${p.day}: rolled ${p.roll}. ${DAY_NAME[p.kind]}.`;
-    case 'fork': return `Day ${p.day}: rolled ${p.roll}, the road forks. Choose road ${p.kinds.map((k, i) => `${'AB'[i] ?? i + 1}, ${DAY_NAME[k]}`).join(', or ')}.`;
+    case 'fork': return `Day ${p.day}: rolled ${p.roll}, the road forks. Choose road ${p.kinds.map((k, i) => `${'AB'[i] ?? i + 1}, ${DAY_NAME[k]}`).join(', or ')}.`; // the engine's fork: kinds of the two landings
     case 'offer': return p.offer.kind === 'gift'
       ? `Shrine: choose a gift: ${list(p.offer.options.map(g => GIFTS[g]?.name ?? g))}.`
       : `${EVENT_TEXT[p.offer.id]?.title ?? 'Road event'}: ${list(p.offer.options.map(o => EVENT_TEXT[p.offer.kind === 'event' ? p.offer.id : '']?.options[o]?.name ?? o))}.`;

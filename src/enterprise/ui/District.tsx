@@ -23,27 +23,27 @@ export function Facade({ b, act, mode, beat }: { b: BusinessView; act: DistrictA
   const canRun = b.opened && !b.supervisor.hired && !b.batch.running;
   const status = !b.opened ? 'Empty lot' : b.supervisor.hired ? `Supervised · ${revenueRate(b.rate)}` : b.batch.running ? `Producing · ${revenueNum(b.batch.pay)}` : `Tap to produce · ${revenueNum(b.batch.pay)}`;
   return <li className="en-biz" data-biz={b.id} data-opened={b.opened || undefined} data-auto={b.supervisor.hired || undefined}>
-    <button type="button" className="en-facade" onClick={() => act.run(b.id)} disabled={!canRun}
-      aria-label={`${b.name}${b.opened ? `, level ${b.level}` : ', not open'}. ${status}`}>
+    <button type="button" className="en-facade" onClick={() => act.run(b.id)} disabled={!canRun} aria-describedby={`en-st-${b.id}`}>{/* named by its sign (visible text), described by its status */}
       {b.facade ? <img src={b.facade} alt="" draggable={false} /> : <span className="en-facade-missing" aria-hidden="true" />}
-      <span className="en-sign" aria-hidden="true"><b>{b.name}</b>{b.opened && <small>Lv {b.level}</small>}</span>
+      <span className="en-sign"><b>{b.name}</b>{b.opened ? <small>Lv {b.level}</small> : <small className="en-sr"> (empty lot)</small>}</span>
       {beat && <span className="en-beat" key={beat.key} role="status" data-beat>{beat.text}</span>}
     </button>
     <div className="en-bar" role="progressbar" aria-label={`${b.name} batch`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((b.batch.running ? b.batch.progress : 0) * 100)}>
       <span style={{ width: `${Math.round((b.batch.running ? b.batch.progress : 0) * 100)}%` }} />
     </div>
-    <p className="en-status">{status}{b.opened && b.next ? <small> · Lv {b.next.level}: {b.next.effect}</small> : null}</p>
+    <p className="en-status" id={`en-st-${b.id}`}>{status}{b.opened && b.next ? <small> · Lv {b.next.level}: {b.next.effect}</small> : null}</p>
     {b.opened && <p className="en-partner" data-partner={b.partner.active ? 'on' : 'off'}>{b.partner.active
       ? `Partner ${b.partner.name} open: +${b.partner.bonusPct}% payout`
       : `+${b.partner.bonusPct}% payout once ${b.partner.name} opens`}</p>}
     <button type="button" className="en-buy" data-buy onClick={() => act.buy(b.id, mode)} disabled={!b.buy.affordable}
-      aria-label={`${b.opened ? `Buy ${b.buy.levels} level${b.buy.levels === 1 ? '' : 's'}` : 'Open'} ${b.name} for ${revenue(b.buy.price)}${b.buy.affordable ? '' : ': not enough Revenue yet'}`}>
+      aria-describedby={`en-buy-${b.id}`}>{/* named by its visible text; the details in its description */}
       <b>{b.opened ? `+${b.buy.levels} Lv` : 'Open'}</b><span>{revenueNum(b.buy.price)}</span>
+      <span className="en-sr" id={`en-buy-${b.id}`}>{b.name}, {revenue(b.buy.price)}{b.buy.affordable ? '' : ', not enough Revenue yet'}</span>
     </button>
     {b.opened && (b.supervisor.hired
       ? <p className="en-super" data-super="hired">Supervisor on duty: runs by itself, also while you're away</p>
       : <button type="button" className="en-super" data-super="hire" onClick={() => act.hire(b.id)} disabled={!b.supervisor.affordable}
-          aria-label={`Hire a supervisor for ${b.name}, ${revenue(b.supervisor.price)}${b.supervisor.affordable ? '' : ': not enough Revenue yet'}`}>Hire supervisor · {revenueNum(b.supervisor.price)}</button>)}
+          aria-label={`Hire supervisor · ${revenueNum(b.supervisor.price)}: ${b.name}${b.supervisor.affordable ? '' : ', not enough Revenue yet'}`}>Hire supervisor · {revenueNum(b.supervisor.price)}</button>)}
   </li>;
 }
 

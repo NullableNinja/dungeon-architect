@@ -179,7 +179,7 @@ describe('the elite and guardian intro', () => {
     vi.useFakeTimers();
     const intro = { kicker: 'Day 10 · Guardian', title: 'The first guardian of the road', sub: 'Ogre Bouncer' };
     render(<BattleStage battle={lastStage!} kind="boss" title="Day 10" intro={intro} onDone={() => {}} />);
-    expect(host.querySelector('[data-intro]')!.textContent).toBe('Day 10 · GuardianThe first guardian of the roadOgre Bouncer');
+    expect(host.querySelector('[data-intro]')!.textContent).toBe('Day 10 · Guardian The first guardian of the road Ogre Bouncer');
     run(1000);
     expect(host.querySelector('[data-intro]')).toBeTruthy(); // still held at 1 s (1.8 s at 1×)
     run(900);
