@@ -16207,3 +16207,61 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-shift-005 — M1: a fight takes the screen
 - Date: 2027-01-01 UTC. Actor: Claude (lead). Board, crew strip and controls hide during the battle phase.
 - Evidence: manual walk at 390x844 (dist-shift), no overflow, no errors. [Work log](worklogs/claude/20270101-claude-fh-shift-005.md).
+
+<!-- change: 20270101-claude-fh-h1-002 -->
+### 20270101-claude-fh-h1-002 — M1: raids bite (a third raider, 35% of the time, from lap 3); the sim reports raid wins and raid wipes
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's tuning ask. On claude/v1-h1, for the lead to cherry-pick with fh-h1-001 (708d3b71).
+- src/shift/engine/shift.ts (the lead's file, at their request): `resolve`'s raid case draws a third raider, `TUNING.thirdRaiderPct` (35)% of the time, from lap `TUNING.thirdRaiderFromLap` (3, 1-based). The draw happens only on those laps, so earlier laps keep their rng stream.
+- src/shift/combat.test.ts: the sim's last columns are now raids won and shifts ended in a raid wipe. The old "raiders got away" count was always 0, because a lost raid here always leaves nobody standing.
+- Sim (100 seeds, Auto):
+
+  | crew level | lap 1 | lap 2 | lap 3 | lap 4 | lap 5 (clear) | raids won | shifts ended in a raid |
+  |---|---|---|---|---|---|---|---|
+  | 1 | 100% | 100% | 94% | 94% (88/94) | 51% (45/88) | 97% of 862 | 24 |
+  | 2 | 100% | 100% | 97% | 97% | 79% (74/94) | 99% of 892 | 10 |
+  | 3 | 100% | 100% | 98% | 99% | 94% (91/97) | 100% of 901 | 2 |
+  | 5 | 100% | 100% | 100% | 100% | 99% | 100% of 913 | 0 |
+
+- Lap 5 at level 1 is now at the bottom of the 50–70% target, down from 60%. If the lead wants it back in the middle, lower `thirdRaiderPct` or `bossMult`.
+- Evidence:
+  - vitest src/shift 15 passed, 1 skipped, engine tests included;
+  - tsc: no new errors.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-002.md).
+
+<!-- change: 20270101-claude-fh-h1-003 -->
+### 20270101-claude-fh-h1-003 — M1 adapter emits S5's stage contract in full: puppet looks, on-screen mutation text, start-of-fight mutations and regrow as their own events
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on S5's stage contract (src/shift/ui/stage/types.ts, claude/v1-s5 763783d1; the lead approved it). Touches only src/shift/combat.ts and combat.test.ts.
+- Units carry `look`: crew `pickMonsterLook(kind, crew id)`, stable per member; heroes `pickAppearance(class, seed:slot)`.
+- `mutation.text` as shown on screen: "Retaliate −12" (thorns damage), "Siphon +9" (lifesteal heal), "Frenzy ×2" (the extra strike's damage), "Regrow +7" (the regen heal).
+- The start-of-fight mutations are their own events right after `start`: "Thick hide shield N" (the crew's total shield) and "Live wire +40 energy". Energy is raised on that event.
+- regenPct's after-fight heal is computed in production HP, is shown as heal events before `end`, and the `end` event carries the final HP. The outcome's HP and energy are the stage's last ones, converted to shift units. Events are renumbered (`i` = index).
+- Sim table unchanged from fh-h1-002.
+- Evidence:
+  - vitest src/shift 16 passed, 1 skipped. Covers: looks, start/end order, `i`, energy 0–100 on every event, the start-mutation events and texts, thorns, siphon, frenzy and regrow texts, regrow heals before the end, and the outcome matching the last event.
+  - tsc: no new errors.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-003.md).
+
+<!-- change: 20270101-claude-fh-h1-004 -->
+### 20270101-claude-fh-h1-004 — M1: one HP scale (production HP) for camp recruits, fixed on the offer; balance: level-1 lap 5 at 60%
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's ruling after S5's finding: the stage showed production HP while the board and cards showed engine HP. On claude/v1-h1, after merging claude/fh-shift 10112072. combat.ts and combat.test.ts: took v1-h1's newer versions; fh-shift held only fh-h1-001.
+- src/shift/engine/types.ts (the lead's contract, asked): the camp offer carries `recruitLevel` and `recruitMaxHp`, fixed when the offer is made, so a card shows what pick gives.
+- src/shift/engine/shift.ts (the lead's file, asked). The engine still imports nothing from production:
+  - `resolve(s, { maxHpOf })` with `ResolveOptions`; `recruitLevel(s)` (the commander's level).
+  - `recruitMaxHp(level)`: the old 60 + 12·level, as a fallback for offers without the field.
+  - `pick` uses the offer's values.
+  - `TUNING.thirdRaiderPct` 35 → 25.
+- src/shift/ui/store.ts: `apply`'s resolve passes `maxHpOf: crewMaxHp`. K1 switches prep's `crewFor`/roster `maxHpAt` to `crewMaxHp`; S5 switches the camp card to `offer.recruitMaxHp`.
+- src/shift/combat.ts: `bossMult` 1.9 → 1.8. thirdRaiderPct alone moved lap 5 only to 53–54%, at 25 or 15; the boss sets lap 5.
+- Sim (100 seeds, Auto):
+
+  | crew level | lap 1 | lap 2 | lap 3 | lap 4 | lap 5 (clear) | raids won | shifts ended in a raid |
+  |---|---|---|---|---|---|---|---|
+  | 1 | 100% | 100% | 94% | 95% | 60% (53/89) | 97% of 867 | 23 |
+  | 2 | 100% | 100% | 97% | 97% | 86% (81/94) | 99% of 892 | 9 |
+  | 3 | 100% | 100% | 99% | 98% | 96% | 100% of 903 | 2 |
+  | 5 | 100% | 100% | 100% | 100% | 99% | 100% of 913 | 0 |
+
+- Evidence:
+  - vitest src/shift 34 passed, 1 skipped, including a new one-scale test: the camp offer carries crewMaxHp at the commander's level, pick uses it, and without maxHpOf the fallback stands.
+  - tsc 0; full vitest 4702 passed, 0 failed.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-004.md).
