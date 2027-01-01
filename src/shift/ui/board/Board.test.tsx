@@ -98,6 +98,23 @@ describe('<Board>', () => {
   });
 });
 
+describe('polish (the lead, before M1 goes to Tommy)', () => {
+  it('you are here: a ring on the crew\'s tile while they stand still', () => {
+    draw({ ...fresh(), at: 'r2' });
+    expect(q('[data-here]')!.dataset.here).toBe('r2');
+    expect(q('[data-node="r2"]')!.classList.contains('is-here')).toBe(true);
+  });
+  it('after an invasion win, the lap\'s tiles flip and one line says what changed; once per step', () => {
+    const won: ShiftState = { ...fresh(), lap: 1, seq: 40, tiles: { a1: 'raid', b1: 'treasure' }, log: ['Invasion repelled · lap 2'] };
+    draw(won);
+    expect(q('[data-lap-beat]')!.textContent).toBe(`Lap 2: ${HOLLOWS.lapChanges[0]!.map(c => c.note).join(' · ')}`);
+    expect(['a1', 'b1'].every(id => q(`[data-node="${id}"]`)!.classList.contains('is-flipped'))).toBe(true);
+    reactAct(() => root.unmount()); root = createRoot(host);
+    draw(won); // a remount (the shell unmounts the board during the invasion) never replays it
+    expect(q('[data-lap-beat]')).toBeNull();
+  });
+});
+
 describe('the raid skirmish', () => {
   it('maps the shell\'s StageBattle: each side\'s starting and final HP, one beat per HP change, the winner', () => {
     const units = [

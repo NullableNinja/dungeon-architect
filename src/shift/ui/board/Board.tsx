@@ -51,6 +51,21 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
   const seen = useRef({ seq: state.seq, rolls: state.rolls, phase: state.phase.t });
   const done = useRef(onDone); done.current = onDone;
   const reduced = useRef(reducedMotion()).current;
+  // The lap-change beat (after an invasion win): the tiles the lap changes flip, and one line says what changed. The shell
+  // unmounts the board during the invasion, so the beat is found from the state itself (the engine's "Invasion repelled"
+  // line on a ready state), and plays once per shift step.
+  const [beat, setBeat] = useState<{ lap: number; ids: string[]; notes: string[] } | null>(null);
+  useEffect(() => {
+    const last = state.log[state.log.length - 1] ?? '';
+    const key = `${state.shiftId}:${state.seq}`;
+    if (state.phase.t !== 'ready' || state.lap < 1 || !last.startsWith('Invasion repelled') || BEATS_PLAYED.has(key)) return;
+    BEATS_PLAYED.add(key);
+    const ch = b.lapChanges[state.lap - 1] ?? [];
+    if (!ch.length) return;
+    setBeat({ lap: state.lap, ids: ch.map(c => c.id), notes: ch.map(c => c.note) });
+    const t = window.setTimeout(() => setBeat(null), reduced ? 1600 : LAP_BEAT_MS);
+    return () => window.clearTimeout(t);
+  }, [state.seq]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A new state: start what it asks the board to play (a roll's die and hops, or the chosen branch's hops).
   useEffect(() => {
@@ -99,7 +114,8 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
   // The camera: at a fork the crew and both landings (room for the banner at the top); otherwise it follows the crew.
   const crewBox = [{ x: here.x - 96, y: here.y - 110 }, { x: here.x + 96, y: here.y }]; // the party stands wider and taller than its tile
   const tagRoom = (p: Pt) => [{ x: p.x - 110, y: p.y - TILE / 2 - 70 }, { x: p.x + 110, y: p.y + TILE / 2 }]; // a tag stands above its landing
-  const cam = fork ? fitCamera(world, view, [...crewBox, ...fork.landings.flatMap(id => tagRoom(world.at(id)))], 12, { top: 64, bottom: 0 }) : followCamera(world, view, here);
+  const cam = fork ? fitCamera(world, view, [...crewBox, ...fork.landings.flatMap(id => tagRoom(world.at(id)))], 12, { top: 64, bottom: 0 })
+    : beat ? fitCamera(world, view, [...crewBox, ...beat.ids.map(world.at)], 24, { top: 64, bottom: 0 }) : followCamera(world, view, here);
   const hopStep = anim.k === 'hop' ? anim.step : -1;
   const counted = anim.k === 'hop' ? anim.path : anim.k === 'die' ? anim.then : [];
   const battle = state.phase.t === 'battle' && state.phase.kind === 'raid' ? state.phase : null;
@@ -122,7 +138,7 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
         const change = changes.find(c => c.id === n.id);
         const step = counted.indexOf(n.id);
         const Tag = landing >= 0 ? 'button' : 'div';
-        return <Tag key={n.id} className={`sb-tile is-${t}${landing >= 0 ? ` is-landing is-${'ab'[landing]}` : ''}${change ? ' is-changing' : ''}`} data-node={n.id} data-tile={t}
+        return <Tag key={n.id} className={`sb-tile is-${t}${landing >= 0 ? ` is-landing is-${'ab'[landing]}` : ''}${change ? ' is-changing' : ''}${beat?.ids.includes(n.id) ? ' is-flipped' : ''}${!moving && n.id === shown ? ' is-here' : ''}`} data-node={n.id} data-tile={t}
           style={{ left: p.x - TILE / 2, top: p.y - TILE / 2, width: TILE, height: TILE, ...(src ? { backgroundImage: `url("${src}")` } : {}) }}
           {...(landing >= 0 ? { type: 'button' as const, tabIndex: -1, 'aria-hidden': true, onClick: () => onChoose(landing) } : { 'aria-hidden': true })}>
           {!src && <BoardTileIcon id={TILE_ART[t] as never} kit={kit} className="sb-tile-art" />}
@@ -132,6 +148,8 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
       })}
       {/* The gate: the next invasion (and, within a roll of it, what changes after it). */}
 
+      {/* You are here: a ring on the crew's tile, peeking out around the party (while they stand still). */}
+      {!moving && <span className="sb-here" data-here={shown} aria-hidden="true" style={{ left: here.x, top: here.y }} />}
       {/* The crew on their tile: commander in front, companions and temps behind. */}
       <div ref={crewEl} className="sb-crew" data-crew style={anim.k === 'hop' ? undefined : { transform: `translate(${here.x}px, ${here.y}px)` }}>
         <Party crew={state.crew} />
@@ -156,9 +174,14 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
         </button>;
       })}
     {/* The one active decision: at a fork, the steps left. */}
+    {beat && !fork && <p className="sb-decision sb-lapnote" role="status" data-lap-beat><b>Lap {beat.lap + 1}:</b> {beat.notes.join(' · ')}</p>}
     {fork && <p className="sb-decision" role="status" data-fork-banner><b>{fork.stepsLeft} step{fork.stepsLeft === 1 ? '' : 's'} left</b> · Pick a landing</p>}
   </div>;
 }
+
+/** The lap-change beat's length (ms), and the steps it has already played (a remount never replays one). */
+const LAP_BEAT_MS = 2800;
+const BEATS_PLAYED = new Set<string>();
 
 /** Half a tag's and the gate plate's widest width, px: their centres stay this far inside the view's sides. */
 const TAG_HALF = 108, GATE_HALF = 118;
