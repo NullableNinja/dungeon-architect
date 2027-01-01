@@ -16769,3 +16769,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - recurring endless Gold is 2,600–3,900/h against Defense's 1,950–2,390. Recommend `ENDLESS.gold` 6 + 2f.
   - 2 XP a floor matches Defense's XP rate. No Revenue leakage.
 - [Work log](worklogs/claude/20270101-claude-v1-q2-105.md).
+
+<!-- change: 20270101-claude-v1-q2-106 -->
+### 20270101-claude-v1-q2-106 — Q2: M5 shared adventure Gold wallet model (tools/sim/wallet.sim.ts, tools/sim/WALLET.md)
+- Date/Actor: 2027-01-01 UTC, Claude (stream Q2, balance and replay).
+- Measures Gold and hero XP per hour for Defense, Expedition, Guild grotto and Guild endless, through the engines. The Guild runs with L-02 and L-04 patched in memory and restored. It also solves the docs/103 sink shapes.
+- Results: Expedition is the outlier at 4,155 Gold/h at L5 (15-minute trips), against 2,130–2,349 for the others.
+- Recommendations:
+  - Expedition Gold ×0.75, until trip time is measured;
+  - Blacksmith growth 1.15 → 1.10, with base about 70 a piece;
+  - training at 20% of the level value, as proposed;
+  - recruits at 0, 1,200, 2,500 and 5,000 Gold by rarity.
+- No shipped value changed.
+- [Work log](worklogs/claude/20270101-claude-v1-q2-106.md).
