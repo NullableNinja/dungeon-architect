@@ -6,10 +6,16 @@
 // - Auto never picks a gift; with "Auto takes the build match" on, it takes a gift that plays with the build.
 // - Modes returns to the picker; each mode keeps its own save. No GO; nothing overflows sideways.
 import { expect, test } from '@playwright/test';
+import { coveredByControls } from './guard.mjs';
 
 const TRIP = 'da:expedition:1', PROFILE = 'da:expedition:profile:1';
 const noSideScroll = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 const saved = (page, k = TRIP) => page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? 'null'), k);
+/** Tap an item in the trip menu (⋯): Head home and the Auto policy live there (Q3 M2-1). */
+async function menuTap(page, sel) {
+  if (!(await page.locator('[data-trip-menu-panel]').isVisible().catch(() => false))) await page.locator('[data-trip-menu]').tap();
+  await page.locator(`[data-trip-menu-panel] ${sel}`).tap();
+}
 async function fresh(page) {
   await page.goto('./');
   await page.evaluate(() => localStorage.clear());
@@ -34,6 +40,9 @@ async function finishFight(page) {
   await expect(page.locator('main[data-phase]')).not.toHaveAttribute('data-phase', 'battle', { timeout: 20_000 });
 }
 const placeholders = [];
+const covered = [], guarded = new Set();
+/** The lead's guard, once per phase kind (and offer kind) per test. */
+async function guard(page, key) { if (guarded.has(key)) return; guarded.add(key); covered.push(...(await coveredByControls(page)).map(c => `${key}: ${c}`)); }
 let forks = 0;
 async function playOn(page, { answerGifts = true, until = () => false, budget = 150_000, manual = false } = {}) {
   const main = page.locator('main[data-phase]');
@@ -41,6 +50,7 @@ async function playOn(page, { answerGifts = true, until = () => false, budget = 
   for (const end = Date.now() + budget; Date.now() < end;) {
     const phase = await main.getAttribute('data-phase').catch(() => null);
     if (phase === 'report' || phase === null || await until()) break;
+    await guard(page, phase === 'offer' ? `offer-${await page.locator('[data-offer]').getAttribute('data-offer').catch(() => '')}` : phase);
     if (manual && phase === 'ready') { await page.locator('[data-roll]').tap().catch(() => {}); await page.waitForTimeout(100); }
     else if (phase === 'fork') { forks++; await page.locator('[data-choice="0"]').tap().catch(() => {}); }
     else if (phase === 'offer') {
@@ -64,6 +74,7 @@ test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks 
   await expect(page.locator('[data-job]')).toHaveCount(4);
   await expect(page.locator('[data-job="stormcaller"]')).toContainText('mastery rank 0');
   expect(await noSideScroll(page), 'prep fits').toBe(true);
+  expect(await coveredByControls(page), 'prep: nothing under the controls').toEqual([]);
   if (info.project.name === 'w390') await page.screenshot({ path: info.outputPath('ex-1-prep.png') });
   await page.locator('[data-modes]').tap();
   await setOut(page);
@@ -82,6 +93,12 @@ test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks 
   await page.reload();
   await expect(page.locator('main[data-mode="expedition"]')).toHaveAttribute('data-seq', String(before.seq));
   expect(await saved(page)).toEqual(before);
+  // Q3 M2: S5's build sheet opens above everything; its Close is tappable, and focus returns to the chip.
+  await page.locator('[data-build-chip]').tap();
+  await expect(page.locator('[data-build-sheet]')).toBeVisible();
+  await page.locator('[data-build-sheet]').getByRole('button', { name: 'Close' }).tap();
+  await expect(page.locator('[data-build-sheet]')).toHaveCount(0);
+  await expect(page.locator('[data-build-chip]')).toBeFocused();
 
   // Auto at 2×: the player answers each shrine and event. (Day 1 is a fight: finish it first, it waits for Continue.)
   if (await page.locator('main[data-phase]').getAttribute('data-phase') === 'battle') await finishFight(page);
@@ -91,6 +108,7 @@ test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks 
   const offers = await playOn(page);
   expect(offers, 'the player chose on the way').toBeGreaterThan(0);
   expect(placeholders, 'every traveler and foe drawn with its art').toEqual([]);
+  expect(covered, 'no tap target under the controls in any phase').toEqual([]);
   await expect(page.locator('[data-report]')).toBeVisible({ timeout: 60_000 });
   if (info.project.name === 'w390') await page.screenshot({ path: info.outputPath('ex-3-report.png') });
   const end = await saved(page), banked = await saved(page, PROFILE);
@@ -118,12 +136,12 @@ test('leave early: confirmed, between days only, pays what was collected and no 
   await expect(page.locator('main[data-phase]')).toHaveAttribute('data-phase', 'ready');
   const at = await saved(page);
   // Head home asks first; Keep going changes nothing.
-  await page.locator('[data-leave]').tap();
+  await menuTap(page, '[data-leave]');
   await expect(page.locator('[data-leave-confirm]')).toBeFocused();
   await expect(page.locator('[data-roll]')).toBeDisabled();
   await page.locator('[data-leave-cancel]').tap();
   expect(await saved(page)).toEqual(at);
-  await page.locator('[data-leave]').tap();
+  await menuTap(page, '[data-leave]');
   await page.locator('[data-leave-confirm]').tap();
   await expect(page.locator('[data-report="leave"]')).toBeVisible();
   await expect(page.locator('[data-report="leave"] [data-no-clear]')).toBeVisible(); // S5's report: no clear reward
@@ -146,7 +164,7 @@ test('Auto never picks a gift; with "take the build match" on it takes one that 
   await page.waitForTimeout(2_500);
   expect((await saved(page)).seq, 'Auto does not pick a gift').toBe(waiting.seq);
   // Policy on: the build match is taken without a tap, when one is on offer; a shrine with none still waits.
-  await page.locator('[data-policy]').tap();
+  await menuTap(page, '[data-policy]');
   await expect(page.locator('[data-policy]')).toHaveAttribute('aria-pressed', 'true');
   await playOn(page, { answerGifts: false, budget: 40_000, until: async () => { const s = await saved(page); return s.gifts.length > start || s.phase.t === 'report'; } });
   const s = await saved(page);
@@ -157,6 +175,7 @@ test('Auto never picks a gift; with "take the build match" on it takes one that 
   } else expect(s.gifts.length, 'the policy took a gift').toBeGreaterThan(start);
   // The choice is remembered across a reload (off by default for a new player).
   await page.reload();
+  await page.locator('[data-trip-menu]').tap();
   await expect(page.locator('[data-policy]')).toHaveAttribute('aria-pressed', 'true');
 });
 
