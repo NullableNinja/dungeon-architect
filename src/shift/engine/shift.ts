@@ -1,5 +1,6 @@
 import { BOARDS, nodeMap } from './boards';
 import { int, seedFrom } from './rng';
+import { walkGraph, type Walk } from './walk';
 import type { BoardDef, CombatPort, CrewMember, MutationId, Offer, Phase, ShiftState, TileType } from './types';
 
 /** Tunables (examples, handoff: "adjustable"). */
@@ -53,18 +54,11 @@ export function newShift(opts: { boardId: string; crew: Omit<CrewMember, 'hp' | 
 const bump = (s: ShiftState, patch: Partial<ShiftState>, line?: string): ShiftState =>
   ({ ...s, ...patch, seq: s.seq + 1, log: line ? [...s.log, line].slice(-30) : s.log });
 
-/** Walk `steps` from `from` taking next[0] except at forks; stops early at the gate (gateStops) or at a fork with steps left. */
-function walk(b: BoardDef, from: string, steps: number, firstBranch?: string): { path: string[]; at: string; left: number; fork: boolean } {
-  const m = nodeMap(b); const path: string[] = []; let cur = from; let left = steps; let branch = firstBranch;
-  while (left > 0) {
-    const n = m.get(cur)!;
-    let nx: string;
-    if (n.next.length > 1) { if (branch === undefined) return { path, at: cur, left, fork: true }; nx = branch; branch = undefined; }
-    else nx = n.next[0]!;
-    cur = nx; path.push(cur); left--;
-    if (TUNING.gateStops && cur === b.gate) return { path, at: cur, left: 0, fork: false };
-  }
-  return { path, at: cur, left: 0, fork: false };
+/** Walk `steps` from `from` taking next[0] except at forks; stops early at the gate (gateStops) or at a fork with steps left.
+ *  The rule itself is shared with Hero Expeditions (walk.ts). */
+function walk(b: BoardDef, from: string, steps: number, firstBranch?: string): Walk {
+  const m = nodeMap(b);
+  return walkGraph({ next: id => m.get(id)!.next, stop: id => TUNING.gateStops && id === b.gate }, from, steps, firstBranch);
 }
 
 /** Roll the die (1–6). `forced` is for tests and the Test Lab only. */

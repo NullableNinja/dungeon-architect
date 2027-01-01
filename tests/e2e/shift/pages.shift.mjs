@@ -41,7 +41,7 @@ test('the shift runs from /shift/ beside the live game; the live service worker 
   page.on('request', r => requests.push(r.url()));
   page.on('requestfailed', r => failures.push(`${r.url()} ${r.failure()?.errorText}`));
   page.on('response', r => { if (r.status() >= 400) failures.push(`${r.url()} ${r.status()}`); });
-  const nav = await page.goto(SHIFT);
+  const nav = await page.goto(`${SHIFT}?mode=defense`); // the Defense mode directly (M2's mode picker otherwise)
   expect(nav?.status()).toBe(200);
   expect(nav?.fromServiceWorker(), 'the live worker does not answer the shift page').toBe(false);
   await expect(page.locator('[data-screen="prep"]')).toBeVisible();

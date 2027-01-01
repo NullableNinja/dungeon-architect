@@ -1,6 +1,6 @@
 # Dungeon Enterprise economy (M3) · Q2's model and recommended constants
 
-Q2 · 2027-01-01 · for H1's engine and the lead. Design: PR #179 (DA-058 exponential Enterprise growth; DA-059/DA-060 investor prestige restarts the businesses only; Revenue separate from adventure Gold, no exchange). Reference curve: the PoC engine (codex/poc-four-modes-1230 `play/engine.js`), retuned so the early game is slower (docs/99) and the first investor restart pays at 45–90 minutes of active play.
+Q2 · 2027-01-01 (revised with the lead's decisions: the doubling rule, the 8 h cap, 12 businesses, role-based ids, one formatter) · for H1's engine and the lead. Design: PR #179 (DA-058 exponential Enterprise growth; DA-059/DA-060 investor prestige restarts the businesses only; Revenue separate from adventure Gold, no exchange). Reference curve: the PoC engine (codex/poc-four-modes-1230 `play/engine.js`), retuned so the early game is slower (docs/99) and the first investor restart pays at 45–90 minutes of active play.
 
 **Code.**
 - `economy.ts`: every constant (`ENTERPRISE`) and pure function (buy, supervise, time, offline, investors, restart).
@@ -18,24 +18,30 @@ Q2 · 2027-01-01 · for H1's engine and the lead. Design: PR #179 (DA-058 expone
 | milestones | ×2 payout at 25, 50, 100, then every 50 to 400, then every 100 to 1000 | The big "next goal" jumps |
 | speedups | Batch time halves at 25 and 100 | As the PoC |
 | partnerBonus | +25% while the partner business is open | DA-051's optional supply link, simplified |
-| offline | Supervised businesses at 100% for up to 8 h; a manual batch in progress finishes once | Transparent, settled once |
+| offline (the lead, approved) | Supervised businesses at 100% for up to 8 h; a manual batch in progress finishes once | Transparent, settled once |
 | investorAt | 30M Revenue earned this run for the first investor | |
-| investors | floor((earned / (30M × multiplier^0.5))^0.5) | Square-root growth; the threshold rises with the multiplier already held |
+| investors | floor((earned / (30M × multiplier²))^0.5) | Square-root growth; the threshold rises with the square of the multiplier already held, so later runs shorten gradually (above 20 min through run 8) |
 | investorPct | +10% profits per investor, for good | As the PoC |
-| Restart rule (player-facing recommendation) | Restart when the offer at least doubles profits | The offer panel can say "×2 profits: worth restarting" |
+| Restart rule (the lead, approved) | "Worth restarting when it doubles profits" | Shown on the offer panel |
 
-Eight businesses (the PoC's first eight, re-priced):
+Twelve businesses. Ids are role-based (`biz1` … `biz12`). **Names are provisional** (the PoC's), held in one table (`PROVISIONAL_NAMES`) for the design to replace.
 
-| Business | Price to open | Payout / batch / level | Batch (s) | Supervisor | Partner |
-|---|---:|---:|---:|---:|---|
-| Slime Farm | 4 | 1 | 2 | 60 | Mushroom Grove |
-| Mushroom Grove | 60 | 16 | 4 | 900 | Potion Distillery |
-| Potion Distillery | 1.2K | 240 | 8 | 15K | Slime Farm |
-| Mimic Workshop | 30K | 4.5K | 12 | 400K | Goblin Mine |
-| Goblin Mine | 900K | 100K | 18 | 12M | Infernal Foundry |
-| Infernal Foundry | 36M | 3M | 30 | 500M | Mimic Workshop |
-| Trap Works | 1.5B | 90M | 45 | 25B | Infernal Foundry |
-| Dragon Bank | 70B | 3B | 60 | 1.2T | Trap Works |
+| Id | Provisional name | Price to open | Payout / batch / level | Batch (s) | Supervisor | Partner |
+|---|---|---:|---:|---:|---:|---|
+| biz1 | Slime Farm | 4 | 1 | 2 | 60 | biz2 |
+| biz2 | Mushroom Grove | 60 | 16 | 4 | 900 | biz3 |
+| biz3 | Potion Distillery | 1.2K | 240 | 8 | 15K | biz1 |
+| biz4 | Mimic Workshop | 30K | 4.5K | 12 | 400K | biz5 |
+| biz5 | Goblin Mine | 900K | 100K | 18 | 12M | biz6 |
+| biz6 | Infernal Foundry | 36M | 3M | 30 | 500M | biz4 |
+| biz7 | Trap Works | 1.5B | 90M | 45 | 25B | biz6 |
+| biz8 | Dragon Bank | 70B | 3B | 60 | 1.2T | biz7 |
+| biz9 | Haunted Lumber | 3.5T | 120B | 75 | 60T | biz10 |
+| biz10 | Screaming Tavern | 180T | 5T | 90 | 3Qa | biz11 |
+| biz11 | Enchantment Emporium | 9Qa | 200T | 120 | 150Qa | biz12 |
+| biz12 | Portal Freight | 450Qa | 8Qa | 150 | 7.5Qi | biz9 |
+
+**One formatter.** Every Revenue amount is typed `Revenue` (a double for now) and displayed through `formatRevenue`. The report and action refusals use it, and a test checks that. A big-number type drops in at that one place.
 
 ## How the numbers are measured
 
@@ -46,27 +52,27 @@ Eight businesses (the PoC's first eight, re-priced):
   With **double**, run 1 lands at 72–74 min for players who look in every 2–6 s, and at 93 min for an idle player (every 15 s). **pays** is stricter: 90–95 min for active styles.
 - **Guards** (economy.test.ts, fast):
   - run 1's restart is at 45–90 min;
-  - each of the next five runs is faster;
-  - Slime Farm is under level 30 at 2 min (the PoC reached 41 in about 30 s);
+  - each later run is faster through run 8, and every run stays above 20 min;
+  - biz1 is under level 30 at 2 min (the PoC reached 41 in about 30 s);
   - the first supervisor comes after 30 s;
   - the model imports nothing outside `src/enterprise/sim` (Revenue isolation).
 
 ## Report
 
-Dungeon Enterprise economy (M3) · active player looks every 3 s · restart when the offer doubles profits
-openingCash 20, growth 1.12, milestones ×2 at 25/50/100/150/200/250…, speed-ups at 25/100, partner +25%, offline 100% up to 8 h, investors: first at 30.0M earned, 1×(earned/(at×mult^0.5))^0.5, +10% each
+Dungeon Enterprise economy (M3) · business names are PROVISIONAL (PoC names) · active player looks every 3 s · restart when the offer doubles profits
+openingCash 20, growth 1.12, milestones ×2 at 25/50/100/150/200/250…, speed-ups at 25/100, partner +25%, offline 100% up to 8 h, investors: first at 30.0M earned, 1×(earned/(at×mult^2))^0.5, +10% each
 
 **Runs in a row**
 | Run | Restart at (min) | First offer (min) | Investors gained | Profits before → after | Earned this run | Revenue/s at restart |
 |---|---|---|---|---|---|---|
 | 1 | 73 | 25 | 10 | ×1.0 → ×2.0 | 3.21B | 4.21M |
-| 2 | 50 | 15 | 20 | ×2.0 → ×4.0 | 18.2B | 39.5M |
-| 3 | 39 | 8.6 | 41 | ×4.0 → ×8.1 | 103B | 363M |
-| 4 | 26 | 4.7 | 81 | ×8.1 → ×16.2 | 560B | 2.87B |
-| 5 | 19 | 3.0 | 175 | ×16.2 → ×33.7 | 3.73T | 18.6B |
-| 6 | 15 | 2.0 | 418 | ×33.7 → ×75.5 | 30.6T | 276B |
-| 7 | 11 | 1.3 | 853 | ×75.5 → ×160.8 | 190T | 1.99T |
-| 8 | 10 | 0.9 | 1832 | ×160.8 → ×344.0 | 1.28Qa | 5.65T |
+| 2 | 61 | 19 | 20 | ×2.0 → ×4.0 | 52.2B | 54.5M |
+| 3 | 54 | 12 | 42 | ×4.0 → ×8.2 | 859B | 1.92B |
+| 4 | 48 | 8.6 | 87 | ×8.2 → ×16.9 | 15.6T | 46.6B |
+| 5 | 45 | 6.8 | 197 | ×16.9 → ×36.6 | 336T | 1.33T |
+| 6 | 32 | 4.1 | 376 | ×36.6 → ×74.2 | 5.70Qa | 17.3T |
+| 7 | 26 | 4.0 | 742 | ×74.2 → ×148.4 | 91.0Qa | 806T |
+| 8 | 23 | 2.9 | 1949 | ×148.4 → ×343.3 | 2.51Qi | 43.2Qa |
 
 **Run 1 revenue curve** (restart pays by the 30-minute comparison at 91 min)
 | Minute | Revenue/s | Earned this run | Cash |
@@ -80,17 +86,21 @@ openingCash 20, growth 1.12, milestones ×2 at 25/50/100/150/200/250…, speed-u
 | 45 | 1.07M | 435M | 1.28M |
 | 60 | 1.58M | 1.75B | 427M |
 
-**Opening and automation**
-| Business | Run 1: opened (min) | Run 1: supervisor (min) | Run 2: opened (min) | Run 2: supervisor (min) | Run 3: opened (min) | Run 3: supervisor (min) |
+**Opening and automation** (runs 1, 4 and 8)
+| Business | Run 1: opened (min) | Run 1: supervisor (min) | Run 4: opened (min) | Run 4: supervisor (min) | Run 8: opened (min) | Run 8: supervisor (min) |
 |---|---|---|---|---|---|---|
-| Slime Farm | 0.0 | 0.8 | 0.0 | 0.5 | 0.0 | 0.3 |
-| Mushroom Grove | 0.7 | 2.5 | 0.3 | 1.4 | 0.2 | 0.8 |
-| Potion Distillery | 2.3 | 4.8 | 1.1 | 2.5 | 0.7 | 1.4 |
-| Mimic Workshop | 5.8 | 13 | 2.9 | 6.7 | 1.7 | 3.6 |
-| Goblin Mine | 12 | 33 | 6.1 | 17 | 3.3 | 8.6 |
-| Infernal Foundry | 31 | 55 | 16 | 28 | 8.1 | 15 |
-| Trap Works | 71 | — | 36 | — | 19 | — |
-| Dragon Bank | — | — | — | — | 39 | — |
+| Slime Farm | 0.0 | 0.8 | 0.0 | 0.1 | 0.0 | 0.1 |
+| Mushroom Grove | 0.7 | 2.5 | 0.1 | 0.4 | 0.1 | 0.1 |
+| Potion Distillery | 2.3 | 4.8 | 0.3 | 0.8 | 0.1 | 0.2 |
+| Mimic Workshop | 5.8 | 13 | 0.9 | 1.9 | 0.3 | 0.4 |
+| Goblin Mine | 12 | 33 | 1.7 | 4.6 | 0.3 | 0.7 |
+| Infernal Foundry | 31 | 55 | 4.1 | 7.6 | 0.7 | 1.1 |
+| Trap Works | 71 | — | 9.6 | 20 | 1.1 | 2.6 |
+| Dragon Bank | — | — | 19 | 42 | 1.9 | 3.9 |
+| Haunted Lumber | — | — | 40 | — | 3.9 | 8.9 |
+| Screaming Tavern | — | — | — | — | 7.7 | 14 |
+| Enchantment Emporium | — | — | — | — | 12 | 23 |
+| Portal Freight | — | — | — | — | 20 | — |
 
 **Prices**
 | Business | Batch (s) | Level 1 | Level 10 | Level 25 | Level 50 | Level 100 | Level 200 | Supervisor |
@@ -103,6 +113,10 @@ openingCash 20, growth 1.12, milestones ×2 at 25/50/100/150/200/250…, speed-u
 | Infernal Foundry | 30 | 36.0M | 99.8M | 546M | 9.29B | 2.68T | 224Qa | 500M |
 | Trap Works | 45 | 1.50B | 4.16B | 22.8B | 387B | 112T | 9.34Qi | 25.0B |
 | Dragon Bank | 60 | 70.0B | 194B | 1.06T | 18.1T | 5.22Qa | 436Qi | 1.20T |
+| Haunted Lumber | 75 | 3.50T | 9.71T | 53.1T | 903T | 261Qa | 21.8Sx | 60.0T |
+| Screaming Tavern | 90 | 180T | 499T | 2.73Qa | 46.4Qa | 13.4Qi | 1.12Sp | 3.00Qa |
+| Enchantment Emporium | 120 | 9.00Qa | 25.0Qa | 137Qa | 2.32Qi | 671Qi | 56.1Sp | 150Qa |
+| Portal Freight | 150 | 450Qa | 1.25Qi | 6.83Qi | 116Qi | 33.6Sx | 2.80Oc | 7.50Qi |
 
 **Offline, 30 min into run 1** (4 supervisors, 54.4K/s active, 9.99K/s supervised)
 | Away | Earned while away | Counted | × this run so far | Same time played actively |
@@ -125,19 +139,20 @@ openingCash 20, growth 1.12, milestones ×2 at 25/50/100/150/200/250…, speed-u
 **Player styles**
 | Player | Looks every | Accepts when | Run 1 (min) | Run 2 (min) | Run 3 (min) |
 |---|---|---|---|---|---|
-| attentive | 2 s | double | 72 | 50 | 39 |
-| attentive | 2 s | pays | 90 | 49 | 25 |
-| active | 3 s | double | 73 | 50 | 39 |
-| active | 3 s | pays | 91 | 50 | 24 |
-| casual | 6 s | double | 74 | 51 | 41 |
-| casual | 6 s | pays | 95 | 53 | 28 |
-| idle | 15 s | double | 93 | 61 | 44 |
-| idle | 15 s | pays | 123 | 48 | 28 |
+| attentive | 2 s | double | 72 | 61 | 53 |
+| attentive | 2 s | pays | 90 | 67 | 51 |
+| active | 3 s | double | 73 | 61 | 54 |
+| active | 3 s | pays | 91 | 66 | 52 |
+| casual | 6 s | double | 74 | 63 | 55 |
+| casual | 6 s | pays | 95 | 67 | 52 |
+| idle | 15 s | double | 93 | 71 | 60 |
+| idle | 15 s | pays | 123 | 79 | 53 |
+
 
 ## Notes for H1 and the lead
 
-- **Numbers.** JavaScript doubles reach about 1e308. Run 8 earns about 1.3Qa in about 10 minutes. M3 stays far below the limit, but M7's regions and long play will need a big-number plan (log-space or a mantissa/exponent type) before about 1e300, as PR #179 asks.
-- **Later runs.** They get short (run 8: 10 min, at ×344). That's intended for "each loop faster", but the one-district street runs out of content there. M7's regions, or a ninth-plus business, should land before runs go under about 10 min.
-- **Offline is a top-up, not a substitute.** Eight hours away adds 6× what run 1 has earned by 30 min, and 15× at the restart point. An hour played actively still earns far more, which keeps active play worthwhile. The 8 h cap is the main lever if Tommy wants more idle value.
-- **Supervisors.** The active player automates Slime at about 1 min, Grove at about 2.5, Distillery at about 5, Mimic at about 13, Mine at about 33 and Foundry at about 55 in run 1. Trap Works and Dragon Bank aren't automated before the first restart.
-- **Not modelled:** regions and markets (M7), rival purchases, research, the painted-district interaction cost (taps are free here), and any save or clock edge cases (the engine's job).
+- **Numbers.** Doubles reach about 1e308; run 8 earns about 2.5Qi (2.5e18). Stay on doubles for M3 (the lead), with every display through `formatRevenue`. Plan the big-number type before about 1e300.
+- **Later runs.** 73 → 61 → 54 → 48 → 45 → 32 → 26 → 23 min, all above 20 through run 8. Past run 8 the one-district street runs out. M7's regions should land by then.
+- **All twelve businesses matter.** By run 8, biz12 opens at about 20 min. In run 1 the player reaches biz7, at 71 min.
+- **Offline is a top-up, not a substitute.** Eight hours away adds 6× what run 1 has earned by 30 min, and 15× at the restart point. An hour played actively still earns far more.
+- **Not modelled:** regions and markets (M7), rival purchases, research, the painted-district interaction cost (taps are free here), and save or clock edge cases (the engine's job).

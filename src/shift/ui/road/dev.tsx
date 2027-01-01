@@ -5,6 +5,9 @@ import { createRoot } from 'react-dom/client';
 import { expeditionCombat } from '../../../expedition/combat';
 import type { Foe } from '../../../expedition/engine/types';
 import { Road, type RoadDone } from './Road';
+import { TripRoad } from './TripRoad';
+import { newTrip, resolve, roll } from '../../../expedition/engine/trip';
+import type { TripState } from '../../../expedition/engine/types';
 import { stubChoose, stubRest, stubRoll, stubState } from './stub';
 import type { RoadState } from './types';
 import type { StageBattle } from '../stage/types';
@@ -35,4 +38,14 @@ function Dev() {
     </div>
   </>;
 }
-createRoot(document.getElementById('root')!).render(<StrictMode><Dev /></StrictMode>);
+/** `?trip=1`: the road on today's trip engine (one stop a day), as K1's shell shows it. */
+function TripDev() {
+  const [t, setT] = useState<TripState>(() => ({ ...newTrip({ destination: 'road', traveler: { id: 't1', classId: 'knight', level: 3 }, job: 'vanguard', seed: 'dev' }), day: Number(q.get('day') ?? 0) }));
+  (window as unknown as { __trip: TripState }).__trip = t;
+  const settle = (s: TripState) => (s.phase.t === 'battle' || s.phase.t === 'offer' ? { ...s, phase: { t: 'ready' as const } } : s);
+  return <>
+    <TripRoad state={t} speed={Number(q.get('speed') ?? 1)} onDone={w => { if (w === 'walk') setT(settle(resolve(t))); }} />
+    <div className="dev-bar"><button type="button" data-dev="roll" disabled={t.phase.t !== 'ready'} onClick={() => setT(roll(t))}>Roll</button></div>
+  </>;
+}
+createRoot(document.getElementById('root')!).render(<StrictMode>{q.get('trip') ? <TripDev /> : <Dev />}</StrictMode>);

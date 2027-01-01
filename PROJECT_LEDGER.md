@@ -16397,11 +16397,6 @@ Each commit must include at least one new change marker. Include date/time with 
     - Combat: determinism and sides, the gift→rules mapping, stats, the in-battle resurrection with energy 0, the gift tags, the engine driving the port.
   - Full vitest 4722 passed, 0 failed; tsc 0.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-006.md).
-
-<!-- change: 20270101-claude-fh-k1-006 -->
-### 20270101-claude-fh-k1-006 — M1 hosting: the shift carries only the art it can show (61 MB → 6.3 MB)
-- Date: 2027-01-01 UTC. Actor: Claude (K1). `shiftArt.test.tsx` lists the 359 files the shift can render (`shiftArt.json`, drift fails); the shift config's `shift-art-only` plugin narrows the production art globs to them (shift build only; live untouched); `pages.shift.mjs` guards the size (under 10 MB) and fails on any placeholder during play. [Work log](worklogs/claude/20270101-claude-fh-k1-006.md).
-
 <!-- change: 20270101-claude-fh-k1-007 -->
 ### 20270101-claude-fh-k1-007 — M1 accessibility: one live line, focus per phase, keyboard and reduced-motion e2e
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `a11y.ts` says each step once in one status line; a decision takes focus and focus never falls to the page; axe findings fixed (S2's fork tag name, my stale report CSS over S5's report); `keyboard.shift.mjs` plays a whole shift by keyboard under reduced motion at 320/390/430, axe clean. [Work log](worklogs/claude/20270101-claude-fh-k1-007.md).
@@ -16585,3 +16580,42 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-v1-q2-100 — Q2: M3 Dungeon Enterprise economy model (src/enterprise/sim): pure model, player, report; first restart 73 min, runs 73→50→39→26→19→15→11→10
 - Date/Actor: 2027-01-01 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20270101-claude-v1-q2-100.md).
+<!-- change: 20270101-claude-fh-k1-009 -->
+### 20270101-claude-fh-k1-009 — M2 Expedition shell: mode picker, traveler prep, the trip, leave early, the Auto policy, banking once
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `Root.tsx` (temporary Defense / Expedition picker), `src/shift/ui/expedition/` (store, travelers, placeholder views for S2/S5, a11y, app) on H1's src/expedition engine; `expedition.shift.mjs` at 320/390/430; prep lists renamed off S5's unscoped `.sh-roster`. Reroll, threat level and a checked trip reader wait for H1. [Work log](worklogs/claude/20270101-claude-fh-k1-009.md).
+
+<!-- change: 20270101-claude-v1-q2-101 -->
+### 20270101-claude-v1-q2-101 — Q2: M3 Enterprise with the lead's decisions: 12 businesses (biz1–biz12, provisional names), one Revenue formatter, offerScale 2; runs 73→61→54→48→45→32→26→23 min
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-101.md).
+<!-- change: 20270101-claude-fh-k1-010 -->
+### 20270101-claude-fh-k1-010 — shift art list: the Expedition's travelers and road monsters (S5's trip stage)
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `shiftArt.test.tsx` adds RECRUITS' hero looks and every DESTINATIONS pool and guardian; 454 files; dist-shift 8.7 MB (guard 10 MB). [Work log](worklogs/claude/20270101-claude-fh-k1-010.md).
+
+<!-- change: 20270101-claude-fh-s2-010 -->
+### 20270101-claude-fh-s2-010 — S2 (M2 road for K1's shell): `<TripRoad state={TripState} />`, the road scene on today's trip engine (one stop a day), a drop-in for RoadView with onDone('walk')
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-010.md).
+<!-- change: 20270101-claude-fh-h1-014 -->
+### 20270101-claude-fh-h1-014 — M2 per docs/103: job ultimates, the reroll, 16 + 6 gifts, boss gear, the road with forks, Auto's build-match policy; re-tuned into the band
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's queue. On claude/v1-h1, for the lead's cherry-pick. Engine and adapter only (no shell).
+- **Shared walk:** src/shift/engine/walk.ts (`walkGraph`, `forkLandings`). The shift's `walk` now calls it, with the same behaviour and the shift tests unchanged.
+- **Expedition engine:**
+  - `dayRoad`, the `fork` phase, `choose`, `reroll`, `fixedDay`;
+  - `TripState.rerolls` and `pool`, `earned.gear`;
+  - `LOCKED_GIFTS`, `STARTER_GIFTS`, `giftPool`, pool-aware `eligible` and `drawOffer`;
+  - `GEAR`, `ULTIMATES`;
+  - the profile's `gear`, `totalRanks`, `profilePool`;
+  - new `auto.ts` (`autoStep`, `bestMatch`).
+- Older trip saves read with 0 rerolls and no gear.
+- **Adapter:** the ultimate fires at 100 energy between stretches of production `simulateBattle` (see docs/100's new section).
+- **Tuning:**
+  - `foeMult` 0.38;
+  - job stats: vanguard hp 14 def 10, stormcaller hp −5, warden hp −3 res 5;
+  - the stormcaller's signature is now Second Wind (flagged).
+- The sim uses Auto with the build match.
+- Evidence:
+  - tsc 0;
+  - the expedition and shift tests: 114 passed, including the new m2.test.ts (16) and the ultimate tests (5);
+  - `EXPEDITION_SIM=1 EXPEDITION_SIM_SEEDS=200`;
+  - full vitest: 4782 passed, 0 failed.
+  - [Work log](worklogs/claude/20270101-claude-fh-h1-014.md).
