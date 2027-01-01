@@ -17,9 +17,11 @@ export function roadWorld(r: RoadDef): RoadWorld {
   const pos = new Map(r.stops.map(s => [s.id, px(s.x, s.y)]));
   const h = MARGIN * 2 + (maxY - minY + 1) * UNIT;
   // A region's band runs from halfway to the previous region's last stop to halfway to the next region's first.
-  const span = r.regions.map((_, i) => { const ps = r.stops.filter(s => s.region === i).map(s => pos.get(s.id)!.y); return { lo: Math.min(...ps), hi: Math.max(...ps) }; });
+  // Only the regions with stops on this road (a day's road is in one region).
+  const span = r.regions.map((_, i) => { const ps = r.stops.filter(s => s.region === i).map(s => pos.get(s.id)!.y); return ps.length ? { region: i, lo: Math.min(...ps), hi: Math.max(...ps) } : null; })
+    .filter((x): x is { region: number; lo: number; hi: number } => !!x);
   const bands = span.map((s, i) => ({
-    region: i,
+    region: s.region,
     top: i === span.length - 1 ? 0 : (s.lo + span[i + 1]!.hi) / 2,
     bottom: i === 0 ? h : (s.hi + span[i - 1]!.lo) / 2,
   }));
@@ -34,10 +36,10 @@ export const STOP_ART: Record<StopKind, string> = {
 export const BOSS_GATE = ['mini', 'mid', 'final'] as const;
 
 export const STOP_NAME: Record<StopKind, string> = {
-  start: 'Trailhead', path: 'The road', shrine: 'Shrine', event: 'Someone on the road', camp: 'Camp', treasure: 'Treasure', fight: 'Ambush', elite: 'Elite', boss: 'Guardian', discovery: 'Discovery',
+  start: 'Setting out', path: 'The road', shrine: 'Shrine', event: 'Someone on the road', camp: 'Camp', treasure: 'Treasure', fight: 'Ambush', elite: 'Elite', boss: 'Guardian', discovery: 'Discovery',
 };
 export const STOP_EFFECT: Record<StopKind, string> = {
-  start: 'Where the trip began', path: 'A quiet stretch', shrine: 'Pick a gift', event: 'A choice of two', camp: 'Rest and heal', treasure: 'Gold', fight: 'A fight', elite: 'A hard fight', boss: 'The region’s guardian', discovery: 'Gold and a find',
+  start: 'Where the day begins', path: 'A quiet stretch', shrine: 'Pick a gift', event: 'A choice of two', camp: 'Rest and heal', treasure: 'Gold', fight: 'A fight', elite: 'A hard fight', boss: 'The region’s guardian', discovery: 'Gold and a find',
 };
 
 /** A boss post's slab is bigger than a stop. */

@@ -16586,3 +16586,13 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-010 — S5: the Expedition build chip defines its own colours (K1's axe finding, 1.14:1 on the trip screen)
 - Date: 2027-01-01 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-010.md).
 
+
+<!-- change: 20270101-claude-fh-s2-011 -->
+### 20270101-claude-fh-s2-011 — S2: merge claude/fh-shift-m2-engine 8d9f8631 (H1's M2 engine: road walk with forks) into claude/v1-s2 for the road adaptation
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-011.md).
+
+
+<!-- change: 20270101-claude-fh-s2-012 -->
+### 20270101-claude-fh-s2-012 — S2 (M2 road on H1's engine): `<Road state={TripState} onChoose onDone />` draws the day's road walk with fork tags; the stub and the public RoadState are retired
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-012.md).
+
