@@ -25,6 +25,13 @@ async function setOut(page, recruit = 'recruit-rogue', job = 'stormcaller') {
   await expect(page.locator('main[data-mode="expedition"][data-phase="ready"]')).toBeVisible();
 }
 /** Play on until the report or `until` holds; the player answers offers with the first card (or leaves them to the policy). */
+/** Finish a fight the stage is showing (Skip, then Continue): a fight waits for its Continue unless Auto is on. */
+async function finishFight(page) {
+  const skip = page.locator('.sh-stage [data-skip]'), cont = page.locator('.sh-stage-end button');
+  if (await skip.isVisible().catch(() => false)) await skip.tap().catch(() => {});
+  if (await cont.isVisible({ timeout: 5_000 }).catch(() => false)) await cont.tap().catch(() => {});
+}
+const placeholders = [];
 async function playOn(page, { answerGifts = true, until = () => false, budget = 150_000 } = {}) {
   const main = page.locator('main[data-phase]');
   let offers = 0;
@@ -35,7 +42,10 @@ async function playOn(page, { answerGifts = true, until = () => false, budget = 
       const kind = await page.locator('[data-offer]').getAttribute('data-offer').catch(() => null);
       if (kind === 'event' || answerGifts) { offers++; await page.locator('.sh-offer button').first().tap().catch(() => {}); }
       else await page.waitForTimeout(150);
-    } else await page.waitForTimeout(120);
+    } else if (phase === 'battle') { await page.waitForTimeout(150);
+      // The stage draws every fighter from the build's art list (shiftArt.json): no placeholder puppet or sprite.
+      placeholders.push(...await page.locator('.v4-sprite-atlas, .v5-icon-fallback, .sh-puppet-missing').evaluateAll(els => els.map(e => e.outerHTML.slice(0, 100)))); if (await page.locator('.sh-stage-end button').isVisible().catch(() => false)) await page.locator('.sh-stage-end button').tap().catch(() => {}); }
+    else await page.waitForTimeout(120);
   }
   return offers;
 }
@@ -67,11 +77,14 @@ test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks 
   await expect(page.locator('main[data-mode="expedition"]')).toHaveAttribute('data-seq', String(before.seq));
   expect(await saved(page)).toEqual(before);
 
-  // Auto at 2×: the player answers each shrine and event.
+  // Auto at 2×: the player answers each shrine and event. (Day 1 is a fight: finish it first, it waits for Continue.)
+  if (await page.locator('main[data-phase]').getAttribute('data-phase') === 'battle') await finishFight(page);
+  await expect(page.locator('[data-speed]')).toBeVisible({ timeout: 10_000 });
   await page.locator('[data-speed]').tap();
   await page.locator('[data-auto]').tap();
   const offers = await playOn(page);
   expect(offers, 'the player chose on the way').toBeGreaterThan(0);
+  expect(placeholders, 'every traveler and foe drawn with its art').toEqual([]);
   await expect(page.locator('[data-report]')).toBeVisible({ timeout: 60_000 });
   if (info.project.name === 'w390') await page.screenshot({ path: info.outputPath('ex-3-report.png') });
   const end = await saved(page), banked = await saved(page, PROFILE);
@@ -83,7 +96,7 @@ test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks 
   expect(await saved(page, PROFILE)).toEqual(banked);
 
   // Another trip: prep shows the banked Gold and the mastery gained.
-  await page.locator('[data-again]').tap();
+  await page.locator('[data-another]').tap();
   await expect(page.locator('[data-screen="expedition-prep"]')).toContainText(`${banked.gold} Gold banked`);
   expect(await saved(page)).toBeNull();
 });
@@ -107,7 +120,7 @@ test('leave early: confirmed, between days only, pays what was collected and no 
   await page.locator('[data-leave]').tap();
   await page.locator('[data-leave-confirm]').tap();
   await expect(page.locator('[data-report="leave"]')).toBeVisible();
-  await expect(page.locator('[data-report="leave"]')).toContainText('no clear reward');
+  await expect(page.locator('[data-report="leave"] [data-no-clear]')).toBeVisible(); // S5's report: no clear reward
   const end = await saved(page);
   expect(end.earned.gold).toBe(at.earned.gold);
   expect((await saved(page, PROFILE)).gold).toBe(at.earned.gold);
@@ -165,7 +178,7 @@ test('keyboard: Set out, Roll and a shrine by keyboard; one live line; axe clean
   const axe = async where => {
     if (!(await page.evaluate(() => !!window.axe))) await page.addScriptTag({ content: AXE_SOURCE });
     const out = await page.evaluate(tags => window.axe.run(document, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] }), AXE_TAGS);
-    return out.violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${where}: ${v.id} ${v.nodes.map(n => n.target).join(' ')}`);
+    return out.violations.filter(v => v.impact === "serious" || v.impact === "critical").map(v => `${where}: ${v.id} ${v.nodes.map(n => `${n.target} ${n.any?.[0]?.message ?? ""}`).join(" | ")}`);
   };
   await fresh(page);
   await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-mode-pick'))).toBe('defense');
@@ -180,13 +193,20 @@ test('keyboard: Set out, Roll and a shrine by keyboard; one live line; axe clean
   await expect.poll(() => page.evaluate(() => document.activeElement?.hasAttribute('data-roll'))).toBe(true);
   await expect(page.locator('[data-announce]')).toHaveText('Day 1 of 30. Roll when ready.');
   issues.push(...await axe('trip'));
-  expect(await page.locator('[aria-live], [role="status"]').count(), 'one live line').toBe(1);
+  expect(await page.locator('[aria-live], [role="status"]').evaluateAll(els => els.filter(e => !e.closest('.sh-stage')).length), 'one live line').toBe(1);
   // Roll by keyboard until the first shrine (day 2 holds one): focus moves to its first gift.
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 10; i++) {
     const phase = await main.getAttribute('data-phase');
     if (phase === 'offer') break;
     if (phase === 'ready') { await expect.poll(() => page.evaluate(() => document.activeElement?.hasAttribute('data-roll'))).toBe(true); await page.keyboard.press('Enter'); }
-    await expect.poll(async () => ['ready', 'offer', 'report'].includes(await main.getAttribute('data-phase')), { timeout: 15_000 }).toBe(true);
+    if (phase === 'battle') { // S5's stage: focus falls to Skip, then its Continue
+      await expect.poll(() => page.evaluate(() => document.activeElement?.hasAttribute('data-skip') || !!document.activeElement?.closest('.sh-stage-end'))).toBe(true);
+      await page.keyboard.press('Enter');
+      await expect(page.locator('.sh-stage-end button')).toBeVisible({ timeout: 10_000 });
+      await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('.sh-stage-end'))).toBe(true);
+      await page.keyboard.press('Enter');
+    }
+    await expect.poll(async () => ['ready', 'offer', 'report', 'battle'].includes(await main.getAttribute('data-phase')), { timeout: 15_000 }).toBe(true);
   }
   await expect(main).toHaveAttribute('data-phase', 'offer');
   await expect.poll(() => page.evaluate(() => document.activeElement?.closest('.sh-offer') !== null)).toBe(true);

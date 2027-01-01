@@ -16576,3 +16576,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-v1-q2-100 — Q2: M3 Dungeon Enterprise economy model (src/enterprise/sim): pure model, player, report; first restart 73 min, runs 73→50→39→26→19→15→11→10
 - Date/Actor: 2027-01-01 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20270101-claude-v1-q2-100.md).
+
+<!-- change: 20270101-claude-fh-k1-011 -->
+### 20270101-claude-fh-k1-011 — M2 shell: S5's Expedition stage, cards, report and build sheet wired; L-01 threat on Defense prep
+- Date: 2027-01-01 UTC. Actor: Claude (K1). ExpeditionApp uses S5's GiftCards, EventCards, BattleStage (the trip fight's stage; Continue applies it), TripReport and BuildChip; Defense prep shows and picks the threat reached (H1's threatChoices/withThreat). Road stays a placeholder until H1's road movement. e2e 39/39. [Work log](worklogs/claude/20270101-claude-fh-k1-011.md).
