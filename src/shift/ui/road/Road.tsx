@@ -74,6 +74,14 @@ export function RoadScene({ state, onChoose = () => {}, onDone = () => {}, speed
     setAnim({ k: 'idle' }); setShown(state.at);
   }, [state.seq]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Mounted mid-walk (the shell remounts the road while a walk waits): play it and report, as the Defense board does.
+  useEffect(() => {
+    const p = state.phase;
+    if (p.t !== 'travel') return;
+    if (reduced) { setShown(state.at); const t = window.setTimeout(() => done.current('move'), 0); return () => window.clearTimeout(t); }
+    setAnim({ k: 'hop', path: p.path, step: 0, done: 'move' });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (anim.k !== 'die') return;
     const t = window.setTimeout(() => setAnim({ k: 'hop', path: anim.then, step: 0, done: anim.done }), rollTiming(speed).hopAt);
@@ -85,16 +93,20 @@ export function RoadScene({ state, onChoose = () => {}, onDone = () => {}, speed
     if (anim.k !== 'hop') return;
     if (anim.step >= anim.path.length) { setAnim({ k: 'idle' }); if (anim.done) done.current(anim.done); return; }
     const from = world.at(anim.step === 0 ? shown : anim.path[anim.step - 1]!), to = world.at(anim.path[anim.step]!);
-    const ms = hopMs('hop', speed), t0 = performance.now(); let raf = 0;
+    // Each hop ends by the clock as well as by the frames: rAF pauses in a hidden tab, and a walk must still report
+    // (Q3, M1 live QA: a landing hung 8.6 s until the shell's 8 s safety net).
+    const ms = hopMs('hop', speed), t0 = performance.now(); let raf = 0, over = false;
+    const land = () => { if (over) return; over = true; cancelAnimationFrame(raf); window.clearTimeout(byClock); setShown(anim.path[anim.step]!); setAnim({ ...anim, step: anim.step + 1 }); };
+    const byClock = window.setTimeout(land, ms + 80);
     const frame = (now: number) => {
       const k = Math.min(1, (now - t0) / ms), f = tokenFrame('hop', k);
       const x = from.x + (to.x - from.x) * f.along, y = from.y + (to.y - from.y) * f.along - f.lift;
       if (walker.current) walker.current.style.transform = `translate(${x}px, ${y}px) scale(${f.sx}, ${f.sy})`;
       if (k < 1) raf = requestAnimationFrame(frame);
-      else { setShown(anim.path[anim.step]!); setAnim({ ...anim, step: anim.step + 1 }); }
+      else land();
     };
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => { over = true; cancelAnimationFrame(raf); window.clearTimeout(byClock); };
   }, [anim]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const moving = anim.k !== 'idle';
@@ -158,7 +170,7 @@ export function RoadScene({ state, onChoose = () => {}, onDone = () => {}, speed
         {today && <span className="rd-today" data-today={today.id}><b>{state.day >= 1 ? `Day ${state.day}` : 'Start'}</b> {STOP_NAME[today.kind]}</span>}
         {anim.k === 'die' && <PaperDie key={state.rolls} value={anim.value} speed={speed} />}
       </div>
-      {battle && skirmish && <Skirmish key={battle.seed} at={world.at(state.at)} play={'units' in skirmish ? playOf(skirmish) : skirmish} speed={speed} foes="monsters" onDone={() => done.current('skirmish')} />}
+      {battle && skirmish && <Skirmish key={battle.seed} at={world.at(state.at)} play={'units' in skirmish ? playOf(skirmish) : skirmish} speed={speed} foes="monsters" crewAt={[{ x: 0, y: 28 }]} onDone={() => done.current('skirmish')} />}
     </div>
     <DayMarker day={state.day} days={state.days} region={regionLabel(road.regions[region])} posts={road.posts ?? road.stops.filter(s => s.kind === 'boss' && s.day).map(s => s.day!)} hp={state.traveler.hp} maxHp={state.traveler.maxHp} forkLine={fork && compact ? `${fork.stepsLeft} step${fork.stepsLeft === 1 ? '' : 's'} left` : undefined} />
     {fork && tagSpots(fork.landings.map(id => toScreen(cam, view, world.at(id))), cam.zoom, view.w, floor).map((at, i) => {
