@@ -18,7 +18,8 @@
    path's step coins and the party stay lit). The global reduced-motion rule shortens the fade. */
 .bs-stage[data-choosing] .bs-over > :not(.bs-choice, [data-choice], .bs-token, .bs-count, .bs-ring), .bs-stage[data-moving] .bs-over > :is(.bs-room, .bs-decor), .bs-stage[data-moving] .bs-tap:not(.reach) > .v8b-tag { opacity: .4; transition: opacity var(--m-base); }
 /* In the raid a tile's badges (its category tag, step coin, stamps) and the quiet tiles' boxes (no button: a picture) take
-   no taps (the lead, Q3's in-play stop check): they sit over neighbouring stops, so a tap there reaches the stop under it. */
-.v5-raid :is(div.bs-tap, .bs-tap > *) { pointer-events: none; }
+   no taps (the lead, Q3's in-play stop check): they sit over neighbouring stops, so a tap there reaches the stop under it.
+   So does the tilted floor: its near rows stand in front of the flat overlay in 3D, where its slabs and tile icons hit-test. */
+.v5-raid :is(div.bs-tap, .bs-tap > *, .bs-plane) { pointer-events: none; }
 /* A Red Tape choice's tag is its button (BoardStage): a 44 px target that wraps inside the board. */
 .bs-corridor[data-choice] { pointer-events: auto; min-width: var(--tap); min-height: var(--tap); max-width: min(240px, calc(100% - 16px)); border: 0; white-space: normal; cursor: pointer; }
