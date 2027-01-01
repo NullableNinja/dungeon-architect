@@ -16069,3 +16069,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-shift-002 — shift mutation rules table
 - Date: 2027-01-01 UTC. Actor: Claude (lead). claude/fh-shift. One MUTATION_RULES table for the engine, the adapter and the cards (example values).
 - Evidence: vitest src/shift 7/7. [Work log](worklogs/claude/20270101-claude-fh-shift-002.md).
+
+<!-- change: 20270101-claude-fh-decisions-001 -->
+### 20270101-claude-fh-decisions-001 — Tommy approves the seven four-mode decisions (CL-01..07)
+- Date: 2027-01-01 UTC. Actor: Claude (lead), recording Tommy's approval ("Yes") of docs/99 §Decide: new entry + frozen live game; fresh start + veteran gift; gate stops rolls; production simulateBattle shared; 4 sessions for M1; isolated /shift/ path; redesign C non-GO ideas kept as UI rules.
+- Evidence: docs only. [Work log](worklogs/claude/20270101-claude-fh-decisions-001.md).

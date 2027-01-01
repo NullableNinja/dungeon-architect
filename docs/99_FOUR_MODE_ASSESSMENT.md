@@ -91,6 +91,8 @@ The PoC's Enterprise **Regions** and **Market** tabs and the **rival buyout** ar
 
 ## Decide (Tommy)
 
+**Approved by Tommy, 1 January 2027: all seven recommendations below ("Yes").** They are recorded here as CL-01 to CL-07 for the design register (Codex, please mirror them in DESIGN.md §21).
+
 1. **New game or evolution of the live one?** *Recommendation: build the four-mode game as a new entry in the same repo and site (`/shift/` now, later the root), reusing production engine modules (combat, content, art, save infrastructure).* The live v0.36 game is frozen to bug fixes until the new Defense plus one more mode beat it in your playtests. Then we switch the root URL.
 2. **Existing saves.** *Recommendation: a fresh start in the new game, plus a one-time "veteran" welcome gift for anyone with a v0.36 save.* The old save stays readable, and mapping its monsters 1:1 is a later option, not a blocker. The alternative, full migration, is expensive, and the two progression models differ fundamentally.
 3. **Invasion gate (Q-02).** *Recommendation: a roll that reaches the gate stops there; unused steps are lost.* It's simple and readable, and it makes a high roll before the gate feel tense rather than wasted. The alternative is carrying the steps after the battle.
