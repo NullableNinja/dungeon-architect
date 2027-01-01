@@ -2,7 +2,7 @@
  * The roster's one small API for the modes (M5): what a mode reads about a unit, and the stat mods its combat adapter
  * applies (faction training plus equipped gear; an evolution form's percents). Pure.
  */
-import { EVOLUTIONS, GEAR_DEFS } from './engine/content';
+import { EVOLUTIONS, GEAR_DEFS, RARITY, type Rarity } from './engine/content';
 import { gearStats } from './engine/blacksmith';
 import { trainingBonus } from './engine/training';
 import type { RosterState } from './engine/types';
@@ -26,6 +26,9 @@ export function statModsOf(r: RosterState, id: string): StatMods {
   if (!v) return out;
   const t = trainingBonus(r, v.faction);
   out.hpPct += t.hpPct; out.atkPct += t.atkPct; out.defPct += t.defPct;
+  const u = r.heroes.find(x => x.id === id) ?? r.monsters.find(x => x.id === id);
+  const rp = RARITY[(u?.rarity ?? 'common') as Rarity]?.statPct ?? 0; // L-11: rarity's small edge
+  out.hpPct += rp; out.atkPct += rp; out.defPct += rp;
   const form = v.kind && v.form ? EVOLUTIONS[v.kind]?.find(f => f.form === v.form) : undefined;
   for (const [k, p] of Object.entries(form?.stats ?? {})) out[`${k}Pct` as 'hpPct'] += p!;
   for (const g of r.gear) if (g.owner === id && GEAR_DEFS[g.id]) for (const [k, n] of Object.entries(gearStats(g))) out.flat[k as StatKey] = (out.flat[k as StatKey] ?? 0) + n!;

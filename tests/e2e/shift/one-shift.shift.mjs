@@ -36,13 +36,30 @@ test('one shift: prep, play with Auto, resume after a reload, bank once, prep ag
   // Auto at 2×: the player answers each fork and offer; Auto never picks for them.
   await page.locator('[data-speed]').tap();
   await page.locator('[data-auto]').tap();
+  // Q3 M1-4: Auto and 2× survive a reload (the shift keeps rolling).
+  await page.reload();
+  await expect(page.locator('[data-auto]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-speed]')).toHaveAttribute('data-speed', '2');
+  // Q3 M1-5/6: the crew strip's text is 12 px or more, and no name is cut with an ellipsis.
+  const strip = await page.locator('.sh-crewstrip, .sh-temps').evaluateAll(lists => lists.flatMap(l => [...l.querySelectorAll('b, small, em, li')].map(e => ({
+    t: (e.textContent || '').trim().slice(0, 20), px: parseFloat(getComputedStyle(e).fontSize), cut: e.tagName === 'B' && e.scrollWidth > e.clientWidth + 1 }))));
+  expect(strip.filter(x => x.px < 12), 'crew strip text under 12 px').toEqual([]);
+  expect(strip.filter(x => x.cut), 'crew names cut off').toEqual([]);
   const main = page.locator('main[data-phase]');
   let forks = 0, offers = 0;
   for (let i = 0; i < 400; i++) {
     const phase = await main.getAttribute('data-phase').catch(() => null);
     if (phase === 'report' || phase === null) break;
     if (phase === 'fork') { forks++; if (forks === 1 && info.project.name === 'w390') await page.screenshot({ path: info.outputPath('3-fork.png') }); await page.locator('[data-choice="0"]').tap(); }
-    else if (phase === 'offer') { offers++; await page.locator('.sh-slot .sh-card').first().tap(); }
+    else if (phase === 'offer') {
+      offers++;
+      if (offers === 1) { // Q3 M1-2: the offer sits fully above the sticky controls once it takes focus
+        await page.waitForTimeout(300);
+        const gap = await page.evaluate(() => { const cards = [...document.querySelectorAll('.sh-slot .sh-card')]; const bar = document.querySelector('.sh-controls'); if (!cards.length || !bar) return 0; return bar.getBoundingClientRect().top - Math.max(...cards.map(c => c.getBoundingClientRect().bottom)); });
+        expect(gap, 'the last offer card clears the controls').toBeGreaterThanOrEqual(0);
+      }
+      await page.locator('.sh-slot .sh-card').first().tap();
+    }
     else if (phase === 'battle') { const skip = page.locator('[data-skip]'); if (await skip.isVisible().catch(() => false)) await skip.tap().catch(() => {}); else await page.waitForTimeout(150); }
     else await page.waitForTimeout(150);
   }

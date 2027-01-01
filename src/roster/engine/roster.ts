@@ -2,8 +2,11 @@
  * The shared roster (M5): one wallet, one curve, jobs, evolution and inheritance. Pure; every change bumps `seq`.
  * An action that can't happen returns the state it was given.
  */
-import { EVOLUTIONS, JOB_IDS, ROSTER, STARTING, TITLES } from './content';
-import type { Hero, Monster, RosterState, TrainingState } from './types';
+import { EVOLUTIONS, JOB_IDS, ROSTER, STARTER_GEAR, STARTING, TITLES } from './content';
+import type { GearItem, Hero, Monster, RosterState, TrainingState } from './types';
+
+/** docs/103 L-09: the three tier-1 pieces a unit arrives with, equipped. */
+export const starterGear = (owner: string): GearItem[] => STARTER_GEAR.map(id => ({ uid: `s-${owner}-${id}`, id, level: 1, grade: 1, owner, locked: false, from: 'recruit' }));
 
 /** L-06: the one level curve (Defense's and the Guild's): level n needs 10·n(n−1)/2 XP. */
 export const xpFor = (level: number): number => (10 * level * (level - 1)) / 2;
@@ -13,11 +16,12 @@ const titleOf = (key: string, n: number) => { const t = TITLES[key] ?? ['Recruit
 const training = (): TrainingState => ({ rank: 1, cycle: 0, counts: { atk: 0, def: 0, hp: 0 }, totals: { atk: 0, def: 0, hp: 0 }, boosts: 0 });
 
 export function newRoster(seed: string): RosterState {
+  const heroes = STARTING.heroes.map(([classId, job], i): Hero => ({ id: `h${i + 1}`, classId, title: titleOf(classId, i), level: 1, xp: 0, job, mastery: {}, inherit: null, rarity: 'common' }));
+  const monsters = STARTING.monsters.map((kind, i): Monster => ({ id: `m${i + 1}`, kind, title: titleOf(kind, i), level: 1, xp: 0, form: null, forms: [], inherit: null, rarity: 'common' }));
   return {
-    v: 1, seed, gold: 0, materials: {},
-    heroes: STARTING.heroes.map(([classId, job], i): Hero => ({ id: `h${i + 1}`, classId, title: titleOf(classId, i), level: 1, xp: 0, job, mastery: {}, inherit: null })),
-    monsters: STARTING.monsters.map((kind, i): Monster => ({ id: `m${i + 1}`, kind, title: titleOf(kind, i), level: 1, xp: 0, form: null, forms: [], inherit: null })),
-    training: { hero: training(), monster: training() }, gear: [], board: { refreshes: 0, slots: [0, 0, 0, 0], hires: 0 }, settled: [], seq: 0,
+    v: 1, seed, gold: 0, materials: {}, heroes, monsters,
+    training: { hero: training(), monster: training() }, gear: [...heroes, ...monsters].flatMap(u => starterGear(u.id)),
+    board: { refreshes: 0, slots: [0, 0, 0, 0], hires: 0 }, settled: [], seq: 0,
   };
 }
 export const bump = (r: RosterState, patch: Partial<RosterState>): RosterState => ({ ...r, ...patch, seq: r.seq + 1 });

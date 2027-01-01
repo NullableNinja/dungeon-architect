@@ -80,6 +80,75 @@ describe('the battle stage', () => {
   });
 });
 
+/** A long, even fight: two fighters a side trade 40 plain blows, then the crew finishes the heroes. */
+function longFight(): StageBattle {
+  const units = [
+    { id: 'c1', side: 'crew' as const, name: 'Imp', kind: 'imp_marketing', maxHp: 400, slot: 0 },
+    { id: 'c2', side: 'crew' as const, name: 'Clerk', kind: 'skeleton_clerk', maxHp: 400, slot: 1 },
+    { id: 'e1', side: 'enemy' as const, name: 'Rogue', kind: 'rogue', maxHp: 400, slot: 0 },
+    { id: 'e2', side: 'enemy' as const, name: 'Cleric', kind: 'cleric', maxHp: 400, slot: 1 },
+  ];
+  const hp = [400, 400, 400, 400], events: StageBattle['events'] = [{ i: 0, kind: 'start', text: 'Fight', hp: [...hp] }];
+  const order = ['c1', 'e1', 'c2', 'e2'], foe: Record<string, string> = { c1: 'e1', c2: 'e2', e1: 'c1', e2: 'c2' };
+  for (let k = 0; k < 40; k++) {
+    const a = order[k % 4]!, t = foe[a]!, ti = units.findIndex(u => u.id === t);
+    const amt = a.startsWith('c') ? 35 : 8;
+    events.push({ i: events.length, kind: 'action', actor: a, target: t, text: 'attacks', hp: [...hp] });
+    hp[ti] = Math.max(0, hp[ti]! - amt);
+    events.push({ i: events.length, kind: 'damage', actor: a, target: t, amount: amt, text: `−${amt}`, hp: [...hp] });
+  }
+  for (const [ti, t] of [[2, 'e1'], [3, 'e2']] as const) {
+    events.push({ i: events.length, kind: 'action', actor: 'c1', target: t, text: 'Imp finishes', hp: [...hp] });
+    hp[ti] = 0;
+    events.push({ i: events.length, kind: 'damage', actor: 'c1', target: t, amount: 200, text: '−200', hp: [...hp] });
+    events.push({ i: events.length, kind: 'ko', target: t, text: 'down', hp: [...hp] });
+  }
+  events.push({ i: events.length, kind: 'end', text: 'Won', hp: [...hp] });
+  return { units, events, winner: 'crew' };
+}
+
+describe('invasion pacing on the stage (Q3: 4×, about 12 s, Finish)', () => {
+  it('the speed chip cycles 1× → 2× → 4× → 1× and tells the shell', () => {
+    const onSpeed = vi.fn();
+    render(<BattleStage battle={BATTLE} kind="invasion" title="x" onSpeed={onSpeed} onDone={() => {}} />);
+    const chip = () => host.querySelector<HTMLButtonElement>('[data-speed]')!;
+    expect(chip().textContent).toBe('1×');
+    for (const want of ['2×', '4×', '1×']) { reactAct(() => { chip().click(); }); expect(chip().textContent).toBe(want); }
+    expect(onSpeed.mock.calls.map(c => c[0])).toEqual([2, 4, 1]);
+    render(<BattleStage battle={BATTLE} kind="invasion" title="x" speed={4} onDone={() => {}} />);
+    expect(chip().textContent).toBe('4×'); // follows the shell's speed
+  });
+  it('a 44-beat invasion plays in about 12 s at 1× with summary beats, and the same fight elsewhere keeps every beat', () => {
+    vi.useFakeTimers();
+    const b = longFight();
+    render(<BattleStage battle={b} kind="invasion" title="x" onDone={() => {}} />);
+    let sawSummary = false;
+    for (let t = 0; t < 12_000 && !host.querySelector('.sh-verdict'); t += 50) {
+      reactAct(() => { vi.advanceTimersByTime(50); });
+      if (host.querySelector('[data-summary]')) sawSummary = true;
+    }
+    expect(host.querySelector('.sh-verdict')!.textContent).toBe('The gate held');
+    expect(sawSummary).toBe(true);
+    expect(host.querySelector('[data-plate="e2"]')!.getAttribute('aria-label')).toBe('Cleric: 0 of 400 HP');
+    render(<BattleStage battle={b} kind="battle" title="x" onDone={() => {}} />);
+    run(12_000);
+    expect(host.querySelector('.sh-verdict')).toBeNull(); // uncapped outside invasions
+  });
+  it('Finish appears once the heroes cannot come back and jumps to the verdict; Skip is there all along', () => {
+    vi.useFakeTimers();
+    render(<BattleStage battle={longFight()} kind="invasion" title="x" capMs={0} onDone={() => {}} />);
+    expect(host.querySelector('[data-skip]')).not.toBeNull();
+    run(450 + 950 * 20);
+    expect(host.querySelector('[data-finish]')).toBeNull(); // still even
+    run(950 * 17); // 18 crew blows in: the heroes are under a quarter of their HP
+    const finish = host.querySelector<HTMLButtonElement>('[data-finish]')!;
+    expect(finish.textContent).toBe('Finish');
+    reactAct(() => { finish.click(); });
+    expect(host.querySelector('.sh-verdict')!.textContent).toBe('The gate held');
+    expect(host.querySelector('[data-finish]')).toBeNull();
+  });
+});
+
 it('the flash is short whatever text the adapter sends: name and amount, else a short text, else the name', () => {
   const e = { i: 0, kind: 'damage' as const, amount: 12, text: '', hp: [] };
   expect(mutationLabel({ ...e, mutation: { id: 'retaliate', text: 'Attackers take 30% of the damage they deal back.' } })).toBe('Retaliate −12');

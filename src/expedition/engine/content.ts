@@ -12,9 +12,10 @@ export const TRIP = {
   /** Docs/103 M2 §4: free gift rerolls per trip. */
   rerolls: 1,
   campHealPct: 0.22,
-  treasureGold: (day: number, roll: number) => 8 + roll * 3 + Math.floor(day / 3),
-  battleGold: (day: number, roll: number) => 10 + roll * 2 + Math.floor(day / 2),
-  bossGold: 72, clearGold: 150,
+  // docs/103 L-08: ×0.75 until real trip times are measured (one adventure Gold wallet, every mode within 1.5×).
+  treasureGold: (day: number, roll: number) => Math.round(0.75 * (8 + roll * 3 + Math.floor(day / 3))),
+  battleGold: (day: number, roll: number) => Math.round(0.75 * (10 + roll * 2 + Math.floor(day / 2))),
+  bossGold: 54, clearGold: 110,
   xpBattle: 1, xpBoss: 3, xpClear: 10,
 };
 

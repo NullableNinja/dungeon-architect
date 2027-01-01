@@ -14,6 +14,7 @@ import { expeditionCombat, expeditionCombatPort } from '../../../expedition/comb
 import { DESTINATIONS } from '../../../expedition/engine/content';
 import { BattleStage, BuildChip, EventCards, GiftCards, TripReport, fightIntro } from '../../../expedition/ui/stage';
 import type { KV, Speed } from '../store';
+import { PLAY_KEYS, usePlay } from '../play';
 import { TRIP_FOCUS_DECISION, TRIP_FOCUS_FALLBACK, tripAnnouncement } from './a11y';
 import { applyTrip, bankTrip, clearTrip, loadExpeditionProfile, resumeTrip, saveTrip, startTrip, tripStep, tripWaitMs, type TripAction } from './store';
 import { JOB_IDS, JOB_TEXT, RECRUITS, mastery, recruitName } from './travelers';
@@ -36,9 +37,8 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
   const [trip, setTrip] = useState<TripState | null>(resumed.state);
   const [note, setNote] = useState(!!resumed.failed);
   useEffect(() => { if (resumed.failed) clearTrip(kv); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [auto, setAuto] = useState(false);
+  const [auto, setAuto, speed, setSpeed] = usePlay(kv, PLAY_KEYS.expedition); // Q3 M1-4: kept across a reload and Modes
   const [policy, setPolicy] = useState(() => kv.getItem(POLICY_KEY) === 'build');
-  const [speed, setSpeed] = useState<Speed>(1);
   const [confirmLeave, setConfirmLeave] = useState(false);
 
   const latest = useRef(trip);
@@ -92,6 +92,8 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
       const el = (want && main.querySelector<HTMLElement>(want)) || (lost ? TRIP_FOCUS_FALLBACK.map(q => main.querySelector<HTMLElement>(q)).find(Boolean) ?? null : null);
       parked.current = el && !want ? el : null;
       if (el && el !== a) el.focus({ preventScroll: true });
+      // Q3 M1-2: a decision's panel comes fully into view above the sticky controls (html's scroll-padding-bottom).
+      if (want && el) (el.closest('.sh-offer, .sh-report, section') ?? el).scrollIntoView({ block: 'nearest' });
     });
     return () => window.cancelAnimationFrame(id);
   }, [seq, trip?.phase.t]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -107,7 +109,7 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
   return <main ref={mainRef} className="sh-app ex-app" data-mode="expedition" data-phase={p.t} data-seq={trip.seq}>
     <header className="sh-top"><b>Day {Math.max(1, trip.day)} of {trip.days}</b><span>{trip.earned.gold} Gold · {trip.earned.xp} XP</span>
       {/* The trip is saved every step: Modes leaves it waiting (the picker shows it in progress). */}
-      <button type="button" className="sh-link" data-modes onClick={() => { setAuto(false); onHome(); }}>Modes</button></header>
+      <button type="button" className="sh-link" data-modes onClick={onHome}>Modes</button></header>
     {/* A fight takes the screen: the stage shows the traveler itself, so the road and card step aside until it ends. */}
     {p.t !== 'report' && !fighting && <div className="ex-road-box"><TripRoad state={trip} speed={speed} skirmish={p.t === 'battle' ? stagePlan?.stage ?? null : null}
       onChoose={branch => act({ t: 'choose', branch })} onDone={what => act(what === 'walk' ? { t: 'resolve' } : { t: 'fight' })} /></div>}

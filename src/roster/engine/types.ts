@@ -13,12 +13,15 @@ export interface Hero {
   job: string; mastery: Record<string, number>;
   /** DA-031: one inherited trait, named by the mastered job it comes from (its signature), or null. */
   inherit: string | null;
+  /** docs/103 L-11: the recruit's rarity (the starting roster is common). */
+  rarity: string;
 }
 export interface Monster {
   id: string; kind: string; title: string; level: number; xp: number;
   /** DA-030: the current evolution form (null = base), and every form unlocked. */
   form: string | null; forms: string[];
   inherit: string | null;
+  rarity: string;
 }
 
 /** DESIGN §6.4: a faction's shared training (DA-029): this cycle's counts, cumulative totals, rank, cycles done at this rank. */
