@@ -44,3 +44,35 @@ describe('the toast lane', () => {
     expect(toast()).toBeNull();
   });
 });
+
+describe('k1-086: a calm raid\u2019s choice (S7 docs/96)', () => {
+  it('while the calm dock shows a choice prompt the toast waits; it shows once the choice is made', async () => {
+    const raid = document.createElement('div'); raid.className = 'v6-raid-mode';
+    raid.innerHTML = '<div class="v5-raid is-calm"><div class="v5-board-wrap"></div><div class="v5-raid-controls rc-dock is-prompt"><p data-raid-prompt>Pick a tile</p></div></div>';
+    document.body.appendChild(raid);
+    reactAct(() => root.render(<ToastHost />));
+    reactAct(() => pushToast('Percival reached level 4'));
+    tick(10);
+    expect(toast()).toBeNull();
+    await reactAct(async () => { raid.querySelector('[data-raid-prompt]')!.remove(); await Promise.resolve(); });
+    tick(10);
+    expect(toast()?.textContent).toBe('Percival reached level 4');
+    raid.remove();
+  });
+});
+
+describe('k1-086: a calm raid\u2019s choice cards (the build site, a pick, a memo)', () => {
+  it('while the choice cards are up the toast waits (the spotlit tile stays clear)', async () => {
+    const raid = document.createElement('div'); raid.className = 'v6-raid-mode';
+    raid.innerHTML = '<div class="v5-raid is-calm"><div class="v5-board-wrap"></div><section class="v5-raid-controls rc-dock rc-cards" data-calm-cards></section></div>';
+    document.body.appendChild(raid);
+    reactAct(() => root.render(<ToastHost />));
+    reactAct(() => pushToast('Percival reached level 4'));
+    tick(10);
+    expect(toast()).toBeNull();
+    await reactAct(async () => { raid.querySelector('[data-calm-cards]')!.remove(); await Promise.resolve(); });
+    tick(10);
+    expect(toast()?.textContent).toBe('Percival reached level 4');
+    raid.remove();
+  });
+});

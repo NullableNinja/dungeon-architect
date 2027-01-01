@@ -16098,3 +16098,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-079 -->
 ### 20261228-claude-v1-s2-079 — S2 (v0.36.14 blocker, fix to s2-071): on the Home board a boss room's plate (the post target) keeps its taps over a stop; in the raid a plate over a stop stays tap-through
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), the lead's top priority (DEMO-1: dungeons-first:153). [Work log](worklogs/claude/20261228-claude-v1-s2-079.md).
+
+<!-- change: 20261228-claude-v1-k1-086 -->
+### 20261228-claude-v1-k1-086 — The toast waits while a raid choice is open (calm cards and prompt, classic build site): nothing transient over the choice targets (docs/96)
+- Date: 2026-12-28 UTC. Actor: Claude (K1), S7's report. Toast.tsx's hold list adds `[data-calm-cards]`, `[data-raid-prompt]` and `.v61-build`. k1-toast-lane 4/4; k1-raid-toast preview 12/12, live 9/9; vitest 4656 passed, 0 failed. [Work log](worklogs/claude/20261228-claude-v1-k1-086.md).
