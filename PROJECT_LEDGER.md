@@ -16149,6 +16149,14 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-004 — S5, M1: the camp card quotes the recruit's level and HP from the offer (one HP scale), the engine's fallback for old offers
 - Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest src/shift 36 passed, 1 skipped. [Work log](worklogs/claude/20270101-claude-fh-s5-004.md).
 
+<!-- change: 20270101-claude-fh-s5-005 -->
+### 20270101-claude-fh-s5-005 — S5, M2: the Expedition stage (traveler vs monsters, gift / resurrection / ultimate beats), gift cards with reroll, road-event cards and the trip report
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest src/shift + src/expedition 93 passed, 2 skipped; 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-s5-005.md).
+
+<!-- change: 20270101-claude-fh-s5-006 -->
+### 20270101-claude-fh-s5-006 — S5, M2: the elite and guardian intro nameplate on the stage; the Expedition build sheet (each gift's effect on this traveler)
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest src/expedition + src/shift 114 passed, 2 skipped; 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-s5-006.md).
+
 <!-- change: 20270101-claude-fh-k1-001 -->
 ### 20270101-claude-fh-k1-001 — M1 shell (docs/99): shift.html isolated build, store over the engine (save every step, resume, bank once), prep, Test Lab, placeholder views
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/*`, `shift.html`, `vite.shift.config.ts` (dist-shift/, publicDir off, index.html), shell.test (10) and e2e at 320/390/430 (3/3). vitest 4671 passed, 0 failed. The engine's tsc errors are reported to the lead. [Work log](worklogs/claude/20270101-claude-fh-k1-001.md).
@@ -16266,7 +16274,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261228-claude-v1-s2-075 -->
 ### 20261228-claude-v1-s2-075 — S2 (marked, the lead's file, on the lead's word): the `redesignC` switch (docs/98), preview only, one line after flatHires
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2), for the lead (owner of engine/features.ts). [Work log](worklogs/claude/20261228-claude-v1-s2-075.md).
-
 <!-- change: 20261228-claude-v1-s2-076 -->
 ### 20261228-claude-v1-s2-076 — S2 (fix to s2-073): the build sheet's cover check measures again when the sheet's slide-in ends (qa-v011 small flaked 4 in 8)
 - Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-076.md).
@@ -16509,3 +16516,63 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-010 -->
 ### 20270101-claude-fh-k1-010 — shift art list: the Expedition's travelers and road monsters (S5's trip stage)
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `shiftArt.test.tsx` adds RECRUITS' hero looks and every DESTINATIONS pool and guardian; 454 files; dist-shift 8.7 MB (guard 10 MB). [Work log](worklogs/claude/20270101-claude-fh-k1-010.md).
+
+<!-- change: 20270101-claude-fh-s2-007 -->
+### 20270101-claude-fh-s2-007 — S2 (M2): the Expedition road scene, `<Road state onChoose onDone speed />`, on a typed stub of H1's road movement
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-007.md).
+
+<!-- change: 20270101-claude-fh-h1-012 -->
+### 20270101-claude-fh-h1-012 — M1 L-01 threat level (docs/103): harder invaders and raiders, richer treasure and clears, the highest reached kept on the profile
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's queue. On claude/v1-h1, for the lead's cherry-pick. Merges claude/fh-shift (dfabf659, docs/103).
+- Engine (src/shift/engine):
+  - `ShiftState.threat` (optional only so older saves read; they read as 0); `newShift({ threat })`.
+  - Invaders and raiders get +1 level per threat (`TUNING.threatLevels`); `invasionAt` and `nextInvasion` show the raised levels.
+  - Treasure Gold and the clear's Gold and ore pay +20% per threat (`TUNING.threatRewardPct`, `threatMult`). Raid Gold and XP don't change.
+  - `ShiftProfile.threat` is the highest threat reached: a clear at threat t reaches t+1, and a loss never lowers it.
+  - Prep helpers: `threatChoices(profile)` (0 up to reached) and `withThreat(profile, want)` (clamped).
+  - readShift and readProfile: a missing threat reads as 0; a bad one is refused (shift) or dropped to 0 (profile).
+- K1's store: `startShift(crew, seed, threat = 0)`; the prep picker is K1's.
+- The sim (src/shift/sim): `threatTable` (clear rate by crew level and threat) and campaign threat policies (retreat by default, or max or base), with threat columns.
+- Evidence: tsc 0; new src/shift/engine/threat.test.ts (8 tests); `SHIFT_SIM=1 SHIFT_SIM_SHIFTS=30`; full vitest. [Work log](worklogs/claude/20270101-claude-fh-h1-012.md).
+
+<!-- change: 20270101-claude-fh-h1-013 -->
+### 20270101-claude-fh-h1-013 — ledger: drop four duplicate entries (s2-072 to s2-075) left by the fh-shift merge
+- Date: 2027-01-01 UTC. Actor: Claude (H1). Merging claude/fh-shift into v1-h1 (in fh-h1-012) kept a second, identical copy of S2's s2-072 to s2-075. The guard failed, and fh-h1-012 went in without a passing guard. This removes the copies; nothing else changes.
+- Evidence: `python3 scripts/check_ledger.py --staged` passes. [Work log](worklogs/claude/20270101-claude-fh-h1-013.md).
+
+<!-- change: 20270101-claude-fh-s2-008 -->
+### 20270101-claude-fh-s2-008 — S2 (M2 road polish): the region-change beat, and a "today" flag over the traveler
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-008.md).
+
+<!-- change: 20270101-claude-fh-s2-009 -->
+### 20270101-claude-fh-s2-009 — S2 (M2 road, canon rule): no invented region names; a region shows the engine's name, else "Region N of 3" and its kit's plain role
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-009.md).
+<!-- change: 20261228-claude-v1-q2-095 -->
+### 20261228-claude-v1-q2-095 — Q2: sim speed step 2 (desk-total cache, autoMerge worn set); byte-identical; quiet-CPU best-forward −51%, roaming −33% vs pre-fix
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-095.md).
+
+<!-- change: 20261228-claude-v1-q2-096 -->
+### 20261228-claude-v1-q2-096 — Q2: G3 green on I1 v1-ui round 76 (ff614c9b, H1 bringStars read) with flatHires on, both economies: clear for the round-77 flip
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-096.md).
+
+<!-- change: 20261228-claude-v1-q2-097 -->
+### 20261228-claude-v1-q2-097 — Q2: engine-faithful best forward in the sim (Q2_BEST_FORWARD=engine: sticky + H1 bringStars + S3 refill); first D2 raid won 8/8 today, v2 D2–D3 +25%; Q2_FLAT setup
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-097.md).
+
+<!-- change: 20270101-claude-v1-q2-098 -->
+### 20270101-claude-v1-q2-098 — Q2: engine-faithful best forward fails 3 LONG guards (smoke 66.5%, depth ~D25); engine-always/full partly recover; Q2-094 gate measured the sim's dedicated policy; flatHires paused for DA-055
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-098.md).
+
+<!-- change: 20270101-claude-v1-q2-099 -->
+### 20270101-claude-v1-q2-099 — Q2: merge claude/fh-shift into v1-q2 (before the M3 Enterprise sim)
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-099.md).
+
+<!-- change: 20270101-claude-v1-q2-100 -->
+### 20270101-claude-v1-q2-100 — Q2: M3 Dungeon Enterprise economy model (src/enterprise/sim): pure model, player, report; first restart 73 min, runs 73→50→39→26→19→15→11→10
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-100.md).

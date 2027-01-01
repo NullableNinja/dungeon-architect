@@ -12,7 +12,25 @@ export const TUNING = {
   xpRaid: 1, xpInvasion: (lap: number) => 3 + lap, // H1 fh-h1-008 (the lead): halved, so the first clear takes about two shifts
   thirdRaiderFromLap: 3, thirdRaiderPct: 25, // H1 (the lead): raids with a third raider from lap 3 (1-based)
   clearGold: 150, clearOre: 3,
+  // H1 fh-h1-012 (the lead, docs/103 L-01): each threat adds a level to invaders and raiders and 20% to treasure and the clear.
+  threatLevels: 1, threatRewardPct: 20,
 };
+
+/** L-01: the reward multiplier at a threat (treasure and the clear; raid Gold and XP are unchanged). */
+export const threatMult = (threat: number): number => 1 + (TUNING.threatRewardPct / 100) * Math.max(0, threat);
+const scaled = (n: number, threat: number) => Math.round(n * threatMult(threat));
+/** L-01: the threats prep may pick: every threat reached so far (0 is the base shift). */
+export const threatChoices = (p: { threat: number }): number[] => Array.from({ length: Math.max(0, Math.floor(p.threat)) + 1 }, (_, i) => i);
+/** L-01: a requested threat clamped to the ones reached. */
+export const withThreat = (p: { threat: number }, want: number): number => Math.min(Math.max(0, Math.floor(p.threat)), Math.max(0, Math.floor(want)));
+/** The threat a state plays at (saves from before L-01 have none: 0). */
+const threatOf = (s: Pick<ShiftState, 'threat'>): number => s.threat ?? 0;
+const levelUp = (s: Pick<ShiftState, 'threat'>) => threatOf(s) * TUNING.threatLevels;
+/** The lap's invading party at the shift's threat. */
+export function invasionAt(s: Pick<ShiftState, 'boardId' | 'threat'>, lap: number) {
+  const inv = board(s).invasions[Math.min(lap, board(s).laps - 1)]!; const up = levelUp(s);
+  return up ? { ...inv, enemies: inv.enemies.map(e => ({ ...e, level: e.level + up })) } : inv;
+}
 
 const MUTATIONS: MutationId[] = ['siphon', 'retaliate', 'livewire', 'thickhide', 'frenzy', 'regrow'];
 /** Camp recruits a shift can offer (exported so the art list covers them). */
@@ -23,10 +41,10 @@ export const RAIDERS = ['rogue', 'ranger', 'barbarian'];
 export function board(s: Pick<ShiftState, 'boardId'>): BoardDef { return BOARDS[s.boardId]!; }
 export function tileAt(s: ShiftState, id: string): TileType { return s.tiles[id] ?? nodeMap(board(s)).get(id)!.type; }
 
-export function newShift(opts: { boardId: string; crew: Omit<CrewMember, 'hp' | 'energy'>[]; seed: string; shiftId?: string }): ShiftState {
+export function newShift(opts: { boardId: string; crew: Omit<CrewMember, 'hp' | 'energy'>[]; seed: string; shiftId?: string; threat?: number }): ShiftState {
   const b = BOARDS[opts.boardId]!;
   return {
-    v: 1, shiftId: opts.shiftId ?? `shift-${opts.seed}`, boardId: b.id, rng: seedFrom(opts.seed), at: b.gate, lap: 0, rolls: 0,
+    v: 1, threat: Math.max(0, Math.floor(opts.threat ?? 0)), shiftId: opts.shiftId ?? `shift-${opts.seed}`, boardId: b.id, rng: seedFrom(opts.seed), at: b.gate, lap: 0, rolls: 0,
     crew: opts.crew.map(c => ({ ...c, hp: c.maxHp, energy: 0 })), mutations: [], trapCharges: 0, tiles: {},
     phase: { t: 'ready' }, earned: { gold: 0, ore: 0, xp: {} }, seq: 0, log: [],
   };
@@ -99,11 +117,11 @@ export function resolve(s: ShiftState, opts: ResolveOptions = {}): ShiftState {
   const ready: Phase = { t: 'ready' };
   switch (t) {
     case 'gate': {
-      const inv = board(s).invasions[s.lap]!;
+      const inv = invasionAt(s, s.lap);
       return bump(s, { phase: { t: 'battle', at, kind: 'invasion', enemies: inv.enemies, seed: `${s.shiftId}:inv:${s.lap}:${s.seq}` } }, `Invasion: ${inv.id}`);
     }
     case 'treasure': {
-      const g = TUNING.treasureGold(s.lap);
+      const g = scaled(TUNING.treasureGold(s.lap), threatOf(s));
       return bump(s, { phase: ready, earned: { ...s.earned, gold: s.earned.gold + g, ore: s.earned.ore + TUNING.treasureOre } }, `Treasure · +${g} Gold · +${TUNING.treasureOre} ore`);
     }
     case 'raid': {
@@ -111,7 +129,7 @@ export function resolve(s: ShiftState, opts: ResolveOptions = {}): ShiftState {
       // H1 (the lead, M1 tuning): raids bite a little: from lap 3 a third raider joins TUNING.thirdRaiderPct% of the time.
       let three = false;
       if (s.lap >= TUNING.thirdRaiderFromLap - 1) { const [p, r3] = int(rng, 100); three = p < TUNING.thirdRaiderPct; rng = r3; }
-      const lvl = s.lap + 1;
+      const lvl = s.lap + 1 + levelUp(s);
       const enemies = [{ kind: RAIDERS[k]!, level: lvl }, ...(two || three ? [{ kind: RAIDERS[(k + 1) % RAIDERS.length]!, level: lvl }] : []), ...(three ? [{ kind: RAIDERS[(k + 2) % RAIDERS.length]!, level: lvl }] : [])];
       return bump(s, { rng, phase: { t: 'battle', at, kind: 'raid', enemies, seed: `${s.shiftId}:raid:${s.seq}` } }, 'Raid!');
     }
@@ -167,13 +185,13 @@ export function fight(s: ShiftState, combat: CombatPort): ShiftState {
   }
   if (!out.won) return bump(s, { ...base, phase: { t: 'report', won: false }, earned: { ...s.earned, xp } }, 'The gate fell');
   const lap = s.lap + 1; const b = board(s);
-  if (lap >= b.laps) return bump(s, { ...base, lap, phase: { t: 'report', won: true }, earned: { gold: s.earned.gold + TUNING.clearGold, ore: s.earned.ore + TUNING.clearOre, xp } }, 'The gate held · stage cleared');
+  if (lap >= b.laps) return bump(s, { ...base, lap, phase: { t: 'report', won: true }, earned: { gold: s.earned.gold + scaled(TUNING.clearGold, threatOf(s)), ore: s.earned.ore + scaled(TUNING.clearOre, threatOf(s)), xp } }, 'The gate held · stage cleared');
   const tiles = { ...s.tiles }; for (const ch of b.lapChanges[s.lap] ?? []) tiles[ch.id] = ch.set;
   return bump(s, { ...base, lap, tiles, phase: { t: 'ready' }, earned: { ...s.earned, xp } }, `Invasion repelled · lap ${lap + 1}`);
 }
 
 /** What changes after the current lap's invasion (UI previews this before the roll that reaches the gate). */
 export function nextLapChanges(s: ShiftState) { return board(s).lapChanges[s.lap] ?? []; }
-export function nextInvasion(s: ShiftState) { return board(s).invasions[Math.min(s.lap, board(s).laps - 1)]; }
+export function nextInvasion(s: ShiftState) { return invasionAt(s, s.lap); }
 /** Steps from the current node to the gate along first branches (for "N to gate"). */
 export function stepsToGate(s: ShiftState): number { const b = board(s); const m = nodeMap(b); let cur = s.at, n = 0; do { cur = m.get(cur)!.next[0]!; n++; } while (cur !== b.gate && n < 200); return n; }
