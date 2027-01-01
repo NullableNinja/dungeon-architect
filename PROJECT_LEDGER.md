@@ -16269,6 +16269,14 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-004 — S5, M1: the camp card quotes the recruit's level and HP from the offer (one HP scale), the engine's fallback for old offers
 - Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest src/shift 36 passed, 1 skipped. [Work log](worklogs/claude/20270101-claude-fh-s5-004.md).
 
+<!-- change: 20270101-claude-fh-s5-005 -->
+### 20270101-claude-fh-s5-005 — S5, M2: the Expedition stage (traveler vs monsters, gift / resurrection / ultimate beats), gift cards with reroll, road-event cards and the trip report
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest src/shift + src/expedition 93 passed, 2 skipped; 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-s5-005.md).
+
+<!-- change: 20270101-claude-fh-s5-006 -->
+### 20270101-claude-fh-s5-006 — S5, M2: the elite and guardian intro nameplate on the stage; the Expedition build sheet (each gift's effect on this traveler)
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest src/expedition + src/shift 114 passed, 2 skipped; 320/390/430. [Work log](worklogs/claude/20270101-claude-fh-s5-006.md).
+
 <!-- change: 20270101-claude-fh-k1-001 -->
 ### 20270101-claude-fh-k1-001 — M1 shell (docs/99): shift.html isolated build, store over the engine (save every step, resume, bank once), prep, Test Lab, placeholder views
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/*`, `shift.html`, `vite.shift.config.ts` (dist-shift/, publicDir off, index.html), shell.test (10) and e2e at 320/390/430 (3/3). vitest 4671 passed, 0 failed. The engine's tsc errors are reported to the lead. [Work log](worklogs/claude/20270101-claude-fh-k1-001.md).
@@ -16426,7 +16434,6 @@ Each commit must include at least one new change marker. Include date/time with 
     - Combat: determinism and sides, the gift→rules mapping, stats, the in-battle resurrection with energy 0, the gift tags, the engine driving the port.
   - Full vitest 4722 passed, 0 failed; tsc 0.
   - [Work log](worklogs/claude/20270101-claude-fh-h1-006.md).
-
 <!-- change: 20270101-claude-fh-k1-006 -->
 ### 20270101-claude-fh-k1-006 — M1 hosting: the shift carries only the art it can show (61 MB → 6.3 MB)
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `shiftArt.test.tsx` lists the 359 files the shift can render (`shiftArt.json`, drift fails); the shift config's `shift-art-only` plugin narrows the production art globs to them (shift build only; live untouched); `pages.shift.mjs` guards the size (under 10 MB) and fails on any placeholder during play. [Work log](worklogs/claude/20270101-claude-fh-k1-006.md).
@@ -16571,6 +16578,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-decisions-002 — lead decisions for M1 threat level and all M2 questions
 - Date: 2027-01-01 UTC. Actor: Claude (lead). docs/103. Provisional; Tommy reviews at the major release.
 - Evidence: docs only. [Work log](worklogs/claude/20270101-claude-fh-decisions-002.md).
+
+<!-- change: 20270101-claude-fh-s2-007 -->
+### 20270101-claude-fh-s2-007 — S2 (M2): the Expedition road scene, `<Road state onChoose onDone speed />`, on a typed stub of H1's road movement
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-007.md).
 <!-- change: 20270101-claude-fh-h1-012 -->
 ### 20270101-claude-fh-h1-012 — M1 L-01 threat level (docs/103): harder invaders and raiders, richer treasure and clears, the highest reached kept on the profile
 - Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's queue. On claude/v1-h1, for the lead's cherry-pick. Merges claude/fh-shift (dfabf659, docs/103).
@@ -16621,5 +16632,65 @@ Each commit must include at least one new change marker. Include date/time with 
   - `costOf`, `buyCost`, `maxAffordable`, `cycleMs`, `perCycle`, `revenuePerSec`, `profitMult`.
 - Save: `readEnterprise` (never throws; version and shape checks; later businesses read at level 0) on its own key.
 - Sim: src/enterprise/sim (`npm run sim:enterprise`): the model-player curve, the away payout, and a second run after a ×1.5 restart.
-- docs/104_M3_ENTERPRISE_NOTES.md: the rules, the curve, and the questions for Q2 and the lead.
+- docs/105_M3_ENTERPRISE_NOTES.md: the rules, the curve, and the questions for Q2 and the lead.
 - Evidence: tsc 0; src/enterprise/engine/enterprise.test.ts (14 tests, including a source scan for isolation); the sim; full vitest: 4796 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-015.md).
+
+<!-- change: 20270101-claude-fh-s2-008 -->
+### 20270101-claude-fh-s2-008 — S2 (M2 road polish): the region-change beat, and a "today" flag over the traveler
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-008.md).
+
+<!-- change: 20270101-claude-fh-s2-009 -->
+### 20270101-claude-fh-s2-009 — S2 (M2 road, canon rule): no invented region names; a region shows the engine's name, else "Region N of 3" and its kit's plain role
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-009.md).
+<!-- change: 20270101-claude-v1-q2-098 -->
+### 20270101-claude-v1-q2-098 — Q2: engine-faithful best forward fails 3 LONG guards (smoke 66.5%, depth ~D25); engine-always/full partly recover; Q2-094 gate measured the sim's dedicated policy; flatHires paused for DA-055
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-098.md).
+
+<!-- change: 20270101-claude-v1-q2-099 -->
+### 20270101-claude-v1-q2-099 — Q2: merge claude/fh-shift into v1-q2 (before the M3 Enterprise sim)
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-099.md).
+
+<!-- change: 20270101-claude-v1-q2-100 -->
+### 20270101-claude-v1-q2-100 — Q2: M3 Dungeon Enterprise economy model (src/enterprise/sim): pure model, player, report; first restart 73 min, runs 73→50→39→26→19→15→11→10
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-100.md).
+<!-- change: 20270101-claude-fh-k1-009 -->
+### 20270101-claude-fh-k1-009 — M2 Expedition shell: mode picker, traveler prep, the trip, leave early, the Auto policy, banking once
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `Root.tsx` (temporary Defense / Expedition picker), `src/shift/ui/expedition/` (store, travelers, placeholder views for S2/S5, a11y, app) on H1's src/expedition engine; `expedition.shift.mjs` at 320/390/430; prep lists renamed off S5's unscoped `.sh-roster`. Reroll, threat level and a checked trip reader wait for H1. [Work log](worklogs/claude/20270101-claude-fh-k1-009.md).
+
+<!-- change: 20270101-claude-v1-q2-101 -->
+### 20270101-claude-v1-q2-101 — Q2: M3 Enterprise with the lead's decisions: 12 businesses (biz1–biz12, provisional names), one Revenue formatter, offerScale 2; runs 73→61→54→48→45→32→26→23 min
+- Date/Actor: 2027-01-01 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20270101-claude-v1-q2-101.md).
+<!-- change: 20270101-claude-fh-k1-010 -->
+### 20270101-claude-fh-k1-010 — shift art list: the Expedition's travelers and road monsters (S5's trip stage)
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `shiftArt.test.tsx` adds RECRUITS' hero looks and every DESTINATIONS pool and guardian; 454 files; dist-shift 8.7 MB (guard 10 MB). [Work log](worklogs/claude/20270101-claude-fh-k1-010.md).
+
+<!-- change: 20270101-claude-fh-s2-010 -->
+### 20270101-claude-fh-s2-010 — S2 (M2 road for K1's shell): `<TripRoad state={TripState} />`, the road scene on today's trip engine (one stop a day), a drop-in for RoadView with onDone('walk')
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-010.md).
+
+<!-- change: 20270101-claude-fh-art-001 -->
+### 20270101-claude-fh-art-001 — art request log for the major release
+- Date: 2027-01-01 UTC. Actor: Claude (lead). docs/104; first entry ENT-FACADE-01..12.
+- Evidence: docs only. [Work log](worklogs/claude/20270101-claude-fh-art-001.md).
+<!-- change: 20270101-claude-fh-h1-016 -->
+### 20270101-claude-fh-h1-016 — M2 engine fixed for the shells (the lead parked 388b37242): optional `earned.gear`, S2's fork shape, S5's `ultimate` tag, Auto stops at road events, checked trip and profile readers
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's rulings. On claude/v1-h1, for the lead's cherry-pick. Merges claude/fh-shift (e2e7ca92).
+- **Merge:**
+  - Q2's src/enterprise/sim takes its place (mine is retired);
+  - my M3 notes move to docs/105 (the lead's docs/104 is the art log);
+  - the duplicate package script and ledger blocks are deduped.
+- **Engine:**
+  - `earned.gear` optional on the type and on read; each GearDrop carries `day` (S5's shape).
+  - The fork phase is S2's and Defense's shape: `at`, `stepsLeft`, `landings` as two node ids, `pathA` (to the fork, then each branch), plus each landing's `kinds`.
+  - Ultimate stage events carry `ultimate: { job, name, text }` on the first event of the burst.
+  - Auto never answers a road event (the lead's ruling); `forkChoice` is exported. The sim player answers events itself, so the band is unchanged (re-run at 200 seeds: identical).
+  - `readTrip` returns `{ state, failure }` (empty, corrupt, version, destination, shape) and never throws. `deserializeTrip` delegates to it; `readExpeditionProfile` is added.
+- **Minimal changes in other streams' files** (owners told):
+  - K1: src/shift/ui/expedition/store.ts gains a `choose` action, and Auto walks forks; a11y.ts gains a fork line.
+  - S5: src/expedition/ui/stage/expedition.test.tsx loops take forks; the gear row now expects the engine's count.
+  - S2: src/shift/ui/road/trip.test.tsx's rolled-day check moves from day 3 (now a fork day) to day 11.
+- Evidence: tsc 0; the expedition, shift and enterprise tests (181 passed), including the new read.test.ts (4); the expedition sim at 200 seeds; full vitest: 4849 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-016.md).

@@ -8,7 +8,7 @@ const noSideScroll = page => page.evaluate(() => document.documentElement.scroll
 
 test('one shift: prep, play with Auto, resume after a reload, bank once, prep again', async ({ page }, info) => {
   await page.goto('./');
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('da:shift:mode:1', 'defense'); }); // the Defense mode (M2's mode picker comes first otherwise)
   await page.reload();
   // Prep
   await expect(page.locator('[data-screen="prep"]')).toBeVisible();

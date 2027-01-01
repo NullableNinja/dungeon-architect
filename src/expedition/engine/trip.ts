@@ -83,9 +83,12 @@ export function roll(s: TripState, forced?: number): TripState {
   const w = walkGraph(g, road.start, die);
   if (w.fork) {
     const previews = forkLandings(g, w.at, w.left);
-    const landings = previews.map(p => kind(p.at));
-    if (landings.some(k => k !== landings[0])) return bump(s, { rng, day, phase: { t: 'fork', day, roll: die, landings, paths: previews.map(p => [...w.path, ...p.path]) } }, `Day ${day} · rolled ${die} · a fork`);
-    return bump(s, { rng, day, phase: { t: 'travel', day, roll: die, kind: landings[0]!, path: [...w.path, ...previews[0]!.path] } }, `Day ${day} · rolled ${die}`);
+    const kinds = previews.map(p => kind(p.at));
+    if (kinds.some(k => k !== kinds[0])) {
+      const landings = [previews[0]!.at, previews[1]!.at] as [string, string];
+      return bump(s, { rng, day, phase: { t: 'fork', day, roll: die, at: w.at, stepsLeft: w.left, landings, pathA: [w.path, ...previews.map(p => p.path)], kinds } }, `Day ${day} · rolled ${die} · a fork`);
+    }
+    return bump(s, { rng, day, phase: { t: 'travel', day, roll: die, kind: kinds[0]!, path: [...w.path, ...previews[0]!.path] } }, `Day ${day} · rolled ${die}`);
   }
   return bump(s, { rng, day, phase: { t: 'travel', day, roll: die, kind: kind(w.at), path: w.path } }, `Day ${day} · rolled ${die}`);
 }
@@ -93,8 +96,9 @@ export function roll(s: TripState, forced?: number): TripState {
 /** DA-067 at a fork: take branch `i`; the day's roll is spent on it. */
 export function choose(s: TripState, i: number): TripState {
   if (s.phase.t !== 'fork') return s;
-  const kind = s.phase.landings[i], path = s.phase.paths[i];
-  if (!kind || !path) return s;
+  const kind = s.phase.kinds[i], tail = s.phase.pathA[i + 1];
+  if (!kind || !tail) return s;
+  const path = [...(s.phase.pathA[0] ?? []), ...tail];
   return bump(s, { phase: { t: 'travel', day: s.phase.day, roll: s.phase.roll, kind, path } }, `Took road ${'AB'[i] ?? i + 1}`);
 }
 
@@ -190,7 +194,7 @@ export function fight(s: TripState, combat: TripCombatPort): TripState {
   if (boss) { // docs/103 M2 §9: one gear drop per boss, from the region's list
     const reg = region(destination(s), p.day), list = GEAR[Math.min(reg, GEAR.length - 1)]!;
     const [k, r] = int(rng, list.length); rng = r;
-    gear = [...gear, { id: list[k]!, from: `${s.destination}:boss${reg}`, trip: s.tripId }];
+    gear = [...gear, { id: list[k]!, day: p.day, from: `${s.destination}:boss${reg}`, trip: s.tripId }];
   }
   const earned = { ...s.earned, gold: s.earned.gold + g, xp: s.earned.xp + xp, gear };
   if (s.day >= s.days) return bump(s, { rng, traveler, rescues, log, earned: { ...earned, gold: earned.gold + gold(s, TRIP.clearGold), xp: earned.xp + TRIP.xpClear }, phase: { t: 'report', result: 'clear' } }, 'The road is yours · trip cleared');
