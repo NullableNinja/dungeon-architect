@@ -16150,3 +16150,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Rounds 77 (47a177d0), 77b (1324def8, not released: s2-071's tap regression) and the redesignC landing (9aa4ac98) are recorded there too.
 - s2-079 was cherry-picked with -x because it sits on top of S2's redesign C commits s2-077 and s2-078; the lead stopped redesign C (the Foldhaven direction). S6 7af8e07a is held pending the lead's ruling. The allCss raise to 164,000 was for redesign C and is not applied.
 - Gates: tsc 0; vitest 4,660 passed, 0 failed; dungeons-first:153 ×10 30/30; e2e 382 passed, 0 failed; a11y ×3 63/63, then raid-room:81 and taps-clear 27/27. Entry JS 564,514; all CSS 152,139 / 156,000.
+
+<!-- change: 20270101-claude-demo1-122 -->
+### 20270101-claude-demo1-122 — v0.36.14: v0.36.13 + I1 round 77c (77059865: S2 s2-076/079, K1 k1-086, H1 h1-058); bug fixes only; version 0.36.14
+- Date: 2027-01-01 UTC. Actor: Claude (DEMO-1). The live v0.36 game is frozen to bug fixes (the lead, with Tommy's approval). Nothing is published without the lead's word.
+- Fast-forwarded the v0.36.13 live record (12d40257) and merged I1 round 77c. The conflict was in the ledger alone: both sides kept, every parent block identical, no parent file deleted. No redesign C code beyond the inert `redesignC: P` line; flatHires stays P.
+- Version 0.36.13 → 0.36.14.
+- Evidence: [Work log](worklogs/claude/20270101-claude-demo1-122.md).
+
