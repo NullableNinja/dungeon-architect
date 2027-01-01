@@ -48,3 +48,5 @@
   background: var(--tw-card); color: var(--tw-ink); box-shadow: var(--tw-notice-shade); font: 400 var(--t-h2)/1.05 var(--f-brush); text-align: center; pointer-events: none; }
 /* Q3: every target in the card is at least 44 px wide (Defend measured 43, Collect 41 at 390) */
 .tw-dcard .tw-act, .tw-dcard .tw-chip { min-width: var(--tap); }
+/* H1 h1-054: the level line leads with the level's name; it may take a third line rather than an ellipsis (doc 93: no truncation) */
+.tw-dcard .tw-lvline { -webkit-line-clamp: 3; line-clamp: 3; }

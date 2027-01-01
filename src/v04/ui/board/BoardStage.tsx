@@ -340,11 +340,11 @@ export function worldOf(layout: BoardLayout, mirrored = false): World {
  * Sizes are read once per plate (12 px text never changes size with the camera).
  */
 export type Rect = { l: number; t: number; r: number; b: number };
-export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[], view: { w: number; h: number }, stops: Rect[] = [], hard: Rect[] = []): void {
+export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[], view: { w: number; h: number }, stops: Rect[] = [], hard: Rect[] = [], targets = true): void {
   if (!plates.length) return;
   const box = plates.map(p => {
     const el = p.el as HTMLElement & { _bsSize?: { w: number; h: number; k: string } };
-    const k = `${el.hasAttribute('data-collapsed')}|${el.textContent?.length ?? 0}`; // a collapsed plate, or a tag's new text: re-read
+    const k = `${el.hasAttribute('data-collapsed')}|${el.textContent?.length ?? 0}|${fontGen}`; // fontGen: a face that loads later re-measures // a collapsed plate, or a tag's new text: re-read
     const sz = el._bsSize && el._bsSize.w && el._bsSize.k === k ? el._bsSize : (el._bsSize = { w: el.offsetWidth, h: el.offsetHeight, k });
     const w = sz.w || 120, half = Math.min(w / 2 + 4, view.w / 2);
     return { ...p, x: Math.max(half, Math.min(view.w - half, p.x)), w, h: sz.h || 44, y0: p.y }; // wholly inside the board, side to side
@@ -382,8 +382,21 @@ export function settlePlates(plates: { el: HTMLElement; x: number; y: number }[]
     // Styles only (like every frame-loop write): the leader is two CSS variables, never an attribute. Moved down, it rises
     // from the plate's top to its room; moved up, it drops from the plate's bottom (boardLayers.css, one ::before).
     b.el.style.setProperty('--bs-lt', `${lead > 0 ? -lead : Math.round(b.h)}px`); b.el.style.setProperty('--bs-lh', `${Math.abs(lead)}px`);
+    // The lead (raid-room:81): in the raid a plate never takes a stop's tap. One the settle could not keep clear of every
+    // stop (no free height in reach) still shows, but takes no pointer events while over one, so the tap goes to the stop
+    // under it (keyboard focus still reaches it). A Red Tape tag is the choice itself and always keeps its taps. On the
+    // Home board (`targets`: no party) a boss room's plate is the post target and keeps its taps (the lead,
+    // dungeons-first:153: "a non-interactive plate never takes a stop's tap", not "plates never take taps").
+    const l = b.x - b.w / 2, r = b.x + b.w / 2;
+    const keep = b.el.hasAttribute('data-choice') || (targets && b.el.matches(PLATE_TARGET));
+    b.el.style.pointerEvents = !keep && stops.some(o => hits(l, r, b.y, b.y + b.h, o)) ? 'none' : '';
   }
 }
+/** Bumped when a web font finishes loading: a plate measured in the fallback face is re-measured (it grows), so the
+ * settle and its no-taps-over-a-stop rule work on the plate's real size (I1: raid-room:81 right after a long run). */
+let fontGen = 0;
+/** A plate that is itself a tap target (never made tap-through by the settle). */
+const PLATE_TARGET = 'button, [data-post], .tappable';
 /** How far (px) a plate may move off its room to clear the stops and the other plates. */
 const PLATE_REACH = 140;
 
@@ -496,6 +509,22 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   const plane = useRef<HTMLDivElement>(null);
   const [view, setView] = useState(() => lastView[kind] ?? { w: 360, h: follow ? 300 : 420 });
   const pinView = useMemo(() => ({ ...view, pinPlates: scrollTail !== undefined && !follow }), [view, scrollTail, follow]);
+  // S2 (the lead, Tommy's empty band): a spotlit tile keeps the fit unless a sheet over the board ([data-covers-board],
+  // the build site's) really covers the stage's bottom (a small phone): then the looser limit lifts the tile above it.
+  const [covered, setCovered] = useState(false);
+  useEffect(() => {
+    if (spotlight == null) { setCovered(false); return; }
+    const check = () => {
+      const st = box.current?.getBoundingClientRect(), sheet = document.querySelector('[data-covers-board]')?.getBoundingClientRect();
+      setCovered(!!st && !!sheet && sheet.height > 0 && sheet.top < st.bottom - 8);
+    };
+    const raf = requestAnimationFrame(check);
+    // The sheet slides in (an animation fires no scroll or resize): measure again as each animation or transition ends.
+    const evs = ['scroll', 'animationend', 'transitionend'] as const;
+    for (const e of evs) document.addEventListener(e, check, { capture: true, passive: true });
+    window.addEventListener('resize', check);
+    return () => { cancelAnimationFrame(raf); for (const e of evs) document.removeEventListener(e, check, { capture: true }); window.removeEventListener('resize', check); };
+  }, [spotlight, view]);
   useLayoutEffect(() => {
     const el = box.current; if (!el) return;
     const measure = () => { const next = { w: el.clientWidth, h: el.clientHeight }; if (!next.w || !next.h) return; lastView[kind] = next; setView(v => (v.w === next.w && v.h === next.h ? v : next)); };
@@ -530,7 +559,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   if (follow && forkOptions.length && here) { const o = forkOptions.map(stopAt); goal = { x: (here.x + o.reduce((t, p) => t + p.x, 0) / o.length) / 2, y: (here.y + o.reduce((t, p) => t + p.y, 0) / o.length) / 2 }; }
   // A spotlit tile (the build sheet's work orders, a promotion) may take the camera past the near edge: the sheet that
   // asks for it covers the stage's bottom, and the tile must clear it (qa-v011). Following the party keeps the fit.
-  const target = { x: clampX(goal.x), y: filled ? filled.ty : focusTile != null ? clampLoose(goal.y) : clampY(goal.y) }; // filled: the whole height is in view, held centred
+  const target = { x: clampX(goal.x), y: filled ? filled.ty : focusTile != null && covered ? clampLoose(goal.y) : clampY(goal.y) }; // S2: a spotlit tile keeps the fit unless a sheet covers the stage (above) // filled: the whole height is in view, held centred
   // Raid room: the whole board (a button or a pinch). Following the party stays the default: a hop returns to it.
   const [overview, setOverview] = useState(false);
   const fit = useMemo(() => overviewCamera(world, view, F), [world, view, F]);
@@ -582,7 +611,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     }
     { // S2 (Q3): the Whole-board button (top left, over the board) is an obstacle too, so no tag settles under it
       const zb = box.current?.parentElement?.querySelector<HTMLElement & { _bsBox?: Rect }>(':scope > .bs-zoom'); // the stage's sibling, same origin
-      settlePlates(plates, pinView, stops, zb ? [zb._bsBox ??= { l: zb.offsetLeft - 4, t: zb.offsetTop - 4, r: zb.offsetLeft + zb.offsetWidth + 4, b: zb.offsetTop + zb.offsetHeight + 4 }] : []);
+      settlePlates(plates, pinView, stops, zb ? [zb._bsBox ??= { l: zb.offsetLeft - 4, t: zb.offsetTop - 4, r: zb.offsetLeft + zb.offsetWidth + 4, b: zb.offsetTop + zb.offsetHeight + 4 }] : [], !tok.current /* Home: target plates keep their taps */);
     }
     const t = tok.current;
     if (t && tokenEl.current) {
@@ -665,6 +694,13 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     return { ...box, ...(st.width !== undefined ? { width: st.width, height: st.height } : {}), ...(st.hidden ? { opacity: 0 } : {}), ...(st.off ? { clipPath: 'inset(50%)' } : {}) };
   };
   useLayoutEffect(() => { write(); });
+  useEffect(() => { // S2: a face that loads after the first settle resizes the plates: settle them again at their real size
+    const f = typeof document !== 'undefined' ? document.fonts : undefined;
+    if (!f?.addEventListener) return;
+    const again = () => { fontGen++; write(); };
+    f.addEventListener('loadingdone', again);
+    return () => f.removeEventListener('loadingdone', again);
+  }, [write]);
 
   // ---------- Home: drag to look around (the raid follows the party) ----------
   const drag = useRef<{ id: number; x: number; y: number; tx: number; ty: number; moved: boolean } | null>(null);

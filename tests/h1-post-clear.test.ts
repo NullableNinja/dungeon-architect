@@ -9,7 +9,7 @@ import { dismissOutcome } from '../src/v04/engine/raid';
 import { getStronger } from '../src/v04/engine/advice';
 import { nextTask } from '../src/v04/engine/nextTask';
 import { nextSteps } from '../src/v04/engine/nextStep';
-import { setFeature } from '../src/v04/engine/features';
+import { FEATURE_DEFAULTS, featureOn, setFeature } from '../src/v04/engine/features';
 import { stationedIn } from '../src/v04/engine/dungeon';
 import { defendState } from '../src/v04/ui/defend';
 import type { CompanyState } from '../src/v04/engine/company';
@@ -17,16 +17,21 @@ import type { CompanyState } from '../src/v04/engine/company';
 const NOW = Date.UTC(2026, 11, 27, 12), TODAY = '2026-12-27';
 /** A new company played to its Dungeon 1 clear (the walkthrough off: a plain company; the sim's realistic fixes on a loss). */
 function d1Clear(seed = 'h1-clear'): CompanyState {
-  setFeature('intro', false);
+  // The fixture is the same save whatever the live default: played to the clear with flatHires pinned off (h1-058).
+  const was = featureOn('flatHires'); // restored after: a describe's own pin must survive the fixture
+  setFeature('intro', false); setFeature('flatHires', false);
   try {
     let c = newPlayerCompany(seed);
     for (let k = 0; k < 40 && !c.dungeons[0]!.cleared; k++) { const r = playRaid(c, 1); c = dismissOutcome(r.company); if (!r.won) { const t = getStronger(c, 1)[0]; if (t && t.kind !== 'replay') c = t.apply(c); } }
     return c;
-  } finally { setFeature('intro', null); }
+  } finally { setFeature('intro', null); setFeature('flatHires', was === FEATURE_DEFAULTS.flatHires ? null : was); }
 }
 const ids = (c: CompanyState) => nextTask(c, NOW, TODAY, 8).map(t => t.id);
 
 describe('after a clear: the crew stays, GO staffs the new dungeon', () => {
+  // h1-045's steps are the switch-off (paid-hire) flow: pinned off, so they hold once flatHires ships live (h1-058).
+  beforeEach(() => setFeature('flatHires', false));
+  afterEach(() => setFeature('flatHires', null));
   const c = d1Clear();
   it('the D1-clear save: D1 cleared and staffed, Dungeon 2 open and empty', () => {
     expect(c.dungeons[0]!.cleared).toBe(true);
@@ -73,6 +78,9 @@ describe('after a clear: the crew stays, GO staffs the new dungeon', () => {
 });
 
 describe('Replay for gold, generally', () => {
+  // h1-045's steps are the switch-off (paid-hire) flow: pinned off, so they hold once flatHires ships live (h1-058).
+  beforeEach(() => setFeature('flatHires', false));
+  afterEach(() => setFeature('flatHires', null));
   it('a short-of-gold save with no paid upgrade on offer: replay is suggested, below loss/Risky/resume, above the raid', () => {
     let c = d1Clear('h1-replay');
     // Staff Dungeon 2 so the post-clear rules stand down, then run out of gold.

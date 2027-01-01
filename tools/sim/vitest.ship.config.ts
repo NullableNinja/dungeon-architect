@@ -7,9 +7,11 @@
  */
 // @ts-ignore -- The root browser project deliberately has no Node type dependency.
 import { fileURLToPath } from 'node:url';
+// @ts-ignore -- as above
+import { env } from 'node:process';
 import { configDefaults, defineConfig } from 'vitest/config';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 export default defineConfig({
-  test: { root, exclude: [...configDefaults.exclude, '.claude/**'], setupFiles: [`${root}tools/sim/shipOn.setup.ts`] },
+  test: { root, exclude: [...configDefaults.exclude, '.claude/**'], setupFiles: [...(env.Q2_FLAT ? [`${root}tools/sim/flatHires.setup.ts`] : []), `${root}tools/sim/shipOn.setup.ts`] },
 });

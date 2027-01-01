@@ -59,4 +59,41 @@ describe('settlePlates', () => {
     settlePlates([p], view, stops, [zoom]);
     expect(overlap(at(p), zoom)).toBe(false);
   });
+  it('a plate that cannot clear every stop takes no taps while over one (the lead: a plate never takes a stop\'s tap)', () => {
+    const clear = plate(200, 100);
+    settlePlates([clear], view, [{ l: 10, t: 300, r: 70, b: 348 }]);
+    expect(clear.el.style.pointerEvents).toBe(''); // a plate clear of the stops keeps its own taps
+    const p = plate(200, 100), wall = { l: 0, t: 0, r: 390, b: 480 }; // a stop under every height: no free spot
+    settlePlates([p], view, [wall]);
+    expect(overlap(at(p), wall)).toBe(true);
+    expect(p.el.style.pointerEvents).toBe('none');
+    const tag = plate(200, 100); tag.el.setAttribute('data-choice', '3'); // a Red Tape tag is the choice: it keeps its taps
+    settlePlates([tag], view, [wall]);
+    expect(tag.el.style.pointerEvents).toBe('');
+  });
+
+  it('on the Home board a plate that is itself a target keeps its taps over a stop (the lead, dungeons-first:153: the boss post)', () => {
+    const wall = { l: 0, t: 0, r: 390, b: 480 };
+    for (const make of [
+      () => { const el = document.createElement('button'); el.className = 'bs-room tappable'; el.dataset.post = 'boss:mid'; return el; }, // Home: the post target
+      () => { const el = document.createElement('button'); el.className = 'bs-room tappable'; return el; }, // the raid: the room sheet
+      () => { const el = document.createElement('div'); el.dataset.post = 'boss:final'; return el; },
+    ]) {
+      const p = { el: make(), x: 200, y: 100 };
+      settlePlates([p], view, [wall]);
+      expect(overlap(at(p), wall)).toBe(true);
+      expect(p.el.style.pointerEvents, p.el.outerHTML).toBe('');
+    }
+  });
+
+  it('in the raid (a party on the board) a boss plate over a stop is tap-through, so the stop takes the tap', () => {
+    const wall = { l: 0, t: 0, r: 390, b: 480 };
+    const el = document.createElement('button'); el.className = 'bs-room next tappable'; el.dataset.post = 'boss:mini';
+    const p = { el, x: 200, y: 100 };
+    settlePlates([p], view, [wall], [], false);
+    expect(p.el.style.pointerEvents).toBe('none');
+    const tag = plate(200, 100); tag.el.setAttribute('data-choice', '3'); // a Red Tape tag keeps its taps in the raid too
+    settlePlates([tag], view, [wall], [], false);
+    expect(tag.el.style.pointerEvents).toBe('');
+  });
 });

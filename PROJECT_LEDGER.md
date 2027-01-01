@@ -15876,6 +15876,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-28 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - raidHud.css re-merged three-way to keep S2's rules. RaidView combines S7's band ticker and Big Call with S5's props. Entry JS 562,965 (+620). All CSS 152,666 (+189; S5 and E3 asked to trim).
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,649 passed, 0 failed; e2e 367 passed, with 2 intermittent S2 board specs (they pass alone and in a second full phone run, 125/0); a11y ×3 63 passed; preview overlay exits 24/24. [Work log](worklogs/claude/20261228-claude-v1-i1-078.md).
+
 <!-- change: 20261228-claude-v03611-live-001 -->
 ### 20261228-claude-v03611-live-001 — v0.36.11 verified live
 - Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.11 release verification, branch claude/focused-ptolemy-0g8hln.
@@ -16058,3 +16059,94 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261228-claude-v03613-live-001 — v0.36.13 verified live
 - Date: 2026-12-28 (America/Chicago); actor: Claude; task: V0.36.13 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 8629a7e4 (bundle index-C8s1mRTX.js) after 80 s. Live phone smoke: 135 passed .
+
+<!-- change: 20261228-claude-v1-town-093 -->
+### 20261228-claude-v1-town-093 — level names on the Town cards; the calm band's one-line ticker card (after v1-ui round 75)
+- Date: 2026-12-28 UTC. Actor: Claude (Lane 6, S7). `claude/v1-town` fast-forwarded to v1-ui 07840dae5 (round 75). It carries my -092, S2's camera fit (2b03fed1) and Red Tape tag fixes (5b9c4754), S5's compact ticker (3e376d43) and H1's level titles (h1-054, e980045d).
+- **Level names (H1 h1-054, the lead):** from Lv 2 the Town card's level line leads with the level's name, read through the lazy `buildingsTable().title`: "Executive Search · Lv 5 opens merging into …". Lv 1 shows none, since it would only repeat the building's name. On the compact card the line may take three lines rather than an ellipsis (doc 93: no truncation).
+- **Ticker in the band (S5 -087):** S5's `.ds-ticker.is-compact` card fills the band's slot as one line (art, headline with ellipsis, stamp; no timer bar). RaidView's local ticker element is renamed `tickerEl`, since it shadowed the lazy `ticker` module handle. It already passes `calm` and `decision`.
+- Tests: `tests/v1-town.test.tsx` +1 (the Lv 2 line leads with the level's name; Lv 1 doesn't).
+- Gates: tsc 0; vitest 4,653 passed, 0 failed (+1 since). E2E (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-one-primary, results): 93/93 in preview, 90/90 live. At 360 and 390 the compact card has no overflow and no text under 12 px.
+- Seen: the build-site board still leaves an empty band below the board with 2b03fed1 in (reported to S2). [Work log](worklogs/claude/20261228-claude-v1-town-093.md).
+
+<!-- change: 20261228-claude-v1-q2-093 -->
+### 20261228-claude-v1-q2-093 — Q2: adopted-design LONG: econv2-guard green both economies (smoke floor 70); 8/10 files green; play-guard and one v10 test per economy timed out, relaunched on the faster sim
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-093.md).
+
+<!-- change: 20261228-claude-v1-q2-094 -->
+### 20261228-claude-v1-q2-094 — Q2: adopted design gate complete: all 10 economy LONG files green in both economies (Q2_BEST_FORWARD=1, smoke floor 70)
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-094.md).
+
+<!-- change: 20261228-claude-v1-s2-071 -->
+### 20261228-claude-v1-s2-071 — S2 (the lead, raid-room:81): a name plate never takes a stop's tap; one the settle cannot keep clear of every stop takes no pointer events while over one
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's first priority. [Work log](worklogs/claude/20261228-claude-v1-s2-071.md).
+
+<!-- change: 20261228-claude-v1-s2-072 -->
+### 20261228-claude-v1-s2-072 — S2 (I1, raid-room:81 after a long run): plates re-measured and re-settled when a web font loads late; boardSettled waits for fonts and reads plate sizes
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-072.md).
+
+<!-- change: 20261228-claude-v1-s2-073 -->
+### 20261228-claude-v1-s2-073 — S2 (the lead; Tommy's empty purple band): on the build site's card choice the board fills the room the sheet leaves (empty calm dock takes no room; a spotlit tile keeps the fit unless a sheet covers the stage)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), on the lead's order (S7's report). [Work log](worklogs/claude/20261228-claude-v1-s2-073.md).
+
+<!-- change: 20261228-claude-v1-s2-074 -->
+### 20261228-claude-v1-s2-074 — S2: s2-build-band also reads S7's calm card zone (town-091), where the calm build site is compact cards, not BuildSheet
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). Tests only. [Work log](worklogs/claude/20261228-claude-v1-s2-074.md).
+
+<!-- change: 20261228-claude-v1-q2-095 -->
+### 20261228-claude-v1-q2-095 — Q2: sim speed step 2 (desk-total cache, autoMerge worn set); byte-identical; quiet-CPU best-forward −51%, roaming −33% vs pre-fix
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-095.md).
+
+<!-- change: 20261228-claude-v1-q2-096 -->
+### 20261228-claude-v1-q2-096 — Q2: G3 green on I1 v1-ui round 76 (ff614c9b, H1 bringStars read) with flatHires on, both economies: clear for the round-77 flip
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-096.md).
+
+<!-- change: 20261228-claude-v1-q2-097 -->
+### 20261228-claude-v1-q2-097 — Q2: engine-faithful best forward in the sim (Q2_BEST_FORWARD=engine: sticky + H1 bringStars + S3 refill); first D2 raid won 8/8 today, v2 D2–D3 +25%; Q2_FLAT setup
+- Date/Actor: 2026-12-28 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261228-claude-v1-q2-097.md).
+
+<!-- change: 20261228-claude-v1-s2-075 -->
+### 20261228-claude-v1-s2-075 — S2 (marked, the lead's file, on the lead's word): the `redesignC` switch (docs/98), preview only, one line after flatHires
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), for the lead (owner of engine/features.ts). [Work log](worklogs/claude/20261228-claude-v1-s2-075.md).
+
+<!-- change: 20261228-claude-v1-s2-076 -->
+### 20261228-claude-v1-s2-076 — S2 (fix to s2-073): the build sheet's cover check measures again when the sheet's slide-in ends (qa-v011 small flaked 4 in 8)
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20261228-claude-v1-s2-076.md).
+
+<!-- change: 20261228-claude-v1-s2-079 -->
+### 20261228-claude-v1-s2-079 — S2 (v0.36.14 blocker, fix to s2-071): on the Home board a boss room's plate (the post target) keeps its taps over a stop; in the raid a plate over a stop stays tap-through
+- Date: 2026-12-28 UTC. Actor: Claude (stream S2), the lead's top priority (DEMO-1: dungeons-first:153). [Work log](worklogs/claude/20261228-claude-v1-s2-079.md).
+
+<!-- change: 20261228-claude-v1-k1-086 -->
+### 20261228-claude-v1-k1-086 — The toast waits while a raid choice is open (calm cards and prompt, classic build site): nothing transient over the choice targets (docs/96)
+- Date: 2026-12-28 UTC. Actor: Claude (K1), S7's report. Toast.tsx's hold list adds `[data-calm-cards]`, `[data-raid-prompt]` and `.v61-build`. k1-toast-lane 4/4; k1-raid-toast preview 12/12, live 9/9; vitest 4656 passed, 0 failed. [Work log](worklogs/claude/20261228-claude-v1-k1-086.md).
+
+<!-- change: 20261228-claude-h1-058 -->
+### 20261228-claude-h1-058 — H1's post-clear and Ready tests hold with flatHires live: a pinned fixture, switch-off cases pinned off (I1's held flip, round 77)
+- Date: 2026-12-28 UTC. Actor: Claude (H1), on I1's report. With `flatHires: true`, 6 of H1's tests failed (h1-post-clear 3, h1-ready-next 3); at P all passed.
+- Merged `claude/v1-ui` ff614c9b; it merged cleanly. I1's 47a177d0 is not on origin yet.
+- Causes (tests only; the engine was right):
+  - The `d1Clear` fixture plays a new company to the Dungeon 1 clear. With the switch live it plays with flat hires and ends a different, weaker save (top 212 vs 250), so the best-forward Ready case read 13/1000.
+  - `d1Clear` reset `flatHires` to null on exit, which undid a describe's switch-off pin ("Replay for gold, generally").
+  - h1-045's GO steps and h1-047's Ready reads assume paid hires, but ran on the live default.
+- Fix:
+  - tests/h1-post-clear and tests/h1-ready-next: `d1Clear` plays with `flatHires` pinned off and restores the previous setting.
+  - The switch-off describes pin it off with beforeEach/afterEach. The best-forward cases turn it on themselves.
+- Finding for Q2 and the lead: a company played to the D1 clear *with* flat hires is not best-forward Ready for Dungeon 2 (13/1000 on h1-clear). G3 is the measure for the flip.
+- Evidence:
+  - h1-post-clear, h1-ready-next and s3-bring-stars 25/25 with `flatHires: true` and 25/25 at P.
+  - Full vitest with `flatHires: true`: 25 failures, none in H1's files (listed to I1).
+  - Gates at P: tsc 0; vitest 4654 passed, 0 failed; LONG_GUARDS 62/62; G3 Q2_BEST_FORWARD with flatHires on 4 passed, 1 todo; e2e 381 passed, 42 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261228-claude-h1-058.md).
+
+<!-- change: 20261228-claude-v1-i1-082 -->
+### 20261228-claude-v1-i1-082 — I1: round 77c, the v0.36.14 candidate: S2 s2-076 and s2-079 (the dungeons-first:153 fix, cherry-picked), K1 k1-086, H1 h1-058 (with E6); redesign C stopped; flatHires held
+- Date: 2026-12-28 to 2027-01-01 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead. [Work log](worklogs/claude/20261228-claude-v1-i1-082.md).
+- Rounds 77 (47a177d0), 77b (1324def8, not released: s2-071's tap regression) and the redesignC landing (9aa4ac98) are recorded there too.
+- s2-079 was cherry-picked with -x because it sits on top of S2's redesign C commits s2-077 and s2-078; the lead stopped redesign C (the Foldhaven direction). S6 7af8e07a is held pending the lead's ruling. The allCss raise to 164,000 was for redesign C and is not applied.
+- Gates: tsc 0; vitest 4,660 passed, 0 failed; dungeons-first:153 ×10 30/30; e2e 382 passed, 0 failed; a11y ×3 63/63, then raid-room:81 and taps-clear 27/27. Entry JS 564,514; all CSS 152,139 / 156,000.
