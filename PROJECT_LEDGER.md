@@ -17463,3 +17463,18 @@ Each commit must include at least one new change marker. Include date/time with 
   - brand: floor 2, cap 9, 90-min cap 17, slack 5.6.
 - 10 of 10 pass.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-122.md).
+
+<!-- change: 20270102-claude-v1-q2-123 -->
+### 20270102-claude-v1-q2-123 — Q2: M8 first-hour pacing of the four-mode game (tools/sim/firstHour.sim.ts, tools/sim/FIRST_HOUR.md)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The sim plays a new player on a real roster and its adapters, with the world map's unlocks (the Guild after the first Defense clear, the District at a level-5 hero).
+- P1 (Defense until the first clear, then Expedition trips; the Guild in the background):
+  - Guild at 30 min, first return at 45, grotto clear at 60;
+  - District at 75 (60–90);
+  - 2 of 30 seeds have a stretch of more than 15 min with nothing new.
+- P2 (Defense only):
+  - District at 120 min (105–135);
+  - 18 of 30 seeds have a dry stretch of more than 15 min, from about minute 75, because heroes level only through the Guild's long endless dispatches.
+- Recommendation for the lead: open the District at any unit reaching level 5, or a hero reaching level 4. That gives about 45 min for P2 and about 60 for P1.
+- No shipped value changed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-123.md).
