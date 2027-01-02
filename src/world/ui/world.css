@@ -55,3 +55,5 @@
 .wm-journal-btn img { width: 32px; height: 32px; }
 .wm-journal-btn:focus-visible { outline: 3px solid var(--wm-gold); outline-offset: 2px; }
 .wm-book { width: 24px; height: 28px; border-radius: 3px; background: #8e2c2c; }
+/* unread entries: a count on the book (a fact), gone once read */
+.wm-journal-new { padding: 1px 7px; border-radius: 999px; background: #2f6b4a; color: #fff; font: 800 12px/1.4 system-ui, sans-serif; }

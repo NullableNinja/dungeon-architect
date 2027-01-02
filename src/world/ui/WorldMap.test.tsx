@@ -21,7 +21,7 @@ import { WorldMap, worldArtUrls } from './WorldMap';
 import { stubJournal } from './threads';
 import { UNLOCKS } from '../engine/content';
 import { WORLD_KEY, readWorld } from '../engine/world';
-import { World } from './WorldMap';
+import { World, drawOrder } from './WorldMap';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const memory = (): KV & { map: Map<string, string> } => { const map = new Map<string, string>(); return { map, getItem: k => map.get(k) ?? null, setItem: (k, v) => void map.set(k, v), removeItem: k => void map.delete(k) }; };
@@ -121,7 +121,7 @@ describe('the map', () => {
     reactAct(() => root?.unmount()); host?.remove();
     const el = render(<WorldMap places={stubPlaces()} open={{}} journal={stubJournal()} />);
     const book = el.querySelector<HTMLButtonElement>('[data-journal-open]')!;
-    expect(book.textContent).toBe('Journal');
+    expect(book.textContent).toBe('Journal 1 new'); // the stub has one thread with unread beats
     reactAct(() => book.click());
     const sheet = el.querySelector('[data-journal]')!;
     expect(sheet.getAttribute('role')).toBe('dialog');
@@ -141,6 +141,8 @@ describe('the map', () => {
     saveShift(kv, startShift(crewFor(newProfile(), 'goblin_grunt', ['slime_intern', 'goblin_shaman']), 'world'));
     const el = render(<World kv={kv} open={{ defense: () => {} }} />);
     expect(el.querySelector('button[data-place="guild"]')!.textContent).toContain(UNLOCKS.guild.why); // no Defense clear yet
+    expect(el.querySelector('[data-journal-new]')!.textContent).toMatch(/^\d+ new$/); // unread beats, findable from the map
+    expect(el.querySelector('[data-journal-open]')!.textContent).toMatch(/^Journal \d+ new$/);
     reactAct(() => el.querySelector<HTMLButtonElement>('[data-journal-open]')!.click());
     const first = el.querySelector('[data-journal]')!;
     expect(first.querySelectorAll('[data-thread]').length).toBeGreaterThan(0);
@@ -150,6 +152,16 @@ describe('the map', () => {
     reactAct(() => el.querySelector<HTMLButtonElement>('.jp-close')!.click());
     reactAct(() => el.querySelector<HTMLButtonElement>('[data-journal-open]')!.click());
     expect(el.querySelectorAll('[data-journal] .jp-new')).toHaveLength(0);
+    expect(el.querySelector('[data-journal-new]')).toBeNull(); // read: the count is gone
     expect(readWorld(kv.getItem(WORLD_KEY)).state!.seen).toEqual(seen); // once
+  });
+
+  it('draws open places first and locked ones after (the Gate on a new town\'s first screen); sides alternate', () => {
+    const all = { defense: () => {}, expedition: () => {}, enterprise: () => {}, guild: () => {}, roster: () => {} };
+    expect(drawOrder(stubPlaces('early'), all).map(p => p.id)).toEqual(['forge', 'road', 'gate', 'guild', 'district']);
+    expect(drawOrder(stubPlaces('busy'), all).map(p => p.id)).toEqual(PLACES.map(p => p.id)); // nothing locked: the engine's order
+    expect(drawOrder(stubPlaces('busy'), { defense: () => {} }).map(p => p.id)).toEqual(['gate', 'guild', 'district', 'forge', 'road']);
+    const el = render(<WorldMap places={stubPlaces('early')} open={all} />);
+    expect([...el.querySelectorAll('.wm-place')].map(li => li.classList.contains('is-left') ? 'L' : 'R').join('')).toBe('LRLRL');
   });
 });

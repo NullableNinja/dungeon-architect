@@ -17220,3 +17220,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270102-claude-v1-town-109 -->
 ### 20270102-claude-v1-town-109 — merge claude/fh-shift (4871dd42, the lead's world.css fix; K1's World mount) into claude/v1-town
 - Date: 2027-01-02 UTC. Actor: Claude (S7). My -107 left the tail of the deleted JournalSheet rule in world.css, which broke `npm run build:shift` once K1 mounted the map. I missed it because my shift build ran before the map was imported anywhere. I took fh-shift's fixed copy and kept my newer regions stub (-108). From now on `npm run build:shift` is in my gate. tsc 0; vitest 5029 passed / 0 failed; build:shift OK; the built /shift/ opens on the map with 10/10 images. [Work log](worklogs/claude/20270102-claude-v1-town-109.md).
+
+<!-- change: 20270102-claude-v1-town-110 -->
+### 20270102-claude-v1-town-110 — World: open places drawn before locked ones (the Gate in a new town's first screen); "N new" on the journal
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on Q3's World pass via the lead. `src/world/**` only, plus this entry and the work log. `drawOrder` keeps the engine's order with open places first (not a ranking; sides alternate by position). The journal book shows "N new" for threads with unread beats until read. The Guild line renders the engine's text as given.
+- Gates: tsc 0; vitest 5030 passed / 0 failed (src/world 26); `npm run build:shift` OK; the built /shift/ opens on the map, 10/10 images. Captures `src/world/shots/new-town-{360,390}.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-110.md).
