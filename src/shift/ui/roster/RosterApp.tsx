@@ -13,8 +13,9 @@ import type { KV } from '../store';
 import './roster-shell.css';
 
 const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-type Tab = 'units' | 'smith' | 'training';
-const TABS: { id: Tab; name: string }[] = [{ id: 'units', name: 'Roster' }, { id: 'smith', name: 'Blacksmith' }, { id: 'training', name: 'Training' }];
+type Tab = 'units' | 'hire' | 'smith' | 'training';
+/** M8 (the lead): your units first; hiring is its own tab. */
+const TABS: { id: Tab; name: string }[] = [{ id: 'units', name: 'Roster' }, { id: 'hire', name: 'Hire' }, { id: 'smith', name: 'Blacksmith' }, { id: 'training', name: 'Training' }];
 
 export function RosterApp({ onHome }: { onHome: () => void }) {
   const [loaded] = useState(() => sharedRoster(kv));
@@ -41,22 +42,24 @@ export function RosterApp({ onHome }: { onHome: () => void }) {
       <div className="rs-tabs" role="tablist" aria-label="Roster sections">{TABS.map(t =>
         <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`sh-toggle${tab === t.id ? ' is-on' : ''}`} data-tab-btn={t.id} onClick={() => setTab(t.id)}>{t.name}</button>)}</div>
       {tab === 'units' && <>
-        <section className="rs-block" aria-labelledby="rs-board-h" data-board>
-          <h2 id="rs-board-h">Hiring board</h2>
-          <ul className="sh-picks">{view.board.map((c, i) => <li key={c.key + i}><button type="button" className="sh-card" data-hire={i} onClick={() => act({ t: 'hire', slot: i }, `Hired: ${c.title}.`)}>
-            <b>{c.title}</b><span>{c.faction === 'hero' ? 'Hero' : 'Monster'} · {c.rarity} · {c.price} Gold</span></button></li>)}</ul>
-          <button type="button" className="sh-toggle" data-refresh onClick={() => act({ t: 'refresh', now: Date.now() }, 'New faces on the board.')}>Refresh the board · {view.refresh.free ? 'free today' : `${view.refresh.price} Gold`}</button>
-        </section>
         <section className="rs-block" aria-labelledby="rs-units-h" data-units>
           <h2 id="rs-units-h">Heroes and monsters</h2>
           {[...view.heroes, ...view.monsters].map(u => <UnitCard key={u.id} roster={r} id={u.id} headingLevel={3}
             onGear={uid => { setGearPick(uid); setTab('smith'); }} onEvolve={() => setEvolving(u.id)} />)}
         </section>
       </>}
+      {tab === 'hire' && <>
+        <section className="rs-block" aria-labelledby="rs-board-h" data-board>
+          <h2 id="rs-board-h">Hiring board</h2>
+          <ul className="sh-picks">{view.board.map((c, i) => <li key={c.key + i}><button type="button" className="sh-card" data-hire={i} onClick={() => act({ t: 'hire', slot: i }, `Hired: ${c.title}.`)}>
+            <b>{c.title}</b><span>{c.faction === 'hero' ? 'Hero' : 'Monster'} · {c.rarity} · {c.price} Gold</span></button></li>)}</ul>
+          <button type="button" className="sh-toggle" data-refresh onClick={() => act({ t: 'refresh', now: Date.now() }, 'New faces on the board.')}>Refresh the board · {view.refresh.free ? 'free today' : `${view.refresh.price} Gold`}</button>
+        </section>
+      </>}
       {tab === 'smith' && <Blacksmith roster={r} actions={actions} selected={gearPick} />}
       {tab === 'training' && <TrainingScreen roster={r} actions={actions} />}
     </>}
-    {/* One live line per screen (Q3 d): S5's screens say what their own actions did; this one is the hiring board's. */}
-    {!evolving && tab === 'units' && <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>}
+    {/* One live line per screen (Q3 d): S5's screens say what their own actions did; this one is the Hire tab's. */}
+    {!evolving && tab === 'hire' && <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>}
   </main>;
 }

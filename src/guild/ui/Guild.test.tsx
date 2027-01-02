@@ -42,6 +42,20 @@ describe('party formation', () => {
   });
 });
 
+describe('one place per hero (L-18)', () => {
+  it('a hero on an Expedition is greyed out on the bench, says when they\'re back, and can\'t be picked', () => {
+    const onChange = vi.fn();
+    reactAct(() => root.render(<PartyFormation roster={ROSTER} party={STARTER_PARTY} onChange={onChange} busy={{ a4: { what: 'On an Expedition', backInMin: 12 } }} />));
+    const card = q('[data-adventurer="a4"]');
+    expect(card.tagName).toBe('DIV'); expect(card.dataset.busy).toBe('true');
+    expect(card.textContent).toContain('On an Expedition · back in 12 min');
+    expect(card.getAttribute('aria-label')).toBe('Rogue · Lv 4: On an Expedition · back in 12 min');
+    reactAct(() => card.click()); tap('[data-place="front-1"]');
+    expect(onChange).not.toHaveBeenCalledWith(expect.objectContaining({ front: ['a1', 'a4'] }));
+    expect(q('[data-adventurer="a5"]').tagName).toBe('BUTTON'); // the others stay selectable
+  });
+});
+
 describe('compare on swap', () => {
   it('while an adventurer is held, each other place shows the party’s stat change, in its name too', () => {
     reactAct(() => root.render(<PartyFormation roster={ROSTER} party={STARTER_PARTY} onChange={() => {}} />));
@@ -81,6 +95,14 @@ describe('Q3 Guild pass', () => {
   it('a recalled party: "Recalled after N floors"', () => {
     reactAct(() => root.render(<ReturnBeat report={{ ...SAMPLE_RETURN, stop: 'recalled', floorsCleared: 4 }} roster={ROSTER} onDone={() => {}} />));
     expect(q('[data-stop]').textContent).toBe('Recalled after 4 floors');
+  });
+  it('nothing earned: the quiet variant (no stamp, "Back home · nothing found this time", no rewards line)', () => {
+    reactAct(() => root.render(<ReturnBeat report={{ ...SAMPLE_RETURN, stop: 'recalled', floorsCleared: 0, gold: 0, xp: 0, loot: [], levelUps: [], note: undefined }} roster={ROSTER} onDone={() => {}} />));
+    expect(q('[data-return-beat]').dataset.quiet).toBe('true');
+    expect(host.querySelector('.gd-stamp')).toBeNull();
+    expect(q('[data-return-beat] h3').textContent).toBe('Back home · nothing found this time');
+    expect(host.querySelector('[aria-label="Brought back"]')).toBeNull();
+    expect(q('[data-stop]').textContent).toBe('Called home before the first floor');
   });
   it('with the engine\'s reach, the odds lead with how far they get; the clear chance is second', () => {
     const odds = { clearPct: 0, risk: 'high' as const, returnMin: 10, reach: { floor: 7, of: 10 } };

@@ -2,9 +2,9 @@
 // button, and `?at=<node>&roll=<n>&lap=<n>&beat=1` to start anywhere. The shell (K1) composes <Board> for the game itself.
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { choose, fight, newShift, pick, resolve, roll } from '../../engine/shift';
+import { board, choose, fight, newShift, pick, resolve, roll } from '../../engine/shift';
 import type { CombatPort, ShiftState } from '../../engine/types';
-import { Board, type BoardDone } from './Board';
+import { Board, tilesAhead, type BoardDone } from './Board';
 import type { SkirmishPlay } from './Skirmish';
 
 const q = new URLSearchParams(location.search);
@@ -37,6 +37,7 @@ function Dev() {
   };
   const forced = Number(q.get('roll') ?? 0) || undefined;
   (window as unknown as { __shift: ShiftState }).__shift = s;
+  (window as unknown as { __ahead: string[] }).__ahead = tilesAhead(board(s), s.at, 3); // the idle camera's stretch (QA checks it is on screen)
   return <>
     <Board state={s} onChoose={i => setS(choose(s, i))} onDone={done} skirmish={skirmish} speed={Number(q.get('speed') ?? 1)} />
     <div className="dev-bar">
