@@ -17409,3 +17409,36 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-027 — Regions tab on S7's embedded RegionsLive: inside the one main, its lines on the shell's one live line
 - Date: 2027-01-02 UTC. Actor: Claude (K1). `RegionsLive embedded … onSay={setSaid}` under the District / Regions tabs; the interim beside-layout is gone; the e2e checks "Signed:" on the one live line and one main. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-027.md).
 
+
+<!-- change: 20270102-claude-v1-q2-122 -->
+### 20270102-claude-v1-q2-122 — Q2: M7 cap for runs 9–16 at 40 min (docs/103 L-17 as recorded), with ≥ 2 min margin asserted at both ends
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- regions.test.ts: runs 9–16 at 18–40 min.
+- The margin report asserts at least 2 min to the floor and to the 40-min cap.
+- Today's margins:
+  - absorb: floor 2, cap 6, 90-min cap 17, slack 1.2;
+  - brand: floor 2, cap 9, 90-min cap 17, slack 5.6.
+- 10 of 10 pass.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-122.md).
+
+
+<!-- change: 20270102-claude-v1-q2-123 -->
+### 20270102-claude-v1-q2-123 — Q2: M8 first-hour pacing of the four-mode game (tools/sim/firstHour.sim.ts, tools/sim/FIRST_HOUR.md)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The sim plays a new player on a real roster and its adapters, with the world map's unlocks (the Guild after the first Defense clear, the District at a level-5 hero).
+- P1 (Defense until the first clear, then Expedition trips; the Guild in the background):
+  - Guild at 30 min, first return at 45, grotto clear at 60;
+  - District at 75 (60–90);
+  - 2 of 30 seeds have a stretch of more than 15 min with nothing new.
+- P2 (Defense only):
+  - District at 120 min (105–135);
+  - 18 of 30 seeds have a dry stretch of more than 15 min, from about minute 75, because heroes level only through the Guild's long endless dispatches.
+- Recommendation for the lead: open the District at any unit reaching level 5, or a hero reaching level 4. That gives about 45 min for P2 and about 60 for P1.
+- No shipped value changed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-123.md).
+
+
+<!-- change: 20270102-claude-fh-int-015 -->
+### 20270102-claude-fh-int-015 — L-18: District unlock, one place per hero; Q2-122/123
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional); assigned.
+- Q2's cap and margin guard and the first-hour sim, by path. docs/103 L-18: the District opens at any unit reaching level 5; a hero is in only one place at a time. [Work log](worklogs/claude/20270102-claude-fh-int-015.md).
