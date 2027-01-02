@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   ENTERPRISE, advance, autoRate, batchPay, businessIds, buyLevels, freshEnterprise, hireSupervisor, investorOffer, levelsPrice,
-  maxAffordable, restartWithInvestors, settleAway, startBatch, formatRevenue, PROVISIONAL_NAMES, type EnterpriseState,
+  maxAffordable, restartWithInvestors, settleAway, startBatch, formatRevenue, formatRevenueShort, PROVISIONAL_NAMES, type EnterpriseState,
 } from './economy';
 import { ACTIVE, play, playLoops } from './player';
 
@@ -90,6 +90,12 @@ describe('Enterprise economy: the model', () => {
   });
   it('one Revenue formatter: compact suffixes, and the report and refusals format through it', () => {
     expect(formatRevenue(950)).toBe('950'); expect(formatRevenue(1500)).toBe('1.50K'); expect(formatRevenue(3.2e12)).toBe('3.20T');
+    // M8 (the lead 2027-01-02): from a quadrillion, the name spelled out; a short form with a dot for tight spots.
+    expect(formatRevenue(999.96e12)).toBe('1.00 quadrillion'); expect(formatRevenue(2.7e27)).toBe('2.70 octillion');
+    expect(formatRevenue(1e23)).toBe('100.0 sextillion'); expect(formatRevenue(45.5e18)).toBe('45.50 quintillion');
+    expect(formatRevenueShort(2.7e27)).toBe('2.70 oct.'); expect(formatRevenueShort(3.2e12)).toBe('3.20T'); expect(formatRevenueShort(1500)).toBe('1.50K');
+    expect(formatRevenue(999.99e18)).toBe('1.00 sextillion'); expect(formatRevenue(1.5e63)).toBe('1.50 vigintillion'); expect(formatRevenue(2e66)).toBe('2.00e+66');
+    expect(formatRevenue(-1.5e16)).toBe('-15.00 quadrillion'); expect(formatRevenue(999.7e9)).toBe('1.00T');
     expect(formatRevenue(Number.POSITIVE_INFINITY)).toBe('—');
     const src = readFileSync('src/enterprise/sim/report.ts', 'utf8');
     expect(src).toMatch(/const fmt = formatRevenue;/);

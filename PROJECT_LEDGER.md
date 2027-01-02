@@ -17442,3 +17442,19 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-int-015 — L-18: District unlock, one place per hero; Q2-122/123
 - **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional); assigned.
 - Q2's cap and margin guard and the first-hour sim, by path. docs/103 L-18: the District opens at any unit reaching level 5; a hero is in only one place at a time. [Work log](worklogs/claude/20270102-claude-fh-int-015.md).
+
+<!-- change: 20270102-claude-v1-q2-124 -->
+### 20270102-claude-v1-q2-124 — Q2: M8 Revenue names spelled out from a quadrillion (`formatRevenue`), with a short form (`formatRevenueShort`)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The lead's ruling:
+  - K, M, B and T unchanged ("1.50K" … "3.20T");
+  - from 1e15 the short-scale name is spelled out, quadrillion … vigintillion, with 2 decimals (1 from 100): "2.70 octillion", "100.0 sextillion";
+  - beyond vigintillion, scientific notation;
+  - the short form has a trailing dot: "2.70 oct.";
+  - negatives keep their sign;
+  - a value that rounds up to 1000 moves up a name ("1.00 quadrillion").
+- economy.test.ts asserts the ruling's examples and the edges.
+- The full name is for title and aria text; S5 and S7 are asked to check their layouts at 320.
+- The live game's `abbreviate` and its tests are untouched.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-124.md).
+
