@@ -17107,3 +17107,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Arm G (running): price = 1,800 s × 10% × a target signing rate; brand at 7.5%; payouts beyond biz12 grow with the base step.
 - Without regions, M3 is unchanged: 46 passed.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-114.md).
+
+<!-- change: 20270102-claude-v1-q2-115 -->
+### 20270102-claude-v1-q2-115 — Q2: M7 absorbed businesses restart closed (the deed keeps them as buyable content); arm G results
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- `ENTERPRISE.acquiredStart` gains 'closed', now the default and H1's "reset to their starting level": a deed's absorbed businesses return at level 0 each later run and are bought like any other business.
+- Arm G with level-1 restarts: a high-tier absorbed business at level 1 collapsed runs 9–12 to 5–13 min on the absorb path.
+- Arm G paybacks at signing were 1–4 min, because the player signs when it can afford the deal, at well above the target rate. Prices go ×5 and ×20 next.
+- Without regions, M3 is unchanged.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-115.md).

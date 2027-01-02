@@ -35,7 +35,7 @@ export function makeRegions(arms: RegionArm[]): RegionDef[] {
 const fmtMin = (s: number | null | undefined) => (s == null ? '–' : `${Math.round(s / 60)}`);
 function runArm(label: string, regions: RegionDef[], offerScale: number, keep: 'open' | 'none', runs = 16, opts: Partial<Pick<typeof ENTERPRISE, 'overtakeBy' | 'acquiredStart'>> & { acquire?: 'absorb' | 'brand'; lifetimeAt?: number[] } = {}) {
   const was = { regions: ENTERPRISE.regions, offerScale: ENTERPRISE.offerScale, keep: ENTERPRISE.regionsKeep, overtakeBy: ENTERPRISE.overtakeBy, acquiredStart: ENTERPRISE.acquiredStart };
-  Object.assign(ENTERPRISE, { regions, offerScale, regionsKeep: keep, overtakeBy: opts.overtakeBy ?? 'company', acquiredStart: opts.acquiredStart ?? 'supervised' });
+  Object.assign(ENTERPRISE, { regions, offerScale, regionsKeep: keep, overtakeBy: opts.overtakeBy ?? 'company', acquiredStart: opts.acquiredStart ?? 'closed' });
   try {
     const loops = playLoops(runs, { ...ACTIVE, ...(opts.acquire ? { acquire: opts.acquire } : {}) }, { checkEvery: 60, maxSeconds: 4 * 3600, rule: 'double' });
     const paybacks: string[] = [];
@@ -107,8 +107,9 @@ describe.runIf(env.Q2_REGIONS)('Q2 M7 region pacing study', () => {
       return { tier, count: i === 0 ? 2 : 3, rivalRate: [3e6, 1e14, 1e17, 1e20, 1e23][i]!, rivalTier: tier - 1, acquirePrice: 1800 * (a / 100) * rate, absorbPct: a, brandPct: 0.75 * a };
     }));
     if (env.Q2_REGIONS_G) {
-      const arms: [boolean, number, 'absorb' | 'brand'][] = [[true, 1, 'absorb'], [true, 1, 'brand'], [true, 0.1, 'absorb'], [true, 0.1, 'brand'], [false, 1, 'absorb']];
-      for (const [par, m, who] of arms) { PARITY.on = par; try { rows.push(runArm(`G parity ${par}, signing ×${m} — ${who}`, G(m, 10), Number(env.Q2_OS ?? 2.5), 'open', 16, { overtakeBy: 'auto', acquiredStart: 'manual', acquire: who })); } finally { PARITY.on = false; } }
+      const ms = (env.Q2_MS ?? '5,20').split(',').map(Number);
+      const arms: [boolean, number, 'absorb' | 'brand'][] = ms.flatMap((m: number) => [[true, m, 'absorb'], [true, m, 'brand']] as [boolean, number, 'absorb' | 'brand'][]);
+      for (const [par, m, who] of arms) { PARITY.on = par; try { rows.push(runArm(`G parity ${par}, signing ×${m} — ${who}`, G(m, 10), Number(env.Q2_OS ?? 2.5), 'open', 16, { overtakeBy: 'auto', acquiredStart: 'closed', acquire: who })); } finally { PARITY.on = false; } }
     }
     if (env.Q2_REGIONS_D && !env.Q2_REGIONS_E && !env.Q2_REGIONS_F) for (const rt of [6, 7, 8]) for (const lag of [2, 4]) for (const os of (env.Q2_OS ?? '2.2,2.5').split(',').map(Number)) rows.push(runArm(`D rival r2 tier ${rt}, later −${lag}`, D(rt, lag), os, 'open'));
     console.log([...head, ...rows].join('\n'));

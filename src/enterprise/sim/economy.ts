@@ -116,8 +116,9 @@ export const ENTERPRISE = {
   /** What a rival is measured against: 'auto' = supervised Revenue per second (H1's engine, what also runs away), or
    *  'company' = every business running. */
   overtakeBy: 'auto' as 'auto' | 'company',
-  /** An acquired rival's businesses at the start of each later run: level 1 supervised, or level 1 waiting for a tap. */
-  acquiredStart: 'supervised' as 'supervised' | 'manual',
+  /** An acquired (absorbed) rival's businesses at the start of each later run: level 1 supervised, level 1 waiting for a
+   *  tap, or 'closed': level 0, bought like any other business (the deed keeps them on the street). */
+  acquiredStart: 'closed' as 'supervised' | 'manual' | 'closed',
 };
 
 /**
@@ -167,8 +168,8 @@ export function freshEnterprise(keep?: Pick<EnterpriseState, 'investors' | 'rest
   const open = ENTERPRISE.regionsKeep === 'open' ? [...keep.regions.open] : [...acquired];
   for (const r of ENTERPRISE.regions) {
     if (open.includes(r.id)) for (const b of r.businesses) ops[b.id] = { level: 0, auto: false, running: false, progress: 0 };
-    const sup = ENTERPRISE.acquiredStart === 'supervised';
-    if (acquired.includes(r.id) && kept[r.id] === 'absorb') for (const b of r.rivalBusinesses) ops[b.id] = { level: 1, auto: sup, running: sup, progress: 0 };
+    const sup = ENTERPRISE.acquiredStart === 'supervised', lv = ENTERPRISE.acquiredStart === 'closed' ? 0 : 1;
+    if (acquired.includes(r.id) && kept[r.id] === 'absorb') for (const b of r.rivalBusinesses) ops[b.id] = { level: lv, auto: sup && lv > 0, running: sup && lv > 0, progress: 0 };
   }
   return { ...s, regions: { open, acquired, kept } };
 }
@@ -194,7 +195,7 @@ export function overtake(s0: EnterpriseState): EnterpriseState {
 }
 /**
  * Acquire a region's rival (the player's confirm; never while away) with DA-054's choice. 'absorb': its businesses join
- * (level 1, supervised; level 1 again each later run) and add `absorbPct`% to all profits for the rest of this run.
+ * now (level 1, supervised; in later runs per `acquiredStart`) and add `absorbPct`% to all profits for the rest of this run.
  * 'brand': it stays a subsidiary adding `brandPct`% to all profits for good. The price is the same either way.
  */
 export function acquireRival(s0: EnterpriseState, regionId: string, choice: AcquireChoice = 'absorb'): Result {
