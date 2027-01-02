@@ -17716,3 +17716,13 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-035 — Release build prep: "Foldhaven preview · build <short sha>" in the map footer, set at build time; /shift/ isolation unchanged
 - Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's release ask. `__SHIFT_BUILD__` from git in vite.shift.config.ts ("+" for a dirty tree); `src/shift/ui/build.ts`; docs/101 gains the label note; town.shift checks it. e2e 116/116. No deploy. [Work log](worklogs/claude/20270102-claude-fh-k1-035.md).
 
+
+<!-- change: 20270102-claude-fh-k1-036 -->
+### 20270102-claude-fh-k1-036 — Release build checklist: dated build label, size report with a 16 MB flag, art-list and no-404 checks at four widths, the capture walk for the review
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's release checklist. The label gains the build date; `size-report.mjs` plus a 16 MB guard; pages.shift checks every art-list file is emitted; `release.shift.mjs` walks every screen with no failed request, page error or axe issue, and captures at 2× with RELEASE_SHOTS. e2e 124 passed. No deploy. [Work log](worklogs/claude/20270102-claude-fh-k1-036.md).
+
+
+<!-- change: 20270102-claude-fh-k1-037 -->
+### 20270102-claude-fh-k1-037 — Release evidence at fc3393e36 and the 390×844 review capture (16 screens, 2×)
+- Date: 2027-01-02 UTC. Actor: Claude (K1). Clean build "Foldhaven preview · build fc3393e36 · 2027-01-02": 11.20 MB of a 16 MB flag; live build 0 four-mode keys; full vitest 5204 passed, 0 failed; shift e2e 124 passed. Screens in worklogs/claude/20270102-claude-fh-k1-037/. No deploy, no version bump. [Work log](worklogs/claude/20270102-claude-fh-k1-037.md).
+

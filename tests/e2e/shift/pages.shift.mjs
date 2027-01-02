@@ -4,7 +4,7 @@
 // 2. The shift opens from /dungeon-architect/shift/ and plays: every request stays in /shift/ and none fails.
 // 3. The live service worker never caches a /shift/ file, and the live game's own saves are untouched by the shift.
 // 4. The live game still opens afterwards, on the same service worker build.
-import { readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
@@ -20,9 +20,18 @@ const FALLBACKS = '.v4-sprite-atlas, .v5-icon-fallback, .sh-puppet-missing';
 const SITE = `http://localhost:${Number(process.env.SHIFT_PAGES_PORT || 4874)}/dungeon-architect/`;
 const SHIFT = `${SITE}shift/`;
 
+test('every file in the art list is in the build (M8 release: no art can 404)', () => {
+  const list = JSON.parse(readFileSync(fileURLToPath(new URL('../../../src/shift/ui/shiftArt.json', import.meta.url)), 'utf8'));
+  const emitted = readdirSync(join(SHIFT_DIR, 'assets'));
+  // Vite emits each file as <name>-<hash>.<ext>.
+  const missing = list.filter(f => { const base = f.split('/').pop(), dot = base.lastIndexOf('.'), stem = base.slice(0, dot), ext = base.slice(dot);
+    return !emitted.some(e => e.endsWith(ext) && e.startsWith(`${stem}-`) && /^[A-Za-z0-9_-]+$/.test(e.slice(stem.length + 1, -ext.length))); });
+  expect(missing).toEqual([]);
+});
+
 test('the shift build stays small: only the art it can show', () => {
   const mb = bytes(SHIFT_DIR) / 1e6;
-  expect(mb, `dist-shift is ${mb.toFixed(1)} MB`).toBeLessThan(20); // the lead: 20 MB for the isolated preview (shared assets at the major release)
+  expect(mb, `dist-shift is ${mb.toFixed(1)} MB`).toBeLessThan(16); // the lead (M8 release): flag anything over 16 MB (size-report.mjs)
 });
 
 test('the shift runs from /shift/ beside the live game; the live service worker never caches it', async ({ page }) => {
