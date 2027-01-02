@@ -18,6 +18,7 @@ import { newRoster } from '../../roster/engine/roster';
 import { ROSTER_KEY, serializeRoster } from '../../roster/engine/save';
 import { PLACES, readPlaces, stubPlaces, type WorldMode } from './places';
 import { WorldMap, worldArtUrls } from './WorldMap';
+import { stubJournal } from './threads';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const memory = (): KV & { map: Map<string, string> } => { const map = new Map<string, string>(); return { map, getItem: k => map.get(k) ?? null, setItem: (k, v) => void map.set(k, v), removeItem: k => void map.delete(k) }; };
@@ -95,5 +96,39 @@ describe('the map', () => {
     const urls = worldArtUrls();
     for (const p of PLACES) expect(urls.some(u => u.includes(`/town/${p.art}-base`))).toBe(true);
     expect(urls.some(u => u.includes('/town/elevator-lit'))).toBe(true);
+  });
+
+  it('a locked place draws closed and unlit, says its condition as plain text and opens nothing', () => {
+    const opened: string[] = [];
+    const all = { defense: () => opened.push('defense'), expedition: () => opened.push('expedition'), enterprise: () => opened.push('enterprise'), guild: () => opened.push('guild'), roster: () => opened.push('roster') };
+    const el = render(<WorldMap places={stubPlaces('early')} open={all} />);
+    const forge = el.querySelector<HTMLButtonElement>('button[data-place="forge"]')!;
+    expect(forge.textContent).toContain('Opens after your first Defense clear');
+    expect(forge.getAttribute('aria-disabled')).toBe('true');
+    expect(forge.closest('.is-locked')).not.toBeNull();
+    reactAct(() => forge.click()); reactAct(() => el.querySelector<HTMLButtonElement>('button[data-place="guild"]')!.click());
+    reactAct(() => el.querySelector<HTMLButtonElement>('button[data-place="gate"]')!.click());
+    expect(opened).toEqual(['defense']);
+    expect(el.querySelector('.wm-place--gate .wm-lit')).not.toBeNull(); // the gate's shift is lit
+  });
+
+  it('the journal: no book without threads; the book opens the threads as facts, Escape closes and returns focus', () => {
+    expect(render(<WorldMap places={stubPlaces()} open={{}} />).querySelector('[data-journal-open]')).toBeNull();
+    reactAct(() => root?.unmount()); host?.remove();
+    const el = render(<WorldMap places={stubPlaces()} open={{}} journal={stubJournal()} />);
+    const book = el.querySelector<HTMLButtonElement>('[data-journal-open]')!;
+    expect(book.textContent).toBe('Journal');
+    reactAct(() => book.click());
+    const sheet = el.querySelector('[data-journal]')!;
+    expect(sheet.getAttribute('role')).toBe('dialog');
+    expect(document.activeElement?.textContent).toBe('Close');
+    expect([...sheet.querySelectorAll('[data-thread]')].map(t => (t as HTMLElement).dataset.thread)).toEqual(['gate', 'boots', 'ledger', 'first-shift']);
+    expect(sheet.querySelector('.is-closed [data-thread="first-shift"]')).not.toBeNull();
+    expect(sheet.querySelectorAll('.wm-new')).toHaveLength(1);
+    expect(sheet.textContent).not.toMatch(/\bGO\b|go to|head to|next step|recommend|you should/i);
+    expect(sheet.querySelector('a, button[data-place]')).toBeNull(); // no link that sends the player to a place
+    reactAct(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+    expect(el.querySelector('[data-journal]')).toBeNull();
+    expect(document.activeElement).toBe(book);
   });
 });
