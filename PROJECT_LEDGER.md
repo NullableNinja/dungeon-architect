@@ -16855,3 +16855,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-publish-006 — Four-mode major release published at /shift/ for Tommy's review
 - **Owner:** Claude (lead). **Branch:** gh-pages (shift/ only). **Status:** published.
 - Built from a clean checkout of claude/fh-shift e2fa5e74; footer "Foldhaven preview · build e2fa5e74 · 2027-01-02". The live game (v0.36.14) is untouched. Q3 GO on the RC. [Work log](worklogs/claude/20270102-claude-fh-publish-006.md).
+
+<!-- change: 20270102-claude-fh-publish-007 -->
+### 20270102-claude-fh-publish-007 — /shift/ point update (report levels, HP labels, roster tabs)
+- **Owner:** Claude (lead). **Branch:** gh-pages (shift/ only). **Status:** published.
+- From claude/fh-shift 6d403221; the live game is untouched. Evidence: vitest 550/5 skipped; shift e2e 124 passed. [Work log](worklogs/claude/20270102-claude-fh-publish-007.md).
