@@ -159,3 +159,26 @@ describe('refusals say why (H1\'s applyRoster reasons)', () => {
     expect(q('[data-said]').textContent).toBe('Nothing changed.');
   });
 });
+
+describe('equip: only real upgrades are primary (Q3\'s roster pass)', () => {
+  it('a no-change or trade-off equip is a quiet action under "Equip on someone else"; a real gain is primary', () => {
+    // h2's starter blade at tier 2: every other unit wears a tier-1 blade (a real gain); identical blades (no change) don't exist.
+    let r = sampleRoster(); r = engineApply(r, 's-h2-starter_blade');
+    const v = smithView(r, 's-h2-starter_blade')!;
+    expect(v.equip.filter(e => !e.wearing).every(e => e.gain === 'up')).toBe(true);
+    const same = smithView(sampleRoster(), 's-h2-starter_blade')!; // tier 1 onto units wearing tier 1: no change
+    expect(same.equip.filter(e => !e.wearing).every(e => e.gain === 'same')).toBe(true);
+    const gloves = sampleRoster().gear.find(g => g.id === 'audit_gloves')!;
+    expect(smithView(sampleRoster(), gloves.uid)!.equip.find(e => e.owner === 'h2')!.gain).toBe('trade'); // Attack up, Magic down
+    render(<Blacksmith roster={sampleRoster()} actions={engineRosterActions(() => sampleRoster(), () => {})} selected="s-h2-starter_blade" />);
+    expect(host.querySelectorAll('.ro-action[data-equip]:not(.ro-quiet)')).toHaveLength(0);
+    expect(q('[data-no-upgrade]').textContent).toBe('No one gains from wearing it.');
+    expect(q('[data-equip-more] summary').textContent).toBe(`Equip on someone else (${same.equip.filter(e => !e.wearing).length})`);
+    render(<Blacksmith roster={sampleRoster()} actions={engineRosterActions(() => sampleRoster(), () => {})} selected={gloves.uid} />);
+    expect(q('[data-no-upgrade]').textContent).toBe('No clear upgrade: each swap trades one stat for another.');
+    render(<Blacksmith roster={r} actions={engineRosterActions(() => r, () => {})} selected="s-h2-starter_blade" />);
+    expect(host.querySelectorAll('.ro-action[data-equip]:not(.ro-quiet)').length).toBe(v.equip.filter(e => !e.wearing).length);
+    expect(host.querySelector('[data-equip-more]')).toBeNull();
+  });
+});
+function engineApply(r: RosterState, uid: string): RosterState { let s = r; engineRosterActions(() => s, n => { s = n; }).upgrade(uid); return s; }
