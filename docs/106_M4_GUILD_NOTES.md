@@ -53,7 +53,7 @@ Scope: DA-041, 042, 044, 046 and 064, plus DA register §7.3–7.6 and GAMEPLAY 
 - **Stats and rows.** `statsOf(a)` gives production HP, atk, mag and def. `rowFit(classId)` is front for tanks and melee bruisers, back for the rest.
 - **Destinations.** `destinationsOf(g)`: the grotto, and the endless block from the latest checkpoint. `power` uses the stub's sum (HP/2 + 4·atk + 4·mag) for the starting classes at a recommended level, which is an estimate.
 - **Odds.** `oddsOf(g, party, dest)` runs 8 short sorties on the real adapter, cached per party and destination.
-- **Return.** `guildReturn(g)` gives S2's `GuildReturn`. `recalled` reads as `done`, and loot names are ids until data has names.
+- **Return.** `guildReturn(g)` gives S2's `GuildReturn`. `recalled` passes through (S2 added it to the union, 92737f5c2), and loot names are ids until data has names.
 
 ## The lead's rulings and decisions (fh-h1-022)
 
@@ -62,14 +62,21 @@ Scope: DA-041, 042, 044, 046 and 064, plus DA register §7.3–7.6 and GAMEPLAY 
 - **L-03 and L-07.**
   - A floor takes 60 s, so a grotto run takes 10 min.
   - A sortie without a material target comes home within 60 min of game time (`done`).
-  - A repeat without a target also stops after 8 clears. At 60 s a floor the hour comes first (6 clears); with a target, only the target or the 8-hour away cap ends it. *Lead: L-03's "8 clears ≈ an hour" assumed 45 s floors. I chose 60 s floors for L-07's 10-minute minimum, so the hour limit binds first. Say if you'd rather have 45 s floors (the grotto at 7.5 min) and 8 clears.*
+  - A repeat without a target also stops after 8 clears. At 60 s a floor the hour comes first (6 clears); with a target, only the target or the 8-hour away cap ends it. The lead amended L-03 to "8 clears or 60 min, whichever first", and that's what's built.
   - A report's time away runs to the last floor's end; `recall` counts to its own time.
-- **L-04.** `ENDLESS.gold` is 6 + 2f. The endless descent opens after the first grotto clear (`endlessOpen`), and `destinationsOf` lists it only once open.
+- **L-04 (amended).** `ENDLESS.gold` is 8 + 3f at 60 s floors (fh-h1-024; Q2's cross-mode guard passes). The endless descent opens after the first grotto clear (`endlessOpen`), and `destinationsOf` lists it only once open.
 - **S5's stage contract.**
   - Crew units stand in stage order (front0, back0, front1, back1).
   - Every hero action event carries `tactic: { index, action, target }` in S2's ids. Index is 1-based, the first enabled basic rule that applies, or 0 for a plain basic attack.
   - The adapter's ability events carry their own rule.
   - The vocabulary lives in src/guild/vocab.ts, shared by views.ts and combat.ts.
+
+## L-12 and the roster (fh-h1-030)
+
+- **L-12:** GROTTO.base 4, because the party fights in the roster's starter gear. Q2 measured a level-1 party clearing 0/30, level 2 24/30, level 3 30/30.
+- **`oddsOf(g, party, dest, modsOf?)`** takes the roster's mods, so the odds shown match a party playing from the roster.
+- **`projectReturn(g, port)`** plays the sortie forward on a copy and gives the game time the party will be home, or null when it's home already. It feeds the map's "back in N min".
+- The Guild sim (`sim:guild`) runs without gear, so its level-1 grotto column now reads near 0.
 
 ## Open
 

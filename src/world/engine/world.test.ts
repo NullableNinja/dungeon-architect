@@ -98,3 +98,36 @@ describe('story threads (DA-056)', () => {
     expect(WORLD_KEY).toBe('da:world:1');
   });
 });
+
+describe('S7\'s contracts (fh-h1-030)', () => {
+  it('threadsOf: S7\'s StoryThread (facts oldest first, fresh since last read, closed when every beat is open); markJournalRead', async () => {
+    const { threadsOf, markJournalRead } = await import('./world');
+    const f0 = readFacts(kv(new Map()));
+    let w = newWorld();
+    const t0 = threadsOf(f0, w);
+    expect(t0.map(t => t.id)).toEqual(['opening']); // only threads with something to say
+    expect(t0[0]).toMatchObject({ id: 'opening', fresh: true, closed: false, place: 'gate' });
+    expect(t0[0]!.facts).toEqual([THREADS[0]!.beats[0]!.text]);
+    w = markJournalRead(w, f0);
+    expect(threadsOf(f0, w)[0]!.fresh).toBe(false);
+    expect(markJournalRead(w, f0)).toBe(w);
+    const m: Store = new Map([[PROFILE_KEY, JSON.stringify({ ...newProfile(), clears: 1 })]]);
+    const f1 = readFacts(kv(m));
+    const t1 = threadsOf(f1, w);
+    expect(t1.find(t => t.id === 'opening')).toMatchObject({ fresh: true });
+    expect(t1.find(t => t.id === 'opening')!.facts).toHaveLength(2);
+  });
+  it('the Guild line says when the party is back, from the engine\'s projection (with a combat port and the time)', async () => {
+    const { projectReturn, dispatch, setParty } = await import('../../guild/engine/guild');
+    const { GUILD } = await import('../../guild/engine/content');
+    const port = { fight: (party: { id: string; hp: number; energy: number }[]) => ({ won: true, party: party.map(p => ({ id: p.id, hp: p.hp, energy: p.energy })), log: [] }) };
+    const g = dispatch(setParty(newGuild(0), ['r0', 'r1', 'r2', 'r3']), { kind: 'regional', id: 'mushroom_grotto' }, 'once', 0);
+    expect(projectReturn(g, port)).toBe(GUILD.floorMs * 10);
+    expect(projectReturn(newGuild(0), port)).toBeNull();
+    const m: Store = new Map([[GUILD_KEY, serializeGuild(g)]]);
+    const f = readFacts(kv(m), { now: GUILD.floorMs * 3, guildPort: port });
+    expect(f.guild.away).toMatchObject({ floor: 1, returnAt: GUILD.floorMs * 10 });
+    expect(placesOf(f).find(p => p.id === 'guild')!.line).toBe('Party away · back in 7 min');
+    expect(placesOf(readFacts(kv(m))).find(p => p.id === 'guild')!.line).toBe('Party away · floor 1'); // no port: the plain fact
+  });
+});

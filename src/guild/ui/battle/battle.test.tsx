@@ -5,6 +5,13 @@ import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PRESETS, SAMPLE, STARTER_PARTY, firing } from '../stub';
+import { groupBeats } from '../../../v04/ui/beats';
+import { INTRO_MS, stageAt } from '../../../shift/ui/stage/BattleStage';
+import { INVASION_CAP_MS, foregoneAt, paceBeats, stageDelay, type PacedBeat } from '../../../shift/ui/stage/pace';
+import type { StageEvent } from '../../../shift/ui/stage/types';
+import { guildCombat, heroMaxHp } from '../../combat';
+import { ENDLESS } from '../../engine/content';
+import type { Fighter, Rule } from '../../engine/types';
 import { GuildBattle, ruleText, stageOrder, withRuleTags, type GuildStageBattle, type TacticTag } from './index';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -57,6 +64,17 @@ describe('the tactics rule behind an action', () => {
 });
 
 describe('the Guild fight on the stage', () => {
+  it('a parent that re-renders every second (the Guild clock) does not restart the fight (K1)', () => {
+    vi.useFakeTimers();
+    const battle = fight({ index: 2, action: 'heal', target: 'ally_low' });
+    const draw = () => root!.render(<GuildBattle battle={battle} floor={43} route="Endless descent" onDone={() => {}} />);
+    reactAct(() => { root = createRoot(host); draw(); });
+    run(1800 + 950 * 2); // the nameplate, then beats 2 and 3: the cleric's heal is on
+    expect(host.querySelector('.sh-rule')!.textContent).toBe('Rule 2: Greater Heal → Lowest ally');
+    for (let k = 0; k < 3; k++) reactAct(() => { draw(); }); // new props objects, same battle
+    expect(host.querySelector('[data-intro]')).toBeNull(); // not back at the nameplate
+    expect(host.querySelector('.sh-rule')!.textContent).toBe('Rule 2: Greater Heal → Lowest ally');
+  });
   it('a floor nameplate, then each action shows its rule beside the actor and on its plate; the verdict is the Guild\'s', () => {
     vi.useFakeTimers();
     const onDone = vi.fn();
@@ -75,5 +93,53 @@ describe('the Guild fight on the stage', () => {
     expect(host.querySelector('[data-unit="a2"] [data-rule]')).toBeNull();
     run(2000);
     expect(host.querySelector('.sh-verdict')!.textContent).toBe('Floor cleared');
+  });
+});
+
+it('an ability the engine already opened with an action keeps one beat (no second action added)', () => {
+  const tag: TacticTag = { index: 1, action: 'heal', target: 'ally_low' };
+  const b: GuildStageBattle = { units: [], winner: 'crew', events: [
+    { i: 0, kind: 'action', actor: 'c', target: 'k', text: '', hp: [] },
+    { i: 1, kind: 'heal', actor: 'c', target: 'k', amount: 40, special: 'greater_heal', text: '', hp: [], tactic: tag },
+  ] };
+  const out = withRuleTags(b).events;
+  expect(out.map(e => e.kind)).toEqual(['action', 'heal']);
+  expect(out[0]!.rule).toEqual({ index: 1, text: 'Rule 1: Greater Heal → Lowest ally' });
+});
+
+describe('over H1\'s Guild combat (src/guild/combat.ts)', () => {
+  const member = (id: string, classId: string, role: Fighter['role'], rs: Rule[], hpPct = 0.5): Fighter => {
+    const maxHp = heroMaxHp(classId, 3);
+    return { id, classId, role, level: 3, maxHp, stance: 'balanced', rules: rs, hp: Math.round(maxHp * hpPct), energy: 100 };
+  };
+  const ATTACK: Rule = { when: { t: 'always' }, target: 'frontEnemy', action: 'attack' };
+  const HEAL: Rule = { when: { t: 'allyHpBelow', pct: 90 }, target: 'lowestAlly', action: 'greater_heal' };
+  const fightOf = () => guildCombat.fight([member('k', 'knight', 'tank', [ATTACK]), member('r', 'rogue', 'bruiser', [ATTACK]),
+    member('m', 'mage', 'caster', [ATTACK]), member('c', 'cleric', 'support', [HEAL, ATTACK])], ENDLESS.foes(5), 'heal');
+
+  it('a rule\'s ability gets its own beat under its own rule; basic actions keep theirs; every engine event still plays', () => {
+    const f = fightOf(), tagged = withRuleTags(f.stage);
+    const beats = groupBeats(tagged.events) as { events: StageEvent[] }[];
+    const healBeats = beats.filter(b => b.events.some(e => e.kind === 'heal' && e.special));
+    expect(healBeats.length).toBeGreaterThan(0);
+    for (const b of healBeats) {
+      expect(b.events[0]).toMatchObject({ kind: 'action', actor: 'c', rule: { index: 1, text: 'Rule 1: Greater Heal → Lowest ally' } });
+      expect(b.events.slice(1).every(e => e.kind !== 'action')).toBe(true);
+    }
+    // Nothing of the engine's is lost: dropping the added action events gives back its stream.
+    const added = tagged.events.filter((e, k) => e.kind === 'action' && e.special && tagged.events[k + 1]?.special === e.special && tagged.events[k + 1]?.kind !== 'action');
+    expect(tagged.events.length - added.length).toBe(f.stage.events.length);
+    const crew = new Set(tagged.units.filter(u => u.side === 'crew').map(u => u.id));
+    expect(tagged.events.filter(e => e.kind === 'action' && !e.special && crew.has(e.actor ?? '')).every(e => !!e.rule)).toBe(true); // every hero action; foes have no tactics
+    expect(stageAt(tagged, tagged.events).hp).toEqual(stageAt(tagged, f.stage.events).hp);
+  });
+  it('the crew stands in stageOrder, and the floor fight plays in about 12 s at 1× (Finish once decided)', () => {
+    const f = fightOf(), tagged = withRuleTags(f.stage);
+    expect(f.stage.units.filter(u => u.side === 'crew').map(u => u.id)).toEqual(['k', 'm', 'r', 'c']);
+    const paced = paceBeats(groupBeats(tagged.events) as PacedBeat[], tagged.units.length, INVASION_CAP_MS, INTRO_MS);
+    expect(INTRO_MS + paced.length * stageDelay(1)).toBeLessThanOrEqual(INVASION_CAP_MS);
+    expect(foregoneAt(tagged, paced)).toBeLessThanOrEqual(paced.length);
+    // The rule's ability survives the cap as its own beat, so its chip still shows.
+    expect(paced.some(b => !b.summary && b.events[0]?.rule?.text === 'Rule 1: Greater Heal → Lowest ally')).toBe(true);
   });
 });

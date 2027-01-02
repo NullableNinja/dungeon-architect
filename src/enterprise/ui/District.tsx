@@ -50,18 +50,26 @@ export function Facade({ b, act, mode, beat }: { b: BusinessView; act: DistrictA
 /** The investor panel: what the offer does now, and whether it is worth restarting (the offer at least doubles profits). */
 export function InvestorPanel({ inv, onRestart }: { inv: InvestorView; onRestart: () => void }) {
   const [confirm, setConfirm] = useState(false);
-  const ratio = inv.offer.multAfter / inv.multNow;
+  const pl = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+  const pct = Math.max(0, Math.min(100, (100 * inv.earned) / Math.max(1, inv.doublesAt)));
   return <section className="en-investors" aria-labelledby="en-inv-title" data-worth={inv.worthIt || undefined}>
     <h2 id="en-inv-title">Investors</h2>
-    <p className="en-inv-now">{inv.held} investor{inv.held === 1 ? '' : 's'} · profits ×{inv.multNow.toFixed(1)}</p>
+    <p className="en-inv-now">{pl(inv.held, 'investor')} · profits ×{inv.multNow.toFixed(1)}</p>
     {inv.offer.gain > 0
-      ? <p className="en-inv-offer" data-offer>{inv.offer.gain} new investor{inv.offer.gain === 1 ? '' : 's'} would take profits to ×{inv.offer.multAfter.toFixed(1)} (×{ratio.toFixed(2)})</p>
+      ? <p className="en-inv-offer" data-offer>{pl(inv.offer.gain, 'new investor')} would take profits from ×{inv.multNow.toFixed(1)} to ×{inv.offer.multAfter.toFixed(1)}</p>
       : <p className="en-inv-offer" data-offer>No investors yet: the first comes with more Revenue earned this run.</p>}
+    {!inv.worthIt && <div className="en-inv-progress" data-progress>
+      <p className="en-inv-bar-label" id="en-inv-bar">Next worthwhile restart: {revenueNum(inv.earned)} of about {revenueNum(inv.doublesAt)} this run
+</p>
+      <div className="en-inv-bar" role="progressbar" aria-labelledby="en-inv-bar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}><i style={{ width: `${pct}%` }} /></div>
+      {inv.offer.gain > 0 && <p className="en-inv-grow" data-grow>{inv.perMinute >= 1 ? `The offer grows by about ${pl(Math.round(inv.perMinute), 'investor')} a minute at this pace.`
+        : 'The offer grows by under one investor a minute at this pace.'}</p>}
+    </div>}
     <p className="en-inv-rule" data-rule>{inv.worthIt ? 'Worth restarting: it at least doubles profits.'
-      : `Worth restarting when it doubles profits: at about ${revenue(inv.doublesAt)} earned this run (now ${revenueNum(inv.earned)}).`}</p>
+      : `Worth restarting when it doubles profits: at about ${revenue(inv.doublesAt)} earned this run.`}</p>
     <p className="en-inv-keep">Restarting starts the businesses over. Gold, heroes, gear and your runs elsewhere stay as they are.</p>
     {inv.offer.gain > 0 && (confirm
-      ? <div className="en-inv-confirm"><button type="button" className="en-primary" data-restart onClick={() => { setConfirm(false); onRestart(); }}>Restart with {inv.offer.gain} investors</button>
+      ? <div className="en-inv-confirm"><button type="button" className="en-primary" data-restart onClick={() => { setConfirm(false); onRestart(); }}>Restart with {pl(inv.offer.gain, 'investor')}</button>
           <button type="button" className="en-link" onClick={() => setConfirm(false)}>Keep going</button></div>
       : <button type="button" className={inv.worthIt ? 'en-primary' : 'en-secondary'} data-restart-ask onClick={() => setConfirm(true)}>Restart with investors…</button>)}
   </section>;

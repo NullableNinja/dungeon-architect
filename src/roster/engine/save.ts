@@ -22,7 +22,8 @@ export function readRoster(text: string | null | undefined): { state: RosterStat
   try {
     const ok = str(o.seed) && num(o.gold) && counts(o.materials) && int(o.seq)
       && Array.isArray(o.heroes) && o.heroes.every(h => isObj(h) && str(h.id) && str(h.classId) && int(h.level, 1) && num(h.xp) && str(h.job) && counts(h.mastery))
-      && Array.isArray(o.monsters) && o.monsters.every(m => isObj(m) && str(m.id) && str(m.kind) && int(m.level, 1) && num(m.xp) && Array.isArray(m.forms))
+      && Array.isArray(o.monsters) && o.monsters.every(m => isObj(m) && str(m.id) && str(m.kind) && int(m.level, 1) && num(m.xp) && Array.isArray(m.forms) && str(m.rarity))
+      && (o.heroes as Record<string, unknown>[]).every(h => str(h.rarity))
       && isObj(o.training) && trainingOk(o.training.hero) && trainingOk(o.training.monster)
       && Array.isArray(o.gear) && o.gear.every(g => isObj(g) && str(g.uid) && str(g.id) && !!GEAR_DEFS[g.id] && int(g.level, 1) && int(g.grade, 1) && typeof g.locked === 'boolean')
       && isObj(o.board) && int(o.board.refreshes) && Array.isArray(o.board.slots) && int(o.board.hires) && Array.isArray(o.settled);

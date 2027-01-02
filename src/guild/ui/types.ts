@@ -51,7 +51,7 @@ export interface GuildReturn {
   /** The deepest floor reached (the endless descent's record line). */
   deepest?: number;
   timeAwayMin: number;
-  stop: 'done' | 'target' | 'knockout' | 'wipe' | 'two_wipes';
+  stop: 'done' | 'target' | 'knockout' | 'wipe' | 'two_wipes' | 'recalled';
   loot: { id: string; name: string; count: number }[];
   gold: number;
   xp: number;

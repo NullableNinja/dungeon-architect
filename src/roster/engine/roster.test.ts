@@ -89,8 +89,9 @@ describe('the Blacksmith (DA-008, DA-040, DESIGN §9)', () => {
     let r = rich();
     r = bankGear(r, [{ id, day: 10, from: 'road:boss0', trip: 'trip-1' }, { id, day: 10, from: 'road:boss0', trip: 'trip-2' }]);
     expect(bankGear(r, [{ id, day: 10, from: 'road:boss0', trip: 'trip-1' }])).toBe(r); // a drop counts once
-    expect(r.gear).toHaveLength(2);
-    const [a, b] = r.gear.map(g => g.uid) as [string, string];
+    const banked = () => r.gear.filter(g => g.from === 'road:boss0');
+    expect(banked()).toHaveLength(2);
+    const [a, b] = banked().map(g => g.uid) as [string, string];
     r = levelGear(r, a);
     expect(r.gear.find(g => g.uid === a)!.level).toBe(2);
     const h = r.heroes[0]!.id;
@@ -99,12 +100,12 @@ describe('the Blacksmith (DA-008, DA-040, DESIGN §9)', () => {
     expect(mergeGear(r, a, b)).toBe(r); // an equipped item is protected
     r = unequip(r, a);
     r = mergeGear(r, a, b);
-    expect(r.gear).toHaveLength(1);
-    expect(r.gear[0]).toMatchObject({ uid: a, grade: 2, level: 2 });
-    expect(gearStats(r.gear[0]!).hp ?? gearStats(r.gear[0]!).atk ?? gearStats(r.gear[0]!).def).toBeGreaterThan(0);
+    expect(banked()).toHaveLength(1);
+    expect(banked()[0]).toMatchObject({ uid: a, grade: 2, level: 2 });
+    expect(gearStats(banked()[0]!).hp ?? gearStats(banked()[0]!).atk ?? gearStats(banked()[0]!).def).toBeGreaterThan(0);
     const monsterOnly = Object.values(GEAR_DEFS).find(d => d.faction === 'hero')!;
     let s = bankGear(rich(), [{ id: monsterOnly.id, day: 20, from: 'x', trip: 't9' }]);
-    expect(equip(s, s.gear[0]!.uid, s.monsters[0]!.id)).toBe(s); // faction restriction
+    expect(equip(s, s.gear.at(-1)!.uid, s.monsters[0]!.id)).toBe(s); // faction restriction
   });
 });
 
@@ -139,5 +140,49 @@ describe('the roster save', () => {
     expect(readRoster(JSON.stringify({ ...r, gold: -1 })).failure).toBe('shape');
     expect(readRoster(JSON.stringify({ ...r, gear: [{ uid: 'x', id: 'nope' }] })).failure).toBe('shape');
     for (let k = 0; k < 100; k++) expect(() => readRoster(serializeRoster(r).slice(0, k * 13))).not.toThrow();
+  });
+});
+
+describe('the lead\'s L-09 to L-11 (Q2\'s wallet model)', () => {
+  it('L-10 (re-ruled): a training upgrade costs 50 × 1.03^bought per faction; cycle 1 about 2.4k Gold, cycle 2 about 8.2k', async () => {
+    const { trainingPrice } = await import('./training');
+    const { TRAINING } = await import('./content');
+    const r = newRoster('p');
+    expect(trainingPrice(r, 'hero')).toBe(50);
+    const tenth = { ...r, training: { ...r.training, hero: { ...r.training.hero, totals: { atk: 9, def: 0, hp: 0 } } } };
+    expect(trainingPrice(tenth, 'hero')).toBe(Math.round(50 * 1.03 ** 9));
+    const sum = (a: number, b: number) => Array.from({ length: b - a }, (_, k) => TRAINING.price(a + k)).reduce((x, y) => x + y, 0);
+    expect(Math.abs(sum(0, 30) - 2400) / 2400).toBeLessThan(0.05);
+    expect(Math.abs(sum(0, 60) - 8150) / 8150).toBeLessThan(0.02); // Q2's figures are cumulative: 60 upgrades ≈ 8.15k
+  });
+  it('L-09: three pieces a unit; a recruit arrives with its first tier; tier t costs 70 × 1.10^t', async () => {
+    const { BLACKSMITH } = await import('./content');
+    const r = newRoster('p');
+    for (const u of [...r.heroes, ...r.monsters]) {
+      const mine = r.gear.filter(g => g.owner === u.id);
+      expect(mine).toHaveLength(3);
+      expect(new Set(mine.map(g => GEAR_DEFS[g.id]!.slot))).toEqual(new Set(['weapon', 'armor', 'trinket']));
+      expect(mine.every(g => g.level === 1)).toBe(true);
+    }
+    expect(BLACKSMITH.levelPrice(1)).toBe(85); // L-09: reaching tier t costs 70 × 1.10^t; tier 1 is free with the recruit
+    const h = hire({ ...newRoster('p'), gold: 1e6 }, 0);
+    const newcomer = [...h.heroes, ...h.monsters].find(u => !['h1', 'h2', 'h3', 'h4', 'm1', 'm2', 'm3'].includes(u.id))!;
+    expect(h.gear.filter(g => g.owner === newcomer.id)).toHaveLength(3);
+  });
+  it('L-11: recruit fees by rarity: common free, uncommon 1,200, rare 2,500, epic 5,000; rarity adds to stats', async () => {
+    const { RARITY } = await import('./content');
+    const { statModsOf } = await import('../api');
+    expect(Object.fromEntries(Object.entries(RARITY).map(([k, v]) => [k, v.fee]))).toEqual({ common: 0, uncommon: 1200, rare: 2500, epic: 5000 });
+    const seen = new Set<string>();
+    for (let k = 0; k < 60; k++) for (const c of hiringBoard({ ...newRoster('p'), board: { refreshes: k, slots: [0, 0, 0, 0], hires: 0 } })) { seen.add(c.rarity); expect(c.price).toBe(RARITY[c.rarity]!.fee); }
+    expect(seen).toEqual(new Set(['common', 'uncommon', 'rare', 'epic']));
+    let r = { ...newRoster('p'), gold: 1e6 };
+    let slot = -1, refresh = 0;
+    while (slot < 0) { const b = hiringBoard(r); slot = b.findIndex(c => c.rarity === 'epic'); if (slot < 0) { r = refreshBoard(r); refresh++; } }
+    r = hire(r, slot);
+    const epic = [...r.heroes, ...r.monsters].find(u => u.rarity === 'epic')!;
+    expect(epic.rarity).toBe('epic');
+    expect(statModsOf(r, epic.id).atkPct).toBeGreaterThan(statModsOf(r, 'h1').atkPct);
+    expect(refresh).toBeLessThan(200);
   });
 });
