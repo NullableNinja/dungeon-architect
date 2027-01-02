@@ -17338,3 +17338,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's M7 wiring request. `src/regions/ui/**` only, plus this entry and the work log.
 - `RegionsLive({ state, onState, now?, title? })` is controlled by the host, because EnterpriseApp owns and saves the live company and a separate write would be overwritten. It shows `regionView(state, now)`, re-read each second. A tap shows `quoteFor`, with the engine's own effects text and no DA-054 numbers in the UI. Sign calls `acquire`: on ok the host gets the new state; on a refusal the sheet shows the engine's reason and spends nothing. For K1's "Regions" tab in EnterpriseApp.
 - Gates: tsc 0; vitest 5069 passed / 0 failed (src/regions 29); `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-112.md).
+
+<!-- change: 20270102-claude-v1-town-113 -->
+### 20270102-claude-v1-town-113 — Regions: `embedded` (K1's Regions tab) and `onSay` for the host's live line
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on K1's request for mounting in EnterpriseApp. `src/regions/ui/**` only, plus this entry and the work log.
+- Embedded: a `<section aria-label="Regions">` with no main, header, height or width of its own, and no live region. Status lines ("Signed: …", "Not signed: …") go to `onSay`. The signing sheet sits in the flow in place of the map and ladder, so nothing sits under the host's controls row. Focus returns to the district on close. The standalone variant is unchanged.
+- Gates: tsc 0; vitest all green (src/regions 32); `npm run build:shift` OK; capture `src/regions/ui/shots/embedded-acquire-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-113.md).
