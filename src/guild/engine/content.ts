@@ -44,7 +44,7 @@ const ALLY_LOW = { t: 'allyHpBelow', pct: 30 } as const, ALLIES_HURT = { t: 'all
 const FOE_WEAK = { t: 'enemyHpBelow', pct: 25 } as const, SELF_LOW = { t: 'selfHpBelow', pct: 30 } as const;
 const healer: Rule[] = [
   R({ t: 'allyDown' }, 'downAlly', 'revive'), R(ALLY_LOW, 'lowestAlly', 'greater_heal'),
-  R(ALLIES_HURT, 'party', 'group_heal'), R({ t: 'allyHasStatus', status: 'ink_blot' }, 'statusAlly', 'cleanse'),
+  R(ALLIES_HURT, 'party', 'group_heal'), R({ t: 'allyHasStatus', status: 'any' }, 'statusAlly', 'cleanse'),
 ];
 /** The seven presets (DA register §7.5): a production stance plus default rules by role. Edit a copy to customise. */
 export const PRESETS: Record<PresetId, { name: string; stance: string; rules: Record<Role, Rule[]> }> = {

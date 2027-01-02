@@ -61,9 +61,10 @@ describe('on the map', () => {
     reactAct(() => root?.unmount()); host?.remove();
     expect(render(kv).querySelector('[data-welcome]')).toBeNull();
   });
-  it('a return with nothing to report shows no card (and is settled: none on the next open either)', () => {
+  it('with no mode saves the card still says how long the player was away (S5\'s content); the return is settled once', () => {
     const kv = memory(); markLeft(kv, Date.now() - 2 * H);
-    expect(render(kv).querySelector('[data-welcome]')).toBeNull();
+    const el = render(kv);
+    expect(el.querySelector('[data-welcome] [data-away-time]')!.textContent).toMatch(/away/);
     expect(welcomeDue(kv, Date.now())).toBeNull();
   });
   it('after half an hour away: no card', () => {

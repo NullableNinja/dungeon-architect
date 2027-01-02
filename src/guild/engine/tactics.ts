@@ -17,6 +17,8 @@ export interface TacticsContext {
 }
 export interface Decision { rule: number; action: ActionId; target: string | null }
 
+/** `status` 'any': any harmful status (every status a unit carries is harmful: production's five and Ink Blot). */
+const hasStatus = (u: Unit, status: string) => (status === 'any' ? u.statuses.length > 0 : u.statuses.includes(status));
 const living = (us: Unit[]) => us.filter(u => !u.down && u.hpPct > 0);
 function holds(c: Condition, x: TacticsContext): boolean {
   const al = living(x.allies), en = living(x.enemies);
@@ -25,7 +27,7 @@ function holds(c: Condition, x: TacticsContext): boolean {
     case 'allyDown': return x.allies.some(a => a.down || a.hpPct <= 0);
     case 'allyHpBelow': return al.some(a => a.hpPct < c.pct);
     case 'alliesBelow': return al.filter(a => a.hpPct < c.pct).length >= c.count;
-    case 'allyHasStatus': return al.some(a => a.statuses.includes(c.status));
+    case 'allyHasStatus': return al.some(a => hasStatus(a, c.status));
     case 'selfHpBelow': return al.some(a => a.id === x.self && a.hpPct < c.pct);
     case 'bossPresent': return en.some(e => e.boss) && (!c.lacking || !x.partyStatuses.includes(c.lacking));
     case 'enemyHpBelow': return en.some(e => e.hpPct < c.pct);
@@ -40,7 +42,7 @@ function targetOf(t: TargetRule, c: Condition, x: TacticsContext): string | null
     case 'party': return al.length ? 'party' : null;
     case 'downAlly': return x.allies.find(a => a.down || a.hpPct <= 0)?.id ?? null;
     case 'lowestAlly': return low(c.t === 'allyHpBelow' ? al.filter(a => a.hpPct < c.pct) : al);
-    case 'statusAlly': return al.find(a => c.t === 'allyHasStatus' ? a.statuses.includes(c.status) : a.statuses.length > 0)?.id ?? null;
+    case 'statusAlly': return al.find(a => (c.t === 'allyHasStatus' ? hasStatus(a, c.status) : a.statuses.length > 0))?.id ?? null;
     case 'frontEnemy': return en[0]?.id ?? null;
     case 'weakestEnemy': return low(c.t === 'enemyHpBelow' ? en.filter(e => e.hpPct < c.pct) : en);
     case 'boss': return en.find(e => e.boss)?.id ?? null;
