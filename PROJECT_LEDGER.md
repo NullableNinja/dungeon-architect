@@ -17105,3 +17105,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-023 — S5, M5: roster screens show H1's refusal reasons (applyRoster); H1's boolean rosterActions still fits
 - Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 5018 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-023.md).
 
+
+<!-- change: 20270102-claude-v1-town-106 -->
+### 20270102-claude-v1-town-106 — merge claude/fh-shift (6a4aa8a3f) into claude/v1-town: JournalPaper, world engine update, M7 contract
+- Date: 2027-01-02 UTC. Actor: Claude (S7), before switching the map to S5's JournalPaper and H1's `threadsOf`/`markJournalRead` (the lead's and H1's messages). World engine add/add conflicts resolved to fh-shift's newer version; ledger union. tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-106.md).
+
+
+<!-- change: 20270102-claude-v1-town-107 -->
+### 20270102-claude-v1-town-107 — the world map opens S5's JournalPaper; World on H1's threadsOf, markJournalRead and the Guild return projection
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's request (the JournalPaper switch-over) and H1's 8f3e385d9. `src/world/**` only, plus this entry and the work log.
+- `JournalSheet` deleted (unused) with its CSS; tests on JournalPaper's markup. `World` reads facts with `now` and the Guild's combat port ("Party away · back in N min"), takes threads from the engine, re-reads every 30 s, and marks the journal read in one write. `threads.ts` keeps its entries adapter for S5's preview and test.
+- Gates: tsc 0; vitest 5019 passed / 0 failed (src/world 25); shift build OK; capture `src/world/shots/journal-paper-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-107.md).
+

@@ -1,25 +1,13 @@
 /**
  * S7, M6 (DA-056: the story guides without forcing): the journal's typed contract and a stub. A thread is a person, place
  * or problem the player has met, and what they have learned about it so far: facts only. No thread tells the player what
- * to do next, ranks itself or counts down; a thread can wait forever. H1's world engine will provide the real threads
- * (the story journal); until then the map is built and tested on `stubJournal`. Text is role-only placeholder.
+ * to do next, ranks itself or counts down; a thread can wait forever. H1's world engine provides the real threads
+ * (`threadsOf`); `stubJournal` is the dev page's and tests' stand-in. Text is role-only placeholder.
  */
-import type { PlaceId } from './places';
-import type { JournalEntry } from '../engine/world';
+import type { JournalEntry, StoryThread } from '../engine/world';
 
-export interface StoryThread {
-  id: string;
-  /** Who or what it is about, by role ("The shut gate", "The hero with the boots"). */
-  title: string;
-  /** What the player has learned, oldest first. Statements, never instructions. */
-  facts: string[];
-  /** The place the thread belongs to, if any (shown as a plain label, not a link that sends the player there). */
-  place?: PlaceId;
-  /** Learned something since the journal was last opened (a plain "New" label in the list). */
-  fresh?: boolean;
-  /** Settled: listed under Closed, facts kept. */
-  closed?: boolean;
-}
+/** The engine's thread (src/world/engine: `threadsOf`, `markJournalRead`); this file keeps the stand-in for the dev page. */
+export type { StoryThread };
 
 export function stubJournal(): StoryThread[] {
   return [
@@ -31,8 +19,8 @@ export function stubJournal(): StoryThread[] {
 }
 
 /**
- * H1's journal (src/world/engine: one entry per open story beat, in thread order) as the sheet's threads: one per thread,
- * its beats as its facts, the place of its latest beat, fresh while any beat is unseen.
+ * The engine's journal entries (one per open beat, in thread order) grouped into threads: kept for S5's JournalPaper
+ * test and preview, which build their threads this way. The map itself uses the engine's `threadsOf(facts, world)`.
  */
 export function threadsOf(entries: JournalEntry[]): StoryThread[] {
   const out: StoryThread[] = [];
