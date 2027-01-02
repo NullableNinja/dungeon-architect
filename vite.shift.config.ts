@@ -63,8 +63,14 @@ function buildId(): string {
   } catch { return 'unknown'; }
 }
 
+// @ts-expect-error: Node global (as above).
+const env: Record<string, string | undefined> = typeof process !== 'undefined' ? process.env : {};
+/** The build's date (UTC), for the label. */
+const buildDate = (): string => env.SHIFT_BUILD_DATE || new Date().toISOString().slice(0, 10);
+
 export default defineConfig({
-  define: { __SHIFT_BUILD__: JSON.stringify(buildId()) },
+  // SHIFT_BUILD_DATE overrides the date (UTC, YYYY-MM-DD) for a reproducible build.
+  define: { __SHIFT_BUILD__: JSON.stringify(buildId()), __SHIFT_BUILD_DATE__: JSON.stringify(buildDate()) },
   // Relative URLs: the bundle works from /shift/, /dungeon-architect/shift/ or any other folder, with no rebuild.
   base: './',
   plugins: [onlyShiftArt(), asIndex()],

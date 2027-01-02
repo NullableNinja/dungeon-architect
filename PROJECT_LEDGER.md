@@ -16876,6 +16876,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-k1-019 — speed cycles 1→2→4 in every mode (S5's 4× stage); fh-shift 5d0a4795 merged
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `nextSpeed` in play.ts for Defense and the Expedition, a saved 4× kept; K1's fh-k1-018 files kept over the merge's older copies. e2e 68/68. [Work log](worklogs/claude/20270101-claude-fh-k1-019.md).
 
+<!-- change: 20270102-claude-fh-k1-036 -->
+### 20270102-claude-fh-k1-036 — Release build checklist: dated build label, size report with a 16 MB flag, art-list and no-404 checks at four widths, the capture walk for the review
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's release checklist. The label gains the build date; `size-report.mjs` plus a 16 MB guard; pages.shift checks every art-list file is emitted; `release.shift.mjs` walks every screen with no failed request, page error or axe issue, and captures at 2× with RELEASE_SHOTS. e2e 124 passed. No deploy. [Work log](worklogs/claude/20270102-claude-fh-k1-036.md).
+
 <!-- change: 20270102-claude-fh-k1-035 -->
 ### 20270102-claude-fh-k1-035 — Release build prep: "Foldhaven preview · build <short sha>" in the map footer, set at build time; /shift/ isolation unchanged
 - Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's release ask. `__SHIFT_BUILD__` from git in vite.shift.config.ts ("+" for a dirty tree); `src/shift/ui/build.ts`; docs/101 gains the label note; town.shift checks it. e2e 116/116. No deploy. [Work log](worklogs/claude/20270102-claude-fh-k1-035.md).
