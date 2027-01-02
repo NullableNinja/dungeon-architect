@@ -17083,3 +17083,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The new src/regions/engine/types.ts (`RegionsState`, `RivalView`, `RegionView`, `RegionsView`) and docs/109_M7_REGIONS_NOTES.md.
 - Evidence: tsc 0 (types only, no runtime change). [Work log](worklogs/claude/20270101-claude-fh-h1-031.md).
 
+
+<!-- change: 20270101-claude-fh-s5-022 -->
+### 20270101-claude-fh-s5-022 — S5, M6: the story journal as a paper sheet (JournalPaper, a drop-in for S7's JournalSheet over H1's journal): latest beat per thread, earlier folded, placeholder noted once, no push
+- Date: 2027-01-02 UTC. Actor: Claude (S5). New files only. tsc 0; vitest 5013 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-022.md).
+
