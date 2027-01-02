@@ -29,6 +29,9 @@ export interface InvestorView {
   worthIt: boolean;
   /** Revenue earned this run, and the amount at which the offer would double profits. */
   earned: number; doublesAt: number;
+  /** The lead (Q3's Enterprise pass): how fast the offer grows at the current pace, in new investors a minute (0 before
+   *  the first offer). No time estimate: the pace compounds, so a straight line from now would overstate the wait. */
+  perMinute: number;
 }
 export interface DistrictView { revenue: number; perSecond: number; supervisedPerSecond: number; businesses: BusinessView[]; investors: InvestorView; restarts: number }
 export interface DistrictActions { buy(id: string, mode: BuyMode): void; run(id: string): void; hire(id: string): void; restart(): void }
@@ -71,10 +74,12 @@ export function fromSim(s: EnterpriseState, mode: BuyMode): DistrictView {
   const pct = ENTERPRISE.investorPct / 100, need = Math.ceil(multNow / pct - 1e-9);
   const at = ENTERPRISE.investorAt * multNow ** ENTERPRISE.offerScale;
   const doublesAt = at * (need / ENTERPRISE.investorScale) ** (1 / ENTERPRISE.investorPower);
+  const worthIt = offer.gain > 0 && offer.multAfter >= 2 * multNow;
   const perSecond = businesses.reduce((t, b) => t + (b.opened && (b.batch.running || b.supervisor.hired) ? b.rate : 0), 0);
   return {
     revenue: s.cash, perSecond, supervisedPerSecond: autoRate(s), businesses, restarts: s.restarts,
-    investors: { held: s.investors, multNow, offer: { gain: offer.gain, multAfter: offer.multAfter }, worthIt: offer.gain > 0 && offer.multAfter >= 2 * multNow, earned: s.earned, doublesAt },
+    investors: { held: s.investors, multNow, offer: { gain: offer.gain, multAfter: offer.multAfter }, worthIt, earned: s.earned, doublesAt,
+      perMinute: offer.gain > 0 ? investorOffer({ ...s, earned: s.earned + perSecond * 60 }).gain - offer.gain : 0 },
   };
 }
 /** Actions over Q2's model (the stub): each returns the next state, or the same one when the engine refuses. */
