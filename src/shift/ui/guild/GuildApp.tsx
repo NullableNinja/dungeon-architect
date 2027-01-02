@@ -86,11 +86,13 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
   const fight = useMemo(() => (watching ? watchFloor(g) : null), [watching, g.sortie?.floor, g.sortie?.runs]); // eslint-disable-line react-hooks/exhaustive-deps
   // Stable across the clock's re-renders (every second), so the watched stage is never reset mid-fight.
   const stopWatching = useCallback(() => setWatching(false), []);
-  const next = nextFloor(g), eta = expectedBack(g), report = guildReturn(g);
+  const next = nextFloor(g), eta = expectedBack(g), r0 = guildReturn(g);
+  // S2's beat reads a recalled party as "done" (H1's bridge now says `recalled`).
+  const report = r0 ? { ...r0, stop: r0.stop === 'recalled' ? 'done' as const : r0.stop } : null;
 
   return <main className="sh-app gd-app" data-mode="guild" data-guild={g.sortie ? 'away' : beat ? 'back' : 'home'} data-seq={g.seq}>
     <header className="sh-top"><b>Adventurer's Guild</b><span>{g.gold} Gold</span>
-      <button type="button" className="sh-link" data-modes onClick={() => { save(tickGuild(latest.current, now())); onHome(); }}>Modes</button></header>
+      <button type="button" className="sh-link" data-modes onClick={() => { save(tickGuild(latest.current, now())); onHome(); }}>Town</button></header>
     {note && <p className="sh-line sh-note" role="status" data-resume-note>Couldn't read your last Guild, so this one starts fresh.</p>}
 
     {beat && report && <ReturnBeat report={report} destination={dests.find(d => d.id === report.destination)} roster={roster}

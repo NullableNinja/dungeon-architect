@@ -110,7 +110,7 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
   return <main ref={mainRef} className="sh-app ex-app" data-mode="expedition" data-phase={p.t} data-seq={trip.seq}>
     <header className="sh-top"><b>Day {p.t === 'ready' ? Math.min(trip.days, trip.day + 1) : Math.max(1, trip.day)} of {trip.days}</b>{/* between days: the day about to be rolled, as the road shows */}<span>{trip.earned.gold} Gold · {trip.earned.xp} XP</span>
       {/* The trip is saved every step: Modes leaves it waiting (the picker shows it in progress). */}
-      <button type="button" className="sh-link" data-modes onClick={onHome}>Modes</button>
+      <button type="button" className="sh-link" data-modes onClick={onHome}>Town</button>
       {/* Q3 M2-1: Head home and the Auto policy live in the trip menu, so the controls are one row. */}
       {p.t !== 'report' && <button type="button" className="ex-menu-btn" aria-haspopup="true" aria-expanded={menu} aria-controls="ex-trip-menu" aria-label="Trip options" data-trip-menu onClick={() => setMenu(m => !m)}>⋯</button>}</header>
     {menu && p.t !== 'report' && <div id="ex-trip-menu" className="ex-menu" role="group" aria-label="Trip options" data-trip-menu-panel>
@@ -167,6 +167,6 @@ function TravelerPrep({ profile, note, onHome, onStart }: { profile: ExpeditionP
         <span className="sh-hp" aria-hidden="true"><i style={{ width: `${m.need ? Math.round(100 * m.have / m.need) : 100}%` }} /></span>
       </button></li>; })}</ul>
     <footer className="sh-controls"><button ref={start} type="button" className="sh-primary" data-set-out onClick={() => onStart(recruit, job)}>Set out</button>
-      <button type="button" className="sh-link" data-modes onClick={onHome}>Modes</button></footer>
+      <button type="button" className="sh-link" data-modes onClick={onHome}>Town</button></footer>
   </main>;
 }

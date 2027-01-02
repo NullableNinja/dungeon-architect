@@ -11,7 +11,7 @@ import type { Fighter, GuildState, PresetId, RouteRef } from '../../../guild/eng
 import { guildCombat, guildCombatPort, heroMaxHp, type GuildFight } from '../../../guild/combat';
 import type { Destination, RepeatPolicy } from '../../../guild/ui/types';
 import type { GuildStageBattle } from '../../../guild/ui/battle/rules';
-import { fromRule, rowFit } from '../../../guild/views';
+import { rowFit } from '../../../guild/views';
 import type { KV } from '../store';
 
 /** How often the open Guild settles (ms) and how often it saves while open (ms). */
@@ -86,16 +86,8 @@ export function watchFloor(g: GuildState): (GuildFight & { battle: GuildStageBat
   const out = guildCombat.fight(fighters, foes, `${g.seed}:${s.id}:f${s.floor}:r${s.runs}`);
   return { ...out, battle: stageBattle(out, fighters) };
 }
-/**
- * H1's fight stage in the shape S5's GuildBattle reads: its tactic tag is `{ index (1-based; 0 = no rule), action,
- * target }` in S2's vocabulary, where the engine tags `{ hero, rule (0-based; -1 = none), action }`. The target is the
- * rule's own target kind, read from the hero's rules through H1's `fromRule`.
- */
-export function stageBattle(f: GuildFight, party: readonly Fighter[]): GuildStageBattle {
-  const rulesOf = new Map(party.map(m => [m.id, m.rules]));
-  return { ...f.stage, events: f.stage.events.map(e => {
-    if (!e.tactic) return e as GuildStageBattle['events'][number];
-    const { tactic, ...rest } = e, rule = rulesOf.get(tactic.hero)?.[tactic.rule];
-    return { ...rest, tactic: { index: tactic.rule + 1, action: tactic.action, target: rule ? fromRule(rule, 'w').target : 'frontEnemy' } };
-  }) } as GuildStageBattle;
+/** H1's fight stage for S5's GuildBattle: the engine now tags each action in S5's shape ({ index, action, target }), so
+ *  it passes straight through (the party is kept in the signature for the callers). */
+export function stageBattle(f: GuildFight, _party: readonly Fighter[]): GuildStageBattle {
+  return f.stage as GuildStageBattle;
 }

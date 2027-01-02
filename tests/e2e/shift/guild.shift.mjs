@@ -16,16 +16,16 @@ async function axe(page, where) {
 }
 async function open(page) {
   await page.goto('./');
-  await page.evaluate(() => localStorage.clear());
+  // A new town keeps this place locked (S7's world); open the mode directly, and its save opens the place on the map.
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('da:shift:mode:1', 'guild'); });
   await page.reload();
-  await page.locator('[data-mode-pick="guild"]').tap();
   await expect(page.locator('main[data-mode="guild"]')).toBeVisible();
 }
 /** Edit the save while the Guild is closed (an open Guild saves itself every two seconds and on page hide). */
 async function editClosed(page, edit) {
   await page.locator('header [data-modes]').tap();
   await page.evaluate(([k, f]) => { const s = JSON.parse(localStorage.getItem(k)); new Function('s', f)(s); localStorage.setItem(k, JSON.stringify(s)); }, [KEY, edit]);
-  await page.locator('[data-mode-pick="guild"]').tap();
+  await page.locator('.wm [data-mode="guild"]').tap();
   await expect(page.locator('main[data-mode="guild"]')).toBeVisible();
 }
 
@@ -92,6 +92,6 @@ test('a save that cannot be read opens a fresh Guild with a note; the picker say
   await page.reload();
   await expect(page.locator('[data-resume-note]')).toHaveText("Couldn't read your last Guild, so this one starts fresh.");
   await page.locator('header [data-modes]').tap();
-  await expect(page.locator('[data-mode-pick="guild"]')).toContainText('Party at the Guild');
+  await expect(page.locator('.wm [data-mode="guild"]')).toContainText('Party at the hall');
   expect(errors).toEqual([]);
 });
