@@ -16,6 +16,9 @@ export interface StageEvent extends BattleEvent {
   gift?: { id: string; text: string };
   /** Expedition (M2): the job ultimate firing at 100 energy, e.g. { job: 'stormcaller', name: 'Thunderhead', text: 'Thunderhead −64' }. */
   ultimate?: { job: string; name: string; text: string };
+  /** Guild (M4): on an action, the tactics rule that chose it (DA-045), e.g. { index: 2, text: 'Rule 2: Greater Heal → Lowest ally' };
+   *  index 0 when no rule applied (the basic attack). The stage shows it beside the actor while it acts. */
+  rule?: { index: number; text: string };
 }
 export interface StageBattle {
   units: BattleResult['units'];

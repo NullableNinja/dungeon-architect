@@ -143,7 +143,7 @@ describe('the trip report', () => {
     expect(host.querySelector('[data-no-clear]')!.textContent).toMatch(/clear reward stays on the road/);
     expect(host.querySelector('[data-expire]')!.textContent).toContain('Opening Thunder');
     expect(host.querySelector('[data-inspect]')).toBeNull();
-    expect(host.querySelector('[data-gear]')!.textContent).toBe(String(home.earned.gear.length)); // the engine records gear (one per guardian)
+    expect(host.querySelector('[data-gear]')!.textContent).toBe(String(home.earned.gear!.length)); // the engine records gear (one per guardian)
     // a full trip (cleared or fell): its headline and mastery row agree with the banked profile
     const { s: full } = playTrip(start('warden', 'full'));
     render(<TripReport state={full} before={before} onAnother={() => {}} onPrep={() => {}} onInspect={() => {}} />);
@@ -179,7 +179,7 @@ describe('the elite and guardian intro', () => {
     vi.useFakeTimers();
     const intro = { kicker: 'Day 10 · Guardian', title: 'The first guardian of the road', sub: 'Ogre Bouncer' };
     render(<BattleStage battle={lastStage!} kind="boss" title="Day 10" intro={intro} onDone={() => {}} />);
-    expect(host.querySelector('[data-intro]')!.textContent).toBe('Day 10 · GuardianThe first guardian of the roadOgre Bouncer');
+    expect(host.querySelector('[data-intro]')!.textContent).toBe('Day 10 · Guardian The first guardian of the road Ogre Bouncer');
     run(1000);
     expect(host.querySelector('[data-intro]')).toBeTruthy(); // still held at 1 s (1.8 s at 1×)
     run(900);
@@ -249,5 +249,35 @@ describe('H1\'s M2 engine (fh-h1-014): ultimates and the reroll', () => {
     if (after.phase.t !== 'offer' || after.phase.offer.kind !== 'gift') throw new Error('not an offer');
     render(<GiftCards options={after.phase.offer.options} owned={after.gifts} onPick={() => {}} rerollsLeft={after.rerolls} onReroll={onReroll} />);
     expect(host.querySelector<HTMLButtonElement>('[data-reroll]')!.disabled).toBe(true);
+  });
+});
+
+describe('Expedition fights are paced like invasions (Q3 M2: elites and guardians ran up to 35–38 s at 1×)', () => {
+  it('every battle, elite and guardian of real trips plays in about 12 s at 1× (the intro included), same events and HP', async () => {
+    const { groupBeats } = await import('../../../v04/ui/beats');
+    const { INVASION_CAP_MS, paceBeats, stageDelay } = await import('../../../shift/ui/stage/pace');
+    const { INTRO_MS, stageAt } = await import('../../../shift/ui/stage/BattleStage');
+    const { JOBS } = await import('../../engine/content');
+    type Paced = import('../../../shift/ui/stage/pace').PacedBeat;
+    const fights: { kind: string; stage: ReturnType<typeof expeditionCombat.fight>['stage'] }[] = [];
+    for (const job of Object.keys(JOBS)) for (let k = 0; k < 3; k++) {
+      let s = start(job, `pace-${job}-${k}`);
+      for (let i = 0; i < 500 && s.phase.t !== 'report'; i++) {
+        const p = s.phase;
+        if (p.t === 'battle') { const f = expeditionCombat.fight(s.traveler, p.foes, p.seed, s.gifts, s.rescues); fights.push({ kind: p.kind, stage: f.stage }); s = fight(s, { fight: () => f }); continue; }
+        s = p.t === 'ready' ? roll(s) : p.t === 'fork' ? choose(s, 0) : p.t === 'travel' ? resolve(s) : p.t === 'offer' ? pick(s, 0, { maxHpOf: travelerMaxHp }) : s;
+      }
+    }
+    expect(fights.some(f => f.kind === 'elite') && fights.some(f => f.kind === 'boss')).toBe(true);
+    let worstRaw = 0;
+    for (const { kind, stage } of fights) {
+      const first = kind === 'battle' ? 450 : INTRO_MS; // elites and guardians open on the nameplate
+      const raw = groupBeats(stage.events) as Paced[], paced = paceBeats(raw, stage.units.length, INVASION_CAP_MS, first);
+      worstRaw = Math.max(worstRaw, first + raw.length * stageDelay(1));
+      expect(first + paced.length * stageDelay(1)).toBeLessThanOrEqual(INVASION_CAP_MS);
+      expect(paced.flatMap(b => b.events)).toEqual(stage.events);
+      expect(stageAt(stage, paced.flatMap(b => b.events)).hp).toEqual(stageAt(stage, stage.events).hp);
+    }
+    expect(worstRaw).toBeGreaterThan(INVASION_CAP_MS); // the finding reproduces unpaced
   });
 });

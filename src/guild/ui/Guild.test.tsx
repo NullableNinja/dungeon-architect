@@ -60,7 +60,7 @@ describe('one place per hero (L-18)', () => {
     const place = q('[data-place="front-0"]');
     expect(place.dataset.busy).toBe('true');
     expect(place.textContent).toContain('On an Expedition');
-    expect(place.getAttribute('aria-label')).toBe('Knight · Lv 6 · On an Expedition, front row, place 1');
+    expect(place.getAttribute('aria-label')).toBe('Knight · Lv 6 On an Expedition, front row, place 1') // lead: matches the visible text (axe label-content-name-mismatch);
     const onDispatch = vi.fn();
     reactAct(() => root.render(<DispatchCard destination={DESTINATIONS[0]!} party={STARTER_PARTY} roster={ROSTER} odds={oddsOf(STARTER_PARTY, ROSTER, DESTINATIONS[0]!)} repeat="once" onRepeat={() => {}} onDispatch={onDispatch} busy={busy} />));
     expect((q('[data-send]') as HTMLButtonElement).disabled).toBe(true);

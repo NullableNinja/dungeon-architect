@@ -1,0 +1,3 @@
+/* K1, M7: the District / Regions tabs (S5's district and S7's regions keep their own styles). */
+.en-tabs { display: flex; gap: 6px; margin: 0 0 8px; }
+.en-tabs .sh-toggle { padding: 0 14px; font-size: 15px; }

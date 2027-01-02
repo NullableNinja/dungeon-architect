@@ -29,8 +29,7 @@ export function GiftCards({ options, owned, onPick, rerollsLeft = 0, onReroll }:
         <span className="sh-card-tags" aria-label={`Tags: ${c.tags.join(', ')}`}>{c.tags.map(t => <i key={t}>{t}</i>)}</span>
       </button>)}
     </div>
-    {onReroll && <button type="button" className="sh-link sh-reroll" data-reroll onClick={onReroll} disabled={rerollsLeft <= 0}
-      aria-label={rerollsLeft > 0 ? `Reroll both gifts, ${rerollsLeft} left this trip` : 'No rerolls left this trip'}>
+    {onReroll && <button type="button" className="sh-link sh-reroll" data-reroll onClick={onReroll} disabled={rerollsLeft <= 0}>{/* K1: no aria-label, the visible text names it (axe label-content-name-mismatch) */}
       {rerollsLeft > 0 ? `Reroll both · ${rerollsLeft} left this trip` : 'No rerolls left this trip'}</button>}
   </section>;
 }

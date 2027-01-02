@@ -1,0 +1,20 @@
+/* K1, M4 Guild shell: the shell's own blocks around S2's and S5's views (their styles are theirs). */
+.gs-block, .gs-away { display: grid; gap: 10px; }
+.gs-block h2, .gs-away h2 { margin: 0; font-size: 18px; }
+.gs-who, .gs-dests { display: flex; flex-wrap: wrap; gap: 6px; }
+.gs-who .sh-toggle, .gs-dests .sh-toggle { padding: 0 12px; font-size: 15px; }
+.gs-away-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.gs-watch { display: grid; }
+/* M8: the party while away (sprites, HP) and the route's floors. */
+.gs-party { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.gs-party .gd-puppet { width: min(56px, 100%); }
+.gs-party li { min-width: 0; display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; background: #2b2636; color: var(--sh-card, #f5ead6); text-align: center; }
+.gs-party li.is-down { opacity: .55; }
+.gs-party li b { font-size: 14px; }
+.gs-party li small { font-size: 11px; overflow-wrap: anywhere; }
+.gs-party .sh-hp { width: 100%; }
+.gs-floors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+.gs-floors li { display: grid; place-items: center; height: 26px; border-radius: 6px; background: #3a3445; color: #cfc6b8; font: 700 12px/1 system-ui, sans-serif; }
+.gs-floors li.is-done { background: #2f7a50; color: #fff; }
+.gs-floors li.is-now { background: #e0a82e; color: #1d1a24; }
+.gs-floors li[data-boss] { box-shadow: inset 0 0 0 2px #c0392b; }

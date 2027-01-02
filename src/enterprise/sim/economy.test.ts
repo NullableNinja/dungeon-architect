@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   ENTERPRISE, advance, autoRate, batchPay, businessIds, buyLevels, freshEnterprise, hireSupervisor, investorOffer, levelsPrice,
-  maxAffordable, restartWithInvestors, settleAway, startBatch, formatRevenue, PROVISIONAL_NAMES, type EnterpriseState,
+  maxAffordable, restartWithInvestors, settleAway, startBatch, formatRevenue, formatRevenueShort, PROVISIONAL_NAMES, type EnterpriseState,
 } from './economy';
 import { ACTIVE, play, playLoops } from './player';
 
@@ -58,9 +58,11 @@ describe('Enterprise economy: the model', () => {
     s = (buyLevels(s, 'biz2', 10) as { state: EnterpriseState }).state; s = (startBatch(s, 'biz2') as { state: EnterpriseState }).state;
     const cap = ENTERPRISE.offlineCapHours * 3600;
     const a = settleAway(s, 3600), b = settleAway(s, cap * 3);
-    expect(a.earned).toBeCloseTo(autoRate(s) * 3600 + batchPay(s, 'biz2'), 3);
+    // One rule online and away: exactly `advance` over the counted time (whole batches), so within one batch of rate × time.
+    expect(a.earned).toBe(advance(s, 3600).earned);
+    expect(Math.abs(a.earned - (autoRate(s) * 3600 + batchPay(s, 'biz2')))).toBeLessThanOrEqual(batchPay(s, 'biz1'));
     expect(b.capped).toBe(true); expect(b.countedSeconds).toBe(cap);
-    expect(b.earned).toBeCloseTo(autoRate(s) * cap + batchPay(s, 'biz2'), 3);
+    expect(b.earned).toBe(advance(s, cap).earned);
     expect(settleAway(a.state, 0).earned).toBe(0);
   });
   it('investors: none before the first threshold, the offer never shrinks as earnings grow, spending never lowers it', () => {
@@ -88,6 +90,12 @@ describe('Enterprise economy: the model', () => {
   });
   it('one Revenue formatter: compact suffixes, and the report and refusals format through it', () => {
     expect(formatRevenue(950)).toBe('950'); expect(formatRevenue(1500)).toBe('1.50K'); expect(formatRevenue(3.2e12)).toBe('3.20T');
+    // M8 (the lead 2027-01-02): from a quadrillion, the name spelled out; a short form with a dot for tight spots.
+    expect(formatRevenue(999.96e12)).toBe('1.00 quadrillion'); expect(formatRevenue(2.7e27)).toBe('2.70 octillion');
+    expect(formatRevenue(1e23)).toBe('100.0 sextillion'); expect(formatRevenue(45.5e18)).toBe('45.50 quintillion');
+    expect(formatRevenueShort(2.7e27)).toBe('2.70 oct.'); expect(formatRevenueShort(3.2e12)).toBe('3.20T'); expect(formatRevenueShort(1500)).toBe('1.50K');
+    expect(formatRevenue(999.99e18)).toBe('1.00 sextillion'); expect(formatRevenue(1.5e63)).toBe('1.50 vigintillion'); expect(formatRevenue(2e66)).toBe('2.00e+66');
+    expect(formatRevenue(-1.5e16)).toBe('-15.00 quadrillion'); expect(formatRevenue(999.7e9)).toBe('1.00T');
     expect(formatRevenue(Number.POSITIVE_INFINITY)).toBe('—');
     const src = readFileSync('src/enterprise/sim/report.ts', 'utf8');
     expect(src).toMatch(/const fmt = formatRevenue;/);
@@ -110,9 +118,9 @@ describe('Enterprise economy: the lead\'s pacing targets (active player, restart
     expect(loops[0]!.paysAt! / 60).toBeGreaterThanOrEqual(45);
     expect(loops[0]!.paysAt! / 60).toBeLessThanOrEqual(90);
   });
-  it('each later run is faster, and every run through run 8 stays above 20 minutes (the lead, 2027-01-01: until M7 regions)', () => {
+  it('runs 1–8 stay above 20 minutes, each at most 10% longer than the one before (docs/103 L-16, with M7 regions; runs 9–16: regions.test.ts)', () => {
     expect(loops.length).toBe(8);
-    for (let i = 1; i < loops.length; i++) expect(loops[i]!.paysAt!, `run ${i + 1}`).toBeLessThan(loops[i - 1]!.paysAt!);
+    for (let i = 1; i < loops.length; i++) expect(loops[i]!.paysAt!, `run ${i + 1}`).toBeLessThanOrEqual(1.1 * loops[i - 1]!.paysAt!);
     for (let i = 0; i < loops.length; i++) expect(loops[i]!.paysAt! / 60, `run ${i + 1}`).toBeGreaterThanOrEqual(20);
   });
   it('the early game is slower than the PoC (level 41 in ~30 s): the first business (biz1) under level 30 at 2 minutes, a first supervisor after 30 s', () => {

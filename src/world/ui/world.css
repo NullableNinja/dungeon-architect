@@ -1,0 +1,71 @@
+/* S7, M6 groundwork: the world map. Portrait 320–430 px, scrolls up and down only (no pinch, no sideways pan). Its own
+   page's colours (the shift app assumes no production tokens); every text 12 px or more. Placeholder ground and road. */
+.wm, .wm *, .wm *::before, .wm *::after { box-sizing: border-box; }
+.wm { --wm-ink: #2a2433; --wm-paper: #f6ecd9; --wm-dim: #5d5468; --wm-gold: #e0a92a; --wm-ground: #2c2536; --wm-tap: 48px;
+  display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; max-width: 480px; margin: 0 auto; background: var(--wm-ground); color: var(--wm-paper); }
+.wm-top { display: flex; align-items: center; min-height: 48px; padding: 4px 14px; padding-top: max(4px, env(safe-area-inset-top)); }
+.wm-title { margin: 0; font: 800 20px/1.2 system-ui, sans-serif; letter-spacing: .01em; }
+.wm-scroll { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.wm-map { position: relative; min-height: 100%; padding: 0 12px 24px; overflow: hidden;
+  background: linear-gradient(transparent 150px, #2f2a3b 300px) top / 100% 300px no-repeat, var(--wm-sky, none) top center / 100% auto no-repeat, linear-gradient(#3b2f4f 0, #2f2a3b 340px, #2b2a2e 60%, #241f26 100%); }
+
+/* the Town's skyline behind the hall on the hill */
+.wm-skyline { position: absolute; inset: 0 0 auto; height: 200px; pointer-events: none; }
+.wm-skyline img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
+.wm-skyline-far { opacity: .55; } .wm-skyline-mid { opacity: .75; }
+
+/* the places down one winding road: each sits on its own side, its sign toward the road */
+.wm-places { position: relative; list-style: none; margin: 0; padding: 24px 0 0; display: grid; gap: 8px; }
+.wm-places::before { content: ''; position: absolute; top: 120px; bottom: 40px; left: 50%; width: 30px; translate: -50% 0; border-radius: 15px;
+  background: repeating-linear-gradient(#8b7b62 0 22px, #7a6b55 22px 44px); opacity: .5; }
+.wm-place { position: relative; }
+.wm-hit { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: 8px; width: 100%; min-height: var(--wm-tap); padding: 0; border: 0; background: none; color: inherit;
+  font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.wm-hit:focus-visible { outline: 3px solid var(--wm-gold); outline-offset: 4px; border-radius: 12px; }
+.is-right .wm-hit { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.is-right .wm-art { order: 2; }
+.wm-art { --wm-art-h: clamp(160px, 27dvh, 230px); position: relative; display: grid; place-items: end center; height: var(--wm-art-h); }
+/* as tall as the art row allows, never wider than its column (the width follows the canvas's aspect ratio) */
+.wm-fac { position: relative; grid-area: 1 / 1; display: block; width: min(100%, calc(var(--wm-art-h) * var(--ar, .7))); }
+.wm-facade { display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 6px 8px rgb(0 0 0 / .45)); }
+.wm-lit { position: absolute; }
+.wm-standin { display: block; grid-area: 1 / 1; width: 100%; height: 80%; border-radius: 10px; background: #4a4356; }
+.wm-place--road .wm-fac { width: min(60%, calc(var(--wm-art-h) * .88 * var(--ar, .5))); justify-self: start; }
+.wm-prop { grid-area: 1 / 1; justify-self: end; width: 56%; height: auto; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .45)); }
+.wm-sign { display: grid; justify-items: center; gap: 2px; margin-bottom: 12px; padding: 8px 10px; border-radius: 10px; background: var(--wm-paper); color: var(--wm-ink);
+  box-shadow: 0 3px 0 rgb(0 0 0 / .35); text-align: center; }
+.wm-name { font: 800 16px/1.2 system-ui, sans-serif; }
+.wm-line { font: 600 13px/1.25 system-ui, sans-serif; color: var(--wm-dim); overflow-wrap: anywhere; }
+.wm-chip { margin-top: 2px; padding: 1px 8px; border-radius: 999px; background: #c2361f; color: #fff; font: 800 12px/1.4 system-ui, sans-serif; }
+.wm-hit:active .wm-sign { translate: 0 2px; box-shadow: 0 1px 0 rgb(0 0 0 / .35); }
+.wm-place.is-busy .wm-name::after { content: ' •' / ''; color: var(--wm-gold); }
+.wm-place.is-closed .wm-facade { filter: grayscale(.85) brightness(.75); }
+.wm-place.is-closed .wm-hit { cursor: default; }
+.wm-place.is-closed .wm-sign { background: #d9d0c0; }
+@media (prefers-reduced-motion: reduce) { .wm-hit:active .wm-sign { translate: none; } }
+
+/* a locked place: the facade dark and unlit, the condition as plain text */
+.wm-place.is-locked .wm-facade { filter: grayscale(1) brightness(.55); }
+.wm-place.is-locked .wm-line { color: #4d4557; font-style: italic; }
+
+/* the journal (DA-056): a book in the header; it opens S5's JournalPaper (journalPaper.css) */
+.wm-top { justify-content: space-between; gap: 8px; }
+.wm-journal-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 6px; border: 0; border-radius: 999px;
+  background: #3b3346; color: var(--wm-paper); font: 700 14px/1 system-ui, sans-serif; cursor: pointer; }
+.wm-journal-btn img { width: 32px; height: 32px; }
+.wm-journal-btn:focus-visible { outline: 3px solid var(--wm-gold); outline-offset: 2px; }
+.wm-book { width: 24px; height: 28px; border-radius: 3px; background: #8e2c2c; }
+/* unread entries: a count on the book (a fact), gone once read */
+.wm-journal-new { padding: 1px 7px; border-radius: 999px; background: #2f6b4a; color: #fff; font: 800 12px/1.4 system-ui, sans-serif; }
+/* a place opened since the player last went there (a fact, gone on the first visit); the shared wallet in the header */
+.wm-chip.is-new { background: #2f6b4a; }
+.wm-gold { margin-left: auto; font: 800 14px/1.2 system-ui, sans-serif; color: var(--wm-gold); white-space: nowrap; }
+/* under 360 px the book keeps its icon and count; its word stays for screen readers (the header fits with the wallet) */
+@media (max-width: 359px) { .wm-jt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* the Welcome-back card's place: the top of the map, in the page's flow (never over it) */
+.wm-welcome { position: relative; z-index: 1; margin: 12px 0 0; }
+.wm-welcome-card { display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; background: var(--wm-paper); color: var(--wm-ink); box-shadow: 0 3px 0 rgb(0 0 0 / .35); }
+.wm-welcome-card h2 { margin: 0; font: 800 17px/1.2 system-ui, sans-serif; }
+.wm-welcome-card p { margin: 0; font: 500 14px/1.35 system-ui, sans-serif; }
+.wm-welcome-close { justify-self: end; min-height: 44px; padding: 0 14px; border: 2px solid var(--wm-ink); border-radius: 999px; background: none; color: var(--wm-ink); font: 700 14px/1 system-ui, sans-serif; cursor: pointer; }
+.wm-welcome-close:focus-visible { outline: 3px solid var(--wm-gold); outline-offset: 2px; }

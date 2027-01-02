@@ -83,7 +83,7 @@ The engine and the combat adapter now do what docs/103 decided. The shell is not
   - stormcaller Thunderfall: every foe;
   - warden Judgement: every foe, plus a heal.
 
-  The adapter stops the production battle after the action that filled the energy, strikes, then runs the rest as a new production battle from everyone's HP. Across that cut, statuses, shields and skill cadences start afresh. Stage events carry `special: 'ultimate'` and the ultimate's tag. Production code is unchanged.
+  The adapter stops the production battle after the action that filled the energy, strikes, then runs the rest as a new production battle from everyone's HP. Across that cut, shields and skill cadences start afresh. Statuses carry over since M8 (fh-h1-036, src/combat/carry.ts): each one a unit still has arrives with it in the next stretch, re-armed at production's full length. Stage events carry `special: 'ultimate'` and the ultimate's tag. Production code is unchanged.
 - **Reroll (Q4).** `reroll(s)` redraws a gift offer once per trip (`TRIP.rerolls`).
 - **Gift pool (Q5).**
   - 16 gifts are open from the first trip (`STARTER_GIFTS`).
@@ -97,7 +97,7 @@ The engine and the combat adapter now do what docs/103 decided. The shell is not
   - A rolled day is a road of 6 tiles (`dayRoad`) that the roll walks, using Defense's walk rule (`src/shift/engine/walk.ts`, shared).
   - On fork days (3, 14, 19, 27) the road splits: the `fork` phase shows both landings and `choose(s, i)` takes one.
   - Every roll's two landings differ. Fixed days ignore forks.
-- **Auto (Q12).** `autoStep(s, { combat, buildMatch })` rolls, walks forks (camp when low, else treasure, then a fight), answers road events and fights. It stops at a gift offer unless `buildMatch` is on; then it picks the option that plays with the most of the build.
+- **Auto (Q12, with the lead's rulings).** `autoStep(s, { combat, buildMatch })` rolls, resolves and fights. It pauses at forks (as Defense does) and at road events, and at gift offers unless `buildMatch` is on; then it picks the option that plays with the most of the build. `forkChoice(s)` is a suggestion: camp when low, else treasure, then a fight. The sim player uses it.
 - **Balance (Q1).** Sim at 200 seeds, knight level 1, build match, cleared at rank 0 / 3 / 5:
   - vanguard 49% / 89% / 90%;
   - duelist 40% / 75% / 91%;
