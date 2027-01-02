@@ -16923,3 +16923,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-027 -->
 ### 20270101-claude-fh-s2-027 — S2 (M8, K1's new-player walk): the Defense board's camera frames the crew and the next 3 tiles of every branch (no tiles clipped at the edge); a return with nothing earned is the quiet variant
 - Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-027.md).
+
+<!-- change: 20270101-claude-fh-s2-028 -->
+### 20270101-claude-fh-s2-028 — S2 (M8, L-18 one place per hero): PartyFormation's `busy` prop: a hero elsewhere is greyed out on the bench with "On an Expedition · back in N min" and can't be picked or dropped
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-028.md).
