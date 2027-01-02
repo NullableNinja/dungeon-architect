@@ -17730,3 +17730,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-v1-town-129 — World: presence in da:world:1 via H1's functions (the old key migrated once); world-save writes always re-read first
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's single-commit request. `src/world/ui/**` only, plus this entry and the work log. With -126 (visits, the Gate line), the map now writes only da:world:1. No write can put back a stale copy (the page listener writes while a mode is open).
 - Gates: tsc 0; vitest 432 files, 5204 passed, 0 failed; `npm run build:shift` OK; the built /shift/ opens on the map. [Work log](worklogs/claude/20270102-claude-v1-town-129.md).
+
+
+<!-- change: 20270102-claude-fh-h1-042 -->
+### 20270102-claude-fh-h1-042 — The map says "Saved by a newer version · update to keep playing" for a place whose save is from a newer build (from `newerSaves`; the place stays open, and the mode opens read-only)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's answer to K1. On claude/v1-h1, with claude/fh-shift merged (identical duplicate 036–038 ledger blocks removed).
+- Changed: src/world/engine/world.ts and world.test.ts, src/saves/guard.ts and guard.test.ts. One line of S7's src/world/ui/WorldMap.test.tsx: its "corrupt" sample is now junk, not a newer version.
+- Evidence: tsc 0; vitest 5212 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-042.md).
+
