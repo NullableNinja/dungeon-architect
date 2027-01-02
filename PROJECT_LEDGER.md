@@ -17332,3 +17332,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270102-claude-v1-town-111 -->
 ### 20270102-claude-v1-town-111 — merge claude/fh-shift (ee294bdb: H1's M7 regions engine, Q2's region model) into claude/v1-town
 - Date: 2027-01-02 UTC. Actor: Claude (S7), before wiring `RegionsLive`. Ledger-only conflict (union). tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-111.md).
+
+<!-- change: 20270102-claude-v1-town-112 -->
+### 20270102-claude-v1-town-112 — `RegionsLive`: the region screen on H1's regions engine (quote, confirm, refusal reason)
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's M7 wiring request. `src/regions/ui/**` only, plus this entry and the work log.
+- `RegionsLive({ state, onState, now?, title? })` is controlled by the host, because EnterpriseApp owns and saves the live company and a separate write would be overwritten. It shows `regionView(state, now)`, re-read each second. A tap shows `quoteFor`, with the engine's own effects text and no DA-054 numbers in the UI. Sign calls `acquire`: on ok the host gets the new state; on a refusal the sheet shows the engine's reason and spends nothing. For K1's "Regions" tab in EnterpriseApp.
+- Gates: tsc 0; vitest 5069 passed / 0 failed (src/regions 29); `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-112.md).
