@@ -24,7 +24,12 @@ import { GuildBattle } from '../../../guild/ui/battle';
 const WatchedFloor = memo(GuildBattle);
 import { CLASS_NAME } from '../../../guild/ui/stub';
 import type { Party, RepeatPolicy } from '../../../guild/ui/types';
-import type { PresetId } from '../../../guild/engine/types';
+import type { PresetId, Role } from '../../../guild/engine/types';
+import { PRESETS } from '../../../guild/engine/content';
+
+/** The engine's presets under their labels, for the editor; a label maps back to its id (QA 2 Jan: the label was saved as the id). */
+const presetsFor = (role: Role) => Object.fromEntries((Object.keys(PRESETS) as PresetId[]).map(id => [PRESETS[id].name, () => presetView(id, role)]));
+const presetIdOf = (label: string | undefined, fallback: PresetId): PresetId => (Object.keys(PRESETS) as PresetId[]).find(id => PRESETS[id].name === label) ?? fallback;
 import type { KV } from '../store';
 import { GUILD_SAVE_MS, GUILD_TICK_MS, beatDue, beatSeen, expectedBack, nextFloor, openGuild, playWith, recallParty, saveGuild, send, tickGuild, watchFloor, withPlan, withRoster } from './store';
 import { bankRoster, sharedRoster } from '../wallet';
@@ -131,9 +136,13 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
         <PartyFormation roster={roster} party={draft} onChange={onFormation} />
         <div className="gs-who" role="group" aria-label="Tactics for">{[...draft.front, ...draft.back].filter((x): x is string => !!x).map(id =>
           <button key={id} type="button" className={`sh-toggle${who === id ? ' is-on' : ''}`} aria-pressed={who === id} data-tactics-for={id} onClick={() => setWho(w => (w === id ? null : id))}>{nameOf(id)}</button>)}</div>
-        {member && <TacticsRules who={nameOf(member.id)} preset={member.plan.preset}
+        {member && <TacticsRules who={nameOf(member.id)} preset={PRESETS[member.plan.preset]?.name} presets={presetsFor(member.role)}
           rules={member.plan.rules ? member.plan.rules.map((r, i) => fromRule(r, `${member.id}-${i}`)) : presetView(member.plan.preset, member.role)}
-          onChange={(rules, preset) => commit(preset && !rules.length ? withPlan(latest.current, member.id, preset as PresetId) : withPlan(latest.current, member.id, (preset ?? member.plan.preset) as PresetId, rulesOf(rules)), 'Tactics saved.')} />}
+          onChange={(rules, preset) => {
+            const id = presetIdOf(preset, member.plan.preset);
+            // a preset tap starts from that preset's own rules (no edited copy); a rule edit keeps the edited copy
+            commit(preset !== undefined ? withPlan(latest.current, member.id, id) : withPlan(latest.current, member.id, id, rulesOf(rules)), 'Tactics saved.');
+          }} />}
       </section>
       <section className="gs-block" aria-labelledby="gd-dest-h"><h2 id="gd-dest-h">Where to</h2>
         <div className="gs-dests" role="group" aria-label="Destination">{dests.map(d => <button key={d.id} type="button" className={`sh-toggle${d.id === dest.id ? ' is-on' : ''}`} aria-pressed={d.id === dest.id} data-dest={d.id} onClick={() => setDestId(d.id)}>{destinationLabel(d)}</button>)}</div>
