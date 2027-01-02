@@ -15,12 +15,14 @@ const str = (x: unknown): x is string => typeof x === 'string' && x.length > 0;
 const strs = (x: unknown): x is string[] => Array.isArray(x) && x.every(str);
 const counts = (x: unknown) => isObj(x) && Object.values(x).every(v => num(v));
 
+const validMods = (x: unknown): boolean => isObj(x) && ['hpPct', 'atkPct', 'defPct', 'magPct', 'resPct'].every(k => num(x[k], -Infinity)) && isObj(x.flat) && Object.values(x.flat).every(v => num(v, -Infinity));
+
 function validSortie(s: unknown, party: string[]): boolean {
   if (!isObj(s) || !str(s.id) || !isObj(s.route) || !Array.isArray(s.snapshot) || s.snapshot.length !== 4) return false;
   const r = s.route;
   if (!(r.kind === 'regional' ? str(r.id) && !!ROUTES[r.id] : r.kind === 'endless' && int(r.start, 1))) return false;
   if (!['once', 'until_target', 'retreat_on_knockout', 'push'].includes(s.policy as string) || !int(s.floor, 1) || !num(s.clockMs) || !int(s.wipes) || !int(s.runs) || !int(s.floorsCleared) || !int(s.deepest) || !num(s.dispatchedAt, -Infinity) || !int(s.fought) || !int(s.clears)) return false;
-  if (!s.snapshot.every(m => isObj(m) && str(m.id) && str(m.classId) && int(m.level, 1) && num(m.maxHp) && (m.maxHp as number) > 0 && str(m.stance) && Array.isArray(m.rules))) return false;
+  if (!s.snapshot.every(m => isObj(m) && str(m.id) && str(m.classId) && int(m.level, 1) && num(m.maxHp) && (m.maxHp as number) > 0 && str(m.stance) && Array.isArray(m.rules) && (m.mods === undefined || validMods(m.mods)))) return false;
   if (!Array.isArray(s.hp) || !Array.isArray(s.energy) || s.hp.length !== 4 || s.energy.length !== 4 || !s.hp.every(v => num(v)) || !s.energy.every(v => num(v) && (v as number) <= 100)) return false;
   if (!isObj(s.loot) || !num(s.loot.gold) || !counts(s.loot.materials) || !Array.isArray(s.log)) return false;
   return party.length === 4;

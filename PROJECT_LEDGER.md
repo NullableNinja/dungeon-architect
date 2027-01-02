@@ -17280,3 +17280,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - New: src/regions/engine/regions.ts, content.ts and regions.test.ts. Changed: src/regions/engine/types.ts (re-exports S7's src/regions/ui/types.ts; fh-h1-031's contract is withdrawn), src/enterprise/engine/enterprise.ts (`overtake`) and save.ts (regions). docs/109 is updated with the contract, DA-054's numbers and the catalog.
 - Evidence: tsc 0; vitest 5065 passed, 0 failed (418 files); src/regions and src/enterprise 83 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-032.md).
 
+
+<!-- change: 20270102-claude-fh-h1-033 -->
+### 20270102-claude-fh-h1-033 — L-15: roster cap (12 + 12, "Roster full."), board refresh 100 Gold (free once a UTC day when nothing can be hired), one Guild return rule (planned return; "Party home" once back), first-sortie depth in the odds; DA-046: the Guild snapshot keeps the roster's mods
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's L-15 items from Q3's pass and K1's items (a) and (b). On claude/v1-h1, with claude/fh-shift merged (the lead's preset repair, d18d24a2, is kept).
+- Changed (mine): src/roster/engine/content.ts, recruit.ts, types.ts and save.ts, src/roster/shell.ts, src/guild/engine/guild.ts, types.ts and save.ts, src/guild/combat.ts and views.ts, src/world/engine/world.ts. docs/107 is updated.
+- Changed in other streams' files (owners told): K1's src/shift/ui/guild/store.ts and store.test.ts, and src/shift/ui/roster/RosterApp.tsx. S2's src/guild/ui/types.ts is taken by path from 7a295d630.
+- New tests: src/roster/engine/hiring-cap.test.ts and src/guild/snapshot-mods.test.ts; the world and views tests are updated.
+- Evidence: tsc 0; vitest 5086 passed, 0 failed (421 files); phone e2e w360 guild.shift and town.shift 6 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-033.md).
+
