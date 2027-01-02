@@ -16975,3 +16975,22 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s2-022 — S2 (M1 board, Q3's rerun item 7 at 360): the lap-change line never covers the party (only while the crew stands still outside a fight; the camera keeps its measured height free); raid HP bars in a spaced row, never touching; raiders beside the back row
 - Date: 2027-01-02 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-022.md).
 
+
+<!-- change: 20270101-claude-fh-h1-026 -->
+### 20270101-claude-fh-h1-026 — M5 roster prices per the lead's rulings: 1 shared XP per mastery point (L-06a), Blacksmith tier t at 70 × 1.10^t (L-09, tier 1 = 77), training 50 × 1.03^bought (L-10 re-ruled)
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's rulings from Q2's price review. On claude/v1-h1.
+- `HERO_XP_PER_MASTERY` 4 → 1; `BLACKSMITH.levelPrice` is 70 × 1.1^level; `TRAINING.price` is 50 × 1.03^bought.
+- Recruit fees by rarity are kept (L-11), since the rarity system exists and its stat edge is approved. docs/107 is updated.
+- Evidence: tsc 0; src/roster 21 passed (the L-10 test now checks Q2's cumulative 2.4k for 30 upgrades and 8.15k for 60); the cross-mode guard green; full vitest 4963 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-026.md).
+
+<!-- change: 20270101-claude-fh-h1-027 -->
+### 20270101-claude-fh-h1-027 — M5 roster shell API for K1: one action type, `applyRoster` with reasons, `rosterView`, `loadRoster`/`saveRoster`
+- Date: 2027-01-01 UTC. Actor: Claude (H1), the lead's step 4 (recruit, equip, train, evolve). On claude/v1-h1.
+- The new src/roster/shell.ts:
+  - `RosterAction` (12 kinds);
+  - `applyRoster` returns the new state, or the same state and a reason;
+  - `rosterView` (the wallet, hero and monster cards with gear, stats, jobs and evolutions, faction training, the board, the Blacksmith);
+  - `loadRoster`/`saveRoster` on `da:roster:1`.
+- docs/107 describes it.
+- Evidence: tsc 0; src/roster 23 passed, including the new shell.test.ts (3); full vitest 4966 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-027.md).
+

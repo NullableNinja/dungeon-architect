@@ -15,7 +15,7 @@ It's engine only, in `src/roster/`, with no shell. The modes' shells don't read 
 - **One curve (L-06).** The curve is Defense's and the Guild's: level n needs 10·n(n−1)/2 XP. `grantXp(r, id, xp, contentLevel)` pays nothing when the content is more than 5 levels below the unit.
 - **Training (DESIGN §6.4, DA-028/029).** It's shared per faction (hero, monster).
   - Ten upgrades a track a cycle; completing all three gives +5% once and resets the counters. Rank r needs r cycles, then the faction promotes.
-  - +1% per upgrade. The price is 20% of a level step's value (L-10).
+  - +1% per upgrade. The price is 50 × 1.03^bought (L-10, re-ruled).
   - A recruit gets the faction's training the moment it joins, because the bonus is read from the faction.
 - **Jobs and mastery (DA-027, 031).** `switchJob` works freely outside runs, and level and mastery are kept. `grantMastery` adds XP per job.
 - **Inheritance (DA-031).** One slot, `setInherit(r, id, job)`, filled from a job with ≥ 36 mastery XP (Expedition rank 3). For monsters, the slot takes an unlocked form.
@@ -32,22 +32,36 @@ It's engine only, in `src/roster/`, with no shell. The modes' shells don't read 
 - **The API for the modes** (`src/roster/api.ts`). `unitView(r, id)` gives level, class or kind, job or form, inherit and gear. `statModsOf(r, id)` gives training and form percents plus flat gear stats, for a combat adapter to apply.
 - **Adapters** (`src/roster/adapters`):
   - Defense: `crewFromRoster(r)` and `settleShift(r, shift)`. Gold and ore go to the wallet; XP goes to each crew member by the shift's per-kind ledger; content level is lap + threat.
-  - Expeditions: `travelerFromRoster(r, heroId)` gives the traveler, job and rank. `settleTrip(r, trip)` pays Gold, banks the boss gear, adds the job's mastery, and adds shared XP at 4 per mastery point; content level is the destination's foe level on the day reached.
+  - Expeditions: `travelerFromRoster(r, heroId)` gives the traveler, job and rank. `settleTrip(r, trip)` pays Gold, banks the boss gear, adds the job's mastery, and adds shared XP at 1 per mastery point (L-06a); content level is the destination's foe level on the day reached.
   - Guild: `adventurersFromRoster(r, plans)` and `settleGuild(r, guild)`. The last return's Gold and materials go to the wallet, and its XP to each member; content level is the grotto or endless level at the deepest floor.
 - **Save.** `readRoster` on `da:roster:1` never throws. Each mode's own save (shift, expedition, guild, enterprise) is untouched and still readable alone.
+
+## The shell API for K1 (`src/roster/shell.ts`, fh-h1-027)
+
+- **One action type, `RosterAction`:** hire, refresh, train, equip, unequip, levelGear, merge, craft, evolve, form, job, inherit.
+- **`applyRoster(r, a)`** returns `{ ok: true, state }`, or `{ ok: false, state, reason }` with the state untouched and a reason in plain words ("Not enough Gold.", "That gear doesn't fit.", "Not ready to evolve.", "Master that job further first.").
+- **`rosterView(r)`** is everything a roster screen reads:
+  - the wallet and materials;
+  - hero cards: level, XP to next level, rarity, gear by slot with its stats and upgrade price, total stat mods, jobs with mastery and inherit eligibility;
+  - monster cards: forms, and each evolution with its level and readiness;
+  - faction training: counts, price, affordability, bonus;
+  - the hiring board;
+  - the Blacksmith: unequipped items, and recipes with affordability.
+- **`loadRoster(kv, seed)` and `saveRoster(kv, r)`** on `da:roster:1`. A broken save loads a new roster and names the failure, as Defense does.
 
 ## The lead's L-08 to L-11 (Q2's wallet model; fh-h1-024)
 
 - **L-08.** Expedition Gold ×0.75: treasure and battle are ×0.75 (rounded), the boss pays 54, the clear 110. With endless at 8 + 3f, Q2's cross-mode guard (`tests/crossMode-balance.test.ts`, now landed) passes: no mode pays more than 1.5× another's Gold per hour at level 5.
-- **L-09.** Every unit wears three pieces (weapon, armor, trinket), and a recruit arrives with starter pieces at tier 1. An item's level is its tier, and reaching tier t costs 70 × 1.10^t Gold.
-- **L-10.** A training upgrade costs 20% of a level step's value, using Q2's Gold-per-XP table × the step's XP: 24 Gold for the first, about 284 for the tenth. Each upgrade counts as one level step of value.
-- **L-11.** Recruit fees are flat by rarity: common free, uncommon 1,200, rare 2,500, epic 5,000. The board's odds are 60 / 25 / 11 / 4%. Rarity adds 0 / 5 / 10 / 15% to HP, attack and defence (`statModsOf`). That edge is my choice; Q2 can tune it.
+- **L-09.** Every unit wears three pieces (weapon, armor, trinket), and a recruit arrives with starter pieces at tier 1. An item's level is its tier, and the upgrade at tier t costs 70 × 1.10^t Gold (tier 1: 77). The formula was corrected in fh-h1-026.
+- **L-10 (re-ruled, fh-h1-026).** DA-028's stat tracks at 50 × 1.03^bought per faction: cycle 1 (30 upgrades) costs about 2.4k Gold, the first 60 about 8.2k. It's fitted to the 20% budget. `goldPerXp` and `levelValue` remain, as the budget's yardstick.
+- **L-11.** Recruit fees are flat by rarity: common free, uncommon 1,200, rare 2,500, epic 5,000. The board's odds are 60 / 25 / 11 / 4%. Rarity adds 0 / 5 / 10 / 15% to HP, attack and defence (`statModsOf`); the lead approved the edge.
+- **L-06a (fh-h1-026).** A trip pays 1 shared hero XP per mastery point (Q2: 4 was about 3.3× the other modes' XP per hour).
 
 ## Small decisions (the lead asked me to decide and log them)
 
 1. **Hero ids** are `h1`…`h4`: knight as vanguard, rogue as duelist, mage as stormcaller, cleric as warden. **Monster ids** are `m1`…`m3`: goblin, slime, imp, the Defense starter crew.
 2. **Defense XP** stays per kind in the shift's ledger. The adapter applies it to the crew member of that kind, so the engine needs no change.
-3. **Expedition XP.** A trip's mastery XP also levels the hero, at 4 shared-curve XP per mastery point.
+3. **Expedition XP.** A trip's mastery XP also levels the hero, at 1 shared-curve XP per mastery point (L-06a).
 4. **The Guild's own `gold` and `materials`** become a local tally once the shell banks returns through `settleGuild`. The wallet is the roster's (L-05).
 5. **Stat mods in combat (fh-h1-025).** Each combat adapter takes them optionally, so the plain ports and every sim are unchanged:
    - `shiftCombatWith(modsOf)`, `expeditionCombatWith(modsOf)`, `guildCombatWith(modsOf)`;
