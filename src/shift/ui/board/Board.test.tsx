@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLLOWS } from '../../engine/boards';
 import { choose, newShift, roll, tileAt } from '../../engine/shift';
 import type { ShiftState } from '../../engine/types';
-import { Board, HP_BAR, gatePlateSpot, hpRow, lapNoteHeight, partyFeet, skirmishBox } from './Board';
+import { Board, HP_BAR, gatePlateSpot, hpRow, lapNoteHeight, partyFeet, skirmishBox, tilesAhead } from './Board';
 import { TILE, fitCamera, followCamera, toScreen, worldOf } from './layout';
 import { beatsFor, playOf } from './Skirmish';
 import { setMotionChoice } from '../../../v04/ui/system/feel';
@@ -148,6 +148,18 @@ describe('Q3 layout findings', () => {
     const bars = [...host.querySelectorAll<HTMLElement>('[data-crew-hp]')];
     expect(bars).toHaveLength(3);
     expect(new Set(bars.map(b => `${b.style.left},${b.style.top}`)).size).toBe(3);
+  });
+});
+
+describe('the idle camera frames the path ahead (K1\'s new-player walk: tiles clipped at the right edge)', () => {
+  it('the tiles within 3 steps, every branch; the camera keeps them and the crew on screen at 360 and 390', () => {
+    expect(tilesAhead(HOLLOWS, 'G', 3)).toEqual(['n1', 'F1', 'a1', 'b1']);
+    const world = worldOf(HOLLOWS);
+    for (const w of [360, 390]) for (const at of HOLLOWS.nodes.map(n => n.id)) {
+      const v = { w, h: 440 }, p = world.at(at), crew = [{ x: p.x - 96, y: p.y - 110 }, { x: p.x + 96, y: p.y }];
+      const ahead = tilesAhead(HOLLOWS, at, 3).map(world.at), cam = fitCamera(world, v, [...crew, ...ahead], 12, { top: 0, bottom: 0 });
+      for (const q2 of ahead) { const sp = toScreen(cam, v, q2); expect(sp.x - (TILE / 2) * cam.zoom).toBeGreaterThanOrEqual(-1); expect(sp.x + (TILE / 2) * cam.zoom).toBeLessThanOrEqual(w + 1); }
+    }
   });
 });
 

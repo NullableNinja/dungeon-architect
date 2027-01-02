@@ -7,7 +7,9 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { milestonesCrossed, type BusinessView, type BuyMode, type DistrictActions, type DistrictView, type InvestorView } from './model';
-import { revenue, revenueNum, revenueRate } from './revenue';
+import { revenue, revenueNum } from './revenue';
+import { formatRevenue } from '../sim/economy';
+import { Rev } from './Rev';
 import './enterprise.css';
 
 const MODES: BuyMode[] = [1, 10, 'max'];
@@ -21,7 +23,7 @@ export function BuyToggle({ mode, onMode }: { mode: BuyMode; onMode: (m: BuyMode
 
 export function Facade({ b, act, mode, beat }: { b: BusinessView; act: DistrictActions; mode: BuyMode; /** a milestone just reached */ beat?: { key: number; text: string } | null }) {
   const canRun = b.opened && !b.supervisor.hired && !b.batch.running;
-  const status = !b.opened ? 'Empty lot' : b.supervisor.hired ? `Supervised · ${revenueRate(b.rate)}` : b.batch.running ? `Producing · ${revenueNum(b.batch.pay)}` : `Tap to produce · ${revenueNum(b.batch.pay)}`;
+  const status = !b.opened ? 'Empty lot' : b.supervisor.hired ? <>Supervised · <Rev x={b.rate} rate /></> : b.batch.running ? <>Producing · <Rev x={b.batch.pay} /></> : <>Tap to produce · <Rev x={b.batch.pay} /></>;
   return <li className="en-biz" data-biz={b.id} data-opened={b.opened || undefined} data-auto={b.supervisor.hired || undefined}>
     <button type="button" className="en-facade" onClick={() => act.run(b.id)} disabled={!canRun} aria-describedby={`en-st-${b.id}`}>{/* named by its sign (visible text), described by its status */}
       {b.facade ? <img src={b.facade} alt="" draggable={false} /> : <span className="en-facade-missing" aria-hidden="true" />}
@@ -37,26 +39,30 @@ export function Facade({ b, act, mode, beat }: { b: BusinessView; act: DistrictA
       : `+${b.partner.bonusPct}% payout once ${b.partner.name} opens`}</p>}
     <button type="button" className="en-buy" data-buy onClick={() => act.buy(b.id, mode)} disabled={!b.buy.affordable}
       aria-describedby={`en-buy-${b.id}`}>{/* named by its visible text; the details in its description */}
-      <b>{b.opened ? `+${b.buy.levels} Lv` : 'Open'}</b><span>{revenueNum(b.buy.price)}</span>
+      <b>{b.opened ? `+${b.buy.levels} Lv` : 'Open'}</b><span><Rev x={b.buy.price} /></span>
       <span className="en-sr" id={`en-buy-${b.id}`}>{b.name}, {revenue(b.buy.price)}{b.buy.affordable ? '' : ', not enough Revenue yet'}</span>
     </button>
     {b.opened && (b.supervisor.hired
       ? <p className="en-super" data-super="hired">Supervisor on duty: runs by itself, also while you're away</p>
       : <button type="button" className="en-super" data-super="hire" onClick={() => act.hire(b.id)} disabled={!b.supervisor.affordable}
-          aria-label={`Hire supervisor · ${revenueNum(b.supervisor.price)}: ${b.name}${b.supervisor.affordable ? '' : ', not enough Revenue yet'}`}>Hire supervisor · {revenueNum(b.supervisor.price)}</button>)}
+          aria-describedby={`en-sup-${b.id}`}>Hire supervisor · <Rev x={b.supervisor.price} />{/* named by its visible text; the details in its description */}
+          <span className="en-sr" id={`en-sup-${b.id}`}>{b.name}{b.supervisor.affordable ? '' : ', not enough Revenue yet'}</span></button>)}
   </li>;
 }
 
 /** The investor panel: what the offer does now, and whether it is worth restarting (the offer at least doubles profits). */
 export function InvestorPanel({ inv, onRestart }: { inv: InvestorView; onRestart: () => void }) {
   const [confirm, setConfirm] = useState(false);
-  const pl = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+  // Counts and multipliers: plain below a million ("1,250"), then the same scale words as Revenue ("1.02 quintillion").
+  const big = (n: number, dp = 0) => (n < 1e6 ? n.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }) : formatRevenue(n));
+  const pl = (n: number, one: string) => `${big(n)} ${one}${n === 1 ? '' : 's'}`;
+  const x = (m: number) => `×${big(m, 1)}`;
   const pct = Math.max(0, Math.min(100, (100 * inv.earned) / Math.max(1, inv.doublesAt)));
   return <section className="en-investors" aria-labelledby="en-inv-title" data-worth={inv.worthIt || undefined}>
     <h2 id="en-inv-title">Investors</h2>
-    <p className="en-inv-now">{pl(inv.held, 'investor')} · profits ×{inv.multNow.toFixed(1)}</p>
+    <p className="en-inv-now">{pl(inv.held, 'investor')} · profits {x(inv.multNow)}</p>
     {inv.offer.gain > 0
-      ? <p className="en-inv-offer" data-offer>{pl(inv.offer.gain, 'new investor')} would take profits from ×{inv.multNow.toFixed(1)} to ×{inv.offer.multAfter.toFixed(1)}</p>
+      ? <p className="en-inv-offer" data-offer>{pl(inv.offer.gain, 'new investor')} would take profits from {x(inv.multNow)} to {x(inv.offer.multAfter)}</p>
       : <p className="en-inv-offer" data-offer>No investors yet: the first comes with more Revenue earned this run.</p>}
     {!inv.worthIt && <div className="en-inv-progress" data-progress>
       <p className="en-inv-bar-label" id="en-inv-bar">Next worthwhile restart: {revenueNum(inv.earned)} of about {revenueNum(inv.doublesAt)} this run
@@ -73,6 +79,20 @@ export function InvestorPanel({ inv, onRestart }: { inv: InvestorView; onRestart
           <button type="button" className="en-link" onClick={() => setConfirm(false)}>Keep going</button></div>
       : <button type="button" className={inv.worthIt ? 'en-primary' : 'en-secondary'} data-restart-ask onClick={() => setConfirm(true)}>Restart with investors…</button>)}
   </section>;
+}
+
+/** Locked lots shown in full after the owned businesses; the rest go into "More lots". */
+export const LOTS_SHOWN = 2;
+/** The rest of the street's empty lots, folded: one row each with its name and its opening price (it can open from here). */
+export function MoreLots({ lots, act }: { lots: BusinessView[]; act: DistrictActions }) {
+  return <details className="en-more" data-more-lots>
+    <summary>More lots ({lots.length})</summary>
+    <ul className="en-more-list">{lots.map(b => <li key={b.id} data-lot={b.id}>
+      <span className="en-more-name">{b.name}</span>
+      <button type="button" className="en-more-open" data-buy onClick={() => act.buy(b.id, 1)} disabled={!b.buy.affordable} aria-describedby={`en-buy-${b.id}`}>
+        Open · <Rev x={b.buy.price} /><span className="en-sr" id={`en-buy-${b.id}`}>{b.name}, {revenue(b.buy.price)}{b.buy.affordable ? '' : ', not enough Revenue yet'}</span></button>
+    </li>)}</ul>
+  </details>;
 }
 
 /** How long a milestone beat shows on its façade. */
@@ -98,13 +118,18 @@ export function District({ view, act, mode, onMode }: DistrictProps) {
     const t = window.setTimeout(() => setBeats(x => { const y = { ...x }; for (const id of Object.keys(found)) if (y[id]?.key === found[id]!.key) delete y[id]; return y; }), BEAT_MS);
     return () => window.clearTimeout(t);
   }, [view.businesses]);
+  // K1's new-player walk (M8-10): the owned businesses, then the next LOTS_SHOWN locked lots in full; the rest as a
+  // compact "More lots" list (a name and a price a row), so a new street isn't a 5000-px page of empty gates.
+  const opened = view.businesses.filter(b => b.opened), locked = view.businesses.filter(b => !b.opened);
+  const street = [...opened, ...locked.slice(0, LOTS_SHOWN)], more = locked.slice(LOTS_SHOWN);
   return <section className="en-district" ref={top} aria-label="Enterprise district">
     <header className="en-head">
-      <p className="en-rev" data-revenue><b>{revenueNum(view.revenue)}</b> <small>Revenue</small></p>
-      <p className="en-rate">{revenueRate(view.perSecond)}{view.supervisedPerSecond > 0 && <small> · {revenueRate(view.supervisedPerSecond)} while away</small>}</p>
+      <p className="en-rev" data-revenue><b><Rev x={view.revenue} /></b> <small>Revenue</small></p>
+      <p className="en-rate"><Rev x={view.perSecond} rate />{view.supervisedPerSecond > 0 && <small> · <Rev x={view.supervisedPerSecond} rate /> while away</small>}</p>
       <BuyToggle mode={mode} onMode={onMode} />
     </header>
-    <ul className="en-street" aria-label="Businesses">{view.businesses.map(b => <Facade key={b.id} b={b} act={act} mode={mode} beat={beats[b.id] ?? null} />)}</ul>
+    <ul className="en-street" aria-label="Businesses">{street.map(b => <Facade key={b.id} b={b} act={act} mode={mode} beat={beats[b.id] ?? null} />)}</ul>
+    {more.length > 0 && <MoreLots lots={more} act={act} />}
     <InvestorPanel inv={view.investors} onRestart={act.restart} />
   </section>;
 }

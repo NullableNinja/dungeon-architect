@@ -82,6 +82,14 @@ describe('Q3 Guild pass', () => {
     reactAct(() => root.render(<ReturnBeat report={{ ...SAMPLE_RETURN, stop: 'recalled', floorsCleared: 4 }} roster={ROSTER} onDone={() => {}} />));
     expect(q('[data-stop]').textContent).toBe('Recalled after 4 floors');
   });
+  it('nothing earned: the quiet variant (no stamp, "Back home · nothing found this time", no rewards line)', () => {
+    reactAct(() => root.render(<ReturnBeat report={{ ...SAMPLE_RETURN, stop: 'recalled', floorsCleared: 0, gold: 0, xp: 0, loot: [], levelUps: [], note: undefined }} roster={ROSTER} onDone={() => {}} />));
+    expect(q('[data-return-beat]').dataset.quiet).toBe('true');
+    expect(host.querySelector('.gd-stamp')).toBeNull();
+    expect(q('[data-return-beat] h3').textContent).toBe('Back home · nothing found this time');
+    expect(host.querySelector('[aria-label="Brought back"]')).toBeNull();
+    expect(q('[data-stop]').textContent).toBe('Called home before the first floor');
+  });
   it('with the engine\'s reach, the odds lead with how far they get; the clear chance is second', () => {
     const odds = { clearPct: 0, risk: 'high' as const, returnMin: 10, reach: { floor: 7, of: 10 } };
     reactAct(() => root.render(<DispatchCard destination={DESTINATIONS[0]!} party={STARTER_PARTY} roster={ROSTER} odds={odds} repeat="once" onRepeat={() => {}} onDispatch={() => {}} />));

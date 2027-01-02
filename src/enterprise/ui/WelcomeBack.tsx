@@ -5,7 +5,8 @@
  */
 import { useEffect, useRef } from 'react';
 import type { AwayView } from './model';
-import { revenue, revenueNum } from './revenue';
+import { revenue } from './revenue';
+import { Rev } from './Rev';
 import './enterprise.css';
 
 /** "3 h 12 min", "45 min", "40 s". */
@@ -24,10 +25,10 @@ export function WelcomeBack({ away, onClose }: { away: AwayView; onClose: () => 
       <h2 id="en-away-title">Welcome back</h2>
       <p className="en-away-time">You were away {duration(away.awaySeconds)}.</p>
       {away.capped && <p className="en-away-cap" data-capped>Supervisors work up to {away.capHours} h while you're away, so {duration(away.countedSeconds)} counted.</p>}
-      <p className="en-away-total" data-away-total><b>+{revenueNum(away.earned)}</b> <small>Revenue</small></p>
+      <p className="en-away-total" data-away-total><b>+<Rev x={away.earned} /></b> <small>Revenue</small></p>
       {away.lines.length
         ? <ul className="en-away-lines" aria-label="Who earned it">{away.lines.map(l => <li key={l.id} data-away={l.id}>
-            <span>{l.name}</span><small>{l.how === 'supervised' ? 'supervised' : 'finished its batch'}</small><b>+{revenueNum(l.earned)}</b></li>)}</ul>
+            <span>{l.name}</span><small>{l.how === 'supervised' ? 'supervised' : 'finished its batch'}</small><b>+<Rev x={l.earned} /></b></li>)}</ul>
         : <p className="en-away-none">Nothing was supervised. A supervisor keeps a business earning while you're away.</p>}
       <button ref={ok} type="button" className="en-secondary" data-away-ok onClick={onClose} aria-label={`Back to the district, ${revenue(away.earned)} banked`}>Back to the district</button>
     </section>

@@ -17453,3 +17453,118 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-027 — Regions tab on S7's embedded RegionsLive: inside the one main, its lines on the shell's one live line
 - Date: 2027-01-02 UTC. Actor: Claude (K1). `RegionsLive embedded … onSay={setSaid}` under the District / Regions tabs; the interim beside-layout is gone; the e2e checks "Signed:" on the one live line and one main. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-027.md).
 
+
+<!-- change: 20270102-claude-v1-q2-122 -->
+### 20270102-claude-v1-q2-122 — Q2: M7 cap for runs 9–16 at 40 min (docs/103 L-17 as recorded), with ≥ 2 min margin asserted at both ends
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- regions.test.ts: runs 9–16 at 18–40 min.
+- The margin report asserts at least 2 min to the floor and to the 40-min cap.
+- Today's margins:
+  - absorb: floor 2, cap 6, 90-min cap 17, slack 1.2;
+  - brand: floor 2, cap 9, 90-min cap 17, slack 5.6.
+- 10 of 10 pass.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-122.md).
+
+
+<!-- change: 20270102-claude-v1-q2-123 -->
+### 20270102-claude-v1-q2-123 — Q2: M8 first-hour pacing of the four-mode game (tools/sim/firstHour.sim.ts, tools/sim/FIRST_HOUR.md)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The sim plays a new player on a real roster and its adapters, with the world map's unlocks (the Guild after the first Defense clear, the District at a level-5 hero).
+- P1 (Defense until the first clear, then Expedition trips; the Guild in the background):
+  - Guild at 30 min, first return at 45, grotto clear at 60;
+  - District at 75 (60–90);
+  - 2 of 30 seeds have a stretch of more than 15 min with nothing new.
+- P2 (Defense only):
+  - District at 120 min (105–135);
+  - 18 of 30 seeds have a dry stretch of more than 15 min, from about minute 75, because heroes level only through the Guild's long endless dispatches.
+- Recommendation for the lead: open the District at any unit reaching level 5, or a hero reaching level 4. That gives about 45 min for P2 and about 60 for P1.
+- No shipped value changed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-123.md).
+
+
+<!-- change: 20270102-claude-fh-int-015 -->
+### 20270102-claude-fh-int-015 — L-18: District unlock, one place per hero; Q2-122/123
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional); assigned.
+- Q2's cap and margin guard and the first-hour sim, by path. docs/103 L-18: the District opens at any unit reaching level 5; a hero is in only one place at a time. [Work log](worklogs/claude/20270102-claude-fh-int-015.md).
+
+<!-- change: 20270102-claude-v1-q2-124 -->
+### 20270102-claude-v1-q2-124 — Q2: M8 Revenue names spelled out from a quadrillion (`formatRevenue`), with a short form (`formatRevenueShort`)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The lead's ruling:
+  - K, M, B and T unchanged ("1.50K" … "3.20T");
+  - from 1e15 the short-scale name is spelled out, quadrillion … vigintillion, with 2 decimals (1 from 100): "2.70 octillion", "100.0 sextillion";
+  - beyond vigintillion, scientific notation;
+  - the short form has a trailing dot: "2.70 oct.";
+  - negatives keep their sign;
+  - a value that rounds up to 1000 moves up a name ("1.00 quadrillion").
+- economy.test.ts asserts the ruling's examples and the edges.
+- The full name is for title and aria text; S5 and S7 are asked to check their layouts at 320.
+- The live game's `abbreviate` and its tests are untouched.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-124.md).
+
+
+<!-- change: 20270102-claude-v1-q2-125 -->
+### 20270102-claude-v1-q2-125 — Q2: first-hour sim on docs/103 L-18 (the District at any unit level 5; heroes exclusive); P1 needs one more opener
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- `tools/sim/firstHour.sim.ts` follows L-18:
+  - the District opens at any unit reaching level 5;
+  - heroes are exclusive, so P1 hires a traveler (a free common, at minute 30) and the four starters stay the Guild party;
+  - `Q2_DISTRICT_RULE=or-grotto` trials the District at the first grotto clear as well.
+- As ruled:
+  - P2: District at 60 min (45–60), no dry stretch;
+  - P1: District at 105 (75–135), with 18 of 30 seeds going 30 min with nothing new.
+- With the grotto clear as well: 60 min on both paths (P1 45–75), and no dry stretch.
+- Recommendation sent to the lead. No shipped value changed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-125.md).
+
+
+<!-- change: 20270101-claude-fh-s5-027 -->
+### 20270101-claude-fh-s5-027 — S5, M8 (K1's new-player walk): the District folds empty lots past the next two into "More lots (n)"; Blacksmith copy ("Nobody's stats would go up…", a "Show other heroes (n) ▾" button)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-027.md).
+
+
+<!-- change: 20270102-claude-v1-town-114 -->
+### 20270102-claude-v1-town-114 — merge claude/fh-shift (e06aca6c4) into claude/v1-town before the M8 map and regions items
+- Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). tsc 0; src/world and src/regions tests pass. [Work log](worklogs/claude/20270102-claude-v1-town-114.md).
+
+
+<!-- change: 20270102-claude-v1-town-115 -->
+### 20270102-claude-v1-town-115 — World (M8 items 12, 13, 17): fixed map order with the Gate first, "New" on opened places, the wallet, the Gate's not-cleared fact
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's rulings from K1's new-player walk. `src/world/ui/**` only, plus this entry and the work log.
+- The order is fixed (Gate, Road, Blacksmith, Guild Hall, District). A place opened during play carries "New" until first visited (visits in `da:world:visited:1` until the world save carries them). "N Gold" in the header comes from `sharedRoster`. After a lost shift with no clear: "Not cleared yet · a clear opens the Guild Hall" (no arrow, no "try again"). The header fits at 320.
+- Gates: tsc 0; vitest 5098 passed / 0 failed (src/world 29); `npm run build:shift` OK; the built /shift/ opens on the map. [Work log](worklogs/claude/20270102-claude-v1-town-115.md).
+
+
+<!-- change: 20270102-claude-v1-town-116 -->
+### 20270102-claude-v1-town-116 — Regions (M8 item 14): only the next rival ahead plus those overtaken or acquired; "n more rivals ahead"; role-only stub labels
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's ruling. `src/regions/ui/**` only, plus this entry and the work log. `focusOf` (by district status) keeps the next rival and collapses the rest on the map and ladder; an acquired rival reads "Acquired". The stub's labels are role-only; the engine's labels (H1's content.ts) and the missing art (District 6 seal, the "Your company" mark) were asked of H1 and the lead.
+- Gates: tsc 0; vitest 5098 passed / 0 failed (src/regions 33); `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-116.md).
+
+
+<!-- change: 20270101-claude-fh-s2-027 -->
+### 20270101-claude-fh-s2-027 — S2 (M8, K1's new-player walk): the Defense board's camera frames the crew and the next 3 tiles of every branch (no tiles clipped at the edge); a return with nothing earned is the quiet variant
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-027.md).
+
+
+<!-- change: 20270102-claude-v1-town-117 -->
+### 20270102-claude-v1-town-117 — merge claude/fh-shift (e29da22bb: L-18 District unlock, Q2-124 spelled-out Revenue names) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). No hard-coded unlock text in my tests (they read the engine's). tsc 0; src/world and src/regions pass. [Work log](worklogs/claude/20270102-claude-v1-town-117.md).
+
+
+<!-- change: 20270102-claude-v1-town-118 -->
+### 20270102-claude-v1-town-118 — Regions: Q2-124 Revenue names, short on screen, full in the tooltip and for screen readers
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on Q2's change relayed by the lead. `src/regions/ui/**` only, plus this entry and the work log. Tiles, ladder, header, price boxes and Sign use `formatRevenueShort`, with `formatRevenue` in the title and hidden text; sentences keep the full name. 320 checked on the engine's numbers.
+- Gates: tsc 0; vitest 5099 passed / 0 failed (src/regions 34); `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-118.md).
+
+
+<!-- change: 20270101-claude-fh-s5-028 -->
+### 20270101-claude-fh-s5-028 — S5, M8: long Revenue names (Q2-124) in tight spots use formatRevenueShort with the full name in title and screen-reader text; the header wraps; investor counts scaled
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-028.md).
+
+
+<!-- change: 20270102-claude-v1-town-119 -->
+### 20270102-claude-v1-town-119 — World: the Welcome-back card's place and timing (after an hour away, once per return); a stand-in until S5's card
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's split (S5 the card, S7 where and when). `src/world/ui/**` only, plus this entry and the work log.
+- Away is the page hidden or closed (a listener that outlives the map; `da:world:presence:1`), not time in a mode. After an hour or more the card shows once, at the top of the map in its flow (never over it). `World` takes S5's card as `Welcome` (`{ awayMs, facts, onClose }`); a plain stand-in until then.
+- Gates: tsc 0; vitest all green (src/world 35); `npm run build:shift` OK; capture `src/world/shots/welcome-standin-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-119.md).
+
