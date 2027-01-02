@@ -17153,3 +17153,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Other streams' tests:** S5's roster UI test now expects the L-13 stat (2 → 2.6). The views odds test follows L-02/L-12's profile (level 1 rarely clears; level 2 clears more).
 - **Merge:** fh-shift. The roster files keep my side, which is newer and has L-09 as the lead ruled; the ledger is the union (2382 entries).
 - Evidence: tsc 0; src/guild, src/roster, src/world and the cross-mode guard green (new tests: world 2, shell 1); full vitest 5004 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-030.md).
+<!-- change: 20270101-claude-fh-h1-031 -->
+### 20270101-claude-fh-h1-031 — M7 contract first: the regions state and view types for S7's UI, and docs/109's decisions (restart keeps what was won, resets what was bought; two-step acquisition; never while away)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M7 brief; published early for S7. On claude/v1-h1. Types only; the engine follows on Q2's model.
+- The new src/regions/engine/types.ts (`RegionsState`, `RivalView`, `RegionView`, `RegionsView`) and docs/109_M7_REGIONS_NOTES.md.
+- Evidence: tsc 0 (types only, no runtime change). [Work log](worklogs/claude/20270101-claude-fh-h1-031.md).
