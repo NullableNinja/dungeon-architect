@@ -17153,3 +17153,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-024 — S5, M3: the investor rule box no longer repeats the doubling amount (the progress line carries it)
 - Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-024.md).
 
+
+<!-- change: 20270102-claude-fh-int-011 -->
+### 20270102-claude-fh-int-011 — Fix: a Guild preset tap crashed the Guild and saved the crash
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** fixed, tested.
+- GuildApp passes the engine's presets by label and saves the id. readGuild repairs unknown presets so bricked saves open. Q3 blocker from the 85f615a9 pass.
+- Evidence: tsc 0; vitest 371/4 skipped; shift e2e 92/92 (the new preset test fails on the old code). [Work log](worklogs/claude/20270102-claude-fh-int-011.md).
