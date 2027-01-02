@@ -17490,3 +17490,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's rulings from K1's new-player walk. `src/world/ui/**` only, plus this entry and the work log.
 - The order is fixed (Gate, Road, Blacksmith, Guild Hall, District). A place opened during play carries "New" until first visited (visits in `da:world:visited:1` until the world save carries them). "N Gold" in the header comes from `sharedRoster`. After a lost shift with no clear: "Not cleared yet · a clear opens the Guild Hall" (no arrow, no "try again"). The header fits at 320.
 - Gates: tsc 0; vitest 5098 passed / 0 failed (src/world 29); `npm run build:shift` OK; the built /shift/ opens on the map. [Work log](worklogs/claude/20270102-claude-v1-town-115.md).
+
+<!-- change: 20270102-claude-v1-town-116 -->
+### 20270102-claude-v1-town-116 — Regions (M8 item 14): only the next rival ahead plus those overtaken or acquired; "n more rivals ahead"; role-only stub labels
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's ruling. `src/regions/ui/**` only, plus this entry and the work log. `focusOf` (by district status) keeps the next rival and collapses the rest on the map and ladder; an acquired rival reads "Acquired". The stub's labels are role-only; the engine's labels (H1's content.ts) and the missing art (District 6 seal, the "Your company" mark) were asked of H1 and the lead.
+- Gates: tsc 0; vitest 5098 passed / 0 failed (src/regions 33); `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-116.md).
