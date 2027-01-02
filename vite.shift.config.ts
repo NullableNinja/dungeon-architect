@@ -7,6 +7,8 @@
 import { readFileSync, renameSync } from 'node:fs';
 // @ts-expect-error: Node built-in (as above).
 import { dirname, join, relative } from 'node:path';
+// @ts-expect-error: Node built-in (as above).
+import { execSync } from 'node:child_process';
 import { defineConfig, type Plugin } from 'vite';
 
 /**
@@ -52,7 +54,17 @@ const onlyShiftArt = (): Plugin => {
   };
 };
 
+/** The build's label for the review (the lead, M8): the commit it was built from, "+" when the tree had changes. */
+function buildId(): string {
+  try {
+    const sha = execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+    const dirty = execSync('git status --porcelain', { encoding: 'utf8' }).trim() !== '';
+    return sha + (dirty ? '+' : '');
+  } catch { return 'unknown'; }
+}
+
 export default defineConfig({
+  define: { __SHIFT_BUILD__: JSON.stringify(buildId()) },
   // Relative URLs: the bundle works from /shift/, /dungeon-architect/shift/ or any other folder, with no rebuild.
   base: './',
   plugins: [onlyShiftArt(), asIndex()],

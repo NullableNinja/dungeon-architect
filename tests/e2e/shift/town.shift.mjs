@@ -18,6 +18,8 @@ test('the town map opens every mode and Town comes back; the map says what is wa
   await page.reload();
   await expect(page.locator('[data-screen="world"]')).toBeVisible();
   await expect(page.locator('.wm [data-mode]')).toHaveCount(5);
+  // M8: the release label under the map names the build (the preview server serves `npm run build:shift`).
+  await expect(page.locator('footer[data-build]')).toHaveText(/^Foldhaven preview · build [0-9a-f]{7,}\+?$/);
   const issues = [...await axe(page, 'map')];
   // A new town: the Guild and the District are locked with the world engine's reasons, and a tap opens nothing.
   await expect(page.locator('.wm [data-mode="guild"]')).toHaveAttribute('aria-disabled', 'true');

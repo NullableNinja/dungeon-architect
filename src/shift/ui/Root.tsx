@@ -4,6 +4,7 @@
  * save); "Town" on every mode's screen comes back to the map. `?mode=defense|expedition|enterprise|guild|roster` opens a mode directly, and the
  * dev-only Test Lab (`?lab`) is the Defense shift's.
  */
+import { BUILD_LABEL, SHIFT_BUILD } from './build';
 import { NEWER_SAVE_MESSAGE, newerSaves } from '../../saves/guard';
 import { PROFILE_KEY, SHIFT_KEY } from '../engine/save';
 import { EXPEDITION_PROFILE_KEY, TRIP_KEY } from '../../expedition/engine/save';
@@ -51,6 +52,8 @@ export function Root() {
   // M6: the world map is the navigation (S7's World); each place opens its mode. It reads every mode's save itself.
   return <ModeBoundary key="world" name="the town map">
     <World kv={kv} open={{ defense: () => choose('defense'), expedition: () => choose('expedition'), enterprise: () => choose('enterprise'), guild: () => choose('guild'), roster: () => choose('roster') }} />
+    {/* M8: the release label (the build it is, for the review and QA reports). */}
+    <footer className="sh-build" data-build={SHIFT_BUILD}>{BUILD_LABEL}</footer>
   </ModeBoundary>;
 }
 

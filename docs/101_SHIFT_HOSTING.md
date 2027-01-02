@@ -107,6 +107,10 @@ Checks after Pages has served it (about 1–2 minutes; the ledger's recent publi
 - The DevTools Application tab on the live root shows the same `da-shell-<version>` cache, and no `/shift/` entry in
   any cache after playing a shift.
 
+### The build label (M8)
+
+The map's footer reads "Foldhaven preview · build <short sha>". `vite.shift.config.ts` sets the sha from `git rev-parse --short HEAD` at build time, with a trailing "+" when the working tree had uncommitted changes, so a build for review should come from a clean checkout. The dev server and the unit tests read "dev". QA reports should quote the label.
+
 ### Keep /shift/ through live releases
 
 A live publish that replaces the branch root must **keep `shift/`**, as it already keeps `preview/`, `wireframes/`,
