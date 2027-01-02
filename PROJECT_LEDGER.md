@@ -16919,3 +16919,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-026 -->
 ### 20270101-claude-fh-s2-026 — S2 (M4 Guild): with H1's `reach` live, a full reach reads "Likely clears all 10 floors" (not "reaches floor 10 of 10")
 - Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-026.md).
+
+<!-- change: 20270101-claude-fh-s2-027 -->
+### 20270101-claude-fh-s2-027 — S2 (M8, K1's new-player walk): the Defense board's camera frames the crew and the next 3 tiles of every branch (no tiles clipped at the edge); a return with nothing earned is the quiet variant
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-027.md).
