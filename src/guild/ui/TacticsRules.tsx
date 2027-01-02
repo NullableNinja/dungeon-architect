@@ -15,9 +15,11 @@ const VOCAB: Record<Part, Record<string, string>> = { condition: CONDITIONS, tar
 const PART_NAME: Record<Part, string> = { condition: 'When', target: 'On', action: 'Do' };
 const WHY = { off: 'turned off', condition: 'its condition is not true', cooling: 'its action is cooling down' } as const;
 
-export function TacticsRules({ who, rules, onChange, sample = SAMPLE, preset }: { who: string; rules: TacticRule[]; onChange: (r: TacticRule[], preset?: string) => void; sample?: SampleFight; preset?: string }) {
+/** `presets`: label → the rules it starts (the engine's `presetView(id, role)` for this adventurer, so the editor shows
+ *  what plays); absent: the stand-in list. `fire`: the engine's evaluator (same signature); absent: the stand-in's. */
+export function TacticsRules({ who, rules, onChange, sample = SAMPLE, preset, presets = PRESETS, fire: evaluate = firing }: { who: string; rules: TacticRule[]; onChange: (r: TacticRule[], preset?: string) => void; sample?: SampleFight; preset?: string; presets?: Record<string, () => TacticRule[]>; fire?: typeof firing }) {
   const [open, setOpen] = useState<{ id: string; part: Part } | null>(null);
-  const fire = firing(rules, sample);
+  const fire = evaluate(rules, sample);
   const set = (i: number, patch: Partial<TacticRule>) => onChange(rules.map((r, k) => (k === i ? { ...r, ...patch } : r)));
   const move = (i: number, d: -1 | 1) => { const j = i + d; if (j < 0 || j >= rules.length) return; const next = [...rules]; [next[i], next[j]] = [next[j]!, next[i]!]; onChange(next); };
   const dup = (i: number) => onChange([...rules.slice(0, i + 1), { ...rules[i]!, id: `${rules[i]!.id}-${Date.now().toString(36)}` }, ...rules.slice(i + 1)]);
@@ -25,7 +27,7 @@ export function TacticsRules({ who, rules, onChange, sample = SAMPLE, preset }: 
 
   return <section className="gd-tactics" aria-label={`Tactics: ${who}`} data-tactics>
     <div className="gd-chips" role="radiogroup" aria-label="Start from a preset">
-      {Object.keys(PRESETS).map(p => <button key={p} type="button" role="radio" aria-checked={preset === p} className={`gd-chip${preset === p ? ' is-on' : ''}`} data-preset={p} onClick={() => onChange(PRESETS[p]!(), p)}>{p}</button>)}
+      {Object.keys(presets).map(p => <button key={p} type="button" role="radio" aria-checked={preset === p} className={`gd-chip${preset === p ? ' is-on' : ''}`} data-preset={p} onClick={() => onChange(presets[p]!(), p)}>{p}</button>)}
     </div>
     <ol className="gd-rules">{rules.map((r, i) => {
       const fires = fire.index === i, skip = fire.skipped.find(s => s.index === i);

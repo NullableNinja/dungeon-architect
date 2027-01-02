@@ -45,3 +45,8 @@ Tommy, 1 January 2027: build straight through M1–M8 without incremental playte
 - **L-09 holds:** Blacksmith 70 × 1.10^tier per piece (not 80 × 1.25^level).
 - **L-10 re-ruled:** training follows DA-028's stat tracks; price growth 1.03 per bought upgrade (cycles of about 5 h, 16 h, 44 h at the 20% budget).
 - **L-11 holds:** hiring is a flat fee by rarity; until rarity exists every hire is common and free. No rising hire price.
+
+## Roster pacing (Q2's check, tools/sim/ROSTER_PACING.md)
+
+- **L-12** When the Guild reads the roster, GROTTO.base 3 → 4: starter gear (+~14% atk) otherwise undoes L-02's first-clear profile.
+- **L-13** Gear stats scale with level (perLevel 0.1 → 0.3), so the Blacksmith stays worth its price next to training; re-check the cross-mode guard after.

@@ -17025,3 +17025,57 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s2-022 — S2 (M1 board, Q3's rerun item 7 at 360): the lap-change line never covers the party (only while the crew stands still outside a fight; the camera keeps its measured height free); raid HP bars in a spaced row, never touching; raiders beside the back row
 - Date: 2027-01-02 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-022.md).
 
+
+<!-- change: 20270101-claude-fh-h1-026 -->
+### 20270101-claude-fh-h1-026 — M5 roster prices per the lead's rulings: 1 shared XP per mastery point (L-06a), Blacksmith tier t at 70 × 1.10^t (L-09, tier 1 = 77), training 50 × 1.03^bought (L-10 re-ruled)
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's rulings from Q2's price review. On claude/v1-h1.
+- `HERO_XP_PER_MASTERY` 4 → 1; `BLACKSMITH.levelPrice` is 70 × 1.1^level; `TRAINING.price` is 50 × 1.03^bought.
+- Recruit fees by rarity are kept (L-11), since the rarity system exists and its stat edge is approved. docs/107 is updated.
+- Evidence: tsc 0; src/roster 21 passed (the L-10 test now checks Q2's cumulative 2.4k for 30 upgrades and 8.15k for 60); the cross-mode guard green; full vitest 4963 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-026.md).
+
+<!-- change: 20270101-claude-fh-h1-027 -->
+### 20270101-claude-fh-h1-027 — M5 roster shell API for K1: one action type, `applyRoster` with reasons, `rosterView`, `loadRoster`/`saveRoster`
+- Date: 2027-01-01 UTC. Actor: Claude (H1), the lead's step 4 (recruit, equip, train, evolve). On claude/v1-h1.
+- The new src/roster/shell.ts:
+  - `RosterAction` (12 kinds);
+  - `applyRoster` returns the new state, or the same state and a reason;
+  - `rosterView` (the wallet, hero and monster cards with gear, stats, jobs and evolutions, faction training, the board, the Blacksmith);
+  - `loadRoster`/`saveRoster` on `da:roster:1`.
+- docs/107 describes it.
+- Evidence: tsc 0; src/roster 23 passed, including the new shell.test.ts (3); full vitest 4966 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-027.md).
+
+
+<!-- change: 20270101-claude-fh-s5-019 -->
+### 20270101-claude-fh-s5-019 — S5, M5: roster presentation over H1's engine (UnitCard, Blacksmith with exact stat change and Gold per action, TrainingScreen, EvolutionPicker; RosterActions seam)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). New src/roster/ui only. tsc 0; vitest 4968 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-019.md).
+
+
+<!-- change: 20270101-claude-fh-s2-023 -->
+### 20270101-claude-fh-s2-023 — S2 (M4 Guild a11y): K1's label fix adopted: a formation place's name starts with its visible text ("Knight · Lv 6, front row, place 1")
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-023.md).
+
+
+<!-- change: 20270102-claude-v1-town-103 -->
+### 20270102-claude-v1-town-103 — M6: locked places (closed facade, condition as text) and the journal (DA-056)
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's next steps after 29fff538. `src/world/**` only, plus this entry and the work log. H1's world engine has not landed, so both are placeholder-first on typed stubs (`PlaceState.locked`, `StoryThread`, `stubPlaces('early')`, `stubJournal()`).
+- Locked places draw dark and unlit, with "Opens after your first Defense clear" in place of their line, and open nothing. The header's book (production `ui-handbook` art) opens the journal: open threads, then Closed, each with its place as a plain label and its facts. No links, instructions, ranking or countdown. Dialog with focus to Close; Escape or outside-tap closes and returns focus.
+- Gates: tsc 0; vitest 4955 passed / 0 failed; shift build OK; captures at 320 and 390 in `src/world/shots/`. [Work log](worklogs/claude/20270102-claude-v1-town-103.md).
+
+
+<!-- change: 20270102-claude-v1-q2-109 -->
+### 20270102-claude-v1-q2-109 — Q2: merge claude/fh-shift 6c7f41fdd (roster prices, stat mods, shell API); M5 roster pacing check (tools/sim/rosterPacing.sim.ts, tools/sim/ROSTER_PACING.md)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The merge keeps both sides of the ledger.
+- The new sim builds training, gear and rarity packages on a real roster and applies `statModsOf` through each mode's `…CombatWith` port.
+- Results:
+  - every package stays within 1.5× across modes;
+  - the recruit's starter gear lifts L1 fresh grotto clears from 3/30 to 18/30, so recommend GROTTO.base 4 once the Guild is wired;
+  - gear is weak for its price (flat stats), so recommend level-scaled or percent stats.
+- No shipped value changed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-109.md).
+
+
+<!-- change: 20270102-claude-fh-int-008 -->
+### 20270102-claude-fh-int-008 — Guild views on the engine, world locked places and journal, roster pacing decisions
+- Date: 2027-01-02 UTC. Actor: Claude (lead). S2 ddd4aca42, S7 16c0f5a69, Q2 e7b34bbd1 by path; docs/103 L-12, L-13.
+- Evidence: vitest 323 passed, 4 skipped. [Work log](worklogs/claude/20270102-claude-fh-int-008.md).

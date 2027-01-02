@@ -30,6 +30,9 @@ export interface PlaceState {
   line: string;
   busy: boolean;
   flag?: string;
+  /** Not unlocked yet: the plain condition, shown instead of the line ("Opens after your first Defense clear"). A locked
+   *  place draws its facade closed and opens nothing. From H1's world engine once it lands; never a nudge to go there. */
+  locked?: string;
 }
 
 /** Each place's side of the road (the map alternates, so the road winds) and the production Town art it uses. */
@@ -47,9 +50,18 @@ export const placeMeta = (id: PlaceId): PlaceMeta => PLACES.find(p => p.id === i
 
 const base = (id: PlaceId): PlaceState => { const m = placeMeta(id); return { id, mode: m.mode, name: m.name, line: m.idle, busy: false }; };
 
-/** Stand-in states for building and tests: `busy` gives every place a run in progress (and the Guild its flag). */
-export function stubPlaces(kind: 'idle' | 'busy' = 'busy'): PlaceState[] {
+/** Stand-in states for building and tests: `busy` gives every place a run in progress (and the Guild its flag);
+ *  `early` is a new save's town, with the Guild and the Blacksmith still locked. */
+export function stubPlaces(kind: 'idle' | 'busy' | 'early' = 'busy'): PlaceState[] {
   if (kind === 'idle') return PLACES.map(p => base(p.id));
+  if (kind === 'early') {
+    const early: Partial<Record<PlaceId, Partial<PlaceState>>> = {
+      guild: { locked: 'Opens after your first Expedition' },
+      forge: { locked: 'Opens after your first Defense clear' },
+      gate: { line: 'Shift in progress · lap 1 of 5', busy: true },
+    };
+    return PLACES.map(p => ({ ...base(p.id), ...early[p.id] }));
+  }
   const busy: Record<PlaceId, Partial<PlaceState>> = {
     guild: { line: 'Party back from the grotto', flag: 'Party back' },
     district: { line: 'Revenue 3.2B · 4 businesses open', busy: true },
