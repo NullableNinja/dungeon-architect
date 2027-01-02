@@ -9,6 +9,10 @@ import { formatRevenue } from '../../enterprise/sim/economy';
 import { Regions, regionsArtUrls } from './Regions';
 import { stubQuote, stubRegion } from './stub';
 import { ladderOf, type RegionView } from './types';
+import { RegionsLive } from './RegionsLive';
+import { ENTERPRISE, autoRate, businessIds } from '../../enterprise/sim/economy';
+import { newEnterprise, settle } from '../../enterprise/engine/enterprise';
+import type { Enterprise } from '../../enterprise/engine/types';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -97,5 +101,97 @@ describe('the region screen', () => {
     const urls = regionsArtUrls(stubRegion());
     expect(urls.some(u => u.includes('/town/headoffice-base'))).toBe(true);
     expect(urls.some(u => u.includes('/competitor/logo_slagworks'))).toBe(true);
+  });
+
+  it('a refusal from the engine keeps the sheet open, says why, and spends nothing', () => {
+    const onAcquire = vi.fn(() => 'Need 12.0M more Revenue.');
+    const { el } = screen(stubRegion(), onAcquire);
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-district="boilers"] button')!.click());
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-choice="absorb"]')!.click());
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-sign]')!.click());
+    expect(onAcquire).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('[data-acquire]')).not.toBeNull();
+    expect(el.querySelector('[data-refused]')!.textContent).toBe('Not signed: Need 12.0M more Revenue.');
+  });
+});
+
+describe('embedded (the Enterprise screen\'s Regions tab)', () => {
+  let root: Root | null = null, host: HTMLElement | null = null;
+  afterEach(() => { reactAct(() => root?.unmount()); host?.remove(); root = null; host = null; });
+  const mount = (onAcquire: (id: string, c: 'absorb' | 'brand') => string | void, onSay = vi.fn()) => {
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+    reactAct(() => root!.render(<Regions embedded view={stubRegion()} quoteFor={id => (id === 'boilers' ? stubQuote() : null)} onAcquire={onAcquire} onSay={onSay} />));
+    return { el: host, onSay };
+  };
+
+  it('a section under the host\'s header: no main, no h1, no live region of its own', () => {
+    const { el } = mount(() => {});
+    const rg = el.querySelector('[data-screen="regions"]')!;
+    expect(rg.tagName).toBe('SECTION');
+    expect(rg.getAttribute('aria-label')).toBe('Regions');
+    expect(el.querySelector('main, h1')).toBeNull();
+    expect(el.querySelectorAll('h2').length).toBeGreaterThan(0);
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-district="boilers"] button')!.click());
+    expect(el.querySelector('[aria-live], [role="status"], [aria-modal]')).toBeNull();
+  });
+
+  it('the sheet sits in the flow in place of the map and ladder; Sign tells the host, and focus returns to the district', () => {
+    const { el, onSay } = mount(() => {});
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-district="boilers"] button')!.click());
+    expect(el.querySelector('.rg-sheet-wrap')).toBeNull();
+    expect(el.querySelector('.rg-sheet.is-inline')).not.toBeNull();
+    expect(el.querySelector('.rg-map, .rg-ladder')).toBeNull();
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-choice="brand"]')!.click());
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-sign]')!.click());
+    expect(onSay).toHaveBeenCalledWith('Signed: Boiler Yard, kept as a brand.');
+    expect(el.querySelector('.rg-map')).not.toBeNull();
+    expect(document.activeElement?.closest('[data-district]')?.getAttribute('data-district')).toBe('boilers');
+  });
+
+  it('a refusal goes to the host\'s live line and stays on the sheet', () => {
+    const { el, onSay } = mount(() => 'Already acquired.');
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-district="boilers"] button')!.click());
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-choice="absorb"]')!.click());
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-sign]')!.click());
+    expect(onSay).toHaveBeenCalledWith('Not signed: Already acquired.');
+    expect(el.querySelector('[data-refused]')!.textContent).toBe('Not signed: Already acquired.');
+  });
+});
+
+describe('RegionsLive on the regions engine', () => {
+  let root: Root | null = null, host: HTMLElement | null = null;
+  afterEach(() => { reactAct(() => root?.unmount()); host?.remove(); root = null; host = null; });
+  const T0 = 5_000_000;
+  /** A company whose home street runs supervised at `level` (as H1's engine tests build it). */
+  const strong = (level: number, cash: number): Enterprise => {
+    const s = newEnterprise(T0);
+    return { ...s, econ: { ...s.econ, cash, ops: Object.fromEntries(businessIds().map(id => [id, { level, auto: true, running: true, progress: 0 }])) } };
+  };
+  const r2 = ENTERPRISE.regions[0]!;
+  const passing = (() => { for (let l = 1; l <= ENTERPRISE.maxLevel; l++) if (autoRate(strong(l, 0).econ) >= r2.rival.rate) return l; throw new Error('none'); })();
+
+  it('a new company: every rival district locked at its rating; no offer to make', () => {
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+    reactAct(() => root!.render(<RegionsLive state={newEnterprise(T0)} onState={() => {}} now={() => T0} />));
+    expect(host.querySelectorAll('[data-district] button')).toHaveLength(0);
+    expect(host.querySelector(`[data-district="${r2.id}"]`)!.textContent).toContain(`overtake at ${formatRevenue(r2.rival.rate)}/s`);
+  });
+
+  it('overtaken: the engine\'s quote (its own effects text), and Sign hands the host the acquired company', () => {
+    const s = settle(strong(passing, r2.acquirePrice * 2), T0 + 1000).state;
+    const onState = vi.fn();
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+    reactAct(() => root!.render(<RegionsLive state={s} onState={onState} now={() => T0 + 1000} />));
+    reactAct(() => host!.querySelector<HTMLButtonElement>(`[data-district="${r2.id}"] button`)!.click());
+    const sheet = host.querySelector(`[data-acquire="${r2.id}"]`)!;
+    expect(sheet.textContent).toContain(`Price${formatRevenue(r2.acquirePrice)}`);
+    expect(sheet.querySelector('[data-choice="brand"]')!.textContent).toMatch(/for good/);
+    reactAct(() => sheet.querySelector<HTMLButtonElement>('[data-choice="brand"]')!.click());
+    reactAct(() => sheet.querySelector<HTMLButtonElement>('[data-sign]')!.click());
+    expect(onState).toHaveBeenCalledTimes(1);
+    const next = onState.mock.calls[0]![0] as Enterprise;
+    expect(next.econ.regions?.acquired).toContain(r2.id);
+    expect(next.econ.regions?.kept?.[r2.id]).toBe('brand');
+    expect(host.querySelector('[data-acquire]')).toBeNull();
   });
 });

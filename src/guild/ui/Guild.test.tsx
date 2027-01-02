@@ -77,6 +77,22 @@ describe('return beat', () => {
   });
 });
 
+describe('Q3 Guild pass', () => {
+  it('a recalled party: "Recalled after N floors"', () => {
+    reactAct(() => root.render(<ReturnBeat report={{ ...SAMPLE_RETURN, stop: 'recalled', floorsCleared: 4 }} roster={ROSTER} onDone={() => {}} />));
+    expect(q('[data-stop]').textContent).toBe('Recalled after 4 floors');
+  });
+  it('with the engine\'s reach, the odds lead with how far they get; the clear chance is second', () => {
+    const odds = { clearPct: 0, risk: 'high' as const, returnMin: 10, reach: { floor: 7, of: 10 } };
+    reactAct(() => root.render(<DispatchCard destination={DESTINATIONS[0]!} party={STARTER_PARTY} roster={ROSTER} odds={odds} repeat="once" onRepeat={() => {}} onDispatch={() => {}} />));
+    expect(q('[data-odds] b').textContent).toBe('Likely reaches floor 7 of 10');
+    expect(q('[data-odds] small').textContent).toBe('0% to clear · High risk');
+    expect((q('.gd-odds-bar > i') as HTMLElement).style.width).toBe('70%');
+    reactAct(() => root.render(<DispatchCard destination={DESTINATIONS[0]!} party={STARTER_PARTY} roster={ROSTER} odds={{ ...odds, clearPct: 92, risk: 'low', reach: { floor: 10, of: 10 } }} repeat="once" onRepeat={() => {}} onDispatch={() => {}} />));
+    expect(q('[data-odds] b').textContent).toBe('Likely clears all 10 floors');
+  });
+});
+
 describe('dispatch card', () => {
   const d = DESTINATIONS[0]!;
   it('the route (no invented name), floors, drops, odds, risk, return time and repeat chips; sends a full party', () => {

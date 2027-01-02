@@ -44,3 +44,7 @@ button.ro-slot { cursor: pointer; }
 .ro-branch[data-state='current'] { box-shadow: inset 0 0 0 2px var(--ro-good); }
 .ro-branch[data-state='locked'] { opacity: .85; }
 @media (prefers-reduced-motion: reduce) { .ro-action:active { transform: none; } }
+.ro-action.ro-quiet { background: #fffaf0; color: var(--ro-ink); box-shadow: inset 0 0 0 1px var(--ro-edge); }
+.ro-action.ro-quiet:active { transform: none; }
+.ro-more summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: 800 .85rem/1 Inter, system-ui, sans-serif; color: var(--ro-ink2); }
+.ro-more summary:focus-visible { outline: 3px solid var(--ro-gold); outline-offset: 2px; }

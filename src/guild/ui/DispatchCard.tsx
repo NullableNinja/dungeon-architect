@@ -33,9 +33,11 @@ export function DispatchCard({ destination: d, party, roster, odds, repeat, onRe
     </header>
     <ul className="gd-drops" aria-label="Likely drops">{d.drops.map(x => <li key={x}>{dropText(x)}</li>)}</ul>
     <div className="gd-going" role="group" aria-label={`Party: ${ids.length} of 4`}>{ids.map(id => <Puppet key={id} a={by.get(id)!} />)}{Array.from({ length: 4 - ids.length }, (_, i) => <span key={i} className="gd-going-empty" aria-hidden="true" />)}</div>
-    <div className={`gd-odds is-${odds.risk}`} data-odds={odds.clearPct}>
-      <span className="gd-odds-bar" aria-hidden="true"><i style={{ width: `${odds.clearPct}%` }} /></span>
-      <p><b>{odds.clearPct}% to clear</b> · {RISK[odds.risk]}</p>
+    <div className={`gd-odds is-${odds.risk}`} data-odds={odds.clearPct} data-reach={odds.reach ? `${odds.reach.floor}/${odds.reach.of}` : undefined}>
+      {/* Q3 (Guild pass): how far they likely get leads; the clear chance is second (a first sortie isn't "0%, hopeless"). */}
+      <span className="gd-odds-bar" aria-hidden="true"><i style={{ width: `${odds.reach ? Math.round((odds.reach.floor / Math.max(1, odds.reach.of)) * 100) : odds.clearPct}%` }} /></span>
+      {odds.reach ? <p><b>{odds.reach.floor >= odds.reach.of ? `Likely clears all ${odds.reach.of} floors` : `Likely reaches floor ${odds.reach.floor} of ${odds.reach.of}`}</b><br /><small>{odds.clearPct}% to clear · {RISK[odds.risk]}</small></p>
+        : <p><b>{odds.clearPct}% to clear</b> · {RISK[odds.risk]}</p>}
     </div>
     <p className="gd-return" data-return={odds.returnMin}>Back in <b>{returnText(odds.returnMin)}</b></p>
     <div className="gd-chips" role="radiogroup" aria-label="Repeat">
