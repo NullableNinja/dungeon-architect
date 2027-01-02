@@ -17452,3 +17452,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - `Q2_RATES=1` prints the rates.
 - Tests: src/enterprise, regions, roster, guild, shift, expedition and the guard all pass.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-121.md).
+
+<!-- change: 20270102-claude-v1-q2-122 -->
+### 20270102-claude-v1-q2-122 — Q2: M7 cap for runs 9–16 at 40 min (docs/103 L-17 as recorded), with ≥ 2 min margin asserted at both ends
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- regions.test.ts: runs 9–16 at 18–40 min.
+- The margin report asserts at least 2 min to the floor and to the 40-min cap.
+- Today's margins:
+  - absorb: floor 2, cap 6, 90-min cap 17, slack 1.2;
+  - brand: floor 2, cap 9, 90-min cap 17, slack 5.6.
+- 10 of 10 pass.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-122.md).
