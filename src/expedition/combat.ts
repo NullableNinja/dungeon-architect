@@ -27,6 +27,7 @@ import type { BattleSkillId, ClassId, MonsterId, MonsterInstance, Stats } from '
 import { JOBS, MASTERY, TRIP, ULTIMATES } from './engine/content';
 import { applyStatMods, type ModsOf, type StatMods } from '../roster/api';
 import { GIFTS, effectsOf, tripValue } from './engine/gifts';
+import { StatusTracker } from '../combat/carry';
 import type { Foe, TravelerState, TripCombatPort, TripFightOutcome } from './engine/types';
 
 /** The adapter's tunables (M2 balance; the sim in src/expedition/sim reads them). */
@@ -129,8 +130,8 @@ const MAX_STRETCHES = 6;
  * H1 fh-h1-014 (docs/103 M2 §3): the fight, with the job's ultimate. Production `simulateBattle` runs the fight; when
  * the traveler's energy reaches 100 (after the action that filled it, or at the start if it came in full) the adapter
  * stops the stream there, strikes (ULTIMATES: one foe or all, a heal, a shield), sets energy to 0 and runs the rest as a
- * new production battle from everyone's current HP (seed `${seed}:u${n}`). Across a cut, statuses, shields and skill
- * cadences start afresh (the ultimate's shield is the next stretch's `shieldStart`); the ambush and the gifts' start
+ * new production battle from everyone's current HP (seed `${seed}:u${n}`). M8: the statuses each unit still has carry
+ * into the next stretch (src/combat/carry.ts); shields and skill cadences start afresh (the ultimate's shield is the next stretch's `shieldStart`); the ambush and the gifts' start
  * shield are the first stretch's only. One `start` and one `end` event; event `i` renumbered in order.
  */
 export const expeditionCombat: { fight: (...a: Parameters<TripCombatPort['fight']>) => TripFight } = { fight: (...a) => expeditionFight(undefined, ...a) };
@@ -146,11 +147,15 @@ function expeditionFight(modsOf: ModsOf | undefined, ...[traveler, foes, seed, g
     let revivesLeft = baseMods.reviveCharges, revivesUsed = 0, actions = 0, shieldNext = 0;
     let units: BattleResult['units'] = [];
     const events: TripStageEvent[] = [];
+    // M8: the statuses each unit has now, read from the events kept (carried across a cut into the next stretch).
+    const live = new StatusTracker();
+    const keep = (e: TripStageEvent) => { events.push(e); live.push(e); };
     let energy: number[] = [];
     let winner: 'crew' | 'enemy' = 'enemy', finalHp = traveler.hp;
     for (let n = 0; n < MAX_STRETCHES; n++) {
       const mods: BattleMods = n === 0 ? baseMods : { ...baseMods, ambush: false, shieldStart: shieldNext, reviveCharges: revivesLeft };
-      const battle = simulateBattle({ crew: [{ ...me, hp: hp[0]! }], enemies: enemies.map((e, k) => ({ ...e, hp: hp[k + 1]! })), seed: n === 0 ? seed : `${seed}:u${n}`, mods });
+      const carried = (c: Combatant) => { const s = live.statusesOf(c.id); return s ? { statuses: s } : {}; };
+      const battle = simulateBattle({ crew: [{ ...me, hp: hp[0]!, ...carried(me) }], enemies: enemies.map((e, k) => ({ ...e, hp: hp[k + 1]!, ...carried(e) })), seed: n === 0 ? seed : `${seed}:u${n}`, mods });
       if (n === 0) { units = battle.units; energy = units.map((_, k) => (k === 0 ? Math.min(100, traveler.energy + tripValue(gifts, 'startEnergy')) : 0)); }
       const canCut = !!ult && n < MAX_STRETCHES - 1;
       let armed = canCut && energy[0]! >= 100, cut = false;
@@ -161,7 +166,7 @@ function expeditionFight(modsOf: ModsOf | undefined, ...[traveler, foes, seed, g
         else if (e.kind === 'action') actions++;
         if (e.kind === 'heal' && e.special === 'revive' && e.target === me.id) { energy[0] = 0; revivesUsed++; revivesLeft = Math.max(0, revivesLeft - 1); }
         const g = giftTag(e, gifts);
-        events.push({ ...e, energy: [...energy], ...(g ? { gift: g } : {}) });
+        keep({ ...e, energy: [...energy], ...(g ? { gift: g } : {}) });
         if (canCut && energy[0]! >= 100 && e.kind !== 'end') armed = true;
       }
       if (!cut) { winner = battle.winner; finalHp = battle.finalHp[me.id] ?? 0; break; }
@@ -171,7 +176,7 @@ function expeditionFight(modsOf: ModsOf | undefined, ...[traveler, foes, seed, g
       const tag = (text: string) => ({ id: ult!.id, text: `${ult!.name} ${text}` });
       let first = true;
       const push = (e: Omit<TripStageEvent, 'i' | 'hp' | 'energy'>) => {
-        events.push({ i: 0, ...e, hp: [...hp], energy: [...energy], ...(first ? { ultimate: { job: traveler.job, name: ult!.name, text: e.gift?.text ?? ult!.name } } : {}) } as TripStageEvent);
+        keep({ i: 0, ...e, hp: [...hp], energy: [...energy], ...(first ? { ultimate: { job: traveler.job, name: ult!.name, text: e.gift?.text ?? ult!.name } } : {}) } as TripStageEvent);
         first = false;
       };
       const alive = units.map((u, k) => k).filter(k => units[k]!.side === 'enemy' && hp[k]! > 0);

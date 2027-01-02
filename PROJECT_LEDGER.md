@@ -17450,3 +17450,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - src/enterprise/sim/engine-pacing.test.ts is taken by path from claude/v1-q2 eaa553624.
 - Evidence: tsc 0; src/enterprise, src/regions and the cross-mode guard 84 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-035.md).
 
+
+<!-- change: 20270102-claude-fh-h1-036 -->
+### 20270102-claude-fh-h1-036 — M8: statuses carry across the Guild's and Expedition's combat cuts (read from production's events, passed in as production's carried-in statuses); tactics see them and a cleanse clears them
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M8 item 1. On claude/v1-h1, with claude/fh-shift merged.
+- New: src/combat/carry.ts, carry.test.ts and carry-adapters.test.ts. Changed: src/guild/combat.ts and src/expedition/combat.ts. docs/100 and docs/106 are updated. Production (src/v04) is unchanged.
+- Evidence: tsc 0; vitest 5110 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-036.md).
+

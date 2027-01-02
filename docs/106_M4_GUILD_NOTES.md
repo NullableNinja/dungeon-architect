@@ -32,7 +32,7 @@ Scope: DA-041, 042, 044, 046 and 064, plus DA register §7.3–7.6 and GAMEPLAY 
   - Production plays each hero's basic action.
   - After each hero action, the evaluator scans that hero's rules. An ability stops the production stream there, is performed by the adapter, and the fight resumes from everyone's HP.
   - The abilities: revive at 30%, Greater Heal for 35%, Group Heal for 18%, cleanse, guard and blessing shields, execute below 20%, and the ultimate.
-  - Statuses reset at each cut. That's the M2 caveat, and cleanse has no status to remove yet.
+  - Since M8 (fh-h1-036), statuses carry across each cut: src/combat/carry.ts reads them from production's events, and they arrive with the unit in the next stretch, re-armed at full length. Tactics see them (`allyHasStatus`), and a cleanse clears its target. The preset and S2's vocabulary still name only `ink_blot`, which nothing applies. A vocabulary entry for a production status (poison, burn, bleed, shock, freeze) would let the presets' cleanse fire; that's for S2 and the lead.
 
 ## Sim (`npm run sim:guild`, 50 Guild seeds, `once`)
 
@@ -80,7 +80,7 @@ Scope: DA-041, 042, 044, 046 and 064, plus DA register §7.3–7.6 and GAMEPLAY 
 
 ## Open
 
-- Statuses across cuts, so cleanse means something.
+- ~~Statuses across cuts, so cleanse means something.~~ Done in M8 (fh-h1-036).
 - Recruitment, gear and the shared roster (M5).
 - XP pacing.
 - The checkpoint interval (10 is experimental).
