@@ -37,7 +37,7 @@ describe('party formation', () => {
   });
   it('every place is a named button; the bench lists only who is not placed', () => {
     draw(STARTER_PARTY);
-    expect(q('[data-place="front-0"]').getAttribute('aria-label')).toBe('Front row, place 1: Knight, level 6');
+    expect(q('[data-place="front-0"]').getAttribute('aria-label')).toBe('Knight · Lv 6, front row, place 1'); // K1 axe: the name starts with the visible text
     expect([...host.querySelectorAll<HTMLElement>('[data-adventurer]')].map(e => e.dataset.adventurer)).toEqual(['a4', 'a5']);
   });
 });

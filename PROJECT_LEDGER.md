@@ -16875,3 +16875,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-k1-019 -->
 ### 20270101-claude-fh-k1-019 — speed cycles 1→2→4 in every mode (S5's 4× stage); fh-shift 5d0a4795 merged
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `nextSpeed` in play.ts for Defense and the Expedition, a saved 4× kept; K1's fh-k1-018 files kept over the merge's older copies. e2e 68/68. [Work log](worklogs/claude/20270101-claude-fh-k1-019.md).
+
+<!-- change: 20270102-claude-fh-k1-020 -->
+### 20270102-claude-fh-k1-020 — M4 Guild shell: picker card, home (formation, tactics, dispatch), away (next floor, watch, recall), the return beat
+- Date: 2027-01-02 UTC. Actor: Claude (K1). `src/shift/ui/guild/` over H1's engine and views bridge with S2's views and S5's GuildBattle (memoised; a flake fixed); starting party by rowFit; S2's formation place names fixed for axe; art list adds the Guild; `guild.shift.mjs` at 320/360/390/430. e2e 80/80. [Work log](worklogs/claude/20270102-claude-fh-k1-020.md).

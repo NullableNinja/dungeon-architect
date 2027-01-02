@@ -1,7 +1,7 @@
 /**
- * K1, M2/M3: the isolated app's root. A temporary mode picker on the home screen (Defense / Expedition / Enterprise), to be
+ * K1, M2/M3: the isolated app's root. A temporary mode picker on the home screen (Defense / Expedition / Enterprise / Guild), to be
  * replaced by the M6 world map. The chosen mode is remembered, so a reload returns to it (and each mode resumes its own
- * save); "Modes" on either prep screen comes back here. `?mode=defense|expedition|enterprise` opens a mode directly, and the
+ * save); "Modes" on either prep screen comes back here. `?mode=defense|expedition|enterprise|guild` opens a mode directly, and the
  * dev-only Test Lab (`?lab`) is the Defense shift's.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -12,11 +12,13 @@ import { loadTrip } from './expedition/store';
 import { EnterpriseApp } from './enterprise/EnterpriseApp';
 import { peekEnterprise } from './enterprise/store';
 import { revenue } from '../../enterprise/ui';
+import { GuildApp } from './guild/GuildApp';
+import { peekGuild } from './guild/store';
 
-export type Mode = 'defense' | 'expedition' | 'enterprise';
+export type Mode = 'defense' | 'expedition' | 'enterprise' | 'guild';
 export const MODE_KEY = 'da:shift:mode:1';
 const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-const isMode = (x: unknown): x is Mode => x === 'defense' || x === 'expedition' || x === 'enterprise';
+const isMode = (x: unknown): x is Mode => x === 'defense' || x === 'expedition' || x === 'enterprise' || x === 'guild';
 
 function initialMode(): Mode | null {
   if (typeof location === 'undefined') return null;
@@ -33,6 +35,7 @@ export function Root() {
   if (mode === 'defense') return <App onHome={() => choose(null)} />;
   if (mode === 'expedition') return <ExpeditionApp onHome={() => choose(null)} />;
   if (mode === 'enterprise') return <EnterpriseApp onHome={() => choose(null)} />;
+  if (mode === 'guild') return <GuildApp onHome={() => choose(null)} />;
   return <ModePicker onPick={choose} />;
 }
 
@@ -40,7 +43,7 @@ export function Root() {
 function ModePicker({ onPick }: { onPick: (m: Mode) => void }) {
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
-  const shift = loadShift(kv), trip = loadTrip(kv), company = peekEnterprise(kv);
+  const shift = loadShift(kv), trip = loadTrip(kv), company = peekEnterprise(kv), guild = peekGuild(kv);
   return <main className="sh-app sh-prep mode-picker" data-screen="modes">
     <header className="sh-top"><b>Choose a mode</b></header>
     <ul className="sh-picks">
@@ -50,6 +53,8 @@ function ModePicker({ onPick }: { onPick: (m: Mode) => void }) {
         <b>Hero Expedition</b><span>{trip && trip.phase.t !== 'report' ? `Trip in progress · day ${Math.max(1, trip.day)} of ${trip.days}` : 'Send one traveler down the road for thirty days.'}</span></button></li>
       <li><button type="button" className="sh-card" data-mode-pick="enterprise" onClick={() => onPick('enterprise')}>
         <b>Dungeon Enterprise</b><span>{company ? `${revenue(company.econ.cash)} · ${Object.values(company.econ.ops).filter(o => o.level > 0).length} businesses open` : 'Open businesses, hire supervisors, bring in investors.'}</span></button></li>
+      <li><button type="button" className="sh-card" data-mode-pick="guild" onClick={() => onPick('guild')}>
+        <b>Adventurer's Guild</b><span>{guild?.sortie ? `Party away · floor ${guild.sortie.floor}` : guild ? `Party at the Guild · ${guild.gold} Gold` : 'Form a party of four, set their tactics, send them down.'}</span></button></li>
     </ul>
   </main>;
 }
