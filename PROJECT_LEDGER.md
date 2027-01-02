@@ -17773,3 +17773,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-032 — L-18 wired: busy heroes shown away in Expedition prep and the Guild formation; trips and sorties refused with the engine's reasons
 - Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's L-18 over H1's busyOf, tripStartBlock and guildDispatchBlock and S2's `busy` prop. Prep shows "On a Guild sortie · back in N min" with Set out disabled; the Guild names a member away on an Expedition and refuses Send; new `busy.shift.mjs`. e2e 104/104. [Work log](worklogs/claude/20270102-claude-fh-k1-032.md).
 
+
+<!-- change: 20270102-claude-fh-h1-042 -->
+### 20270102-claude-fh-h1-042 — The map says "Saved by a newer version · update to keep playing" for a place whose save is from a newer build (from `newerSaves`; the place stays open, and the mode opens read-only)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's answer to K1. On claude/v1-h1, with claude/fh-shift merged (identical duplicate 036–038 ledger blocks removed).
+- Changed: src/world/engine/world.ts and world.test.ts, src/saves/guard.ts and guard.test.ts. One line of S7's src/world/ui/WorldMap.test.tsx: its "corrupt" sample is now junk, not a newer version.
+- Evidence: tsc 0; vitest 5212 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-042.md).
+

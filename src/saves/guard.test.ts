@@ -33,7 +33,8 @@ const WRITES: Record<string, () => string> = {
 const newer = (key: string) => JSON.stringify({ ...JSON.parse(WRITES[key]!()), v: SAVE_VERSIONS[key]! + 1, fromTheFuture: true });
 
 describe('a newer build\'s save is never overwritten', () => {
-  it('the eight keys and their versions', () => {
+  it('the eight keys and their versions (the world key matches the world\'s own)', () => {
+    expect(Object.keys(SAVE_VERSIONS)).toContain(WORLD_KEY);
     expect(Object.keys(SAVE_VERSIONS).sort()).toEqual(Object.keys(WRITES).sort());
     for (const [k, v] of Object.entries(SAVE_VERSIONS)) expect(JSON.parse(WRITES[k]!()).v, k).toBe(v);
   });

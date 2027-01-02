@@ -16,6 +16,7 @@ import { ENTERPRISE_KEY, readEnterprise } from '../../enterprise/engine/save';
 import { formatRevenue } from '../../enterprise/sim/economy';
 import { ROSTER_KEY, readRoster } from '../../roster/engine/save';
 import { PLACES, THREADS, UNLOCKS, type Condition, type PlaceId, type WorldMode } from './content';
+import { newerSaves } from '../../saves/guard';
 
 export interface Reader { getItem(k: string): string | null }
 export interface WorldFacts {
@@ -25,9 +26,13 @@ export interface WorldFacts {
     away: { floor: number; backAt?: number; homeAt?: number } | null; returned: boolean };
   enterprise: { exists: boolean; open: number; restarts: number; revenue: number };
   roster: { exists: boolean; heroLevel: number; /** L-18: the highest level of any unit, hero or monster (optional for facts built by hand: the hero level). */ unitLevel?: number; heroes: number; monsters: number };
+  /** Places whose save is from a newer build (the lead: a fact on the map; the mode opens read-only). */
+  newer?: PlaceId[];
   /** The game time the facts were read at, when the shell gave one (for "back in N min"). */
   now?: number;
 }
+/** Each place's saves (a newer build's save in any of them marks the place). */
+const PLACE_KEYS: Record<PlaceId, string[]> = { gate: [SHIFT_KEY, PROFILE_KEY], road: [TRIP_KEY, EXPEDITION_PROFILE_KEY], guild: [GUILD_KEY], district: [ENTERPRISE_KEY], forge: [ROSTER_KEY] };
 const safe = <T>(f: () => T): T | null => { try { return f() ?? null; } catch { return null; } };
 
 function guildAway(g: GuildState, opts: { now?: number; guildPort?: GuildCombatPort }): NonNullable<WorldFacts['guild']['away']> {
@@ -53,6 +58,7 @@ export function readFacts(kv: Reader, opts: { now?: number; guildPort?: GuildCom
     enterprise: { exists: !!ent, open: ent ? Object.values(ent.econ.ops).filter(o => o.level > 0).length : 0, restarts: ent?.econ.restarts ?? 0, revenue: ent?.econ.cash ?? 0 },
     roster: { exists: !!roster, heroLevel: roster ? Math.max(1, ...roster.heroes.map(h => h.level)) : 1, unitLevel: roster ? Math.max(1, ...roster.heroes.map(h => h.level), ...roster.monsters.map(m => m.level)) : 1, heroes: roster?.heroes.length ?? 0, monsters: roster?.monsters.length ?? 0 },
     ...(opts.now !== undefined ? { now: opts.now } : {}),
+    ...(() => { const keys = safe(() => newerSaves(kv)) ?? [], newer = PLACES.map(p => p.id).filter(id => PLACE_KEYS[id].some(k => keys.includes(k))); return newer.length ? { newer } : {}; })(),
   };
 }
 
@@ -83,22 +89,25 @@ export function holds(c: Condition, f: WorldFacts, w: WorldState = newWorld()): 
   }
 }
 
-const MODE_OF: Record<PlaceId, Exclude<keyof WorldFacts, 'now'>> = { gate: 'defense', road: 'expedition', district: 'enterprise', guild: 'guild', forge: 'roster' };
-/** Each place: open, or locked with the reason. A place whose mode already has a save is always open. */
+const MODE_OF: Record<PlaceId, Exclude<keyof WorldFacts, 'now' | 'newer'>> = { gate: 'defense', road: 'expedition', district: 'enterprise', guild: 'guild', forge: 'roster' };
+/** Each place: open, or locked with the reason. A place whose mode already has a save (a newer build's too) is always open. */
 export function unlocksOf(f: WorldFacts): Record<PlaceId, { open: boolean; why?: string }> {
   const out = {} as Record<PlaceId, { open: boolean; why?: string }>;
   for (const p of PLACES) {
-    const u = UNLOCKS[p.id], open = f[MODE_OF[p.id]].exists || holds(u.when, f);
+    const u = UNLOCKS[p.id], open = f[MODE_OF[p.id]].exists || !!f.newer?.includes(p.id) || holds(u.when, f);
     out[p.id] = open ? { open } : { open, why: u.why };
   }
   return out;
 }
 
 /** S7's place state (src/world/ui/places.ts), plus `locked` (the reason) when a place isn't open yet. */
+/** The lead's line for a place whose save is from a newer build. */
+export const NEWER_LINE = 'Saved by a newer version · update to keep playing';
 export interface PlaceState { id: PlaceId; mode: WorldMode; name: string; line: string; busy: boolean; flag?: string; locked?: string }
 export function placesOf(f: WorldFacts, u = unlocksOf(f)): PlaceState[] {
   return PLACES.map(p => {
     const s: PlaceState = { id: p.id, mode: p.mode, name: p.name, line: p.idle, busy: false, ...(u[p.id].open ? {} : { locked: u[p.id].why! }) };
+    if (f.newer?.includes(p.id)) return { ...s, line: NEWER_LINE };
     switch (p.id) {
       case 'gate':
         if (f.defense.inProgress) return { ...s, busy: true, line: `Shift in progress · lap ${f.defense.inProgress.lap} of ${f.defense.inProgress.laps}` };

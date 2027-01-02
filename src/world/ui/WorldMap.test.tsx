@@ -55,7 +55,7 @@ describe('the places read each mode save without changing it', () => {
 
   it('a corrupt save reads as the resting line, never an error', () => {
     const kv = memory();
-    kv.setItem(GUILD_KEY, '{not json'); kv.setItem(ROSTER_KEY, '{"v":9}');
+    kv.setItem(GUILD_KEY, '{not json'); kv.setItem(ROSTER_KEY, '{"v":"x"}'); // junk (a numeric newer v is a newer build's save: fh-h1-042)
     const by = Object.fromEntries(readPlaces(kv).map(p => [p.id, p]));
     expect(by.guild!.line).toBe('Party at the hall');
     expect(by.forge!.line).toBe('Roster and gear');
