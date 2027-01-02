@@ -30,6 +30,23 @@ export interface BusinessDef {
   partner: string;
 }
 
+/**
+ * M7 (the lead 2027-01-02): a region is a new district with its own businesses at a higher price tier. It opens when the
+ * company's Revenue per second overtakes the region's rival; acquiring the rival (Revenue, the player's confirm) adds the
+ * rival's own businesses to the company. Rules and numbers are Q2's proposal for H1's src/regions.
+ */
+export interface RegionDef {
+  id: string;
+  /** The region's rival: overtaken when the company's Revenue per second (every business running) reaches `rate`. */
+  rival: { id: string; rate: Revenue };
+  /** Revenue to acquire the rival once overtaken. */
+  acquirePrice: Revenue;
+  /** The district's businesses (open left to right once the region is open). */
+  businesses: BusinessDef[];
+  /** The rival's businesses, added (level 1, supervised) when it is acquired. */
+  rivalBusinesses: BusinessDef[];
+}
+
 /** The recommended constants (Q2's proposal; H1 builds on these). Mutable so a study can trial values and restore them. */
 export const ENTERPRISE = {
   /** Revenue at the start of every run (first run and after each restart). */
@@ -80,6 +97,14 @@ export const ENTERPRISE = {
    * 2 keeps runs above ~20 min through run 8 with 12 businesses (the lead, 2027-01-01), until M7's regions.
    */
   offerScale: 2,
+  /** M7 regions, in the order they open. Empty = M3 alone. */
+  regions: [] as RegionDef[],
+  /**
+   * What an investor restart keeps of the regions: 'open' keeps each opened region (its businesses start over at level 0,
+   * like the home street) and each acquired rival's businesses (level 1, supervised); 'none' keeps nothing (re-overtake
+   * every run). Acquisitions are kept either way.
+   */
+  regionsKeep: 'open' as 'open' | 'none',
 };
 
 /**
@@ -106,18 +131,62 @@ export interface EnterpriseState {
   /** Seconds of simulated time this run, and in all runs. */
   runSeconds: number; totalSeconds: number;
   ops: Record<string, BusinessState>;
+  /** M7: regions opened (this run, or kept) and rivals acquired (for good). Absent = none. */
+  regions?: { open: string[]; acquired: string[] };
 }
 
-const defs = () => ENTERPRISE.businesses;
-export const businessIds = (): string[] => defs().map(b => b.id);
+const regionDefs = () => ENTERPRISE.regions.flatMap(r => [...r.businesses, ...r.rivalBusinesses]);
+const defs = () => [...ENTERPRISE.businesses, ...regionDefs()];
+/** The home district's businesses; with a state, every business that state has (home, opened regions, acquired rivals). */
+export const businessIds = (s?: Pick<EnterpriseState, 'ops'>): string[] => (s ? defs().map(b => b.id).filter(id => id in s.ops) : ENTERPRISE.businesses.map(b => b.id));
+/** The region a business belongs to (undefined for the home district). */
+export const regionOf = (id: string): RegionDef | undefined => ENTERPRISE.regions.find(r => r.businesses.some(b => b.id === id) || r.rivalBusinesses.some(b => b.id === id));
 export const def = (id: string): BusinessDef => { const d = defs().find(b => b.id === id); if (!d) throw new Error(`No business ${id}.`); return d; };
 
 /** A new company or a restarted one: the first business open at level 1, nothing automated. */
-export function freshEnterprise(keep?: Pick<EnterpriseState, 'investors' | 'restarts' | 'lifetime' | 'totalSeconds'>): EnterpriseState {
+export function freshEnterprise(keep?: Pick<EnterpriseState, 'investors' | 'restarts' | 'lifetime' | 'totalSeconds'> & Pick<Partial<EnterpriseState>, 'regions'>): EnterpriseState {
   const ops: Record<string, BusinessState> = {};
-  defs().forEach((b, i) => { ops[b.id] = { level: i === 0 ? 1 : 0, auto: false, running: false, progress: 0 }; });
-  return { cash: ENTERPRISE.openingCash, earned: 0, lifetime: keep?.lifetime ?? 0, investors: keep?.investors ?? 0,
+  ENTERPRISE.businesses.forEach((b, i) => { ops[b.id] = { level: i === 0 ? 1 : 0, auto: false, running: false, progress: 0 }; });
+  const s: EnterpriseState = { cash: ENTERPRISE.openingCash, earned: 0, lifetime: keep?.lifetime ?? 0, investors: keep?.investors ?? 0,
     restarts: keep?.restarts ?? 0, runSeconds: 0, totalSeconds: keep?.totalSeconds ?? 0, ops };
+  if (!keep?.regions) return s;
+  const acquired = [...keep.regions.acquired], open = ENTERPRISE.regionsKeep === 'open' ? [...keep.regions.open] : [...acquired];
+  for (const r of ENTERPRISE.regions) {
+    if (open.includes(r.id)) for (const b of r.businesses) ops[b.id] = { level: 0, auto: false, running: false, progress: 0 };
+    if (acquired.includes(r.id)) for (const b of r.rivalBusinesses) ops[b.id] = { level: 1, auto: true, running: true, progress: 0 };
+  }
+  return { ...s, regions: { open, acquired } };
+}
+
+/** Revenue per second with every business running (what a rival is measured against). */
+export const companyRate = (s: EnterpriseState) => businessIds(s).reduce((t, id) => t + runRate(s, id), 0);
+/** The next region not yet open, in order. */
+export const nextRegion = (s: EnterpriseState): RegionDef | undefined => ENTERPRISE.regions.find(r => !(s.regions?.open ?? []).includes(r.id));
+/**
+ * Overtake: open every region whose rival the company has passed (checked in order; the engine calls it when it
+ * settles). Its businesses join at level 0. Returns the same state when nothing opens.
+ */
+export function overtake(s0: EnterpriseState): EnterpriseState {
+  let s = s0;
+  for (let r = nextRegion(s); r && companyRate(s) >= r.rival.rate; r = nextRegion(s)) {
+    const ops = { ...s.ops };
+    for (const b of r.businesses) if (!ops[b.id]) ops[b.id] = { level: 0, auto: false, running: false, progress: 0 };
+    s = { ...s, ops, regions: { open: [...(s.regions?.open ?? []), r.id], acquired: [...(s.regions?.acquired ?? [])] } };
+  }
+  return s;
+}
+/** Acquire a region's rival (the player's confirm): Revenue; its businesses join at level 1, supervised. */
+export function acquireRival(s0: EnterpriseState, regionId: string): Result {
+  const r = ENTERPRISE.regions.find(x => x.id === regionId);
+  if (!r) return { ok: false, reason: 'No such region.' };
+  if (!(s0.regions?.open ?? []).includes(r.id)) return { ok: false, reason: 'Overtake this rival first.' };
+  if ((s0.regions?.acquired ?? []).includes(r.id)) return { ok: false, reason: 'Already acquired.' };
+  if (s0.cash < r.acquirePrice) return { ok: false, reason: `Need ${formatRevenue(r.acquirePrice - s0.cash)} more Revenue.` };
+  const s = clone(s0);
+  s.cash -= r.acquirePrice;
+  for (const b of r.rivalBusinesses) s.ops[b.id] = { level: 1, auto: true, running: true, progress: 0 };
+  s.regions = { open: [...(s0.regions?.open ?? [])], acquired: [...(s0.regions?.acquired ?? []), r.id] };
+  return { ok: true, state: s };
 }
 
 /** All profits × this: 1 + investors × investorPct%. */
@@ -136,7 +205,7 @@ export function batchPay(s: EnterpriseState, id: string, level = s.ops[id]!.leve
 /** Revenue per second while the business runs without a break. */
 export const runRate = (s: EnterpriseState, id: string, level = s.ops[id]!.level) => (level > 0 ? batchPay(s, id, level) / cycleAt(id, level) : 0);
 /** Revenue per second from supervised businesses (what accrues with no taps and offline). */
-export const autoRate = (s: EnterpriseState) => businessIds().reduce((t, id) => t + (s.ops[id]!.auto ? runRate(s, id) : 0), 0);
+export const autoRate = (s: EnterpriseState) => businessIds(s).reduce((t, id) => t + (s.ops[id]!.auto ? runRate(s, id) : 0), 0);
 
 /** Price of levels from → to (to > from ≥ 0). Level 0 → 1 is the base price (opening). Closed-form geometric sum. */
 export function levelsPrice(id: string, from: number, to: number): number {
@@ -157,7 +226,7 @@ export function maxAffordable(s: EnterpriseState, id: string, cash = s.cash): { 
 }
 
 export type Result = { ok: true; state: EnterpriseState } | { ok: false; reason: string };
-const clone = (s: EnterpriseState): EnterpriseState => ({ ...s, ops: Object.fromEntries(Object.entries(s.ops).map(([k, v]) => [k, { ...v }])) });
+const clone = (s: EnterpriseState): EnterpriseState => ({ ...s, ops: Object.fromEntries(Object.entries(s.ops).map(([k, v]) => [k, { ...v }])), ...(s.regions ? { regions: { open: [...s.regions.open], acquired: [...s.regions.acquired] } } : {}) });
 
 /** Buy `n` levels (opening counts as the first). Pure: returns a new state. */
 export function buyLevels(s0: EnterpriseState, id: string, n: number): Result {
@@ -200,7 +269,7 @@ export function advance(s0: EnterpriseState, seconds: number): { state: Enterpri
   if (!(seconds > 0)) return { state: s0, earned: 0 };
   const s = clone(s0);
   let earned = 0;
-  for (const id of businessIds()) {
+  for (const id of businessIds(s)) {
     const o = s.ops[id]!;
     if (!o.running || o.level <= 0) continue;
     const c = cycleAt(id, o.level), p = o.progress + seconds / c;
@@ -239,7 +308,7 @@ export function investorOffer(s: EnterpriseState): { total: number; gain: number
 export function restartWithInvestors(s: EnterpriseState): Result {
   const { gain } = investorOffer(s);
   if (gain <= 0) return { ok: false, reason: 'No new investors yet.' };
-  return { ok: true, state: freshEnterprise({ investors: s.investors + gain, restarts: s.restarts + 1, lifetime: s.lifetime, totalSeconds: s.totalSeconds }) };
+  return { ok: true, state: freshEnterprise({ investors: s.investors + gain, restarts: s.restarts + 1, lifetime: s.lifetime, totalSeconds: s.totalSeconds, ...(s.regions ? { regions: s.regions } : {}) }) };
 }
 
 /** The one Revenue formatter (K, M, B, T, Qa, …): every Revenue display goes through here (a big-number type drops in here). */

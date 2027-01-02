@@ -10,6 +10,7 @@
 import {
   ENTERPRISE, advance, batchPay, businessIds, cycleAt, def, freshEnterprise, hireSupervisor, investorOffer, levelsPrice,
   restartWithInvestors, runRate, startBatch, buyLevels, type EnterpriseState, type Result,
+  ENTERPRISE as E, acquireRival, overtake, regionOf,
 } from './economy';
 
 /**
@@ -21,9 +22,13 @@ export interface Driver {
   buyOne(s: EnterpriseState, id: string): Result;
   hire(s: EnterpriseState, id: string): Result;
   advance(s: EnterpriseState, seconds: number): EnterpriseState;
+  /** M7 (optional: an engine without regions leaves them out). */
+  overtake?(s: EnterpriseState): EnterpriseState;
+  acquire?(s: EnterpriseState, regionId: string): Result;
 }
 export const ECONOMY: Driver = {
   tap: startBatch, buyOne: (s, id) => buyLevels(s, id, 1), hire: hireSupervisor, advance: (s, seconds) => advance(s, seconds).state,
+  overtake, acquire: acquireRival,
 };
 
 export interface PlayerStyle {
@@ -43,16 +48,16 @@ export function effectiveRate(s: EnterpriseState, id: string, p: PlayerStyle, le
   const c = cycleAt(id, level), period = Math.ceil(c / p.attention - 1e-9) * p.attention;
   return batchPay(s, id, level) / period;
 }
-export const totalRate = (s: EnterpriseState, p: PlayerStyle) => businessIds().reduce((t, id) => t + effectiveRate(s, id, p), 0);
+export const totalRate = (s: EnterpriseState, p: PlayerStyle) => businessIds(s).reduce((t, id) => t + effectiveRate(s, id, p), 0);
 
-type Option = { kind: 'level' | 'supervisor'; id: string; price: number; gain: number };
+type Option = { kind: 'level' | 'supervisor' | 'acquire'; id: string; price: number; gain: number };
 function options(s: EnterpriseState, p: PlayerStyle): Option[] {
   const out: Option[] = [];
-  const ids = businessIds();
+  const ids = businessIds(s);
   ids.forEach((id, i) => {
     const o = s.ops[id]!;
-    // Opening needs the previous business open (the street opens left to right).
-    if (o.level === 0 && i > 0 && s.ops[ids[i - 1]!]!.level === 0) return;
+    // Opening needs the previous business of the same district open (each street opens left to right).
+    if (o.level === 0 && i > 0 && regionOf(ids[i - 1]!) === regionOf(id) && s.ops[ids[i - 1]!]!.level === 0) return;
     if (o.level < ENTERPRISE.maxLevel) {
       const price = levelsPrice(id, o.level, o.level + 1);
       const after = { ...s, ops: { ...s.ops, [id]: { ...o, level: o.level + 1 } } };
@@ -65,13 +70,20 @@ function options(s: EnterpriseState, p: PlayerStyle): Option[] {
       out.push({ kind: 'supervisor', id, price: def(id).supervisor, gain: Math.max(nonstop - effectiveRate(s, id, p), nonstop * p.supervisorValue) });
     }
   });
+  // M7: acquiring an overtaken rival adds its businesses (level 1, supervised); valued at the rate they add.
+  for (const r of E.regions) {
+    if (!(s.regions?.open ?? []).includes(r.id) || (s.regions?.acquired ?? []).includes(r.id)) continue;
+    const after = acquireRival({ ...s, cash: Infinity }, r.id);
+    if (after.ok) out.push({ kind: 'acquire', id: r.id, price: r.acquirePrice, gain: totalRate(after.state, p) - totalRate(s, p) });
+  }
   return out.filter(x => x.gain > 0);
 }
 
 /** One look: tap idle businesses, then buy by payback. */
 export function look(s0: EnterpriseState, p: PlayerStyle, log?: (e: string, s: EnterpriseState) => void, d: Driver = ECONOMY): EnterpriseState {
-  let s = s0;
-  for (const id of businessIds()) { const o = s.ops[id]!; if (o.level > 0 && !o.auto && !o.running) { const r = d.tap(s, id); if (r.ok) s = r.state; } }
+  let s = d.overtake ? d.overtake(s0) : s0;
+  if (log && s !== s0) for (const r of s.regions?.open ?? []) if (!(s0.regions?.open ?? []).includes(r)) log(`overtake:${r}`, s);
+  for (const id of businessIds(s)) { const o = s.ops[id]!; if (o.level > 0 && !o.auto && !o.running) { const r = d.tap(s, id); if (r.ok) s = r.state; } }
   for (let guard = 0; guard < 400; guard++) {
     const opts = options(s, p);
     if (!opts.length) break;
@@ -79,9 +91,10 @@ export function look(s0: EnterpriseState, p: PlayerStyle, log?: (e: string, s: E
     const best = Math.min(...opts.map(pay));
     const pick = opts.filter(x => x.price <= s.cash && pay(x) <= best * p.patience).sort((a, b) => pay(a) - pay(b))[0];
     if (!pick) break;
-    const r = pick.kind === 'supervisor' ? d.hire(s, pick.id) : d.buyOne(s, pick.id);
+    const r = pick.kind === 'supervisor' ? d.hire(s, pick.id) : pick.kind === 'acquire' ? (d.acquire ?? acquireRival)(s, pick.id) : d.buyOne(s, pick.id);
     if (!r.ok) break;
     const was = s; s = r.state;
+    if (pick.kind === 'acquire') { log?.(`acquire:${pick.id}`, s); continue; }
     if (log && (pick.kind === 'supervisor' || was.ops[pick.id]!.level === 0)) log(pick.kind === 'supervisor' ? `supervisor:${pick.id}` : `open:${pick.id}`, s);
     // A business just opened starts producing on this look.
     if (pick.kind === 'level' && was.ops[pick.id]!.level === 0) { const t = d.tap(s, pick.id); if (t.ok) s = t.state; }

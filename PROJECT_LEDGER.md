@@ -17035,3 +17035,21 @@ Each commit must include at least one new change marker. Include date/time with 
   - gear is weak for its price (flat stats), so recommend level-scaled or percent stats.
 - No shipped value changed.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-109.md).
+
+<!-- change: 20270102-claude-v1-q2-110 -->
+### 20270102-claude-v1-q2-110 — Q2: M7 region hooks in the Enterprise economy model (no regions by default; M3 unchanged) and the region pacing study (in progress)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- `economy.ts`:
+  - `RegionDef`, with `ENTERPRISE.regions` (empty by default) and `regionsKeep`;
+  - an optional `regions` record on `EnterpriseState`;
+  - `businessIds(s)`, `regionOf`, `companyRate`, `nextRegion`, `overtake` and `acquireRival`;
+  - a restart keeps the region record.
+- `player.ts`:
+  - it checks for overtakes every look;
+  - each district opens left to right;
+  - acquisition is valued by payback;
+  - the `Driver` gains optional `overtake` and `acquire`.
+- `regions.study.test.ts` (gated by Q2_REGIONS) generates region catalogs from the home ladder and sweeps offerScale and the keep rule.
+- Baseline with M3 alone: runs of 73 … 23, then 17/15/17 (below 20), then 45/84, and run 14 never doubles.
+- Targets (the lead): runs 1–16 at 20–90 min, non-increasing; first overtake in run 2–3; first acquisition in run 4–6.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-110.md).
