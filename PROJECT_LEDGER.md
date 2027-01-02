@@ -17645,3 +17645,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270102-claude-v1-town-120 -->
 ### 20270102-claude-v1-town-120 — merge claude/fh-shift (7bfeb3f83: S5's welcome-back summary) into claude/v1-town
 - Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-120.md).
+
+<!-- change: 20270102-claude-v1-town-121 -->
+### 20270102-claude-v1-town-121 — World: S5's AwayCard on S5's lines in the map's Welcome-back slot
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's contract (the map's presence timing decides when; S5's `awayFromSaves`, `awayLines` and `AwayCard` give the content). `src/world/ui/**` only, plus this entry and the work log. No card when there's nothing to report. The Gate stays in the first screen with the card up at 320, 360 and 390.
+- Gates: tsc 0; vitest all green; `npm run build:shift` OK; capture `src/world/shots/welcome-awaycard-360x740.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-121.md).
