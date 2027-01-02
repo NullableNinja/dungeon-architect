@@ -17,7 +17,7 @@ import { WelcomeSlot, type WelcomeProps } from './WelcomeSlot';
 import { WelcomeBackCard } from './WelcomeBackCard';
 import { installPresence, markWelcomed, welcomeDue } from './presence';
 import type { StoryThread } from './threads';
-import { markJournalRead, newWorld, placesOf, readFacts, readWorld, serializeWorld, threadsOf, WORLD_KEY, type WorldFacts, type WorldState } from '../engine/world';
+import { markJournalRead, markVisited, newWorld, placesOf, readFacts, readWorld, serializeWorld, threadsOf, WORLD_KEY, type WorldFacts, type WorldState } from '../engine/world';
 import { guildCombatPort } from '../../guild/combat';
 import { sharedRoster } from '../../shift/ui/wallet';
 import { UNLOCKS } from '../engine/content';
@@ -126,14 +126,15 @@ function Place({ p, side, isNew, onOpen, onBefore }: { p: PlaceState; side: 'lef
  * The map on real saves, through H1's world engine: the places (unlocks applied; the Guild's return through its combat
  * port), the journal's threads, the shared wallet (K1's `sharedRoster`) and which newly opened places the player has not
  * been to yet. Read on mount, every 30 s (the Guild's "back in N min"), and whenever the page comes back into view.
- * Writes: the journal read (`markJournalRead`, `da:world:1`) and the places visited (`VISITED_KEY`), once each.
+ * Writes `da:world:1`: the journal read (`markJournalRead`) and the places visited (`markVisited`), once each. An older
+ * map's `LEGACY_VISITED_KEY` is folded in once and removed.
  */
 export function World({ kv, open, title, Welcome = WelcomeBackCard }: { kv: KV; open: WorldMapProps['open']; title?: string;
   /** The Welcome-back card (default: S5's WelcomeBackCard; tests may pass the stand-in). */ Welcome?: (p: WelcomeProps) => React.ReactNode }) {
   const read = () => {
-    const facts: WorldFacts = readFacts(kv, { now: Date.now(), guildPort: guildCombatPort }), world = worldOf(kv);
+    const facts: WorldFacts = readFacts(kv, { now: Date.now(), guildPort: guildCombatPort }), world = migrateVisits(kv, worldOf(kv));
     const gold = (() => { try { return sharedRoster(kv).state.gold; } catch { return undefined; } })();
-    return { places: withFacts(placesOf(facts), facts), threads: threadsOf(facts, world), facts, world, gold, visited: visitedOf(kv) };
+    return { places: placesOf(facts), threads: threadsOf(facts, world), facts, world, gold };
   };
   const [view, setView] = useState(read);
   // After an hour or more away, once per return (presence.ts): marked welcomed as soon as it shows.
@@ -153,32 +154,29 @@ export function World({ kv, open, title, Welcome = WelcomeBackCard }: { kv: KV; 
     setView(v => ({ ...v, world, threads: threadsOf(v.facts, world) }));
   };
   const visit = (id: PlaceId) => {
-    if (view.visited.includes(id)) return;
-    const visited = [...view.visited, id];
-    try { kv.setItem(VISITED_KEY, JSON.stringify(visited)); } catch { /* shown as new again next time */ }
-    setView(v => ({ ...v, visited }));
+    const world = markVisited(view.world, id);
+    if (world === view.world) return;
+    try { kv.setItem(WORLD_KEY, serializeWorld(world)); } catch { /* shown as new again next time */ }
+    setView(v => ({ ...v, world }));
   };
   return <WorldMap places={view.places} open={open} title={title} journal={view.threads} onJournalOpen={seen}
-    fresh={freshPlaces(view.places, view.visited)} onVisit={visit} gold={view.gold}
+    fresh={freshPlaces(view.places, view.world.visited ?? [])} onVisit={visit} gold={view.gold}
     welcome={away !== null ? <Welcome awayMs={away} facts={view.facts} kv={kv} onClose={() => setAway(null)} /> : undefined} />;
 }
 
-/** The places the player has gone into (the map's own record until the world save carries it). */
-export const VISITED_KEY = 'da:world:visited:1';
-const visitedOf = (kv: KV): PlaceId[] => {
-  try { const v: unknown = JSON.parse(kv.getItem(VISITED_KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is PlaceId => typeof x === 'string') : []; } catch { return []; }
-};
+/** The older map's own record of visits, before the world save carried them: folded into `da:world:1` once, then removed. */
+export const LEGACY_VISITED_KEY = 'da:world:visited:1';
+function migrateVisits(kv: KV, w: WorldState): WorldState {
+  let raw: string | null = null;
+  try { raw = kv.getItem(LEGACY_VISITED_KEY); } catch { return w; }
+  if (raw === null) return w;
+  let ids: unknown = [];
+  try { ids = JSON.parse(raw); } catch { /* unreadable: nothing to fold in */ }
+  const next = (Array.isArray(ids) ? ids : []).filter((x): x is PlaceId => typeof x === 'string' && MAP_ORDER.includes(x as PlaceId)).reduce(markVisited, w);
+  try { if (next !== w) kv.setItem(WORLD_KEY, serializeWorld(next)); kv.removeItem(LEGACY_VISITED_KEY); } catch { return w; }
+  return next;
+}
 /** "New" on a place that opened during play (not one open from the start) until the player first goes in. */
 export const freshPlaces = (places: PlaceState[], visited: PlaceId[]): PlaceId[] =>
   places.filter(p => !p.locked && UNLOCKS[p.id].when.t !== 'always' && !visited.includes(p.id)).map(p => p.id);
-/**
- * Facts the place lines add (the lead, M8 item 17): after a Defense shift without a clear yet, the Gate says so, and what
- * a clear opens, while that place is still locked. A fact, never a push: no arrow, no "try again" (DA-056).
- */
-export function withFacts(places: PlaceState[], f: WorldFacts): PlaceState[] {
-  const guildLocked = places.find(p => p.id === 'guild')?.locked;
-  return places.map(p => (p.id === 'gate' && f.defense.exists && f.defense.clears === 0 && !f.defense.inProgress && guildLocked
-    ? { ...p, line: 'Not cleared yet · a clear opens the Guild Hall' } : p));
-}
-
 const worldOf = (kv: KV): WorldState => { try { return readWorld(kv.getItem(WORLD_KEY)).state ?? newWorld(); } catch { return newWorld(); } };

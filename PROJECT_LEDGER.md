@@ -17690,3 +17690,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270102-claude-v1-town-125 -->
 ### 20270102-claude-v1-town-125 — merge claude/fh-shift (H1's visited, Gate line, role-only region labels) into claude/v1-town
 - Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). tsc 0; src/world, src/regions and src/away pass. [Work log](worklogs/claude/20270102-claude-v1-town-125.md).
+
+<!-- change: 20270102-claude-v1-town-126 -->
+### 20270102-claude-v1-town-126 — World: visits kept in da:world:1 (the older key migrated once and removed); the Gate's not-cleared line from placesOf only
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's and H1's messages. `src/world/ui/**` only, plus this entry and the work log. My `withFacts` override is removed, so the line is shown once. `markVisited` writes the world save. Presence moves into da:world:1 when H1's b12e9c999 is on fh-shift.
+- Gates: tsc 0; vitest 430 files, 5182 passed, 0 failed; `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-126.md).
