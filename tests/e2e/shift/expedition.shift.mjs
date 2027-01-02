@@ -21,7 +21,7 @@ async function fresh(page) {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 }
-async function setOut(page, recruit = 'recruit-rogue', job = 'stormcaller') {
+async function setOut(page, recruit = 'h2', job = 'stormcaller') {
   await expect(page.locator('[data-screen="world"]')).toBeVisible();
   await page.locator('.wm [data-mode="expedition"]').tap();
   await expect(page.locator('[data-screen="expedition-prep"]')).toBeVisible();
@@ -115,9 +115,14 @@ test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks 
   expect(['clear', 'loss']).toContain(end.phase.result);
   expect(banked.settled).toEqual([end.tripId]);
   expect(banked.gold).toBe(end.earned.gold);
+  // M5: the one wallet (the shared roster) took the trip's Gold once, and the traveler's job mastery.
+  const wallet = await saved(page, 'da:roster:1');
+  expect(wallet.gold).toBe(end.earned.gold);
+  expect(wallet.settled.filter(k => k.startsWith('expedition:'))).toEqual([`expedition:${end.tripId}`]); // (boss gear banks once each too)
   await page.reload();
   await expect(page.locator('[data-report]')).toBeVisible();
   expect(await saved(page, PROFILE)).toEqual(banked);
+  expect(await saved(page, 'da:roster:1')).toEqual(wallet);
 
   // Another trip: prep shows the banked Gold and the mastery gained.
   await page.locator('[data-another]').tap();
@@ -128,7 +133,7 @@ test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks 
 test('leave early: confirmed, between days only, pays what was collected and no clear reward', async ({ page }) => {
   test.setTimeout(120_000);
   await fresh(page);
-  await setOut(page, 'recruit-knight', 'warden');
+  await setOut(page, 'h1', 'warden');
   await page.locator('[data-speed]').tap();
   await page.locator('[data-auto]').tap();
   await playOn(page, { until: async () => ((await saved(page))?.day ?? 0) >= 4 && (await saved(page)).phase.t === 'ready' });
@@ -153,7 +158,7 @@ test('leave early: confirmed, between days only, pays what was collected and no 
 test('Auto never picks a gift; with "take the build match" on it takes one that plays with the build', async ({ page }) => {
   test.setTimeout(120_000);
   await fresh(page);
-  await setOut(page, 'recruit-mage', 'stormcaller'); // starts with Opening Thunder: lightning gifts play with it
+  await setOut(page, 'h3', 'stormcaller'); // starts with Opening Thunder: lightning gifts play with it
   const start = (await saved(page)).gifts.length;
   await page.locator('[data-speed]').tap();
   await page.locator('[data-auto]').tap();
@@ -245,7 +250,7 @@ test('keyboard: Set out, Roll and a shrine by keyboard; one live line; axe clean
 test('a fork shows both roads and waits; the shrine\'s one free reroll redraws the gifts once', async ({ page }) => {
   test.setTimeout(150_000);
   await fresh(page);
-  await setOut(page, 'recruit-cleric', 'warden');
+  await setOut(page, 'h4', 'warden');
   await page.locator('[data-speed]').tap();
   // Play by hand (Auto off) until the first shrine: reroll it once, then no more.
   await playOn(page, { answerGifts: false, budget: 60_000, until: async () => { const s = await saved(page); return s.phase.t === 'offer' && s.phase.offer.kind === 'gift'; },
