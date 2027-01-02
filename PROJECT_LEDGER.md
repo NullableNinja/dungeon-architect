@@ -16953,3 +16953,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-int-006 — roster stat mods in combat; L-10 and L-06a applied
 - Date: 2027-01-01 UTC. Actor: Claude (lead). H1 06a8ef023 by path; training 50 x 1.03^bought; 1 hero XP per mastery point.
 - Evidence: vitest 299 passed, 4 skipped, guard green. [Work log](worklogs/claude/20270101-claude-fh-int-006.md).
+
+<!-- change: 20270101-claude-v1-town-102 -->
+### 20270101-claude-v1-town-102 — M6 world map groundwork: `src/world/ui` (places contract, map, tests)
+- Date: 2027-01-01 UTC. Actor: Claude (S7), on the lead's M6 assignment (DA-055: the world is the navigation; DA-056). Only `src/world/**` plus this entry and the work log, so the lead can take it by path.
+- `places.ts` (typed `PlaceState`, `stubPlaces`, read-only `readPlaces(kv)` over the shift, trip, Enterprise, Guild and roster saves), `WorldMap.tsx` (`WorldMap`, `World`, `worldArtUrls`), `world.css`, a dev harness and 7 tests. Five places with role names (Guild Hall, The District, Blacksmith, The Road, The Gate) on production Town facades; live lines ("Shift in progress · lap 3 of 5", "Trip in progress · day 12 of 30", "Revenue 3.2B · 4 businesses open", "Party away · floor 7"); lit windows while busy; a "Party back" fact chip; "Not open yet" for unmounted modes. No GO button, no recommendation, no countdown.
+- Gates: tsc 0; vitest 4953 passed / 0 failed; shift build OK; 320/390/430 captures in `src/world/shots/`, no text under 12 px, no sideways scroll. Mount and art list are K1's (coordinated). [Work log](worklogs/claude/20270101-claude-v1-town-102.md).
+
