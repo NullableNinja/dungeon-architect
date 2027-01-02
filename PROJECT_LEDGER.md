@@ -17159,3 +17159,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** fixed, tested.
 - GuildApp passes the engine's presets by label and saves the id. readGuild repairs unknown presets so bricked saves open. Q3 blocker from the 85f615a9 pass.
 - Evidence: tsc 0; vitest 371/4 skipped; shift e2e 92/92 (the new preset test fails on the old code). [Work log](worklogs/claude/20270102-claude-fh-int-011.md).
+
+<!-- change: 20270102-claude-fh-int-012 -->
+### 20270102-claude-fh-int-012 — L-15: hiring limits, one Guild return-time rule, first-sortie odds
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional); assigned.
+- docs/103 L-15 from Q3's pass: a roster cap of 12 and 12, a 100-Gold board refresh, the roster saved on open, one return-time rule, and expected depth on the dispatch card. Docs only. [Work log](worklogs/claude/20270102-claude-fh-int-012.md).
