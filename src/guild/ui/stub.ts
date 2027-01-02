@@ -47,7 +47,7 @@ export const TARGETS: Record<string, string> = {
   self: 'Myself', ally_low: 'Lowest ally', ally_down: 'Fallen ally', ally_ink: 'Ink-blotted ally', party: 'Whole party', foe_weak: 'Weakest foe', foe_healer: 'Foe healer', foe_boss: 'The boss', foe_any: 'Nearest foe', foes: 'Every foe',
 };
 export const ACTIONS: Record<string, string> = {
-  attack: 'Basic attack', heal: 'Greater Heal', group_heal: 'Group Heal', revive: 'Revive', cleanse: 'Cleanse', bless: 'Defensive Blessing', strike: 'Power strike', guard: 'Guard', ultimate: 'Ultimate',
+  attack: 'Basic attack', heal: 'Greater Heal', group_heal: 'Group Heal', revive: 'Revive', cleanse: 'Cleanse', bless: 'Defensive Blessing', strike: 'Power strike', execute: 'Finish off', guard: 'Guard', ultimate: 'Ultimate',
 };
 
 let n = 0;

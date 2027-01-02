@@ -21,9 +21,9 @@ async function fresh(page) {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 }
-async function setOut(page, recruit = 'recruit-rogue', job = 'stormcaller') {
-  await expect(page.locator('[data-screen="modes"]')).toBeVisible();
-  await page.locator('[data-mode-pick="expedition"]').tap();
+async function setOut(page, recruit = 'h2', job = 'stormcaller') {
+  await expect(page.locator('[data-screen="world"]')).toBeVisible();
+  await page.locator('.wm [data-mode="expedition"]').tap();
   await expect(page.locator('[data-screen="expedition-prep"]')).toBeVisible();
   await page.locator(`[data-recruit="${recruit}"]`).tap();
   await page.locator(`[data-job="${job}"]`).tap();
@@ -68,8 +68,8 @@ async function playOn(page, { answerGifts = true, until = () => false, budget = 
 test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks once', async ({ page }, info) => {
   test.setTimeout(240_000);
   await fresh(page);
-  await expect(page.locator('[data-mode-pick]')).toHaveCount(3); // Defense, Expedition, Enterprise (M3)
-  await page.locator('[data-mode-pick="expedition"]').tap();
+  await expect(page.locator('.wm [data-mode]')).toHaveCount(5); // M6 world map: the Gate, the Road, the District, the Guild Hall, the Blacksmith
+  await page.locator('.wm [data-mode="expedition"]').tap();
   await expect(page.locator('[data-recruit]')).toHaveCount(4);
   await expect(page.locator('[data-job]')).toHaveCount(4);
   await expect(page.locator('[data-job="stormcaller"]')).toContainText('mastery rank 0');
@@ -115,9 +115,14 @@ test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks 
   expect(['clear', 'loss']).toContain(end.phase.result);
   expect(banked.settled).toEqual([end.tripId]);
   expect(banked.gold).toBe(end.earned.gold);
+  // M5: the one wallet (the shared roster) took the trip's Gold once, and the traveler's job mastery.
+  const wallet = await saved(page, 'da:roster:1');
+  expect(wallet.gold).toBe(end.earned.gold);
+  expect(wallet.settled.filter(k => k.startsWith('expedition:'))).toEqual([`expedition:${end.tripId}`]); // (boss gear banks once each too)
   await page.reload();
   await expect(page.locator('[data-report]')).toBeVisible();
   expect(await saved(page, PROFILE)).toEqual(banked);
+  expect(await saved(page, 'da:roster:1')).toEqual(wallet);
 
   // Another trip: prep shows the banked Gold and the mastery gained.
   await page.locator('[data-another]').tap();
@@ -128,7 +133,7 @@ test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks 
 test('leave early: confirmed, between days only, pays what was collected and no clear reward', async ({ page }) => {
   test.setTimeout(120_000);
   await fresh(page);
-  await setOut(page, 'recruit-knight', 'warden');
+  await setOut(page, 'h1', 'warden');
   await page.locator('[data-speed]').tap();
   await page.locator('[data-auto]').tap();
   await playOn(page, { until: async () => ((await saved(page))?.day ?? 0) >= 4 && (await saved(page)).phase.t === 'ready' });
@@ -153,7 +158,7 @@ test('leave early: confirmed, between days only, pays what was collected and no 
 test('Auto never picks a gift; with "take the build match" on it takes one that plays with the build', async ({ page }) => {
   test.setTimeout(120_000);
   await fresh(page);
-  await setOut(page, 'recruit-mage', 'stormcaller'); // starts with Opening Thunder: lightning gifts play with it
+  await setOut(page, 'h3', 'stormcaller'); // starts with Opening Thunder: lightning gifts play with it
   const start = (await saved(page)).gifts.length;
   await page.locator('[data-speed]').tap();
   await page.locator('[data-auto]').tap();
@@ -186,11 +191,11 @@ test('Modes: each mode keeps its own save, and the picker says what is waiting',
   await expect.poll(async () => (await saved(page)).day).toBe(1);
   // Leave the trip for Defense: the trip stays saved, and Defense prep has its own crew.
   await page.locator('header [data-modes]').tap();
-  await expect(page.locator('[data-mode-pick="expedition"]')).toContainText('Trip in progress · day 1 of 30');
-  await page.locator('[data-mode-pick="defense"]').tap();
+  await expect(page.locator('.wm [data-mode="expedition"]')).toContainText('Trip in progress · day 1 of 30');
+  await page.locator('.wm [data-mode="defense"]').tap();
   await expect(page.locator('[data-screen="prep"]')).toBeVisible();
   await page.locator('[data-modes]').tap();
-  await page.locator('[data-mode-pick="expedition"]').tap();
+  await page.locator('.wm [data-mode="expedition"]').tap();
   await expect(page.locator('main[data-mode="expedition"]')).toBeVisible();
   await page.reload(); // the mode is remembered
   await expect(page.locator('main[data-mode="expedition"]')).toBeVisible();
@@ -206,8 +211,8 @@ test('keyboard: Set out, Roll and a shrine by keyboard; one live line; axe clean
     return out.violations.filter(v => v.impact === "serious" || v.impact === "critical").map(v => `${where}: ${v.id} ${v.nodes.map(n => `${n.target} ${n.any?.[0]?.message ?? ""}`).join(" | ")}`);
   };
   await fresh(page);
-  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-mode-pick'))).toBe('defense');
-  await page.keyboard.press('Tab');
+  // The world map: the Road is a button like any other (keyboard: focus it, Enter).
+  await page.locator('.wm [data-mode="expedition"]').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-screen="expedition-prep"]')).toBeVisible();
   const issues = [...await axe('prep')];
@@ -245,7 +250,7 @@ test('keyboard: Set out, Roll and a shrine by keyboard; one live line; axe clean
 test('a fork shows both roads and waits; the shrine\'s one free reroll redraws the gifts once', async ({ page }) => {
   test.setTimeout(150_000);
   await fresh(page);
-  await setOut(page, 'recruit-cleric', 'warden');
+  await setOut(page, 'h4', 'warden');
   await page.locator('[data-speed]').tap();
   // Play by hand (Auto off) until the first shrine: reroll it once, then no more.
   await playOn(page, { answerGifts: false, budget: 60_000, until: async () => { const s = await saved(page); return s.phase.t === 'offer' && s.phase.offer.kind === 'gift'; },

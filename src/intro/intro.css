@@ -1,0 +1,8 @@
+/* S5: the first-time mode card. Own tokens (paper on any shell background), 12 px minimum, a 44 px button. */
+.mi-card { --mi-ink: #2b2118; --mi-ink2: #5e4e3e; --mi-paper: #f4ead6; --mi-good: #2f5a3c; box-sizing: border-box;
+  display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--mi-paper); color: var(--mi-ink); box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
+.mi-card h2 { margin: 0; font: 900 1.1rem/1.2 Caladea, Georgia, serif; }
+.mi-card p { margin: 0; font: 600 .88rem/1.4 Inter, system-ui, sans-serif; }
+.mi-card .mi-pays { padding: 6px 8px; border-radius: 8px; background: #e3eedf; color: var(--mi-good); font-weight: 700; }
+.mi-ok { justify-self: end; min-width: 96px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--mi-ink); color: var(--mi-paper); font: 800 .9rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.mi-ok:focus-visible { outline: 3px solid #b88a2e; outline-offset: 2px; }

@@ -1,5 +1,6 @@
 /* S7, M6 groundwork: the world map. Portrait 320–430 px, scrolls up and down only (no pinch, no sideways pan). Its own
    page's colours (the shift app assumes no production tokens); every text 12 px or more. Placeholder ground and road. */
+.wm, .wm *, .wm *::before, .wm *::after { box-sizing: border-box; }
 .wm { --wm-ink: #2a2433; --wm-paper: #f6ecd9; --wm-dim: #5d5468; --wm-gold: #e0a92a; --wm-ground: #2c2536; --wm-tap: 48px;
   display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; max-width: 480px; margin: 0 auto; background: var(--wm-ground); color: var(--wm-paper); }
 .wm-top { display: flex; align-items: center; min-height: 48px; padding: 4px 14px; padding-top: max(4px, env(safe-area-inset-top)); }
@@ -42,3 +43,17 @@
 .wm-place.is-closed .wm-hit { cursor: default; }
 .wm-place.is-closed .wm-sign { background: #d9d0c0; }
 @media (prefers-reduced-motion: reduce) { .wm-hit:active .wm-sign { translate: none; } }
+
+/* a locked place: the facade dark and unlit, the condition as plain text */
+.wm-place.is-locked .wm-facade { filter: grayscale(1) brightness(.55); }
+.wm-place.is-locked .wm-line { color: #4d4557; font-style: italic; }
+
+/* the journal (DA-056): a book in the header; it opens S5's JournalPaper (journalPaper.css) */
+.wm-top { justify-content: space-between; gap: 8px; }
+.wm-journal-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 6px; border: 0; border-radius: 999px;
+  background: #3b3346; color: var(--wm-paper); font: 700 14px/1 system-ui, sans-serif; cursor: pointer; }
+.wm-journal-btn img { width: 32px; height: 32px; }
+.wm-journal-btn:focus-visible { outline: 3px solid var(--wm-gold); outline-offset: 2px; }
+.wm-book { width: 24px; height: 28px; border-radius: 3px; background: #8e2c2c; }
+/* unread entries: a count on the book (a fact), gone once read */
+.wm-journal-new { padding: 1px 7px; border-radius: 999px; background: #2f6b4a; color: #fff; font: 800 12px/1.4 system-ui, sans-serif; }

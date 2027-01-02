@@ -67,11 +67,12 @@ export const RECIPES: Record<string, { gear: string; materials: Record<string, n
   thread_cloak: { gear: 'thread_cloak', materials: { thread: 3 }, gold: 150 },
 };
 export const BLACKSMITH = {
-  /** docs/103 L-09: an item's level is its tier; the upgrade at tier t costs 70 × 1.10^t (tier 1: 77). */
-  levelPrice: (level: number) => Math.round(70 * 1.1 ** level),
+  /** docs/103 L-09 (the lead: correct as first built): reaching tier t costs 70 × 1.10^t, and tier 1 comes free with the
+   *  recruit, so the upgrade from `level` to the next costs the next tier's price (tier 2: 85). */
+  levelPrice: (level: number) => Math.round(70 * 1.1 ** (level + 1)),
   maxLevel: 20,
   /** Each level adds this share of the base stats; each grade multiplies them. */
-  perLevel: 0.1, perGrade: 0.25, maxGrade: 7,
+  perLevel: 0.3, perGrade: 0.25, maxGrade: 7, // L-13: gear stats scale with level (0.1 → 0.3)
 };
 
 /** Recruits: production hero classes and monster kinds, with role titles (no names). */

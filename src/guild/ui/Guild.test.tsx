@@ -5,7 +5,7 @@
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DispatchCard, destinationLabel, returnText } from './DispatchCard';
+import { DispatchCard, destinationLabel, dropText, returnText } from './DispatchCard';
 import { PartyFormation } from './PartyFormation';
 import { TacticsRules } from './TacticsRules';
 import { ReturnBeat } from './ReturnBeat';
@@ -37,7 +37,7 @@ describe('party formation', () => {
   });
   it('every place is a named button; the bench lists only who is not placed', () => {
     draw(STARTER_PARTY);
-    expect(q('[data-place="front-0"]').getAttribute('aria-label')).toBe('Front row, place 1: Knight, level 6');
+    expect(q('[data-place="front-0"]').getAttribute('aria-label')).toBe('Knight · Lv 6, front row, place 1');
     expect([...host.querySelectorAll<HTMLElement>('[data-adventurer]')].map(e => e.dataset.adventurer)).toEqual(['a4', 'a5']);
   });
 });
@@ -77,6 +77,20 @@ describe('return beat', () => {
   });
 });
 
+describe('Q3 Guild pass', () => {
+  it('a recalled party: "Recalled after N floors"', () => {
+    reactAct(() => root.render(<ReturnBeat report={{ ...SAMPLE_RETURN, stop: 'recalled', floorsCleared: 4 }} roster={ROSTER} onDone={() => {}} />));
+    expect(q('[data-stop]').textContent).toBe('Recalled after 4 floors');
+  });
+  it('with the engine\'s reach, the odds lead with how far they get; the clear chance is second', () => {
+    const odds = { clearPct: 0, risk: 'high' as const, returnMin: 10, reach: { floor: 7, of: 10 } };
+    reactAct(() => root.render(<DispatchCard destination={DESTINATIONS[0]!} party={STARTER_PARTY} roster={ROSTER} odds={odds} repeat="once" onRepeat={() => {}} onDispatch={() => {}} />));
+    expect(q('[data-odds] b').textContent).toBe('Likely reaches floor 7 of 10');
+    expect(q('[data-odds] small').textContent).toBe('0% to clear · High risk');
+    expect((q('.gd-odds-bar > i') as HTMLElement).style.width).toBe('70%');
+  });
+});
+
 describe('dispatch card', () => {
   const d = DESTINATIONS[0]!;
   it('the route (no invented name), floors, drops, odds, risk, return time and repeat chips; sends a full party', () => {
@@ -101,6 +115,8 @@ describe('dispatch card', () => {
     expect(oddsOf(STARTER_PARTY, ROSTER, DESTINATIONS[1]!).clearPct).toBeLessThan(oddsOf(STARTER_PARTY, ROSTER, d).clearPct);
     expect(oddsOf(weak, ROSTER, d).clearPct).toBeLessThanOrEqual(100);
     expect(returnText(40)).toBe('40 min'); expect(returnText(60)).toBe('1 h'); expect(returnText(125)).toBe('2 h 5 min');
+    expect(returnText(7.5)).toBe('8 min'); // the engine's 0.75 min a floor
+    expect(dropText('spore_cap')).toBe('Spore cap'); expect(dropText('Iron scrap')).toBe('Iron scrap');
   });
 });
 
@@ -119,6 +135,13 @@ describe('tactics rules', () => {
     expect(q('[data-rule="1"] [data-part="target"]').getAttribute('aria-expanded')).toBe('true');
     tap('[data-choices="target"] [data-choice="party"]');
     expect(onChange.mock.calls.at(-1)![0][1].target).toBe('party');
+  });
+  it('takes the engine\'s presets and evaluator when given (the editor shows what plays)', () => {
+    const onChange = vi.fn(), mine = { Bruiser: () => [{ id: 'x1', condition: 'foe_weak', target: 'foe_weak', action: 'execute', enabled: true }] };
+    reactAct(() => root.render(<TacticsRules who="Rogue" rules={mine.Bruiser()} presets={mine} fire={() => ({ index: 0, skipped: [] })} onChange={onChange} />));
+    expect([...host.querySelectorAll<HTMLElement>('[data-preset]')].map(e => e.dataset.preset)).toEqual(['Bruiser']);
+    expect(q('[data-rule="0"] [data-part="action"]').textContent).toBe('DoFinish off');
+    expect(q('[data-fires]').dataset.rule).toBe('0');
   });
   it('move, toggle, duplicate and remove; the preview names the firing rule and the skipped one', () => {
     const onChange = vi.fn(), rules = PRESETS.Balanced!();

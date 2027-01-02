@@ -11,6 +11,12 @@ import { ROSTER_KEY, readRoster, serializeRoster, type RosterFailure } from './e
 import { buyTraining, trainingBonus, trainingPrice } from './engine/training';
 import type { Faction, RosterState, Track } from './engine/types';
 import { statModsOf, type StatMods } from './api';
+import { crewFromRoster, settleShift } from './adapters/shift';
+import { settleTrip, travelerFromRoster, travelerMaxHpFrom } from './adapters/expedition';
+import { adventurersFromRoster, settleGuild } from './adapters/guild';
+import type { ShiftState } from '../shift/engine/types';
+import type { TripState } from '../expedition/engine/types';
+import type { GuildState, Plan } from '../guild/engine/types';
 
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 
@@ -102,3 +108,38 @@ export function loadRoster(kv: KV, seed: string): { state: RosterState; failure?
   return r.state ? { state: r.state } : { state: newRoster(seed), failure: r.failure! };
 }
 export const saveRoster = (kv: KV, r: RosterState): void => kv.setItem(ROSTER_KEY, serializeRoster(r));
+
+// ---------------------------------------------------------------- the modes
+/**
+ * Bank every finished mode report into the roster (the one wallet, XP, gear), each once: a Defense shift at its report,
+ * an Expedition trip at its report, the Guild's last return. Pass what the shell has; unfinished runs are skipped.
+ */
+export function settleAll(r: RosterState, from: { shift?: ShiftState | null; trip?: TripState | null; guild?: GuildState | null }): RosterState {
+  let out = r;
+  if (from.shift) out = settleShift(out, from.shift);
+  if (from.trip) out = settleTrip(out, from.trip);
+  if (from.guild) out = settleGuild(out, from.guild);
+  return out;
+}
+/** What each mode's prep reads from the roster: the Defense crew, a traveler (with its max HP rule), the Guild's roster. */
+export function prepFromRoster(r: RosterState, guildPlans: Record<string, Plan> = {}) {
+  return {
+    defenseCrew: crewFromRoster(r),
+    traveler: (heroId: string) => travelerFromRoster(r, heroId),
+    travelerMaxHp: (heroId: string) => travelerMaxHpFrom(r, heroId),
+    guildRoster: adventurersFromRoster(r, guildPlans),
+  };
+}
+
+/** S5's screens' actions (src/roster/ui): each applies through `applyRoster` and says whether it happened. */
+export interface RosterActions {
+  upgrade(uid: string): boolean; merge(into: string, dup: string): boolean; equip(uid: string, owner: string): boolean;
+  train(faction: Faction, track: Track): boolean; evolve(id: string, form: string): boolean; switchForm(id: string, form: string | null): boolean;
+}
+export function rosterActions(get: () => RosterState, set: (r: RosterState) => void): RosterActions {
+  const go = (a: RosterAction) => { const res = applyRoster(get(), a); if (res.ok) set(res.state); return res.ok; };
+  return {
+    upgrade: uid => go({ t: 'levelGear', uid }), merge: (into, dup) => go({ t: 'merge', into, dup }), equip: (uid, owner) => go({ t: 'equip', uid, owner }),
+    train: (faction, track) => go({ t: 'train', faction, track }), evolve: (id, form) => go({ t: 'evolve', id, form }), switchForm: (id, form) => go({ t: 'form', id, form }),
+  };
+}
