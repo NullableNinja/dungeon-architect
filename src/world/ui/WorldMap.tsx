@@ -7,10 +7,13 @@
  * Art: the production Town facades (v05 town set, through artFiles) and the Town's sky and skyline. Placeholder-first:
  * positions and the ground are plain CSS until A1's world art exists (docs/104).
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { v05File } from '../../v04/ui/artFiles';
 import { ART_LIBRARY } from '../../v04/engine/artLibrary';
 import { PLACES, readPlaces, placeMeta, type PlaceState, type WorldMode } from './places';
+import { JournalButton, JournalSheet, journalIcon } from './Journal';
+import { threadsOf, type StoryThread } from './threads';
+import { journal as journalOf, markSeen, newWorld, readFacts, readWorld, serializeWorld, WORLD_KEY, type WorldState } from '../engine/world';
 import type { KV } from '../../shift/ui/store';
 import './world.css';
 
@@ -20,7 +23,7 @@ const town = (stem: string): string | undefined => v05File('town', stem);
 export function worldArtUrls(): string[] {
   const stems = ['sky-base', 'skyline-far-base', 'skyline-mid-base', 'skyline-near-base', 'fog-base', 'lamp-base',
     ...PLACES.flatMap(p => [`${p.art}-base`, `${p.art}-lit`, ...(p.prop ? [`${p.prop}-base`] : [])])];
-  return stems.map(town).filter((u): u is string => !!u);
+  return [...stems.map(town), journalIcon()].filter((u): u is string => !!u);
 }
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -34,15 +37,23 @@ export interface WorldMapProps {
   /** The modes the host can open. A place whose mode is missing reads "Not open yet". */
   open: Partial<Record<WorldMode, () => void>>;
   title?: string;
+  /** The story threads (DA-056). With them, the header carries the journal book; without, no book. */
+  journal?: StoryThread[];
+  /** Called when the player opens the journal (the host marks what they have now seen). */
+  onJournalOpen?: () => void;
 }
 
-export function WorldMap({ places, open, title = 'The Town' }: WorldMapProps) {
+export function WorldMap({ places, open, title = 'The Town', journal, onJournalOpen }: WorldMapProps) {
+  // The threads as they were when the journal opened, so "New" stays on what was new while the player reads it.
+  const [reading, setReading] = useState<StoryThread[] | null>(null);
+  const book = useRef<HTMLButtonElement>(null);
+  const closeJournal = useCallback(() => { setReading(null); book.current?.focus({ preventScroll: true }); }, []);
   const scroller = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { const el = scroller.current; if (el) el.scrollTop = keptScroll; }, []);
   const keep = () => { if (scroller.current) keptScroll = scroller.current.scrollTop; };
   const sky = town('sky-base');
   return <main className="wm" data-screen="world">
-    <header className="wm-top"><h1 className="wm-title">{title}</h1></header>
+    <header className="wm-top"><h1 className="wm-title">{title}</h1>{journal && <JournalButton onOpen={() => { setReading(journal); onJournalOpen?.(); }} btnRef={book} />}</header>
     <div className="wm-scroll" ref={scroller} onScroll={keep}>
       <div className="wm-map" style={sky ? { '--wm-sky': `url("${sky}")` } as React.CSSProperties : undefined}>
         <div className="wm-skyline" aria-hidden="true">
@@ -53,17 +64,18 @@ export function WorldMap({ places, open, title = 'The Town' }: WorldMapProps) {
         </ul>
       </div>
     </div>
+    {reading && <JournalSheet threads={reading} onClose={closeJournal} />}
   </main>;
 }
 
 function Place({ p, onOpen, onBefore }: { p: PlaceState; onOpen?: () => void; onBefore: () => void }) {
   const m = placeMeta(p.id);
-  const baseUrl = town(`${m.art}-base`), lit = p.busy ? town(`${m.art}-lit`) : undefined, prop = m.prop ? town(`${m.prop}-base`) : undefined;
-  const closed = !onOpen;
+  const baseUrl = town(`${m.art}-base`), lit = p.busy && !p.locked ? town(`${m.art}-lit`) : undefined, prop = m.prop ? town(`${m.prop}-base`) : undefined;
+  const closed = !onOpen || !!p.locked;
   const piece = ART_LIBRARY.town?.[m.art];
-  return <li className={`wm-place wm-place--${p.id} is-${m.side}${p.busy ? ' is-busy' : ''}${closed ? ' is-closed' : ''}`}>
+  return <li className={`wm-place wm-place--${p.id} is-${m.side}${p.busy ? ' is-busy' : ''}${closed ? ' is-closed' : ''}${p.locked ? ' is-locked' : ''}`}>
     <button type="button" className="wm-hit" data-place={p.id} data-mode={p.mode} aria-disabled={closed || undefined}
-      onClick={() => { if (!onOpen) return; onBefore(); onOpen(); }}>
+      onClick={() => { if (closed || !onOpen) return; onBefore(); onOpen(); }}>
       <span className="wm-art" aria-hidden="true">
         {baseUrl ? <span className="wm-fac" style={piece ? { aspectRatio: `${piece.w} / ${piece.h}`, '--ar': piece.w / piece.h } as React.CSSProperties : undefined}>
           <img className="wm-facade" src={baseUrl} alt="" draggable={false} />
@@ -73,7 +85,7 @@ function Place({ p, onOpen, onBefore }: { p: PlaceState; onOpen?: () => void; on
       </span>
       <span className="wm-sign">
         <b className="wm-name">{p.name}</b>
-        <span className="wm-line">{closed ? 'Not open yet' : p.line}</span>
+        <span className="wm-line">{p.locked ?? (onOpen ? p.line : 'Not open yet')}</span>
         {p.flag && !closed && <span className="wm-chip">{p.flag}</span>}
       </span>
     </button>
@@ -81,15 +93,25 @@ function Place({ p, onOpen, onBefore }: { p: PlaceState; onOpen?: () => void; on
 }
 
 /**
- * The map on real saves: reads each mode's save on mount and again whenever the page comes back into view, so a mode
- * left mid-run shows where it stopped. The host passes the modes it can open.
+ * The map on real saves, through H1's world engine: the places (with their unlocks) and the journal's story beats, read
+ * on mount and again whenever the page comes back into view, so a mode left mid-run shows where it stopped. Opening the
+ * journal marks its beats seen in the world's own save (`da:world:1`, the only thing the map writes). The host passes
+ * the modes it can open.
  */
 export function World({ kv, open, title }: { kv: KV; open: WorldMapProps['open']; title?: string }) {
-  const [places, setPlaces] = useState(() => readPlaces(kv));
+  const read = () => { const facts = readFacts(kv), world = worldOf(kv); return { places: readPlaces(kv), world, threads: threadsOf(journalOf(facts, world)), facts }; };
+  const [view, setView] = useState(read);
   useEffect(() => {
-    const again = () => { if (document.visibilityState === 'visible') setPlaces(readPlaces(kv)); };
+    const again = () => { if (document.visibilityState === 'visible') setView(read()); };
     document.addEventListener('visibilitychange', again); window.addEventListener('focus', again);
     return () => { document.removeEventListener('visibilitychange', again); window.removeEventListener('focus', again); };
-  }, [kv]);
-  return <WorldMap places={places} open={open} title={title} />;
+  }, [kv]); // eslint-disable-line react-hooks/exhaustive-deps
+  const seen = () => {
+    const world = journalOf(view.facts, view.world).reduce<WorldState>((w, e) => markSeen(w, e.beat), view.world);
+    if (world !== view.world) { try { kv.setItem(WORLD_KEY, serializeWorld(world)); } catch { /* storage full or blocked: seen again next time */ } }
+    setView(v => ({ ...v, world, threads: threadsOf(journalOf(v.facts, world)) }));
+  };
+  return <WorldMap places={view.places} open={open} title={title} journal={view.threads} onJournalOpen={seen} />;
 }
+
+const worldOf = (kv: KV): WorldState => { try { return readWorld(kv.getItem(WORLD_KEY)).state ?? newWorld(); } catch { return newWorld(); } };

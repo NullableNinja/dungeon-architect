@@ -17042,3 +17042,64 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-019 — S5, M5: roster presentation over H1's engine (UnitCard, Blacksmith with exact stat change and Gold per action, TrainingScreen, EvolutionPicker; RosterActions seam)
 - Date: 2027-01-02 UTC. Actor: Claude (S5). New src/roster/ui only. tsc 0; vitest 4968 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-019.md).
 
+
+<!-- change: 20270101-claude-fh-s2-023 -->
+### 20270101-claude-fh-s2-023 — S2 (M4 Guild a11y): K1's label fix adopted: a formation place's name starts with its visible text ("Knight · Lv 6, front row, place 1")
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-023.md).
+
+
+<!-- change: 20270102-claude-v1-town-103 -->
+### 20270102-claude-v1-town-103 — M6: locked places (closed facade, condition as text) and the journal (DA-056)
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's next steps after 29fff538. `src/world/**` only, plus this entry and the work log. H1's world engine has not landed, so both are placeholder-first on typed stubs (`PlaceState.locked`, `StoryThread`, `stubPlaces('early')`, `stubJournal()`).
+- Locked places draw dark and unlit, with "Opens after your first Defense clear" in place of their line, and open nothing. The header's book (production `ui-handbook` art) opens the journal: open threads, then Closed, each with its place as a plain label and its facts. No links, instructions, ranking or countdown. Dialog with focus to Close; Escape or outside-tap closes and returns focus.
+- Gates: tsc 0; vitest 4955 passed / 0 failed; shift build OK; captures at 320 and 390 in `src/world/shots/`. [Work log](worklogs/claude/20270102-claude-v1-town-103.md).
+
+
+<!-- change: 20270102-claude-v1-q2-109 -->
+### 20270102-claude-v1-q2-109 — Q2: merge claude/fh-shift 6c7f41fdd (roster prices, stat mods, shell API); M5 roster pacing check (tools/sim/rosterPacing.sim.ts, tools/sim/ROSTER_PACING.md)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The merge keeps both sides of the ledger.
+- The new sim builds training, gear and rarity packages on a real roster and applies `statModsOf` through each mode's `…CombatWith` port.
+- Results:
+  - every package stays within 1.5× across modes;
+  - the recruit's starter gear lifts L1 fresh grotto clears from 3/30 to 18/30, so recommend GROTTO.base 4 once the Guild is wired;
+  - gear is weak for its price (flat stats), so recommend level-scaled or percent stats.
+- No shipped value changed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-109.md).
+
+
+<!-- change: 20270102-claude-fh-int-008 -->
+### 20270102-claude-fh-int-008 — Guild views on the engine, world locked places and journal, roster pacing decisions
+- Date: 2027-01-02 UTC. Actor: Claude (lead). S2 ddd4aca42, S7 16c0f5a69, Q2 e7b34bbd1 by path; docs/103 L-12, L-13.
+- Evidence: vitest 323 passed, 4 skipped. [Work log](worklogs/claude/20270102-claude-fh-int-008.md).
+
+<!-- change: 20270101-claude-fh-h1-028 -->
+### 20270101-claude-fh-h1-028 — M5 for K1: `settleAll` (each mode's report banks into the roster once) and `prepFromRoster` (Defense crew, traveler, Guild roster); L-09 restored per the lead; merge fh-shift
+- Date: 2027-01-02 UTC. Actor: Claude (H1), the lead's step 1 (the roster shell API, with each mode banking into and prepping from the roster). On claude/v1-h1.
+- **Shell:** src/roster/shell.ts gains `settleAll` and `prepFromRoster`.
+- **L-09:** `BLACKSMITH.levelPrice` is back to 70 × 1.1^(level+1). The lead: reaching tier t costs 70 × 1.10^t, and tier 1 is free, so the first upgrade costs 85. fh-h1-026 had briefly changed it on Q2's note.
+- **Merge:** claude/fh-shift (the lead had applied L-06a and L-10 there already). The roster files keep my side, which carries the same rulings; the ledger is the union (2373 entries).
+- Evidence: tsc 0; src/roster 24 passed (1 new); the cross-mode guard green; full vitest 4978 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-028.md).
+
+<!-- change: 20270101-claude-fh-h1-029 -->
+### 20270101-claude-fh-h1-029 — M6 world engine, first slice: facts from every mode's save (read-only), provisional unlocks, S7's place states with locks, data-driven story threads in a journal (placeholder text; never forcing or recommending)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M6 brief (DA-020, DA-055, DA-056). On claude/v1-h1, for the lead. Engine only, in the new src/world/engine/.
+- **Engine:**
+  - `readFacts`, `unlocksOf`, `placesOf`, `journal`, `markSeen`, `holds`;
+  - `readWorld` on `da:world:1`;
+  - content: `PLACES`, `UNLOCKS` (the Guild after the first Defense clear, the district after a level-5 hero), `THREADS` (four provisional threads).
+- docs/108_M6_WORLD_NOTES.md logs six small decisions.
+- Evidence: tsc 0; src/world 15 passed, including the new world.test.ts (9), and S7's UI tests unchanged; full vitest 4986 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-029.md).
+
+
+<!-- change: 20270101-claude-fh-s5-020 -->
+### 20270101-claude-fh-s5-020 — S5, M3: Q3's Enterprise pass: sign names wrap, 12 px text, "1 investor", offer said once, "Next worthwhile restart" progress bar and offer growth a minute
+- Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 4984 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-020.md).
+
+
+<!-- change: 20270102-claude-v1-town-104 -->
+### 20270102-claude-v1-town-104 — the world map on H1's world engine (places, unlocks, journal beats)
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's M6 steps after H1's fh-h1-029 (v1-h1 3e5c34ed0). `src/world/**` only, plus this entry and the work log; H1's three engine files are byte-identical by path (docs/108 stays on H1's branch).
+- `readPlaces = placesOf(readFacts(kv))`, with the engine's unlocks as plain conditions on closed facades; my own save adapters are gone and the types are the engine's. The journal groups the engine's beats into threads (`threadsOf`). Opening it marks them seen in `da:world:1` (once), and "New" stays visible while the player reads.
+- Gates: tsc 0; vitest 4964 passed / 0 failed (src/world 18); shift build OK; capture `src/world/shots/saves-journal-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-104.md).
+
