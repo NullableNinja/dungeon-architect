@@ -17100,3 +17100,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s2-024 — S2 (M1 board, Q3): a raid skirmish stays inside the view: the camera frames the crew and every raider (near the right column the last raider was cut off)
 - Date: 2027-01-02 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-024.md).
 
+
+<!-- change: 20270101-claude-fh-s5-023 -->
+### 20270101-claude-fh-s5-023 — S5, M5: roster screens show H1's refusal reasons (applyRoster); H1's boolean rosterActions still fits
+- Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 5018 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-023.md).
+
