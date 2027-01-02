@@ -55,6 +55,19 @@ describe('unlocks (provisional)', () => {
     expect(later.guild.open && later.district.open).toBe(true);
     expect(Object.keys(UNLOCKS).sort()).toEqual(['district', 'forge', 'gate', 'guild', 'road']);
   });
+  it('L-18: the district opens when any unit (a monster too) reaches level 5, or at the Guild\'s first grotto clear', () => {
+    const r = newRoster('l18');
+    const mon: Store = new Map([[ROSTER_KEY, serializeRoster({ ...r, monsters: r.monsters.map((x, i) => ({ ...x, level: i === 0 ? 5 : 1 })) })]]);
+    expect(readFacts(kv(mon)).roster.unitLevel).toBe(5);
+    expect(unlocksOf(readFacts(kv(mon))).district.open).toBe(true);
+    const g = newGuild(0), grotto: Store = new Map([[GUILD_KEY, serializeGuild({ ...g, records: { ...g.records, firstClears: ['mushroom_grotto:clear'] } })]]);
+    expect(readFacts(kv(grotto)).guild.grottoCleared).toBe(true);
+    expect(unlocksOf(readFacts(kv(grotto))).district.open).toBe(true);
+    const fresh = unlocksOf(readFacts(kv(new Map())));
+    expect(fresh.district).toEqual({ open: false, why: 'Opens when any unit reaches level 5 or the Guild first clears the grotto.' });
+    const low: Store = new Map([[ROSTER_KEY, serializeRoster({ ...r, monsters: r.monsters.map(x => ({ ...x, level: 4 })) })], [GUILD_KEY, serializeGuild(g)]]);
+    expect(unlocksOf(readFacts(kv(low))).district.open).toBe(false);
+  });
   it('a place with a save of its own is open even if its rule isn\'t met (never lock a player out of their progress)', () => {
     const m: Store = new Map([[GUILD_KEY, serializeGuild(newGuild(0))]]);
     expect(unlocksOf(readFacts(kv(m))).guild.open).toBe(true);
@@ -143,3 +156,26 @@ describe('S7\'s contracts (fh-h1-030)', () => {
     expect(placesOf(readFacts(kv(mr), { now: GUILD.floorMs * 3, guildPort: win })).find(p => p.id === 'guild')!.line).toBe('Party away · floor 1');
   });
 });
+
+// H1 fh-h1-039 (S7's asks, the lead's M8 rulings): places visited (the map's "New" until a first visit), kept in the
+// world save; and the Gate's line after a lost first shift.
+describe('visited places and the Gate line', () => {
+  it('markVisited records a place once; it round-trips; unknown places are dropped on read; old saves read with none', async () => {
+    const { markVisited } = await import('./world');
+    const w = markVisited(markVisited(newWorld(), 'guild'), 'guild');
+    expect(w.visited).toEqual(['guild']);
+    expect(markVisited(w, 'guild')).toBe(w);
+    expect(readWorld(serializeWorld(w)).state).toEqual(w);
+    expect(readWorld(JSON.stringify({ ...w, visited: ['guild', 'moon'] })).state!.visited).toEqual(['guild']);
+    expect(readWorld(JSON.stringify({ v: 1, seen: [] })).state!.visited).toBeUndefined();
+    expect(readWorld(JSON.stringify({ v: 1, seen: [], visited: 'guild' })).failure).toBe('shape');
+  });
+  it('after a lost first shift the Gate says a clear opens the Guild Hall; after a clear, or mid-shift, it doesn\'t', () => {
+    const lost: Store = new Map([[PROFILE_KEY, JSON.stringify({ ...newProfile(), clears: 0, gold: 12 })]]);
+    expect(placesOf(readFacts(kv(lost))).find(p => p.id === 'gate')!.line).toBe('Not cleared yet · a clear opens the Guild Hall');
+    const won: Store = new Map([[PROFILE_KEY, JSON.stringify({ ...newProfile(), clears: 1 })]]);
+    expect(placesOf(readFacts(kv(won))).find(p => p.id === 'gate')!.line).not.toMatch(/Not cleared/);
+    expect(placesOf(readFacts(kv(new Map()))).find(p => p.id === 'gate')!.line).not.toMatch(/Not cleared/);
+  });
+});
+
