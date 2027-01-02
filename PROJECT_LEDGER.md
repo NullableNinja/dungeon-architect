@@ -17380,3 +17380,72 @@ Each commit must include at least one new change marker. Include date/time with 
 - Embedded: a `<section aria-label="Regions">` with no main, header, height or width of its own, and no live region. Status lines ("Signed: …", "Not signed: …") go to `onSay`. The signing sheet sits in the flow in place of the map and ladder, so nothing sits under the host's controls row. Focus returns to the district on close. The standalone variant is unchanged.
 - Gates: tsc 0; vitest all green (src/regions 32); `npm run build:shift` OK; capture `src/regions/ui/shots/embedded-acquire-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-113.md).
 
+
+<!-- change: 20270102-claude-fh-h1-034 -->
+### 20270102-claude-fh-h1-034 — M7 on L-16's numbers: absorb +10% for two runs, brand +3% for good, offerScale 2.51 (Q2-118); the quote reads "this run and the next"
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's L-16. On claude/v1-h1.
+- Q2's src/enterprise/sim/economy.ts, economy.test.ts and regions.test.ts are taken by path from claude/v1-q2 a6edb366e. src/regions/engine/regions.ts and regions.test.ts carry the quote wording. docs/109 is updated.
+- Evidence: tsc 0; vitest 5086 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-034.md).
+
+
+
+<!-- change: 20270102-claude-fh-h1-035 -->
+### 20270102-claude-fh-h1-035 — Q2's Enterprise pacing guard now drives H1's engine with regions on (overtakes at settle, deeds through src/regions `acquire`)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), taking Q2's guard. On claude/v1-h1.
+- src/enterprise/sim/engine-pacing.test.ts is taken by path from claude/v1-q2 eaa553624.
+- Evidence: tsc 0; src/enterprise, src/regions and the cross-mode guard 84 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-035.md).
+
+
+
+<!-- change: 20270102-claude-v1-q2-120 -->
+### 20270102-claude-v1-q2-120 — Q2: merge claude/fh-shift 1d551de89; M7 pacing margin report; cross-mode Gold with the shared roster (L-12, L-13)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The merge keeps both sides of the ledger; the sim files on fh-shift are Q2's a6edb366e.
+- regions.test.ts has a margin test that prints the smallest gap to each limit. At offerScale 2.51:
+  - absorb: 0 min to the 20-min floor, 1 min to the 35-min cap, 1.2 min inside the 10% slack;
+  - brand: 0 / 4 / 5.6 min.
+- `tools/sim/rosterPacing.sim.ts`, modes Q2_ROSTER_XMODE and Q2_ROSTER_THREAT:
+  - for a recruit or typical progress, max ÷ min Gold/h is 1.33–1.39× at L5 and L10;
+  - heavy L10 is 1.74×, but only against Defense at threat 0;
+  - at the crew's best clearing threat (3) it's 1.34×.
+  - No constant change is recommended. Results are in ROSTER_PACING.md.
+- Tests: src/enterprise, regions, roster, guild and the cross-mode guard give 181 passed.
+- The lead's heads-up stands: this branch's stale tools/sim copies of live-game files aren't meant to land.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-120.md).
+
+
+<!-- change: 20270102-claude-fh-k1-026 -->
+### 20270102-claude-fh-k1-026 — M7 mount: a Regions tab beside the District over S7's RegionsLive (controlled, saved by the shell); `da:intro:` allowlisted
+- Date: 2027-01-02 UTC. Actor: Claude (K1). District / Regions tabs; signings run through the shell's save, once; S7's full-page variant sits beside my header and tabs until the embedded one lands; art list adds the regions; new enterprise e2e test (quote, sign, reload, axe, cover guard). e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-026.md).
+
+
+<!-- change: 20270102-claude-v1-q2-121 -->
+### 20270102-claude-v1-q2-121 — Q2: M7 floor for runs 9–16 at 18 min (docs/103 L-17, the lead's fallback) with ≥ 2 min margin guarded; cross-mode guard models a player who raises Defense threat, with roster packages (L5 plain, L10 typical, L10 heavy)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- **Margin.** Tried catalog tuning first: the base and supervisor prices of r4 and r5 ×2, ×4 or ×8, and r3 ×2 with r4 and r5 ×4.
+  - Every arm stalled the late loop (runs of 85–139 min, or no restart after run 12–13), because a price rise without a payout rise breaks the ladder.
+  - Longer cycles act the same way.
+  - The 35-min cap left 1 min of room on the absorb path, so offerScale couldn't go up either.
+  - So, per the lead's fallback (L-17): runs 9–16 may go down to 18 min. Runs 1–8 keep 20.
+  - The margin report now asserts at least 2 min to the floor on both paths. Today both are at exactly 2 (absorb: 1 min to the 35-min cap and 1.2 min inside the slack; brand: 4 and 5.6).
+- **Cross-mode guard** (tests/crossMode-balance.test.ts):
+  - roster packages built with the roster's own actions and read with `statModsOf`, through each mode's `…CombatWith` port;
+  - Defense at the highest threat (0–4) the crew clears on at least 90% of 20 seeds.
+  - Results, max ÷ min (grotto excluded):
+    - L5 plain: 1.35 (Defense at threat 1);
+    - L10 typical: 1.13 (threat 3);
+    - L10 heavy: 1.34 (threat 3; endless 4,019/h).
+  - `Q2_RATES=1` prints the rates.
+- Tests: src/enterprise, regions, roster, guild, shift, expedition and the guard all pass.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-121.md).
+
+
+<!-- change: 20270102-claude-fh-int-014 -->
+### 20270102-claude-fh-int-014 — L-17: Enterprise run-length limits for runs 9–16; cross-mode guard
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional); integrated.
+- Q2-121 by path (the margin test, the cross-mode guard with roster packages and Defense threat). docs/103 L-17: runs 9–16 must last 18–40 min with 2 min of margin. [Work log](worklogs/claude/20270102-claude-fh-int-014.md).
+
+<!-- change: 20270102-claude-fh-k1-027 -->
+### 20270102-claude-fh-k1-027 — Regions tab on S7's embedded RegionsLive: inside the one main, its lines on the shell's one live line
+- Date: 2027-01-02 UTC. Actor: Claude (K1). `RegionsLive embedded … onSay={setSaid}` under the District / Regions tabs; the interim beside-layout is gone; the e2e checks "Signed:" on the one live line and one main. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-027.md).
+

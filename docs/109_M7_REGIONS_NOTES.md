@@ -45,17 +45,17 @@ The M3 engine now ends every settle and every action with Q2's `overtake`. Nothi
 5. **DA-054: absorb or keep the brand — both kept** (the lead, 2 January 2027).
    - One choice per deed, stored in `regions.kept` and kept on reload and through restarts.
    - Both keep the staff.
-   - Q2's numbers (L-14, src/enterprise/sim/regions.test.ts):
-     - **Absorb:** +10% to all profits for the signing run. The rival's businesses join at level 1, supervised; in later runs they start closed (level 0) and are bought like any other business.
-     - **Keep the brand:** +7.5% to all profits, for good, surviving restarts with the deed.
-   - Absorb is faster; the brand pulls ahead over later runs.
+   - Q2's numbers (L-16, which supersedes L-14's; Q2-118, src/enterprise/sim/regions.test.ts):
+     - **Absorb:** +10% to all profits for the signing run and the next one. The rival's businesses join at level 1, supervised; in later runs they start closed (level 0) and are bought like any other business.
+     - **Keep the brand:** +3% to all profits, for good, surviving restarts with the deed.
+   - Absorb leads for about 2 h; the brand pulls ahead after that.
 6. **The catalog** (Q2):
    - Districts 2–6 are rated 3e6, 1e14, 1e17, 1e20 and 1e23 supervised Revenue/s.
    - Deeds cost 5.4e13, 2.7e18, 2.7e21, 2.7e24 and 2.7e27.
-   - `offerScale` is 2.5.
+   - `offerScale` is 2.51, a narrow pass (2.50 and 2.52–2.57 each miss one run by 2–3 min).
    - Guarded pacing, on both paths:
      - 16 runs;
-     - runs 1–8 non-increasing at 20–90 min, runs 9–16 at 20–35 min;
+     - runs 1–8 at 20–90 min, each at most 10% longer than the one before (L-16), and runs 9–16 at 20–35 min;
      - the first overtake in run 2;
      - the first deed in run 5.
    - District and rival names are placeholders (`src/regions/engine/content.ts`), roles only.
