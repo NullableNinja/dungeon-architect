@@ -150,3 +150,15 @@ export function recall(g: GuildState, now: number, port: GuildCombatPort): Guild
   if (!t.sortie) return t;
   return bump(comeHome(t, t.sortie, 'recalled', t.sortie.floor, t.lastSettled), {});
 }
+
+/**
+ * When the party will be home, if nothing changes (S7's "back in N min"): the sortie played forward on a copy through the
+ * same combat port, floor by floor, at most GUILD.awayCapHours ahead. Null when the party is home. Pure; deterministic.
+ */
+export function projectReturn(g: GuildState, port: GuildCombatPort): number | null {
+  if (!g.sortie) return null;
+  let h = g;
+  const limit = g.lastSettled + GUILD.awayCapHours * 3600 * 1000;
+  for (let t = g.lastSettled; h.sortie && t < limit;) { t = Math.min(limit, t + GUILD.floorMs); h = settle(h, t, port).state; }
+  return h.sortie || !h.lastReport ? null : g.sortie.dispatchedAt + h.lastReport.awayMs;
+}

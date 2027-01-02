@@ -98,7 +98,7 @@ const foe = (kind: string, level: number, boss = false): Foe => ({ kind, level, 
 const trio = (pool: string[], floor: number, level: number): Foe[] => [0, 1, 2].map(i => foe(pool[(floor + i) % pool.length]!, level));
 
 /** The grotto's difficulty (tuned with the sim: a fresh party should not clear it every time). */
-export const GROTTO = { base: 3, perFloor: 1, bossLevel: 12 }; // L-02 (Q2's Guild check): base 2 → 3
+export const GROTTO = { base: 4, perFloor: 1, bossLevel: 12 }; // L-02 base 3; L-12 base 4 (the party wears the roster's starter gear)
 
 export interface RouteDef { id: string; floors: number; material: string; materialPerClear: number; foes: (floor: number) => Foe[]; gold: (floor: number) => number }
 /** Regional routes (DA-042): ten floors and a local boss; the completion material is guaranteed. One to start (M4). */

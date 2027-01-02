@@ -10,7 +10,7 @@ import type { Adventurer, Destination, GuildReturn } from './types';
 import './guild.css';
 
 const STOP: Record<GuildReturn['stop'], string> = {
-  done: 'Route finished', target: 'Target reached', knockout: 'Came back after a knockout', wipe: 'Wiped out · brought back by the Guild', two_wipes: 'Stopped after two wipes on the same floor',
+  done: 'Route finished', target: 'Target reached', knockout: 'Came back after a knockout', wipe: 'Wiped out · brought back by the Guild', two_wipes: 'Stopped after two wipes on the same floor', recalled: 'Called home',
 };
 
 export function ReturnBeat({ report: r, destination, roster, onAgain, onDone }: { report: GuildReturn; destination?: Destination; roster: Adventurer[]; onAgain?: () => void; onDone: () => void }) {
