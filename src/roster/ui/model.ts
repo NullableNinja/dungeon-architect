@@ -103,7 +103,9 @@ export interface SmithView {
   merges: { dup: string; dupText: string; to: number; change: StatChange[]; text: string }[];
   /** Why no merge: the item is at its top grade, or equipped duplicates are protected, or none held. */
   mergeNote: string | null;
-  equip: { owner: string; name: string; current: GearView | null; change: StatChange[]; text: string; wearing: boolean }[];
+  /** `gain`: 'up' when every stat holds or rises and one rises (a real upgrade: the primary action), 'same' when nothing
+   *  changes, 'trade' when some rise and some fall, 'down' when none rise (Q3: only real upgrades are primary). */
+  equip: { owner: string; name: string; current: GearView | null; change: StatChange[]; text: string; wearing: boolean; gain: 'up' | 'same' | 'trade' | 'down' }[];
 }
 export function smithView(r: RosterState, uid: string): SmithView | null {
   const g = r.gear.find(x => x.uid === uid), def = g && GEAR_DEFS[g.id];
@@ -132,7 +134,9 @@ export function smithView(r: RosterState, uid: string): SmithView | null {
     const cur = r.gear.find(x => x.owner === u.id && GEAR_DEFS[x.id]?.slot === def.slot);
     const curView = cur ? gearView(r, cur) : null;
     const change = cur?.uid === uid ? [] : statDiff(curView?.stats ?? {}, now);
-    return { owner: u.id, name: unitName(r, u.id), current: curView, change, text: cur?.uid === uid ? 'Wearing it' : changeText(change), wearing: cur?.uid === uid };
+    const up = change.some(c => c.to > c.from), down = change.some(c => c.to < c.from);
+    const gain = up && !down ? 'up' as const : up ? 'trade' as const : down ? 'down' as const : 'same' as const;
+    return { owner: u.id, name: unitName(r, u.id), current: curView, change, text: cur?.uid === uid ? 'Wearing it' : changeText(change), wearing: cur?.uid === uid, gain };
   });
   return { item, upgrade, maxed, merges, mergeNote, equip: equipList };
 }

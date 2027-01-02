@@ -86,11 +86,21 @@ export function Blacksmith({ roster, actions, selected: selectedProp }: { roster
           <b>Merge a duplicate ({m.dupText}) → grade {m.to} · free</b> <span>{m.text}</span></button></li>)}</ul>
         : <p className="ro-note" data-merge-note>{v.mergeNote}</p>}
       <h3 className="ro-sub">Equip</h3>
-      <ul className="ro-list">{v.equip.map(e => <li key={e.owner}>
-        {e.wearing ? <p className="ro-note" data-wearing={e.owner}>{e.name}: wearing it</p>
-          : <button type="button" className="ro-action" data-equip={e.owner} onClick={() => act(actions.equip(v.item.uid, e.owner), `${e.name} wears ${v.item.name}: ${e.text}.`)}>
-            <b>Equip on {e.name} · free</b> <span>{e.current ? `Replaces ${e.current.name}: ` : ''}{e.text}</span></button>}
-      </li>)}</ul>
+      {(() => {
+        const wearing = v.equip.filter(e => e.wearing), better = v.equip.filter(e => !e.wearing && e.gain === 'up'), rest = v.equip.filter(e => !e.wearing && e.gain !== 'up');
+        const button = (e: typeof v.equip[number], quiet: boolean) => <button type="button" className={quiet ? 'ro-action ro-quiet' : 'ro-action'} data-equip={e.owner} data-gain={e.gain}
+          onClick={() => act(actions.equip(v.item.uid, e.owner), `${e.name} wears ${v.item.name}: ${e.text}.`)}>
+          <b>Equip on {e.name} · free</b> <span>{e.current ? `Replaces ${e.current.name}: ` : ''}{e.text}</span></button>;
+        return <>
+          {wearing.map(e => <p key={e.owner} className="ro-note" data-wearing={e.owner}>{e.name}: wearing it</p>)}
+          {better.length > 0 ? <ul className="ro-list">{better.map(e => <li key={e.owner}>{button(e, false)}</li>)}</ul>
+            : <p className="ro-note" data-no-upgrade>{rest.some(e => e.gain === 'trade') ? 'No clear upgrade: each swap trades one stat for another.' : 'No one gains from wearing it.'}</p>}
+          {rest.length > 0 && <details className="ro-more" data-equip-more>
+            <summary>Equip on someone else ({rest.length})</summary>
+            <ul className="ro-list">{rest.map(e => <li key={e.owner}>{button(e, true)}</li>)}</ul>
+          </details>}
+        </>;
+      })()}
     </>}
     <p className="ro-status" role="status" data-said>{said}</p>
   </section>;
