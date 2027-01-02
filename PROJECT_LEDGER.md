@@ -17252,6 +17252,27 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-024.md).
 
 
+<!-- change: 20270102-claude-fh-int-011 -->
+### 20270102-claude-fh-int-011 — Fix: a Guild preset tap crashed the Guild and saved the crash
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** fixed, tested.
+- GuildApp passes the engine's presets by label and saves the id. readGuild repairs unknown presets so bricked saves open. Q3 blocker from the 85f615a9 pass.
+- Evidence: tsc 0; vitest 371/4 skipped; shift e2e 92/92 (the new preset test fails on the old code). [Work log](worklogs/claude/20270102-claude-fh-int-011.md).
+
+<!-- change: 20270102-claude-fh-int-012 -->
+### 20270102-claude-fh-int-012 — L-15: hiring limits, one Guild return-time rule, first-sortie odds
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional); assigned.
+- docs/103 L-15 from Q3's pass: a roster cap of 12 and 12, a 100-Gold board refresh, the roster saved on open, one return-time rule, and expected depth on the dispatch card. Docs only. [Work log](worklogs/claude/20270102-claude-fh-int-012.md).
+
+<!-- change: 20270102-claude-fh-k1-022 -->
+### 20270102-claude-fh-k1-022 — M5: Defense, Expeditions and the Guild play from the shared roster and bank into the one Gold wallet
+- Date: 2027-01-02 UTC. Actor: Claude (K1). `src/shift/ui/wallet.ts` (one roster made once with a fixed seed, pre-M5 Gold carried in once, `settleAll` per report); Defense crew from `crewFromRoster`, travelers from `travelerFromRoster`/`travelerMaxHpFrom`, the Guild party from `adventurersFromRoster` (plans kept); fights with `modsFrom(r)`; preps show the wallet. e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-k1-022.md).
+
+
+<!-- change: 20270102-claude-fh-int-013 -->
+### 20270102-claude-fh-int-013 — Integration: shared roster and one wallet (K1); L-16
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** integrated.
+- K1's wallet commit by path, with GuildApp and guild.shift.mjs three-way merged so the preset fix is kept. docs/103 L-16: Gold-only carry-over; DA-054 as absorb +10% for 2 runs and brand +3% for good.
+- Evidence: tsc 0; vitest 376/4 skipped; shift e2e 92/92. [Work log](worklogs/claude/20270102-claude-fh-int-013.md).
 <!-- change: 20270102-claude-fh-h1-032 -->
 ### 20270102-claude-fh-h1-032 — M7 regions engine: S7's RegionView and Quote over Q2's region model; overtakes at every Enterprise settle; acquisition is a quote then the player's confirm (re-checked, never while away); both DA-054 choices stored; save checks the region record
 - Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M7 brief and its DA-054 ruling ("keep both choices"). On claude/v1-h1, with claude/fh-shift merged.

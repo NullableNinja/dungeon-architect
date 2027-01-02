@@ -18,7 +18,7 @@
  */
 import { EXPEDITION_PROFILE_KEY, TRIP_KEY, profilePool, readExpeditionProfile, readTrip, serializeTrip, settleTrip, type ExpeditionProfile } from '../../../expedition/engine/save';
 import { autoStep } from '../../../expedition/engine/auto';
-import { choose, fight, leave, newTrip, pick, reroll, resolve, roll } from '../../../expedition/engine/trip';
+import { choose, fight, leave, newTrip, pick, reroll, resolve, roll, type MaxHpOf } from '../../../expedition/engine/trip';
 import type { TravelerDef, TripCombatPort, TripState } from '../../../expedition/engine/types';
 import { travelerMaxHp } from '../../../expedition/combat';
 import type { KV, Speed } from '../store';
@@ -28,16 +28,16 @@ export type TripAction = { t: 'roll' } | { t: 'resolve' } | { t: 'choose'; branc
   | { t: 'auto'; buildMatch: boolean };
 
 /** Apply one action through the engine (an action that does not fit the phase returns the same state). */
-export function applyTrip(s: TripState, a: TripAction, combat: TripCombatPort): TripState {
+export function applyTrip(s: TripState, a: TripAction, combat: TripCombatPort, maxHpOf: MaxHpOf = travelerMaxHp): TripState {
   switch (a.t) {
     case 'roll': return roll(s);
     case 'resolve': return resolve(s);
     case 'choose': return choose(s, a.branch);
-    case 'pick': return pick(s, a.option, { maxHpOf: travelerMaxHp }); // a gift that changes max HP re-reads it
+    case 'pick': return pick(s, a.option, { maxHpOf }); // a gift that changes max HP re-reads it
     case 'reroll': return reroll(s);
     case 'fight': return fight(s, combat);
     case 'leave': return leave(s);
-    case 'auto': return autoStep(s, { combat, buildMatch: a.buildMatch, maxHpOf: travelerMaxHp });
+    case 'auto': return autoStep(s, { combat, buildMatch: a.buildMatch, maxHpOf });
   }
 }
 
@@ -83,6 +83,6 @@ export function bankTrip(kv: KV, s: TripState): ExpeditionProfile {
 
 /** A fresh trip on the road for a traveler in a job at their mastery rank; offers draw from the profile's gift pool
  *  (docs/103 M2.5: 16 from the first trip, 6 more through mastery ranks; H1's profilePool). */
-export function startTrip(traveler: TravelerDef, job: string, rank: number, seed: string, profile?: ExpeditionProfile): TripState {
-  return newTrip({ destination: 'road', traveler, job, rank, seed, tripId: `trip-${seed}`, maxHpOf: travelerMaxHp, ...(profile ? { pool: profilePool(profile) } : {}) });
+export function startTrip(traveler: TravelerDef, job: string, rank: number, seed: string, profile?: ExpeditionProfile, maxHpOf: MaxHpOf = travelerMaxHp): TripState {
+  return newTrip({ destination: 'road', traveler, job, rank, seed, tripId: `trip-${seed}`, maxHpOf, ...(profile ? { pool: profilePool(profile) } : {}) });
 }

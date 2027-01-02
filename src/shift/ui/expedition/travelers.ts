@@ -37,3 +37,9 @@ export function mastery(p: ExpeditionProfile, traveler: string, job: string): { 
   const rank = masteryRank(p, traveler, job), xp = p.mastery[`${traveler}:${job}`] ?? 0;
   return rank >= MASTERY.maxRank ? { rank, have: 0, need: 0 } : { rank, have: xp - rank * MASTERY.xpPerRank, need: MASTERY.xpPerRank };
 }
+
+/** Mastery for the prep card from the shared roster (M5: a hero's job mastery lives on the roster; same ranks). */
+export function heroMastery(masteryXp: number): { rank: number; have: number; need: number } {
+  const rank = Math.min(MASTERY.maxRank, Math.floor(masteryXp / MASTERY.xpPerRank));
+  return rank >= MASTERY.maxRank ? { rank, have: 0, need: 0 } : { rank, have: masteryXp - rank * MASTERY.xpPerRank, need: MASTERY.xpPerRank };
+}
