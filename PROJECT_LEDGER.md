@@ -17300,3 +17300,40 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-024 — Q3 on 85f615a9 (a–e): a recall says "Called home"; roster back link readable; one live line in the roster; an error boundary per mode
 - Date: 2027-01-02 UTC. Actor: Claude (K1). (a) was done in fh-k1-022: the roster is saved when first made, with a fixed seed. (b) 'recalled' passes through to S2's ReturnBeat. (c) `.rs-block > .sh-link` was 1.14:1 on the dark page; axe now sees the picker, with a negative check. (d) the shell's live line shows on the Roster tab only. (e) `ModeBoundary` in Root: "Something went wrong in …" with a Town button. e2e 92/92. [Work log](worklogs/claude/20270102-claude-fh-k1-024.md).
 
+
+<!-- change: 20270101-claude-fh-s5-026 -->
+### 20270101-claude-fh-s5-026 — S5: the mode-intro flag moves to `da:intro:1` (the old `fh-mode-intro-seen` read once, migrated and removed)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-026.md).
+
+
+<!-- change: 20270102-claude-v1-town-111 -->
+### 20270102-claude-v1-town-111 — merge claude/fh-shift (ee294bdb: H1's M7 regions engine, Q2's region model) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7), before wiring `RegionsLive`. Ledger-only conflict (union). tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-111.md).
+
+
+<!-- change: 20270102-claude-v1-town-112 -->
+### 20270102-claude-v1-town-112 — `RegionsLive`: the region screen on H1's regions engine (quote, confirm, refusal reason)
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's M7 wiring request. `src/regions/ui/**` only, plus this entry and the work log.
+- `RegionsLive({ state, onState, now?, title? })` is controlled by the host, because EnterpriseApp owns and saves the live company and a separate write would be overwritten. It shows `regionView(state, now)`, re-read each second. A tap shows `quoteFor`, with the engine's own effects text and no DA-054 numbers in the UI. Sign calls `acquire`: on ok the host gets the new state; on a refusal the sheet shows the engine's reason and spends nothing. For K1's "Regions" tab in EnterpriseApp.
+- Gates: tsc 0; vitest 5069 passed / 0 failed (src/regions 29); `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-112.md).
+
+
+<!-- change: 20270102-claude-v1-q2-118 -->
+### 20270102-claude-v1-q2-118 — Q2: M7 DA-054 per docs/103 L-16 (absorb +10% for 2 runs, brand +3% for good), offerScale 2.51, guards updated
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The lead's option (c):
+  - absorb +10% for the signing run and the next (`absorbRuns` 2);
+  - brand +3% for good;
+  - runs 1–8 may be up to 10% longer than the one before;
+  - runs 9–16 at 20–35 min;
+  - brand's percentage-point-hours pass absorb's 1.5–4 h after the first deed.
+- `ENTERPRISE.offerScale` 2.5 → 2.51: a narrow pass. 2.5 and 2.52–2.57 each miss one run by 2–3 min.
+- Runs:
+  - absorb: 73 67 60 55 46 32 34 26 | 21 21 25 20 25 31 30 34 (first deed: run 5, 5.0 h);
+  - brand: 73 67 60 55 46 36 34 26 | 22 20 21 23 20 25 31 30 (first deed: run 6, 5.5 h).
+  - First overtake: run 2.
+- economy.test.ts's run-length guard, from the M3 era, is restated to L-16 (at most 10% longer). Runs 9–16 are in regions.test.ts.
+- src/enterprise: 55 passed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-118.md).
+
+

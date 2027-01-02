@@ -112,9 +112,9 @@ describe('Enterprise economy: the lead\'s pacing targets (active player, restart
     expect(loops[0]!.paysAt! / 60).toBeGreaterThanOrEqual(45);
     expect(loops[0]!.paysAt! / 60).toBeLessThanOrEqual(90);
   });
-  it('each later run is faster, and every run through run 8 stays above 20 minutes (the lead, 2027-01-01: until M7 regions)', () => {
+  it('runs 1–8 stay above 20 minutes, each at most 10% longer than the one before (docs/103 L-16, with M7 regions; runs 9–16: regions.test.ts)', () => {
     expect(loops.length).toBe(8);
-    for (let i = 1; i < loops.length; i++) expect(loops[i]!.paysAt!, `run ${i + 1}`).toBeLessThan(loops[i - 1]!.paysAt!);
+    for (let i = 1; i < loops.length; i++) expect(loops[i]!.paysAt!, `run ${i + 1}`).toBeLessThanOrEqual(1.1 * loops[i - 1]!.paysAt!);
     for (let i = 0; i < loops.length; i++) expect(loops[i]!.paysAt! / 60, `run ${i + 1}`).toBeGreaterThanOrEqual(20);
   });
   it('the early game is slower than the PoC (level 41 in ~30 s): the first business (biz1) under level 30 at 2 minutes, a first supervisor after 30 s', () => {
