@@ -17734,3 +17734,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270102-claude-v1-town-128 -->
 ### 20270102-claude-v1-town-128 — merge claude/fh-shift (H1's presence in da:world:1) into claude/v1-town
 - Date: 2027-01-02 UTC. Actor: Claude (S7). WorldMap.tsx conflict resolved to my -126 side; ledger union. tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-128.md).
+
+<!-- change: 20270102-claude-v1-town-129 -->
+### 20270102-claude-v1-town-129 — World: presence in da:world:1 via H1's functions (the old key migrated once); world-save writes always re-read first
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's single-commit request. `src/world/ui/**` only, plus this entry and the work log. With -126 (visits, the Gate line), the map now writes only da:world:1. No write can put back a stale copy (the page listener writes while a mode is open).
+- Gates: tsc 0; vitest 432 files, 5204 passed, 0 failed; `npm run build:shift` OK; the built /shift/ opens on the map. [Work log](worklogs/claude/20270102-claude-v1-town-129.md).

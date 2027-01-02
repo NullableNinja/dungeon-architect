@@ -5,7 +5,8 @@ import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { KV } from '../../shift/ui/store';
-import { PRESENCE_KEY, WELCOME_AFTER_MS, awayText, installPresence, markLeft, markWelcomed, resetPresenceForTests, welcomeDue } from './presence';
+import { LEGACY_PRESENCE_KEY, WELCOME_AFTER_MS, awayText, installPresence, markLeft, markWelcomed, migratePresence, resetPresenceForTests, welcomeDue } from './presence';
+import { WORLD_KEY, markVisited, newWorld, readWorld, serializeWorld } from '../engine/world';
 import { World } from './WorldMap';
 import { saveProfile } from '../../shift/ui/store';
 import { newProfile } from '../../shift/engine/save';
@@ -26,15 +27,34 @@ describe('welcomeDue', () => {
     markLeft(kv, t + 6 * H);
     expect(welcomeDue(kv, t + 8 * H)).toBe(2 * H);
   });
-  it('a broken record reads as a first run', () => {
-    const kv = memory(); kv.setItem(PRESENCE_KEY, '{nope');
+  it('a broken world save reads as a first run', () => {
+    const kv = memory(); kv.setItem(WORLD_KEY, '{nope');
     expect(welcomeDue(kv, Date.now())).toBeNull();
+  });
+  it('the record lives in da:world:1 and a write keeps what else is there (re-read, never a stale copy)', () => {
+    const kv = memory();
+    kv.setItem(WORLD_KEY, serializeWorld(markVisited(newWorld(), 'gate')));
+    markLeft(kv, 123);
+    const w = readWorld(kv.getItem(WORLD_KEY)).state!;
+    expect(w.presence).toEqual({ left: 123, welcomed: null });
+    expect(w.visited).toEqual(['gate']);
+  });
+  it('the older key is folded into the world save once, then removed; an existing world presence wins', () => {
+    const kv = memory(), t = 5_000_000;
+    kv.setItem(LEGACY_PRESENCE_KEY, JSON.stringify({ left: t, welcomed: null }));
+    migratePresence(kv);
+    expect(kv.getItem(LEGACY_PRESENCE_KEY)).toBeNull();
+    expect(readWorld(kv.getItem(WORLD_KEY)).state!.presence).toEqual({ left: t, welcomed: null });
+    expect(welcomeDue(kv, t + 2 * H)).toBe(2 * H);
+    kv.setItem(LEGACY_PRESENCE_KEY, JSON.stringify({ left: 1, welcomed: null }));
+    migratePresence(kv);
+    expect(readWorld(kv.getItem(WORLD_KEY)).state!.presence!.left).toBe(t);
   });
   it('the page going away is recorded (pagehide), by a listener that outlives the map', () => {
     resetPresenceForTests();
     const kv = memory(); installPresence(kv, () => 42);
     window.dispatchEvent(new Event('pagehide'));
-    expect(JSON.parse(kv.getItem(PRESENCE_KEY)!).left).toBe(42);
+    expect(readWorld(kv.getItem(WORLD_KEY)).state!.presence!.left).toBe(42);
   });
   it('awayText', () => {
     expect(awayText(H)).toBe('1 h'); expect(awayText(3 * H + 12 * 60_000)).toBe('3 h 12 min'); expect(awayText(52 * H)).toBe('2 days 4 h');
