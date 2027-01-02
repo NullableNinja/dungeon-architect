@@ -77,10 +77,10 @@ export const beatSeen = (kv: KV, g: GuildState): void => kv.setItem(BEAT_KEY, St
 /** The engine route for a destination card. */
 export const routeOf = (d: Destination): RouteRef => (d.kind === 'regional' ? { kind: 'regional', id: d.id } : { kind: 'endless', start: d.floors[0] });
 /** Send the party (DA-046: the snapshot keeps the roster's mods, and max HP includes them): `until_target` on a regional route aims for three more of its material (the Blacksmith pin is M5). */
-export function send(g: GuildState, d: Destination, policy: RepeatPolicy, now: number): GuildState {
+export function send(g: GuildState, d: Destination, policy: RepeatPolicy, now: number, busy?: (id: string) => boolean): GuildState {
   const r = d.kind === 'regional' ? ROUTES[d.id] : undefined;
   const target = policy === 'until_target' && r ? { material: r.material, count: (g.materials[r.material] ?? 0) + 3 } : undefined;
-  return dispatch(tickGuild(g, now), routeOf(d), policy === 'until_target' && !target ? 'once' : policy, now, target, { maxHpOf: heroMaxHp, ...(fights.modsOf ? { modsOf: fights.modsOf } : {}) });
+  return dispatch(tickGuild(g, now), routeOf(d), policy === 'until_target' && !target ? 'once' : policy, now, target, { maxHpOf: heroMaxHp, ...(fights.modsOf ? { modsOf: fights.modsOf } : {}), ...(busy ? { busy } : {}) }); // L-18: nobody who is elsewhere
 }
 /** Bring the party home now (what it earned is banked). */
 export const recallParty = (g: GuildState, now: number): GuildState => recall(g, now, fights.port);

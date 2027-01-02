@@ -16,6 +16,8 @@ import { modsFrom } from '../../../roster/api';
 import { travelerFromRoster, travelerMaxHpFrom } from '../../../roster/adapters/expedition';
 import type { RosterState } from '../../../roster/engine/types';
 import { bankRoster, sharedRoster } from '../wallet';
+import { busyOf, tripStartBlock } from '../../../world/engine/busy';
+import { guildCombatPort } from '../../../guild/combat';
 import { DESTINATIONS } from '../../../expedition/engine/content';
 import { BattleStage, BuildChip, EventCards, GiftCards, TripReport, fightIntro } from '../../../expedition/ui/stage';
 import type { KV, Speed } from '../store';
@@ -163,10 +165,14 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
 /** Traveler prep: a recruit and a job, at the mastery rank that recruit has in that job. */
 function TravelerPrep({ profile, roster, note, onHome, onStart }: { profile: ExpeditionProfile; roster: RosterState; note: string | null; onHome: () => void; onStart: (hero: string, job: string) => void }) {
   const heroes = roster.heroes;
-  const [recruit, setRecruit] = useState(heroes[0]?.id ?? '');
+  // L-18 (H1's busyOf): a hero on a Guild sortie is shown away, with when they are back, and can't be chosen.
+  const [busy, setBusy] = useState(() => busyOf(kv, Date.now(), { guildPort: guildCombatPort }));
+  useEffect(() => { const id = window.setInterval(() => setBusy(busyOf(kv, Date.now(), { guildPort: guildCombatPort })), 15_000); return () => window.clearInterval(id); }, []);
+  const blockOf = (id: string) => tripStartBlock(busy, id);
+  const [recruit, setRecruit] = useState(() => (heroes.find(h => !tripStartBlock(busy, h.id)) ?? heroes[0])?.id ?? '');
   const hero = heroes.find(h => h.id === recruit);
   // M8: the traveler sets out in their own job unless the player changes it; the four jobs open on "Change job".
-  const [job, setJob] = useState(heroes[0]?.job ?? JOB_IDS[0]!);
+  const [job, setJob] = useState(() => heroes.find(h => h.id === recruit)?.job ?? JOB_IDS[0]!);
   const [choosing, setChoosing] = useState(false);
   const pickHero = (id: string) => { setRecruit(id); setJob(heroes.find(h => h.id === id)?.job ?? JOB_IDS[0]!); setChoosing(false); };
   const start = useRef<HTMLButtonElement>(null);
@@ -182,12 +188,13 @@ function TravelerPrep({ profile, roster, note, onHome, onStart }: { profile: Exp
     {note && <p className="sh-line sh-note" role="status" data-resume-note>{note}</p>}
     <p className="sh-line">Thirty days on the road, one roll a day; guardians on days 10, 20 and 30. <span data-gift-pool>Gifts unlocked: {profilePool(profile).length} of {Object.keys(GIFTS).length}.</span></p>
     <h2 className="ex-h">Traveler</h2>
-    <ul className="sh-picks ex-heroes">{heroes.map(r => <li key={r.id}><button type="button" className={`sh-card${r.id === recruit ? ' is-picked' : ''}`} aria-pressed={r.id === recruit} data-recruit={r.id} onClick={() => pickHero(r.id)}>
-      <b>{recruitName(r)}</b><span>Level {r.level} · {JOB_TEXT[r.job]?.name ?? r.job}</span></button></li>)}</ul>
+    <ul className="sh-picks ex-heroes">{heroes.map(r => { const away = blockOf(r.id);
+      return <li key={r.id}><button type="button" className={`sh-card${r.id === recruit ? ' is-picked' : ''}${away ? ' is-away' : ''}`} aria-pressed={r.id === recruit} aria-disabled={away ? true : undefined} data-recruit={r.id} data-away={away ? '' : undefined} onClick={() => { if (!away) pickHero(r.id); }}>
+        <b>{recruitName(r)}</b><span>{away ? away.replace(/\.$/, '') : `Level ${r.level} · ${JOB_TEXT[r.job]?.name ?? r.job}`}</span></button></li>; })}</ul>
     <h2 className="ex-h">Job</h2>
     {choosing ? <ul className="sh-picks">{JOB_IDS.map(j => <li key={j}>{jobCard(j, true)}</li>)}</ul>
       : <>{jobCard(job, false)}<button type="button" className="sh-link ex-change" data-change-job aria-expanded={false} onClick={() => setChoosing(true)}>Change job</button></>}
-    <footer className="sh-controls"><button ref={start} type="button" className="sh-primary" data-set-out disabled={!hero} onClick={() => onStart(recruit, job)}>Set out</button>
+    <footer className="sh-controls"><button ref={start} type="button" className="sh-primary" data-set-out disabled={!hero || !!blockOf(recruit)} onClick={() => { if (!tripStartBlock(busyOf(kv, Date.now(), { guildPort: guildCombatPort }), recruit)) onStart(recruit, job); }}>Set out</button>
       <button type="button" className="sh-link" data-modes onClick={onHome}>Town</button></footer>
   </main>;
 }

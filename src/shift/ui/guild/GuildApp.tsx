@@ -33,6 +33,7 @@ const presetIdOf = (label: string | undefined, fallback: PresetId): PresetId => 
 import type { KV } from '../store';
 import { GUILD_SAVE_MS, GUILD_TICK_MS, stepGuild, beatDue, beatSeen, expectedBack, nextFloor, openGuild, playWith, recallParty, saveGuild, send, tickGuild, watchFloor, withPlan, withRoster } from './store';
 import { bankRoster, sharedRoster } from '../wallet';
+import { busyOf, guildDispatchBlock } from '../../../world/engine/busy';
 import './guild-shell.css';
 
 const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
@@ -112,9 +113,15 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
   const member = who ? g.roster.find(a => a.id === who) : null;
 
   const onFormation = (p: Party) => { setDraft(p); if (full(p)) commit(withFormation(latest.current, p)); };
+  // L-18 (H1's busyOf): heroes away on an Expedition are greyed in the formation and can't be sent.
+  const awayElsewhere = useCallback(() => Object.fromEntries(Object.entries(busyOf(kv, now())).filter(([, b]) => b.where !== 'guild')), []);
+  const elsewhere = useMemo(() => awayElsewhere(), [awayElsewhere, g.seq]); // eslint-disable-line react-hooks/exhaustive-deps
   const dispatchNow = () => {
     if (!full(draft)) { setSaid('Fill all four places in the formation first.'); return; }
-    const next = send(withFormation(latest.current, draft), dest, repeat, now());
+    const staged = withFormation(latest.current, draft), away = awayElsewhere();
+    const block = guildDispatchBlock(staged, away); // L-18: one place per hero
+    if (block) { setSaid(block); return; }
+    const next = send(staged, dest, repeat, now(), id => !!away[id]);
     if (next.sortie) { setNote(false); commit(next, `The party set out for ${destinationLabel(dest)}.`); } else setSaid('The party could not set out.');
   };
   const back = () => { beatSeen(kv, latest.current); setBeat(false); setDraft(partyOf(latest.current)); };
@@ -160,7 +167,10 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
 
     {!beat && !g.sortie && <>
       <section className="gs-block" aria-labelledby="gd-party-h"><h2 id="gd-party-h">Party</h2>
-        <PartyFormation roster={roster} party={draft} onChange={onFormation} />
+        <PartyFormation roster={roster} party={draft} onChange={onFormation} busy={elsewhere} />
+        {/* L-18: a member placed in the party who is away elsewhere (S2 greys them on the bench; here they are in a place). */}
+        {[...draft.front, ...draft.back].filter((id): id is string => !!id && !!elsewhere[id]).map(id =>
+          <p key={id} className="sh-line sh-note" data-away-elsewhere={id}>{nameOf(id)} is {elsewhere[id]!.what.replace(/^On /, 'on ')}: the party can't go until the trip ends or someone takes their place.</p>)}
         <div className="gs-who" role="group" aria-label="Tactics for">{[...draft.front, ...draft.back].filter((x): x is string => !!x).map(id =>
           <button key={id} type="button" className={`sh-toggle${who === id ? ' is-on' : ''}`} aria-pressed={who === id} data-tactics-for={id} onClick={() => setWho(w => (w === id ? null : id))}>{nameOf(id)}</button>)}</div>
         {member && <TacticsRules who={nameOf(member.id)} preset={PRESETS[member.plan.preset]?.name} presets={presetsFor(member.role)}

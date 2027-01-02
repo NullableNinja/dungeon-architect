@@ -17657,3 +17657,28 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-031 — M8: the Guild catches up a long absence a slice per frame (H1's settleSome, 20 floors); an empty action slot takes no room
 - Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's items 1 and 3. `stepGuild`/`tickGuild` fight at most 20 floors per call; GuildApp loops the slices across frames with a catching-up line; slices end where one settle does (unit test); `.sh-slot:empty` has no min-height, which closes the road's leftover gap. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-031.md).
 
+
+<!-- change: 20270101-claude-fh-s2-030 -->
+### 20270101-claude-fh-s2-030 — S2 (M8, L-18): a busy hero already in a party place is greyed there with the same "On an Expedition" line; DispatchCard takes `busy` and won't send a party with someone away
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-030.md).
+
+
+<!-- change: 20270102-claude-v1-town-125 -->
+### 20270102-claude-v1-town-125 — merge claude/fh-shift (H1's visited, Gate line, role-only region labels) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). tsc 0; src/world, src/regions and src/away pass. [Work log](worklogs/claude/20270102-claude-v1-town-125.md).
+
+
+<!-- change: 20270102-claude-v1-town-126 -->
+### 20270102-claude-v1-town-126 — World: visits kept in da:world:1 (the older key migrated once and removed); the Gate's not-cleared line from placesOf only
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's and H1's messages. `src/world/ui/**` only, plus this entry and the work log. My `withFacts` override is removed, so the line is shown once. `markVisited` writes the world save. Presence moves into da:world:1 when H1's b12e9c999 is on fh-shift.
+- Gates: tsc 0; vitest 430 files, 5182 passed, 0 failed; `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-126.md).
+
+<!-- change: 20270102-claude-v1-town-127 -->
+### 20270102-claude-v1-town-127 — merge claude/fh-shift (the lead's awayFromSaves edit on -121, S5's f3c6b4c6) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). The world UI conflicts were resolved to my side: -124 and -126 already replace -121's awayFromSaves call with S5's WelcomeBackCard. Ledger union. tsc 0; vitest 5181 passed / 0 failed; `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-127.md).
+
+
+<!-- change: 20270102-claude-fh-k1-032 -->
+### 20270102-claude-fh-k1-032 — L-18 wired: busy heroes shown away in Expedition prep and the Guild formation; trips and sorties refused with the engine's reasons
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's L-18 over H1's busyOf, tripStartBlock and guildDispatchBlock and S2's `busy` prop. Prep shows "On a Guild sortie · back in N min" with Set out disabled; the Guild names a member away on an Expedition and refuses Send; new `busy.shift.mjs`. e2e 104/104. [Work log](worklogs/claude/20270102-claude-fh-k1-032.md).
+

@@ -7,7 +7,7 @@
 import { boardKitArt } from '../../v04/ui/board/kitArt';
 import { KIT_ROLE } from '../../shift/ui/road/layout';
 import { Puppet } from './PartyFormation';
-import { partyIds } from './stub';
+import { CLASS_NAME, partyIds } from './stub';
 import type { Adventurer, Destination, Odds, Party, RepeatPolicy } from './types';
 import './guild.css';
 
@@ -21,10 +21,11 @@ export const returnText = (raw: number) => { const min = Math.max(1, Math.round(
 /** A drop as shown: the engine's display name when it has one, else its id in words ('spore_cap' → 'Spore cap'). */
 export const dropText = (d: string) => (/^[a-z0-9_]+$/.test(d) ? d.charAt(0).toUpperCase() + d.slice(1).replace(/_/g, ' ') : d);
 
-export function DispatchCard({ destination: d, party, roster, odds, repeat, onRepeat, onDispatch }: {
-  destination: Destination; party: Party; roster: Adventurer[]; odds: Odds; repeat: RepeatPolicy; onRepeat: (p: RepeatPolicy) => void; onDispatch: () => void;
+/** `busy`: the same record PartyFormation takes; a party with someone elsewhere can't be sent (L-18). */
+export function DispatchCard({ destination: d, party, roster, odds, repeat, onRepeat, onDispatch, busy = {} }: {
+  destination: Destination; party: Party; roster: Adventurer[]; odds: Odds; repeat: RepeatPolicy; onRepeat: (p: RepeatPolicy) => void; onDispatch: () => void; busy?: Record<string, { what: string } | null | undefined>;
 }) {
-  const art = boardKitArt(d.kit), by = new Map(roster.map(a => [a.id, a])), ids = partyIds(party), ready = ids.length === 4;
+  const art = boardKitArt(d.kit), by = new Map(roster.map(a => [a.id, a])), ids = partyIds(party), awayId = ids.find(id => busy[id]), ready = ids.length === 4 && !awayId;
   return <article className={`gd-dispatch is-${d.kind}`} aria-label={`Dispatch: ${destinationLabel(d)}`} data-dispatch={d.id}
     style={{ ['--gd-sky' as string]: art?.sky.lo ?? '#17111d', ...(art?.floor ? { ['--gd-floor' as string]: `url("${art.floor}")` } : {}) }}>
     <header className="gd-dest">
@@ -43,6 +44,6 @@ export function DispatchCard({ destination: d, party, roster, odds, repeat, onRe
     <div className="gd-chips" role="radiogroup" aria-label="Repeat">
       {(Object.keys(REPEAT) as RepeatPolicy[]).map(p => <button key={p} type="button" role="radio" aria-checked={repeat === p} className={`gd-chip${repeat === p ? ' is-on' : ''}`} data-repeat={p} onClick={() => onRepeat(p)}>{REPEAT[p]}</button>)}
     </div>
-    <button type="button" className="gd-send" data-send disabled={!ready} onClick={onDispatch}>{ready ? 'Send the party' : `Needs ${4 - ids.length} more`}</button>
+    <button type="button" className="gd-send" data-send disabled={!ready} onClick={onDispatch}>{ready ? 'Send the party' : awayId ? `${CLASS_NAME[by.get(awayId)!.classId]} is away · swap them out` : `Needs ${4 - ids.length} more`}</button>
   </article>;
 }
