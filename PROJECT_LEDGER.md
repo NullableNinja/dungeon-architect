@@ -16876,6 +16876,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-k1-019 — speed cycles 1→2→4 in every mode (S5's 4× stage); fh-shift 5d0a4795 merged
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `nextSpeed` in play.ts for Defense and the Expedition, a saved 4× kept; K1's fh-k1-018 files kept over the merge's older copies. e2e 68/68. [Work log](worklogs/claude/20270101-claude-fh-k1-019.md).
 
+<!-- change: 20270102-claude-fh-k1-028 -->
+### 20270102-claude-fh-k1-028 — M8 polish (1–4, 6): one name per monster, no empty band above the controls, no repeated report line, Expedition prep on one screen, "The District" with Businesses / Regions
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's triage and rulings. `crewName` / `crewShort` from the roster's titles everywhere in Defense (one marked K1 line each in S5's stage and report); `.sh-slot` 44 px; the report hides the log line; Expedition prep is 2×2 travelers with the hero's own job behind "Change job"; District header and tabs renamed. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-028.md).
+
 <!-- change: 20270102-claude-fh-k1-027 -->
 ### 20270102-claude-fh-k1-027 — Regions tab on S7's embedded RegionsLive: inside the one main, its lines on the shell's one live line
 - Date: 2027-01-02 UTC. Actor: Claude (K1). `RegionsLive embedded … onSay={setSaid}` under the District / Regions tabs; the interim beside-layout is gone; the e2e checks "Signed:" on the one live line and one main. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-027.md).

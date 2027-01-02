@@ -10,6 +10,7 @@ import { groupBeats } from '../../../v04/ui/beats';
 import { CharacterSprite, MonsterSprite, battleStageUrl } from '../../../v04/ui/art05';
 import { CLASS_IDS, MONSTER_IDS, type ClassId, type MonsterId } from '../../../v04/engine/types';
 import { MUTATION_RULES, kindName } from './copy';
+import { crewName, crewShort } from '../names'; // K1 (M8 names)
 import { INVASION_CAP_MS, foregoneAt, paceBeats, stageDelay, type PacedBeat, type StageSpeed } from './pace';
 import type { StageBattle, StageEvent, StageUnit } from './types';
 import './stage.css';
@@ -203,8 +204,8 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
     </div>
     <div className="sh-roster" aria-label="Fighters">{/* names and bars off the scene: they never cover a face or each other */}
       {[crew, foes].map((list, k) => <ul key={k} data-side={k ? 'enemy' : 'crew'}>
-        {list.map(({ u, i }) => <li key={u.id} className="sh-plate" data-plate={u.id} data-down={(hp[i] ?? 0) <= 0 || undefined} aria-label={`${kindName(u.kind)}: ${Math.max(0, hp[i] ?? 0)} of ${u.maxHp} HP`}>
-          <b>{kindName(u.kind)}</b><small aria-hidden="true">{Math.max(0, hp[i] ?? 0)}</small>
+        {list.map(({ u, i }) => <li key={u.id} className="sh-plate" data-plate={u.id} data-down={(hp[i] ?? 0) <= 0 || undefined} aria-label={`${crewName(u.kind, u.id)}: ${Math.max(0, hp[i] ?? 0)} of ${u.maxHp} HP`}>{/* K1 (M8 names): the crew's roster title */}
+          <b>{crewShort(u.kind, u.id)}</b><small aria-hidden="true">{Math.max(0, hp[i] ?? 0)}</small>
           {rule && actor === u.id && <em className="sh-plate-rule" data-plate-rule>{rule.text}</em>}
           <i className="sh-bar sh-bar-hp" aria-hidden="true"><span style={{ width: `${pct(hp[i] ?? 0, u.maxHp)}%` }} /></i>
           <i className="sh-bar sh-bar-en" aria-hidden="true"><span style={{ width: `${pct(energy[i] ?? 0, 100)}%` }} /></i>
