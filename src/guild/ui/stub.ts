@@ -40,11 +40,14 @@ export function oddsOf(p: Party, roster: Adventurer[], d: Destination): Odds {
 
 /** The tactics vocabulary: each id with its chip text. */
 export const CONDITIONS: Record<string, string> = {
-  always: 'Otherwise', ally_down: 'An ally is down', ally_low: 'An ally below 30%', allies_hurt: 'Two allies below 60%', ally_ink: 'An ally has Ink Blot',
+  always: 'Otherwise', ally_down: 'An ally is down', ally_low: 'An ally below 30%', allies_hurt: 'Two allies below 60%',
+  // Harmful statuses (the lead: the presets' cleanse never fired; only Ink Blot was named): any, then each one.
+  ally_status: 'An ally has a harmful status', ally_poison: 'An ally is poisoned', ally_burn: 'An ally is burning', ally_bleed: 'An ally is bleeding',
+  ally_shock: 'An ally is shocked', ally_freeze: 'An ally is frozen', ally_ink: 'An ally has Ink Blot',
   boss: 'A boss is here', foe_healer: 'A foe can heal', foe_weak: 'A foe below 25%', self_low: 'My HP below 30%',
 };
 export const TARGETS: Record<string, string> = {
-  self: 'Myself', ally_low: 'Lowest ally', ally_down: 'Fallen ally', ally_ink: 'Ink-blotted ally', party: 'Whole party', foe_weak: 'Weakest foe', foe_healer: 'Foe healer', foe_boss: 'The boss', foe_any: 'Nearest foe', foes: 'Every foe',
+  self: 'Myself', ally_low: 'Lowest ally', ally_down: 'Fallen ally', ally_status: 'Afflicted ally', ally_ink: 'Ink-blotted ally', party: 'Whole party', foe_weak: 'Weakest foe', foe_healer: 'Foe healer', foe_boss: 'The boss', foe_any: 'Nearest foe', foes: 'Every foe',
 };
 export const ACTIONS: Record<string, string> = {
   attack: 'Basic attack', heal: 'Greater Heal', group_heal: 'Group Heal', revive: 'Revive', cleanse: 'Cleanse', bless: 'Defensive Blessing', strike: 'Power strike', execute: 'Finish off', guard: 'Guard', ultimate: 'Ultimate',
@@ -54,7 +57,7 @@ let n = 0;
 const rule = (condition: string, target: string, action: string): TacticRule => ({ id: `r${++n}`, condition, target, action, enabled: true });
 /** Presets every player has from the start (DESIGN §7.5): Balanced first. */
 export const PRESETS: Record<string, () => TacticRule[]> = {
-  Balanced: () => [rule('ally_down', 'ally_down', 'revive'), rule('ally_low', 'ally_low', 'heal'), rule('allies_hurt', 'party', 'group_heal'), rule('ally_ink', 'ally_ink', 'cleanse'), rule('boss', 'party', 'bless'), rule('always', 'foe_any', 'attack')],
+  Balanced: () => [rule('ally_down', 'ally_down', 'revive'), rule('ally_low', 'ally_low', 'heal'), rule('allies_hurt', 'party', 'group_heal'), rule('ally_status', 'ally_status', 'cleanse'), rule('boss', 'party', 'bless'), rule('always', 'foe_any', 'attack')],
   Aggressive: () => [rule('foe_weak', 'foe_weak', 'strike'), rule('foe_healer', 'foe_healer', 'strike'), rule('always', 'foe_any', 'attack')],
   Defensive: () => [rule('self_low', 'self', 'guard'), rule('ally_low', 'ally_low', 'heal'), rule('always', 'foe_any', 'attack')],
   'Boss Hunter': () => [rule('boss', 'foe_boss', 'ultimate'), rule('boss', 'foe_boss', 'strike'), rule('always', 'foe_any', 'attack')],
@@ -64,7 +67,7 @@ export const PRESETS: Record<string, () => TacticRule[]> = {
 };
 
 /** DESIGN §7.5's test encounter: one ally down, another at 22% with Ink Blot, Revive cooling down. */
-export const SAMPLE: SampleFight = { allyDown: true, lowestAllyPct: 22, alliesBelow60: 2, allyInk: true, boss: false, foeHealer: true, weakestFoePct: 40, selfPct: 80, cooling: ['revive'] };
+export const SAMPLE: SampleFight = { allyDown: true, lowestAllyPct: 22, alliesBelow60: 2, allyInk: true, allyStatuses: ['ink_blot'], boss: false, foeHealer: true, weakestFoePct: 40, selfPct: 80, cooling: ['revive'] };
 
 export function holds(condition: string, f: SampleFight): boolean {
   switch (condition) {
@@ -72,7 +75,9 @@ export function holds(condition: string, f: SampleFight): boolean {
     case 'ally_down': return f.allyDown;
     case 'ally_low': return f.lowestAllyPct < 30;
     case 'allies_hurt': return f.alliesBelow60 >= 2;
-    case 'ally_ink': return f.allyInk;
+    case 'ally_ink': return f.allyInk || !!f.allyStatuses?.includes('ink_blot');
+    case 'ally_status': return f.allyInk || !!f.allyStatuses?.length;
+    case 'ally_poison': case 'ally_burn': case 'ally_bleed': case 'ally_shock': case 'ally_freeze': return !!f.allyStatuses?.includes(condition.slice(5));
     case 'boss': return f.boss;
     case 'foe_healer': return f.foeHealer;
     case 'foe_weak': return f.weakestFoePct < 25;

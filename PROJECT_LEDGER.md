@@ -17654,3 +17654,16 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270102-claude-v1-town-122 -->
 ### 20270102-claude-v1-town-122 — correction to -121's gate line (a flaky live-app test; full rerun 5166 passed)
 - Date: 2027-01-02 UTC. Actor: Claude (S7). -121 claimed "vitest all green" before I'd read a run with 1 failure in tests/v10-navigation.test.tsx (the live v04 app, untouched). It passes 3/3 alone; the full rerun is 5166 passed / 0 failed. The -121 entry and work log are corrected. [Work log](worklogs/claude/20270102-claude-v1-town-122.md).
+<!-- change: 20270101-claude-fh-s5-030 -->
+### 20270101-claude-fh-s5-030 — S5, M8: WelcomeBackCard for S7's Welcome slot (WelcomeProps; compact, Revenue short with the full in title), exported from src/world/ui
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-030.md).
+
+
+<!-- change: 20270101-claude-fh-s2-029 -->
+### 20270101-claude-fh-s2-029 — S2 (M4 Guild tactics): harmful statuses in the vocabulary (any, poison, burn, bleed, shock, freeze, with Ink Blot kept); the Balanced cleanse targets any afflicted ally; the preview reads them
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-029.md).
+
+
+<!-- change: 20270102-claude-v1-town-123 -->
+### 20270102-claude-v1-town-123 — merge claude/fh-shift (4612a8ed7: S5's WelcomeBackCard) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-123.md).
