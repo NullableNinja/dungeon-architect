@@ -56,6 +56,7 @@ export function RosterApp({ onHome }: { onHome: () => void }) {
       {tab === 'smith' && <Blacksmith roster={r} actions={actions} selected={gearPick} />}
       {tab === 'training' && <TrainingScreen roster={r} actions={actions} />}
     </>}
-    <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>
+    {/* One live line per screen (Q3 d): S5's screens say what their own actions did; this one is the hiring board's. */}
+    {!evolving && tab === 'units' && <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>}
   </main>;
 }

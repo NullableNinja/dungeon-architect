@@ -63,6 +63,7 @@ test('home → send → away (watch, recall) → the return beat → home; axe; 
   await page.locator('[data-recall]').tap();
   await expect(main).toHaveAttribute('data-guild', 'back');
   await expect(page.locator('[data-return-beat]')).toBeVisible();
+  await expect(page.locator('[data-return-beat]')).toContainText('Called home'); // Q3 (b): a recall, not "Route finished"
   issues.push(...await axe(page, 'return'));
   expect(await page.locator('[aria-live], [role="status"]').evaluateAll(els => els.filter(e => !e.closest('.sh-stage')).length), 'one live line').toBe(1);
   await page.locator('[data-return-beat] [data-done]').tap();

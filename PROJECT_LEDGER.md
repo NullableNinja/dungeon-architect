@@ -16876,6 +16876,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-k1-019 — speed cycles 1→2→4 in every mode (S5's 4× stage); fh-shift 5d0a4795 merged
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `nextSpeed` in play.ts for Defense and the Expedition, a saved 4× kept; K1's fh-k1-018 files kept over the merge's older copies. e2e 68/68. [Work log](worklogs/claude/20270101-claude-fh-k1-019.md).
 
+<!-- change: 20270102-claude-fh-k1-024 -->
+### 20270102-claude-fh-k1-024 — Q3 on 85f615a9 (a–e): a recall says "Called home"; roster back link readable; one live line in the roster; an error boundary per mode
+- Date: 2027-01-02 UTC. Actor: Claude (K1). (a) was done in fh-k1-022: the roster is saved when first made, with a fixed seed. (b) 'recalled' passes through to S2's ReturnBeat. (c) `.rs-block > .sh-link` was 1.14:1 on the dark page; axe now sees the picker, with a negative check. (d) the shell's live line shows on the Roster tab only. (e) `ModeBoundary` in Root: "Something went wrong in …" with a Town button. e2e 92/92. [Work log](worklogs/claude/20270102-claude-fh-k1-024.md).
+
 <!-- change: 20270102-claude-fh-k1-023 -->
 ### 20270102-claude-fh-k1-023 — S5's mode intro cards mounted on each mode's first entry; Guild shell classes move to `gs-`
 - Date: 2027-01-02 UTC. Actor: Claude (K1). `ModeIntroOnce` under the header of the Defense and Expedition preps, the District and the Guild; my Guild classes off S2's `gd-` prefix; town.shift checks the card shows once; pages.shift allows `fh-mode-intro-seen`. e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-k1-023.md).
