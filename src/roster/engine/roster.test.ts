@@ -164,7 +164,7 @@ describe('the lead\'s L-09 to L-11 (Q2\'s wallet model)', () => {
       expect(new Set(mine.map(g => GEAR_DEFS[g.id]!.slot))).toEqual(new Set(['weapon', 'armor', 'trinket']));
       expect(mine.every(g => g.level === 1)).toBe(true);
     }
-    expect(BLACKSMITH.levelPrice(1)).toBe(77); // L-09: tier t costs 70 × 1.10^t
+    expect(BLACKSMITH.levelPrice(1)).toBe(85); // L-09: reaching tier t costs 70 × 1.10^t; tier 1 is free with the recruit
     const h = hire({ ...newRoster('p'), gold: 1e6 }, 0);
     const newcomer = [...h.heroes, ...h.monsters].find(u => !['h1', 'h2', 'h3', 'h4', 'm1', 'm2', 'm3'].includes(u.id))!;
     expect(h.gear.filter(g => g.owner === newcomer.id)).toHaveLength(3);

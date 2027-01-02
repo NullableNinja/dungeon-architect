@@ -17029,3 +17029,22 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-int-008 — Guild views on the engine, world locked places and journal, roster pacing decisions
 - Date: 2027-01-02 UTC. Actor: Claude (lead). S2 ddd4aca42, S7 16c0f5a69, Q2 e7b34bbd1 by path; docs/103 L-12, L-13.
 - Evidence: vitest 323 passed, 4 skipped. [Work log](worklogs/claude/20270102-claude-fh-int-008.md).
+
+<!-- change: 20270101-claude-fh-h1-028 -->
+### 20270101-claude-fh-h1-028 — M5 for K1: `settleAll` (each mode's report banks into the roster once) and `prepFromRoster` (Defense crew, traveler, Guild roster); L-09 restored per the lead; merge fh-shift
+- Date: 2027-01-02 UTC. Actor: Claude (H1), the lead's step 1 (the roster shell API, with each mode banking into and prepping from the roster). On claude/v1-h1.
+- **Shell:** src/roster/shell.ts gains `settleAll` and `prepFromRoster`.
+- **L-09:** `BLACKSMITH.levelPrice` is back to 70 × 1.1^(level+1). The lead: reaching tier t costs 70 × 1.10^t, and tier 1 is free, so the first upgrade costs 85. fh-h1-026 had briefly changed it on Q2's note.
+- **Merge:** claude/fh-shift (the lead had applied L-06a and L-10 there already). The roster files keep my side, which carries the same rulings; the ledger is the union (2373 entries).
+- Evidence: tsc 0; src/roster 24 passed (1 new); the cross-mode guard green; full vitest 4978 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-028.md).
+
+<!-- change: 20270101-claude-fh-h1-029 -->
+### 20270101-claude-fh-h1-029 — M6 world engine, first slice: facts from every mode's save (read-only), provisional unlocks, S7's place states with locks, data-driven story threads in a journal (placeholder text; never forcing or recommending)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M6 brief (DA-020, DA-055, DA-056). On claude/v1-h1, for the lead. Engine only, in the new src/world/engine/.
+- **Engine:**
+  - `readFacts`, `unlocksOf`, `placesOf`, `journal`, `markSeen`, `holds`;
+  - `readWorld` on `da:world:1`;
+  - content: `PLACES`, `UNLOCKS` (the Guild after the first Defense clear, the district after a level-5 hero), `THREADS` (four provisional threads).
+- docs/108_M6_WORLD_NOTES.md logs six small decisions.
+- Evidence: tsc 0; src/world 15 passed, including the new world.test.ts (9), and S7's UI tests unchanged; full vitest 4986 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-029.md).
+

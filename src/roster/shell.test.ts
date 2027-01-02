@@ -60,3 +60,25 @@ describe('the roster shell API', () => {
     expect(bad.state).toEqual(newRoster('seed'));
   });
 });
+
+describe('the modes bank into the roster, and prep reads from it', () => {
+  it('settleAll banks whichever reports are finished, each once; the preps read the roster', async () => {
+    const { settleAll, prepFromRoster } = await import('./shell');
+    const { newTrip } = await import('../expedition/engine/trip');
+    const { newGuild } = await import('../guild/engine/guild');
+    let r = newRoster('all');
+    const prep = prepFromRoster(r);
+    expect(prep.defenseCrew.map(c => c.id)).toEqual(['m1', 'm2', 'm3']);
+    expect(prep.traveler('h3')).toMatchObject({ traveler: { id: 'h3', classId: 'mage' }, job: 'stormcaller' });
+    expect(prep.guildRoster.map(a => a.id)).toEqual(['h1', 'h2', 'h3', 'h4']);
+    let trip = newTrip({ destination: 'road', traveler: prep.traveler('h3')!.traveler, job: 'stormcaller', seed: 'a' });
+    trip = { ...trip, day: 5, phase: { t: 'report', result: 'leave' }, earned: { gold: 40, xp: 3, finds: [], gear: [] } };
+    const guild = { ...newGuild(0), roster: prep.guildRoster, party: ['h1', 'h2', 'h3', 'h4'], sorties: 1,
+      lastReport: { route: { kind: 'regional' as const, id: 'mushroom_grotto' }, stop: 'done' as const, floor: 10, floorsCleared: 10, deepest: 10, loot: { gold: 60, materials: {} }, text: '', awayMs: 1, xp: 20, levelUps: [] } };
+    r = settleAll(r, { trip, guild });
+    expect(r.gold).toBe(100);
+    expect(settleAll(r, { trip, guild })).toBe(r); // once each
+    const unfinished = { ...trip, tripId: 'other', phase: { t: 'ready' as const } };
+    expect(settleAll(r, { trip: unfinished })).toBe(r); // nothing to bank mid-run
+  });
+});

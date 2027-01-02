@@ -1,0 +1,110 @@
+/**
+ * The world engine (M6; DA-020, DA-055, DA-056). Pure:
+ * - `readFacts` reads each mode's own save through that mode's own reader (never writes; a broken save reads as absent);
+ * - `unlocksOf` applies the provisional rules (a place with a save of its own is always open: never lock progress away);
+ * - `placesOf` gives S7's map its place states: facts only, nothing ranked or recommended;
+ * - `journal` lists the story beats whose conditions hold, new until seen; a beat never gates a mode (DA-056);
+ * - the world's own save (`da:world:1`) holds only which beats were seen.
+ */
+import { BOARDS } from '../../shift/engine/boards';
+import { PROFILE_KEY, SHIFT_KEY, readProfile, readShift } from '../../shift/engine/save';
+import { EXPEDITION_PROFILE_KEY, TRIP_KEY, readExpeditionProfile, readTrip } from '../../expedition/engine/save';
+import { GUILD_KEY, readGuild } from '../../guild/engine/save';
+import { ENTERPRISE_KEY, readEnterprise } from '../../enterprise/engine/save';
+import { formatRevenue } from '../../enterprise/sim/economy';
+import { ROSTER_KEY, readRoster } from '../../roster/engine/save';
+import { PLACES, THREADS, UNLOCKS, type Condition, type PlaceId, type WorldMode } from './content';
+
+export interface Reader { getItem(k: string): string | null }
+export interface WorldFacts {
+  defense: { exists: boolean; clears: number; threat: number; inProgress: { lap: number; laps: number } | null };
+  expedition: { exists: boolean; trips: number; clears: number; bestDay: number; inProgress: { day: number; days: number } | null };
+  guild: { exists: boolean; sorties: number; endlessBest: number; away: { floor: number } | null; returned: boolean };
+  enterprise: { exists: boolean; open: number; restarts: number; revenue: number };
+  roster: { exists: boolean; heroLevel: number; heroes: number; monsters: number };
+}
+const safe = <T>(f: () => T): T | null => { try { return f() ?? null; } catch { return null; } };
+
+export function readFacts(kv: Reader): WorldFacts {
+  const get = (k: string) => safe(() => kv.getItem(k));
+  const shift = safe(() => readShift(get(SHIFT_KEY)).state), prof = get(PROFILE_KEY) ? safe(() => readProfile(get(PROFILE_KEY))) : null;
+  const trip = safe(() => readTrip(get(TRIP_KEY)).state), eprof = get(EXPEDITION_PROFILE_KEY) ? safe(() => readExpeditionProfile(get(EXPEDITION_PROFILE_KEY))) : null;
+  const guild = safe(() => readGuild(get(GUILD_KEY)).state), ent = safe(() => readEnterprise(get(ENTERPRISE_KEY)).state), roster = safe(() => readRoster(get(ROSTER_KEY)).state);
+  return {
+    defense: { exists: !!(shift || prof), clears: prof?.clears ?? 0, threat: prof?.threat ?? 0,
+      inProgress: shift && shift.phase.t !== 'report' ? { lap: Math.min(shift.lap + 1, BOARDS[shift.boardId]?.laps ?? 5), laps: BOARDS[shift.boardId]?.laps ?? 5 } : null },
+    expedition: { exists: !!(trip || eprof), trips: eprof?.trips ?? 0, clears: eprof?.clears ?? 0, bestDay: eprof?.bestDay ?? 0,
+      inProgress: trip && trip.phase.t !== 'report' ? { day: Math.max(1, trip.day), days: trip.days } : null },
+    guild: { exists: !!guild, sorties: guild?.sorties ?? 0, endlessBest: guild?.records.endlessBest ?? 0, away: guild?.sortie ? { floor: guild.sortie.floor } : null, returned: !!guild?.lastReport && !guild.sortie },
+    enterprise: { exists: !!ent, open: ent ? Object.values(ent.econ.ops).filter(o => o.level > 0).length : 0, restarts: ent?.econ.restarts ?? 0, revenue: ent?.econ.cash ?? 0 },
+    roster: { exists: !!roster, heroLevel: roster ? Math.max(1, ...roster.heroes.map(h => h.level)) : 1, heroes: roster?.heroes.length ?? 0, monsters: roster?.monsters.length ?? 0 },
+  };
+}
+
+export interface WorldState { v: 1; seen: string[] }
+export const WORLD_KEY = 'da:world:1';
+export const newWorld = (): WorldState => ({ v: 1, seen: [] });
+
+export function holds(c: Condition, f: WorldFacts, w: WorldState = newWorld()): boolean {
+  switch (c.t) {
+    case 'always': return true;
+    case 'defenseClears': return f.defense.clears >= c.n;
+    case 'defenseThreat': return f.defense.threat >= c.n;
+    case 'heroLevel': return f.roster.heroLevel >= c.n;
+    case 'tripClears': return f.expedition.clears >= c.n;
+    case 'tripBestDay': return f.expedition.bestDay >= c.n;
+    case 'guildSorties': return f.guild.sorties >= c.n;
+    case 'guildDeepest': return f.guild.endlessBest >= c.n;
+    case 'enterpriseOpen': return f.enterprise.open >= c.n;
+    case 'enterpriseRestarts': return f.enterprise.restarts >= c.n;
+    case 'seen': return w.seen.includes(c.beat);
+    case 'all': return c.of.every(x => holds(x, f, w));
+    case 'any': return c.of.some(x => holds(x, f, w));
+  }
+}
+
+const MODE_OF: Record<PlaceId, keyof WorldFacts> = { gate: 'defense', road: 'expedition', district: 'enterprise', guild: 'guild', forge: 'roster' };
+/** Each place: open, or locked with the reason. A place whose mode already has a save is always open. */
+export function unlocksOf(f: WorldFacts): Record<PlaceId, { open: boolean; why?: string }> {
+  const out = {} as Record<PlaceId, { open: boolean; why?: string }>;
+  for (const p of PLACES) {
+    const u = UNLOCKS[p.id], open = f[MODE_OF[p.id]].exists || holds(u.when, f);
+    out[p.id] = open ? { open } : { open, why: u.why };
+  }
+  return out;
+}
+
+/** S7's place state (src/world/ui/places.ts), plus `locked` (the reason) when a place isn't open yet. */
+export interface PlaceState { id: PlaceId; mode: WorldMode; name: string; line: string; busy: boolean; flag?: string; locked?: string }
+export function placesOf(f: WorldFacts, u = unlocksOf(f)): PlaceState[] {
+  return PLACES.map(p => {
+    const s: PlaceState = { id: p.id, mode: p.mode, name: p.name, line: p.idle, busy: false, ...(u[p.id].open ? {} : { locked: u[p.id].why! }) };
+    switch (p.id) {
+      case 'gate': return f.defense.inProgress ? { ...s, busy: true, line: `Shift in progress · lap ${f.defense.inProgress.lap} of ${f.defense.inProgress.laps}` } : s;
+      case 'road': return f.expedition.inProgress ? { ...s, busy: true, line: `Trip in progress · day ${f.expedition.inProgress.day} of ${f.expedition.inProgress.days}` } : s;
+      case 'district': return f.enterprise.exists ? { ...s, busy: f.enterprise.open > 0, line: `Revenue ${formatRevenue(f.enterprise.revenue)} · ${f.enterprise.open} business${f.enterprise.open === 1 ? '' : 'es'} open` } : s;
+      case 'guild': return f.guild.away ? { ...s, busy: true, line: `Party away · floor ${f.guild.away.floor}` } : f.guild.returned ? { ...s, line: 'Party home', flag: 'Party back' } : s;
+      case 'forge': return f.roster.exists ? { ...s, line: `${f.roster.heroes} hero${f.roster.heroes === 1 ? '' : 'es'} · ${f.roster.monsters} monster${f.roster.monsters === 1 ? '' : 's'}` } : s;
+    }
+  });
+}
+
+/** A journal entry: an open beat, in thread order, `new` until the player has seen it (a fact, not advice). */
+export interface JournalEntry { thread: string; title: string; beat: string; text: string; place: PlaceId | null; new: boolean }
+export function journal(f: WorldFacts, w: WorldState): JournalEntry[] {
+  return THREADS.flatMap(t => t.beats.filter(b => holds(b.when, f, w)).map(b => ({ thread: t.id, title: t.title, beat: b.id, text: b.text, place: b.place, new: !w.seen.includes(b.id) })));
+}
+/** The player has read a beat (once). */
+export const markSeen = (w: WorldState, beat: string): WorldState =>
+  w.seen.includes(beat) || !THREADS.some(t => t.beats.some(b => b.id === beat)) ? w : { ...w, seen: [...w.seen, beat] };
+
+export const serializeWorld = (w: WorldState): string => JSON.stringify(w);
+export function readWorld(text: string | null | undefined): { state: WorldState | null; failure?: 'empty' | 'corrupt' | 'version' | 'shape' } {
+  if (!text) return { state: null, failure: 'empty' };
+  let o: unknown;
+  try { o = JSON.parse(text); } catch { return { state: null, failure: 'corrupt' }; }
+  if (!o || typeof o !== 'object') return { state: null, failure: 'corrupt' };
+  const x = o as Record<string, unknown>;
+  if (x.v !== 1) return { state: null, failure: 'version' };
+  return Array.isArray(x.seen) && x.seen.every(s => typeof s === 'string') ? { state: { v: 1, seen: x.seen as string[] } } : { state: null, failure: 'shape' };
+}
