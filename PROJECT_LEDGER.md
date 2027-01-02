@@ -17841,3 +17841,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-038 — Review screenshots for Tommy: 15 screens at 390×844, 2×, built from fh-shift 35aac2de9
 - Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's list (release item 6). Captured from a clean worktree build of 35aac2de9 (label "Foldhaven preview · build 35aac2de9") into worklogs/claude/20270102-claude-fh-k1-038/review/; the capture spec and config are kept for reuse. Regions payback copy flagged. No deploy. [Work log](worklogs/claude/20270102-claude-fh-k1-038.md).
 
+
+<!-- change: 20270102-claude-fh-h1-044 -->
+### 20270102-claude-fh-h1-044 — Regions quote: no payback line when the supervised rate (or the choice's gain) is 0
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's relay of K1's capture. On claude/v1-h1, with claude/fh-shift merged.
+- Changed: src/regions/engine/regions.ts and regions.test.ts.
+- Evidence: tsc 0; src/regions and the save audit 63 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-044.md).
+
