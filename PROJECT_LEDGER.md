@@ -17473,22 +17473,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: tsc 0; vitest 5152 passed, 0 failed; settle-perf strict 3 of 3 runs passed; phone e2e w360 guild, town and expedition 12 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-038.md).
 
 
-<!-- change: 20270102-claude-fh-h1-034 -->
-### 20270102-claude-fh-h1-034 — M7 on L-16's numbers: absorb +10% for two runs, brand +3% for good, offerScale 2.51 (Q2-118); the quote reads "this run and the next"
-- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's L-16. On claude/v1-h1.
-- Q2's src/enterprise/sim/economy.ts, economy.test.ts and regions.test.ts are taken by path from claude/v1-q2 a6edb366e. src/regions/engine/regions.ts and regions.test.ts carry the quote wording. docs/109 is updated.
-- Evidence: tsc 0; vitest 5086 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-034.md).
-
-
-
-<!-- change: 20270102-claude-fh-h1-035 -->
-### 20270102-claude-fh-h1-035 — Q2's Enterprise pacing guard now drives H1's engine with regions on (overtakes at settle, deeds through src/regions `acquire`)
-- Date: 2027-01-02 UTC. Actor: Claude (H1), taking Q2's guard. On claude/v1-h1.
-- src/enterprise/sim/engine-pacing.test.ts is taken by path from claude/v1-q2 eaa553624.
-- Evidence: tsc 0; src/enterprise, src/regions and the cross-mode guard 84 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-035.md).
-
-
-
 <!-- change: 20270102-claude-v1-q2-120 -->
 ### 20270102-claude-v1-q2-120 — Q2: merge claude/fh-shift 1d551de89; M7 pacing margin report; cross-mode Gold with the shared roster (L-12, L-13)
 - Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
@@ -17650,4 +17634,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's L-18 (with its addendum), K1's walk item 16, and S7's asks. On claude/v1-h1, with claude/fh-shift merged.
 - Changed: src/world/engine/content.ts and world.ts; new busy.ts. src/guild/engine/guild.ts (`busy`), src/roster/engine/recruit.ts, src/regions/engine/content.ts and regions.ts. New tests: src/world/engine/busy.test.ts and src/roster/engine/titles.test.ts; world.test.ts is extended. docs/107 and docs/108 are updated.
 - Evidence: tsc 0. vitest: 5172 passed, 1 failed (tests/v10-navigation, the live game, untouched; it passes alone, 22 of 22, with and without this change). [Work log](worklogs/claude/20270102-claude-fh-h1-039.md).
+
+
+<!-- change: 20270102-claude-fh-h1-040 -->
+### 20270102-claude-fh-h1-040 — Ledger fix: the duplicate fh-h1-034/035 blocks a merge kept, which fh-h1-039 was committed over (the guard's exit code was hidden by a pipe)
+- Date: 2027-01-02 UTC. Actor: Claude (H1). On claude/v1-h1.
+- Only PROJECT_LEDGER.md changed: the second, identical copy of each block is removed. [Work log](worklogs/claude/20270102-claude-fh-h1-040.md).
 
