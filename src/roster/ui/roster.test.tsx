@@ -35,13 +35,15 @@ describe('the unit card', () => {
     expect(q('[data-level]').textContent).toBe('Level 7');
     expect(q('[data-job]').textContent).toBe('Job: Duelist · mastery rank 2 · 6 XP to inherit its trait');
     expect(q('[data-mastery]').textContent).toBe('Mastery: Duelist rank 2 · Vanguard rank 1');
-    expect(q('[data-training]').textContent).toBe('Training (all heroes): Attack +4% · Defense +0% · HP +2%');
-    expect(q('[data-slot="weapon"]').textContent).toBe('Weapon Starter blade Tier 1 Attack +2 · Magic +2');
+    expect(q('[data-training]').textContent).toBe('Training (all heroes): Attack +4% · HP +2%'); // +0% parts left out (K1's walk)
+    expect(q('[data-gear]').textContent).toBe('Gear: Starter blade I · Starter vest I · Starter charm I'); // one line a card
+    expect(q('[data-slot="weapon"] button').getAttribute('title')).toBe('Weapon: Attack +2 · Magic +2');
   });
   it('a monster: its form and the way into its evolution branches', () => {
     render(<UnitCard roster={sampleRoster()} id="m2" onEvolve={() => {}} />);
     expect(q('[data-form]').textContent).toBe('Form: Base form · Evolution');
     expect(host.querySelector('[data-job]')).toBeNull();
+    expect(host.querySelector('[data-training]')).toBeNull(); // the monsters have no training yet: no "+0%" line
   });
 });
 
