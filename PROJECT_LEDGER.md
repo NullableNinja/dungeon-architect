@@ -17457,3 +17457,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - New: src/combat/carry.ts, carry.test.ts and carry-adapters.test.ts. Changed: src/guild/combat.ts and src/expedition/combat.ts. docs/100 and docs/106 are updated. Production (src/v04) is unchanged.
 - Evidence: tsc 0; vitest 5110 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-036.md).
 
+
+<!-- change: 20270102-claude-fh-h1-037 -->
+### 20270102-claude-fh-h1-037 — M8: save round-trip audit over every engine da: key (round trip, newer-build refusal, corrupt data never throws, accepted data usable); fixes the four gaps it found (Defense crew kinds and unbounded counts, a Guild clock that hung settle, an unchecked Guild report)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M8 item 2. On claude/v1-h1.
+- New: tests/save-audit.test.ts. Changed: src/shift/engine/save.ts and shift.ts (`CREW_KINDS`), src/guild/engine/save.ts.
+- Open for the lead: the profile readers answer a newer build's save with a fresh profile, so after a rollback the profile is overwritten. See the work log.
+- Evidence: tsc 0; vitest 5136 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-037.md).
+
