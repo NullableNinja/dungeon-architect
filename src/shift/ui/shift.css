@@ -27,7 +27,8 @@ html, body { margin: 0; background: var(--sh-bg); color: var(--sh-card); font: 1
 .sh-crewstrip li.is-down { color: #c3bccd; } /* down: greyed, not faded (fading took the Commander line under 4.5:1) */
 .sh-crewstrip li.is-down .sh-hp > i { background: #6b6478; }
 .sh-hp { display: block; height: 6px; border-radius: 3px; background: #4a4356; overflow: hidden; } .sh-hp > i { display: block; height: 100%; background: #6cc28a; }
-.sh-slot { display: grid; gap: 8px; min-height: 120px; align-content: start; scroll-margin-bottom: calc(var(--sh-tap) + 24px); }
+.sh-slot { display: grid; gap: 8px; min-height: 44px; /* M8: one line (was 120px: an empty band above the controls) */ align-content: start; scroll-margin-bottom: calc(var(--sh-tap) + 24px); }
+.sh-slot:empty { min-height: 0; } /* M8: nothing to say (a ready day): no blank band above the controls */
 
 .sh-choice h2, .sh-battle h2 { margin: 0 0 6px; font-size: 18px; }
 .sh-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

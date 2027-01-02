@@ -96,3 +96,11 @@
 /* The quiet return (nothing earned): no stamp, no arrival bounce, no rewards line. */
 .gd-return-beat.is-quiet { animation: none; }
 .gd-return-beat.is-quiet h3 { padding-right: 0; }
+
+/* A hero who is elsewhere (L-18: one place per hero): greyed, not selectable, says when they're back. */
+.gd-card.is-busy { background: #d9d1c2; box-shadow: none; cursor: default; }
+.gd-card.is-busy .gd-puppet { filter: grayscale(1); opacity: .55; }
+.gd-card.is-busy small { color: #4a3b4d; }
+.gd-place.is-busy { border-style: dashed; border-color: #f5ecd966; }
+.gd-place.is-busy .gd-puppet { filter: grayscale(1); opacity: .55; }
+.gd-place-away { display: block; color: #4a3b4d; font: 700 12px/1.25 system-ui, sans-serif; }

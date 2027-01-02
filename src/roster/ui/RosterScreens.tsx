@@ -13,6 +13,15 @@ import { CLASS_IDS, MONSTER_IDS, type ClassId, type MonsterId } from '../../v04/
 import { SLOTS, SLOT_NAME, cardView, evolutionView, gearView, gold, rarityName, smithView, trainingView, unitName, outcome, type ActionOutcome, type RosterActions } from './model';
 import './roster.css';
 
+const ROMAN: [number, string][] = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+/** A tier as a Roman numeral (1 → I, 14 → XIV; the Blacksmith's top tier is 20 → XX). */
+export const roman = (n: number): string => { let out = '', v = Math.max(1, Math.floor(n)); for (const [k, r] of ROMAN) while (v >= k) { out += r; v -= k; } return out; };
+/** "Audit gloves III", with its grade when merged ("Audit gloves III · grade 2"). */
+const pieceName = (g: { name: string; tier: number; grade: number }) => `${g.name} ${roman(g.tier)}${g.grade > 1 ? ` · grade ${g.grade}` : ''}`;
+/** The faction's training bonuses that aren't 0 ("Attack +4% · HP +2%"), or '' when there are none (the line hides). */
+const trainingText = (t: { atkPct: number; defPct: number; hpPct: number }) =>
+  ([['Attack', t.atkPct], ['Defense', t.defPct], ['HP', t.hpPct]] as const).filter(([, p]) => p > 0).map(([n, p]) => `${n} +${p}%`).join(' · ');
+
 function Portrait({ kind }: { kind: string }) {
   if ((MONSTER_IDS as readonly string[]).includes(kind)) return <MonsterSprite type={kind as MonsterId} pose="idle" />;
   if ((CLASS_IDS as readonly string[]).includes(kind)) return <CharacterSprite classId={kind as ClassId} pose="idle" />;
@@ -40,15 +49,13 @@ export function UnitCard({ roster, id, onGear, onEvolve, headingLevel = 3 }: { r
     {c.job && <p className="ro-line" data-job>Job: <b>{c.job.name}</b> · mastery rank {c.job.rank}{c.job.toInherit > 0 ? ` · ${c.job.toInherit} XP to inherit its trait` : ' · trait ready to inherit'}</p>}
     {c.mastery.length > 1 && <p className="ro-line" data-mastery>Mastery: {c.mastery.map(m => `${m.name} rank ${m.rank}`).join(' · ')}</p>}
     {c.inherit && <p className="ro-line" data-inherit>Inherited trait: <b>{c.inherit.replace(/_/g, ' ')}</b></p>}
-    <ul className="ro-slots" aria-label="Gear">
-      {c.gear.map(({ slot, item }) => <li key={slot} data-slot={slot}>
-        {item && onGear ? <button type="button" className="ro-slot" onClick={() => onGear(item.uid)}>
-          <small>{SLOT_NAME[slot]}</small> <b>{item.name}</b> <span>Tier {item.tier}{item.grade > 1 ? ` · grade ${item.grade}` : ''}</span> <em>{item.statsText}</em></button>
-          : <div className="ro-slot" data-empty={!item || undefined}><small>{SLOT_NAME[slot]}</small> <b>{item ? item.name : 'Empty'}</b>
-            {item && <> <span>Tier {item.tier}{item.grade > 1 ? ` · grade ${item.grade}` : ''}</span> <em>{item.statsText}</em></>}</div>}
-      </li>)}
-    </ul>
-    <p className="ro-line" data-training>Training ({c.faction === 'hero' ? 'all heroes' : 'all monsters'}): Attack +{c.training.atkPct}% · Defense +{c.training.defPct}% · HP +{c.training.hpPct}%</p>
+    {/* K1's walk (M8-7): one gear line a card, "Gear: Starter blade I · Starter vest I · Starter charm I"; a piece opens
+        the Blacksmith when the host passes onGear; its slot and stats are in its title. */}
+    <p className="ro-line ro-gear" data-gear>Gear: {c.gear.map(({ slot, item }, i) => <span key={slot} data-slot={slot}>{i > 0 && ' · '}
+      {!item ? <span className="ro-empty">no {SLOT_NAME[slot].toLowerCase()}</span>
+        : onGear ? <button type="button" className="ro-gear-link" title={`${SLOT_NAME[slot]}: ${item.statsText}`} onClick={() => onGear(item.uid)}>{pieceName(item)}</button>
+        : <span title={`${SLOT_NAME[slot]}: ${item.statsText}`}>{pieceName(item)}</span>}</span>)}</p>
+    {trainingText(c.training) && <p className="ro-line" data-training>Training ({c.faction === 'hero' ? 'all heroes' : 'all monsters'}): {trainingText(c.training)}</p>}
   </article>;
 }
 

@@ -9,7 +9,7 @@ import { DispatchCard, destinationLabel, dropText, returnText } from './Dispatch
 import { PartyFormation } from './PartyFormation';
 import { TacticsRules } from './TacticsRules';
 import { ReturnBeat } from './ReturnBeat';
-import { DESTINATIONS, EMPTY_PARTY, PRESETS, ROSTER, SAMPLE, SAMPLE_RETURN, STARTER_PARTY, firing, oddsOf, statsOf, swapDelta } from './stub';
+import { CONDITIONS, DESTINATIONS, EMPTY_PARTY, PRESETS, ROSTER, SAMPLE, SAMPLE_RETURN, STARTER_PARTY, TARGETS, firing, oddsOf, statsOf, swapDelta } from './stub';
 import type { Party } from './types';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -39,6 +39,32 @@ describe('party formation', () => {
     draw(STARTER_PARTY);
     expect(q('[data-place="front-0"]').getAttribute('aria-label')).toBe('Knight · Lv 6, front row, place 1');
     expect([...host.querySelectorAll<HTMLElement>('[data-adventurer]')].map(e => e.dataset.adventurer)).toEqual(['a4', 'a5']);
+  });
+});
+
+describe('one place per hero (L-18)', () => {
+  it('a hero on an Expedition is greyed out on the bench, says when they\'re back, and can\'t be picked', () => {
+    const onChange = vi.fn();
+    reactAct(() => root.render(<PartyFormation roster={ROSTER} party={STARTER_PARTY} onChange={onChange} busy={{ a4: { what: 'On an Expedition', backInMin: 12 } }} />));
+    const card = q('[data-adventurer="a4"]');
+    expect(card.tagName).toBe('DIV'); expect(card.dataset.busy).toBe('true');
+    expect(card.textContent).toContain('On an Expedition · back in 12 min');
+    expect(card.getAttribute('aria-label')).toBe('Rogue · Lv 4: On an Expedition · back in 12 min');
+    reactAct(() => card.click()); tap('[data-place="front-1"]');
+    expect(onChange).not.toHaveBeenCalledWith(expect.objectContaining({ front: ['a1', 'a4'] }));
+    expect(q('[data-adventurer="a5"]').tagName).toBe('BUTTON'); // the others stay selectable
+  });
+  it('a busy hero already in a place is greyed there too, with the same line; the party can\'t be sent until they\'re swapped out', () => {
+    const busy = { a1: { what: 'On an Expedition' } }; // the Knight, front row place 1
+    reactAct(() => root.render(<PartyFormation roster={ROSTER} party={STARTER_PARTY} onChange={() => {}} busy={busy} />));
+    const place = q('[data-place="front-0"]');
+    expect(place.dataset.busy).toBe('true');
+    expect(place.textContent).toContain('On an Expedition');
+    expect(place.getAttribute('aria-label')).toBe('Knight · Lv 6 On an Expedition, front row, place 1') // lead: matches the visible text (axe label-content-name-mismatch);
+    const onDispatch = vi.fn();
+    reactAct(() => root.render(<DispatchCard destination={DESTINATIONS[0]!} party={STARTER_PARTY} roster={ROSTER} odds={oddsOf(STARTER_PARTY, ROSTER, DESTINATIONS[0]!)} repeat="once" onRepeat={() => {}} onDispatch={onDispatch} busy={busy} />));
+    expect((q('[data-send]') as HTMLButtonElement).disabled).toBe(true);
+    expect(q('[data-send]').textContent).toBe('Knight is away · swap them out');
   });
 });
 
@@ -136,6 +162,16 @@ describe('tactics rules', () => {
     expect(firing(rules, SAMPLE).index).toBe(1);
     expect(firing(rules, { ...SAMPLE, cooling: [] }).index).toBe(0);
     expect(firing(rules, { ...SAMPLE, allyDown: false, lowestAllyPct: 90, alliesBelow60: 0, allyInk: false, allyStatuses: [] }).index).toBe(5);
+  });
+  it('harmful statuses: poison, burn, bleed, shock and freeze are named, and the presets\' cleanse fires on any of them', () => {
+    const rules = PRESETS.Balanced!(), calm = { ...SAMPLE, allyDown: false, lowestAllyPct: 90, alliesBelow60: 0, allyInk: false };
+    for (const st of ['poison', 'burn', 'bleed', 'shock', 'freeze', 'ink_blot']) {
+      const f = firing(rules, { ...calm, allyStatuses: [st] });
+      expect(rules[f.index]!.action).toBe('cleanse');
+    }
+    for (const id of ['ally_status', 'ally_poison', 'ally_burn', 'ally_bleed', 'ally_shock', 'ally_freeze']) expect(CONDITIONS[id]).toBeTruthy();
+    expect(firing([{ id: 'p', condition: 'ally_poison', target: 'ally_status', action: 'cleanse', enabled: true }], { ...calm, allyStatuses: ['burn'] }).index).toBe(-1);
+    expect(TARGETS.ally_status).toBe('Afflicted ally');
   });
   it('edits by chips (no selects): a part opens its choices as chips; picking one sets it', () => {
     const onChange = vi.fn(), rules = PRESETS.Balanced!();
