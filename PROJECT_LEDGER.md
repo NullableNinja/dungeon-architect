@@ -16876,6 +16876,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-k1-019 — speed cycles 1→2→4 in every mode (S5's 4× stage); fh-shift 5d0a4795 merged
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `nextSpeed` in play.ts for Defense and the Expedition, a saved 4× kept; K1's fh-k1-018 files kept over the merge's older copies. e2e 68/68. [Work log](worklogs/claude/20270101-claude-fh-k1-019.md).
 
+<!-- change: 20270102-claude-fh-k1-030 -->
+### 20270102-claude-fh-k1-030 — M8 polish (5, 7): the Guild's away screen shows the party and the route's floors; the roster puts units first with Hire as its own tab
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's triage. Away: four cards with sprite and HP, plus the floor strip (current and boss marked), fitting 320 px; roster tabs Roster · Hire · Blacksmith · Training with the live line on Hire. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-030.md).
+
 <!-- change: 20270102-claude-fh-k1-029 -->
 ### 20270102-claude-fh-k1-029 — ledger: one copy each of fh-k1-026 and fh-k1-027 (a merge had doubled them)
 - Date: 2027-01-02 UTC. Actor: Claude (K1). My copies were removed and the lead's kept; d5ca1df6c had gone in with the guard failing behind a pipe, which is now run on its own. [Work log](worklogs/claude/20270102-claude-fh-k1-029.md).

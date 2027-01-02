@@ -48,6 +48,11 @@ test('home → send → away (watch, recall) → the return beat → home; axe; 
   await expect(page.locator('[data-announce]')).toContainText('set out');
   await expect(page.locator('[data-next-floor]')).toContainText('Next floor in');
   expect((await saved(page)).sortie).not.toBeNull();
+  // M8: the away screen shows the party (four, with HP) and the route's floors, the current one marked.
+  await expect(page.locator('[data-away-member]')).toHaveCount(4);
+  await expect(page.locator('[data-floors] li')).toHaveCount(10);
+  await expect(page.locator('[data-floors] li.is-now')).toHaveText('1');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'the away screen fits its width').toBe(true);
   issues.push(...await axe(page, 'away'));
   // Watch a floor: S5's battle plays the floor the engine will fight; closing it changes nothing.
   await page.locator('[data-watch]').tap();
