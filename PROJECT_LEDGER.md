@@ -17447,3 +17447,67 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-027 — Regions tab on S7's embedded RegionsLive: inside the one main, its lines on the shell's one live line
 - Date: 2027-01-02 UTC. Actor: Claude (K1). `RegionsLive embedded … onSay={setSaid}` under the District / Regions tabs; the interim beside-layout is gone; the e2e checks "Signed:" on the one live line and one main. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-027.md).
 
+
+<!-- change: 20270102-claude-v1-q2-122 -->
+### 20270102-claude-v1-q2-122 — Q2: M7 cap for runs 9–16 at 40 min (docs/103 L-17 as recorded), with ≥ 2 min margin asserted at both ends
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- regions.test.ts: runs 9–16 at 18–40 min.
+- The margin report asserts at least 2 min to the floor and to the 40-min cap.
+- Today's margins:
+  - absorb: floor 2, cap 6, 90-min cap 17, slack 1.2;
+  - brand: floor 2, cap 9, 90-min cap 17, slack 5.6.
+- 10 of 10 pass.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-122.md).
+
+
+<!-- change: 20270102-claude-v1-q2-123 -->
+### 20270102-claude-v1-q2-123 — Q2: M8 first-hour pacing of the four-mode game (tools/sim/firstHour.sim.ts, tools/sim/FIRST_HOUR.md)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The sim plays a new player on a real roster and its adapters, with the world map's unlocks (the Guild after the first Defense clear, the District at a level-5 hero).
+- P1 (Defense until the first clear, then Expedition trips; the Guild in the background):
+  - Guild at 30 min, first return at 45, grotto clear at 60;
+  - District at 75 (60–90);
+  - 2 of 30 seeds have a stretch of more than 15 min with nothing new.
+- P2 (Defense only):
+  - District at 120 min (105–135);
+  - 18 of 30 seeds have a dry stretch of more than 15 min, from about minute 75, because heroes level only through the Guild's long endless dispatches.
+- Recommendation for the lead: open the District at any unit reaching level 5, or a hero reaching level 4. That gives about 45 min for P2 and about 60 for P1.
+- No shipped value changed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-123.md).
+
+
+<!-- change: 20270102-claude-fh-int-015 -->
+### 20270102-claude-fh-int-015 — L-18: District unlock, one place per hero; Q2-122/123
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional); assigned.
+- Q2's cap and margin guard and the first-hour sim, by path. docs/103 L-18: the District opens at any unit reaching level 5; a hero is in only one place at a time. [Work log](worklogs/claude/20270102-claude-fh-int-015.md).
+
+<!-- change: 20270102-claude-v1-q2-124 -->
+### 20270102-claude-v1-q2-124 — Q2: M8 Revenue names spelled out from a quadrillion (`formatRevenue`), with a short form (`formatRevenueShort`)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The lead's ruling:
+  - K, M, B and T unchanged ("1.50K" … "3.20T");
+  - from 1e15 the short-scale name is spelled out, quadrillion … vigintillion, with 2 decimals (1 from 100): "2.70 octillion", "100.0 sextillion";
+  - beyond vigintillion, scientific notation;
+  - the short form has a trailing dot: "2.70 oct.";
+  - negatives keep their sign;
+  - a value that rounds up to 1000 moves up a name ("1.00 quadrillion").
+- economy.test.ts asserts the ruling's examples and the edges.
+- The full name is for title and aria text; S5 and S7 are asked to check their layouts at 320.
+- The live game's `abbreviate` and its tests are untouched.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-124.md).
+
+
+<!-- change: 20270102-claude-v1-q2-125 -->
+### 20270102-claude-v1-q2-125 — Q2: first-hour sim on docs/103 L-18 (the District at any unit level 5; heroes exclusive); P1 needs one more opener
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- `tools/sim/firstHour.sim.ts` follows L-18:
+  - the District opens at any unit reaching level 5;
+  - heroes are exclusive, so P1 hires a traveler (a free common, at minute 30) and the four starters stay the Guild party;
+  - `Q2_DISTRICT_RULE=or-grotto` trials the District at the first grotto clear as well.
+- As ruled:
+  - P2: District at 60 min (45–60), no dry stretch;
+  - P1: District at 105 (75–135), with 18 of 30 seeds going 30 min with nothing new.
+- With the grotto clear as well: 60 min on both paths (P1 45–75), and no dry stretch.
+- Recommendation sent to the lead. No shipped value changed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-125.md).
+
