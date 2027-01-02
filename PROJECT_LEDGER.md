@@ -16262,6 +16262,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-021 — S5: a first-time explainer card per mode (ModeIntro/ModeIntroOnce, words from the engines' rules); GuildBattle stable across parent re-renders (K1)
 - Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 4998 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-021.md).
 
+<!-- change: 20270101-claude-fh-s5-022 -->
+### 20270101-claude-fh-s5-022 — S5, M6: the story journal as a paper sheet (JournalPaper, a drop-in for S7's JournalSheet over H1's journal): latest beat per thread, earlier folded, placeholder noted once, no push
+- Date: 2027-01-02 UTC. Actor: Claude (S5). New files only. tsc 0; vitest 5013 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-022.md).
+
 <!-- change: 20270101-claude-fh-k1-001 -->
 ### 20270101-claude-fh-k1-001 — M1 shell (docs/99): shift.html isolated build, store over the engine (save every step, resume, bank once), prep, Test Lab, placeholder views
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/*`, `shift.html`, `vite.shift.config.ts` (dist-shift/, publicDir off, index.html), shell.test (10) and e2e at 320/390/430 (3/3). vitest 4671 passed, 0 failed. The engine's tsc errors are reported to the lead. [Work log](worklogs/claude/20270101-claude-fh-k1-001.md).
@@ -17096,11 +17100,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - content: `PLACES`, `UNLOCKS` (the Guild after the first Defense clear, the district after a level-5 hero), `THREADS` (four provisional threads).
 - docs/108_M6_WORLD_NOTES.md logs six small decisions.
 - Evidence: tsc 0; src/world 15 passed, including the new world.test.ts (9), and S7's UI tests unchanged; full vitest 4986 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-029.md).
-
-
-<!-- change: 20270101-claude-fh-s5-020 -->
-### 20270101-claude-fh-s5-020 — S5, M3: Q3's Enterprise pass: sign names wrap, 12 px text, "1 investor", offer said once, "Next worthwhile restart" progress bar and offer growth a minute
-- Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 4984 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-020.md).
 
 
 <!-- change: 20270102-claude-v1-town-104 -->
