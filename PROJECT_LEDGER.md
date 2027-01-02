@@ -17749,4 +17749,20 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's answer to K1. On claude/v1-h1, with claude/fh-shift merged (identical duplicate 036–038 ledger blocks removed).
 - Changed: src/world/engine/world.ts and world.test.ts, src/saves/guard.ts and guard.test.ts. One line of S7's src/world/ui/WorldMap.test.tsx: its "corrupt" sample is now junk, not a newer version.
 - Evidence: tsc 0; vitest 5212 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-042.md).
+<!-- change: 20270102-claude-fh-h1-043 -->
+### 20270102-claude-fh-h1-043 — Regions quote: the payback reads in minutes under 2 h, hours under 48 h, then days, or "more than a year" (Q3's full pass, item 5)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's relay of Q3's item 5. On claude/v1-h1, with claude/fh-shift merged.
+- Changed: src/regions/engine/regions.ts (`paybackText`) and regions.test.ts.
+- Evidence: tsc 0; src/regions, src/enterprise, src/world and the save audit green. [Work log](worklogs/claude/20270102-claude-fh-h1-043.md).
 
+
+
+<!-- change: 20270102-claude-v1-town-130 -->
+### 20270102-claude-v1-town-130 — World test: the "corrupt" roster sample is junk (`{"v":"x"}`), matching H1's 8026348a5
+- Date: 2027-01-02 UTC. Actor: Claude (S7). One line in src/world/ui/WorldMap.test.tsx, identical to H1's edit, so the merge is clean; a newer-version save now has its own line (`NEWER_LINE`). src/world 51 passed. [Work log](worklogs/claude/20270102-claude-v1-town-130.md).
+
+
+<!-- change: 20270102-claude-v1-town-131 -->
+### 20270102-claude-v1-town-131 — Regions release nits: "n more districts ahead" on the map tile (the ladder keeps "rivals"); the player's street facade as the "Your company" mark
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's last pre-release item from K1's walk. `src/regions/ui/**` only, plus this entry and the work log. The mark is a placeholder until REG-YOU-01.
+- Gates: tsc 0; vitest 432 files, 5204 passed, 0 failed; `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-131.md).
