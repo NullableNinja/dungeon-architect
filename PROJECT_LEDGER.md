@@ -17432,3 +17432,23 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tests: src/enterprise, regions, roster, guild and the cross-mode guard give 181 passed.
 - The lead's heads-up stands: this branch's stale tools/sim copies of live-game files aren't meant to land.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-120.md).
+
+<!-- change: 20270102-claude-v1-q2-121 -->
+### 20270102-claude-v1-q2-121 — Q2: M7 floor for runs 9–16 at 18 min (docs/103 L-17, the lead's fallback) with ≥ 2 min margin guarded; cross-mode guard models a player who raises Defense threat, with roster packages (L5 plain, L10 typical, L10 heavy)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- **Margin.** Tried catalog tuning first: the base and supervisor prices of r4 and r5 ×2, ×4 or ×8, and r3 ×2 with r4 and r5 ×4.
+  - Every arm stalled the late loop (runs of 85–139 min, or no restart after run 12–13), because a price rise without a payout rise breaks the ladder.
+  - Longer cycles act the same way.
+  - The 35-min cap left 1 min of room on the absorb path, so offerScale couldn't go up either.
+  - So, per the lead's fallback (L-17): runs 9–16 may go down to 18 min. Runs 1–8 keep 20.
+  - The margin report now asserts at least 2 min to the floor on both paths. Today both are at exactly 2 (absorb: 1 min to the 35-min cap and 1.2 min inside the slack; brand: 4 and 5.6).
+- **Cross-mode guard** (tests/crossMode-balance.test.ts):
+  - roster packages built with the roster's own actions and read with `statModsOf`, through each mode's `…CombatWith` port;
+  - Defense at the highest threat (0–4) the crew clears on at least 90% of 20 seeds.
+  - Results, max ÷ min (grotto excluded):
+    - L5 plain: 1.35 (Defense at threat 1);
+    - L10 typical: 1.13 (threat 3);
+    - L10 heavy: 1.34 (threat 3; endless 4,019/h).
+  - `Q2_RATES=1` prints the rates.
+- Tests: src/enterprise, regions, roster, guild, shift, expedition and the guard all pass.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-121.md).
