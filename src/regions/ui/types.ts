@@ -10,7 +10,7 @@ export type RivalId = string;
 /** One rival firm on the ladder and the map. */
 export interface Rival {
   id: RivalId;
-  /** A role ("The Foundry Rival"), not a canon name. */
+  /** A role ("The second district's rival firm"), not a canon name. */
   name: string;
   /** Its Revenue per second. */
   rate: Revenue;
@@ -26,7 +26,7 @@ export interface Rival {
 export type DistrictStatus = 'yours' | 'rival' | 'open' | 'owned';
 export interface District {
   id: string;
-  /** A role ("Furnace Row"). */
+  /** A role ("Second district"). */
   name: string;
   status: DistrictStatus;
   /** The rival that holds (or held) it. */
@@ -71,3 +71,15 @@ export function ladderOf(v: RegionView): LadderRow[] {
     .sort((a, b) => b.rate - a.rate || (a.id === 'you' ? 1 : b.id === 'you' ? -1 : 0));
   return rows.map((r, i) => ({ ...r, rank: i + 1, ...(r.id !== 'you' && r.rate >= v.you.rate ? { overtakeAt: r.rate } : {}) }));
 }
+
+/**
+ * What the screen shows of the rivals still ahead (the lead, M8 item 14): only the next one to overtake (the lowest
+ * overtake rate among districts still held by a rival), plus every rival already overtaken or acquired. The rest of those
+ * ahead collapse into one line, "n more rivals ahead". A district's status decides, since the engine keeps an overtake.
+ */
+export function focusOf(v: RegionView): { next: RivalId | null; hidden: RivalId[] } {
+  const ahead = v.districts.filter(d => d.status === 'rival' && d.rival).sort((a, b) => (a.overtakeAt ?? a.value) - (b.overtakeAt ?? b.value));
+  const next = ahead[0]?.rival ?? null;
+  return { next, hidden: ahead.slice(1).map(d => d.rival!) };
+}
+export const moreAhead = (n: number): string => `${n} more rival${n === 1 ? '' : 's'} ahead`;

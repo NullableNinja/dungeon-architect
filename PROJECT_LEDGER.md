@@ -17472,3 +17472,175 @@ Each commit must include at least one new change marker. Include date/time with 
 - Changed: src/guild/combat.ts, src/guild/engine/guild.ts and types.ts (additive `quiet` option on the port). New: src/guild/engine/slices.test.ts and tests/settle-perf.test.ts.
 - Evidence: tsc 0; vitest 5152 passed, 0 failed; settle-perf strict 3 of 3 runs passed; phone e2e w360 guild, town and expedition 12 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-038.md).
 
+
+<!-- change: 20270102-claude-fh-h1-034 -->
+### 20270102-claude-fh-h1-034 — M7 on L-16's numbers: absorb +10% for two runs, brand +3% for good, offerScale 2.51 (Q2-118); the quote reads "this run and the next"
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's L-16. On claude/v1-h1.
+- Q2's src/enterprise/sim/economy.ts, economy.test.ts and regions.test.ts are taken by path from claude/v1-q2 a6edb366e. src/regions/engine/regions.ts and regions.test.ts carry the quote wording. docs/109 is updated.
+- Evidence: tsc 0; vitest 5086 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-034.md).
+
+
+
+<!-- change: 20270102-claude-fh-h1-035 -->
+### 20270102-claude-fh-h1-035 — Q2's Enterprise pacing guard now drives H1's engine with regions on (overtakes at settle, deeds through src/regions `acquire`)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), taking Q2's guard. On claude/v1-h1.
+- src/enterprise/sim/engine-pacing.test.ts is taken by path from claude/v1-q2 eaa553624.
+- Evidence: tsc 0; src/enterprise, src/regions and the cross-mode guard 84 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-035.md).
+
+
+
+<!-- change: 20270102-claude-v1-q2-120 -->
+### 20270102-claude-v1-q2-120 — Q2: merge claude/fh-shift 1d551de89; M7 pacing margin report; cross-mode Gold with the shared roster (L-12, L-13)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The merge keeps both sides of the ledger; the sim files on fh-shift are Q2's a6edb366e.
+- regions.test.ts has a margin test that prints the smallest gap to each limit. At offerScale 2.51:
+  - absorb: 0 min to the 20-min floor, 1 min to the 35-min cap, 1.2 min inside the 10% slack;
+  - brand: 0 / 4 / 5.6 min.
+- `tools/sim/rosterPacing.sim.ts`, modes Q2_ROSTER_XMODE and Q2_ROSTER_THREAT:
+  - for a recruit or typical progress, max ÷ min Gold/h is 1.33–1.39× at L5 and L10;
+  - heavy L10 is 1.74×, but only against Defense at threat 0;
+  - at the crew's best clearing threat (3) it's 1.34×.
+  - No constant change is recommended. Results are in ROSTER_PACING.md.
+- Tests: src/enterprise, regions, roster, guild and the cross-mode guard give 181 passed.
+- The lead's heads-up stands: this branch's stale tools/sim copies of live-game files aren't meant to land.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-120.md).
+
+
+<!-- change: 20270102-claude-fh-k1-026 -->
+### 20270102-claude-fh-k1-026 — M7 mount: a Regions tab beside the District over S7's RegionsLive (controlled, saved by the shell); `da:intro:` allowlisted
+- Date: 2027-01-02 UTC. Actor: Claude (K1). District / Regions tabs; signings run through the shell's save, once; S7's full-page variant sits beside my header and tabs until the embedded one lands; art list adds the regions; new enterprise e2e test (quote, sign, reload, axe, cover guard). e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-026.md).
+
+
+<!-- change: 20270102-claude-v1-q2-121 -->
+### 20270102-claude-v1-q2-121 — Q2: M7 floor for runs 9–16 at 18 min (docs/103 L-17, the lead's fallback) with ≥ 2 min margin guarded; cross-mode guard models a player who raises Defense threat, with roster packages (L5 plain, L10 typical, L10 heavy)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- **Margin.** Tried catalog tuning first: the base and supervisor prices of r4 and r5 ×2, ×4 or ×8, and r3 ×2 with r4 and r5 ×4.
+  - Every arm stalled the late loop (runs of 85–139 min, or no restart after run 12–13), because a price rise without a payout rise breaks the ladder.
+  - Longer cycles act the same way.
+  - The 35-min cap left 1 min of room on the absorb path, so offerScale couldn't go up either.
+  - So, per the lead's fallback (L-17): runs 9–16 may go down to 18 min. Runs 1–8 keep 20.
+  - The margin report now asserts at least 2 min to the floor on both paths. Today both are at exactly 2 (absorb: 1 min to the 35-min cap and 1.2 min inside the slack; brand: 4 and 5.6).
+- **Cross-mode guard** (tests/crossMode-balance.test.ts):
+  - roster packages built with the roster's own actions and read with `statModsOf`, through each mode's `…CombatWith` port;
+  - Defense at the highest threat (0–4) the crew clears on at least 90% of 20 seeds.
+  - Results, max ÷ min (grotto excluded):
+    - L5 plain: 1.35 (Defense at threat 1);
+    - L10 typical: 1.13 (threat 3);
+    - L10 heavy: 1.34 (threat 3; endless 4,019/h).
+  - `Q2_RATES=1` prints the rates.
+- Tests: src/enterprise, regions, roster, guild, shift, expedition and the guard all pass.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-121.md).
+
+
+<!-- change: 20270102-claude-fh-int-014 -->
+### 20270102-claude-fh-int-014 — L-17: Enterprise run-length limits for runs 9–16; cross-mode guard
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional); integrated.
+- Q2-121 by path (the margin test, the cross-mode guard with roster packages and Defense threat). docs/103 L-17: runs 9–16 must last 18–40 min with 2 min of margin. [Work log](worklogs/claude/20270102-claude-fh-int-014.md).
+
+<!-- change: 20270102-claude-fh-k1-027 -->
+### 20270102-claude-fh-k1-027 — Regions tab on S7's embedded RegionsLive: inside the one main, its lines on the shell's one live line
+- Date: 2027-01-02 UTC. Actor: Claude (K1). `RegionsLive embedded … onSay={setSaid}` under the District / Regions tabs; the interim beside-layout is gone; the e2e checks "Signed:" on the one live line and one main. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-027.md).
+
+
+<!-- change: 20270102-claude-v1-q2-122 -->
+### 20270102-claude-v1-q2-122 — Q2: M7 cap for runs 9–16 at 40 min (docs/103 L-17 as recorded), with ≥ 2 min margin asserted at both ends
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- regions.test.ts: runs 9–16 at 18–40 min.
+- The margin report asserts at least 2 min to the floor and to the 40-min cap.
+- Today's margins:
+  - absorb: floor 2, cap 6, 90-min cap 17, slack 1.2;
+  - brand: floor 2, cap 9, 90-min cap 17, slack 5.6.
+- 10 of 10 pass.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-122.md).
+
+
+<!-- change: 20270102-claude-v1-q2-123 -->
+### 20270102-claude-v1-q2-123 — Q2: M8 first-hour pacing of the four-mode game (tools/sim/firstHour.sim.ts, tools/sim/FIRST_HOUR.md)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The sim plays a new player on a real roster and its adapters, with the world map's unlocks (the Guild after the first Defense clear, the District at a level-5 hero).
+- P1 (Defense until the first clear, then Expedition trips; the Guild in the background):
+  - Guild at 30 min, first return at 45, grotto clear at 60;
+  - District at 75 (60–90);
+  - 2 of 30 seeds have a stretch of more than 15 min with nothing new.
+- P2 (Defense only):
+  - District at 120 min (105–135);
+  - 18 of 30 seeds have a dry stretch of more than 15 min, from about minute 75, because heroes level only through the Guild's long endless dispatches.
+- Recommendation for the lead: open the District at any unit reaching level 5, or a hero reaching level 4. That gives about 45 min for P2 and about 60 for P1.
+- No shipped value changed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-123.md).
+
+
+<!-- change: 20270102-claude-fh-int-015 -->
+### 20270102-claude-fh-int-015 — L-18: District unlock, one place per hero; Q2-122/123
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional); assigned.
+- Q2's cap and margin guard and the first-hour sim, by path. docs/103 L-18: the District opens at any unit reaching level 5; a hero is in only one place at a time. [Work log](worklogs/claude/20270102-claude-fh-int-015.md).
+
+<!-- change: 20270102-claude-v1-q2-124 -->
+### 20270102-claude-v1-q2-124 — Q2: M8 Revenue names spelled out from a quadrillion (`formatRevenue`), with a short form (`formatRevenueShort`)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The lead's ruling:
+  - K, M, B and T unchanged ("1.50K" … "3.20T");
+  - from 1e15 the short-scale name is spelled out, quadrillion … vigintillion, with 2 decimals (1 from 100): "2.70 octillion", "100.0 sextillion";
+  - beyond vigintillion, scientific notation;
+  - the short form has a trailing dot: "2.70 oct.";
+  - negatives keep their sign;
+  - a value that rounds up to 1000 moves up a name ("1.00 quadrillion").
+- economy.test.ts asserts the ruling's examples and the edges.
+- The full name is for title and aria text; S5 and S7 are asked to check their layouts at 320.
+- The live game's `abbreviate` and its tests are untouched.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-124.md).
+
+
+<!-- change: 20270102-claude-v1-q2-125 -->
+### 20270102-claude-v1-q2-125 — Q2: first-hour sim on docs/103 L-18 (the District at any unit level 5; heroes exclusive); P1 needs one more opener
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- `tools/sim/firstHour.sim.ts` follows L-18:
+  - the District opens at any unit reaching level 5;
+  - heroes are exclusive, so P1 hires a traveler (a free common, at minute 30) and the four starters stay the Guild party;
+  - `Q2_DISTRICT_RULE=or-grotto` trials the District at the first grotto clear as well.
+- As ruled:
+  - P2: District at 60 min (45–60), no dry stretch;
+  - P1: District at 105 (75–135), with 18 of 30 seeds going 30 min with nothing new.
+- With the grotto clear as well: 60 min on both paths (P1 45–75), and no dry stretch.
+- Recommendation sent to the lead. No shipped value changed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-125.md).
+
+
+<!-- change: 20270101-claude-fh-s5-027 -->
+### 20270101-claude-fh-s5-027 — S5, M8 (K1's new-player walk): the District folds empty lots past the next two into "More lots (n)"; Blacksmith copy ("Nobody's stats would go up…", a "Show other heroes (n) ▾" button)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-027.md).
+
+
+<!-- change: 20270102-claude-v1-town-114 -->
+### 20270102-claude-v1-town-114 — merge claude/fh-shift (e06aca6c4) into claude/v1-town before the M8 map and regions items
+- Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). tsc 0; src/world and src/regions tests pass. [Work log](worklogs/claude/20270102-claude-v1-town-114.md).
+
+
+<!-- change: 20270102-claude-v1-town-115 -->
+### 20270102-claude-v1-town-115 — World (M8 items 12, 13, 17): fixed map order with the Gate first, "New" on opened places, the wallet, the Gate's not-cleared fact
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's rulings from K1's new-player walk. `src/world/ui/**` only, plus this entry and the work log.
+- The order is fixed (Gate, Road, Blacksmith, Guild Hall, District). A place opened during play carries "New" until first visited (visits in `da:world:visited:1` until the world save carries them). "N Gold" in the header comes from `sharedRoster`. After a lost shift with no clear: "Not cleared yet · a clear opens the Guild Hall" (no arrow, no "try again"). The header fits at 320.
+- Gates: tsc 0; vitest 5098 passed / 0 failed (src/world 29); `npm run build:shift` OK; the built /shift/ opens on the map. [Work log](worklogs/claude/20270102-claude-v1-town-115.md).
+
+
+<!-- change: 20270102-claude-v1-town-116 -->
+### 20270102-claude-v1-town-116 — Regions (M8 item 14): only the next rival ahead plus those overtaken or acquired; "n more rivals ahead"; role-only stub labels
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's ruling. `src/regions/ui/**` only, plus this entry and the work log. `focusOf` (by district status) keeps the next rival and collapses the rest on the map and ladder; an acquired rival reads "Acquired". The stub's labels are role-only; the engine's labels (H1's content.ts) and the missing art (District 6 seal, the "Your company" mark) were asked of H1 and the lead.
+- Gates: tsc 0; vitest 5098 passed / 0 failed (src/regions 33); `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-116.md).
+
+
+<!-- change: 20270101-claude-fh-s2-027 -->
+### 20270101-claude-fh-s2-027 — S2 (M8, K1's new-player walk): the Defense board's camera frames the crew and the next 3 tiles of every branch (no tiles clipped at the edge); a return with nothing earned is the quiet variant
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-027.md).
+
+
+<!-- change: 20270102-claude-v1-town-117 -->
+### 20270102-claude-v1-town-117 — merge claude/fh-shift (e29da22bb: L-18 District unlock, Q2-124 spelled-out Revenue names) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). No hard-coded unlock text in my tests (they read the engine's). tsc 0; src/world and src/regions pass. [Work log](worklogs/claude/20270102-claude-v1-town-117.md).
+
+
+<!-- change: 20270102-claude-v1-town-118 -->
+### 20270102-claude-v1-town-118 — Regions: Q2-124 Revenue names, short on screen, full in the tooltip and for screen readers
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on Q2's change relayed by the lead. `src/regions/ui/**` only, plus this entry and the work log. Tiles, ladder, header, price boxes and Sign use `formatRevenueShort`, with `formatRevenue` in the title and hidden text; sentences keep the full name. 320 checked on the engine's numbers.
+- Gates: tsc 0; vitest 5099 passed / 0 failed (src/regions 34); `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-118.md).
+

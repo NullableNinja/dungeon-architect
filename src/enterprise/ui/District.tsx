@@ -75,6 +75,20 @@ export function InvestorPanel({ inv, onRestart }: { inv: InvestorView; onRestart
   </section>;
 }
 
+/** Locked lots shown in full after the owned businesses; the rest go into "More lots". */
+export const LOTS_SHOWN = 2;
+/** The rest of the street's empty lots, folded: one row each with its name and its opening price (it can open from here). */
+export function MoreLots({ lots, act }: { lots: BusinessView[]; act: DistrictActions }) {
+  return <details className="en-more" data-more-lots>
+    <summary>More lots ({lots.length})</summary>
+    <ul className="en-more-list">{lots.map(b => <li key={b.id} data-lot={b.id}>
+      <span className="en-more-name">{b.name}</span>
+      <button type="button" className="en-more-open" data-buy onClick={() => act.buy(b.id, 1)} disabled={!b.buy.affordable} aria-describedby={`en-buy-${b.id}`}>
+        Open · {revenueNum(b.buy.price)}<span className="en-sr" id={`en-buy-${b.id}`}>{b.name}, {revenue(b.buy.price)}{b.buy.affordable ? '' : ', not enough Revenue yet'}</span></button>
+    </li>)}</ul>
+  </details>;
+}
+
 /** How long a milestone beat shows on its façade. */
 export const BEAT_MS = 1800;
 
@@ -98,13 +112,18 @@ export function District({ view, act, mode, onMode }: DistrictProps) {
     const t = window.setTimeout(() => setBeats(x => { const y = { ...x }; for (const id of Object.keys(found)) if (y[id]?.key === found[id]!.key) delete y[id]; return y; }), BEAT_MS);
     return () => window.clearTimeout(t);
   }, [view.businesses]);
+  // K1's new-player walk (M8-10): the owned businesses, then the next LOTS_SHOWN locked lots in full; the rest as a
+  // compact "More lots" list (a name and a price a row), so a new street isn't a 5000-px page of empty gates.
+  const opened = view.businesses.filter(b => b.opened), locked = view.businesses.filter(b => !b.opened);
+  const street = [...opened, ...locked.slice(0, LOTS_SHOWN)], more = locked.slice(LOTS_SHOWN);
   return <section className="en-district" ref={top} aria-label="Enterprise district">
     <header className="en-head">
       <p className="en-rev" data-revenue><b>{revenueNum(view.revenue)}</b> <small>Revenue</small></p>
       <p className="en-rate">{revenueRate(view.perSecond)}{view.supervisedPerSecond > 0 && <small> · {revenueRate(view.supervisedPerSecond)} while away</small>}</p>
       <BuyToggle mode={mode} onMode={onMode} />
     </header>
-    <ul className="en-street" aria-label="Businesses">{view.businesses.map(b => <Facade key={b.id} b={b} act={act} mode={mode} beat={beats[b.id] ?? null} />)}</ul>
+    <ul className="en-street" aria-label="Businesses">{street.map(b => <Facade key={b.id} b={b} act={act} mode={mode} beat={beats[b.id] ?? null} />)}</ul>
+    {more.length > 0 && <MoreLots lots={more} act={act} />}
     <InvestorPanel inv={view.investors} onRestart={act.restart} />
   </section>;
 }

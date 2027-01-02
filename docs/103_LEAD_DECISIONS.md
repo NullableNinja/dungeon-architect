@@ -75,3 +75,19 @@ Tommy, 1 January 2027: build straight through M1–M8 without incremental playte
 
 - **Carry-over into the shared roster:** only banked adventure Gold carries over, once. Unit XP does not: the starting monsters begin at level 1. *Why:* pre-M5 saves exist only in the /shift/ test build, and the four-mode game starts fresh with a veteran gift (docs/99). The live game is untouched.
 - **DA-054 (this supersedes L-14's effect numbers):** **Absorb** is +10% to all profits for the signing run and the next one, and its businesses join. **Keep the brand** is +3% for good. Runs 1–8 may run about 10% over strictly shorter to make room. *Why:* the player signs near the end of a run, so a run-only absorb is over within minutes and brand wins almost at once, which makes the approved choice an empty one. With these numbers absorb leads for about 2 h (Q2 option c).
+
+## L-17 · Enterprise run-length limits for runs 9–16
+
+*2 January 2027 · lead · provisional, reversible at the major release.*
+
+- Runs 9–16 must last 18–40 min (it was 20–35), with at least 2 min of margin to each limit, checked by Q2's margin report. Runs 1–8 stay at 20–90 min, each no longer than the one before (10% slack, L-16).
+- *Why:* at offerScale 2.51, both buyout paths sat exactly on the 20-minute floor, and absorb was 1 minute from the 35-minute cap. Tuning the catalog couldn't create room without breaking the late runs (Q2-121). A couple of minutes either way makes no difference to how a run feels, but it gives M8 content room to change without breaking the guards.
+- The cross-mode guard now models roster packages, with Defense at the highest threat the crew clears at least 90% of the time: max ÷ min is 1.35 (L5), 1.13 (L10 typical) and 1.34 (L10 heavy), all within 1.5×.
+
+## L-18 · The District unlock, and one place per hero
+
+*2 January 2027 · lead · provisional, reversible at the major release.*
+
+- **The District opens when any unit (hero or monster) reaches level 5.** It used to need a level-5 hero. *Why:* a Defense-only player reached it only at about 120 min, and 18 of 30 seeds went 30+ min with nothing new. Counting any unit brings the unlock to about 45 min (Defense only) and about 60 min (Defense then the Road), inside the first hour on both paths (Q2-123, tools/sim/FIRST_HOUR.md).
+- **Addendum (Q2-125):** the District also opens at **the Guild's first grotto clear**, whichever comes first. *Why:* with heroes exclusive, a Defense-then-Road player reached a level-5 unit only at about 105 min, and 18 of 30 seeds went 30 min with nothing new. With the grotto clear as a second route, both paths open the District at about 60 min, with no dry stretch on any seed.
+- **A hero is in one place at a time:** a hero on an Expedition trip can't be sent with the Guild, and a hero on a Guild sortie can't set out on a trip. Both preps show the hero as away ("On a Guild sortie · back in N min") instead of hiding them.

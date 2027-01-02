@@ -410,12 +410,39 @@ export function restartWithInvestors(s: EnterpriseState): Result {
   return { ok: true, state: freshEnterprise({ investors: s.investors + gain, restarts: s.restarts + 1, lifetime: s.lifetime, totalSeconds: s.totalSeconds, ...(s.regions ? { regions: s.regions } : {}) }) };
 }
 
-/** The one Revenue formatter (K, M, B, T, Qa, …): every Revenue display goes through here (a big-number type drops in here). */
-export function formatRevenue(x: Revenue): string {
-  if (!Number.isFinite(x)) return '—';
-  if (x < 1000) return x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2);
-  const sfx = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
-  const g = Math.min(sfx.length - 1, Math.floor(Math.log10(x) / 3));
-  const v = x / 1000 ** g;
-  return g === sfx.length - 1 && v >= 1000 ? x.toExponential(2) : `${v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)}${sfx[g]}`;
+/** Short-scale names from a quadrillion (1e15) on, each 1000× the last, with the short forms for tight spots. */
+const BIG_NAMES: [string, string][] = [
+  ['quadrillion', 'quad.'], ['quintillion', 'quint.'], ['sextillion', 'sext.'], ['septillion', 'sept.'], ['octillion', 'oct.'],
+  ['nonillion', 'non.'], ['decillion', 'dec.'], ['undecillion', 'undec.'], ['duodecillion', 'duodec.'], ['tredecillion', 'tredec.'],
+  ['quattuordecillion', 'quattuordec.'], ['quindecillion', 'quindec.'], ['sexdecillion', 'sexdec.'], ['septendecillion', 'septendec.'],
+  ['octodecillion', 'octodec.'], ['novemdecillion', 'novemdec.'], ['vigintillion', 'vigint.'],
+];
+const SMALL = ['', 'K', 'M', 'B', 'T'];
+/** The group (powers of 1000) and the scaled value, moving up a group when rounding would show 1000. */
+function groupOf(x: number, digits: (v: number) => number): { g: number; v: number } {
+  let g = Math.floor(Math.log10(x) / 3), v = x / 1000 ** g;
+  if (Number(v.toFixed(digits(v))) >= 1000) { g += 1; v = x / 1000 ** g; }
+  return { g, v };
 }
+function format(x: Revenue, short: boolean): string {
+  if (!Number.isFinite(x)) return '—';
+  if (x < 0) return `-${format(-x, short)}`;
+  if (x < 1000) return x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2);
+  // K, M, B and T as before (the lead, 2027-01-02): 3 significant digits.
+  const small = (v: number) => (v >= 100 ? 0 : v >= 10 ? 1 : 2);
+  const a = groupOf(x, small);
+  if (a.g < SMALL.length) return `${a.v.toFixed(small(a.v))}${SMALL[a.g]}`;
+  // From a quadrillion: the name spelled out (or its short form), 2 decimals, 1 from 100 ("2.70 octillion", "100.0 sextillion").
+  const big = (v: number) => (Number(v.toFixed(2)) >= 100 ? 1 : 2);
+  const b = groupOf(x, big), name = BIG_NAMES[b.g - SMALL.length];
+  if (!name) return x.toExponential(2);
+  return `${b.v.toFixed(big(b.v))} ${short ? name[1] : name[0]}`;
+}
+/**
+ * The one Revenue formatter: every Revenue display goes through here (a big-number type drops in here). K, M, B and T
+ * as "1.50K" … "3.20T"; from a quadrillion the name is spelled out: "2.70 octillion", "100.0 sextillion". Use it for
+ * title and aria text everywhere, and for display wherever it fits.
+ */
+export function formatRevenue(x: Revenue): string { return format(x, false); }
+/** The short form for tight spots: the same number with an abbreviated name ("2.70 oct."); K–T as in formatRevenue. */
+export function formatRevenueShort(x: Revenue): string { return format(x, true); }

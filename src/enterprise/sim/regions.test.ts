@@ -21,12 +21,12 @@ function first(loops: LoopResult[], prefix: string): [number, number] | null {
 describe('M7 regions: pacing on each DA-054 path (active player, restart when the offer doubles profits)', () => {
   const paths = { absorb: play('absorb'), brand: play('brand') };
   for (const [path, loops] of Object.entries(paths)) {
-    it(`${path}: ${RUNS} runs with no stall; runs 1–8 at 20–90 min, each at most 10% longer than the one before; runs 9–16 at 20–35 min`, () => {
+    it(`${path}: ${RUNS} runs with no stall; runs 1–8 at 20–90 min, each at most 10% longer than the one before; runs 9–16 at 18–40 min (L-17)`, () => {
       expect(loops).toHaveLength(RUNS);
       const mins = loops.map(l => (l.paysAt ?? Infinity) / 60);
       mins.forEach((m, i) => {
-        expect(m, `run ${i + 1}`).toBeGreaterThanOrEqual(20);
-        expect(m, `run ${i + 1}`).toBeLessThanOrEqual(i < 8 ? 90 : 35);
+        expect(m, `run ${i + 1}`).toBeGreaterThanOrEqual(i < 8 ? 20 : 18);
+        expect(m, `run ${i + 1}`).toBeLessThanOrEqual(i < 8 ? 90 : 40);
         if (i > 0 && i < 8) expect(m, `run ${i + 1}`).toBeLessThanOrEqual(1.1 * mins[i - 1]!);
       });
     });
@@ -39,6 +39,21 @@ describe('M7 regions: pacing on each DA-054 path (active player, restart when th
       expect(a![1]).toBeGreaterThanOrEqual(3.5); expect(a![1]).toBeLessThanOrEqual(5.5);
     });
   }
+  it('margins (report): the closest any run comes to each limit, so a change that gets near one shows before it fails', () => {
+    const lines: string[] = [];
+    for (const [path, loops] of Object.entries(paths)) {
+      const m = loops.map(l => (l.paysAt ?? Infinity) / 60);
+      const floor = Math.min(...m.map((x, i) => x - (i < 8 ? 20 : 18)));
+      const cap8 = Math.min(...m.slice(0, 8).map(x => 90 - x)), cap16 = Math.min(...m.slice(8).map(x => 40 - x));
+      const slack = Math.min(...m.slice(1, 8).map((x, i) => 1.1 * m[i]! - x));
+      lines.push(`${path}: to the floor (20 min for runs 1–8, 18 for 9–16) ${floor.toFixed(0)} min; to the 40-min cap (runs 9–16) ${cap16.toFixed(0)} min; to the 90-min cap ${cap8.toFixed(0)} min; to the 10% slack (runs 2–8) ${slack.toFixed(1)} min`);
+      expect(Math.min(cap8, slack), path).toBeGreaterThanOrEqual(0);
+      expect(cap16, `${path}: margin to the 40-min cap`).toBeGreaterThanOrEqual(2);
+      // The lead (2027-01-02): at least 2 min of margin to the floor on both paths.
+      expect(floor, `${path}: margin to the floor`).toBeGreaterThanOrEqual(2);
+    }
+    console.log(`M7 pacing margins (offerScale ${ENTERPRISE.offerScale}):\n  ${lines.join('\n  ')}`);
+  });
   it('DA-054 (docs/103 L-16): absorb leads, and the brand\'s lasting share passes it 1.5–4 h after the first deed', () => {
     // In a prestige loop, lifetime Revenue follows whoever restarts sooner, so the two paths are compared by the bonus each
     // choice has paid, in percentage-point-hours: absorb a% over its boosted runs, brand b% for every hour since signing.

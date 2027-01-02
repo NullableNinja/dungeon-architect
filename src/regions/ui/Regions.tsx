@@ -5,13 +5,20 @@
  * Every amount goes through `formatRevenue`; nothing is Gold. Nothing here ranks what to do next (DA-055).
  */
 import { useEffect, useRef, useState } from 'react';
-import { formatRevenue } from '../../enterprise/sim/economy';
+import { formatRevenue, formatRevenueShort } from '../../enterprise/sim/economy';
 import { v05File } from '../../v04/ui/artFiles';
-import { ladderOf, type District, type DealChoice, type Quote, type RegionView, type Rival } from './types';
+import { focusOf, ladderOf, moreAhead, type District, type DealChoice, type Quote, type RegionView, type Rival } from './types';
 import './regions.css';
 
 const rev = (x: number) => formatRevenue(x);
-const perSec = (x: number) => `${formatRevenue(x)}/s`;
+/**
+ * A Revenue amount in a tight spot (Q2-124): the short name on screen ("2.70 oct."), the full one ("2.70 octillion") in
+ * the tooltip and for screen readers. Below a quadrillion both read the same ("3.20T").
+ */
+function Rev({ x, per = false }: { x: number; per?: boolean }) {
+  const full = `${formatRevenue(x)}${per ? ' per second' : ''}`, shown = `${formatRevenueShort(x)}${per ? '/s' : ''}`;
+  return <span className="rg-rev" title={full}><span aria-hidden="true">{shown}</span><span className="rg-sr">{full}</span></span>;
+}
 const facade = (art: string) => v05File('town', `${art}-base`);
 const sealUrl = (seal?: string) => (seal ? v05File('competitor', `logo_${seal}`) : undefined);
 
@@ -27,10 +34,12 @@ function Seal({ rival, size = 28 }: { rival?: Rival; size?: number }) {
 
 export function RegionMap({ view, onOffer }: { view: RegionView; onOffer: (districtId: string) => void }) {
   const rival = (id?: string) => view.rivals.find(r => r.id === id);
+  const { hidden } = focusOf(view), shown = view.districts.filter(d => !(d.status === 'rival' && d.rival && hidden.includes(d.rival)));
   return <section className="rg-map" aria-labelledby="rg-map-h">
     <h2 id="rg-map-h" className="rg-h">The region</h2>
     <ul className="rg-districts">
-      {view.districts.map(d => <DistrictTile key={d.id} d={d} rival={rival(d.rival)} onOffer={() => onOffer(d.id)} />)}
+      {shown.map(d => <DistrictTile key={d.id} d={d} rival={rival(d.rival)} onOffer={() => onOffer(d.id)} />)}
+      {hidden.length > 0 && <li className="rg-district is-more" data-more-ahead><div className="rg-tile"><span className="rg-dline">{moreAhead(hidden.length)}</span></div></li>}
     </ul>
   </section>;
 }
@@ -44,9 +53,9 @@ function DistrictTile({ d, rival, onOffer }: { d: District; rival?: Rival; onOff
     {d.status === 'owned' && <span className="rg-dline">Yours · {d.kept === 'brand' ? 'kept as a brand' : 'absorbed'}</span>}
     {(d.status === 'rival' || d.status === 'open') && <>
       <span className="rg-owner"><Seal rival={rival} size={22} />{rival?.name ?? 'A rival'}</span>
-      <span className="rg-dline">Worth {rev(d.value)}</span>
+      <span className="rg-dline">Worth <Rev x={d.value} /></span>
     </>}
-    {d.status === 'rival' && d.overtakeAt !== undefined && <span className="rg-lock">Locked · overtake at {perSec(d.overtakeAt)}</span>}
+    {d.status === 'rival' && d.overtakeAt !== undefined && <span className="rg-lock">Locked · overtake at <Rev x={d.overtakeAt} per /></span>}
     {d.status === 'open' && <span className="rg-chip">Open to offers</span>}
   </>;
   return <li className={`rg-district is-${d.status}`} data-district={d.id}>
@@ -55,15 +64,17 @@ function DistrictTile({ d, rival, onOffer }: { d: District; rival?: Rival; onOff
 }
 
 export function RivalLadder({ view }: { view: RegionView }) {
-  const rows = ladderOf(view);
+  const { hidden } = focusOf(view), rows = ladderOf(view).filter(r => r.id === 'you' || !hidden.includes(r.id));
+  const owned = (id: string) => view.districts.some(d => d.rival === id && d.status === 'owned');
   return <section className="rg-ladder" aria-labelledby="rg-ladder-h">
     <h2 id="rg-ladder-h" className="rg-h">Revenue per second</h2>
+    {hidden.length > 0 && <p className="rg-more" data-more-ahead>{moreAhead(hidden.length)}</p>}
     <ol className="rg-rows">
       {rows.map(r => <li key={r.id} className={`rg-row${r.id === 'you' ? ' is-you' : ''}`} data-ladder={r.id}>
         <span className="rg-rank">#{r.rank}</span>
         {r.id === 'you' ? <i className="rg-seal is-you" aria-hidden="true" /> : <Seal rival={view.rivals.find(x => x.id === r.id)} />}
-        <span className="rg-rname"><b>{r.name}</b><small>{perSec(r.rate)}</small></span>
-        <span className="rg-rnote">{r.id === 'you' ? 'You' : r.overtakeAt !== undefined ? `Overtake at ${perSec(r.overtakeAt)}` : 'Overtaken'}</span>
+        <span className="rg-rname"><b>{r.name}</b><small><Rev x={r.rate} per /></small></span>
+        <span className="rg-rnote">{r.id === 'you' ? 'You' : owned(r.id) ? 'Acquired' : r.overtakeAt !== undefined ? <>Overtake at <Rev x={r.overtakeAt} per /></> : 'Overtaken'}</span>
       </li>)}
     </ol>
   </section>;
@@ -94,9 +105,9 @@ export function AcquireSheet({ quote, view, onConfirm, onClose, refused, inline 
         <div><h2 id="rg-acq-h" ref={heading} tabIndex={-1}>Acquire {district?.name ?? 'the district'}</h2><small>from {rival?.name ?? 'a rival'}</small></div>
       </header>
       <dl className="rg-price">
-        <div><dt>Price</dt><dd>{rev(quote.cost)}</dd></div>
-        <div><dt>You have</dt><dd>{rev(view.you.cash)}</dd></div>
-        <div><dt>After the deal</dt><dd>{short > 0 ? '—' : rev(view.you.cash - quote.cost)}</dd></div>
+        <div><dt>Price</dt><dd><Rev x={quote.cost} /></dd></div>
+        <div><dt>You have</dt><dd><Rev x={view.you.cash} /></dd></div>
+        <div><dt>After the deal</dt><dd>{short > 0 ? '—' : <Rev x={view.you.cash - quote.cost} />}</dd></div>
       </dl>
       <h3 className="rg-sub">What transfers</h3>
       <ul className="rg-gains">{quote.gains.map((g, i) => <li key={i}>{g}</li>)}</ul>
@@ -111,7 +122,7 @@ export function AcquireSheet({ quote, view, onConfirm, onClose, refused, inline 
       <p className={`rg-note${refused ? ' is-refused' : ''}`} aria-live={inline ? undefined : 'polite'} data-refused={refused ? '' : undefined}>{refused ? `Not signed: ${refused}` : short > 0 ? `Not enough Revenue: ${rev(short)} short.` : choice === null ? 'Choose how it runs to sign.' : 'Nothing is spent until you sign.'}</p>
       <div className="rg-actions">
         <button type="button" className="rg-btn" onClick={onClose}>Not now</button>
-        <button type="button" className="rg-btn is-primary" data-sign aria-disabled={!can || undefined} onClick={() => { if (can) onConfirm(choice!); }}>Sign for {rev(quote.cost)}</button>
+        <button type="button" className="rg-btn is-primary" data-sign aria-disabled={!can || undefined} onClick={() => { if (can) onConfirm(choice!); }}>Sign for <Rev x={quote.cost} /></button>
       </div>
     </section>;
   return inline ? body : <div className="rg-sheet-wrap" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>{body}</div>;
@@ -158,7 +169,7 @@ export function Regions({ view, quoteFor, onAcquire, title = 'Regions', embedded
     {sheet || <><RegionMap view={view} onOffer={offer} /><RivalLadder view={view} /></>}
   </section>;
   return <main className="rg" data-screen="regions" ref={root}>
-    <header className="rg-top"><h1>{title}</h1><span className="rg-you">{view.you.name} · {perSec(view.you.rate)}</span></header>
+    <header className="rg-top"><h1>{title}</h1><span className="rg-you">{view.you.name} · <Rev x={view.you.rate} per /></span></header>
     <RegionMap view={view} onOffer={offer} />
     <RivalLadder view={view} />
     {sheet}

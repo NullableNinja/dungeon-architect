@@ -10,12 +10,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { v05File } from '../../v04/ui/artFiles';
 import { ART_LIBRARY } from '../../v04/engine/artLibrary';
-import { PLACES, placeMeta, type PlaceState, type WorldMode } from './places';
+import { PLACES, placeMeta, type PlaceId, type PlaceState, type WorldMode } from './places';
 import { JournalButton, journalIcon } from './Journal';
 import { JournalPaper } from './JournalPaper';
 import type { StoryThread } from './threads';
 import { markJournalRead, newWorld, placesOf, readFacts, readWorld, serializeWorld, threadsOf, WORLD_KEY, type WorldFacts, type WorldState } from '../engine/world';
 import { guildCombatPort } from '../../guild/combat';
+import { sharedRoster } from '../../shift/ui/wallet';
+import { UNLOCKS } from '../engine/content';
 import type { KV } from '../../shift/ui/store';
 import './world.css';
 
@@ -43,9 +45,15 @@ export interface WorldMapProps {
   journal?: StoryThread[];
   /** Called when the player opens the journal (the host marks what they have now seen). */
   onJournalOpen?: () => void;
+  /** Places opened since the player last went there: a small "New" chip until first visited. */
+  fresh?: PlaceId[];
+  /** The player went into a place (the host records the visit). */
+  onVisit?: (id: PlaceId) => void;
+  /** The shared adventure wallet (Gold), shown in the header when given. */
+  gold?: number;
 }
 
-export function WorldMap({ places, open, title = 'The Town', journal, onJournalOpen }: WorldMapProps) {
+export function WorldMap({ places, open, title = 'The Town', journal, onJournalOpen, fresh = [], onVisit, gold }: WorldMapProps) {
   // The threads as they were when the journal opened, so "New" stays on what was new while the player reads it.
   const [reading, setReading] = useState<StoryThread[] | null>(null);
   const book = useRef<HTMLButtonElement>(null);
@@ -55,14 +63,16 @@ export function WorldMap({ places, open, title = 'The Town', journal, onJournalO
   const keep = () => { if (scroller.current) keptScroll = scroller.current.scrollTop; };
   const sky = town('sky-base');
   return <main className="wm" data-screen="world">
-    <header className="wm-top"><h1 className="wm-title">{title}</h1>{journal && <JournalButton fresh={journal.filter(t => t.fresh && !t.closed).length} onOpen={() => { setReading(journal); onJournalOpen?.(); }} btnRef={book} />}</header>
+    <header className="wm-top"><h1 className="wm-title">{title}</h1>
+      {gold !== undefined && <span className="wm-gold" data-wallet>{Math.floor(gold).toLocaleString('en-US')} Gold</span>}
+      {journal && <JournalButton fresh={journal.filter(t => t.fresh && !t.closed).length} onOpen={() => { setReading(journal); onJournalOpen?.(); }} btnRef={book} />}</header>
     <div className="wm-scroll" ref={scroller} onScroll={keep}>
       <div className="wm-map" style={sky ? { '--wm-sky': `url("${sky}")` } as React.CSSProperties : undefined}>
         <div className="wm-skyline" aria-hidden="true">
           {(['far', 'mid', 'near'] as const).map(l => { const u = town(`skyline-${l}-base`); return u ? <img key={l} className={`wm-skyline-${l}`} src={u} alt="" draggable={false} /> : null; })}
         </div>
         <ul className="wm-places">
-          {drawOrder(places, open).map((p, i) => <Place key={p.id} p={p} side={i % 2 ? 'right' : 'left'} onOpen={open[p.mode]} onBefore={keep} />)}
+          {drawOrder(places).map((p, i) => <Place key={p.id} p={p} side={i % 2 ? 'right' : 'left'} isNew={fresh.includes(p.id)} onOpen={open[p.mode]} onBefore={() => { keep(); onVisit?.(p.id); }} />)}
         </ul>
       </div>
     </div>
@@ -71,16 +81,17 @@ export function WorldMap({ places, open, title = 'The Town', journal, onJournalO
 }
 
 /**
- * The map's drawing order: the engine's order, with the places the player can open first and locked (or unmounted) ones
- * after, so a new town's first screen holds what it can do (Q3's pass: the Gate was below the fold behind two locked
- * places). Sides alternate by position, so the road still winds. This is not a ranking: open places keep their order.
+ * The map's drawing order, fixed (the lead's ruling on K1's new-player walk, M8 item 12): players learn where things are,
+ * so places never move as they unlock. The Gate comes first, so a new town's first screen holds it (Q3's fold fix). Sides
+ * alternate by position, so the road still winds. Not a ranking.
  */
-export function drawOrder(places: PlaceState[], open: WorldMapProps['open']): PlaceState[] {
-  const closed = (p: PlaceState) => !!p.locked || !open[p.mode];
-  return [...places.filter(p => !closed(p)), ...places.filter(closed)];
+export const MAP_ORDER: readonly PlaceId[] = ['gate', 'road', 'forge', 'guild', 'district'];
+export function drawOrder(places: PlaceState[]): PlaceState[] {
+  const at = (p: PlaceState) => { const i = MAP_ORDER.indexOf(p.id); return i < 0 ? MAP_ORDER.length : i; };
+  return [...places].sort((a, b) => at(a) - at(b));
 }
 
-function Place({ p, side, onOpen, onBefore }: { p: PlaceState; side: 'left' | 'right'; onOpen?: () => void; onBefore: () => void }) {
+function Place({ p, side, isNew, onOpen, onBefore }: { p: PlaceState; side: 'left' | 'right'; isNew: boolean; onOpen?: () => void; onBefore: () => void }) {
   const m = placeMeta(p.id);
   const baseUrl = town(`${m.art}-base`), lit = p.busy && !p.locked ? town(`${m.art}-lit`) : undefined, prop = m.prop ? town(`${m.prop}-base`) : undefined;
   const closed = !onOpen || !!p.locked;
@@ -97,6 +108,7 @@ function Place({ p, side, onOpen, onBefore }: { p: PlaceState; side: 'left' | 'r
       </span>
       <span className="wm-sign">
         <b className="wm-name">{p.name}</b>
+        {isNew && !closed && <span className="wm-chip is-new" data-new-place>New</span>}
         <span className="wm-line">{p.locked ?? (onOpen ? p.line : 'Not open yet')}</span>
         {p.flag && !closed && <span className="wm-chip">{p.flag}</span>}
       </span>
@@ -105,13 +117,17 @@ function Place({ p, side, onOpen, onBefore }: { p: PlaceState; side: 'left' | 'r
 }
 
 /**
- * The map on real saves, through H1's world engine: the places (unlocks applied; the Guild's projected return through
- * its combat port), and the journal's threads. Read on mount, every 30 s (the Guild's "back in N min"), and whenever the
- * page comes back into view, so a mode left mid-run shows where it stopped. Opening the journal marks what is open as
- * read (`markJournalRead`, one write to `da:world:1`, the only key the map writes). The host passes the modes it opens.
+ * The map on real saves, through H1's world engine: the places (unlocks applied; the Guild's return through its combat
+ * port), the journal's threads, the shared wallet (K1's `sharedRoster`) and which newly opened places the player has not
+ * been to yet. Read on mount, every 30 s (the Guild's "back in N min"), and whenever the page comes back into view.
+ * Writes: the journal read (`markJournalRead`, `da:world:1`) and the places visited (`VISITED_KEY`), once each.
  */
 export function World({ kv, open, title }: { kv: KV; open: WorldMapProps['open']; title?: string }) {
-  const read = () => { const facts: WorldFacts = readFacts(kv, { now: Date.now(), guildPort: guildCombatPort }), world = worldOf(kv); return { places: placesOf(facts), threads: threadsOf(facts, world), facts, world }; };
+  const read = () => {
+    const facts: WorldFacts = readFacts(kv, { now: Date.now(), guildPort: guildCombatPort }), world = worldOf(kv);
+    const gold = (() => { try { return sharedRoster(kv).state.gold; } catch { return undefined; } })();
+    return { places: withFacts(placesOf(facts), facts), threads: threadsOf(facts, world), facts, world, gold, visited: visitedOf(kv) };
+  };
   const [view, setView] = useState(read);
   useEffect(() => {
     const again = () => { if (document.visibilityState === 'visible') setView(read()); };
@@ -125,7 +141,32 @@ export function World({ kv, open, title }: { kv: KV; open: WorldMapProps['open']
     try { kv.setItem(WORLD_KEY, serializeWorld(world)); } catch { /* storage full or blocked: read again next time */ }
     setView(v => ({ ...v, world, threads: threadsOf(v.facts, world) }));
   };
-  return <WorldMap places={view.places} open={open} title={title} journal={view.threads} onJournalOpen={seen} />;
+  const visit = (id: PlaceId) => {
+    if (view.visited.includes(id)) return;
+    const visited = [...view.visited, id];
+    try { kv.setItem(VISITED_KEY, JSON.stringify(visited)); } catch { /* shown as new again next time */ }
+    setView(v => ({ ...v, visited }));
+  };
+  return <WorldMap places={view.places} open={open} title={title} journal={view.threads} onJournalOpen={seen}
+    fresh={freshPlaces(view.places, view.visited)} onVisit={visit} gold={view.gold} />;
+}
+
+/** The places the player has gone into (the map's own record until the world save carries it). */
+export const VISITED_KEY = 'da:world:visited:1';
+const visitedOf = (kv: KV): PlaceId[] => {
+  try { const v: unknown = JSON.parse(kv.getItem(VISITED_KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is PlaceId => typeof x === 'string') : []; } catch { return []; }
+};
+/** "New" on a place that opened during play (not one open from the start) until the player first goes in. */
+export const freshPlaces = (places: PlaceState[], visited: PlaceId[]): PlaceId[] =>
+  places.filter(p => !p.locked && UNLOCKS[p.id].when.t !== 'always' && !visited.includes(p.id)).map(p => p.id);
+/**
+ * Facts the place lines add (the lead, M8 item 17): after a Defense shift without a clear yet, the Gate says so, and what
+ * a clear opens, while that place is still locked. A fact, never a push: no arrow, no "try again" (DA-056).
+ */
+export function withFacts(places: PlaceState[], f: WorldFacts): PlaceState[] {
+  const guildLocked = places.find(p => p.id === 'guild')?.locked;
+  return places.map(p => (p.id === 'gate' && f.defense.exists && f.defense.clears === 0 && !f.defense.inProgress && guildLocked
+    ? { ...p, line: 'Not cleared yet · a clear opens the Guild Hall' } : p));
 }
 
 const worldOf = (kv: KV): WorldState => { try { return readWorld(kv.getItem(WORLD_KEY)).state ?? newWorld(); } catch { return newWorld(); } };

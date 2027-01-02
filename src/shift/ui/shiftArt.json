@@ -242,6 +242,10 @@
  "src/v04/art/v05/characters/special_b_10.webp",
  "src/v04/art/v05/characters/special_b_11.webp",
  "src/v04/art/v05/characters/special_b_12.webp",
+ "src/v04/art/v05/competitor/logo_brimstone.webp",
+ "src/v04/art/v05/competitor/logo_holdings.webp",
+ "src/v04/art/v05/competitor/logo_slagworks.webp",
+ "src/v04/art/v05/competitor/logo_spire.webp",
  "src/v04/art/v05/monsters/cultist_compliance_officer_01.webp",
  "src/v04/art/v05/monsters/cultist_compliance_officer_02.webp",
  "src/v04/art/v05/monsters/cultist_compliance_officer_03.webp",
@@ -505,6 +509,7 @@
  "src/v04/art/v05/town/store-base.webp",
  "src/v04/art/v05/town/tavern-base.webp",
  "src/v04/art/v05/town/tavern-lit.webp",
+ "src/v04/art/v05/town/tempagency-base.webp",
  "src/v04/art/v05/town/training-base.webp",
  "src/v04/art/v05/town/treasury-base.webp",
  "src/v04/art/v05/ui/ui-handbook.webp"
