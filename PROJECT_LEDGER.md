@@ -17465,3 +17465,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Open for the lead: the profile readers answer a newer build's save with a fresh profile, so after a rollback the profile is overwritten. See the work log.
 - Evidence: tsc 0; vitest 5136 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-037.md).
 
+
+<!-- change: 20270102-claude-fh-h1-038 -->
+### 20270102-claude-fh-h1-038 — M8: 8 hours away within budget; quiet Guild fights, cached foes and stats, `settleSome` (Guild slices of N floors, the same end state), cached return projection, and a per-mode timing guard
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M8 item 3. On claude/v1-h1.
+- Changed: src/guild/combat.ts, src/guild/engine/guild.ts and types.ts (additive `quiet` option on the port). New: src/guild/engine/slices.test.ts and tests/settle-perf.test.ts.
+- Evidence: tsc 0; vitest 5152 passed, 0 failed; settle-perf strict 3 of 3 runs passed; phone e2e w360 guild, town and expedition 12 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-038.md).
+
