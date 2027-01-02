@@ -17739,3 +17739,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-v1-town-129 — World: presence in da:world:1 via H1's functions (the old key migrated once); world-save writes always re-read first
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's single-commit request. `src/world/ui/**` only, plus this entry and the work log. With -126 (visits, the Gate line), the map now writes only da:world:1. No write can put back a stale copy (the page listener writes while a mode is open).
 - Gates: tsc 0; vitest 432 files, 5204 passed, 0 failed; `npm run build:shift` OK; the built /shift/ opens on the map. [Work log](worklogs/claude/20270102-claude-v1-town-129.md).
+
+<!-- change: 20270102-claude-v1-town-130 -->
+### 20270102-claude-v1-town-130 — World test: the "corrupt" roster sample is junk (`{"v":"x"}`), matching H1's 8026348a5
+- Date: 2027-01-02 UTC. Actor: Claude (S7). One line in src/world/ui/WorldMap.test.tsx, identical to H1's edit, so the merge is clean; a newer-version save now has its own line (`NEWER_LINE`). src/world 51 passed. [Work log](worklogs/claude/20270102-claude-v1-town-130.md).
