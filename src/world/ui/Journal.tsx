@@ -6,10 +6,13 @@ import { v05File } from '../../v04/ui/artFiles';
 
 export const journalIcon = (): string | undefined => v05File('ui', 'ui-handbook');
 
-export function JournalButton({ onOpen, btnRef }: { onOpen: () => void; btnRef?: React.Ref<HTMLButtonElement> }) {
+/** `fresh`: threads with unread beats. A count on the book (a fact, like the Guild's flag), so new entries can be found
+ *  without opening it; gone once the journal has been read. */
+export function JournalButton({ onOpen, btnRef, fresh = 0 }: { onOpen: () => void; btnRef?: React.Ref<HTMLButtonElement>; fresh?: number }) {
   const icon = journalIcon();
   return <button type="button" className="wm-journal-btn" data-journal-open onClick={onOpen} ref={btnRef}>
     {icon ? <img src={icon} alt="" draggable={false} /> : <i className="wm-book" aria-hidden="true" />}
     <span>Journal</span>
+    {fresh > 0 && <>{" "}<span className="wm-journal-new" data-journal-new>{fresh} new</span></>}
   </button>;
 }

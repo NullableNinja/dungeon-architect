@@ -17217,3 +17217,29 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** integrated.
 - K1's wallet commit by path, with GuildApp and guild.shift.mjs three-way merged so the preset fix is kept. docs/103 L-16: Gold-only carry-over; DA-054 as absorb +10% for 2 runs and brand +3% for good.
 - Evidence: tsc 0; vitest 376/4 skipped; shift e2e 92/92. [Work log](worklogs/claude/20270102-claude-fh-int-013.md).
+
+<!-- change: 20270101-claude-fh-s2-025 -->
+### 20270101-claude-fh-s2-025 — S2 (M4 Guild, Q3's Guild pass): "Recalled after N floors"; the return card's lines full contrast at every moment; the dispatch odds lead with "Likely reaches floor 7 of 10" (H1's `reach`), the clear chance second
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-025.md).
+
+
+<!-- change: 20270101-claude-fh-s5-025 -->
+### 20270101-claude-fh-s5-025 — S5, M5: Blacksmith equip: only real upgrades are primary; no-change and trade-off equips fold into quiet "Equip on someone else"
+- Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 5036 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-025.md).
+
+
+<!-- change: 20270102-claude-fh-k1-023 -->
+### 20270102-claude-fh-k1-023 — S5's mode intro cards mounted on each mode's first entry; Guild shell classes move to `gs-`
+- Date: 2027-01-02 UTC. Actor: Claude (K1). `ModeIntroOnce` under the header of the Defense and Expedition preps, the District and the Guild; my Guild classes off S2's `gd-` prefix; town.shift checks the card shows once; pages.shift allows `fh-mode-intro-seen`. e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-k1-023.md).
+
+
+<!-- change: 20270102-claude-v1-town-110 -->
+### 20270102-claude-v1-town-110 — World: open places drawn before locked ones (the Gate in a new town's first screen); "N new" on the journal
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on Q3's World pass via the lead. `src/world/**` only, plus this entry and the work log. `drawOrder` keeps the engine's order with open places first (not a ranking; sides alternate by position). The journal book shows "N new" for threads with unread beats until read. The Guild line renders the engine's text as given.
+- Gates: tsc 0; vitest 5030 passed / 0 failed (src/world 26); `npm run build:shift` OK; the built /shift/ opens on the map, 10/10 images. Captures `src/world/shots/new-town-{360,390}.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-110.md).
+
+
+<!-- change: 20270102-claude-v1-town-109 -->
+### 20270102-claude-v1-town-109 — merge claude/fh-shift (4871dd42, the lead's world.css fix; K1's World mount) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). My -107 left the tail of the deleted JournalSheet rule in world.css, which broke `npm run build:shift` once K1 mounted the map. I missed it because my shift build ran before the map was imported anywhere. I took fh-shift's fixed copy and kept my newer regions stub (-108). From now on `npm run build:shift` is in my gate. tsc 0; vitest 5029 passed / 0 failed; build:shift OK; the built /shift/ opens on the map with 10/10 images. [Work log](worklogs/claude/20270102-claude-v1-town-109.md).
+

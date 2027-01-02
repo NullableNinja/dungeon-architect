@@ -10,7 +10,7 @@ import type { Adventurer, Destination, GuildReturn } from './types';
 import './guild.css';
 
 const STOP: Record<GuildReturn['stop'], string> = {
-  done: 'Route finished', target: 'Target reached', knockout: 'Came back after a knockout', wipe: 'Wiped out · brought back by the Guild', two_wipes: 'Stopped after two wipes on the same floor', recalled: 'Called home',
+  done: 'Route finished', target: 'Target reached', knockout: 'Came back after a knockout', wipe: 'Wiped out · brought back by the Guild', two_wipes: 'Stopped after two wipes on the same floor', recalled: 'Recalled',
 };
 
 export function ReturnBeat({ report: r, destination, roster, onAgain, onDone }: { report: GuildReturn; destination?: Destination; roster: Adventurer[]; onAgain?: () => void; onDone: () => void }) {
@@ -19,7 +19,7 @@ export function ReturnBeat({ report: r, destination, roster, onAgain, onDone }: 
     <b className="gd-stamp" aria-hidden="true">Back!</b>
     <h3>Party back: {r.floorsCleared} floor{r.floorsCleared === 1 ? '' : 's'} cleared{r.loot.length ? ', +loot' : ''}</h3>
     <p className="gd-rb-line" style={{ ['--gd-i' as string]: 0 }}>{destination ? destinationLabel(destination) : r.destination} · away {returnText(r.timeAwayMin)}{r.deepest ? ` · deepest floor ${r.deepest}` : ''}</p>
-    <p className={`gd-rb-line gd-rb-stop is-${r.stop}`} style={{ ['--gd-i' as string]: 1 }} data-stop={r.stop}>{STOP[r.stop]}</p>
+    <p className={`gd-rb-line gd-rb-stop is-${r.stop}`} style={{ ['--gd-i' as string]: 1 }} data-stop={r.stop}>{r.stop === 'recalled' ? `Recalled after ${r.floorsCleared} floor${r.floorsCleared === 1 ? '' : 's'}` : STOP[r.stop]}</p>
     <ul className="gd-drops gd-rb-line" style={{ ['--gd-i' as string]: 2 }} aria-label="Brought back">
       <li>+{r.gold} Gold</li><li>+{r.xp} XP</li>{r.loot.map(l => <li key={l.id} data-loot={l.id}>{l.name} ×{l.count}</li>)}
     </ul>
