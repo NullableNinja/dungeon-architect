@@ -48,11 +48,13 @@ It's engine only, in `src/roster/`, with no shell. The modes' shells don't read 
   - the hiring board;
   - the Blacksmith: unequipped items, and recipes with affordability.
 - **`loadRoster(kv, seed)` and `saveRoster(kv, r)`** on `da:roster:1`. A broken save loads a new roster and names the failure, as Defense does.
+- **`settleAll(r, { shift, trip, guild })`** banks each finished report once (fh-h1-028).
+- **`prepFromRoster(r)`** gives each mode's prep: `defenseCrew`, `traveler(heroId)` with `travelerMaxHp(heroId)`, and `guildRoster`.
 
 ## The lead's L-08 to L-11 (Q2's wallet model; fh-h1-024)
 
 - **L-08.** Expedition Gold ×0.75: treasure and battle are ×0.75 (rounded), the boss pays 54, the clear 110. With endless at 8 + 3f, Q2's cross-mode guard (`tests/crossMode-balance.test.ts`, now landed) passes: no mode pays more than 1.5× another's Gold per hour at level 5.
-- **L-09.** Every unit wears three pieces (weapon, armor, trinket), and a recruit arrives with starter pieces at tier 1. An item's level is its tier, and the upgrade at tier t costs 70 × 1.10^t Gold (tier 1: 77). The formula was corrected in fh-h1-026.
+- **L-09.** Every unit wears three pieces (weapon, armor, trinket), and a recruit arrives with starter pieces at tier 1. An item's level is its tier. Reaching tier t costs 70 × 1.10^t Gold, and tier 1 comes free with the recruit, so the first upgrade (to tier 2) costs 85. fh-h1-026 briefly priced tier t at the upgrade from t; fh-h1-028 restores the original on the lead's ruling.
 - **L-10 (re-ruled, fh-h1-026).** DA-028's stat tracks at 50 × 1.03^bought per faction: cycle 1 (30 upgrades) costs about 2.4k Gold, the first 60 about 8.2k. It's fitted to the 20% budget. `goldPerXp` and `levelValue` remain, as the budget's yardstick.
 - **L-11.** Recruit fees are flat by rarity: common free, uncommon 1,200, rare 2,500, epic 5,000. The board's odds are 60 / 25 / 11 / 4%. Rarity adds 0 / 5 / 10 / 15% to HP, attack and defence (`statModsOf`); the lead approved the edge.
 - **L-06a (fh-h1-026).** A trip pays 1 shared hero XP per mastery point (Q2: 4 was about 3.3× the other modes' XP per hour).
