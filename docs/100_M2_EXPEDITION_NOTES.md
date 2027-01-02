@@ -83,7 +83,7 @@ The engine and the combat adapter now do what docs/103 decided. The shell is not
   - stormcaller Thunderfall: every foe;
   - warden Judgement: every foe, plus a heal.
 
-  The adapter stops the production battle after the action that filled the energy, strikes, then runs the rest as a new production battle from everyone's HP. Across that cut, statuses, shields and skill cadences start afresh. Stage events carry `special: 'ultimate'` and the ultimate's tag. Production code is unchanged.
+  The adapter stops the production battle after the action that filled the energy, strikes, then runs the rest as a new production battle from everyone's HP. Across that cut, shields and skill cadences start afresh. Statuses carry over since M8 (fh-h1-036, src/combat/carry.ts): each one a unit still has arrives with it in the next stretch, re-armed at production's full length. Stage events carry `special: 'ultimate'` and the ultimate's tag. Production code is unchanged.
 - **Reroll (Q4).** `reroll(s)` redraws a gift offer once per trip (`TRIP.rerolls`).
 - **Gift pool (Q5).**
   - 16 gifts are open from the first trip (`STARTER_GIFTS`).

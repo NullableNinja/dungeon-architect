@@ -90,7 +90,7 @@ function fightFloor(g: GuildState, s: Sortie, port: GuildCombatPort): GuildState
   const foes = regional ? regional.foes(f) : ENDLESS.foes(f);
   // The whole party goes in; members knocked out on an earlier floor stay down (0 HP) until revived (DA-041).
   const fighters: Fighter[] = s.snapshot.map((m, i) => ({ ...m, hp: s.hp[i]!, energy: s.energy[i]! }));
-  const out = port.fight(fighters, foes, `${g.seed}:${s.id}:f${f}:r${s.runs}`);
+  const out = port.fight(fighters, foes, `${g.seed}:${s.id}:f${f}:r${s.runs}`, { quiet: true });
   const by = new Map(out.party.map(p => [p.id, p]));
   const hp = s.snapshot.map((m, i) => Math.max(0, Math.min(m.maxHp, by.get(m.id)?.hp ?? s.hp[i]!)));
   const energy = s.snapshot.map((m, i) => Math.max(0, Math.min(100, by.get(m.id)?.energy ?? s.energy[i]!)));
@@ -148,6 +148,23 @@ export function settle(g: GuildState, now: number, port: GuildCombatPort): { sta
   return { state: h, floors, seconds: dt / 1000, capped: full > cap };
 }
 
+/**
+ * M8 performance: settle towards `now` fighting at most `maxFloors` floors, for a shell that spreads a long absence over
+ * frames. Called until `done`, it ends exactly where one `settle(g, now)` ends (the state, the floors, `capped`), except
+ * `seq`, which counts each slice. The away cap applies once: time beyond it is dropped first, then floors are fought.
+ */
+export function settleSome(g: GuildState, now: number, port: GuildCombatPort, maxFloors: number): { state: GuildState; floors: number; seconds: number; capped: boolean; done: boolean } {
+  if (!(now > g.lastSettled)) return { state: g, floors: 0, seconds: 0, capped: false, done: true };
+  const full = now - g.lastSettled, cap = GUILD.awayCapHours * 3600 * 1000;
+  if (!g.sortie) return { ...settle(g, now, port), done: true };
+  // Drop the time beyond the cap first (no floors are fought in it either way).
+  const h = full > cap ? { ...g, lastSettled: now - cap } : g;
+  const toNext = GUILD.floorMs - h.sortie!.clockMs, need = Math.floor((now - h.lastSettled - toNext) / GUILD.floorMs) + 1;
+  if (need <= maxFloors) { const r = settle(h, now, port); return { ...r, capped: full > cap, done: true }; }
+  const r = settle(h, h.lastSettled + toNext + (Math.max(1, maxFloors) - 1) * GUILD.floorMs, port);
+  return { ...r, capped: full > cap, done: false };
+}
+
 /** Call the party home now (after settling), with what it has earned. */
 export function recall(g: GuildState, now: number, port: GuildCombatPort): GuildState {
   const t = settle(g, now, port).state;
@@ -171,7 +188,20 @@ export function expectedBack(g: GuildState): number | null {
  * When the party will be home, if nothing changes (S7's "back in N min"): the sortie played forward on a copy through the
  * same combat port, floor by floor, at most GUILD.awayCapHours ahead. Null when the party is home. Pure; deterministic.
  */
+const projections = new WeakMap<GuildCombatPort, Map<string, number | null>>();
 export function projectReturn(g: GuildState, port: GuildCombatPort): number | null {
+  if (!g.sortie) return null;
+  // M8 performance: the map re-reads every 30 s; the answer only changes when the saved state does.
+  const key = `${g.seed}:${g.sortie.id}:${g.seq}:${g.lastSettled}:${g.sortie.fought}:${g.sortie.clockMs}`;
+  let m = projections.get(port);
+  if (!m) projections.set(port, (m = new Map()));
+  if (m.has(key)) return m.get(key)!;
+  if (m.size > 64) m.clear();
+  const at = projectFresh(g, port);
+  m.set(key, at);
+  return at;
+}
+function projectFresh(g: GuildState, port: GuildCombatPort): number | null {
   if (!g.sortie) return null;
   let h = g;
   const limit = g.lastSettled + GUILD.awayCapHours * 3600 * 1000;

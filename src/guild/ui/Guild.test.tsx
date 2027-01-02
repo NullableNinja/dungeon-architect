@@ -42,6 +42,20 @@ describe('party formation', () => {
   });
 });
 
+describe('one place per hero (L-18)', () => {
+  it('a hero on an Expedition is greyed out on the bench, says when they\'re back, and can\'t be picked', () => {
+    const onChange = vi.fn();
+    reactAct(() => root.render(<PartyFormation roster={ROSTER} party={STARTER_PARTY} onChange={onChange} busy={{ a4: { what: 'On an Expedition', backInMin: 12 } }} />));
+    const card = q('[data-adventurer="a4"]');
+    expect(card.tagName).toBe('DIV'); expect(card.dataset.busy).toBe('true');
+    expect(card.textContent).toContain('On an Expedition · back in 12 min');
+    expect(card.getAttribute('aria-label')).toBe('Rogue · Lv 4: On an Expedition · back in 12 min');
+    reactAct(() => card.click()); tap('[data-place="front-1"]');
+    expect(onChange).not.toHaveBeenCalledWith(expect.objectContaining({ front: ['a1', 'a4'] }));
+    expect(q('[data-adventurer="a5"]').tagName).toBe('BUTTON'); // the others stay selectable
+  });
+});
+
 describe('compare on swap', () => {
   it('while an adventurer is held, each other place shows the party’s stat change, in its name too', () => {
     reactAct(() => root.render(<PartyFormation roster={ROSTER} party={STARTER_PARTY} onChange={() => {}} />));
