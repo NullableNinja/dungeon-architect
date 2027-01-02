@@ -26,7 +26,7 @@ export function readRoster(text: string | null | undefined): { state: RosterStat
       && (o.heroes as Record<string, unknown>[]).every(h => str(h.rarity))
       && isObj(o.training) && trainingOk(o.training.hero) && trainingOk(o.training.monster)
       && Array.isArray(o.gear) && o.gear.every(g => isObj(g) && str(g.uid) && str(g.id) && !!GEAR_DEFS[g.id] && int(g.level, 1) && int(g.grade, 1) && typeof g.locked === 'boolean')
-      && isObj(o.board) && int(o.board.refreshes) && Array.isArray(o.board.slots) && int(o.board.hires) && Array.isArray(o.settled);
+      && isObj(o.board) && int(o.board.refreshes) && Array.isArray(o.board.slots) && int(o.board.hires) && (o.board.freeDay === undefined || int(o.board.freeDay)) && Array.isArray(o.settled);
     return ok ? { state: o as unknown as RosterState } : { state: null, failure: 'shape' };
   } catch { return { state: null, failure: 'shape' }; }
 }

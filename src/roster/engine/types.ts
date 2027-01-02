@@ -39,7 +39,8 @@ export interface RosterState {
   training: Record<Faction, TrainingState>;
   gear: GearItem[];
   /** The hiring board's state: refreshes so far, and each slot's draw count (a hire redraws that slot). */
-  board: { refreshes: number; slots: number[]; hires: number };
+  /** `freeDay`: the UTC day number (ms / 86 400 000) of the last free refresh (L-15). */
+  board: { refreshes: number; slots: number[]; hires: number; freeDay?: number };
   /** Settlements and gear drops already banked (idempotency), newest last. */
   settled: string[];
   seq: number;

@@ -73,8 +73,10 @@ export function RivalLadder({ view }: { view: RegionView }) {
  * The acquisition sheet. Spends nothing until the player picks how the district runs and taps Sign. A short wallet
  * disables Sign and says by how much. "Not now", Escape or a tap outside closes it with nothing spent.
  */
-export function AcquireSheet({ quote, view, onConfirm, onClose, refused }: { quote: Quote; view: RegionView; onConfirm: (choice: DealChoice['id']) => void; onClose: () => void;
-  /** The engine's reason when it refused the signing (nothing was spent). */ refused?: string | null }) {
+export function AcquireSheet({ quote, view, onConfirm, onClose, refused, inline = false }: { quote: Quote; view: RegionView; onConfirm: (choice: DealChoice['id']) => void; onClose: () => void;
+  /** The engine's reason when it refused the signing (nothing was spent). */ refused?: string | null;
+  /** Embedded (a host's tab): the sheet sits in the page's flow, not over it, and the note is not a live region (the host
+   *  announces through `onSay`). */ inline?: boolean }) {
   const [choice, setChoice] = useState<DealChoice['id'] | null>(null);
   const heading = useRef<HTMLHeadingElement>(null); // focus the title, not a choice: no choice should look preselected
   useEffect(() => {
@@ -86,8 +88,7 @@ export function AcquireSheet({ quote, view, onConfirm, onClose, refused }: { quo
   const district = view.districts.find(d => d.id === quote.district), rival = view.rivals.find(r => r.id === quote.rival);
   const short = quote.cost - view.you.cash;
   const can = short <= 0 && choice !== null;
-  return <div className="rg-sheet-wrap" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-    <section className="rg-sheet" role="dialog" aria-modal="true" aria-labelledby="rg-acq-h" data-acquire={quote.district}>
+  const body = <section className={`rg-sheet${inline ? ' is-inline' : ''}`} role={inline ? 'region' : 'dialog'} aria-modal={inline ? undefined : true} aria-labelledby="rg-acq-h" data-acquire={quote.district}>
       <header className="rg-sheet-head">
         <Seal rival={rival} size={36} />
         <div><h2 id="rg-acq-h" ref={heading} tabIndex={-1}>Acquire {district?.name ?? 'the district'}</h2><small>from {rival?.name ?? 'a rival'}</small></div>
@@ -107,33 +108,59 @@ export function AcquireSheet({ quote, view, onConfirm, onClose, refused }: { quo
           <ul>{c.effects.map((e, j) => <li key={j}>{e}</li>)}</ul>
         </button>)}
       </div>
-      <p className={`rg-note${refused ? ' is-refused' : ''}`} aria-live="polite" data-refused={refused ? '' : undefined}>{refused ? `Not signed: ${refused}` : short > 0 ? `Not enough Revenue: ${rev(short)} short.` : choice === null ? 'Choose how it runs to sign.' : 'Nothing is spent until you sign.'}</p>
+      <p className={`rg-note${refused ? ' is-refused' : ''}`} aria-live={inline ? undefined : 'polite'} data-refused={refused ? '' : undefined}>{refused ? `Not signed: ${refused}` : short > 0 ? `Not enough Revenue: ${rev(short)} short.` : choice === null ? 'Choose how it runs to sign.' : 'Nothing is spent until you sign.'}</p>
       <div className="rg-actions">
         <button type="button" className="rg-btn" onClick={onClose}>Not now</button>
         <button type="button" className="rg-btn is-primary" data-sign aria-disabled={!can || undefined} onClick={() => { if (can) onConfirm(choice!); }}>Sign for {rev(quote.cost)}</button>
       </div>
-    </section>
-  </div>;
+    </section>;
+  return inline ? body : <div className="rg-sheet-wrap" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>{body}</div>;
 }
 
-/** The screen: the map and the ladder in one scroll; an open district's tap brings its quote. */
-export function Regions({ view, quoteFor, onAcquire, title = 'Regions' }: {
+/**
+ * The screen: the map and the ladder in one scroll; an open district's tap brings its quote.
+ * `embedded` (K1's Regions tab inside the District screen): a <section> under the host's header, with no title header,
+ * no full-height or width of its own, headings from h2, no live region of its own (status lines go to `onSay`, the host's
+ * live line), and the signing sheet in the page's flow in place of the map and ladder, so nothing sits over or under the
+ * host's controls.
+ */
+export function Regions({ view, quoteFor, onAcquire, title = 'Regions', embedded = false, onSay }: {
   view: RegionView;
   /** The engine's quote for an open district (null while it has none). */
   quoteFor: (districtId: string) => Quote | null;
   /** Sign: returns the engine's reason when it refuses (the sheet stays open and says so; nothing is spent). */
   onAcquire: (districtId: string, choice: DealChoice['id']) => string | void;
   title?: string;
+  embedded?: boolean;
+  /** A status line for the host's live region ("Signed: …", "Not signed: …"). */
+  onSay?: (line: string) => void;
 }) {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
-  const opener = useRef<HTMLElement | null>(null);
-  const close = () => { setQuote(null); setRefused(null); opener.current?.focus({ preventScroll: true }); };
-  return <main className="rg" data-screen="regions">
+  const root = useRef<HTMLElement>(null);
+  const back = useRef<string | null>(null); // the district whose tile opened the sheet: focus returns to it
+  useEffect(() => {
+    if (quote || !back.current) return;
+    root.current?.querySelector<HTMLElement>(`[data-district="${back.current}"] button, [data-district="${back.current}"] .rg-tile`)?.focus({ preventScroll: !embedded });
+    back.current = null;
+  }, [quote, embedded]);
+  const close = () => { setQuote(null); setRefused(null); };
+  const offer = (id: string) => { back.current = id; setRefused(null); setQuote(quoteFor(id)); };
+  const sign = (c: DealChoice['id']) => {
+    if (!quote) return;
+    const why = onAcquire(quote.district, c), name = view.districts.find(d => d.id === quote.district)?.name ?? 'the district';
+    if (typeof why === 'string') { setRefused(why); onSay?.(`Not signed: ${why}`); return; }
+    onSay?.(`Signed: ${name}, ${c === 'brand' ? 'kept as a brand' : 'absorbed'}.`);
+    setQuote(null); setRefused(null);
+  };
+  const sheet = quote && <AcquireSheet quote={quote} view={view} onClose={close} refused={refused} onConfirm={sign} inline={embedded} />;
+  if (embedded) return <section className="rg is-embedded" data-screen="regions" aria-label={title} ref={root}>
+    {sheet || <><RegionMap view={view} onOffer={offer} /><RivalLadder view={view} /></>}
+  </section>;
+  return <main className="rg" data-screen="regions" ref={root}>
     <header className="rg-top"><h1>{title}</h1><span className="rg-you">{view.you.name} · {perSec(view.you.rate)}</span></header>
-    <RegionMap view={view} onOffer={id => { opener.current = document.activeElement as HTMLElement | null; setRefused(null); setQuote(quoteFor(id)); }} />
+    <RegionMap view={view} onOffer={offer} />
     <RivalLadder view={view} />
-    {quote && <AcquireSheet quote={quote} view={view} onClose={close} refused={refused}
-      onConfirm={c => { const why = onAcquire(quote.district, c); if (typeof why === 'string') setRefused(why); else { setQuote(null); setRefused(null); } }} />}
+    {sheet}
   </main>;
 }

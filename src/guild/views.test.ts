@@ -71,6 +71,18 @@ describe('the views bridge', () => {
     expect(fresh.returnMin).toBeCloseTo(10 * GUILD.floorMs / 60_000);
     expect(oddsOf(g, { front: ['r0', null], back: ['r2', 'r3'] }, grotto).clearPct).toBe(0); // not a full party
   }, 60_000);
+  it('odds carry the likely depth (the median floor reached over the same sorties): a fresh party reads as progress', () => {
+    const g = withFormation(newGuild(T0), { front: ['r0', 'r1'], back: ['r2', 'r3'] });
+    const grotto = destinationsOf(g)[0]!, starter = statModsOf(newRoster('odds'), 'h1');
+    const fresh = oddsOf(g, partyOf(g), grotto, () => starter);
+    const strong = oddsOf({ ...g, roster: g.roster.map(r => ({ ...r, level: 6 })) }, partyOf(g), grotto, () => starter);
+    expect(fresh.reach!.of).toBe(grotto.floors[1]);
+    expect(fresh.reach!.floor).toBeGreaterThanOrEqual(grotto.floors[0]);
+    expect(fresh.reach!.floor).toBeLessThanOrEqual(grotto.floors[1]);
+    expect(fresh.reach!.floor).toBeGreaterThan(1); // the starter party gets somewhere (Q3: floors 7-8)
+    expect(strong.reach).toEqual({ floor: grotto.floors[1], of: grotto.floors[1] });
+    expect(oddsOf(g, { front: ['r0', null], back: ['r2', 'r3'] }, grotto).reach).toBeUndefined();
+  }, 60_000);
   it('the return beat reads the last report', () => {
     let g = withFormation(newGuild(T0), { front: ['r0', 'r1'], back: ['r2', 'r3'] });
     expect(guildReturn(g)).toBeNull();

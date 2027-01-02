@@ -1,7 +1,7 @@
 /**
  * Adventurer's Guild engine (M4): one party, dispatch, floors by game time, policies, offline. Pure and deterministic.
  *   newGuild → setParty → dispatch → settle … (the party fights a floor every GUILD.floorMs) → it comes home (report)
- * - Dispatch snapshots the four (DA-046): class, level, max HP, stance and rules. A later roster change waits for the
+ * - Dispatch snapshots the four (DA-046): class, level, the roster's stat mods, max HP (with them), stance and rules. A later roster change waits for the
  *   next dispatch.
  * - Every settlement counts game time since the last (capped at GUILD.awayCapHours, once; a rewind pays nothing), and
  *   fights each floor that elapsed through the combat port: the same code online and away.
@@ -12,9 +12,11 @@
  *   route until a wipe (the endless descent runs until defeat either way). Rewards and XP are banked once, at the return.
  */
 import { ENDLESS, GUILD, PRESETS, ROUTES, STARTING_RECRUITS, levelFromXp } from './content';
-import type { Fighter, GuildCombatPort, GuildState, Policy, Report, RouteRef, Snapshot, Sortie, StopReason } from './types';
+import type { Fighter, GuildCombatPort, GuildState, Policy, Report, RouteRef, Snapshot, SnapshotMods, Sortie, StopReason } from './types';
 
-export type MaxHpOf = (classId: string, level: number) => number;
+export type MaxHpOf = (classId: string, level: number, mods?: SnapshotMods) => number;
+/** The roster's stat mods for a unit id (src/roster's `modsFrom`), taken into the snapshot at dispatch. */
+export type SnapshotModsOf = (id: string) => SnapshotMods | undefined;
 
 export const newGuild = (now: number, seed = 'guild'): GuildState => ({
   v: 1, seed, roster: STARTING_RECRUITS.map(r => ({ ...r, plan: { ...r.plan } })), party: [], sortie: null,
@@ -39,14 +41,16 @@ export const endlessStarts = (g: GuildState): number[] => {
 const startFloor = (r: RouteRef) => (r.kind === 'endless' ? r.start : 1);
 
 /** Send the party out (the Guild has one party: refused while it is away, or for an unreached start or unknown route). */
-export function dispatch(g: GuildState, route: RouteRef, policy: Policy, now: number, target?: { material: string; count: number }, opts: { maxHpOf?: MaxHpOf } = {}): GuildState {
+export function dispatch(g: GuildState, route: RouteRef, policy: Policy, now: number, target?: { material: string; count: number }, opts: { maxHpOf?: MaxHpOf; modsOf?: SnapshotModsOf } = {}): GuildState {
   if (g.sortie || g.party.length !== 4) return g;
   if (route.kind === 'regional' ? !ROUTES[route.id] : !endlessOpen(g) || !endlessStarts(g).includes(route.start)) return g;
   const t = settleTo(g, now);
   const snapshot: Snapshot[] = t.party.map(id => {
     const a = t.roster.find(r => r.id === id)!, p = PRESETS[a.plan.preset];
-    const maxHp = Math.max(1, Math.round(opts.maxHpOf ? opts.maxHpOf(a.classId, a.level) : GUILD.fallbackHp(a.level)));
-    return { id: a.id, classId: a.classId, role: a.role, level: a.level, maxHp, stance: p.stance, rules: (a.plan.rules ?? p.rules[a.role]).map(r => ({ ...r })) };
+    const mods = opts.modsOf?.(a.id);
+    const maxHp = Math.max(1, Math.round(opts.maxHpOf ? opts.maxHpOf(a.classId, a.level, mods) : GUILD.fallbackHp(a.level)));
+    return { id: a.id, classId: a.classId, role: a.role, level: a.level, maxHp, stance: p.stance, rules: (a.plan.rules ?? p.rules[a.role]).map(r => ({ ...r })),
+      ...(mods ? { mods: { ...mods, flat: { ...mods.flat } } } : {}) };
   });
   const sortie: Sortie = {
     id: `sortie-${t.sorties + 1}`, route, policy, ...(target ? { target: { ...target } } : {}), snapshot, floor: startFloor(route), clockMs: 0,
@@ -149,6 +153,18 @@ export function recall(g: GuildState, now: number, port: GuildCombatPort): Guild
   const t = settle(g, now, port).state;
   if (!t.sortie) return t;
   return bump(comeHome(t, t.sortie, 'recalled', t.sortie.floor, t.lastSettled), {});
+}
+
+/**
+ * When a regional sortie is planned home (the route's remaining floors at one per GUILD.floorMs; `once` only), in game
+ * time, or null (the endless descent, a repeat, or home). What the Guild and the map show as "back in N min": it never
+ * reads the fights, so it doesn't leak a wipe (the lead, 2 January).
+ */
+export function expectedBack(g: GuildState): number | null {
+  const s = g.sortie;
+  if (!s || s.route.kind !== 'regional' || s.policy !== 'once') return null;
+  const left = ROUTES[s.route.id]!.floors - s.floor + 1;
+  return g.lastSettled + Math.max(0, GUILD.floorMs - s.clockMs) + (left - 1) * GUILD.floorMs;
 }
 
 /**
