@@ -165,3 +165,15 @@ describe('saves', () => {
     for (let k = 0; k < 150; k++) expect(() => readGuild(serializeGuild(g).slice(0, k * 11))).not.toThrow();
   });
 });
+
+describe('a plan with an unknown preset (QA 2 Jan: the screen saved the label "Balanced")', () => {
+  it('reads back repaired, by label or to balanced, so a saved bad plan can never blank the Guild', () => {
+    const g = guild();
+    const bad = { ...g, roster: g.roster.map((a, i) => (i === 0 ? { ...a, plan: { preset: 'Aggressive' } } : i === 1 ? { ...a, plan: { preset: 'nonsense' } } : a)) };
+    const back = readGuild(JSON.stringify(bad)).state!;
+    expect(back).not.toBeNull();
+    expect(back.roster[0]!.plan.preset).toBe('aggressive');
+    expect(back.roster[1]!.plan.preset).toBe('balanced');
+    expect(back.roster.slice(2)).toEqual(g.roster.slice(2));
+  });
+});

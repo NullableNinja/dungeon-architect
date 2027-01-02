@@ -60,3 +60,11 @@ Tommy, 1 January 2027: build straight through M1–M8 without incremental playte
 - **Restarts (docs/109):** what you won persists (overtakes, deeds, open regions). What you bought resets (business levels and supervisors). A deed's businesses come back closed each run, as content to buy.
 - **Run lengths:** runs 1–8 each no longer than the one before, within 20–90 min. Runs 9–16 within 20–35 min. No stall. The first overtake comes around run 2–3 (about 1.5–2.5 h), the first acquisition around run 4–6 (about 3.5–5 h; run 6 at 5.5 h is acceptable).
 - **Why:** strictly shorter runs over 16 restarts conflict with the 20-minute floor once deeper districts cost more. The sim (v1-q2 310e4323a) shows 20–31 min for runs 9–16 on both paths.
+
+## L-15 · Hiring limits, one Guild return-time rule, first-sortie odds
+
+*2 January 2027 · lead · provisional, reversible at the major release.*
+
+- **Hiring:** common recruits stay free (L-11). The roster holds at most 12 heroes and 12 monsters, and hiring past that is refused with "Roster full". "Refresh the board" costs 100 Gold, except once a day (real clock) when no recruit on the board is affordable. A new roster is saved when the roster host first opens, so revisiting doesn't reroll the board. *Why:* Q3 got 34 free hires in 40 taps at 0 Gold, with no limit.
+- **One Guild return-time rule:** the map and the Guild both show the planned return (expectedBack). Once the party has actually returned, both show "Party home". *Why:* the map's fight simulation showed an earlier time when the run would wipe, which gave the result away.
+- **First-sortie odds:** the dispatch card leads with the expected depth ("Likely reaches floor 7 of 10"), with the clear chance second. *Why:* "0% to clear · High risk" told a new player the first sortie was hopeless, yet it's worth sending (Gold and levels).
