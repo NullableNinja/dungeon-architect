@@ -10,8 +10,8 @@ import { BOARDS } from '../../shift/engine/boards';
 import { PROFILE_KEY, SHIFT_KEY, readProfile, readShift } from '../../shift/engine/save';
 import { EXPEDITION_PROFILE_KEY, TRIP_KEY, readExpeditionProfile, readTrip } from '../../expedition/engine/save';
 import { GUILD_KEY, readGuild } from '../../guild/engine/save';
-import { projectReturn } from '../../guild/engine/guild';
-import type { GuildCombatPort } from '../../guild/engine/types';
+import { expectedBack, projectReturn } from '../../guild/engine/guild';
+import type { GuildCombatPort, GuildState } from '../../guild/engine/types';
 import { ENTERPRISE_KEY, readEnterprise } from '../../enterprise/engine/save';
 import { formatRevenue } from '../../enterprise/sim/economy';
 import { ROSTER_KEY, readRoster } from '../../roster/engine/save';
@@ -21,13 +21,20 @@ export interface Reader { getItem(k: string): string | null }
 export interface WorldFacts {
   defense: { exists: boolean; clears: number; threat: number; inProgress: { lap: number; laps: number } | null };
   expedition: { exists: boolean; trips: number; clears: number; bestDay: number; inProgress: { day: number; days: number } | null };
-  guild: { exists: boolean; sorties: number; endlessBest: number; away: { floor: number; returnAt?: number } | null; returned: boolean };
+  guild: { exists: boolean; sorties: number; endlessBest: number; /** `backAt`: the planned return (shown); `homeAt`: the projected actual return (the party is home once it has passed). */
+    away: { floor: number; backAt?: number; homeAt?: number } | null; returned: boolean };
   enterprise: { exists: boolean; open: number; restarts: number; revenue: number };
   roster: { exists: boolean; heroLevel: number; heroes: number; monsters: number };
   /** The game time the facts were read at, when the shell gave one (for "back in N min"). */
   now?: number;
 }
 const safe = <T>(f: () => T): T | null => { try { return f() ?? null; } catch { return null; } };
+
+function guildAway(g: GuildState, opts: { now?: number; guildPort?: GuildCombatPort }): NonNullable<WorldFacts['guild']['away']> {
+  if (opts.now === undefined) return { floor: g.sortie!.floor };
+  const back = safe(() => expectedBack(g)), home = opts.guildPort ? safe(() => projectReturn(g, opts.guildPort!)) : null;
+  return { floor: g.sortie!.floor, ...(back !== null ? { backAt: back } : {}), ...(home !== null ? { homeAt: home } : {}) };
+}
 
 /** `now` and `guildPort` are optional: with both, the Guild's projected return time is read too (`projectReturn`). */
 export function readFacts(kv: Reader, opts: { now?: number; guildPort?: GuildCombatPort } = {}): WorldFacts {
@@ -41,7 +48,7 @@ export function readFacts(kv: Reader, opts: { now?: number; guildPort?: GuildCom
     expedition: { exists: !!(trip || eprof), trips: eprof?.trips ?? 0, clears: eprof?.clears ?? 0, bestDay: eprof?.bestDay ?? 0,
       inProgress: trip && trip.phase.t !== 'report' ? { day: Math.max(1, trip.day), days: trip.days } : null },
     guild: { exists: !!guild, sorties: guild?.sorties ?? 0, endlessBest: guild?.records.endlessBest ?? 0, returned: !!guild?.lastReport && !guild.sortie,
-      away: guild?.sortie ? { floor: guild.sortie.floor, ...(opts.guildPort && opts.now !== undefined ? (() => { const at = safe(() => projectReturn(guild, opts.guildPort!)); return at === null ? {} : { returnAt: at }; })() : {}) } : null },
+      away: guild?.sortie ? guildAway(guild, opts) : null },
     enterprise: { exists: !!ent, open: ent ? Object.values(ent.econ.ops).filter(o => o.level > 0).length : 0, restarts: ent?.econ.restarts ?? 0, revenue: ent?.econ.cash ?? 0 },
     roster: { exists: !!roster, heroLevel: roster ? Math.max(1, ...roster.heroes.map(h => h.level)) : 1, heroes: roster?.heroes.length ?? 0, monsters: roster?.monsters.length ?? 0 },
     ...(opts.now !== undefined ? { now: opts.now } : {}),
@@ -92,7 +99,9 @@ export function placesOf(f: WorldFacts, u = unlocksOf(f)): PlaceState[] {
       case 'district': return f.enterprise.exists ? { ...s, busy: f.enterprise.open > 0, line: `Revenue ${formatRevenue(f.enterprise.revenue)} · ${f.enterprise.open} business${f.enterprise.open === 1 ? '' : 'es'} open` } : s;
       case 'guild': {
         const a = f.guild.away;
-        if (a) return { ...s, busy: true, line: a.returnAt !== undefined && f.now !== undefined ? `Party away · back in ${Math.max(1, Math.ceil((a.returnAt - f.now) / 60_000))} min` : `Party away · floor ${a.floor}` };
+        // The projected return has passed: the party is home (the Guild banks it when it next settles).
+        if (a && a.homeAt !== undefined && f.now !== undefined && f.now >= a.homeAt) return { ...s, line: 'Party home', flag: 'Party back' };
+        if (a) return { ...s, busy: true, line: a.backAt !== undefined && f.now !== undefined ? `Party away · back in ${Math.max(1, Math.ceil((a.backAt - f.now) / 60_000))} min` : `Party away · floor ${a.floor}` };
         return f.guild.returned ? { ...s, line: 'Party home', flag: 'Party back' } : s;
       }
       case 'forge': return f.roster.exists ? { ...s, line: `${f.roster.heroes} hero${f.roster.heroes === 1 ? '' : 'es'} · ${f.roster.monsters} monster${f.roster.monsters === 1 ? '' : 's'}` } : s;
