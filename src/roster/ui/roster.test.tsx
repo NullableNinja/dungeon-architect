@@ -49,13 +49,13 @@ describe('the Blacksmith', () => {
   it('upgrade states the exact stat change and Gold, then does exactly that', () => {
     const h = live((r, a) => <Blacksmith roster={r} actions={a} selected="s-h2-starter_blade" />);
     const before = h.get(), price = BLACKSMITH.levelPrice(1);
-    expect(q('[data-upgrade]').textContent).toBe(`To tier 2 · ${price} Gold Attack 2 → 2.2 · Magic 2 → 2.2`);
+    expect(q('[data-upgrade]').textContent).toBe(`To tier 2 · ${price} Gold Attack 2 → 2.6 · Magic 2 → 2.6`);
     click('[data-upgrade]');
     const g = h.get().gear.find(x => x.uid === 's-h2-starter_blade')!;
     expect(g.level).toBe(2);
-    expect(gearStats(g)).toEqual({ atk: 2.2, mag: 2.2 });
+    expect(gearStats(g)).toEqual({ atk: 2.6, mag: 2.6 }); // L-13: +30% of base a level (H1 fh-h1-030)
     expect(h.get().gold).toBe(before.gold - price);
-    expect(q('[data-said]').textContent).toBe(`Starter blade is tier 2: Attack 2 → 2.2 · Magic 2 → 2.2 (−${price} Gold).`);
+    expect(q('[data-said]').textContent).toBe(`Starter blade is tier 2: Attack 2 → 2.6 · Magic 2 → 2.6 (−${price} Gold).`);
     expect(q('[data-wallet]').textContent).toBe(`${(before.gold - price).toLocaleString('en-US')} Gold`);
   });
   it('merge: a spare duplicate raises the grade, with the change; an equipped piece says why it cannot', () => {

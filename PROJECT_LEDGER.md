@@ -17108,3 +17108,26 @@ Each commit must include at least one new change marker. Include date/time with 
 - `readPlaces = placesOf(readFacts(kv))`, with the engine's unlocks as plain conditions on closed facades; my own save adapters are gone and the types are the engine's. The journal groups the engine's beats into threads (`threadsOf`). Opening it marks them seen in `da:world:1` (once), and "New" stays visible while the player reads.
 - Gates: tsc 0; vitest 4964 passed / 0 failed (src/world 18); shift build OK; capture `src/world/shots/saves-journal-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-104.md).
 
+
+<!-- change: 20270101-claude-fh-s5-021 -->
+### 20270101-claude-fh-s5-021 — S5: a first-time explainer card per mode (ModeIntro/ModeIntroOnce, words from the engines' rules); GuildBattle stable across parent re-renders (K1)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 4998 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-021.md).
+
+
+<!-- change: 20270101-claude-fh-h1-030 -->
+### 20270101-claude-fh-h1-030 — L-12 (grotto base 4; Guild odds take the roster's mods), L-13 (gear stats ×0.3 a tier); world: S7's StoryThread, markJournalRead, the Guild's projected return ("back in N min"); S5's RosterActions; merge fh-shift
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's L-12 and L-13 and S7's and S5's contracts. On claude/v1-h1.
+- **Guild:** GROTTO.base 4; `projectReturn(g, port)`; `oddsOf(…, modsOf?)`.
+- **Roster:** `BLACKSMITH.perLevel` 0.3; `rosterActions`.
+- **World:** `threadsOf`, `markJournalRead`; `readFacts(kv, { now, guildPort })` gives the Guild `returnAt`, and the place line becomes "back in N min".
+- **Other streams' tests:** S5's roster UI test now expects the L-13 stat (2 → 2.6). The views odds test follows L-02/L-12's profile (level 1 rarely clears; level 2 clears more).
+- **Merge:** fh-shift. The roster files keep my side, which is newer and has L-09 as the lead ruled; the ledger is the union (2382 entries).
+- Evidence: tsc 0; src/guild, src/roster, src/world and the cross-mode guard green (new tests: world 2, shell 1); full vitest 5004 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-030.md).
+
+
+<!-- change: 20270101-claude-fh-h1-031 -->
+### 20270101-claude-fh-h1-031 — M7 contract first: the regions state and view types for S7's UI, and docs/109's decisions (restart keeps what was won, resets what was bought; two-step acquisition; never while away)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M7 brief; published early for S7. On claude/v1-h1. Types only; the engine follows on Q2's model.
+- The new src/regions/engine/types.ts (`RegionsState`, `RivalView`, `RegionView`, `RegionsView`) and docs/109_M7_REGIONS_NOTES.md.
+- Evidence: tsc 0 (types only, no runtime change). [Work log](worklogs/claude/20270101-claude-fh-h1-031.md).
+

@@ -82,3 +82,19 @@ describe('the modes bank into the roster, and prep reads from it', () => {
     expect(settleAll(r, { trip: unfinished })).toBe(r); // nothing to bank mid-run
   });
 });
+
+describe('S5\'s RosterActions over applyRoster', () => {
+  it('each action returns whether it happened and sets the new state only then', async () => {
+    const { rosterActions } = await import('./shell');
+    let r = { ...newRoster('act'), gold: 1e5 };
+    const a = rosterActions(() => r, n => { r = n; });
+    const uid = r.gear.find(g => g.owner === 'h1' && g.id === 'starter_blade')!.uid;
+    expect(a.upgrade(uid)).toBe(true); expect(r.gear.find(g => g.uid === uid)!.level).toBe(2);
+    expect(a.train('hero', 'atk')).toBe(true);
+    expect(a.evolve('m1', 'goblin_brute')).toBe(false);
+    expect(a.switchForm('m1', null)).toBe(false);
+    const before = r;
+    expect(a.equip(uid, 'nobody')).toBe(false); expect(r).toBe(before);
+    expect(a.merge(uid, uid)).toBe(false);
+  });
+});
