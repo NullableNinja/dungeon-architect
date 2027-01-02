@@ -17138,3 +17138,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** integrated.
 - K1 2837eccca by path (App, Root with World as home, the Guild and roster hosts, play, the mode shells, art list, e2e). Stale copies of other owners' files were left out. A stray world.css line from the JournalSheet removal is fixed.
 - Evidence: tsc 0; vitest 370/4 skipped; build:shift OK; shift e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-int-009.md).
+
+<!-- change: 20270102-claude-fh-int-010 -->
+### 20270102-claude-fh-int-010 — L-14: M7 pacing targets
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional).
+- docs/103 L-14: the region shape, DA-054's two effects, the restart rule and restated run-length and pacing targets, from Q2's sim. Docs only. [Work log](worklogs/claude/20270102-claude-fh-int-010.md).
