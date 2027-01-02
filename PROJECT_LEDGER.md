@@ -17711,3 +17711,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-034 — L-18 on S2's updated formation: busy passed to DispatchCard; the shell's stand-in line for a placed busy hero removed
 - Date: 2027-01-02 UTC. Actor: Claude (K1). DispatchCard disables Send with "Knight is away · swap them out"; the formation greys the placed hero; the shell and engine checks stay as a backstop; busy.shift updated. e2e 116/116. [Work log](worklogs/claude/20270102-claude-fh-k1-034.md).
 
+
+<!-- change: 20270102-claude-fh-k1-035 -->
+### 20270102-claude-fh-k1-035 — Release build prep: "Foldhaven preview · build <short sha>" in the map footer, set at build time; /shift/ isolation unchanged
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's release ask. `__SHIFT_BUILD__` from git in vite.shift.config.ts ("+" for a dirty tree); `src/shift/ui/build.ts`; docs/101 gains the label note; town.shift checks it. e2e 116/116. No deploy. [Work log](worklogs/claude/20270102-claude-fh-k1-035.md).
+

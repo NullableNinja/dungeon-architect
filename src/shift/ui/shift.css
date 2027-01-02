@@ -61,3 +61,5 @@ html, body { margin: 0; background: var(--sh-bg); color: var(--sh-card); font: 1
 .ex-menu .sh-toggle { width: 100%; }
 .sh-top .ex-menu-btn { min-width: var(--sh-tap); min-height: 44px; border: 0; border-radius: 10px; background: #3a3445; color: var(--sh-card); font: 800 20px/1 system-ui, sans-serif; cursor: pointer; }
 .sh-top .ex-menu-btn[aria-expanded="true"] { background: var(--sh-gold); color: var(--sh-ink); }
+/* M8: the release label under the map. */
+.sh-build { max-width: 480px; margin: 0 auto; padding: 12px 10px calc(16px + env(safe-area-inset-bottom)); color: #bdb3c6; font: 500 13px/1.4 system-ui, sans-serif; text-align: center; }
