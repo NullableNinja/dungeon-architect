@@ -26,7 +26,11 @@ async function setOut(page, recruit = 'h2', job = 'stormcaller') {
   await page.locator('.wm [data-mode="expedition"]').tap();
   await expect(page.locator('[data-screen="expedition-prep"]')).toBeVisible();
   await page.locator(`[data-recruit="${recruit}"]`).tap();
-  await page.locator(`[data-job="${job}"]`).tap();
+  if (await page.locator(`[data-job-current="${job}"]`).count() === 0) { // M8: the hero's own job unless changed
+    await page.locator('[data-change-job]').tap();
+    await page.locator(`[data-job="${job}"]`).tap();
+  }
+  await expect(page.locator(`[data-job-current="${job}"]`)).toBeVisible();
   await page.locator('[data-set-out]').tap();
   await expect(page.locator('main[data-mode="expedition"][data-phase="ready"]')).toBeVisible();
 }
@@ -71,6 +75,10 @@ test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks 
   await expect(page.locator('.wm [data-mode]')).toHaveCount(5); // M6 world map: the Gate, the Road, the District, the Guild Hall, the Blacksmith
   await page.locator('.wm [data-mode="expedition"]').tap();
   await expect(page.locator('[data-recruit]')).toHaveCount(4);
+  // M8: the first traveler's own job is chosen; Set out on the first screen at 390; the four jobs behind "Change job".
+  await expect(page.locator('[data-job-current="vanguard"]')).toBeVisible();
+  if (info.project.name === 'w390') { await page.locator('[data-intro-ok]').tap(); expect(await page.locator('[data-set-out]').evaluate(e => e.getBoundingClientRect().bottom <= innerHeight), 'Set out on the first screen').toBe(true); }
+  await page.locator('[data-change-job]').tap();
   await expect(page.locator('[data-job]')).toHaveCount(4);
   await expect(page.locator('[data-job="stormcaller"]')).toContainText('mastery rank 0');
   expect(await noSideScroll(page), 'prep fits').toBe(true);

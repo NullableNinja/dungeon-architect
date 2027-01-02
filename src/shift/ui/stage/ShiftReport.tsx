@@ -8,6 +8,7 @@ import { levelFromXp, type ShiftProfile } from '../../engine/save';
 import type { ShiftState } from '../../engine/types';
 import { MUTATION_RULES } from '../../engine/mutations';
 import { kindName } from './copy';
+import { crewName } from '../names'; // K1 (M8 names)
 import './stage.css';
 
 export interface ReportRow { kind: string; name: string; xp: number; from: number; to: number }
@@ -15,7 +16,7 @@ export interface ReportRow { kind: string; name: string; xp: number; from: numbe
 export function reportRows(s: ShiftState, before: ShiftProfile): ReportRow[] {
   return Object.entries(s.earned.xp).filter(([, xp]) => xp > 0).map(([kind, xp]) => {
     const had = before.xp[kind] ?? 0;
-    return { kind, name: kindName(kind), xp, from: levelFromXp(had), to: levelFromXp(had + xp) };
+    return { kind, name: crewName(kind), xp, /* K1 (M8 names): "Goblin Grunt · Night porter" */ from: levelFromXp(had), to: levelFromXp(had + xp) };
   });
 }
 

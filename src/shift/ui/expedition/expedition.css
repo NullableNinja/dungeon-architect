@@ -12,3 +12,7 @@
 .ex-travel-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; --sh-paper: #f4ead6; --sh-ink: #2b2118; }
 .ex-road-box { height: clamp(260px, 42dvh, 520px); border-radius: 12px; overflow: hidden; }
 .ex-road-box > section { height: 100%; }
+/* M8: the four travelers two by two, and the job's "Change job" link, so Set out is on the first screen at 390. */
+.ex-prep .ex-heroes { grid-template-columns: 1fr 1fr; }
+.ex-prep .ex-heroes .sh-card b { font-size: 15px; }
+.ex-prep .ex-change { justify-self: start; min-height: 44px; border: 0; background: none; color: var(--sh-gold); font: inherit; text-decoration: underline; cursor: pointer; }

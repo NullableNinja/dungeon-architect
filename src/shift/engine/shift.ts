@@ -38,6 +38,8 @@ const MUTATIONS: MutationId[] = ['siphon', 'retaliate', 'livewire', 'thickhide',
 export const TEMP_POOL = ['imp_marketing', 'skeleton_clerk', 'slime_intern', 'goblin_shaman'];
 /** Raid classes (exported so the art list covers them). */
 export const RAIDERS = ['rogue', 'ranger', 'barbarian'];
+/** Every monster kind a crew can hold: the camp's temps and the roster's monsters (M8 audit: a save naming another is refused). */
+export const CREW_KINDS: readonly string[] = [...new Set([...TEMP_POOL, 'goblin_grunt', 'slime_intern', 'imp_marketing', 'skeleton_clerk', 'goblin_shaman'])];
 
 export function board(s: Pick<ShiftState, 'boardId'>): BoardDef { return BOARDS[s.boardId]!; }
 export function tileAt(s: ShiftState, id: string): TileType { return s.tiles[id] ?? nodeMap(board(s)).get(id)!.type; }
