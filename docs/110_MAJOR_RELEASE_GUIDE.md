@@ -1,6 +1,6 @@
 # Four-mode major release: review guide
 
-**Play:** https://nullableninja.github.io/dungeon-architect/shift/ (on your phone works best). The map footer should read "Foldhaven preview · build e2fa5e74 · 2027-01-02". The live game (v0.36.14) is untouched, and this preview uses its own saves.
+**Play:** https://nullableninja.github.io/dungeon-architect/shift/ (on your phone works best). The map footer should read "Foldhaven preview · build 6d403221 · 2027-01-02" (point update; first published as e2fa5e74). The live game (v0.36.14) is untouched, and this preview uses its own saves.
 
 ## What to try (about 30–60 minutes)
 1. **The Gate (Defense).** Run a shift; Auto and 4× are fine. Your first clear opens the Guild Hall.
@@ -18,9 +18,6 @@
 - **L-15:** a roster of 12 heroes and 12 monsters; a board refresh costs 100 Gold; one return-time rule; the dispatch card leads with "Likely reaches floor N".
 - **L-18:** the District unlock; a hero can be in only one place at a time.
 
-## Known and coming next (small)
-- A revisited Defense report can show the wrong "Lv a → b".
-- The Guild away screen's HP labels are 11 px.
-- The roster's four tabs wrap at 360 px width.
+## Known
 - Art placeholders are listed in docs/104 for one batch request.
 - The story text is placeholder until the script is written.
