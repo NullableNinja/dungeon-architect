@@ -68,3 +68,99 @@ Seed sim-0 timeline (first part): 15′ first Defense shift done; 15′ monster 
 | UNLOCK: the District (Enterprise) | 120 | 105–135 | 30/30 |
 Longest stretch with nothing new before the District: median 30 min; over 15 min on 18/30 seeds (starting at minute 75, median).
 Seed sim-0 timeline (first part): 15′ first Defense shift done; 15′ monster m1 level 2; 15′ monster m1 level 3; 15′ monster m2 level 2; 15′ monster m2 level 3; 15′ monster m3 level 2; 15′ monster m3 level 3; 30′ first Defense clear; 30′ UNLOCK: the Guild; 30′ monster m1 level 4; 30′ monster m2 level 4; 30′ monster m3 level 4; 45′ first Guild return; 45′ hero h1 level 2; 45′ hero h2 level 2; 45′ hero h3 level 2; 45′ hero h4 level 2; 45′ monster m1 level 5; 45′ monster m2 level 5; 45′ monster m3 level 5; 60′ hero h1 level 3; 60′ hero h2 level 3; 60′ hero h3 level 3; 60′ hero h4 lev …
+
+## With docs/103 L-18: the District at any unit level 5; heroes exclusive (2027-01-02)
+
+Under exclusivity, the four starting heroes are the Guild party (a party is exactly four). So P1 hires a traveler from the board: common recruits are free (L-11). In the sim that happens at minute 30.
+
+**As ruled (any unit at level 5):**
+- **P2 (Defense only):** the District opens at **60 min** (45–60), when the monsters reach level 5. No seed has a dry stretch. ✓
+- **P1 (Defense, then the Road):** the District opens at **105 min** (75–135), and 18 of 30 seeds go 30 min with nothing new, from about minute 75. ✗
+  - The traveler is a fresh hire and levels at 1 XP per mastery point.
+  - The Guild's four level through the Guild alone.
+  - The monsters stall at level 4 once P1 leaves Defense, so no unit reaches 5 in time.
+
+**Recommendation: also open the District at the first grotto clear** (`Q2_DISTRICT_RULE=or-grotto`):
+- P1 at **60 min** (45–75); P2 at **60 min** (45–60);
+- **no dry stretch on either path** (0 of 30 seeds);
+- the grotto clear is a milestone both paths reach at about 60–75 min.
+
+### First hours of the four-mode game (30 seeds, 3 h; 15-min shifts and trips; District rule: unit5)
+#### P1: Defense until the first clear, then Expedition trips (Guild in the background)
+| event | minutes (median) | range | seeds |
+|---|---|---|---|
+| first Defense shift done | 15 | 15–15 | 30/30 |
+| first Defense clear | 30 | 15–45 | 30/30 |
+| UNLOCK: the Guild | 30 | 15–45 | 30/30 |
+| first Guild return | 45 | 30–60 | 30/30 |
+| first grotto clear (endless opens) | 60 | 45–75 | 30/30 |
+| first Expedition trip done | 45 | 30–60 | 30/30 |
+| first Expedition clear | 75 | 30–180 | 28/30 |
+| first gear drop (Expedition boss) | 45 | 30–75 | 30/30 |
+| hired a traveler | 30 | 15–45 | 30/30 |
+| hero h1 level 2 | 45 | 30–60 | 30/30 |
+| hero h1 level 3 | 60 | 45–75 | 30/30 |
+| monster m1 level 4 | 30 | 30–45 | 14/30 |
+| monster m1 level 5 | – | – | 0/30 |
+| UNLOCK: the District (Enterprise) | 105 | 75–135 | 30/30 |
+Longest stretch with nothing new before the District: median 30 min; over 15 min on 18/30 seeds (starting at minute 75, median).
+Seed sim-0 timeline (first part): 15′ first Defense shift done; 15′ monster m1 level 2; 15′ monster m1 level 3; 15′ monster m2 level 2; 15′ monster m2 level 3; 15′ monster m3 level 2; 15′ monster m3 level 3; 30′ first Defense clear; 30′ UNLOCK: the Guild; 30′ monster m1 level 4; 30′ monster m2 level 4; 30′ monster m3 level 4; 30′ hired a traveler; 45′ first Expedition trip done; 45′ first gear drop (Expedition boss); 45′ first Guild return; 45′ hero h1 level 2; 45′ hero h2 level 2; 45′ hero  …
+#### P2: Defense throughout (Guild in the background)
+| event | minutes (median) | range | seeds |
+|---|---|---|---|
+| first Defense shift done | 15 | 15–15 | 30/30 |
+| first Defense clear | 30 | 15–45 | 30/30 |
+| UNLOCK: the Guild | 30 | 15–45 | 30/30 |
+| first Guild return | 45 | 30–60 | 30/30 |
+| first grotto clear (endless opens) | 60 | 45–75 | 30/30 |
+| first Expedition trip done | – | – | 0/30 |
+| first Expedition clear | – | – | 0/30 |
+| first gear drop (Expedition boss) | – | – | 0/30 |
+| hired a traveler | – | – | 0/30 |
+| hero h1 level 2 | 45 | 30–60 | 30/30 |
+| hero h1 level 3 | 60 | 45–75 | 30/30 |
+| monster m1 level 4 | 30 | 30–45 | 30/30 |
+| monster m1 level 5 | 60 | 45–60 | 30/30 |
+| UNLOCK: the District (Enterprise) | 60 | 45–60 | 30/30 |
+Longest stretch with nothing new before the District: median 15 min; over 15 min on 0/30 seeds.
+Seed sim-0 timeline (first part): 15′ first Defense shift done; 15′ monster m1 level 2; 15′ monster m1 level 3; 15′ monster m2 level 2; 15′ monster m2 level 3; 15′ monster m3 level 2; 15′ monster m3 level 3; 30′ first Defense clear; 30′ UNLOCK: the Guild; 30′ monster m1 level 4; 30′ monster m2 level 4; 30′ monster m3 level 4; 45′ first Guild return; 45′ hero h1 level 2; 45′ hero h2 level 2; 45′ hero h3 level 2; 45′ hero h4 level 2; 45′ monster m1 level 5; 45′ monster m2 level 5; 45′ monste …
+
+### First hours of the four-mode game (30 seeds, 3 h; 15-min shifts and trips; District rule: or-grotto)
+#### P1: Defense until the first clear, then Expedition trips (Guild in the background)
+| event | minutes (median) | range | seeds |
+|---|---|---|---|
+| first Defense shift done | 15 | 15–15 | 30/30 |
+| first Defense clear | 30 | 15–45 | 30/30 |
+| UNLOCK: the Guild | 30 | 15–45 | 30/30 |
+| first Guild return | 45 | 30–60 | 30/30 |
+| first grotto clear (endless opens) | 60 | 45–75 | 30/30 |
+| first Expedition trip done | 45 | 30–60 | 30/30 |
+| first Expedition clear | 75 | 30–180 | 28/30 |
+| first gear drop (Expedition boss) | 45 | 30–75 | 30/30 |
+| hired a traveler | 30 | 15–45 | 30/30 |
+| hero h1 level 2 | 45 | 30–60 | 30/30 |
+| hero h1 level 3 | 60 | 45–75 | 30/30 |
+| monster m1 level 4 | 30 | 30–45 | 14/30 |
+| monster m1 level 5 | – | – | 0/30 |
+| UNLOCK: the District (Enterprise) | 60 | 45–75 | 30/30 |
+Longest stretch with nothing new before the District: median 15 min; over 15 min on 0/30 seeds.
+Seed sim-0 timeline (first part): 15′ first Defense shift done; 15′ monster m1 level 2; 15′ monster m1 level 3; 15′ monster m2 level 2; 15′ monster m2 level 3; 15′ monster m3 level 2; 15′ monster m3 level 3; 30′ first Defense clear; 30′ UNLOCK: the Guild; 30′ monster m1 level 4; 30′ monster m2 level 4; 30′ monster m3 level 4; 30′ hired a traveler; 45′ first Expedition trip done; 45′ first gear drop (Expedition boss); 45′ first Guild return; 45′ hero h1 level 2; 45′ hero h2 level 2; 45′ hero  …
+#### P2: Defense throughout (Guild in the background)
+| event | minutes (median) | range | seeds |
+|---|---|---|---|
+| first Defense shift done | 15 | 15–15 | 30/30 |
+| first Defense clear | 30 | 15–45 | 30/30 |
+| UNLOCK: the Guild | 30 | 15–45 | 30/30 |
+| first Guild return | 45 | 30–60 | 30/30 |
+| first grotto clear (endless opens) | 60 | 45–75 | 30/30 |
+| first Expedition trip done | – | – | 0/30 |
+| first Expedition clear | – | – | 0/30 |
+| first gear drop (Expedition boss) | – | – | 0/30 |
+| hired a traveler | – | – | 0/30 |
+| hero h1 level 2 | 45 | 30–60 | 30/30 |
+| hero h1 level 3 | 60 | 45–75 | 30/30 |
+| monster m1 level 4 | 30 | 30–45 | 30/30 |
+| monster m1 level 5 | 60 | 45–60 | 30/30 |
+| UNLOCK: the District (Enterprise) | 60 | 45–60 | 30/30 |
+Longest stretch with nothing new before the District: median 15 min; over 15 min on 0/30 seeds.
+Seed sim-0 timeline (first part): 15′ first Defense shift done; 15′ monster m1 level 2; 15′ monster m1 level 3; 15′ monster m2 level 2; 15′ monster m2 level 3; 15′ monster m3 level 2; 15′ monster m3 level 3; 30′ first Defense clear; 30′ UNLOCK: the Guild; 30′ monster m1 level 4; 30′ monster m2 level 4; 30′ monster m3 level 4; 45′ first Guild return; 45′ hero h1 level 2; 45′ hero h2 level 2; 45′ hero h3 level 2; 45′ hero h4 level 2; 45′ monster m1 level 5; 45′ monster m2 level 5; 45′ monste …

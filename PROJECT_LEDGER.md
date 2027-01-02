@@ -17493,3 +17493,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - The full name is for title and aria text; S5 and S7 are asked to check their layouts at 320.
 - The live game's `abbreviate` and its tests are untouched.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-124.md).
+
+<!-- change: 20270102-claude-v1-q2-125 -->
+### 20270102-claude-v1-q2-125 — Q2: first-hour sim on docs/103 L-18 (the District at any unit level 5; heroes exclusive); P1 needs one more opener
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- `tools/sim/firstHour.sim.ts` follows L-18:
+  - the District opens at any unit reaching level 5;
+  - heroes are exclusive, so P1 hires a traveler (a free common, at minute 30) and the four starters stay the Guild party;
+  - `Q2_DISTRICT_RULE=or-grotto` trials the District at the first grotto clear as well.
+- As ruled:
+  - P2: District at 60 min (45–60), no dry stretch;
+  - P1: District at 105 (75–135), with 18 of 30 seeds going 30 min with nothing new.
+- With the grotto clear as well: 60 min on both paths (P1 45–75), and no dry stretch.
+- Recommendation sent to the lead. No shipped value changed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-125.md).
