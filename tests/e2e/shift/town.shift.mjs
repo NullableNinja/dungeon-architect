@@ -69,6 +69,10 @@ test('the roster host: tabs, hiring says why without Gold, an evolution from a m
   await expect(page.locator('[data-units] article, [data-units] section').first()).toBeVisible();
   const issues = [...await axe(page, 'roster')];
   expect(await coveredByControls(page)).toEqual([]);
+  // Q3 release fix (7): the four tabs sit on one row, fully shown from 360 px up.
+  const tabs = await page.locator('[data-tab-btn]').evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().top)));
+  expect(new Set(tabs).size, `tab rows at ${page.viewportSize().width} px`).toBe(1);
+  if (page.viewportSize().width >= 360) expect(await page.locator('.rs-tabs').evaluate(e => e.scrollWidth <= e.clientWidth + 1), 'all four tabs visible').toBe(true);
   // M8: your units first; the hiring board is its own tab.
   await expect(page.locator('[data-board]')).toHaveCount(0);
   await page.locator('[data-tab-btn="hire"]').tap();

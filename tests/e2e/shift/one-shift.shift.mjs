@@ -73,8 +73,11 @@ test('one shift: prep, play with Auto, resume after a reload, bank once, prep ag
 
   // Banked once: a reload on the report does not pay again.
   const banked = await page.evaluate(() => JSON.parse(localStorage.getItem('da:shift:profile:1')).gold);
+  const reportText = await page.locator('[data-report]').innerText();
   await page.reload();
   await expect(page.locator('[data-report]')).toBeVisible();
+  // Q3 release fix (3): a revisited report shows the same level-ups, not ones recomputed from the paid levels.
+  expect(await page.locator('[data-report]').innerText()).toBe(reportText);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('da:shift:profile:1')).gold)).toBe(banked);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('da:shift:profile:1')).settled.length)).toBe(1);
   // M5: the one wallet (the shared roster) took the same Gold once; the crew are the roster's monsters.

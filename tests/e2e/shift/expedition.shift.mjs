@@ -127,8 +127,11 @@ test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks 
   const wallet = await saved(page, 'da:roster:1');
   expect(wallet.gold).toBe(end.earned.gold);
   expect(wallet.settled.filter(k => k.startsWith('expedition:'))).toEqual([`expedition:${end.tripId}`]); // (boss gear banks once each too)
+  const reportText = await page.locator('[data-report]').innerText();
   await page.reload();
   await expect(page.locator('[data-report]')).toBeVisible();
+  // Q3 release fix (3): a revisited report keeps its "Rank a → b" (the mastery before this trip banked).
+  expect(await page.locator('[data-report]').innerText()).toBe(reportText);
   expect(await saved(page, PROFILE)).toEqual(banked);
   expect(await saved(page, 'da:roster:1')).toEqual(wallet);
 

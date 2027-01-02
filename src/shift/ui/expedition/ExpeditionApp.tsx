@@ -17,6 +17,7 @@ import { modsFrom } from '../../../roster/api';
 import { travelerFromRoster, travelerMaxHpFrom } from '../../../roster/adapters/expedition';
 import type { RosterState } from '../../../roster/engine/types';
 import { bankRoster, sharedRoster } from '../wallet';
+import { TRIP_REPORT_KEY, keepBefore, keptBefore } from '../reportBefore';
 import { busyOf, tripStartBlock } from '../../../world/engine/busy';
 import { guildCombatPort } from '../../../guild/combat';
 import { DESTINATIONS } from '../../../expedition/engine/content';
@@ -37,10 +38,16 @@ const POLICY_KEY = 'da:expedition:policy:1'; // the player's Auto policy choice 
 /** The longest a day waits for the road's die and hop, and a routine fight for its road skirmish (ms at 1×). */
 const WALK_SAFETY_MS = 8000, SKIRMISH_SAFETY_MS = 9000;
 
+/** The saved trip's id when it is at its report (the revisit case), else null. */
+const readTripForBefore = (): string | null => { const t = resumeTrip(kv).state; return t && t.phase.t === 'report' ? t.tripId : null; };
+
 export function ExpeditionApp({ onHome }: { onHome: () => void }) {
   const [profile, setProfile] = useState<ExpeditionProfile>(() => loadExpeditionProfile(kv));
   // The profile as it was before the current trip banked (the report shows the mastery change against it).
-  const [before, setBefore] = useState<ExpeditionProfile>(profile);
+  // Q3 release fix: kept when the report is made, so a revisit shows the same "Rank 0 → 2" (reportBefore.ts).
+  const [before, setBefore] = useState<ExpeditionProfile>(() => {
+    const r = readTripForBefore(); return (r ? keptBefore<ExpeditionProfile>(kv, TRIP_REPORT_KEY, r) : null) ?? profile;
+  });
   // M5: the traveler is a shared-roster hero (level, job mastery, training and gear); the wallet is the roster's.
   const [roster, setRoster] = useState<RosterState>(() => sharedRoster(kv).state);
   const rules = useMemo(() => ({ combat: expeditionCombatWith(modsFrom(roster)), maxHpOf: (id: string) => travelerMaxHpFrom(roster, id) }), [roster]);
@@ -57,7 +64,11 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
   const latest = useRef(trip);
   const commit = useCallback((next: TripState) => {
     latest.current = next; setTrip(next); saveTrip(kv, next);
-    if (next.phase.t === 'report') { setBefore(loadExpeditionProfile(kv)); setProfile(bankTrip(kv, next)); setRoster(bankRoster(kv, { trip: next })); }
+    if (next.phase.t === 'report') {
+      const b = loadExpeditionProfile(kv);
+      keepBefore(kv, TRIP_REPORT_KEY, next.tripId, b); setBefore(b);
+      setProfile(bankTrip(kv, next)); setRoster(bankRoster(kv, { trip: next }));
+    }
   }, []);
   const act = useCallback((a: TripAction) => {
     const cur = latest.current; if (!cur) return;

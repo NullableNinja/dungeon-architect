@@ -17768,3 +17768,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-int-016 — Major release review guide
 - **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** docs.
 - docs/110, a one-page guide to the /shift/ major release (build e2fa5e74, published at gh-pages 2110b4df), verified live. [Work log](worklogs/claude/20270102-claude-fh-int-016.md).
+
+<!-- change: 20270102-claude-fh-k1-039 -->
+### 20270102-claude-fh-k1-039 — Release fixes (Q3 3, 6, 7): revisited reports keep their level-ups and ranks; away HP labels 12 px; the roster tabs on one row
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's items from Q3's full pass. `reportBefore.ts` keeps each report's "before" by run id (da:shift:report:1, da:expedition:report:1); guild-shell 12 px; roster tabs nowrap; regression tests in the one-shift, expedition, guild and town specs (with a negative check). e2e 124 passed. [Work log](worklogs/claude/20270102-claude-fh-k1-039.md).
+
