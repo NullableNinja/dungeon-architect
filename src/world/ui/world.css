@@ -57,3 +57,8 @@
 .wm-book { width: 24px; height: 28px; border-radius: 3px; background: #8e2c2c; }
 /* unread entries: a count on the book (a fact), gone once read */
 .wm-journal-new { padding: 1px 7px; border-radius: 999px; background: #2f6b4a; color: #fff; font: 800 12px/1.4 system-ui, sans-serif; }
+/* a place opened since the player last went there (a fact, gone on the first visit); the shared wallet in the header */
+.wm-chip.is-new { background: #2f6b4a; }
+.wm-gold { margin-left: auto; font: 800 14px/1.2 system-ui, sans-serif; color: var(--wm-gold); white-space: nowrap; }
+/* under 360 px the book keeps its icon and count; its word stays for screen readers (the header fits with the wallet) */
+@media (max-width: 359px) { .wm-jt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }

@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatRevenue } from '../../enterprise/sim/economy';
 import { v05File } from '../../v04/ui/artFiles';
-import { ladderOf, type District, type DealChoice, type Quote, type RegionView, type Rival } from './types';
+import { focusOf, ladderOf, moreAhead, type District, type DealChoice, type Quote, type RegionView, type Rival } from './types';
 import './regions.css';
 
 const rev = (x: number) => formatRevenue(x);
@@ -27,10 +27,12 @@ function Seal({ rival, size = 28 }: { rival?: Rival; size?: number }) {
 
 export function RegionMap({ view, onOffer }: { view: RegionView; onOffer: (districtId: string) => void }) {
   const rival = (id?: string) => view.rivals.find(r => r.id === id);
+  const { hidden } = focusOf(view), shown = view.districts.filter(d => !(d.status === 'rival' && d.rival && hidden.includes(d.rival)));
   return <section className="rg-map" aria-labelledby="rg-map-h">
     <h2 id="rg-map-h" className="rg-h">The region</h2>
     <ul className="rg-districts">
-      {view.districts.map(d => <DistrictTile key={d.id} d={d} rival={rival(d.rival)} onOffer={() => onOffer(d.id)} />)}
+      {shown.map(d => <DistrictTile key={d.id} d={d} rival={rival(d.rival)} onOffer={() => onOffer(d.id)} />)}
+      {hidden.length > 0 && <li className="rg-district is-more" data-more-ahead><div className="rg-tile"><span className="rg-dline">{moreAhead(hidden.length)}</span></div></li>}
     </ul>
   </section>;
 }
@@ -55,15 +57,17 @@ function DistrictTile({ d, rival, onOffer }: { d: District; rival?: Rival; onOff
 }
 
 export function RivalLadder({ view }: { view: RegionView }) {
-  const rows = ladderOf(view);
+  const { hidden } = focusOf(view), rows = ladderOf(view).filter(r => r.id === 'you' || !hidden.includes(r.id));
+  const owned = (id: string) => view.districts.some(d => d.rival === id && d.status === 'owned');
   return <section className="rg-ladder" aria-labelledby="rg-ladder-h">
     <h2 id="rg-ladder-h" className="rg-h">Revenue per second</h2>
+    {hidden.length > 0 && <p className="rg-more" data-more-ahead>{moreAhead(hidden.length)}</p>}
     <ol className="rg-rows">
       {rows.map(r => <li key={r.id} className={`rg-row${r.id === 'you' ? ' is-you' : ''}`} data-ladder={r.id}>
         <span className="rg-rank">#{r.rank}</span>
         {r.id === 'you' ? <i className="rg-seal is-you" aria-hidden="true" /> : <Seal rival={view.rivals.find(x => x.id === r.id)} />}
         <span className="rg-rname"><b>{r.name}</b><small>{perSec(r.rate)}</small></span>
-        <span className="rg-rnote">{r.id === 'you' ? 'You' : r.overtakeAt !== undefined ? `Overtake at ${perSec(r.overtakeAt)}` : 'Overtaken'}</span>
+        <span className="rg-rnote">{r.id === 'you' ? 'You' : owned(r.id) ? 'Acquired' : r.overtakeAt !== undefined ? `Overtake at ${perSec(r.overtakeAt)}` : 'Overtaken'}</span>
       </li>)}
     </ol>
   </section>;

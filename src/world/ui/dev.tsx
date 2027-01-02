@@ -17,6 +17,6 @@ function Dev() {
   const state = q.get('state') ?? 'busy', j = q.get('journal');
   const journal = j === '0' ? undefined : j === 'empty' ? [] : stubJournal();
   return state === 'saves' ? <World kv={localStorage} open={open} />
-    : <WorldMap places={stubPlaces(state === 'idle' ? 'idle' : state === 'early' ? 'early' : 'busy')} open={open} journal={journal} />;
+    : <WorldMap places={stubPlaces(state === 'idle' ? 'idle' : state === 'early' ? 'early' : 'busy')} open={open} journal={journal} gold={1280} fresh={state === 'busy' ? ['guild'] : []} />;
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><Dev /></StrictMode>);
