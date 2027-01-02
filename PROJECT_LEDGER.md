@@ -17251,3 +17251,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-024 — S5, M3: the investor rule box no longer repeats the doubling amount (the progress line carries it)
 - Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-024.md).
 
+
+<!-- change: 20270102-claude-fh-h1-032 -->
+### 20270102-claude-fh-h1-032 — M7 regions engine: S7's RegionView and Quote over Q2's region model; overtakes at every Enterprise settle; acquisition is a quote then the player's confirm (re-checked, never while away); both DA-054 choices stored; save checks the region record
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M7 brief and its DA-054 ruling ("keep both choices"). On claude/v1-h1, with claude/fh-shift merged.
+- Q2's model comes by path from claude/v1-q2 f73bf8351 (Q2-117): src/enterprise/sim/economy.ts, player.ts, engine-pacing.test.ts, regions.test.ts and regions.study.test.ts.
+- New: src/regions/engine/regions.ts, content.ts and regions.test.ts. Changed: src/regions/engine/types.ts (re-exports S7's src/regions/ui/types.ts; fh-h1-031's contract is withdrawn), src/enterprise/engine/enterprise.ts (`overtake`) and save.ts (regions). docs/109 is updated with the contract, DA-054's numbers and the catalog.
+- Evidence: tsc 0; vitest 5065 passed, 0 failed (418 files); src/regions and src/enterprise 83 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-032.md).
+
