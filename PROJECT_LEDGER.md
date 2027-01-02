@@ -17116,3 +17116,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Arm G paybacks at signing were 1–4 min, because the player signs when it can afford the deal, at well above the target rate. Prices go ×5 and ×20 next.
 - Without regions, M3 is unchanged.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-115.md).
+
+<!-- change: 20270102-claude-v1-q2-116 -->
+### 20270102-claude-v1-q2-116 — Q2: M7 study arm G takes a price factor per region and a list of offerScales (gated study only)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- Arm G at price ×5 and offerScale 2.5, all runs within 20–90 min:
+  - absorb: 73 67 60 53 47 36 34 26 21 21 24 23 20 25 31 30;
+  - brand: 73 67 60 53 47 35 32 26 22 21 20 22 20 25 31 30.
+- First overtake: run 2 (1.7 h). First acquisition: run 6 (5.5 h).
+- Payback at signing stays at about 2 min whatever the price, since late-run Revenue grows as fast as the price. Brand passes absorb in lifetime between 7 h and 9 h.
+- Sent to the lead: the 30-min payback target restated, and a question on the late runs (20–35 min instead of strictly non-increasing).
+- [Work log](worklogs/claude/20270102-claude-v1-q2-116.md).
