@@ -22,8 +22,8 @@ async function fresh(page) {
   await page.reload();
 }
 async function setOut(page, recruit = 'recruit-rogue', job = 'stormcaller') {
-  await expect(page.locator('[data-screen="modes"]')).toBeVisible();
-  await page.locator('[data-mode-pick="expedition"]').tap();
+  await expect(page.locator('[data-screen="world"]')).toBeVisible();
+  await page.locator('.wm [data-mode="expedition"]').tap();
   await expect(page.locator('[data-screen="expedition-prep"]')).toBeVisible();
   await page.locator(`[data-recruit="${recruit}"]`).tap();
   await page.locator(`[data-job="${job}"]`).tap();
@@ -68,8 +68,8 @@ async function playOn(page, { answerGifts = true, until = () => false, budget = 
 test('picker, prep, a trip on Auto with a reload mid-trip, and the report banks once', async ({ page }, info) => {
   test.setTimeout(240_000);
   await fresh(page);
-  await expect(page.locator('[data-mode-pick]')).toHaveCount(3); // Defense, Expedition, Enterprise (M3)
-  await page.locator('[data-mode-pick="expedition"]').tap();
+  await expect(page.locator('.wm [data-mode]')).toHaveCount(5); // M6 world map: the Gate, the Road, the District, the Guild Hall, the Blacksmith
+  await page.locator('.wm [data-mode="expedition"]').tap();
   await expect(page.locator('[data-recruit]')).toHaveCount(4);
   await expect(page.locator('[data-job]')).toHaveCount(4);
   await expect(page.locator('[data-job="stormcaller"]')).toContainText('mastery rank 0');
@@ -186,11 +186,11 @@ test('Modes: each mode keeps its own save, and the picker says what is waiting',
   await expect.poll(async () => (await saved(page)).day).toBe(1);
   // Leave the trip for Defense: the trip stays saved, and Defense prep has its own crew.
   await page.locator('header [data-modes]').tap();
-  await expect(page.locator('[data-mode-pick="expedition"]')).toContainText('Trip in progress · day 1 of 30');
-  await page.locator('[data-mode-pick="defense"]').tap();
+  await expect(page.locator('.wm [data-mode="expedition"]')).toContainText('Trip in progress · day 1 of 30');
+  await page.locator('.wm [data-mode="defense"]').tap();
   await expect(page.locator('[data-screen="prep"]')).toBeVisible();
   await page.locator('[data-modes]').tap();
-  await page.locator('[data-mode-pick="expedition"]').tap();
+  await page.locator('.wm [data-mode="expedition"]').tap();
   await expect(page.locator('main[data-mode="expedition"]')).toBeVisible();
   await page.reload(); // the mode is remembered
   await expect(page.locator('main[data-mode="expedition"]')).toBeVisible();
@@ -206,8 +206,8 @@ test('keyboard: Set out, Roll and a shrine by keyboard; one live line; axe clean
     return out.violations.filter(v => v.impact === "serious" || v.impact === "critical").map(v => `${where}: ${v.id} ${v.nodes.map(n => `${n.target} ${n.any?.[0]?.message ?? ""}`).join(" | ")}`);
   };
   await fresh(page);
-  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-mode-pick'))).toBe('defense');
-  await page.keyboard.press('Tab');
+  // The world map: the Road is a button like any other (keyboard: focus it, Enter).
+  await page.locator('.wm [data-mode="expedition"]').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-screen="expedition-prep"]')).toBeVisible();
   const issues = [...await axe('prep')];

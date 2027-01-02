@@ -10,10 +10,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { v05File } from '../../v04/ui/artFiles';
 import { ART_LIBRARY } from '../../v04/engine/artLibrary';
-import { PLACES, readPlaces, placeMeta, type PlaceState, type WorldMode } from './places';
-import { JournalButton, JournalSheet, journalIcon } from './Journal';
-import { threadsOf, type StoryThread } from './threads';
-import { journal as journalOf, markSeen, newWorld, readFacts, readWorld, serializeWorld, WORLD_KEY, type WorldState } from '../engine/world';
+import { PLACES, placeMeta, type PlaceState, type WorldMode } from './places';
+import { JournalButton, journalIcon } from './Journal';
+import { JournalPaper } from './JournalPaper';
+import type { StoryThread } from './threads';
+import { markJournalRead, newWorld, placesOf, readFacts, readWorld, serializeWorld, threadsOf, WORLD_KEY, type WorldFacts, type WorldState } from '../engine/world';
+import { guildCombatPort } from '../../guild/combat';
 import type { KV } from '../../shift/ui/store';
 import './world.css';
 
@@ -64,7 +66,7 @@ export function WorldMap({ places, open, title = 'The Town', journal, onJournalO
         </ul>
       </div>
     </div>
-    {reading && <JournalSheet threads={reading} onClose={closeJournal} />}
+    {reading && <JournalPaper threads={reading} onClose={closeJournal} />}
   </main>;
 }
 
@@ -93,23 +95,25 @@ function Place({ p, onOpen, onBefore }: { p: PlaceState; onOpen?: () => void; on
 }
 
 /**
- * The map on real saves, through H1's world engine: the places (with their unlocks) and the journal's story beats, read
- * on mount and again whenever the page comes back into view, so a mode left mid-run shows where it stopped. Opening the
- * journal marks its beats seen in the world's own save (`da:world:1`, the only thing the map writes). The host passes
- * the modes it can open.
+ * The map on real saves, through H1's world engine: the places (unlocks applied; the Guild's projected return through
+ * its combat port), and the journal's threads. Read on mount, every 30 s (the Guild's "back in N min"), and whenever the
+ * page comes back into view, so a mode left mid-run shows where it stopped. Opening the journal marks what is open as
+ * read (`markJournalRead`, one write to `da:world:1`, the only key the map writes). The host passes the modes it opens.
  */
 export function World({ kv, open, title }: { kv: KV; open: WorldMapProps['open']; title?: string }) {
-  const read = () => { const facts = readFacts(kv), world = worldOf(kv); return { places: readPlaces(kv), world, threads: threadsOf(journalOf(facts, world)), facts }; };
+  const read = () => { const facts: WorldFacts = readFacts(kv, { now: Date.now(), guildPort: guildCombatPort }), world = worldOf(kv); return { places: placesOf(facts), threads: threadsOf(facts, world), facts, world }; };
   const [view, setView] = useState(read);
   useEffect(() => {
     const again = () => { if (document.visibilityState === 'visible') setView(read()); };
+    const tick = window.setInterval(again, 30_000);
     document.addEventListener('visibilitychange', again); window.addEventListener('focus', again);
-    return () => { document.removeEventListener('visibilitychange', again); window.removeEventListener('focus', again); };
+    return () => { window.clearInterval(tick); document.removeEventListener('visibilitychange', again); window.removeEventListener('focus', again); };
   }, [kv]); // eslint-disable-line react-hooks/exhaustive-deps
   const seen = () => {
-    const world = journalOf(view.facts, view.world).reduce<WorldState>((w, e) => markSeen(w, e.beat), view.world);
-    if (world !== view.world) { try { kv.setItem(WORLD_KEY, serializeWorld(world)); } catch { /* storage full or blocked: seen again next time */ } }
-    setView(v => ({ ...v, world, threads: threadsOf(journalOf(v.facts, world)) }));
+    const world = markJournalRead(view.world, view.facts);
+    if (world === view.world) return;
+    try { kv.setItem(WORLD_KEY, serializeWorld(world)); } catch { /* storage full or blocked: read again next time */ }
+    setView(v => ({ ...v, world, threads: threadsOf(v.facts, world) }));
   };
   return <WorldMap places={view.places} open={open} title={title} journal={view.threads} onJournalOpen={seen} />;
 }

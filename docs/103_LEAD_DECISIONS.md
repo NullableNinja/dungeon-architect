@@ -50,3 +50,13 @@ Tommy, 1 January 2027: build straight through M1–M8 without incremental playte
 
 - **L-12** When the Guild reads the roster, GROTTO.base 3 → 4: starter gear (+~14% atk) otherwise undoes L-02's first-clear profile.
 - **L-13** Gear stats scale with level (perLevel 0.1 → 0.3), so the Blacksmith stays worth its price next to training; re-check the cross-mode guard after.
+
+## L-14 · M7 pacing targets (regions, rivals, acquisitions)
+
+*2 January 2027 · lead · provisional, reversible at the major release.*
+
+- **Region shape:** a district of higher-tier businesses with one rival (a role name). You open a region by overtaking its rival on supervised Revenue/s. Acquiring the rival is a quote and then a confirm in Revenue, and never happens while away.
+- **DA-054's two choices stay.** **Absorb:** the rival's businesses join, with +10% to all profits for the rest of the run. **Keep the brand:** +7.5% to all profits for good. Absorb is worth more at signing. Brand's lifetime value overtakes about 2–3 h after the first deed. The doc's "30 vs 40 min payback" came from its flat fixture and does not apply to an exponential economy.
+- **Restarts (docs/109):** what you won persists (overtakes, deeds, open regions). What you bought resets (business levels and supervisors). A deed's businesses come back closed each run, as content to buy.
+- **Run lengths:** runs 1–8 each no longer than the one before, within 20–90 min. Runs 9–16 within 20–35 min. No stall. The first overtake comes around run 2–3 (about 1.5–2.5 h), the first acquisition around run 4–6 (about 3.5–5 h; run 6 at 5.5 h is acceptable).
+- **Why:** strictly shorter runs over 16 restarts conflict with the 20-minute floor once deeper districts cost more. The sim (v1-q2 310e4323a) shows 20–31 min for runs 9–16 on both paths.
