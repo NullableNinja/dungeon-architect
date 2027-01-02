@@ -52,12 +52,13 @@ export function PartyFormation({ roster, party, onChange, busy = {} }: { roster:
       <div className="gd-places">{[0, 1].map(i => {
         const s: Slot = { row, i: i as 0 | 1 }, id = party[row][i as 0 | 1], a = id ? by.get(id) : undefined;
         const isHeld = held?.from === 'slot' && held.slot.row === row && held.slot.i === i;
+        const away = a ? busy[a.id] : null; // placed, but elsewhere (K1: a new Guild's Knight on an Expedition looked free)
         const delta = held && !isHeld ? deltaText(swapDelta(party, roster, held.id, s)) : null; // compare on swap
-        return <button key={i} type="button" className={`gd-place${a ? ' is-filled' : ''}${isHeld ? ' is-held' : ''}${held && !isHeld ? ' is-target' : ''}`} data-place={`${row}-${i}`}
-          aria-pressed={isHeld} aria-label={`${a ? `${CLASS_NAME[a.classId]} · Lv ${a.level}, ${row} row, place ${i + 1}` : `${row === 'front' ? 'Front' : 'Back'} row, place ${i + 1}, empty`}${delta ? `. Placing here: ${delta.words}` : ''}`} /* K1 (axe label-content-name-mismatch): the name starts with the visible text */
+        return <button key={i} type="button" className={`gd-place${a ? ' is-filled' : ''}${away ? ' is-busy' : ''}${isHeld ? ' is-held' : ''}${held && !isHeld ? ' is-target' : ''}`} data-place={`${row}-${i}`}
+          aria-pressed={isHeld} data-busy={away ? true : undefined} aria-label={`${a ? `${CLASS_NAME[a.classId]} · Lv ${a.level}${away ? ` ${busyText(away)}` : ''}, ${row} row, place ${i + 1}` : `${row === 'front' ? 'Front' : 'Back'} row, place ${i + 1}, empty`}${delta ? `. Placing here: ${delta.words}` : ''}`} /* K1 (axe label-content-name-mismatch): the name starts with the visible text */
           onClick={() => tapSlot(s)} onDragOver={e => e.preventDefault()} onDrop={drop(s)} draggable={!!a} onDragStart={a ? drag(a.id) : undefined}>
           {delta && <span className="gd-delta" aria-hidden="true" data-delta>{delta.parts.length ? delta.parts.map(d => <span key={d.k} className={d.v > 0 ? 'is-up' : 'is-down'}>{d.v > 0 ? '+' : '−'}{Math.abs(d.v)} {d.k}</span>) : <span>Swap places</span>}</span>}
-          {a ? <><Puppet a={a} /><span className="gd-place-name" aria-hidden="true">{CLASS_NAME[a.classId]} · Lv {a.level}</span></> : <span className="gd-place-empty" aria-hidden="true">+</span>}
+          {a ? <><Puppet a={a} /><span className="gd-place-name" aria-hidden="true">{CLASS_NAME[a.classId]} · Lv {a.level}{away && <>{' '}<small className="gd-place-away">{busyText(away)}</small></>}</span></> : <span className="gd-place-empty" aria-hidden="true">+</span>}
         </button>;
       })}</div>
     </div>)}

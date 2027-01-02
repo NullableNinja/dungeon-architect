@@ -9,6 +9,7 @@
  * The clock settles every second (floors are fought as their time comes, the same rule away); saves on every action,
  * every two seconds and when the page hides; a save that can't be read opens a fresh Guild with a note; one live line.
  */
+import { kv } from '../kv';
 import { ModeIntroOnce } from '../../../intro';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GuildState } from '../../../guild/engine/types';
@@ -31,11 +32,12 @@ import { PRESETS, ROUTES } from '../../../guild/engine/content';
 const presetsFor = (role: Role) => Object.fromEntries((Object.keys(PRESETS) as PresetId[]).map(id => [PRESETS[id].name, () => presetView(id, role)]));
 const presetIdOf = (label: string | undefined, fallback: PresetId): PresetId => (Object.keys(PRESETS) as PresetId[]).find(id => PRESETS[id].name === label) ?? fallback;
 import type { KV } from '../store';
-import { GUILD_SAVE_MS, GUILD_TICK_MS, beatDue, beatSeen, expectedBack, nextFloor, openGuild, playWith, recallParty, saveGuild, send, tickGuild, watchFloor, withPlan, withRoster } from './store';
+import { GUILD_SAVE_MS, GUILD_TICK_MS, stepGuild, beatDue, beatSeen, expectedBack, nextFloor, openGuild, playWith, recallParty, saveGuild, send, tickGuild, watchFloor, withPlan, withRoster } from './store';
 import { bankRoster, sharedRoster } from '../wallet';
+import { busyOf, guildDispatchBlock } from '../../../world/engine/busy';
 import './guild-shell.css';
 
-const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+// The shell's one store: localStorage behind H1's newer-save guard (./kv).
 const now = () => Date.now();
 const clock = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); const m = Math.floor(s / 60); return m ? `${m} min ${s % 60} s` : `${s} s`; };
 const full = (p: Party) => [...p.front, ...p.back].every(Boolean);
@@ -75,6 +77,22 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
     if (wasAway && !next.sortie && next.lastReport) { setBeat(true); setWatching(false); setSaid(next.lastReport.text || 'The party is back.'); }
   }, [save]);
 
+  // M8: a long absence is fought a slice per frame (H1's settleSome), each slice committed (returns bank, the beat
+  // shows) until the Guild has reached now; the screen says so meanwhile.
+  const [catching, setCatching] = useState(!!opened.catchingUp);
+  useEffect(() => {
+    if (!catching) return;
+    let id = 0;
+    const slice = () => {
+      const r = stepGuild(latest.current, now());
+      if (r.state !== latest.current) commit(r.state);
+      if (r.done) { setCatching(false); return; }
+      id = window.requestAnimationFrame(slice);
+    };
+    id = window.requestAnimationFrame(slice);
+    return () => window.cancelAnimationFrame(id);
+  }, [catching, commit]);
+
   // The clock: settle every second (floors fought as their time comes); save every two seconds and when hidden.
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -96,9 +114,15 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
   const member = who ? g.roster.find(a => a.id === who) : null;
 
   const onFormation = (p: Party) => { setDraft(p); if (full(p)) commit(withFormation(latest.current, p)); };
+  // L-18 (H1's busyOf): heroes away on an Expedition are greyed in the formation and can't be sent.
+  const awayElsewhere = useCallback(() => Object.fromEntries(Object.entries(busyOf(kv, now())).filter(([, b]) => b.where !== 'guild')), []);
+  const elsewhere = useMemo(() => awayElsewhere(), [awayElsewhere, g.seq]); // eslint-disable-line react-hooks/exhaustive-deps
   const dispatchNow = () => {
     if (!full(draft)) { setSaid('Fill all four places in the formation first.'); return; }
-    const next = send(withFormation(latest.current, draft), dest, repeat, now());
+    const staged = withFormation(latest.current, draft), away = awayElsewhere();
+    const block = guildDispatchBlock(staged, away); // L-18: one place per hero
+    if (block) { setSaid(block); return; }
+    const next = send(staged, dest, repeat, now(), id => !!away[id]);
     if (next.sortie) { setNote(false); commit(next, `The party set out for ${destinationLabel(dest)}.`); } else setSaid('The party could not set out.');
   };
   const back = () => { beatSeen(kv, latest.current); setBeat(false); setDraft(partyOf(latest.current)); };
@@ -115,6 +139,7 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
       <button type="button" className="sh-link" data-modes onClick={() => { save(tickGuild(latest.current, now())); onHome(); }}>Town</button></header>
     <ModeIntroOnce mode="guild" storage={kv} />{/* S5: a short card on the mode's first entry only */}
     {note && <p className="sh-line sh-note" role="status" data-resume-note>Couldn't read your last Guild, so this one starts fresh.</p>}
+    {catching && <p className="sh-line" data-catching-up>Catching up on the floors fought while you were away…</p>}
 
     {beat && report && <ReturnBeat report={report} destination={dests.find(d => d.id === report.destination)} roster={roster}
       onAgain={() => { back(); const d = dests.find(x => x.id === report.destination); if (d) setDestId(d.id); }} onDone={back} />}
@@ -143,7 +168,8 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
 
     {!beat && !g.sortie && <>
       <section className="gs-block" aria-labelledby="gd-party-h"><h2 id="gd-party-h">Party</h2>
-        <PartyFormation roster={roster} party={draft} onChange={onFormation} />
+        <PartyFormation roster={roster} party={draft} onChange={onFormation} busy={elsewhere} />
+        {/* L-18: S2's formation greys a busy hero on the bench and in a place; the dispatch card says who is away. */}
         <div className="gs-who" role="group" aria-label="Tactics for">{[...draft.front, ...draft.back].filter((x): x is string => !!x).map(id =>
           <button key={id} type="button" className={`sh-toggle${who === id ? ' is-on' : ''}`} aria-pressed={who === id} data-tactics-for={id} onClick={() => setWho(w => (w === id ? null : id))}>{nameOf(id)}</button>)}</div>
         {member && <TacticsRules who={nameOf(member.id)} preset={PRESETS[member.plan.preset]?.name} presets={presetsFor(member.role)}
@@ -156,7 +182,7 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
       </section>
       <section className="gs-block" aria-labelledby="gd-dest-h"><h2 id="gd-dest-h">Where to</h2>
         <div className="gs-dests" role="group" aria-label="Destination">{dests.map(d => <button key={d.id} type="button" className={`sh-toggle${d.id === dest.id ? ' is-on' : ''}`} aria-pressed={d.id === dest.id} data-dest={d.id} onClick={() => setDestId(d.id)}>{destinationLabel(d)}</button>)}</div>
-        <DispatchCard destination={dest} party={draft} roster={roster} odds={odds} repeat={repeat} onRepeat={setRepeat} onDispatch={dispatchNow} />
+        <DispatchCard destination={dest} party={draft} roster={roster} odds={odds} repeat={repeat} onRepeat={setRepeat} onDispatch={dispatchNow} busy={elsewhere} />
       </section>
     </>}
     <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>

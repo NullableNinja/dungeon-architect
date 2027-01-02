@@ -7,6 +7,8 @@
 import { readFileSync, renameSync } from 'node:fs';
 // @ts-expect-error: Node built-in (as above).
 import { dirname, join, relative } from 'node:path';
+// @ts-expect-error: Node built-in (as above).
+import { execSync } from 'node:child_process';
 import { defineConfig, type Plugin } from 'vite';
 
 /**
@@ -52,7 +54,23 @@ const onlyShiftArt = (): Plugin => {
   };
 };
 
+/** The build's label for the review (the lead, M8): the commit it was built from, "+" when the tree had changes. */
+function buildId(): string {
+  try {
+    const sha = execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+    const dirty = execSync('git status --porcelain', { encoding: 'utf8' }).trim() !== '';
+    return sha + (dirty ? '+' : '');
+  } catch { return 'unknown'; }
+}
+
+// @ts-expect-error: Node global (as above).
+const env: Record<string, string | undefined> = typeof process !== 'undefined' ? process.env : {};
+/** The build's date (UTC), for the label. */
+const buildDate = (): string => env.SHIFT_BUILD_DATE || new Date().toISOString().slice(0, 10);
+
 export default defineConfig({
+  // SHIFT_BUILD_DATE overrides the date (UTC, YYYY-MM-DD) for a reproducible build.
+  define: { __SHIFT_BUILD__: JSON.stringify(buildId()), __SHIFT_BUILD_DATE__: JSON.stringify(buildDate()) },
   // Relative URLs: the bundle works from /shift/, /dungeon-architect/shift/ or any other folder, with no rebuild.
   base: './',
   plugins: [onlyShiftArt(), asIndex()],

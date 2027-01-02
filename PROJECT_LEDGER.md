@@ -17613,3 +17613,155 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-030 — M8 polish (5, 7): the Guild's away screen shows the party and the route's floors; the roster puts units first with Hire as its own tab
 - Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's triage. Away: four cards with sprite and HP, plus the floor strip (current and boss marked), fitting 320 px; roster tabs Roster · Hire · Blacksmith · Training with the live line on Hire. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-030.md).
 
+
+<!-- change: 20270101-claude-fh-s5-030 -->
+### 20270101-claude-fh-s5-030 — S5, M8: WelcomeBackCard for S7's Welcome slot (WelcomeProps; compact, Revenue short with the full in title), exported from src/world/ui
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-030.md).
+
+
+<!-- change: 20270101-claude-fh-s2-029 -->
+### 20270101-claude-fh-s2-029 — S2 (M4 Guild tactics): harmful statuses in the vocabulary (any, poison, burn, bleed, shock, freeze, with Ink Blot kept); the Balanced cleanse targets any afflicted ally; the preview reads them
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-029.md).
+
+
+<!-- change: 20270102-claude-fh-h1-039 -->
+### 20270102-claude-fh-h1-039 — L-18: District opens at any unit level 5 or the first grotto clear; one place per hero (`busyOf`, Guild dispatch refuses an Expedition traveler, trip-start reason); unique hiring titles; S7's role-only region labels, `visited`/`markVisited`, the Gate line
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's L-18 (with its addendum), K1's walk item 16, and S7's asks. On claude/v1-h1, with claude/fh-shift merged.
+- Changed: src/world/engine/content.ts and world.ts; new busy.ts. src/guild/engine/guild.ts (`busy`), src/roster/engine/recruit.ts, src/regions/engine/content.ts and regions.ts. New tests: src/world/engine/busy.test.ts and src/roster/engine/titles.test.ts; world.test.ts is extended. docs/107 and docs/108 are updated.
+- Evidence: tsc 0. vitest: 5172 passed, 1 failed (tests/v10-navigation, the live game, untouched; it passes alone, 22 of 22, with and without this change). [Work log](worklogs/claude/20270102-claude-fh-h1-039.md).
+
+
+
+<!-- change: 20270102-claude-fh-h1-040 -->
+### 20270102-claude-fh-h1-040 — Ledger fix: the duplicate fh-h1-034/035 blocks a merge kept, which fh-h1-039 was committed over (the guard's exit code was hidden by a pipe)
+- Date: 2027-01-02 UTC. Actor: Claude (H1). On claude/v1-h1.
+- Only PROJECT_LEDGER.md changed: the second, identical copy of each block is removed. [Work log](worklogs/claude/20270102-claude-fh-h1-040.md).
+
+
+
+<!-- change: 20270101-claude-fh-s5-031 -->
+### 20270101-claude-fh-s5-031 — S5, M8: one away contract (awayFromSaves → lines, presentational AwayCard; AwayOnce and da:away:1 dropped, S7 owns when); UnitCard gear on one line, no +0% training line
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-031.md).
+
+
+<!-- change: 20270102-claude-v1-town-120 -->
+### 20270102-claude-v1-town-120 — merge claude/fh-shift (7bfeb3f83: S5's welcome-back summary) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-120.md).
+
+
+<!-- change: 20270102-claude-v1-town-121 -->
+### 20270102-claude-v1-town-121 — World: S5's AwayCard on S5's lines in the map's Welcome-back slot
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's contract (the map's presence timing decides when; S5's `awayFromSaves`, `awayLines` and `AwayCard` give the content). `src/world/ui/**` only, plus this entry and the work log. No card when there's nothing to report. The Gate stays in the first screen with the card up at 320, 360 and 390.
+- Gates: tsc 0; `npm run build:shift` OK; capture `src/world/shots/welcome-awaycard-360x740.webp`. Vitest, corrected: the first full run had 1 failure, tests/v10-navigation.test.tsx "GO opens the Incident Report…" (the live v04 app, no file of mine). It passes 3/3 on its own, and a full rerun gives 428 files, 5166 passed, 0 failed. This entry first said "all green" before I'd read that run; corrected in -122. [Work log](worklogs/claude/20270102-claude-v1-town-121.md).
+
+
+<!-- change: 20270102-claude-v1-town-122 -->
+### 20270102-claude-v1-town-122 — correction to -121's gate line (a flaky live-app test; full rerun 5166 passed)
+- Date: 2027-01-02 UTC. Actor: Claude (S7). -121 claimed "vitest all green" before I'd read a run with 1 failure in tests/v10-navigation.test.tsx (the live v04 app, untouched). It passes 3/3 alone; the full rerun is 5166 passed / 0 failed. The -121 entry and work log are corrected. [Work log](worklogs/claude/20270102-claude-v1-town-122.md).
+
+
+<!-- change: 20270102-claude-fh-h1-041 -->
+### 20270102-claude-fh-h1-041 — A newer build's save is never overwritten (`guardedKV`, `newerSaves`, checked profile readers, all eight keys); cleanse targets any harmful status (S2's vocabulary); Welcome-back presence in da:world:1
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's rulings and nudge. On claude/v1-h1.
+- New: src/saves/guard.ts and guard.test.ts, src/guild/cleanse-vocab.test.ts. Changed: src/shift/engine/save.ts, src/expedition/engine/save.ts, src/guild/vocab.ts, engine/tactics.ts, engine/content.ts and views.ts, src/world/engine/world.ts and world.test.ts. S2's src/guild/ui/stub.ts and types.ts are taken by path from b035a6d62, and one line of S2's Guild.test.tsx is changed. docs/108 is updated.
+- Evidence: tsc 0; vitest 5191 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-041.md).
+
+
+
+<!-- change: 20270102-claude-v1-q2-126 -->
+### 20270102-claude-v1-q2-126 — Q2: merge claude/fh-shift f477d417f (H1's L-18 unlock); firstHour.sim asks the real `unlocksOf`; both paths open the District at 60 min, no dry stretch
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The merge keeps both sides of the ledger.
+- `tools/sim/firstHour.sim.ts` builds `WorldFacts` from the sim's state and takes the Guild and District unlocks from src/world's `unlocksOf`. The copied rule and the trial switch are gone.
+- Results, 30 seeds:
+  - P1: Guild at 30 min, District at 60 (45–75);
+  - P2: Guild at 30, District at 60 (45–60);
+  - 0 of 30 seeds on either path go more than 15 min with nothing new.
+- FIRST_HOUR.md updated.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-126.md).
+
+
+<!-- change: 20270102-claude-v1-town-123 -->
+### 20270102-claude-v1-town-123 — merge claude/fh-shift (4612a8ed7: S5's WelcomeBackCard) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-123.md).
+
+
+<!-- change: 20270102-claude-v1-town-124 -->
+### 20270102-claude-v1-town-124 — World: S5's WelcomeBackCard as the map's default Welcome-back card
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's request. `src/world/ui/**` only, plus this entry and the work log. The card reads its own lines through the map's store; the map keeps only the timing, so S5's coming `awayFromSaves` change needs nothing here. The Gate stays in the first screen with the card up (333/640 at 320, 360/740 at 360).
+- Gates: tsc 0; vitest 428 files, 5168 passed, 0 failed; `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-124.md).
+
+
+<!-- change: 20270102-claude-fh-k1-031 -->
+### 20270102-claude-fh-k1-031 — M8: the Guild catches up a long absence a slice per frame (H1's settleSome, 20 floors); an empty action slot takes no room
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's items 1 and 3. `stepGuild`/`tickGuild` fight at most 20 floors per call; GuildApp loops the slices across frames with a catching-up line; slices end where one settle does (unit test); `.sh-slot:empty` has no min-height, which closes the road's leftover gap. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-031.md).
+
+
+<!-- change: 20270101-claude-fh-s2-030 -->
+### 20270101-claude-fh-s2-030 — S2 (M8, L-18): a busy hero already in a party place is greyed there with the same "On an Expedition" line; DispatchCard takes `busy` and won't send a party with someone away
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-030.md).
+
+
+<!-- change: 20270102-claude-v1-town-125 -->
+### 20270102-claude-v1-town-125 — merge claude/fh-shift (H1's visited, Gate line, role-only region labels) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). tsc 0; src/world, src/regions and src/away pass. [Work log](worklogs/claude/20270102-claude-v1-town-125.md).
+
+
+<!-- change: 20270102-claude-v1-town-126 -->
+### 20270102-claude-v1-town-126 — World: visits kept in da:world:1 (the older key migrated once and removed); the Gate's not-cleared line from placesOf only
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's and H1's messages. `src/world/ui/**` only, plus this entry and the work log. My `withFacts` override is removed, so the line is shown once. `markVisited` writes the world save. Presence moves into da:world:1 when H1's b12e9c999 is on fh-shift.
+- Gates: tsc 0; vitest 430 files, 5182 passed, 0 failed; `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-126.md).
+
+<!-- change: 20270102-claude-v1-town-127 -->
+### 20270102-claude-v1-town-127 — merge claude/fh-shift (the lead's awayFromSaves edit on -121, S5's f3c6b4c6) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). The world UI conflicts were resolved to my side: -124 and -126 already replace -121's awayFromSaves call with S5's WelcomeBackCard. Ledger union. tsc 0; vitest 5181 passed / 0 failed; `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-127.md).
+
+
+<!-- change: 20270102-claude-fh-k1-032 -->
+### 20270102-claude-fh-k1-032 — L-18 wired: busy heroes shown away in Expedition prep and the Guild formation; trips and sorties refused with the engine's reasons
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's L-18 over H1's busyOf, tripStartBlock and guildDispatchBlock and S2's `busy` prop. Prep shows "On a Guild sortie · back in N min" with Set out disabled; the Guild names a member away on an Expedition and refuses Send; new `busy.shift.mjs`. e2e 104/104. [Work log](worklogs/claude/20270102-claude-fh-k1-032.md).
+
+
+<!-- change: 20270102-claude-v1-town-128 -->
+### 20270102-claude-v1-town-128 — merge claude/fh-shift (H1's presence in da:world:1) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). WorldMap.tsx conflict resolved to my -126 side; ledger union. tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-128.md).
+
+
+<!-- change: 20270102-claude-v1-town-129 -->
+### 20270102-claude-v1-town-129 — World: presence in da:world:1 via H1's functions (the old key migrated once); world-save writes always re-read first
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's single-commit request. `src/world/ui/**` only, plus this entry and the work log. With -126 (visits, the Gate line), the map now writes only da:world:1. No write can put back a stale copy (the page listener writes while a mode is open).
+- Gates: tsc 0; vitest 432 files, 5204 passed, 0 failed; `npm run build:shift` OK; the built /shift/ opens on the map. [Work log](worklogs/claude/20270102-claude-v1-town-129.md).
+
+
+<!-- change: 20270102-claude-fh-k1-033 -->
+### 20270102-claude-fh-k1-033 — Newer-build saves: the shell's one store behind H1's guardedKV; a mode on a newer save (or newer shared roster) opens read-only with NEWER_SAVE_MESSAGE
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's ruling over H1's src/saves/guard.ts. `src/shift/ui/kv.ts` replaces each mode's own localStorage; Root maps modes to the saves they write and opens a read-only screen with Town; new `newer.shift.mjs`; resume.shift's newer-save case follows the ruling. e2e 116/116. [Work log](worklogs/claude/20270102-claude-fh-k1-033.md).
+
+
+<!-- change: 20270102-claude-fh-h1-042 -->
+### 20270102-claude-fh-h1-042 — The map says "Saved by a newer version · update to keep playing" for a place whose save is from a newer build (from `newerSaves`; the place stays open, and the mode opens read-only)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's answer to K1. On claude/v1-h1, with claude/fh-shift merged (identical duplicate 036–038 ledger blocks removed).
+- Changed: src/world/engine/world.ts and world.test.ts, src/saves/guard.ts and guard.test.ts. One line of S7's src/world/ui/WorldMap.test.tsx: its "corrupt" sample is now junk, not a newer version.
+- Evidence: tsc 0; vitest 5212 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-042.md).
+
+
+
+<!-- change: 20270102-claude-fh-k1-034 -->
+### 20270102-claude-fh-k1-034 — L-18 on S2's updated formation: busy passed to DispatchCard; the shell's stand-in line for a placed busy hero removed
+- Date: 2027-01-02 UTC. Actor: Claude (K1). DispatchCard disables Send with "Knight is away · swap them out"; the formation greys the placed hero; the shell and engine checks stay as a backstop; busy.shift updated. e2e 116/116. [Work log](worklogs/claude/20270102-claude-fh-k1-034.md).
+
+
+<!-- change: 20270102-claude-fh-k1-035 -->
+### 20270102-claude-fh-k1-035 — Release build prep: "Foldhaven preview · build <short sha>" in the map footer, set at build time; /shift/ isolation unchanged
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's release ask. `__SHIFT_BUILD__` from git in vite.shift.config.ts ("+" for a dirty tree); `src/shift/ui/build.ts`; docs/101 gains the label note; town.shift checks it. e2e 116/116. No deploy. [Work log](worklogs/claude/20270102-claude-fh-k1-035.md).
+
+
+<!-- change: 20270102-claude-fh-k1-036 -->
+### 20270102-claude-fh-k1-036 — Release build checklist: dated build label, size report with a 16 MB flag, art-list and no-404 checks at four widths, the capture walk for the review
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's release checklist. The label gains the build date; `size-report.mjs` plus a 16 MB guard; pages.shift checks every art-list file is emitted; `release.shift.mjs` walks every screen with no failed request, page error or axe issue, and captures at 2× with RELEASE_SHOTS. e2e 124 passed. No deploy. [Work log](worklogs/claude/20270102-claude-fh-k1-036.md).
+
+
+<!-- change: 20270102-claude-fh-k1-037 -->
+### 20270102-claude-fh-k1-037 — Release evidence at fc3393e36 and the 390×844 review capture (16 screens, 2×)
+- Date: 2027-01-02 UTC. Actor: Claude (K1). Clean build "Foldhaven preview · build fc3393e36 · 2027-01-02": 11.20 MB of a 16 MB flag; live build 0 four-mode keys; full vitest 5204 passed, 0 failed; shift e2e 124 passed. Screens in worklogs/claude/20270102-claude-fh-k1-037/. No deploy, no version bump. [Work log](worklogs/claude/20270102-claude-fh-k1-037.md).
+

@@ -11,6 +11,10 @@ export type Condition =
   | { t: 'always' }
   | { t: 'defenseClears'; n: number } | { t: 'defenseThreat'; n: number }
   | { t: 'heroLevel'; n: number }
+  /** L-18: any unit on the roster, a hero or a monster. */
+  | { t: 'unitLevel'; n: number }
+  /** L-18: the Guild has cleared this route once. */
+  | { t: 'guildCleared'; route: string }
   | { t: 'tripClears'; n: number } | { t: 'tripBestDay'; n: number }
   | { t: 'guildSorties'; n: number } | { t: 'guildDeepest'; n: number }
   | { t: 'enterpriseOpen'; n: number } | { t: 'enterpriseRestarts'; n: number }
@@ -32,7 +36,8 @@ export const UNLOCKS: Record<PlaceId, { when: Condition; why: string }> = {
   road: { when: { t: 'always' }, why: '' },
   forge: { when: { t: 'always' }, why: '' },
   guild: { when: { t: 'defenseClears', n: 1 }, why: 'Opens after your first Defense clear.' },
-  district: { when: { t: 'heroLevel', n: 5 }, why: 'Opens when a hero reaches level 5.' },
+  // L-18 (the lead, 2 January, with its addendum): any unit at level 5, or the Guild's first grotto clear.
+  district: { when: { t: 'any', of: [{ t: 'unitLevel', n: 5 }, { t: 'guildCleared', route: 'mushroom_grotto' }] }, why: 'Opens when any unit reaches level 5 or the Guild first clears the grotto.' },
 };
 
 /** DA-056: a beat gives a reason to care about a person, place or problem; it never gates a mode or spends a turn. */

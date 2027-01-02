@@ -16,18 +16,23 @@ import { ENTERPRISE_KEY, readEnterprise } from '../../enterprise/engine/save';
 import { formatRevenue } from '../../enterprise/sim/economy';
 import { ROSTER_KEY, readRoster } from '../../roster/engine/save';
 import { PLACES, THREADS, UNLOCKS, type Condition, type PlaceId, type WorldMode } from './content';
+import { newerSaves } from '../../saves/guard';
 
 export interface Reader { getItem(k: string): string | null }
 export interface WorldFacts {
   defense: { exists: boolean; clears: number; threat: number; inProgress: { lap: number; laps: number } | null };
   expedition: { exists: boolean; trips: number; clears: number; bestDay: number; inProgress: { day: number; days: number } | null };
-  guild: { exists: boolean; sorties: number; endlessBest: number; /** `backAt`: the planned return (shown); `homeAt`: the projected actual return (the party is home once it has passed). */
+  guild: { exists: boolean; sorties: number; endlessBest: number; /** L-18: regional routes cleared at least once (ids); optional for facts built by hand. */ cleared?: string[]; grottoCleared?: boolean; /** `backAt`: the planned return (shown); `homeAt`: the projected actual return (the party is home once it has passed). */
     away: { floor: number; backAt?: number; homeAt?: number } | null; returned: boolean };
   enterprise: { exists: boolean; open: number; restarts: number; revenue: number };
-  roster: { exists: boolean; heroLevel: number; heroes: number; monsters: number };
+  roster: { exists: boolean; heroLevel: number; /** L-18: the highest level of any unit, hero or monster (optional for facts built by hand: the hero level). */ unitLevel?: number; heroes: number; monsters: number };
+  /** Places whose save is from a newer build (the lead: a fact on the map; the mode opens read-only). */
+  newer?: PlaceId[];
   /** The game time the facts were read at, when the shell gave one (for "back in N min"). */
   now?: number;
 }
+/** Each place's saves (a newer build's save in any of them marks the place). */
+const PLACE_KEYS: Record<PlaceId, string[]> = { gate: [SHIFT_KEY, PROFILE_KEY], road: [TRIP_KEY, EXPEDITION_PROFILE_KEY], guild: [GUILD_KEY], district: [ENTERPRISE_KEY], forge: [ROSTER_KEY] };
 const safe = <T>(f: () => T): T | null => { try { return f() ?? null; } catch { return null; } };
 
 function guildAway(g: GuildState, opts: { now?: number; guildPort?: GuildCombatPort }): NonNullable<WorldFacts['guild']['away']> {
@@ -47,15 +52,20 @@ export function readFacts(kv: Reader, opts: { now?: number; guildPort?: GuildCom
       inProgress: shift && shift.phase.t !== 'report' ? { lap: Math.min(shift.lap + 1, BOARDS[shift.boardId]?.laps ?? 5), laps: BOARDS[shift.boardId]?.laps ?? 5 } : null },
     expedition: { exists: !!(trip || eprof), trips: eprof?.trips ?? 0, clears: eprof?.clears ?? 0, bestDay: eprof?.bestDay ?? 0,
       inProgress: trip && trip.phase.t !== 'report' ? { day: Math.max(1, trip.day), days: trip.days } : null },
-    guild: { exists: !!guild, sorties: guild?.sorties ?? 0, endlessBest: guild?.records.endlessBest ?? 0, returned: !!guild?.lastReport && !guild.sortie,
+    guild: { exists: !!guild, sorties: guild?.sorties ?? 0, endlessBest: guild?.records.endlessBest ?? 0,
+      cleared: (guild?.records.firstClears ?? []).filter(c => c.endsWith(':clear')).map(c => c.slice(0, -':clear'.length)), grottoCleared: !!guild?.records.firstClears.includes('mushroom_grotto:clear'), returned: !!guild?.lastReport && !guild.sortie,
       away: guild?.sortie ? guildAway(guild, opts) : null },
     enterprise: { exists: !!ent, open: ent ? Object.values(ent.econ.ops).filter(o => o.level > 0).length : 0, restarts: ent?.econ.restarts ?? 0, revenue: ent?.econ.cash ?? 0 },
-    roster: { exists: !!roster, heroLevel: roster ? Math.max(1, ...roster.heroes.map(h => h.level)) : 1, heroes: roster?.heroes.length ?? 0, monsters: roster?.monsters.length ?? 0 },
+    roster: { exists: !!roster, heroLevel: roster ? Math.max(1, ...roster.heroes.map(h => h.level)) : 1, unitLevel: roster ? Math.max(1, ...roster.heroes.map(h => h.level), ...roster.monsters.map(m => m.level)) : 1, heroes: roster?.heroes.length ?? 0, monsters: roster?.monsters.length ?? 0 },
     ...(opts.now !== undefined ? { now: opts.now } : {}),
+    ...(() => { const keys = safe(() => newerSaves(kv)) ?? [], newer = PLACES.map(p => p.id).filter(id => PLACE_KEYS[id].some(k => keys.includes(k))); return newer.length ? { newer } : {}; })(),
   };
 }
 
-export interface WorldState { v: 1; seen: string[] }
+/** `visited`: places the player has opened at least once (the map's "New" until then; absent in older saves). */
+/** `presence` (S7's Welcome-back rule, moved here from da:world:presence:1): when the game last went away (hidden or
+ *  closed) and which of those leavings has been welcomed (ms; absent until the first). */
+export interface WorldState { v: 1; seen: string[]; visited?: PlaceId[]; presence?: { left: number | null; welcomed: number | null } }
 export const WORLD_KEY = 'da:world:1';
 export const newWorld = (): WorldState => ({ v: 1, seen: [] });
 
@@ -65,6 +75,8 @@ export function holds(c: Condition, f: WorldFacts, w: WorldState = newWorld()): 
     case 'defenseClears': return f.defense.clears >= c.n;
     case 'defenseThreat': return f.defense.threat >= c.n;
     case 'heroLevel': return f.roster.heroLevel >= c.n;
+    case 'unitLevel': return (f.roster.unitLevel ?? f.roster.heroLevel) >= c.n;
+    case 'guildCleared': return (f.guild.cleared ?? []).includes(c.route);
     case 'tripClears': return f.expedition.clears >= c.n;
     case 'tripBestDay': return f.expedition.bestDay >= c.n;
     case 'guildSorties': return f.guild.sorties >= c.n;
@@ -77,24 +89,30 @@ export function holds(c: Condition, f: WorldFacts, w: WorldState = newWorld()): 
   }
 }
 
-const MODE_OF: Record<PlaceId, Exclude<keyof WorldFacts, 'now'>> = { gate: 'defense', road: 'expedition', district: 'enterprise', guild: 'guild', forge: 'roster' };
-/** Each place: open, or locked with the reason. A place whose mode already has a save is always open. */
+const MODE_OF: Record<PlaceId, Exclude<keyof WorldFacts, 'now' | 'newer'>> = { gate: 'defense', road: 'expedition', district: 'enterprise', guild: 'guild', forge: 'roster' };
+/** Each place: open, or locked with the reason. A place whose mode already has a save (a newer build's too) is always open. */
 export function unlocksOf(f: WorldFacts): Record<PlaceId, { open: boolean; why?: string }> {
   const out = {} as Record<PlaceId, { open: boolean; why?: string }>;
   for (const p of PLACES) {
-    const u = UNLOCKS[p.id], open = f[MODE_OF[p.id]].exists || holds(u.when, f);
+    const u = UNLOCKS[p.id], open = f[MODE_OF[p.id]].exists || !!f.newer?.includes(p.id) || holds(u.when, f);
     out[p.id] = open ? { open } : { open, why: u.why };
   }
   return out;
 }
 
 /** S7's place state (src/world/ui/places.ts), plus `locked` (the reason) when a place isn't open yet. */
+/** The lead's line for a place whose save is from a newer build. */
+export const NEWER_LINE = 'Saved by a newer version · update to keep playing';
 export interface PlaceState { id: PlaceId; mode: WorldMode; name: string; line: string; busy: boolean; flag?: string; locked?: string }
 export function placesOf(f: WorldFacts, u = unlocksOf(f)): PlaceState[] {
   return PLACES.map(p => {
     const s: PlaceState = { id: p.id, mode: p.mode, name: p.name, line: p.idle, busy: false, ...(u[p.id].open ? {} : { locked: u[p.id].why! }) };
+    if (f.newer?.includes(p.id)) return { ...s, line: NEWER_LINE };
     switch (p.id) {
-      case 'gate': return f.defense.inProgress ? { ...s, busy: true, line: `Shift in progress · lap ${f.defense.inProgress.lap} of ${f.defense.inProgress.laps}` } : s;
+      case 'gate':
+        if (f.defense.inProgress) return { ...s, busy: true, line: `Shift in progress · lap ${f.defense.inProgress.lap} of ${f.defense.inProgress.laps}` };
+        // S7's line after a lost first shift: what a clear opens (while the Guild is still locked).
+        return f.defense.exists && f.defense.clears === 0 && !u.guild.open ? { ...s, line: 'Not cleared yet · a clear opens the Guild Hall' } : s;
       case 'road': return f.expedition.inProgress ? { ...s, busy: true, line: `Trip in progress · day ${f.expedition.inProgress.day} of ${f.expedition.inProgress.days}` } : s;
       case 'district': return f.enterprise.exists ? { ...s, busy: f.enterprise.open > 0, line: `Revenue ${formatRevenue(f.enterprise.revenue)} · ${f.enterprise.open} business${f.enterprise.open === 1 ? '' : 'es'} open` } : s;
       case 'guild': {
@@ -135,6 +153,24 @@ export function markJournalRead(w: WorldState, f: WorldFacts): WorldState {
   return open.length ? { ...w, seen: [...w.seen, ...open] } : w;
 }
 
+/** The player opened a place (S7's "New" badge clears). */
+export const markVisited = (w: WorldState, id: PlaceId): WorldState => (w.visited?.includes(id) ? w : { ...w, visited: [...(w.visited ?? []), id] });
+
+/** S7's rule: a welcome is due after this long away, once per return. */
+export const WELCOME_AFTER_MS = 60 * 60 * 1000;
+const presenceOf = (w: WorldState) => w.presence ?? { left: null, welcomed: null };
+/** The game went away at `now` (hidden or closed). */
+export const markLeft = (w: WorldState, now: number): WorldState => ({ ...w, presence: { ...presenceOf(w), left: now } });
+/** This return was welcomed (the card showed): not again until the game next goes away. */
+export const markWelcomed = (w: WorldState): WorldState => { const p = presenceOf(w); return p.left === null ? w : { ...w, presence: { ...p, welcomed: p.left } }; };
+/** How long the player was away, when a welcome is due; null otherwise (never left, under an hour, or already welcomed). */
+export function welcomeDue(w: WorldState, now: number): number | null {
+  const p = presenceOf(w);
+  if (p.left === null || p.welcomed === p.left) return null;
+  const away = now - p.left;
+  return away >= WELCOME_AFTER_MS ? away : null;
+}
+
 export const serializeWorld = (w: WorldState): string => JSON.stringify(w);
 export function readWorld(text: string | null | undefined): { state: WorldState | null; failure?: 'empty' | 'corrupt' | 'version' | 'shape' } {
   if (!text) return { state: null, failure: 'empty' };
@@ -143,5 +179,12 @@ export function readWorld(text: string | null | undefined): { state: WorldState 
   if (!o || typeof o !== 'object') return { state: null, failure: 'corrupt' };
   const x = o as Record<string, unknown>;
   if (x.v !== 1) return { state: null, failure: 'version' };
-  return Array.isArray(x.seen) && x.seen.every(s => typeof s === 'string') ? { state: { v: 1, seen: x.seen as string[] } } : { state: null, failure: 'shape' };
+  if (!Array.isArray(x.seen) || !x.seen.every(s => typeof s === 'string')) return { state: null, failure: 'shape' };
+  if (x.visited !== undefined && !Array.isArray(x.visited)) return { state: null, failure: 'shape' };
+  const stamp = (v: unknown) => v === null || (typeof v === 'number' && Number.isFinite(v));
+  const pr = x.presence as Record<string, unknown> | undefined;
+  if (pr !== undefined && (!pr || typeof pr !== 'object' || Array.isArray(pr) || !stamp(pr.left) || !stamp(pr.welcomed))) return { state: null, failure: 'shape' };
+  const places = PLACES.map(p => p.id) as string[];
+  const visited = Array.isArray(x.visited) ? [...new Set(x.visited.filter((v): v is PlaceId => typeof v === 'string' && places.includes(v)))] : undefined;
+  return { state: { v: 1, seen: x.seen as string[], ...(visited ? { visited } : {}), ...(pr ? { presence: { left: pr.left as number | null, welcomed: pr.welcomed as number | null } } : {}) } };
 }

@@ -29,7 +29,7 @@ export const rulesOf = (vs: TacticRule[]): Rule[] => vs.map(toRule).filter((r): 
 function sampleContext(f: SampleFight): TacticsContext {
   const allies: Unit[] = [{ id: 'self', hpPct: f.selfPct, statuses: [] }];
   if (f.allyDown) allies.push({ id: 'down', hpPct: 0, down: true, statuses: [] });
-  allies.push({ id: 'low', hpPct: f.lowestAllyPct, statuses: f.allyInk ? ['ink_blot'] : [] });
+  allies.push({ id: 'low', hpPct: f.lowestAllyPct, statuses: [...new Set([...(f.allyInk ? ['ink_blot'] : []), ...(f.allyStatuses ?? [])])] });
   for (let k = f.lowestAllyPct < 60 ? 1 : 0; k < f.alliesBelow60; k++) allies.push({ id: `hurt${k}`, hpPct: 55, statuses: [] });
   const enemies: Unit[] = [{ id: 'weak', hpPct: f.weakestFoePct, statuses: [] }];
   if (f.boss) enemies.push({ id: 'boss', hpPct: 100, boss: true, statuses: [] });

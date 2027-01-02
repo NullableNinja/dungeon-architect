@@ -28,6 +28,7 @@ html, body { margin: 0; background: var(--sh-bg); color: var(--sh-card); font: 1
 .sh-crewstrip li.is-down .sh-hp > i { background: #6b6478; }
 .sh-hp { display: block; height: 6px; border-radius: 3px; background: #4a4356; overflow: hidden; } .sh-hp > i { display: block; height: 100%; background: #6cc28a; }
 .sh-slot { display: grid; gap: 8px; min-height: 44px; /* M8: one line (was 120px: an empty band above the controls) */ align-content: start; scroll-margin-bottom: calc(var(--sh-tap) + 24px); }
+.sh-slot:empty { min-height: 0; } /* M8: nothing to say (a ready day): no blank band above the controls */
 
 .sh-choice h2, .sh-battle h2 { margin: 0 0 6px; font-size: 18px; }
 .sh-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -60,3 +61,5 @@ html, body { margin: 0; background: var(--sh-bg); color: var(--sh-card); font: 1
 .ex-menu .sh-toggle { width: 100%; }
 .sh-top .ex-menu-btn { min-width: var(--sh-tap); min-height: 44px; border: 0; border-radius: 10px; background: #3a3445; color: var(--sh-card); font: 800 20px/1 system-ui, sans-serif; cursor: pointer; }
 .sh-top .ex-menu-btn[aria-expanded="true"] { background: var(--sh-gold); color: var(--sh-ink); }
+/* M8: the release label under the map. */
+.sh-build { max-width: 480px; margin: 0 auto; padding: 12px 10px calc(16px + env(safe-area-inset-bottom)); color: #bdb3c6; font: 500 13px/1.4 system-ui, sans-serif; text-align: center; }

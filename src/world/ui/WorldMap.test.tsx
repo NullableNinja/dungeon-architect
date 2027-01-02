@@ -21,7 +21,8 @@ import { WorldMap, worldArtUrls } from './WorldMap';
 import { stubJournal } from './threads';
 import { UNLOCKS } from '../engine/content';
 import { WORLD_KEY, readWorld } from '../engine/world';
-import { MAP_ORDER, World, drawOrder, freshPlaces } from './WorldMap';
+import { LEGACY_VISITED_KEY, MAP_ORDER, World, drawOrder, freshPlaces } from './WorldMap';
+import { markLeft } from './presence';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const memory = (): KV & { map: Map<string, string> } => { const map = new Map<string, string>(); return { map, getItem: k => map.get(k) ?? null, setItem: (k, v) => void map.set(k, v), removeItem: k => void map.delete(k) }; };
@@ -55,7 +56,7 @@ describe('the places read each mode save without changing it', () => {
 
   it('a corrupt save reads as the resting line, never an error', () => {
     const kv = memory();
-    kv.setItem(GUILD_KEY, '{not json'); kv.setItem(ROSTER_KEY, '{"v":9}');
+    kv.setItem(GUILD_KEY, '{not json'); kv.setItem(ROSTER_KEY, '{"v":"x"}'); // junk (a numeric newer v is a newer build's save: fh-h1-042)
     const by = Object.fromEntries(readPlaces(kv).map(p => [p.id, p]));
     expect(by.guild!.line).toBe('Party at the hall');
     expect(by.forge!.line).toBe('Roster and gear');
@@ -192,5 +193,33 @@ describe('the map', () => {
     expect(gate).toContain('Not cleared yet · a clear opens the Guild Hall');
     expect(gate).not.toMatch(/try again|→|›/i);
     expect(el.querySelector('[data-wallet]')).not.toBeNull();
+  });
+
+  it('visits live in the world save: an older map\'s key is folded in once and removed; a new visit is written there', () => {
+    const kv = memory();
+    kv.setItem(LEGACY_VISITED_KEY, JSON.stringify(['guild', 'nowhere']));
+    const opened: string[] = [];
+    const el = render(<World kv={kv} open={{ defense: () => opened.push('defense'), expedition: () => {} }} />);
+    expect(kv.getItem(LEGACY_VISITED_KEY)).toBeNull();
+    expect(readWorld(kv.getItem(WORLD_KEY)).state!.visited).toEqual(['guild']);
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-place="gate"]')!.click());
+    expect(opened).toEqual(['defense']);
+    expect(readWorld(kv.getItem(WORLD_KEY)).state!.visited).toEqual(['guild', 'gate']);
+  });
+
+  it('the Gate\'s not-cleared line comes from the engine, once', () => {
+    const kv = memory(); saveProfile(kv, newProfile());
+    const gate = render(<World kv={kv} open={{ defense: () => {} }} />).querySelector('[data-place="gate"]')!.textContent!;
+    expect(gate.split('Not cleared yet').length).toBe(2);
+  });
+
+  it('a visit written after the page went away keeps the presence record (the map re-reads the world save)', () => {
+    const kv = memory();
+    const el = render(<World kv={kv} open={{ defense: () => {} }} />);
+    markLeft(kv, 777); // the page listener writes while the map's view is already loaded
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-place="gate"]')!.click());
+    const w = readWorld(kv.getItem(WORLD_KEY)).state!;
+    expect(w.visited).toEqual(['gate']);
+    expect(w.presence!.left).toBe(777);
   });
 });
