@@ -12,7 +12,7 @@ export function JournalButton({ onOpen, btnRef, fresh = 0 }: { onOpen: () => voi
   const icon = journalIcon();
   return <button type="button" className="wm-journal-btn" data-journal-open onClick={onOpen} ref={btnRef}>
     {icon ? <img src={icon} alt="" draggable={false} /> : <i className="wm-book" aria-hidden="true" />}
-    <span>Journal</span>
+    <span className="wm-jt">Journal</span>
     {fresh > 0 && <>{" "}<span className="wm-journal-new" data-journal-new>{fresh} new</span></>}
   </button>;
 }

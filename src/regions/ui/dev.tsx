@@ -1,5 +1,5 @@
 // Dev-only harness for the M7 region screen (not a build input), on the stand-in region (./stub) until H1's src/regions
-// engine lands. `?cash=<Revenue>` sets the wallet (e.g. 6e8 for a short wallet); `?open=1` opens Boiler Yard's quote.
+// engine lands. `?cash=<Revenue>` sets the wallet (e.g. 6e8 for a short wallet); `?open=1` opens the fourth district's quote.
 // `?embedded=1`: the tab variant under a stand-in host header and live line (as K1's District screen hosts it).
 // `?live=1`: RegionsLive on H1's engine, with a company strong enough to have overtaken the first rival.
 import { StrictMode, useState } from 'react';

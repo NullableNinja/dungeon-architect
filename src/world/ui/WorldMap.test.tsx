@@ -5,7 +5,7 @@ import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { KV } from '../../shift/ui/store';
-import { saveShift, startShift } from '../../shift/ui/store';
+import { saveProfile, saveShift, startShift } from '../../shift/ui/store';
 import { newProfile } from '../../shift/engine/save';
 import { crewFor } from '../../shift/ui/roster';
 import { saveTrip, startTrip } from '../../shift/ui/expedition/store';
@@ -21,7 +21,7 @@ import { WorldMap, worldArtUrls } from './WorldMap';
 import { stubJournal } from './threads';
 import { UNLOCKS } from '../engine/content';
 import { WORLD_KEY, readWorld } from '../engine/world';
-import { World, drawOrder } from './WorldMap';
+import { MAP_ORDER, World, drawOrder, freshPlaces } from './WorldMap';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const memory = (): KV & { map: Map<string, string> } => { const map = new Map<string, string>(); return { map, getItem: k => map.get(k) ?? null, setItem: (k, v) => void map.set(k, v), removeItem: k => void map.delete(k) }; };
@@ -70,7 +70,7 @@ describe('the map', () => {
   it('shows one button per place with its name and state, and no GO button or recommendation anywhere', () => {
     const el = render(<WorldMap places={stubPlaces()} open={{ defense: () => {}, expedition: () => {}, enterprise: () => {}, guild: () => {}, roster: () => {} }} />);
     const buttons = [...el.querySelectorAll<HTMLButtonElement>('button[data-place]')];
-    expect(buttons.map(b => b.dataset.place)).toEqual(PLACES.map(p => p.id));
+    expect(buttons.map(b => b.dataset.place)).toEqual([...MAP_ORDER]); // the fixed map order
     expect(buttons.find(b => b.dataset.place === 'gate')!.textContent).toContain('Shift in progress · lap 3 of 5');
     expect(el.textContent).not.toMatch(/\bGO\b|recommend|next up|suggest/i);
     expect(el.querySelector('.k-gobar, [data-recommended]')).toBeNull();
@@ -156,12 +156,41 @@ describe('the map', () => {
     expect(readWorld(kv.getItem(WORLD_KEY)).state!.seen).toEqual(seen); // once
   });
 
-  it('draws open places first and locked ones after (the Gate on a new town\'s first screen); sides alternate', () => {
-    const all = { defense: () => {}, expedition: () => {}, enterprise: () => {}, guild: () => {}, roster: () => {} };
-    expect(drawOrder(stubPlaces('early'), all).map(p => p.id)).toEqual(['forge', 'road', 'gate', 'guild', 'district']);
-    expect(drawOrder(stubPlaces('busy'), all).map(p => p.id)).toEqual(PLACES.map(p => p.id)); // nothing locked: the engine's order
-    expect(drawOrder(stubPlaces('busy'), { defense: () => {} }).map(p => p.id)).toEqual(['gate', 'guild', 'district', 'forge', 'road']);
-    const el = render(<WorldMap places={stubPlaces('early')} open={all} />);
+  it('a fixed map order, Gate first, whatever is locked (players learn where things are); sides alternate', () => {
+    const fixed = ['gate', 'road', 'forge', 'guild', 'district'];
+    expect(drawOrder(stubPlaces('early')).map(p => p.id)).toEqual(fixed);
+    expect(drawOrder(stubPlaces('busy')).map(p => p.id)).toEqual(fixed);
+    const el = render(<WorldMap places={stubPlaces('early')} open={{ defense: () => {} }} />);
+    expect([...el.querySelectorAll('[data-place]')].map(b => (b as HTMLElement).dataset.place)).toEqual(fixed);
     expect([...el.querySelectorAll('.wm-place')].map(li => li.classList.contains('is-left') ? 'L' : 'R').join('')).toBe('LRLRL');
+  });
+
+  it('"New" on a place that opened during play until the first visit; never on one open from the start', () => {
+    expect(freshPlaces(stubPlaces('early'), [])).toEqual([]); // the Guild and the district are still locked
+    expect(freshPlaces(stubPlaces('busy'), [])).toEqual(['guild', 'district']);
+    expect(freshPlaces(stubPlaces('busy'), ['guild'])).toEqual(['district']);
+    const visits: string[] = [], opened: string[] = [];
+    const el = render(<WorldMap places={stubPlaces('busy')} open={{ guild: () => opened.push('guild') }} fresh={['guild']} onVisit={id => visits.push(id)} />);
+    expect(el.querySelector('[data-place="guild"] [data-new-place]')!.textContent).toBe('New');
+    expect(el.querySelectorAll('[data-new-place]')).toHaveLength(1);
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-place="guild"]')!.click());
+    expect(visits).toEqual(['guild']); expect(opened).toEqual(['guild']);
+  });
+
+  it('the wallet in the header, as Gold; none when the host gives none', () => {
+    const el = render(<WorldMap places={stubPlaces()} open={{}} gold={12345.6} />);
+    expect(el.querySelector('[data-wallet]')!.textContent).toBe('12,345 Gold');
+    reactAct(() => root?.unmount()); host?.remove();
+    expect(render(<WorldMap places={stubPlaces()} open={{}} />).querySelector('[data-wallet]')).toBeNull();
+  });
+
+  it('after a Defense shift without a clear, the Gate says so and what a clear opens (a fact: no arrow, no try again)', () => {
+    const kv = memory();
+    saveProfile(kv, newProfile()); // a shift was played to its end: a profile, no clear, nothing in progress
+    const el = render(<World kv={kv} open={{ defense: () => {} }} />);
+    const gate = el.querySelector('[data-place="gate"]')!.textContent!;
+    expect(gate).toContain('Not cleared yet · a clear opens the Guild Hall');
+    expect(gate).not.toMatch(/try again|→|›/i);
+    expect(el.querySelector('[data-wallet]')).not.toBeNull();
   });
 });

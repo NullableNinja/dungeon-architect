@@ -38,18 +38,28 @@ describe('the region screen', () => {
 
   it('shows every amount through formatRevenue, never Gold', () => {
     const { el } = screen();
-    expect(el.querySelector('[data-district="furnace"]')!.textContent).toContain(`Worth ${formatRevenue(41e9)}`);
-    expect(el.querySelector('[data-ladder="foundry"]')!.textContent).toContain(`${formatRevenue(9.8e6)}/s`);
+    expect(el.querySelector('[data-district="lens"]')!.textContent).toContain(`Worth ${formatRevenue(18e9)}`);
+    expect(el.querySelector('[data-ladder="glass"]')!.textContent).toContain(`${formatRevenue(5.5e6)}/s`);
     expect(el.textContent).not.toMatch(/gold/i);
   });
 
   it("a rival's district is locked (with its overtake rate) until overtaken; only an open district is a button", () => {
     const { el } = screen();
-    const furnace = el.querySelector('[data-district="furnace"]')!;
-    expect(furnace.textContent).toContain(`Locked · overtake at ${formatRevenue(9.8e6)}/s`);
-    expect(furnace.querySelector('button')).toBeNull();
+    const lens = el.querySelector('[data-district="lens"]')!;
+    expect(lens.textContent).toContain(`Locked · overtake at ${formatRevenue(5.5e6)}/s`);
+    expect(lens.querySelector('button')).toBeNull();
     expect([...el.querySelectorAll('[data-district] button')].map(b => (b.closest('[data-district]') as HTMLElement).dataset.district)).toEqual(['boilers']);
     expect(el.querySelector('[data-district="agency"]')!.textContent).toContain('kept as a brand');
+  });
+
+  it('only the next rival ahead shows; those further ahead collapse to one line (map and ladder); overtaken and acquired stay', () => {
+    const { el } = screen();
+    expect(el.querySelector('[data-district="furnace"]')).toBeNull();
+    expect(el.querySelector('[data-ladder="foundry"]')).toBeNull();
+    expect([...el.querySelectorAll('[data-more-ahead]')].map(e => e.textContent)).toEqual(['1 more rival ahead', '1 more rival ahead']);
+    expect([...el.querySelectorAll('[data-ladder]')].map(e => (e as HTMLElement).dataset.ladder)).toEqual(['glass', 'you', 'boiler', 'temps']);
+    expect(el.querySelector('[data-ladder="temps"]')!.textContent).toContain('Acquired');
+    expect(el.querySelector('[data-ladder="boiler"]')!.textContent).toContain('Overtaken');
   });
 
   it('the acquisition: nothing on render; Sign waits for a choice; one confirmed tap acquires with that choice', () => {
@@ -143,7 +153,7 @@ describe('embedded (the Enterprise screen\'s Regions tab)', () => {
     expect(el.querySelector('.rg-map, .rg-ladder')).toBeNull();
     reactAct(() => el.querySelector<HTMLButtonElement>('[data-choice="brand"]')!.click());
     reactAct(() => el.querySelector<HTMLButtonElement>('[data-sign]')!.click());
-    expect(onSay).toHaveBeenCalledWith('Signed: Boiler Yard, kept as a brand.');
+    expect(onSay).toHaveBeenCalledWith('Signed: Fourth district, kept as a brand.');
     expect(el.querySelector('.rg-map')).not.toBeNull();
     expect(document.activeElement?.closest('[data-district]')?.getAttribute('data-district')).toBe('boilers');
   });
