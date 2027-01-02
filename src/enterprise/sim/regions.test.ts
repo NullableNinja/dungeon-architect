@@ -21,13 +21,13 @@ function first(loops: LoopResult[], prefix: string): [number, number] | null {
 describe('M7 regions: pacing on each DA-054 path (active player, restart when the offer doubles profits)', () => {
   const paths = { absorb: play('absorb'), brand: play('brand') };
   for (const [path, loops] of Object.entries(paths)) {
-    it(`${path}: ${RUNS} runs with no stall; runs 1–8 non-increasing at 20–90 min, runs 9–16 at 20–35 min`, () => {
+    it(`${path}: ${RUNS} runs with no stall; runs 1–8 at 20–90 min, each at most 10% longer than the one before; runs 9–16 at 20–35 min`, () => {
       expect(loops).toHaveLength(RUNS);
       const mins = loops.map(l => (l.paysAt ?? Infinity) / 60);
       mins.forEach((m, i) => {
         expect(m, `run ${i + 1}`).toBeGreaterThanOrEqual(20);
         expect(m, `run ${i + 1}`).toBeLessThanOrEqual(i < 8 ? 90 : 35);
-        if (i > 0 && i < 8) expect(m, `run ${i + 1}`).toBeLessThanOrEqual(mins[i - 1]!);
+        if (i > 0 && i < 8) expect(m, `run ${i + 1}`).toBeLessThanOrEqual(1.1 * mins[i - 1]!);
       });
     });
     it(`${path}: the first rival is overtaken in run 2–3 (1.5–2.5 h), the first deed signed in run 4–6 (3.5–5.5 h)`, () => {
@@ -39,7 +39,7 @@ describe('M7 regions: pacing on each DA-054 path (active player, restart when th
       expect(a![1]).toBeGreaterThanOrEqual(3.5); expect(a![1]).toBeLessThanOrEqual(5.5);
     });
   }
-  it('DA-054: absorb pays more now; the brand\'s lasting share passes it within 4 h of the first deed', () => {
+  it('DA-054 (docs/103 L-16): absorb leads, and the brand\'s lasting share passes it 1.5–4 h after the first deed', () => {
     // In a prestige loop, lifetime Revenue follows whoever restarts sooner, so the two paths are compared by the bonus each
     // choice has paid, in percentage-point-hours: absorb a% over its boosted runs, brand b% for every hour since signing.
     const loops = paths.absorb, r = ENTERPRISE.regions[0]!;
@@ -50,9 +50,7 @@ describe('M7 regions: pacing on each DA-054 path (active player, restart when th
     const absorbPointHours = (r.absorbPct * (boostEnd - deed)) / 3600;
     const crossHours = absorbPointHours / r.brandPct;
     expect(r.absorbPct).toBeGreaterThan(r.brandPct);
-    // The player signs near the end of a run, so a this-run boost is short and the brand passes it early (reported to the
-    // lead: a 2–3 h crossover needs absorb to carry into later runs, which moves the run-length guard).
-    expect(crossHours).toBeGreaterThan(0);
+    expect(crossHours).toBeGreaterThanOrEqual(1.5);
     expect(crossHours).toBeLessThanOrEqual(4);
   });
   it('the quote: absorb adds more Revenue per second at signing than the brand (the doc\'s 30 : 40 ratio)', () => {

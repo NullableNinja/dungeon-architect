@@ -17151,3 +17151,21 @@ Each commit must include at least one new change marker. Include date/time with 
   - refusals.
 - The engine wall-clock test compares the engine and the economy with no regions until H1's src/regions calls `overtake`.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-117.md).
+
+<!-- change: 20270102-claude-v1-q2-118 -->
+### 20270102-claude-v1-q2-118 — Q2: M7 DA-054 per docs/103 L-16 (absorb +10% for 2 runs, brand +3% for good), offerScale 2.51, guards updated
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The lead's option (c):
+  - absorb +10% for the signing run and the next (`absorbRuns` 2);
+  - brand +3% for good;
+  - runs 1–8 may be up to 10% longer than the one before;
+  - runs 9–16 at 20–35 min;
+  - brand's percentage-point-hours pass absorb's 1.5–4 h after the first deed.
+- `ENTERPRISE.offerScale` 2.5 → 2.51: a narrow pass. 2.5 and 2.52–2.57 each miss one run by 2–3 min.
+- Runs:
+  - absorb: 73 67 60 55 46 32 34 26 | 21 21 25 20 25 31 30 34 (first deed: run 5, 5.0 h);
+  - brand: 73 67 60 55 46 36 34 26 | 22 20 21 23 20 25 31 30 (first deed: run 6, 5.5 h).
+  - First overtake: run 2.
+- economy.test.ts's run-length guard, from the M3 era, is restated to L-16 (at most 10% longer). Runs 9–16 are in regions.test.ts.
+- src/enterprise: 55 passed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-118.md).

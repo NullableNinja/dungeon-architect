@@ -57,7 +57,7 @@ export interface RegionDef {
 export type AcquireChoice = 'absorb' | 'brand';
 
 /** DA-054's absorb boost for every region (the study trials other values by patching the catalog). */
-const ABSORB = { pct: 10, runs: 1 };
+const ABSORB = { pct: 10, runs: 2 };
 
 /** The recommended constants (Q2's proposal; H1 builds on these). Mutable so a study can trial values and restore them. */
 export const ENTERPRISE = {
@@ -106,46 +106,47 @@ export const ENTERPRISE = {
   investorPct: 10,
   /**
    * Later offers scale with the multiplier already held (PoC rule): the threshold is investorAt × multiplier^offerScale.
-   * 2.5 with M7's regions (docs/103 L-14): runs 1–8 non-increasing at 20–90 min, runs 9–16 at 20–35 min, no stall
+   * 2.51 with M7's regions (docs/103 L-14, L-16): runs 1–8 at 20–90 min, each at most 10% longer than the last;
+   * runs 9–16 at 20–35 min; no stall. A narrow pass: 2.5 and 2.52–2.57 each miss one run by 2–3 min
    * (M3 alone used 2).
    */
-  offerScale: 2.5,
+  offerScale: 2.51,
   /**
    * M7 regions, in the order they open (Q2's proposal, docs/103 L-14; src/enterprise/sim/regions.study.test.ts arm G).
    * Each district's businesses sit on the home street's price ladder (r2 parallel to biz9–10, then past biz12, with the
    * payout growing at the base's step). A rival's rating is in supervised Revenue per second. The acquisition price is
-   * 180 s × 10% of the rate the company is expected to have at signing. Absorb +10% this run; keep the brand +7.5% for good.
+   * 180 s × 10% of the rate the company is expected to have at signing. Absorb +10% for the signing run and the next; keep the brand +3% for good (docs/103 L-16).
    * Batch cycles are capped at 900 s (15 min), so the deepest districts don't stretch the late runs.
    */
   regions: [
-    { id: 'r2', rival: { id: 'rival2', rate: 3000000 }, acquirePrice: 54000000000000, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 7.5,
+    { id: 'r2', rival: { id: 'rival2', rate: 3000000 }, acquirePrice: 54000000000000, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 3,
       businesses: [
       { id: 'biz13', base: 3500000000000, payout: 120000000000, cycle: 75, supervisor: 60000000000000, partner: 'biz14' },
       { id: 'biz14', base: 180000000000000, payout: 5000000000000, cycle: 90, supervisor: 3000000000000000, partner: 'biz13' },
       ],
       rivalBusinesses: [{ id: 'r2_rival', base: 70000000000, payout: 3000000000, cycle: 60, supervisor: 1200000000000, partner: 'biz13' }] },
-    { id: 'r3', rival: { id: 'rival3', rate: 100000000000000 }, acquirePrice: 2700000000000000000, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 7.5,
+    { id: 'r3', rival: { id: 'rival3', rate: 100000000000000 }, acquirePrice: 2700000000000000000, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 3,
       businesses: [
       { id: 'biz15', base: 22500000000000000000, payout: 400000000000000000, cycle: 187, supervisor: 375000000000000000000, partner: 'biz16' },
       { id: 'biz16', base: 1.13e+21, payout: 20000000000000000000, cycle: 234, supervisor: 1.87e+22, partner: 'biz17' },
       { id: 'biz17', base: 5.63e+22, payout: 1e+21, cycle: 293, supervisor: 9.37e+23, partner: 'biz15' },
       ],
       rivalBusinesses: [{ id: 'r3_rival', base: 450000000000000000, payout: 8000000000000000, cycle: 150, supervisor: 7500000000000000000, partner: 'biz15' }] },
-    { id: 'r4', rival: { id: 'rival4', rate: 100000000000000000 }, acquirePrice: 2.7e+21, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 7.5,
+    { id: 'r4', rival: { id: 'rival4', rate: 100000000000000000 }, acquirePrice: 2.7e+21, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 3,
       businesses: [
       { id: 'biz18', base: 2.81e+24, payout: 5e+22, cycle: 366, supervisor: 4.69e+25, partner: 'biz19' },
       { id: 'biz19', base: 1.41e+26, payout: 2.5e+24, cycle: 458, supervisor: 2.34e+27, partner: 'biz20' },
       { id: 'biz20', base: 7.03e+27, payout: 1.25e+26, cycle: 572, supervisor: 1.17e+29, partner: 'biz18' },
       ],
       rivalBusinesses: [{ id: 'r4_rival', base: 5.63e+22, payout: 1e+21, cycle: 293, supervisor: 9.37e+23, partner: 'biz18' }] },
-    { id: 'r5', rival: { id: 'rival5', rate: 100000000000000000000 }, acquirePrice: 2.7e+24, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 7.5,
+    { id: 'r5', rival: { id: 'rival5', rate: 100000000000000000000 }, acquirePrice: 2.7e+24, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 3,
       businesses: [
       { id: 'biz21', base: 3.52e+29, payout: 6.25e+27, cycle: 715, supervisor: 5.86e+30, partner: 'biz22' },
       { id: 'biz22', base: 1.76e+31, payout: 3.13e+29, cycle: 894, supervisor: 2.93e+32, partner: 'biz23' },
       { id: 'biz23', base: 8.79e+32, payout: 1.56e+31, cycle: 900, supervisor: 1.46e+34, partner: 'biz21' },
       ],
       rivalBusinesses: [{ id: 'r5_rival', base: 7.03e+27, payout: 1.25e+26, cycle: 572, supervisor: 1.17e+29, partner: 'biz21' }] },
-    { id: 'r6', rival: { id: 'rival6', rate: 1e+23 }, acquirePrice: 2.7e+27, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 7.5,
+    { id: 'r6', rival: { id: 'rival6', rate: 1e+23 }, acquirePrice: 2.7e+27, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 3,
       businesses: [
       { id: 'biz24', base: 4.39e+34, payout: 7.81e+32, cycle: 900, supervisor: 7.32e+35, partner: 'biz25' },
       { id: 'biz25', base: 2.2e+36, payout: 3.91e+34, cycle: 900, supervisor: 3.66e+37, partner: 'biz26' },
