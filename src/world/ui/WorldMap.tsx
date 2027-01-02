@@ -13,6 +13,8 @@ import { ART_LIBRARY } from '../../v04/engine/artLibrary';
 import { PLACES, placeMeta, type PlaceId, type PlaceState, type WorldMode } from './places';
 import { JournalButton, journalIcon } from './Journal';
 import { JournalPaper } from './JournalPaper';
+import { WelcomeSlot, WelcomeStandIn, type WelcomeProps } from './WelcomeSlot';
+import { installPresence, markWelcomed, welcomeDue } from './presence';
 import type { StoryThread } from './threads';
 import { markJournalRead, newWorld, placesOf, readFacts, readWorld, serializeWorld, threadsOf, WORLD_KEY, type WorldFacts, type WorldState } from '../engine/world';
 import { guildCombatPort } from '../../guild/combat';
@@ -51,9 +53,11 @@ export interface WorldMapProps {
   onVisit?: (id: PlaceId) => void;
   /** The shared adventure wallet (Gold), shown in the header when given. */
   gold?: number;
+  /** The Welcome-back card, when a return is due (World decides): drawn at the top of the map, in the page's flow. */
+  welcome?: React.ReactNode;
 }
 
-export function WorldMap({ places, open, title = 'The Town', journal, onJournalOpen, fresh = [], onVisit, gold }: WorldMapProps) {
+export function WorldMap({ places, open, title = 'The Town', journal, onJournalOpen, fresh = [], onVisit, gold, welcome }: WorldMapProps) {
   // The threads as they were when the journal opened, so "New" stays on what was new while the player reads it.
   const [reading, setReading] = useState<StoryThread[] | null>(null);
   const book = useRef<HTMLButtonElement>(null);
@@ -71,6 +75,7 @@ export function WorldMap({ places, open, title = 'The Town', journal, onJournalO
         <div className="wm-skyline" aria-hidden="true">
           {(['far', 'mid', 'near'] as const).map(l => { const u = town(`skyline-${l}-base`); return u ? <img key={l} className={`wm-skyline-${l}`} src={u} alt="" draggable={false} /> : null; })}
         </div>
+        {welcome && <WelcomeSlot>{welcome}</WelcomeSlot>}
         <ul className="wm-places">
           {drawOrder(places).map((p, i) => <Place key={p.id} p={p} side={i % 2 ? 'right' : 'left'} isNew={fresh.includes(p.id)} onOpen={open[p.mode]} onBefore={() => { keep(); onVisit?.(p.id); }} />)}
         </ul>
@@ -122,15 +127,20 @@ function Place({ p, side, isNew, onOpen, onBefore }: { p: PlaceState; side: 'lef
  * been to yet. Read on mount, every 30 s (the Guild's "back in N min"), and whenever the page comes back into view.
  * Writes: the journal read (`markJournalRead`, `da:world:1`) and the places visited (`VISITED_KEY`), once each.
  */
-export function World({ kv, open, title }: { kv: KV; open: WorldMapProps['open']; title?: string }) {
+export function World({ kv, open, title, Welcome = WelcomeStandIn }: { kv: KV; open: WorldMapProps['open']; title?: string;
+  /** The Welcome-back card (S5's, once it lands; a plain stand-in until then). */ Welcome?: (p: WelcomeProps) => React.ReactNode }) {
   const read = () => {
     const facts: WorldFacts = readFacts(kv, { now: Date.now(), guildPort: guildCombatPort }), world = worldOf(kv);
     const gold = (() => { try { return sharedRoster(kv).state.gold; } catch { return undefined; } })();
     return { places: withFacts(placesOf(facts), facts), threads: threadsOf(facts, world), facts, world, gold, visited: visitedOf(kv) };
   };
   const [view, setView] = useState(read);
+  // After an hour or more away, once per return (presence.ts): marked welcomed as soon as it shows.
+  const [away, setAway] = useState<number | null>(null);
+  const checkWelcome = () => { const due = welcomeDue(kv, Date.now()); if (due !== null) { markWelcomed(kv); setAway(due); } };
+  useEffect(() => { installPresence(kv); checkWelcome(); }, [kv]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const again = () => { if (document.visibilityState === 'visible') setView(read()); };
+    const again = () => { if (document.visibilityState === 'visible') { setView(read()); checkWelcome(); } };
     const tick = window.setInterval(again, 30_000);
     document.addEventListener('visibilitychange', again); window.addEventListener('focus', again);
     return () => { window.clearInterval(tick); document.removeEventListener('visibilitychange', again); window.removeEventListener('focus', again); };
@@ -148,7 +158,8 @@ export function World({ kv, open, title }: { kv: KV; open: WorldMapProps['open']
     setView(v => ({ ...v, visited }));
   };
   return <WorldMap places={view.places} open={open} title={title} journal={view.threads} onJournalOpen={seen}
-    fresh={freshPlaces(view.places, view.visited)} onVisit={visit} gold={view.gold} />;
+    fresh={freshPlaces(view.places, view.visited)} onVisit={visit} gold={view.gold}
+    welcome={away !== null ? <Welcome awayMs={away} facts={view.facts} onClose={() => setAway(null)} /> : undefined} />;
 }
 
 /** The places the player has gone into (the map's own record until the world save carries it). */
