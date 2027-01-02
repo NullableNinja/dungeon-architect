@@ -17698,3 +17698,16 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-033 — Newer-build saves: the shell's one store behind H1's guardedKV; a mode on a newer save (or newer shared roster) opens read-only with NEWER_SAVE_MESSAGE
 - Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's ruling over H1's src/saves/guard.ts. `src/shift/ui/kv.ts` replaces each mode's own localStorage; Root maps modes to the saves they write and opens a read-only screen with Town; new `newer.shift.mjs`; resume.shift's newer-save case follows the ruling. e2e 116/116. [Work log](worklogs/claude/20270102-claude-fh-k1-033.md).
 
+
+<!-- change: 20270102-claude-fh-h1-042 -->
+### 20270102-claude-fh-h1-042 — The map says "Saved by a newer version · update to keep playing" for a place whose save is from a newer build (from `newerSaves`; the place stays open, and the mode opens read-only)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's answer to K1. On claude/v1-h1, with claude/fh-shift merged (identical duplicate 036–038 ledger blocks removed).
+- Changed: src/world/engine/world.ts and world.test.ts, src/saves/guard.ts and guard.test.ts. One line of S7's src/world/ui/WorldMap.test.tsx: its "corrupt" sample is now junk, not a newer version.
+- Evidence: tsc 0; vitest 5212 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-042.md).
+
+
+
+<!-- change: 20270102-claude-fh-k1-034 -->
+### 20270102-claude-fh-k1-034 — L-18 on S2's updated formation: busy passed to DispatchCard; the shell's stand-in line for a placed busy hero removed
+- Date: 2027-01-02 UTC. Actor: Claude (K1). DispatchCard disables Send with "Knight is away · swap them out"; the formation greys the placed hero; the shell and engine checks stay as a backstop; busy.shift updated. e2e 116/116. [Work log](worklogs/claude/20270102-claude-fh-k1-034.md).
+

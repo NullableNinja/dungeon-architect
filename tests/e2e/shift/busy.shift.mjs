@@ -48,10 +48,12 @@ test('a hero on an Expedition is greyed in the Guild formation and the party can
   await expect(page.locator('main[data-mode="expedition"][data-phase="ready"]')).toBeVisible();
   await openMode(page, 'guild');
   await expect(page.locator('main[data-mode="guild"]')).toHaveAttribute('data-guild', 'home');
-  await expect(page.locator('[data-away-elsewhere="h1"]')).toContainText('is on an Expedition');
+  // S2: the placed hero is greyed in their place, and the dispatch card won't send a party with someone away.
+  await expect(page.locator('[data-place][data-busy="true"]')).toHaveCount(1);
+  await expect(page.locator('[data-place][data-busy="true"]')).toContainText('On an Expedition');
   await page.locator('[data-dest="mushroom_grotto"]').tap();
-  await page.locator('[data-send]').tap();
-  await expect(page.locator('[data-announce]')).toHaveText('A party member is on an Expedition. Choose someone else or wait for the trip to end.');
+  await expect(page.locator('[data-send]')).toBeDisabled();
+  await expect(page.locator('main[data-mode="guild"]')).toContainText('away');
   expect((await page.evaluate(() => JSON.parse(localStorage.getItem('da:guild:1')))).sortie).toBeNull();
   expect(await axe(page, 'formation with a hero away')).toEqual([]);
 });

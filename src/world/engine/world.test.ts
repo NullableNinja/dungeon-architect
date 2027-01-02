@@ -199,3 +199,19 @@ describe('presence (the Welcome-back card)', () => {
     expect(readWorld(JSON.stringify({ v: 1, seen: [], presence: { left: 'x' } })).failure).toBe('shape');
   });
 });
+
+// H1 fh-h1-042 (the lead): a place whose save is from a newer build reads "Saved by a newer version · update to keep
+// playing" (a fact, not a push); the place stays open, so the mode opens read-only there.
+describe('a save from a newer build', () => {
+  it('its place says so and stays open; the others read as usual', async () => {
+    const { GUILD_KEY: G } = await import('../../guild/engine/save');
+    const m: Store = new Map([[G, JSON.stringify({ ...JSON.parse(serializeGuild(newGuild(0))), v: 2 })]]);
+    const f = readFacts(kv(m));
+    expect(f.newer).toEqual(['guild']);
+    const places = placesOf(f);
+    expect(places.find(p => p.id === 'guild')).toMatchObject({ line: 'Saved by a newer version · update to keep playing', busy: false });
+    expect(places.find(p => p.id === 'guild')!.locked).toBeUndefined();
+    expect(places.find(p => p.id === 'gate')!.line).not.toMatch(/newer/);
+    expect(readFacts(kv(new Map())).newer ?? []).toEqual([]);
+  });
+});

@@ -10,7 +10,9 @@ import { EXPEDITION_PROFILE_KEY, TRIP_KEY } from '../expedition/engine/save';
 import { GUILD_KEY } from '../guild/engine/save';
 import { ENTERPRISE_KEY, ENTERPRISE_VERSION } from '../enterprise/engine/save';
 import { ROSTER_KEY } from '../roster/engine/save';
-import { WORLD_KEY } from '../world/engine/world';
+
+/** The world's own key (src/world/engine/world.ts WORLD_KEY; not imported, because the world reads this guard). */
+const WORLD_KEY = 'da:world:1';
 
 export const SAVE_VERSIONS: Record<string, number> = {
   [SHIFT_KEY]: SHIFT_VERSION, [PROFILE_KEY]: 1, [TRIP_KEY]: 1, [EXPEDITION_PROFILE_KEY]: 1,
