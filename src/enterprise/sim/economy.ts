@@ -44,16 +44,20 @@ export interface RegionDef {
   /** The district's businesses (open left to right once the region is open). */
   businesses: BusinessDef[];
   /**
-   * The rival's businesses. DA-054 "absorb": they join at level 1 (every later run too), and the merged crews add
-   * `absorbPct`% to all profits for the rest of this run: the immediate benefit.
+   * The rival's businesses. DA-054 "absorb": they join now (and stay on the street), and the merged crews add
+   * `absorbPct`% to all profits for this run and the next `absorbRuns − 1`: the immediate benefit.
    */
   rivalBusinesses: BusinessDef[];
   absorbPct: number;
+  absorbRuns: number;
   /** DA-054 "keep the brand": the subsidiary's income share, `brandPct`% of all profits, for good (it stays with the deed). */
   brandPct: number;
 }
 /** DA-054's choice at an acquisition. */
 export type AcquireChoice = 'absorb' | 'brand';
+
+/** DA-054's absorb boost for every region (the study trials other values by patching the catalog). */
+const ABSORB = { pct: 10, runs: 1 };
 
 /** The recommended constants (Q2's proposal; H1 builds on these). Mutable so a study can trial values and restore them. */
 export const ENTERPRISE = {
@@ -102,11 +106,53 @@ export const ENTERPRISE = {
   investorPct: 10,
   /**
    * Later offers scale with the multiplier already held (PoC rule): the threshold is investorAt × multiplier^offerScale.
-   * 2 keeps runs above ~20 min through run 8 with 12 businesses (the lead, 2027-01-01), until M7's regions.
+   * 2.5 with M7's regions (docs/103 L-14): runs 1–8 non-increasing at 20–90 min, runs 9–16 at 20–35 min, no stall
+   * (M3 alone used 2).
    */
-  offerScale: 2,
-  /** M7 regions, in the order they open. Empty = M3 alone. */
-  regions: [] as RegionDef[],
+  offerScale: 2.5,
+  /**
+   * M7 regions, in the order they open (Q2's proposal, docs/103 L-14; src/enterprise/sim/regions.study.test.ts arm G).
+   * Each district's businesses sit on the home street's price ladder (r2 parallel to biz9–10, then past biz12, with the
+   * payout growing at the base's step). A rival's rating is in supervised Revenue per second. The acquisition price is
+   * 180 s × 10% of the rate the company is expected to have at signing. Absorb +10% this run; keep the brand +7.5% for good.
+   * Batch cycles are capped at 900 s (15 min), so the deepest districts don't stretch the late runs.
+   */
+  regions: [
+    { id: 'r2', rival: { id: 'rival2', rate: 3000000 }, acquirePrice: 54000000000000, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 7.5,
+      businesses: [
+      { id: 'biz13', base: 3500000000000, payout: 120000000000, cycle: 75, supervisor: 60000000000000, partner: 'biz14' },
+      { id: 'biz14', base: 180000000000000, payout: 5000000000000, cycle: 90, supervisor: 3000000000000000, partner: 'biz13' },
+      ],
+      rivalBusinesses: [{ id: 'r2_rival', base: 70000000000, payout: 3000000000, cycle: 60, supervisor: 1200000000000, partner: 'biz13' }] },
+    { id: 'r3', rival: { id: 'rival3', rate: 100000000000000 }, acquirePrice: 2700000000000000000, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 7.5,
+      businesses: [
+      { id: 'biz15', base: 22500000000000000000, payout: 400000000000000000, cycle: 187, supervisor: 375000000000000000000, partner: 'biz16' },
+      { id: 'biz16', base: 1.13e+21, payout: 20000000000000000000, cycle: 234, supervisor: 1.87e+22, partner: 'biz17' },
+      { id: 'biz17', base: 5.63e+22, payout: 1e+21, cycle: 293, supervisor: 9.37e+23, partner: 'biz15' },
+      ],
+      rivalBusinesses: [{ id: 'r3_rival', base: 450000000000000000, payout: 8000000000000000, cycle: 150, supervisor: 7500000000000000000, partner: 'biz15' }] },
+    { id: 'r4', rival: { id: 'rival4', rate: 100000000000000000 }, acquirePrice: 2.7e+21, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 7.5,
+      businesses: [
+      { id: 'biz18', base: 2.81e+24, payout: 5e+22, cycle: 366, supervisor: 4.69e+25, partner: 'biz19' },
+      { id: 'biz19', base: 1.41e+26, payout: 2.5e+24, cycle: 458, supervisor: 2.34e+27, partner: 'biz20' },
+      { id: 'biz20', base: 7.03e+27, payout: 1.25e+26, cycle: 572, supervisor: 1.17e+29, partner: 'biz18' },
+      ],
+      rivalBusinesses: [{ id: 'r4_rival', base: 5.63e+22, payout: 1e+21, cycle: 293, supervisor: 9.37e+23, partner: 'biz18' }] },
+    { id: 'r5', rival: { id: 'rival5', rate: 100000000000000000000 }, acquirePrice: 2.7e+24, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 7.5,
+      businesses: [
+      { id: 'biz21', base: 3.52e+29, payout: 6.25e+27, cycle: 715, supervisor: 5.86e+30, partner: 'biz22' },
+      { id: 'biz22', base: 1.76e+31, payout: 3.13e+29, cycle: 894, supervisor: 2.93e+32, partner: 'biz23' },
+      { id: 'biz23', base: 8.79e+32, payout: 1.56e+31, cycle: 900, supervisor: 1.46e+34, partner: 'biz21' },
+      ],
+      rivalBusinesses: [{ id: 'r5_rival', base: 7.03e+27, payout: 1.25e+26, cycle: 572, supervisor: 1.17e+29, partner: 'biz21' }] },
+    { id: 'r6', rival: { id: 'rival6', rate: 1e+23 }, acquirePrice: 2.7e+27, absorbPct: ABSORB.pct, absorbRuns: ABSORB.runs, brandPct: 7.5,
+      businesses: [
+      { id: 'biz24', base: 4.39e+34, payout: 7.81e+32, cycle: 900, supervisor: 7.32e+35, partner: 'biz25' },
+      { id: 'biz25', base: 2.2e+36, payout: 3.91e+34, cycle: 900, supervisor: 3.66e+37, partner: 'biz26' },
+      { id: 'biz26', base: 1.1e+38, payout: 1.95e+36, cycle: 900, supervisor: 1.83e+39, partner: 'biz24' },
+      ],
+      rivalBusinesses: [{ id: 'r6_rival', base: 8.79e+32, payout: 1.56e+31, cycle: 900, supervisor: 1.46e+34, partner: 'biz24' }] },
+  ] as RegionDef[],
   /**
    * What an investor restart keeps of the regions: 'open' keeps each opened region (its businesses start over at level 0,
    * like the home street) and each acquired rival's businesses (level 1, supervised); 'none' keeps nothing (re-overtake
@@ -129,6 +175,12 @@ export const PROVISIONAL_NAMES: Record<string, string> = {
   biz1: 'Slime Farm', biz2: 'Mushroom Grove', biz3: 'Potion Distillery', biz4: 'Mimic Workshop',
   biz5: 'Goblin Mine', biz6: 'Infernal Foundry', biz7: 'Trap Works', biz8: 'Dragon Bank',
   biz9: 'Haunted Lumber', biz10: 'Screaming Tavern', biz11: 'Enchantment Emporium', biz12: 'Portal Freight',
+  // M7 districts and rivals: role names only until the narrative author names them.
+  biz13: 'District 2 Works A', biz14: 'District 2 Works B', biz15: 'District 3 Works A', biz16: 'District 3 Works B',
+  biz17: 'District 3 Works C', biz18: 'District 4 Works A', biz19: 'District 4 Works B', biz20: 'District 4 Works C',
+  biz21: 'District 5 Works A', biz22: 'District 5 Works B', biz23: 'District 5 Works C', biz24: 'District 6 Works A',
+  biz25: 'District 6 Works B', biz26: 'District 6 Works C',
+  r2_rival: 'Rival 2 Works', r3_rival: 'Rival 3 Works', r4_rival: 'Rival 4 Works', r5_rival: 'Rival 5 Works', r6_rival: 'Rival 6 Works',
 };
 export const businessName = (id: string): string => PROVISIONAL_NAMES[id] ?? id;
 
@@ -146,7 +198,7 @@ export interface EnterpriseState {
   runSeconds: number; totalSeconds: number;
   ops: Record<string, BusinessState>;
   /** M7: regions opened (this run, or kept), rivals acquired (for good), and which of them were kept as brands. */
-  regions?: { open: string[]; acquired: string[]; kept?: Record<string, AcquireChoice>; absorbedThisRun?: string[] };
+  regions?: { open: string[]; acquired: string[]; kept?: Record<string, AcquireChoice>; /** Absorb boosts: runs left, this one included. */ absorbing?: Record<string, number> };
 }
 
 const regionDefs = () => ENTERPRISE.regions.flatMap(r => [...r.businesses, ...r.rivalBusinesses]);
@@ -171,7 +223,8 @@ export function freshEnterprise(keep?: Pick<EnterpriseState, 'investors' | 'rest
     const sup = ENTERPRISE.acquiredStart === 'supervised', lv = ENTERPRISE.acquiredStart === 'closed' ? 0 : 1;
     if (acquired.includes(r.id) && kept[r.id] === 'absorb') for (const b of r.rivalBusinesses) ops[b.id] = { level: lv, auto: sup && lv > 0, running: sup && lv > 0, progress: 0 };
   }
-  return { ...s, regions: { open, acquired, kept } };
+  const absorbing = Object.fromEntries(Object.entries(keep.regions.absorbing ?? {}).map(([id, n]) => [id, n - 1] as const).filter(([, n]) => n > 0));
+  return { ...s, regions: { open, acquired, kept, ...(Object.keys(absorbing).length ? { absorbing } : {}) } };
 }
 
 /** Revenue per second with every business running (what a rival is measured against). */
@@ -189,13 +242,14 @@ export function overtake(s0: EnterpriseState): EnterpriseState {
   for (let r = nextRegion(s); r && rivalMeasure(s) >= r.rival.rate; r = nextRegion(s)) {
     const ops = { ...s.ops };
     for (const b of r.businesses) if (!ops[b.id]) ops[b.id] = { level: 0, auto: false, running: false, progress: 0 };
-    s = { ...s, ops, regions: { open: [...(s.regions?.open ?? []), r.id], acquired: [...(s.regions?.acquired ?? [])], kept: { ...(s.regions?.kept ?? {}) } } };
+    s = { ...s, ops, regions: { open: [...(s.regions?.open ?? []), r.id], acquired: [...(s.regions?.acquired ?? [])], kept: { ...(s.regions?.kept ?? {}) }, ...(s.regions?.absorbing ? { absorbing: { ...s.regions.absorbing } } : {}) } };
   }
   return s;
 }
 /**
  * Acquire a region's rival (the player's confirm; never while away) with DA-054's choice. 'absorb': its businesses join
- * now (level 1, supervised; in later runs per `acquiredStart`) and add `absorbPct`% to all profits for the rest of this run.
+ * now (level 1, supervised; in later runs per `acquiredStart`) and add `absorbPct`% to all profits for this run and the
+ * next `absorbRuns − 1`.
  * 'brand': it stays a subsidiary adding `brandPct`% to all profits for good. The price is the same either way.
  */
 export function acquireRival(s0: EnterpriseState, regionId: string, choice: AcquireChoice = 'absorb'): Result {
@@ -208,7 +262,7 @@ export function acquireRival(s0: EnterpriseState, regionId: string, choice: Acqu
   s.cash -= r.acquirePrice;
   if (choice === 'absorb') for (const b of r.rivalBusinesses) s.ops[b.id] = { level: 1, auto: true, running: true, progress: 0 };
   s.regions = { open: [...(s0.regions?.open ?? [])], acquired: [...(s0.regions?.acquired ?? []), r.id], kept: { ...(s0.regions?.kept ?? {}), [r.id]: choice },
-    absorbedThisRun: [...(s0.regions?.absorbedThisRun ?? []), ...(choice === 'absorb' ? [r.id] : [])] };
+    ...(choice === 'absorb' || s0.regions?.absorbing ? { absorbing: { ...(s0.regions?.absorbing ?? {}), ...(choice === 'absorb' ? { [r.id]: r.absorbRuns } : {}) } } : {}) };
   return { ok: true, state: s };
 }
 
@@ -230,7 +284,7 @@ export function acquireQuote(s: EnterpriseState, regionId: string): { price: Rev
 export const brandMult = (s: Pick<EnterpriseState, 'regions'>) => {
   const pct = (id: string, k: 'brandPct' | 'absorbPct') => ENTERPRISE.regions.find(r => r.id === id)?.[k] ?? 0;
   const brand = Object.entries(s.regions?.kept ?? {}).reduce((t, [id, c]) => t + (c === 'brand' ? pct(id, 'brandPct') : 0), 0);
-  const absorb = (s.regions?.absorbedThisRun ?? []).reduce((t, id) => t + pct(id, 'absorbPct'), 0);
+  const absorb = Object.entries(s.regions?.absorbing ?? {}).reduce((t, [id, n]) => t + (n > 0 ? pct(id, 'absorbPct') : 0), 0);
   return 1 + (brand + absorb) / 100;
 };
 /** All profits × this: 1 + investors × investorPct%. */
@@ -270,7 +324,7 @@ export function maxAffordable(s: EnterpriseState, id: string, cash = s.cash): { 
 }
 
 export type Result = { ok: true; state: EnterpriseState } | { ok: false; reason: string };
-const clone = (s: EnterpriseState): EnterpriseState => ({ ...s, ops: Object.fromEntries(Object.entries(s.ops).map(([k, v]) => [k, { ...v }])), ...(s.regions ? { regions: { open: [...s.regions.open], acquired: [...s.regions.acquired], kept: { ...(s.regions.kept ?? {}) } } } : {}) });
+const clone = (s: EnterpriseState): EnterpriseState => ({ ...s, ops: Object.fromEntries(Object.entries(s.ops).map(([k, v]) => [k, { ...v }])), ...(s.regions ? { regions: { open: [...s.regions.open], acquired: [...s.regions.acquired], kept: { ...(s.regions.kept ?? {}) }, ...(s.regions.absorbing ? { absorbing: { ...s.regions.absorbing } } : {}) } } : {}) });
 
 /** Buy `n` levels (opening counts as the first). Pure: returns a new state. */
 export function buyLevels(s0: EnterpriseState, id: string, n: number): Result {

@@ -28,7 +28,7 @@ export function makeRegions(arms: RegionArm[]): RegionDef[] {
     const ids = Array.from({ length: a.count }, () => `biz${n++}`);
     const businesses = ids.map((id, i) => tierDef(id, a.tier + i, ids[(i + 1) % ids.length]!));
     const rid = `rival${k + 2}`;
-    return { id: `r${k + 2}`, rival: { id: rid, rate: a.rivalRate }, acquirePrice: a.acquirePrice, businesses, rivalBusinesses: [tierDef(`${rid}_works`, a.rivalTier, ids[0]!)], absorbPct: a.absorbPct ?? 0, brandPct: a.brandPct ?? 0 };
+    return { id: `r${k + 2}`, rival: { id: rid, rate: a.rivalRate }, acquirePrice: a.acquirePrice, businesses, rivalBusinesses: [tierDef(`${rid}_works`, a.rivalTier, ids[0]!)], absorbPct: a.absorbPct ?? 0, absorbRuns: 1, brandPct: a.brandPct ?? 0 };
   });
 }
 

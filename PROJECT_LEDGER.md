@@ -17127,3 +17127,27 @@ Each commit must include at least one new change marker. Include date/time with 
 - Payback at signing stays at about 2 min whatever the price, since late-run Revenue grows as fast as the price. Brand passes absorb in lifetime between 7 h and 9 h.
 - Sent to the lead: the 30-min payback target restated, and a question on the late runs (20–35 min instead of strictly non-increasing).
 - [Work log](worklogs/claude/20270102-claude-v1-q2-116.md).
+
+<!-- change: 20270102-claude-v1-q2-117 -->
+### 20270102-claude-v1-q2-117 — Q2: M7 region catalog in ENTERPRISE.regions (five districts, rivals, DA-054 deeds), offerScale 2.5, and the region pacing guards (regions.test.ts)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- Catalog: r2–r6, 14 district businesses (biz13–biz26) and five rival businesses.
+  - r2 runs parallel to biz9–10; r3–r6 extend past biz12, with payouts at the base's step and cycles capped at 900 s.
+  - Rival ratings, in supervised Revenue/s: 3e6, 1e14, 1e17, 1e20, 1e23.
+  - Deed prices: 180 s × 10% of the expected signing rate (5.4e13 … 2.7e27).
+  - absorb +10% for the signing run; brand +7.5% for good.
+  - The deed's businesses restart closed.
+  - `ENTERPRISE.offerScale` 2 → 2.5.
+- Guards (docs/103 L-14), for both the absorb and the brand path:
+  - 16 runs with no stall;
+  - runs 1–8 non-increasing at 20–90 min, runs 9–16 at 20–35 min;
+  - the first overtake in run 2–3 (1.5–2.5 h);
+  - the first deed in run 4–6 (3.5–5.5 h).
+- DA-054 guards:
+  - absorb's quote is above brand's;
+  - brand's percentage-point-hours pass absorb's within 4 h;
+  - away time never opens a region or signs a deed;
+  - a restart keeps what was won and resets what was bought;
+  - refusals.
+- The engine wall-clock test compares the engine and the economy with no regions until H1's src/regions calls `overtake`.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-117.md).
