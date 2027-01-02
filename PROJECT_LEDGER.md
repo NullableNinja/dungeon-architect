@@ -17620,3 +17620,40 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-v1-town-122 — correction to -121's gate line (a flaky live-app test; full rerun 5166 passed)
 - Date: 2027-01-02 UTC. Actor: Claude (S7). -121 claimed "vitest all green" before I'd read a run with 1 failure in tests/v10-navigation.test.tsx (the live v04 app, untouched). It passes 3/3 alone; the full rerun is 5166 passed / 0 failed. The -121 entry and work log are corrected. [Work log](worklogs/claude/20270102-claude-v1-town-122.md).
 
+
+<!-- change: 20270102-claude-fh-h1-041 -->
+### 20270102-claude-fh-h1-041 — A newer build's save is never overwritten (`guardedKV`, `newerSaves`, checked profile readers, all eight keys); cleanse targets any harmful status (S2's vocabulary); Welcome-back presence in da:world:1
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's rulings and nudge. On claude/v1-h1.
+- New: src/saves/guard.ts and guard.test.ts, src/guild/cleanse-vocab.test.ts. Changed: src/shift/engine/save.ts, src/expedition/engine/save.ts, src/guild/vocab.ts, engine/tactics.ts, engine/content.ts and views.ts, src/world/engine/world.ts and world.test.ts. S2's src/guild/ui/stub.ts and types.ts are taken by path from b035a6d62, and one line of S2's Guild.test.tsx is changed. docs/108 is updated.
+- Evidence: tsc 0; vitest 5191 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-041.md).
+
+
+
+<!-- change: 20270102-claude-v1-q2-126 -->
+### 20270102-claude-v1-q2-126 — Q2: merge claude/fh-shift f477d417f (H1's L-18 unlock); firstHour.sim asks the real `unlocksOf`; both paths open the District at 60 min, no dry stretch
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The merge keeps both sides of the ledger.
+- `tools/sim/firstHour.sim.ts` builds `WorldFacts` from the sim's state and takes the Guild and District unlocks from src/world's `unlocksOf`. The copied rule and the trial switch are gone.
+- Results, 30 seeds:
+  - P1: Guild at 30 min, District at 60 (45–75);
+  - P2: Guild at 30, District at 60 (45–60);
+  - 0 of 30 seeds on either path go more than 15 min with nothing new.
+- FIRST_HOUR.md updated.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-126.md).
+
+
+<!-- change: 20270102-claude-v1-town-123 -->
+### 20270102-claude-v1-town-123 — merge claude/fh-shift (4612a8ed7: S5's WelcomeBackCard) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-123.md).
+
+
+<!-- change: 20270102-claude-v1-town-124 -->
+### 20270102-claude-v1-town-124 — World: S5's WelcomeBackCard as the map's default Welcome-back card
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's request. `src/world/ui/**` only, plus this entry and the work log. The card reads its own lines through the map's store; the map keeps only the timing, so S5's coming `awayFromSaves` change needs nothing here. The Gate stays in the first screen with the card up (333/640 at 320, 360/740 at 360).
+- Gates: tsc 0; vitest 428 files, 5168 passed, 0 failed; `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-124.md).
+
+
+<!-- change: 20270102-claude-fh-k1-031 -->
+### 20270102-claude-fh-k1-031 — M8: the Guild catches up a long absence a slice per frame (H1's settleSome, 20 floors); an empty action slot takes no room
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's items 1 and 3. `stepGuild`/`tickGuild` fight at most 20 floors per call; GuildApp loops the slices across frames with a catching-up line; slices end where one settle does (unit test); `.sh-slot:empty` has no min-height, which closes the road's leftover gap. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-031.md).
+

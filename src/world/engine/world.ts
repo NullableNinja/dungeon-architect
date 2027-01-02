@@ -57,7 +57,9 @@ export function readFacts(kv: Reader, opts: { now?: number; guildPort?: GuildCom
 }
 
 /** `visited`: places the player has opened at least once (the map's "New" until then; absent in older saves). */
-export interface WorldState { v: 1; seen: string[]; visited?: PlaceId[] }
+/** `presence` (S7's Welcome-back rule, moved here from da:world:presence:1): when the game last went away (hidden or
+ *  closed) and which of those leavings has been welcomed (ms; absent until the first). */
+export interface WorldState { v: 1; seen: string[]; visited?: PlaceId[]; presence?: { left: number | null; welcomed: number | null } }
 export const WORLD_KEY = 'da:world:1';
 export const newWorld = (): WorldState => ({ v: 1, seen: [] });
 
@@ -145,6 +147,21 @@ export function markJournalRead(w: WorldState, f: WorldFacts): WorldState {
 /** The player opened a place (S7's "New" badge clears). */
 export const markVisited = (w: WorldState, id: PlaceId): WorldState => (w.visited?.includes(id) ? w : { ...w, visited: [...(w.visited ?? []), id] });
 
+/** S7's rule: a welcome is due after this long away, once per return. */
+export const WELCOME_AFTER_MS = 60 * 60 * 1000;
+const presenceOf = (w: WorldState) => w.presence ?? { left: null, welcomed: null };
+/** The game went away at `now` (hidden or closed). */
+export const markLeft = (w: WorldState, now: number): WorldState => ({ ...w, presence: { ...presenceOf(w), left: now } });
+/** This return was welcomed (the card showed): not again until the game next goes away. */
+export const markWelcomed = (w: WorldState): WorldState => { const p = presenceOf(w); return p.left === null ? w : { ...w, presence: { ...p, welcomed: p.left } }; };
+/** How long the player was away, when a welcome is due; null otherwise (never left, under an hour, or already welcomed). */
+export function welcomeDue(w: WorldState, now: number): number | null {
+  const p = presenceOf(w);
+  if (p.left === null || p.welcomed === p.left) return null;
+  const away = now - p.left;
+  return away >= WELCOME_AFTER_MS ? away : null;
+}
+
 export const serializeWorld = (w: WorldState): string => JSON.stringify(w);
 export function readWorld(text: string | null | undefined): { state: WorldState | null; failure?: 'empty' | 'corrupt' | 'version' | 'shape' } {
   if (!text) return { state: null, failure: 'empty' };
@@ -155,7 +172,10 @@ export function readWorld(text: string | null | undefined): { state: WorldState 
   if (x.v !== 1) return { state: null, failure: 'version' };
   if (!Array.isArray(x.seen) || !x.seen.every(s => typeof s === 'string')) return { state: null, failure: 'shape' };
   if (x.visited !== undefined && !Array.isArray(x.visited)) return { state: null, failure: 'shape' };
+  const stamp = (v: unknown) => v === null || (typeof v === 'number' && Number.isFinite(v));
+  const pr = x.presence as Record<string, unknown> | undefined;
+  if (pr !== undefined && (!pr || typeof pr !== 'object' || Array.isArray(pr) || !stamp(pr.left) || !stamp(pr.welcomed))) return { state: null, failure: 'shape' };
   const places = PLACES.map(p => p.id) as string[];
   const visited = Array.isArray(x.visited) ? [...new Set(x.visited.filter((v): v is PlaceId => typeof v === 'string' && places.includes(v)))] : undefined;
-  return { state: { v: 1, seen: x.seen as string[], ...(visited ? { visited } : {}) } };
+  return { state: { v: 1, seen: x.seen as string[], ...(visited ? { visited } : {}), ...(pr ? { presence: { left: pr.left as number | null, welcomed: pr.welcomed as number | null } } : {}) } };
 }

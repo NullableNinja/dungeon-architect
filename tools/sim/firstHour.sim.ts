@@ -1,7 +1,8 @@
 /**
  * Q2 (M8, the lead 2027-01-02): the first hours of the four-mode game as a new player goes. The world map's unlocks
  * (src/world/engine/content.ts): the Gate, the Road and the Forge are open from the start; the Guild opens after the first
- * Defense clear; the District (Enterprise) when any unit reaches level 5 (docs/103 L-18; it was a hero at level 5).
+ * Defense clear; the District (Enterprise) when any unit reaches level 5 or the Guild first clears the grotto (docs/103
+ * L-18 and its addendum). The sim asks the world's own `unlocksOf` with facts built from its state (no copied rule).
  * Heroes are exclusive (L-18): one place at a time, so a traveler can't be in the Guild party. Everything runs on the real engines, the shared
  * roster (src/roster, one wallet) and its adapters (settleShift, settleTrip, settleGuild), with the roster's stat mods in
  * combat. Each Defense shift and Expedition trip is 15 minutes of play (docs/99); the Guild runs on game time meanwhile.
@@ -39,9 +40,8 @@ import { expeditionCombatWith } from '../../src/expedition/combat';
 import { dispatch, newGuild, settle as guildSettle, setParty } from '../../src/guild/engine/guild';
 import type { GuildState, RouteRef } from '../../src/guild/engine/types';
 import { guildCombatWith, heroMaxHp } from '../../src/guild/combat';
+import { unlocksOf, type WorldFacts } from '../../src/world/engine/world';
 
-/** Q2_DISTRICT_RULE=or-grotto trials "any unit at level 5, or the first grotto clear". */
-const DISTRICT_RULE = env.Q2_DISTRICT_RULE ?? 'unit5';
 const SEEDS = Number(env.Q2_SEEDS ?? 30), HOURS = Number(env.Q2_HOURS ?? 3), RUN_MIN = 15, GAP_MIN = 15;
 const seeds = Array.from({ length: SEEDS }, (_, k) => `sim-${k}`);
 const median = (xs: number[]) => { const v = [...xs].sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)]! : NaN; };
@@ -76,6 +76,18 @@ function playthrough(seed: string, policy: 'P1' | 'P2'): Ev[] {
   const log = (t: number, e: string) => { if (!ev.some(x => x.e === e)) ev.push({ t, e }); };
   let r = newRoster(seed), t = 0, d = 0, e = 0, defenseClears = 0;
   let g: GuildState | null = null, guildOpen = false, districtOpen = false, traveler: string | null = null;
+  /** The world's facts from the sim's state, for the real `unlocksOf` (only the fields the unlocks read matter). */
+  const unlocks = () => {
+    const gs = g as GuildState | null, cleared = (gs?.records.firstClears ?? []).filter(c => c.endsWith(':clear')).map(c => c.slice(0, -6));
+    const f: WorldFacts = {
+      defense: { exists: d > 0, clears: defenseClears, threat: 0, inProgress: null },
+      expedition: { exists: e > 0, trips: e, clears: 0, bestDay: 0, inProgress: null },
+      guild: { exists: !!gs, sorties: gs?.sorties ?? 0, endlessBest: gs?.records.endlessBest ?? 0, cleared, grottoCleared: cleared.includes('mushroom_grotto'), away: null, returned: false },
+      enterprise: { exists: false, open: 0, restarts: 0, revenue: 0 },
+      roster: { exists: true, heroLevel: Math.max(1, ...r.heroes.map(h => h.level)), unitLevel: Math.max(1, ...r.heroes.map(h => h.level), ...r.monsters.map(m => m.level)), heroes: r.heroes.length, monsters: r.monsters.length },
+    };
+    return unlocksOf(f);
+  };
   /** L-18: the traveler is a hired hero, so the Guild keeps its four. */
   const hireTraveler = () => {
     for (let k = 0; k < 20 && !traveler; k++) {
@@ -105,7 +117,7 @@ function playthrough(seed: string, policy: 'P1' | 'P2'): Ev[] {
       const x = shift(r, seed, d++); r = x.r; t += RUN_MIN;
       log(t, 'first Defense shift done'); if (x.cleared) { defenseClears++; log(t, 'first Defense clear'); }
     }
-    if (!guildOpen && defenseClears >= 1) { guildOpen = true; log(t, 'UNLOCK: the Guild'); }
+    if (!guildOpen && unlocks().guild.open) { guildOpen = true; log(t, 'UNLOCK: the Guild'); }
     if (guildOpen) {
       if (g) {
         const was: GuildState = g;
@@ -118,15 +130,14 @@ function playthrough(seed: string, policy: 'P1' | 'P2'): Ev[] {
       if (!g || !g.sortie) sendParty();
     }
     noteLevels(before);
-    const grottoCleared = !!g && (g as GuildState).records.firstClears.includes('mushroom_grotto:clear');
-    if (!districtOpen && ([...r.heroes, ...r.monsters].some(u => u.level >= 5) || (DISTRICT_RULE === 'or-grotto' && grottoCleared))) { districtOpen = true; log(t, 'UNLOCK: the District (Enterprise)'); }
+    if (!districtOpen && unlocks().district.open) { districtOpen = true; log(t, 'UNLOCK: the District (Enterprise)'); }
   }
   return ev.sort((a, b) => a.t - b.t);
 }
 
 describe.runIf(env.Q2_FIRST_HOUR)('Q2 M8 first-hour pacing', () => {
   it('report', () => {
-    const out: string[] = [`# First hours of the four-mode game (${SEEDS} seeds, ${HOURS} h; ${RUN_MIN}-min shifts and trips; District rule: ${DISTRICT_RULE})`];
+    const out: string[] = [`# First hours of the four-mode game (${SEEDS} seeds, ${HOURS} h; ${RUN_MIN}-min shifts and trips)`];
     for (const policy of ['P1', 'P2'] as const) {
       const runs = seeds.map(s => playthrough(s, policy));
       const keys = ['first Defense shift done', 'first Defense clear', 'UNLOCK: the Guild', 'first Guild return', 'first grotto clear (endless opens)', 'first Expedition trip done', 'first Expedition clear', 'first gear drop (Expedition boss)', 'hired a traveler', 'hero h1 level 2', 'hero h1 level 3', 'monster m1 level 4', 'monster m1 level 5', 'UNLOCK: the District (Enterprise)'];

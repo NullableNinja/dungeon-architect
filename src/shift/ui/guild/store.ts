@@ -4,7 +4,7 @@
  * capped, rewind-safe); the shell decides when to settle, what the player did, when to save, and when the return beat
  * shows (once per sortie that came home).
  */
-import { dispatch, newGuild, recall, setParty, settle } from '../../../guild/engine/guild';
+import { dispatch, newGuild, recall, setParty, settleSome } from '../../../guild/engine/guild';
 import { ENDLESS, GUILD, ROUTES } from '../../../guild/engine/content';
 import { GUILD_KEY, readGuild, serializeGuild } from '../../../guild/engine/save';
 import type { Fighter, GuildState, PresetId, RouteRef } from '../../../guild/engine/types';
@@ -43,11 +43,11 @@ export function withRoster(g: GuildState, r: RosterState): GuildState {
 }
 
 /** Open the Guild at `now`: the saved one settled to now (floors fought while away), or a new one. */
-export function openGuild(kv: KV, now: number, roster?: RosterState): { state: GuildState; failed?: true } {
+export function openGuild(kv: KV, now: number, roster?: RosterState): { state: GuildState; failed?: true; catchingUp?: true } {
   const r = readGuild(kv.getItem(GUILD_KEY));
   if (!r.state) { const g = newGuild(now, `guild-${now.toString(36)}`); return { state: startingParty(roster ? withRoster({ ...g, party: [] }, roster) : g), ...(r.failure && r.failure !== 'empty' ? { failed: true as const } : {}) }; }
-  const g = tickGuild(r.state, now);
-  return { state: roster ? withRoster(g, roster) : g };
+  const s = stepGuild(r.state, now), g = s.state;
+  return { state: roster ? withRoster(g, roster) : g, ...(s.done ? {} : { catchingUp: true as const }) };
 }
 /** A new Guild's party: its four starting recruits, fronts (tanks, melee) in front and the rest behind (H1's rowFit). */
 export function startingParty(g: GuildState): GuildState {
@@ -58,7 +58,15 @@ export function startingParty(g: GuildState): GuildState {
   return setParty(g, [...front, ...back].map(a => a.id));
 }
 /** Settle to `now` (the same state when no time passed). */
-export const tickGuild = (g: GuildState, now: number): GuildState => settle(g, now, fights.port).state;
+/** M8 (H1's settleSome): at most this many floors are fought per call, so a long absence (up to 8 h, some 480 floors)
+ *  is caught up a slice per frame instead of in one long task; called until done, it ends where one settle does. */
+export const CATCH_UP_FLOORS = 20;
+/** One slice toward `now`: the state, and whether it has reached `now`. */
+export const stepGuild = (g: GuildState, now: number, maxFloors = CATCH_UP_FLOORS): { state: GuildState; done: boolean } => {
+  const r = settleSome(g, now, fights.port, maxFloors); return { state: r.state, done: r.done };
+};
+/** Settle toward `now`, one slice at most (a clock tick needs one floor at most; a long absence takes several calls). */
+export const tickGuild = (g: GuildState, now: number): GuildState => stepGuild(g, now).state;
 
 export const saveGuild = (kv: KV, g: GuildState): void => kv.setItem(GUILD_KEY, serializeGuild(g));
 export const peekGuild = (kv: KV): GuildState | null => readGuild(kv.getItem(GUILD_KEY)).state;

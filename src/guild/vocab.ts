@@ -8,11 +8,14 @@ import type { TacticRule } from './ui/types';
 
 export const CONDITIONS: Record<string, Condition> = {
   always: { t: 'always' }, ally_down: { t: 'allyDown' }, ally_low: { t: 'allyHpBelow', pct: 30 }, allies_hurt: { t: 'alliesBelow', count: 2, pct: 60 },
+  // The lead's ruling (S2 b035a6d62): any harmful status, then each one (production's five, and Ink Blot).
+  ally_status: { t: 'allyHasStatus', status: 'any' }, ally_poison: { t: 'allyHasStatus', status: 'poison' }, ally_burn: { t: 'allyHasStatus', status: 'burn' },
+  ally_bleed: { t: 'allyHasStatus', status: 'bleed' }, ally_shock: { t: 'allyHasStatus', status: 'shock' }, ally_freeze: { t: 'allyHasStatus', status: 'freeze' },
   ally_ink: { t: 'allyHasStatus', status: 'ink_blot' }, boss: { t: 'bossPresent' }, foe_healer: { t: 'enemyRole', role: 'healer' },
   foe_weak: { t: 'enemyHpBelow', pct: 25 }, self_low: { t: 'selfHpBelow', pct: 30 },
 };
 export const TARGETS: Record<string, TargetRule> = {
-  self: 'self', ally_low: 'lowestAlly', ally_down: 'downAlly', ally_ink: 'statusAlly', party: 'party', foe_weak: 'weakestEnemy',
+  self: 'self', ally_low: 'lowestAlly', ally_down: 'downAlly', ally_ink: 'statusAlly', ally_status: 'statusAlly', party: 'party', foe_weak: 'weakestEnemy',
   foe_healer: 'healerEnemy', foe_boss: 'boss', foe_any: 'frontEnemy', foes: 'allEnemies',
 };
 export const ACTIONS: Record<string, ActionId> = {
@@ -21,6 +24,7 @@ export const ACTIONS: Record<string, ActionId> = {
 };
 const invert = <T extends string>(m: Record<string, T>) => Object.fromEntries(Object.entries(m).map(([k, v]) => [v, k])) as Record<T, string>;
 export const ACTION_ID = invert(ACTIONS) as Record<ActionId, string>;
+/** Two ids map to statusAlly (ally_ink kept for old rules); it reads back as ally_status, listed last so the inversion picks it. */
 export const TARGET_ID = invert(TARGETS) as Record<TargetRule, string>;
 const conditionId = (c: Condition): string | undefined => {
   if (c.t === 'bossPresent') return 'boss'; // "and the party isn't blessed" reads as the boss chip
