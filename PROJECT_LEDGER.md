@@ -16915,3 +16915,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-025 -->
 ### 20270101-claude-fh-s2-025 — S2 (M4 Guild, Q3's Guild pass): "Recalled after N floors"; the return card's lines full contrast at every moment; the dispatch odds lead with "Likely reaches floor 7 of 10" (H1's `reach`), the clear chance second
 - Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-025.md).
+
+<!-- change: 20270101-claude-fh-s2-026 -->
+### 20270101-claude-fh-s2-026 — S2 (M4 Guild): with H1's `reach` live, a full reach reads "Likely clears all 10 floors" (not "reaches floor 10 of 10")
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-026.md).
