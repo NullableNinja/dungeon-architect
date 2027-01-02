@@ -52,6 +52,8 @@ test('home → send → away (watch, recall) → the return beat → home; axe; 
   await expect(page.locator('[data-away-member]')).toHaveCount(4);
   await expect(page.locator('[data-floors] li')).toHaveCount(10);
   await expect(page.locator('[data-floors] li.is-now')).toHaveText('1');
+  // Q3 release fix (6): the away cards' text is 12 px or more.
+  expect(await page.locator('[data-away-member] *').evaluateAll(els => els.filter(e => e.childElementCount === 0 && (e.textContent || '').trim() && parseFloat(getComputedStyle(e).fontSize) < 12).map(e => e.textContent)), 'away text under 12 px').toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'the away screen fits its width').toBe(true);
   issues.push(...await axe(page, 'away'));
   // Watch a floor: S5's battle plays the floor the engine will fight; closing it changes nothing.

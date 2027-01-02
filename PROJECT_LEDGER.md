@@ -16876,6 +16876,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-k1-019 — speed cycles 1→2→4 in every mode (S5's 4× stage); fh-shift 5d0a4795 merged
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `nextSpeed` in play.ts for Defense and the Expedition, a saved 4× kept; K1's fh-k1-018 files kept over the merge's older copies. e2e 68/68. [Work log](worklogs/claude/20270101-claude-fh-k1-019.md).
 
+<!-- change: 20270102-claude-fh-k1-039 -->
+### 20270102-claude-fh-k1-039 — Release fixes (Q3 3, 6, 7): revisited reports keep their level-ups and ranks; away HP labels 12 px; the roster tabs on one row
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's items from Q3's full pass. `reportBefore.ts` keeps each report's "before" by run id (da:shift:report:1, da:expedition:report:1); guild-shell 12 px; roster tabs nowrap; regression tests in the one-shift, expedition, guild and town specs (with a negative check). e2e 124 passed. [Work log](worklogs/claude/20270102-claude-fh-k1-039.md).
+
 <!-- change: 20270102-claude-fh-k1-038 -->
 ### 20270102-claude-fh-k1-038 — Review screenshots for Tommy: 15 screens at 390×844, 2×, built from fh-shift 35aac2de9
 - Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's list (release item 6). Captured from a clean worktree build of 35aac2de9 (label "Foldhaven preview · build 35aac2de9") into worklogs/claude/20270102-claude-fh-k1-038/review/; the capture spec and config are kept for reuse. Regions payback copy flagged. No deploy. [Work log](worklogs/claude/20270102-claude-fh-k1-038.md).

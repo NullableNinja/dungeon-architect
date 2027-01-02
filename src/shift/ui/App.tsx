@@ -17,6 +17,7 @@ import { BattleStage, OfferCards, ShiftReport } from './stage';
 import { SCENARIOS } from './lab';
 import { starter } from './roster';
 import { crewName, setCrewTitles } from './names';
+import { SHIFT_REPORT_KEY, keepBefore, keptBefore } from './reportBefore';
 import { bankRoster, sharedRoster } from './wallet';
 import { modsFrom } from '../../roster/api';
 import { crewFromRoster } from '../../roster/adapters/shift';
@@ -53,7 +54,8 @@ export function App({ onHome }: { onHome?: () => void } = {}) {
   const [lab, setLab] = useState(labAllowed);
   const [auto, setAuto, speed, setSpeed] = usePlay(kv, PLAY_KEYS.defense); // Q3 M1-4: kept across a reload and Modes
   // The profile as it was before the current shift banked (the report shows level-ups against it).
-  const [before, setBefore] = useState<ShiftProfile>(profile);
+  // Q3 release fix: kept when the report is made, so a revisit shows the same level-ups (reportBefore.ts).
+  const [before, setBefore] = useState<ShiftProfile>(() => (resumed.state?.phase.t === 'report' ? keptBefore<ShiftProfile>(kv, SHIFT_REPORT_KEY, resumed.state.shiftId) : null) ?? profile);
   // Accessibility (K1): one live line says each step once; a decision takes focus, and focus never falls to the page.
   const mainRef = useRef<HTMLElement>(null);
   const prevPhase = useRef<Phase['t'] | undefined>(undefined);
@@ -65,7 +67,11 @@ export function App({ onHome }: { onHome?: () => void } = {}) {
   const latest = useRef(shift);
   const commit = useCallback((next: ShiftState) => {
     latest.current = next; setShift(next); saveShift(kv, next);
-    if (next.phase.t === 'report') { setBefore(levelsBefore(loadProfile(kv), sharedRoster(kv).state, next)); setProfile(bank(kv, next)); setRoster(bankRoster(kv, { shift: next })); }
+    if (next.phase.t === 'report') {
+      const b = levelsBefore(loadProfile(kv), sharedRoster(kv).state, next);
+      keepBefore(kv, SHIFT_REPORT_KEY, next.shiftId, b); setBefore(b);
+      setProfile(bank(kv, next)); setRoster(bankRoster(kv, { shift: next }));
+    }
   }, []);
   const act = useCallback((a: Action) => {
     const cur = latest.current; if (!cur) return;
