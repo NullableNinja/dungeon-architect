@@ -7,6 +7,10 @@ export const ROSTER = {
   /** DA-031: a job's mastery XP needed before its trait can fill the inherit slot (Expedition rank 3 at 12 XP a rank). */
   inheritAtXp: 36,
   boardSize: 4,
+  /** docs/103 L-15: the roster holds at most this many of each faction (hiring past it: "Roster full."). */
+  maxHeroes: 12, maxMonsters: 12,
+  /** L-15: a board refresh costs this much Gold, free once a (UTC) day when nothing on the board can be hired. */
+  refreshPrice: 100,
 };
 
 /** docs/103 L-11: recruit fees flat by rarity (Q2's wallet model), the board's odds, and a small stat edge. */

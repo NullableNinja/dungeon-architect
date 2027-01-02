@@ -117,17 +117,29 @@ describe('S7\'s contracts (fh-h1-030)', () => {
     expect(t1.find(t => t.id === 'opening')).toMatchObject({ fresh: true });
     expect(t1.find(t => t.id === 'opening')!.facts).toHaveLength(2);
   });
-  it('the Guild line says when the party is back, from the engine\'s projection (with a combat port and the time)', async () => {
-    const { projectReturn, dispatch, setParty } = await import('../../guild/engine/guild');
+  it('the Guild line says when the party is back from the planned route (expectedBack), never the fights\' outcome', async () => {
+    const { projectReturn, dispatch, setParty, expectedBack } = await import('../../guild/engine/guild');
     const { GUILD } = await import('../../guild/engine/content');
-    const port = { fight: (party: { id: string; hp: number; energy: number }[]) => ({ won: true, party: party.map(p => ({ id: p.id, hp: p.hp, energy: p.energy })), log: [] }) };
+    const win = { fight: (party: { id: string; hp: number; energy: number }[]) => ({ won: true, party: party.map(p => ({ id: p.id, hp: p.hp, energy: p.energy })), log: [] }) };
+    const lose = { fight: (party: { id: string; hp: number; energy: number }[]) => ({ won: false, party: party.map(p => ({ id: p.id, hp: 0, energy: p.energy })), log: [] }) };
     const g = dispatch(setParty(newGuild(0), ['r0', 'r1', 'r2', 'r3']), { kind: 'regional', id: 'mushroom_grotto' }, 'once', 0);
-    expect(projectReturn(g, port)).toBe(GUILD.floorMs * 10);
-    expect(projectReturn(newGuild(0), port)).toBeNull();
+    expect(expectedBack(g)).toBe(GUILD.floorMs * 10);
+    expect(expectedBack(newGuild(0))).toBeNull();
+    expect(projectReturn(g, win)).toBe(GUILD.floorMs * 10);
+    expect(projectReturn(newGuild(0), win)).toBeNull();
     const m: Store = new Map([[GUILD_KEY, serializeGuild(g)]]);
-    const f = readFacts(kv(m), { now: GUILD.floorMs * 3, guildPort: port });
-    expect(f.guild.away).toMatchObject({ floor: 1, returnAt: GUILD.floorMs * 10 });
-    expect(placesOf(f).find(p => p.id === 'guild')!.line).toBe('Party away · back in 7 min');
-    expect(placesOf(readFacts(kv(m))).find(p => p.id === 'guild')!.line).toBe('Party away · floor 1'); // no port: the plain fact
+    const line = (now?: number, port = win) => placesOf(readFacts(kv(m), { ...(now !== undefined ? { now } : {}), guildPort: port })).find(p => p.id === 'guild')!;
+    expect(line(GUILD.floorMs * 3).line).toBe('Party away · back in 7 min');
+    // A wipe on floor 1 doesn't leak: until the party is actually home, the line is the planned return.
+    expect(line(GUILD.floorMs / 2, lose).line).toBe('Party away · back in 10 min');
+    // Once the projected (actual) return has passed: home, never a stale "back in 1 min" (Q3: at 20 min and at 2 h).
+    expect(line(GUILD.floorMs * 3, lose)).toMatchObject({ line: 'Party home', busy: false, flag: 'Party back' });
+    expect(line(GUILD.floorMs * 10 + 20 * 60_000).line).toBe('Party home');
+    expect(line(2 * 3600_000).line).toBe('Party home');
+    expect(placesOf(readFacts(kv(m))).find(p => p.id === 'guild')!.line).toBe('Party away · floor 1'); // no time: the plain fact
+    // A repeat or the endless descent has no planned return: the floor, until it is home.
+    const rep = dispatch(setParty(newGuild(0), ['r0', 'r1', 'r2', 'r3']), { kind: 'regional', id: 'mushroom_grotto' }, 'push', 0);
+    const mr: Store = new Map([[GUILD_KEY, serializeGuild(rep)]]);
+    expect(placesOf(readFacts(kv(mr), { now: GUILD.floorMs * 3, guildPort: win })).find(p => p.id === 'guild')!.line).toBe('Party away · floor 1');
   });
 });

@@ -22,13 +22,17 @@ export interface RegionsLiveProps {
   /** The game clock (ms); `Date.now` by default (tests pass their own). */
   now?: () => number;
   title?: string;
+  /** K1's Regions tab: see `Regions` (a section in the host's flow, no header, no live region of its own). */
+  embedded?: boolean;
+  /** Status lines for the host's live region ("Signed: …", "Not signed: …"). */
+  onSay?: (line: string) => void;
 }
 
-export function RegionsLive({ state, onState, now = Date.now, title }: RegionsLiveProps) {
+export function RegionsLive({ state, onState, now = Date.now, title, embedded, onSay }: RegionsLiveProps) {
   const [t, setT] = useState(now);
   useEffect(() => { const id = window.setInterval(() => setT(now()), 1000); return () => window.clearInterval(id); }, [now]);
   const view = useMemo(() => regionView(state, t), [state, t]);
-  return <Regions view={view} title={title}
+  return <Regions view={view} title={title} embedded={embedded} onSay={onSay}
     quoteFor={id => quoteFor(state, id, now())}
     onAcquire={(id, choice) => { const r = acquire(state, id, choice, now()); if (r.ok) { onState(r.state); return; } return r.reason ?? 'It can\u2019t be signed right now.'; }} />;
 }

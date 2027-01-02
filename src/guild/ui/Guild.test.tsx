@@ -88,6 +88,8 @@ describe('Q3 Guild pass', () => {
     expect(q('[data-odds] b').textContent).toBe('Likely reaches floor 7 of 10');
     expect(q('[data-odds] small').textContent).toBe('0% to clear · High risk');
     expect((q('.gd-odds-bar > i') as HTMLElement).style.width).toBe('70%');
+    reactAct(() => root.render(<DispatchCard destination={DESTINATIONS[0]!} party={STARTER_PARTY} roster={ROSTER} odds={{ ...odds, clearPct: 92, risk: 'low', reach: { floor: 10, of: 10 } }} repeat="once" onRepeat={() => {}} onDispatch={() => {}} />));
+    expect(q('[data-odds] b').textContent).toBe('Likely clears all 10 floors');
   });
 });
 

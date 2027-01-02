@@ -2,8 +2,9 @@
 // wall-clock layer: every tap, level and supervisor goes through the engine's actions at a game time in ms, time passes
 // only by `settle`, and each restart is the engine's `restart`. The same simulated player as economy.test.ts's guards;
 // the two runs must agree exactly, so any rule the engine adds on top of the economy shows here as drift.
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { buy, hire, newEnterprise, restart, settle, tap } from '../engine/enterprise';
+import { acquire } from '../../regions/engine/regions';
 import type { Act, Enterprise } from '../engine/types';
 import { ENTERPRISE, advance, type EnterpriseState, type Result } from './economy';
 import { ACTIVE, playLoop, playLoops, type Driver, type LoopResult } from './player';
@@ -18,6 +19,9 @@ function engineDriver(E0: Enterprise) {
   const driver: Driver = {
     tap: via(tap), hire: via(hire), buyOne: via((E, id, now) => buy(E, id, 1, now)),
     advance: (s, seconds) => { mine(s); now += Math.round(seconds * 1000); E = settle(E, now).state; return E.econ; },
+    // M7: the engine overtakes by itself at every settle and action; a deed goes through src/regions' confirm.
+    overtake: s => { mine(s); return s; },
+    acquire: (s, id, choice = 'absorb') => { mine(s); const r = acquire(E, id, choice, now); E = r.state; return r.ok ? { ok: true, state: E.econ } : { ok: false, reason: r.reason }; },
   };
   return { driver, get E() { return E; }, get now() { return now; } };
 }
@@ -38,35 +42,34 @@ function engineLoops(n: number): { loops: LoopResult[]; E: Enterprise; now: numb
 }
 
 describe('Enterprise pacing through the engine\'s wall clock (H1\'s engine on Q2\'s economy)', () => {
-  // M7: H1's M3 engine layer doesn't open regions yet (src/regions will call `overtake` at settle). Until it does, the
-  // engine and the economy are compared with no regions on either side. The regions' own pacing guard is regions.test.ts.
-  const saved = ENTERPRISE.regions;
-  beforeAll(() => { ENTERPRISE.regions = []; });
-  afterAll(() => { ENTERPRISE.regions = saved; });
+  // M7: regions on. The engine overtakes at settle (H1 8b8c3ddcf) and deeds go through src/regions' confirm; the economy
+  // player's runs, offers, events and end states must match exactly.
   let loops: LoopResult[] = [];
-  beforeAll(() => { loops = engineLoops(8).loops; });
+  beforeAll(() => { loops = engineLoops(8).loops; }, 60_000);
   const runs = () => loops.map(l => l.paysAt);
   it('the first investor restart comes at 45–90 minutes of active play (about 73)', () => {
     expect(runs()[0]).not.toBeNull();
     expect(runs()[0]! / 60).toBeGreaterThanOrEqual(45);
     expect(runs()[0]! / 60).toBeLessThanOrEqual(90);
   });
-  it('eight runs in a row, each faster than the last and all above 20 minutes', () => {
+  it('eight runs in a row, all above 20 minutes, each at most 10% longer than the last (docs/103 L-16)', () => {
     expect(runs()).toHaveLength(8);
     runs().forEach((t, i) => {
       expect(t, `run ${i + 1}`).not.toBeNull();
       expect(t! / 60, `run ${i + 1}`).toBeGreaterThanOrEqual(20);
-      if (i > 0) expect(t!, `run ${i + 1}`).toBeLessThan(runs()[i - 1]!);
+      if (i > 0) expect(t!, `run ${i + 1}`).toBeLessThanOrEqual(1.1 * runs()[i - 1]!); // docs/103 L-16
     });
   });
   it('no drift: the engine gives the same runs, offers and end states as the economy model', () => {
     const econ = playLoops(8, ACTIVE, { checkEvery: 60, maxSeconds: 4 * 3600, rule: 'double' });
     expect(runs()).toEqual(econ.map(l => l.paysAt));
     loops.forEach((l, i) => {
-      expect([l.investorsGained, l.multBefore, l.multAfter, l.events], `run ${i + 1}`).toEqual([econ[i]!.investorsGained, econ[i]!.multBefore, econ[i]!.multAfter, econ[i]!.events]);
+      // The engine opens regions inside settle, so its player logs no 'overtake:' event; the end state's regions carry it.
+      const ev = (e: Record<string, number>) => Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith('overtake:')));
+      expect([l.investorsGained, l.multBefore, l.multAfter, ev(l.events)], `run ${i + 1}`).toEqual([econ[i]!.investorsGained, econ[i]!.multBefore, econ[i]!.multAfter, ev(econ[i]!.events)]);
       expect(l.end, `run ${i + 1}`).toEqual(econ[i]!.end);
     });
-  });
+  }, 60_000);
   it('offline: 8 hours away pays what 8 hours of the economy pays; longer absences count 8 hours', () => {
     // At run 1's restart, with the supervisors the player had hired by then.
     const E: Enterprise = { v: 1, econ: loops[0]!.end, lastSettled: 0, seq: 0 };

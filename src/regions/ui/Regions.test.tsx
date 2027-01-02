@@ -115,6 +115,49 @@ describe('the region screen', () => {
   });
 });
 
+describe('embedded (the Enterprise screen\'s Regions tab)', () => {
+  let root: Root | null = null, host: HTMLElement | null = null;
+  afterEach(() => { reactAct(() => root?.unmount()); host?.remove(); root = null; host = null; });
+  const mount = (onAcquire: (id: string, c: 'absorb' | 'brand') => string | void, onSay = vi.fn()) => {
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+    reactAct(() => root!.render(<Regions embedded view={stubRegion()} quoteFor={id => (id === 'boilers' ? stubQuote() : null)} onAcquire={onAcquire} onSay={onSay} />));
+    return { el: host, onSay };
+  };
+
+  it('a section under the host\'s header: no main, no h1, no live region of its own', () => {
+    const { el } = mount(() => {});
+    const rg = el.querySelector('[data-screen="regions"]')!;
+    expect(rg.tagName).toBe('SECTION');
+    expect(rg.getAttribute('aria-label')).toBe('Regions');
+    expect(el.querySelector('main, h1')).toBeNull();
+    expect(el.querySelectorAll('h2').length).toBeGreaterThan(0);
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-district="boilers"] button')!.click());
+    expect(el.querySelector('[aria-live], [role="status"], [aria-modal]')).toBeNull();
+  });
+
+  it('the sheet sits in the flow in place of the map and ladder; Sign tells the host, and focus returns to the district', () => {
+    const { el, onSay } = mount(() => {});
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-district="boilers"] button')!.click());
+    expect(el.querySelector('.rg-sheet-wrap')).toBeNull();
+    expect(el.querySelector('.rg-sheet.is-inline')).not.toBeNull();
+    expect(el.querySelector('.rg-map, .rg-ladder')).toBeNull();
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-choice="brand"]')!.click());
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-sign]')!.click());
+    expect(onSay).toHaveBeenCalledWith('Signed: Boiler Yard, kept as a brand.');
+    expect(el.querySelector('.rg-map')).not.toBeNull();
+    expect(document.activeElement?.closest('[data-district]')?.getAttribute('data-district')).toBe('boilers');
+  });
+
+  it('a refusal goes to the host\'s live line and stays on the sheet', () => {
+    const { el, onSay } = mount(() => 'Already acquired.');
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-district="boilers"] button')!.click());
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-choice="absorb"]')!.click());
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-sign]')!.click());
+    expect(onSay).toHaveBeenCalledWith('Not signed: Already acquired.');
+    expect(el.querySelector('[data-refused]')!.textContent).toBe('Not signed: Already acquired.');
+  });
+});
+
 describe('RegionsLive on the regions engine', () => {
   let root: Root | null = null, host: HTMLElement | null = null;
   afterEach(() => { reactAct(() => root?.unmount()); host?.remove(); root = null; host = null; });

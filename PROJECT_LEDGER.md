@@ -17340,4 +17340,39 @@ Each commit must include at least one new change marker. Include date/time with 
 - src/enterprise: 55 passed.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-118.md).
 
+<!-- change: 20270101-claude-fh-s2-026 -->
+### 20270101-claude-fh-s2-026 — S2 (M4 Guild): with H1's `reach` live, a full reach reads "Likely clears all 10 floors" (not "reaches floor 10 of 10")
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-026.md).
+
+
+<!-- change: 20270102-claude-fh-h1-033 -->
+### 20270102-claude-fh-h1-033 — L-15: roster cap (12 + 12, "Roster full."), board refresh 100 Gold (free once a UTC day when nothing can be hired), one Guild return rule (planned return; "Party home" once back), first-sortie depth in the odds; DA-046: the Guild snapshot keeps the roster's mods
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's L-15 items from Q3's pass and K1's items (a) and (b). On claude/v1-h1, with claude/fh-shift merged (the lead's preset repair, d18d24a2, is kept).
+- Changed (mine): src/roster/engine/content.ts, recruit.ts, types.ts and save.ts, src/roster/shell.ts, src/guild/engine/guild.ts, types.ts and save.ts, src/guild/combat.ts and views.ts, src/world/engine/world.ts. docs/107 is updated.
+- Changed in other streams' files (owners told): K1's src/shift/ui/guild/store.ts and store.test.ts, and src/shift/ui/roster/RosterApp.tsx. S2's src/guild/ui/types.ts is taken by path from 7a295d630.
+- New tests: src/roster/engine/hiring-cap.test.ts and src/guild/snapshot-mods.test.ts; the world and views tests are updated.
+- Evidence: tsc 0; vitest 5086 passed, 0 failed (421 files); phone e2e w360 guild.shift and town.shift 6 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-033.md).
+
+
+
+<!-- change: 20270102-claude-v1-q2-119 -->
+### 20270102-claude-v1-q2-119 — Q2: merge claude/fh-shift ee294bdb2 (H1's M7 regions engine); the engine wall-clock test runs with regions on again
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- Merged fh-shift.
+  - The sim-file conflicts were resolved to Q2's L-16 versions. fh-shift carried Q2's f73bf8351 copies unchanged; the L-16 constants are Q2-118.
+  - The ledger keeps both sides.
+- engine-pacing.test.ts drives H1's engine with regions on:
+  - it overtakes inside settle (the driver's `overtake` is the identity);
+  - deeds go through src/regions' `acquire(E, district, choice, now)`;
+  - runs, offers, events (apart from overtake events, which the engine takes inside settle) and end states must equal the economy player's;
+  - runs 1–8 follow the L-16 slack.
+- Tests: src/enterprise, src/regions and the cross-mode guard give 84 passed, 2 skipped.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-119.md).
+
+
+<!-- change: 20270102-claude-v1-town-113 -->
+### 20270102-claude-v1-town-113 — Regions: `embedded` (K1's Regions tab) and `onSay` for the host's live line
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on K1's request for mounting in EnterpriseApp. `src/regions/ui/**` only, plus this entry and the work log.
+- Embedded: a `<section aria-label="Regions">` with no main, header, height or width of its own, and no live region. Status lines ("Signed: …", "Not signed: …") go to `onSay`. The signing sheet sits in the flow in place of the map and ladder, so nothing sits under the host's controls row. Focus returns to the district on close. The standalone variant is unchanged.
+- Gates: tsc 0; vitest all green (src/regions 32); `npm run build:shift` OK; capture `src/regions/ui/shots/embedded-acquire-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-113.md).
 

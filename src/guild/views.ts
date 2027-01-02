@@ -97,7 +97,8 @@ export function destinationsOf(g: GuildState): Destination[] {
 export const ODDS_SEEDS = 8;
 const oddsCache = new Map<string, Odds>();
 /** The party's odds on a destination: `ODDS_SEEDS` short sorties on the real adapter from its first floor. `modsOf`: the
- *  roster's stat mods (training, gear, rarity), as a party playing from the roster fights with them (L-12). */
+ *  roster's stat mods (training, gear, rarity), as a party playing from the roster fights with them (L-12). `reach`: the
+ *  median floor the same sorties got to (the lower middle), so "Likely reaches floor 7 of 10" reads as progress. */
 export function oddsOf(g: GuildState, p: Party, d: Destination, modsOf?: ModsOf): Odds {
   const returnMin = (d.floors[1] - d.floors[0] + 1) * minutesPerFloor;
   const ids = [...p.front, ...p.back];
@@ -107,18 +108,21 @@ export function oddsOf(g: GuildState, p: Party, d: Destination, modsOf?: ModsOf)
   const hit = oddsCache.get(key);
   if (hit) return hit;
   let cleared = 0;
+  const reached: number[] = [];
   for (let k = 0; k < ODDS_SEEDS; k++) {
     let h: GuildState = setParty({ ...g, seed: `odds-${k}`, sortie: null, party: [] }, ids);
     const route = d.kind === 'regional' ? { kind: 'regional' as const, id: d.id } : { kind: 'endless' as const, start: d.floors[0] };
-    h = dispatch(h, route, 'once', h.lastSettled, undefined, { maxHpOf: (c, l) => heroMaxHp(c, l) });
-    if (modsOf && h.sortie) h = { ...h, sortie: { ...h.sortie, snapshot: h.sortie.snapshot.map(m => ({ ...m, maxHp: heroMaxHp(m.classId, m.level, modsOf(m.id)) })), hp: h.sortie.snapshot.map(m => heroMaxHp(m.classId, m.level, modsOf(m.id))) } };
+    h = dispatch(h, route, 'once', h.lastSettled, undefined, { maxHpOf: heroMaxHp, ...(modsOf ? { modsOf } : {}) });
     const floors = d.floors[1] - d.floors[0] + 1;
     const end = settle(h, h.lastSettled + GUILD.floorMs * floors, modsOf ? guildCombatWith(modsOf) : guildCombatPort).state;
     const rep = end.lastReport, deepest = rep?.deepest ?? end.sortie?.deepest ?? 0;
     if (d.kind === 'regional' ? rep?.stop === 'done' : deepest >= d.floors[1]) cleared++;
+    // The floor the party got to: the one it fell on, else the deepest it cleared.
+    reached.push(Math.min(d.floors[1], Math.max(d.floors[0], rep && rep.stop !== 'done' && rep.stop !== 'target' ? rep.floor : deepest)));
   }
+  const sorted = [...reached].sort((a, b) => a - b), median = sorted[Math.floor((sorted.length - 1) / 2)]!;
   const clearPct = Math.round((100 * cleared) / ODDS_SEEDS);
-  const odds: Odds = { clearPct, risk: clearPct >= 70 ? 'low' : clearPct >= 40 ? 'medium' : 'high', returnMin };
+  const odds: Odds = { clearPct, risk: clearPct >= 70 ? 'low' : clearPct >= 40 ? 'medium' : 'high', returnMin, reach: { floor: median, of: d.floors[1] } };
   oddsCache.set(key, odds);
   return odds;
 }
