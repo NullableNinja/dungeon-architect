@@ -53,7 +53,7 @@ Scope: DA-041, 042, 044, 046 and 064, plus DA register §7.3–7.6 and GAMEPLAY 
 - **Stats and rows.** `statsOf(a)` gives production HP, atk, mag and def. `rowFit(classId)` is front for tanks and melee bruisers, back for the rest.
 - **Destinations.** `destinationsOf(g)`: the grotto, and the endless block from the latest checkpoint. `power` uses the stub's sum (HP/2 + 4·atk + 4·mag) for the starting classes at a recommended level, which is an estimate.
 - **Odds.** `oddsOf(g, party, dest)` runs 8 short sorties on the real adapter, cached per party and destination.
-- **Return.** `guildReturn(g)` gives S2's `GuildReturn`. `recalled` reads as `done`, and loot names are ids until data has names.
+- **Return.** `guildReturn(g)` gives S2's `GuildReturn`. `recalled` passes through (S2 added it to the union, 92737f5c2), and loot names are ids until data has names.
 
 ## The lead's rulings and decisions (fh-h1-022)
 

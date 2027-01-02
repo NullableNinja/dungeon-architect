@@ -123,7 +123,7 @@ export function oddsOf(g: GuildState, p: Party, d: Destination): Odds {
 /** S2's return beat, from the last report (null before the first return). */
 export interface GuildReturn {
   destination: string; floorsCleared: number; deepest?: number; timeAwayMin: number;
-  stop: 'done' | 'target' | 'knockout' | 'wipe' | 'two_wipes'; loot: { id: string; name: string; count: number }[]; gold: number; xp: number;
+  stop: 'done' | 'target' | 'knockout' | 'wipe' | 'two_wipes' | 'recalled'; loot: { id: string; name: string; count: number }[]; gold: number; xp: number;
   levelUps: { id: string; from: number; to: number }[]; note?: string;
 }
 export function guildReturn(g: GuildState): GuildReturn | null {
@@ -131,7 +131,7 @@ export function guildReturn(g: GuildState): GuildReturn | null {
   if (!r) return null;
   return {
     destination: r.route.kind === 'regional' ? r.route.id : 'endless', floorsCleared: r.floorsCleared, deepest: r.deepest, timeAwayMin: r.awayMs / 60_000,
-    stop: r.stop === 'recalled' ? 'done' : r.stop, loot: Object.entries(r.loot.materials).map(([id, count]) => ({ id, name: id, count })),
+    stop: r.stop, loot: Object.entries(r.loot.materials).map(([id, count]) => ({ id, name: id, count })),
     gold: r.loot.gold, xp: r.xp, levelUps: r.levelUps, ...(r.note ? { note: r.note } : {}),
   };
 }

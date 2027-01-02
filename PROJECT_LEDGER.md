@@ -16923,6 +16923,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged claude/fh-shift (the ledger is the union of both sides, 2358 entries).
 - Evidence: tsc 0; src/roster 15 passed (3 new); the guard, src/expedition and src/guild 104 passed; full vitest 4958 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-024.md).
 
+
+<!-- change: 20270101-claude-fh-s5-017 -->
+### 20270101-claude-fh-s5-017 — S5, M4: Guild floor fights over H1's combat (each rule's ability its own beat with its rule chip; capMs from GuildBattle); pacing keeps key beats whole; plate names wrap (K1)
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest 4941 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-017.md).
+
+
+<!-- change: 20270101-claude-fh-s5-018 -->
+### 20270101-claude-fh-s5-018 — S5, M4: withRuleTags adds no second action when the engine already opened an ability's beat
+- Date: 2027-01-01 UTC. Actor: Claude (S5). tsc 0; vitest src/guild 50 passed. [Work log](worklogs/claude/20270101-claude-fh-s5-018.md).
+
 <!-- change: 20270101-claude-v1-q2-107 -->
 ### 20270101-claude-v1-q2-107 — Q2: merge claude/fh-shift b03a60783 (Guild L-02/L-03/L-07); Guild sim on the new policy names; M4 rerun; wallet on the engines' own values
 - Date/Actor: 2027-01-01 UTC, Claude (stream Q2, balance and replay).
@@ -16937,6 +16947,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - Drift: 60 s floors cut Guild Gold/h by 25%, to 1,589/h recurring endless at L5. The lead has amended L-04 to 8 + 3f, which H1 will push.
 - [Work log](worklogs/claude/20270101-claude-v1-q2-107.md).
 
+
+
 <!-- change: 20270101-claude-v1-q2-108 -->
 ### 20270101-claude-v1-q2-108 — Q2: merge claude/fh-shift fad0b172c (cross-mode guard, endless 8 + 3f, L-08, roster prices); WALLET and GUILD_ECON rerun
 - Date/Actor: 2027-01-01 UTC, Claude (stream Q2, balance and replay).
@@ -16946,3 +16958,80 @@ Each commit must include at least one new change marker. Include date/time with 
 - WALLET.md and GUILD_ECON.md have rerun sections. Recurring endless is 2,334 Gold/h at L5. 46/50 first clears within 2–4 dispatches.
 - Open with the lead: Expedition hero XP of 4 per mastery point (1 recommended), and the L-10 re-rule for training.
 - [Work log](worklogs/claude/20270101-claude-v1-q2-108.md).
+
+
+<!-- change: 20270101-claude-fh-int-005 -->
+### 20270101-claude-fh-int-005 — restore live-game sim files taken by mistake
+- Date: 2027-01-01 UTC. Actor: Claude (lead). Reverted six v1 sim files to the fh-shift versions.
+- Evidence: diff limited to those files. [Work log](worklogs/claude/20270101-claude-fh-int-005.md).
+
+<!-- change: 20270101-claude-fh-h1-025 -->
+### 20270101-claude-fh-h1-025 — M5: the roster's stat mods (training, form, gear, rarity) in the three combat adapters, behind optional `modsOf` (plain ports and sims unchanged); `guildReturn` passes `recalled`
+- Date: 2027-01-01 UTC. Actor: Claude (H1), the next step logged in docs/107. On claude/v1-h1.
+- **Roster API:** `applyStatMods` (flat, then percent), `ModsOf`, `modsFrom(r)`.
+- **Ports:**
+  - shift: `shiftCombatWith`, with `crewMaxHp(…, mods)` and HP carried on the modded scale;
+  - expedition: `expeditionCombatWith`, with `travelerMaxHp(…, mods)`;
+  - guild: `guildCombatWith`, with `heroMaxHp(…, mods)`.
+- Adapters: `crewFromRoster` uses the mods; `travelerMaxHpFrom(r, heroId)` is new.
+- The Guild's `guildReturn` now passes the `recalled` stop through (S2 added it).
+- Evidence: tsc 0; src/roster 20 passed, including the new statmods.test.ts (5: no mods gives an identical fight on every port; mods give a bigger unit); src/shift, src/expedition, src/guild and the cross-mode guard green; full vitest 4963 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-025.md).
+
+
+<!-- change: 20270101-claude-fh-int-006 -->
+### 20270101-claude-fh-int-006 — roster stat mods in combat; L-10 and L-06a applied
+- Date: 2027-01-01 UTC. Actor: Claude (lead). H1 06a8ef023 by path; training 50 x 1.03^bought; 1 hero XP per mastery point.
+- Evidence: vitest 299 passed, 4 skipped, guard green. [Work log](worklogs/claude/20270101-claude-fh-int-006.md).
+
+<!-- change: 20270101-claude-v1-town-102 -->
+### 20270101-claude-v1-town-102 — M6 world map groundwork: `src/world/ui` (places contract, map, tests)
+- Date: 2027-01-01 UTC. Actor: Claude (S7), on the lead's M6 assignment (DA-055: the world is the navigation; DA-056). Only `src/world/**` plus this entry and the work log, so the lead can take it by path.
+- `places.ts` (typed `PlaceState`, `stubPlaces`, read-only `readPlaces(kv)` over the shift, trip, Enterprise, Guild and roster saves), `WorldMap.tsx` (`WorldMap`, `World`, `worldArtUrls`), `world.css`, a dev harness and 7 tests. Five places with role names (Guild Hall, The District, Blacksmith, The Road, The Gate) on production Town facades; live lines ("Shift in progress · lap 3 of 5", "Trip in progress · day 12 of 30", "Revenue 3.2B · 4 businesses open", "Party away · floor 7"); lit windows while busy; a "Party back" fact chip; "Not open yet" for unmounted modes. No GO button, no recommendation, no countdown.
+- Gates: tsc 0; vitest 4953 passed / 0 failed; shift build OK; 320/390/430 captures in `src/world/shots/`, no text under 12 px, no sideways scroll. Mount and art list are K1's (coordinated). [Work log](worklogs/claude/20270101-claude-v1-town-102.md).
+
+
+<!-- change: 20270102-claude-fh-int-007 -->
+### 20270102-claude-fh-int-007 — restore a missing work log
+- Date: 2027-01-02 UTC. Actor: Claude (lead). worklogs/claude/20261228-claude-v1-s2-076.md restored from claude/v1-s2.
+- Evidence: file restored. [Work log](worklogs/claude/20270102-claude-fh-int-007.md).
+
+<!-- change: 20270101-claude-fh-s2-021 -->
+### 20270101-claude-fh-s2-021 — S2 (M4 Guild): the views take H1's Guild engine (fh-h1-021): `execute` action, `recalled` stop, engine presets and evaluator as props, drop ids shown as words, fractional return minutes rounded
+- Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-021.md).
+
+
+<!-- change: 20270101-claude-fh-s2-022 -->
+### 20270101-claude-fh-s2-022 — S2 (M1 board, Q3's rerun item 7 at 360): the lap-change line never covers the party (only while the crew stands still outside a fight; the camera keeps its measured height free); raid HP bars in a spaced row, never touching; raiders beside the back row
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-022.md).
+
+
+<!-- change: 20270101-claude-fh-h1-026 -->
+### 20270101-claude-fh-h1-026 — M5 roster prices per the lead's rulings: 1 shared XP per mastery point (L-06a), Blacksmith tier t at 70 × 1.10^t (L-09, tier 1 = 77), training 50 × 1.03^bought (L-10 re-ruled)
+- Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's rulings from Q2's price review. On claude/v1-h1.
+- `HERO_XP_PER_MASTERY` 4 → 1; `BLACKSMITH.levelPrice` is 70 × 1.1^level; `TRAINING.price` is 50 × 1.03^bought.
+- Recruit fees by rarity are kept (L-11), since the rarity system exists and its stat edge is approved. docs/107 is updated.
+- Evidence: tsc 0; src/roster 21 passed (the L-10 test now checks Q2's cumulative 2.4k for 30 upgrades and 8.15k for 60); the cross-mode guard green; full vitest 4963 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-026.md).
+
+<!-- change: 20270101-claude-fh-h1-027 -->
+### 20270101-claude-fh-h1-027 — M5 roster shell API for K1: one action type, `applyRoster` with reasons, `rosterView`, `loadRoster`/`saveRoster`
+- Date: 2027-01-01 UTC. Actor: Claude (H1), the lead's step 4 (recruit, equip, train, evolve). On claude/v1-h1.
+- The new src/roster/shell.ts:
+  - `RosterAction` (12 kinds);
+  - `applyRoster` returns the new state, or the same state and a reason;
+  - `rosterView` (the wallet, hero and monster cards with gear, stats, jobs and evolutions, faction training, the board, the Blacksmith);
+  - `loadRoster`/`saveRoster` on `da:roster:1`.
+- docs/107 describes it.
+- Evidence: tsc 0; src/roster 23 passed, including the new shell.test.ts (3); full vitest 4966 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-027.md).
+
+
+<!-- change: 20270102-claude-v1-q2-109 -->
+### 20270102-claude-v1-q2-109 — Q2: merge claude/fh-shift 6c7f41fdd (roster prices, stat mods, shell API); M5 roster pacing check (tools/sim/rosterPacing.sim.ts, tools/sim/ROSTER_PACING.md)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The merge keeps both sides of the ledger.
+- The new sim builds training, gear and rarity packages on a real roster and applies `statModsOf` through each mode's `…CombatWith` port.
+- Results:
+  - every package stays within 1.5× across modes;
+  - the recruit's starter gear lifts L1 fresh grotto clears from 3/30 to 18/30, so recommend GROTTO.base 4 once the Guild is wired;
+  - gear is weak for its price (flat stats), so recommend level-scaled or percent stats.
+- No shipped value changed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-109.md).
