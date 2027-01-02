@@ -17574,3 +17574,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-030 — M8 polish (5, 7): the Guild's away screen shows the party and the route's floors; the roster puts units first with Hire as its own tab
 - Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's triage. Away: four cards with sprite and HP, plus the floor strip (current and boss marked), fitting 320 px; roster tabs Roster · Hire · Blacksmith · Training with the live line on Hire. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-030.md).
 
+
+<!-- change: 20270101-claude-fh-s5-030 -->
+### 20270101-claude-fh-s5-030 — S5, M8: WelcomeBackCard for S7's Welcome slot (WelcomeProps; compact, Revenue short with the full in title), exported from src/world/ui
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-030.md).
+

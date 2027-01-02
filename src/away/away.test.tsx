@@ -82,3 +82,27 @@ describe('once per return, after an hour away', () => {
     expect(JSON.parse(kv.map.get(AWAY_KEY)!)).toEqual({ seen: T0 + AWAY_MIN_MS - 1 });
   });
 });
+
+describe('the card in S7\'s Welcome slot (WelcomeProps { awayMs, facts, onClose })', () => {
+  it('runs in progress from the map\'s facts, the Guild and District from their own settles; long Revenue short with the full in title', async () => {
+    const { WelcomeBackCard } = await import('../world/ui/WelcomeBackCard');
+    const { readFacts } = await import('../world/engine/world');
+    const { formatRevenueShort } = await import('../enterprise/sim/economy');
+    const { kv } = saves(), now = T0 + 2 * H;
+    const facts = { ...readFacts(kv, { now }), defense: { exists: true, clears: 1, threat: 0, inProgress: { lap: 2, laps: 5 } } };
+    const closed: string[] = [];
+    reactAct(() => { root = createRoot(host); root.render(<WelcomeBackCard awayMs={2 * H} facts={facts} onClose={() => closed.push('x')} kv={kv} />); });
+    expect(host.querySelector('h2')!.textContent).toBe('Welcome back · away 2 h');
+    expect([...host.querySelectorAll('[data-away-line]')].map(li => li.getAttribute('data-away-line'))).toEqual(['guild', 'enterprise', 'defense']);
+    expect(host.querySelector('[data-away-line="defense"]')!.textContent).toBe('Defense: a shift waits at lap 2 of 5');
+    expect(host.querySelector('[aria-live]')).toBeNull();
+    expect(host.querySelectorAll('a')).toHaveLength(0);
+    reactAct(() => { host.querySelector<HTMLButtonElement>('[data-away-close]')!.click(); });
+    expect(closed).toEqual(['x']);
+    // A long Revenue name: short on screen, the full one in the title and for screen readers.
+    reactAct(() => { root!.render(<WelcomeBackCard awayMs={2 * H} facts={facts} onClose={() => {}} input={{ defense: null, expedition: null, guild: null, enterprise: { earned: 2.7e27, capped: false, capHours: 8 } }} />); });
+    const li = host.querySelector('[data-away-line="enterprise"]')!;
+    expect(li.getAttribute('title')).toBe(`+${formatRevenue(2.7e27)} Revenue`);
+    expect(li.querySelector('[aria-hidden="true"]')!.textContent).toBe(`+${formatRevenueShort(2.7e27)} Revenue`);
+  });
+});
