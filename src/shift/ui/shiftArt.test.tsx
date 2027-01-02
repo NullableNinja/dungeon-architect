@@ -36,6 +36,10 @@ import { openGuild, send, watchFloor } from './guild/store';
 import { GuildBattle } from '../../guild/ui/battle';
 import { WorldMap, worldArtUrls } from '../../world/ui/WorldMap';
 import { stubPlaces } from '../../world/ui/places';
+import { regionsArtUrls } from '../../regions/ui/Regions';
+import { stubRegion } from '../../regions/ui/stub';
+import { regionView } from '../../regions/engine/regions';
+import { newEnterprise } from '../../enterprise/engine/enterprise';
 import { newRoster } from '../../roster/engine/roster';
 import { HERO_CLASSES, MONSTER_KINDS } from '../../roster/engine/content';
 import { Blacksmith, EvolutionPicker, TrainingScreen, UnitCard, engineRosterActions } from '../../roster/ui';
@@ -100,6 +104,9 @@ function shiftArt(): string[] {
   }
   // M6 world map (S7): every image it can show, and the map itself busy and idle.
   add(worldArtUrls());
+  // M7: S7's Regions tab (facades and rival seals), on its stub (every district state) and on a real company.
+  add(regionsArtUrls(stubRegion()));
+  add(regionsArtUrls(regionView(newEnterprise(0), 0)));
   for (const k of ['busy', 'idle'] as const) add(namedFiles(<WorldMap places={stubPlaces(k)} open={{}} />));
   // M5 roster (S5's screens on a new roster): every unit's card, the Blacksmith, Training and each monster's evolutions.
   const ro = newRoster('art'), ra = engineRosterActions(() => ro, () => {});
