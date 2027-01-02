@@ -71,6 +71,13 @@ Scope: DA-041, 042, 044, 046 and 064, plus DA register §7.3–7.6 and GAMEPLAY 
   - The adapter's ability events carry their own rule.
   - The vocabulary lives in src/guild/vocab.ts, shared by views.ts and combat.ts.
 
+## L-12 and the roster (fh-h1-030)
+
+- **L-12:** GROTTO.base 4, because the party fights in the roster's starter gear. Q2 measured a level-1 party clearing 0/30, level 2 24/30, level 3 30/30.
+- **`oddsOf(g, party, dest, modsOf?)`** takes the roster's mods, so the odds shown match a party playing from the roster.
+- **`projectReturn(g, port)`** plays the sortie forward on a copy and gives the game time the party will be home, or null when it's home already. It feeds the map's "back in N min".
+- The Guild sim (`sim:guild`) runs without gear, so its level-1 grotto column now reads near 0.
+
 ## Open
 
 - Statuses across cuts, so cleanse means something.

@@ -72,7 +72,7 @@ export const BLACKSMITH = {
   levelPrice: (level: number) => Math.round(70 * 1.1 ** (level + 1)),
   maxLevel: 20,
   /** Each level adds this share of the base stats; each grade multiplies them. */
-  perLevel: 0.1, perGrade: 0.25, maxGrade: 7,
+  perLevel: 0.3, perGrade: 0.25, maxGrade: 7, // L-13: gear stats scale with level (0.1 → 0.3)
 };
 
 /** Recruits: production hero classes and monster kinds, with role titles (no names). */

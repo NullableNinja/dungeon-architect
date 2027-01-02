@@ -21,6 +21,17 @@ S7 builds the map UI (src/world/ui).
 - **The world save** (`da:world:1`, `readWorld`) holds only the beats seen.
 - **Conditions** are one small data language shared by unlocks and beats: always; Defense clears or threat; hero level; trip clears or best day; Guild sorties or depth; Enterprise open or restarts; a beat seen; all; any.
 
+## S7's contracts (fh-h1-030)
+
+- **`threadsOf(facts, world)`** gives S7's `StoryThread { id, title, facts[], place?, fresh?, closed? }`:
+  - facts are the open beats' texts, oldest first;
+  - `fresh` is set when a beat opened since the journal was last read;
+  - `closed` is set when every beat of the thread is open;
+  - `place` is the latest beat's place;
+  - only threads with something to say are listed.
+- **`markJournalRead(world, facts)`** runs when the journal sheet opens, and counts every open beat as read, once. It lives in the world save.
+- **`readFacts(kv, { now, guildPort })`:** with both, the Guild's away fact carries `returnAt` (the Guild engine's `projectReturn`), and the place line reads "Party away · back in N min". Without them it's the plain "Party away · floor N".
+
 ## Small decisions (logged as asked)
 
 1. **A place whose mode already has a save is always open**, whatever its rule. The rules only gate a first visit; they never lock away progress already made.

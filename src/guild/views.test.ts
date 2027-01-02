@@ -5,6 +5,8 @@ import { dispatch, newGuild, settle } from './engine/guild';
 import { scan } from './engine/tactics';
 import type { GuildCombatPort } from './engine/types';
 import { SAMPLE } from './ui/stub';
+import { newRoster } from '../roster/engine/roster';
+import { statModsOf } from '../roster/api';
 import { adventurersOf, destinationsOf, firing, fromRule, guildReturn, oddsOf, partyOf, presetView, rowFit, statsOf, toRule, withFormation } from './views';
 
 const T0 = 1_000_000;
@@ -54,12 +56,17 @@ describe('the views bridge', () => {
     const far = { ...newGuild(T0), records: { endlessBest: 46, endlessCheckpoint: 41, firstClears: ['mushroom_grotto:clear'] } };
     expect(destinationsOf(far)[1]!.floors).toEqual([41, 50]);
   });
-  it('odds come from short sorties on the real adapter: a fresh party is a coin flip in the grotto, a strong one is safe', () => {
+  it('odds come from short sorties on the real adapter (with the roster\'s mods): fresh parties rarely clear the grotto, levelled ones do', () => {
     const g = withFormation(newGuild(T0), { front: ['r0', 'r1'], back: ['r2', 'r3'] });
     const grotto = destinationsOf(g)[0]!;
-    const fresh = oddsOf(g, partyOf(g), grotto);
-    const strong = oddsOf({ ...g, roster: g.roster.map(r => ({ ...r, level: 6 })) }, partyOf(g), grotto);
-    expect(fresh.clearPct).toBeGreaterThan(10); expect(fresh.clearPct).toBeLessThan(90);
+    // L-12: the party fights in the roster's starter gear (the Guild reads the roster); odds take the roster's mods.
+    const starter = statModsOf(newRoster('odds'), 'h1');
+    // L-02/L-12's profile: a level-1 party rarely clears; after a dispatch or two of XP (level 2) it's a coin flip.
+    const fresh = oddsOf(g, partyOf(g), grotto, () => starter);
+    const second = oddsOf({ ...g, roster: g.roster.map(r => ({ ...r, level: 2 })) }, partyOf(g), grotto, () => starter);
+    const strong = oddsOf({ ...g, roster: g.roster.map(r => ({ ...r, level: 6 })) }, partyOf(g), grotto, () => starter);
+    expect(fresh.clearPct).toBeLessThanOrEqual(25);
+    expect(second.clearPct).toBeGreaterThan(fresh.clearPct);
     expect(strong.clearPct).toBeGreaterThanOrEqual(90); expect(strong.risk).toBe('low');
     expect(fresh.returnMin).toBeCloseTo(10 * GUILD.floorMs / 60_000);
     expect(oddsOf(g, { front: ['r0', null], back: ['r2', 'r3'] }, grotto).clearPct).toBe(0); // not a full party
