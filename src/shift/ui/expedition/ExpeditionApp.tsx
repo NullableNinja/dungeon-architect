@@ -40,6 +40,7 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
   const [auto, setAuto, speed, setSpeed] = usePlay(kv, PLAY_KEYS.expedition); // Q3 M1-4: kept across a reload and Modes
   const [policy, setPolicy] = useState(() => kv.getItem(POLICY_KEY) === 'build');
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [menu, setMenu] = useState(false); // the trip menu (⋯)
 
   const latest = useRef(trip);
   const commit = useCallback((next: TripState) => {
@@ -107,9 +108,15 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
   const p = trip.phase;
   const recruit = RECRUITS.find(r => r.id === trip.traveler.id);
   return <main ref={mainRef} className="sh-app ex-app" data-mode="expedition" data-phase={p.t} data-seq={trip.seq}>
-    <header className="sh-top"><b>Day {Math.max(1, trip.day)} of {trip.days}</b><span>{trip.earned.gold} Gold · {trip.earned.xp} XP</span>
+    <header className="sh-top"><b>Day {p.t === 'ready' ? Math.min(trip.days, trip.day + 1) : Math.max(1, trip.day)} of {trip.days}</b>{/* between days: the day about to be rolled, as the road shows */}<span>{trip.earned.gold} Gold · {trip.earned.xp} XP</span>
       {/* The trip is saved every step: Modes leaves it waiting (the picker shows it in progress). */}
-      <button type="button" className="sh-link" data-modes onClick={onHome}>Modes</button></header>
+      <button type="button" className="sh-link" data-modes onClick={onHome}>Modes</button>
+      {/* Q3 M2-1: Head home and the Auto policy live in the trip menu, so the controls are one row. */}
+      {p.t !== 'report' && <button type="button" className="ex-menu-btn" aria-haspopup="true" aria-expanded={menu} aria-controls="ex-trip-menu" aria-label="Trip options" data-trip-menu onClick={() => setMenu(m => !m)}>⋯</button>}</header>
+    {menu && p.t !== 'report' && <div id="ex-trip-menu" className="ex-menu" role="group" aria-label="Trip options" data-trip-menu-panel>
+      <button type="button" className="sh-toggle" data-leave disabled={p.t !== 'ready' || confirmLeave} onClick={() => { setAuto(false); setConfirmLeave(true); setMenu(false); }}>Head home now…</button>
+      <button type="button" className={`sh-toggle ex-policy${policy ? ' is-on' : ''}`} aria-pressed={policy} onClick={togglePolicy} data-policy>Auto takes the build match</button>
+    </div>}
     {/* A fight takes the screen: the stage shows the traveler itself, so the road and card step aside until it ends. */}
     {p.t !== 'report' && !fighting && <div className="ex-road-box"><TripRoad state={trip} speed={speed} skirmish={p.t === 'battle' ? stagePlan?.stage ?? null : null}
       onChoose={branch => act({ t: 'choose', branch })} onDone={what => act(what === 'walk' ? { t: 'resolve' } : { t: 'fight' })} /></div>}
@@ -129,12 +136,10 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
       </div>}
       {p.t === 'report' && <TripReport state={trip} before={before} onAnother={endTrip} onPrep={endTrip} />}
     </div>
-    {p.t !== 'report' && !fighting && <footer className="sh-controls ex-controls">
+    {p.t !== 'report' && !fighting && <footer className="sh-controls">
       <button type="button" className={`sh-toggle${auto ? ' is-on' : ''}`} aria-pressed={auto} onClick={() => setAuto(a => !a)} data-auto>Auto</button>
       <button type="button" className="sh-primary" data-roll disabled={p.t !== 'ready' || auto || confirmLeave} onClick={() => act({ t: 'roll' })}>Roll</button>
       <button type="button" className="sh-toggle" onClick={() => setSpeed(v => (v === 1 ? 2 : 1))} data-speed={speed} aria-label={`Speed ${speed}×`}>{speed}×</button>
-      <button type="button" className="sh-toggle" data-leave disabled={p.t !== 'ready' || confirmLeave} onClick={() => { setAuto(false); setConfirmLeave(true); }}>Head home</button>
-      <button type="button" className={`sh-toggle ex-policy${policy ? ' is-on' : ''}`} aria-pressed={policy} onClick={togglePolicy} data-policy>Auto takes the build match</button>
     </footer>}
     <p className="sh-log">{trip.log[trip.log.length - 1] ?? ''}</p>
     <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>

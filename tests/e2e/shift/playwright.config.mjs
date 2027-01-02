@@ -1,5 +1,5 @@
 // K1, M1 (docs/99): the Defense shift's own e2e, against its isolated build (dist-shift, `npm run build:shift`), at the
-// three portrait widths the lead asked for: 320, 390 and 430. Run (after `cd tests/e2e && npm ci`, as the live e2e):
+// portrait widths the lead asked for: 320, 360 (Q3's QA size), 390 and 430. Run (after `cd tests/e2e && npm ci`, as the live e2e):
 // cd tests/e2e && npm run shift   (or: npx playwright test -c tests/e2e/shift/playwright.config.mjs from tests/e2e)
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +23,7 @@ export default defineConfig({
   use: { baseURL, actionTimeout: 12_000, trace: 'off', reducedMotion: 'reduce' },
   projects: [
     { name: 'w320', use: { ...phone, viewport: { width: 320, height: 640 } } },
+    { name: 'w360', use: { ...phone, viewport: { width: 360, height: 740 } } }, // Q3's QA size
     { name: 'w390', use: { ...phone, viewport: { width: 390, height: 844 } } },
     { name: 'w430', use: { ...phone, viewport: { width: 430, height: 932 } } },
   ],

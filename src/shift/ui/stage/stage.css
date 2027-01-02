@@ -40,7 +40,7 @@
 .sh-stage .sh-roster ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; align-content: start; }
 .sh-plate { display: grid; grid-template-columns: 1fr auto; column-gap: 6px; align-items: center; padding: 3px 6px 4px; border-radius: 7px; background: rgb(255 255 255 / .94); }
 .sh-plate[data-down] { opacity: .5; }
-.sh-plate b { font: 800 .75rem/1.2 Inter, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-plate b { font: 800 .75rem/1.2 Inter, system-ui, sans-serif; overflow-wrap: anywhere; } /* K1 (Q3 M2): long names wrap ("Cultist Compliance Officer"), no ellipsis */
 .sh-plate small { font: 800 .75rem/1 Inter, system-ui, sans-serif; color: var(--sh-ink2); }
 .sh-plate .sh-bar { grid-column: 1 / -1; }
 .sh-bar { display: block; height: 6px; margin-top: 2px; border-radius: 3px; background: #d9cdb6; overflow: hidden; }
@@ -109,10 +109,10 @@
 
 /* ---------- build sheet (Expedition) ---------- */
 .sh-build-chip { --sh-ink: #2b2118; --sh-paper: #f4ead6; --sh-gold: #b88a2e; background: var(--sh-paper); color: var(--sh-ink); } /* its own colours: safe on any screen (K1's axe finding) */
-.sh-sheet-back { position: fixed; inset: 0; z-index: 200; display: grid; align-items: end; background: rgb(20 14 10 / .6); }
+.sh-sheet-back { position: fixed; inset: 0; z-index: 1000; display: grid; align-items: end; background: rgb(20 14 10 / .6); }
 .sh-sheet { --sh-ink: #2b2118; --sh-ink2: #6b5a48; --sh-paper: #f4ead6; --sh-paper2: #e9dcc1; --sh-edge: #cdb892; --sh-good: #3f6a4c;
   display: grid; gap: 8px; max-height: 82vh; overflow: auto; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; background: var(--sh-paper); color: var(--sh-ink); font-family: Inter, system-ui, sans-serif; }
-.sh-sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sh-sheet-head { position: sticky; top: -14px; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: -14px -14px 0; padding: 14px 14px 6px; background: var(--sh-paper); }
 .sh-sheet-head h2 { margin: 0; font: 900 1.15rem/1.2 Caladea, Georgia, serif; }
 .sh-sheet-line { margin: 0; font: 600 .85rem/1.35 Inter, system-ui, sans-serif; color: var(--sh-ink2); }
 .sh-build { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }

@@ -11,6 +11,12 @@ import { ROSTER_KEY, readRoster, serializeRoster, type RosterFailure } from './e
 import { buyTraining, trainingBonus, trainingPrice } from './engine/training';
 import type { Faction, RosterState, Track } from './engine/types';
 import { statModsOf, type StatMods } from './api';
+import { crewFromRoster, settleShift } from './adapters/shift';
+import { settleTrip, travelerFromRoster, travelerMaxHpFrom } from './adapters/expedition';
+import { adventurersFromRoster, settleGuild } from './adapters/guild';
+import type { ShiftState } from '../shift/engine/types';
+import type { TripState } from '../expedition/engine/types';
+import type { GuildState, Plan } from '../guild/engine/types';
 
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 
@@ -102,3 +108,25 @@ export function loadRoster(kv: KV, seed: string): { state: RosterState; failure?
   return r.state ? { state: r.state } : { state: newRoster(seed), failure: r.failure! };
 }
 export const saveRoster = (kv: KV, r: RosterState): void => kv.setItem(ROSTER_KEY, serializeRoster(r));
+
+// ---------------------------------------------------------------- the modes
+/**
+ * Bank every finished mode report into the roster (the one wallet, XP, gear), each once: a Defense shift at its report,
+ * an Expedition trip at its report, the Guild's last return. Pass what the shell has; unfinished runs are skipped.
+ */
+export function settleAll(r: RosterState, from: { shift?: ShiftState | null; trip?: TripState | null; guild?: GuildState | null }): RosterState {
+  let out = r;
+  if (from.shift) out = settleShift(out, from.shift);
+  if (from.trip) out = settleTrip(out, from.trip);
+  if (from.guild) out = settleGuild(out, from.guild);
+  return out;
+}
+/** What each mode's prep reads from the roster: the Defense crew, a traveler (with its max HP rule), the Guild's roster. */
+export function prepFromRoster(r: RosterState, guildPlans: Record<string, Plan> = {}) {
+  return {
+    defenseCrew: crewFromRoster(r),
+    traveler: (heroId: string) => travelerFromRoster(r, heroId),
+    travelerMaxHp: (heroId: string) => travelerMaxHpFrom(r, heroId),
+    guildRoster: adventurersFromRoster(r, guildPlans),
+  };
+}

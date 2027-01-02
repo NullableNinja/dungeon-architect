@@ -1,7 +1,7 @@
 /**
  * S5, M1 (docs/99): the invasion battle stage. Big production puppets (crew left, heroes right) on a layered scene, HP
  * and energy bars under their feet (plates never cover faces), floating damage, a flash when a shift mutation fires
- * ("Retaliate −12"), speed 1×/2×/4× and Skip; an invasion plays in about 12 s at 1× (pace.ts: later exchanges merge into
+ * ("Retaliate −12"), speed 1×/2×/4× and Skip; a fight plays in about 12 s at 1× (pace.ts: later exchanges merge into
  * summary beats) and offers Finish once it is decided. Playback only: the fight was already decided by the seeded
  * simulation, so speed, pacing, Skip and Finish never change the outcome. Driven by H1's adapter's StageBattle (types.ts).
  */
@@ -97,13 +97,14 @@ export interface BattleStageProps {
   autoContinue?: boolean;
   /** A nameplate before the first blow (an Expedition elite or guardian): "Day 13 · Elite", a role title, no names. */
   intro?: StageIntro;
-  /** The fight's length at 1× in ms: later exchanges merge into summary beats to fit (default: about 12 s for an
-   *  invasion, no cap otherwise; 0 turns it off). */
+  /** The fight's length at 1× in ms: later exchanges merge into summary beats to fit (default: about 12 s for every
+   *  kind but a raid; 0 turns it off). */
   capMs?: number;
 }
 
 export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSpeed, onDone, autoContinue, verdict: verdictProp, intro, capMs }: BattleStageProps) {
-  const cap = capMs ?? (kind === 'invasion' ? INVASION_CAP_MS : 0);
+  // About 12 s at 1× for every stage fight: Defense invasions (Q3 M1) and Expedition battles, elites and guardians (Q3 M2).
+  const cap = capMs ?? (kind === 'raid' ? 0 : INVASION_CAP_MS);
   const beats = useMemo(() => {
     const raw = groupBeats(battle.events) as PacedBeat[];
     return cap > 0 ? paceBeats(raw, battle.units.length, cap, intro ? INTRO_MS : 450) : raw;

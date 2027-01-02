@@ -30,4 +30,4 @@ export function tripAnnouncement(s: TripState, prev?: Phase['t']): string {
 }
 
 export const TRIP_FOCUS_DECISION: Partial<Record<Phase['t'], string>> = { fork: '[data-choice="0"]', offer: '.sh-offer .sh-card', report: '[data-report] button' };
-export const TRIP_FOCUS_FALLBACK = ['[data-roll]:not(:disabled)', '.sh-stage-end button', '.sh-stage [data-skip]', '[data-leave]:not(:disabled)', '[data-auto]'];
+export const TRIP_FOCUS_FALLBACK = ['[data-roll]:not(:disabled)', '.sh-stage-end button', '.sh-stage [data-skip]', '[data-auto]'];
