@@ -16880,10 +16880,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-025 — guild.shift reads the recall from the return card's data-stop (S2 reworded it); fh-shift 3f02ab543 merged
 - Date: 2027-01-02 UTC. Actor: Claude (K1). S2's ReturnBeat now says "Recalled after N floors", so the test checks `data-stop="recalled"`, not the words. Ledger: one copy of fh-k1-023. tsc 0; vitest 374 passed, 4 skipped; shift e2e 92/92 (guild 16/16 after the fix). [Work log](worklogs/claude/20270102-claude-fh-k1-025.md).
 
-<!-- change: 20270102-claude-fh-k1-024 -->
-### 20270102-claude-fh-k1-024 — Q3 on 85f615a9 (a–e): a recall says "Called home"; roster back link readable; one live line in the roster; an error boundary per mode
-- Date: 2027-01-02 UTC. Actor: Claude (K1). (a) was done in fh-k1-022: the roster is saved when first made, with a fixed seed. (b) 'recalled' passes through to S2's ReturnBeat. (c) `.rs-block > .sh-link` was 1.14:1 on the dark page; axe now sees the picker, with a negative check. (d) the shell's live line shows on the Roster tab only. (e) `ModeBoundary` in Root: "Something went wrong in …" with a Town button. e2e 92/92. [Work log](worklogs/claude/20270102-claude-fh-k1-024.md).
-
 <!-- change: 20270101-claude-fh-h1-022 -->
 ### 20270101-claude-fh-h1-022 — M4 Guild: the lead's L-02, L-03, L-04 and L-07 (grotto base 3, untargeted sorties home within the hour or after 8 clears, endless gold 6+2f and opening after the grotto, 60 s floors); S5's stage contract (stage order, a `tactic` tag on every hero action); merge fh-shift 15dd602b
 - Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's rulings (tactics (b) approved) and docs/103 L-02 to L-07, plus S5's contract. On claude/v1-h1.
@@ -17242,4 +17238,65 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270102-claude-v1-town-109 -->
 ### 20270102-claude-v1-town-109 — merge claude/fh-shift (4871dd42, the lead's world.css fix; K1's World mount) into claude/v1-town
 - Date: 2027-01-02 UTC. Actor: Claude (S7). My -107 left the tail of the deleted JournalSheet rule in world.css, which broke `npm run build:shift` once K1 mounted the map. I missed it because my shift build ran before the map was imported anywhere. I took fh-shift's fixed copy and kept my newer regions stub (-108). From now on `npm run build:shift` is in my gate. tsc 0; vitest 5029 passed / 0 failed; build:shift OK; the built /shift/ opens on the map with 10/10 images. [Work log](worklogs/claude/20270102-claude-v1-town-109.md).
+
+
+<!-- change: 20270102-claude-fh-h1-032 -->
+### 20270102-claude-fh-h1-032 — M7 regions engine: S7's RegionView and Quote over Q2's region model; overtakes at every Enterprise settle; acquisition is a quote then the player's confirm (re-checked, never while away); both DA-054 choices stored; save checks the region record
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M7 brief and its DA-054 ruling ("keep both choices"). On claude/v1-h1, with claude/fh-shift merged.
+- Q2's model comes by path from claude/v1-q2 f73bf8351 (Q2-117): src/enterprise/sim/economy.ts, player.ts, engine-pacing.test.ts, regions.test.ts and regions.study.test.ts.
+- New: src/regions/engine/regions.ts, content.ts and regions.test.ts. Changed: src/regions/engine/types.ts (re-exports S7's src/regions/ui/types.ts; fh-h1-031's contract is withdrawn), src/enterprise/engine/enterprise.ts (`overtake`) and save.ts (regions). docs/109 is updated with the contract, DA-054's numbers and the catalog.
+- Evidence: tsc 0; vitest 5065 passed, 0 failed (418 files); src/regions and src/enterprise 83 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-032.md).
+
+
+
+<!-- change: 20270102-claude-v1-q2-115 -->
+### 20270102-claude-v1-q2-115 — Q2: M7 absorbed businesses restart closed (the deed keeps them as buyable content); arm G results
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- `ENTERPRISE.acquiredStart` gains 'closed', now the default and H1's "reset to their starting level": a deed's absorbed businesses return at level 0 each later run and are bought like any other business.
+- Arm G with level-1 restarts: a high-tier absorbed business at level 1 collapsed runs 9–12 to 5–13 min on the absorb path.
+- Arm G paybacks at signing were 1–4 min, because the player signs when it can afford the deal, at well above the target rate. Prices go ×5 and ×20 next.
+- Without regions, M3 is unchanged.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-115.md).
+
+
+<!-- change: 20270102-claude-v1-q2-116 -->
+### 20270102-claude-v1-q2-116 — Q2: M7 study arm G takes a price factor per region and a list of offerScales (gated study only)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- Arm G at price ×5 and offerScale 2.5, all runs within 20–90 min:
+  - absorb: 73 67 60 53 47 36 34 26 21 21 24 23 20 25 31 30;
+  - brand: 73 67 60 53 47 35 32 26 22 21 20 22 20 25 31 30.
+- First overtake: run 2 (1.7 h). First acquisition: run 6 (5.5 h).
+- Payback at signing stays at about 2 min whatever the price, since late-run Revenue grows as fast as the price. Brand passes absorb in lifetime between 7 h and 9 h.
+- Sent to the lead: the 30-min payback target restated, and a question on the late runs (20–35 min instead of strictly non-increasing).
+- [Work log](worklogs/claude/20270102-claude-v1-q2-116.md).
+
+
+<!-- change: 20270102-claude-v1-q2-117 -->
+### 20270102-claude-v1-q2-117 — Q2: M7 region catalog in ENTERPRISE.regions (five districts, rivals, DA-054 deeds), offerScale 2.5, and the region pacing guards (regions.test.ts)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- Catalog: r2–r6, 14 district businesses (biz13–biz26) and five rival businesses.
+  - r2 runs parallel to biz9–10; r3–r6 extend past biz12, with payouts at the base's step and cycles capped at 900 s.
+  - Rival ratings, in supervised Revenue/s: 3e6, 1e14, 1e17, 1e20, 1e23.
+  - Deed prices: 180 s × 10% of the expected signing rate (5.4e13 … 2.7e27).
+  - absorb +10% for the signing run; brand +7.5% for good.
+  - The deed's businesses restart closed.
+  - `ENTERPRISE.offerScale` 2 → 2.5.
+- Guards (docs/103 L-14), for both the absorb and the brand path:
+  - 16 runs with no stall;
+  - runs 1–8 non-increasing at 20–90 min, runs 9–16 at 20–35 min;
+  - the first overtake in run 2–3 (1.5–2.5 h);
+  - the first deed in run 4–6 (3.5–5.5 h).
+- DA-054 guards:
+  - absorb's quote is above brand's;
+  - brand's percentage-point-hours pass absorb's within 4 h;
+  - away time never opens a region or signs a deed;
+  - a restart keeps what was won and resets what was bought;
+  - refusals.
+- The engine wall-clock test compares the engine and the economy with no regions until H1's src/regions calls `overtake`.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-117.md).
+
+
+<!-- change: 20270102-claude-fh-k1-024 -->
+### 20270102-claude-fh-k1-024 — Q3 on 85f615a9 (a–e): a recall says "Called home"; roster back link readable; one live line in the roster; an error boundary per mode
+- Date: 2027-01-02 UTC. Actor: Claude (K1). (a) was done in fh-k1-022: the roster is saved when first made, with a fixed seed. (b) 'recalled' passes through to S2's ReturnBeat. (c) `.rs-block > .sh-link` was 1.14:1 on the dark page; axe now sees the picker, with a negative check. (d) the shell's live line shows on the Roster tab only. (e) `ModeBoundary` in Root: "Something went wrong in …" with a Town button. e2e 92/92. [Work log](worklogs/claude/20270102-claude-fh-k1-024.md).
 
