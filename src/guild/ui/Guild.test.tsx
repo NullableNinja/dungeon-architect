@@ -54,6 +54,18 @@ describe('one place per hero (L-18)', () => {
     expect(onChange).not.toHaveBeenCalledWith(expect.objectContaining({ front: ['a1', 'a4'] }));
     expect(q('[data-adventurer="a5"]').tagName).toBe('BUTTON'); // the others stay selectable
   });
+  it('a busy hero already in a place is greyed there too, with the same line; the party can\'t be sent until they\'re swapped out', () => {
+    const busy = { a1: { what: 'On an Expedition' } }; // the Knight, front row place 1
+    reactAct(() => root.render(<PartyFormation roster={ROSTER} party={STARTER_PARTY} onChange={() => {}} busy={busy} />));
+    const place = q('[data-place="front-0"]');
+    expect(place.dataset.busy).toBe('true');
+    expect(place.textContent).toContain('On an Expedition');
+    expect(place.getAttribute('aria-label')).toBe('Knight · Lv 6 · On an Expedition, front row, place 1');
+    const onDispatch = vi.fn();
+    reactAct(() => root.render(<DispatchCard destination={DESTINATIONS[0]!} party={STARTER_PARTY} roster={ROSTER} odds={oddsOf(STARTER_PARTY, ROSTER, DESTINATIONS[0]!)} repeat="once" onRepeat={() => {}} onDispatch={onDispatch} busy={busy} />));
+    expect((q('[data-send]') as HTMLButtonElement).disabled).toBe(true);
+    expect(q('[data-send]').textContent).toBe('Knight is away · swap them out');
+  });
 });
 
 describe('compare on swap', () => {

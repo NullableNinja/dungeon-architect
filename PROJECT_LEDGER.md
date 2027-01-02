@@ -16931,3 +16931,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-029 -->
 ### 20270101-claude-fh-s2-029 — S2 (M4 Guild tactics): harmful statuses in the vocabulary (any, poison, burn, bleed, shock, freeze, with Ink Blot kept); the Balanced cleanse targets any afflicted ally; the preview reads them
 - Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-029.md).
+
+<!-- change: 20270101-claude-fh-s2-030 -->
+### 20270101-claude-fh-s2-030 — S2 (M8, L-18): a busy hero already in a party place is greyed there with the same "On an Expedition" line; DispatchCard takes `busy` and won't send a party with someone away
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-030.md).
