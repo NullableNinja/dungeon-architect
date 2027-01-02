@@ -17095,3 +17095,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The region map shows your district and rival districts, each with the rival's role, its worth and "Locked · overtake at X/s" until overtaken, then "Open to offers". The rival ladder shows rank, Revenue/s and "Overtake at". The acquisition sheet shows price, cash and after-the-deal, what transfers, and DA-054's absorb-or-keep-the-brand choice. Sign is one confirmed tap after a choice, blocked on a short wallet, never automatic. Every amount goes through `formatRevenue`; no Gold.
 - Gates: tsc 0; vitest 4972 passed / 0 failed (src/regions 8); shift build OK; captures at 320 and 390 in `src/regions/ui/shots/`. [Work log](worklogs/claude/20270102-claude-v1-town-105.md).
 
+
+<!-- change: 20270101-claude-fh-s2-024 -->
+### 20270101-claude-fh-s2-024 — S2 (M1 board, Q3): a raid skirmish stays inside the view: the camera frames the crew and every raider (near the right column the last raider was cut off)
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-024.md).
+

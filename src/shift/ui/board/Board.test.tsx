@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLLOWS } from '../../engine/boards';
 import { choose, newShift, roll, tileAt } from '../../engine/shift';
 import type { ShiftState } from '../../engine/types';
-import { Board, HP_BAR, gatePlateSpot, hpRow, lapNoteHeight, partyFeet } from './Board';
+import { Board, HP_BAR, gatePlateSpot, hpRow, lapNoteHeight, partyFeet, skirmishBox } from './Board';
 import { TILE, fitCamera, followCamera, toScreen, worldOf } from './layout';
 import { beatsFor, playOf } from './Skirmish';
 import { setMotionChoice } from '../../../v04/ui/system/feel';
@@ -148,6 +148,18 @@ describe('Q3 layout findings', () => {
     const bars = [...host.querySelectorAll<HTMLElement>('[data-crew-hp]')];
     expect(bars).toHaveLength(3);
     expect(new Set(bars.map(b => `${b.style.left},${b.style.top}`)).size).toBe(3);
+  });
+});
+
+describe('a raid skirmish stays inside the view (Q3: near the right column the last raider was cut off)', () => {
+  it('the camera frames the crew and every raider, up to three, at 320, 360 and 390', () => {
+    const world = worldOf(HOLLOWS);
+    for (const w of [320, 360, 390]) for (const n of [1, 2, 3]) {
+      const v = { w, h: 333 }, at = world.at('a4'); // the right end of the upper path
+      const crew = [{ x: at.x - 96, y: at.y - 110 }, { x: at.x + 96, y: at.y }], box = skirmishBox(at, n);
+      const cam = fitCamera(world, v, [...crew, ...box], 10, { top: 0, bottom: 0 });
+      for (const p of [...crew, ...box]) { const sp = toScreen(cam, v, p); expect(sp.x).toBeGreaterThanOrEqual(0); expect(sp.x).toBeLessThanOrEqual(w); }
+    }
   });
 });
 
