@@ -30,7 +30,16 @@ export function regionView(s0: Enterprise, now: number): RegionView {
   return { you: { name: HOME.company, rate: rivalMeasure(e), cash: e.cash }, rivals, districts };
 }
 
-const minutes = (m: number) => (Number.isFinite(m) ? `Pays back in about ${Math.max(1, Math.round(m))} min.` : null);
+/** The payback in words (Q3's pass, the lead): minutes under 2 h, hours under 48 h, then days, beyond a year "more
+ *  than a year"; null when it never pays back. */
+export function paybackText(min: number): string | null {
+  if (!Number.isFinite(min)) return null;
+  if (min < 120) return `Pays back in about ${Math.max(1, Math.round(min))} min.`;
+  if (min < 48 * 60) return `Pays back in about ${Math.round(min / 60)} h.`;
+  const days = Math.round(min / (24 * 60));
+  return days <= 365 ? `Pays back in about ${days} days.` : 'Pays back in more than a year.';
+}
+const minutes = paybackText;
 
 /** The acquisition sheet's quote at `now`, or null when the district can't be bought (yours, locked, owned or unknown). */
 export function quoteFor(s0: Enterprise, districtId: string, now: number): Quote | null {

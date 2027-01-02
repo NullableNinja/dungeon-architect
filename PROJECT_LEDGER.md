@@ -17817,3 +17817,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-037 — Release evidence at fc3393e36 and the 390×844 review capture (16 screens, 2×)
 - Date: 2027-01-02 UTC. Actor: Claude (K1). Clean build "Foldhaven preview · build fc3393e36 · 2027-01-02": 11.20 MB of a 16 MB flag; live build 0 four-mode keys; full vitest 5204 passed, 0 failed; shift e2e 124 passed. Screens in worklogs/claude/20270102-claude-fh-k1-037/. No deploy, no version bump. [Work log](worklogs/claude/20270102-claude-fh-k1-037.md).
 
+
+<!-- change: 20270102-claude-fh-h1-043 -->
+### 20270102-claude-fh-h1-043 — Regions quote: the payback reads in minutes under 2 h, hours under 48 h, then days, or "more than a year" (Q3's full pass, item 5)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's relay of Q3's item 5. On claude/v1-h1, with claude/fh-shift merged.
+- Changed: src/regions/engine/regions.ts (`paybackText`) and regions.test.ts.
+- Evidence: tsc 0; src/regions, src/enterprise, src/world and the save audit green. [Work log](worklogs/claude/20270102-claude-fh-h1-043.md).
+

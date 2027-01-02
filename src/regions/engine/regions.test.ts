@@ -170,3 +170,28 @@ describe('isolation', () => {
     }
   });
 });
+
+// H1 fh-h1-043 (Q3's full pass, item 5, via the lead): the quote's payback reads as a duration people read, never raw
+// minutes: minutes under 2 h, hours under 48 h, then days, and "more than a year" beyond.
+describe('payback in words', () => {
+  it('minutes, hours, days, more than a year', async () => {
+    const { paybackText } = await import('./regions');
+    expect(paybackText(0.2)).toBe('Pays back in about 1 min.');
+    expect(paybackText(45)).toBe('Pays back in about 45 min.');
+    expect(paybackText(119)).toBe('Pays back in about 119 min.');
+    expect(paybackText(120)).toBe('Pays back in about 2 h.');
+    expect(paybackText(324)).toBe('Pays back in about 5 h.');
+    expect(paybackText(1102)).toBe('Pays back in about 18 h.');
+    expect(paybackText(48 * 60)).toBe('Pays back in about 2 days.');
+    expect(paybackText(300 * 24 * 60)).toBe('Pays back in about 300 days.');
+    expect(paybackText(2_300_503)).toBe('Pays back in more than a year.');
+    expect(paybackText(Infinity)).toBeNull();
+  });
+  it('the quote uses it (no raw minutes above two hours)', () => {
+    const s = withCash(settle(strong(passing), T0 + sec(1)).state, 0);
+    for (const c of quoteFor(s, 'r2', T0 + sec(1))!.choices) for (const e of c.effects) {
+      const m = /about (\d+) min/.exec(e);
+      if (m) expect(Number(m[1])).toBeLessThan(120);
+    }
+  });
+});
