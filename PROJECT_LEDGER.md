@@ -16960,3 +16960,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - `places.ts` (typed `PlaceState`, `stubPlaces`, read-only `readPlaces(kv)` over the shift, trip, Enterprise, Guild and roster saves), `WorldMap.tsx` (`WorldMap`, `World`, `worldArtUrls`), `world.css`, a dev harness and 7 tests. Five places with role names (Guild Hall, The District, Blacksmith, The Road, The Gate) on production Town facades; live lines ("Shift in progress · lap 3 of 5", "Trip in progress · day 12 of 30", "Revenue 3.2B · 4 businesses open", "Party away · floor 7"); lit windows while busy; a "Party back" fact chip; "Not open yet" for unmounted modes. No GO button, no recommendation, no countdown.
 - Gates: tsc 0; vitest 4953 passed / 0 failed; shift build OK; 320/390/430 captures in `src/world/shots/`, no text under 12 px, no sideways scroll. Mount and art list are K1's (coordinated). [Work log](worklogs/claude/20270101-claude-v1-town-102.md).
 
+
+<!-- change: 20270102-claude-fh-int-007 -->
+### 20270102-claude-fh-int-007 — restore a missing work log
+- Date: 2027-01-02 UTC. Actor: Claude (lead). worklogs/claude/20261228-claude-v1-s2-076.md restored from claude/v1-s2.
+- Evidence: file restored. [Work log](worklogs/claude/20270102-claude-fh-int-007.md).
