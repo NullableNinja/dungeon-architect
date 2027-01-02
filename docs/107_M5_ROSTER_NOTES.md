@@ -36,6 +36,19 @@ It's engine only, in `src/roster/`, with no shell. The modes' shells don't read 
   - Guild: `adventurersFromRoster(r, plans)` and `settleGuild(r, guild)`. The last return's Gold and materials go to the wallet, and its XP to each member; content level is the grotto or endless level at the deepest floor.
 - **Save.** `readRoster` on `da:roster:1` never throws. Each mode's own save (shift, expedition, guild, enterprise) is untouched and still readable alone.
 
+## The shell API for K1 (`src/roster/shell.ts`, fh-h1-027)
+
+- **One action type, `RosterAction`:** hire, refresh, train, equip, unequip, levelGear, merge, craft, evolve, form, job, inherit.
+- **`applyRoster(r, a)`** returns `{ ok: true, state }`, or `{ ok: false, state, reason }` with the state untouched and a reason in plain words ("Not enough Gold.", "That gear doesn't fit.", "Not ready to evolve.", "Master that job further first.").
+- **`rosterView(r)`** is everything a roster screen reads:
+  - the wallet and materials;
+  - hero cards: level, XP to next level, rarity, gear by slot with its stats and upgrade price, total stat mods, jobs with mastery and inherit eligibility;
+  - monster cards: forms, and each evolution with its level and readiness;
+  - faction training: counts, price, affordability, bonus;
+  - the hiring board;
+  - the Blacksmith: unequipped items, and recipes with affordability.
+- **`loadRoster(kv, seed)` and `saveRoster(kv, r)`** on `da:roster:1`. A broken save loads a new roster and names the failure, as Defense does.
+
 ## The lead's L-08 to L-11 (Q2's wallet model; fh-h1-024)
 
 - **L-08.** Expedition Gold ×0.75: treasure and battle are ×0.75 (rounded), the boss pays 54, the clear 110. With endless at 8 + 3f, Q2's cross-mode guard (`tests/crossMode-balance.test.ts`, now landed) passes: no mode pays more than 1.5× another's Gold per hour at level 5.
