@@ -41,8 +41,10 @@ export const endlessStarts = (g: GuildState): number[] => {
 const startFloor = (r: RouteRef) => (r.kind === 'endless' ? r.start : 1);
 
 /** Send the party out (the Guild has one party: refused while it is away, or for an unreached start or unknown route). */
-export function dispatch(g: GuildState, route: RouteRef, policy: Policy, now: number, target?: { material: string; count: number }, opts: { maxHpOf?: MaxHpOf; modsOf?: SnapshotModsOf } = {}): GuildState {
+export function dispatch(g: GuildState, route: RouteRef, policy: Policy, now: number, target?: { material: string; count: number }, opts: { maxHpOf?: MaxHpOf; modsOf?: SnapshotModsOf; busy?: (id: string) => boolean } = {}): GuildState {
   if (g.sortie || g.party.length !== 4) return g;
+  // L-18: one place per hero (a member away elsewhere, e.g. on an Expedition, can't go).
+  if (opts.busy && g.party.some(id => opts.busy!(id))) return g;
   if (route.kind === 'regional' ? !ROUTES[route.id] : !endlessOpen(g) || !endlessStarts(g).includes(route.start)) return g;
   const t = settleTo(g, now);
   const snapshot: Snapshot[] = t.party.map(id => {

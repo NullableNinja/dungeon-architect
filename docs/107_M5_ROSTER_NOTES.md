@@ -90,3 +90,6 @@ It's engine only, in `src/roster/`, with no shell. The modes' shells don't read 
 - Reincarnation (DA-033).
 - The gear drop mix from the Guild.
 - The Compendium (DA-032).
+
+- fh-h1-039 (K1's walk item 16): hiring-board titles never repeat one on the roster or on the board. A slot keeps its drawn title when it's free, else it takes the kind's next free title, else the drawn title with a numeral ("Night runner II"). Slots are settled oldest draw first, so a hire leaves the other candidates' titles unchanged.
+
