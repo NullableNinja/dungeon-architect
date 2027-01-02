@@ -16899,3 +16899,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-021 -->
 ### 20270101-claude-fh-s2-021 — S2 (M4 Guild): the views take H1's Guild engine (fh-h1-021): `execute` action, `recalled` stop, engine presets and evaluator as props, drop ids shown as words, fractional return minutes rounded
 - Date: 2027-01-01 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-021.md).
+
+<!-- change: 20270101-claude-fh-s2-022 -->
+### 20270101-claude-fh-s2-022 — S2 (M1 board, Q3's rerun item 7 at 360): the lap-change line never covers the party (only while the crew stands still outside a fight; the camera keeps its measured height free); raid HP bars in a spaced row, never touching; raiders beside the back row
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-022.md).

@@ -1,5 +1,5 @@
 // Dev-only harness for the M1 board scene (not a build input): the real shift engine with a stub combat port, a Roll
-// button, and `?at=<node>&roll=<n>&lap=<n>` to start anywhere. The shell (K1) composes <Board> for the game itself.
+// button, and `?at=<node>&roll=<n>&lap=<n>&beat=1` to start anywhere. The shell (K1) composes <Board> for the game itself.
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { choose, fight, newShift, pick, resolve, roll } from '../../engine/shift';
@@ -17,7 +17,8 @@ const combat: CombatPort = { fight: crew => ({ won: true, log: ['stub'], crew: c
 
 function start(): ShiftState {
   const s = newShift({ boardId: 'hollows', crew: CREW, seed: q.get('seed') ?? 'dev' });
-  return { ...s, at: q.get('at') ?? s.at, lap: Number(q.get('lap') ?? 0) };
+  const b = { ...s, at: q.get('at') ?? s.at, lap: Number(q.get('lap') ?? 0) };
+  return q.get('beat') ? { ...b, lap: Math.max(1, b.lap), tiles: { ...b.tiles, a1: 'raid', b1: 'treasure' }, log: [...b.log, 'Invasion repelled'] } : b; // `?beat=1`: the lap-change beat on load
 }
 
 function Dev() {
