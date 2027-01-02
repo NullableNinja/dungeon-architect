@@ -17053,3 +17053,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-020 — S5, M3: Q3's Enterprise pass: sign names wrap, 12 px text, "1 investor", offer said once, "Next worthwhile restart" progress bar and offer growth a minute
 - Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 4984 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-020.md).
 
+
+<!-- change: 20270102-claude-v1-town-104 -->
+### 20270102-claude-v1-town-104 — the world map on H1's world engine (places, unlocks, journal beats)
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's M6 steps after H1's fh-h1-029 (v1-h1 3e5c34ed0). `src/world/**` only, plus this entry and the work log; H1's three engine files are byte-identical by path (docs/108 stays on H1's branch).
+- `readPlaces = placesOf(readFacts(kv))`, with the engine's unlocks as plain conditions on closed facades; my own save adapters are gone and the types are the engine's. The journal groups the engine's beats into threads (`threadsOf`). Opening it marks them seen in `da:world:1` (once), and "New" stays visible while the player reads.
+- Gates: tsc 0; vitest 4964 passed / 0 failed (src/world 18); shift build OK; capture `src/world/shots/saves-journal-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-104.md).
+

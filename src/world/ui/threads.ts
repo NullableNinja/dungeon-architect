@@ -5,6 +5,7 @@
  * (the story journal); until then the map is built and tested on `stubJournal`. Text is role-only placeholder.
  */
 import type { PlaceId } from './places';
+import type { JournalEntry } from '../engine/world';
 
 export interface StoryThread {
   id: string;
@@ -27,4 +28,20 @@ export function stubJournal(): StoryThread[] {
     { id: 'ledger', title: 'The missing ledger', place: 'district', facts: ['The district office keeps two sets of books.'] },
     { id: 'first-shift', title: 'The first shift', place: 'gate', closed: true, facts: ['The crew held the gate for five laps.'] },
   ];
+}
+
+/**
+ * H1's journal (src/world/engine: one entry per open story beat, in thread order) as the sheet's threads: one per thread,
+ * its beats as its facts, the place of its latest beat, fresh while any beat is unseen.
+ */
+export function threadsOf(entries: JournalEntry[]): StoryThread[] {
+  const out: StoryThread[] = [];
+  for (const e of entries) {
+    let t = out.find(x => x.id === e.thread);
+    if (!t) { t = { id: e.thread, title: e.title, facts: [] }; out.push(t); }
+    t.facts.push(e.text);
+    if (e.place) t.place = e.place;
+    if (e.new) t.fresh = true;
+  }
+  return out;
 }
