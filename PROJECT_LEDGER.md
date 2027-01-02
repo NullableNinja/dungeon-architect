@@ -16286,6 +16286,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-027 — S5, M8 (K1's new-player walk): the District folds empty lots past the next two into "More lots (n)"; Blacksmith copy ("Nobody's stats would go up…", a "Show other heroes (n) ▾" button)
 - Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-027.md).
 
+<!-- change: 20270101-claude-fh-s5-028 -->
+### 20270101-claude-fh-s5-028 — S5, M8: long Revenue names (Q2-124) in tight spots use formatRevenueShort with the full name in title and screen-reader text; the header wraps; investor counts scaled
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-028.md).
+
 <!-- change: 20270101-claude-fh-k1-001 -->
 ### 20270101-claude-fh-k1-001 — M1 shell (docs/99): shift.html isolated build, store over the engine (save every step, resume, bank once), prep, Test Lab, placeholder views
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/*`, `shift.html`, `vite.shift.config.ts` (dist-shift/, publicDir off, index.html), shell.test (10) and e2e at 320/390/430 (3/3). vitest 4671 passed, 0 failed. The engine's tsc errors are reported to the lead. [Work log](worklogs/claude/20270101-claude-fh-k1-001.md).

@@ -15,6 +15,7 @@ function seeded(view: string): EnterpriseState {
   s = must(buyLevels(s, 'biz3', 12)); s = must(startBatch(s, 'biz3'));
   s = must(buyLevels(s, 'biz4', 3));
   if (view === 'late') s = { ...s, cash: s.cash + 4e9, earned: 4e9 };
+  if (view === 'huge') s = { ...s, cash: 2.7e45, earned: 3.1e45 }; // Q2-124: long names up to quattuordecillion
   if (view === 'offer') s = { ...s, earned: ENTERPRISE.investorAt * 3 }; // the first offer exists, not yet worth it
   if (view === 'beat') { s = freshEnterprise(); s = { ...s, cash: 1e6 }; s = must(buyLevels(s, 'biz1', 23)); }
   return s;
