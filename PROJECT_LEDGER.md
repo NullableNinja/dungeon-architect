@@ -17763,3 +17763,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: tsc 0; src/regions and the save audit 63 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-044.md).
 
 
+
+<!-- change: 20270102-claude-fh-int-016 -->
+### 20270102-claude-fh-int-016 — Major release review guide
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** docs.
+- docs/110, a one-page guide to the /shift/ major release (build e2fa5e74, published at gh-pages 2110b4df), verified live. [Work log](worklogs/claude/20270102-claude-fh-int-016.md).
