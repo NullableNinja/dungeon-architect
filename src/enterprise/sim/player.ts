@@ -24,7 +24,7 @@ export interface Driver {
   advance(s: EnterpriseState, seconds: number): EnterpriseState;
   /** M7 (optional: an engine without regions leaves them out). */
   overtake?(s: EnterpriseState): EnterpriseState;
-  acquire?(s: EnterpriseState, regionId: string): Result;
+  acquire?(s: EnterpriseState, regionId: string, choice?: 'absorb' | 'brand'): Result;
 }
 export const ECONOMY: Driver = {
   tap: startBatch, buyOne: (s, id) => buyLevels(s, id, 1), hire: hireSupervisor, advance: (s, seconds) => advance(s, seconds).state,
@@ -38,6 +38,8 @@ export interface PlayerStyle {
    * and frees them from tapping), even where looking in often already keeps the business busy.
    */
   supervisorValue: number;
+  /** M7 (DA-054): what this player chooses at an acquisition (default absorb). */
+  acquire?: 'absorb' | 'brand';
 }
 export const ACTIVE: PlayerStyle = { attention: 3, patience: 1.5, supervisorValue: 0.5 };
 
@@ -73,7 +75,7 @@ function options(s: EnterpriseState, p: PlayerStyle): Option[] {
   // M7: acquiring an overtaken rival adds its businesses (level 1, supervised); valued at the rate they add.
   for (const r of E.regions) {
     if (!(s.regions?.open ?? []).includes(r.id) || (s.regions?.acquired ?? []).includes(r.id)) continue;
-    const after = acquireRival({ ...s, cash: Infinity }, r.id);
+    const after = acquireRival({ ...s, cash: Infinity }, r.id, p.acquire ?? 'absorb');
     // Only once affordable: a rival is a one-off deal, not something the player stops investing to save for.
     if (after.ok && s.cash >= r.acquirePrice) out.push({ kind: 'acquire', id: r.id, price: r.acquirePrice, gain: totalRate(after.state, p) - totalRate(s, p) });
   }
@@ -92,7 +94,7 @@ export function look(s0: EnterpriseState, p: PlayerStyle, log?: (e: string, s: E
     const best = Math.min(...opts.map(pay));
     const pick = opts.filter(x => x.price <= s.cash && pay(x) <= best * p.patience).sort((a, b) => pay(a) - pay(b))[0];
     if (!pick) break;
-    const r = pick.kind === 'supervisor' ? d.hire(s, pick.id) : pick.kind === 'acquire' ? (d.acquire ?? acquireRival)(s, pick.id) : d.buyOne(s, pick.id);
+    const r = pick.kind === 'supervisor' ? d.hire(s, pick.id) : pick.kind === 'acquire' ? (d.acquire ?? acquireRival)(s, pick.id, p.acquire ?? 'absorb') : d.buyOne(s, pick.id);
     if (!r.ok) break;
     const was = s; s = r.state;
     if (pick.kind === 'acquire') { log?.(`acquire:${pick.id}`, s); continue; }
@@ -132,6 +134,8 @@ export interface LoopResult {
   curve: { t: number; rate: number; earned: number; cash: number }[];
   firstOfferAt: number | null;
   end: EnterpriseState;
+  /** M7: the state right after each acquisition (for payback at signing). */
+  acquisitions?: Record<string, EnterpriseState>;
 }
 /** Play one run from `start` until a restart pays (or `maxSeconds`). */
 /** When the player accepts: 'double' (the offer at least doubles profits) or 'pays' (restartPays over `horizon`). */
@@ -143,7 +147,8 @@ export function playLoop(start: EnterpriseState, p: PlayerStyle = ACTIVE, opts: 
   const events: Record<string, number> = {};
   const curve: LoopResult['curve'] = [];
   let s = start, t = 0, firstOfferAt: number | null = null;
-  const log = (e: string) => { if (!(e in events)) events[e] = t; };
+  const acquisitions: Record<string, EnterpriseState> = {};
+  const log = (e: string, st?: EnterpriseState) => { if (!(e in events)) { events[e] = t; if (st && e.startsWith('acquire:')) acquisitions[e.slice(8)] = st; } };
   const marks = [...new Set([...curveAt, ...Array.from({ length: Math.floor(maxSeconds / checkEvery) }, (_, i) => (i + 1) * checkEvery)])].sort((a, b) => a - b);
   for (const m of marks) {
     if (m > maxSeconds) break;
@@ -156,11 +161,11 @@ export function playLoop(start: EnterpriseState, p: PlayerStyle = ACTIVE, opts: 
     const accept = offer.gain > 0 && ((opts.rule ?? 'double') === 'double' ? offer.multAfter >= 2 * offer.multNow : restartPays(s, p, horizon).pays);
     if (m % checkEvery === 0 && accept) {
       const o = investorOffer(s);
-      return { paysAt: m, investorsGained: o.gain, multBefore: o.multNow, multAfter: o.multAfter, events, curve, firstOfferAt, end: s };
+      return { paysAt: m, investorsGained: o.gain, multBefore: o.multNow, multAfter: o.multAfter, events, curve, firstOfferAt, end: s, ...(Object.keys(acquisitions).length ? { acquisitions } : {}) };
     }
   }
   const o = investorOffer(s);
-  return { paysAt: null, investorsGained: o.gain, multBefore: o.multNow, multAfter: o.multAfter, events, curve, firstOfferAt, end: s };
+  return { paysAt: null, investorsGained: o.gain, multBefore: o.multNow, multAfter: o.multAfter, events, curve, firstOfferAt, end: s, ...(Object.keys(acquisitions).length ? { acquisitions } : {}) };
 }
 
 /** Several runs in a row, restarting each time the restart first pays. */

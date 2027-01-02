@@ -17077,3 +17077,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - weak rival businesses at a fixed price were never worth buying.
 - Without regions, M3 is unchanged: 46 passed, 2 skipped.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-112.md).
+
+<!-- change: 20270102-claude-v1-q2-113 -->
+### 20270102-claude-v1-q2-113 — Q2: M7 DA-054 acquisition choices (absorb or keep the brand) in the economy model; study arms E and F
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- `acquireRival(s, region, 'absorb' | 'brand')`:
+  - absorb: the rival's businesses join now at `absorbLevel`, supervised, and start at level 1 in later runs;
+  - brand: a subsidiary that adds `brandPct`% to all profits (`brandMult`) for good, kept with the deed.
+- `regions.brands` is in the state.
+- The player takes a fixed choice (`PlayerStyle.acquire`), and `playLoop` records the state after each acquisition, for payback at signing.
+- Arm E (os 2.4):
+  - whether acquired businesses restart supervised or manual makes no difference;
+  - a price of 3 × base lands the first acquisition in run 6 (5.3 h), and 10 × base in run 8–9;
+  - runs 7–13 still dip to 12–19 min.
+- Arm F (absorb and brand, later rivals earlier) is running.
+- Without regions, M3 is unchanged: 46 passed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-113.md).
