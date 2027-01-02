@@ -16850,3 +16850,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-publish-005 — /shift/ republished for QA (Expedition shell, prep fix)
 - Date: 2027-01-01 UTC. Actor: Claude (lead). From claude/fh-shift 7b66bd22; shift/ only.
 - Evidence: shift e2e 39/39. [Work log](worklogs/claude/20270101-claude-fh-publish-005.md).
+
+<!-- change: 20270102-claude-fh-publish-006 -->
+### 20270102-claude-fh-publish-006 — Four-mode major release published at /shift/ for Tommy's review
+- **Owner:** Claude (lead). **Branch:** gh-pages (shift/ only). **Status:** published.
+- Built from a clean checkout of claude/fh-shift e2fa5e74; footer "Foldhaven preview · build e2fa5e74 · 2027-01-02". The live game (v0.36.14) is untouched. Q3 GO on the RC. [Work log](worklogs/claude/20270102-claude-fh-publish-006.md).
