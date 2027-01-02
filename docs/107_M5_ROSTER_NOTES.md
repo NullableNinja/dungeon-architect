@@ -49,12 +49,17 @@ It's engine only, in `src/roster/`, with no shell. The modes' shells don't read 
 2. **Defense XP** stays per kind in the shift's ledger. The adapter applies it to the crew member of that kind, so the engine needs no change.
 3. **Expedition XP.** A trip's mastery XP also levels the hero, at 4 shared-curve XP per mastery point.
 4. **The Guild's own `gold` and `materials`** become a local tally once the shell banks returns through `settleGuild`. The wallet is the roster's (L-05).
-5. **Stat mods aren't yet applied in combat.** `statModsOf` is there for each combat adapter; applying it is the next step, taken together with the modes' balance, since training and gear will move every sim.
+5. **Stat mods in combat (fh-h1-025).** Each combat adapter takes them optionally, so the plain ports and every sim are unchanged:
+   - `shiftCombatWith(modsOf)`, `expeditionCombatWith(modsOf)`, `guildCombatWith(modsOf)`;
+   - the max-HP helpers take the same mods: `crewMaxHp(kind, level, mods)`, `travelerMaxHp(t, gifts, mods)`, `heroMaxHp(classId, level, mods)`;
+   - `modsFrom(r)` is the roster's lookup; `crewFromRoster` and `travelerMaxHpFrom(r, heroId)` use it;
+   - `applyStatMods` adds flat first, then percent;
+   - a shell that plays from the roster passes `modsFrom(roster)` to the port.
 6. **Training, Blacksmith and recruit prices** follow L-09 to L-11 (above).
 
 ## Open
 
-- Applying `statModsOf` in the three combat adapters, then re-tuning.
+- Re-tuning once the shells play from the roster (the ports take the mods; Q2's sims can pass `modsFrom`).
 - Secret evolutions and evolution materials.
 - Reincarnation (DA-033).
 - The gear drop mix from the Guild.

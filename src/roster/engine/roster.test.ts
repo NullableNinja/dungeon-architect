@@ -144,12 +144,12 @@ describe('the roster save', () => {
 });
 
 describe('the lead\'s L-09 to L-11 (Q2\'s wallet model)', () => {
-  it('L-10: a training upgrade costs 20% of a level step\'s value (24 Gold for the first, about 284 for the tenth)', async () => {
+  it('L-10 (re-ruled): a faction track upgrade costs 50 × 1.03^bought (50 for the first, 65 for the tenth)', async () => {
     const { trainingPrice } = await import('./training');
     const r = newRoster('p');
-    expect(trainingPrice(r, 'hero')).toBe(24);
+    expect(trainingPrice(r, 'hero')).toBe(50);
     const tenth = { ...r, training: { ...r.training, hero: { ...r.training.hero, totals: { atk: 9, def: 0, hp: 0 } } } };
-    expect(Math.abs(trainingPrice(tenth, 'hero') - 284)).toBeLessThanOrEqual(3);
+    expect(trainingPrice(tenth, 'hero')).toBe(Math.round(50 * 1.03 ** 9));
   });
   it('L-09: three pieces a unit; a recruit arrives with its first tier; tier t costs 70 × 1.10^t', async () => {
     const { BLACKSMITH } = await import('./content');

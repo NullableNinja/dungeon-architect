@@ -122,13 +122,18 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
   }, [anim]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const moving = anim.k !== 'idle';
+  useEffect(() => { if (moving && beat) setBeat(null); }, [moving]); // eslint-disable-line react-hooks/exhaustive-deps -- the lap beat ends when the crew sets off
   const fork = !moving && state.phase.t === 'fork' ? state.phase : null;
   const here = world.at(shown);
   // The camera: at a fork the crew and both landings (room for the banner at the top); otherwise it follows the crew.
   const crewBox = [{ x: here.x - 96, y: here.y - 110 }, { x: here.x + 96, y: here.y }]; // the party stands wider and taller than its tile
   const tagRoom = (p: Pt) => [{ x: p.x - 110, y: p.y - TILE / 2 - 70 }, { x: p.x + 110, y: p.y + TILE / 2 }]; // a tag stands above its landing
+  // The lap-change line shows only while the crew stands still outside a fight (Q3, 360: on a top-row raid it covered
+  // the party); the camera keeps its measured height free, so it never sits over the crew.
+  const showBeat = beat && !fork && !moving && state.phase.t !== 'battle' ? beat : null;
+  const beatH = showBeat ? lapNoteHeight(`Lap ${showBeat.lap + 1}: ${showBeat.notes.join(' · ')}`, view.w) : 0;
   const cam = fork ? fitCamera(world, view, [...crewBox, ...fork.landings.flatMap(id => tagRoom(world.at(id)))], 12, { top: 64, bottom: 0 })
-    : beat ? fitCamera(world, view, [...crewBox, ...beat.ids.map(world.at)], 24, { top: 64, bottom: 0 }) : followCamera(world, view, here);
+    : showBeat ? fitCamera(world, view, [...crewBox, ...showBeat.ids.map(world.at)], 24, { top: beatH + 12, bottom: 0 }) : followCamera(world, view, here);
   const hopStep = anim.k === 'hop' ? anim.step : -1;
   const counted = anim.k === 'hop' ? anim.path : anim.k === 'die' ? anim.then : [];
   const battle = state.phase.t === 'battle' && state.phase.kind === 'raid' ? state.phase : null;
@@ -169,7 +174,7 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
         {anim.k === 'idle' && !reduced && <LandingDust key={shown} size={56} />}
         {anim.k === 'die' && <PaperDie key={state.rolls} value={anim.value} speed={speed} />}
       </div>
-      {battle && skirmish && <Skirmish key={battle.seed} at={world.at(battle.at)} play={'units' in skirmish ? playOf(skirmish) : skirmish} speed={speed} crewAt={partyFeet(state.crew)} onDone={() => done.current('skirmish')} />}
+      {battle && skirmish && <Skirmish key={battle.seed} at={world.at(battle.at)} play={'units' in skirmish ? playOf(skirmish) : skirmish} speed={speed} crewAt={hpRow(state.crew)} onDone={() => done.current('skirmish')} />}
     </div>
     {/* The gate's plate, on the view under the gate while the gate is on screen (never scaled; kept inside the view). */}
     {(() => { const g = toScreen(cam, view, world.at(b.gate)), half = (TILE / 2) * cam.zoom;
@@ -185,7 +190,7 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
         </button>;
       })}
     {/* The one active decision: at a fork, the steps left. */}
-    {beat && !fork && <p className="sb-decision sb-lapnote" data-lap-beat>{/* read by the shell's one status line (K1 a11y pass) */}<b>Lap {beat.lap + 1}:</b> {beat.notes.join(' · ')}</p>}
+    {showBeat && <p className="sb-decision sb-lapnote" data-lap-beat>{/* read by the shell's one status line (K1 a11y pass) */}<b>Lap {showBeat.lap + 1}:</b> {showBeat.notes.join(' · ')}</p>}
     {fork && <p className="sb-decision" data-fork-banner>{/* read by the shell's one status line (K1 a11y pass), not live here */}<b>{fork.stepsLeft} step{fork.stepsLeft === 1 ? '' : 's'} left</b> · Pick a landing</p>}
   </div>;
 }
@@ -250,6 +255,22 @@ export function partyFeet(crew: CrewMember[]): ({ x: number; y: number } | null)
     return { x: Math.round(slot(j, back.length) * 44), y: Math.round(-8 + w * 0.14) + 2 };
   });
 }
+/**
+ * The raid skirmish's crew HP bars: one bar per standing crew member, in a row under the crew's tile, spaced so no two
+ * touch (Q3, 360: bars under the puppets ran into each other and the raiders' bars lay across them; the raiders' bars
+ * sit under their own feet, higher, on the tile's right). Null for one who is down.
+ */
+export const HP_BAR = 34, HP_GAP = 6;
+export function hpRow(crew: CrewMember[]): ({ x: number; y: number } | null)[] {
+  const up = crew.map((c, i) => ({ c, i })).filter(x => !x.c.down), n = up.length;
+  return crew.map((c, i) => { const k = up.findIndex(x => x.i === i); return k < 0 ? null : { x: Math.round((k - (n - 1) / 2) * (HP_BAR + HP_GAP)), y: Math.round(TILE / 2 + 10) }; });
+}
+/** How tall the lap-change line is on a view this wide (px): its text wrapped at about 7 px a character, 13 px type. */
+export function lapNoteHeight(text: string, w: number): number {
+  const perLine = Math.max(10, Math.floor((w - 16 - 24) / 7));
+  return 12 + Math.ceil(text.length / perLine) * 17;
+}
+
 /** A back-row slot's offset (−1…1) spread behind the commander. */
 const slot = (j: number, n: number) => (n <= 1 ? 0.6 : -1 + (2 * j) / (n - 1));
 

@@ -32,8 +32,9 @@ export const levelValue = (level: number): number => goldPerXp(level) * 10 * lev
 /** DESIGN §6.4: ten upgrades a track a cycle; all three complete → one boost; rank r needs r cycles, then promotion. */
 export const TRAINING = {
   perTrack: 10, perUpgradePct: 1, boostPct: 5,
-  /** docs/103 L-10: an upgrade costs 20% of a level step's value; the k-th upgrade (0-based) is step k+1 → k+2. */
-  price: (bought: number) => Math.round(0.2 * levelValue(bought + 1)),
+  /** docs/103 L-10 (re-ruled): a faction track upgrade costs 50 × 1.03^bought (Q2: cycle 1 ≈ 2.4k, cycle 2 ≈ 8.2k Gold,
+   *  fitted to the 20% training budget). */
+  price: (bought: number) => Math.round(50 * 1.03 ** bought),
   tracks: ['atk', 'def', 'hp'] as Track[],
 };
 

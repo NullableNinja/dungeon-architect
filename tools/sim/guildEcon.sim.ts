@@ -32,6 +32,8 @@ const H8 = GUILD.awayCapHours * 3600 * 1000;
 
 const withLevel = (g: GuildState, level: number): GuildState => ({ ...g, roster: g.roster.map(r => ({ ...r, level, xp: (10 * level * (level - 1)) / 2 })) });
 const fresh = (seed: string, level = 1) => withLevel(setParty(newGuild(0, seed), ['r0', 'r1', 'r2', 'r3']), level);
+/** A party that has cleared the grotto once (L-04: endless opens after it; the grotto's first clear pays no prize). */
+const opened = (seed: string, level = 1): GuildState => { const g = fresh(seed, level); return { ...g, records: { ...g.records, firstClears: ['mushroom_grotto:clear'] } }; };
 
 /** Dispatch at `now` and settle a floor at a time until home (or `limitMs`); the return time and the report. */
 function run(g0: GuildState, route: RouteRef, policy: Policy, now: number, limitMs = H8, target?: { material: string; count: number }) {
@@ -47,15 +49,15 @@ function run(g0: GuildState, route: RouteRef, policy: Policy, now: number, limit
 function returnTimes(): string {
   const rows: string[] = [];
   for (const level of [1, 3, 5, 8]) {
-    for (const [name, route, policy] of [['grotto push', GROTTO, 'push'], ['endless push', ENDLESS1, 'push'], ['endless retreat', ENDLESS1, 'retreat']] as const) {
-      const rs = seeds.map(s => run(fresh(s, level), route, policy, 0));
+    for (const [name, route, policy] of [['grotto once', GROTTO, 'once'], ['grotto push (repeats)', GROTTO, 'push'], ['endless push', ENDLESS1, 'push'], ['endless retreat on knockout', ENDLESS1, 'retreat_on_knockout']] as const) {
+      const rs = seeds.map(s => run(route.kind === 'endless' ? opened(s, level) : fresh(s, level), route, policy, 0));
       const mins = rs.map(r => r.ms / 60000), gold = rs.map(r => r.report.loot.gold), floors = rs.map(r => r.report.floorsCleared);
       rows.push(`| ${level} | ${name} | ${r1(median(mins))} (${r1(Math.min(...mins))}–${r1(Math.max(...mins))}) | ${median(floors)} | ${Math.round(median(gold))} | ${Math.round(mean(rs.map(r => r.report.loot.gold / (r.ms / 3.6e6))))} | ${Math.round(mean(floors.map((f, i) => (f * GUILD.xpPerFloor) / (rs[i]!.ms / 3.6e6))))} |`);
     }
     // Repeat the grotto with no target: runs until two wipes on one floor, or the 8 h cap.
-    const rep = seeds.map(s => run(fresh(s, level), GROTTO, 'repeat', 0));
+    const rep = seeds.map(s => run(fresh(s, level), GROTTO, 'until_target', 0));
     const mins = rep.map(r => r.ms / 60000);
-    rows.push(`| ${level} | grotto repeat (no target) | ${r1(median(mins))} (${r1(Math.min(...mins))}–${r1(Math.max(...mins))}); at cap ${rep.filter(r => !r.home).length}/${SEEDS} | ${median(rep.map(r => r.report.floorsCleared))} | ${Math.round(median(rep.map(r => r.report.loot.gold)))} | ${Math.round(mean(rep.map(r => r.report.loot.gold / (r.ms / 3.6e6))))} | ${Math.round(mean(rep.map(r => (r.report.floorsCleared * GUILD.xpPerFloor) / (r.ms / 3.6e6))))} |`);
+    rows.push(`| ${level} | grotto until_target (no target) | ${r1(median(mins))} (${r1(Math.min(...mins))}–${r1(Math.max(...mins))}); at cap ${rep.filter(r => !r.home).length}/${SEEDS} | ${median(rep.map(r => r.report.floorsCleared))} | ${Math.round(median(rep.map(r => r.report.loot.gold)))} | ${Math.round(mean(rep.map(r => r.report.loot.gold / (r.ms / 3.6e6))))} | ${Math.round(mean(rep.map(r => (r.report.floorsCleared * GUILD.xpPerFloor) / (r.ms / 3.6e6))))} |`);
   }
   return ['| level | dispatch | minutes to home: median (range) | floors cleared (median) | Gold (median) | Gold/h (mean) | XP/h per hero (mean) |', '|---|---|---|---|---|---|---|', ...rows].join('\n');
 }
@@ -66,16 +68,16 @@ function firstClear(): string {
     let g = fresh(seed), now = 0, n = 0;
     const levels: number[] = [];
     while (n < 20) {
-      const r = run(g, GROTTO, 'push', now);
+      const r = run(g, GROTTO, 'once', now);
       n++; now += r.ms; g = r.g; levels.push(g.roster[0]!.level);
-      if (r.report.stop === 'complete') return { n, minutes: now / 60000, level: levels.at(-2) ?? 1 };
+      if (g.records.firstClears.includes('mushroom_grotto:clear')) return { n, minutes: now / 60000, level: levels.at(-2) ?? 1 };
     }
     return { n: Infinity, minutes: now / 60000, level: levels.at(-1)! };
   });
   const ns = out.map(o => o.n);
   const dist = [1, 2, 3, 4, 5, 6].map(k => `${k}: ${ns.filter(n => n === k).length}`).join(', ');
   return [
-    `Dispatches to the first grotto clear, fresh party on push (${SEEDS} seeds): median ${median(ns)}; within 2–4: ${ns.filter(n => n >= 2 && n <= 4).length}/${SEEDS}; on the 1st: ${ns.filter(n => n === 1).length}; more than 4: ${ns.filter(n => n > 4).length}.`,
+    `Dispatches to the first grotto clear, fresh party, one grotto run a dispatch (${SEEDS} seeds): median ${median(ns)}; within 2–4: ${ns.filter(n => n >= 2 && n <= 4).length}/${SEEDS}; on the 1st: ${ns.filter(n => n === 1).length}; more than 4: ${ns.filter(n => n > 4).length}.`,
     `Distribution: ${dist}; >6: ${ns.filter(n => n > 6).length}.`,
     `Game time to the clear (minutes, median): ${r1(median(out.map(o => o.minutes)))}; party level on the clearing dispatch (median): ${median(out.map(o => o.level))}.`,
   ].join('\n');
@@ -83,7 +85,7 @@ function firstClear(): string {
 
 function endlessDepth(): string {
   const rows = [1, 3, 5, 8, 10, 15, 20, 30].map(level => {
-    const d = seeds.map(s => run(fresh(s, level), ENDLESS1, 'push', 0).report.deepest);
+    const d = seeds.map(s => run(opened(s, level), ENDLESS1, 'push', 0).report.deepest);
     return `| ${level} | ${median(d)} | ${Math.min(...d)}–${Math.max(...d)} |`;
   });
   return ['| level | endless deepest from floor 1 (median) | range |', '|---|---|---|', ...rows].join('\n');
@@ -104,7 +106,7 @@ function crossMode(): string {
   const expGold = mean(exp.map(r => r.gold)), expClears = exp.filter(r => r.result === 'clear').length;
   // Guild: the first hour of active play for a level-L party (push the grotto, then endless from 1, whichever pays more).
   const guild = [1, 3, 5].map(level => {
-    const g = seeds.map(s => run(fresh(s, level), GROTTO, 'push', 0)), e1 = seeds.map(s => run(fresh(s, level), ENDLESS1, 'push', 0));
+    const g = seeds.map(s => run(fresh(s, level), GROTTO, 'once', 0)), e1 = seeds.map(s => run(opened(s, level), ENDLESS1, 'push', 0));
     // The recurring rate: a second endless push from floor 1, with the first-clear prizes already taken (XP not re-banked into level).
     const e = e1.map((r, i) => run(withLevel(r.g, level), ENDLESS1, 'push', r.ms));
     const gh = (rs: typeof g) => mean(rs.map(r => r.report.loot.gold / (r.ms / 3.6e6)));
@@ -116,9 +118,9 @@ function crossMode(): string {
     '|---|---|---|---|---|---|',
     ...def.map(d => `| Defense shift (L${d.level}, cleared ${d.clears}/${SEEDS}) | ${Math.round(d.gold)} | 15 (assumed) | ${Math.round(d.gold * 4)} | ${r1(d.xp * 4)} | ${r1(xpFor(5) / (d.xp * 4))} / ${r1(xpFor(10) / (d.xp * 4))} |`),
     `| Expedition trip (vanguard rank 0, cleared ${expClears}/${SEEDS}) | ${Math.round(expGold)} | 15 (assumed) | ${Math.round(expGold * 4)} | job mastery only (${TRIP.xpClear} a clear; 12 a rank), no hero XP | – |`,
-    ...guild.map(x => `| Guild grotto push (L${x.level}) | – | 45 s a floor | ${Math.round(x.grottoGold)} | ${r1(x.grottoXp)} | ${r1(xpFor(5) / x.grottoXp)} / ${r1(xpFor(10) / x.grottoXp)} |`),
-    ...guild.map(x => `| Guild endless push (L${x.level}), first time (with first-clear prizes) | – | 45 s a floor | ${Math.round(x.firstGold)} | | |`),
-    ...guild.map(x => `| Guild endless push (L${x.level}), again (recurring) | – | 45 s a floor | ${Math.round(x.endlessGold)} | ${r1(x.endlessXp)} | ${r1(xpFor(5) / x.endlessXp)} / ${r1(xpFor(10) / x.endlessXp)} |`),
+    ...guild.map(x => `| Guild grotto once (L${x.level}) | – | ${GUILD.floorMs / 1000} s a floor | ${Math.round(x.grottoGold)} | ${r1(x.grottoXp)} | ${r1(xpFor(5) / x.grottoXp)} / ${r1(xpFor(10) / x.grottoXp)} |`),
+    ...guild.map(x => `| Guild endless push (L${x.level}), first time (with first-clear prizes) | – | ${GUILD.floorMs / 1000} s a floor | ${Math.round(x.firstGold)} | | |`),
+    ...guild.map(x => `| Guild endless push (L${x.level}), again (recurring) | – | ${GUILD.floorMs / 1000} s a floor | ${Math.round(x.endlessGold)} | ${r1(x.endlessXp)} | ${r1(xpFor(5) / x.endlessXp)} / ${r1(xpFor(10) / x.endlessXp)} |`),
   ];
   return lines.join('\n');
 }
@@ -126,11 +128,11 @@ function crossMode(): string {
 /** The 8 h away value: a level-L party left on the grotto with repeat and no target, vs endless push. */
 function offline(): string {
   const rows = [1, 3, 5, 8].map(level => {
-    const rep = seeds.map(s => { let g = dispatch(fresh(s, level), GROTTO, 'repeat', 0, undefined, { maxHpOf: heroMaxHp }); const st = settle(g, H8, guildCombatPort); g = st.state; const home = !g.sortie; if (g.sortie) g = recall(g, H8, guildCombatPort); return { gold: g.gold, floors: g.lastReport!.floorsCleared, home, thread: g.materials['thread'] ?? 0 }; });
-    const end = seeds.map(s => { let g = dispatch(fresh(s, level), ENDLESS1, 'push', 0, undefined, { maxHpOf: heroMaxHp }); g = settle(g, H8, guildCombatPort).state; return g.gold; });
+    const rep = seeds.map(s => { let g = dispatch(fresh(s, level), GROTTO, 'until_target', 0, undefined, { maxHpOf: heroMaxHp }); const st = settle(g, H8, guildCombatPort); g = st.state; const home = !g.sortie; if (g.sortie) g = recall(g, H8, guildCombatPort); return { gold: g.gold, floors: g.lastReport!.floorsCleared, home, thread: g.materials['thread'] ?? 0 }; });
+    const end = seeds.map(s => { let g = dispatch(opened(s, level), ENDLESS1, 'push', 0, undefined, { maxHpOf: heroMaxHp }); g = settle(g, H8, guildCombatPort).state; return g.gold; });
     return `| ${level} | ${Math.round(median(rep.map(r => r.gold)))} | ${median(rep.map(r => r.thread))} | ${median(rep.map(r => r.floors * GUILD.xpPerFloor))} (→ L${levelFromXp(xpFor(level) + median(rep.map(r => r.floors * GUILD.xpPerFloor)))}) | ${rep.filter(r => !r.home).length}/${SEEDS} | ${Math.round(median(end))} |`;
   });
-  return ['| level | 8 h grotto repeat, no target: Gold | thread | XP per hero (level after) | still out at 8 h | 8 h endless push: Gold |', '|---|---|---|---|---|---|', ...rows].join('\n');
+  return ['| level | 8 h grotto until_target, no target: Gold | thread | XP per hero (level after) | still out at 8 h | 8 h endless push: Gold |', '|---|---|---|---|---|---|', ...rows].join('\n');
 }
 
 /** No Revenue leakage: nothing under src/guild imports Enterprise, and the Guild state has no Revenue field. */
@@ -170,10 +172,10 @@ function clearArm(bossLevel: number, xpPerFloor: number, base = GROTTO_DEF.base)
   try {
     const ns = seeds.map(seed => {
       let g = fresh(seed), now = 0;
-      for (let n = 1; n <= 12; n++) { const r = run(g, GROTTO, 'push', now); now += r.ms; g = r.g; if (r.report.stop === 'complete') return { n, level: levelFromXp(g.roster[0]!.xp) }; }
+      for (let n = 1; n <= 12; n++) { const r = run(g, GROTTO, 'once', now); now += r.ms; g = r.g; if (g.records.firstClears.includes('mushroom_grotto:clear')) return { n, level: levelFromXp(g.roster[0]!.xp) }; }
       return { n: 13, level: g.roster[0]!.level };
     });
-    const at = (L: number) => seeds.filter(s => run(fresh(s, L), GROTTO, 'push', 0).report.stop === 'complete').length;
+    const at = (L: number) => seeds.filter(s => run(fresh(s, L), GROTTO, 'once', 0).g.records.firstClears.includes('mushroom_grotto:clear')).length;
     const n = ns.map(x => x.n);
     return `| ${bossLevel} | ${base} | ${xpPerFloor} | ${at(1)}/${at(2)}/${at(3)}/${at(4)} of ${SEEDS} | ${median(n)} (mean ${r1(mean(n))}) | ${[1, 2, 3, 4].map(k => n.filter(x => x === k).length).join(' / ')} / ${n.filter(k => k > 4).length} | ${r1(mean(ns.map(x => x.level)))} |`;
   } finally { Object.assign(GROTTO_DEF, was); GUILD.xpPerFloor = wasXp; }

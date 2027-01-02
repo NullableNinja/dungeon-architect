@@ -25,6 +25,7 @@ import { buildCrew } from '../v04/engine/shift';
 import { SKILL_MAX_LEVEL } from '../v04/engine/skills';
 import type { BattleSkillId, ClassId, MonsterId, MonsterInstance, Stats } from '../v04/engine/types';
 import { JOBS, MASTERY, TRIP, ULTIMATES } from './engine/content';
+import { applyStatMods, type ModsOf, type StatMods } from '../roster/api';
 import { GIFTS, effectsOf, tripValue } from './engine/gifts';
 import type { Foe, TravelerState, TripCombatPort, TripFightOutcome } from './engine/types';
 
@@ -56,12 +57,12 @@ export function travelerStats(t: Pick<TravelerState, 'classId' | 'level' | 'job'
   return stats;
 }
 /** The traveler's max HP for a build (the trip's one HP scale; pass as the engine's `maxHpOf`). */
-export const travelerMaxHp = (t: Pick<TravelerState, 'classId' | 'level' | 'job' | 'rank'>, gifts: readonly string[]): number =>
-  Math.max(1, Math.round(travelerStats(t, gifts).hp));
+export const travelerMaxHp = (t: Pick<TravelerState, 'classId' | 'level' | 'job' | 'rank'>, gifts: readonly string[], mods?: StatMods): number =>
+  Math.max(1, Math.round(applyStatMods(travelerStats(t, gifts), mods).hp));
 
-function travelerCombatant(t: TravelerState, gifts: readonly string[]): Combatant {
+function travelerCombatant(t: TravelerState, gifts: readonly string[], mods?: StatMods): Combatant {
   const classId = (t.classId in CLASSES ? t.classId : 'knight') as ClassId;
-  const spec = CLASSES[classId], stats = travelerStats(t, gifts);
+  const spec = CLASSES[classId], stats = applyStatMods(travelerStats(t, gifts), mods); // M5: the roster's mods on top
   return { id: t.id, side: 'crew', name: classId.charAt(0).toUpperCase() + classId.slice(1), kind: classId, slot: 0, role: spec.role, attack: spec.attack,
     special: spec.special, taunt: spec.taunt, targetsBack: spec.targetsBack, stats, hp: Math.max(1, Math.min(Math.round(stats.hp), t.hp)), resist: heroResist(classId),
     look: pickAppearance(classId, t.id) };
@@ -132,10 +133,14 @@ const MAX_STRETCHES = 6;
  * cadences start afresh (the ultimate's shield is the next stretch's `shieldStart`); the ambush and the gifts' start
  * shield are the first stretch's only. One `start` and one `end` event; event `i` renumbered in order.
  */
-export const expeditionCombat: { fight: (...a: Parameters<TripCombatPort['fight']>) => TripFight } = {
-  fight(traveler, foes, seed, gifts, rescues): TripFight {
-    const me = travelerCombatant(traveler, gifts), enemies = foeCombatants(foes);
-    const ult = ULTIMATES[traveler.job], stats = travelerStats(traveler, gifts);
+export const expeditionCombat: { fight: (...a: Parameters<TripCombatPort['fight']>) => TripFight } = { fight: (...a) => expeditionFight(undefined, ...a) };
+/** M5: the same port with the roster's stat mods for the traveler (`statModsOf`); without them it is `expeditionCombat`. */
+export const expeditionCombatWith = (modsOf: ModsOf): { fight: (...a: Parameters<TripCombatPort['fight']>) => TripFight } => ({ fight: (...a) => expeditionFight(modsOf, ...a) });
+function expeditionFight(modsOf: ModsOf | undefined, ...[traveler, foes, seed, gifts, rescues]: Parameters<TripCombatPort['fight']>): TripFight {
+  {
+    const mods = modsOf?.(traveler.id);
+    const me = travelerCombatant(traveler, gifts, mods), enemies = foeCombatants(foes);
+    const ult = ULTIMATES[traveler.job], stats = applyStatMods(travelerStats(traveler, gifts), mods);
     const baseMods = giftMods(gifts, rescues);
     let hp = [traveler.hp, ...enemies.map(e => e.hp)];
     let revivesLeft = baseMods.reviveCharges, revivesUsed = 0, actions = 0, shieldNext = 0;
@@ -194,7 +199,7 @@ export const expeditionCombat: { fight: (...a: Parameters<TripCombatPort['fight'
     const out = Math.max(0, Math.min(traveler.maxHp, Math.round(finalHp)));
     const log = [won ? `Won in ${actions} actions` : `Fell after ${actions} actions`, ...(revivesUsed ? ['Back on your feet'] : []), ...(stageEvents.some(e => e.special === 'ultimate') ? [`${ult!.name}!`] : [])];
     return { won, traveler: { hp: out, energy: energy[0]! }, rescuesUsed: revivesUsed, log, stage: { units, events: stageEvents, winner } };
-  },
-};
+  }
+}
 /** The same function, typed as the engine's combat port. */
 export const expeditionCombatPort: TripCombatPort = expeditionCombat;
