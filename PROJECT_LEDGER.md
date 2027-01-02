@@ -16270,6 +16270,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-023 — S5, M5: roster screens show H1's refusal reasons (applyRoster); H1's boolean rosterActions still fits
 - Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 5018 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-023.md).
 
+<!-- change: 20270101-claude-fh-s5-024 -->
+### 20270101-claude-fh-s5-024 — S5, M3: the investor rule box no longer repeats the doubling amount (the progress line carries it)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-024.md).
+
 <!-- change: 20270101-claude-fh-k1-001 -->
 ### 20270101-claude-fh-k1-001 — M1 shell (docs/99): shift.html isolated build, store over the engine (save every step, resume, bank once), prep, Test Lab, placeholder views
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/*`, `shift.html`, `vite.shift.config.ts` (dist-shift/, publicDir off, index.html), shell.test (10) and e2e at 320/390/430 (3/3). vitest 4671 passed, 0 failed. The engine's tsc errors are reported to the lead. [Work log](worklogs/claude/20270101-claude-fh-k1-001.md).
@@ -17131,11 +17135,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: tsc 0 (types only, no runtime change). [Work log](worklogs/claude/20270101-claude-fh-h1-031.md).
 
 
-<!-- change: 20270101-claude-fh-s5-022 -->
-### 20270101-claude-fh-s5-022 — S5, M6: the story journal as a paper sheet (JournalPaper, a drop-in for S7's JournalSheet over H1's journal): latest beat per thread, earlier folded, placeholder noted once, no push
-- Date: 2027-01-02 UTC. Actor: Claude (S5). New files only. tsc 0; vitest 5013 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-022.md).
-
-
 <!-- change: 20270102-claude-v1-town-105 -->
 ### 20270102-claude-v1-town-105 — M7 regions UI groundwork: region map, rival ladder, acquisition sheet (`src/regions/ui`)
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's M7 assignment; typed stub until H1's src/regions engine and Q2's economy land. `src/regions/ui/**` only, plus this entry and the work log.
@@ -17146,11 +17145,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-024 -->
 ### 20270101-claude-fh-s2-024 — S2 (M1 board, Q3): a raid skirmish stays inside the view: the camera frames the crew and every raider (near the right column the last raider was cut off)
 - Date: 2027-01-02 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-024.md).
-
-
-<!-- change: 20270101-claude-fh-s5-023 -->
-### 20270101-claude-fh-s5-023 — S5, M5: roster screens show H1's refusal reasons (applyRoster); H1's boolean rosterActions still fits
-- Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 5018 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-023.md).
 
 
 <!-- change: 20270102-claude-v1-town-106 -->
