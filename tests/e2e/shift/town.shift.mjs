@@ -82,9 +82,12 @@ test('the roster host: tabs, hiring says why without Gold, an evolution from a m
     issues.push(...await axe(page, t));
   }
   await page.locator('[data-tab-btn="units"]').tap();
-  const evolve = page.getByRole('button', { name: /evolv/i }).first();
-  if (await evolve.count()) {
+  // A monster card's Evolution opens S5's picker; the Back link is readable on the dark page (Q3 c: was 1.14:1).
+  const evolve = page.locator('[data-evolve]').first();
+  await expect(evolve).toBeVisible();
+  {
     await evolve.tap();
+    await expect(page.locator('[data-announce]')).toHaveCount(0); // S5's picker has its own status line (Q3 d)
     await expect(main).toHaveAttribute('data-tab', 'evolve');
     issues.push(...await axe(page, 'evolve'));
     await page.locator('[data-back]').tap();

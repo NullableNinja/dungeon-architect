@@ -36,7 +36,7 @@ export function DispatchCard({ destination: d, party, roster, odds, repeat, onRe
     <div className={`gd-odds is-${odds.risk}`} data-odds={odds.clearPct} data-reach={odds.reach ? `${odds.reach.floor}/${odds.reach.of}` : undefined}>
       {/* Q3 (Guild pass): how far they likely get leads; the clear chance is second (a first sortie isn't "0%, hopeless"). */}
       <span className="gd-odds-bar" aria-hidden="true"><i style={{ width: `${odds.reach ? Math.round((odds.reach.floor / Math.max(1, odds.reach.of)) * 100) : odds.clearPct}%` }} /></span>
-      {odds.reach ? <p><b>Likely reaches floor {odds.reach.floor} of {odds.reach.of}</b><br /><small>{odds.clearPct}% to clear · {RISK[odds.risk]}</small></p>
+      {odds.reach ? <p><b>{odds.reach.floor >= odds.reach.of ? `Likely clears all ${odds.reach.of} floors` : `Likely reaches floor ${odds.reach.floor} of ${odds.reach.of}`}</b><br /><small>{odds.clearPct}% to clear · {RISK[odds.risk]}</small></p>
         : <p><b>{odds.clearPct}% to clear</b> · {RISK[odds.risk]}</p>}
     </div>
     <p className="gd-return" data-return={odds.returnMin}>Back in <b>{returnText(odds.returnMin)}</b></p>

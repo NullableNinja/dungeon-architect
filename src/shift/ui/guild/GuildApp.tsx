@@ -107,7 +107,7 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
   const stopWatching = useCallback(() => setWatching(false), []);
   const next = nextFloor(g), eta = expectedBack(g), r0 = guildReturn(g);
   // S2's beat reads a recalled party as "done" (H1's bridge now says `recalled`).
-  const report = r0 ? { ...r0, stop: r0.stop === 'recalled' ? 'done' as const : r0.stop } : null;
+  const report = r0; // S2's ReturnBeat says 'recalled' itself ("Called home")
 
   return <main className="sh-app gs-app" data-mode="guild" data-guild={g.sortie ? 'away' : beat ? 'back' : 'home'} data-seq={g.seq}>
     <header className="sh-top"><b>Adventurer's Guild</b><span data-wallet>{wallet} Gold</span>

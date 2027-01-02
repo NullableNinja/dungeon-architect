@@ -17240,3 +17240,211 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-v1-town-109 — merge claude/fh-shift (4871dd42, the lead's world.css fix; K1's World mount) into claude/v1-town
 - Date: 2027-01-02 UTC. Actor: Claude (S7). My -107 left the tail of the deleted JournalSheet rule in world.css, which broke `npm run build:shift` once K1 mounted the map. I missed it because my shift build ran before the map was imported anywhere. I took fh-shift's fixed copy and kept my newer regions stub (-108). From now on `npm run build:shift` is in my gate. tsc 0; vitest 5029 passed / 0 failed; build:shift OK; the built /shift/ opens on the map with 10/10 images. [Work log](worklogs/claude/20270102-claude-v1-town-109.md).
 
+
+<!-- change: 20270102-claude-fh-h1-032 -->
+### 20270102-claude-fh-h1-032 — M7 regions engine: S7's RegionView and Quote over Q2's region model; overtakes at every Enterprise settle; acquisition is a quote then the player's confirm (re-checked, never while away); both DA-054 choices stored; save checks the region record
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M7 brief and its DA-054 ruling ("keep both choices"). On claude/v1-h1, with claude/fh-shift merged.
+- Q2's model comes by path from claude/v1-q2 f73bf8351 (Q2-117): src/enterprise/sim/economy.ts, player.ts, engine-pacing.test.ts, regions.test.ts and regions.study.test.ts.
+- New: src/regions/engine/regions.ts, content.ts and regions.test.ts. Changed: src/regions/engine/types.ts (re-exports S7's src/regions/ui/types.ts; fh-h1-031's contract is withdrawn), src/enterprise/engine/enterprise.ts (`overtake`) and save.ts (regions). docs/109 is updated with the contract, DA-054's numbers and the catalog.
+- Evidence: tsc 0; vitest 5065 passed, 0 failed (418 files); src/regions and src/enterprise 83 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-032.md).
+
+
+
+<!-- change: 20270102-claude-v1-q2-115 -->
+### 20270102-claude-v1-q2-115 — Q2: M7 absorbed businesses restart closed (the deed keeps them as buyable content); arm G results
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- `ENTERPRISE.acquiredStart` gains 'closed', now the default and H1's "reset to their starting level": a deed's absorbed businesses return at level 0 each later run and are bought like any other business.
+- Arm G with level-1 restarts: a high-tier absorbed business at level 1 collapsed runs 9–12 to 5–13 min on the absorb path.
+- Arm G paybacks at signing were 1–4 min, because the player signs when it can afford the deal, at well above the target rate. Prices go ×5 and ×20 next.
+- Without regions, M3 is unchanged.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-115.md).
+
+
+<!-- change: 20270102-claude-v1-q2-116 -->
+### 20270102-claude-v1-q2-116 — Q2: M7 study arm G takes a price factor per region and a list of offerScales (gated study only)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- Arm G at price ×5 and offerScale 2.5, all runs within 20–90 min:
+  - absorb: 73 67 60 53 47 36 34 26 21 21 24 23 20 25 31 30;
+  - brand: 73 67 60 53 47 35 32 26 22 21 20 22 20 25 31 30.
+- First overtake: run 2 (1.7 h). First acquisition: run 6 (5.5 h).
+- Payback at signing stays at about 2 min whatever the price, since late-run Revenue grows as fast as the price. Brand passes absorb in lifetime between 7 h and 9 h.
+- Sent to the lead: the 30-min payback target restated, and a question on the late runs (20–35 min instead of strictly non-increasing).
+- [Work log](worklogs/claude/20270102-claude-v1-q2-116.md).
+
+
+<!-- change: 20270102-claude-v1-q2-117 -->
+### 20270102-claude-v1-q2-117 — Q2: M7 region catalog in ENTERPRISE.regions (five districts, rivals, DA-054 deeds), offerScale 2.5, and the region pacing guards (regions.test.ts)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- Catalog: r2–r6, 14 district businesses (biz13–biz26) and five rival businesses.
+  - r2 runs parallel to biz9–10; r3–r6 extend past biz12, with payouts at the base's step and cycles capped at 900 s.
+  - Rival ratings, in supervised Revenue/s: 3e6, 1e14, 1e17, 1e20, 1e23.
+  - Deed prices: 180 s × 10% of the expected signing rate (5.4e13 … 2.7e27).
+  - absorb +10% for the signing run; brand +7.5% for good.
+  - The deed's businesses restart closed.
+  - `ENTERPRISE.offerScale` 2 → 2.5.
+- Guards (docs/103 L-14), for both the absorb and the brand path:
+  - 16 runs with no stall;
+  - runs 1–8 non-increasing at 20–90 min, runs 9–16 at 20–35 min;
+  - the first overtake in run 2–3 (1.5–2.5 h);
+  - the first deed in run 4–6 (3.5–5.5 h).
+- DA-054 guards:
+  - absorb's quote is above brand's;
+  - brand's percentage-point-hours pass absorb's within 4 h;
+  - away time never opens a region or signs a deed;
+  - a restart keeps what was won and resets what was bought;
+  - refusals.
+- The engine wall-clock test compares the engine and the economy with no regions until H1's src/regions calls `overtake`.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-117.md).
+
+
+<!-- change: 20270102-claude-fh-k1-024 -->
+### 20270102-claude-fh-k1-024 — Q3 on 85f615a9 (a–e): a recall says "Called home"; roster back link readable; one live line in the roster; an error boundary per mode
+- Date: 2027-01-02 UTC. Actor: Claude (K1). (a) was done in fh-k1-022: the roster is saved when first made, with a fixed seed. (b) 'recalled' passes through to S2's ReturnBeat. (c) `.rs-block > .sh-link` was 1.14:1 on the dark page; axe now sees the picker, with a negative check. (d) the shell's live line shows on the Roster tab only. (e) `ModeBoundary` in Root: "Something went wrong in …" with a Town button. e2e 92/92. [Work log](worklogs/claude/20270102-claude-fh-k1-024.md).
+
+
+<!-- change: 20270101-claude-fh-s5-026 -->
+### 20270101-claude-fh-s5-026 — S5: the mode-intro flag moves to `da:intro:1` (the old `fh-mode-intro-seen` read once, migrated and removed)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-026.md).
+
+
+<!-- change: 20270102-claude-v1-town-111 -->
+### 20270102-claude-v1-town-111 — merge claude/fh-shift (ee294bdb: H1's M7 regions engine, Q2's region model) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7), before wiring `RegionsLive`. Ledger-only conflict (union). tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-111.md).
+
+
+<!-- change: 20270102-claude-v1-town-112 -->
+### 20270102-claude-v1-town-112 — `RegionsLive`: the region screen on H1's regions engine (quote, confirm, refusal reason)
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's M7 wiring request. `src/regions/ui/**` only, plus this entry and the work log.
+- `RegionsLive({ state, onState, now?, title? })` is controlled by the host, because EnterpriseApp owns and saves the live company and a separate write would be overwritten. It shows `regionView(state, now)`, re-read each second. A tap shows `quoteFor`, with the engine's own effects text and no DA-054 numbers in the UI. Sign calls `acquire`: on ok the host gets the new state; on a refusal the sheet shows the engine's reason and spends nothing. For K1's "Regions" tab in EnterpriseApp.
+- Gates: tsc 0; vitest 5069 passed / 0 failed (src/regions 29); `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-112.md).
+
+
+<!-- change: 20270102-claude-v1-q2-118 -->
+### 20270102-claude-v1-q2-118 — Q2: M7 DA-054 per docs/103 L-16 (absorb +10% for 2 runs, brand +3% for good), offerScale 2.51, guards updated
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The lead's option (c):
+  - absorb +10% for the signing run and the next (`absorbRuns` 2);
+  - brand +3% for good;
+  - runs 1–8 may be up to 10% longer than the one before;
+  - runs 9–16 at 20–35 min;
+  - brand's percentage-point-hours pass absorb's 1.5–4 h after the first deed.
+- `ENTERPRISE.offerScale` 2.5 → 2.51: a narrow pass. 2.5 and 2.52–2.57 each miss one run by 2–3 min.
+- Runs:
+  - absorb: 73 67 60 55 46 32 34 26 | 21 21 25 20 25 31 30 34 (first deed: run 5, 5.0 h);
+  - brand: 73 67 60 55 46 36 34 26 | 22 20 21 23 20 25 31 30 (first deed: run 6, 5.5 h).
+  - First overtake: run 2.
+- economy.test.ts's run-length guard, from the M3 era, is restated to L-16 (at most 10% longer). Runs 9–16 are in regions.test.ts.
+- src/enterprise: 55 passed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-118.md).
+
+
+<!-- change: 20270102-claude-fh-k1-025 -->
+### 20270102-claude-fh-k1-025 — guild.shift reads the recall from the return card's data-stop (S2 reworded it); fh-shift 3f02ab543 merged
+- Date: 2027-01-02 UTC. Actor: Claude (K1). S2's ReturnBeat now says "Recalled after N floors", so the test checks `data-stop="recalled"`, not the words. Ledger: one copy of fh-k1-023. tsc 0; vitest 374 passed, 4 skipped; shift e2e 92/92 (guild 16/16 after the fix). [Work log](worklogs/claude/20270102-claude-fh-k1-025.md).
+
+
+<!-- change: 20270101-claude-fh-s2-026 -->
+### 20270101-claude-fh-s2-026 — S2 (M4 Guild): with H1's `reach` live, a full reach reads "Likely clears all 10 floors" (not "reaches floor 10 of 10")
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-026.md).
+
+
+<!-- change: 20270102-claude-fh-h1-033 -->
+### 20270102-claude-fh-h1-033 — L-15: roster cap (12 + 12, "Roster full."), board refresh 100 Gold (free once a UTC day when nothing can be hired), one Guild return rule (planned return; "Party home" once back), first-sortie depth in the odds; DA-046: the Guild snapshot keeps the roster's mods
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's L-15 items from Q3's pass and K1's items (a) and (b). On claude/v1-h1, with claude/fh-shift merged (the lead's preset repair, d18d24a2, is kept).
+- Changed (mine): src/roster/engine/content.ts, recruit.ts, types.ts and save.ts, src/roster/shell.ts, src/guild/engine/guild.ts, types.ts and save.ts, src/guild/combat.ts and views.ts, src/world/engine/world.ts. docs/107 is updated.
+- Changed in other streams' files (owners told): K1's src/shift/ui/guild/store.ts and store.test.ts, and src/shift/ui/roster/RosterApp.tsx. S2's src/guild/ui/types.ts is taken by path from 7a295d630.
+- New tests: src/roster/engine/hiring-cap.test.ts and src/guild/snapshot-mods.test.ts; the world and views tests are updated.
+- Evidence: tsc 0; vitest 5086 passed, 0 failed (421 files); phone e2e w360 guild.shift and town.shift 6 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-033.md).
+
+
+
+<!-- change: 20270102-claude-v1-q2-119 -->
+### 20270102-claude-v1-q2-119 — Q2: merge claude/fh-shift ee294bdb2 (H1's M7 regions engine); the engine wall-clock test runs with regions on again
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- Merged fh-shift.
+  - The sim-file conflicts were resolved to Q2's L-16 versions. fh-shift carried Q2's f73bf8351 copies unchanged; the L-16 constants are Q2-118.
+  - The ledger keeps both sides.
+- engine-pacing.test.ts drives H1's engine with regions on:
+  - it overtakes inside settle (the driver's `overtake` is the identity);
+  - deeds go through src/regions' `acquire(E, district, choice, now)`;
+  - runs, offers, events (apart from overtake events, which the engine takes inside settle) and end states must equal the economy player's;
+  - runs 1–8 follow the L-16 slack.
+- Tests: src/enterprise, src/regions and the cross-mode guard give 84 passed, 2 skipped.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-119.md).
+
+
+<!-- change: 20270102-claude-v1-town-113 -->
+### 20270102-claude-v1-town-113 — Regions: `embedded` (K1's Regions tab) and `onSay` for the host's live line
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on K1's request for mounting in EnterpriseApp. `src/regions/ui/**` only, plus this entry and the work log.
+- Embedded: a `<section aria-label="Regions">` with no main, header, height or width of its own, and no live region. Status lines ("Signed: …", "Not signed: …") go to `onSay`. The signing sheet sits in the flow in place of the map and ladder, so nothing sits under the host's controls row. Focus returns to the district on close. The standalone variant is unchanged.
+- Gates: tsc 0; vitest all green (src/regions 32); `npm run build:shift` OK; capture `src/regions/ui/shots/embedded-acquire-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-113.md).
+
+
+<!-- change: 20270102-claude-fh-h1-034 -->
+### 20270102-claude-fh-h1-034 — M7 on L-16's numbers: absorb +10% for two runs, brand +3% for good, offerScale 2.51 (Q2-118); the quote reads "this run and the next"
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's L-16. On claude/v1-h1.
+- Q2's src/enterprise/sim/economy.ts, economy.test.ts and regions.test.ts are taken by path from claude/v1-q2 a6edb366e. src/regions/engine/regions.ts and regions.test.ts carry the quote wording. docs/109 is updated.
+- Evidence: tsc 0; vitest 5086 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-034.md).
+
+
+
+<!-- change: 20270102-claude-fh-h1-035 -->
+### 20270102-claude-fh-h1-035 — Q2's Enterprise pacing guard now drives H1's engine with regions on (overtakes at settle, deeds through src/regions `acquire`)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), taking Q2's guard. On claude/v1-h1.
+- src/enterprise/sim/engine-pacing.test.ts is taken by path from claude/v1-q2 eaa553624.
+- Evidence: tsc 0; src/enterprise, src/regions and the cross-mode guard 84 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-035.md).
+
+
+
+<!-- change: 20270102-claude-v1-q2-120 -->
+### 20270102-claude-v1-q2-120 — Q2: merge claude/fh-shift 1d551de89; M7 pacing margin report; cross-mode Gold with the shared roster (L-12, L-13)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The merge keeps both sides of the ledger; the sim files on fh-shift are Q2's a6edb366e.
+- regions.test.ts has a margin test that prints the smallest gap to each limit. At offerScale 2.51:
+  - absorb: 0 min to the 20-min floor, 1 min to the 35-min cap, 1.2 min inside the 10% slack;
+  - brand: 0 / 4 / 5.6 min.
+- `tools/sim/rosterPacing.sim.ts`, modes Q2_ROSTER_XMODE and Q2_ROSTER_THREAT:
+  - for a recruit or typical progress, max ÷ min Gold/h is 1.33–1.39× at L5 and L10;
+  - heavy L10 is 1.74×, but only against Defense at threat 0;
+  - at the crew's best clearing threat (3) it's 1.34×.
+  - No constant change is recommended. Results are in ROSTER_PACING.md.
+- Tests: src/enterprise, regions, roster, guild and the cross-mode guard give 181 passed.
+- The lead's heads-up stands: this branch's stale tools/sim copies of live-game files aren't meant to land.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-120.md).
+
+
+<!-- change: 20270102-claude-fh-k1-026 -->
+### 20270102-claude-fh-k1-026 — M7 mount: a Regions tab beside the District over S7's RegionsLive (controlled, saved by the shell); `da:intro:` allowlisted
+- Date: 2027-01-02 UTC. Actor: Claude (K1). District / Regions tabs; signings run through the shell's save, once; S7's full-page variant sits beside my header and tabs until the embedded one lands; art list adds the regions; new enterprise e2e test (quote, sign, reload, axe, cover guard). e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-026.md).
+
+
+<!-- change: 20270102-claude-v1-q2-121 -->
+### 20270102-claude-v1-q2-121 — Q2: M7 floor for runs 9–16 at 18 min (docs/103 L-17, the lead's fallback) with ≥ 2 min margin guarded; cross-mode guard models a player who raises Defense threat, with roster packages (L5 plain, L10 typical, L10 heavy)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- **Margin.** Tried catalog tuning first: the base and supervisor prices of r4 and r5 ×2, ×4 or ×8, and r3 ×2 with r4 and r5 ×4.
+  - Every arm stalled the late loop (runs of 85–139 min, or no restart after run 12–13), because a price rise without a payout rise breaks the ladder.
+  - Longer cycles act the same way.
+  - The 35-min cap left 1 min of room on the absorb path, so offerScale couldn't go up either.
+  - So, per the lead's fallback (L-17): runs 9–16 may go down to 18 min. Runs 1–8 keep 20.
+  - The margin report now asserts at least 2 min to the floor on both paths. Today both are at exactly 2 (absorb: 1 min to the 35-min cap and 1.2 min inside the slack; brand: 4 and 5.6).
+- **Cross-mode guard** (tests/crossMode-balance.test.ts):
+  - roster packages built with the roster's own actions and read with `statModsOf`, through each mode's `…CombatWith` port;
+  - Defense at the highest threat (0–4) the crew clears on at least 90% of 20 seeds.
+  - Results, max ÷ min (grotto excluded):
+    - L5 plain: 1.35 (Defense at threat 1);
+    - L10 typical: 1.13 (threat 3);
+    - L10 heavy: 1.34 (threat 3; endless 4,019/h).
+  - `Q2_RATES=1` prints the rates.
+- Tests: src/enterprise, regions, roster, guild, shift, expedition and the guard all pass.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-121.md).
+
+
+<!-- change: 20270102-claude-fh-int-014 -->
+### 20270102-claude-fh-int-014 — L-17: Enterprise run-length limits for runs 9–16; cross-mode guard
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional); integrated.
+- Q2-121 by path (the margin test, the cross-mode guard with roster packages and Defense threat). docs/103 L-17: runs 9–16 must last 18–40 min with 2 min of margin. [Work log](worklogs/claude/20270102-claude-fh-int-014.md).
+
+<!-- change: 20270102-claude-fh-k1-027 -->
+### 20270102-claude-fh-k1-027 — Regions tab on S7's embedded RegionsLive: inside the one main, its lines on the shell's one live line
+- Date: 2027-01-02 UTC. Actor: Claude (K1). `RegionsLive embedded … onSay={setSaid}` under the District / Regions tabs; the interim beside-layout is gone; the e2e checks "Signed:" on the one live line and one main. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-027.md).
+

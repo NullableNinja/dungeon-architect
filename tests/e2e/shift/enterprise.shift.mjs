@@ -4,6 +4,7 @@
 // screen passes axe (serious and critical). Only Revenue: nothing here touches another mode's save.
 import { expect, test } from '@playwright/test';
 import { AXE_SOURCE, AXE_TAGS } from '../a11y-probe.mjs';
+import { coveredByControls } from './guard.mjs';
 
 const KEY = 'da:enterprise:1';
 const saved = page => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null'), KEY);
@@ -83,5 +84,40 @@ test('a save that cannot be read opens a fresh company with a note; Modes goes b
   await expect.poll(async () => (await saved(page))?.v).toBe(1);
   await page.locator('header [data-modes]').tap();
   await expect(page.locator('.wm [data-mode="enterprise"]')).toContainText(/business(es)? open/);
+  expect(errors).toEqual([]);
+});
+
+test('the Regions tab: rivals on the ladder; an open district quotes and signs through the company save, once; axe; nothing covered', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await open(page);
+  await page.locator('[data-en-tab="regions"]').tap();
+  await expect(page.locator('[data-screen="regions"]')).toBeVisible();
+  await expect(page.locator('[data-district="r2"]')).toBeVisible();
+  const issues = [];
+  if (!(await page.evaluate(() => !!window.axe))) await page.addScriptTag({ content: AXE_SOURCE });
+  const scan = async where => (await page.evaluate(tags => window.axe.run(document, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] }), AXE_TAGS))
+    .violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${where}: ${v.id} ${v.nodes.slice(0, 3).map(n => n.target).join(' ')}`);
+  issues.push(...await scan('regions'));
+  expect(await coveredByControls(page)).toEqual([]);
+  // A district the company can buy: open, with the Revenue for it (edited while the company is closed).
+  await page.locator('[data-en-tab="district"]').tap();
+  await editClosed(page, "s.econ.regions = { open: ['r2'], acquired: [] }; s.econ.cash = 1e15;");
+  await page.locator('[data-en-tab="regions"]').tap();
+  await page.locator('[data-district="r2"] button').tap();
+  await page.locator('[data-choice]').first().tap();
+  issues.push(...await scan('quote'));
+  await page.locator('[data-sign]').tap();
+  await expect.poll(async () => (await saved(page))?.econ.regions?.acquired).toEqual(['r2']);
+  const cash = (await saved(page)).econ.cash;
+  expect(cash).toBeLessThan(1e15);
+  await expect(page.locator('[data-district="r2"]')).toHaveClass(/is-owned/);
+  // S7's embedded screen says what it signed on the shell's one live line.
+  await expect(page.locator('[data-announce]')).toContainText('Signed:');
+  expect(await page.locator('[aria-live], [role="status"]').count(), 'one live line').toBe(1);
+  expect(await page.locator('main').count(), 'one main').toBe(1);
+  // A reload keeps the signing and pays nothing twice.
+  await page.reload();
+  expect((await saved(page)).econ.regions.acquired).toEqual(['r2']);
+  expect(issues).toEqual([]);
   expect(errors).toEqual([]);
 });

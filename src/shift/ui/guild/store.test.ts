@@ -71,3 +71,24 @@ describe('the Guild store', () => {
     expect(stageBattle(w, []).events.length).toBe(w.stage.events.length);
   });
 });
+
+// H1 fh-h1-033 (DA-046, K1's items a and b): with the roster read, send keeps each member's roster mods in the snapshot
+// and max HP includes them.
+describe('the Guild store with the roster (DA-046)', () => {
+  it('send snapshots the roster\'s mods; max HP includes them', async () => {
+    const { newRoster } = await import('../../../roster/engine/roster');
+    const { statModsOf } = await import('../../../roster/api');
+    const { heroMaxHp } = await import('../../../guild/combat');
+    const { playWith } = await import('./store');
+    const r = newRoster('guild-mods');
+    playWith(r);
+    try {
+      let g = openGuild(memKV(), T0, r).state;
+      g = send(g, destinationsOf(g).find(d => d.kind === 'regional')!, 'once', T0);
+      for (const m of g.sortie!.snapshot) {
+        expect(m.mods).toEqual(statModsOf(r, m.id));
+        expect(m.maxHp).toBe(heroMaxHp(m.classId, m.level, m.mods));
+      }
+    } finally { playWith(null); }
+  });
+});

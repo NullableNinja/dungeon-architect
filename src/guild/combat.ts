@@ -80,11 +80,12 @@ function basicTag(rules: readonly Rule[], x: TacticsContext): TacticTag {
 const stageOrder = <T>(p: readonly T[]): T[] => (p.length === 4 ? [p[0]!, p[2]!, p[1]!, p[3]!] : [...p]);
 
 export const guildCombat: { fight: (...a: Parameters<GuildCombatPort['fight']>) => GuildFight } = { fight: (...a) => guildFight(undefined, ...a) };
-/** M5: the same port with the roster's stat mods for the party (`statModsOf`); without them it is `guildCombat`. */
+/** M5: the same port with the roster's stat mods for the party (`statModsOf`); without them it is `guildCombat`. A fighter
+ *  whose snapshot carries its mods (DA-046) fights with those: a roster change while the party is away waits. */
 export const guildCombatWith = (modsOf: ModsOf): { fight: (...a: Parameters<GuildCombatPort['fight']>) => GuildFight } => ({ fight: (...a) => guildFight(modsOf, ...a) });
 function guildFight(modsOf: ModsOf | undefined, ...[inParty, foes, seed]: Parameters<GuildCombatPort['fight']>): GuildFight {
   {
-    const party = stageOrder(inParty), crew = party.map((f, i) => heroCombatant(f, i, modsOf?.(f.id))), enemies = foeCombatants(foes);
+    const party = stageOrder(inParty), crew = party.map((f, i) => heroCombatant(f, i, f.mods ?? modsOf?.(f.id))), enemies = foeCombatants(foes);
     const stance = (party[0]?.stance ?? 'balanced') as StanceId;
     const baseMods: BattleMods = { lifesteal: 0, thorns: 0, doubleStrike: 0, shieldStart: 0, executeBelow: 0, reviveCharges: 0, reviveHpPct: 0, stance };
     let hp = [...crew.map(c => c.hp), ...enemies.map(e => e.hp)];
