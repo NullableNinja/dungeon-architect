@@ -172,10 +172,11 @@ describe('equip: only real upgrades are primary (Q3\'s roster pass)', () => {
     expect(smithView(sampleRoster(), gloves.uid)!.equip.find(e => e.owner === 'h2')!.gain).toBe('trade'); // Attack up, Magic down
     render(<Blacksmith roster={sampleRoster()} actions={engineRosterActions(() => sampleRoster(), () => {})} selected="s-h2-starter_blade" />);
     expect(host.querySelectorAll('.ro-action[data-equip]:not(.ro-quiet)')).toHaveLength(0);
-    expect(q('[data-no-upgrade]').textContent).toBe('No one gains from wearing it.');
-    expect(q('[data-equip-more] summary').textContent).toBe(`Equip on someone else (${same.equip.filter(e => !e.wearing).length})`);
+    expect(q('[data-no-upgrade]').textContent).toBe("Nobody's stats would go up with this item.");
+    expect(q('[data-equip-more] summary').textContent).toBe(`Show others (${same.equip.filter(e => !e.wearing).length})`); // the starter blade fits heroes and monsters
     render(<Blacksmith roster={sampleRoster()} actions={engineRosterActions(() => sampleRoster(), () => {})} selected={gloves.uid} />);
     expect(q('[data-no-upgrade]').textContent).toBe('No clear upgrade: each swap trades one stat for another.');
+    expect(q('[data-equip-more] summary').textContent).toBe('Show other heroes (4)'); // the gloves are hero-only
     render(<Blacksmith roster={r} actions={engineRosterActions(() => r, () => {})} selected="s-h2-starter_blade" />);
     expect(host.querySelectorAll('.ro-action[data-equip]:not(.ro-quiet)').length).toBe(v.equip.filter(e => !e.wearing).length);
     expect(host.querySelector('[data-equip-more]')).toBeNull();

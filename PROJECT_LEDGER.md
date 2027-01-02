@@ -16282,6 +16282,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-026 — S5: the mode-intro flag moves to `da:intro:1` (the old `fh-mode-intro-seen` read once, migrated and removed)
 - Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-026.md).
 
+<!-- change: 20270101-claude-fh-s5-027 -->
+### 20270101-claude-fh-s5-027 — S5, M8 (K1's new-player walk): the District folds empty lots past the next two into "More lots (n)"; Blacksmith copy ("Nobody's stats would go up…", a "Show other heroes (n) ▾" button)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-027.md).
+
 <!-- change: 20270101-claude-fh-k1-001 -->
 ### 20270101-claude-fh-k1-001 — M1 shell (docs/99): shift.html isolated build, store over the engine (save every step, resume, bank once), prep, Test Lab, placeholder views
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/*`, `shift.html`, `vite.shift.config.ts` (dist-shift/, publicDir off, index.html), shell.test (10) and e2e at 320/390/430 (3/3). vitest 4671 passed, 0 failed. The engine's tsc errors are reported to the lead. [Work log](worklogs/claude/20270101-claude-fh-k1-001.md).
@@ -17300,11 +17304,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270102-claude-fh-k1-024 -->
 ### 20270102-claude-fh-k1-024 — Q3 on 85f615a9 (a–e): a recall says "Called home"; roster back link readable; one live line in the roster; an error boundary per mode
 - Date: 2027-01-02 UTC. Actor: Claude (K1). (a) was done in fh-k1-022: the roster is saved when first made, with a fixed seed. (b) 'recalled' passes through to S2's ReturnBeat. (c) `.rs-block > .sh-link` was 1.14:1 on the dark page; axe now sees the picker, with a negative check. (d) the shell's live line shows on the Roster tab only. (e) `ModeBoundary` in Root: "Something went wrong in …" with a Town button. e2e 92/92. [Work log](worklogs/claude/20270102-claude-fh-k1-024.md).
-
-
-<!-- change: 20270101-claude-fh-s5-026 -->
-### 20270101-claude-fh-s5-026 — S5: the mode-intro flag moves to `da:intro:1` (the old `fh-mode-intro-seen` read once, migrated and removed)
-- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-026.md).
 
 
 <!-- change: 20270102-claude-v1-town-111 -->
