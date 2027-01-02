@@ -101,3 +101,6 @@
 .gd-card.is-busy { background: #d9d1c2; box-shadow: none; cursor: default; }
 .gd-card.is-busy .gd-puppet { filter: grayscale(1); opacity: .55; }
 .gd-card.is-busy small { color: #4a3b4d; }
+.gd-place.is-busy { border-style: dashed; border-color: #f5ecd966; }
+.gd-place.is-busy .gd-puppet { filter: grayscale(1); opacity: .55; }
+.gd-place-away { display: block; color: #4a3b4d; font: 700 12px/1.25 system-ui, sans-serif; }

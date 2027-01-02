@@ -17691,3 +17691,23 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-v1-town-124 — World: S5's WelcomeBackCard as the map's default Welcome-back card
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's request. `src/world/ui/**` only, plus this entry and the work log. The card reads its own lines through the map's store; the map keeps only the timing, so S5's coming `awayFromSaves` change needs nothing here. The Gate stays in the first screen with the card up (333/640 at 320, 360/740 at 360).
 - Gates: tsc 0; vitest 428 files, 5168 passed, 0 failed; `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-124.md).
+
+
+<!-- change: 20270101-claude-fh-s2-030 -->
+### 20270101-claude-fh-s2-030 — S2 (M8, L-18): a busy hero already in a party place is greyed there with the same "On an Expedition" line; DispatchCard takes `busy` and won't send a party with someone away
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-030.md).
+
+
+<!-- change: 20270102-claude-v1-town-125 -->
+### 20270102-claude-v1-town-125 — merge claude/fh-shift (H1's visited, Gate line, role-only region labels) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). tsc 0; src/world, src/regions and src/away pass. [Work log](worklogs/claude/20270102-claude-v1-town-125.md).
+
+
+<!-- change: 20270102-claude-v1-town-126 -->
+### 20270102-claude-v1-town-126 — World: visits kept in da:world:1 (the older key migrated once and removed); the Gate's not-cleared line from placesOf only
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's and H1's messages. `src/world/ui/**` only, plus this entry and the work log. My `withFacts` override is removed, so the line is shown once. `markVisited` writes the world save. Presence moves into da:world:1 when H1's b12e9c999 is on fh-shift.
+- Gates: tsc 0; vitest 430 files, 5182 passed, 0 failed; `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-126.md).
+
+<!-- change: 20270102-claude-v1-town-127 -->
+### 20270102-claude-v1-town-127 — merge claude/fh-shift (the lead's awayFromSaves edit on -121, S5's f3c6b4c6) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). The world UI conflicts were resolved to my side: -124 and -126 already replace -121's awayFromSaves call with S5's WelcomeBackCard. Ledger union. tsc 0; vitest 5181 passed / 0 failed; `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-127.md).
