@@ -16911,3 +16911,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-024 -->
 ### 20270101-claude-fh-s2-024 — S2 (M1 board, Q3): a raid skirmish stays inside the view: the camera frames the crew and every raider (near the right column the last raider was cut off)
 - Date: 2027-01-02 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-024.md).
+
+<!-- change: 20270101-claude-fh-s2-025 -->
+### 20270101-claude-fh-s2-025 — S2 (M4 Guild, Q3's Guild pass): "Recalled after N floors"; the return card's lines full contrast at every moment; the dispatch odds lead with "Likely reaches floor 7 of 10" (H1's `reach`), the clear chance second
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-025.md).
