@@ -6,6 +6,7 @@
  * Screens: prep (commander + 2 companions at their banked levels), the shift, and the dev-only Test Lab (?lab).
  * No GO button, and nothing opens on its own: each phase owns the one stage slot.
  */
+import { ModeIntroOnce } from '../../intro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ShiftProfile } from '../engine/save';
 import type { Phase, ShiftState } from '../engine/types';
@@ -171,6 +172,7 @@ function PrepScreen({ profile, roster, note = null, onHome, onStart }: { profile
   useEffect(() => { const a = document.activeElement; if (!a || a === document.body) start.current?.focus({ preventScroll: true }); }, []);
   return <main className="sh-app sh-prep" data-screen="prep">
     <header className="sh-top"><b>Choose your crew</b><span data-wallet>{roster.gold} Gold banked</span></header>
+    <ModeIntroOnce mode="defense" storage={kv} />{/* S5: a short card on the mode's first entry only */}
     {note && <p className="sh-line sh-note" role="status" data-resume-note>{note}</p>}
     <p className="sh-line">A commander and two companions from your roster. Tap to choose; the first chosen leads.</p>
     <section className="sh-threat" aria-labelledby="sh-threat-h" data-threat-pick>

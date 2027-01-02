@@ -7,6 +7,7 @@
  * engine: a fork day shows both roads with S2's A/B tags on the road, one free reroll per trip,
  * the profile's gift pool, boss gear in the report, and Auto through the engine's autoStep (it stops at road events).
  */
+import { ModeIntroOnce } from '../../../intro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ExpeditionProfile } from '../../../expedition/engine/save';
 import type { Phase, TripState } from '../../../expedition/engine/types';
@@ -169,6 +170,7 @@ function TravelerPrep({ profile, roster, note, onHome, onStart }: { profile: Exp
   useEffect(() => { const a = document.activeElement; if (!a || a === document.body) start.current?.focus({ preventScroll: true }); }, []);
   return <main className="sh-app sh-prep ex-prep" data-mode="expedition" data-screen="expedition-prep">
     <header className="sh-top"><b>Hero Expedition</b><span data-wallet>{roster.gold} Gold banked</span></header>
+    <ModeIntroOnce mode="expedition" storage={kv} />{/* S5: a short card on the mode's first entry only */}
     {note && <p className="sh-line sh-note" role="status" data-resume-note>{note}</p>}
     <p className="sh-line">Thirty days on the road, one roll a day. Guardians wait on days 10, 20 and 30.</p>
     <p className="sh-line" data-gift-pool>Gifts unlocked: {profilePool(profile).length} of {Object.keys(GIFTS).length}. More unlock as travelers master their jobs.</p>
