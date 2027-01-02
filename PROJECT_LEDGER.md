@@ -17649,4 +17649,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270102-claude-v1-town-121 -->
 ### 20270102-claude-v1-town-121 — World: S5's AwayCard on S5's lines in the map's Welcome-back slot
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's contract (the map's presence timing decides when; S5's `awayFromSaves`, `awayLines` and `AwayCard` give the content). `src/world/ui/**` only, plus this entry and the work log. No card when there's nothing to report. The Gate stays in the first screen with the card up at 320, 360 and 390.
-- Gates: tsc 0; vitest all green; `npm run build:shift` OK; capture `src/world/shots/welcome-awaycard-360x740.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-121.md).
+- Gates: tsc 0; `npm run build:shift` OK; capture `src/world/shots/welcome-awaycard-360x740.webp`. Vitest, corrected: the first full run had 1 failure, tests/v10-navigation.test.tsx "GO opens the Incident Report…" (the live v04 app, no file of mine). It passes 3/3 on its own, and a full rerun gives 428 files, 5166 passed, 0 failed. This entry first said "all green" before I'd read that run; corrected in -122. [Work log](worklogs/claude/20270102-claude-v1-town-121.md).
+
+<!-- change: 20270102-claude-v1-town-122 -->
+### 20270102-claude-v1-town-122 — correction to -121's gate line (a flaky live-app test; full rerun 5166 passed)
+- Date: 2027-01-02 UTC. Actor: Claude (S7). -121 claimed "vitest all green" before I'd read a run with 1 failure in tests/v10-navigation.test.tsx (the live v04 app, untouched). It passes 3/3 alone; the full rerun is 5166 passed / 0 failed. The -121 entry and work log are corrected. [Work log](worklogs/claude/20270102-claude-v1-town-122.md).
