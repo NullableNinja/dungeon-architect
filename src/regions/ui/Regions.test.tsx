@@ -5,7 +5,7 @@
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { formatRevenue } from '../../enterprise/sim/economy';
+import { formatRevenue, formatRevenueShort } from '../../enterprise/sim/economy';
 import { Regions, regionsArtUrls } from './Regions';
 import { stubQuote, stubRegion } from './stub';
 import { ladderOf, type RegionView } from './types';
@@ -41,6 +41,19 @@ describe('the region screen', () => {
     expect(el.querySelector('[data-district="lens"]')!.textContent).toContain(`Worth ${formatRevenue(18e9)}`);
     expect(el.querySelector('[data-ladder="glass"]')!.textContent).toContain(`${formatRevenue(5.5e6)}/s`);
     expect(el.textContent).not.toMatch(/gold/i);
+  });
+
+  it('huge amounts: the short name on the tile and the ladder, the full name in the tooltip and for screen readers', () => {
+    const v = stubRegion(), big: RegionView = { ...v, districts: v.districts.map(d => (d.id === 'lens' ? { ...d, value: 2.7e27 } : d)), rivals: v.rivals.map(r => (r.id === 'glass' ? { ...r, rate: 1e23 } : r)) };
+    const { el } = screen(big);
+    expect(formatRevenueShort(2.7e27)).not.toBe(formatRevenue(2.7e27));
+    const worth = el.querySelector('[data-district="lens"] .rg-dline .rg-rev')!;
+    expect(worth.getAttribute('title')).toBe(formatRevenue(2.7e27));
+    expect(worth.querySelector('[aria-hidden="true"]')!.textContent).toBe(formatRevenueShort(2.7e27));
+    expect(worth.querySelector('.rg-sr')!.textContent).toBe(formatRevenue(2.7e27));
+    const rate = el.querySelector('[data-ladder="glass"] small .rg-rev')!;
+    expect(rate.querySelector('[aria-hidden="true"]')!.textContent).toBe(`${formatRevenueShort(1e23)}/s`);
+    expect(rate.querySelector('.rg-sr')!.textContent).toBe(`${formatRevenue(1e23)} per second`);
   });
 
   it("a rival's district is locked (with its overtake rate) until overtaken; only an open district is a button", () => {
