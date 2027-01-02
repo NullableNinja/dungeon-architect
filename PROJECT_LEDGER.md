@@ -16258,6 +16258,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-020 — S5, M3: Q3's Enterprise pass: sign names wrap, 12 px text, "1 investor", offer said once, "Next worthwhile restart" progress bar and offer growth a minute
 - Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 4984 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-020.md).
 
+<!-- change: 20270101-claude-fh-s5-021 -->
+### 20270101-claude-fh-s5-021 — S5: a first-time explainer card per mode (ModeIntro/ModeIntroOnce, words from the engines' rules); GuildBattle stable across parent re-renders (K1)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 4998 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-021.md).
+
 <!-- change: 20270101-claude-fh-k1-001 -->
 ### 20270101-claude-fh-k1-001 — M1 shell (docs/99): shift.html isolated build, store over the engine (save every step, resume, bank once), prep, Test Lab, placeholder views
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/*`, `shift.html`, `vite.shift.config.ts` (dist-shift/, publicDir off, index.html), shell.test (10) and e2e at 320/390/430 (3/3). vitest 4671 passed, 0 failed. The engine's tsc errors are reported to the lead. [Work log](worklogs/claude/20270101-claude-fh-k1-001.md).
@@ -17043,11 +17047,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - `loadRoster`/`saveRoster` on `da:roster:1`.
 - docs/107 describes it.
 - Evidence: tsc 0; src/roster 23 passed, including the new shell.test.ts (3); full vitest 4966 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-027.md).
-
-
-<!-- change: 20270101-claude-fh-s5-019 -->
-### 20270101-claude-fh-s5-019 — S5, M5: roster presentation over H1's engine (UnitCard, Blacksmith with exact stat change and Gold per action, TrainingScreen, EvolutionPicker; RosterActions seam)
-- Date: 2027-01-02 UTC. Actor: Claude (S5). New src/roster/ui only. tsc 0; vitest 4968 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-019.md).
 
 
 <!-- change: 20270101-claude-fh-s2-023 -->

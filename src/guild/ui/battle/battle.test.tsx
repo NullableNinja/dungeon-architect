@@ -64,6 +64,17 @@ describe('the tactics rule behind an action', () => {
 });
 
 describe('the Guild fight on the stage', () => {
+  it('a parent that re-renders every second (the Guild clock) does not restart the fight (K1)', () => {
+    vi.useFakeTimers();
+    const battle = fight({ index: 2, action: 'heal', target: 'ally_low' });
+    const draw = () => root!.render(<GuildBattle battle={battle} floor={43} route="Endless descent" onDone={() => {}} />);
+    reactAct(() => { root = createRoot(host); draw(); });
+    run(1800 + 950 * 2); // the nameplate, then beats 2 and 3: the cleric's heal is on
+    expect(host.querySelector('.sh-rule')!.textContent).toBe('Rule 2: Greater Heal → Lowest ally');
+    for (let k = 0; k < 3; k++) reactAct(() => { draw(); }); // new props objects, same battle
+    expect(host.querySelector('[data-intro]')).toBeNull(); // not back at the nameplate
+    expect(host.querySelector('.sh-rule')!.textContent).toBe('Rule 2: Greater Heal → Lowest ally');
+  });
   it('a floor nameplate, then each action shows its rule beside the actor and on its plate; the verdict is the Guild\'s', () => {
     vi.useFakeTimers();
     const onDone = vi.fn();
