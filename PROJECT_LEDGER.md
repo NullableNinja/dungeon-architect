@@ -16876,6 +16876,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-k1-019 — speed cycles 1→2→4 in every mode (S5's 4× stage); fh-shift 5d0a4795 merged
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `nextSpeed` in play.ts for Defense and the Expedition, a saved 4× kept; K1's fh-k1-018 files kept over the merge's older copies. e2e 68/68. [Work log](worklogs/claude/20270101-claude-fh-k1-019.md).
 
+<!-- change: 20270102-claude-fh-k1-033 -->
+### 20270102-claude-fh-k1-033 — Newer-build saves: the shell's one store behind H1's guardedKV; a mode on a newer save (or newer shared roster) opens read-only with NEWER_SAVE_MESSAGE
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's ruling over H1's src/saves/guard.ts. `src/shift/ui/kv.ts` replaces each mode's own localStorage; Root maps modes to the saves they write and opens a read-only screen with Town; new `newer.shift.mjs`; resume.shift's newer-save case follows the ruling. e2e 116/116. [Work log](worklogs/claude/20270102-claude-fh-k1-033.md).
+
 <!-- change: 20270102-claude-fh-k1-032 -->
 ### 20270102-claude-fh-k1-032 — L-18 wired: busy heroes shown away in Expedition prep and the Guild formation; trips and sorties refused with the engine's reasons
 - Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's L-18 over H1's busyOf, tripStartBlock and guildDispatchBlock and S2's `busy` prop. Prep shows "On a Guild sortie · back in N min" with Set out disabled; the Guild names a member away on an Expedition and refuses Send; new `busy.shift.mjs`. e2e 104/104. [Work log](worklogs/claude/20270102-claude-fh-k1-032.md).

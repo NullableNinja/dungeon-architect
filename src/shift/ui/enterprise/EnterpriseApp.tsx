@@ -7,6 +7,7 @@
  * - Saves: on every action, every two seconds while open, and when the page hides; a save that can't be read opens a
  *   fresh company with a note. Only Revenue here (DA-058/063): no Gold, no other mode's save.
  */
+import { kv } from '../kv';
 import './enterprise-shell.css';
 import { RegionsLive } from '../../../regions/ui/RegionsLive';
 import { ModeIntroOnce } from '../../../intro';
@@ -16,7 +17,7 @@ import type { Enterprise } from '../../../enterprise/engine/types';
 import type { KV } from '../store';
 import { SAVE_EVERY_MS, TICK_MS, applyEnterprise, openEnterprise, resumeEnterprise, saveEnterprise, tick, type EnterpriseAction } from './store';
 
-const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+// The shell's one store: localStorage behind H1's newer-save guard (./kv).
 const now = () => Date.now();
 
 export function EnterpriseApp({ onHome }: { onHome: () => void }) {

@@ -9,6 +9,7 @@
  * The clock settles every second (floors are fought as their time comes, the same rule away); saves on every action,
  * every two seconds and when the page hides; a save that can't be read opens a fresh Guild with a note; one live line.
  */
+import { kv } from '../kv';
 import { ModeIntroOnce } from '../../../intro';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GuildState } from '../../../guild/engine/types';
@@ -36,7 +37,7 @@ import { bankRoster, sharedRoster } from '../wallet';
 import { busyOf, guildDispatchBlock } from '../../../world/engine/busy';
 import './guild-shell.css';
 
-const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+// The shell's one store: localStorage behind H1's newer-save guard (./kv).
 const now = () => Date.now();
 const clock = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); const m = Math.floor(s / 60); return m ? `${m} min ${s % 60} s` : `${s} s`; };
 const full = (p: Party) => [...p.front, ...p.back].every(Boolean);
