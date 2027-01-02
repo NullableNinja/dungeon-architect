@@ -16278,6 +16278,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-025 — S5, M5: Blacksmith equip: only real upgrades are primary; no-change and trade-off equips fold into quiet "Equip on someone else"
 - Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 5036 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-025.md).
 
+<!-- change: 20270101-claude-fh-s5-026 -->
+### 20270101-claude-fh-s5-026 — S5: the mode-intro flag moves to `da:intro:1` (the old `fh-mode-intro-seen` read once, migrated and removed)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-026.md).
+
 <!-- change: 20270101-claude-fh-k1-001 -->
 ### 20270101-claude-fh-k1-001 — M1 shell (docs/99): shift.html isolated build, store over the engine (save every step, resume, bank once), prep, Test Lab, placeholder views
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/*`, `shift.html`, `vite.shift.config.ts` (dist-shift/, publicDir off, index.html), shell.test (10) and e2e at 320/390/430 (3/3). vitest 4671 passed, 0 failed. The engine's tsc errors are reported to the lead. [Work log](worklogs/claude/20270101-claude-fh-k1-001.md).
@@ -17219,11 +17223,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-025 -->
 ### 20270101-claude-fh-s2-025 — S2 (M4 Guild, Q3's Guild pass): "Recalled after N floors"; the return card's lines full contrast at every moment; the dispatch odds lead with "Likely reaches floor 7 of 10" (H1's `reach`), the clear chance second
 - Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-025.md).
-
-
-<!-- change: 20270101-claude-fh-s5-025 -->
-### 20270101-claude-fh-s5-025 — S5, M5: Blacksmith equip: only real upgrades are primary; no-change and trade-off equips fold into quiet "Equip on someone else"
-- Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 5036 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-025.md).
 
 
 <!-- change: 20270102-claude-fh-k1-023 -->
