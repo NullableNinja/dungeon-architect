@@ -4,29 +4,31 @@
 import { describe, it } from 'vitest';
 // @ts-ignore -- The root browser project deliberately has no Node type dependency.
 import { env } from 'node:process';
-import { ENTERPRISE, companyRate, runRate, formatRevenue, type BusinessDef, type RegionDef } from './economy';
+import { ENTERPRISE, brandMult, companyRate, runRate, formatRevenue, type BusinessDef, type RegionDef } from './economy';
 import { ACTIVE, playLoops } from './player';
 
 const HOME = ENTERPRISE.businesses;
+export const PARITY = { on: false };
 /** A business at ladder position `t` (1 = biz1 … 12 = biz12; beyond, the last step repeated), log-interpolated. */
 export function tierDef(id: string, t: number, partner: string): BusinessDef {
   const at = (k: keyof Pick<BusinessDef, 'base' | 'payout' | 'cycle' | 'supervisor'>) => {
     const v = HOME.map(b => Math.log(b[k]));
     const n = v.length, i = Math.min(Math.max(t - 1, 0), n - 1);
-    if (t - 1 > n - 1) return Math.exp(v[n - 1]! + (t - n) * (v[n - 1]! - v[n - 2]!));
+    // Past biz12 the last step repeats; PARITY.on makes payout grow with the base's step (constant payback per tier).
+    if (t - 1 > n - 1) { const step = PARITY.on && k === 'payout' ? Math.log(HOME.at(-1)!.base) - Math.log(HOME.at(-2)!.base) : v[n - 1]! - v[n - 2]!; return Math.exp(v[n - 1]! + (t - n) * step); }
     const lo = Math.floor(i), hi = Math.min(n - 1, lo + 1), f = i - lo;
     return Math.exp(v[lo]! + (v[hi]! - v[lo]!) * f);
   };
   return { id, base: at('base'), payout: at('payout'), cycle: Math.round(at('cycle')), supervisor: at('supervisor'), partner };
 }
-export interface RegionArm { tier: number; count: number; rivalRate: number; acquirePrice: number; rivalTier: number; absorbLevel?: number; brandPct?: number }
+export interface RegionArm { tier: number; count: number; rivalRate: number; acquirePrice: number; rivalTier: number; absorbPct?: number; brandPct?: number }
 export function makeRegions(arms: RegionArm[]): RegionDef[] {
   let n = 13;
   return arms.map((a, k) => {
     const ids = Array.from({ length: a.count }, () => `biz${n++}`);
     const businesses = ids.map((id, i) => tierDef(id, a.tier + i, ids[(i + 1) % ids.length]!));
     const rid = `rival${k + 2}`;
-    return { id: `r${k + 2}`, rival: { id: rid, rate: a.rivalRate }, acquirePrice: a.acquirePrice, businesses, rivalBusinesses: [tierDef(`${rid}_works`, a.rivalTier, ids[0]!)], absorbLevel: a.absorbLevel ?? 1, brandPct: a.brandPct ?? 0 };
+    return { id: `r${k + 2}`, rival: { id: rid, rate: a.rivalRate }, acquirePrice: a.acquirePrice, businesses, rivalBusinesses: [tierDef(`${rid}_works`, a.rivalTier, ids[0]!)], absorbPct: a.absorbPct ?? 0, brandPct: a.brandPct ?? 0 };
   });
 }
 
@@ -38,7 +40,7 @@ function runArm(label: string, regions: RegionDef[], offerScale: number, keep: '
     const loops = playLoops(runs, { ...ACTIVE, ...(opts.acquire ? { acquire: opts.acquire } : {}) }, { checkEvery: 60, maxSeconds: 4 * 3600, rule: 'double' });
     const paybacks: string[] = [];
     loops.forEach(l => { for (const [rid, st] of Object.entries(l.acquisitions ?? {})) { const r = regions.find(x => x.id === rid)!;
-      const gain = opts.acquire === 'brand' ? companyRate(st) * (r.brandPct / 100) / (1 + r.brandPct / 100) : r.rivalBusinesses.reduce((g, b) => g + runRate(st, b.id), 0);
+      const m = brandMult(st), pct = opts.acquire === 'brand' ? r.brandPct : r.absorbPct; const gain = companyRate(st) * (pct / 100) / m + (opts.acquire === 'brand' ? 0 : r.rivalBusinesses.reduce((g, b) => g + runRate(st, b.id), 0));
       paybacks.push(`${rid} ${Math.round(r.acquirePrice / gain / 60)}m`); } });
     const cumEnds: [number, number][] = []; { let c = 0; for (const l of loops) { c += l.paysAt ?? 0; cumEnds.push([c / 3600, l.end.lifetime]); } }
     const lifeAt = (h: number) => cumEnds.find(([c]) => c >= h)?.[1];
@@ -92,12 +94,22 @@ describe.runIf(env.Q2_REGIONS)('Q2 M7 region pacing study', () => {
     if (env.Q2_REGIONS_E && !env.Q2_REGIONS_F) for (const rt of [9, 10]) for (const k of [3, 10]) for (const start of ['supervised', 'manual'] as const)
       rows.push(runArm(`E rival tier ${rt}, price ${k}×base, ${start}`, E(rt, k), Number(env.Q2_OS ?? 2.4), 'open', 16, { overtakeBy: 'auto', acquiredStart: start }));
     // F: DA-054's two choices. First region cheap enough for run 4–6; later rivals at factor f; absorb level / brand %.
-    const F = (f: number, absorbLevel: number, brandPct: number) => makeRegions([
-      { tier: 9, count: 2, rivalRate: 3e6, rivalTier: 9, acquirePrice: Number(env.Q2_K2 ?? 1.5) * tierDef('x', 9, 'x').base, absorbLevel, brandPct },
-      ...[13, 16, 19, 22].map((tier, i) => ({ tier, count: 3, rivalRate: [1e14, 1e17, 1e20, 1e23][i]! * f, rivalTier: tier - 1, acquirePrice: 10 * tierDef('x', tier - 1, 'x').base, absorbLevel, brandPct })),
+    const F = (f: number, absorbPct: number, brandPct: number) => makeRegions([
+      { tier: 9, count: 2, rivalRate: 3e6, rivalTier: 9, acquirePrice: Number(env.Q2_K2 ?? 1.5) * tierDef('x', 9, 'x').base, absorbPct, brandPct },
+      ...[13, 16, 19, 22].map((tier, i) => ({ tier, count: 3, rivalRate: [1e14, 1e17, 1e20, 1e23][i]! * f, rivalTier: tier - 1, acquirePrice: 10 * tierDef('x', tier - 1, 'x').base, absorbPct, brandPct })),
     ]);
-    if (env.Q2_REGIONS_F) for (const [f, al, bp, who] of [[1, 10, 10, 'absorb'], [1, 25, 10, 'absorb'], [0.01, 25, 10, 'absorb'], [1, 25, 10, 'brand'], [1, 25, 25, 'brand'], [0.01, 25, 25, 'brand']] as const)
+    if (env.Q2_REGIONS_F && !env.Q2_REGIONS_G) for (const [f, al, bp, who] of [[1, 10, 10, 'absorb'], [1, 25, 10, 'absorb'], [0.01, 25, 10, 'absorb'], [1, 25, 10, 'brand'], [1, 25, 25, 'brand'], [0.01, 25, 25, 'brand']] as const)
       rows.push(runArm(`F later rivals ×${f}, absorb L${al}, brand ${bp}% — ${who}`, F(f, al, bp), Number(env.Q2_OS ?? 2.5), 'open', 16, { overtakeBy: 'auto', acquiredStart: 'manual', acquire: who }));
+    // G: DA-054 as shares (absorb a% this run + its businesses; brand 0.75a% for good), priced for a 30-min absorb
+    // payback at a target signing rate per region (× m).
+    const G = (m: number, a: number) => makeRegions([9, 13, 16, 19, 22].map((tier, i) => {
+      const rate = [3e11, 3e15, 3e18, 3e21, 3e24][i]! * m;
+      return { tier, count: i === 0 ? 2 : 3, rivalRate: [3e6, 1e14, 1e17, 1e20, 1e23][i]!, rivalTier: tier - 1, acquirePrice: 1800 * (a / 100) * rate, absorbPct: a, brandPct: 0.75 * a };
+    }));
+    if (env.Q2_REGIONS_G) {
+      const arms: [boolean, number, 'absorb' | 'brand'][] = [[true, 1, 'absorb'], [true, 1, 'brand'], [true, 0.1, 'absorb'], [true, 0.1, 'brand'], [false, 1, 'absorb']];
+      for (const [par, m, who] of arms) { PARITY.on = par; try { rows.push(runArm(`G parity ${par}, signing ×${m} — ${who}`, G(m, 10), Number(env.Q2_OS ?? 2.5), 'open', 16, { overtakeBy: 'auto', acquiredStart: 'manual', acquire: who })); } finally { PARITY.on = false; } }
+    }
     if (env.Q2_REGIONS_D && !env.Q2_REGIONS_E && !env.Q2_REGIONS_F) for (const rt of [6, 7, 8]) for (const lag of [2, 4]) for (const os of (env.Q2_OS ?? '2.2,2.5').split(',').map(Number)) rows.push(runArm(`D rival r2 tier ${rt}, later −${lag}`, D(rt, lag), os, 'open'));
     console.log([...head, ...rows].join('\n'));
   }, 3_600_000);

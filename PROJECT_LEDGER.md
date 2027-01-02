@@ -17093,3 +17093,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - Arm F (absorb and brand, later rivals earlier) is running.
 - Without regions, M3 is unchanged: 46 passed.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-113.md).
+
+<!-- change: 20270102-claude-v1-q2-114 -->
+### 20270102-claude-v1-q2-114 — Q2: M7 DA-054 as shares in H1's state shape (`regions.kept`), `acquireQuote` for the offer text; study arm G
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- State: `regions.kept: Record<regionId, 'absorb' | 'brand'>`, as H1 asked, plus `regions.absorbedThisRun`.
+- The two choices:
+  - absorb: the rival's businesses join at level 1 (again each later run), and `absorbPct`% is added to all profits for the rest of this run;
+  - brand: `brandPct`% for good.
+- Both go through `brandMult` inside `batchPay`, so `runRate` and `companyRate` carry them and the engine's settle stays generic.
+- `acquireQuote(s, region)` returns the price and each choice's gain and payback in minutes (for S7's text).
+- Arm F found paybacks of 0–5 min at signing. That means a 30-min payback at a price affordable in runs 4–6 must be a few percent of the company's rate, so both effects are now shares.
+- Arm G (running): price = 1,800 s × 10% × a target signing rate; brand at 7.5%; payouts beyond biz12 grow with the base step.
+- Without regions, M3 is unchanged: 46 passed.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-114.md).

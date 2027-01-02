@@ -43,10 +43,13 @@ export interface RegionDef {
   acquirePrice: Revenue;
   /** The district's businesses (open left to right once the region is open). */
   businesses: BusinessDef[];
-  /** The rival's businesses. DA-054 "absorb": they join now at `absorbLevel`, supervised (level 1 in later runs). */
+  /**
+   * The rival's businesses. DA-054 "absorb": they join at level 1 (every later run too), and the merged crews add
+   * `absorbPct`% to all profits for the rest of this run: the immediate benefit.
+   */
   rivalBusinesses: BusinessDef[];
-  absorbLevel: number;
-  /** DA-054 "keep the brand": the subsidiary adds this % to all profits, for good (it stays with the deed). */
+  absorbPct: number;
+  /** DA-054 "keep the brand": the subsidiary's income share, `brandPct`% of all profits, for good (it stays with the deed). */
   brandPct: number;
 }
 /** DA-054's choice at an acquisition. */
@@ -142,7 +145,7 @@ export interface EnterpriseState {
   runSeconds: number; totalSeconds: number;
   ops: Record<string, BusinessState>;
   /** M7: regions opened (this run, or kept), rivals acquired (for good), and which of them were kept as brands. */
-  regions?: { open: string[]; acquired: string[]; brands?: string[] };
+  regions?: { open: string[]; acquired: string[]; kept?: Record<string, AcquireChoice>; absorbedThisRun?: string[] };
 }
 
 const regionDefs = () => ENTERPRISE.regions.flatMap(r => [...r.businesses, ...r.rivalBusinesses]);
@@ -160,14 +163,14 @@ export function freshEnterprise(keep?: Pick<EnterpriseState, 'investors' | 'rest
   const s: EnterpriseState = { cash: ENTERPRISE.openingCash, earned: 0, lifetime: keep?.lifetime ?? 0, investors: keep?.investors ?? 0,
     restarts: keep?.restarts ?? 0, runSeconds: 0, totalSeconds: keep?.totalSeconds ?? 0, ops };
   if (!keep?.regions) return s;
-  const acquired = [...keep.regions.acquired], brands = [...(keep.regions.brands ?? [])];
+  const acquired = [...keep.regions.acquired], kept = { ...(keep.regions.kept ?? {}) };
   const open = ENTERPRISE.regionsKeep === 'open' ? [...keep.regions.open] : [...acquired];
   for (const r of ENTERPRISE.regions) {
     if (open.includes(r.id)) for (const b of r.businesses) ops[b.id] = { level: 0, auto: false, running: false, progress: 0 };
     const sup = ENTERPRISE.acquiredStart === 'supervised';
-    if (acquired.includes(r.id) && !brands.includes(r.id)) for (const b of r.rivalBusinesses) ops[b.id] = { level: 1, auto: sup, running: sup, progress: 0 };
+    if (acquired.includes(r.id) && kept[r.id] === 'absorb') for (const b of r.rivalBusinesses) ops[b.id] = { level: 1, auto: sup, running: sup, progress: 0 };
   }
-  return { ...s, regions: { open, acquired, brands } };
+  return { ...s, regions: { open, acquired, kept } };
 }
 
 /** Revenue per second with every business running (what a rival is measured against). */
@@ -185,14 +188,14 @@ export function overtake(s0: EnterpriseState): EnterpriseState {
   for (let r = nextRegion(s); r && rivalMeasure(s) >= r.rival.rate; r = nextRegion(s)) {
     const ops = { ...s.ops };
     for (const b of r.businesses) if (!ops[b.id]) ops[b.id] = { level: 0, auto: false, running: false, progress: 0 };
-    s = { ...s, ops, regions: { open: [...(s.regions?.open ?? []), r.id], acquired: [...(s.regions?.acquired ?? [])], brands: [...(s.regions?.brands ?? [])] } };
+    s = { ...s, ops, regions: { open: [...(s.regions?.open ?? []), r.id], acquired: [...(s.regions?.acquired ?? [])], kept: { ...(s.regions?.kept ?? {}) } } };
   }
   return s;
 }
 /**
  * Acquire a region's rival (the player's confirm; never while away) with DA-054's choice. 'absorb': its businesses join
- * now at `absorbLevel`, supervised (in later runs at level 1). 'brand': it stays a subsidiary adding `brandPct`% to all
- * profits for good. The price is the same either way.
+ * (level 1, supervised; level 1 again each later run) and add `absorbPct`% to all profits for the rest of this run.
+ * 'brand': it stays a subsidiary adding `brandPct`% to all profits for good. The price is the same either way.
  */
 export function acquireRival(s0: EnterpriseState, regionId: string, choice: AcquireChoice = 'absorb'): Result {
   const r = ENTERPRISE.regions.find(x => x.id === regionId);
@@ -202,14 +205,33 @@ export function acquireRival(s0: EnterpriseState, regionId: string, choice: Acqu
   if (s0.cash < r.acquirePrice) return { ok: false, reason: `Need ${formatRevenue(r.acquirePrice - s0.cash)} more Revenue.` };
   const s = clone(s0);
   s.cash -= r.acquirePrice;
-  if (choice === 'absorb') for (const b of r.rivalBusinesses) s.ops[b.id] = { level: r.absorbLevel, auto: true, running: true, progress: 0 };
-  s.regions = { open: [...(s0.regions?.open ?? [])], acquired: [...(s0.regions?.acquired ?? []), r.id], brands: [...(s0.regions?.brands ?? []), ...(choice === 'brand' ? [r.id] : [])] };
+  if (choice === 'absorb') for (const b of r.rivalBusinesses) s.ops[b.id] = { level: 1, auto: true, running: true, progress: 0 };
+  s.regions = { open: [...(s0.regions?.open ?? [])], acquired: [...(s0.regions?.acquired ?? []), r.id], kept: { ...(s0.regions?.kept ?? {}), [r.id]: choice },
+    absorbedThisRun: [...(s0.regions?.absorbedThisRun ?? []), ...(choice === 'absorb' ? [r.id] : [])] };
   return { ok: true, state: s };
 }
 
-/** DA-054: all profits × this, from rivals kept as brands (1 with none). */
-export const brandMult = (s: Pick<EnterpriseState, 'regions'>) =>
-  1 + (s.regions?.brands ?? []).reduce((t, id) => t + (ENTERPRISE.regions.find(r => r.id === id)?.brandPct ?? 0), 0) / 100;
+/**
+ * The quote for an acquisition (S7's offer text): price, the Revenue per second each choice adds now, and the simple
+ * payback at that rate (minutes). Pure; `null` when the rival can't be acquired (not overtaken, or already acquired).
+ */
+export function acquireQuote(s: EnterpriseState, regionId: string): { price: Revenue; absorb: { gain: Revenue; paybackMin: number; pct: number }; brand: { gain: Revenue; paybackMin: number; pct: number } } | null {
+  const r = ENTERPRISE.regions.find(x => x.id === regionId);
+  if (!r || !(s.regions?.open ?? []).includes(r.id) || (s.regions?.acquired ?? []).includes(r.id)) return null;
+  const rich = { ...s, cash: Math.max(s.cash, r.acquirePrice) };
+  const gainOf = (c: AcquireChoice) => { const a = acquireRival(rich, r.id, c); return a.ok ? companyRate(a.state) - companyRate(rich) : 0; };
+  const pb = (g: Revenue) => (g > 0 ? r.acquirePrice / g / 60 : Infinity);
+  const ga = gainOf('absorb'), gb = gainOf('brand');
+  return { price: r.acquirePrice, absorb: { gain: ga, paybackMin: pb(ga), pct: r.absorbPct }, brand: { gain: gb, paybackMin: pb(gb), pct: r.brandPct } };
+}
+
+/** DA-054: all profits × this: rivals kept as brands (for good) and rivals absorbed this run (1 with none). */
+export const brandMult = (s: Pick<EnterpriseState, 'regions'>) => {
+  const pct = (id: string, k: 'brandPct' | 'absorbPct') => ENTERPRISE.regions.find(r => r.id === id)?.[k] ?? 0;
+  const brand = Object.entries(s.regions?.kept ?? {}).reduce((t, [id, c]) => t + (c === 'brand' ? pct(id, 'brandPct') : 0), 0);
+  const absorb = (s.regions?.absorbedThisRun ?? []).reduce((t, id) => t + pct(id, 'absorbPct'), 0);
+  return 1 + (brand + absorb) / 100;
+};
 /** All profits × this: 1 + investors × investorPct%. */
 export const investorMult = (s: Pick<EnterpriseState, 'investors'>) => 1 + (s.investors * ENTERPRISE.investorPct) / 100;
 const countAtOrBelow = (xs: readonly number[], level: number) => xs.reduce((n, x) => n + (level >= x ? 1 : 0), 0);
@@ -247,7 +269,7 @@ export function maxAffordable(s: EnterpriseState, id: string, cash = s.cash): { 
 }
 
 export type Result = { ok: true; state: EnterpriseState } | { ok: false; reason: string };
-const clone = (s: EnterpriseState): EnterpriseState => ({ ...s, ops: Object.fromEntries(Object.entries(s.ops).map(([k, v]) => [k, { ...v }])), ...(s.regions ? { regions: { open: [...s.regions.open], acquired: [...s.regions.acquired], brands: [...(s.regions.brands ?? [])] } } : {}) });
+const clone = (s: EnterpriseState): EnterpriseState => ({ ...s, ops: Object.fromEntries(Object.entries(s.ops).map(([k, v]) => [k, { ...v }])), ...(s.regions ? { regions: { open: [...s.regions.open], acquired: [...s.regions.acquired], kept: { ...(s.regions.kept ?? {}) } } } : {}) });
 
 /** Buy `n` levels (opening counts as the first). Pure: returns a new state. */
 export function buyLevels(s0: EnterpriseState, id: string, n: number): Result {
