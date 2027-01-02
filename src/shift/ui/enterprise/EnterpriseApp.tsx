@@ -64,9 +64,9 @@ export function EnterpriseApp({ onHome }: { onHome: () => void }) {
   // M7: S7's Regions screen over H1's regions engine, controlled (it hands back the company after a signing, and the
   // shell keeps and saves it like any action, so its own save never races the district's clock). Revenue only.
   const onRegions = useCallback((next: Enterprise) => { latest.current = next; setEnt(next); save(next); }, [save]); // S7's onSay says what was signed
-  const header = <header className="sh-top"><b>Dungeon Enterprise</b><button type="button" className="sh-link" data-modes onClick={() => { save(tick(latest.current, now())); onHome(); }}>Town</button></header>;
-  const tabs = <div className="en-tabs" role="tablist" aria-label="Dungeon Enterprise sections">{(['district', 'regions'] as const).map(t =>
-    <button key={t} type="button" role="tab" aria-selected={tab === t} className={`sh-toggle${tab === t ? ' is-on' : ''}`} data-en-tab={t} onClick={() => setTab(t)}>{t === 'district' ? 'District' : 'Regions'}</button>)}</div>;
+  const header = <header className="sh-top"><b>The District</b><button type="button" className="sh-link" data-modes onClick={() => { save(tick(latest.current, now())); onHome(); }}>Town</button></header>;
+  const tabs = <div className="en-tabs" role="tablist" aria-label="District sections">{(['district', 'regions'] as const).map(t =>
+    <button key={t} type="button" role="tab" aria-selected={tab === t} className={`sh-toggle${tab === t ? ' is-on' : ''}`} data-en-tab={t} onClick={() => setTab(t)}>{t === 'district' ? 'Businesses' : 'Regions'}</button>)}</div>;
   return <main className="sh-app en-app" data-mode="enterprise" data-tab={tab} data-seq={ent.seq}>
     {header}
     {tabs}

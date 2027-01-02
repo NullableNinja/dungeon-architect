@@ -1,5 +1,6 @@
 import { BOARDS, nodeMap } from './boards';
 import { MUTATION_RULES } from './mutations';
+import { CREW_KINDS, RAIDERS } from './shift';
 import type { BoardDef, ShiftState, TileType } from './types';
 
 /** Isolated save key (never the live game's keys). */
@@ -24,7 +25,8 @@ export const SHIFT_MIGRATIONS: Record<number, (old: Record<string, unknown>) => 
 const TILES: readonly TileType[] = ['gate', 'path', 'treasure', 'raid', 'sanctuary', 'mutation', 'camp', 'trap'];
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
-const int = (x: unknown, min = 0): x is number => num(x) && Number.isInteger(x) && x >= min;
+/** M8 audit: counts are bounded, so a corrupt huge number can't stall or overflow the engine. */
+const int = (x: unknown, min = 0, max = 1e9): x is number => num(x) && Number.isInteger(x) && x >= min && x <= max;
 const str = (x: unknown): x is string => typeof x === 'string' && x.length > 0;
 const strs = (x: unknown): x is string[] => Array.isArray(x) && x.every(str);
 
@@ -50,10 +52,13 @@ export function readShift(text: string | null | undefined): { state: ShiftState 
 /** The shift state a save holds, or null (see `readShift` for why). */
 export function deserialize(text: string | null): ShiftState | null { return readShift(text).state; }
 
+const MAX_LEVEL = 999, MAX_TRAPS = 99, MAX_THREAT = 99;
+/** The raiders and invaders a battle can hold: the raid pool and every board's invasions. */
+const ENEMY_KINDS = new Set([...RAIDERS, ...Object.values(BOARDS).flatMap(b => b.invasions.flatMap(i => i.enemies.map(e => e.kind)))]);
 function validShift(o: Record<string, unknown>, b: BoardDef): boolean {
   const nodes = nodeMap(b), node = (x: unknown) => str(x) && nodes.has(x);
-  if (!str(o.shiftId) || !num(o.rng) || !node(o.at) || !int(o.lap) || (o.lap as number) > b.laps || !int(o.rolls) || !int(o.seq) || !int(o.trapCharges) || !int(o.threat)) return false;
-  if (!Array.isArray(o.crew) || o.crew.length === 0 || !o.crew.every(c => isObj(c) && str(c.id) && str(c.kind) && int(c.level, 1) && num(c.maxHp) && c.maxHp > 0 && num(c.hp) && c.hp >= 0 && c.hp <= c.maxHp && num(c.energy) && c.energy >= 0 && c.energy <= 100)) return false;
+  if (!str(o.shiftId) || !num(o.rng) || !node(o.at) || !int(o.lap) || (o.lap as number) > b.laps || !int(o.rolls) || !int(o.seq) || !int(o.trapCharges, 0, MAX_TRAPS) || !int(o.threat, 0, MAX_THREAT)) return false;
+  if (!Array.isArray(o.crew) || o.crew.length === 0 || !o.crew.every(c => isObj(c) && str(c.id) && str(c.kind) && CREW_KINDS.includes(c.kind) && int(c.level, 1, MAX_LEVEL) && num(c.maxHp) && c.maxHp > 0 && c.maxHp <= 1e9 && num(c.hp) && c.hp >= 0 && c.hp <= c.maxHp && num(c.energy) && c.energy >= 0 && c.energy <= 100)) return false;
   if (!strs(o.mutations) || !o.mutations.every(m => m in MUTATION_RULES) || !strs(o.log)) return false;
   if (!isObj(o.tiles) || !Object.entries(o.tiles).every(([k, t]) => nodes.has(k) && TILES.includes(t as TileType))) return false;
   const e = o.earned;
@@ -69,7 +74,7 @@ function validShift(o: Record<string, unknown>, b: BoardDef): boolean {
       if (!node(p.at) || !isObj(f) || !strs(f.options) || f.options.length === 0) return false;
       return f.kind === 'mutation' ? f.options.every(m => m in MUTATION_RULES) : f.kind === 'camp' && str(f.recruit) && f.options.every(x => x === 'recruit' || x === 'rest');
     }
-    case 'battle': return node(p.at) && (p.kind === 'raid' || p.kind === 'invasion') && str(p.seed) && Array.isArray(p.enemies) && p.enemies.length > 0 && p.enemies.every(x => isObj(x) && str(x.kind) && int(x.level, 1));
+    case 'battle': return node(p.at) && (p.kind === 'raid' || p.kind === 'invasion') && str(p.seed) && Array.isArray(p.enemies) && p.enemies.length > 0 && p.enemies.every(x => isObj(x) && str(x.kind) && ENEMY_KINDS.has(x.kind) && int(x.level, 1, MAX_LEVEL));
     case 'report': return typeof p.won === 'boolean';
     default: return false;
   }

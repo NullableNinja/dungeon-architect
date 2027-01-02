@@ -67,6 +67,11 @@ test('the roster host: tabs, hiring says why without Gold, an evolution from a m
   await expect(page.locator('[data-units] article, [data-units] section').first()).toBeVisible();
   const issues = [...await axe(page, 'roster')];
   expect(await coveredByControls(page)).toEqual([]);
+  // M8: your units first; the hiring board is its own tab.
+  await expect(page.locator('[data-board]')).toHaveCount(0);
+  await page.locator('[data-tab-btn="hire"]').tap();
+  await expect(main).toHaveAttribute('data-tab', 'hire');
+  issues.push(...await axe(page, 'hire'));
   // Hiring without Gold: the engine's reason on the live line, nothing hired.
   const before = await page.evaluate(() => localStorage.getItem('da:roster:1'));
   // (a fresh board can carry a free recruit, so tap one that costs Gold)

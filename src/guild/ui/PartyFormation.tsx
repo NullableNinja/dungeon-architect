@@ -8,12 +8,16 @@ import { useState, type DragEvent } from 'react';
 import { pickAppearance } from '../../v04/engine/appearances';
 import { CharacterSprite } from '../../v04/ui/art05';
 import { CLASS_NAME, swapDelta } from './stub';
+import { returnText } from './DispatchCard';
 import type { Adventurer, Party, Row, Slot, Stats } from './types';
 import './guild.css';
 
 type Held = { from: 'bench'; id: string } | { from: 'slot'; id: string; slot: Slot } | null;
 
-export function PartyFormation({ roster, party, onChange }: { roster: Adventurer[]; party: Party; onChange: (p: Party) => void }) {
+/** A hero who is elsewhere (L-18, one place per hero: H1's `busyOf`): what they are doing and when they are back. */
+export interface Busy { what: string; backInMin?: number }
+/** `busy`: id → why that hero can't join (greyed out, not selectable, says when they're back). */
+export function PartyFormation({ roster, party, onChange, busy = {} }: { roster: Adventurer[]; party: Party; onChange: (p: Party) => void; busy?: Record<string, Busy | null | undefined> }) {
   const [held, setHeld] = useState<Held>(null);
   const by = new Map(roster.map(a => [a.id, a]));
   const placed = new Set([...party.front, ...party.back].filter(Boolean) as string[]);
@@ -37,7 +41,7 @@ export function PartyFormation({ roster, party, onChange }: { roster: Adventurer
     }
     if (id) setHeld({ from: 'slot', id, slot: s });
   };
-  const drop = (s: Slot) => (e: DragEvent) => { e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); if (id && by.has(id)) place(id, s); };
+  const drop = (s: Slot) => (e: DragEvent) => { e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); if (id && by.has(id) && !busy[id]) place(id, s); };
   const drag = (id: string) => (e: DragEvent) => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; };
   const count = placed.size;
 
@@ -58,14 +62,21 @@ export function PartyFormation({ roster, party, onChange }: { roster: Adventurer
       })}</div>
     </div>)}
     <div className="gd-bench" role="group" aria-label="Bench" data-bench>
-      {bench.map(a => <button key={a.id} type="button" className={`gd-card${held?.id === a.id ? ' is-held' : ''}`} data-adventurer={a.id} aria-pressed={held?.id === a.id}
-        draggable onDragStart={drag(a.id)} onClick={() => setHeld(held?.id === a.id ? null : { from: 'bench', id: a.id })}>
-        <Puppet a={a} /><b>{CLASS_NAME[a.classId]}</b><small>{a.title} · Lv {a.level}</small>
-      </button>)}
+      {bench.map(a => { const away = busy[a.id];
+        if (away) return <div key={a.id} className="gd-card is-busy" data-adventurer={a.id} data-busy role="group" aria-label={`${CLASS_NAME[a.classId]} · Lv ${a.level}: ${busyText(away)}`}>
+          <Puppet a={a} /><b>{CLASS_NAME[a.classId]}</b><small>{busyText(away)}</small>
+        </div>;
+        return <button key={a.id} type="button" className={`gd-card${held?.id === a.id ? ' is-held' : ''}`} data-adventurer={a.id} aria-pressed={held?.id === a.id}
+          draggable onDragStart={drag(a.id)} onClick={() => setHeld(held?.id === a.id ? null : { from: 'bench', id: a.id })}>
+          <Puppet a={a} /><b>{CLASS_NAME[a.classId]}</b><small>{a.title} · Lv {a.level}</small>
+        </button>; })}
       {!bench.length && <p className="gd-bench-empty">Everyone is in the party.</p>}
     </div>
   </section>;
 }
+
+/** A busy hero's line: "On an Expedition · back in 12 min". */
+export const busyText = (b: Busy) => `${b.what}${b.backInMin !== undefined ? ` · back in ${returnText(b.backInMin)}` : ''}`;
 
 /** A swap's stat deltas, the changed ones only, as chips and as words. */
 export function deltaText(d: Stats): { parts: { k: string; v: number }[]; words: string } {

@@ -14,7 +14,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GuildState } from '../../../guild/engine/types';
 import { adventurersOf, destinationsOf, fromRule, guildReturn, oddsOf, partyOf, presetView, rulesOf, withFormation } from '../../../guild/views';
 import { DispatchCard, destinationLabel } from '../../../guild/ui/DispatchCard';
-import { PartyFormation } from '../../../guild/ui/PartyFormation';
+import { PartyFormation, Puppet } from '../../../guild/ui/PartyFormation';
 import { ReturnBeat } from '../../../guild/ui/ReturnBeat';
 import { TacticsRules } from '../../../guild/ui/TacticsRules';
 import { GuildBattle } from '../../../guild/ui/battle';
@@ -25,7 +25,7 @@ const WatchedFloor = memo(GuildBattle);
 import { CLASS_NAME } from '../../../guild/ui/stub';
 import type { Party, RepeatPolicy } from '../../../guild/ui/types';
 import type { PresetId, Role } from '../../../guild/engine/types';
-import { PRESETS } from '../../../guild/engine/content';
+import { PRESETS, ROUTES } from '../../../guild/engine/content';
 
 /** The engine's presets under their labels, for the editor; a label maps back to its id (QA 2 Jan: the label was saved as the id). */
 const presetsFor = (role: Role) => Object.fromEntries((Object.keys(PRESETS) as PresetId[]).map(id => [PRESETS[id].name, () => presetView(id, role)]));
@@ -105,6 +105,7 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
   const fight = useMemo(() => (watching ? watchFloor(g) : null), [watching, g.sortie?.floor, g.sortie?.runs]); // eslint-disable-line react-hooks/exhaustive-deps
   // Stable across the clock's re-renders (every second), so the watched stage is never reset mid-fight.
   const stopWatching = useCallback(() => setWatching(false), []);
+  const routeFloors = g.sortie?.route.kind === 'regional' ? ROUTES[g.sortie.route.id]?.floors ?? 0 : 0; // M8: the floor strip
   const next = nextFloor(g), eta = expectedBack(g), r0 = guildReturn(g);
   // S2's beat reads a recalled party as "done" (H1's bridge now says `recalled`).
   const report = r0; // S2's ReturnBeat says 'recalled' itself ("Called home")
@@ -122,6 +123,15 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
       <h2 id="gs-away-h">The party is away</h2>
       <p className="sh-line">{next.route === 'endless' ? 'Endless descent' : destinationLabel(dests.find(d => d.id === next.route) ?? dest)} · floor {next.floor}{next.boss ? ' (boss)' : ''} · deepest {g.sortie.deepest}</p>
       <p className="sh-line" data-next-floor>Next floor in {clock(next.at - now())}{eta ? ` · back in about ${clock(eta - now())}` : ' · back when the run ends'}</p>
+      {/* M8: who is out there, how they are holding up, and how far along the route they are. */}
+      <ul className="gs-party" aria-label="The party">{g.sortie.snapshot.map((m, i) => { const a = roster.find(r => r.id === m.id), hp = Math.max(0, g.sortie!.hp[i] ?? 0);
+        return <li key={m.id} className={hp <= 0 ? 'is-down' : ''} data-away-member={m.id}>
+          {a && <Puppet a={a} />}<b>{CLASS_NAME[m.classId] ?? m.classId}</b>
+          <span className="sh-hp" role="meter" aria-label={`${nameOf(m.id)} HP`} aria-valuemin={0} aria-valuemax={m.maxHp} aria-valuenow={hp}><i style={{ width: `${Math.round(100 * hp / Math.max(1, m.maxHp))}%` }} /></span>
+          <small>{hp <= 0 ? 'Down' : `${hp}/${m.maxHp} HP`}</small></li>; })}</ul>
+      {routeFloors > 0 && <ol className="gs-floors" aria-label={`Floor ${next.floor} of ${routeFloors}`} data-floors>
+        {Array.from({ length: routeFloors }, (_, k) => k + 1).map(f =>
+          <li key={f} className={f < next.floor ? 'is-done' : f === next.floor ? 'is-now' : ''} data-boss={f === routeFloors || undefined} aria-hidden="true">{f}</li>)}</ol>}
       <div className="gs-away-actions">
         <button type="button" className="sh-primary" data-watch onClick={() => setWatching(true)} disabled={watching}>Watch a floor</button>
         <button type="button" className="sh-toggle" data-recall onClick={() => commit(recallParty(latest.current, now()))}>Recall the party</button>

@@ -17524,3 +17524,53 @@ Each commit must include at least one new change marker. Include date/time with 
 - Away is the page hidden or closed (a listener that outlives the map; `da:world:presence:1`), not time in a mode. After an hour or more the card shows once, at the top of the map in its flow (never over it). `World` takes S5's card as `Welcome` (`{ awayMs, facts, onClose }`); a plain stand-in until then.
 - Gates: tsc 0; vitest all green (src/world 35); `npm run build:shift` OK; capture `src/world/shots/welcome-standin-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-119.md).
 
+
+<!-- change: 20270101-claude-fh-s2-028 -->
+### 20270101-claude-fh-s2-028 — S2 (M8, L-18 one place per hero): PartyFormation's `busy` prop: a hero elsewhere is greyed out on the bench with "On an Expedition · back in N min" and can't be picked or dropped
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-028.md).
+
+
+<!-- change: 20270101-claude-fh-s5-029 -->
+### 20270101-claude-fh-s5-029 — S5, M8: the Welcome-back summary across modes (src/away: awayLines from each mode's own settle, AwayOnce once per 1 h+ return under da:away:1)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). New src/away only. [Work log](worklogs/claude/20270101-claude-fh-s5-029.md).
+
+
+<!-- change: 20270102-claude-fh-h1-036 -->
+### 20270102-claude-fh-h1-036 — M8: statuses carry across the Guild's and Expedition's combat cuts (read from production's events, passed in as production's carried-in statuses); tactics see them and a cleanse clears them
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M8 item 1. On claude/v1-h1, with claude/fh-shift merged.
+- New: src/combat/carry.ts, carry.test.ts and carry-adapters.test.ts. Changed: src/guild/combat.ts and src/expedition/combat.ts. docs/100 and docs/106 are updated. Production (src/v04) is unchanged.
+- Evidence: tsc 0; vitest 5110 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-036.md).
+
+
+
+<!-- change: 20270102-claude-fh-h1-037 -->
+### 20270102-claude-fh-h1-037 — M8: save round-trip audit over every engine da: key (round trip, newer-build refusal, corrupt data never throws, accepted data usable); fixes the four gaps it found (Defense crew kinds and unbounded counts, a Guild clock that hung settle, an unchecked Guild report)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M8 item 2. On claude/v1-h1.
+- New: tests/save-audit.test.ts. Changed: src/shift/engine/save.ts and shift.ts (`CREW_KINDS`), src/guild/engine/save.ts.
+- Open for the lead: the profile readers answer a newer build's save with a fresh profile, so after a rollback the profile is overwritten. See the work log.
+- Evidence: tsc 0; vitest 5136 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-037.md).
+
+
+
+<!-- change: 20270102-claude-fh-h1-038 -->
+### 20270102-claude-fh-h1-038 — M8: 8 hours away within budget; quiet Guild fights, cached foes and stats, `settleSome` (Guild slices of N floors, the same end state), cached return projection, and a per-mode timing guard
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M8 item 3. On claude/v1-h1.
+- Changed: src/guild/combat.ts, src/guild/engine/guild.ts and types.ts (additive `quiet` option on the port). New: src/guild/engine/slices.test.ts and tests/settle-perf.test.ts.
+- Evidence: tsc 0; vitest 5152 passed, 0 failed; settle-perf strict 3 of 3 runs passed; phone e2e w360 guild, town and expedition 12 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-038.md).
+
+
+
+<!-- change: 20270102-claude-fh-k1-028 -->
+### 20270102-claude-fh-k1-028 — M8 polish (1–4, 6): one name per monster, no empty band above the controls, no repeated report line, Expedition prep on one screen, "The District" with Businesses / Regions
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's triage and rulings. `crewName` / `crewShort` from the roster's titles everywhere in Defense (one marked K1 line each in S5's stage and report); `.sh-slot` 44 px; the report hides the log line; Expedition prep is 2×2 travelers with the hero's own job behind "Change job"; District header and tabs renamed. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-028.md).
+
+
+<!-- change: 20270102-claude-fh-k1-029 -->
+### 20270102-claude-fh-k1-029 — ledger: one copy each of fh-k1-026 and fh-k1-027 (a merge had doubled them)
+- Date: 2027-01-02 UTC. Actor: Claude (K1). My copies were removed and the lead's kept; d5ca1df6c had gone in with the guard failing behind a pipe, which is now run on its own. [Work log](worklogs/claude/20270102-claude-fh-k1-029.md).
+
+
+<!-- change: 20270102-claude-fh-k1-030 -->
+### 20270102-claude-fh-k1-030 — M8 polish (5, 7): the Guild's away screen shows the party and the route's floors; the roster puts units first with Hire as its own tab
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's triage. Away: four cards with sprite and HP, plus the floor strip (current and boss marked), fitting 320 px; roster tabs Roster · Hire · Blacksmith · Training with the live line on Hire. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-030.md).
+

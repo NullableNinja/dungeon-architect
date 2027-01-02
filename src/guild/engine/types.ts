@@ -91,4 +91,5 @@ export interface GuildState {
 export interface Fighter extends Snapshot { hp: number; energy: number }
 export interface GuildFightOutcome { won: boolean; party: { id: string; hp: number; energy: number }[]; log: string[]; /** One useful observation for the report. */ note?: string }
 /** Combat is injected: production simulateBattle through src/guild/combat.ts, or a stub in tests. */
-export interface GuildCombatPort { fight(party: Fighter[], foes: Foe[], seed: string): GuildFightOutcome }
+/** `quiet`: the engine settling (no one watching): the port may skip the stage (M8 performance); the outcome is the same. */
+export interface GuildCombatPort { fight(party: Fighter[], foes: Foe[], seed: string, opts?: { quiet?: boolean }): GuildFightOutcome }
