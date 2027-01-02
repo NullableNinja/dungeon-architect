@@ -39,7 +39,9 @@ button.rg-tile:focus-visible, .rg-btn:focus-visible, .rg-choice:focus-visible { 
 .rg-district.is-owned .rg-tile { background: #efe2c9; }
 .rg-seal { flex: none; border-radius: 50%; object-fit: contain; }
 .rg-seal.is-plain { display: inline-block; background: #8a7f93; }
-.rg-seal.is-you { display: inline-block; width: 28px; height: 28px; background: var(--rg-gold); }
+.rg-seal.is-you { display: inline-grid; place-items: end center; width: 28px; height: 28px; overflow: hidden; background: #e7dcc6; box-shadow: inset 0 0 0 2px var(--rg-gold); }
+.rg-seal.is-you img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.rg-seal.is-you.is-plain { background: var(--rg-gold); }
 
 /* the rivals further ahead, collapsed to one line */
 .rg-district.is-more { grid-column: 1 / -1; }

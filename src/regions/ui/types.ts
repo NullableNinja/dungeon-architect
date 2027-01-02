@@ -83,3 +83,5 @@ export function focusOf(v: RegionView): { next: RivalId | null; hidden: RivalId[
   return { next, hidden: ahead.slice(1).map(d => d.rival!) };
 }
 export const moreAhead = (n: number): string => `${n} more rival${n === 1 ? '' : 's'} ahead`;
+/** The map's tile for the same collapsed rivals, in its own words (K1's release walk: not the ladder's line twice). */
+export const moreDistrictsAhead = (n: number): string => `${n} more district${n === 1 ? '' : 's'} ahead`;
