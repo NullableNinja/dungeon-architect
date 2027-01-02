@@ -7,6 +7,7 @@
  * - Saves: on every action, every two seconds while open, and when the page hides; a save that can't be read opens a
  *   fresh company with a note. Only Revenue here (DA-058/063): no Gold, no other mode's save.
  */
+import { ModeIntroOnce } from '../../../intro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { District, WelcomeBack, fromEngine, type AwayView, type BuyMode, type DistrictActions } from '../../../enterprise/ui';
 import type { Enterprise } from '../../../enterprise/engine/types';
@@ -59,6 +60,7 @@ export function EnterpriseApp({ onHome }: { onHome: () => void }) {
 
   return <main className="sh-app en-app" data-mode="enterprise" data-seq={ent.seq}>
     <header className="sh-top"><b>Dungeon Enterprise</b><button type="button" className="sh-link" data-modes onClick={() => { save(tick(latest.current, now())); onHome(); }}>Town</button></header>
+    <ModeIntroOnce mode="enterprise" storage={kv} />{/* S5: a short card on the mode's first entry only */}
     {note && <p className="sh-line sh-note" role="status" data-resume-note>Couldn't read your last company, so this one starts fresh.</p>}
     <District view={view} act={actions} mode={mode} onMode={setMode} />
     <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>

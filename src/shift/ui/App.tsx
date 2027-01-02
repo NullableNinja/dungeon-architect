@@ -6,14 +6,20 @@
  * Screens: prep (commander + 2 companions at their banked levels), the shift, and the dev-only Test Lab (?lab).
  * No GO button, and nothing opens on its own: each phase owns the one stage slot.
  */
+import { ModeIntroOnce } from '../../intro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ShiftProfile } from '../engine/save';
 import type { Phase, ShiftState } from '../engine/types';
 import { currentCombat } from './combat';
-import { shiftCombat } from '../combat';
+import { shiftCombatWith } from '../combat';
 import { BattleStage, OfferCards, ShiftReport } from './stage';
 import { SCENARIOS } from './lab';
-import { crewFor, levelOf, STARTERS, xpToNext } from './roster';
+import { starter } from './roster';
+import { bankRoster, sharedRoster } from './wallet';
+import { modsFrom } from '../../roster/api';
+import { crewFromRoster } from '../../roster/adapters/shift';
+import { xpFor } from '../../roster/engine/roster';
+import type { RosterState } from '../../roster/engine/types';
 import { apply, bank, clearShift, gameStep, loadProfile, resumeShift, saveShift, startShift, waitMs, type Action, type KV, type Speed } from './store';
 import { CrewStrip, GateNote } from './views';
 import { Board } from './board/Board';
@@ -32,6 +38,10 @@ const labAllowed = (): boolean => import.meta.env.DEV && typeof location !== 'un
 
 export function App({ onHome }: { onHome?: () => void } = {}) {
   const [profile, setProfile] = useState<ShiftProfile>(() => loadProfile(kv));
+  // M5: the crew is the shared roster's monsters (their levels, training, forms and gear); the wallet is the roster's.
+  const [roster, setRoster] = useState<RosterState>(() => sharedRoster(kv).state);
+  const mods = useMemo(() => modsFrom(roster), [roster]);
+  const modsRef = useRef(mods); modsRef.current = mods;
   // A save that can't be resumed opens prep with a one-line note (and is cleared below), never a crash.
   const [resumed] = useState(() => resumeShift(kv));
   const [shift, setShift] = useState<ShiftState | null>(resumed.state);
@@ -52,15 +62,15 @@ export function App({ onHome }: { onHome?: () => void } = {}) {
   const latest = useRef(shift);
   const commit = useCallback((next: ShiftState) => {
     latest.current = next; setShift(next); saveShift(kv, next);
-    if (next.phase.t === 'report') { setBefore(loadProfile(kv)); setProfile(bank(kv, next)); }
+    if (next.phase.t === 'report') { setBefore(levelsBefore(loadProfile(kv), sharedRoster(kv).state, next)); setProfile(bank(kv, next)); setRoster(bankRoster(kv, { shift: next })); }
   }, []);
   const act = useCallback((a: Action) => {
     const cur = latest.current; if (!cur) return;
-    const next = apply(cur, a, currentCombat());
+    const next = apply(cur, a, currentCombat(modsRef.current));
     if (next !== cur) commit(next);
   }, [commit]);
   // A resumed report banks too (idempotent), so a reload after the last fight still pays exactly once.
-  useEffect(() => { if (shift?.phase.t === 'report') setProfile(bank(kv, shift)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (shift?.phase.t === 'report') { setProfile(bank(kv, shift)); setRoster(bankRoster(kv, { shift })); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The game's own steps (resolve after the hops, fight after the stage, Auto's roll), after their wait.
   // A battle waits for its stage (the stage's Continue applies the fight), so the game never fights behind the player.
@@ -83,7 +93,7 @@ export function App({ onHome }: { onHome?: () => void } = {}) {
   const stagePlan = useMemo(() => {
     if (!shift || shift.phase.t !== 'battle') return null;
     const ph = shift.phase;
-    return shiftCombat.fight(shift.crew.filter(c => !c.down), ph.enemies, ph.seed, shift.mutations, shift.trapCharges);
+    return shiftCombatWith(mods).fight(shift.crew.filter(c => !c.down), ph.enemies, ph.seed, shift.mutations, shift.trapCharges);
   }, [seq]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -106,7 +116,10 @@ export function App({ onHome }: { onHome?: () => void } = {}) {
   }, [seq, shift?.phase.t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (lab) return <LabScreen onPick={s => { commit(s); setLab(false); }} onClose={() => setLab(false)} />;
-  if (!shift) return <PrepScreen profile={profile} onHome={onHome} note={resumeNote ? "Couldn't resume your last shift, so this one starts fresh." : null} onStart={(commander, companions, threat) => { setResumeNote(false); commit(startShift(crewFor(profile, commander, companions), `${Date.now().toString(36)}`, withThreat(profile, threat))); }} />;
+  if (!shift) return <PrepScreen profile={profile} roster={roster} onHome={onHome} note={resumeNote ? "Couldn't resume your last shift, so this one starts fresh." : null} onStart={(ids, threat) => {
+    setResumeNote(false); const r = sharedRoster(kv).state; setRoster(r); // the Blacksmith may have changed it since
+    commit(startShift(crewFromRoster(r, ids), `${Date.now().toString(36)}`, withThreat(profile, threat)));
+  }} />;
   const p = shift.phase;
   return <main ref={mainRef} className="sh-app" data-phase={p.t} data-seq={shift.seq}>
     <header className="sh-top">
@@ -136,11 +149,20 @@ export function App({ onHome }: { onHome?: () => void } = {}) {
   </main>;
 }
 
-/** Prep: a commander and two companions from the starter roster, each at its banked level. */
-function PrepScreen({ profile, note = null, onHome, onStart }: { profile: ShiftProfile; note?: string | null; onHome?: () => void; onStart: (commander: string, companions: string[], threat: number) => void }) {
-  const [picked, setPicked] = useState<string[]>(() => STARTERS.slice(0, 3).map(m => m.kind));
-  const toggle = (kind: string) => setPicked(cur => cur.includes(kind) ? cur.filter(k => k !== kind) : cur.length < 3 ? [...cur, kind] : cur);
-  const lead = (kind: string) => setPicked(cur => [kind, ...cur.filter(k => k !== kind)]);
+/** The report's level-ups read the crew's roster XP before this shift banked (the roster's curve is the shift's). */
+function levelsBefore(p: ShiftProfile, r: RosterState, s: ShiftState): ShiftProfile {
+  const xp: Record<string, number> = {};
+  for (const c of s.crew) { const m = r.monsters.find(x => x.id === c.id); if (m && !c.temp) xp[c.kind] = m.xp; }
+  return { ...p, xp };
+}
+
+/** Prep: a commander and two companions from the roster's monsters, each at its roster level. */
+function PrepScreen({ profile, roster, note = null, onHome, onStart }: { profile: ShiftProfile; roster: RosterState; note?: string | null; onHome?: () => void; onStart: (ids: string[], threat: number) => void }) {
+  const monsters = roster.monsters;
+  const [picked, setPicked] = useState<string[]>(() => monsters.slice(0, 3).map(m => m.id));
+  const toggle = (id: string) => setPicked(cur => cur.includes(id) ? cur.filter(k => k !== id) : cur.length < 3 ? [...cur, id] : cur);
+  const lead = (id: string) => setPicked(cur => [id, ...cur.filter(k => k !== id)]);
+  const need = Math.min(3, monsters.length);
   // L-01 (docs/103): any threat reached so far; the highest by default. Each threat adds a level to the invaders and
   // raiders and 20% to treasure and the clear.
   const threats = threatChoices(profile);
@@ -149,20 +171,21 @@ function PrepScreen({ profile, note = null, onHome, onStart }: { profile: ShiftP
   const start = useRef<HTMLButtonElement>(null);
   useEffect(() => { const a = document.activeElement; if (!a || a === document.body) start.current?.focus({ preventScroll: true }); }, []);
   return <main className="sh-app sh-prep" data-screen="prep">
-    <header className="sh-top"><b>Choose your crew</b><span>{profile.gold} Gold banked</span></header>
+    <header className="sh-top"><b>Choose your crew</b><span data-wallet>{roster.gold} Gold banked</span></header>
+    <ModeIntroOnce mode="defense" storage={kv} />{/* S5: a short card on the mode's first entry only */}
     {note && <p className="sh-line sh-note" role="status" data-resume-note>{note}</p>}
-    <p className="sh-line">A commander and two companions. Tap to choose; the first chosen leads.</p>
+    <p className="sh-line">A commander and two companions from your roster. Tap to choose; the first chosen leads.</p>
     <section className="sh-threat" aria-labelledby="sh-threat-h" data-threat-pick>
       <h2 id="sh-threat-h" className="sh-threat-h">Threat {threat}</h2>
       <p className="sh-line">{threats.length > 1 ? `Invaders +${threat} level${threat === 1 ? '' : 's'}, treasure and the clear +${threat * 20}%. Clear a shift to raise the highest.` : 'Clear a shift to unlock threat 1: tougher invaders, bigger rewards.'}</p>
       {threats.length > 1 && <div className="sh-threat-row" role="group" aria-label="Threat level">{threats.map(t => <button key={t} type="button" className={`sh-toggle${t === threat ? ' is-on' : ''}`} aria-pressed={t === threat} data-threat={t} onClick={() => setThreat(t)}>{t}</button>)}</div>}
     </section>
-    <ul className="sh-picks">{STARTERS.map(m => { const i = picked.indexOf(m.kind); const [have, need] = xpToNext(profile, m.kind);
-      return <li key={m.kind}><button type="button" className={`sh-card${i >= 0 ? ' is-picked' : ''}`} aria-pressed={i >= 0} data-monster={m.kind} onClick={() => toggle(m.kind)} onDoubleClick={() => lead(m.kind)}>
-        <b>{m.name}{i === 0 ? ' · Commander' : i > 0 ? ' · Companion' : ''}</b><span>Lv {levelOf(profile, m.kind)} · {m.role}</span>
-        <span className="sh-hp" aria-hidden="true"><i style={{ width: `${Math.round(100 * have / need)}%` }} /></span>
-      </button>{i > 0 && <button type="button" className="sh-link" onClick={() => lead(m.kind)}>Make commander</button>}</li>; })}</ul>
-    <footer className="sh-controls"><button ref={start} type="button" className="sh-primary" data-start disabled={picked.length !== 3} onClick={() => onStart(picked[0] ?? STARTERS[0]!.kind, picked.slice(1), threat)}>Start the shift</button>
+    <ul className="sh-picks">{monsters.map(m => { const i = picked.indexOf(m.id); const floor = xpFor(m.level), ceil = xpFor(m.level + 1);
+      return <li key={m.id}><button type="button" className={`sh-card${i >= 0 ? ' is-picked' : ''}`} aria-pressed={i >= 0} data-monster={m.id} data-kind={m.kind} onClick={() => toggle(m.id)} onDoubleClick={() => lead(m.id)}>
+        <b>{m.title}{i === 0 ? ' · Commander' : i > 0 ? ' · Companion' : ''}</b><span>Lv {m.level}{starter(m.kind).role ? ` · ${starter(m.kind).role}` : ''}</span>
+        <span className="sh-hp" aria-hidden="true"><i style={{ width: `${ceil > floor ? Math.round(100 * Math.max(0, m.xp - floor) / (ceil - floor)) : 0}%` }} /></span>
+      </button>{i > 0 && <button type="button" className="sh-link" onClick={() => lead(m.id)}>Make commander</button>}</li>; })}</ul>
+    <footer className="sh-controls"><button ref={start} type="button" className="sh-primary" data-start disabled={need === 0 || picked.length !== need} onClick={() => onStart(picked, threat)}>Start the shift</button>
       {onHome && <button type="button" className="sh-link" data-modes onClick={onHome}>Town</button>}</footer>
   </main>;
 }

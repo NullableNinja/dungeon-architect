@@ -50,3 +50,28 @@ Tommy, 1 January 2027: build straight through M1–M8 without incremental playte
 
 - **L-12** When the Guild reads the roster, GROTTO.base 3 → 4: starter gear (+~14% atk) otherwise undoes L-02's first-clear profile.
 - **L-13** Gear stats scale with level (perLevel 0.1 → 0.3), so the Blacksmith stays worth its price next to training; re-check the cross-mode guard after.
+
+## L-14 · M7 pacing targets (regions, rivals, acquisitions)
+
+*2 January 2027 · lead · provisional, reversible at the major release.*
+
+- **Region shape:** a district of higher-tier businesses with one rival (a role name). You open a region by overtaking its rival on supervised Revenue/s. Acquiring the rival is a quote and then a confirm in Revenue, and never happens while away.
+- **DA-054's two choices stay.** **Absorb:** the rival's businesses join, with +10% to all profits for the rest of the run. **Keep the brand:** +7.5% to all profits for good. Absorb is worth more at signing. Brand's lifetime value overtakes about 2–3 h after the first deed. The doc's "30 vs 40 min payback" came from its flat fixture and does not apply to an exponential economy.
+- **Restarts (docs/109):** what you won persists (overtakes, deeds, open regions). What you bought resets (business levels and supervisors). A deed's businesses come back closed each run, as content to buy.
+- **Run lengths:** runs 1–8 each no longer than the one before, within 20–90 min. Runs 9–16 within 20–35 min. No stall. The first overtake comes around run 2–3 (about 1.5–2.5 h), the first acquisition around run 4–6 (about 3.5–5 h; run 6 at 5.5 h is acceptable).
+- **Why:** strictly shorter runs over 16 restarts conflict with the 20-minute floor once deeper districts cost more. The sim (v1-q2 310e4323a) shows 20–31 min for runs 9–16 on both paths.
+
+## L-15 · Hiring limits, one Guild return-time rule, first-sortie odds
+
+*2 January 2027 · lead · provisional, reversible at the major release.*
+
+- **Hiring:** common recruits stay free (L-11). The roster holds at most 12 heroes and 12 monsters, and hiring past that is refused with "Roster full". "Refresh the board" costs 100 Gold, except once a day (real clock) when no recruit on the board is affordable. A new roster is saved when the roster host first opens, so revisiting doesn't reroll the board. *Why:* Q3 got 34 free hires in 40 taps at 0 Gold, with no limit.
+- **One Guild return-time rule:** the map and the Guild both show the planned return (expectedBack). Once the party has actually returned, both show "Party home". *Why:* the map's fight simulation showed an earlier time when the run would wipe, which gave the result away.
+- **First-sortie odds:** the dispatch card leads with the expected depth ("Likely reaches floor 7 of 10"), with the clear chance second. *Why:* "0% to clear · High risk" told a new player the first sortie was hopeless, yet it's worth sending (Gold and levels).
+
+## L-16 · Pre-M5 carry-over, and DA-054's real trade-off
+
+*2 January 2027 · lead · provisional, reversible at the major release.*
+
+- **Carry-over into the shared roster:** only banked adventure Gold carries over, once. Unit XP does not: the starting monsters begin at level 1. *Why:* pre-M5 saves exist only in the /shift/ test build, and the four-mode game starts fresh with a veteran gift (docs/99). The live game is untouched.
+- **DA-054 (this supersedes L-14's effect numbers):** **Absorb** is +10% to all profits for the signing run and the next one, and its businesses join. **Keep the brand** is +3% for good. Runs 1–8 may run about 10% over strictly shorter to make room. *Why:* the player signs near the end of a run, so a run-only absorb is over within minutes and brand wins almost at once, which makes the approved choice an empty one. With these numbers absorb leads for about 2 h (Q2 option c).

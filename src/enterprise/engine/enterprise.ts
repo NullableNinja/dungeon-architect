@@ -8,9 +8,11 @@
  *   checkpoint moves once even when time is capped; a clock rewind pays nothing and never moves it back; reopening at
  *   the same instant adds nothing.
  * - An action that can't happen returns the same state object and Q2's reason.
+ * - M7: every settle and every action ends with Q2's `overtake`, opening each region whose rival the supervised rate has
+ *   passed (its businesses join at level 0). Nothing is ever acquired here: that is src/regions, on the player's confirm.
  * Revenue never touches another mode (no Gold; no import outside Enterprise).
  */
-import { ENTERPRISE, advance, buyLevels, freshEnterprise, hireSupervisor, investorOffer as offerOf, maxAffordable, restartWithInvestors, startBatch, type EnterpriseState as Economy, type Result } from '../sim/economy';
+import { ENTERPRISE, advance, buyLevels, freshEnterprise, hireSupervisor, investorOffer as offerOf, maxAffordable, overtake, restartWithInvestors, startBatch, type EnterpriseState as Economy, type Result } from '../sim/economy';
 import type { Act, Enterprise, Settlement } from './types';
 
 export { formatRevenue, businessName, businessIds } from '../sim/economy';
@@ -22,14 +24,17 @@ export const newEnterprise = (now: number): Enterprise => ({ v: 1, econ: freshEn
 export function settle(s: Enterprise, now: number): Settlement {
   if (!(now > s.lastSettled)) return { state: s, earned: 0, seconds: 0, capped: false };
   const full = (now - s.lastSettled) / 1000, cap = ENTERPRISE.offlineCapHours * 3600, seconds = Math.min(full, cap);
-  const { state: econ, earned } = advance(s.econ, seconds);
-  return { state: { ...s, econ, lastSettled: now, seq: s.seq + 1 }, earned, seconds, capped: full > cap };
+  const { state: ran, earned } = advance(s.econ, seconds);
+  return { state: { ...s, econ: overtake(ran), lastSettled: now, seq: s.seq + 1 }, earned, seconds, capped: full > cap };
 }
+
+/** A region opening at the same instant (a save from before M7, or a catalog change). */
+const overtakeNow = (t: Enterprise): Enterprise => { const econ = overtake(t.econ); return econ === t.econ ? t : { ...t, econ, seq: t.seq + 1 }; };
 
 /** Settle, then apply an economy action; a refusal returns the state given, unchanged. */
 function act(s: Enterprise, now: number, f: (e: Economy) => Result): Act {
-  const t = settle(s, now).state, r = f(t.econ);
-  return r.ok ? { ok: true, state: { ...t, econ: r.state, seq: t.seq + 1 } } : { ok: false, state: s, reason: r.reason };
+  const t = overtakeNow(settle(s, now).state), r = f(t.econ);
+  return r.ok ? { ok: true, state: { ...t, econ: overtake(r.state), seq: t.seq + 1 } } : { ok: false, state: s, reason: r.reason };
 }
 
 /** Start one batch of a business that has no supervisor (a tap). */

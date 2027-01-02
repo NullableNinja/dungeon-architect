@@ -95,3 +95,26 @@ test('a save that cannot be read opens a fresh Guild with a note; the picker say
   await expect(page.locator('.wm [data-mode="guild"]')).toContainText('Party at the hall');
   expect(errors).toEqual([]);
 });
+
+// Lead, 2 Jan (Q3's blocker): every preset tap crashed the Guild and saved the crash (the label was saved as the id).
+test('every tactics preset applies, saves an engine id and survives a reload; an old label save opens repaired', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  await open(page);
+  await page.locator('[data-tactics-for]').first().tap();
+  const chips = page.locator('[data-preset]');
+  const n = await chips.count();
+  expect(n).toBe(7);
+  for (let i = 0; i < n; i++) {
+    await chips.nth(i).tap();
+    await expect(chips.nth(i)).toHaveAttribute('aria-checked', 'true');
+  }
+  await page.reload();
+  await expect(page.locator('main[data-mode="guild"]')).toBeVisible();
+  const ids = (await saved(page)).roster.map(a => a.plan.preset);
+  expect(ids.every(p => ['balanced', 'aggressive', 'defensive', 'boss_hunter', 'treasure', 'experience', 'survival'].includes(p))).toBe(true);
+  await editClosed(page, "s.roster[0].plan = { preset: 'Balanced' };");
+  await expect(page.locator('[data-formation]')).toBeVisible();
+  expect(errors).toEqual([]);
+});

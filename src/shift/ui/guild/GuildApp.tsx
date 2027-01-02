@@ -9,6 +9,7 @@
  * The clock settles every second (floors are fought as their time comes, the same rule away); saves on every action,
  * every two seconds and when the page hides; a save that can't be read opens a fresh Guild with a note; one live line.
  */
+import { ModeIntroOnce } from '../../../intro';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GuildState } from '../../../guild/engine/types';
 import { adventurersOf, destinationsOf, fromRule, guildReturn, oddsOf, partyOf, presetView, rulesOf, withFormation } from '../../../guild/views';
@@ -23,9 +24,15 @@ import { GuildBattle } from '../../../guild/ui/battle';
 const WatchedFloor = memo(GuildBattle);
 import { CLASS_NAME } from '../../../guild/ui/stub';
 import type { Party, RepeatPolicy } from '../../../guild/ui/types';
-import type { PresetId } from '../../../guild/engine/types';
+import type { PresetId, Role } from '../../../guild/engine/types';
+import { PRESETS } from '../../../guild/engine/content';
+
+/** The engine's presets under their labels, for the editor; a label maps back to its id (QA 2 Jan: the label was saved as the id). */
+const presetsFor = (role: Role) => Object.fromEntries((Object.keys(PRESETS) as PresetId[]).map(id => [PRESETS[id].name, () => presetView(id, role)]));
+const presetIdOf = (label: string | undefined, fallback: PresetId): PresetId => (Object.keys(PRESETS) as PresetId[]).find(id => PRESETS[id].name === label) ?? fallback;
 import type { KV } from '../store';
-import { GUILD_SAVE_MS, GUILD_TICK_MS, beatDue, beatSeen, expectedBack, nextFloor, openGuild, recallParty, saveGuild, send, tickGuild, watchFloor, withPlan } from './store';
+import { GUILD_SAVE_MS, GUILD_TICK_MS, beatDue, beatSeen, expectedBack, nextFloor, openGuild, playWith, recallParty, saveGuild, send, tickGuild, watchFloor, withPlan, withRoster } from './store';
+import { bankRoster, sharedRoster } from '../wallet';
 import './guild-shell.css';
 
 const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
@@ -34,7 +41,14 @@ const clock = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); co
 const full = (p: Party) => [...p.front, ...p.back].every(Boolean);
 
 export function GuildApp({ onHome }: { onHome: () => void }) {
-  const [opened] = useState(() => openGuild(kv, now()));
+  // M5: the party is the shared roster's heroes and every return pays the roster's one wallet (banked once per return).
+  const [opened] = useState(() => {
+    const r0 = sharedRoster(kv).state; playWith(r0);
+    const o = openGuild(kv, now(), r0), r = bankRoster(kv, { guild: o.state }); playWith(r);
+    return { ...o, state: withRoster(o.state, r), gold: r.gold };
+  });
+  const [wallet, setWallet] = useState(opened.gold);
+  const banked = useRef(opened.state.sorties);
   const [g, setG] = useState<GuildState>(opened.state);
   const [note, setNote] = useState(!!opened.failed);
   const [said, setSaid] = useState('');
@@ -49,8 +63,13 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
   const save = useCallback((s: GuildState) => { saveGuild(kv, s); lastSave.current = now(); }, []);
   useEffect(() => { save(opened.state); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const commit = useCallback((next: GuildState, line?: string) => {
+  const commit = useCallback((given: GuildState, line?: string) => {
     const wasAway = !!latest.current.sortie;
+    let next = given;
+    if (next.sorties > banked.current && next.lastReport) { // a return: bank it, and read the levels it paid
+      banked.current = next.sorties;
+      const r = bankRoster(kv, { guild: next }); playWith(r); setWallet(r.gold); next = withRoster(next, r);
+    }
     latest.current = next; setG(next); save(next);
     if (line) setSaid(line);
     if (wasAway && !next.sortie && next.lastReport) { setBeat(true); setWatching(false); setSaid(next.lastReport.text || 'The party is back.'); }
@@ -90,38 +109,43 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
   // S2's beat reads a recalled party as "done" (H1's bridge now says `recalled`).
   const report = r0 ? { ...r0, stop: r0.stop === 'recalled' ? 'done' as const : r0.stop } : null;
 
-  return <main className="sh-app gd-app" data-mode="guild" data-guild={g.sortie ? 'away' : beat ? 'back' : 'home'} data-seq={g.seq}>
-    <header className="sh-top"><b>Adventurer's Guild</b><span>{g.gold} Gold</span>
+  return <main className="sh-app gs-app" data-mode="guild" data-guild={g.sortie ? 'away' : beat ? 'back' : 'home'} data-seq={g.seq}>
+    <header className="sh-top"><b>Adventurer's Guild</b><span data-wallet>{wallet} Gold</span>
       <button type="button" className="sh-link" data-modes onClick={() => { save(tickGuild(latest.current, now())); onHome(); }}>Town</button></header>
+    <ModeIntroOnce mode="guild" storage={kv} />{/* S5: a short card on the mode's first entry only */}
     {note && <p className="sh-line sh-note" role="status" data-resume-note>Couldn't read your last Guild, so this one starts fresh.</p>}
 
     {beat && report && <ReturnBeat report={report} destination={dests.find(d => d.id === report.destination)} roster={roster}
       onAgain={() => { back(); const d = dests.find(x => x.id === report.destination); if (d) setDestId(d.id); }} onDone={back} />}
 
-    {!beat && g.sortie && next && <section className="gd-away" aria-labelledby="gd-away-h" data-away>
-      <h2 id="gd-away-h">The party is away</h2>
+    {!beat && g.sortie && next && <section className="gs-away" aria-labelledby="gs-away-h" data-away>
+      <h2 id="gs-away-h">The party is away</h2>
       <p className="sh-line">{next.route === 'endless' ? 'Endless descent' : destinationLabel(dests.find(d => d.id === next.route) ?? dest)} · floor {next.floor}{next.boss ? ' (boss)' : ''} · deepest {g.sortie.deepest}</p>
       <p className="sh-line" data-next-floor>Next floor in {clock(next.at - now())}{eta ? ` · back in about ${clock(eta - now())}` : ' · back when the run ends'}</p>
-      <div className="gd-away-actions">
+      <div className="gs-away-actions">
         <button type="button" className="sh-primary" data-watch onClick={() => setWatching(true)} disabled={watching}>Watch a floor</button>
         <button type="button" className="sh-toggle" data-recall onClick={() => commit(recallParty(latest.current, now()))}>Recall the party</button>
       </div>
-      {watching && fight && <div className="gd-watch" data-watching>
+      {watching && fight && <div className="gs-watch" data-watching>
         <WatchedFloor battle={fight.battle} floor={next.floor} route={next.route === 'endless' ? 'Endless descent' : 'Regional route'} boss={next.boss} onDone={stopWatching} />
       </div>}
     </section>}
 
     {!beat && !g.sortie && <>
-      <section className="gd-block" aria-labelledby="gd-party-h"><h2 id="gd-party-h">Party</h2>
+      <section className="gs-block" aria-labelledby="gd-party-h"><h2 id="gd-party-h">Party</h2>
         <PartyFormation roster={roster} party={draft} onChange={onFormation} />
-        <div className="gd-who" role="group" aria-label="Tactics for">{[...draft.front, ...draft.back].filter((x): x is string => !!x).map(id =>
+        <div className="gs-who" role="group" aria-label="Tactics for">{[...draft.front, ...draft.back].filter((x): x is string => !!x).map(id =>
           <button key={id} type="button" className={`sh-toggle${who === id ? ' is-on' : ''}`} aria-pressed={who === id} data-tactics-for={id} onClick={() => setWho(w => (w === id ? null : id))}>{nameOf(id)}</button>)}</div>
-        {member && <TacticsRules who={nameOf(member.id)} preset={member.plan.preset}
+        {member && <TacticsRules who={nameOf(member.id)} preset={PRESETS[member.plan.preset]?.name} presets={presetsFor(member.role)}
           rules={member.plan.rules ? member.plan.rules.map((r, i) => fromRule(r, `${member.id}-${i}`)) : presetView(member.plan.preset, member.role)}
-          onChange={(rules, preset) => commit(preset && !rules.length ? withPlan(latest.current, member.id, preset as PresetId) : withPlan(latest.current, member.id, (preset ?? member.plan.preset) as PresetId, rulesOf(rules)), 'Tactics saved.')} />}
+          onChange={(rules, preset) => {
+            const id = presetIdOf(preset, member.plan.preset);
+            // a preset tap starts from that preset's own rules (no edited copy); a rule edit keeps the edited copy
+            commit(preset !== undefined ? withPlan(latest.current, member.id, id) : withPlan(latest.current, member.id, id, rulesOf(rules)), 'Tactics saved.');
+          }} />}
       </section>
-      <section className="gd-block" aria-labelledby="gd-dest-h"><h2 id="gd-dest-h">Where to</h2>
-        <div className="gd-dests" role="group" aria-label="Destination">{dests.map(d => <button key={d.id} type="button" className={`sh-toggle${d.id === dest.id ? ' is-on' : ''}`} aria-pressed={d.id === dest.id} data-dest={d.id} onClick={() => setDestId(d.id)}>{destinationLabel(d)}</button>)}</div>
+      <section className="gs-block" aria-labelledby="gd-dest-h"><h2 id="gd-dest-h">Where to</h2>
+        <div className="gs-dests" role="group" aria-label="Destination">{dests.map(d => <button key={d.id} type="button" className={`sh-toggle${d.id === dest.id ? ' is-on' : ''}`} aria-pressed={d.id === dest.id} data-dest={d.id} onClick={() => setDestId(d.id)}>{destinationLabel(d)}</button>)}</div>
         <DispatchCard destination={dest} party={draft} roster={roster} odds={odds} repeat={repeat} onRepeat={setRepeat} onDispatch={dispatchNow} />
       </section>
     </>}

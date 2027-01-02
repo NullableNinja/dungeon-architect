@@ -5,7 +5,8 @@
  * every change; a roster that can't be read opens a new one with a note. Gold here is the one wallet the modes pay into.
  */
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { applyRoster, loadRoster, rosterView, saveRoster, type RosterAction } from '../../../roster/shell';
+import { applyRoster, rosterView, saveRoster, type RosterAction } from '../../../roster/shell';
+import { sharedRoster } from '../wallet';
 import type { RosterState } from '../../../roster/engine/types';
 import { Blacksmith, EvolutionPicker, TrainingScreen, UnitCard, engineRosterActions } from '../../../roster/ui';
 import type { KV } from '../store';
@@ -16,9 +17,9 @@ type Tab = 'units' | 'smith' | 'training';
 const TABS: { id: Tab; name: string }[] = [{ id: 'units', name: 'Roster' }, { id: 'smith', name: 'Blacksmith' }, { id: 'training', name: 'Training' }];
 
 export function RosterApp({ onHome }: { onHome: () => void }) {
-  const [loaded] = useState(() => loadRoster(kv, `roster-${Date.now().toString(36)}`));
+  const [loaded] = useState(() => sharedRoster(kv));
   const [r, setR] = useState<RosterState>(loaded.state);
-  const [note] = useState(!!loaded.failure && loaded.failure !== 'empty');
+  const [note] = useState(!!loaded.failure);
   const [tab, setTab] = useState<Tab>('units');
   const [evolving, setEvolving] = useState<string | null>(null);
   const [gearPick, setGearPick] = useState<string | undefined>(undefined);

@@ -1,8 +1,8 @@
 /**
  * Adventurer's Guild persistence (M4): its own isolated key, checked on read, never throwing.
  */
-import { ROUTES } from './content';
-import type { GuildState } from './types';
+import { PRESETS, ROUTES } from './content';
+import type { GuildState, PresetId } from './types';
 
 export const GUILD_KEY = 'da:guild:1';
 export type GuildFailure = 'empty' | 'corrupt' | 'version' | 'shape';
@@ -26,6 +26,17 @@ function validSortie(s: unknown, party: string[]): boolean {
   return party.length === 4;
 }
 
+/** A preset that is not an engine id (an old label such as "Balanced", or junk) reads back as the matching id, else balanced. */
+function presetOf(p: unknown): PresetId {
+  if (typeof p === 'string' && p in PRESETS) return p as PresetId;
+  const byName = (Object.keys(PRESETS) as PresetId[]).find(id => PRESETS[id].name === p);
+  return byName ?? 'balanced';
+}
+const repairPlans = (o: Record<string, unknown>): GuildState => {
+  const g = o as unknown as GuildState;
+  return g.roster.some(a => !(a.plan.preset in PRESETS)) ? { ...g, roster: g.roster.map(a => (a.plan.preset in PRESETS ? a : { ...a, plan: { ...a.plan, preset: presetOf(a.plan.preset) } })) } : g;
+};
+
 export function readGuild(text: string | null | undefined): { state: GuildState | null; failure?: GuildFailure } {
   if (!text) return { state: null, failure: 'empty' };
   let o: unknown;
@@ -38,6 +49,6 @@ export function readGuild(text: string | null | undefined): { state: GuildState 
       && (o.sortie === null || validSortie(o.sortie, o.party as string[]))
       && isObj(o.records) && int(o.records.endlessBest) && int(o.records.endlessCheckpoint, 1) && strs(o.records.firstClears)
       && str(o.seed) && num(o.gold) && counts(o.materials) && num(o.lastSettled, -Infinity) && int(o.seq) && int(o.sorties);
-    return ok ? { state: o as unknown as GuildState } : { state: null, failure: 'shape' };
+    return ok ? { state: repairPlans(o) } : { state: null, failure: 'shape' };
   } catch { return { state: null, failure: 'shape' }; }
 }

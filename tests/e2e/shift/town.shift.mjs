@@ -34,6 +34,16 @@ test('the town map opens every mode and Town comes back; the map says what is wa
   for (const [mode, main] of [['defense', '[data-screen="prep"]'], ['expedition', '[data-screen="expedition-prep"]'], ['enterprise', 'main[data-mode="enterprise"]'], ['guild', 'main[data-mode="guild"]'], ['roster', 'main[data-mode="roster"]']]) {
     await page.locator(`.wm [data-mode="${mode}"]`).tap();
     await expect(page.locator(main)).toBeVisible();
+    // S5's intro card on a mode's first entry (not the Blacksmith): once, then gone for good.
+    if (mode !== 'roster' && mode !== 'enterprise') { // (the District was entered above, to open it)
+      await expect(page.locator(`[data-mode-intro="${mode}"]`)).toBeVisible();
+      await page.locator('[data-intro-ok]').tap();
+      await expect(page.locator('[data-mode-intro]')).toHaveCount(0);
+      await page.locator('[data-modes]').first().tap();
+      await page.locator(`.wm [data-mode="${mode}"]`).tap();
+      await expect(page.locator(main)).toBeVisible();
+      await expect(page.locator('[data-mode-intro]')).toHaveCount(0);
+    }
     await page.locator('[data-modes]').first().tap();
     await expect(page.locator('[data-screen="world"]')).toBeVisible();
   }
@@ -82,5 +92,5 @@ test('the roster host: tabs, hiring says why without Gold, an evolution from a m
   }
   expect(issues).toEqual([]);
   await page.locator('header [data-modes]').tap();
-  await expect(page.locator('.wm [data-mode="roster"]')).toContainText('Roster and gear');
+  await expect(page.locator('.wm [data-mode="roster"]')).toContainText('4 heroes · 3 monsters');
 });

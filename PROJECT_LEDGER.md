@@ -17220,8 +17220,115 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270102-claude-v1-town-109 -->
 ### 20270102-claude-v1-town-109 — merge claude/fh-shift (4871dd42, the lead's world.css fix; K1's World mount) into claude/v1-town
 - Date: 2027-01-02 UTC. Actor: Claude (S7). My -107 left the tail of the deleted JournalSheet rule in world.css, which broke `npm run build:shift` once K1 mounted the map. I missed it because my shift build ran before the map was imported anywhere. I took fh-shift's fixed copy and kept my newer regions stub (-108). From now on `npm run build:shift` is in my gate. tsc 0; vitest 5029 passed / 0 failed; build:shift OK; the built /shift/ opens on the map with 10/10 images. [Work log](worklogs/claude/20270102-claude-v1-town-109.md).
+<!-- change: 20270102-claude-fh-int-010 -->
+### 20270102-claude-fh-int-010 — L-14: M7 pacing targets
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional).
+- docs/103 L-14: the region shape, DA-054's two effects, the restart rule and restated run-length and pacing targets, from Q2's sim. Docs only. [Work log](worklogs/claude/20270102-claude-fh-int-010.md).
+
+<!-- change: 20270101-claude-fh-s5-024 -->
+### 20270101-claude-fh-s5-024 — S5, M3: the investor rule box no longer repeats the doubling amount (the progress line carries it)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-024.md).
+
+
+<!-- change: 20270102-claude-fh-int-011 -->
+### 20270102-claude-fh-int-011 — Fix: a Guild preset tap crashed the Guild and saved the crash
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** fixed, tested.
+- GuildApp passes the engine's presets by label and saves the id. readGuild repairs unknown presets so bricked saves open. Q3 blocker from the 85f615a9 pass.
+- Evidence: tsc 0; vitest 371/4 skipped; shift e2e 92/92 (the new preset test fails on the old code). [Work log](worklogs/claude/20270102-claude-fh-int-011.md).
+
+<!-- change: 20270102-claude-fh-int-012 -->
+### 20270102-claude-fh-int-012 — L-15: hiring limits, one Guild return-time rule, first-sortie odds
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional); assigned.
+- docs/103 L-15 from Q3's pass: a roster cap of 12 and 12, a 100-Gold board refresh, the roster saved on open, one return-time rule, and expected depth on the dispatch card. Docs only. [Work log](worklogs/claude/20270102-claude-fh-int-012.md).
+
+<!-- change: 20270102-claude-fh-k1-022 -->
+### 20270102-claude-fh-k1-022 — M5: Defense, Expeditions and the Guild play from the shared roster and bank into the one Gold wallet
+- Date: 2027-01-02 UTC. Actor: Claude (K1). `src/shift/ui/wallet.ts` (one roster made once with a fixed seed, pre-M5 Gold carried in once, `settleAll` per report); Defense crew from `crewFromRoster`, travelers from `travelerFromRoster`/`travelerMaxHpFrom`, the Guild party from `adventurersFromRoster` (plans kept); fights with `modsFrom(r)`; preps show the wallet. e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-k1-022.md).
+
+
+<!-- change: 20270102-claude-fh-int-013 -->
+### 20270102-claude-fh-int-013 — Integration: shared roster and one wallet (K1); L-16
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** integrated.
+- K1's wallet commit by path, with GuildApp and guild.shift.mjs three-way merged so the preset fix is kept. docs/103 L-16: Gold-only carry-over; DA-054 as absorb +10% for 2 runs and brand +3% for good.
+- Evidence: tsc 0; vitest 376/4 skipped; shift e2e 92/92. [Work log](worklogs/claude/20270102-claude-fh-int-013.md).
+
+<!-- change: 20270101-claude-fh-s2-025 -->
+### 20270101-claude-fh-s2-025 — S2 (M4 Guild, Q3's Guild pass): "Recalled after N floors"; the return card's lines full contrast at every moment; the dispatch odds lead with "Likely reaches floor 7 of 10" (H1's `reach`), the clear chance second
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-025.md).
+
+
+<!-- change: 20270101-claude-fh-s5-025 -->
+### 20270101-claude-fh-s5-025 — S5, M5: Blacksmith equip: only real upgrades are primary; no-change and trade-off equips fold into quiet "Equip on someone else"
+- Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 5036 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-025.md).
+
+
+<!-- change: 20270102-claude-fh-k1-023 -->
+### 20270102-claude-fh-k1-023 — S5's mode intro cards mounted on each mode's first entry; Guild shell classes move to `gs-`
+- Date: 2027-01-02 UTC. Actor: Claude (K1). `ModeIntroOnce` under the header of the Defense and Expedition preps, the District and the Guild; my Guild classes off S2's `gd-` prefix; town.shift checks the card shows once; pages.shift allows `fh-mode-intro-seen`. e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-k1-023.md).
+
 
 <!-- change: 20270102-claude-v1-town-110 -->
 ### 20270102-claude-v1-town-110 — World: open places drawn before locked ones (the Gate in a new town's first screen); "N new" on the journal
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on Q3's World pass via the lead. `src/world/**` only, plus this entry and the work log. `drawOrder` keeps the engine's order with open places first (not a ranking; sides alternate by position). The journal book shows "N new" for threads with unread beats until read. The Guild line renders the engine's text as given.
 - Gates: tsc 0; vitest 5030 passed / 0 failed (src/world 26); `npm run build:shift` OK; the built /shift/ opens on the map, 10/10 images. Captures `src/world/shots/new-town-{360,390}.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-110.md).
+
+
+<!-- change: 20270102-claude-fh-h1-032 -->
+### 20270102-claude-fh-h1-032 — M7 regions engine: S7's RegionView and Quote over Q2's region model; overtakes at every Enterprise settle; acquisition is a quote then the player's confirm (re-checked, never while away); both DA-054 choices stored; save checks the region record
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M7 brief and its DA-054 ruling ("keep both choices"). On claude/v1-h1, with claude/fh-shift merged.
+- Q2's model comes by path from claude/v1-q2 f73bf8351 (Q2-117): src/enterprise/sim/economy.ts, player.ts, engine-pacing.test.ts, regions.test.ts and regions.study.test.ts.
+- New: src/regions/engine/regions.ts, content.ts and regions.test.ts. Changed: src/regions/engine/types.ts (re-exports S7's src/regions/ui/types.ts; fh-h1-031's contract is withdrawn), src/enterprise/engine/enterprise.ts (`overtake`) and save.ts (regions). docs/109 is updated with the contract, DA-054's numbers and the catalog.
+- Evidence: tsc 0; vitest 5065 passed, 0 failed (418 files); src/regions and src/enterprise 83 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-032.md).
+
+
+
+<!-- change: 20270102-claude-v1-q2-115 -->
+### 20270102-claude-v1-q2-115 — Q2: M7 absorbed businesses restart closed (the deed keeps them as buyable content); arm G results
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- `ENTERPRISE.acquiredStart` gains 'closed', now the default and H1's "reset to their starting level": a deed's absorbed businesses return at level 0 each later run and are bought like any other business.
+- Arm G with level-1 restarts: a high-tier absorbed business at level 1 collapsed runs 9–12 to 5–13 min on the absorb path.
+- Arm G paybacks at signing were 1–4 min, because the player signs when it can afford the deal, at well above the target rate. Prices go ×5 and ×20 next.
+- Without regions, M3 is unchanged.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-115.md).
+
+
+<!-- change: 20270102-claude-v1-q2-116 -->
+### 20270102-claude-v1-q2-116 — Q2: M7 study arm G takes a price factor per region and a list of offerScales (gated study only)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- Arm G at price ×5 and offerScale 2.5, all runs within 20–90 min:
+  - absorb: 73 67 60 53 47 36 34 26 21 21 24 23 20 25 31 30;
+  - brand: 73 67 60 53 47 35 32 26 22 21 20 22 20 25 31 30.
+- First overtake: run 2 (1.7 h). First acquisition: run 6 (5.5 h).
+- Payback at signing stays at about 2 min whatever the price, since late-run Revenue grows as fast as the price. Brand passes absorb in lifetime between 7 h and 9 h.
+- Sent to the lead: the 30-min payback target restated, and a question on the late runs (20–35 min instead of strictly non-increasing).
+- [Work log](worklogs/claude/20270102-claude-v1-q2-116.md).
+
+
+<!-- change: 20270102-claude-v1-q2-117 -->
+### 20270102-claude-v1-q2-117 — Q2: M7 region catalog in ENTERPRISE.regions (five districts, rivals, DA-054 deeds), offerScale 2.5, and the region pacing guards (regions.test.ts)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- Catalog: r2–r6, 14 district businesses (biz13–biz26) and five rival businesses.
+  - r2 runs parallel to biz9–10; r3–r6 extend past biz12, with payouts at the base's step and cycles capped at 900 s.
+  - Rival ratings, in supervised Revenue/s: 3e6, 1e14, 1e17, 1e20, 1e23.
+  - Deed prices: 180 s × 10% of the expected signing rate (5.4e13 … 2.7e27).
+  - absorb +10% for the signing run; brand +7.5% for good.
+  - The deed's businesses restart closed.
+  - `ENTERPRISE.offerScale` 2 → 2.5.
+- Guards (docs/103 L-14), for both the absorb and the brand path:
+  - 16 runs with no stall;
+  - runs 1–8 non-increasing at 20–90 min, runs 9–16 at 20–35 min;
+  - the first overtake in run 2–3 (1.5–2.5 h);
+  - the first deed in run 4–6 (3.5–5.5 h).
+- DA-054 guards:
+  - absorb's quote is above brand's;
+  - brand's percentage-point-hours pass absorb's within 4 h;
+  - away time never opens a region or signs a deed;
+  - a restart keeps what was won and resets what was bought;
+  - refusals.
+- The engine wall-clock test compares the engine and the economy with no regions until H1's src/regions calls `overtake`.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-117.md).
+
+
+<!-- change: 20270102-claude-v1-town-111 -->
+### 20270102-claude-v1-town-111 — merge claude/fh-shift (ee294bdb: H1's M7 regions engine, Q2's region model) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7), before wiring `RegionsLive`. Ledger-only conflict (union). tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-111.md).

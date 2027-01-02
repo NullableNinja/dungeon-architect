@@ -66,7 +66,7 @@ export function InvestorPanel({ inv, onRestart }: { inv: InvestorView; onRestart
         : 'The offer grows by under one investor a minute at this pace.'}</p>}
     </div>}
     <p className="en-inv-rule" data-rule>{inv.worthIt ? 'Worth restarting: it at least doubles profits.'
-      : `Worth restarting when it doubles profits: at about ${revenue(inv.doublesAt)} earned this run.`}</p>
+      : 'Worth restarting once the offer doubles profits.'}</p>
     <p className="en-inv-keep">Restarting starts the businesses over. Gold, heroes, gear and your runs elsewhere stay as they are.</p>
     {inv.offer.gain > 0 && (confirm
       ? <div className="en-inv-confirm"><button type="button" className="en-primary" data-restart onClick={() => { setConfirm(false); onRestart(); }}>Restart with {pl(inv.offer.gain, 'investor')}</button>
