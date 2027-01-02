@@ -70,9 +70,9 @@ function build(p: Pkg): { hero: StatMods; monster: StatMods; heroCost: number; m
 }
 
 // ---------------------------------------------------------------- the three modes with mods
-function defense(seed: string, level: number, mods: StatMods) {
+function defense(seed: string, level: number, mods: StatMods, threat = 0) {
   const modsOf: ModsOf = () => mods, port = shiftCombatWith(modsOf), hp = (k: string, l: number) => crewMaxHp(k, l, mods);
-  let s: ShiftState = newShift({ boardId: 'hollows', crew: STARTER_KINDS.map((kind, i) => ({ id: `c${i}`, kind, level, maxHp: hp(kind, level) })), seed, threat: 0 });
+  let s: ShiftState = newShift({ boardId: 'hollows', crew: STARTER_KINDS.map((kind, i) => ({ id: `c${i}`, kind, level, maxHp: hp(kind, level) })), seed, threat });
   for (let i = 0; i < 5000 && s.phase.t !== 'report'; i++) {
     switch (s.phase.t) {
       case 'ready': s = roll(s); break;
@@ -142,5 +142,45 @@ describe.runIf(env.Q2_ROSTER_GROTTO)('Q2 grotto with starter gear', () => {
       }
     } finally { GROTTO.base = was; }
     console.log(['| GROTTO.base | party | fresh clears at L1 | L2 | L3 |', '|---|---|---|---|---|', ...rows].join('\n'));
+  }, 3_600_000);
+});
+
+/**
+ * Cross-mode Gold with the shared roster (the lead 2027-01-02; docs/103 L-05, L-12, L-13): Gold per hour in each mode at
+ * L5 and L10 with the roster's mods, against the 1.5× guard (grotto excluded, as in tests/crossMode-balance.test.ts).
+ * Packages: a fresh recruit (starter gear tier 1); typical progress (gear tier = level, one training cycle per 5 levels);
+ * heavy (cycle 2, tier 20, rare). Q2_ROSTER_XMODE=1.
+ */
+describe.runIf(env.Q2_ROSTER_XMODE)('Q2 cross-mode Gold with the shared roster', () => {
+  it('report', () => {
+    const rows: string[] = [];
+    for (const level of [5, 10]) {
+      const pk: Pkg[] = [
+        { name: 'plain ports (the guard)', cycles: -1, tier: 0, rarity: 'common' },
+        { name: 'recruit: starter gear tier 1', cycles: 0, tier: 1, rarity: 'common' },
+        { name: `typical: gear tier ${level}, ${Math.floor(level / 5)} training cycle(s)`, cycles: Math.floor(level / 5), tier: level, rarity: 'common' },
+        { name: 'heavy: cycle 2, tier 20, rare', cycles: 2, tier: 20, rarity: 'rare' },
+      ];
+      for (const p of pk) {
+        const b = build(p);
+        const d = mean(seeds.map(s => defense(s, level, b.monster).gold)) * 4, e = mean(seeds.map(s => expedition(s, level, b.hero).gold)) * 4;
+        const en = seeds.map(s => guild(s, level, b.hero, { kind: 'endless', start: 1 })), gr = seeds.map(s => guild(s, level, b.hero, { kind: 'regional', id: 'mushroom_grotto' }));
+        const n = mean(en.map(x => x.gold)) / mean(en.map(x => x.hours)), g = mean(gr.map(x => x.gold)) / mean(gr.map(x => x.hours));
+        const v = [d, e, n], ratio = Math.max(...v) / Math.min(...v);
+        rows.push(`| L${level} | ${p.name} | ${r0(d)} | ${r0(e)} | ${r0(n)} | ${r0(g)} | **${ratio.toFixed(2)}** ${ratio <= 1.5 ? 'ok' : 'OVER'} |`);
+      }
+    }
+    console.log(['| level | roster package | Defense Gold/h | Expedition Gold/h | Guild endless Gold/h | grotto Gold/h | max ÷ min (no grotto) |', '|---|---|---|---|---|---|---|', ...rows].join('\n'));
+  }, 3_600_000);
+});
+
+describe.runIf(env.Q2_ROSTER_THREAT)('Q2 Defense threat with roster power', () => {
+  it('report', () => {
+    const rows: string[] = [];
+    for (const [level, p] of [[10, { name: 'heavy', cycles: 2, tier: 20, rarity: 'rare' as Rarity }], [10, { name: 'typical', cycles: 2, tier: 10, rarity: 'common' as Rarity }], [5, { name: 'typical', cycles: 1, tier: 5, rarity: 'common' as Rarity }]] as const) {
+      const b = build(p);
+      for (const threat of [0, 1, 2, 3, 4]) { const d = seeds.map(s => defense(s, level, b.monster, threat)); rows.push(`| L${level} ${p.name} | ${threat} | ${d.filter(x => x.cleared).length}/${SEEDS} | ${r0(mean(d.map(x => x.gold)) * 4)} |`); }
+    }
+    console.log(['| package | Defense threat | clears | Gold/h |', '|---|---|---|---|', ...rows].join('\n'));
   }, 3_600_000);
 });

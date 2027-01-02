@@ -17358,6 +17358,27 @@ Each commit must include at least one new change marker. Include date/time with 
 - [Work log](worklogs/claude/20270102-claude-v1-q2-117.md).
 
 
+<!-- change: 20270102-claude-fh-k1-024 -->
+### 20270102-claude-fh-k1-024 — Q3 on 85f615a9 (a–e): a recall says "Called home"; roster back link readable; one live line in the roster; an error boundary per mode
+- Date: 2027-01-02 UTC. Actor: Claude (K1). (a) was done in fh-k1-022: the roster is saved when first made, with a fixed seed. (b) 'recalled' passes through to S2's ReturnBeat. (c) `.rs-block > .sh-link` was 1.14:1 on the dark page; axe now sees the picker, with a negative check. (d) the shell's live line shows on the Roster tab only. (e) `ModeBoundary` in Root: "Something went wrong in …" with a Town button. e2e 92/92. [Work log](worklogs/claude/20270102-claude-fh-k1-024.md).
+
+
+<!-- change: 20270101-claude-fh-s5-026 -->
+### 20270101-claude-fh-s5-026 — S5: the mode-intro flag moves to `da:intro:1` (the old `fh-mode-intro-seen` read once, migrated and removed)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-026.md).
+
+
+<!-- change: 20270102-claude-v1-town-111 -->
+### 20270102-claude-v1-town-111 — merge claude/fh-shift (ee294bdb: H1's M7 regions engine, Q2's region model) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7), before wiring `RegionsLive`. Ledger-only conflict (union). tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-111.md).
+
+
+<!-- change: 20270102-claude-v1-town-112 -->
+### 20270102-claude-v1-town-112 — `RegionsLive`: the region screen on H1's regions engine (quote, confirm, refusal reason)
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's M7 wiring request. `src/regions/ui/**` only, plus this entry and the work log.
+- `RegionsLive({ state, onState, now?, title? })` is controlled by the host, because EnterpriseApp owns and saves the live company and a separate write would be overwritten. It shows `regionView(state, now)`, re-read each second. A tap shows `quoteFor`, with the engine's own effects text and no DA-054 numbers in the UI. Sign calls `acquire`: on ok the host gets the new state; on a refusal the sheet shows the engine's reason and spends nothing. For K1's "Regions" tab in EnterpriseApp.
+- Gates: tsc 0; vitest 5069 passed / 0 failed (src/regions 29); `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-112.md).
+
 
 <!-- change: 20270102-claude-v1-q2-118 -->
 ### 20270102-claude-v1-q2-118 — Q2: M7 DA-054 per docs/103 L-16 (absorb +10% for 2 runs, brand +3% for good), offerScale 2.51, guards updated
@@ -17377,6 +17398,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - src/enterprise: 55 passed.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-118.md).
 
+
+<!-- change: 20270102-claude-fh-k1-025 -->
+### 20270102-claude-fh-k1-025 — guild.shift reads the recall from the return card's data-stop (S2 reworded it); fh-shift 3f02ab543 merged
+- Date: 2027-01-02 UTC. Actor: Claude (K1). S2's ReturnBeat now says "Recalled after N floors", so the test checks `data-stop="recalled"`, not the words. Ledger: one copy of fh-k1-023. tsc 0; vitest 374 passed, 4 skipped; shift e2e 92/92 (guild 16/16 after the fix). [Work log](worklogs/claude/20270102-claude-fh-k1-025.md).
+
 <!-- change: 20270102-claude-v1-q2-119 -->
 ### 20270102-claude-v1-q2-119 — Q2: merge claude/fh-shift ee294bdb2 (H1's M7 regions engine); the engine wall-clock test runs with regions on again
 - Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
@@ -17390,3 +17416,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - runs 1–8 follow the L-16 slack.
 - Tests: src/enterprise, src/regions and the cross-mode guard give 84 passed, 2 skipped.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-119.md).
+
+<!-- change: 20270102-claude-v1-q2-120 -->
+### 20270102-claude-v1-q2-120 — Q2: merge claude/fh-shift 1d551de89; M7 pacing margin report; cross-mode Gold with the shared roster (L-12, L-13)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The merge keeps both sides of the ledger; the sim files on fh-shift are Q2's a6edb366e.
+- regions.test.ts has a margin test that prints the smallest gap to each limit. At offerScale 2.51:
+  - absorb: 0 min to the 20-min floor, 1 min to the 35-min cap, 1.2 min inside the 10% slack;
+  - brand: 0 / 4 / 5.6 min.
+- `tools/sim/rosterPacing.sim.ts`, modes Q2_ROSTER_XMODE and Q2_ROSTER_THREAT:
+  - for a recruit or typical progress, max ÷ min Gold/h is 1.33–1.39× at L5 and L10;
+  - heavy L10 is 1.74×, but only against Defense at threat 0;
+  - at the crew's best clearing threat (3) it's 1.34×.
+  - No constant change is recommended. Results are in ROSTER_PACING.md.
+- Tests: src/enterprise, regions, roster, guild and the cross-mode guard give 181 passed.
+- The lead's heads-up stands: this branch's stale tools/sim copies of live-game files aren't meant to land.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-120.md).

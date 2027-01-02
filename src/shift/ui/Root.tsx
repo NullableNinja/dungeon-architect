@@ -4,6 +4,7 @@
  * save); "Town" on every mode's screen comes back to the map. `?mode=defense|expedition|enterprise|guild|roster` opens a mode directly, and the
  * dev-only Test Lab (`?lab`) is the Defense shift's.
  */
+import { ModeBoundary } from './ModeBoundary';
 import { useEffect, useState } from 'react';
 import type { KV } from './store';
 import { App } from './App';
@@ -30,11 +31,15 @@ export function Root() {
   const [mode, setMode] = useState<Mode | null>(initialMode);
   const choose = (m: Mode | null) => { if (m) kv.setItem(MODE_KEY, m); else kv.removeItem(MODE_KEY); setMode(m); };
   useEffect(() => { if (mode) kv.setItem(MODE_KEY, mode); }, []); // a mode opened by the URL (?mode, ?lab) is remembered too // eslint-disable-line react-hooks/exhaustive-deps
-  if (mode === 'defense') return <App onHome={() => choose(null)} />;
-  if (mode === 'expedition') return <ExpeditionApp onHome={() => choose(null)} />;
-  if (mode === 'enterprise') return <EnterpriseApp onHome={() => choose(null)} />;
-  if (mode === 'guild') return <GuildApp onHome={() => choose(null)} />;
-  if (mode === 'roster') return <RosterApp onHome={() => choose(null)} />;
+  const home = () => choose(null);
+  // Q3 (e): each mode, and the map, inside a boundary: a render crash shows where it went wrong and a way back.
+  const NAME: Record<Mode, string> = { defense: 'Defense', expedition: 'the Hero Expedition', enterprise: 'the District', guild: "the Adventurer's Guild", roster: 'the Blacksmith' };
+  if (mode) return <ModeBoundary key={mode} name={NAME[mode]} onHome={home}>
+    {mode === 'defense' ? <App onHome={home} /> : mode === 'expedition' ? <ExpeditionApp onHome={home} /> : mode === 'enterprise' ? <EnterpriseApp onHome={home} />
+      : mode === 'guild' ? <GuildApp onHome={home} /> : <RosterApp onHome={home} />}
+  </ModeBoundary>;
   // M6: the world map is the navigation (S7's World); each place opens its mode. It reads every mode's save itself.
-  return <World kv={kv} open={{ defense: () => choose('defense'), expedition: () => choose('expedition'), enterprise: () => choose('enterprise'), guild: () => choose('guild'), roster: () => choose('roster') }} />;
+  return <ModeBoundary key="world" name="the town map">
+    <World kv={kv} open={{ defense: () => choose('defense'), expedition: () => choose('expedition'), enterprise: () => choose('enterprise'), guild: () => choose('guild'), roster: () => choose('roster') }} />
+  </ModeBoundary>;
 }

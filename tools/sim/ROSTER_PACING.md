@@ -74,3 +74,41 @@ Blacksmith tier t costs 77 (t=1) … 428 (t=19); training price: first 50.
 | 4 | starter gear | 0/30 | 24/30 | 30/30 |
 | 5 | plain | 0/30 | 0/30 | 10/30 |
 | 5 | starter gear | 0/30 | 5/30 | 24/30 |
+
+## Cross-mode Gold with the shared roster (fh-shift 1d551de89: L-12 grotto base 4, L-13 gear 0.3 a level), 30 seeds
+
+| level | roster package | Defense Gold/h | Expedition Gold/h | Guild endless Gold/h | grotto Gold/h | max ÷ min (no grotto) |
+|---|---|---|---|---|---|---|
+| L5 | plain ports (the guard) | 2349 | 3115 | 2331 | 1020 | **1.34** ok |
+| L5 | recruit: starter gear tier 1 | 2349 | 3121 | 2358 | 1020 | **1.33** ok |
+| L5 | typical: gear tier 5, 1 training cycle(s) | 2349 | 3191 | 2534 | 1020 | **1.36** ok |
+| L5 | heavy: cycle 2, tier 20, rare | 2349 | 3191 | 3068 | 1020 | **1.36** ok |
+| L10 | plain ports (the guard) | 2349 | 3191 | 2877 | 1020 | **1.36** ok |
+| L10 | recruit: starter gear tier 1 | 2349 | 3191 | 2931 | 1020 | **1.36** ok |
+| L10 | typical: gear tier 10, 2 training cycle(s) | 2349 | 3191 | 3276 | 1020 | **1.39** ok |
+| L10 | heavy: cycle 2, tier 20, rare | 2349 | 3191 | 4075 | 1020 | **1.74** OVER |
+
+**Defense threat with roster power** (the plain sim plays Defense at threat 0; a stronger crew can take higher threat, +20% rewards a level):
+
+| package | Defense threat | clears | Gold/h |
+|---|---|---|---|
+| L10 heavy | 0 | 30/30 | 2349 |
+| L10 heavy | 1 | 30/30 | 2579 |
+| L10 heavy | 2 | 30/30 | 2807 |
+| L10 heavy | 3 | 30/30 | 3036 |
+| L10 heavy | 4 | 17/30 | 2797 |
+| L10 typical | 0 | 30/30 | 2349 |
+| L10 typical | 1 | 30/30 | 2579 |
+| L10 typical | 2 | 30/30 | 2807 |
+| L10 typical | 3 | 29/30 | 3004 |
+| L10 typical | 4 | 8/30 | 2473 |
+| L5 typical | 0 | 30/30 | 2349 |
+| L5 typical | 1 | 29/30 | 2555 |
+| L5 typical | 2 | 14/30 | 2347 |
+| L5 typical | 3 | 0/30 | 1930 |
+| L5 typical | 4 | 0/30 | 1483 |
+
+- For a recruit or typical progress (gear tier = level, one training cycle per 5 levels), max ÷ min is 1.33–1.39× at L5 and L10. The 1.5× guard holds.
+- Only heavy investment at L10 (cycle 2, tier 20, rare) passes it: 1.74×, but only against Defense at threat 0. Guild endless is the one mode whose Gold grows with power: the party goes deeper, and gold per floor rises. Defense and Expedition are capped by their content.
+  - With the best threat the crew clears on every seed (threat 3, 3,036 Gold/h), heavy L10 is 4,075 ÷ 3,036 = 1.34×, so it's within 1.5×.
+- Recommendation: no constant change. A player who gets stronger raises Defense threat, which keeps pace. If a test should model that player, it should use the highest threat the crew clears at least 90% of the time. Watch endless depth Gold if more power sources land.

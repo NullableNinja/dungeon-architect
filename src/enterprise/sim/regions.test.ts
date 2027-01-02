@@ -39,6 +39,18 @@ describe('M7 regions: pacing on each DA-054 path (active player, restart when th
       expect(a![1]).toBeGreaterThanOrEqual(3.5); expect(a![1]).toBeLessThanOrEqual(5.5);
     });
   }
+  it('margins (report): the closest any run comes to each limit, so a change that gets near one shows before it fails', () => {
+    const lines: string[] = [];
+    for (const [path, loops] of Object.entries(paths)) {
+      const m = loops.map(l => (l.paysAt ?? Infinity) / 60);
+      const floor = Math.min(...m.map(x => x - 20));
+      const cap8 = Math.min(...m.slice(0, 8).map(x => 90 - x)), cap16 = Math.min(...m.slice(8).map(x => 35 - x));
+      const slack = Math.min(...m.slice(1, 8).map((x, i) => 1.1 * m[i]! - x));
+      lines.push(`${path}: to the 20-min floor ${floor.toFixed(0)} min; to the 35-min cap (runs 9–16) ${cap16.toFixed(0)} min; to the 90-min cap ${cap8.toFixed(0)} min; to the 10% slack (runs 2–8) ${slack.toFixed(1)} min`);
+      expect(Math.min(floor, cap16, cap8, slack), path).toBeGreaterThanOrEqual(0);
+    }
+    console.log(`M7 pacing margins (offerScale ${ENTERPRISE.offerScale}):\n  ${lines.join('\n  ')}`);
+  });
   it('DA-054 (docs/103 L-16): absorb leads, and the brand\'s lasting share passes it 1.5–4 h after the first deed', () => {
     // In a prestige loop, lifetime Revenue follows whoever restarts sooner, so the two paths are compared by the bonus each
     // choice has paid, in percentage-point-hours: absorb a% over its boosted runs, brand b% for every hour since signing.
