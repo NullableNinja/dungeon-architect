@@ -17693,3 +17693,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's single-commit request. `src/world/ui/**` only, plus this entry and the work log. With -126 (visits, the Gate line), the map now writes only da:world:1. No write can put back a stale copy (the page listener writes while a mode is open).
 - Gates: tsc 0; vitest 432 files, 5204 passed, 0 failed; `npm run build:shift` OK; the built /shift/ opens on the map. [Work log](worklogs/claude/20270102-claude-v1-town-129.md).
 
+
+<!-- change: 20270102-claude-fh-k1-033 -->
+### 20270102-claude-fh-k1-033 — Newer-build saves: the shell's one store behind H1's guardedKV; a mode on a newer save (or newer shared roster) opens read-only with NEWER_SAVE_MESSAGE
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's ruling over H1's src/saves/guard.ts. `src/shift/ui/kv.ts` replaces each mode's own localStorage; Root maps modes to the saves they write and opens a read-only screen with Town; new `newer.shift.mjs`; resume.shift's newer-save case follows the ruling. e2e 116/116. [Work log](worklogs/claude/20270102-claude-fh-k1-033.md).
+

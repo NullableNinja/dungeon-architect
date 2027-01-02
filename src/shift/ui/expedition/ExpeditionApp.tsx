@@ -7,6 +7,7 @@
  * engine: a fork day shows both roads with S2's A/B tags on the road, one free reroll per trip,
  * the profile's gift pool, boss gear in the report, and Auto through the engine's autoStep (it stops at road events).
  */
+import { kv } from '../kv';
 import { ModeIntroOnce } from '../../../intro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ExpeditionProfile } from '../../../expedition/engine/save';
@@ -31,7 +32,7 @@ import { profilePool } from '../../../expedition/engine/save';
 import { GIFTS } from '../../../expedition/engine/gifts';
 import './expedition.css';
 
-const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+// The shell's one store: localStorage behind H1's newer-save guard (./kv).
 const POLICY_KEY = 'da:expedition:policy:1'; // the player's Auto policy choice (off by default)
 /** The longest a day waits for the road's die and hop, and a routine fight for its road skirmish (ms at 1×). */
 const WALK_SAFETY_MS = 8000, SKIRMISH_SAFETY_MS = 9000;
