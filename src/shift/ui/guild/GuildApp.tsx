@@ -1,0 +1,130 @@
+/**
+ * K1, M4 Guild shell (the lead): the Adventurer's Guild in the isolated shift app, over H1's engine through its view
+ * bridge (src/guild/views.ts), with S2's views and S5's battle.
+ * - Home (the party is at the Guild): S2's PartyFormation (a draft until all four places are filled), TacticsRules for
+ *   one member at a time, the destinations and S2's DispatchCard with the odds and the repeat policy.
+ * - Away: where the party is, the next floor and when it is fought, the expected return (a regional `once`), Recall,
+ *   and "Watch a floor" (S5's GuildBattle playing the fight the engine will play; watching changes nothing).
+ * - Return: S2's ReturnBeat, once per sortie that came home (also after time away), then home again.
+ * The clock settles every second (floors are fought as their time comes, the same rule away); saves on every action,
+ * every two seconds and when the page hides; a save that can't be read opens a fresh Guild with a note; one live line.
+ */
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { GuildState } from '../../../guild/engine/types';
+import { adventurersOf, destinationsOf, fromRule, guildReturn, oddsOf, partyOf, presetView, rulesOf, withFormation } from '../../../guild/views';
+import { DispatchCard, destinationLabel } from '../../../guild/ui/DispatchCard';
+import { PartyFormation } from '../../../guild/ui/PartyFormation';
+import { ReturnBeat } from '../../../guild/ui/ReturnBeat';
+import { TacticsRules } from '../../../guild/ui/TacticsRules';
+import { GuildBattle } from '../../../guild/ui/battle';
+
+/** The watched floor re-renders only when its fight changes: GuildBattle rebuilds its battle (withRuleTags) on every
+ *  render, and the stage restarts on a new battle, so the Guild's one-second clock must not reach it. */
+const WatchedFloor = memo(GuildBattle);
+import { CLASS_NAME } from '../../../guild/ui/stub';
+import type { Party, RepeatPolicy } from '../../../guild/ui/types';
+import type { PresetId } from '../../../guild/engine/types';
+import type { KV } from '../store';
+import { GUILD_SAVE_MS, GUILD_TICK_MS, beatDue, beatSeen, expectedBack, nextFloor, openGuild, recallParty, saveGuild, send, tickGuild, watchFloor, withPlan } from './store';
+import './guild-shell.css';
+
+const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+const now = () => Date.now();
+const clock = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); const m = Math.floor(s / 60); return m ? `${m} min ${s % 60} s` : `${s} s`; };
+const full = (p: Party) => [...p.front, ...p.back].every(Boolean);
+
+export function GuildApp({ onHome }: { onHome: () => void }) {
+  const [opened] = useState(() => openGuild(kv, now()));
+  const [g, setG] = useState<GuildState>(opened.state);
+  const [note, setNote] = useState(!!opened.failed);
+  const [said, setSaid] = useState('');
+  const [draft, setDraft] = useState<Party>(() => partyOf(opened.state));
+  const [who, setWho] = useState<string | null>(null);
+  const [destId, setDestId] = useState<string | null>(null);
+  const [repeat, setRepeat] = useState<RepeatPolicy>('once');
+  const [watching, setWatching] = useState(false);
+  const [beat, setBeat] = useState(() => beatDue(kv, opened.state));
+  const latest = useRef(g); latest.current = g;
+  const lastSave = useRef(0);
+  const save = useCallback((s: GuildState) => { saveGuild(kv, s); lastSave.current = now(); }, []);
+  useEffect(() => { save(opened.state); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const commit = useCallback((next: GuildState, line?: string) => {
+    const wasAway = !!latest.current.sortie;
+    latest.current = next; setG(next); save(next);
+    if (line) setSaid(line);
+    if (wasAway && !next.sortie && next.lastReport) { setBeat(true); setWatching(false); setSaid(next.lastReport.text || 'The party is back.'); }
+  }, [save]);
+
+  // The clock: settle every second (floors fought as their time comes); save every two seconds and when hidden.
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const next = tickGuild(latest.current, now());
+      if (next !== latest.current) commit(next);
+      else if (now() - lastSave.current >= GUILD_SAVE_MS) save(latest.current);
+    }, GUILD_TICK_MS);
+    const hide = () => { if (document.visibilityState === 'hidden') save(tickGuild(latest.current, now())); else commit(tickGuild(latest.current, now())); };
+    const leave = () => save(tickGuild(latest.current, now()));
+    document.addEventListener('visibilitychange', hide); window.addEventListener('pagehide', leave);
+    return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', hide); window.removeEventListener('pagehide', leave); };
+  }, [commit, save]);
+
+  const roster = useMemo(() => adventurersOf(g), [g]);
+  const dests = useMemo(() => destinationsOf(g), [g]);
+  const dest = dests.find(d => d.id === destId) ?? dests[0]!;
+  const odds = useMemo(() => (full(draft) ? oddsOf(g, draft, dest) : { clearPct: 0, risk: 'high' as const, returnMin: 0 }), [g, draft, dest]);
+  const nameOf = (id: string) => { const a = roster.find(r => r.id === id); return a ? `${CLASS_NAME[a.classId] ?? a.classId} · ${a.title}` : id; };
+  const member = who ? g.roster.find(a => a.id === who) : null;
+
+  const onFormation = (p: Party) => { setDraft(p); if (full(p)) commit(withFormation(latest.current, p)); };
+  const dispatchNow = () => {
+    if (!full(draft)) { setSaid('Fill all four places in the formation first.'); return; }
+    const next = send(withFormation(latest.current, draft), dest, repeat, now());
+    if (next.sortie) { setNote(false); commit(next, `The party set out for ${destinationLabel(dest)}.`); } else setSaid('The party could not set out.');
+  };
+  const back = () => { beatSeen(kv, latest.current); setBeat(false); setDraft(partyOf(latest.current)); };
+  const fight = useMemo(() => (watching ? watchFloor(g) : null), [watching, g.sortie?.floor, g.sortie?.runs]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Stable across the clock's re-renders (every second), so the watched stage is never reset mid-fight.
+  const stopWatching = useCallback(() => setWatching(false), []);
+  const next = nextFloor(g), eta = expectedBack(g), r0 = guildReturn(g);
+  // S2's beat reads a recalled party as "done" (H1's bridge now says `recalled`).
+  const report = r0 ? { ...r0, stop: r0.stop === 'recalled' ? 'done' as const : r0.stop } : null;
+
+  return <main className="sh-app gd-app" data-mode="guild" data-guild={g.sortie ? 'away' : beat ? 'back' : 'home'} data-seq={g.seq}>
+    <header className="sh-top"><b>Adventurer's Guild</b><span>{g.gold} Gold</span>
+      <button type="button" className="sh-link" data-modes onClick={() => { save(tickGuild(latest.current, now())); onHome(); }}>Town</button></header>
+    {note && <p className="sh-line sh-note" role="status" data-resume-note>Couldn't read your last Guild, so this one starts fresh.</p>}
+
+    {beat && report && <ReturnBeat report={report} destination={dests.find(d => d.id === report.destination)} roster={roster}
+      onAgain={() => { back(); const d = dests.find(x => x.id === report.destination); if (d) setDestId(d.id); }} onDone={back} />}
+
+    {!beat && g.sortie && next && <section className="gd-away" aria-labelledby="gd-away-h" data-away>
+      <h2 id="gd-away-h">The party is away</h2>
+      <p className="sh-line">{next.route === 'endless' ? 'Endless descent' : destinationLabel(dests.find(d => d.id === next.route) ?? dest)} · floor {next.floor}{next.boss ? ' (boss)' : ''} · deepest {g.sortie.deepest}</p>
+      <p className="sh-line" data-next-floor>Next floor in {clock(next.at - now())}{eta ? ` · back in about ${clock(eta - now())}` : ' · back when the run ends'}</p>
+      <div className="gd-away-actions">
+        <button type="button" className="sh-primary" data-watch onClick={() => setWatching(true)} disabled={watching}>Watch a floor</button>
+        <button type="button" className="sh-toggle" data-recall onClick={() => commit(recallParty(latest.current, now()))}>Recall the party</button>
+      </div>
+      {watching && fight && <div className="gd-watch" data-watching>
+        <WatchedFloor battle={fight.battle} floor={next.floor} route={next.route === 'endless' ? 'Endless descent' : 'Regional route'} boss={next.boss} onDone={stopWatching} />
+      </div>}
+    </section>}
+
+    {!beat && !g.sortie && <>
+      <section className="gd-block" aria-labelledby="gd-party-h"><h2 id="gd-party-h">Party</h2>
+        <PartyFormation roster={roster} party={draft} onChange={onFormation} />
+        <div className="gd-who" role="group" aria-label="Tactics for">{[...draft.front, ...draft.back].filter((x): x is string => !!x).map(id =>
+          <button key={id} type="button" className={`sh-toggle${who === id ? ' is-on' : ''}`} aria-pressed={who === id} data-tactics-for={id} onClick={() => setWho(w => (w === id ? null : id))}>{nameOf(id)}</button>)}</div>
+        {member && <TacticsRules who={nameOf(member.id)} preset={member.plan.preset}
+          rules={member.plan.rules ? member.plan.rules.map((r, i) => fromRule(r, `${member.id}-${i}`)) : presetView(member.plan.preset, member.role)}
+          onChange={(rules, preset) => commit(preset && !rules.length ? withPlan(latest.current, member.id, preset as PresetId) : withPlan(latest.current, member.id, (preset ?? member.plan.preset) as PresetId, rulesOf(rules)), 'Tactics saved.')} />}
+      </section>
+      <section className="gd-block" aria-labelledby="gd-dest-h"><h2 id="gd-dest-h">Where to</h2>
+        <div className="gd-dests" role="group" aria-label="Destination">{dests.map(d => <button key={d.id} type="button" className={`sh-toggle${d.id === dest.id ? ' is-on' : ''}`} aria-pressed={d.id === dest.id} data-dest={d.id} onClick={() => setDestId(d.id)}>{destinationLabel(d)}</button>)}</div>
+        <DispatchCard destination={dest} party={draft} roster={roster} odds={odds} repeat={repeat} onRepeat={setRepeat} onDispatch={dispatchNow} />
+      </section>
+    </>}
+    <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>
+  </main>;
+}

@@ -1,0 +1,5 @@
+/* K1, M5 roster host: the shell's blocks around S5's roster screens (their styles are theirs). */
+.rs-block { display: grid; gap: 10px; }
+.rs-block h2 { margin: 0; font-size: 18px; }
+.rs-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.rs-tabs .sh-toggle { padding: 0 14px; font-size: 15px; }
