@@ -11,43 +11,14 @@ import { pickAppearance } from '../v04/engine/appearances';
 import { CLASSES } from '../v04/engine/data';
 import type { ClassId } from '../v04/engine/types';
 import { ENDLESS, GUILD, PRESETS, ROUTES } from './engine/content';
-import { dispatch, endlessStarts, settle, setParty } from './engine/guild';
+import { dispatch, endlessOpen, endlessStarts, settle, setParty } from './engine/guild';
 import { scan, type TacticsContext, type Unit } from './engine/tactics';
-import type { ActionId, Condition, GuildState, PresetId, Role, Rule, TargetRule } from './engine/types';
+import type { GuildState, PresetId, Role, Rule } from './engine/types';
+import { ACTIONS, fromRule, toRule } from './vocab';
+export { fromRule, toRule } from './vocab';
 import { guildCombatPort, heroMaxHp, heroStats } from './combat';
 import type { Adventurer, Destination, Odds, Party, SampleFight, TacticRule } from './ui/types';
 
-// ---------------------------------------------------------------- the vocabulary
-const CONDITIONS: Record<string, Condition> = {
-  always: { t: 'always' }, ally_down: { t: 'allyDown' }, ally_low: { t: 'allyHpBelow', pct: 30 }, allies_hurt: { t: 'alliesBelow', count: 2, pct: 60 },
-  ally_ink: { t: 'allyHasStatus', status: 'ink_blot' }, boss: { t: 'bossPresent' }, foe_healer: { t: 'enemyRole', role: 'healer' },
-  foe_weak: { t: 'enemyHpBelow', pct: 25 }, self_low: { t: 'selfHpBelow', pct: 30 },
-};
-const TARGETS: Record<string, TargetRule> = {
-  self: 'self', ally_low: 'lowestAlly', ally_down: 'downAlly', ally_ink: 'statusAlly', party: 'party', foe_weak: 'weakestEnemy',
-  foe_healer: 'healerEnemy', foe_boss: 'boss', foe_any: 'frontEnemy', foes: 'allEnemies',
-};
-const ACTIONS: Record<string, ActionId> = {
-  attack: 'attack', heal: 'greater_heal', group_heal: 'group_heal', revive: 'revive', cleanse: 'cleanse', bless: 'blessing',
-  strike: 'strike', guard: 'guard', ultimate: 'ultimate', execute: 'execute',
-};
-const invert = <T extends string>(m: Record<string, T>) => Object.fromEntries(Object.entries(m).map(([k, v]) => [v, k])) as Record<T, string>;
-const ACTION_ID = invert(ACTIONS), TARGET_ID = invert(TARGETS);
-const conditionId = (c: Condition): string | undefined => {
-  if (c.t === 'bossPresent') return 'boss'; // "and the party isn't blessed" reads as the boss chip
-  return Object.entries(CONDITIONS).find(([, v]) => JSON.stringify(v) === JSON.stringify(c))?.[0];
-};
-
-/** A view rule as an engine rule, or null when any id is unknown (it is skipped). */
-export function toRule(v: TacticRule): Rule | null {
-  const when = CONDITIONS[v.condition], target = TARGETS[v.target], action = ACTIONS[v.action];
-  if (!when || !target || !action) return null;
-  return { when, target, action, ...(v.enabled ? {} : { off: true }) };
-}
-/** An engine rule as a view rule. */
-export function fromRule(r: Rule, id: string): TacticRule {
-  return { id, condition: conditionId(r.when) ?? 'always', target: TARGET_ID[r.target] ?? 'foe_any', action: ACTION_ID[r.action] ?? 'attack', enabled: !r.off };
-}
 /** A preset's rules for a role, in the views' shape (ids stable per preset, role and row). */
 export const presetView = (preset: PresetId, role: Role): TacticRule[] => PRESETS[preset].rules[role].map((r, i) => fromRule(r, `${preset}-${role}-${i}`));
 /** View rules as the engine's (unknown rows dropped). */
@@ -111,14 +82,15 @@ const minutesPerFloor = GUILD.floorMs / 60_000;
 const powerOf = (classId: string, level: number) => { const s = heroStats(classId, level); return Math.round(s.hp / 2 + s.atk * 4 + s.mag * 4); };
 const STARTERS = ['knight', 'rogue', 'mage', 'cleric'];
 const recommended = (level: number) => STARTERS.reduce((t, c) => t + powerOf(c, level), 0);
-/** The grotto and the endless block from the latest checkpoint. */
+/** The grotto, and the endless block from the latest checkpoint once it is open (L-04). */
 export function destinationsOf(g: GuildState): Destination[] {
   const start = Math.max(...endlessStarts(g)), r = ROUTES.mushroom_grotto!;
-  return [
+  const all: Destination[] = [
     { id: r.id, kind: 'regional', kit: 'sewer', floors: [1, r.floors], power: recommended(2), minutesPerFloor, drops: [r.material, 'Gold'] },
     { id: 'endless', kind: 'endless', kit: 'crypt', floors: [start, start + ENDLESS.bossEvery - 1], power: recommended(1 + 2 * Math.floor(start / 10)), minutesPerFloor,
       drops: [`First-clear prize at floor ${start + ENDLESS.bossEvery - 1}`, 'Gold'] },
   ];
+  return endlessOpen(g) ? all : all.slice(0, 1); // L-04: the endless descent opens after the first grotto clear
 }
 
 export const ODDS_SEEDS = 8;
@@ -151,7 +123,7 @@ export function oddsOf(g: GuildState, p: Party, d: Destination): Odds {
 /** S2's return beat, from the last report (null before the first return). */
 export interface GuildReturn {
   destination: string; floorsCleared: number; deepest?: number; timeAwayMin: number;
-  stop: 'done' | 'target' | 'knockout' | 'wipe' | 'two_wipes'; loot: { id: string; name: string; count: number }[]; gold: number; xp: number;
+  stop: 'done' | 'target' | 'knockout' | 'wipe' | 'two_wipes' | 'recalled'; loot: { id: string; name: string; count: number }[]; gold: number; xp: number;
   levelUps: { id: string; from: number; to: number }[]; note?: string;
 }
 export function guildReturn(g: GuildState): GuildReturn | null {
@@ -159,7 +131,7 @@ export function guildReturn(g: GuildState): GuildReturn | null {
   if (!r) return null;
   return {
     destination: r.route.kind === 'regional' ? r.route.id : 'endless', floorsCleared: r.floorsCleared, deepest: r.deepest, timeAwayMin: r.awayMs / 60_000,
-    stop: r.stop === 'recalled' ? 'done' : r.stop, loot: Object.entries(r.loot.materials).map(([id, count]) => ({ id, name: id, count })),
+    stop: r.stop, loot: Object.entries(r.loot.materials).map(([id, count]) => ({ id, name: id, count })),
     gold: r.loot.gold, xp: r.xp, levelUps: r.levelUps, ...(r.note ? { note: r.note } : {}),
   };
 }

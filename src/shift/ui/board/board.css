@@ -88,4 +88,4 @@
 @keyframes sb-flip { 0% { transform: perspective(300px) rotateY(0); } 50% { transform: perspective(300px) rotateY(90deg); } 100% { transform: perspective(300px) rotateY(0); } }
 .sb-lapnote { left: 8px; right: 8px; top: 6px; translate: none; max-width: none; padding: 6px 12px; white-space: normal; text-align: center; font-size: 13px; } /* Q3: a slim strip at the top edge, not over the board's middle */
 @media (prefers-reduced-motion: reduce) { .sb-here, .sb-tile.is-flipped { animation: none; } }
-.sb-hp-at { position: absolute; width: 48px; translate: -50% 0; box-shadow: 0 0 0 1.5px #f5ecd9; } /* a crew member's bar under their own feet (Q3) */
+.sb-hp-at { position: absolute; width: 34px; translate: -50% 0; box-shadow: 0 0 0 1.5px #f5ecd9; } /* one bar per crew member, in a spaced row under the tile (Q3) */

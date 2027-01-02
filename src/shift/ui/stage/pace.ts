@@ -4,7 +4,8 @@
  * - `stageDelay`: the gap between beats at 1×, 2× and 4×.
  * - `paceBeats`: keep the opening (the first two rounds, at most HEAD_BEATS beats) as it is, then merge the rest into
  *   summary beats so the whole fight plays in about `capMs` at 1×. A summary beat holds every event of its run (HP, KOs
- *   and the strongest flash still show); the basic attacks are merged first, and the rest only when they alone overrun.
+ *   and the strongest flash still show); the basic attacks are merged first, then everything but the key beats (a Guild
+ *   rule's ability, an ultimate, the rescue), and only if those alone overrun, everything.
  * - `foregoneAt`: the first beat from which one side cannot come back (the stage offers Finish from there).
  */
 import type { StageBattle, StageEvent } from './types';
@@ -16,17 +17,23 @@ export interface PacedBeat { events: StageEvent[]; summary?: number }
 const BASE_BEAT_MS = 950;
 /** Gap between beats: 950 ms at 1×, 475 at 2×, 238 at 4× (an effect stays up its own 650 ms either way). */
 export const stageDelay = (speed: number) => Math.max(200, Math.round(BASE_BEAT_MS / Math.max(1, speed)));
-/** The invasion's length at 1×, about 12 s (the lead). */
+/** A stage fight's length at 1×, about 12 s (the lead: Defense invasions, then Expedition fights). */
 export const INVASION_CAP_MS = 12_000;
 /** The opening kept beat for beat: the first two rounds, but never more than this many beats. */
 export const HEAD_BEATS = 5;
 
 const actionOf = (b: PacedBeat) => b.events.find(e => e.kind === 'action');
-/** A plain exchange: an action with no skill, mutation, gift, ultimate, rule and no knockout. */
+/** A plain exchange: an action with no skill or ability, no mutation, gift or ultimate and no knockout. */
 export function isBasicBeat(b: PacedBeat): boolean {
   const a = actionOf(b);
-  if (!a || a.special || (a.rule && a.rule.index > 0)) return false;
+  if (!a || a.special) return false; // a Guild basic attack chosen by a rule is still a plain exchange
   return !b.events.some(e => e.kind === 'ko' || e.kind === 'end' || e.kind === 'start' || e.special || e.mutation || e.gift || e.ultimate);
+}
+/** A beat that explains itself: a tactics rule that fired (Guild), a job ultimate or the rescue. */
+export function isKeyBeat(b: PacedBeat): boolean {
+  if (b.summary) return false;
+  const a = actionOf(b);
+  return (!!a?.rule && a.rule.index > 0 && !!a.special) || b.events.some(e => !!e.ultimate || e.special === 'ultimate' || e.gift?.id === 'rescue');
 }
 const merge = (run: PacedBeat[]): PacedBeat => run.length === 1 ? run[0]!
   : { events: run.flatMap(b => b.events), summary: run.reduce((n, b) => n + (b.summary ?? (actionOf(b) ? 1 : 0)), 0) };
@@ -42,8 +49,12 @@ export function paceBeats(beats: PacedBeat[], units: number, capMs: number, firs
   const budget = Math.max(HEAD_BEATS + 2, Math.floor((capMs - firstMs) / BASE_BEAT_MS));
   if (beats.length <= budget) return beats;
   // The opening: through the end of the second round (2 × fighters actions), capped at HEAD_BEATS beats.
+  // Key beats (a rule's ability, an ultimate, the rescue) and the stretches between them come first: the opening shrinks
+  // (to one beat at least) when they need its room.
+  const keys = beats.filter(isKeyBeat).length;
+  const headMax = Math.max(1, Math.min(HEAD_BEATS, budget - (2 * keys + 1)));
   let head = 0, acts = 0;
-  while (head < beats.length && head < HEAD_BEATS && acts < 2 * units) { if (actionOf(beats[head]!)) acts++; head++; }
+  while (head < beats.length && head < headMax && acts < 2 * units) { if (actionOf(beats[head]!)) acts++; head++; }
   const tail = beats.slice(head), room = budget - head;
   // 1) Merge each run of plain exchanges into one beat.
   const stepOne: PacedBeat[] = [];
@@ -52,8 +63,19 @@ export function paceBeats(beats: PacedBeat[], units: number, capMs: number, firs
     let j = i; while (j < tail.length && isBasicBeat(tail[j]!)) j++;
     stepOne.push(merge(tail.slice(i, j))); i = j;
   }
-  // 2) Still over: merge the rest into `room` even runs (the flash picks the strongest rule in each).
-  const paced = stepOne.length <= room ? stepOne : split(stepOne, room);
+  // 2) Still over: keep the beats a player reads a reason from (a Guild rule that fired, an ultimate, the rescue) whole and
+  //    merge each stretch between them; 3) if even that overruns, merge everything into `room` even runs (the flash
+  //    picks the strongest rule in each).
+  let paced = stepOne;
+  if (paced.length > room) {
+    const kept: PacedBeat[] = [];
+    for (let i = 0; i < stepOne.length;) {
+      if (isKeyBeat(stepOne[i]!)) { kept.push(stepOne[i]!); i++; continue; }
+      let j = i; while (j < stepOne.length && !isKeyBeat(stepOne[j]!)) j++;
+      kept.push(merge(stepOne.slice(i, j))); i = j;
+    }
+    paced = kept.length <= room ? kept : split(stepOne, room);
+  }
   return [...beats.slice(0, head), ...paced];
 }
 

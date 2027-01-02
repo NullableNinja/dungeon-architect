@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLLOWS } from '../../engine/boards';
 import { choose, newShift, roll, tileAt } from '../../engine/shift';
 import type { ShiftState } from '../../engine/types';
-import { Board, gatePlateSpot, partyFeet } from './Board';
+import { Board, HP_BAR, gatePlateSpot, hpRow, lapNoteHeight, partyFeet } from './Board';
 import { TILE, fitCamera, followCamera, toScreen, worldOf } from './layout';
 import { beatsFor, playOf } from './Skirmish';
 import { setMotionChoice } from '../../../v04/ui/system/feel';
@@ -133,8 +133,12 @@ describe('Q3 layout findings', () => {
     expect(at.x + 118 < box.l || at.x - 118 > box.r || at.y + 66 < box.t || at.y > box.b).toBe(true);
     expect(gatePlateSpot({ x: 180, y: 100 }, half, 66, { x: 60, y: 300 }, zoom, view)).toEqual({ x: 180, y: 136 }); // room under the gate: under it
   });
-  it('each crew member\'s HP bar sits under their own puppet in a raid (not stacked under the commander)', () => {
-    const s = fresh(), feet = partyFeet(s.crew);
+  it('the raid\'s crew HP bars: one per standing member, in a spaced row under the tile, never touching', () => {
+    const s = fresh(), row = hpRow(s.crew);
+    expect(row.map(r => r!.y)).toEqual([row[0]!.y, row[0]!.y, row[0]!.y]);
+    for (let i = 1; i < row.length; i++) expect(row[i]!.x - row[i - 1]!.x).toBeGreaterThan(HP_BAR);
+    expect(hpRow([s.crew[0]!, { ...s.crew[1]!, down: true }, s.crew[2]!])[1]).toBeNull();
+    const feet = partyFeet(s.crew);
     expect(feet).toHaveLength(3);
     expect(new Set(feet.map(f => `${f!.x},${f!.y}`)).size).toBe(3);
     expect(partyFeet([{ ...s.crew[0]! }, { ...s.crew[1]!, down: true }, s.crew[2]!])[1]).toBeNull();
@@ -144,6 +148,21 @@ describe('Q3 layout findings', () => {
     const bars = [...host.querySelectorAll<HTMLElement>('[data-crew-hp]')];
     expect(bars).toHaveLength(3);
     expect(new Set(bars.map(b => `${b.style.left},${b.style.top}`)).size).toBe(3);
+  });
+});
+
+describe('the lap-change line never covers the party (Q3 rerun, 360: a top-row raid during the beat)', () => {
+  const beatState = (): ShiftState => { const s = fresh(); return { ...s, lap: 1, tiles: { a1: 'raid', b1: 'treasure' }, log: [...s.log, 'Invasion repelled'], seq: s.seq + 7 }; };
+  it('shows while the crew stands still, and the camera keeps its measured height free', () => {
+    draw(beatState());
+    expect(q('[data-lap-beat]')).not.toBeNull();
+    expect(lapNoteHeight('Lap 2: Spores spread onto the upper path · A cache washes up on the lower path', 360)).toBeGreaterThanOrEqual(12 + 2 * 17);
+  });
+  it('goes during a raid on the board', () => {
+    const s = beatState();
+    draw(s);
+    draw({ ...s, seq: s.seq + 1, phase: { t: 'battle', kind: 'raid', at: 'a1', enemies: [{ kind: 'knight' }], seed: 'r' } } as unknown as ShiftState);
+    expect(q('[data-lap-beat]')).toBeNull();
   });
 });
 

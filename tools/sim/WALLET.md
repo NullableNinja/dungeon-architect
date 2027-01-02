@@ -84,3 +84,63 @@ Expedition Gold/h at L5 by trip length: 15 min 4155, 20 min 3116, 25 min 2493, 3
 L1: 1862 Gold/h on average (1032–2670 by mode); L3: 2417 Gold/h on average (1351–3956 by mode); L5: 2499 Gold/h on average (1360–4155 by mode); L8: 2581 Gold/h on average (1360–4258 by mode); L10: 2640 Gold/h on average (1360–4258 by mode).
 
 (3 s)
+
+## Rerun on fh-shift fad0b172c (endless 8 + 3f, L-08 and the roster prices are in the engines)
+
+- Gold/h without the grotto is within 1.5× at every level (the guard, tests/crossMode-balance.test.ts, is green on fh-shift at L5, 1.36×).
+- Hero XP for Expedition (4 shared XP per mastery point in src/roster) is about 3.3× the other modes: 1 per point is recommended to the lead.
+- L-10 training as built (0.2 × a level value per +1% upgrade) costs 13.1k for cycle 1 and 51.9k for cycle 2, per faction: re-rule pending with the lead.
+
+### Gold per hour by mode (30 seeds; Defense and Expedition at 15 min a run; Guild per game hour of dispatch, first-clear prizes excluded; the engines' own values)
+
+| mode | L1 | L3 | L5 | L8 | L10 |
+|---|---|---|---|---|---|
+| Defense | 1976 | 2329 | 2349 | 2349 | 2349 |
+| Expedition | 2005 | 2965 | 3115 | 3191 | 3191 |
+| Guild grotto | 807 | 1019 | 1020 | 1020 | 1020 |
+| Guild endless | 1911 | 2231 | 2331 | 2580 | 2877 |
+| **max ÷ min** | **2.48** | **2.91** | **3.05** | **3.13** | **3.13** |
+| **max ÷ min without the grotto** (the guard's view) | **1.05** | **1.33** | **1.34** | **1.36** | **1.36** |
+
+### Hero XP per hour per member (shared curve 10·n(n−1)/2)
+
+| mode | L1 | L3 | L5 | L8 | L10 | hours L1→L10 at the L5 rate |
+|---|---|---|---|---|---|---|
+| Defense | 118 | 135 | 136 | 136 | 136 | 3.3 |
+| Expedition | – | – | – | – | – | – |
+| Guild grotto | 108 | 120 | 120 | 120 | 120 | 3.8 |
+| Guild endless | 113 | 114 | 114 | 115 | 116 | 3.9 |
+
+### Sink solve (per hero, per level step)
+
+Mean Gold per XP across the modes that pay hero XP: L1 13.7, L3 15.1, L5 15.4, L8 16, L10 16.9. The level value is that × the step's XP.
+
+Blacksmith: 3 pieces a hero, one tier a level, the level-5 step's upgrades at 50% of its level value, gives **smithBase ≈ 64** (tier t costs 64 × 1.15^t).
+
+| level step | XP | level value (Gold) | training at 20% | gear (3 pieces, tier = level) | gear ÷ level value |
+|---|---|---|---|---|---|
+| 1→2 | 10 | 137 | 27 | 220 | 1.6 |
+| 2→3 | 20 | 288 | 58 | 253 | 0.88 |
+| 3→4 | 30 | 452 | 90 | 290 | 0.64 |
+| 5→6 | 50 | 768 | 154 | 384 | 0.5 |
+| 8→9 | 80 | 1284 | 257 | 584 | 0.45 |
+| 10→11 | 100 | 1687 | 337 | 773 | 0.46 |
+| 15→16 | 150 | 2056 | 411 | 1554 | 0.76 |
+| 20→21 | 200 | 2742 | 548 | 3125 | 1.14 |
+| 30→31 | 300 | 4112 | 822 | 12644 | 3.07 |
+
+| growth per tier | base | gear ÷ value 1→2 | gear ÷ value 3→4 | gear ÷ value 5→6 | gear ÷ value 8→9 | gear ÷ value 10→11 | gear ÷ value 15→16 | gear ÷ value 20→21 | gear ÷ value 25→26 | gear ÷ value 30→31 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1.15 | 64 | 1.6 | 0.64 | 0.5 | 0.45 | 0.46 | 0.76 | 1.14 | 1.83 | 3.07 |
+| 1.12 | 73 | 1.78 | 0.68 | 0.5 | 0.42 | 0.4 | 0.58 | 0.77 | 1.08 | 1.59 |
+| 1.1 | 79 | 1.91 | 0.7 | 0.5 | 0.4 | 0.37 | 0.48 | 0.59 | 0.75 | 1.01 |
+| 1.08 | 87 | 2.06 | 0.73 | 0.5 | 0.38 | 0.33 | 0.4 | 0.44 | 0.52 | 0.64 |
+| 1.06 | 96 | 2.22 | 0.76 | 0.5 | 0.36 | 0.3 | 0.33 | 0.34 | 0.36 | 0.4 |
+
+Expedition Gold/h at L5 by trip length: 15 min 3115, 20 min 2336, 25 min 1869, 30 min 1557.
+
+### Break-even sink rate (Gold per hour the sinks may take so the wallet neither piles up nor starves)
+
+L1: 1675 Gold/h on average (807–2005 by mode); L3: 2136 Gold/h on average (1019–2965 by mode); L5: 2203 Gold/h on average (1020–3115 by mode); L8: 2285 Gold/h on average (1020–3191 by mode); L10: 2359 Gold/h on average (1020–3191 by mode).
+
+(5 s)

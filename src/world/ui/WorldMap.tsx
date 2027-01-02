@@ -1,0 +1,95 @@
+/**
+ * S7, M6 groundwork (DA-055): the world map, the game's hub. A portrait map that scrolls up and down (no pinch, no pan
+ * sideways) with one place per mode. Each place is a button that opens its mode and shows its live state; a place whose
+ * mode the host has not mounted yet says so and opens nothing. No GO button, no "recommended" mark, no countdown: the
+ * player picks (DA-055), and the map keeps its scroll position for the session, so coming back lands where they left.
+ *
+ * Art: the production Town facades (v05 town set, through artFiles) and the Town's sky and skyline. Placeholder-first:
+ * positions and the ground are plain CSS until A1's world art exists (docs/104).
+ */
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { v05File } from '../../v04/ui/artFiles';
+import { ART_LIBRARY } from '../../v04/engine/artLibrary';
+import { PLACES, readPlaces, placeMeta, type PlaceState, type WorldMode } from './places';
+import type { KV } from '../../shift/ui/store';
+import './world.css';
+
+const town = (stem: string): string | undefined => v05File('town', stem);
+
+/** Every image the map can show, for the shift build's art list (K1's shiftArt.test.tsx). */
+export function worldArtUrls(): string[] {
+  const stems = ['sky-base', 'skyline-far-base', 'skyline-mid-base', 'skyline-near-base', 'fog-base', 'lamp-base',
+    ...PLACES.flatMap(p => [`${p.art}-base`, `${p.art}-lit`, ...(p.prop ? [`${p.prop}-base`] : [])])];
+  return stems.map(town).filter((u): u is string => !!u);
+}
+
+type Box = { x: number; y: number; w: number; h: number };
+/** A box on a facade's canvas as percentages, so the lit windows stay registered as the facade scales (as the Town does). */
+const box = (p: { w: number; h: number }, b: Box): React.CSSProperties => ({ left: `${(b.x / p.w) * 100}%`, top: `${(b.y / p.h) * 100}%`, width: `${(b.w / p.w) * 100}%`, height: `${(b.h / p.h) * 100}%` });
+
+let keptScroll = 0; // the session's scroll position (module scope: survives the map unmounting while a mode is open)
+
+export interface WorldMapProps {
+  places: PlaceState[];
+  /** The modes the host can open. A place whose mode is missing reads "Not open yet". */
+  open: Partial<Record<WorldMode, () => void>>;
+  title?: string;
+}
+
+export function WorldMap({ places, open, title = 'The Town' }: WorldMapProps) {
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { const el = scroller.current; if (el) el.scrollTop = keptScroll; }, []);
+  const keep = () => { if (scroller.current) keptScroll = scroller.current.scrollTop; };
+  const sky = town('sky-base');
+  return <main className="wm" data-screen="world">
+    <header className="wm-top"><h1 className="wm-title">{title}</h1></header>
+    <div className="wm-scroll" ref={scroller} onScroll={keep}>
+      <div className="wm-map" style={sky ? { '--wm-sky': `url("${sky}")` } as React.CSSProperties : undefined}>
+        <div className="wm-skyline" aria-hidden="true">
+          {(['far', 'mid', 'near'] as const).map(l => { const u = town(`skyline-${l}-base`); return u ? <img key={l} className={`wm-skyline-${l}`} src={u} alt="" draggable={false} /> : null; })}
+        </div>
+        <ul className="wm-places">
+          {places.map(p => <Place key={p.id} p={p} onOpen={open[p.mode]} onBefore={keep} />)}
+        </ul>
+      </div>
+    </div>
+  </main>;
+}
+
+function Place({ p, onOpen, onBefore }: { p: PlaceState; onOpen?: () => void; onBefore: () => void }) {
+  const m = placeMeta(p.id);
+  const baseUrl = town(`${m.art}-base`), lit = p.busy ? town(`${m.art}-lit`) : undefined, prop = m.prop ? town(`${m.prop}-base`) : undefined;
+  const closed = !onOpen;
+  const piece = ART_LIBRARY.town?.[m.art];
+  return <li className={`wm-place wm-place--${p.id} is-${m.side}${p.busy ? ' is-busy' : ''}${closed ? ' is-closed' : ''}`}>
+    <button type="button" className="wm-hit" data-place={p.id} data-mode={p.mode} aria-disabled={closed || undefined}
+      onClick={() => { if (!onOpen) return; onBefore(); onOpen(); }}>
+      <span className="wm-art" aria-hidden="true">
+        {baseUrl ? <span className="wm-fac" style={piece ? { aspectRatio: `${piece.w} / ${piece.h}`, '--ar': piece.w / piece.h } as React.CSSProperties : undefined}>
+          <img className="wm-facade" src={baseUrl} alt="" draggable={false} />
+          {lit && piece?.lit && <img className="wm-lit" src={lit} alt="" draggable={false} style={box(piece, piece.lit)} />}
+        </span> : <i className="wm-standin" />}
+        {prop && <img className="wm-prop" src={prop} alt="" draggable={false} />}
+      </span>
+      <span className="wm-sign">
+        <b className="wm-name">{p.name}</b>
+        <span className="wm-line">{closed ? 'Not open yet' : p.line}</span>
+        {p.flag && !closed && <span className="wm-chip">{p.flag}</span>}
+      </span>
+    </button>
+  </li>;
+}
+
+/**
+ * The map on real saves: reads each mode's save on mount and again whenever the page comes back into view, so a mode
+ * left mid-run shows where it stopped. The host passes the modes it can open.
+ */
+export function World({ kv, open, title }: { kv: KV; open: WorldMapProps['open']; title?: string }) {
+  const [places, setPlaces] = useState(() => readPlaces(kv));
+  useEffect(() => {
+    const again = () => { if (document.visibilityState === 'visible') setPlaces(readPlaces(kv)); };
+    document.addEventListener('visibilitychange', again); window.addEventListener('focus', again);
+    return () => { document.removeEventListener('visibilitychange', again); window.removeEventListener('focus', again); };
+  }, [kv]);
+  return <WorldMap places={places} open={open} title={title} />;
+}

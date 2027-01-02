@@ -25,8 +25,8 @@ Tommy, 1 January 2027: build straight through M1–M8 without incremental playte
 ## M4 Adventurer's Guild and cross-mode economy (from Q2's Guild check, tools/sim/GUILD_ECON.md)
 
 - **L-02 Grotto difficulty.** GROTTO.base 2 → 3 (boss 12, 2 XP a floor): the first grotto clear lands within 2–4 dispatches.
-- **L-03 Repeat must end.** A repeat with no material target stops after 8 clears (about an hour); the offline 8 h cap stays.
-- **L-04 Endless.** ENDLESS.gold 8+3f → 6+2f; endless opens after the first grotto clear.
+- **L-03 Repeat must end.** A repeat with no material target stops after 8 clears or 60 min of game time, whichever comes first (at 60 s floors the hour comes first, after 6 clears); the offline 8 h cap stays.
+- **L-04 Endless.** Endless opens after the first grotto clear. Gold stays 8+3f per floor: with 60 s floors (L-07) that lands endless near Defense's Gold/h (the 6+2f cut was for 45 s floors; Q2 re-check: cross-mode guard passes at about 1.35× with L-08).
 - **L-05 One adventure Gold.** Defense, Expeditions and the Guild pay into one shared adventure Gold wallet, owned by the M5 roster. Enterprise Revenue stays separate with no exchange.
 - **L-06 One hero level.** Expeditions level the traveler on the shared curve (plus job mastery); from M5 no XP is paid for floors or fights more than 5 levels below the hero.
 - **L-07 Away length.** One Guild dispatch should return in 10–60 minutes of game time; longer only by the player's own repeat target.
@@ -38,3 +38,10 @@ Tommy, 1 January 2027: build straight through M1–M8 without incremental playte
 - **L-10 Training** costs 20% of a level's value (24 Gold for 1→2, about 284 for 10→11).
 - **L-11 Recruit fees:** common free, uncommon ~1,200, rare ~2,500, epic ~5,000 Gold.
 - The grotto stays the material route (judged by thread's Blacksmith value, not Gold).
+
+## M5 roster prices (Q2's review of the first roster slice)
+
+- **L-06a** Expeditions pay 1 shared hero XP per mastery point (not 4): about 76–113 XP/h, in line with Defense and the Guild.
+- **L-09 holds:** Blacksmith 70 × 1.10^tier per piece (not 80 × 1.25^level).
+- **L-10 re-ruled:** training follows DA-028's stat tracks; price growth 1.03 per bought upgrade (cycles of about 5 h, 16 h, 44 h at the 20% budget).
+- **L-11 holds:** hiring is a flat fee by rarity; until rarity exists every hire is common and free. No rising hire price.
