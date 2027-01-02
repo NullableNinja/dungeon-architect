@@ -2,6 +2,8 @@
  * The regions views' stand-in data (dev page and tests) until H1's src/regions engine lands. Role names, placeholder
  * amounts in Enterprise Revenue. One region: the player's district, two rivals above, one overtaken (its district open to
  * an offer), one district already kept as a branded subsidiary.
+ * DA-054 (the lead's ruling): absorb gives a bigger boost now; keeping the brand gives a lasting income share that
+ * survives investor restarts. The numbers are placeholders until Q2's model.
  */
 import type { Quote, RegionView } from './types';
 
@@ -29,8 +31,8 @@ export function stubQuote(): Quote {
     district: 'boilers', rival: 'boiler', cost: 1.2e9,
     gains: ['The boiler workshop and its crew', '20 remaining contracts in Boiler Yard', 'The rival\u2019s signed log (kept either way)'],
     choices: [
-      { id: 'absorb', label: 'Absorb it', effects: ['Five more service slots in your works', 'Contract revenue now: +40%', 'The rival\u2019s sign comes down'] },
-      { id: 'brand', label: 'Keep the brand', effects: ['The crew runs a certification lab', 'Certifies eligible orders on its own', 'The sign stays, with your seal'] },
+      { id: 'absorb', label: 'Absorb it', effects: ['A bigger boost now: +40% Revenue/s', 'The rival\u2019s sign comes down'] },
+      { id: 'brand', label: 'Keep the brand', effects: ['A lasting share: +15% Revenue/s', 'Survives investor restarts', 'The sign stays, with your seal'] },
     ],
   };
 }

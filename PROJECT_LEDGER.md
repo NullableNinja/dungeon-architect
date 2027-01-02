@@ -17143,3 +17143,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-int-010 — L-14: M7 pacing targets
 - **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional).
 - docs/103 L-14: the region shape, DA-054's two effects, the restart rule and restated run-length and pacing targets, from Q2's sim. Docs only. [Work log](worklogs/claude/20270102-claude-fh-int-010.md).
+
+<!-- change: 20270102-claude-v1-town-108 -->
+### 20270102-claude-v1-town-108 — regions stub: the two deal choices follow the lead's DA-054 ruling
+- Date: 2027-01-02 UTC. Actor: Claude (S7). `src/regions/ui/stub.ts` only: absorb is "a bigger boost now", keep the brand is "a lasting share … survives investor restarts" (numbers placeholder until Q2). tsc 0; src/regions 8/8. [Work log](worklogs/claude/20270102-claude-v1-town-108.md).
+
