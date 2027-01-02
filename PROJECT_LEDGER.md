@@ -17148,3 +17148,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-v1-town-108 — regions stub: the two deal choices follow the lead's DA-054 ruling
 - Date: 2027-01-02 UTC. Actor: Claude (S7). `src/regions/ui/stub.ts` only: absorb is "a bigger boost now", keep the brand is "a lasting share … survives investor restarts" (numbers placeholder until Q2). tsc 0; src/regions 8/8. [Work log](worklogs/claude/20270102-claude-v1-town-108.md).
 
+
+<!-- change: 20270101-claude-fh-s5-024 -->
+### 20270101-claude-fh-s5-024 — S5, M3: the investor rule box no longer repeats the doubling amount (the progress line carries it)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-024.md).
+
