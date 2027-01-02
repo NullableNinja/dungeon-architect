@@ -17484,3 +17484,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270102-claude-v1-town-114 -->
 ### 20270102-claude-v1-town-114 — merge claude/fh-shift (e06aca6c4) into claude/v1-town before the M8 map and regions items
 - Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). tsc 0; src/world and src/regions tests pass. [Work log](worklogs/claude/20270102-claude-v1-town-114.md).
+
+<!-- change: 20270102-claude-v1-town-115 -->
+### 20270102-claude-v1-town-115 — World (M8 items 12, 13, 17): fixed map order with the Gate first, "New" on opened places, the wallet, the Gate's not-cleared fact
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's rulings from K1's new-player walk. `src/world/ui/**` only, plus this entry and the work log.
+- The order is fixed (Gate, Road, Blacksmith, Guild Hall, District). A place opened during play carries "New" until first visited (visits in `da:world:visited:1` until the world save carries them). "N Gold" in the header comes from `sharedRoster`. After a lost shift with no clear: "Not cleared yet · a clear opens the Guild Hall" (no arrow, no "try again"). The header fits at 320.
+- Gates: tsc 0; vitest 5098 passed / 0 failed (src/world 29); `npm run build:shift` OK; the built /shift/ opens on the map. [Work log](worklogs/claude/20270102-claude-v1-town-115.md).
