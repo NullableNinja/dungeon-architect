@@ -16884,10 +16884,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-023 — S5's mode intro cards mounted on each mode's first entry; Guild shell classes move to `gs-`
 - Date: 2027-01-02 UTC. Actor: Claude (K1). `ModeIntroOnce` under the header of the Defense and Expedition preps, the District and the Guild; my Guild classes off S2's `gd-` prefix; town.shift checks the card shows once; pages.shift allows `fh-mode-intro-seen`. e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-k1-023.md).
 
-<!-- change: 20270102-claude-fh-k1-022 -->
-### 20270102-claude-fh-k1-022 — M5: Defense, Expeditions and the Guild play from the shared roster and bank into the one Gold wallet
-- Date: 2027-01-02 UTC. Actor: Claude (K1). `src/shift/ui/wallet.ts` (one roster made once with a fixed seed, pre-M5 Gold carried in once, `settleAll` per report); Defense crew from `crewFromRoster`, travelers from `travelerFromRoster`/`travelerMaxHpFrom`, the Guild party from `adventurersFromRoster` (plans kept); fights with `modsFrom(r)`; preps show the wallet. e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-k1-022.md).
-
 <!-- change: 20270101-claude-fh-h1-022 -->
 ### 20270101-claude-fh-h1-022 — M4 Guild: the lead's L-02, L-03, L-04 and L-07 (grotto base 3, untargeted sorties home within the hour or after 8 clears, endless gold 6+2f and opening after the grotto, 60 s floors); S5's stage contract (stage order, a `tactic` tag on every hero action); merge fh-shift 15dd602b
 - Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's rulings (tactics (b) approved) and docs/103 L-02 to L-07, plus S5's contract. On claude/v1-h1.
@@ -17210,3 +17206,14 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-int-012 — L-15: hiring limits, one Guild return-time rule, first-sortie odds
 - **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional); assigned.
 - docs/103 L-15 from Q3's pass: a roster cap of 12 and 12, a 100-Gold board refresh, the roster saved on open, one return-time rule, and expected depth on the dispatch card. Docs only. [Work log](worklogs/claude/20270102-claude-fh-int-012.md).
+
+<!-- change: 20270102-claude-fh-k1-022 -->
+### 20270102-claude-fh-k1-022 — M5: Defense, Expeditions and the Guild play from the shared roster and bank into the one Gold wallet
+- Date: 2027-01-02 UTC. Actor: Claude (K1). `src/shift/ui/wallet.ts` (one roster made once with a fixed seed, pre-M5 Gold carried in once, `settleAll` per report); Defense crew from `crewFromRoster`, travelers from `travelerFromRoster`/`travelerMaxHpFrom`, the Guild party from `adventurersFromRoster` (plans kept); fights with `modsFrom(r)`; preps show the wallet. e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-k1-022.md).
+
+
+<!-- change: 20270102-claude-fh-int-013 -->
+### 20270102-claude-fh-int-013 — Integration: shared roster and one wallet (K1); L-16
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** integrated.
+- K1's wallet commit by path, with GuildApp and guild.shift.mjs three-way merged so the preset fix is kept. docs/103 L-16: Gold-only carry-over; DA-054 as absorb +10% for 2 runs and brand +3% for good.
+- Evidence: tsc 0; vitest 376/4 skipped; shift e2e 92/92. [Work log](worklogs/claude/20270102-claude-fh-int-013.md).

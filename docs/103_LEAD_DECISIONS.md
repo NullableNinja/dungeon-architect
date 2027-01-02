@@ -68,3 +68,10 @@ Tommy, 1 January 2027: build straight through M1–M8 without incremental playte
 - **Hiring:** common recruits stay free (L-11). The roster holds at most 12 heroes and 12 monsters, and hiring past that is refused with "Roster full". "Refresh the board" costs 100 Gold, except once a day (real clock) when no recruit on the board is affordable. A new roster is saved when the roster host first opens, so revisiting doesn't reroll the board. *Why:* Q3 got 34 free hires in 40 taps at 0 Gold, with no limit.
 - **One Guild return-time rule:** the map and the Guild both show the planned return (expectedBack). Once the party has actually returned, both show "Party home". *Why:* the map's fight simulation showed an earlier time when the run would wipe, which gave the result away.
 - **First-sortie odds:** the dispatch card leads with the expected depth ("Likely reaches floor 7 of 10"), with the clear chance second. *Why:* "0% to clear · High risk" told a new player the first sortie was hopeless, yet it's worth sending (Gold and levels).
+
+## L-16 · Pre-M5 carry-over, and DA-054's real trade-off
+
+*2 January 2027 · lead · provisional, reversible at the major release.*
+
+- **Carry-over into the shared roster:** only banked adventure Gold carries over, once. Unit XP does not: the starting monsters begin at level 1. *Why:* pre-M5 saves exist only in the /shift/ test build, and the four-mode game starts fresh with a veteran gift (docs/99). The live game is untouched.
+- **DA-054 (this supersedes L-14's effect numbers):** **Absorb** is +10% to all profits for the signing run and the next one, and its businesses join. **Keep the brand** is +3% for good. Runs 1–8 may run about 10% over strictly shorter to make room. *Why:* the player signs near the end of a run, so a run-only absorb is over within minutes and brand wins almost at once, which makes the approved choice an empty one. With these numbers absorb leads for about 2 h (Q2 option c).
