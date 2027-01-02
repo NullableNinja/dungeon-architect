@@ -17774,9 +17774,46 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's L-18 over H1's busyOf, tripStartBlock and guildDispatchBlock and S2's `busy` prop. Prep shows "On a Guild sortie · back in N min" with Set out disabled; the Guild names a member away on an Expedition and refuses Send; new `busy.shift.mjs`. e2e 104/104. [Work log](worklogs/claude/20270102-claude-fh-k1-032.md).
 
 
+<!-- change: 20270102-claude-v1-town-128 -->
+### 20270102-claude-v1-town-128 — merge claude/fh-shift (H1's presence in da:world:1) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). WorldMap.tsx conflict resolved to my -126 side; ledger union. tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-128.md).
+
+
+<!-- change: 20270102-claude-v1-town-129 -->
+### 20270102-claude-v1-town-129 — World: presence in da:world:1 via H1's functions (the old key migrated once); world-save writes always re-read first
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's single-commit request. `src/world/ui/**` only, plus this entry and the work log. With -126 (visits, the Gate line), the map now writes only da:world:1. No write can put back a stale copy (the page listener writes while a mode is open).
+- Gates: tsc 0; vitest 432 files, 5204 passed, 0 failed; `npm run build:shift` OK; the built /shift/ opens on the map. [Work log](worklogs/claude/20270102-claude-v1-town-129.md).
+
+
+<!-- change: 20270102-claude-fh-k1-033 -->
+### 20270102-claude-fh-k1-033 — Newer-build saves: the shell's one store behind H1's guardedKV; a mode on a newer save (or newer shared roster) opens read-only with NEWER_SAVE_MESSAGE
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's ruling over H1's src/saves/guard.ts. `src/shift/ui/kv.ts` replaces each mode's own localStorage; Root maps modes to the saves they write and opens a read-only screen with Town; new `newer.shift.mjs`; resume.shift's newer-save case follows the ruling. e2e 116/116. [Work log](worklogs/claude/20270102-claude-fh-k1-033.md).
+
+
 <!-- change: 20270102-claude-fh-h1-042 -->
 ### 20270102-claude-fh-h1-042 — The map says "Saved by a newer version · update to keep playing" for a place whose save is from a newer build (from `newerSaves`; the place stays open, and the mode opens read-only)
 - Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's answer to K1. On claude/v1-h1, with claude/fh-shift merged (identical duplicate 036–038 ledger blocks removed).
 - Changed: src/world/engine/world.ts and world.test.ts, src/saves/guard.ts and guard.test.ts. One line of S7's src/world/ui/WorldMap.test.tsx: its "corrupt" sample is now junk, not a newer version.
 - Evidence: tsc 0; vitest 5212 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-042.md).
+
+
+
+<!-- change: 20270102-claude-fh-k1-034 -->
+### 20270102-claude-fh-k1-034 — L-18 on S2's updated formation: busy passed to DispatchCard; the shell's stand-in line for a placed busy hero removed
+- Date: 2027-01-02 UTC. Actor: Claude (K1). DispatchCard disables Send with "Knight is away · swap them out"; the formation greys the placed hero; the shell and engine checks stay as a backstop; busy.shift updated. e2e 116/116. [Work log](worklogs/claude/20270102-claude-fh-k1-034.md).
+
+
+<!-- change: 20270102-claude-fh-k1-035 -->
+### 20270102-claude-fh-k1-035 — Release build prep: "Foldhaven preview · build <short sha>" in the map footer, set at build time; /shift/ isolation unchanged
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's release ask. `__SHIFT_BUILD__` from git in vite.shift.config.ts ("+" for a dirty tree); `src/shift/ui/build.ts`; docs/101 gains the label note; town.shift checks it. e2e 116/116. No deploy. [Work log](worklogs/claude/20270102-claude-fh-k1-035.md).
+
+
+<!-- change: 20270102-claude-fh-k1-036 -->
+### 20270102-claude-fh-k1-036 — Release build checklist: dated build label, size report with a 16 MB flag, art-list and no-404 checks at four widths, the capture walk for the review
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's release checklist. The label gains the build date; `size-report.mjs` plus a 16 MB guard; pages.shift checks every art-list file is emitted; `release.shift.mjs` walks every screen with no failed request, page error or axe issue, and captures at 2× with RELEASE_SHOTS. e2e 124 passed. No deploy. [Work log](worklogs/claude/20270102-claude-fh-k1-036.md).
+
+
+<!-- change: 20270102-claude-fh-k1-037 -->
+### 20270102-claude-fh-k1-037 — Release evidence at fc3393e36 and the 390×844 review capture (16 screens, 2×)
+- Date: 2027-01-02 UTC. Actor: Claude (K1). Clean build "Foldhaven preview · build fc3393e36 · 2027-01-02": 11.20 MB of a 16 MB flag; live build 0 four-mode keys; full vitest 5204 passed, 0 failed; shift e2e 124 passed. Screens in worklogs/claude/20270102-claude-fh-k1-037/. No deploy, no version bump. [Work log](worklogs/claude/20270102-claude-fh-k1-037.md).
 

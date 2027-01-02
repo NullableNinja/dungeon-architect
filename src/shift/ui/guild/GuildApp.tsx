@@ -9,6 +9,7 @@
  * The clock settles every second (floors are fought as their time comes, the same rule away); saves on every action,
  * every two seconds and when the page hides; a save that can't be read opens a fresh Guild with a note; one live line.
  */
+import { kv } from '../kv';
 import { ModeIntroOnce } from '../../../intro';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GuildState } from '../../../guild/engine/types';
@@ -36,7 +37,7 @@ import { bankRoster, sharedRoster } from '../wallet';
 import { busyOf, guildDispatchBlock } from '../../../world/engine/busy';
 import './guild-shell.css';
 
-const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+// The shell's one store: localStorage behind H1's newer-save guard (./kv).
 const now = () => Date.now();
 const clock = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); const m = Math.floor(s / 60); return m ? `${m} min ${s % 60} s` : `${s} s`; };
 const full = (p: Party) => [...p.front, ...p.back].every(Boolean);
@@ -168,9 +169,7 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
     {!beat && !g.sortie && <>
       <section className="gs-block" aria-labelledby="gd-party-h"><h2 id="gd-party-h">Party</h2>
         <PartyFormation roster={roster} party={draft} onChange={onFormation} busy={elsewhere} />
-        {/* L-18: a member placed in the party who is away elsewhere (S2 greys them on the bench; here they are in a place). */}
-        {[...draft.front, ...draft.back].filter((id): id is string => !!id && !!elsewhere[id]).map(id =>
-          <p key={id} className="sh-line sh-note" data-away-elsewhere={id}>{nameOf(id)} is {elsewhere[id]!.what.replace(/^On /, 'on ')}: the party can't go until the trip ends or someone takes their place.</p>)}
+        {/* L-18: S2's formation greys a busy hero on the bench and in a place; the dispatch card says who is away. */}
         <div className="gs-who" role="group" aria-label="Tactics for">{[...draft.front, ...draft.back].filter((x): x is string => !!x).map(id =>
           <button key={id} type="button" className={`sh-toggle${who === id ? ' is-on' : ''}`} aria-pressed={who === id} data-tactics-for={id} onClick={() => setWho(w => (w === id ? null : id))}>{nameOf(id)}</button>)}</div>
         {member && <TacticsRules who={nameOf(member.id)} preset={PRESETS[member.plan.preset]?.name} presets={presetsFor(member.role)}
@@ -183,7 +182,7 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
       </section>
       <section className="gs-block" aria-labelledby="gd-dest-h"><h2 id="gd-dest-h">Where to</h2>
         <div className="gs-dests" role="group" aria-label="Destination">{dests.map(d => <button key={d.id} type="button" className={`sh-toggle${d.id === dest.id ? ' is-on' : ''}`} aria-pressed={d.id === dest.id} data-dest={d.id} onClick={() => setDestId(d.id)}>{destinationLabel(d)}</button>)}</div>
-        <DispatchCard destination={dest} party={draft} roster={roster} odds={odds} repeat={repeat} onRepeat={setRepeat} onDispatch={dispatchNow} />
+        <DispatchCard destination={dest} party={draft} roster={roster} odds={odds} repeat={repeat} onRepeat={setRepeat} onDispatch={dispatchNow} busy={elsewhere} />
       </section>
     </>}
     <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>

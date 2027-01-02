@@ -4,6 +4,7 @@
  * is the shell's own list over H1's `applyRoster` (a refusal says the engine's reason on the one live line). Saves on
  * every change; a roster that can't be read opens a new one with a note. Gold here is the one wallet the modes pay into.
  */
+import { kv } from '../kv';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { applyRoster, rosterView, saveRoster, type RosterAction } from '../../../roster/shell';
 import { sharedRoster } from '../wallet';
@@ -12,7 +13,7 @@ import { Blacksmith, EvolutionPicker, TrainingScreen, UnitCard, engineRosterActi
 import type { KV } from '../store';
 import './roster-shell.css';
 
-const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+// The shell's one store: localStorage behind H1's newer-save guard (./kv).
 type Tab = 'units' | 'hire' | 'smith' | 'training';
 /** M8 (the lead): your units first; hiring is its own tab. */
 const TABS: { id: Tab; name: string }[] = [{ id: 'units', name: 'Roster' }, { id: 'hire', name: 'Hire' }, { id: 'smith', name: 'Blacksmith' }, { id: 'training', name: 'Training' }];

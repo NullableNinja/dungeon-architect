@@ -148,14 +148,14 @@ export function World({ kv, open, title, Welcome = WelcomeBackCard }: { kv: KV; 
     return () => { window.clearInterval(tick); document.removeEventListener('visibilitychange', again); window.removeEventListener('focus', again); };
   }, [kv]); // eslint-disable-line react-hooks/exhaustive-deps
   const seen = () => {
-    const world = markJournalRead(view.world, view.facts);
-    if (world === view.world) return;
+    const base = worldOf(kv), world = markJournalRead(base, view.facts); // re-read: presence may have been written since
+    if (world === base) return;
     try { kv.setItem(WORLD_KEY, serializeWorld(world)); } catch { /* storage full or blocked: read again next time */ }
     setView(v => ({ ...v, world, threads: threadsOf(v.facts, world) }));
   };
   const visit = (id: PlaceId) => {
-    const world = markVisited(view.world, id);
-    if (world === view.world) return;
+    const base = worldOf(kv), world = markVisited(base, id); // re-read: presence may have been written since
+    if (world === base) return;
     try { kv.setItem(WORLD_KEY, serializeWorld(world)); } catch { /* shown as new again next time */ }
     setView(v => ({ ...v, world }));
   };

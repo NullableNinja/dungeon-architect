@@ -6,6 +6,7 @@
  * Screens: prep (commander + 2 companions at their banked levels), the shift, and the dev-only Test Lab (?lab).
  * No GO button, and nothing opens on its own: each phase owns the one stage slot.
  */
+import { kv } from './kv';
 import { ModeIntroOnce } from '../../intro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ShiftProfile } from '../engine/save';
@@ -34,7 +35,7 @@ const LANDED_SAFETY_MS = 8000;
 /** The longest a raid waits for the board's skirmish before fighting anyway (ms at 1×). */
 const RAID_SAFETY_MS = 9000;
 
-const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+// The shell's one store: localStorage behind H1's newer-save guard (./kv).
 const labAllowed = (): boolean => import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).has('lab');
 
 export function App({ onHome }: { onHome?: () => void } = {}) {

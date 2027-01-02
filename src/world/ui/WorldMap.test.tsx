@@ -22,6 +22,7 @@ import { stubJournal } from './threads';
 import { UNLOCKS } from '../engine/content';
 import { WORLD_KEY, readWorld } from '../engine/world';
 import { LEGACY_VISITED_KEY, MAP_ORDER, World, drawOrder, freshPlaces } from './WorldMap';
+import { markLeft } from './presence';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const memory = (): KV & { map: Map<string, string> } => { const map = new Map<string, string>(); return { map, getItem: k => map.get(k) ?? null, setItem: (k, v) => void map.set(k, v), removeItem: k => void map.delete(k) }; };
@@ -210,5 +211,15 @@ describe('the map', () => {
     const kv = memory(); saveProfile(kv, newProfile());
     const gate = render(<World kv={kv} open={{ defense: () => {} }} />).querySelector('[data-place="gate"]')!.textContent!;
     expect(gate.split('Not cleared yet').length).toBe(2);
+  });
+
+  it('a visit written after the page went away keeps the presence record (the map re-reads the world save)', () => {
+    const kv = memory();
+    const el = render(<World kv={kv} open={{ defense: () => {} }} />);
+    markLeft(kv, 777); // the page listener writes while the map's view is already loaded
+    reactAct(() => el.querySelector<HTMLButtonElement>('[data-place="gate"]')!.click());
+    const w = readWorld(kv.getItem(WORLD_KEY)).state!;
+    expect(w.visited).toEqual(['gate']);
+    expect(w.presence!.left).toBe(777);
   });
 });
