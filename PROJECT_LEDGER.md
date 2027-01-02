@@ -17289,3 +17289,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - New tests: src/roster/engine/hiring-cap.test.ts and src/guild/snapshot-mods.test.ts; the world and views tests are updated.
 - Evidence: tsc 0; vitest 5086 passed, 0 failed (421 files); phone e2e w360 guild.shift and town.shift 6 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-033.md).
 
+
+<!-- change: 20270102-claude-fh-h1-034 -->
+### 20270102-claude-fh-h1-034 — M7 on L-16's numbers: absorb +10% for two runs, brand +3% for good, offerScale 2.51 (Q2-118); the quote reads "this run and the next"
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's L-16. On claude/v1-h1.
+- Q2's src/enterprise/sim/economy.ts, economy.test.ts and regions.test.ts are taken by path from claude/v1-q2 a6edb366e. src/regions/engine/regions.ts and regions.test.ts carry the quote wording. docs/109 is updated.
+- Evidence: tsc 0; vitest 5086 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-034.md).
+
