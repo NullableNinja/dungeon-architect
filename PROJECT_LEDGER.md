@@ -16927,3 +16927,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270101-claude-fh-s2-028 -->
 ### 20270101-claude-fh-s2-028 — S2 (M8, L-18 one place per hero): PartyFormation's `busy` prop: a hero elsewhere is greyed out on the bench with "On an Expedition · back in N min" and can't be picked or dropped
 - Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-028.md).
+
+<!-- change: 20270101-claude-fh-s2-029 -->
+### 20270101-claude-fh-s2-029 — S2 (M4 Guild tactics): harmful statuses in the vocabulary (any, poison, burn, bleed, shock, freeze, with Ink Blot kept); the Balanced cleanse targets any afflicted ally; the preview reads them
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-029.md).
