@@ -17060,3 +17060,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - `readPlaces = placesOf(readFacts(kv))`, with the engine's unlocks as plain conditions on closed facades; my own save adapters are gone and the types are the engine's. The journal groups the engine's beats into threads (`threadsOf`). Opening it marks them seen in `da:world:1` (once), and "New" stays visible while the player reads.
 - Gates: tsc 0; vitest 4964 passed / 0 failed (src/world 18); shift build OK; capture `src/world/shots/saves-journal-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-104.md).
 
+
+<!-- change: 20270101-claude-fh-s5-021 -->
+### 20270101-claude-fh-s5-021 — S5: a first-time explainer card per mode (ModeIntro/ModeIntroOnce, words from the engines' rules); GuildBattle stable across parent re-renders (K1)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 4998 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-021.md).
+
