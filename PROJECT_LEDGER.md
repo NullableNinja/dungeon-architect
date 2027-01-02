@@ -16974,3 +16974,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's M6 steps after H1's fh-h1-029 (v1-h1 3e5c34ed0). `src/world/**` only, plus this entry and the work log; H1's three engine files are byte-identical by path (docs/108 stays on H1's branch).
 - `readPlaces = placesOf(readFacts(kv))`, with the engine's unlocks as plain conditions on closed facades; my own save adapters are gone and the types are the engine's. The journal groups the engine's beats into threads (`threadsOf`). Opening it marks them seen in `da:world:1` (once), and "New" stays visible while the player reads.
 - Gates: tsc 0; vitest 4964 passed / 0 failed (src/world 18); shift build OK; capture `src/world/shots/saves-journal-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-104.md).
+
+<!-- change: 20270102-claude-v1-town-105 -->
+### 20270102-claude-v1-town-105 — M7 regions UI groundwork: region map, rival ladder, acquisition sheet (`src/regions/ui`)
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's M7 assignment; typed stub until H1's src/regions engine and Q2's economy land. `src/regions/ui/**` only, plus this entry and the work log.
+- The region map shows your district and rival districts, each with the rival's role, its worth and "Locked · overtake at X/s" until overtaken, then "Open to offers". The rival ladder shows rank, Revenue/s and "Overtake at". The acquisition sheet shows price, cash and after-the-deal, what transfers, and DA-054's absorb-or-keep-the-brand choice. Sign is one confirmed tap after a choice, blocked on a short wallet, never automatic. Every amount goes through `formatRevenue`; no Gold.
+- Gates: tsc 0; vitest 4972 passed / 0 failed (src/regions 8); shift build OK; captures at 320 and 390 in `src/regions/ui/shots/`. [Work log](worklogs/claude/20270102-claude-v1-town-105.md).
