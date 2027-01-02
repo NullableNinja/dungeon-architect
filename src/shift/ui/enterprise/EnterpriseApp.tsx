@@ -63,22 +63,17 @@ export function EnterpriseApp({ onHome }: { onHome: () => void }) {
 
   // M7: S7's Regions screen over H1's regions engine, controlled (it hands back the company after a signing, and the
   // shell keeps and saves it like any action, so its own save never races the district's clock). Revenue only.
-  const onRegions = useCallback((next: Enterprise) => { latest.current = next; setEnt(next); save(next); setSaid('Signed.'); }, [save]);
+  const onRegions = useCallback((next: Enterprise) => { latest.current = next; setEnt(next); save(next); }, [save]); // S7's onSay says what was signed
   const header = <header className="sh-top"><b>Dungeon Enterprise</b><button type="button" className="sh-link" data-modes onClick={() => { save(tick(latest.current, now())); onHome(); }}>Town</button></header>;
   const tabs = <div className="en-tabs" role="tablist" aria-label="Dungeon Enterprise sections">{(['district', 'regions'] as const).map(t =>
     <button key={t} type="button" role="tab" aria-selected={tab === t} className={`sh-toggle${tab === t ? ' is-on' : ''}`} data-en-tab={t} onClick={() => setTab(t)}>{t === 'district' ? 'District' : 'Regions'}</button>)}</div>;
-  // S7's full-page RegionsLive renders its own <main>; until its embedded variant lands, the tab shows beside it.
-  if (tab === 'regions') return <div className="sh-app en-app en-regions" data-mode="enterprise" data-tab="regions" data-seq={ent.seq}>
-    {header}<nav className="en-nav" aria-label="Dungeon Enterprise sections">{tabs}</nav>
-    <RegionsLive state={ent} onState={onRegions} />
-    <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>
-  </div>;
-  return <main className="sh-app en-app" data-mode="enterprise" data-tab="district" data-seq={ent.seq}>
+  return <main className="sh-app en-app" data-mode="enterprise" data-tab={tab} data-seq={ent.seq}>
     {header}
     {tabs}
     <ModeIntroOnce mode="enterprise" storage={kv} />{/* S5: a short card on the mode's first entry only */}
     {note && <p className="sh-line sh-note" role="status" data-resume-note>Couldn't read your last company, so this one starts fresh.</p>}
-    <District view={view} act={actions} mode={mode} onMode={setMode} />
+    {tab === 'district' ? <District view={view} act={actions} mode={mode} onMode={setMode} />
+      : <RegionsLive embedded state={ent} onState={onRegions} onSay={setSaid} />}
     <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>
     {welcome && <WelcomeBack away={welcome} onClose={() => setWelcome(null)} />}
   </main>;
