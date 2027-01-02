@@ -4,10 +4,11 @@
 import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ENTERPRISE, advance, businessIds, businessName, freshEnterprise, investorOffer, levelsPrice, maxAffordable, type EnterpriseState } from '../sim/economy';
+import { ENTERPRISE, formatRevenue, formatRevenueShort, advance, businessIds, businessName, freshEnterprise, investorOffer, levelsPrice, maxAffordable, type EnterpriseState } from '../sim/economy';
 import { awayFromEngine, engineActions, fromEngine } from './index';
 import { newEnterprise, tap as engineTap } from '../engine/enterprise';
 import type { Enterprise } from '../engine/types';
+import { revenueShort } from './revenue';
 import { District, LOTS_SHOWN, WelcomeBack, awayFromSim, duration, fromSim, milestonesCrossed, revenue, revenueNum, revenueRate, simActions, type BuyMode } from './index';
 import { buyLevels, hireSupervisor, startBatch } from '../sim/economy';
 
@@ -148,6 +149,22 @@ describe('the way to the first restart (the lead, Q3\'s Enterprise pass)', () =>
     tap('[data-restart-ask]');
     expect(host.querySelector('[data-restart]')!.textContent).toBe('Restart with 1 investor');
     expect(host.querySelector('[data-offer]')!.textContent).toMatch(/^1 new investor would take profits from ×1\.0 to ×/);
+  });
+});
+
+describe('long Revenue names in tight spots (Q2-124)', () => {
+  it('huge numbers show the short name, with the full name in title and screen-reader text; small ones are plain', () => {
+    const big = 2.7e27;
+    expect(revenueNum(big)).toBe(formatRevenue(big));
+    expect(revenueShort(big)).toBe(formatRevenueShort(big));
+    expect(revenueShort(big)).not.toBe(revenueNum(big)); // the case Q2 named: "… octillion" vs "… oct."
+    const s = { ...freshEnterprise(), cash: big };
+    render(s);
+    const head = host.querySelector('[data-revenue] .en-num')!;
+    expect(head.getAttribute('title')).toBe(revenueNum(big));
+    expect(head.querySelector('[aria-hidden="true"]')!.textContent).toBe(revenueShort(big));
+    expect(head.querySelector('.en-sr')!.textContent).toBe(revenueNum(big));
+    expect(revenueShort(1500)).toBe(revenueNum(1500)); // K–T unchanged, so no second copy
   });
 });
 

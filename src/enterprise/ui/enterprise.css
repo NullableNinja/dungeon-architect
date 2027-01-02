@@ -3,8 +3,8 @@
 .en-district { --en-ink: #2b2118; --en-ink2: #6b5a48; --en-paper: #f4ead6; --en-paper2: #e9dcc1; --en-edge: #cdb892; --en-rev: #2f6b57; --en-red: #b3362b; --en-night: #1d1712;
   display: grid; gap: 10px; font-family: Inter, system-ui, sans-serif; color: var(--en-ink); box-sizing: border-box; }
 .en-district * { box-sizing: border-box; }
-.en-head { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; padding: 10px 12px; border-radius: 12px; background: var(--en-paper); box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
-.en-rev { margin: 0; font: 900 1.6rem/1 Inter, system-ui, sans-serif; color: var(--en-rev); }
+.en-head { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 10px 12px; border-radius: 12px; background: var(--en-paper); box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
+.en-rev { margin: 0; font: 900 1.6rem/1 Inter, system-ui, sans-serif; color: var(--en-rev); overflow-wrap: anywhere; } /* Q2-124: a long short name ("2.70 quattuordec.") wraps instead of pushing the toggle off */
 .en-rev small { font: 800 .8rem/1 Inter, system-ui, sans-serif; letter-spacing: .04em; }
 .en-rate { grid-column: 1; margin: 0; font: 700 .85rem/1.2 Inter, system-ui, sans-serif; color: var(--en-ink2); }
 .en-rate small { font-size: max(1em, .75rem); font-weight: 600; }

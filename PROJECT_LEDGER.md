@@ -17512,3 +17512,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on Q2's change relayed by the lead. `src/regions/ui/**` only, plus this entry and the work log. Tiles, ladder, header, price boxes and Sign use `formatRevenueShort`, with `formatRevenue` in the title and hidden text; sentences keep the full name. 320 checked on the engine's numbers.
 - Gates: tsc 0; vitest 5099 passed / 0 failed (src/regions 34); `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-118.md).
 
+
+<!-- change: 20270101-claude-fh-s5-028 -->
+### 20270101-claude-fh-s5-028 — S5, M8: long Revenue names (Q2-124) in tight spots use formatRevenueShort with the full name in title and screen-reader text; the header wraps; investor counts scaled
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-028.md).
+
+
+<!-- change: 20270102-claude-v1-town-119 -->
+### 20270102-claude-v1-town-119 — World: the Welcome-back card's place and timing (after an hour away, once per return); a stand-in until S5's card
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's split (S5 the card, S7 where and when). `src/world/ui/**` only, plus this entry and the work log.
+- Away is the page hidden or closed (a listener that outlives the map; `da:world:presence:1`), not time in a mode. After an hour or more the card shows once, at the top of the map in its flow (never over it). `World` takes S5's card as `Welcome` (`{ awayMs, facts, onClose }`); a plain stand-in until then.
+- Gates: tsc 0; vitest all green (src/world 35); `npm run build:shift` OK; capture `src/world/shots/welcome-standin-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-119.md).
+
