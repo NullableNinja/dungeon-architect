@@ -128,7 +128,7 @@ describe('the map', () => {
     expect(document.activeElement?.textContent).toBe('Close');
     expect([...sheet.querySelectorAll('[data-thread]')].map(t => (t as HTMLElement).dataset.thread)).toEqual(['gate', 'boots', 'ledger', 'first-shift']);
     expect(sheet.querySelector('.is-closed [data-thread="first-shift"]')).not.toBeNull();
-    expect(sheet.querySelectorAll('.wm-new')).toHaveLength(1);
+    expect(sheet.querySelectorAll('.jp-new')).toHaveLength(1);
     expect(sheet.textContent).not.toMatch(/\bGO\b|go to|head to|next step|recommend|you should/i);
     expect(sheet.querySelector('a, button[data-place]')).toBeNull(); // no link that sends the player to a place
     reactAct(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
@@ -144,12 +144,12 @@ describe('the map', () => {
     reactAct(() => el.querySelector<HTMLButtonElement>('[data-journal-open]')!.click());
     const first = el.querySelector('[data-journal]')!;
     expect(first.querySelectorAll('[data-thread]').length).toBeGreaterThan(0);
-    expect(first.querySelectorAll('.wm-new').length).toBeGreaterThan(0); // still shown while reading
+    expect(first.querySelectorAll('.jp-new').length).toBeGreaterThan(0); // still shown while reading
     const seen = readWorld(kv.getItem(WORLD_KEY)).state!.seen;
     expect(seen.length).toBeGreaterThan(0);
-    reactAct(() => el.querySelector<HTMLButtonElement>('.wm-sheet-close')!.click());
+    reactAct(() => el.querySelector<HTMLButtonElement>('.jp-close')!.click());
     reactAct(() => el.querySelector<HTMLButtonElement>('[data-journal-open]')!.click());
-    expect(el.querySelectorAll('[data-journal] .wm-new')).toHaveLength(0);
+    expect(el.querySelectorAll('[data-journal] .jp-new')).toHaveLength(0);
     expect(readWorld(kv.getItem(WORLD_KEY)).state!.seen).toEqual(seen); // once
   });
 });

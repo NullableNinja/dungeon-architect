@@ -51,6 +51,11 @@ It's engine only, in `src/roster/`, with no shell. The modes' shells don't read 
 - **`settleAll(r, { shift, trip, guild })`** banks each finished report once (fh-h1-028).
 - **`prepFromRoster(r)`** gives each mode's prep: `defenseCrew`, `traveler(heroId)` with `travelerMaxHp(heroId)`, and `guildRoster`.
 
+## L-13 and S5's actions (fh-h1-030)
+
+- **L-13:** gear stats grow 30% of base per tier (`BLACKSMITH.perLevel` 0.1 → 0.3). S5's Blacksmith test now expects 2 → 2.6 at tier 2.
+- **`rosterActions(get, set)`** gives S5's `RosterActions`: upgrade, merge, equip, train, evolve and switchForm, each returning whether it happened, over `applyRoster`.
+
 ## The lead's L-08 to L-11 (Q2's wallet model; fh-h1-024)
 
 - **L-08.** Expedition Gold ×0.75: treasure and battle are ×0.75 (rounded), the boss pays 54, the clear 110. With endless at 8 + 3f, Q2's cross-mode guard (`tests/crossMode-balance.test.ts`, now landed) passes: no mode pays more than 1.5× another's Gold per hour at level 5.

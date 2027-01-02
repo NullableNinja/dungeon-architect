@@ -130,3 +130,16 @@ export function prepFromRoster(r: RosterState, guildPlans: Record<string, Plan> 
     guildRoster: adventurersFromRoster(r, guildPlans),
   };
 }
+
+/** S5's screens' actions (src/roster/ui): each applies through `applyRoster` and says whether it happened. */
+export interface RosterActions {
+  upgrade(uid: string): boolean; merge(into: string, dup: string): boolean; equip(uid: string, owner: string): boolean;
+  train(faction: Faction, track: Track): boolean; evolve(id: string, form: string): boolean; switchForm(id: string, form: string | null): boolean;
+}
+export function rosterActions(get: () => RosterState, set: (r: RosterState) => void): RosterActions {
+  const go = (a: RosterAction) => { const res = applyRoster(get(), a); if (res.ok) set(res.state); return res.ok; };
+  return {
+    upgrade: uid => go({ t: 'levelGear', uid }), merge: (into, dup) => go({ t: 'merge', into, dup }), equip: (uid, owner) => go({ t: 'equip', uid, owner }),
+    train: (faction, track) => go({ t: 'train', faction, track }), evolve: (id, form) => go({ t: 'evolve', id, form }), switchForm: (id, form) => go({ t: 'form', id, form }),
+  };
+}

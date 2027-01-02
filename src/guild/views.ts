@@ -16,7 +16,8 @@ import { scan, type TacticsContext, type Unit } from './engine/tactics';
 import type { GuildState, PresetId, Role, Rule } from './engine/types';
 import { ACTIONS, fromRule, toRule } from './vocab';
 export { fromRule, toRule } from './vocab';
-import { guildCombatPort, heroMaxHp, heroStats } from './combat';
+import { guildCombatPort, guildCombatWith, heroMaxHp, heroStats } from './combat';
+import type { ModsOf } from '../roster/api';
 import type { Adventurer, Destination, Odds, Party, SampleFight, TacticRule } from './ui/types';
 
 /** A preset's rules for a role, in the views' shape (ids stable per preset, role and row). */
@@ -95,22 +96,24 @@ export function destinationsOf(g: GuildState): Destination[] {
 
 export const ODDS_SEEDS = 8;
 const oddsCache = new Map<string, Odds>();
-/** The party's odds on a destination: `ODDS_SEEDS` short sorties on the real adapter from its first floor. */
-export function oddsOf(g: GuildState, p: Party, d: Destination): Odds {
+/** The party's odds on a destination: `ODDS_SEEDS` short sorties on the real adapter from its first floor. `modsOf`: the
+ *  roster's stat mods (training, gear, rarity), as a party playing from the roster fights with them (L-12). */
+export function oddsOf(g: GuildState, p: Party, d: Destination, modsOf?: ModsOf): Odds {
   const returnMin = (d.floors[1] - d.floors[0] + 1) * minutesPerFloor;
   const ids = [...p.front, ...p.back];
   if (!ids.every((x): x is string => !!x)) return { clearPct: 0, risk: 'high', returnMin };
   const members = ids.map(id => g.roster.find(r => r.id === id)!);
-  const key = JSON.stringify([d.id, d.floors, members.map(m => [m.classId, m.level, m.plan])]);
+  const key = JSON.stringify([d.id, d.floors, members.map(m => [m.classId, m.level, m.plan, modsOf?.(m.id) ?? null])]);
   const hit = oddsCache.get(key);
   if (hit) return hit;
   let cleared = 0;
   for (let k = 0; k < ODDS_SEEDS; k++) {
     let h: GuildState = setParty({ ...g, seed: `odds-${k}`, sortie: null, party: [] }, ids);
     const route = d.kind === 'regional' ? { kind: 'regional' as const, id: d.id } : { kind: 'endless' as const, start: d.floors[0] };
-    h = dispatch(h, route, 'once', h.lastSettled, undefined, { maxHpOf: heroMaxHp });
+    h = dispatch(h, route, 'once', h.lastSettled, undefined, { maxHpOf: (c, l) => heroMaxHp(c, l) });
+    if (modsOf && h.sortie) h = { ...h, sortie: { ...h.sortie, snapshot: h.sortie.snapshot.map(m => ({ ...m, maxHp: heroMaxHp(m.classId, m.level, modsOf(m.id)) })), hp: h.sortie.snapshot.map(m => heroMaxHp(m.classId, m.level, modsOf(m.id))) } };
     const floors = d.floors[1] - d.floors[0] + 1;
-    const end = settle(h, h.lastSettled + GUILD.floorMs * floors, guildCombatPort).state;
+    const end = settle(h, h.lastSettled + GUILD.floorMs * floors, modsOf ? guildCombatWith(modsOf) : guildCombatPort).state;
     const rep = end.lastReport, deepest = rep?.deepest ?? end.sortie?.deepest ?? 0;
     if (d.kind === 'regional' ? rep?.stop === 'done' : deepest >= d.floors[1]) cleared++;
   }

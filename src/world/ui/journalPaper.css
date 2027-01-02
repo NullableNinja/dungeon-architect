@@ -1,0 +1,26 @@
+/* S5, M6: the journal as a paper sheet (ruled page, serif entries). Own tokens; 12 px minimum; 44 px targets. */
+.jp-back { position: fixed; inset: 0; z-index: 1000; display: grid; align-items: end; justify-items: center; background: rgb(12 10 16 / .6); }
+.jp-sheet { --jp-ink: #2b2118; --jp-ink2: #5e4e3e; --jp-paper: #f4ead6; --jp-rule: rgb(120 96 60 / .16); --jp-margin: rgb(179 54 43 / .35); --jp-good: #2f5a3c;
+  box-sizing: border-box; width: min(100%, 480px); max-height: 84dvh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 16px calc(16px + env(safe-area-inset-bottom)) 28px; border-radius: 16px 16px 0 0; color: var(--jp-ink);
+  background: linear-gradient(90deg, transparent 18px, var(--jp-margin) 18px 19px, transparent 19px), repeating-linear-gradient(transparent 0 25px, var(--jp-rule) 25px 26px), var(--jp-paper);
+  box-shadow: 0 -4px 18px rgb(0 0 0 / .35); }
+.jp-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 -16px 0 -28px; padding: 14px 16px 8px 28px; background: var(--jp-paper); }
+.jp-head h2 { margin: 0; font: 900 1.35rem/1.2 Caladea, Georgia, serif; letter-spacing: .01em; }
+.jp-close { min-height: 44px; padding: 0 14px; border: 2px solid var(--jp-ink); border-radius: 999px; background: none; color: var(--jp-ink); font: 800 .9rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.jp-close:focus-visible, .jp-earlier summary:focus-visible { outline: 3px solid #b88a2e; outline-offset: 2px; }
+.jp-note { margin: 0 0 8px; font: italic 600 .8rem/1.35 Inter, system-ui, sans-serif; color: var(--jp-ink2); }
+.jp-empty { margin: 8px 0; font: italic 600 .95rem/1.4 Caladea, Georgia, serif; color: var(--jp-ink2); }
+.jp-entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.jp-entry { display: grid; gap: 4px; padding-bottom: 12px; border-bottom: 1px dashed rgb(120 96 60 / .35); }
+.jp-entries > .jp-entry:last-child { border-bottom: 0; }
+.jp-entry-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.jp-entry-title { margin: 0; font: 900 1.05rem/1.25 Caladea, Georgia, serif; overflow-wrap: anywhere; }
+.jp-new { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--jp-good); color: #fff; font: 800 .75rem/1.5 Inter, system-ui, sans-serif; }
+.jp-place { margin: 0; font: 800 .75rem/1.2 Inter, system-ui, sans-serif; color: var(--jp-ink2); text-transform: uppercase; letter-spacing: .06em; }
+.jp-latest { margin: 0; font: 500 1.02rem/1.45 Caladea, Georgia, serif; }
+.jp-entry[data-fresh] .jp-latest { font-weight: 700; }
+.jp-earlier summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: 800 .8rem/1 Inter, system-ui, sans-serif; color: var(--jp-ink2); }
+.jp-earlier ol { margin: 0; padding-left: 18px; display: grid; gap: 4px; font: 500 .92rem/1.4 Caladea, Georgia, serif; color: var(--jp-ink2); }
+.jp-closed-h { margin: 18px 0 8px; font: 800 .8rem/1.2 Inter, system-ui, sans-serif; color: var(--jp-ink2); text-transform: uppercase; letter-spacing: .08em; }
+.jp-entries.is-closed .jp-entry { opacity: .85; }

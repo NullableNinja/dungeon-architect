@@ -16880,14 +16880,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-k1-022 — M5: Defense, Expeditions and the Guild play from the shared roster and bank into the one Gold wallet
 - Date: 2027-01-02 UTC. Actor: Claude (K1). `src/shift/ui/wallet.ts` (one roster made once with a fixed seed, pre-M5 Gold carried in once, `settleAll` per report); Defense crew from `crewFromRoster`, travelers from `travelerFromRoster`/`travelerMaxHpFrom`, the Guild party from `adventurersFromRoster` (plans kept); fights with `modsFrom(r)`; preps show the wallet. e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-k1-022.md).
 
-<!-- change: 20270102-claude-fh-k1-021 -->
-### 20270102-claude-fh-k1-021 — M6 world map is the shell's home; M5 roster host (Blacksmith, Training, Evolution, hiring)
-- Date: 2027-01-02 UTC. Actor: Claude (K1). Root mounts S7's `World` in place of the mode picker ("Town" on every mode); `src/shift/ui/roster/` hosts S5's roster screens over H1's `applyRoster` (da:roster:1, checked read, one live line); Guild store follows H1's 'recalled' stop and S5-shaped tactic tags; art list adds the world and roster; `town.shift.mjs` at 320/360/390/430. e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-k1-021.md).
-
-<!-- change: 20270102-claude-fh-k1-020 -->
-### 20270102-claude-fh-k1-020 — M4 Guild shell: picker card, home (formation, tactics, dispatch), away (next floor, watch, recall), the return beat
-- Date: 2027-01-02 UTC. Actor: Claude (K1). `src/shift/ui/guild/` over H1's engine and views bridge with S2's views and S5's GuildBattle (memoised; a flake fixed); starting party by rowFit; S2's formation place names fixed for axe; art list adds the Guild; `guild.shift.mjs` at 320/360/390/430. e2e 80/80. [Work log](worklogs/claude/20270102-claude-fh-k1-020.md).
-
 <!-- change: 20270101-claude-fh-h1-022 -->
 ### 20270101-claude-fh-h1-022 — M4 Guild: the lead's L-02, L-03, L-04 and L-07 (grotto base 3, untargeted sorties home within the hour or after 8 clears, endless gold 6+2f and opening after the grotto, 60 s floors); S5's stage contract (stage order, a `tactic` tag on every hero action); merge fh-shift 15dd602b
 - Date: 2027-01-01 UTC. Actor: Claude (H1), on the lead's rulings (tactics (b) approved) and docs/103 L-02 to L-07, plus S5's contract. On claude/v1-h1.
@@ -17110,4 +17102,92 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's M6 steps after H1's fh-h1-029 (v1-h1 3e5c34ed0). `src/world/**` only, plus this entry and the work log; H1's three engine files are byte-identical by path (docs/108 stays on H1's branch).
 - `readPlaces = placesOf(readFacts(kv))`, with the engine's unlocks as plain conditions on closed facades; my own save adapters are gone and the types are the engine's. The journal groups the engine's beats into threads (`threadsOf`). Opening it marks them seen in `da:world:1` (once), and "New" stays visible while the player reads.
 - Gates: tsc 0; vitest 4964 passed / 0 failed (src/world 18); shift build OK; capture `src/world/shots/saves-journal-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-104.md).
+
+
+<!-- change: 20270101-claude-fh-s5-021 -->
+### 20270101-claude-fh-s5-021 — S5: a first-time explainer card per mode (ModeIntro/ModeIntroOnce, words from the engines' rules); GuildBattle stable across parent re-renders (K1)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 4998 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-021.md).
+
+
+<!-- change: 20270101-claude-fh-h1-030 -->
+### 20270101-claude-fh-h1-030 — L-12 (grotto base 4; Guild odds take the roster's mods), L-13 (gear stats ×0.3 a tier); world: S7's StoryThread, markJournalRead, the Guild's projected return ("back in N min"); S5's RosterActions; merge fh-shift
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's L-12 and L-13 and S7's and S5's contracts. On claude/v1-h1.
+- **Guild:** GROTTO.base 4; `projectReturn(g, port)`; `oddsOf(…, modsOf?)`.
+- **Roster:** `BLACKSMITH.perLevel` 0.3; `rosterActions`.
+- **World:** `threadsOf`, `markJournalRead`; `readFacts(kv, { now, guildPort })` gives the Guild `returnAt`, and the place line becomes "back in N min".
+- **Other streams' tests:** S5's roster UI test now expects the L-13 stat (2 → 2.6). The views odds test follows L-02/L-12's profile (level 1 rarely clears; level 2 clears more).
+- **Merge:** fh-shift. The roster files keep my side, which is newer and has L-09 as the lead ruled; the ledger is the union (2382 entries).
+- Evidence: tsc 0; src/guild, src/roster, src/world and the cross-mode guard green (new tests: world 2, shell 1); full vitest 5004 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-h1-030.md).
+
+
+<!-- change: 20270101-claude-fh-h1-031 -->
+### 20270101-claude-fh-h1-031 — M7 contract first: the regions state and view types for S7's UI, and docs/109's decisions (restart keeps what was won, resets what was bought; two-step acquisition; never while away)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's M7 brief; published early for S7. On claude/v1-h1. Types only; the engine follows on Q2's model.
+- The new src/regions/engine/types.ts (`RegionsState`, `RivalView`, `RegionView`, `RegionsView`) and docs/109_M7_REGIONS_NOTES.md.
+- Evidence: tsc 0 (types only, no runtime change). [Work log](worklogs/claude/20270101-claude-fh-h1-031.md).
+
+
+<!-- change: 20270101-claude-fh-s5-022 -->
+### 20270101-claude-fh-s5-022 — S5, M6: the story journal as a paper sheet (JournalPaper, a drop-in for S7's JournalSheet over H1's journal): latest beat per thread, earlier folded, placeholder noted once, no push
+- Date: 2027-01-02 UTC. Actor: Claude (S5). New files only. tsc 0; vitest 5013 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-022.md).
+
+
+<!-- change: 20270102-claude-v1-town-105 -->
+### 20270102-claude-v1-town-105 — M7 regions UI groundwork: region map, rival ladder, acquisition sheet (`src/regions/ui`)
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's M7 assignment; typed stub until H1's src/regions engine and Q2's economy land. `src/regions/ui/**` only, plus this entry and the work log.
+- The region map shows your district and rival districts, each with the rival's role, its worth and "Locked · overtake at X/s" until overtaken, then "Open to offers". The rival ladder shows rank, Revenue/s and "Overtake at". The acquisition sheet shows price, cash and after-the-deal, what transfers, and DA-054's absorb-or-keep-the-brand choice. Sign is one confirmed tap after a choice, blocked on a short wallet, never automatic. Every amount goes through `formatRevenue`; no Gold.
+- Gates: tsc 0; vitest 4972 passed / 0 failed (src/regions 8); shift build OK; captures at 320 and 390 in `src/regions/ui/shots/`. [Work log](worklogs/claude/20270102-claude-v1-town-105.md).
+
+
+<!-- change: 20270101-claude-fh-s2-024 -->
+### 20270101-claude-fh-s2-024 — S2 (M1 board, Q3): a raid skirmish stays inside the view: the camera frames the crew and every raider (near the right column the last raider was cut off)
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-024.md).
+
+
+<!-- change: 20270101-claude-fh-s5-023 -->
+### 20270101-claude-fh-s5-023 — S5, M5: roster screens show H1's refusal reasons (applyRoster); H1's boolean rosterActions still fits
+- Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 5018 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-023.md).
+
+
+<!-- change: 20270102-claude-v1-town-106 -->
+### 20270102-claude-v1-town-106 — merge claude/fh-shift (6a4aa8a3f) into claude/v1-town: JournalPaper, world engine update, M7 contract
+- Date: 2027-01-02 UTC. Actor: Claude (S7), before switching the map to S5's JournalPaper and H1's `threadsOf`/`markJournalRead` (the lead's and H1's messages). World engine add/add conflicts resolved to fh-shift's newer version; ledger union. tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-106.md).
+
+
+<!-- change: 20270102-claude-v1-town-107 -->
+### 20270102-claude-v1-town-107 — the world map opens S5's JournalPaper; World on H1's threadsOf, markJournalRead and the Guild return projection
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's request (the JournalPaper switch-over) and H1's 8f3e385d9. `src/world/**` only, plus this entry and the work log.
+- `JournalSheet` deleted (unused) with its CSS; tests on JournalPaper's markup. `World` reads facts with `now` and the Guild's combat port ("Party away · back in N min"), takes threads from the engine, re-reads every 30 s, and marks the journal read in one write. `threads.ts` keeps its entries adapter for S5's preview and test.
+- Gates: tsc 0; vitest 5019 passed / 0 failed (src/world 25); shift build OK; capture `src/world/shots/journal-paper-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-107.md).
+
+
+<!-- change: 20270102-claude-fh-k1-020 -->
+### 20270102-claude-fh-k1-020 — M4 Guild shell: picker card, home (formation, tactics, dispatch), away (next floor, watch, recall), the return beat
+- Date: 2027-01-02 UTC. Actor: Claude (K1). `src/shift/ui/guild/` over H1's engine and views bridge with S2's views and S5's GuildBattle (memoised; a flake fixed); starting party by rowFit; S2's formation place names fixed for axe; art list adds the Guild; `guild.shift.mjs` at 320/360/390/430. e2e 80/80. [Work log](worklogs/claude/20270102-claude-fh-k1-020.md).
+
+
+<!-- change: 20270102-claude-fh-k1-021 -->
+### 20270102-claude-fh-k1-021 — M6 world map is the shell's home; M5 roster host (Blacksmith, Training, Evolution, hiring)
+- Date: 2027-01-02 UTC. Actor: Claude (K1). Root mounts S7's `World` in place of the mode picker ("Town" on every mode); `src/shift/ui/roster/` hosts S5's roster screens over H1's `applyRoster` (da:roster:1, checked read, one live line); Guild store follows H1's 'recalled' stop and S5-shaped tactic tags; art list adds the world and roster; `town.shift.mjs` at 320/360/390/430. e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-k1-021.md).
+
+
+<!-- change: 20270102-claude-fh-int-009 -->
+### 20270102-claude-fh-int-009 — Integration: K1 Guild shell and World home
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** integrated.
+- K1 2837eccca by path (App, Root with World as home, the Guild and roster hosts, play, the mode shells, art list, e2e). Stale copies of other owners' files were left out. A stray world.css line from the JournalSheet removal is fixed.
+- Evidence: tsc 0; vitest 370/4 skipped; build:shift OK; shift e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-int-009.md).
+
+<!-- change: 20270102-claude-fh-int-010 -->
+### 20270102-claude-fh-int-010 — L-14: M7 pacing targets
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional).
+- docs/103 L-14: the region shape, DA-054's two effects, the restart rule and restated run-length and pacing targets, from Q2's sim. Docs only. [Work log](worklogs/claude/20270102-claude-fh-int-010.md).
+
+<!-- change: 20270102-claude-v1-town-108 -->
+### 20270102-claude-v1-town-108 — regions stub: the two deal choices follow the lead's DA-054 ruling
+- Date: 2027-01-02 UTC. Actor: Claude (S7). `src/regions/ui/stub.ts` only: absorb is "a bigger boost now", keep the brand is "a lasting share … survives investor restarts" (numbers placeholder until Q2). tsc 0; src/regions 8/8. [Work log](worklogs/claude/20270102-claude-v1-town-108.md).
+
+
+<!-- change: 20270101-claude-fh-s5-024 -->
+### 20270101-claude-fh-s5-024 — S5, M3: the investor rule box no longer repeats the doubling amount (the progress line carries it)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-024.md).
 

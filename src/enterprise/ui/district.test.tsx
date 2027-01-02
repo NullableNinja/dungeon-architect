@@ -90,7 +90,7 @@ describe('the district', () => {
   });
   it('the investor panel: not yet (with the Revenue it needs), then worth it, and a restart asks once before it starts over', () => {
     render(freshEnterprise());
-    expect(host.querySelector('[data-rule]')!.textContent).toMatch(/^Worth restarting when it doubles profits: at about .+ Revenue earned this run\.$/);
+    expect(host.querySelector('[data-rule]')!.textContent).toBe('Worth restarting once the offer doubles profits.'); // the amount is on the progress line only
     expect(host.querySelector('[data-progress] p')!.textContent).toMatch(/^Next worthwhile restart: 0\.00 of about \S+ this run$/);
     expect(host.querySelector('[data-progress] [role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('0');
     expect(host.querySelector('[data-grow]')).toBeNull(); // no offer yet
