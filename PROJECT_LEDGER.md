@@ -17404,3 +17404,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-int-014 — L-17: Enterprise run-length limits for runs 9–16; cross-mode guard
 - **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional); integrated.
 - Q2-121 by path (the margin test, the cross-mode guard with roster packages and Defense threat). docs/103 L-17: runs 9–16 must last 18–40 min with 2 min of margin. [Work log](worklogs/claude/20270102-claude-fh-int-014.md).
+
+<!-- change: 20270102-claude-fh-k1-027 -->
+### 20270102-claude-fh-k1-027 — Regions tab on S7's embedded RegionsLive: inside the one main, its lines on the shell's one live line
+- Date: 2027-01-02 UTC. Actor: Claude (K1). `RegionsLive embedded … onSay={setSaid}` under the District / Regions tabs; the interim beside-layout is gone; the e2e checks "Signed:" on the one live line and one main. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-027.md).
+

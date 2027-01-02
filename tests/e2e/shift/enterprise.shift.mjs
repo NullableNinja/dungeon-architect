@@ -111,6 +111,10 @@ test('the Regions tab: rivals on the ladder; an open district quotes and signs t
   const cash = (await saved(page)).econ.cash;
   expect(cash).toBeLessThan(1e15);
   await expect(page.locator('[data-district="r2"]')).toHaveClass(/is-owned/);
+  // S7's embedded screen says what it signed on the shell's one live line.
+  await expect(page.locator('[data-announce]')).toContainText('Signed:');
+  expect(await page.locator('[aria-live], [role="status"]').count(), 'one live line').toBe(1);
+  expect(await page.locator('main').count(), 'one main').toBe(1);
   // A reload keeps the signing and pays nothing twice.
   await page.reload();
   expect((await saved(page)).econ.regions.acquired).toEqual(['r2']);
