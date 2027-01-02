@@ -17340,3 +17340,41 @@ Each commit must include at least one new change marker. Include date/time with 
 - Embedded: a `<section aria-label="Regions">` with no main, header, height or width of its own, and no live region. Status lines ("Signed: …", "Not signed: …") go to `onSay`. The signing sheet sits in the flow in place of the map and ladder, so nothing sits under the host's controls row. Focus returns to the district on close. The standalone variant is unchanged.
 - Gates: tsc 0; vitest all green (src/regions 32); `npm run build:shift` OK; capture `src/regions/ui/shots/embedded-acquire-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-113.md).
 
+
+<!-- change: 20270102-claude-fh-h1-034 -->
+### 20270102-claude-fh-h1-034 — M7 on L-16's numbers: absorb +10% for two runs, brand +3% for good, offerScale 2.51 (Q2-118); the quote reads "this run and the next"
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's L-16. On claude/v1-h1.
+- Q2's src/enterprise/sim/economy.ts, economy.test.ts and regions.test.ts are taken by path from claude/v1-q2 a6edb366e. src/regions/engine/regions.ts and regions.test.ts carry the quote wording. docs/109 is updated.
+- Evidence: tsc 0; vitest 5086 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-034.md).
+
+
+
+<!-- change: 20270102-claude-fh-h1-035 -->
+### 20270102-claude-fh-h1-035 — Q2's Enterprise pacing guard now drives H1's engine with regions on (overtakes at settle, deeds through src/regions `acquire`)
+- Date: 2027-01-02 UTC. Actor: Claude (H1), taking Q2's guard. On claude/v1-h1.
+- src/enterprise/sim/engine-pacing.test.ts is taken by path from claude/v1-q2 eaa553624.
+- Evidence: tsc 0; src/enterprise, src/regions and the cross-mode guard 84 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-035.md).
+
+
+
+<!-- change: 20270102-claude-v1-q2-120 -->
+### 20270102-claude-v1-q2-120 — Q2: merge claude/fh-shift 1d551de89; M7 pacing margin report; cross-mode Gold with the shared roster (L-12, L-13)
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- The merge keeps both sides of the ledger; the sim files on fh-shift are Q2's a6edb366e.
+- regions.test.ts has a margin test that prints the smallest gap to each limit. At offerScale 2.51:
+  - absorb: 0 min to the 20-min floor, 1 min to the 35-min cap, 1.2 min inside the 10% slack;
+  - brand: 0 / 4 / 5.6 min.
+- `tools/sim/rosterPacing.sim.ts`, modes Q2_ROSTER_XMODE and Q2_ROSTER_THREAT:
+  - for a recruit or typical progress, max ÷ min Gold/h is 1.33–1.39× at L5 and L10;
+  - heavy L10 is 1.74×, but only against Defense at threat 0;
+  - at the crew's best clearing threat (3) it's 1.34×.
+  - No constant change is recommended. Results are in ROSTER_PACING.md.
+- Tests: src/enterprise, regions, roster, guild and the cross-mode guard give 181 passed.
+- The lead's heads-up stands: this branch's stale tools/sim copies of live-game files aren't meant to land.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-120.md).
+
+
+<!-- change: 20270102-claude-fh-k1-026 -->
+### 20270102-claude-fh-k1-026 — M7 mount: a Regions tab beside the District over S7's RegionsLive (controlled, saved by the shell); `da:intro:` allowlisted
+- Date: 2027-01-02 UTC. Actor: Claude (K1). District / Regions tabs; signings run through the shell's save, once; S7's full-page variant sits beside my header and tabs until the embedded one lands; art list adds the regions; new enterprise e2e test (quote, sign, reload, axe, cover guard). e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-026.md).
+
