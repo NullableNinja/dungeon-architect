@@ -135,7 +135,7 @@ describe('tactics rules', () => {
     const rules = PRESETS.Balanced!();
     expect(firing(rules, SAMPLE).index).toBe(1);
     expect(firing(rules, { ...SAMPLE, cooling: [] }).index).toBe(0);
-    expect(firing(rules, { ...SAMPLE, allyDown: false, lowestAllyPct: 90, alliesBelow60: 0, allyInk: false }).index).toBe(5);
+    expect(firing(rules, { ...SAMPLE, allyDown: false, lowestAllyPct: 90, alliesBelow60: 0, allyInk: false, allyStatuses: [] }).index).toBe(5);
   });
   it('edits by chips (no selects): a part opens its choices as chips; picking one sets it', () => {
     const onChange = vi.fn(), rules = PRESETS.Balanced!();

@@ -17641,3 +17641,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (H1). On claude/v1-h1.
 - Only PROJECT_LEDGER.md changed: the second, identical copy of each block is removed. [Work log](worklogs/claude/20270102-claude-fh-h1-040.md).
 
+
+<!-- change: 20270102-claude-fh-h1-041 -->
+### 20270102-claude-fh-h1-041 — A newer build's save is never overwritten (`guardedKV`, `newerSaves`, checked profile readers, all eight keys); cleanse targets any harmful status (S2's vocabulary); Welcome-back presence in da:world:1
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's rulings and nudge. On claude/v1-h1.
+- New: src/saves/guard.ts and guard.test.ts, src/guild/cleanse-vocab.test.ts. Changed: src/shift/engine/save.ts, src/expedition/engine/save.ts, src/guild/vocab.ts, engine/tactics.ts, engine/content.ts and views.ts, src/world/engine/world.ts and world.test.ts. S2's src/guild/ui/stub.ts and types.ts are taken by path from b035a6d62, and one line of S2's Guild.test.tsx is changed. docs/108 is updated.
+- Evidence: tsc 0; vitest 5191 passed, 0 failed. [Work log](worklogs/claude/20270102-claude-fh-h1-041.md).
+
