@@ -10,7 +10,7 @@ import { ENTERPRISE_KEY, serializeEnterprise } from '../enterprise/engine/save';
 import { buy, hire, newEnterprise } from '../enterprise/engine/enterprise';
 import { awayFromEngine } from '../enterprise/ui/engineModel';
 import { formatRevenue } from '../enterprise/sim/economy';
-import { AWAY_KEY, AWAY_MIN_MS, AwayOnce, awayFromSaves, awayLines, awaySince, markVisit } from './index';
+import { AwayCard, awayFromSaves, awayLines } from './index';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null, host: HTMLElement;
@@ -35,7 +35,7 @@ function saves() {
 describe('the lines come from each mode\'s own settle', () => {
   it('Guild home with its loot and the District\'s Revenue, exactly what their settles give; modes with no save are left out', () => {
     const { kv, g, e } = saves(), now = T0 + 2 * H;
-    const lines = awayLines(awayFromSaves(kv, now));
+    const lines = awayFromSaves(kv, now);
     const gs = settle(g, now, guildCombatPort).state, ev = awayFromEngine(e, now).view;
     expect(lines.map(l => l.mode)).toEqual(['guild', 'enterprise']);
     const r = gs.lastReport!;
@@ -53,33 +53,22 @@ describe('the lines come from each mode\'s own settle', () => {
   });
   it('facts only: no "go", "collect", "claim" or "hurry" wording', () => {
     const { kv } = saves();
-    const words = awayLines(awayFromSaves(kv, T0 + 2 * H)).map(l => l.text).join(' ');
+    const words = awayFromSaves(kv, T0 + 2 * H).map(l => l.text).join(' ');
     expect(words).not.toMatch(/\b(go|collect|claim|hurry|tap|don't miss)\b/i);
   });
 });
 
-describe('once per return, after an hour away', () => {
-  it('a first visit shows nothing; an hour away shows the card; a reload right after does not', () => {
-    const { kv } = saves();
-    reactAct(() => { root = createRoot(host); root.render(<AwayOnce kv={kv} now={T0} />); });
-    expect(host.querySelector('[data-away-card]')).toBeNull(); // never seen before
-    expect(awaySince(kv, T0)).toBe(0);
-    reactAct(() => root!.unmount());
-    reactAct(() => { root = createRoot(host); root.render(<AwayOnce kv={kv} now={T0 + 2 * H} />); });
-    expect(host.querySelector('[data-away-card] h2')!.textContent).toBe('While you were away');
-    expect(host.querySelector('[data-away-time]')!.textContent).toBe('2 h away');
+describe('the card: AwayCard({ awayMs, lines, onClose }), presentational (the map owns when)', () => {
+  it('an h2 with the time away and Close, then a line per mode; no live region, no links; writes nothing', () => {
+    const { kv } = saves(), before = new Map(kv.map), now = T0 + 2 * H;
+    const closed: number[] = [];
+    reactAct(() => { root = createRoot(host); root.render(<AwayCard awayMs={2 * H} lines={awayFromSaves(kv, now)} onClose={() => closed.push(1)} />); });
+    expect(host.querySelector('h2')!.textContent).toBe('Welcome back · away 2 h');
     expect(host.querySelector('[data-away-line="guild"]')!.textContent).toMatch(/^Guild: party home/);
+    expect(host.querySelector('[aria-live], [role="status"], a')).toBeNull();
     reactAct(() => { host.querySelector<HTMLButtonElement>('[data-away-close]')!.click(); });
-    expect(host.querySelector('[data-away-card]')).toBeNull();
-    reactAct(() => root!.unmount());
-    reactAct(() => { root = createRoot(host); root.render(<AwayOnce kv={kv} now={T0 + 2 * H + 60_000} />); });
-    expect(host.querySelector('[data-away-card]')).toBeNull(); // the same return: once
-  });
-  it('under an hour: no card; the visit is recorded under da:away:1', () => {
-    const kv = mem(); markVisit(kv, T0);
-    reactAct(() => { root = createRoot(host); root.render(<AwayOnce kv={kv} now={T0 + AWAY_MIN_MS - 1} input={{ defense: { inProgress: null }, expedition: null, guild: null, enterprise: null }} />); });
-    expect(host.querySelector('[data-away-card]')).toBeNull();
-    expect(JSON.parse(kv.map.get(AWAY_KEY)!)).toEqual({ seen: T0 + AWAY_MIN_MS - 1 });
+    expect(closed).toEqual([1]);
+    expect(kv.map).toEqual(before);
   });
 });
 

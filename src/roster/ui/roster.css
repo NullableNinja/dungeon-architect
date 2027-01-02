@@ -53,3 +53,6 @@ button.ro-slot { cursor: pointer; }
 .ro-more[open] summary { margin-bottom: 6px; }
 @media (prefers-reduced-motion: reduce) { .ro-more summary::after { transition: none; } }
 .ro-more summary:focus-visible { outline: 3px solid var(--ro-gold); outline-offset: 2px; }
+.ro-gear-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--ro-ink); font: 800 .9rem/1.2 Inter, system-ui, sans-serif; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.ro-gear-link:focus-visible { outline: 3px solid var(--ro-gold); outline-offset: 2px; }
+.ro-empty { color: var(--ro-ink2); font-style: italic; }
