@@ -39,20 +39,21 @@ export function paybackText(min: number): string | null {
   const days = Math.round(min / (24 * 60));
   return days <= 365 ? `Pays back in about ${days} days.` : 'Pays back in more than a year.';
 }
-const minutes = paybackText;
 
 /** The acquisition sheet's quote at `now`, or null when the district can't be bought (yours, locked, owned or unknown). */
 export function quoteFor(s0: Enterprise, districtId: string, now: number): Quote | null {
   const e = settle(s0, now).state.econ, r = regionById(districtId), q = r && acquireQuote(e, r.id);
   if (!r || !q) return null;
+  // No supervised rate, or no gain: no payback line (it would divide by next to nothing).
+  const payback = (gain: number, min: number) => (rivalMeasure(e) > 0 && gain > 0 ? [paybackText(min)].filter((x): x is string => !!x) : []);
   const staff = r.rivalBusinesses.map(b => businessName(b.id));
   const runs = r.absorbRuns <= 1 ? 'this run' : r.absorbRuns === 2 ? 'this run and the next' : `this run and the next ${r.absorbRuns - 1}`;
   return {
     district: r.id, rival: r.rival.id, cost: q.price,
     gains: ['The rival firm\u2019s deed, kept through investor restarts.', 'Their staff, either way.'],
     choices: [
-      { id: 'absorb', label: 'Absorb it', effects: [`A bigger boost now: +${q.absorb.pct}% to all Revenue ${runs}.`, ...(staff.length ? [`${staff.join(', ')} joins your street.`] : []), ...[minutes(q.absorb.paybackMin)].filter((x): x is string => !!x)] },
-      { id: 'brand', label: 'Keep the brand', effects: [`A lasting share: +${q.brand.pct}% to all Revenue, for good.`, 'Survives investor restarts.', ...[minutes(q.brand.paybackMin)].filter((x): x is string => !!x)] },
+      { id: 'absorb', label: 'Absorb it', effects: [`A bigger boost now: +${q.absorb.pct}% to all Revenue ${runs}.`, ...(staff.length ? [`${staff.join(', ')} joins your street.`] : []), ...payback(q.absorb.gain, q.absorb.paybackMin)] },
+      { id: 'brand', label: 'Keep the brand', effects: [`A lasting share: +${q.brand.pct}% to all Revenue, for good.`, 'Survives investor restarts.', ...payback(q.brand.gain, q.brand.paybackMin)] },
     ],
   };
 }

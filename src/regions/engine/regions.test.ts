@@ -195,3 +195,17 @@ describe('payback in words', () => {
     }
   });
 });
+
+// H1 fh-h1-044 (the lead, from K1's capture): with no supervised rate (or no gain), the quote omits the payback line
+// rather than divide by next to nothing.
+describe('no payback line without a rate', () => {
+  it('an open district while nothing is supervised: the quote has no payback line', () => {
+    const s = withCash(settle(strong(passing), T0 + sec(1)).state, r2.acquirePrice);
+    const idle = { ...s, econ: { ...s.econ, ops: Object.fromEntries(Object.entries(s.econ.ops).map(([id, o]) => [id, { ...o, auto: false, running: false }])) } };
+    const q = quoteFor(idle, 'r2', T0 + sec(1))!;
+    expect(q).not.toBeNull();
+    for (const c of q.choices) expect(c.effects.some(e => /Pays back/.test(e)), c.id).toBe(false);
+    // With a rate, the line is there.
+    expect(quoteFor(s, 'r2', T0 + sec(1))!.choices.some(c => c.effects.some(e => /Pays back/.test(e)))).toBe(true);
+  });
+});

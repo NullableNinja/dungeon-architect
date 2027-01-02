@@ -17755,3 +17755,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-032 — S5, M8: the Welcome-back card's earnings read as waiting ("… waiting at the Guild Hall", "… Revenue waiting"): the card reads, each mode's return collects
 - Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-032.md).
 
+
+<!-- change: 20270102-claude-fh-h1-044 -->
+### 20270102-claude-fh-h1-044 — Regions quote: no payback line when the supervised rate (or the choice's gain) is 0
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's relay of K1's capture. On claude/v1-h1, with claude/fh-shift merged.
+- Changed: src/regions/engine/regions.ts and regions.test.ts.
+- Evidence: tsc 0; src/regions and the save audit 63 passed. [Work log](worklogs/claude/20270102-claude-fh-h1-044.md).
+
+
