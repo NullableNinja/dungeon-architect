@@ -1,10 +1,10 @@
 /**
- * S5, M8 (the lead 2027-01-02): the Welcome-back summary across modes. After an hour or more away, one paper card on the
- * map with a line per mode, taken from each mode's own settle result: facts only (DA-056), no advice, no "go now".
- * - `awayLines(input)`: the lines, from explicit settle results (the shell can pass its own).
- * - `awayFromSaves(kv, now, facts?)`: reads each mode's save through its own reader and runs its own pure settle (the Guild's
- *   `settle`, the Enterprise's `awayFromEngine`). It never writes: each mode settles again, identically, when opened.
- * - `awaySince` / `markVisit`: one timestamp under `da:away:1`, so the card shows once per return.
+ * S5, M8 (the lead 2027-01-02): the Welcome-back summary across modes: what the card says. S7's map owns when it shows
+ * (presence timing, once per return, time inside a mode excluded); this module owns what. Facts only (DA-056).
+ * - `awayFromSaves(kv, now, facts?)`: the lines, from each mode's save read through its own reader and its own pure
+ *   settle (the Guild's `settle`, the Enterprise's `awayFromEngine`; runs in progress from `readFacts` or the map's
+ *   `facts`). It never writes: each mode settles again, identically, when opened.
+ * - `awayLines(input)`: the same lines from explicit settle results (tests, or a host with its own).
  */
 import { GUILD_KEY, readGuild } from '../guild/engine/save';
 import { settle as settleGuild } from '../guild/engine/guild';
@@ -15,8 +15,6 @@ import { awayFromEngine } from '../enterprise/ui/engineModel';
 import { formatRevenue, formatRevenueShort } from '../enterprise/sim/economy';
 import { readFacts, type Reader, type WorldFacts } from '../world/engine/world';
 
-/** Away at least this long before the card shows (the lead: 1 h+). */
-export const AWAY_MIN_MS = 3600_000;
 export type AwayMode = 'guild' | 'enterprise' | 'defense' | 'expedition';
 /** `full`: the same line with long names spelled out (the title and screen-reader text) when `text` uses a short form. */
 export interface AwayLine { mode: AwayMode; label: string; text: string; full?: string }
@@ -57,8 +55,8 @@ export function awayLines(a: AwayInput): AwayLine[] {
 }
 
 const safe = <T>(f: () => T): T | null => { try { return f() ?? null; } catch { return null; } };
-/** Each mode's own settle over the saves, without writing anything. */
-export function awayFromSaves(kv: Reader, now: number, given?: WorldFacts): AwayInput {
+/** Each mode's own settle over the saves, without writing anything: the settle results. */
+export function awayInputFromSaves(kv: Reader, now: number, given?: WorldFacts): AwayInput {
   const facts = given ?? readFacts(kv);
   const g = safe(() => readGuild(kv.getItem(GUILD_KEY)).state), e = safe(() => readEnterprise(kv.getItem(ENTERPRISE_KEY)).state);
   const gs = g ? safe(() => settleGuild(g, now, guildCombatPort).state) : null;
@@ -71,11 +69,5 @@ export function awayFromSaves(kv: Reader, now: number, given?: WorldFacts): Away
   };
 }
 
-export interface AwayKV extends Reader { setItem(k: string, v: string): void }
-export const AWAY_KEY = 'da:away:1';
-/** Time since the map was last seen (null: never seen, a first visit). */
-export function awaySince(kv: Reader, now: number): number | null {
-  const v = safe(() => JSON.parse(kv.getItem(AWAY_KEY) ?? 'null') as { seen?: unknown } | null);
-  return v && typeof v.seen === 'number' && Number.isFinite(v.seen) ? Math.max(0, now - v.seen) : null;
-}
-export function markVisit(kv: AwayKV, now: number): void { safe(() => kv.setItem(AWAY_KEY, JSON.stringify({ seen: now }))); }
+/** The card's lines for a return at `now` (S7's slot: `<AwayCard awayMs={…} lines={awayFromSaves(kv, now, facts)} … />`). */
+export const awayFromSaves = (kv: Reader, now: number, facts?: WorldFacts): AwayLine[] => awayLines(awayInputFromSaves(kv, now, facts));

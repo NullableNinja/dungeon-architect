@@ -13,7 +13,8 @@ import { ART_LIBRARY } from '../../v04/engine/artLibrary';
 import { PLACES, placeMeta, type PlaceId, type PlaceState, type WorldMode } from './places';
 import { JournalButton, journalIcon } from './Journal';
 import { JournalPaper } from './JournalPaper';
-import { WelcomeSlot, WelcomeStandIn, type WelcomeProps } from './WelcomeSlot';
+import { WelcomeBack, WelcomeSlot, type WelcomeProps } from './WelcomeSlot';
+import { awayFromSaves, type AwayLine } from '../../away';
 import { installPresence, markWelcomed, welcomeDue } from './presence';
 import type { StoryThread } from './threads';
 import { markJournalRead, newWorld, placesOf, readFacts, readWorld, serializeWorld, threadsOf, WORLD_KEY, type WorldFacts, type WorldState } from '../engine/world';
@@ -127,8 +128,8 @@ function Place({ p, side, isNew, onOpen, onBefore }: { p: PlaceState; side: 'lef
  * been to yet. Read on mount, every 30 s (the Guild's "back in N min"), and whenever the page comes back into view.
  * Writes: the journal read (`markJournalRead`, `da:world:1`) and the places visited (`VISITED_KEY`), once each.
  */
-export function World({ kv, open, title, Welcome = WelcomeStandIn }: { kv: KV; open: WorldMapProps['open']; title?: string;
-  /** The Welcome-back card (S5's, once it lands; a plain stand-in until then). */ Welcome?: (p: WelcomeProps) => React.ReactNode }) {
+export function World({ kv, open, title, Welcome = WelcomeBack }: { kv: KV; open: WorldMapProps['open']; title?: string;
+  /** The Welcome-back card (default: S5's AwayCard; tests may pass the stand-in). */ Welcome?: (p: WelcomeProps) => React.ReactNode }) {
   const read = () => {
     const facts: WorldFacts = readFacts(kv, { now: Date.now(), guildPort: guildCombatPort }), world = worldOf(kv);
     const gold = (() => { try { return sharedRoster(kv).state.gold; } catch { return undefined; } })();
@@ -136,8 +137,14 @@ export function World({ kv, open, title, Welcome = WelcomeStandIn }: { kv: KV; o
   };
   const [view, setView] = useState(read);
   // After an hour or more away, once per return (presence.ts): marked welcomed as soon as it shows.
-  const [away, setAway] = useState<number | null>(null);
-  const checkWelcome = () => { const due = welcomeDue(kv, Date.now()); if (due !== null) { markWelcomed(kv); setAway(due); } };
+  const [away, setAway] = useState<{ ms: number; lines: AwayLine[] } | null>(null);
+  const checkWelcome = () => {
+    const now = Date.now(), due = welcomeDue(kv, now);
+    if (due === null) return;
+    markWelcomed(kv); // this return is settled either way
+    const lines = (() => { try { return awayFromSaves(kv, now); } catch { return []; } })();
+    if (lines.length) setAway({ ms: due, lines });
+  };
   useEffect(() => { installPresence(kv); checkWelcome(); }, [kv]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const again = () => { if (document.visibilityState === 'visible') { setView(read()); checkWelcome(); } };
@@ -159,7 +166,7 @@ export function World({ kv, open, title, Welcome = WelcomeStandIn }: { kv: KV; o
   };
   return <WorldMap places={view.places} open={open} title={title} journal={view.threads} onJournalOpen={seen}
     fresh={freshPlaces(view.places, view.visited)} onVisit={visit} gold={view.gold}
-    welcome={away !== null ? <Welcome awayMs={away} facts={view.facts} onClose={() => setAway(null)} /> : undefined} />;
+    welcome={away ? <Welcome awayMs={away.ms} lines={away.lines} facts={view.facts} onClose={() => setAway(null)} /> : undefined} />;
 }
 
 /** The places the player has gone into (the map's own record until the world save carries it). */

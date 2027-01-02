@@ -17599,3 +17599,24 @@ Each commit must include at least one new change marker. Include date/time with 
 - Only PROJECT_LEDGER.md changed: the second, identical copy of each block is removed. [Work log](worklogs/claude/20270102-claude-fh-h1-040.md).
 
 
+
+<!-- change: 20270101-claude-fh-s5-031 -->
+### 20270101-claude-fh-s5-031 — S5, M8: one away contract (awayFromSaves → lines, presentational AwayCard; AwayOnce and da:away:1 dropped, S7 owns when); UnitCard gear on one line, no +0% training line
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-031.md).
+
+
+<!-- change: 20270102-claude-v1-town-120 -->
+### 20270102-claude-v1-town-120 — merge claude/fh-shift (7bfeb3f83: S5's welcome-back summary) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-120.md).
+
+
+<!-- change: 20270102-claude-v1-town-121 -->
+### 20270102-claude-v1-town-121 — World: S5's AwayCard on S5's lines in the map's Welcome-back slot
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's contract (the map's presence timing decides when; S5's `awayFromSaves`, `awayLines` and `AwayCard` give the content). `src/world/ui/**` only, plus this entry and the work log. No card when there's nothing to report. The Gate stays in the first screen with the card up at 320, 360 and 390.
+- Gates: tsc 0; `npm run build:shift` OK; capture `src/world/shots/welcome-awaycard-360x740.webp`. Vitest, corrected: the first full run had 1 failure, tests/v10-navigation.test.tsx "GO opens the Incident Report…" (the live v04 app, no file of mine). It passes 3/3 on its own, and a full rerun gives 428 files, 5166 passed, 0 failed. This entry first said "all green" before I'd read that run; corrected in -122. [Work log](worklogs/claude/20270102-claude-v1-town-121.md).
+
+
+<!-- change: 20270102-claude-v1-town-122 -->
+### 20270102-claude-v1-town-122 — correction to -121's gate line (a flaky live-app test; full rerun 5166 passed)
+- Date: 2027-01-02 UTC. Actor: Claude (S7). -121 claimed "vitest all green" before I'd read a run with 1 failure in tests/v10-navigation.test.tsx (the live v04 app, untouched). It passes 3/3 alone; the full rerun is 5166 passed / 0 failed. The -121 entry and work log are corrected. [Work log](worklogs/claude/20270102-claude-v1-town-122.md).
+

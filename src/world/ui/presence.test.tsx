@@ -7,6 +7,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { KV } from '../../shift/ui/store';
 import { PRESENCE_KEY, WELCOME_AFTER_MS, awayText, installPresence, markLeft, markWelcomed, resetPresenceForTests, welcomeDue } from './presence';
 import { World } from './WorldMap';
+import { saveProfile } from '../../shift/ui/store';
+import { newProfile } from '../../shift/engine/save';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const memory = (): KV & { map: Map<string, string> } => { const map = new Map<string, string>(); return { map, getItem: k => map.get(k) ?? null, setItem: (k, v) => void map.set(k, v), removeItem: k => void map.delete(k) }; };
@@ -44,19 +46,25 @@ describe('on the map', () => {
   afterEach(() => { reactAct(() => root?.unmount()); host?.remove(); root = null; host = null; });
   const render = (kv: KV) => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); reactAct(() => root!.render(<World kv={kv} open={{ defense: () => {} }} />)); return host; };
 
-  it('after two hours away: the card at the top of the map, in its flow; Close removes it; not again this return', () => {
-    const kv = memory(); markLeft(kv, Date.now() - 2 * H);
+  it('after two hours away: S5\'s card at the top of the map, in its flow; Close removes it; not again this return', () => {
+    const kv = memory(); saveProfile(kv, newProfile()); markLeft(kv, Date.now() - 2 * H);
     const el = render(kv);
     const slot = el.querySelector('[data-welcome]')!;
     expect(slot).not.toBeNull();
     expect(slot.parentElement!.classList.contains('wm-map')).toBe(true); // in the map's flow, before the places
     expect(slot.nextElementSibling!.classList.contains('wm-places')).toBe(true);
-    expect(slot.textContent).toContain('You were away 2 h');
+    expect(slot.querySelector('[data-away-card]')).not.toBeNull(); // S5's AwayCard
+    expect(slot.querySelector('[data-away-line="defense"]')!.textContent).toContain('nothing running');
     expect(el.querySelector('[role="dialog"], [aria-modal]')).toBeNull();
     reactAct(() => slot.querySelector<HTMLButtonElement>('button')!.click());
     expect(el.querySelector('[data-welcome]')).toBeNull();
     reactAct(() => root?.unmount()); host?.remove();
     expect(render(kv).querySelector('[data-welcome]')).toBeNull();
+  });
+  it('a return with nothing to report shows no card (and is settled: none on the next open either)', () => {
+    const kv = memory(); markLeft(kv, Date.now() - 2 * H);
+    expect(render(kv).querySelector('[data-welcome]')).toBeNull();
+    expect(welcomeDue(kv, Date.now())).toBeNull();
   });
   it('after half an hour away: no card', () => {
     const kv = memory(); markLeft(kv, Date.now() - H / 2);
