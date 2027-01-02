@@ -17644,3 +17644,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on Q2's change relayed by the lead. `src/regions/ui/**` only, plus this entry and the work log. Tiles, ladder, header, price boxes and Sign use `formatRevenueShort`, with `formatRevenue` in the title and hidden text; sentences keep the full name. 320 checked on the engine's numbers.
 - Gates: tsc 0; vitest 5099 passed / 0 failed (src/regions 34); `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-118.md).
 
+
+<!-- change: 20270102-claude-fh-h1-039 -->
+### 20270102-claude-fh-h1-039 — L-18: District opens at any unit level 5 or the first grotto clear; one place per hero (`busyOf`, Guild dispatch refuses an Expedition traveler, trip-start reason); unique hiring titles; S7's role-only region labels, `visited`/`markVisited`, the Gate line
+- Date: 2027-01-02 UTC. Actor: Claude (H1), on the lead's L-18 (with its addendum), K1's walk item 16, and S7's asks. On claude/v1-h1, with claude/fh-shift merged.
+- Changed: src/world/engine/content.ts and world.ts; new busy.ts. src/guild/engine/guild.ts (`busy`), src/roster/engine/recruit.ts, src/regions/engine/content.ts and regions.ts. New tests: src/world/engine/busy.test.ts and src/roster/engine/titles.test.ts; world.test.ts is extended. docs/107 and docs/108 are updated.
+- Evidence: tsc 0. vitest: 5172 passed, 1 failed (tests/v10-navigation, the live game, untouched; it passes alone, 22 of 22, with and without this change). [Work log](worklogs/claude/20270102-claude-fh-h1-039.md).
+

@@ -15,7 +15,7 @@ S7 builds the map UI (src/world/ui).
   - the Guild: sorties, deepest floor, party away or home;
   - Enterprise: open businesses, restarts, Revenue;
   - the roster: highest hero level and counts.
-- **`unlocksOf(facts)`** applies the provisional rules (`UNLOCKS`): the gate, the road and the forge are open; the Guild Hall opens after the first Defense clear; the district after a level-5 hero. A locked place carries its reason in plain words.
+- **`unlocksOf(facts)`** applies the provisional rules (`UNLOCKS`): the gate, the road and the forge are open; the Guild Hall opens after the first Defense clear; the district when any unit (hero or monster) reaches level 5 or at the Guild's first grotto clear, whichever comes first (L-18, fh-h1-039). A locked place carries its reason in plain words.
 - **`placesOf(facts)`** gives S7's `PlaceState` (same fields, same lines), plus `locked` with the reason. It follows the map order and ranks nothing.
 - **`journal(facts, world)`** lists the story beats whose conditions hold, thread by thread, each `new` until seen. `markSeen(world, beat)` records it once.
 - **The world save** (`da:world:1`, `readWorld`) holds only the beats seen.
@@ -45,3 +45,12 @@ S7 builds the map UI (src/world/ui).
 
 - Real unlock conditions and the story's order (the narrative workshop).
 - More places once regions arrive (DA-020 world map, M7).
+
+## fh-h1-039 (L-18, S7's asks)
+- **`busyOf(kv, now, { guildPort })`** (src/world/engine/busy.ts) implements one place per hero. It returns `{ where: 'guild' | 'expedition', what, backAt?, backInMin? }` per unit id, in S2's PartyFormation shape.
+  - A Guild sortie's four are busy until the party is home. The planned return is shown. Once the projected return has passed, the party is home.
+  - A trip's traveler is busy until the report.
+  - `guildDispatchBlock` and `tripStartBlock` give the reasons. The Guild's `dispatch(..., { busy })` refuses a party with a busy member.
+- **`WorldState.visited`** and **`markVisited(world, place)`** back the map's "New" badge. Older saves read with none, and unknown places are dropped on read.
+- **The Gate line** after a lost first shift, while the Guild is locked: "Not cleared yet · a clear opens the Guild Hall".
+

@@ -40,7 +40,7 @@ export function quoteFor(s0: Enterprise, districtId: string, now: number): Quote
   const runs = r.absorbRuns <= 1 ? 'this run' : r.absorbRuns === 2 ? 'this run and the next' : `this run and the next ${r.absorbRuns - 1}`;
   return {
     district: r.id, rival: r.rival.id, cost: q.price,
-    gains: [`${roles(r).rival}\u2019s deed, kept through investor restarts.`, 'Their staff, either way.'],
+    gains: ['The rival firm\u2019s deed, kept through investor restarts.', 'Their staff, either way.'],
     choices: [
       { id: 'absorb', label: 'Absorb it', effects: [`A bigger boost now: +${q.absorb.pct}% to all Revenue ${runs}.`, ...(staff.length ? [`${staff.join(', ')} joins your street.`] : []), ...[minutes(q.absorb.paybackMin)].filter((x): x is string => !!x)] },
       { id: 'brand', label: 'Keep the brand', effects: [`A lasting share: +${q.brand.pct}% to all Revenue, for good.`, 'Survives investor restarts.', ...[minutes(q.brand.paybackMin)].filter((x): x is string => !!x)] },
