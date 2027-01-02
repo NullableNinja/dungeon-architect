@@ -9,7 +9,7 @@ import { DispatchCard, destinationLabel, dropText, returnText } from './Dispatch
 import { PartyFormation } from './PartyFormation';
 import { TacticsRules } from './TacticsRules';
 import { ReturnBeat } from './ReturnBeat';
-import { DESTINATIONS, EMPTY_PARTY, PRESETS, ROSTER, SAMPLE, SAMPLE_RETURN, STARTER_PARTY, firing, oddsOf, statsOf, swapDelta } from './stub';
+import { CONDITIONS, DESTINATIONS, EMPTY_PARTY, PRESETS, ROSTER, SAMPLE, SAMPLE_RETURN, STARTER_PARTY, TARGETS, firing, oddsOf, statsOf, swapDelta } from './stub';
 import type { Party } from './types';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -39,6 +39,20 @@ describe('party formation', () => {
     draw(STARTER_PARTY);
     expect(q('[data-place="front-0"]').getAttribute('aria-label')).toBe('Knight · Lv 6, front row, place 1');
     expect([...host.querySelectorAll<HTMLElement>('[data-adventurer]')].map(e => e.dataset.adventurer)).toEqual(['a4', 'a5']);
+  });
+});
+
+describe('one place per hero (L-18)', () => {
+  it('a hero on an Expedition is greyed out on the bench, says when they\'re back, and can\'t be picked', () => {
+    const onChange = vi.fn();
+    reactAct(() => root.render(<PartyFormation roster={ROSTER} party={STARTER_PARTY} onChange={onChange} busy={{ a4: { what: 'On an Expedition', backInMin: 12 } }} />));
+    const card = q('[data-adventurer="a4"]');
+    expect(card.tagName).toBe('DIV'); expect(card.dataset.busy).toBe('true');
+    expect(card.textContent).toContain('On an Expedition · back in 12 min');
+    expect(card.getAttribute('aria-label')).toBe('Rogue · Lv 4: On an Expedition · back in 12 min');
+    reactAct(() => card.click()); tap('[data-place="front-1"]');
+    expect(onChange).not.toHaveBeenCalledWith(expect.objectContaining({ front: ['a1', 'a4'] }));
+    expect(q('[data-adventurer="a5"]').tagName).toBe('BUTTON'); // the others stay selectable
   });
 });
 
@@ -82,12 +96,22 @@ describe('Q3 Guild pass', () => {
     reactAct(() => root.render(<ReturnBeat report={{ ...SAMPLE_RETURN, stop: 'recalled', floorsCleared: 4 }} roster={ROSTER} onDone={() => {}} />));
     expect(q('[data-stop]').textContent).toBe('Recalled after 4 floors');
   });
+  it('nothing earned: the quiet variant (no stamp, "Back home · nothing found this time", no rewards line)', () => {
+    reactAct(() => root.render(<ReturnBeat report={{ ...SAMPLE_RETURN, stop: 'recalled', floorsCleared: 0, gold: 0, xp: 0, loot: [], levelUps: [], note: undefined }} roster={ROSTER} onDone={() => {}} />));
+    expect(q('[data-return-beat]').dataset.quiet).toBe('true');
+    expect(host.querySelector('.gd-stamp')).toBeNull();
+    expect(q('[data-return-beat] h3').textContent).toBe('Back home · nothing found this time');
+    expect(host.querySelector('[aria-label="Brought back"]')).toBeNull();
+    expect(q('[data-stop]').textContent).toBe('Called home before the first floor');
+  });
   it('with the engine\'s reach, the odds lead with how far they get; the clear chance is second', () => {
     const odds = { clearPct: 0, risk: 'high' as const, returnMin: 10, reach: { floor: 7, of: 10 } };
     reactAct(() => root.render(<DispatchCard destination={DESTINATIONS[0]!} party={STARTER_PARTY} roster={ROSTER} odds={odds} repeat="once" onRepeat={() => {}} onDispatch={() => {}} />));
     expect(q('[data-odds] b').textContent).toBe('Likely reaches floor 7 of 10');
     expect(q('[data-odds] small').textContent).toBe('0% to clear · High risk');
     expect((q('.gd-odds-bar > i') as HTMLElement).style.width).toBe('70%');
+    reactAct(() => root.render(<DispatchCard destination={DESTINATIONS[0]!} party={STARTER_PARTY} roster={ROSTER} odds={{ ...odds, clearPct: 92, risk: 'low', reach: { floor: 10, of: 10 } }} repeat="once" onRepeat={() => {}} onDispatch={() => {}} />));
+    expect(q('[data-odds] b').textContent).toBe('Likely clears all 10 floors');
   });
 });
 
@@ -125,7 +149,17 @@ describe('tactics rules', () => {
     const rules = PRESETS.Balanced!();
     expect(firing(rules, SAMPLE).index).toBe(1);
     expect(firing(rules, { ...SAMPLE, cooling: [] }).index).toBe(0);
-    expect(firing(rules, { ...SAMPLE, allyDown: false, lowestAllyPct: 90, alliesBelow60: 0, allyInk: false }).index).toBe(5);
+    expect(firing(rules, { ...SAMPLE, allyDown: false, lowestAllyPct: 90, alliesBelow60: 0, allyInk: false, allyStatuses: [] }).index).toBe(5);
+  });
+  it('harmful statuses: poison, burn, bleed, shock and freeze are named, and the presets\' cleanse fires on any of them', () => {
+    const rules = PRESETS.Balanced!(), calm = { ...SAMPLE, allyDown: false, lowestAllyPct: 90, alliesBelow60: 0, allyInk: false };
+    for (const st of ['poison', 'burn', 'bleed', 'shock', 'freeze', 'ink_blot']) {
+      const f = firing(rules, { ...calm, allyStatuses: [st] });
+      expect(rules[f.index]!.action).toBe('cleanse');
+    }
+    for (const id of ['ally_status', 'ally_poison', 'ally_burn', 'ally_bleed', 'ally_shock', 'ally_freeze']) expect(CONDITIONS[id]).toBeTruthy();
+    expect(firing([{ id: 'p', condition: 'ally_poison', target: 'ally_status', action: 'cleanse', enabled: true }], { ...calm, allyStatuses: ['burn'] }).index).toBe(-1);
+    expect(TARGETS.ally_status).toBe('Afflicted ally');
   });
   it('edits by chips (no selects): a part opens its choices as chips; picking one sets it', () => {
     const onChange = vi.fn(), rules = PRESETS.Balanced!();

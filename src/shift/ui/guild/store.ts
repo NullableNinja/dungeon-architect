@@ -10,7 +10,7 @@ import { GUILD_KEY, readGuild, serializeGuild } from '../../../guild/engine/save
 import type { Fighter, GuildState, PresetId, RouteRef } from '../../../guild/engine/types';
 import { guildCombat, guildCombatPort, guildCombatWith, heroMaxHp, type GuildFight } from '../../../guild/combat';
 import type { GuildCombatPort } from '../../../guild/engine/types';
-import { modsFrom } from '../../../roster/api';
+import { modsFrom, type ModsOf } from '../../../roster/api';
 import { adventurersFromRoster } from '../../../roster/adapters/guild';
 import type { RosterState } from '../../../roster/engine/types';
 import type { Destination, RepeatPolicy } from '../../../guild/ui/types';
@@ -25,10 +25,10 @@ export const BEAT_KEY = 'da:guild:beat:1';
 
 /** M5: the fights play the shared roster's stat mods (training, forms, gear). Set by the shell when it reads the roster;
  *  the plain port until then (and in tests). */
-let fights: { port: GuildCombatPort; stage: typeof guildCombat } = { port: guildCombatPort, stage: guildCombat };
+let fights: { port: GuildCombatPort; stage: typeof guildCombat; modsOf?: ModsOf } = { port: guildCombatPort, stage: guildCombat };
 export function playWith(r: RosterState | null): void {
-  const c = r ? guildCombatWith(modsFrom(r)) : guildCombat;
-  fights = { port: r ? c : guildCombatPort, stage: c };
+  const modsOf = r ? modsFrom(r) : undefined, c = modsOf ? guildCombatWith(modsOf) : guildCombat;
+  fights = { port: r ? c : guildCombatPort, stage: c, ...(modsOf ? { modsOf } : {}) };
 }
 /** M5: the Guild's adventurers are the shared roster's heroes (their levels); each keeps the plan the Guild gave it.
  *  A party that names someone no longer on the roster (a save from before M5) is drawn again, when the party is home. */
@@ -68,11 +68,11 @@ export const beatSeen = (kv: KV, g: GuildState): void => kv.setItem(BEAT_KEY, St
 
 /** The engine route for a destination card. */
 export const routeOf = (d: Destination): RouteRef => (d.kind === 'regional' ? { kind: 'regional', id: d.id } : { kind: 'endless', start: d.floors[0] });
-/** Send the party: `until_target` on a regional route aims for three more of its material (the Blacksmith pin is M5). */
+/** Send the party (DA-046: the snapshot keeps the roster's mods, and max HP includes them): `until_target` on a regional route aims for three more of its material (the Blacksmith pin is M5). */
 export function send(g: GuildState, d: Destination, policy: RepeatPolicy, now: number): GuildState {
   const r = d.kind === 'regional' ? ROUTES[d.id] : undefined;
   const target = policy === 'until_target' && r ? { material: r.material, count: (g.materials[r.material] ?? 0) + 3 } : undefined;
-  return dispatch(tickGuild(g, now), routeOf(d), policy === 'until_target' && !target ? 'once' : policy, now, target, { maxHpOf: heroMaxHp });
+  return dispatch(tickGuild(g, now), routeOf(d), policy === 'until_target' && !target ? 'once' : policy, now, target, { maxHpOf: heroMaxHp, ...(fights.modsOf ? { modsOf: fights.modsOf } : {}) });
 }
 /** Bring the party home now (what it earned is banked). */
 export const recallParty = (g: GuildState, now: number): GuildState => recall(g, now, fights.port);
@@ -90,13 +90,9 @@ export function nextFloor(g: GuildState): { floor: number; at: number; boss: boo
   const boss = regional ? s.floor >= regional.floors : s.floor % ENDLESS.bossEvery === 0;
   return { floor: s.floor, at: g.lastSettled + Math.max(0, GUILD.floorMs - s.clockMs), boss, route: regional ? regional.id : 'endless' };
 }
-/** When a regional sortie is expected home (no wipe; `once` only), in game time, or null (endless or a repeat). */
-export function expectedBack(g: GuildState): number | null {
-  const s = g.sortie;
-  if (!s || s.route.kind !== 'regional' || s.policy !== 'once') return null;
-  const left = ROUTES[s.route.id]!.floors - s.floor + 1;
-  return g.lastSettled + Math.max(0, GUILD.floorMs - s.clockMs) + (left - 1) * GUILD.floorMs;
-}
+/** When a regional sortie is expected home (no wipe; `once` only), in game time, or null (endless or a repeat): the
+ *  engine's own `expectedBack`, which the map's Guild line shares. */
+export { expectedBack } from '../../../guild/engine/guild';
 /**
  * "Watch a floor": the fight the engine will play for the next floor, from the same inputs (the snapshot with carried
  * HP and energy, the route's foes, the same seed), so watching never changes the outcome or the state.

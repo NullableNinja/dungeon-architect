@@ -1,7 +1,7 @@
 /**
  * Adventurer's Guild engine (M4): one party, dispatch, floors by game time, policies, offline. Pure and deterministic.
  *   newGuild → setParty → dispatch → settle … (the party fights a floor every GUILD.floorMs) → it comes home (report)
- * - Dispatch snapshots the four (DA-046): class, level, max HP, stance and rules. A later roster change waits for the
+ * - Dispatch snapshots the four (DA-046): class, level, the roster's stat mods, max HP (with them), stance and rules. A later roster change waits for the
  *   next dispatch.
  * - Every settlement counts game time since the last (capped at GUILD.awayCapHours, once; a rewind pays nothing), and
  *   fights each floor that elapsed through the combat port: the same code online and away.
@@ -12,9 +12,11 @@
  *   route until a wipe (the endless descent runs until defeat either way). Rewards and XP are banked once, at the return.
  */
 import { ENDLESS, GUILD, PRESETS, ROUTES, STARTING_RECRUITS, levelFromXp } from './content';
-import type { Fighter, GuildCombatPort, GuildState, Policy, Report, RouteRef, Snapshot, Sortie, StopReason } from './types';
+import type { Fighter, GuildCombatPort, GuildState, Policy, Report, RouteRef, Snapshot, SnapshotMods, Sortie, StopReason } from './types';
 
-export type MaxHpOf = (classId: string, level: number) => number;
+export type MaxHpOf = (classId: string, level: number, mods?: SnapshotMods) => number;
+/** The roster's stat mods for a unit id (src/roster's `modsFrom`), taken into the snapshot at dispatch. */
+export type SnapshotModsOf = (id: string) => SnapshotMods | undefined;
 
 export const newGuild = (now: number, seed = 'guild'): GuildState => ({
   v: 1, seed, roster: STARTING_RECRUITS.map(r => ({ ...r, plan: { ...r.plan } })), party: [], sortie: null,
@@ -39,14 +41,18 @@ export const endlessStarts = (g: GuildState): number[] => {
 const startFloor = (r: RouteRef) => (r.kind === 'endless' ? r.start : 1);
 
 /** Send the party out (the Guild has one party: refused while it is away, or for an unreached start or unknown route). */
-export function dispatch(g: GuildState, route: RouteRef, policy: Policy, now: number, target?: { material: string; count: number }, opts: { maxHpOf?: MaxHpOf } = {}): GuildState {
+export function dispatch(g: GuildState, route: RouteRef, policy: Policy, now: number, target?: { material: string; count: number }, opts: { maxHpOf?: MaxHpOf; modsOf?: SnapshotModsOf; busy?: (id: string) => boolean } = {}): GuildState {
   if (g.sortie || g.party.length !== 4) return g;
+  // L-18: one place per hero (a member away elsewhere, e.g. on an Expedition, can't go).
+  if (opts.busy && g.party.some(id => opts.busy!(id))) return g;
   if (route.kind === 'regional' ? !ROUTES[route.id] : !endlessOpen(g) || !endlessStarts(g).includes(route.start)) return g;
   const t = settleTo(g, now);
   const snapshot: Snapshot[] = t.party.map(id => {
     const a = t.roster.find(r => r.id === id)!, p = PRESETS[a.plan.preset];
-    const maxHp = Math.max(1, Math.round(opts.maxHpOf ? opts.maxHpOf(a.classId, a.level) : GUILD.fallbackHp(a.level)));
-    return { id: a.id, classId: a.classId, role: a.role, level: a.level, maxHp, stance: p.stance, rules: (a.plan.rules ?? p.rules[a.role]).map(r => ({ ...r })) };
+    const mods = opts.modsOf?.(a.id);
+    const maxHp = Math.max(1, Math.round(opts.maxHpOf ? opts.maxHpOf(a.classId, a.level, mods) : GUILD.fallbackHp(a.level)));
+    return { id: a.id, classId: a.classId, role: a.role, level: a.level, maxHp, stance: p.stance, rules: (a.plan.rules ?? p.rules[a.role]).map(r => ({ ...r })),
+      ...(mods ? { mods: { ...mods, flat: { ...mods.flat } } } : {}) };
   });
   const sortie: Sortie = {
     id: `sortie-${t.sorties + 1}`, route, policy, ...(target ? { target: { ...target } } : {}), snapshot, floor: startFloor(route), clockMs: 0,
@@ -86,7 +92,7 @@ function fightFloor(g: GuildState, s: Sortie, port: GuildCombatPort): GuildState
   const foes = regional ? regional.foes(f) : ENDLESS.foes(f);
   // The whole party goes in; members knocked out on an earlier floor stay down (0 HP) until revived (DA-041).
   const fighters: Fighter[] = s.snapshot.map((m, i) => ({ ...m, hp: s.hp[i]!, energy: s.energy[i]! }));
-  const out = port.fight(fighters, foes, `${g.seed}:${s.id}:f${f}:r${s.runs}`);
+  const out = port.fight(fighters, foes, `${g.seed}:${s.id}:f${f}:r${s.runs}`, { quiet: true });
   const by = new Map(out.party.map(p => [p.id, p]));
   const hp = s.snapshot.map((m, i) => Math.max(0, Math.min(m.maxHp, by.get(m.id)?.hp ?? s.hp[i]!)));
   const energy = s.snapshot.map((m, i) => Math.max(0, Math.min(100, by.get(m.id)?.energy ?? s.energy[i]!)));
@@ -144,6 +150,23 @@ export function settle(g: GuildState, now: number, port: GuildCombatPort): { sta
   return { state: h, floors, seconds: dt / 1000, capped: full > cap };
 }
 
+/**
+ * M8 performance: settle towards `now` fighting at most `maxFloors` floors, for a shell that spreads a long absence over
+ * frames. Called until `done`, it ends exactly where one `settle(g, now)` ends (the state, the floors, `capped`), except
+ * `seq`, which counts each slice. The away cap applies once: time beyond it is dropped first, then floors are fought.
+ */
+export function settleSome(g: GuildState, now: number, port: GuildCombatPort, maxFloors: number): { state: GuildState; floors: number; seconds: number; capped: boolean; done: boolean } {
+  if (!(now > g.lastSettled)) return { state: g, floors: 0, seconds: 0, capped: false, done: true };
+  const full = now - g.lastSettled, cap = GUILD.awayCapHours * 3600 * 1000;
+  if (!g.sortie) return { ...settle(g, now, port), done: true };
+  // Drop the time beyond the cap first (no floors are fought in it either way).
+  const h = full > cap ? { ...g, lastSettled: now - cap } : g;
+  const toNext = GUILD.floorMs - h.sortie!.clockMs, need = Math.floor((now - h.lastSettled - toNext) / GUILD.floorMs) + 1;
+  if (need <= maxFloors) { const r = settle(h, now, port); return { ...r, capped: full > cap, done: true }; }
+  const r = settle(h, h.lastSettled + toNext + (Math.max(1, maxFloors) - 1) * GUILD.floorMs, port);
+  return { ...r, capped: full > cap, done: false };
+}
+
 /** Call the party home now (after settling), with what it has earned. */
 export function recall(g: GuildState, now: number, port: GuildCombatPort): GuildState {
   const t = settle(g, now, port).state;
@@ -152,10 +175,35 @@ export function recall(g: GuildState, now: number, port: GuildCombatPort): Guild
 }
 
 /**
+ * When a regional sortie is planned home (the route's remaining floors at one per GUILD.floorMs; `once` only), in game
+ * time, or null (the endless descent, a repeat, or home). What the Guild and the map show as "back in N min": it never
+ * reads the fights, so it doesn't leak a wipe (the lead, 2 January).
+ */
+export function expectedBack(g: GuildState): number | null {
+  const s = g.sortie;
+  if (!s || s.route.kind !== 'regional' || s.policy !== 'once') return null;
+  const left = ROUTES[s.route.id]!.floors - s.floor + 1;
+  return g.lastSettled + Math.max(0, GUILD.floorMs - s.clockMs) + (left - 1) * GUILD.floorMs;
+}
+
+/**
  * When the party will be home, if nothing changes (S7's "back in N min"): the sortie played forward on a copy through the
  * same combat port, floor by floor, at most GUILD.awayCapHours ahead. Null when the party is home. Pure; deterministic.
  */
+const projections = new WeakMap<GuildCombatPort, Map<string, number | null>>();
 export function projectReturn(g: GuildState, port: GuildCombatPort): number | null {
+  if (!g.sortie) return null;
+  // M8 performance: the map re-reads every 30 s; the answer only changes when the saved state does.
+  const key = `${g.seed}:${g.sortie.id}:${g.seq}:${g.lastSettled}:${g.sortie.fought}:${g.sortie.clockMs}`;
+  let m = projections.get(port);
+  if (!m) projections.set(port, (m = new Map()));
+  if (m.has(key)) return m.get(key)!;
+  if (m.size > 64) m.clear();
+  const at = projectFresh(g, port);
+  m.set(key, at);
+  return at;
+}
+function projectFresh(g: GuildState, port: GuildCombatPort): number | null {
   if (!g.sortie) return null;
   let h = g;
   const limit = g.lastSettled + GUILD.awayCapHours * 3600 * 1000;

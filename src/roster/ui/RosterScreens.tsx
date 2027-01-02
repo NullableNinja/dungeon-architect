@@ -94,9 +94,9 @@ export function Blacksmith({ roster, actions, selected: selectedProp }: { roster
         return <>
           {wearing.map(e => <p key={e.owner} className="ro-note" data-wearing={e.owner}>{e.name}: wearing it</p>)}
           {better.length > 0 ? <ul className="ro-list">{better.map(e => <li key={e.owner}>{button(e, false)}</li>)}</ul>
-            : <p className="ro-note" data-no-upgrade>{rest.some(e => e.gain === 'trade') ? 'No clear upgrade: each swap trades one stat for another.' : 'No one gains from wearing it.'}</p>}
+            : <p className="ro-note" data-no-upgrade>{rest.some(e => e.gain === 'trade') ? 'No clear upgrade: each swap trades one stat for another.' : "Nobody's stats would go up with this item."}</p>}
           {rest.length > 0 && <details className="ro-more" data-equip-more>
-            <summary>Equip on someone else ({rest.length})</summary>
+            <summary>{rest.every(e => e.faction === 'hero') ? 'Show other heroes' : rest.every(e => e.faction === 'monster') ? 'Show other monsters' : 'Show others'} ({rest.length})</summary>
             <ul className="ro-list">{rest.map(e => <li key={e.owner}>{button(e, true)}</li>)}</ul>
           </details>}
         </>;

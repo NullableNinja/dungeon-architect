@@ -5,7 +5,7 @@
  */
 import { BLACKSMITH, EVOLUTIONS, GEAR_DEFS, JOB_IDS, RECIPES, ROSTER, TRAINING, type Rarity } from './engine/content';
 import { craft, equip, gearStats, levelGear, mergeGear, unequip } from './engine/blacksmith';
-import { hire, hiringBoard, refreshBoard, type Candidate } from './engine/recruit';
+import { boardRefresh, hire, hiringBoard, isFull, refreshBoard, type Candidate } from './engine/recruit';
 import { evolve, newRoster, setInherit, switchForm, switchJob, xpFor } from './engine/roster';
 import { ROSTER_KEY, readRoster, serializeRoster, type RosterFailure } from './engine/save';
 import { buyTraining, trainingBonus, trainingPrice } from './engine/training';
@@ -21,7 +21,9 @@ import type { GuildState, Plan } from '../guild/engine/types';
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 
 export type RosterAction =
-  | { t: 'hire'; slot: number } | { t: 'refresh' }
+  | { t: 'hire'; slot: number }
+  /** `now`: the real time (ms), for L-15's free daily refresh; without it the refresh is paid. */
+  | { t: 'refresh'; now?: number }
   | { t: 'train'; faction: Faction; track: Track }
   | { t: 'equip'; uid: string; owner: string } | { t: 'unequip'; uid: string } | { t: 'levelGear'; uid: string }
   | { t: 'merge'; into: string; dup: string } | { t: 'craft'; recipe: string }
@@ -32,8 +34,8 @@ export type RosterResult = { ok: true; state: RosterState } | { ok: false; state
 const GOLD = 'Not enough Gold.';
 function why(r: RosterState, a: RosterAction): string {
   switch (a.t) {
-    case 'hire': return a.slot < 0 || a.slot >= ROSTER.boardSize ? 'No such candidate.' : GOLD;
-    case 'refresh': return 'The board can\'t change now.';
+    case 'hire': return a.slot < 0 || a.slot >= ROSTER.boardSize ? 'No such candidate.' : isFull(r, hiringBoard(r)[a.slot]!.faction) ? 'Roster full.' : GOLD;
+    case 'refresh': return GOLD;
     case 'train': return r.training[a.faction].counts[a.track] >= TRAINING.perTrack ? 'This track is full this cycle.' : GOLD;
     case 'equip': return r.gear.some(g => g.uid === a.uid) ? 'That gear doesn\'t fit.' : 'No such item.';
     case 'unequip': return 'Nothing to take off.';
@@ -49,7 +51,7 @@ function why(r: RosterState, a: RosterAction): string {
 function run(r: RosterState, a: RosterAction): RosterState {
   switch (a.t) {
     case 'hire': return hire(r, a.slot);
-    case 'refresh': return refreshBoard(r);
+    case 'refresh': return refreshBoard(r, a.now);
     case 'train': return buyTraining(r, a.faction, a.track);
     case 'equip': return equip(r, a.uid, a.owner);
     case 'unequip': return unequip(r, a.uid);
@@ -79,9 +81,14 @@ export interface RosterView {
   heroes: HeroCard[]; monsters: MonsterCard[];
   training: Record<Faction, { rank: number; cycle: number; counts: Record<Track, number>; perTrack: number; price: number; affordable: boolean; bonus: ReturnType<typeof trainingBonus> }>;
   board: Candidate[];
+  /** L-15: the next refresh's price at the view's time (free once a day when nothing on the board can be hired), and
+   *  which factions are at the roster cap. */
+  refresh: { price: number; free: boolean; affordable: boolean };
+  full: { hero: boolean; monster: boolean };
   blacksmith: { unequipped: GearView[]; recipes: { id: string; gear: string; affordable: boolean }[] };
 }
-export function rosterView(r: RosterState): RosterView {
+/** `now`: the real time (ms), for the refresh price (without it, the paid price). */
+export function rosterView(r: RosterState, now?: number): RosterView {
   const unit = (u: { id: string; title: string; level: number; xp: number; rarity: string; inherit: string | null }): UnitCard => ({
     id: u.id, title: u.title, level: u.level, xp: u.xp, xpToNext: Math.max(0, xpFor(u.level + 1) - u.xp), rarity: u.rarity as Rarity, inherit: u.inherit,
     gear: r.gear.filter(g => g.owner === u.id).map(gearView), stats: statModsOf(r, u.id),
@@ -94,6 +101,8 @@ export function rosterView(r: RosterState): RosterView {
       evolutions: (EVOLUTIONS[m.kind] ?? []).map(f => ({ form: f.form, level: f.level, ready: m.level >= f.level && !m.forms.includes(f.form) && (!f.material || (r.materials[f.material.id] ?? 0) >= f.material.count), unlocked: m.forms.includes(f.form) })) })),
     training: { hero: training('hero'), monster: training('monster') },
     board: hiringBoard(r),
+    refresh: (() => { const b = boardRefresh(r, now); return { ...b, affordable: r.gold >= b.price }; })(),
+    full: { hero: isFull(r, 'hero'), monster: isFull(r, 'monster') },
     blacksmith: {
       unequipped: r.gear.filter(g => !g.owner).map(gearView),
       recipes: Object.entries(RECIPES).map(([id, rc]) => ({ id, gear: rc.gear, affordable: r.gold >= rc.gold && Object.entries(rc.materials).every(([k, v]) => (r.materials[k] ?? 0) >= v) })),

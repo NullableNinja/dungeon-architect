@@ -27,7 +27,11 @@ export interface Plan { preset: PresetId; rules?: Rule[] }
 // ---------------------------------------------------------------- roster, routes, sorties
 export interface Adventurer { id: string; classId: string; role: Role; level: number; xp: number; plan: Plan }
 /** Combat values captured at departure (DA-046): a later roster change applies to the next dispatch. */
-export interface Snapshot { id: string; classId: string; role: Role; level: number; maxHp: number; stance: string; rules: Rule[] }
+/** The roster's stat mods (M5: training, forms, gear, rarity), structurally src/roster's StatMods. */
+export interface SnapshotMods { hpPct: number; atkPct: number; defPct: number; magPct: number; resPct: number; flat: Partial<Record<'hp' | 'atk' | 'def' | 'mag' | 'res', number>> }
+/** A party member as dispatched (DA-046): the sortie fights as this, whatever the roster becomes while it is away.
+ *  `mods`: the roster's stat mods at dispatch (absent in a save from before they were kept: the port's mods apply). */
+export interface Snapshot { id: string; classId: string; role: Role; level: number; maxHp: number; stance: string; rules: Rule[]; mods?: SnapshotMods }
 export interface Foe { kind: string; level: number; boss?: boolean; role?: 'healer' | 'caster' }
 export type RouteRef = { kind: 'regional'; id: string } | { kind: 'endless'; start: number };
 /** Repeat and recovery (DESIGN §7.4), S2's names: `once` runs the route once (the endless descent: until defeat);
@@ -87,4 +91,5 @@ export interface GuildState {
 export interface Fighter extends Snapshot { hp: number; energy: number }
 export interface GuildFightOutcome { won: boolean; party: { id: string; hp: number; energy: number }[]; log: string[]; /** One useful observation for the report. */ note?: string }
 /** Combat is injected: production simulateBattle through src/guild/combat.ts, or a stub in tests. */
-export interface GuildCombatPort { fight(party: Fighter[], foes: Foe[], seed: string): GuildFightOutcome }
+/** `quiet`: the engine settling (no one watching): the port may skip the stage (M8 performance); the outcome is the same. */
+export interface GuildCombatPort { fight(party: Fighter[], foes: Foe[], seed: string, opts?: { quiet?: boolean }): GuildFightOutcome }

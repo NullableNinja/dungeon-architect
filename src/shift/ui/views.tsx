@@ -11,7 +11,7 @@
 import { levelFromXp, type ShiftProfile } from '../engine/save';
 import { board, nextInvasion, nextLapChanges, stepsToGate, tileAt } from '../engine/shift';
 import type { CrewMember, MutationId, Offer, Phase, ShiftState, TileType } from '../engine/types';
-import { kindName } from './names';
+import { crewName, crewShort, kindName } from './names';
 
 export const TILE_NAME: Record<TileType, string> = { gate: 'Gate', path: 'Path', treasure: 'Treasure', raid: 'Raid', sanctuary: 'Sanctuary', mutation: 'Mutation', camp: 'Camp', trap: 'Trap' };
 const MUTATION: Record<MutationId, string> = { siphon: 'Siphon: hits heal a little', retaliate: 'Retaliate: strike back when hit', livewire: 'Livewire: shocks spread', thickhide: 'Thick hide: take less damage', frenzy: 'Frenzy: faster as HP falls', regrow: 'Regrow: heal between fights' };
@@ -37,8 +37,8 @@ export function CrewStrip({ crew }: { crew: readonly CrewMember[] }) {
   const pct = (c: CrewMember) => Math.round(100 * c.hp / c.maxHp);
   return <div className="sh-crew-wrap">
     <ul className="sh-crewstrip" aria-label="Crew">{core.map(c => <li key={c.id} className={c.down ? 'is-down' : ''} data-crew={c.id}>
-      <b>{kindName(c.kind)}</b>{c === crew[0] && <em className="sh-cmd">Commander</em>}
-      <span className="sh-hp" role="meter" aria-label={`${kindName(c.kind)} HP`} aria-valuemin={0} aria-valuemax={c.maxHp} aria-valuenow={c.hp}><i style={{ width: `${pct(c)}%` }} /></span>
+      <b>{crewShort(c.kind, c.id)}</b>{c === crew[0] && <em className="sh-cmd">Commander</em>}
+      <span className="sh-hp" role="meter" aria-label={`${crewName(c.kind, c.id)} HP`} aria-valuemin={0} aria-valuemax={c.maxHp} aria-valuenow={c.hp}><i style={{ width: `${pct(c)}%` }} /></span>
       <small>{c.down ? 'Down' : `${c.hp}/${c.maxHp} HP`}</small>
     </li>)}</ul>
     {temps.length > 0 && <ul className="sh-temps" aria-label="Temporary allies">{temps.map(c => <li key={c.id} className={c.down ? 'is-down' : ''} data-crew={c.id} data-temp>

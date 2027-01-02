@@ -105,7 +105,7 @@ export interface SmithView {
   mergeNote: string | null;
   /** `gain`: 'up' when every stat holds or rises and one rises (a real upgrade: the primary action), 'same' when nothing
    *  changes, 'trade' when some rise and some fall, 'down' when none rise (Q3: only real upgrades are primary). */
-  equip: { owner: string; name: string; current: GearView | null; change: StatChange[]; text: string; wearing: boolean; gain: 'up' | 'same' | 'trade' | 'down' }[];
+  equip: { owner: string; name: string; current: GearView | null; change: StatChange[]; text: string; wearing: boolean; gain: 'up' | 'same' | 'trade' | 'down'; faction: Faction }[];
 }
 export function smithView(r: RosterState, uid: string): SmithView | null {
   const g = r.gear.find(x => x.uid === uid), def = g && GEAR_DEFS[g.id];
@@ -136,7 +136,7 @@ export function smithView(r: RosterState, uid: string): SmithView | null {
     const change = cur?.uid === uid ? [] : statDiff(curView?.stats ?? {}, now);
     const up = change.some(c => c.to > c.from), down = change.some(c => c.to < c.from);
     const gain = up && !down ? 'up' as const : up ? 'trade' as const : down ? 'down' as const : 'same' as const;
-    return { owner: u.id, name: unitName(r, u.id), current: curView, change, text: cur?.uid === uid ? 'Wearing it' : changeText(change), wearing: cur?.uid === uid, gain };
+    return { owner: u.id, name: unitName(r, u.id), current: curView, change, text: cur?.uid === uid ? 'Wearing it' : changeText(change), wearing: cur?.uid === uid, gain, faction: u.f };
   });
   return { item, upgrade, maxed, merges, mergeNote, equip: equipList };
 }

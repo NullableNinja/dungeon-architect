@@ -79,6 +79,9 @@ describe('the quote (S7\'s Quote) and the confirm', () => {
     expect(q.choices[0].effects.join(' ')).toContain(`+${r2.absorbPct}%`);
     expect(q.choices[1].effects.join(' ')).toContain(`+${r2.brandPct}%`);
     expect(q.choices[1].effects.join(' ')).toMatch(/investor restarts/);
+    // L-16: absorb lasts the signing run and the next one.
+    expect(q.choices[0].effects[0]).toBe(`A bigger boost now: +${r2.absorbPct}% to all Revenue this run and the next.`);
+    expect(q.choices[1].effects[0]).toBe(`A lasting share: +${r2.brandPct}% to all Revenue, for good.`);
     for (const c of q.choices) { expect(c.label).toBeTruthy(); for (const e of c.effects) expect(e).toMatch(/[.%a-z]$/); }
   });
   it('confirming without the Revenue refuses with Q2\'s reason and changes nothing', () => {

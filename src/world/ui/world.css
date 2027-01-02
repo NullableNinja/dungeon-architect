@@ -57,3 +57,15 @@
 .wm-book { width: 24px; height: 28px; border-radius: 3px; background: #8e2c2c; }
 /* unread entries: a count on the book (a fact), gone once read */
 .wm-journal-new { padding: 1px 7px; border-radius: 999px; background: #2f6b4a; color: #fff; font: 800 12px/1.4 system-ui, sans-serif; }
+/* a place opened since the player last went there (a fact, gone on the first visit); the shared wallet in the header */
+.wm-chip.is-new { background: #2f6b4a; }
+.wm-gold { margin-left: auto; font: 800 14px/1.2 system-ui, sans-serif; color: var(--wm-gold); white-space: nowrap; }
+/* under 360 px the book keeps its icon and count; its word stays for screen readers (the header fits with the wallet) */
+@media (max-width: 359px) { .wm-jt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* the Welcome-back card's place: the top of the map, in the page's flow (never over it) */
+.wm-welcome { position: relative; z-index: 1; margin: 12px 0 0; }
+.wm-welcome-card { display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; background: var(--wm-paper); color: var(--wm-ink); box-shadow: 0 3px 0 rgb(0 0 0 / .35); }
+.wm-welcome-card h2 { margin: 0; font: 800 17px/1.2 system-ui, sans-serif; }
+.wm-welcome-card p { margin: 0; font: 500 14px/1.35 system-ui, sans-serif; }
+.wm-welcome-close { justify-self: end; min-height: 44px; padding: 0 14px; border: 2px solid var(--wm-ink); border-radius: 999px; background: none; color: var(--wm-ink); font: 700 14px/1 system-ui, sans-serif; cursor: pointer; }
+.wm-welcome-close:focus-visible { outline: 3px solid var(--wm-gold); outline-offset: 2px; }

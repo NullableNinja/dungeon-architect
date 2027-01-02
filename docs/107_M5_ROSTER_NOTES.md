@@ -28,7 +28,12 @@ It's engine only, in `src/roster/`, with no shell. The modes' shells don't read 
   - `equip` and `unequip` respect faction and slot. There's no durability.
 - **Recruitment (DESIGN §10.2; docs/103 q11).**
   - A seeded hiring board of 4 procedural recruits, two heroes for every monster, with role titles, no names and a rarity.
-  - `hire` costs the rarity's fee (L-11), and the hired slot redraws. `refreshBoard` is free, because recruitment isn't a Gold sink.
+  - `hire` costs the rarity's fee (L-11), and the hired slot redraws.
+  - L-15 (fh-h1-033) replaces the free refresh:
+    - The roster holds at most 12 heroes and 12 monsters. Hiring past the cap is refused with "Roster full.".
+    - `refreshBoard(r, now)` costs 100 Gold. It is free once a UTC day, by the real clock, when no candidate on the board can be hired, meaning none is affordable with its faction below the cap.
+    - Without a time, a refresh is paid, and a clock set back never frees a second one.
+    - `rosterView(r, now)` adds `refresh { price, free, affordable }` and `full { hero, monster }`.
 - **The API for the modes** (`src/roster/api.ts`). `unitView(r, id)` gives level, class or kind, job or form, inherit and gear. `statModsOf(r, id)` gives training and form percents plus flat gear stats, for a combat adapter to apply.
 - **Adapters** (`src/roster/adapters`):
   - Defense: `crewFromRoster(r)` and `settleShift(r, shift)`. Gold and ore go to the wallet; XP goes to each crew member by the shift's per-kind ledger; content level is lap + threat.
@@ -85,3 +90,6 @@ It's engine only, in `src/roster/`, with no shell. The modes' shells don't read 
 - Reincarnation (DA-033).
 - The gear drop mix from the Guild.
 - The Compendium (DA-032).
+
+- fh-h1-039 (K1's walk item 16): hiring-board titles never repeat one on the roster or on the board. A slot keeps its drawn title when it's free, else it takes the kind's next free title, else the drawn title with a numeral ("Night runner II"). Slots are settled oldest draw first, so a hire leaves the other candidates' titles unchanged.
+

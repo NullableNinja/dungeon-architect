@@ -15,6 +15,7 @@ import { shiftCombatWith } from '../combat';
 import { BattleStage, OfferCards, ShiftReport } from './stage';
 import { SCENARIOS } from './lab';
 import { starter } from './roster';
+import { crewName, setCrewTitles } from './names';
 import { bankRoster, sharedRoster } from './wallet';
 import { modsFrom } from '../../roster/api';
 import { crewFromRoster } from '../../roster/adapters/shift';
@@ -41,6 +42,7 @@ export function App({ onHome }: { onHome?: () => void } = {}) {
   // M5: the crew is the shared roster's monsters (their levels, training, forms and gear); the wallet is the roster's.
   const [roster, setRoster] = useState<RosterState>(() => sharedRoster(kv).state);
   const mods = useMemo(() => modsFrom(roster), [roster]);
+  setCrewTitles(roster.monsters); // M8: one name for each monster on every Defense screen (the roster's title)
   const modsRef = useRef(mods); modsRef.current = mods;
   // A save that can't be resumed opens prep with a one-line note (and is cleared below), never a crash.
   const [resumed] = useState(() => resumeShift(kv));
@@ -144,7 +146,7 @@ export function App({ onHome }: { onHome?: () => void } = {}) {
       <button type="button" className="sh-primary" data-roll disabled={p.t !== 'ready' || auto} onClick={() => act({ t: 'roll' })}>Roll</button>
       <button type="button" className="sh-toggle" onClick={() => setSpeed(nextSpeed)} data-speed={speed} aria-label={`Speed ${speed}×`}>{speed}×</button>
     </footer>}
-    <p className="sh-log">{shift.log[shift.log.length - 1] ?? ''}</p>
+    {p.t !== 'report' && <p className="sh-log">{shift.log[shift.log.length - 1] ?? ''}</p>}{/* M8: the report says it already */}
     <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>
   </main>;
 }
@@ -182,7 +184,7 @@ function PrepScreen({ profile, roster, note = null, onHome, onStart }: { profile
     </section>
     <ul className="sh-picks">{monsters.map(m => { const i = picked.indexOf(m.id); const floor = xpFor(m.level), ceil = xpFor(m.level + 1);
       return <li key={m.id}><button type="button" className={`sh-card${i >= 0 ? ' is-picked' : ''}`} aria-pressed={i >= 0} data-monster={m.id} data-kind={m.kind} onClick={() => toggle(m.id)} onDoubleClick={() => lead(m.id)}>
-        <b>{m.title}{i === 0 ? ' · Commander' : i > 0 ? ' · Companion' : ''}</b><span>Lv {m.level}{starter(m.kind).role ? ` · ${starter(m.kind).role}` : ''}</span>
+        <b>{crewName(m.kind, m.id)}</b><span>{i === 0 ? 'Commander · ' : i > 0 ? 'Companion · ' : ''}Lv {m.level}{starter(m.kind).role ? ` · ${starter(m.kind).role}` : ''}</span>
         <span className="sh-hp" aria-hidden="true"><i style={{ width: `${ceil > floor ? Math.round(100 * Math.max(0, m.xp - floor) / (ceil - floor)) : 0}%` }} /></span>
       </button>{i > 0 && <button type="button" className="sh-link" onClick={() => lead(m.id)}>Make commander</button>}</li>; })}</ul>
     <footer className="sh-controls"><button ref={start} type="button" className="sh-primary" data-start disabled={need === 0 || picked.length !== need} onClick={() => onStart(picked, threat)}>Start the shift</button>

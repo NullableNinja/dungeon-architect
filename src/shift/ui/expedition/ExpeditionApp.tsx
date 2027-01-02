@@ -155,7 +155,7 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
       <button type="button" className="sh-primary" data-roll disabled={p.t !== 'ready' || auto || confirmLeave} onClick={() => act({ t: 'roll' })}>Roll</button>
       <button type="button" className="sh-toggle" onClick={() => setSpeed(nextSpeed)} data-speed={speed} aria-label={`Speed ${speed}×`}>{speed}×</button>
     </footer>}
-    <p className="sh-log">{trip.log[trip.log.length - 1] ?? ''}</p>
+    {p.t !== 'report' && <p className="sh-log">{trip.log[trip.log.length - 1] ?? ''}</p>}{/* M8: the report says it already */}
     <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>
   </main>;
 }
@@ -164,25 +164,29 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
 function TravelerPrep({ profile, roster, note, onHome, onStart }: { profile: ExpeditionProfile; roster: RosterState; note: string | null; onHome: () => void; onStart: (hero: string, job: string) => void }) {
   const heroes = roster.heroes;
   const [recruit, setRecruit] = useState(heroes[0]?.id ?? '');
-  const [job, setJob] = useState(JOB_IDS[0]!);
   const hero = heroes.find(h => h.id === recruit);
+  // M8: the traveler sets out in their own job unless the player changes it; the four jobs open on "Change job".
+  const [job, setJob] = useState(heroes[0]?.job ?? JOB_IDS[0]!);
+  const [choosing, setChoosing] = useState(false);
+  const pickHero = (id: string) => { setRecruit(id); setJob(heroes.find(h => h.id === id)?.job ?? JOB_IDS[0]!); setChoosing(false); };
   const start = useRef<HTMLButtonElement>(null);
   useEffect(() => { const a = document.activeElement; if (!a || a === document.body) start.current?.focus({ preventScroll: true }); }, []);
+  const jobCard = (j: string, asButton: boolean) => { const m = heroMastery(hero?.mastery[j] ?? 0);
+    const body = <><b>{JOB_TEXT[j]?.name ?? j}</b><span>{JOB_TEXT[j]?.line} · mastery rank {m.rank}{m.need ? '' : ' (mastered)'}</span>
+      <span className="sh-hp" aria-hidden="true"><i style={{ width: `${m.need ? Math.round(100 * m.have / m.need) : 100}%` }} /></span></>;
+    return asButton ? <button type="button" className={`sh-card${j === job ? ' is-picked' : ''}`} aria-pressed={j === job} data-job={j} onClick={() => { setJob(j); setChoosing(false); }}>{body}</button>
+      : <div className="sh-card is-picked" data-job-current={j}>{body}</div>; };
   return <main className="sh-app sh-prep ex-prep" data-mode="expedition" data-screen="expedition-prep">
     <header className="sh-top"><b>Hero Expedition</b><span data-wallet>{roster.gold} Gold banked</span></header>
     <ModeIntroOnce mode="expedition" storage={kv} />{/* S5: a short card on the mode's first entry only */}
     {note && <p className="sh-line sh-note" role="status" data-resume-note>{note}</p>}
-    <p className="sh-line">Thirty days on the road, one roll a day. Guardians wait on days 10, 20 and 30.</p>
-    <p className="sh-line" data-gift-pool>Gifts unlocked: {profilePool(profile).length} of {Object.keys(GIFTS).length}. More unlock as travelers master their jobs.</p>
+    <p className="sh-line">Thirty days on the road, one roll a day; guardians on days 10, 20 and 30. <span data-gift-pool>Gifts unlocked: {profilePool(profile).length} of {Object.keys(GIFTS).length}.</span></p>
     <h2 className="ex-h">Traveler</h2>
-    <ul className="sh-picks">{heroes.map(r => <li key={r.id}><button type="button" className={`sh-card${r.id === recruit ? ' is-picked' : ''}`} aria-pressed={r.id === recruit} data-recruit={r.id} onClick={() => setRecruit(r.id)}>
+    <ul className="sh-picks ex-heroes">{heroes.map(r => <li key={r.id}><button type="button" className={`sh-card${r.id === recruit ? ' is-picked' : ''}`} aria-pressed={r.id === recruit} data-recruit={r.id} onClick={() => pickHero(r.id)}>
       <b>{recruitName(r)}</b><span>Level {r.level} · {JOB_TEXT[r.job]?.name ?? r.job}</span></button></li>)}</ul>
     <h2 className="ex-h">Job</h2>
-    <ul className="sh-picks">{JOB_IDS.map(j => { const m = heroMastery(hero?.mastery[j] ?? 0);
-      return <li key={j}><button type="button" className={`sh-card${j === job ? ' is-picked' : ''}`} aria-pressed={j === job} data-job={j} onClick={() => setJob(j)}>
-        <b>{JOB_TEXT[j]?.name ?? j}</b><span>{JOB_TEXT[j]?.line} · mastery rank {m.rank}{m.need ? '' : ' (mastered)'}</span>
-        <span className="sh-hp" aria-hidden="true"><i style={{ width: `${m.need ? Math.round(100 * m.have / m.need) : 100}%` }} /></span>
-      </button></li>; })}</ul>
+    {choosing ? <ul className="sh-picks">{JOB_IDS.map(j => <li key={j}>{jobCard(j, true)}</li>)}</ul>
+      : <>{jobCard(job, false)}<button type="button" className="sh-link ex-change" data-change-job aria-expanded={false} onClick={() => setChoosing(true)}>Change job</button></>}
     <footer className="sh-controls"><button ref={start} type="button" className="sh-primary" data-set-out disabled={!hero} onClick={() => onStart(recruit, job)}>Set out</button>
       <button type="button" className="sh-link" data-modes onClick={onHome}>Town</button></footer>
   </main>;

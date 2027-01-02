@@ -10,8 +10,8 @@ import { BOARDS } from '../../shift/engine/boards';
 import { PROFILE_KEY, SHIFT_KEY, readProfile, readShift } from '../../shift/engine/save';
 import { EXPEDITION_PROFILE_KEY, TRIP_KEY, readExpeditionProfile, readTrip } from '../../expedition/engine/save';
 import { GUILD_KEY, readGuild } from '../../guild/engine/save';
-import { projectReturn } from '../../guild/engine/guild';
-import type { GuildCombatPort } from '../../guild/engine/types';
+import { expectedBack, projectReturn } from '../../guild/engine/guild';
+import type { GuildCombatPort, GuildState } from '../../guild/engine/types';
 import { ENTERPRISE_KEY, readEnterprise } from '../../enterprise/engine/save';
 import { formatRevenue } from '../../enterprise/sim/economy';
 import { ROSTER_KEY, readRoster } from '../../roster/engine/save';
@@ -21,13 +21,20 @@ export interface Reader { getItem(k: string): string | null }
 export interface WorldFacts {
   defense: { exists: boolean; clears: number; threat: number; inProgress: { lap: number; laps: number } | null };
   expedition: { exists: boolean; trips: number; clears: number; bestDay: number; inProgress: { day: number; days: number } | null };
-  guild: { exists: boolean; sorties: number; endlessBest: number; away: { floor: number; returnAt?: number } | null; returned: boolean };
+  guild: { exists: boolean; sorties: number; endlessBest: number; /** L-18: regional routes cleared at least once (ids); optional for facts built by hand. */ cleared?: string[]; grottoCleared?: boolean; /** `backAt`: the planned return (shown); `homeAt`: the projected actual return (the party is home once it has passed). */
+    away: { floor: number; backAt?: number; homeAt?: number } | null; returned: boolean };
   enterprise: { exists: boolean; open: number; restarts: number; revenue: number };
-  roster: { exists: boolean; heroLevel: number; heroes: number; monsters: number };
+  roster: { exists: boolean; heroLevel: number; /** L-18: the highest level of any unit, hero or monster (optional for facts built by hand: the hero level). */ unitLevel?: number; heroes: number; monsters: number };
   /** The game time the facts were read at, when the shell gave one (for "back in N min"). */
   now?: number;
 }
 const safe = <T>(f: () => T): T | null => { try { return f() ?? null; } catch { return null; } };
+
+function guildAway(g: GuildState, opts: { now?: number; guildPort?: GuildCombatPort }): NonNullable<WorldFacts['guild']['away']> {
+  if (opts.now === undefined) return { floor: g.sortie!.floor };
+  const back = safe(() => expectedBack(g)), home = opts.guildPort ? safe(() => projectReturn(g, opts.guildPort!)) : null;
+  return { floor: g.sortie!.floor, ...(back !== null ? { backAt: back } : {}), ...(home !== null ? { homeAt: home } : {}) };
+}
 
 /** `now` and `guildPort` are optional: with both, the Guild's projected return time is read too (`projectReturn`). */
 export function readFacts(kv: Reader, opts: { now?: number; guildPort?: GuildCombatPort } = {}): WorldFacts {
@@ -40,15 +47,17 @@ export function readFacts(kv: Reader, opts: { now?: number; guildPort?: GuildCom
       inProgress: shift && shift.phase.t !== 'report' ? { lap: Math.min(shift.lap + 1, BOARDS[shift.boardId]?.laps ?? 5), laps: BOARDS[shift.boardId]?.laps ?? 5 } : null },
     expedition: { exists: !!(trip || eprof), trips: eprof?.trips ?? 0, clears: eprof?.clears ?? 0, bestDay: eprof?.bestDay ?? 0,
       inProgress: trip && trip.phase.t !== 'report' ? { day: Math.max(1, trip.day), days: trip.days } : null },
-    guild: { exists: !!guild, sorties: guild?.sorties ?? 0, endlessBest: guild?.records.endlessBest ?? 0, returned: !!guild?.lastReport && !guild.sortie,
-      away: guild?.sortie ? { floor: guild.sortie.floor, ...(opts.guildPort && opts.now !== undefined ? (() => { const at = safe(() => projectReturn(guild, opts.guildPort!)); return at === null ? {} : { returnAt: at }; })() : {}) } : null },
+    guild: { exists: !!guild, sorties: guild?.sorties ?? 0, endlessBest: guild?.records.endlessBest ?? 0,
+      cleared: (guild?.records.firstClears ?? []).filter(c => c.endsWith(':clear')).map(c => c.slice(0, -':clear'.length)), grottoCleared: !!guild?.records.firstClears.includes('mushroom_grotto:clear'), returned: !!guild?.lastReport && !guild.sortie,
+      away: guild?.sortie ? guildAway(guild, opts) : null },
     enterprise: { exists: !!ent, open: ent ? Object.values(ent.econ.ops).filter(o => o.level > 0).length : 0, restarts: ent?.econ.restarts ?? 0, revenue: ent?.econ.cash ?? 0 },
-    roster: { exists: !!roster, heroLevel: roster ? Math.max(1, ...roster.heroes.map(h => h.level)) : 1, heroes: roster?.heroes.length ?? 0, monsters: roster?.monsters.length ?? 0 },
+    roster: { exists: !!roster, heroLevel: roster ? Math.max(1, ...roster.heroes.map(h => h.level)) : 1, unitLevel: roster ? Math.max(1, ...roster.heroes.map(h => h.level), ...roster.monsters.map(m => m.level)) : 1, heroes: roster?.heroes.length ?? 0, monsters: roster?.monsters.length ?? 0 },
     ...(opts.now !== undefined ? { now: opts.now } : {}),
   };
 }
 
-export interface WorldState { v: 1; seen: string[] }
+/** `visited`: places the player has opened at least once (the map's "New" until then; absent in older saves). */
+export interface WorldState { v: 1; seen: string[]; visited?: PlaceId[] }
 export const WORLD_KEY = 'da:world:1';
 export const newWorld = (): WorldState => ({ v: 1, seen: [] });
 
@@ -58,6 +67,8 @@ export function holds(c: Condition, f: WorldFacts, w: WorldState = newWorld()): 
     case 'defenseClears': return f.defense.clears >= c.n;
     case 'defenseThreat': return f.defense.threat >= c.n;
     case 'heroLevel': return f.roster.heroLevel >= c.n;
+    case 'unitLevel': return (f.roster.unitLevel ?? f.roster.heroLevel) >= c.n;
+    case 'guildCleared': return (f.guild.cleared ?? []).includes(c.route);
     case 'tripClears': return f.expedition.clears >= c.n;
     case 'tripBestDay': return f.expedition.bestDay >= c.n;
     case 'guildSorties': return f.guild.sorties >= c.n;
@@ -87,12 +98,17 @@ export function placesOf(f: WorldFacts, u = unlocksOf(f)): PlaceState[] {
   return PLACES.map(p => {
     const s: PlaceState = { id: p.id, mode: p.mode, name: p.name, line: p.idle, busy: false, ...(u[p.id].open ? {} : { locked: u[p.id].why! }) };
     switch (p.id) {
-      case 'gate': return f.defense.inProgress ? { ...s, busy: true, line: `Shift in progress · lap ${f.defense.inProgress.lap} of ${f.defense.inProgress.laps}` } : s;
+      case 'gate':
+        if (f.defense.inProgress) return { ...s, busy: true, line: `Shift in progress · lap ${f.defense.inProgress.lap} of ${f.defense.inProgress.laps}` };
+        // S7's line after a lost first shift: what a clear opens (while the Guild is still locked).
+        return f.defense.exists && f.defense.clears === 0 && !u.guild.open ? { ...s, line: 'Not cleared yet · a clear opens the Guild Hall' } : s;
       case 'road': return f.expedition.inProgress ? { ...s, busy: true, line: `Trip in progress · day ${f.expedition.inProgress.day} of ${f.expedition.inProgress.days}` } : s;
       case 'district': return f.enterprise.exists ? { ...s, busy: f.enterprise.open > 0, line: `Revenue ${formatRevenue(f.enterprise.revenue)} · ${f.enterprise.open} business${f.enterprise.open === 1 ? '' : 'es'} open` } : s;
       case 'guild': {
         const a = f.guild.away;
-        if (a) return { ...s, busy: true, line: a.returnAt !== undefined && f.now !== undefined ? `Party away · back in ${Math.max(1, Math.ceil((a.returnAt - f.now) / 60_000))} min` : `Party away · floor ${a.floor}` };
+        // The projected return has passed: the party is home (the Guild banks it when it next settles).
+        if (a && a.homeAt !== undefined && f.now !== undefined && f.now >= a.homeAt) return { ...s, line: 'Party home', flag: 'Party back' };
+        if (a) return { ...s, busy: true, line: a.backAt !== undefined && f.now !== undefined ? `Party away · back in ${Math.max(1, Math.ceil((a.backAt - f.now) / 60_000))} min` : `Party away · floor ${a.floor}` };
         return f.guild.returned ? { ...s, line: 'Party home', flag: 'Party back' } : s;
       }
       case 'forge': return f.roster.exists ? { ...s, line: `${f.roster.heroes} hero${f.roster.heroes === 1 ? '' : 'es'} · ${f.roster.monsters} monster${f.roster.monsters === 1 ? '' : 's'}` } : s;
@@ -126,6 +142,9 @@ export function markJournalRead(w: WorldState, f: WorldFacts): WorldState {
   return open.length ? { ...w, seen: [...w.seen, ...open] } : w;
 }
 
+/** The player opened a place (S7's "New" badge clears). */
+export const markVisited = (w: WorldState, id: PlaceId): WorldState => (w.visited?.includes(id) ? w : { ...w, visited: [...(w.visited ?? []), id] });
+
 export const serializeWorld = (w: WorldState): string => JSON.stringify(w);
 export function readWorld(text: string | null | undefined): { state: WorldState | null; failure?: 'empty' | 'corrupt' | 'version' | 'shape' } {
   if (!text) return { state: null, failure: 'empty' };
@@ -134,5 +153,9 @@ export function readWorld(text: string | null | undefined): { state: WorldState 
   if (!o || typeof o !== 'object') return { state: null, failure: 'corrupt' };
   const x = o as Record<string, unknown>;
   if (x.v !== 1) return { state: null, failure: 'version' };
-  return Array.isArray(x.seen) && x.seen.every(s => typeof s === 'string') ? { state: { v: 1, seen: x.seen as string[] } } : { state: null, failure: 'shape' };
+  if (!Array.isArray(x.seen) || !x.seen.every(s => typeof s === 'string')) return { state: null, failure: 'shape' };
+  if (x.visited !== undefined && !Array.isArray(x.visited)) return { state: null, failure: 'shape' };
+  const places = PLACES.map(p => p.id) as string[];
+  const visited = Array.isArray(x.visited) ? [...new Set(x.visited.filter((v): v is PlaceId => typeof v === 'string' && places.includes(v)))] : undefined;
+  return { state: { v: 1, seen: x.seen as string[], ...(visited ? { visited } : {}) } };
 }
