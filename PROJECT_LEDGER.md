@@ -16302,6 +16302,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-fh-s5-031 — S5, M8: one away contract (awayFromSaves → lines, presentational AwayCard; AwayOnce and da:away:1 dropped, S7 owns when); UnitCard gear on one line, no +0% training line
 - Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-031.md).
 
+<!-- change: 20270101-claude-fh-s5-032 -->
+### 20270101-claude-fh-s5-032 — S5, M8: the Welcome-back card's earnings read as waiting ("… waiting at the Guild Hall", "… Revenue waiting"): the card reads, each mode's return collects
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-032.md).
+
 <!-- change: 20270101-claude-fh-k1-001 -->
 ### 20270101-claude-fh-k1-001 — M1 shell (docs/99): shift.html isolated build, store over the engine (save every step, resume, bank once), prep, Test Lab, placeholder views
 - Date: 2027-01-01 UTC. Actor: Claude (K1). `src/shift/ui/*`, `shift.html`, `vite.shift.config.ts` (dist-shift/, publicDir off, index.html), shell.test (10) and e2e at 320/390/430 (3/3). vitest 4671 passed, 0 failed. The engine's tsc errors are reported to the lead. [Work log](worklogs/claude/20270101-claude-fh-k1-001.md).
@@ -17614,11 +17618,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's triage. Away: four cards with sprite and HP, plus the floor strip (current and boss marked), fitting 320 px; roster tabs Roster · Hire · Blacksmith · Training with the live line on Hire. e2e 96/96. [Work log](worklogs/claude/20270102-claude-fh-k1-030.md).
 
 
-<!-- change: 20270101-claude-fh-s5-030 -->
-### 20270101-claude-fh-s5-030 — S5, M8: WelcomeBackCard for S7's Welcome slot (WelcomeProps; compact, Revenue short with the full in title), exported from src/world/ui
-- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-030.md).
-
-
 <!-- change: 20270101-claude-fh-s2-029 -->
 ### 20270101-claude-fh-s2-029 — S2 (M4 Guild tactics): harmful statuses in the vocabulary (any, poison, burn, bleed, shock, freeze, with Ink Blot kept); the Balanced cleanse targets any afflicted ally; the preview reads them
 - Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-029.md).
@@ -17637,11 +17636,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (H1). On claude/v1-h1.
 - Only PROJECT_LEDGER.md changed: the second, identical copy of each block is removed. [Work log](worklogs/claude/20270102-claude-fh-h1-040.md).
 
-
-
-<!-- change: 20270101-claude-fh-s5-031 -->
-### 20270101-claude-fh-s5-031 — S5, M8: one away contract (awayFromSaves → lines, presentational AwayCard; AwayOnce and da:away:1 dropped, S7 owns when); UnitCard gear on one line, no +0% training line
-- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-031.md).
 
 
 <!-- change: 20270102-claude-v1-town-120 -->
