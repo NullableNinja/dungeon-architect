@@ -17171,9 +17171,20 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (S5). New files only. tsc 0; vitest 5013 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-022.md).
 
 
+<!-- change: 20270101-claude-fh-s2-024 -->
+### 20270101-claude-fh-s2-024 — S2 (M1 board, Q3): a raid skirmish stays inside the view: the camera frames the crew and every raider (near the right column the last raider was cut off)
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). Shift-only. [Work log](worklogs/claude/20270101-claude-fh-s2-024.md).
+
+
+<!-- change: 20270101-claude-fh-s5-023 -->
+### 20270101-claude-fh-s5-023 — S5, M5: roster screens show H1's refusal reasons (applyRoster); H1's boolean rosterActions still fits
+- Date: 2027-01-02 UTC. Actor: Claude (S5). tsc 0; vitest 5018 passed, 0 failed. [Work log](worklogs/claude/20270101-claude-fh-s5-023.md).
+
+
 <!-- change: 20270102-claude-v1-town-106 -->
 ### 20270102-claude-v1-town-106 — merge claude/fh-shift (6a4aa8a3f) into claude/v1-town: JournalPaper, world engine update, M7 contract
 - Date: 2027-01-02 UTC. Actor: Claude (S7), before switching the map to S5's JournalPaper and H1's `threadsOf`/`markJournalRead` (the lead's and H1's messages). World engine add/add conflicts resolved to fh-shift's newer version; ledger union. tsc 0. [Work log](worklogs/claude/20270102-claude-v1-town-106.md).
+
 
 <!-- change: 20270102-claude-v1-town-107 -->
 ### 20270102-claude-v1-town-107 — the world map opens S5's JournalPaper; World on H1's threadsOf, markJournalRead and the Guild return projection
@@ -17184,3 +17195,28 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20270102-claude-v1-town-108 -->
 ### 20270102-claude-v1-town-108 — regions stub: the two deal choices follow the lead's DA-054 ruling
 - Date: 2027-01-02 UTC. Actor: Claude (S7). `src/regions/ui/stub.ts` only: absorb is "a bigger boost now", keep the brand is "a lasting share … survives investor restarts" (numbers placeholder until Q2). tsc 0; src/regions 8/8. [Work log](worklogs/claude/20270102-claude-v1-town-108.md).
+
+<!-- change: 20270101-claude-fh-k1-019 -->
+### 20270101-claude-fh-k1-019 — speed cycles 1→2→4 in every mode (S5's 4× stage); fh-shift 5d0a4795 merged
+- Date: 2027-01-01 UTC. Actor: Claude (K1). `nextSpeed` in play.ts for Defense and the Expedition, a saved 4× kept; K1's fh-k1-018 files kept over the merge's older copies. e2e 68/68. [Work log](worklogs/claude/20270101-claude-fh-k1-019.md).
+
+
+<!-- change: 20270102-claude-fh-k1-020 -->
+### 20270102-claude-fh-k1-020 — M4 Guild shell: picker card, home (formation, tactics, dispatch), away (next floor, watch, recall), the return beat
+- Date: 2027-01-02 UTC. Actor: Claude (K1). `src/shift/ui/guild/` over H1's engine and views bridge with S2's views and S5's GuildBattle (memoised; a flake fixed); starting party by rowFit; S2's formation place names fixed for axe; art list adds the Guild; `guild.shift.mjs` at 320/360/390/430. e2e 80/80. [Work log](worklogs/claude/20270102-claude-fh-k1-020.md).
+
+
+<!-- change: 20270102-claude-fh-k1-021 -->
+### 20270102-claude-fh-k1-021 — M6 world map is the shell's home; M5 roster host (Blacksmith, Training, Evolution, hiring)
+- Date: 2027-01-02 UTC. Actor: Claude (K1). Root mounts S7's `World` in place of the mode picker ("Town" on every mode); `src/shift/ui/roster/` hosts S5's roster screens over H1's `applyRoster` (da:roster:1, checked read, one live line); Guild store follows H1's 'recalled' stop and S5-shaped tactic tags; art list adds the world and roster; `town.shift.mjs` at 320/360/390/430. e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-k1-021.md).
+
+
+<!-- change: 20270102-claude-fh-int-009 -->
+### 20270102-claude-fh-int-009 — Integration: K1 Guild shell and World home
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** integrated.
+- K1 2837eccca by path (App, Root with World as home, the Guild and roster hosts, play, the mode shells, art list, e2e). Stale copies of other owners' files were left out. A stray world.css line from the JournalSheet removal is fixed.
+- Evidence: tsc 0; vitest 370/4 skipped; build:shift OK; shift e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-int-009.md).
+
+<!-- change: 20270102-claude-v1-town-109 -->
+### 20270102-claude-v1-town-109 — merge claude/fh-shift (4871dd42, the lead's world.css fix; K1's World mount) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). My -107 left the tail of the deleted JournalSheet rule in world.css, which broke `npm run build:shift` once K1 mounted the map. I missed it because my shift build ran before the map was imported anywhere. I took fh-shift's fixed copy and kept my newer regions stub (-108). From now on `npm run build:shift` is in my gate. tsc 0; vitest 5029 passed / 0 failed; build:shift OK; the built /shift/ opens on the map with 10/10 images. [Work log](worklogs/claude/20270102-claude-v1-town-109.md).

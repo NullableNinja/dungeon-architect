@@ -55,4 +55,3 @@
 .wm-journal-btn img { width: 32px; height: 32px; }
 .wm-journal-btn:focus-visible { outline: 3px solid var(--wm-gold); outline-offset: 2px; }
 .wm-book { width: 24px; height: 28px; border-radius: 3px; background: #8e2c2c; }
-  border-radius: 16px 16px 0 0; background: var(--wm-paper); color: var(--wm-ink); }

@@ -10,7 +10,7 @@ import { useMemo, useState } from 'react';
 import type { Faction, RosterState, Track } from '../engine/types';
 import { CharacterSprite, MonsterSprite } from '../../v04/ui/art05';
 import { CLASS_IDS, MONSTER_IDS, type ClassId, type MonsterId } from '../../v04/engine/types';
-import { SLOTS, SLOT_NAME, cardView, evolutionView, gearView, gold, rarityName, smithView, trainingView, unitName, type RosterActions } from './model';
+import { SLOTS, SLOT_NAME, cardView, evolutionView, gearView, gold, rarityName, smithView, trainingView, unitName, outcome, type ActionOutcome, type RosterActions } from './model';
 import './roster.css';
 
 function Portrait({ kind }: { kind: string }) {
@@ -59,7 +59,7 @@ export function Blacksmith({ roster, actions, selected: selectedProp }: { roster
   const [said, setSaid] = useState('');
   const items = useMemo(() => [...roster.gear].map(g => gearView(roster, g)).sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot) || a.name.localeCompare(b.name) || b.tier - a.tier), [roster]);
   const v = selected ? smithView(roster, selected) : null;
-  const act = (ok: boolean, text: string) => setSaid(ok ? text : 'Nothing changed.');
+  const act = (o: ActionOutcome, text: string) => { const r = outcome(o); setSaid(r.ok ? text : r.reason); };
   return <section className="ro-screen" data-screen="blacksmith" aria-labelledby="ro-smith-title">
     <header className="ro-screen-head"><h2 id="ro-smith-title">Blacksmith</h2><Wallet r={roster} /></header>
     <label className="ro-pick">Piece
@@ -102,8 +102,8 @@ export function TrainingScreen({ roster, actions, faction: factionProp = 'hero' 
   const [said, setSaid] = useState('');
   const t = trainingView(roster, faction);
   const buy = (track: Track, name: string) => {
-    const ok = actions.train(faction, track);
-    setSaid(ok ? `${name} +1% for every ${faction} (−${gold(t.price)}).` : 'Nothing changed.');
+    const r = outcome(actions.train(faction, track));
+    setSaid(r.ok ? `${name} +1% for every ${faction} (−${gold(t.price)}).` : r.reason);
   };
   return <section className="ro-screen" data-screen="training" aria-labelledby="ro-train-title">
     <header className="ro-screen-head"><h2 id="ro-train-title">Training</h2><Wallet r={roster} /></header>
@@ -130,6 +130,7 @@ export function EvolutionPicker({ roster, id, actions }: { roster: RosterState; 
   const v = evolutionView(roster, id);
   if (!v) return null;
   const who = unitName(roster, id);
+  const say = (o: ActionOutcome, text: string) => { const r = outcome(o); setSaid(r.ok ? text : r.reason); };
   return <section className="ro-screen" data-screen="evolution" aria-labelledby="ro-evo-title">
     <header className="ro-screen-head"><h2 id="ro-evo-title">Evolution</h2><p className="ro-wallet">Level {v.level}</p></header>
     <p className="ro-line">{who}</p>
@@ -137,9 +138,9 @@ export function EvolutionPicker({ roster, id, actions }: { roster: RosterState; 
     <ul className="ro-list">{v.branches.map(b => <li key={b.form} className="ro-branch" data-branch={b.form} data-state={b.state}>
       <div className="ro-track-head"><b>{b.name}</b> <span>Level {b.level}{b.material ? ` · ${b.material}` : ''}</span></div>
       <p className="ro-line">{b.stats}</p>
-      {b.state === 'current' ? <p className="ro-note">Wearing this form. <button type="button" className="ro-link" data-base onClick={() => setSaid(actions.switchForm(id, null) ? 'Back to the base form.' : 'Nothing changed.')}>Back to base form</button></p>
-        : b.state === 'unlocked' ? <button type="button" className="ro-action" data-switch={b.form} onClick={() => setSaid(actions.switchForm(id, b.form) ? `Now ${b.name}: ${b.stats}.` : 'Nothing changed.')}><b>Switch to {b.name} · free</b> <span>{b.stats}</span></button>
-        : b.state === 'ready' ? <button type="button" className="ro-action" data-evolve-to={b.form} onClick={() => setSaid(actions.evolve(id, b.form) ? `Evolved to ${b.name}: ${b.stats}.` : 'Nothing changed.')}><b>Evolve to {b.name}{b.material ? ` · ${b.material}` : ' · free'}</b> <span>{b.stats}; the other forms stay open to switch</span></button>
+      {b.state === 'current' ? <p className="ro-note">Wearing this form. <button type="button" className="ro-link" data-base onClick={() => say(actions.switchForm(id, null), 'Back to the base form.')}>Back to base form</button></p>
+        : b.state === 'unlocked' ? <button type="button" className="ro-action" data-switch={b.form} onClick={() => say(actions.switchForm(id, b.form), `Now ${b.name}: ${b.stats}.`)}><b>Switch to {b.name} · free</b> <span>{b.stats}</span></button>
+        : b.state === 'ready' ? <button type="button" className="ro-action" data-evolve-to={b.form} onClick={() => say(actions.evolve(id, b.form), `Evolved to ${b.name}: ${b.stats}.`)}><b>Evolve to {b.name}{b.material ? ` · ${b.material}` : ' · free'}</b> <span>{b.stats}; the other forms stay open to switch</span></button>
         : <p className="ro-note" data-locked>{b.why}</p>}
     </li>)}</ul>
     <p className="ro-status" role="status" data-said>{said}</p>

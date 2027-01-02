@@ -128,12 +128,17 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
   // The camera: at a fork the crew and both landings (room for the banner at the top); otherwise it follows the crew.
   const crewBox = [{ x: here.x - 96, y: here.y - 110 }, { x: here.x + 96, y: here.y }]; // the party stands wider and taller than its tile
   const tagRoom = (p: Pt) => [{ x: p.x - 110, y: p.y - TILE / 2 - 70 }, { x: p.x + 110, y: p.y + TILE / 2 }]; // a tag stands above its landing
+  // A raid on the board: the camera frames the whole skirmish, the raiders beside the crew included (Q3, 360: near the
+  // right column the last raider was cut off by the board's edge).
+  const raid = !moving && skirmish && state.phase.t === 'battle' && state.phase.kind === 'raid' ? state.phase : null;
+  const raidBox = raid ? skirmishBox(here, (raid as { enemies?: unknown[] }).enemies?.length ?? 1) : null;
   // The lap-change line shows only while the crew stands still outside a fight (Q3, 360: on a top-row raid it covered
   // the party); the camera keeps its measured height free, so it never sits over the crew.
   const showBeat = beat && !fork && !moving && state.phase.t !== 'battle' ? beat : null;
   const beatH = showBeat ? lapNoteHeight(`Lap ${showBeat.lap + 1}: ${showBeat.notes.join(' · ')}`, view.w) : 0;
   const cam = fork ? fitCamera(world, view, [...crewBox, ...fork.landings.flatMap(id => tagRoom(world.at(id)))], 12, { top: 64, bottom: 0 })
-    : showBeat ? fitCamera(world, view, [...crewBox, ...showBeat.ids.map(world.at)], 24, { top: beatH + 12, bottom: 0 }) : followCamera(world, view, here);
+    : showBeat ? fitCamera(world, view, [...crewBox, ...showBeat.ids.map(world.at)], 24, { top: beatH + 12, bottom: 0 })
+    : raidBox ? fitCamera(world, view, [...crewBox, ...raidBox], 10, { top: 0, bottom: 0 }) : followCamera(world, view, here);
   const hopStep = anim.k === 'hop' ? anim.step : -1;
   const counted = anim.k === 'hop' ? anim.path : anim.k === 'die' ? anim.then : [];
   const battle = state.phase.t === 'battle' && state.phase.kind === 'raid' ? state.phase : null;
@@ -264,6 +269,12 @@ export const HP_BAR = 34, HP_GAP = 6;
 export function hpRow(crew: CrewMember[]): ({ x: number; y: number } | null)[] {
   const up = crew.map((c, i) => ({ c, i })).filter(x => !x.c.down), n = up.length;
   return crew.map((c, i) => { const k = up.findIndex(x => x.i === i); return k < 0 ? null : { x: Math.round((k - (n - 1) / 2) * (HP_BAR + HP_GAP)), y: Math.round(TILE / 2 + 10) }; });
+}
+/** The world box a raid skirmish takes beside the crew's tile: the raiders stand from TILE × 0.85 on, 66 px apart,
+ *  84 px wide (Skirmish's layout), as tall as a puppet, their bars under their feet. */
+export function skirmishBox(at: Pt, raiders: number): Pt[] {
+  const right = at.x + TILE * 0.85 - 18 + 66 * Math.max(0, raiders - 1) + 84 + 6;
+  return [{ x: at.x + TILE * 0.5, y: at.y - 120 }, { x: right, y: at.y + 22 }];
 }
 /** How tall the lap-change line is on a view this wide (px): its text wrapped at about 7 px a character, 13 px type. */
 export function lapNoteHeight(text: string, w: number): number {

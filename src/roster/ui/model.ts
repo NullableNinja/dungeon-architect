@@ -4,9 +4,10 @@
  * without touching a component. Every cost is adventure Gold (L-05), never Revenue (DA-013). Role titles, never names.
  */
 import { EVOLUTIONS, GEAR_DEFS, RARITY, ROSTER, TRAINING, BLACKSMITH, type Rarity } from '../engine/content';
-import { equip, gearStats, levelGear, mergeGear } from '../engine/blacksmith';
-import { buyTraining, trainingBonus, trainingPrice } from '../engine/training';
-import { evolve, switchForm, xpFor } from '../engine/roster';
+import { gearStats } from '../engine/blacksmith';
+import { applyRoster, type RosterAction } from '../shell';
+import { trainingBonus, trainingPrice } from '../engine/training';
+import { xpFor } from '../engine/roster';
 import type { Faction, GearItem, RosterState, Track } from '../engine/types';
 import { kindName } from '../../shift/ui/names';
 import { jobName } from '../../expedition/ui/stage/copy';
@@ -169,24 +170,29 @@ export function evolutionView(r: RosterState, id: string): EvolutionView | null 
   return { id, kind: m.kind, level: m.level, current: m.form, branches };
 }
 
-/** The screens' actions: each returns whether it happened. H1's shell API can stand in for the engine's. */
+/** What an action returns: whether it happened, or (H1's `applyRoster`) a refusal with its reason, one short sentence. */
+export type ActionOutcome = boolean | { ok: boolean; reason?: string };
+export const outcome = (o: ActionOutcome): { ok: boolean; reason: string } =>
+  typeof o === 'boolean' ? { ok: o, reason: o ? '' : 'Nothing changed.' } : { ok: o.ok, reason: o.ok ? '' : o.reason || 'Nothing changed.' };
+/** The screens' actions. H1's `rosterActions` (src/roster/shell.ts, booleans) fits as it is; these return the reasons. */
 export interface RosterActions {
-  upgrade(uid: string): boolean;
-  merge(into: string, dup: string): boolean;
-  equip(uid: string, owner: string): boolean;
-  train(f: Faction, track: Track): boolean;
-  evolve(id: string, form: string): boolean;
-  switchForm(id: string, form: string | null): boolean;
+  upgrade(uid: string): ActionOutcome;
+  merge(into: string, dup: string): ActionOutcome;
+  equip(uid: string, owner: string): ActionOutcome;
+  train(f: Faction, track: Track): ActionOutcome;
+  evolve(id: string, form: string): ActionOutcome;
+  switchForm(id: string, form: string | null): ActionOutcome;
 }
-/** The actions over H1's pure engine: each sets the new state only when the engine accepted it. */
+/** The actions over H1's `applyRoster`: each sets the new state only when the engine accepted, and returns its reason
+ *  when it refused ("Not enough Gold."). */
 export function engineRosterActions(get: () => RosterState, set: (r: RosterState) => void): RosterActions {
-  const run = (next: RosterState) => { const ok = next !== get(); if (ok) set(next); return ok; };
+  const go = (a: RosterAction) => { const res = applyRoster(get(), a); if (res.ok) set(res.state); return res.ok ? { ok: true } : { ok: false, reason: res.reason }; };
   return {
-    upgrade: uid => run(levelGear(get(), uid)),
-    merge: (into, dup) => run(mergeGear(get(), into, dup)),
-    equip: (uid, owner) => run(equip(get(), uid, owner)),
-    train: (f, track) => run(buyTraining(get(), f, track)),
-    evolve: (id, form) => run(evolve(get(), id, form)),
-    switchForm: (id, form) => run(switchForm(get(), id, form)),
+    upgrade: uid => go({ t: 'levelGear', uid }),
+    merge: (into, dup) => go({ t: 'merge', into, dup }),
+    equip: (uid, owner) => go({ t: 'equip', uid, owner }),
+    train: (f, track) => go({ t: 'train', faction: f, track }),
+    evolve: (id, form) => go({ t: 'evolve', id, form }),
+    switchForm: (id, form) => go({ t: 'form', id, form }),
   };
 }
