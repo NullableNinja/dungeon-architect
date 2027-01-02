@@ -4,11 +4,11 @@
 import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ENTERPRISE, advance, freshEnterprise, investorOffer, levelsPrice, maxAffordable, type EnterpriseState } from '../sim/economy';
+import { ENTERPRISE, advance, businessIds, businessName, freshEnterprise, investorOffer, levelsPrice, maxAffordable, type EnterpriseState } from '../sim/economy';
 import { awayFromEngine, engineActions, fromEngine } from './index';
 import { newEnterprise, tap as engineTap } from '../engine/enterprise';
 import type { Enterprise } from '../engine/types';
-import { District, WelcomeBack, awayFromSim, duration, fromSim, milestonesCrossed, revenue, revenueNum, revenueRate, simActions, type BuyMode } from './index';
+import { District, LOTS_SHOWN, WelcomeBack, awayFromSim, duration, fromSim, milestonesCrossed, revenue, revenueNum, revenueRate, simActions, type BuyMode } from './index';
 import { buyLevels, hireSupervisor, startBatch } from '../sim/economy';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -63,10 +63,16 @@ describe('the view over the model', () => {
 });
 
 describe('the district', () => {
-  it('a street of twelve façades; the toggle changes every buy; tapping the open façade runs a batch; buying levels up', () => {
+  it('the owned business and the next two lots in full, the rest folded; the toggle changes every buy; tapping runs a batch', () => {
     let last: EnterpriseState | null = null;
     render(freshEnterprise(), s => { last = s; });
-    expect(host.querySelectorAll('.en-biz')).toHaveLength(12);
+    const all = businessIds().length;
+    expect(host.querySelectorAll('.en-biz')).toHaveLength(1 + LOTS_SHOWN); // biz1 is open on a fresh street
+    expect(host.querySelectorAll('[data-more-lots] [data-lot]')).toHaveLength(all - 1 - LOTS_SHOWN);
+    expect(host.querySelector('[data-more-lots] summary')!.textContent).toBe(`More lots (${all - 1 - LOTS_SHOWN})`);
+    const row = host.querySelector('[data-more-lots] [data-lot]')!;
+    expect(row.querySelector('.en-more-name')!.textContent).toBe(businessName(row.getAttribute('data-lot')!));
+    expect(row.querySelector('button')!.textContent).toMatch(/^Open · \S+/);
     expect(host.querySelector('[data-revenue]')!.textContent).toBe('20.0 Revenue');
     tap('[data-biz="biz1"] .en-facade');
     expect(last!.ops.biz1!.running).toBe(true);

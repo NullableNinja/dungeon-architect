@@ -46,5 +46,10 @@ button.ro-slot { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .ro-action:active { transform: none; } }
 .ro-action.ro-quiet { background: #fffaf0; color: var(--ro-ink); box-shadow: inset 0 0 0 1px var(--ro-edge); }
 .ro-action.ro-quiet:active { transform: none; }
-.ro-more summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: 800 .85rem/1 Inter, system-ui, sans-serif; color: var(--ro-ink2); }
+.ro-more summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 12px; cursor: pointer; list-style: none;
+  background: #fffaf0; box-shadow: inset 0 0 0 1px var(--ro-edge), 0 2px 0 var(--ro-edge); font: 800 .9rem/1 Inter, system-ui, sans-serif; color: var(--ro-ink); } /* K1's walk: a button, not a heading */
+.ro-more summary::-webkit-details-marker { display: none; }
+.ro-more summary::after { content: '▾'; transition: transform .2s; } .ro-more[open] summary::after { transform: rotate(180deg); }
+.ro-more[open] summary { margin-bottom: 6px; }
+@media (prefers-reduced-motion: reduce) { .ro-more summary::after { transition: none; } }
 .ro-more summary:focus-visible { outline: 3px solid var(--ro-gold); outline-offset: 2px; }

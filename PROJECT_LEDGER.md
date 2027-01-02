@@ -17473,3 +17473,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Recommendation sent to the lead. No shipped value changed.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-125.md).
 
+
+<!-- change: 20270101-claude-fh-s5-027 -->
+### 20270101-claude-fh-s5-027 — S5, M8 (K1's new-player walk): the District folds empty lots past the next two into "More lots (n)"; Blacksmith copy ("Nobody's stats would go up…", a "Show other heroes (n) ▾" button)
+- Date: 2027-01-02 UTC. Actor: Claude (S5). [Work log](worklogs/claude/20270101-claude-fh-s5-027.md).
+
