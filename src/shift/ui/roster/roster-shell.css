@@ -3,3 +3,5 @@
 .rs-block h2 { margin: 0; font-size: 18px; }
 .rs-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .rs-tabs .sh-toggle { padding: 0 14px; font-size: 15px; }
+/* Q3 (c): the shell's links sit on the dark page here, not on paper (was 1.14:1). */
+.rs-block > .sh-link { color: #f1e4c4; text-decoration: underline; justify-self: start; }

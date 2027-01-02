@@ -17257,3 +17257,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The engine wall-clock test compares the engine and the economy with no regions until H1's src/regions calls `overtake`.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-117.md).
 
+
+<!-- change: 20270102-claude-fh-k1-024 -->
+### 20270102-claude-fh-k1-024 — Q3 on 85f615a9 (a–e): a recall says "Called home"; roster back link readable; one live line in the roster; an error boundary per mode
+- Date: 2027-01-02 UTC. Actor: Claude (K1). (a) was done in fh-k1-022: the roster is saved when first made, with a fixed seed. (b) 'recalled' passes through to S2's ReturnBeat. (c) `.rs-block > .sh-link` was 1.14:1 on the dark page; axe now sees the picker, with a negative check. (d) the shell's live line shows on the Roster tab only. (e) `ModeBoundary` in Root: "Something went wrong in …" with a Town button. e2e 92/92. [Work log](worklogs/claude/20270102-claude-fh-k1-024.md).
+
