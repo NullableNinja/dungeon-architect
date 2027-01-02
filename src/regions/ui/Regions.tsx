@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatRevenue, formatRevenueShort } from '../../enterprise/sim/economy';
 import { v05File } from '../../v04/ui/artFiles';
-import { focusOf, ladderOf, moreAhead, type District, type DealChoice, type Quote, type RegionView, type Rival } from './types';
+import { focusOf, ladderOf, moreAhead, moreDistrictsAhead, type District, type DealChoice, type Quote, type RegionView, type Rival } from './types';
 import './regions.css';
 
 const rev = (x: number) => formatRevenue(x);
@@ -27,6 +27,13 @@ export function regionsArtUrls(v: RegionView): string[] {
   return [...v.districts.map(d => facade(d.art)), ...v.rivals.map(r => sealUrl(r.seal))].filter((u): u is string => !!u);
 }
 
+/** The player's mark on the ladder: a thumbnail of their own street's facade, round like the rivals' seals, until the
+ *  REG-YOU-01 art lands (docs/104). A plain disc only when the facade is missing. */
+function YouMark({ view }: { view: RegionView }) {
+  const home = view.districts.find(d => d.status === 'yours'), u = home ? facade(home.art) : undefined;
+  return u ? <span className="rg-seal is-you" aria-hidden="true"><img src={u} alt="" draggable={false} /></span> : <i className="rg-seal is-you is-plain" aria-hidden="true" />;
+}
+
 function Seal({ rival, size = 28 }: { rival?: Rival; size?: number }) {
   const u = sealUrl(rival?.seal);
   return u ? <img className="rg-seal" src={u} alt="" width={size} height={size} draggable={false} /> : <i className="rg-seal is-plain" style={{ width: size, height: size }} aria-hidden="true" />;
@@ -39,7 +46,7 @@ export function RegionMap({ view, onOffer }: { view: RegionView; onOffer: (distr
     <h2 id="rg-map-h" className="rg-h">The region</h2>
     <ul className="rg-districts">
       {shown.map(d => <DistrictTile key={d.id} d={d} rival={rival(d.rival)} onOffer={() => onOffer(d.id)} />)}
-      {hidden.length > 0 && <li className="rg-district is-more" data-more-ahead><div className="rg-tile"><span className="rg-dline">{moreAhead(hidden.length)}</span></div></li>}
+      {hidden.length > 0 && <li className="rg-district is-more" data-more-ahead><div className="rg-tile"><span className="rg-dline">{moreDistrictsAhead(hidden.length)}</span></div></li>}
     </ul>
   </section>;
 }
@@ -72,7 +79,7 @@ export function RivalLadder({ view }: { view: RegionView }) {
     <ol className="rg-rows">
       {rows.map(r => <li key={r.id} className={`rg-row${r.id === 'you' ? ' is-you' : ''}`} data-ladder={r.id}>
         <span className="rg-rank">#{r.rank}</span>
-        {r.id === 'you' ? <i className="rg-seal is-you" aria-hidden="true" /> : <Seal rival={view.rivals.find(x => x.id === r.id)} />}
+        {r.id === 'you' ? <YouMark view={view} /> : <Seal rival={view.rivals.find(x => x.id === r.id)} />}
         <span className="rg-rname"><b>{r.name}</b><small><Rev x={r.rate} per /></small></span>
         <span className="rg-rnote">{r.id === 'you' ? 'You' : owned(r.id) ? 'Acquired' : r.overtakeAt !== undefined ? <>Overtake at <Rev x={r.overtakeAt} per /></> : 'Overtaken'}</span>
       </li>)}
