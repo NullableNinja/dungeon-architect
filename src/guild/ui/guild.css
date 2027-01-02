@@ -92,3 +92,7 @@
 .gd-delta > span { white-space: nowrap; }
 .gd-delta .is-up { color: #8be0a4; }
 .gd-delta .is-down { color: #ff9b8a; }
+
+/* The quiet return (nothing earned): no stamp, no arrival bounce, no rewards line. */
+.gd-return-beat.is-quiet { animation: none; }
+.gd-return-beat.is-quiet h3 { padding-right: 0; }

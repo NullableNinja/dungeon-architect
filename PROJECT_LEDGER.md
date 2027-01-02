@@ -17537,3 +17537,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's ruling. `src/regions/ui/**` only, plus this entry and the work log. `focusOf` (by district status) keeps the next rival and collapses the rest on the map and ladder; an acquired rival reads "Acquired". The stub's labels are role-only; the engine's labels (H1's content.ts) and the missing art (District 6 seal, the "Your company" mark) were asked of H1 and the lead.
 - Gates: tsc 0; vitest 5098 passed / 0 failed (src/regions 33); `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-116.md).
 
+
+<!-- change: 20270101-claude-fh-s2-027 -->
+### 20270101-claude-fh-s2-027 — S2 (M8, K1's new-player walk): the Defense board's camera frames the crew and the next 3 tiles of every branch (no tiles clipped at the edge); a return with nothing earned is the quiet variant
+- Date: 2027-01-02 UTC. Actor: Claude (stream S2). [Work log](worklogs/claude/20270101-claude-fh-s2-027.md).
+
+
+<!-- change: 20270102-claude-v1-town-117 -->
+### 20270102-claude-v1-town-117 — merge claude/fh-shift (e29da22bb: L-18 District unlock, Q2-124 spelled-out Revenue names) into claude/v1-town
+- Date: 2027-01-02 UTC. Actor: Claude (S7). Ledger-only conflict (union). No hard-coded unlock text in my tests (they read the engine's). tsc 0; src/world and src/regions pass. [Work log](worklogs/claude/20270102-claude-v1-town-117.md).
+
+
+<!-- change: 20270102-claude-v1-town-118 -->
+### 20270102-claude-v1-town-118 — Regions: Q2-124 Revenue names, short on screen, full in the tooltip and for screen readers
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on Q2's change relayed by the lead. `src/regions/ui/**` only, plus this entry and the work log. Tiles, ladder, header, price boxes and Sign use `formatRevenueShort`, with `formatRevenue` in the title and hidden text; sentences keep the full name. 320 checked on the engine's numbers.
+- Gates: tsc 0; vitest 5099 passed / 0 failed (src/regions 34); `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-118.md).
+

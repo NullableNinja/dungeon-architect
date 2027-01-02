@@ -17,7 +17,7 @@ import { hopMs, tokenFrame, LandingDust } from '../../../v04/ui/board/tokenMotio
 import { reducedMotion } from '../../../v04/ui/system/feel';
 import type { ShiftState, CrewMember } from '../../engine/types';
 import { board as boardOf, nextInvasion, nextLapChanges, stepsToGate, tileAt } from '../../engine/shift';
-import { TILE, TILE_ART, TILE_NAME, fitCamera, followCamera, planeTransform, tileEffect, toScreen, worldOf, type Pt } from './layout';
+import { TILE, TILE_ART, TILE_NAME, fitCamera, planeTransform, tileEffect, toScreen, worldOf, type Pt } from './layout';
 import { Skirmish, playOf, type SkirmishPlay } from './Skirmish';
 import type { StageBattle } from '../stage/types';
 import './board.css';
@@ -138,7 +138,8 @@ export function Board({ state, onChoose = () => {}, onDone = () => {}, speed = 1
   const beatH = showBeat ? lapNoteHeight(`Lap ${showBeat.lap + 1}: ${showBeat.notes.join(' · ')}`, view.w) : 0;
   const cam = fork ? fitCamera(world, view, [...crewBox, ...fork.landings.flatMap(id => tagRoom(world.at(id)))], 12, { top: 64, bottom: 0 })
     : showBeat ? fitCamera(world, view, [...crewBox, ...showBeat.ids.map(world.at)], 24, { top: beatH + 12, bottom: 0 })
-    : raidBox ? fitCamera(world, view, [...crewBox, ...raidBox], 10, { top: 0, bottom: 0 }) : followCamera(world, view, here);
+    : raidBox ? fitCamera(world, view, [...crewBox, ...raidBox], 10, { top: 0, bottom: 0 })
+    : fitCamera(world, view, [...crewBox, ...tilesAhead(b, shown, 3).map(world.at)], 12, { top: 0, bottom: 0 }); // K1's walk: the crew and the path ahead (never clipped at the edge), moving or still
   const hopStep = anim.k === 'hop' ? anim.step : -1;
   const counted = anim.k === 'hop' ? anim.path : anim.k === 'die' ? anim.then : [];
   const battle = state.phase.t === 'battle' && state.phase.kind === 'raid' ? state.phase : null;
@@ -269,6 +270,16 @@ export const HP_BAR = 34, HP_GAP = 6;
 export function hpRow(crew: CrewMember[]): ({ x: number; y: number } | null)[] {
   const up = crew.map((c, i) => ({ c, i })).filter(x => !x.c.down), n = up.length;
   return crew.map((c, i) => { const k = up.findIndex(x => x.i === i); return k < 0 ? null : { x: Math.round((k - (n - 1) / 2) * (HP_BAR + HP_GAP)), y: Math.round(TILE / 2 + 10) }; });
+}
+/** The tiles within `n` steps ahead of `from`, every branch (the stretch a roll can reach next; the idle camera frames it). */
+export function tilesAhead(b: { nodes: { id: string; next: string[] }[] }, from: string, n: number): string[] {
+  const by = new Map(b.nodes.map(x => [x.id, x])), out: string[] = [];
+  let ring = [from];
+  for (let k = 0; k < n; k++) {
+    ring = ring.flatMap(id => by.get(id)?.next ?? []).filter(id => id !== from && !out.includes(id));
+    out.push(...ring);
+  }
+  return out;
 }
 /** The world box a raid skirmish takes beside the crew's tile: the raiders stand from TILE × 0.85 on, 66 px apart,
  *  84 px wide (Skirmish's layout), as tall as a puppet, their bars under their feet. */
