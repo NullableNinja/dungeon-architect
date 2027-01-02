@@ -39,7 +39,7 @@ export type RepeatPolicy = 'once' | 'until_target' | 'retreat_on_knockout' | 'pu
 export interface TacticRule { id: string; condition: string; target: string; action: string; enabled: boolean }
 
 /** A sample encounter for the rules preview (DESIGN §7.5's test). */
-export interface SampleFight { allyDown: boolean; lowestAllyPct: number; alliesBelow60: number; allyInk: boolean; boss: boolean; foeHealer: boolean; weakestFoePct: number; selfPct: number; cooling: string[] }
+export interface SampleFight { allyDown: boolean; lowestAllyPct: number; alliesBelow60: number; allyInk: boolean; /** Harmful statuses on allies: 'poison', 'burn', 'bleed', 'shock', 'freeze', 'ink_blot'. */ allyStatuses?: string[]; boss: boolean; foeHealer: boolean; weakestFoePct: number; selfPct: number; cooling: string[] }
 
 /** The stats the formation compares on a swap (the engine's per-adventurer numbers). */
 export interface Stats { hp: number; atk: number; mag: number; def: number }

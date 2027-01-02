@@ -12,7 +12,7 @@ export function AwayCard({ lines, awayMs, onClose }: { lines: AwayLine[]; awayMs
   return <section className="aw-card" data-away-card aria-labelledby="aw-title">
     <h2 id="aw-title">While you were away</h2>
     <p className="aw-time" data-away-time>{duration(awayMs / 1000)} away</p>
-    <ul className="aw-lines">{lines.map(l => <li key={l.mode} data-away-line={l.mode}><b>{l.label}:</b> {l.text}</li>)}</ul>
+    <ul className="aw-lines">{lines.map(l => <li key={l.mode} data-away-line={l.mode} title={l.full}><b>{l.label}:</b> {l.full ? <><span aria-hidden="true">{l.text}</span><span className="aw-sr">{l.full}</span></> : l.text}</li>)}</ul>
     <button type="button" className="aw-ok" data-away-close onClick={onClose}>Close</button>
   </section>;
 }
