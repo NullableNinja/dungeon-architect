@@ -6,7 +6,8 @@
  */
 import { int, seedFrom } from '../engine/rng';
 import type { CombatPort } from '../engine/types';
-import { shiftCombatPort } from '../combat';
+import { shiftCombatPort, shiftCombatWith } from '../combat';
+import type { ModsOf } from '../../roster/api';
 
 export const placeholderCombat: CombatPort = {
   fight(crew, enemies, seed, _mutations, traps) {
@@ -28,4 +29,5 @@ export const placeholderCombat: CombatPort = {
 let combat: CombatPort = shiftCombatPort;
 /** H1's adapter: register the production combat port (or null for the placeholder again). */
 export function setCombat(port: CombatPort | null): void { combat = port ?? shiftCombatPort; }
-export const currentCombat = (): CombatPort => combat;
+/** The port in use; production combat plays the roster's stat mods when given them (M5), a test's port as it is. */
+export const currentCombat = (modsOf?: ModsOf): CombatPort => (modsOf && combat === shiftCombatPort ? shiftCombatWith(modsOf) : combat);

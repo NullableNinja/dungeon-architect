@@ -77,6 +77,10 @@ test('one shift: prep, play with Auto, resume after a reload, bank once, prep ag
   await expect(page.locator('[data-report]')).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('da:shift:profile:1')).gold)).toBe(banked);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('da:shift:profile:1')).settled.length)).toBe(1);
+  // M5: the one wallet (the shared roster) took the same Gold once; the crew are the roster's monsters.
+  const wallet = await page.evaluate(() => JSON.parse(localStorage.getItem('da:roster:1')));
+  expect(wallet.gold).toBe(banked);
+  expect(wallet.settled.filter(k => k.startsWith('defense:'))).toHaveLength(1);
 
   // Next shift: back to prep with the banked Gold.
   await page.getByRole('button', { name: 'Another shift' }).tap();

@@ -74,7 +74,9 @@ test('the shift runs from /shift/ beside the live game; the live service worker 
   expect(cached.filter(u => u.includes('/shift/')), 'no /shift/ file in any cache').toEqual([]);
   const after = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
   for (const [k, v] of Object.entries(liveKeys)) expect(after[k], `live key ${k} untouched`).toBe(v);
-  expect(Object.keys(after).filter(k => !(k in liveKeys)).every(k => k.startsWith('da:shift:')), 'the shift writes only da:shift:* keys').toBe(true);
+  // The shift's own namespaces (the modes, the shared roster, the world); the live build uses none of them (K1 build grep).
+  const OWN = ['da:shift:', 'da:expedition:', 'da:enterprise:', 'da:guild:', 'da:roster:', 'da:world:'];
+  expect(Object.keys(after).filter(k => !(k in liveKeys)).every(k => OWN.some(p => k.startsWith(p))), "the shift writes only its own modes' keys").toBe(true);
   expect(await page.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('da:shift:')))).toBe(true);
 
   // 4. The live game still opens, on the same worker build.

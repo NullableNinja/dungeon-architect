@@ -30,7 +30,8 @@ import { PRESETS } from '../../../guild/engine/content';
 const presetsFor = (role: Role) => Object.fromEntries((Object.keys(PRESETS) as PresetId[]).map(id => [PRESETS[id].name, () => presetView(id, role)]));
 const presetIdOf = (label: string | undefined, fallback: PresetId): PresetId => (Object.keys(PRESETS) as PresetId[]).find(id => PRESETS[id].name === label) ?? fallback;
 import type { KV } from '../store';
-import { GUILD_SAVE_MS, GUILD_TICK_MS, beatDue, beatSeen, expectedBack, nextFloor, openGuild, recallParty, saveGuild, send, tickGuild, watchFloor, withPlan } from './store';
+import { GUILD_SAVE_MS, GUILD_TICK_MS, beatDue, beatSeen, expectedBack, nextFloor, openGuild, playWith, recallParty, saveGuild, send, tickGuild, watchFloor, withPlan, withRoster } from './store';
+import { bankRoster, sharedRoster } from '../wallet';
 import './guild-shell.css';
 
 const kv: KV = typeof window !== 'undefined' ? window.localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
@@ -39,7 +40,14 @@ const clock = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); co
 const full = (p: Party) => [...p.front, ...p.back].every(Boolean);
 
 export function GuildApp({ onHome }: { onHome: () => void }) {
-  const [opened] = useState(() => openGuild(kv, now()));
+  // M5: the party is the shared roster's heroes and every return pays the roster's one wallet (banked once per return).
+  const [opened] = useState(() => {
+    const r0 = sharedRoster(kv).state; playWith(r0);
+    const o = openGuild(kv, now(), r0), r = bankRoster(kv, { guild: o.state }); playWith(r);
+    return { ...o, state: withRoster(o.state, r), gold: r.gold };
+  });
+  const [wallet, setWallet] = useState(opened.gold);
+  const banked = useRef(opened.state.sorties);
   const [g, setG] = useState<GuildState>(opened.state);
   const [note, setNote] = useState(!!opened.failed);
   const [said, setSaid] = useState('');
@@ -54,8 +62,13 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
   const save = useCallback((s: GuildState) => { saveGuild(kv, s); lastSave.current = now(); }, []);
   useEffect(() => { save(opened.state); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const commit = useCallback((next: GuildState, line?: string) => {
+  const commit = useCallback((given: GuildState, line?: string) => {
     const wasAway = !!latest.current.sortie;
+    let next = given;
+    if (next.sorties > banked.current && next.lastReport) { // a return: bank it, and read the levels it paid
+      banked.current = next.sorties;
+      const r = bankRoster(kv, { guild: next }); playWith(r); setWallet(r.gold); next = withRoster(next, r);
+    }
     latest.current = next; setG(next); save(next);
     if (line) setSaid(line);
     if (wasAway && !next.sortie && next.lastReport) { setBeat(true); setWatching(false); setSaid(next.lastReport.text || 'The party is back.'); }
@@ -96,7 +109,7 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
   const report = r0 ? { ...r0, stop: r0.stop === 'recalled' ? 'done' as const : r0.stop } : null;
 
   return <main className="sh-app gd-app" data-mode="guild" data-guild={g.sortie ? 'away' : beat ? 'back' : 'home'} data-seq={g.seq}>
-    <header className="sh-top"><b>Adventurer's Guild</b><span>{g.gold} Gold</span>
+    <header className="sh-top"><b>Adventurer's Guild</b><span data-wallet>{wallet} Gold</span>
       <button type="button" className="sh-link" data-modes onClick={() => { save(tickGuild(latest.current, now())); onHome(); }}>Town</button></header>
     {note && <p className="sh-line sh-note" role="status" data-resume-note>Couldn't read your last Guild, so this one starts fresh.</p>}
 

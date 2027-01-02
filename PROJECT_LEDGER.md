@@ -17164,3 +17164,14 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270102-claude-fh-int-012 — L-15: hiring limits, one Guild return-time rule, first-sortie odds
 - **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** recorded (provisional); assigned.
 - docs/103 L-15 from Q3's pass: a roster cap of 12 and 12, a 100-Gold board refresh, the roster saved on open, one return-time rule, and expected depth on the dispatch card. Docs only. [Work log](worklogs/claude/20270102-claude-fh-int-012.md).
+
+<!-- change: 20270102-claude-fh-k1-022 -->
+### 20270102-claude-fh-k1-022 — M5: Defense, Expeditions and the Guild play from the shared roster and bank into the one Gold wallet
+- Date: 2027-01-02 UTC. Actor: Claude (K1). `src/shift/ui/wallet.ts` (one roster made once with a fixed seed, pre-M5 Gold carried in once, `settleAll` per report); Defense crew from `crewFromRoster`, travelers from `travelerFromRoster`/`travelerMaxHpFrom`, the Guild party from `adventurersFromRoster` (plans kept); fights with `modsFrom(r)`; preps show the wallet. e2e 88/88. [Work log](worklogs/claude/20270102-claude-fh-k1-022.md).
+
+
+<!-- change: 20270102-claude-fh-int-013 -->
+### 20270102-claude-fh-int-013 — Integration: shared roster and one wallet (K1); L-16
+- **Owner:** Claude (lead). **Branch:** claude/fh-shift. **Status:** integrated.
+- K1's wallet commit by path, with GuildApp and guild.shift.mjs three-way merged so the preset fix is kept. docs/103 L-16: Gold-only carry-over; DA-054 as absorb +10% for 2 runs and brand +3% for good.
+- Evidence: tsc 0; vitest 376/4 skipped; shift e2e 92/92. [Work log](worklogs/claude/20270102-claude-fh-int-013.md).

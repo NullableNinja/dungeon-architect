@@ -82,5 +82,5 @@ test('the roster host: tabs, hiring says why without Gold, an evolution from a m
   }
   expect(issues).toEqual([]);
   await page.locator('header [data-modes]').tap();
-  await expect(page.locator('.wm [data-mode="roster"]')).toContainText('Roster and gear');
+  await expect(page.locator('.wm [data-mode="roster"]')).toContainText('4 heroes · 3 monsters');
 });
