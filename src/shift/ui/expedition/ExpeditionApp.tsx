@@ -7,17 +7,22 @@
  * engine: a fork day shows both roads with S2's A/B tags on the road, one free reroll per trip,
  * the profile's gift pool, boss gear in the report, and Auto through the engine's autoStep (it stops at road events).
  */
+import { ModeIntroOnce } from '../../../intro';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ExpeditionProfile } from '../../../expedition/engine/save';
 import type { Phase, TripState } from '../../../expedition/engine/types';
-import { expeditionCombat, expeditionCombatPort } from '../../../expedition/combat';
+import { expeditionCombatWith } from '../../../expedition/combat';
+import { modsFrom } from '../../../roster/api';
+import { travelerFromRoster, travelerMaxHpFrom } from '../../../roster/adapters/expedition';
+import type { RosterState } from '../../../roster/engine/types';
+import { bankRoster, sharedRoster } from '../wallet';
 import { DESTINATIONS } from '../../../expedition/engine/content';
 import { BattleStage, BuildChip, EventCards, GiftCards, TripReport, fightIntro } from '../../../expedition/ui/stage';
 import type { KV, Speed } from '../store';
 import { PLAY_KEYS, nextSpeed, usePlay } from '../play';
 import { TRIP_FOCUS_DECISION, TRIP_FOCUS_FALLBACK, tripAnnouncement } from './a11y';
 import { applyTrip, bankTrip, clearTrip, loadExpeditionProfile, resumeTrip, saveTrip, startTrip, tripStep, tripWaitMs, type TripAction } from './store';
-import { JOB_IDS, JOB_TEXT, RECRUITS, mastery, recruitName } from './travelers';
+import { JOB_IDS, JOB_TEXT, heroMastery, recruitName } from './travelers';
 import { DAY_NAME, TravelerCard } from './views';
 import { TripRoad } from '../road/TripRoad';
 import { profilePool } from '../../../expedition/engine/save';
@@ -33,6 +38,10 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
   const [profile, setProfile] = useState<ExpeditionProfile>(() => loadExpeditionProfile(kv));
   // The profile as it was before the current trip banked (the report shows the mastery change against it).
   const [before, setBefore] = useState<ExpeditionProfile>(profile);
+  // M5: the traveler is a shared-roster hero (level, job mastery, training and gear); the wallet is the roster's.
+  const [roster, setRoster] = useState<RosterState>(() => sharedRoster(kv).state);
+  const rules = useMemo(() => ({ combat: expeditionCombatWith(modsFrom(roster)), maxHpOf: (id: string) => travelerMaxHpFrom(roster, id) }), [roster]);
+  const rulesRef = useRef(rules); rulesRef.current = rules;
   const [resumed] = useState(() => resumeTrip(kv));
   const [trip, setTrip] = useState<TripState | null>(resumed.state);
   const [note, setNote] = useState(!!resumed.failed);
@@ -45,15 +54,15 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
   const latest = useRef(trip);
   const commit = useCallback((next: TripState) => {
     latest.current = next; setTrip(next); saveTrip(kv, next);
-    if (next.phase.t === 'report') { setBefore(loadExpeditionProfile(kv)); setProfile(bankTrip(kv, next)); }
+    if (next.phase.t === 'report') { setBefore(loadExpeditionProfile(kv)); setProfile(bankTrip(kv, next)); setRoster(bankRoster(kv, { trip: next })); }
   }, []);
   const act = useCallback((a: TripAction) => {
     const cur = latest.current; if (!cur) return;
-    const next = applyTrip(cur, a, expeditionCombatPort);
+    const next = applyTrip(cur, a, rulesRef.current.combat, rulesRef.current.maxHpOf(cur.traveler.id));
     if (next !== cur) commit(next);
   }, [commit]);
   // A resumed report banks too (idempotent), so a reload after the last day still pays exactly once.
-  useEffect(() => { if (trip?.phase.t === 'report') setProfile(bankTrip(kv, trip)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (trip?.phase.t === 'report') { setProfile(bankTrip(kv, trip)); setRoster(bankRoster(kv, { trip })); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The game's own steps (Auto's roll, fork and policy pick), after their wait. The road drives the day: its die and hop
   // play, then onDone('walk') resolves; a routine fight plays on the road and onDone('skirmish') applies it. A safety net
@@ -73,7 +82,7 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
   const stagePlan = useMemo(() => {
     if (!trip || trip.phase.t !== 'battle') return null;
     const p = trip.phase;
-    return expeditionCombat.fight(trip.traveler, p.foes, p.seed, trip.gifts, trip.rescues);
+    return rules.combat.fight(trip.traveler, p.foes, p.seed, trip.gifts, trip.rescues);
   }, [seq]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Accessibility: one live line says each step once; a decision takes focus; focus never falls to the page.
@@ -102,11 +111,16 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
   const togglePolicy = () => setPolicy(v => { const next = !v; if (next) kv.setItem(POLICY_KEY, 'build'); else kv.removeItem(POLICY_KEY); return next; });
   const endTrip = () => { clearTrip(kv); latest.current = null; setTrip(null); setAuto(false); };
 
-  if (!trip) return <TravelerPrep profile={profile} note={note ? "Couldn't resume your last trip, so this one starts fresh." : null} onHome={onHome}
-    onStart={(recruit, job) => { setNote(false); const r = RECRUITS.find(x => x.id === recruit)!; commit(startTrip(r, job, mastery(profile, r.id, job).rank, `${Date.now().toString(36)}`, profile)); }} />;
+  if (!trip) return <TravelerPrep profile={profile} roster={roster} note={note ? "Couldn't resume your last trip, so this one starts fresh." : null} onHome={onHome}
+    onStart={(heroId, job) => {
+      setNote(false); const r = sharedRoster(kv).state; setRoster(r); // the Blacksmith may have changed it since
+      const t = travelerFromRoster(r, heroId); if (!t) return;
+      const rank = heroMastery(r.heroes.find(h => h.id === heroId)?.mastery[job] ?? 0).rank;
+      commit(startTrip(t.traveler, job, rank, `${Date.now().toString(36)}`, profile, travelerMaxHpFrom(r, heroId)));
+    }} />;
 
   const p = trip.phase;
-  const recruit = RECRUITS.find(r => r.id === trip.traveler.id);
+  const recruit = roster.heroes.find(h => h.id === trip.traveler.id);
   return <main ref={mainRef} className="sh-app ex-app" data-mode="expedition" data-phase={p.t} data-seq={trip.seq}>
     <header className="sh-top"><b>Day {p.t === 'ready' ? Math.min(trip.days, trip.day + 1) : Math.max(1, trip.day)} of {trip.days}</b>{/* between days: the day about to be rolled, as the road shows */}<span>{trip.earned.gold} Gold · {trip.earned.xp} XP</span>
       {/* The trip is saved every step: Modes leaves it waiting (the picker shows it in progress). */}
@@ -147,26 +161,29 @@ export function ExpeditionApp({ onHome }: { onHome: () => void }) {
 }
 
 /** Traveler prep: a recruit and a job, at the mastery rank that recruit has in that job. */
-function TravelerPrep({ profile, note, onHome, onStart }: { profile: ExpeditionProfile; note: string | null; onHome: () => void; onStart: (recruit: string, job: string) => void }) {
-  const [recruit, setRecruit] = useState(RECRUITS[0]!.id);
+function TravelerPrep({ profile, roster, note, onHome, onStart }: { profile: ExpeditionProfile; roster: RosterState; note: string | null; onHome: () => void; onStart: (hero: string, job: string) => void }) {
+  const heroes = roster.heroes;
+  const [recruit, setRecruit] = useState(heroes[0]?.id ?? '');
   const [job, setJob] = useState(JOB_IDS[0]!);
+  const hero = heroes.find(h => h.id === recruit);
   const start = useRef<HTMLButtonElement>(null);
   useEffect(() => { const a = document.activeElement; if (!a || a === document.body) start.current?.focus({ preventScroll: true }); }, []);
   return <main className="sh-app sh-prep ex-prep" data-mode="expedition" data-screen="expedition-prep">
-    <header className="sh-top"><b>Hero Expedition</b><span>{profile.gold} Gold banked</span></header>
+    <header className="sh-top"><b>Hero Expedition</b><span data-wallet>{roster.gold} Gold banked</span></header>
+    <ModeIntroOnce mode="expedition" storage={kv} />{/* S5: a short card on the mode's first entry only */}
     {note && <p className="sh-line sh-note" role="status" data-resume-note>{note}</p>}
     <p className="sh-line">Thirty days on the road, one roll a day. Guardians wait on days 10, 20 and 30.</p>
     <p className="sh-line" data-gift-pool>Gifts unlocked: {profilePool(profile).length} of {Object.keys(GIFTS).length}. More unlock as travelers master their jobs.</p>
     <h2 className="ex-h">Traveler</h2>
-    <ul className="sh-picks">{RECRUITS.map(r => <li key={r.id}><button type="button" className={`sh-card${r.id === recruit ? ' is-picked' : ''}`} aria-pressed={r.id === recruit} data-recruit={r.id} onClick={() => setRecruit(r.id)}>
-      <b>{recruitName(r)}</b><span>Level {r.level}</span></button></li>)}</ul>
+    <ul className="sh-picks">{heroes.map(r => <li key={r.id}><button type="button" className={`sh-card${r.id === recruit ? ' is-picked' : ''}`} aria-pressed={r.id === recruit} data-recruit={r.id} onClick={() => setRecruit(r.id)}>
+      <b>{recruitName(r)}</b><span>Level {r.level} · {JOB_TEXT[r.job]?.name ?? r.job}</span></button></li>)}</ul>
     <h2 className="ex-h">Job</h2>
-    <ul className="sh-picks">{JOB_IDS.map(j => { const m = mastery(profile, recruit, j);
+    <ul className="sh-picks">{JOB_IDS.map(j => { const m = heroMastery(hero?.mastery[j] ?? 0);
       return <li key={j}><button type="button" className={`sh-card${j === job ? ' is-picked' : ''}`} aria-pressed={j === job} data-job={j} onClick={() => setJob(j)}>
         <b>{JOB_TEXT[j]?.name ?? j}</b><span>{JOB_TEXT[j]?.line} · mastery rank {m.rank}{m.need ? '' : ' (mastered)'}</span>
         <span className="sh-hp" aria-hidden="true"><i style={{ width: `${m.need ? Math.round(100 * m.have / m.need) : 100}%` }} /></span>
       </button></li>; })}</ul>
-    <footer className="sh-controls"><button ref={start} type="button" className="sh-primary" data-set-out onClick={() => onStart(recruit, job)}>Set out</button>
+    <footer className="sh-controls"><button ref={start} type="button" className="sh-primary" data-set-out disabled={!hero} onClick={() => onStart(recruit, job)}>Set out</button>
       <button type="button" className="sh-link" data-modes onClick={onHome}>Town</button></footer>
   </main>;
 }

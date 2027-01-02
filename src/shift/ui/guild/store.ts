@@ -8,7 +8,11 @@ import { dispatch, newGuild, recall, setParty, settle } from '../../../guild/eng
 import { ENDLESS, GUILD, ROUTES } from '../../../guild/engine/content';
 import { GUILD_KEY, readGuild, serializeGuild } from '../../../guild/engine/save';
 import type { Fighter, GuildState, PresetId, RouteRef } from '../../../guild/engine/types';
-import { guildCombat, guildCombatPort, heroMaxHp, type GuildFight } from '../../../guild/combat';
+import { guildCombat, guildCombatPort, guildCombatWith, heroMaxHp, type GuildFight } from '../../../guild/combat';
+import type { GuildCombatPort } from '../../../guild/engine/types';
+import { modsFrom } from '../../../roster/api';
+import { adventurersFromRoster } from '../../../roster/adapters/guild';
+import type { RosterState } from '../../../roster/engine/types';
 import type { Destination, RepeatPolicy } from '../../../guild/ui/types';
 import type { GuildStageBattle } from '../../../guild/ui/battle/rules';
 import { rowFit } from '../../../guild/views';
@@ -19,11 +23,31 @@ export const GUILD_TICK_MS = 1000, GUILD_SAVE_MS = 2000;
 /** The sorties whose return beat the player has seen (the beat shows once per sortie that came home). */
 export const BEAT_KEY = 'da:guild:beat:1';
 
+/** M5: the fights play the shared roster's stat mods (training, forms, gear). Set by the shell when it reads the roster;
+ *  the plain port until then (and in tests). */
+let fights: { port: GuildCombatPort; stage: typeof guildCombat } = { port: guildCombatPort, stage: guildCombat };
+export function playWith(r: RosterState | null): void {
+  const c = r ? guildCombatWith(modsFrom(r)) : guildCombat;
+  fights = { port: r ? c : guildCombatPort, stage: c };
+}
+/** M5: the Guild's adventurers are the shared roster's heroes (their levels); each keeps the plan the Guild gave it.
+ *  A party that names someone no longer on the roster (a save from before M5) is drawn again, when the party is home. */
+export function withRoster(g: GuildState, r: RosterState): GuildState {
+  const plans = Object.fromEntries(g.roster.map(a => [a.id, a.plan]));
+  const roster = adventurersFromRoster(r, plans);
+  const same = roster.length === g.roster.length && roster.every((a, i) => { const b = g.roster[i]!; return a.id === b.id && a.level === b.level && a.xp === b.xp && a.classId === b.classId; });
+  if (same) return g;
+  const next: GuildState = { ...g, roster, seq: g.seq + 1 };
+  if (g.sortie || g.party.every(id => roster.some(a => a.id === id))) return next;
+  return startingParty({ ...next, party: [] });
+}
+
 /** Open the Guild at `now`: the saved one settled to now (floors fought while away), or a new one. */
-export function openGuild(kv: KV, now: number): { state: GuildState; failed?: true } {
+export function openGuild(kv: KV, now: number, roster?: RosterState): { state: GuildState; failed?: true } {
   const r = readGuild(kv.getItem(GUILD_KEY));
-  if (!r.state) return { state: startingParty(newGuild(now, `guild-${now.toString(36)}`)), ...(r.failure && r.failure !== 'empty' ? { failed: true as const } : {}) };
-  return { state: tickGuild(r.state, now) };
+  if (!r.state) { const g = newGuild(now, `guild-${now.toString(36)}`); return { state: startingParty(roster ? withRoster({ ...g, party: [] }, roster) : g), ...(r.failure && r.failure !== 'empty' ? { failed: true as const } : {}) }; }
+  const g = tickGuild(r.state, now);
+  return { state: roster ? withRoster(g, roster) : g };
 }
 /** A new Guild's party: its four starting recruits, fronts (tanks, melee) in front and the rest behind (H1's rowFit). */
 export function startingParty(g: GuildState): GuildState {
@@ -34,7 +58,7 @@ export function startingParty(g: GuildState): GuildState {
   return setParty(g, [...front, ...back].map(a => a.id));
 }
 /** Settle to `now` (the same state when no time passed). */
-export const tickGuild = (g: GuildState, now: number): GuildState => settle(g, now, guildCombatPort).state;
+export const tickGuild = (g: GuildState, now: number): GuildState => settle(g, now, fights.port).state;
 
 export const saveGuild = (kv: KV, g: GuildState): void => kv.setItem(GUILD_KEY, serializeGuild(g));
 export const peekGuild = (kv: KV): GuildState | null => readGuild(kv.getItem(GUILD_KEY)).state;
@@ -51,7 +75,7 @@ export function send(g: GuildState, d: Destination, policy: RepeatPolicy, now: n
   return dispatch(tickGuild(g, now), routeOf(d), policy === 'until_target' && !target ? 'once' : policy, now, target, { maxHpOf: heroMaxHp });
 }
 /** Bring the party home now (what it earned is banked). */
-export const recallParty = (g: GuildState, now: number): GuildState => recall(g, now, guildCombatPort);
+export const recallParty = (g: GuildState, now: number): GuildState => recall(g, now, fights.port);
 
 /** A party member's plan: a preset, or an edited copy of its rules. */
 export function withPlan(g: GuildState, id: string, preset: PresetId, rules?: GuildState['roster'][number]['plan']['rules']): GuildState {
@@ -83,7 +107,7 @@ export function watchFloor(g: GuildState): (GuildFight & { battle: GuildStageBat
   const regional = s.route.kind === 'regional' ? ROUTES[s.route.id]! : null;
   const foes = regional ? regional.foes(s.floor) : ENDLESS.foes(s.floor);
   const fighters: Fighter[] = s.snapshot.map((m, i) => ({ ...m, hp: s.hp[i]!, energy: s.energy[i]! }));
-  const out = guildCombat.fight(fighters, foes, `${g.seed}:${s.id}:f${s.floor}:r${s.runs}`);
+  const out = fights.stage.fight(fighters, foes, `${g.seed}:${s.id}:f${s.floor}:r${s.runs}`);
   return { ...out, battle: stageBattle(out, fighters) };
 }
 /** H1's fight stage for S5's GuildBattle: the engine now tags each action in S5's shape ({ index, action, target }), so

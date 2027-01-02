@@ -30,7 +30,7 @@ export interface Destination {
 }
 
 /** What the party can expect (the engine's estimate). */
-export interface Odds { clearPct: number; risk: 'low' | 'medium' | 'high'; returnMin: number }
+export interface Odds { clearPct: number; risk: 'low' | 'medium' | 'high'; returnMin: number; /** How far the party likely gets (H1's sorties): the main line, so a first sortie reads as progress, not hopeless. */ reach?: { floor: number; of: number } }
 
 /** Repeat and recovery (DESIGN §7.4). */
 export type RepeatPolicy = 'once' | 'until_target' | 'retreat_on_knockout' | 'push';

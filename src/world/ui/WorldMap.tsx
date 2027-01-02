@@ -55,14 +55,14 @@ export function WorldMap({ places, open, title = 'The Town', journal, onJournalO
   const keep = () => { if (scroller.current) keptScroll = scroller.current.scrollTop; };
   const sky = town('sky-base');
   return <main className="wm" data-screen="world">
-    <header className="wm-top"><h1 className="wm-title">{title}</h1>{journal && <JournalButton onOpen={() => { setReading(journal); onJournalOpen?.(); }} btnRef={book} />}</header>
+    <header className="wm-top"><h1 className="wm-title">{title}</h1>{journal && <JournalButton fresh={journal.filter(t => t.fresh && !t.closed).length} onOpen={() => { setReading(journal); onJournalOpen?.(); }} btnRef={book} />}</header>
     <div className="wm-scroll" ref={scroller} onScroll={keep}>
       <div className="wm-map" style={sky ? { '--wm-sky': `url("${sky}")` } as React.CSSProperties : undefined}>
         <div className="wm-skyline" aria-hidden="true">
           {(['far', 'mid', 'near'] as const).map(l => { const u = town(`skyline-${l}-base`); return u ? <img key={l} className={`wm-skyline-${l}`} src={u} alt="" draggable={false} /> : null; })}
         </div>
         <ul className="wm-places">
-          {places.map(p => <Place key={p.id} p={p} onOpen={open[p.mode]} onBefore={keep} />)}
+          {drawOrder(places, open).map((p, i) => <Place key={p.id} p={p} side={i % 2 ? 'right' : 'left'} onOpen={open[p.mode]} onBefore={keep} />)}
         </ul>
       </div>
     </div>
@@ -70,12 +70,22 @@ export function WorldMap({ places, open, title = 'The Town', journal, onJournalO
   </main>;
 }
 
-function Place({ p, onOpen, onBefore }: { p: PlaceState; onOpen?: () => void; onBefore: () => void }) {
+/**
+ * The map's drawing order: the engine's order, with the places the player can open first and locked (or unmounted) ones
+ * after, so a new town's first screen holds what it can do (Q3's pass: the Gate was below the fold behind two locked
+ * places). Sides alternate by position, so the road still winds. This is not a ranking: open places keep their order.
+ */
+export function drawOrder(places: PlaceState[], open: WorldMapProps['open']): PlaceState[] {
+  const closed = (p: PlaceState) => !!p.locked || !open[p.mode];
+  return [...places.filter(p => !closed(p)), ...places.filter(closed)];
+}
+
+function Place({ p, side, onOpen, onBefore }: { p: PlaceState; side: 'left' | 'right'; onOpen?: () => void; onBefore: () => void }) {
   const m = placeMeta(p.id);
   const baseUrl = town(`${m.art}-base`), lit = p.busy && !p.locked ? town(`${m.art}-lit`) : undefined, prop = m.prop ? town(`${m.prop}-base`) : undefined;
   const closed = !onOpen || !!p.locked;
   const piece = ART_LIBRARY.town?.[m.art];
-  return <li className={`wm-place wm-place--${p.id} is-${m.side}${p.busy ? ' is-busy' : ''}${closed ? ' is-closed' : ''}${p.locked ? ' is-locked' : ''}`}>
+  return <li className={`wm-place wm-place--${p.id} is-${side}${p.busy ? ' is-busy' : ''}${closed ? ' is-closed' : ''}${p.locked ? ' is-locked' : ''}`}>
     <button type="button" className="wm-hit" data-place={p.id} data-mode={p.mode} aria-disabled={closed || undefined}
       onClick={() => { if (closed || !onOpen) return; onBefore(); onOpen(); }}>
       <span className="wm-art" aria-hidden="true">
