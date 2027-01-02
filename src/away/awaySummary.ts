@@ -1,6 +1,7 @@
 /**
  * S5, M8 (the lead 2027-01-02): the Welcome-back summary across modes: what the card says. S7's map owns when it shows
- * (presence timing, once per return, time inside a mode excluded); this module owns what. Facts only (DA-056).
+ * (presence timing, once per return, time inside a mode excluded); this module owns what. Facts only (DA-056). The card
+ * only reads: each mode's own return collects (its sheet, its wallet), so earnings read as waiting there.
  * - `awayFromSaves(kv, now, facts?)`: the lines, from each mode's save read through its own reader and its own pure
  *   settle (the Guild's `settle`, the Enterprise's `awayFromEngine`; runs in progress from `readFacts` or the map's
  *   `facts`). It never writes: each mode settles again, identically, when opened.
@@ -40,13 +41,14 @@ export function awayLines(a: AwayInput): AwayLine[] {
     const { before, after } = a.guild, r = after.lastReport;
     if (before.sortie && !after.sortie && r) {
       const loot = [...(r.loot.gold > 0 ? [`+${r.loot.gold.toLocaleString('en-US')} Gold`] : []), ...materials(r.loot.materials)];
-      line('guild', `party home${loot.length ? `, ${loot.join(', ')}` : ', nothing found'}`);
+      // The lead (Q3's pass): the card reads and never banks; each mode's own return collects. So: "waiting".
+      line('guild', loot.length ? `party home · ${loot.join(', ')} waiting at the Guild Hall` : 'party home, nothing found');
     } else if (after.sortie) line('guild', `party still out, on floor ${after.sortie.floor}`);
     else line('guild', 'party at the hall');
   }
   if (a.enterprise) {
     const e = a.enterprise, cap = e.capped ? ` (the first ${e.capHours} h counted)` : '';
-    if (e.earned > 0) line('enterprise', `+${formatRevenueShort(e.earned)} Revenue${cap}`, `+${formatRevenue(e.earned)} Revenue${cap}`);
+    if (e.earned > 0) line('enterprise', `+${formatRevenueShort(e.earned)} Revenue waiting${cap}`, `+${formatRevenue(e.earned)} Revenue waiting${cap}`);
     else line('enterprise', 'nothing earned while away');
   }
   if (a.defense) line('defense', a.defense.inProgress ? `a shift waits at lap ${a.defense.inProgress.lap} of ${a.defense.inProgress.laps}` : 'nothing running');

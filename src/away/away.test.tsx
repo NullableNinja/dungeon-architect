@@ -40,8 +40,8 @@ describe('the lines come from each mode\'s own settle', () => {
     expect(lines.map(l => l.mode)).toEqual(['guild', 'enterprise']);
     const r = gs.lastReport!;
     expect(gs.sortie).toBeNull(); // within the hour the party is home (L-07)
-    expect(lines[0]!.text).toBe(`party home, +${r.loot.gold.toLocaleString('en-US')} Gold${Object.entries(r.loot.materials).filter(([, n]) => n > 0).map(([k, n]) => `, +${n} ${k}`).join('')}`);
-    expect(lines[1]!.text).toBe(`+${formatRevenue(ev.earned)} Revenue`);
+    expect(lines[0]!.text).toBe(`party home · +${r.loot.gold.toLocaleString('en-US')} Gold${Object.entries(r.loot.materials).filter(([, n]) => n > 0).map(([k, n]) => `, +${n} ${k}`).join('')} waiting at the Guild Hall`);
+    expect(lines[1]!.text).toBe(`+${formatRevenue(ev.earned)} Revenue waiting`);
     expect(ev.earned).toBeGreaterThan(0);
     expect(kv.map.get(GUILD_KEY)).toBe(serializeGuild(g)); // nothing written: each mode settles again when opened
   });
@@ -49,7 +49,7 @@ describe('the lines come from each mode\'s own settle', () => {
     expect(awayLines({ defense: { inProgress: { lap: 3, laps: 5 } }, expedition: { inProgress: null }, guild: null, enterprise: { earned: 0, capped: false, capHours: 8 } }).map(l => `${l.label}: ${l.text}`)).toEqual([
       'District: nothing earned while away', 'Defense: a shift waits at lap 3 of 5', 'Expedition: no one on the road']);
     expect(awayLines({ defense: { inProgress: null }, expedition: { inProgress: { day: 12, days: 30 } }, guild: null, enterprise: { earned: 5e9, capped: true, capHours: 8 } }).map(l => l.text)).toEqual([
-      `+${formatRevenue(5e9)} Revenue (the first 8 h counted)`, 'nothing running', 'a trip waits on day 12 of 30']);
+      `+${formatRevenue(5e9)} Revenue waiting (the first 8 h counted)`, 'nothing running', 'a trip waits on day 12 of 30']);
   });
   it('facts only: no "go", "collect", "claim" or "hurry" wording', () => {
     const { kv } = saves();
@@ -91,7 +91,7 @@ describe('the card in S7\'s Welcome slot (WelcomeProps { awayMs, facts, onClose 
     // A long Revenue name: short on screen, the full one in the title and for screen readers.
     reactAct(() => { root!.render(<WelcomeBackCard awayMs={2 * H} facts={facts} onClose={() => {}} input={{ defense: null, expedition: null, guild: null, enterprise: { earned: 2.7e27, capped: false, capHours: 8 } }} />); });
     const li = host.querySelector('[data-away-line="enterprise"]')!;
-    expect(li.getAttribute('title')).toBe(`+${formatRevenue(2.7e27)} Revenue`);
-    expect(li.querySelector('[aria-hidden="true"]')!.textContent).toBe(`+${formatRevenueShort(2.7e27)} Revenue`);
+    expect(li.getAttribute('title')).toBe(`+${formatRevenue(2.7e27)} Revenue waiting`);
+    expect(li.querySelector('[aria-hidden="true"]')!.textContent).toBe(`+${formatRevenueShort(2.7e27)} Revenue waiting`);
   });
 });
