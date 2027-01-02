@@ -31,7 +31,7 @@ import { PRESETS, ROUTES } from '../../../guild/engine/content';
 const presetsFor = (role: Role) => Object.fromEntries((Object.keys(PRESETS) as PresetId[]).map(id => [PRESETS[id].name, () => presetView(id, role)]));
 const presetIdOf = (label: string | undefined, fallback: PresetId): PresetId => (Object.keys(PRESETS) as PresetId[]).find(id => PRESETS[id].name === label) ?? fallback;
 import type { KV } from '../store';
-import { GUILD_SAVE_MS, GUILD_TICK_MS, beatDue, beatSeen, expectedBack, nextFloor, openGuild, playWith, recallParty, saveGuild, send, tickGuild, watchFloor, withPlan, withRoster } from './store';
+import { GUILD_SAVE_MS, GUILD_TICK_MS, stepGuild, beatDue, beatSeen, expectedBack, nextFloor, openGuild, playWith, recallParty, saveGuild, send, tickGuild, watchFloor, withPlan, withRoster } from './store';
 import { bankRoster, sharedRoster } from '../wallet';
 import './guild-shell.css';
 
@@ -75,6 +75,22 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
     if (wasAway && !next.sortie && next.lastReport) { setBeat(true); setWatching(false); setSaid(next.lastReport.text || 'The party is back.'); }
   }, [save]);
 
+  // M8: a long absence is fought a slice per frame (H1's settleSome), each slice committed (returns bank, the beat
+  // shows) until the Guild has reached now; the screen says so meanwhile.
+  const [catching, setCatching] = useState(!!opened.catchingUp);
+  useEffect(() => {
+    if (!catching) return;
+    let id = 0;
+    const slice = () => {
+      const r = stepGuild(latest.current, now());
+      if (r.state !== latest.current) commit(r.state);
+      if (r.done) { setCatching(false); return; }
+      id = window.requestAnimationFrame(slice);
+    };
+    id = window.requestAnimationFrame(slice);
+    return () => window.cancelAnimationFrame(id);
+  }, [catching, commit]);
+
   // The clock: settle every second (floors fought as their time comes); save every two seconds and when hidden.
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -115,6 +131,7 @@ export function GuildApp({ onHome }: { onHome: () => void }) {
       <button type="button" className="sh-link" data-modes onClick={() => { save(tickGuild(latest.current, now())); onHome(); }}>Town</button></header>
     <ModeIntroOnce mode="guild" storage={kv} />{/* S5: a short card on the mode's first entry only */}
     {note && <p className="sh-line sh-note" role="status" data-resume-note>Couldn't read your last Guild, so this one starts fresh.</p>}
+    {catching && <p className="sh-line" data-catching-up>Catching up on the floors fought while you were away…</p>}
 
     {beat && report && <ReturnBeat report={report} destination={dests.find(d => d.id === report.destination)} roster={roster}
       onAgain={() => { back(); const d = dests.find(x => x.id === report.destination); if (d) setDestId(d.id); }} onDone={back} />}

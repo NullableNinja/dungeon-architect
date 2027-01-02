@@ -164,3 +164,10 @@ Seed sim-0 timeline (first part): 15′ first Defense shift done; 15′ monster 
 | UNLOCK: the District (Enterprise) | 60 | 45–60 | 30/30 |
 Longest stretch with nothing new before the District: median 15 min; over 15 min on 0/30 seeds.
 Seed sim-0 timeline (first part): 15′ first Defense shift done; 15′ monster m1 level 2; 15′ monster m1 level 3; 15′ monster m2 level 2; 15′ monster m2 level 3; 15′ monster m3 level 2; 15′ monster m3 level 3; 30′ first Defense clear; 30′ UNLOCK: the Guild; 30′ monster m1 level 4; 30′ monster m2 level 4; 30′ monster m3 level 4; 45′ first Guild return; 45′ hero h1 level 2; 45′ hero h2 level 2; 45′ hero h3 level 2; 45′ hero h4 level 2; 45′ monster m1 level 5; 45′ monster m2 level 5; 45′ monste …
+
+## Confirmed on the engine's unlock (fh-shift f477d417f, H1's L-18 in `unlocksOf`), 30 seeds
+
+The sim now asks the world's own `unlocksOf` for the Guild and the District, with facts built from its state. It no longer carries a copy of the rule.
+
+- **P1 (Defense, then the Road):** the Guild at 30 min (15–45); the District at **60 min** (45–75). No seed goes more than 15 min with nothing new. ✓
+- **P2 (Defense only):** the Guild at 30 min (15–45); the District at **60 min** (45–60). No seed goes more than 15 min with nothing new. ✓

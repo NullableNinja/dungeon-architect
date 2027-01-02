@@ -4,7 +4,9 @@ import { GUILD } from '../../../guild/engine/content';
 import { GUILD_KEY } from '../../../guild/engine/save';
 import { destinationsOf, partyOf, withFormation } from '../../../guild/views';
 import type { KV } from '../store';
-import { beatDue, beatSeen, expectedBack, nextFloor, openGuild, recallParty, saveGuild, send, stageBattle, tickGuild, watchFloor, withPlan } from './store';
+import { CATCH_UP_FLOORS, beatDue, beatSeen, expectedBack, nextFloor, openGuild, recallParty, saveGuild, send, stageBattle, stepGuild, tickGuild, watchFloor, withPlan } from './store';
+import { settle } from '../../../guild/engine/guild';
+import { guildCombatPort } from '../../../guild/combat';
 
 const memKV = (): KV => { const m = new Map<string, string>(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: k => { m.delete(k); } }; };
 const T0 = 1_800_000_000_000;
@@ -90,5 +92,37 @@ describe('the Guild store with the roster (DA-046)', () => {
         expect(m.maxHp).toBe(heroMaxHp(m.classId, m.level, m.mods));
       }
     } finally { playWith(null); }
+  });
+});
+
+describe('a long absence is caught up in slices (M8, H1 settleSome)', () => {
+  it('opens catching up, each slice fights at most CATCH_UP_FLOORS floors, and the slices end where one settle does', () => {
+    const kv = memKV();
+    let g = openGuild(kv, T0).state;
+    g = send(g, destinationsOf(g).find(d => d.kind === 'regional')!, 'until_target', T0); // three runs: 30 floors
+    saveGuild(kv, g);
+    const later = T0 + GUILD.floorMs * 45;
+    const o = openGuild(kv, later);
+    expect(o.catchingUp).toBe(true);
+    let cur = o.state, slices = 1;
+    while (true) {
+      const r = stepGuild(cur, later);
+      slices++;
+      cur = r.state;
+      if (r.done) break;
+      expect(slices).toBeLessThan(20);
+    }
+    expect(slices).toBeGreaterThan(1);
+    const once = settle(g, later, guildCombatPort).state;
+    const strip = (x: typeof cur) => JSON.stringify({ ...x, seq: 0 });
+    expect(strip(cur)).toBe(strip(once));
+    expect(CATCH_UP_FLOORS).toBe(20);
+  });
+  it('a short gap settles on open, with no catching up', () => {
+    const kv = memKV();
+    let g = openGuild(kv, T0).state;
+    g = send(g, destinationsOf(g).find(d => d.kind === 'regional')!, 'once', T0);
+    saveGuild(kv, g);
+    expect(openGuild(kv, T0 + GUILD.floorMs * 3).catchingUp).toBeUndefined();
   });
 });

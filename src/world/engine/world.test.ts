@@ -179,3 +179,23 @@ describe('visited places and the Gate line', () => {
   });
 });
 
+
+// H1 fh-h1-041 (the lead: presence in da:world:1; S7 migrates from da:world:presence:1): when the game went away and
+// whether that return has been welcomed, with S7's rule (an hour or more away, once per return).
+describe('presence (the Welcome-back card)', () => {
+  it('marks leaving and welcoming; a welcome is due after an hour away, once per return; it round-trips', async () => {
+    const { markLeft, markWelcomed, welcomeDue, WELCOME_AFTER_MS } = await import('./world');
+    const H = 3600_000;
+    expect(WELCOME_AFTER_MS).toBe(H);
+    expect(welcomeDue(newWorld(), 5 * H)).toBeNull(); // first run: never left
+    const left = markLeft(newWorld(), 10 * H);
+    expect(welcomeDue(left, 10 * H + 30 * 60_000)).toBeNull();
+    expect(welcomeDue(left, 12 * H)).toBe(2 * H);
+    const welcomed = markWelcomed(left);
+    expect(welcomeDue(welcomed, 13 * H)).toBeNull();
+    expect(welcomeDue(markLeft(welcomed, 20 * H), 22 * H)).toBe(2 * H);
+    expect(markWelcomed(newWorld())).toEqual(newWorld()); // nothing to welcome
+    expect(readWorld(serializeWorld(welcomed)).state).toEqual(welcomed);
+    expect(readWorld(JSON.stringify({ v: 1, seen: [], presence: { left: 'x' } })).failure).toBe('shape');
+  });
+});

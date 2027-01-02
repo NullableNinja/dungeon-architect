@@ -54,3 +54,13 @@ S7 builds the map UI (src/world/ui).
 - **`WorldState.visited`** and **`markVisited(world, place)`** back the map's "New" badge. Older saves read with none, and unknown places are dropped on read.
 - **The Gate line** after a lost first shift, while the Guild is locked: "Not cleared yet · a clear opens the Guild Hall".
 
+## fh-h1-041 (the lead's rulings)
+- **Presence** moves into `da:world:1`: `WorldState.presence { left, welcomed }`, with `markLeft(world, now)`, `markWelcomed(world)`, `welcomeDue(world, now)` and `WELCOME_AFTER_MS` (an hour). These follow S7's rule: after an hour or more away, once per return. S7 migrates from `da:world:presence:1`.
+- **A newer build's save is never overwritten** (src/saves/guard.ts):
+  - `SAVE_VERSIONS` lists the eight engine keys.
+  - `isNewerSave(key, text)` tells a newer save apart.
+  - `guardedKV(kv)` skips every write and removal to a key that holds one.
+  - `newerSaves(kv)` names those keys, so the mode can open read-only with `NEWER_SAVE_MESSAGE`: "This save is from a newer version of the game. Update to keep playing."
+  - `readProfileChecked` and `readExpeditionProfileChecked` return `{ state: null, failure: 'version' }` for a newer save. The old readers still return a fresh profile for older callers, so K1 should wrap the game's store once with `guardedKV`.
+- **Cleanse:** `ally_status`, meaning any harmful status (`allyHasStatus` 'any'), plus each status by name. The Balanced preset cleanses any harmful status.
+

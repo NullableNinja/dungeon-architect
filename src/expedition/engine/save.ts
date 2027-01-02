@@ -78,6 +78,18 @@ function validTrip(o: Record<string, unknown>): boolean {
 }
 
 /** The profile a save holds, or a new one (never throws): every number checked, bad mastery entries dropped. */
+/** The profile a save holds, or null and why (a newer build's save says 'version': never replace it, src/saves/guard.ts). */
+export function readExpeditionProfileChecked(text: string | null | undefined): { state: ExpeditionProfile | null; failure?: 'empty' | 'corrupt' | 'version' | 'shape' } {
+  if (!text) return { state: null, failure: 'empty' };
+  let p: unknown;
+  try { p = JSON.parse(text); } catch { return { state: null, failure: 'corrupt' }; }
+  if (!isObj(p)) return { state: null, failure: 'corrupt' };
+  if (p.v !== 1) return { state: null, failure: 'version' };
+  if (!num(p.gold, 0) || !isObj(p.mastery) || !strs(p.finds) || !strs(p.settled) || !int(p.trips) || !int(p.clears) || !int(p.bestDay)) return { state: null, failure: 'shape' };
+  return { state: readExpeditionProfile(text) };
+}
+/** The profile a save holds, or a fresh one (older callers; a newer build's save also reads fresh here, so write through
+ *  `guardedKV`, which never replaces it). */
 export function readExpeditionProfile(text: string | null | undefined): ExpeditionProfile {
   if (!text) return newExpeditionProfile();
   try {
