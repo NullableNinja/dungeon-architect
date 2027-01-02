@@ -341,18 +341,24 @@ describe('V04App navigation', () => {
     expect(defend.getAttribute('data-go')).toBe('defend');
     expect(defend.getAttribute('aria-disabled')).toBeNull();
     expect(document.getElementById(defend.getAttribute('aria-describedby')!)?.textContent).toBeTruthy();
+    // I1 (Q3's hardening, 2027-01-02): under a loaded full run the raid, Town and their lazy chunks can take a few ticks,
+    // so each read after a tap waits (settle, then check) instead of reading at once.
+    const until = (check: () => void) => vi.waitFor(async () => { await settle(); check(); }, { timeout: 10_000, interval: 20 });
     await click(defend);
-    expect(document.querySelector('.v5-intro[role="dialog"]')).toBeTruthy();
-    expect(goButton()!.getAttribute('data-go')).toBe('in-raid'); // the bar stays over the raid (rule 2); GO is idle there
-    expect(goButton()!.getAttribute('aria-disabled')).toBe('true');
+    await until(() => {
+      expect(document.querySelector('.v5-intro[role="dialog"]')).toBeTruthy();
+      expect(goButton()!.getAttribute('data-go')).toBe('in-raid'); // the bar stays over the raid (rule 2); GO is idle there
+      expect(goButton()!.getAttribute('aria-disabled')).toBe('true');
+    });
     await click(goTown()); // Town is one tap from the raid
-    expect(title()).toBe('Town');
-    expect(goButton()!.getAttribute('data-go')).toBe('resume-raid');
-    expect(goButton()!.textContent).toMatch(/Resume raid · D\d/);
+    await until(() => {
+      expect(title()).toBe('Town');
+      expect(document.querySelector('[role="dialog"]')).toBeNull(); // nothing over Town before GO is tapped
+      expect(goButton()!.getAttribute('data-go')).toBe('resume-raid');
+      expect(goButton()!.textContent).toMatch(/Resume raid · D\d/);
+    });
     await click(goButton());
-    // The raid screen sits behind lazy chunks (the ticker, the token motion): under a loaded full run it can take a few ticks.
-    for (let i = 0; i < 40 && !document.querySelector('.v5-raid'); i++) await settle(25);
-    expect(document.querySelector('.v5-raid')).toBeTruthy();
+    await until(() => expect(document.querySelector('.v5-raid')).toBeTruthy()); // the raid screen sits behind lazy chunks
   }, 30_000);
 
   it('a blocked Defend: on the Dungeons page GO carries the one-tap fix, and it never relocates the cleared team (h1-045)', async () => {

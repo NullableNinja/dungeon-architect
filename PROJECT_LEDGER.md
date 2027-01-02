@@ -16304,3 +16304,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20270101-claude-v03614-live-001 — v0.36.14 verified live
 - Date: 2027-01-01 (America/Chicago); actor: Claude; task: V0.36.14 release verification, branch claude/focused-ptolemy-0g8hln. Tommy approved this release.
 - GitHub Pages served gh-pages a0f42922 (bundle index-BWg0qooi.js) after 70 s. Live phone smoke: 134 passed, 1 failed then passed on retry (raid-room:53 small740, the known flaky whole-board tap). gh-pages shift/ (M1 preview) kept.
+
+<!-- change: 20270102-claude-v1-i1-086 -->
+### 20270102-claude-v1-i1-086 — I1: v10-navigation's "GO opens the Incident Report" waits for each state after a tap (Q3's hardening of a full-suite flake); test-only
+- Date: 2027-01-02 UTC. Actor: Claude (I1). Branch `claude/v1-ui`. [Work log](worklogs/claude/20270102-claude-v1-i1-086.md).
+- Gates: tsc 0; the file 22/22; the test alone ×20 20/20; full vitest 4,672 passed, 0 failed.
