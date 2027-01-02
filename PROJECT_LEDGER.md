@@ -16968,3 +16968,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's next steps after 29fff538. `src/world/**` only, plus this entry and the work log. H1's world engine has not landed, so both are placeholder-first on typed stubs (`PlaceState.locked`, `StoryThread`, `stubPlaces('early')`, `stubJournal()`).
 - Locked places draw dark and unlit, with "Opens after your first Defense clear" in place of their line, and open nothing. The header's book (production `ui-handbook` art) opens the journal: open threads, then Closed, each with its place as a plain label and its facts. No links, instructions, ranking or countdown. Dialog with focus to Close; Escape or outside-tap closes and returns focus.
 - Gates: tsc 0; vitest 4955 passed / 0 failed; shift build OK; captures at 320 and 390 in `src/world/shots/`. [Work log](worklogs/claude/20270102-claude-v1-town-103.md).
+
+<!-- change: 20270102-claude-v1-town-104 -->
+### 20270102-claude-v1-town-104 — the world map on H1's world engine (places, unlocks, journal beats)
+- Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's M6 steps after H1's fh-h1-029 (v1-h1 3e5c34ed0). `src/world/**` only, plus this entry and the work log; H1's three engine files are byte-identical by path (docs/108 stays on H1's branch).
+- `readPlaces = placesOf(readFacts(kv))`, with the engine's unlocks as plain conditions on closed facades; my own save adapters are gone and the types are the engine's. The journal groups the engine's beats into threads (`threadsOf`). Opening it marks them seen in `da:world:1` (once), and "New" stays visible while the player reads.
+- Gates: tsc 0; vitest 4964 passed / 0 failed (src/world 18); shift build OK; capture `src/world/shots/saves-journal-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-104.md).
