@@ -17745,3 +17745,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's last pre-release item from K1's walk. `src/regions/ui/**` only, plus this entry and the work log. The mark is a placeholder until REG-YOU-01.
 - Gates: tsc 0; vitest 432 files, 5204 passed, 0 failed; `npm run build:shift` OK. [Work log](worklogs/claude/20270102-claude-v1-town-131.md).
 
+
+<!-- change: 20270102-claude-fh-k1-038 -->
+### 20270102-claude-fh-k1-038 — Review screenshots for Tommy: 15 screens at 390×844, 2×, built from fh-shift 35aac2de9
+- Date: 2027-01-02 UTC. Actor: Claude (K1), the lead's list (release item 6). Captured from a clean worktree build of 35aac2de9 (label "Foldhaven preview · build 35aac2de9") into worklogs/claude/20270102-claude-fh-k1-038/review/; the capture spec and config are kept for reuse. Regions payback copy flagged. No deploy. [Work log](worklogs/claude/20270102-claude-fh-k1-038.md).
+
