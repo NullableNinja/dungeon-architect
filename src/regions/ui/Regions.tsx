@@ -73,7 +73,8 @@ export function RivalLadder({ view }: { view: RegionView }) {
  * The acquisition sheet. Spends nothing until the player picks how the district runs and taps Sign. A short wallet
  * disables Sign and says by how much. "Not now", Escape or a tap outside closes it with nothing spent.
  */
-export function AcquireSheet({ quote, view, onConfirm, onClose }: { quote: Quote; view: RegionView; onConfirm: (choice: DealChoice['id']) => void; onClose: () => void }) {
+export function AcquireSheet({ quote, view, onConfirm, onClose, refused }: { quote: Quote; view: RegionView; onConfirm: (choice: DealChoice['id']) => void; onClose: () => void;
+  /** The engine's reason when it refused the signing (nothing was spent). */ refused?: string | null }) {
   const [choice, setChoice] = useState<DealChoice['id'] | null>(null);
   const heading = useRef<HTMLHeadingElement>(null); // focus the title, not a choice: no choice should look preselected
   useEffect(() => {
@@ -106,7 +107,7 @@ export function AcquireSheet({ quote, view, onConfirm, onClose }: { quote: Quote
           <ul>{c.effects.map((e, j) => <li key={j}>{e}</li>)}</ul>
         </button>)}
       </div>
-      <p className="rg-note" aria-live="polite">{short > 0 ? `Not enough Revenue: ${rev(short)} short.` : choice === null ? 'Choose how it runs to sign.' : 'Nothing is spent until you sign.'}</p>
+      <p className={`rg-note${refused ? ' is-refused' : ''}`} aria-live="polite" data-refused={refused ? '' : undefined}>{refused ? `Not signed: ${refused}` : short > 0 ? `Not enough Revenue: ${rev(short)} short.` : choice === null ? 'Choose how it runs to sign.' : 'Nothing is spent until you sign.'}</p>
       <div className="rg-actions">
         <button type="button" className="rg-btn" onClick={onClose}>Not now</button>
         <button type="button" className="rg-btn is-primary" data-sign aria-disabled={!can || undefined} onClick={() => { if (can) onConfirm(choice!); }}>Sign for {rev(quote.cost)}</button>
@@ -120,16 +121,19 @@ export function Regions({ view, quoteFor, onAcquire, title = 'Regions' }: {
   view: RegionView;
   /** The engine's quote for an open district (null while it has none). */
   quoteFor: (districtId: string) => Quote | null;
-  onAcquire: (districtId: string, choice: DealChoice['id']) => void;
+  /** Sign: returns the engine's reason when it refuses (the sheet stays open and says so; nothing is spent). */
+  onAcquire: (districtId: string, choice: DealChoice['id']) => string | void;
   title?: string;
 }) {
   const [quote, setQuote] = useState<Quote | null>(null);
+  const [refused, setRefused] = useState<string | null>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const close = () => { setQuote(null); opener.current?.focus({ preventScroll: true }); };
+  const close = () => { setQuote(null); setRefused(null); opener.current?.focus({ preventScroll: true }); };
   return <main className="rg" data-screen="regions">
     <header className="rg-top"><h1>{title}</h1><span className="rg-you">{view.you.name} · {perSec(view.you.rate)}</span></header>
-    <RegionMap view={view} onOffer={id => { opener.current = document.activeElement as HTMLElement | null; setQuote(quoteFor(id)); }} />
+    <RegionMap view={view} onOffer={id => { opener.current = document.activeElement as HTMLElement | null; setRefused(null); setQuote(quoteFor(id)); }} />
     <RivalLadder view={view} />
-    {quote && <AcquireSheet quote={quote} view={view} onClose={close} onConfirm={c => { onAcquire(quote.district, c); setQuote(null); }} />}
+    {quote && <AcquireSheet quote={quote} view={view} onClose={close} refused={refused}
+      onConfirm={c => { const why = onAcquire(quote.district, c); if (typeof why === 'string') setRefused(why); else { setQuote(null); setRefused(null); } }} />}
   </main>;
 }

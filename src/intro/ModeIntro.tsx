@@ -1,7 +1,7 @@
 /**
  * S5 (the lead 2027-01-02): a first-time explainer per mode. One short card on a mode's first entry: what the mode is
  * and how it pays, every line read from the engines' own rules (numbers come from their constants, so a tuning change
- * updates the card). Dismissible, never a forced tutorial, no canon names. Shown once per mode (a flag in storage).
+ * updates the card). Dismissible, never a forced tutorial, no canon names. Shown once per mode (a list under `da:intro:1`).
  */
 import { useState } from 'react';
 import { board } from '../shift/engine/shift';
@@ -54,9 +54,21 @@ export function introCopy(mode: ModeId): ModeIntroCopy {
 }
 
 /** Storage the flags live in (window.localStorage in the app). */
-export interface IntroKV { getItem(k: string): string | null; setItem(k: string, v: string): void }
-export const INTRO_KEY = 'fh-mode-intro-seen';
-const read = (kv: IntroKV): ModeId[] => { try { const v = JSON.parse(kv.getItem(INTRO_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+export interface IntroKV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem?(k: string): void }
+/** The seen modes, one JSON list (the lead: under the da: prefix like every other shift key). */
+export const INTRO_KEY = 'da:intro:1';
+/** The first build's key: read once, moved to INTRO_KEY and removed, so cards already dismissed stay dismissed. */
+export const LEGACY_INTRO_KEY = 'fh-mode-intro-seen';
+const parse = (text: string | null): ModeId[] => { try { const v = JSON.parse(text ?? '[]'); return Array.isArray(v) ? v.filter((m): m is ModeId => typeof m === 'string') : []; } catch { return []; } };
+const read = (kv: IntroKV): ModeId[] => {
+  const now = kv.getItem(INTRO_KEY);
+  if (now !== null) return parse(now);
+  const old = kv.getItem(LEGACY_INTRO_KEY);
+  if (old === null) return [];
+  const seen = parse(old);
+  try { kv.setItem(INTRO_KEY, JSON.stringify(seen)); kv.removeItem?.(LEGACY_INTRO_KEY); } catch { /* storage full or blocked: keep reading the old key */ }
+  return seen;
+};
 export const introSeen = (kv: IntroKV, mode: ModeId): boolean => read(kv).includes(mode);
 export function markIntroSeen(kv: IntroKV, mode: ModeId): void { const v = read(kv); if (!v.includes(mode)) kv.setItem(INTRO_KEY, JSON.stringify([...v, mode])); }
 

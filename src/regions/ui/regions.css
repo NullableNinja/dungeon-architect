@@ -63,6 +63,7 @@ button.rg-tile:focus-visible, .rg-btn:focus-visible, .rg-choice:focus-visible { 
 .rg-choice.is-on { border-color: var(--rg-ink); box-shadow: inset 0 0 0 1px var(--rg-ink); background: #fff; }
 .rg-choice.is-on b::before { content: '✓ ' / ''; }
 .rg-note { margin: 0; font: 600 13px/1.3 system-ui, sans-serif; color: var(--rg-dim); }
+.rg-note.is-refused { color: #8e2416; font-weight: 800; }
 .rg-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 8px; }
 .rg-btn { min-height: 48px; padding: 0 12px; border: 2px solid var(--rg-ink); border-radius: 999px; background: none; color: var(--rg-ink); font: 800 15px/1.1 system-ui, sans-serif; cursor: pointer; }
 .rg-btn.is-primary { border-color: var(--rg-red); background: var(--rg-red); color: #fff; }
