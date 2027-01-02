@@ -31,9 +31,9 @@ export function makeRegions(arms: RegionArm[]): RegionDef[] {
 }
 
 const fmtMin = (s: number | null | undefined) => (s == null ? '–' : `${Math.round(s / 60)}`);
-function runArm(label: string, regions: RegionDef[], offerScale: number, keep: 'open' | 'none', runs = 16) {
-  const was = { regions: ENTERPRISE.regions, offerScale: ENTERPRISE.offerScale, keep: ENTERPRISE.regionsKeep };
-  Object.assign(ENTERPRISE, { regions, offerScale, regionsKeep: keep });
+function runArm(label: string, regions: RegionDef[], offerScale: number, keep: 'open' | 'none', runs = 16, opts: Partial<Pick<typeof ENTERPRISE, 'overtakeBy' | 'acquiredStart'>> = {}) {
+  const was = { regions: ENTERPRISE.regions, offerScale: ENTERPRISE.offerScale, keep: ENTERPRISE.regionsKeep, overtakeBy: ENTERPRISE.overtakeBy, acquiredStart: ENTERPRISE.acquiredStart };
+  Object.assign(ENTERPRISE, { regions, offerScale, regionsKeep: keep, overtakeBy: opts.overtakeBy ?? 'company', acquiredStart: opts.acquiredStart ?? 'supervised' });
   try {
     const loops = playLoops(runs, ACTIVE, { checkEvery: 60, maxSeconds: 4 * 3600, rule: 'double' });
     let cum = 0;
@@ -45,24 +45,24 @@ function runArm(label: string, regions: RegionDef[], offerScale: number, keep: '
     const mins = loops.map(l => fmtMin(l.paysAt));
     const ok = loops.length === runs && loops.every((l, i) => l.paysAt !== null && l.paysAt >= 1200 && l.paysAt <= 5400 && (i === 0 || l.paysAt <= loops[i - 1]!.paysAt!));
     return `| ${label} | ${offerScale} | ${keep} | ${mins.join(' ')} | ${(cum / 3600).toFixed(1)} | ${Object.entries(firsts).map(([k, v]) => `${k} ${v}`).join('; ') || '–'} | ${ok ? 'yes' : 'no'} |`;
-  } finally { Object.assign(ENTERPRISE, { regions: was.regions, offerScale: was.offerScale, regionsKeep: was.keep }); }
+  } finally { Object.assign(ENTERPRISE, { regions: was.regions, offerScale: was.offerScale, regionsKeep: was.keep, overtakeBy: was.overtakeBy, acquiredStart: was.acquiredStart }); }
 }
 
 describe.runIf(env.Q2_REGIONS)('Q2 M7 region pacing study', () => {
   it('arms', () => {
     const head = ['| arm | offerScale | keep | run minutes 1–16 | hours | firsts | all 20–90, non-increasing |', '|---|---|---|---|---|---|---|'];
     const rows: string[] = [];
-    rows.push(runArm('M3 alone', [], 2, 'open'));
+    if (!env.Q2_REGIONS_E) rows.push(runArm('M3 alone', [], 2, 'open'));
     const A = makeRegions([
       { tier: 8.5, count: 3, rivalRate: 3e7, acquirePrice: 2e11, rivalTier: 7 },
       { tier: 11.5, count: 3, rivalRate: 3e12, acquirePrice: 5e16, rivalTier: 9 },
       { tier: 13.5, count: 4, rivalRate: 3e16, acquirePrice: 1e21, rivalTier: 11 },
     ]);
-    if (!env.Q2_REGIONS_B) for (const os of [2, 2.2, 2.4]) for (const keep of ['open', 'none'] as const) rows.push(runArm('A', A, os, keep));
+    if (!env.Q2_REGIONS_B && !env.Q2_REGIONS_E) for (const os of [2, 2.2, 2.4]) for (const keep of ['open', 'none'] as const) rows.push(runArm('A', A, os, keep));
     // B: the rival's business is the region's flagship (one tier above its last), priced at 3 × its opening price.
     const flag = (tier: number, count: number, rate: number) => ({ tier, count, rivalRate: rate, rivalTier: tier + count, acquirePrice: 3 * tierDef('x', tier + count, 'x').base });
     const B = makeRegions([flag(8.5, 3, 3e7), flag(11.5, 3, 3e12), flag(13.5, 4, 3e16)]);
-    if (env.Q2_REGIONS_B && !env.Q2_REGIONS_C) for (const os of (env.Q2_OS ?? '2.4,2.7,3').split(',').map(Number)) rows.push(runArm('B', B, os, 'open'));
+    if (env.Q2_REGIONS_B && !env.Q2_REGIONS_C && !env.Q2_REGIONS_E) for (const os of (env.Q2_OS ?? '2.4,2.7,3').split(',').map(Number)) rows.push(runArm('B', B, os, 'open'));
     // C: a small parallel first region (biz9–10 tier), then districts past biz12; acquisitions priced for runs 4–6 onward.
     const C = makeRegions([
       { tier: 9, count: 2, rivalRate: 3e7, rivalTier: 11, acquirePrice: Number(env.Q2_ACQ2 ?? 1e14) },
@@ -71,13 +71,21 @@ describe.runIf(env.Q2_REGIONS)('Q2 M7 region pacing study', () => {
       { tier: 19, count: 3, rivalRate: 1e21, rivalTier: 21, acquirePrice: 3 * tierDef('x', 22, 'x').base },
       { tier: 22, count: 3, rivalRate: 1e24, rivalTier: 24, acquirePrice: 3 * tierDef('x', 25, 'x').base },
     ]);
-    if (env.Q2_REGIONS_C && !env.Q2_REGIONS_D) for (const os of (env.Q2_OS ?? '2.2,2.5,2.8').split(',').map(Number)) rows.push(runArm('C', C, os, 'open'));
+    if (env.Q2_REGIONS_C && !env.Q2_REGIONS_D && !env.Q2_REGIONS_E) for (const os of (env.Q2_OS ?? '2.2,2.5,2.8').split(',').map(Number)) rows.push(runArm('C', C, os, 'open'));
     // D: C with the rival's business a step below the district (a head start that doesn't skip the early game).
     const D = (rt: number, lag: number) => makeRegions([
       { tier: 9, count: 2, rivalRate: 3e7, rivalTier: rt, acquirePrice: Number(env.Q2_ACQ2 ?? 1e14) },
       ...[13, 16, 19, 22].map((tier, k) => ({ tier, count: 3, rivalRate: [1e15, 1e18, 1e21, 1e24][k]!, rivalTier: tier - lag, acquirePrice: 3 * tierDef('x', tier + 3, 'x').base })),
     ]);
-    if (env.Q2_REGIONS_D) for (const rt of [6, 7, 8]) for (const lag of [2, 4]) for (const os of (env.Q2_OS ?? '2.2,2.5').split(',').map(Number)) rows.push(runArm(`D rival r2 tier ${rt}, later −${lag}`, D(rt, lag), os, 'open'));
+    // E: acquisition priced at k × the rival business's opening price; overtake by supervised rate (H1); acquired
+    // businesses restart supervised or manual.
+    const E = (rt: number, k: number) => makeRegions([
+      { tier: 9, count: 2, rivalRate: Number(env.Q2_RIVAL2 ?? 3e6), rivalTier: rt, acquirePrice: k * tierDef('x', rt, 'x').base },
+      ...[13, 16, 19, 22].map((tier, i) => ({ tier, count: 3, rivalRate: [Number(env.Q2_RIVAL3 ?? 1e14), 1e17, 1e20, 1e23][i]!, rivalTier: tier - 1, acquirePrice: k * tierDef('x', tier - 1, 'x').base })),
+    ]);
+    if (env.Q2_REGIONS_E) for (const rt of [9, 10]) for (const k of [3, 10]) for (const start of ['supervised', 'manual'] as const)
+      rows.push(runArm(`E rival tier ${rt}, price ${k}×base, ${start}`, E(rt, k), Number(env.Q2_OS ?? 2.4), 'open', 16, { overtakeBy: 'auto', acquiredStart: start }));
+    if (env.Q2_REGIONS_D && !env.Q2_REGIONS_E) for (const rt of [6, 7, 8]) for (const lag of [2, 4]) for (const os of (env.Q2_OS ?? '2.2,2.5').split(',').map(Number)) rows.push(runArm(`D rival r2 tier ${rt}, later −${lag}`, D(rt, lag), os, 'open'));
     console.log([...head, ...rows].join('\n'));
   }, 3_600_000);
 });

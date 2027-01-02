@@ -17064,3 +17064,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - C: a small first region, then districts beyond biz12. The first overtake is at run 2 (2.0 h) and the first acquisition at run 5 (about 4.7 h), both on target. But the acquired flagship is too strong a head start: run 6 falls to about 8 min.
   - D: the rival's tier swept; results to follow in the next entry.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-111.md).
+
+<!-- change: 20270102-claude-v1-q2-112 -->
+### 20270102-claude-v1-q2-112 — Q2: M7 settings that follow H1's engine answers (overtake by supervised rate; an acquired rival's businesses restart supervised or manual); study arm E
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- `ENTERPRISE.overtakeBy`: 'auto', the supervised Revenue/s that H1's engine measures and the default; or 'company'.
+- `ENTERPRISE.acquiredStart`: 'supervised' or 'manual'.
+- `rivalMeasure(s)`.
+- The study's arm E prices an acquisition at k × the rival business's base.
+- Arm D results:
+  - at offerScale 2.5, with no acquisition, runs were 73 67 60 53 47 36 34 26 21 20 22 25 25 25 31 38 (all ≥ 20 min; the late runs lengthen);
+  - weak rival businesses at a fixed price were never worth buying.
+- Without regions, M3 is unchanged: 46 passed, 2 skipped.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-112.md).

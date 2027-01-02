@@ -105,6 +105,11 @@ export const ENTERPRISE = {
    * every run). Acquisitions are kept either way.
    */
   regionsKeep: 'open' as 'open' | 'none',
+  /** What a rival is measured against: 'auto' = supervised Revenue per second (H1's engine, what also runs away), or
+   *  'company' = every business running. */
+  overtakeBy: 'auto' as 'auto' | 'company',
+  /** An acquired rival's businesses at the start of each later run: level 1 supervised, or level 1 waiting for a tap. */
+  acquiredStart: 'supervised' as 'supervised' | 'manual',
 };
 
 /**
@@ -153,13 +158,16 @@ export function freshEnterprise(keep?: Pick<EnterpriseState, 'investors' | 'rest
   const acquired = [...keep.regions.acquired], open = ENTERPRISE.regionsKeep === 'open' ? [...keep.regions.open] : [...acquired];
   for (const r of ENTERPRISE.regions) {
     if (open.includes(r.id)) for (const b of r.businesses) ops[b.id] = { level: 0, auto: false, running: false, progress: 0 };
-    if (acquired.includes(r.id)) for (const b of r.rivalBusinesses) ops[b.id] = { level: 1, auto: true, running: true, progress: 0 };
+    const sup = ENTERPRISE.acquiredStart === 'supervised';
+    if (acquired.includes(r.id)) for (const b of r.rivalBusinesses) ops[b.id] = { level: 1, auto: sup, running: sup, progress: 0 };
   }
   return { ...s, regions: { open, acquired } };
 }
 
 /** Revenue per second with every business running (what a rival is measured against). */
 export const companyRate = (s: EnterpriseState) => businessIds(s).reduce((t, id) => t + runRate(s, id), 0);
+/** The rate a rival is measured against (ENTERPRISE.overtakeBy). */
+export const rivalMeasure = (s: EnterpriseState) => (ENTERPRISE.overtakeBy === 'auto' ? autoRate(s) : companyRate(s));
 /** The next region not yet open, in order. */
 export const nextRegion = (s: EnterpriseState): RegionDef | undefined => ENTERPRISE.regions.find(r => !(s.regions?.open ?? []).includes(r.id));
 /**
@@ -168,7 +176,7 @@ export const nextRegion = (s: EnterpriseState): RegionDef | undefined => ENTERPR
  */
 export function overtake(s0: EnterpriseState): EnterpriseState {
   let s = s0;
-  for (let r = nextRegion(s); r && companyRate(s) >= r.rival.rate; r = nextRegion(s)) {
+  for (let r = nextRegion(s); r && rivalMeasure(s) >= r.rival.rate; r = nextRegion(s)) {
     const ops = { ...s.ops };
     for (const b of r.businesses) if (!ops[b.id]) ops[b.id] = { level: 0, auto: false, running: false, progress: 0 };
     s = { ...s, ops, regions: { open: [...(s.regions?.open ?? []), r.id], acquired: [...(s.regions?.acquired ?? [])] } };
