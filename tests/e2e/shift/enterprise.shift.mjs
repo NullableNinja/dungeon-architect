@@ -11,17 +11,17 @@ const noSideScroll = page => page.evaluate(() => document.documentElement.scroll
 /** Edit the save while the company is closed (the open district saves itself every 2 s and on page hide). */
 async function editClosed(page, edit) {
   await page.locator('header [data-modes]').tap();
-  await expect(page.locator('[data-screen="modes"]')).toBeVisible();
+  await expect(page.locator('[data-screen="world"]')).toBeVisible();
   const out = await page.evaluate(([k, f]) => { const s = JSON.parse(localStorage.getItem(k)); const r = new Function('s', f)(s); localStorage.setItem(k, JSON.stringify(s)); return r; }, [KEY, edit]);
-  await page.locator('[data-mode-pick="enterprise"]').tap();
+  await page.locator('.wm [data-mode="enterprise"]').tap();
   await expect(page.locator('main[data-mode="enterprise"]')).toBeVisible();
   return out;
 }
 async function open(page) {
   await page.goto('./');
-  await page.evaluate(() => localStorage.clear());
+  // A new town keeps this place locked (S7's world); open the mode directly, and its save opens the place on the map.
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('da:shift:mode:1', 'enterprise'); });
   await page.reload();
-  await page.locator('[data-mode-pick="enterprise"]').tap();
   await expect(page.locator('main[data-mode="enterprise"]')).toBeVisible();
 }
 
@@ -82,6 +82,6 @@ test('a save that cannot be read opens a fresh company with a note; Modes goes b
   await expect(page.locator('[data-resume-note]')).toHaveText("Couldn't read your last company, so this one starts fresh.");
   await expect.poll(async () => (await saved(page))?.v).toBe(1);
   await page.locator('header [data-modes]').tap();
-  await expect(page.locator('[data-mode-pick="enterprise"]')).toContainText('businesses open');
+  await expect(page.locator('.wm [data-mode="enterprise"]')).toContainText(/business(es)? open/);
   expect(errors).toEqual([]);
 });

@@ -58,7 +58,7 @@ export function EnterpriseApp({ onHome }: { onHome: () => void }) {
   }), [act]);
 
   return <main className="sh-app en-app" data-mode="enterprise" data-seq={ent.seq}>
-    <header className="sh-top"><b>Dungeon Enterprise</b><button type="button" className="sh-link" data-modes onClick={() => { save(tick(latest.current, now())); onHome(); }}>Modes</button></header>
+    <header className="sh-top"><b>Dungeon Enterprise</b><button type="button" className="sh-link" data-modes onClick={() => { save(tick(latest.current, now())); onHome(); }}>Town</button></header>
     {note && <p className="sh-line sh-note" role="status" data-resume-note>Couldn't read your last company, so this one starts fresh.</p>}
     <District view={view} act={actions} mode={mode} onMode={setMode} />
     <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>

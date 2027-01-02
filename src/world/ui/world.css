@@ -48,26 +48,10 @@
 .wm-place.is-locked .wm-facade { filter: grayscale(1) brightness(.55); }
 .wm-place.is-locked .wm-line { color: #4d4557; font-style: italic; }
 
-/* the journal (DA-056): a book in the header; the threads in a sheet, facts only */
+/* the journal (DA-056): a book in the header; it opens S5's JournalPaper (journalPaper.css) */
 .wm-top { justify-content: space-between; gap: 8px; }
 .wm-journal-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 6px; border: 0; border-radius: 999px;
   background: #3b3346; color: var(--wm-paper); font: 700 14px/1 system-ui, sans-serif; cursor: pointer; }
 .wm-journal-btn img { width: 32px; height: 32px; }
-.wm-journal-btn:focus-visible, .wm-sheet-close:focus-visible { outline: 3px solid var(--wm-gold); outline-offset: 2px; }
+.wm-journal-btn:focus-visible { outline: 3px solid var(--wm-gold); outline-offset: 2px; }
 .wm-book { width: 24px; height: 28px; border-radius: 3px; background: #8e2c2c; }
-.wm-sheet-wrap { position: fixed; inset: 0; z-index: 10; display: grid; align-items: end; justify-items: center; background: rgb(12 10 16 / .6); }
-.wm-sheet { width: min(100%, 480px); max-height: 82dvh; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
-  border-radius: 16px 16px 0 0; background: var(--wm-paper); color: var(--wm-ink); }
-.wm-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.wm-sheet-head h2 { margin: 0; font: 800 20px/1.2 system-ui, sans-serif; }
-.wm-sheet-close { min-height: 44px; padding: 0 14px; border: 2px solid var(--wm-ink); border-radius: 999px; background: none; color: var(--wm-ink); font: 700 14px/1 system-ui, sans-serif; cursor: pointer; }
-.wm-sheet-empty { margin: 8px 0; color: var(--wm-dim); }
-.wm-threads { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.wm-threads-h { margin: 16px 0 8px; font: 800 14px/1.2 system-ui, sans-serif; color: var(--wm-dim); text-transform: uppercase; letter-spacing: .06em; }
-.wm-thread { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: #efe2c9; }
-.wm-threads.is-closed .wm-thread { background: #e6dccb; }
-.wm-thread-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.wm-thread-head b { font: 800 16px/1.25 system-ui, sans-serif; }
-.wm-new { flex: none; padding: 1px 8px; border-radius: 999px; background: #2f6b4a; color: #fff; font: 800 12px/1.5 system-ui, sans-serif; }
-.wm-thread-place { font: 700 12px/1.2 system-ui, sans-serif; color: var(--wm-dim); text-transform: uppercase; letter-spacing: .05em; }
-.wm-facts { margin: 0; padding-left: 18px; display: grid; gap: 2px; font: 500 14px/1.35 system-ui, sans-serif; }

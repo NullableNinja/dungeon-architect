@@ -4,7 +4,7 @@
 import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { advance, freshEnterprise, investorOffer, levelsPrice, maxAffordable, type EnterpriseState } from '../sim/economy';
+import { ENTERPRISE, advance, freshEnterprise, investorOffer, levelsPrice, maxAffordable, type EnterpriseState } from '../sim/economy';
 import { awayFromEngine, engineActions, fromEngine } from './index';
 import { newEnterprise, tap as engineTap } from '../engine/enterprise';
 import type { Enterprise } from '../engine/types';
@@ -90,7 +90,10 @@ describe('the district', () => {
   });
   it('the investor panel: not yet (with the Revenue it needs), then worth it, and a restart asks once before it starts over', () => {
     render(freshEnterprise());
-    expect(host.querySelector('[data-rule]')!.textContent).toMatch(/^Worth restarting when it doubles profits: at about .+ Revenue earned this run \(now 0\.00\)\.$/);
+    expect(host.querySelector('[data-rule]')!.textContent).toBe('Worth restarting once the offer doubles profits.'); // the amount is on the progress line only
+    expect(host.querySelector('[data-progress] p')!.textContent).toMatch(/^Next worthwhile restart: 0\.00 of about \S+ this run$/);
+    expect(host.querySelector('[data-progress] [role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('0');
+    expect(host.querySelector('[data-grow]')).toBeNull(); // no offer yet
     expect(host.querySelector('[data-restart-ask]')).toBeNull();
     reactAct(() => root!.unmount());
     let s = freshEnterprise(); s = advance({ ...s, earned: 4e9, ops: { ...s.ops } }, 0.001).state;
@@ -105,6 +108,40 @@ describe('the district', () => {
     // Revenue is never shown as Gold: the only mention of Gold is the note that Gold stays through a restart
     expect(host.textContent!.match(/\bGold\b/g)).toHaveLength(1);
     expect(host.querySelector('.en-inv-keep')!.textContent).toMatch(/^Restarting starts the businesses over\. Gold, heroes/);
+  });
+});
+
+describe('the way to the first restart (the lead, Q3\'s Enterprise pass)', () => {
+  it('a progress bar toward the worthwhile restart; once an offer exists, its growth a minute', () => {
+    let s = { ...freshEnterprise(), cash: 1e7 };
+    const must = (r: ReturnType<typeof buyLevels>) => { if (!r.ok) throw new Error(r.reason); return r.state; };
+    s = must(buyLevels(s, 'biz1', 25)); s = must(hireSupervisor(s, 'biz1'));
+    const v0 = fromSim(s, 1).investors;
+    const first = ENTERPRISE.investorAt; // the first investor's threshold (multiplier 1)
+    s = { ...s, earned: first * 1.5 };
+    const v = fromSim(s, 1).investors, rate = fromSim(s, 1).perSecond;
+    expect(v0.offer.gain).toBe(0);
+    expect(v.offer.gain).toBeGreaterThan(0);
+    expect(v.perMinute).toBe(investorOffer({ ...s, earned: s.earned + rate * 60 }).gain - v.offer.gain);
+    render(s);
+    const label = host.querySelector('[data-progress] p')!.textContent!;
+    expect(label).toMatch(/^Next worthwhile restart: \S+ of about \S+ this run$/);
+    expect(Number(host.querySelector('[data-progress] [role="progressbar"]')!.getAttribute('aria-valuenow'))).toBe(Math.round((100 * s.earned) / v.doublesAt));
+    expect(host.querySelector('[data-grow]')!.textContent).toMatch(/^The offer grows by (about \d+ investors? a minute|under one investor a minute) at this pace\.$/);
+    // Said once, and singular when one.
+    expect(host.querySelector('[data-offer]')!.textContent).toBe(`${v.offer.gain} new investor${v.offer.gain === 1 ? '' : 's'} would take profits from ×1.0 to ×${v.offer.multAfter.toFixed(1)}`);
+  });
+  it('"Restart with 1 investor": singular', () => {
+    let s = freshEnterprise();
+    // The earned amount at which the offer is exactly one investor.
+    let lo = ENTERPRISE.investorAt, hi = lo * 100;
+    for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (investorOffer({ ...s, earned: mid }).gain >= 2) hi = mid; else lo = mid; }
+    s = { ...s, earned: lo };
+    expect(investorOffer(s).gain).toBe(1);
+    render(s);
+    tap('[data-restart-ask]');
+    expect(host.querySelector('[data-restart]')!.textContent).toBe('Restart with 1 investor');
+    expect(host.querySelector('[data-offer]')!.textContent).toMatch(/^1 new investor would take profits from ×1\.0 to ×/);
   });
 });
 

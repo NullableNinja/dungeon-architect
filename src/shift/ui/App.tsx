@@ -19,7 +19,7 @@ import { CrewStrip, GateNote } from './views';
 import { Board } from './board/Board';
 import { threatChoices, withThreat } from '../engine/shift';
 import { announcement, FOCUS_DECISION, FOCUS_FALLBACK } from './a11y';
-import { PLAY_KEYS, usePlay } from './play';
+import { PLAY_KEYS, nextSpeed, usePlay } from './play';
 import './shift.css';
 
 /** The longest a landing waits for the board's die and hops before resolving anyway (ms at 1×). */
@@ -111,7 +111,7 @@ export function App({ onHome }: { onHome?: () => void } = {}) {
   return <main ref={mainRef} className="sh-app" data-phase={p.t} data-seq={shift.seq}>
     <header className="sh-top">
       <b>Lap {Math.min(shift.lap + 1, 5)} of 5{shift.threat ? ` · Threat ${shift.threat}` : ''}</b><span>{shift.earned.gold} Gold · {shift.earned.ore} ore</span>
-      {onHome && <button type="button" className="sh-link" data-modes onClick={onHome}>Modes</button>}
+      {onHome && <button type="button" className="sh-link" data-modes onClick={onHome}>Town</button>}
     </header>
     {/* A fight takes the screen: the stage shows the crew itself, so the board and strip step aside until it ends. */}
     {!invading && p.t !== 'report' && <Board state={shift} speed={speed} skirmish={p.t === 'battle' && p.kind === 'raid' ? stagePlan?.stage ?? null : null}
@@ -129,7 +129,7 @@ export function App({ onHome }: { onHome?: () => void } = {}) {
     {p.t !== 'report' && !invading && <footer className="sh-controls">
       <button type="button" className={`sh-toggle${auto ? ' is-on' : ''}`} aria-pressed={auto} onClick={() => setAuto(a => !a)} data-auto>Auto</button>
       <button type="button" className="sh-primary" data-roll disabled={p.t !== 'ready' || auto} onClick={() => act({ t: 'roll' })}>Roll</button>
-      <button type="button" className="sh-toggle" onClick={() => setSpeed(v => (v === 1 ? 2 : 1))} data-speed={speed} aria-label={`Speed ${speed}×`}>{speed}×</button>
+      <button type="button" className="sh-toggle" onClick={() => setSpeed(nextSpeed)} data-speed={speed} aria-label={`Speed ${speed}×`}>{speed}×</button>
     </footer>}
     <p className="sh-log">{shift.log[shift.log.length - 1] ?? ''}</p>
     <p className="sh-sr" role="status" aria-live="polite" data-announce>{said}</p>
@@ -163,7 +163,7 @@ function PrepScreen({ profile, note = null, onHome, onStart }: { profile: ShiftP
         <span className="sh-hp" aria-hidden="true"><i style={{ width: `${Math.round(100 * have / need)}%` }} /></span>
       </button>{i > 0 && <button type="button" className="sh-link" onClick={() => lead(m.kind)}>Make commander</button>}</li>; })}</ul>
     <footer className="sh-controls"><button ref={start} type="button" className="sh-primary" data-start disabled={picked.length !== 3} onClick={() => onStart(picked[0] ?? STARTERS[0]!.kind, picked.slice(1), threat)}>Start the shift</button>
-      {onHome && <button type="button" className="sh-link" data-modes onClick={onHome}>Modes</button>}</footer>
+      {onHome && <button type="button" className="sh-link" data-modes onClick={onHome}>Town</button>}</footer>
   </main>;
 }
 

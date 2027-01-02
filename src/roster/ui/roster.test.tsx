@@ -137,3 +137,25 @@ it('every cost on every screen is adventure Gold; Revenue never appears', () => 
     expect(host.textContent).not.toMatch(/Revenue|\$/);
   }
 });
+
+describe('refusals say why (H1\'s applyRoster reasons)', () => {
+  it('a refused action shows the engine\'s reason in the status line and changes nothing', () => {
+    // The screen drew a full wallet; by the tap the wallet is empty (another tab spent it): the engine refuses.
+    const shown = sampleRoster(); let r: RosterState = { ...shown, gold: 0 };
+    const actions = engineRosterActions(() => r, n => { r = n; });
+    render(<Blacksmith roster={shown} actions={actions} selected="s-h2-starter_blade" />);
+    click('[data-upgrade]');
+    expect(q('[data-said]').textContent).toBe('Not enough Gold.');
+    expect(r.gold).toBe(0);
+    render(<TrainingScreen roster={shown} actions={actions} />);
+    click('[data-train="def"]');
+    expect(q('[data-said]').textContent).toBe('Not enough Gold.');
+  });
+  it('H1\'s rosterActions (booleans) fits the screens as it is; a refusal then reads "Nothing changed."', async () => {
+    const { rosterActions } = await import('../shell');
+    const shown = sampleRoster(); let r: RosterState = { ...shown, gold: 0 };
+    render(<Blacksmith roster={shown} actions={rosterActions(() => r, n => { r = n; })} selected="s-h2-starter_blade" />);
+    click('[data-upgrade]');
+    expect(q('[data-said]').textContent).toBe('Nothing changed.');
+  });
+});

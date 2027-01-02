@@ -1,7 +1,7 @@
 // S5, dev only (not a Vite build input): the district over H1's engine (docs/105), re-read 4× a second. `?view=fresh|mid|late|away|beat`.
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { buyLevels, freshEnterprise, hireSupervisor, startBatch, type EnterpriseState } from '../sim/economy';
+import { ENTERPRISE, buyLevels, freshEnterprise, hireSupervisor, startBatch, type EnterpriseState } from '../sim/economy';
 import { District, WelcomeBack, awayFromEngine, engineActions, fromEngine, type AwayView, type BuyMode } from './index';
 import type { Enterprise } from '../engine/types';
 
@@ -15,6 +15,7 @@ function seeded(view: string): EnterpriseState {
   s = must(buyLevels(s, 'biz3', 12)); s = must(startBatch(s, 'biz3'));
   s = must(buyLevels(s, 'biz4', 3));
   if (view === 'late') s = { ...s, cash: s.cash + 4e9, earned: 4e9 };
+  if (view === 'offer') s = { ...s, earned: ENTERPRISE.investorAt * 3 }; // the first offer exists, not yet worth it
   if (view === 'beat') { s = freshEnterprise(); s = { ...s, cash: 1e6 }; s = must(buyLevels(s, 'biz1', 23)); }
   return s;
 }

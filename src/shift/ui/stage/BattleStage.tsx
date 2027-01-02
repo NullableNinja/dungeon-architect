@@ -108,7 +108,7 @@ export function BattleStage({ battle, kind, title, stage, speed: speedProp, onSp
   const beats = useMemo(() => {
     const raw = groupBeats(battle.events) as PacedBeat[];
     return cap > 0 ? paceBeats(raw, battle.units.length, cap, intro ? INTRO_MS : 450) : raw;
-  }, [battle, cap, intro]);
+  }, [battle, cap, !!intro]); // eslint-disable-line react-hooks/exhaustive-deps -- a new intro object each render must not rebuild the beats
   const decided = useMemo(() => foregoneAt(battle, beats), [battle, beats]);
   const [own, setOwn] = useState<StageSpeed>(1);
   const speed = speedProp ?? own;

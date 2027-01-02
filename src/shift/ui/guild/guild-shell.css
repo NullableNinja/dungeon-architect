@@ -1,0 +1,7 @@
+/* K1, M4 Guild shell: the shell's own blocks around S2's and S5's views (their styles are theirs). */
+.gd-block, .gd-away { display: grid; gap: 10px; }
+.gd-block h2, .gd-away h2 { margin: 0; font-size: 18px; }
+.gd-who, .gd-dests { display: flex; flex-wrap: wrap; gap: 6px; }
+.gd-who .sh-toggle, .gd-dests .sh-toggle { padding: 0 12px; font-size: 15px; }
+.gd-away-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.gd-watch { display: grid; }
