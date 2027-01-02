@@ -58,7 +58,26 @@ describe.runIf(env.Q2_REGIONS)('Q2 M7 region pacing study', () => {
       { tier: 11.5, count: 3, rivalRate: 3e12, acquirePrice: 5e16, rivalTier: 9 },
       { tier: 13.5, count: 4, rivalRate: 3e16, acquirePrice: 1e21, rivalTier: 11 },
     ]);
-    for (const os of [2, 2.2, 2.4]) for (const keep of ['open', 'none'] as const) rows.push(runArm('A', A, os, keep));
+    if (!env.Q2_REGIONS_B) for (const os of [2, 2.2, 2.4]) for (const keep of ['open', 'none'] as const) rows.push(runArm('A', A, os, keep));
+    // B: the rival's business is the region's flagship (one tier above its last), priced at 3 × its opening price.
+    const flag = (tier: number, count: number, rate: number) => ({ tier, count, rivalRate: rate, rivalTier: tier + count, acquirePrice: 3 * tierDef('x', tier + count, 'x').base });
+    const B = makeRegions([flag(8.5, 3, 3e7), flag(11.5, 3, 3e12), flag(13.5, 4, 3e16)]);
+    if (env.Q2_REGIONS_B && !env.Q2_REGIONS_C) for (const os of (env.Q2_OS ?? '2.4,2.7,3').split(',').map(Number)) rows.push(runArm('B', B, os, 'open'));
+    // C: a small parallel first region (biz9–10 tier), then districts past biz12; acquisitions priced for runs 4–6 onward.
+    const C = makeRegions([
+      { tier: 9, count: 2, rivalRate: 3e7, rivalTier: 11, acquirePrice: Number(env.Q2_ACQ2 ?? 1e14) },
+      { tier: 13, count: 3, rivalRate: 1e15, rivalTier: 15, acquirePrice: 3 * tierDef('x', 16, 'x').base },
+      { tier: 16, count: 3, rivalRate: 1e18, rivalTier: 18, acquirePrice: 3 * tierDef('x', 19, 'x').base },
+      { tier: 19, count: 3, rivalRate: 1e21, rivalTier: 21, acquirePrice: 3 * tierDef('x', 22, 'x').base },
+      { tier: 22, count: 3, rivalRate: 1e24, rivalTier: 24, acquirePrice: 3 * tierDef('x', 25, 'x').base },
+    ]);
+    if (env.Q2_REGIONS_C && !env.Q2_REGIONS_D) for (const os of (env.Q2_OS ?? '2.2,2.5,2.8').split(',').map(Number)) rows.push(runArm('C', C, os, 'open'));
+    // D: C with the rival's business a step below the district (a head start that doesn't skip the early game).
+    const D = (rt: number, lag: number) => makeRegions([
+      { tier: 9, count: 2, rivalRate: 3e7, rivalTier: rt, acquirePrice: Number(env.Q2_ACQ2 ?? 1e14) },
+      ...[13, 16, 19, 22].map((tier, k) => ({ tier, count: 3, rivalRate: [1e15, 1e18, 1e21, 1e24][k]!, rivalTier: tier - lag, acquirePrice: 3 * tierDef('x', tier + 3, 'x').base })),
+    ]);
+    if (env.Q2_REGIONS_D) for (const rt of [6, 7, 8]) for (const lag of [2, 4]) for (const os of (env.Q2_OS ?? '2.2,2.5').split(',').map(Number)) rows.push(runArm(`D rival r2 tier ${rt}, later −${lag}`, D(rt, lag), os, 'open'));
     console.log([...head, ...rows].join('\n'));
   }, 3_600_000);
 });

@@ -74,7 +74,8 @@ function options(s: EnterpriseState, p: PlayerStyle): Option[] {
   for (const r of E.regions) {
     if (!(s.regions?.open ?? []).includes(r.id) || (s.regions?.acquired ?? []).includes(r.id)) continue;
     const after = acquireRival({ ...s, cash: Infinity }, r.id);
-    if (after.ok) out.push({ kind: 'acquire', id: r.id, price: r.acquirePrice, gain: totalRate(after.state, p) - totalRate(s, p) });
+    // Only once affordable: a rival is a one-off deal, not something the player stops investing to save for.
+    if (after.ok && s.cash >= r.acquirePrice) out.push({ kind: 'acquire', id: r.id, price: r.acquirePrice, gain: totalRate(after.state, p) - totalRate(s, p) });
   }
   return out.filter(x => x.gain > 0);
 }

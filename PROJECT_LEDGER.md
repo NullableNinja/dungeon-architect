@@ -17053,3 +17053,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Baseline with M3 alone: runs of 73 … 23, then 17/15/17 (below 20), then 45/84, and run 14 never doubles.
 - Targets (the lead): runs 1–16 at 20–90 min, non-increasing; first overtake in run 2–3; first acquisition in run 4–6.
 - [Work log](worklogs/claude/20270102-claude-v1-q2-110.md).
+
+<!-- change: 20270102-claude-v1-q2-111 -->
+### 20270102-claude-v1-q2-111 — Q2: M7 study arms B–D; the player considers an acquisition only once it's affordable
+- Date/Actor: 2027-01-02 UTC, Claude (stream Q2, balance and replay).
+- `player.ts`: an acquisition is an option only once the player can afford it, so the player never stops investing to save for one. Without regions, M3 is unchanged.
+- The study's arms so far:
+  - A: parallel regions; runs 7–14 come out at 14–22 min.
+  - B: flagship rivals; acquisitions arrive too late.
+  - C: a small first region, then districts beyond biz12. The first overtake is at run 2 (2.0 h) and the first acquisition at run 5 (about 4.7 h), both on target. But the acquired flagship is too strong a head start: run 6 falls to about 8 min.
+  - D: the rival's tier swept; results to follow in the next entry.
+- [Work log](worklogs/claude/20270102-claude-v1-q2-111.md).
