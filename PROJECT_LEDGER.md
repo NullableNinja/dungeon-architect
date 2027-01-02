@@ -17180,3 +17180,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2027-01-02 UTC. Actor: Claude (S7), on the lead's request (the JournalPaper switch-over) and H1's 8f3e385d9. `src/world/**` only, plus this entry and the work log.
 - `JournalSheet` deleted (unused) with its CSS; tests on JournalPaper's markup. `World` reads facts with `now` and the Guild's combat port ("Party away · back in N min"), takes threads from the engine, re-reads every 30 s, and marks the journal read in one write. `threads.ts` keeps its entries adapter for S5's preview and test.
 - Gates: tsc 0; vitest 5019 passed / 0 failed (src/world 25); shift build OK; capture `src/world/shots/journal-paper-390x844.webp`. [Work log](worklogs/claude/20270102-claude-v1-town-107.md).
+
+<!-- change: 20270102-claude-v1-town-108 -->
+### 20270102-claude-v1-town-108 — regions stub: the two deal choices follow the lead's DA-054 ruling
+- Date: 2027-01-02 UTC. Actor: Claude (S7). `src/regions/ui/stub.ts` only: absorb is "a bigger boost now", keep the brand is "a lasting share … survives investor restarts" (numbers placeholder until Q2). tsc 0; src/regions 8/8. [Work log](worklogs/claude/20270102-claude-v1-town-108.md).
